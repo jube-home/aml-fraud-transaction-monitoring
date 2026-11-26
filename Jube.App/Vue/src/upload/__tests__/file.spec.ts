@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {extensionOf, uploadProblem} from '../file'
+import { describe, expect, it } from 'vitest'
+import { extensionOf, uploadProblem } from '../file'
 
 describe('extensionOf', () => {
   it.each([
@@ -33,15 +33,15 @@ describe('uploadProblem', () => {
   })
 
   it('refuses a file of another type, whatever its case', () => {
-    expect(uploadProblem({name: 'list.xlsx', size: 10}, csv)).toBe('type')
-    expect(uploadProblem({name: 'list.CSV', size: 10}, csv)).toBeNull()
+    expect(uploadProblem({ name: 'list.xlsx', size: 10 }, csv)).toBe('type')
+    expect(uploadProblem({ name: 'list.CSV', size: 10 }, csv)).toBeNull()
   })
 
   it('refuses an empty file', () => {
-    expect(uploadProblem({name: 'list.csv', size: 0}, csv)).toBe('empty')
+    expect(uploadProblem({ name: 'list.csv', size: 0 }, csv)).toBe('empty')
   })
 
   it('accepts any type when none are listed', () => {
-    expect(uploadProblem({name: 'anything', size: 1}, [])).toBeNull()
+    expect(uploadProblem({ name: 'anything', size: 1 }, [])).toBeNull()
   })
 })

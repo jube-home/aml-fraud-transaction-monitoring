@@ -11,18 +11,18 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {guidOf, keepSelected, presentTags, tagsOf, toggled} from '../tags'
-import type {JournalRow} from '../types'
+import { describe, expect, it } from 'vitest'
+import { guidOf, keepSelected, presentTags, tagsOf, toggled } from '../tags'
+import type { JournalRow } from '../types'
 
 function row(id: number, guid: string, tag?: unknown): JournalRow {
-  return {Id: id, EntityAnalysisModelInstanceEntryGuid: guid, Tag: tag}
+  return { Id: id, EntityAnalysisModelInstanceEntryGuid: guid, Tag: tag }
 }
 
 describe('journal tags', () => {
   it('reads the guid and the tags of a row', () => {
     expect(guidOf(row(1, 'a'))).toBe('a')
-    expect(guidOf({Id: 1})).toBe('')
+    expect(guidOf({ Id: 1 })).toBe('')
     expect(tagsOf(row(1, 'a', ['x', 2]))).toEqual(['x', '2'])
     expect(tagsOf(row(1, 'a', 'x'))).toEqual([])
     expect(tagsOf(row(1, 'a'))).toEqual([])
@@ -36,8 +36,8 @@ describe('journal tags', () => {
     ]
 
     expect(presentTags(rows, new Set(['a', 'b']))).toEqual([
-      {name: 'alpha', rows: 2},
-      {name: 'beta', rows: 1},
+      { name: 'alpha', rows: 2 },
+      { name: 'beta', rows: 1 },
     ])
     expect(presentTags(rows, new Set())).toEqual([])
   })

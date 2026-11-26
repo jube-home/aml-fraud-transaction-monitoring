@@ -17,6 +17,9 @@ using System.Globalization;
 using Jube.AskJooby.Observability.Interfaces;
 using Jube.AskJooby.Rag;
 using Jube.AskJooby.Rag.Models;
+using Jube.AskJooby.Security;
+using Jube.AskJooby.Security.Interfaces;
+using Jube.AskJooby.Security.Models;
 using Jube.AskJooby.Tools.Rag.Interfaces;
 
 namespace Jube.AskJooby.Tools.Rag
@@ -28,8 +31,11 @@ namespace Jube.AskJooby.Tools.Rag
         IRetrievedBiteLedger? ledger = null,
         IRunRecorder? recorder = null,
         string? runId = null,
-        double? relevanceFloor = null)
+        double? relevanceFloor = null,
+        IAgentGuardRejectionLedger? guardRejectionLedger = null,
+        IReadOnlyList<AgentGuardRuleSetting>? agentGuardRules = null)
     {
+        private const string ResultGuardPipelineName = "askjooby-rag-withheld";
         private const int MaxAllowedBites = 8;
         private const int MaxAllowedCandidates = 50;
 
@@ -81,11 +87,23 @@ namespace Jube.AskJooby.Tools.Rag
 
             var effectiveTopK = maxBites.HasValue ? Math.Clamp(maxBites.Value, 1, MaxAllowedBites) : topK;
             var width = candidates.HasValue ? Math.Clamp(candidates.Value, 1, MaxAllowedCandidates) : 0;
-            var hits = await rag.SearchAsync(query, effectiveTopK, minScore, width, recorder, runId, token);
+            var found = await rag.SearchAsync(query, effectiveTopK, minScore, width, recorder, runId, token);
+
+            if (found.Count == 0)
+            {
+                return "No matching Bites found.";
+            }
+
+            var screened = await AskJoobyHitScreen.ScreenAsync(found, hit => $"{hit.QualifiedName}\n{hit.Content}",
+                ResultGuardPipelineName, "Bite", "Bites", guardRejectionLedger, agentGuardRules, token);
+
+            var withheldNote = AskJoobyHitScreen.WithheldNote(screened.Withheld, "Bite", "Bites");
+            var hits = screened.Clean;
 
             if (hits.Count == 0)
             {
-                return "No matching Bites found.";
+                return withheldNote + " Nothing else matched, so there is nothing from the Pasture to use for this "
+                       + "question. Say plainly that the Pasture could not confirm it.";
             }
 
             var belowFloor = relevanceFloor is { } floor
@@ -133,7 +151,8 @@ namespace Jube.AskJooby.Tools.Rag
                                + (belowFloor.Count > 0
                                    ? $" {belowFloor.Count} lower scoring Bite{(belowFloor.Count == 1 ? " was" : "s were")} "
                                      + "left out as not relevant enough."
-                                   : string.Empty));
+                                   : string.Empty)
+                               + (withheldNote.Length > 0 ? " " + withheldNote : string.Empty));
 
             if (repeated.Count > 0)
             {

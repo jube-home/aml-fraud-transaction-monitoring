@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {toLocalInput} from '../../composables/localDateTime'
-import {defaultState, ratioOf, requestParams, withRatios} from '../state'
-import type {GridModel, GridModelColumn} from '../types'
+import { describe, expect, it } from 'vitest'
+import { toLocalInput } from '../../composables/localDateTime'
+import { defaultState, ratioOf, requestParams, withRatios } from '../state'
+import type { GridModel, GridModelColumn } from '../types'
 
 const column = (overrides: Partial<GridModelColumn>): GridModelColumn => ({
   field: 'x',
@@ -40,8 +40,8 @@ const model = (overrides: Partial<GridModel> = {}): GridModel => ({
   take: 2000,
   timeField: 'createdDate',
   windowMinutes: 60,
-  search: {param: 'search', label: 'Search', kind: 'text', options: [], lookup: null},
-  filters: [{param: 'stageId', label: 'Stage', kind: 'select', options: [], lookup: null}],
+  search: { param: 'search', label: 'Search', kind: 'text', options: [], lookup: null },
+  filters: [{ param: 'stageId', label: 'Stage', kind: 'select', options: [], lookup: null }],
   columns: [],
   ...overrides,
 })
@@ -53,14 +53,14 @@ describe('grid state', () => {
 
     expect(state.to).toBe('2026-10-21T14:30')
     expect(state.from).toBe('2026-10-21T13:30')
-    expect(state.sort).toEqual({field: 'createdDate', dir: 'desc'})
+    expect(state.sort).toEqual({ field: 'createdDate', dir: 'desc' })
     expect(toLocalInput(new Date(2026, 0, 5, 3, 7))).toBe('2026-01-05T03:07')
   })
 
   it('sends the window as UTC, the filters that are set, the search and the sort', () => {
     const state = {
       ...defaultState(model(), new Date(2026, 9, 21, 14, 30)),
-      filters: {stageId: '3'},
+      filters: { stageId: '3' },
       search: '  deadlock ',
     }
 
@@ -76,10 +76,10 @@ describe('grid state', () => {
   })
 
   it('leaves out empty filters, an empty search, and the window and limit of a snapshot', () => {
-    const snapshot = model({snapshot: true, timeField: null})
+    const snapshot = model({ snapshot: true, timeField: null })
 
     expect(
-      requestParams(snapshot, {...defaultState(snapshot), filters: {stageId: ''}}),
+      requestParams(snapshot, { ...defaultState(snapshot), filters: { stageId: '' } }),
     ).toEqual({
       sortField: 'createdDate',
       sortDirection: 'desc',
@@ -87,16 +87,16 @@ describe('grid state', () => {
   })
 
   it('works a ratio per row and treats a missing or zero divisor as zero', () => {
-    const average = column({field: 'average', numerator: 'total', denominator: 'count'})
+    const average = column({ field: 'average', numerator: 'total', denominator: 'count' })
 
-    expect(ratioOf({total: 600, count: 3}, average)).toBe(200)
-    expect(ratioOf({total: 600, count: 0}, average)).toBe(0)
-    expect(ratioOf({total: 'x', count: 3}, average)).toBe(0)
-    expect(withRatios([{total: 10, count: 4}], [average])[0]).toEqual({
+    expect(ratioOf({ total: 600, count: 3 }, average)).toBe(200)
+    expect(ratioOf({ total: 600, count: 0 }, average)).toBe(0)
+    expect(ratioOf({ total: 'x', count: 3 }, average)).toBe(0)
+    expect(withRatios([{ total: 10, count: 4 }], [average])[0]).toEqual({
       total: 10,
       count: 4,
       average: 2.5,
     })
-    expect(withRatios([{total: 10}], [column({})])).toEqual([{total: 10}])
+    expect(withRatios([{ total: 10 }], [column({})])).toEqual([{ total: 10 }])
   })
 })

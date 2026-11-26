@@ -66,7 +66,7 @@ namespace Jube.App.Endpoints
             group.MapGet("EntityAnalysisModel/Callback/{guid:guid}", CallbackAsync)
                 .WithName("InvokeEntityAnalysisModelCallback");
 
-            group.MapGet("Sanction", Sanction)
+            group.MapGet("Sanction", SanctionAsync)
                 .WithName("InvokeSanction");
 
             group.MapPut("Archive/Tag", (Func<HttpContext, Task<IResult>>)TagAsync)
@@ -127,7 +127,10 @@ namespace Jube.App.Endpoints
 
             if (result.Payload != null)
             {
-                return Results.Bytes(result.Payload, result.ContentType);
+                return result.StatusCode == StatusCodes.Status200OK
+                    ? Results.Bytes(result.Payload, result.ContentType)
+                    : Results.Content(System.Text.Encoding.UTF8.GetString(result.Payload),
+                        result.ContentType + "; charset=utf-8", System.Text.Encoding.UTF8, result.StatusCode);
             }
 
             if (result.HasJsonValue)
@@ -148,7 +151,7 @@ namespace Jube.App.Endpoints
             return Write(httpContext, result);
         }
 
-        private static async Task<IResult> Sanction(HttpContext httpContext, CancellationToken token)
+        private static async Task<IResult> SanctionAsync(HttpContext httpContext, CancellationToken token)
         {
             var query = httpContext.Request.Query;
 

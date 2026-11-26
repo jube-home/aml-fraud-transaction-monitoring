@@ -12,25 +12,26 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {keepPreviousData, useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {FileText} from 'lucide-vue-next'
-import {ApiError} from '../../api/useApi'
-import {useDebounced} from '../../composables/useDebounced'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { FileText } from 'lucide-vue-next'
+import { ApiError } from '../../api/useApi'
+import { useDebounced } from '../../composables/useDebounced'
 import TemplateForm from '../../datasource/TemplateForm.vue'
-import type {FieldValues} from '../../datasource/templateForm'
-import {useToasts} from '../../stores/toasts'
+import { merge, type FieldValues } from '../../datasource/templateForm'
+import { useToasts } from '../../stores/toasts'
 import DecideDialog from './DecideDialog.vue'
-import {noteDecision, noteGateRefusal} from './decisionApi'
-import {operationsApi} from './operationsApi'
-import type {CaseDetail} from './types'
+import { noteDecision, noteGateRefusal } from './decisionApi'
+import { operationsApi } from './operationsApi'
+import type { CaseDetail } from './types'
+import { queryKeys } from '../../api/queryKeys'
 
 const props = defineProps<{ open: boolean; detail: CaseDetail; formId: number; title: string }>()
 
 const emit = defineEmits<{ close: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -50,7 +51,7 @@ const rendered = useQuery({
   queryKey: computed(
     () => ['service', 'Case', 'form', props.detail.id, props.formId, settled.value] as const,
   ),
-  queryFn: ({signal}) =>
+  queryFn: ({ signal }) =>
     operationsApi.renderForm(props.detail.id, props.formId, settled.value, signal),
   enabled: computed(() => props.open && props.formId !== 0),
   placeholderData: keepPreviousData,
@@ -74,7 +75,7 @@ const submit = useMutation({
     }
 
     toasts.success(t('caseDetail.forms.submitted'))
-    void client.invalidateQueries({queryKey: ['service', 'Case']})
+    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
     emit('close')
   },
   onError: (error) => {
@@ -93,7 +94,7 @@ const submit = useMutation({
 })
 
 function update(next: FieldValues): void {
-  values.value = {...values.value, ...next}
+  values.value = merge(values.value, next)
   errors.value = {}
 }
 </script>

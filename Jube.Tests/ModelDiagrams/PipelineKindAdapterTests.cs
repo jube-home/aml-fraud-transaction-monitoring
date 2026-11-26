@@ -24,6 +24,7 @@ using Jube.Service.ModelDiagrams.Exceptions;
 
 namespace Jube.Test.ModelDiagrams
 {
+    [Trait("Category", "Unit")]
     public class PipelineKindAdapterTests
     {
         private static JObject Envelope(string kind, JObject payload, params string[] names)

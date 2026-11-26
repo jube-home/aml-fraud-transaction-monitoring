@@ -77,5 +77,10 @@ namespace Jube.Dto.Query.CaseSummary
         [Description("What changed since the caller last looked.")]
         [Key(11)]
         public CaseDeltaDto Since { get; set; } = new();
+
+        [Description("The Narrative of the case, or null when it has none: the version an analyst approved and " +
+                     "fixed when there is one, otherwise the latest version.")]
+        [Key(12)]
+        public CaseNarrativeSummaryDto? Narrative { get; set; }
     }
 }

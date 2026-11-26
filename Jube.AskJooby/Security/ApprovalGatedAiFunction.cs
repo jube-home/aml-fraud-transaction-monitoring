@@ -37,11 +37,7 @@ namespace Jube.AskJooby.Security
                 ToolApprovalVerdict.Rejected => ValueTask.FromResult<object?>(
                     "Not done: the user declined this change. Do not try it again unless they ask for it " +
                     "afresh, and do not look for another way to make the same change."),
-                _ => ValueTask.FromResult<object?>(
-                    "Not done yet: this change needs the user's approval and nothing has been changed. The user " +
-                    "has been shown exactly what you asked for with an Approve and a Decline button. Tell them " +
-                    "in one sentence what you intend to change and why, then stop. Only repeat this identical " +
-                    "call after the user tells you they approved it.")
+                _ => ValueTask.FromResult<object?>(ToolApprovalMessages.Awaiting)
             };
         }
     }

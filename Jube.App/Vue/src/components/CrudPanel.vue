@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, onBeforeUnmount, provide, ref, toRef, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
+import { computed, onBeforeUnmount, provide, ref, toRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
   ArrowLeft,
   CircleAlert,
@@ -32,33 +32,36 @@ import {
   Wrench,
   X,
 } from 'lucide-vue-next'
-import {queryKeys} from '../api/queryKeys'
-import {meQueryOptions} from '../auth/me'
-import {deniedOperations, operationPermitted} from '../permissions/areaOperations'
-import {onServiceChange} from '../events/appEvents'
-import {useJoobyPageContext} from '../composables/useJoobyPageContext'
-import {changedFieldsKey} from '../formModel/changedKey'
-import {fieldControlsKey, type FieldControls} from '../formModel/fieldControlsKey'
-import {editorSettleKey, editorValidityKey} from '../formModel/editorValidityKey'
-import {recordName, type OpenedRecord} from '../formModel/hierarchy'
-import {extraFor} from '../formModel/recordExtras'
-import {modelIdOf, ruleToolsHost} from '../formModel/ruleTools'
-import {useFormat} from '../composables/useFormat'
-import {useDirtyGuard} from '../composables/useDirtyGuard'
-import {areaName} from '../formModel/areaName'
-import {useBeatBack} from '../story/beatBack'
-import type {StoryStep} from '../story/path'
-import {viewStateFor} from '../story/viewState'
-import {formModelApi} from '../formModel/api'
-import {useRecordForm} from '../formModel/useRecordForm'
-import {useConfirmStore} from '../stores/confirm'
-import {useToasts} from '../stores/toasts'
-import {valueConfigOf} from '../valueGrid/model'
+import { queryKeys } from '../api/queryKeys'
+import { meQueryOptions } from '../auth/me'
+import { deniedOperations, operationPermitted } from '../permissions/areaOperations'
+import { onServiceChange } from '../events/appEvents'
+import { useJoobyPageContext } from '../composables/useJoobyPageContext'
+import { changedFieldsKey } from '../formModel/changedKey'
+import { areaFieldControls } from '../formModel/areaFieldControls'
+import { fieldControlsKey, type FieldControls } from '../formModel/fieldControlsKey'
+import { editorSettleKey, editorValidityKey } from '../formModel/editorValidityKey'
+import { recordName, type OpenedRecord } from '../formModel/hierarchy'
+import { extraFor } from '../formModel/recordExtras'
+import { modelIdOf, ruleToolsHost } from '../formModel/ruleTools'
+import { useFormat } from '../composables/useFormat'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { areaName } from '../formModel/areaName'
+import { useBeatBack } from '../story/beatBack'
+import type { StoryStep } from '../story/path'
+import { viewStateFor } from '../story/viewState'
+import { formModelApi } from '../formModel/api'
+import { useFormModel } from '../formModel/useFormModels'
+import { useRecordForm } from '../formModel/useRecordForm'
+import { useConfirmStore } from '../stores/confirm'
+import { useToasts } from '../stores/toasts'
+import { valueConfigOf } from '../valueGrid/model'
+import ApiAlert from './ApiAlert.vue'
 import ApprovalPanel from './ApprovalPanel.vue'
 import PanelCard from './PanelCard.vue'
-import RoleAllocation from './RoleAllocation.vue'
-import RuleTools from './RuleTools.vue'
-import type {FormOperation} from '../formModel/types'
+import RoleAllocation from '../roleAllocation/RoleAllocation.vue'
+import RuleTools from '../ruleTools/RuleTools.vue'
+import type { FormOperation, RecordValues } from '../formModel/types'
 import ProblemAlert from './ProblemAlert.vue'
 import SchemaForm from './SchemaForm.vue'
 import SchemaList from './SchemaList.vue'
@@ -74,6 +77,8 @@ const props = defineProps<{
   externalNew?: boolean
   backLabel?: string
   fieldControls?: FieldControls
+  rowFilter?: (row: RecordValues) => boolean
+  newDefaults?: RecordValues
 }>()
 
 const emit = defineEmits<{
@@ -87,23 +92,24 @@ const emit = defineEmits<{
   back: []
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const hosted = useBeatBack(() =>
   !props.formOnly && props.backLabel
-    ? {label: props.backLabel, testid: 'list-back', run: () => emit('back')}
+    ? { label: props.backLabel, testid: 'list-back', run: () => emit('back') }
     : undefined,
 )
-const {dateTime} = useFormat()
+const { dateTime } = useFormat()
 const toasts = useToasts()
 const confirm = useConfirmStore()
 
-const model = useQuery({
-  queryKey: computed(() => queryKeys.formModel(props.area)),
-  queryFn: () => formModelApi.model(props.area),
-  retry: false,
-})
+const model = useFormModel(() => props.area)
 
 const modelValue = computed(() => model.data.value)
+const queryClient = useQueryClient()
+
+function refreshArea(): void {
+  void queryClient.invalidateQueries({ queryKey: queryKeys.service(props.area) })
+}
 
 const records = useQuery({
   queryKey: computed(() => queryKeys.formRecords(props.area, props.parentId)),
@@ -116,7 +122,7 @@ const form = useRecordForm({
   model: modelValue as never,
   parentId: toRef(() => props.parentId),
   refused: () => t('crud.refused'),
-  numberProblem: (label) => t('crud.notNumber', {field: label}),
+  numberProblem: (label) => t('crud.notNumber', { field: label }),
   onSaved: (record, created) => {
     toasts.success(created ? t('crud.created') : t('crud.saved'))
     emit('saved', record)
@@ -132,9 +138,22 @@ const form = useRecordForm({
 useDirtyGuard(form.dirty, () => t('crud.leave'))
 watch(form.dirty, (dirty) => emit('dirty', dirty))
 
+const rows = computed<RecordValues[]>(() => {
+  const all = records.data.value ?? []
+
+  return props.rowFilter ? all.filter(props.rowFilter) : all
+})
+
 function onNew(): void {
-  if (props.externalNew) emit('create')
-  else form.startNew()
+  if (props.externalNew) {
+    emit('create')
+
+    return
+  }
+
+  form.startNew()
+
+  for (const [name, value] of Object.entries(props.newDefaults ?? {})) form.setValue(name, value)
 }
 
 let openedOnStart = false
@@ -149,7 +168,7 @@ watch(
     startedNew = true
     form.startNew()
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 watch(
@@ -160,7 +179,7 @@ watch(
     openedOnStart = true
     void form.open(props.initialId)
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 function announceOpened(): boolean {
@@ -191,7 +210,7 @@ watch(
 
 useJoobyPageContext(() => {
   const mode = form.mode.value
-  const parent = props.parentId === undefined ? {} : {parentId: props.parentId}
+  const parent = props.parentId === undefined ? {} : { parentId: props.parentId }
 
   if (mode === 'edit' && form.id.value !== undefined) {
     const values = form.values.value
@@ -217,7 +236,7 @@ useJoobyPageContext(() => {
 
 const me = useQuery(meQueryOptions)
 
-provide(fieldControlsKey, props.fieldControls ?? {})
+provide(fieldControlsKey, props.fieldControls ?? areaFieldControls(props.area) ?? {})
 provide(editorValidityKey, (editor, valid) => form.reportEditor(editor, valid))
 provide(editorSettleKey, (changes) => form.settleValues(changes))
 
@@ -242,13 +261,13 @@ const externalTitle = computed(() => {
 
   const actor = external.actor || t('crud.someone')
 
-  if (external.kind === 'deleted') return t('crud.externalDeleted', {actor})
+  if (external.kind === 'deleted') return t('crud.externalDeleted', { actor })
   if (external.kind === 'conflict') return t('crud.externalConflict')
-  if (external.pending) return t('crud.externalPending', {actor})
+  if (external.pending) return t('crud.externalPending', { actor })
 
   return external.at
-    ? t('crud.externalUpdated', {actor, when: dateTime(external.at)})
-    : t('crud.externalUpdatedNoTime', {actor})
+    ? t('crud.externalUpdated', { actor, when: dateTime(external.at) })
+    : t('crud.externalUpdatedNoTime', { actor })
 })
 
 const externalDetail = computed(() => {
@@ -258,10 +277,10 @@ const externalDetail = computed(() => {
 
   const versions =
     external.from !== null && external.to !== null
-      ? `${t('crud.externalVersions', {from: external.from, to: external.to})} `
+      ? `${t('crud.externalVersions', { from: external.from, to: external.to })} `
       : ''
 
-  return `${versions}${t('crud.changedCount', {count: external.count}, external.count)}`
+  return `${versions}${t('crud.changedCount', { count: external.count }, external.count)}`
 })
 
 const dialog = ref<HTMLDialogElement>()
@@ -329,7 +348,7 @@ const problems = computed(() =>
   Object.entries(form.fieldErrors.value).flatMap(([name, messages]) => {
     const label = modelValue.value?.fields.find((field) => field.name === name)?.label ?? name
 
-    return messages.map((message) => ({name, label, message}))
+    return messages.map((message) => ({ name, label, message }))
   }),
 )
 
@@ -338,11 +357,11 @@ function focusField(name: string): void {
 }
 
 const heading = computed(() => {
-  if (form.mode.value === 'new') return t('crud.newTitle', {area: areaName(props.area)})
+  if (form.mode.value === 'new') return t('crud.newTitle', { area: areaName(props.area) })
 
   if (props.formOnly) return t('crud.properties')
 
-  return t('crud.editTitle', {area: areaName(props.area)})
+  return t('crud.editTitle', { area: areaName(props.area) })
 })
 
 function onGlimpse(steps: StoryStep[]): void {
@@ -351,22 +370,26 @@ function onGlimpse(steps: StoryStep[]): void {
   if (first?.id === undefined) return
 
   emit('glimpse', steps.slice(1))
-  void form.open(first.id)
+  void openRecord(first.id)
+}
+
+async function mayLeaveForm(): Promise<boolean> {
+  if (!form.dirty.value) return true
+
+  return confirm.ask({
+    title: t('story.discard.title'),
+    body: t('crud.leave'),
+    confirmLabel: t('story.discard.confirm'),
+    cancelLabel: t('story.discard.cancel'),
+  })
 }
 
 async function closeForm(): Promise<void> {
-  if (form.dirty.value) {
-    const leave = await confirm.ask({
-      title: t('story.discard.title'),
-      body: t('crud.leave'),
-      confirmLabel: t('story.discard.confirm'),
-      cancelLabel: t('story.discard.cancel'),
-    })
+  if (await mayLeaveForm()) form.close()
+}
 
-    if (!leave) return
-  }
-
-  form.close()
+async function openRecord(id: number): Promise<void> {
+  if (await mayLeaveForm()) await form.open(id)
 }
 
 function confirmDelete(): void {
@@ -383,7 +406,7 @@ function confirmDelete(): void {
       class="alert alert-error"
       data-testid="crud-model-error"
     >
-      {{ t('crud.modelFailed', {area: areaName(area)}) }}
+      {{ t('crud.modelFailed', { area: areaName(area) }) }}
     </p>
     <div
       v-else-if="model.isPending.value"
@@ -399,22 +422,22 @@ function confirmDelete(): void {
     <template v-else-if="modelValue">
       <div v-if="!formOnly && backLabel && !hosted" key="back">
         <button type="button" class="btn btn-sm" data-testid="list-back" @click="emit('back')">
-          <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true"/>
-          {{ t('story.backTo', {label: backLabel}) }}
+          <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true" />
+          {{ t('story.backTo', { label: backLabel }) }}
         </button>
       </div>
       <PanelCard v-if="!formOnly" :title="areaName(area)" flush data-testid="crud-list">
         <template #icon>
-          <List class="size-4"/>
+          <List class="size-4" />
         </template>
         <template #actions>
           <span
             class="badge badge-primary badge-sm font-mono tabular-nums"
             data-testid="crud-count"
-          >{{ visible ?? records.data.value?.length ?? 0 }}</span
+            >{{ visible ?? rows.length }}</span
           >
           <label class="input input-sm ms-auto w-56">
-            <Search aria-hidden="true" class="size-4 shrink-0 opacity-70"/>
+            <Search aria-hidden="true" class="size-4 shrink-0 opacity-70" />
             <input
               v-model="search"
               type="search"
@@ -432,7 +455,7 @@ function confirmDelete(): void {
             data-testid="crud-new"
             @click="onNew"
           >
-            <Plus aria-hidden="true" class="size-4"/>
+            <Plus aria-hidden="true" class="size-4" />
             {{ t('crud.new') }}
           </button>
         </template>
@@ -447,17 +470,15 @@ function confirmDelete(): void {
         <p v-if="!can('list')" class="p-3 text-sm" data-testid="crud-no-list">
           {{ t('crud.noList') }}
         </p>
-        <p v-else-if="records.isError.value" role="alert" class="alert alert-error">
-          {{ t('crud.recordsFailed') }}
-        </p>
+        <ApiAlert v-else-if="records.isError.value">{{ t('crud.recordsFailed') }}</ApiAlert>
         <SchemaList
           v-else-if="records.isSuccess.value"
           :can-open="can('read')"
           :model="modelValue"
-          :rows="records.data.value ?? []"
+          :rows="rows"
           :filter-text="search"
           :state-key="`crud:${area}:${parentId ?? ''}`"
-          @open="(id) => form.open(id)"
+          @open="(id) => void openRecord(id)"
           @glimpse="onGlimpse"
           @visible="(count) => (visible = count)"
         />
@@ -479,24 +500,26 @@ function confirmDelete(): void {
           v-if="!formOnly || form.mode.value === 'new' || form.locked.value"
           class="flex flex-wrap items-center gap-3 rounded-t-box border-b-2 border-b-accent bg-primary px-5 py-3 text-primary-content"
         >
-          <FilePlus v-if="form.mode.value === 'new'" key="new" aria-hidden="true" class="size-5"/>
-          <FilePenLine v-else-if="!formOnly" key="edit" aria-hidden="true" class="size-5"/>
-          <h3 v-if="!formOnly || form.mode.value === 'new'" class="text-base font-semibold">{{ heading }}</h3>
+          <FilePlus v-if="form.mode.value === 'new'" key="new" aria-hidden="true" class="size-5" />
+          <FilePenLine v-else-if="!formOnly" key="edit" aria-hidden="true" class="size-5" />
+          <h3 v-if="!formOnly || form.mode.value === 'new'" class="text-base font-semibold">
+            {{ heading }}
+          </h3>
           <span
             v-if="form.id.value !== undefined && !formOnly"
             class="badge badge-sm font-mono tabular-nums"
             data-testid="crud-id"
-          >{{ `#${form.id.value}` }}</span
+            >{{ `#${form.id.value}` }}</span
           >
           <span v-else-if="form.id.value === undefined" class="badge badge-accent badge-sm">{{
-              t('crud.new')
-            }}</span>
+            t('crud.new')
+          }}</span>
           <span
             v-if="form.locked.value"
             class="badge badge-warning badge-sm"
             data-testid="crud-locked"
           >
-            <Lock aria-hidden="true" class="size-3"/>
+            <Lock aria-hidden="true" class="size-3" />
             {{ t('crud.locked') }}
           </span>
         </header>
@@ -514,7 +537,7 @@ function confirmDelete(): void {
             class="alert alert-info items-start"
             data-testid="crud-external"
           >
-            <Info aria-hidden="true" class="size-5 shrink-0"/>
+            <Info aria-hidden="true" class="size-5 shrink-0" />
             <div class="flex flex-col gap-0.5">
               <p class="font-semibold">{{ externalTitle }}</p>
               <p v-if="externalDetail" class="text-sm">{{ externalDetail }}</p>
@@ -568,10 +591,10 @@ function confirmDelete(): void {
             class="alert alert-error items-start"
             data-testid="crud-problems"
           >
-            <CircleAlert aria-hidden="true" class="size-5 shrink-0"/>
+            <CircleAlert aria-hidden="true" class="size-5 shrink-0" />
             <div class="flex flex-col gap-1">
               <p class="font-semibold">
-                {{ t('crud.problems', {count: problems.length}, problems.length) }}
+                {{ t('crud.problems', { count: problems.length }, problems.length) }}
               </p>
               <ul class="flex flex-col gap-0.5 text-sm">
                 <li v-for="problem in problems" :key="`${problem.name}:${problem.message}`">
@@ -594,8 +617,8 @@ function confirmDelete(): void {
             <summary class="collapse-title flex flex-wrap items-baseline gap-x-3 gap-y-1 py-3">
               <span class="text-sm font-semibold text-primary">{{ t('crud.fold.title') }}</span>
               <span class="text-xs font-normal text-secondary" data-testid="crud-form-summary">{{
-                  foldSummary
-                }}</span>
+                foldSummary
+              }}</span>
             </summary>
             <div class="collapse-content">
               <SchemaForm
@@ -627,7 +650,7 @@ function confirmDelete(): void {
             :endpoint="modelValue.endpoint"
             :approval="modelValue.approval"
             :entity-id="form.id.value"
-            @changed="records.refetch()"
+            @changed="refreshArea"
           />
 
           <PanelCard
@@ -636,7 +659,7 @@ function confirmDelete(): void {
             data-testid="crud-rule-tools"
           >
             <template #icon>
-              <Wrench class="size-4"/>
+              <Wrench class="size-4" />
             </template>
             <RuleTools
               :key="`${area}:${ruleTools.ruleId}`"
@@ -664,7 +687,7 @@ function confirmDelete(): void {
             data-testid="crud-roles"
           >
             <template #icon>
-              <ShieldCheck class="size-4"/>
+              <ShieldCheck class="size-4" />
             </template>
             <RoleAllocation
               :key="recordGuid"
@@ -680,7 +703,7 @@ function confirmDelete(): void {
             data-testid="crud-values"
           >
             <template #icon>
-              <Sheet class="size-4"/>
+              <Sheet class="size-4" />
             </template>
             <ValueGrid
               :key="`${modelValue.values.area}:${form.id.value}`"
@@ -728,7 +751,7 @@ function confirmDelete(): void {
               data-testid="crud-delete"
               @click="confirming = true"
             >
-              <Trash2 aria-hidden="true" class="size-4"/>
+              <Trash2 aria-hidden="true" class="size-4" />
               {{ t('crud.delete') }}
             </button>
             <button
@@ -738,7 +761,7 @@ function confirmDelete(): void {
               data-testid="crud-close"
               @click="closeForm()"
             >
-              <X aria-hidden="true" class="size-4"/>
+              <X aria-hidden="true" class="size-4" />
               {{ t('crud.close') }}
             </button>
             <button
@@ -751,7 +774,7 @@ function confirmDelete(): void {
               data-testid="crud-save"
               @click="form.save()"
             >
-              <Save aria-hidden="true" class="size-4"/>
+              <Save aria-hidden="true" class="size-4" />
               {{ form.mode.value === 'new' ? t('crud.create') : t('crud.save') }}
             </button>
           </div>

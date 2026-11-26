@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {useApi} from '../api/useApi'
-import {lookupChoices, lookupSelected, lookupUrl} from '../formModel/lookups'
-import type {FormLookup} from '../formModel/types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { useApi } from '../api/useApi'
+import { lookupChoices, lookupSelected, lookupUrl } from '../formModel/lookups'
+import type { FormLookup } from '../formModel/types'
 
 const props = defineProps<{
   id: string
@@ -26,6 +26,7 @@ const props = defineProps<{
   modelValue: unknown
   parentValue?: unknown
   disabled?: boolean
+  required?: boolean
   invalid?: boolean
   changed?: boolean
   label: string
@@ -33,7 +34,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'update:modelValue': [value: unknown] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const url = computed(() => lookupUrl(props.lookup, props.parentValue))
 
@@ -64,12 +65,13 @@ function change(event: Event): void {
     :class="invalid ? 'select-error' : changed ? 'select-info' : ''"
     :disabled="disabled || waiting || options.isError.value"
     :aria-label="label"
+    :aria-required="required || undefined"
     :value="current"
     :data-testid="`field-${id}`"
     @change="change"
   >
     <option value="" :disabled="!lookup.allowEmpty">
-      {{ options.isFetching.value ? t('crud.loadingChoices') : t('crud.choose') }}
+      {{ options.isLoading.value ? t('crud.loadingChoices') : t('crud.choose') }}
     </option>
     <option
       v-for="choice in choices"

@@ -100,7 +100,7 @@
     <value>ავტორიზაციის ცვლადი სავალდებულოა, როცა მითითებულია ავტორიზაციის ჰედერის სახელი.</value>
   </data>
     <data name="HttpEndpointCredentialInvalid" xml:space="preserve">
-    <value>ავტორიზაციის ცვლადი უნდა იყოს გარემოს ცვლადის სახელი, რომელიც იწყება JUBE_HOOK_-ით და მას მოსდევს დიდი ასოები, ციფრები ან ქვედა ტირეები.</value>
+    <value>რწმუნებათა ცვლადი უნდა იყოს გარემოს ცვლადის სახელი, რომელიც იწყება JUBE_HOOK_T-ით, რასაც მოსდევს ტენანტის ნომერი და ქვედა ტირე, შემდეგ კი დიდი ასოები, ციფრები ან ქვედა ტირეები.</value>
   </data>
     <data name="NotificationTypeIdInvalid" xml:space="preserve">
     <value>შეტყობინების არხი უნდა იყოს Email ან SMS.</value>
@@ -116,5 +116,8 @@
   </data>
     <data name="NotificationBodyMaxLength" xml:space="preserve">
     <value>ტექსტი არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
   </data>
 </root>

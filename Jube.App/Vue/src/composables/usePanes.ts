@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 export interface PaneState {
   left: boolean
@@ -26,15 +26,15 @@ export function readPanes(key: string): PaneState {
     const parsed: unknown = raw ? JSON.parse(raw) : null
 
     if (parsed && typeof parsed === 'object') {
-      const {left, right} = parsed as Record<string, unknown>
+      const { left, right } = parsed as Record<string, unknown>
 
-      return {left: left !== false, right: right !== false}
+      return { left: left !== false, right: right !== false }
     }
   } catch {
-    return {left: true, right: true}
+    return { left: true, right: true }
   }
 
-  return {left: true, right: true}
+  return { left: true, right: true }
 }
 
 export function usePanes(key: string) {
@@ -44,7 +44,7 @@ export function usePanes(key: string) {
 
   function save(): void {
     try {
-      localStorage.setItem(prefix + key, JSON.stringify({left: left.value, right: right.value}))
+      localStorage.setItem(prefix + key, JSON.stringify({ left: left.value, right: right.value }))
     } catch {
       return
     }
@@ -60,5 +60,5 @@ export function usePanes(key: string) {
     save()
   }
 
-  return {left, right, toggleLeft, toggleRight}
+  return { left, right, toggleLeft, toggleRight }
 }

@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {decode, encode} from '@msgpack/msgpack'
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {ApiError, resetAntiforgeryToken, setApiHandlers, useApi} from '../useApi'
+import { decode, encode } from '@msgpack/msgpack'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError, resetAntiforgeryToken, setApiHandlers, useApi } from '../useApi'
 import {
   decodeWire,
   encodeWire,
@@ -23,30 +23,30 @@ import {
   wireSchemaHeader,
   wireShapeHeader,
 } from '../wire'
-import type {WireSchema} from '../wire'
+import type { WireSchema } from '../wire'
 
 const schema: WireSchema = {
   hash: 'abc',
   types: {
     'Jube.Row': {
       fields: [
-        {index: 0, name: 'id', type: 'int'},
-        {index: 1, name: 'name', type: 'string'},
-        {index: 2, name: 'when', type: 'date'},
-        {index: 3, name: 'child', type: 'Jube.Child'},
-        {index: 4, name: 'children', type: 'Jube.Child[]'},
-        {index: 5, name: 'extras', type: 'any{}'},
-        {index: 6, name: 'score', type: 'double?'},
-        {index: 7, name: 'active', type: 'bool'},
-        {index: 8, name: 'interval', type: 'char'},
+        { index: 0, name: 'id', type: 'int' },
+        { index: 1, name: 'name', type: 'string' },
+        { index: 2, name: 'when', type: 'date' },
+        { index: 3, name: 'child', type: 'Jube.Child' },
+        { index: 4, name: 'children', type: 'Jube.Child[]' },
+        { index: 5, name: 'extras', type: 'any{}' },
+        { index: 6, name: 'score', type: 'double?' },
+        { index: 7, name: 'active', type: 'bool' },
+        { index: 8, name: 'interval', type: 'char' },
       ],
     },
-    'Jube.Child': {fields: [{index: 0, name: 'label', type: 'string'}]},
+    'Jube.Child': { fields: [{ index: 0, name: 'label', type: 'string' }] },
   },
   routes: [
-    {method: 'POST', template: 'api/Row', shape: 'Jube.Row'},
-    {method: 'PUT', template: 'api/Row/{id:int}', shape: 'Jube.Row'},
-    {method: 'POST', template: 'api/Row/Special', shape: 'Jube.Child'},
+    { method: 'POST', template: 'api/Row', shape: 'Jube.Row' },
+    { method: 'PUT', template: 'api/Row/{id:int}', shape: 'Jube.Row' },
+    { method: 'POST', template: 'api/Row/Special', shape: 'Jube.Child' },
   ],
 }
 
@@ -62,7 +62,7 @@ function packed(shape: string, value: unknown, status = 200): Response {
 }
 
 function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {status})
+  return new Response(JSON.stringify(body), { status })
 }
 
 describe('wire', () => {
@@ -87,7 +87,7 @@ describe('wire', () => {
       new Date('2026-11-05T10:20:30.000Z'),
       ['c'],
       [['d1'], ['d2']],
-      {k: 1},
+      { k: 1 },
       null,
       true,
       'h',
@@ -105,9 +105,9 @@ describe('wire', () => {
       id: 7,
       name: 'seven',
       when: '2026-11-05T10:20:30.000Z',
-      child: {label: 'c'},
-      children: [{label: 'd1'}, {label: 'd2'}],
-      extras: {k: 1},
+      child: { label: 'c' },
+      children: [{ label: 'd1' }, { label: 'd2' }],
+      extras: { k: 1 },
       score: null,
       active: true,
       interval: 'h',
@@ -119,7 +119,7 @@ describe('wire', () => {
       .mockResolvedValueOnce(json(200, schema))
       .mockResolvedValueOnce(packed('Jube.Child[]', [['a'], ['b'], []]))
 
-    expect(await useApi('/api/Rows')).toEqual([{label: 'a'}, {label: 'b'}, {label: null}])
+    expect(await useApi('/api/Rows')).toEqual([{ label: 'a' }, { label: 'b' }, { label: null }])
   })
 
   it('loads the schema once for a hash and reuses it', async () => {
@@ -132,14 +132,102 @@ describe('wire', () => {
     await useApi('/api/Two')
 
     expect(fetchMock).toHaveBeenCalledTimes(3)
-    expect(fetchMock.mock.calls[0]![0]).toBe('/api/WireSchema/Head')
+    expect(fetchMock.mock.calls[0]![0]).toBe('/api/WireSchema')
+  })
+
+  it('performs exactly one schema request however many authenticated calls are made', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(200, schema))
+      .mockImplementation(() => Promise.resolve(packed('Jube.Child', ['a'])))
+
+    await Promise.all([useApi('/api/One'), useApi('/api/Two'), useApi('/api/Three')])
+    await useApi('/api/Four')
+
+    const schemaCalls = fetchMock.mock.calls.filter(([url]) => url === '/api/WireSchema')
+
+    expect(schemaCalls).toHaveLength(1)
+    expect(fetchMock).toHaveBeenCalledTimes(5)
+  })
+
+  it('encodes a request body without any further schema request', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(200, { token: 'tok' }))
+      .mockResolvedValueOnce(json(200, schema))
+      .mockResolvedValueOnce(json(200, {}))
+
+    await useApi('/api/Row', { method: 'POST', body: { id: 1, name: 'x' } })
+
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      '/api/AntiforgeryToken',
+      '/api/WireSchema',
+      '/api/Row',
+    ])
+  })
+
+  it('fetches the schema again exactly once when a response names a hash other than the loaded one', async () => {
+    const next: WireSchema = {
+      hash: 'def',
+      types: { 'Jube.Child': { fields: [{ index: 0, name: 'title', type: 'string' }] } },
+      routes: [],
+    }
+
+    fetchMock
+      .mockResolvedValueOnce(json(200, schema))
+      .mockResolvedValueOnce(packed('Jube.Child', ['a']))
+      .mockResolvedValueOnce(
+        new Response(encode(['b']) as BodyInit, {
+          status: 200,
+          headers: {
+            'Content-Type': messagePackType,
+            [wireShapeHeader]: 'Jube.Child',
+            [wireSchemaHeader]: 'def',
+          },
+        }),
+      )
+      .mockResolvedValueOnce(json(200, next))
+
+    expect(await useApi('/api/One')).toEqual({ label: 'a' })
+    expect(await useApi('/api/Two')).toEqual({ title: 'b' })
+
+    const schemaCalls = fetchMock.mock.calls.filter(([url]) => url === '/api/WireSchema')
+
+    expect(schemaCalls).toHaveLength(2)
+  })
+
+  it('sends the schema request with the no-cache mode and a JSON accept header', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(200, schema))
+      .mockResolvedValueOnce(packed('Jube.Child', ['a']))
+
+    await useApi('/api/One')
+
+    const [url, init] = fetchMock.mock.calls[0]!
+
+    expect(url).toBe('/api/WireSchema')
+    expect(init?.cache).toBe('no-cache')
+    expect((init?.headers as Record<string, string>).Accept).toBe('application/json')
+  })
+
+  it('fails the call with the status of a failed schema request and asks again on the next call', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(500, {}))
+      .mockResolvedValueOnce(json(200, schema))
+      .mockResolvedValueOnce(packed('Jube.Child', ['a']))
+
+    const error = await useApi('/api/One').catch((e: unknown) => e)
+
+    expect(error).toBeInstanceOf(ApiError)
+    expect((error as ApiError).status).toBe(500)
+
+    expect(await useApi('/api/One')).toEqual({ label: 'a' })
+    expect(fetchMock.mock.calls.filter(([url]) => url === '/api/WireSchema')).toHaveLength(2)
   })
 
   it('encodes a request body positionally using the route the schema names', async () => {
     fetchMock
-      .mockResolvedValueOnce(json(200, {token: 'tok'}))
+      .mockResolvedValueOnce(json(200, { token: 'tok' }))
       .mockResolvedValueOnce(json(200, schema))
-      .mockResolvedValueOnce(json(200, {ok: true}))
+      .mockResolvedValueOnce(json(200, { ok: true }))
 
     await useApi('/api/Row', {
       method: 'POST',
@@ -147,9 +235,9 @@ describe('wire', () => {
         id: 3,
         name: 'n',
         when: '2026-01-02T03:04:05.000Z',
-        child: {label: 'x'},
-        children: [{label: 'y'}],
-        extras: {a: 1},
+        child: { label: 'x' },
+        children: [{ label: 'y' }],
+        extras: { a: 1 },
         score: 2.5,
         active: true,
         interval: 'd',
@@ -168,7 +256,7 @@ describe('wire', () => {
       new Date('2026-01-02T03:04:05.000Z'),
       ['x'],
       [['y']],
-      {a: 1},
+      { a: 1 },
       2.5,
       true,
       'd',
@@ -177,12 +265,12 @@ describe('wire', () => {
 
   it('matches templates with route parameters and prefers the more specific route', async () => {
     fetchMock
-      .mockResolvedValueOnce(json(200, {token: 'tok'}))
+      .mockResolvedValueOnce(json(200, { token: 'tok' }))
       .mockResolvedValueOnce(json(200, schema))
       .mockImplementation(() => Promise.resolve(json(200, {})))
 
-    await useApi('/api/Row/Special', {method: 'POST', body: {label: 'only'}})
-    await useApi('/api/Row/12?x=1', {method: 'PUT', body: {id: 12}})
+    await useApi('/api/Row/Special', { method: 'POST', body: { label: 'only' } })
+    await useApi('/api/Row/12?x=1', { method: 'PUT', body: { id: 12 } })
 
     expect(decode(fetchMock.mock.calls[2]![1]?.body as ArrayBuffer)).toEqual(['only'])
 
@@ -192,11 +280,11 @@ describe('wire', () => {
 
   it('gives omitted value types their C# default and keeps nullable ones null', async () => {
     fetchMock
-      .mockResolvedValueOnce(json(200, {token: 'tok'}))
+      .mockResolvedValueOnce(json(200, { token: 'tok' }))
       .mockResolvedValueOnce(json(200, schema))
       .mockResolvedValueOnce(json(200, {}))
 
-    await useApi('/api/Row', {method: 'POST', body: {name: 'only'}})
+    await useApi('/api/Row', { method: 'POST', body: { name: 'only' } })
 
     const sent = decode(fetchMock.mock.calls[2]![1]?.body as ArrayBuffer) as unknown[]
     expect(sent[0]).toBe(0)
@@ -208,51 +296,65 @@ describe('wire', () => {
     expect((sent[2] as Date).getUTCFullYear()).toBe(1)
   })
 
-  it('sends JSON for a body whose route is not in the schema', async () => {
+  it('sends an explicit null as null so the server refuses it, rather than as the default', async () => {
     fetchMock
-      .mockResolvedValueOnce(json(200, {token: 'tok'}))
+      .mockResolvedValueOnce(json(200, { token: 'tok' }))
       .mockResolvedValueOnce(json(200, schema))
       .mockResolvedValueOnce(json(200, {}))
 
-    await useApi('/api/NotListed', {method: 'POST', body: {a: 1}})
+    await useApi('/api/Row', { method: 'POST', body: { id: null, name: 'only', active: null } })
+
+    const sent = decode(fetchMock.mock.calls[2]![1]?.body as ArrayBuffer) as unknown[]
+    expect(sent[0]).toBeNull()
+    expect(sent[1]).toBe('only')
+    expect(sent[7]).toBeNull()
+  })
+
+  it('sends JSON for a body whose route is not in the schema', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(200, { token: 'tok' }))
+      .mockResolvedValueOnce(json(200, schema))
+      .mockResolvedValueOnce(json(200, {}))
+
+    await useApi('/api/NotListed', { method: 'POST', body: { a: 1 } })
 
     const [, init] = fetchMock.mock.calls[2]!
     expect((init?.headers as Record<string, string>)['Content-Type']).toBe('application/json')
     expect(init?.body).toBe('{"a":1}')
   })
 
-  it.each(['Json', 'Mixed'])(
-    'sends JSON request bodies when the server mode is %s',
-    async (mode) => {
-      fetchMock
-        .mockResolvedValueOnce(json(200, {token: 'tok'}))
-        .mockResolvedValueOnce(json(200, {...schema, mode}))
-        .mockResolvedValueOnce(json(200, {}))
+  it.each([
+    ['Json', 1],
+    ['Mixed', 2],
+  ])('sends JSON request bodies when the server mode is %s', async (_name, modeId) => {
+    fetchMock
+      .mockResolvedValueOnce(json(200, { token: 'tok' }))
+      .mockResolvedValueOnce(json(200, { ...schema, modeId }))
+      .mockResolvedValueOnce(json(200, {}))
 
-      await useApi('/api/Row', {method: 'POST', body: {id: 1, name: 'x'}})
+    await useApi('/api/Row', { method: 'POST', body: { id: 1, name: 'x' } })
 
-      const [, init] = fetchMock.mock.calls[2]!
-      expect((init?.headers as Record<string, string>)['Content-Type']).toBe('application/json')
-      expect(init?.body).toBe('{"id":1,"name":"x"}')
-    },
-  )
+    const [, init] = fetchMock.mock.calls[2]!
+    expect((init?.headers as Record<string, string>)['Content-Type']).toBe('application/json')
+    expect(init?.body).toBe('{"id":1,"name":"x"}')
+  })
 
   it('sends MessagePack request bodies when the server mode is MessagePack', async () => {
     fetchMock
-      .mockResolvedValueOnce(json(200, {token: 'tok'}))
-      .mockResolvedValueOnce(json(200, {...schema, mode: 'MessagePack'}))
+      .mockResolvedValueOnce(json(200, { token: 'tok' }))
+      .mockResolvedValueOnce(json(200, { ...schema, modeId: 3 }))
       .mockResolvedValueOnce(json(200, {}))
 
-    await useApi('/api/Row', {method: 'POST', body: {id: 1, name: 'x'}})
+    await useApi('/api/Row', { method: 'POST', body: { id: 1, name: 'x' } })
 
     const [, init] = fetchMock.mock.calls[2]!
     expect((init?.headers as Record<string, string>)['Content-Type']).toBe(messagePackType)
   })
 
   it('keeps anonymous calls on JSON in both directions without touching the schema', async () => {
-    fetchMock.mockResolvedValueOnce(json(200, {ok: true}))
+    fetchMock.mockResolvedValueOnce(json(200, { ok: true }))
 
-    await useApi('/api/Authentication/Methods', {method: 'POST', body: {a: 1}, anonymous: true})
+    await useApi('/api/Authentication/Methods', { method: 'POST', body: { a: 1 }, anonymous: true })
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
 
@@ -264,18 +366,18 @@ describe('wire', () => {
 
   it('still maps JSON validation errors to field errors after a MessagePack request', async () => {
     fetchMock
-      .mockResolvedValueOnce(json(200, {token: 'tok'}))
+      .mockResolvedValueOnce(json(200, { token: 'tok' }))
       .mockResolvedValueOnce(json(200, schema))
       .mockResolvedValueOnce(
-        json(400, {errors: [{propertyName: 'name', errorMessage: 'Required'}]}),
+        json(400, { errors: [{ propertyName: 'name', errorMessage: 'Required' }] }),
       )
 
-    const error = await useApi('/api/Row', {method: 'POST', body: {id: 1}}).catch(
+    const error = await useApi('/api/Row', { method: 'POST', body: { id: 1 } }).catch(
       (e: unknown) => e,
     )
 
     expect(error).toBeInstanceOf(ApiError)
-    expect((error as ApiError).fieldErrors).toEqual({name: ['Required']})
+    expect((error as ApiError).fieldErrors).toEqual({ name: ['Required'] })
   })
 })
 
@@ -287,8 +389,8 @@ describe('wire columnar rows', () => {
       types: {
         'Jube.Grid': {
           fields: [
-            {index: 0, name: 'columns', type: 'string[]'},
-            {index: 1, name: 'rows', type: 'any{}#'},
+            { index: 0, name: 'columns', type: 'string[]' },
+            { index: 1, name: 'rows', type: 'any{}#' },
           ],
         },
       },
@@ -319,10 +421,10 @@ describe('wire columnar rows', () => {
     ]
 
     expect(decodeWire(wireBytes(columnar), 'any{}#')).toEqual([
-      {id: 1, name: 'a', extra: null},
-      {id: 2, extra: null},
+      { id: 1, name: 'a', extra: null },
+      { id: 2, extra: null },
       null,
-      {id: 4, name: 'd', extra: true},
+      { id: 4, name: 'd', extra: true },
     ])
   })
 
@@ -333,7 +435,7 @@ describe('wire columnar rows', () => {
 
   it('does not let a column named __proto__ reach the prototype', () => {
     const rows = decodeWire(
-      wireBytes([1, ['__proto__', 'ok'], [[{polluted: true}], [1]], null, null]),
+      wireBytes([1, ['__proto__', 'ok'], [[{ polluted: true }], [1]], null, null]),
       'any{}#',
     ) as Record<string, unknown>[]
 
@@ -342,8 +444,18 @@ describe('wire columnar rows', () => {
     expect(Object.keys(rows[0]!)).toEqual(['__proto__', 'ok'])
   })
 
+  it('reads a map member whose key is __proto__ as an own property and leaves the prototype alone', () => {
+    const member = { ['__proto__']: { polluted: true }, ok: 1 }
+    const decoded = decodeWire(wireBytes(member), 'any{}') as Record<string, unknown>
+
+    expect(Object.getPrototypeOf(decoded)).toBe(Object.prototype)
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined()
+    expect(Object.keys(decoded)).toEqual(['__proto__', 'ok'])
+    expect(Object.getOwnPropertyDescriptor(decoded, '__proto__')?.value).toEqual({ polluted: true })
+  })
+
   it('round-trips rows through encode and decode, including ragged and null rows', () => {
-    const rows = [{id: 1, name: 'a'}, {id: 2}, null, {name: 'z', id: 4}]
+    const rows = [{ id: 1, name: 'a' }, { id: 2 }, null, { name: 'z', id: 4 }]
 
     const bytes = encodeWire('any{}#', rows)
 
@@ -351,7 +463,7 @@ describe('wire columnar rows', () => {
   })
 
   it('writes the sparse table as column and row pairs the server can read', () => {
-    const bytes = encodeWire('any{}#', [{a: 1}, {}])
+    const bytes = encodeWire('any{}#', [{ a: 1 }, {}])
     const parts = decode(bytes) as unknown[]
 
     expect(parts[0]).toBe(2)
@@ -377,14 +489,14 @@ describe('wire columnar rows', () => {
     expect(decodeWire(wireBytes(body), 'Jube.Grid')).toEqual({
       columns: ['x', 'y'],
       rows: [
-        {x: 1, y: 'a'},
-        {x: 2, y: 'b'},
+        { x: 1, y: 'a' },
+        { x: 2, y: 'b' },
       ],
     })
   })
 
   it('is much smaller than the same rows written as maps or as JSON', () => {
-    const rows = Array.from({length: 1000}, (_, i) => ({
+    const rows = Array.from({ length: 1000 }, (_, i) => ({
       transactionIdentifier: i,
       counterpartyName: 'ACME',
       amountInSettlementCurrency: i * 1.5,
@@ -404,7 +516,7 @@ describe('wire columnar rows', () => {
   it('writes and reads exactly the bytes the server formatter writes and reads', () => {
     const golden =
       '950493a26964a46e616d65a5657874726193940102c00494a161c0c0a17a94c0c0c0c3929201910192029200019102'
-    const rows = [{id: 1, name: 'a'}, {id: 2}, null, {name: 'z', id: 4, extra: true}]
+    const rows = [{ id: 1, name: 'a' }, { id: 2 }, null, { name: 'z', id: 4, extra: true }]
 
     expect(Buffer.from(new Uint8Array(encodeWire('any{}#', rows))).toString('hex')).toBe(golden)
 
@@ -412,10 +524,10 @@ describe('wire columnar rows', () => {
 
     expect(decodeWire(bytes, 'any{}#')).toEqual(
       [
-        {id: 1, name: 'a', extra: undefined},
-        {id: 2},
+        { id: 1, name: 'a', extra: undefined },
+        { id: 2 },
         null,
-        {id: 4, name: 'z', extra: true},
+        { id: 4, name: 'z', extra: true },
       ].map((row) => (row === null ? null : JSON.parse(JSON.stringify(row)))),
     )
   })

@@ -169,6 +169,7 @@ namespace Jube.Test.AskJooby
 
             calls.Should().Be(0);
             first!.ToString().Should().Contain("needs the user's approval");
+            first.ToString().Should().Contain("A typed yes is not an approval");
 
             ledger.Decide(ledger.Pending("7", "alice", 1).Single().Id, "7", "alice", 1, true);
 
@@ -196,11 +197,17 @@ namespace Jube.Test.AskJooby
         [Fact]
         public void TheApprovalDecisionIsNeverOfferedToAnAgentAsATool()
         {
-            var method = typeof(AskJoobyConversationService).GetMethod(nameof(AskJoobyConversationService
-                .DecideApprovalAsync));
+            foreach (var name in new[]
+                     {
+                         nameof(AskJoobyConversationService.DecideApprovalAsync),
+                         nameof(AskJoobyConversationService.ListApprovalsAsync)
+                     })
+            {
+                var method = typeof(AskJoobyConversationService).GetMethod(name);
 
-            method.Should().NotBeNull();
-            method!.GetCustomAttributes(typeof(ServiceOperationAttribute), true).Should().BeEmpty();
+                method.Should().NotBeNull();
+                method!.GetCustomAttributes(typeof(ServiceOperationAttribute), true).Should().BeEmpty();
+            }
 
             Jube.Service.Agent.ServiceToolCatalogue.ServiceToolCatalogue.All
                 .Select(descriptor => descriptor.Name)

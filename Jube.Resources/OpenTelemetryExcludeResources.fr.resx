@@ -54,4 +54,7 @@
     <data name="NameDuplicate" xml:space="preserve">
     <value>Une ligne active portant ce nom existe déjà (les noms sont comparés sans tenir compte de la casse).</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La description ne doit pas dépasser {0} caractères.</value>
+  </data>
 </root>

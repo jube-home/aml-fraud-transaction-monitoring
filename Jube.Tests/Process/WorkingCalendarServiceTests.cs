@@ -19,13 +19,17 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Poco;
 using Jube.Dto.Repository.WorkingCalendar;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Process.Calendar;
+using Jube.Service.Reactivity;
 using Jube.Service.Repository.WorkingCalendar;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace Jube.Test.Process
@@ -36,7 +40,7 @@ namespace Jube.Test.Process
     {
         public override async Task DisposeAsync()
         {
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 var calendars = await dbContext.WorkingCalendar.Where(w => tenantIds.Contains(w.TenantRegistryId))
                     .Select(s => s.Id).ToListAsync();
@@ -51,7 +55,7 @@ namespace Jube.Test.Process
 
         private async Task<(int Tenant, string Administrator, string Other)> TenantAsync()
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var tenant = await dbContext.InsertWithInt32IdentityAsync(new TenantRegistry
             {
@@ -73,9 +77,10 @@ namespace Jube.Test.Process
             return (tenant, administrator.User, other.User);
         }
 
-        private async Task<WorkingCalendarService> ServiceAsync(string user)
+        private Task<WorkingCalendarService> ServiceAsync(string user)
         {
-            return await WorkingCalendarService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp);
+            return WorkingCalendarService.CreateAsync(Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp,
+                localizers, new NullServiceChangeBus());
         }
 
         private static WorkingCalendarDto London()
@@ -125,7 +130,7 @@ namespace Jube.Test.Process
             (await (await ServiceAsync(administrator)).GetAsync()).Days.Select(d => d.Start + d.End)
                 .Should().Equal("08:3012:30", "13:3017:30", "08:3024:00");
 
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var calendar = await WorkingCalendarLoader.LoadAsync(dbContext, tenant);
 
@@ -217,7 +222,7 @@ namespace Jube.Test.Process
             {
                 var attempt = () => service.ReplaceAsync(request);
 
-                await attempt.Should().ThrowAsync<ValidationException>();
+                await attempt.Should().ThrowAsync<DtoValidationException>();
             }
 
             (await service.GetAsync()).IsDefault.Should().BeTrue("nothing was saved by any refused request");
@@ -250,7 +255,7 @@ namespace Jube.Test.Process
         [Fact]
         public async Task TheTenantsAlreadyOnTheServerWhenTheTablesWereCreatedWereSeededWithTheDefaultCalendarAsync()
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var seeded = await dbContext.WorkingCalendar.Where(w => w.CreatedUser == null).ToListAsync();
 
@@ -268,7 +273,7 @@ namespace Jube.Test.Process
         {
             var (tenant, _, _) = await TenantAsync();
 
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             (await WorkingCalendarLoader.LoadAsync(dbContext, tenant)).Zone.Should().Be(TimeZoneInfo.Utc);
 

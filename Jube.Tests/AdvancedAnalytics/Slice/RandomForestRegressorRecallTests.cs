@@ -26,6 +26,7 @@ using Jube.Engine.AdvancedAnalytics.Regression.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class RandomForestRegressorRecallTests
     {
         private static RandomForestRegressorOptions FastOptions(int seed = 1)

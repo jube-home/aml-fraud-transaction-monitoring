@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {useFormat} from '../../composables/useFormat'
-import {legKindText, legOutcomeClass, legOutcomeText} from './holdText'
-import type {HoldLeg} from './operationsApi'
+import { useI18n } from 'vue-i18n'
+import { useFormat } from '../../composables/useFormat'
+import { legKindText, legOutcomeClass, legOutcomeText } from './holdText'
+import type { HoldLeg } from './operationsApi'
 
 defineProps<{ legs: readonly HoldLeg[]; testid: string }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const format = useFormat()
 </script>
 
@@ -36,15 +36,15 @@ const format = useFormat()
       class="flex min-w-0 flex-wrap items-center gap-2"
     >
       <span class="badge badge-sm" :class="legOutcomeClass(leg.outcomeId)">{{
-          legOutcomeText(t, leg.outcomeId)
-        }}</span>
+        legOutcomeText(t, leg.outcomeId)
+      }}</span>
       <span class="font-medium">{{ legKindText(t, leg.kindId) }}</span>
       <span v-if="leg.destination" class="min-w-0 wrap-break-word font-mono text-base-content/70">{{
-          leg.destination
-        }}</span>
+        leg.destination
+      }}</span>
       <span v-if="leg.httpStatus" class="font-mono">{{
-          t('caseDetail.hold.leg.answer', {status: leg.httpStatus})
-        }}</span>
+        t('caseDetail.hold.leg.answer', { status: leg.httpStatus })
+      }}</span>
       <span class="ms-auto font-mono text-base-content/70">{{ format.dateTime(leg.date) }}</span>
       <span v-if="leg.detail" class="w-full wrap-break-word text-error">{{ leg.detail }}</span>
     </li>

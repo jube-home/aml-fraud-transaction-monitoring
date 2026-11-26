@@ -26,7 +26,7 @@ namespace Jube.Test.Svirfd
     public sealed class SvirfdDirectoryHostTests
     {
         [Fact]
-        public async Task LoadsTheFixtureSnapshotAndAnswersFromMemory()
+        public async Task LoadsTheFixtureSnapshotAndAnswersFromMemoryAsync()
         {
             await using var host = await SvirfdFixture.StartDirectoryHostAsync();
 
@@ -54,7 +54,7 @@ namespace Jube.Test.Svirfd
         }
 
         [Fact]
-        public async Task EveryExpectedAddressResolves()
+        public async Task EveryExpectedAddressResolvesAsync()
         {
             await using var host = await SvirfdFixture.StartDirectoryHostAsync();
 
@@ -78,7 +78,7 @@ namespace Jube.Test.Svirfd
         }
 
         [Fact]
-        public async Task DisabledSettingsNeverStartAClient()
+        public async Task DisabledSettingsNeverStartAClientAsync()
         {
             await using var host = new SvirfdHost(new SvirfdSettings { Enabled = false },
                 new System.Net.Http.HttpClient(), Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);

@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, onBeforeUnmount, onMounted, ref} from 'vue'
-import {useApi} from '../api/useApi'
-import {sessionExpiresAt} from './sessionExpiry'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useApi } from '../api/useApi'
+import { sessionExpiresAt } from './sessionExpiry'
 
 export const warningThresholdMs = 5 * 60_000
 const checkIntervalMs = 10_000
@@ -77,5 +77,5 @@ export function useSessionWarning() {
     }
   })
 
-  return {warning, extend, extending, tick: () => (now.value = Date.now())}
+  return { warning, extend, extending, tick: () => (now.value = Date.now()) }
 }

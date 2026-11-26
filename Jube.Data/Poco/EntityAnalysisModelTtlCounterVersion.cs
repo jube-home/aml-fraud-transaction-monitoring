@@ -53,5 +53,6 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(19)] public byte? EnableSum { get; set; }
         [Column] [Nullable] [Key(20)] public string ResolutionInterval { get; set; }
         [Column] [Nullable] [Key(21)] public string TtlCounterDataValue { get; set; }
+        [Column] [Nullable] [Key(22)] public string Description { get; set; }
     }
 }

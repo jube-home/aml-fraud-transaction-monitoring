@@ -25,16 +25,17 @@ namespace Jube.Data.Query.GetGraphBuildWindowQuery
         private const string Sql = """
             SELECT k."Id", k."EntityAnalysisModelInstanceEntryGuid"
             FROM "ArchiveKey" k
-            WHERE k."Id" > @watermark AND k."Deleted" = 0
+            WHERE k."Id" > @watermark AND k."Id" <= @horizon AND k."Deleted" = 0
             ORDER BY k."Id"
             LIMIT @size
             """;
 
-        public Task<List<GetGraphBuildWindowQueryDto>> ExecuteAsync(long watermark, int size,
+        public Task<List<GetGraphBuildWindowQueryDto>> ExecuteAsync(long watermark, long horizon, int size,
             CancellationToken token = default)
         {
             return dbContext.QueryToListAsync<GetGraphBuildWindowQueryDto>(Sql, token,
                 new DataParameter("watermark", watermark, DataType.Int64),
+                new DataParameter("horizon", horizon, DataType.Int64),
                 new DataParameter("size", size, DataType.Int32));
         }
     }

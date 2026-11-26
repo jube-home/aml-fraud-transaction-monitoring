@@ -37,6 +37,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.Context.Models
 
         public ConcurrentQueue<Notification> PendingNotifications { get; set; }
         public ConcurrentQueue<Webhook> PendingWebhooks { get; set; }
+        public ConcurrentQueue<ActivationProcess> PendingProcesses { get; set; }
 
         public ConcurrentDictionary<Guid, TaskCompletionSource<Callback>> Callbacks { get; } =
             new ConcurrentDictionary<Guid, TaskCompletionSource<Callback>>();

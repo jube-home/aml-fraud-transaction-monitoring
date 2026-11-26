@@ -42,7 +42,7 @@ Collection: Database.
 
 ### EntityAnalysisModelServiceTests
 
-`Jube.Test.Service.EntityAnalysisModel.EntityAnalysisModelServiceTests` — 65 tests. Category: Service. Collection:
+`Jube.Test.Service.EntityAnalysisModel.EntityAnalysisModelServiceTests` — 66 tests. Category: Service. Collection:
 Database.
 
 | Test                                                                                           | Kind   | Verifies                                                                                                 |
@@ -94,6 +94,7 @@ Database.
 | `RetractOfRejectedDeleteUndeletesAsync`                                                        | Fact   | Retract of rejected delete undeletes.                                                                    |
 | `ActiveAndLockedRoundTripBoolToByteAndBackAsync`                                               | Fact   | Active and locked round trip bool to byte and back.                                                      |
 | `FieldsWithNoBackingPocoColumnAreAlwaysDefaultOnReadAsync`                                     | Fact   | Fields with no backing poco column are always default on read.                                           |
+| `PayloadFormatIsPersistedAndAnOmittedValueReadsBackAsJsonAsync`                                | Theory | Payload format is persisted and an omitted value reads back as JSON.                                     |
 | `GetByIdForMissingIdReturnsNullNotExceptionAsync`                                              | Fact   | Get by id for missing id returns null not exception.                                                     |
 | `PreCancelledTokenOnReadThrowsOperationCanceledAsync`                                          | Fact   | Pre cancelled token on read throws operation canceled.                                                   |
 | `PermissionDeniedLogsWarnNotErrorAndGatesHoldAsync`                                            | Fact   | Permission denied logs warn not error and gates hold.                                                    |
@@ -273,7 +274,7 @@ Category: Service. Collection: Database.
 
 ### EntityAnalysisModelActivationRuleServiceTests
 
-`Jube.Test.Service.EntityAnalysisModelActivationRule.EntityAnalysisModelActivationRuleServiceTests` — 75 tests.
+`Jube.Test.Service.EntityAnalysisModelActivationRule.EntityAnalysisModelActivationRuleServiceTests` — 80 tests.
 Category: Service. Collection: Database.
 
 | Test                                                                                  | Kind    | Verifies                                                                                                                                      |
@@ -311,6 +312,11 @@ Category: Service. Collection: Database.
 | `CoderModeDoesNotRequireBuilderRuleScriptOrJsonAsync`                                 | Fact    | Coder mode does not require builder rule script or json.                                                                                      |
 | `CaseWorkflowFieldsRequiredWhenEnableCaseWorkflowTrueAsync`                           | Fact    | Case workflow fields required when enable case workflow true.                                                                                 |
 | `CaseWorkflowFieldsNotRequiredWhenEnableCaseWorkflowFalseAsync`                       | Fact    | Case workflow fields not required when enable case workflow false.                                                                            |
+| `ProcessKeyRequiredWhenEnableProcessTrueAndNotRequiredWhenFalseAsync` | Fact | A process key is required when Enable Process is on and not required when it is off. |
+| `ProcessKeyLongerThanSixtyFourCharactersIsRejectedAsync` | Fact | A process key longer than sixty four characters is rejected. |
+| `ProcessKeyThatIsNotAnApprovedProcessInTheTenantIsRejectedAsync` | Fact | A process key that is not an approved process in the tenant, whether unknown or still a draft, is rejected. |
+| `ProcessSettingsRoundTripAndAreCopiedToTheVersionRowOnUpdateAsync` | Fact | The process settings round trip with the key trimmed, and the previous settings are copied to the version row on update. |
+| `TheProcessLookupListsOnlyApprovedProcessesOfTheTenantAsync` | Fact | The process lookup lists only approved processes of the tenant. |
 | `BypassFieldsValidatedOnlyWhenCaseWorkflowAndBypassEnabledAsync`                      | Fact    | Bypass fields validated only when case workflow and bypass enabled.                                                                           |
 | `ResponseElevationFieldsRequiredWhenEnabledAndSentToActivationWatcherAsync`           | Fact    | Response elevation fields required when enabled and sent to activation watcher.                                                               |
 | `ResponseElevationColorsMustBeHexAsync`                                               | Fact    | Response elevation colors must be hex.                                                                                                        |
@@ -565,6 +571,17 @@ Service. Collection: Database.
 
 ## Entity analysis model gateway rule
 
+### EntityAnalysisModelGatewayRuleDescriptionTests
+
+`Jube.Test.Service.EntityAnalysisModelGatewayRule.EntityAnalysisModelGatewayRuleDescriptionTests` — 4 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `InsertPersistsTheDescriptionAndGetByIdAndListReturnItAsync` | Fact | Insert persists the description and get by id and list return it. |
+| `UpdateChangesTheDescriptionAndTheVersionRowCarriesTheSupersededOneAsync` | Fact | Update changes the description and the version row carries the superseded one. |
+| `ADescriptionOfFiveHundredCharactersIsAcceptedAndFiveHundredAndOneIsRefusedAsync` | Fact | A description of five hundred characters is accepted and five hundred and one is refused with the localised validation error. |
+| `AnEmptyOrNullDescriptionIsAcceptedAsync` | Theory | An empty or null description is accepted. |
+
 ### EntityAnalysisModelGatewayRuleServiceTests
 
 `Jube.Test.Service.EntityAnalysisModelGatewayRule.EntityAnalysisModelGatewayRuleServiceTests` — 61 tests. Category:
@@ -614,7 +631,6 @@ Service. Collection: Database.
 | `ResubmitWithANoteStampsResubmittedNoteWithoutClobberingTheRejectionNoteAsync`        | Fact   | Resubmit with a note stamps resubmitted note without clobbering the rejection note.            |
 | `RetractWithANoteStampsRetractedNoteWithoutClobberingTheRejectionNoteAsync`           | Fact   | Retract with a note stamps retracted note without clobbering the rejection note.               |
 | `ActiveAndLockedRoundTripBoolToByteAndBackAsync`                                      | Fact   | Active and locked round trip bool to byte and back.                                            |
-| `ResponsePayloadIsNeverPersistedAsync`                                                | Fact   | Response payload is never persisted.                                                           |
 | `UpdateOverwritesCounterFieldsWithSuppliedValuesAsync`                                | Fact   | Update overwrites counter fields with supplied values.                                         |
 | `ResetCounterZeroesActivationAndEvaluationCountersAsync`                              | Fact   | Reset counter zeroes activation and evaluation counters.                                       |
 | `ResetCounterOfMissingRowThrowsNotFoundAsync`                                         | Fact   | Reset counter of missing row throws not found.                                                 |
@@ -809,7 +825,7 @@ Service. Collection: Database.
 
 ### EntityAnalysisModelListServiceTests
 
-`Jube.Test.Service.EntityAnalysisModelList.EntityAnalysisModelListServiceTests` — 45 tests. Category: Service.
+`Jube.Test.Service.EntityAnalysisModelList.EntityAnalysisModelListServiceTests` — 48 tests. Category: Service.
 Collection: Database.
 
 | Test                                                                                  | Kind   | Verifies                                                                                       |
@@ -861,6 +877,10 @@ Collection: Database.
 | `ListAsyncClampsTakeAndPaginatesDeterministicallyAsync`                               | Fact   | List async clamps take and paginates deterministically.                                        |
 
 ## Entity analysis model list value
+| `DescriptionRoundTripsThroughInsertUpdateAndTheVersionRowAsync` | Fact | Description round trips through insert update and the version row. |
+| `ADescriptionOfFiveHundredAndOneCharactersIsRefusedWithTheLocalisedErrorAsync` | Fact | A description of five hundred and one characters is refused with the localised error. |
+| `AnEmptyOrNullDescriptionIsAcceptedAsync` | Theory | An empty or null description is accepted. |
+
 
 ### EntityAnalysisModelListValueServiceTests
 
@@ -1488,11 +1508,11 @@ Database.
 
 ### InvokeEndpointTests
 
-`Jube.Test.Service.Invoke.InvokeEndpointTests` — 61 tests. Collection: Database.
+`Jube.Test.Service.Invoke.InvokeEndpointTests` — 61 tests. Category: Service. Collection: Database.
 
 | Test                                                                                   | Kind   | Verifies                                                                                     |
 |----------------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------|
-| `Sanction_ByAUserWithoutTheViewSanctionPermission_Returns403Async`                     | Fact   | A signed-in user without permission 29 is refused 403 by the sanction search.                |
+| `SanctionByAUserWithoutTheViewSanctionPermissionReturns403Async`                       | Fact   | A signed-in user without permission 29 is refused 403 by the sanction search.                |
 | `Invoke_WithTheDocumentationPayload_Returns200JsonFromTheRealEngineAsync`              | Fact   | Invoke with the documentation payload returns200 json from the real engine.                  |
 | `Invoke_OverridesInThePayload_AreReadByTheModelAsync`                                  | Fact   | Invoke overrides in the payload are read by the model.                                       |
 | `Invoke_DoesNotRequireAJsonContentTypeAsync`                                           | Theory | Invoke does not require a json content type.                                                 |
@@ -1556,6 +1576,77 @@ Database.
 
 ## Rule execution
 
+### InvokeXmlPayloadTests
+
+`Jube.Test.Service.Invoke.InvokeXmlPayloadTests` — 32 tests. Category: Service. Collection: Database.
+
+| Test                                                                                   | Kind   | Verifies                                                                                        |
+|----------------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------|
+| `AnXmlModelAnswers200WithAnXmlContentTypeAndAnXmlDeclarationAsync`                     | Fact   | An xml model answers 200 with an xml content type and an xml declaration.                       |
+| `TheXmlResponseCarriesTheSameEntryReferenceDateAndPayloadValuesAsTheJsonResponseAsync` | Fact   | The xml response carries the same entry reference date and payload values as the json response. |
+| `EveryPayloadFieldOfTheJsonResponseIsPresentInTheXmlResponseWithTheSameTextAsync`      | Fact   | Every payload field of the json response is present in the xml response with the same text.     |
+| `TheXmlResponseHasTheSameTopLevelSectionsAsTheJsonResponseAsync`                       | Fact   | The xml response has the same top level sections as the json response.                          |
+| `TheSameRulesActivateForTheSameTransactionInXmlAsInJsonAsync`                          | Fact   | The same rules activate for the same transaction in xml as in json.                             |
+| `TheEntryIdentifierAndReferenceDateAreReadFromTheXmlPathsAsync`                        | Fact   | The entry identifier and reference date are read from the xml paths.                            |
+| `TheRequestContentTypeIsIgnoredAndTheModelDecidesTheFormatAsync`                       | Theory | The request content type is ignored and the model decides the format.                           |
+| `AJsonModelIgnoresAnXmlContentTypeAndStillAnswersJsonAsync`                            | Theory | A json model ignores an xml content type and still answers json.                                |
+| `TheJsonModelIsUnaffectedByTheXmlModelBeingPresentAsync`                               | Fact   | The json model is unaffected by the xml model being present.                                    |
+| `MalformedXmlAnswers400WithAnXmlBodyAndNoParserDetailAsync`                            | Theory | Malformed xml answers 400 with an xml body and no parser detail.                                |
+| `AJsonBodySentToAnXmlModelAnswers400AsMalformedXmlAsync`                               | Fact   | A json body sent to an xml model answers 400 as malformed xml.                                  |
+| `AnXmlBodySentToAJsonModelAnswers400AsMalformedJsonInJsonAsync`                        | Fact   | An xml body sent to a json model answers 400 as malformed json in json.                         |
+| `ADoctypeIsRefusedWith400AndTheEntityIsNeverExpandedAsync`                             | Fact   | A doctype is refused with 400 and the entity is never expanded.                                 |
+| `AnExternalEntityPointingAtALocalFileIsRefusedAndNothingOfTheFileIsReturnedAsync`      | Fact   | An external entity pointing at a local file is refused and nothing of the file is returned.     |
+| `ABillionLaughsDocumentIsRefusedQuicklyAsync`                                          | Fact   | A billion laughs document is refused quickly.                                                   |
+| `AnEmptyBodyIsAnErrorInTheFormatOfTheModelAsync`                                       | Fact   | An empty body is an error in the format of the model.                                           |
+| `ABodyOverTheMaximumIsAnErrorInTheFormatOfTheModelAsync`                               | Fact   | A body over the maximum is an error in the format of the model.                                 |
+| `AnEmptyOrOversizeBodyForAJsonModelStaysAJsonErrorAsync`                               | Fact   | An empty or oversize body for a json model stays a json error.                                  |
+| `AnEmptyBodyForAnUnknownModelStaysAJsonErrorBecauseNoFormatIsKnownAsync`               | Fact   | An empty body for an unknown model stays a json error because no format is known.               |
+| `AUserNotGrantedTheXmlModelCannotLearnItsFormatFromAnErrorAsync`                       | Fact   | A user not granted the xml model cannot learn its format from an error.                         |
+| `AnUnknownGuidAnswers404WhateverTheBodyAsync`                                          | Fact   | An unknown guid answers 404 whatever the body.                                                  |
+| `AFieldAbsentFromTheXmlRequestTakesTheSameDefaultAsInTheJsonRequestAsync`              | Fact   | A field absent from the xml request takes the same default as in the json request.              |
+| `AnEmptyElementIsTreatedExactlyAsAnEmptyJsonStringIsAsync`                             | Fact   | An empty element is treated exactly as an empty json string is.                                 |
+| `UnicodeAndMarkupCharactersSurviveTheRoundTripAsync`                                   | Fact   | Unicode and markup characters survive the round trip.                                           |
+| `AUtf16EncodedRequestIsDecodedAndAnsweredInUtf8Async`                                  | Fact   | A utf 16 encoded request is decoded and answered in utf 8.                                      |
+| `ANamespacedRequestIsReadThroughALocalNamePathAsync`                                   | Fact   | A namespaced request is read through a local name path.                                         |
+| `AsynchronousInvocationAnswersAnXmlTokenAndTheCallbackDeliversXmlAsync`                | Fact   | Asynchronous invocation answers an xml token and the callback delivers xml.                     |
+| `MalformedXmlOnTheAsyncRouteAnswers400AndQueuesNothingAsync`                           | Fact   | Malformed xml on the async route answers 400 and queues nothing.                                |
+| `TheArchiveKeepsTheTransactionAsJsonWhateverTheWireFormatAsync`                        | Fact   | The archive keeps the transaction as json whatever the wire format.                             |
+| `SwitchingAnXmlModelBackToJsonAndSynchronisingMakesItAnswerJsonAgainAsync`             | Fact   | Switching an xml model back to json and synchronising makes it answer json again.               |
+| `ManyConcurrentXmlInvocationsAllSucceedWithTheirOwnEntryIdentifiersAsync`              | Fact   | Many concurrent xml invocations all succeed with their own entry identifiers.                   |
+| `TheXmlResponseIsWellFormedForEveryPayloadFieldNameTheModelCanProduceAsync`            | Fact   | The xml response is well formed for every payload field name the model can produce.             |
+
+### InlineScriptEventsDemonstrationSeedTests
+
+`Jube.Test.Service.Invoke.InlineScriptEventsDemonstrationSeedTests` — 9 tests. Category: Service. Collection: Database.
+
+| Test                                                                          | Kind   | Verifies                                                                              |
+|-------------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------|
+| `TheSeedRegistersEveryExampleOnTheDemonstrationModelApprovedAsync`            | Fact   | The seed registers every example on the demonstration model approved.                 |
+| `TheSeedCreatesTheItemsTheExamplesHookApprovedAsync`                          | Theory | The seed creates the items the examples hook approved.                                |
+| `TheSeedGivesTheModelAnApprovalACaseWorkflowAndTheAdministratorRoleAsync`     | Fact   | The seed gives the model an approval acase workflow and the administrator role.       |
+| `TheSeedAppliedAgainAddsNothingAsync`                                         | Fact   | The seed applied again adds nothing.                                                  |
+| `ALargePaymentIsDeclinedByTheNamedRuleAndRaisesACaseOnTheScriptPropertyAsync` | Fact   | ALarge payment is declined by the named rule and raises acase on the script property. |
+| `AStaffAccountIsNotDeclinedAndRaisesNoCaseAsync`                              | Fact   | AStaff account is not declined and raises no case.                                    |
+| `ASmallPaymentIsScoredLocallyAndIsNotHeldAsync`                               | Fact   | ASmall payment is scored locally and is not held.                                     |
+| `AnInternalTransferIsNotScoredAsync`                                          | Fact   | An internal transfer is not scored.                                                   |
+| `ARequestInAnEnvelopeIsUnwrappedBeforeItIsParsedAsync`                        | Fact   | ARequest in an envelope is unwrapped before it is parsed.                             |
+
+### InvokeResponseScriptTests
+
+`Jube.Test.Service.Invoke.InvokeResponseScriptTests` — 9 tests. Category: Service. Collection: Database.
+
+| Test                                                                              | Kind   | Verifies                                                                                 |
+|-----------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------|
+| `AResponseScriptReplacesTheJsonResponseWithTheVendorShapeAndContentTypeAsync`     | Fact   | A response script replaces the json response with the vendor shape and content type.     |
+| `AResponseScriptReplacesTheXmlResponseWithTheVendorXmlAsync`                      | Fact   | A response script replaces the xml response with the vendor xml.                         |
+| `AScriptThatCannotProduceAUsableResponseLeavesThePlatformJsonResponseAsync`       | Theory | A script that cannot produce a usable response leaves the platform json response.        |
+| `AScriptThatCannotProduceAUsableResponseLeavesThePlatformXmlResponseAsync`        | Theory | A script that cannot produce a usable response leaves the platform xml response.         |
+| `TheAsynchronousTokenIsThePlatformTokenAndTheCallbackCarriesTheScriptedBodyAsync` | Fact   | The asynchronous token is the platform token and the callback carries the scripted body. |
+| `TheXmlCallbackCarriesTheScriptedXmlAndItsContentTypeAsync`                       | Fact   | The xml callback carries the scripted xml and its content type.                          |
+| `ErrorsAreNeverPassedThroughTheResponseScriptAsync`                               | Fact   | Errors are never passed through the response script.                                     |
+| `TheArchiveKeepsThePlatformJsonWhateverTheScriptSentAsync`                        | Fact   | The archive keeps the platform json whatever the script sent.                            |
+| `ManyConcurrentInvocationsEachGetTheirOwnScriptedResponseAsync`                   | Fact   | Many concurrent invocations each get their own scripted response.                        |
+
 ### RuleExecutionServiceTests
 
 `Jube.Test.Service.RuleExecution.RuleExecutionServiceTests` — 8 tests. Category: Service. Collection: Database.
@@ -1588,7 +1679,7 @@ Database.
 
 ### VersionHistoryProjectionTests
 
-`Jube.Test.Service.VersionHistory.VersionHistoryProjectionTests` — 11 tests. Category: Unit.
+`Jube.Test.Service.VersionHistory.VersionHistoryProjectionTests` — 12 tests. Category: Unit.
 
 | Test                                                                     | Kind | Verifies                                                                            |
 |--------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------|
@@ -1603,6 +1694,17 @@ Database.
 | `ProjectingAnUnspecifiedCreatedDateStampsItAsUtc`                        | Fact | Projecting an unspecified created date stamps it as utc.                            |
 | `ChangesOutsideTheExposedFieldsAreDropped`                               | Fact | Changes outside the exposed fields are dropped.                                     |
 | `ChangeValuesAreShownUpToTwoHundredCharactersThenEllipsed`               | Fact | Change values are shown up to two hundred characters then ellipsed.                 |
+| `TheVersionsAreCappedAtTheNewestTwoHundredAndCarryOnlyTheFieldsGiven` | Fact | The versions are capped at the newest two hundred and carry only the fields given. |
+
+### VersionHistoryToolTests
+
+`Jube.Test.Service.VersionHistory.VersionHistoryToolTests` — 3 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|---|---|---|
+| `TheTenantVersionsComeBackNewestFirstAsNamedFieldsAndAreForTheLandlordOnlyAsync` | Fact | The tenant versions come back newest first as named fields and are for the landlord only. |
+| `TheVersionsOfAUserNeverCarryThePasswordAndAnotherTenantsUserIsEmptyAsync` | Fact | The versions of a user never carry the password and another tenants user is empty. |
+| `AUserWithoutThePermissionIsRefusedTheVersionsAsync` | Fact | A user without the permission is refused the versions. |
 
 ### VersionTextTests
 

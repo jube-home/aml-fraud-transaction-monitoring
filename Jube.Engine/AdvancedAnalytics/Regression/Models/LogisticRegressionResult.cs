@@ -161,37 +161,37 @@ namespace Jube.Engine.AdvancedAnalytics.Regression.Models
         [JsonIgnore]
         [System.Text.Json.Serialization.JsonIgnore]
         [Key(15)]
-        public int[] TrainRows { get; init; } = null!;
+        public int[] TrainRows { get; set; } = null!;
 
         [JsonIgnore]
         [System.Text.Json.Serialization.JsonIgnore]
         [Key(16)]
-        public int[] ValidationRows { get; init; } = null!;
+        public int[] ValidationRows { get; set; } = null!;
 
         [JsonIgnore]
         [System.Text.Json.Serialization.JsonIgnore]
         [Key(17)]
-        public int[] TestRows { get; init; } = null!;
+        public int[] TestRows { get; set; } = null!;
 
         [JsonIgnore]
         [System.Text.Json.Serialization.JsonIgnore]
         [Key(18)]
-        public LogisticPredictions TrainPredictions { get; init; } = null!;
+        public LogisticPredictions TrainPredictions { get; set; } = null!;
 
         [JsonIgnore]
         [System.Text.Json.Serialization.JsonIgnore]
         [Key(19)]
-        public LogisticPredictions ValidationPredictions { get; init; } = null!;
+        public LogisticPredictions ValidationPredictions { get; set; } = null!;
 
         [JsonIgnore]
         [System.Text.Json.Serialization.JsonIgnore]
         [Key(20)]
-        public LogisticPredictions TestPredictions { get; init; } = null!;
+        public LogisticPredictions TestPredictions { get; set; } = null!;
 
         [JsonIgnore]
         [System.Text.Json.Serialization.JsonIgnore]
         [Key(21)]
-        public double[] Weights { get; init; } = null!;
+        public double[] Weights { get; set; } = null!;
 
         [JsonIgnore]
         [System.Text.Json.Serialization.JsonIgnore]

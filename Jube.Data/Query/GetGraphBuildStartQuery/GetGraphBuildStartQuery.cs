@@ -26,10 +26,10 @@ namespace Jube.Data.Query.GetGraphBuildStartQuery
         private const string Sql = """
             SELECT MIN(k."Id") AS "FirstArchiveKeyId"
             FROM "ArchiveKey" k
-            WHERE k."Deleted" = 0 AND k."EntityAnalysisModelInstanceEntryGuid" IN (
-                SELECT a."EntityAnalysisModelInstanceEntryGuid" FROM "Archive" a
-                WHERE a."CreatedDate" >= @since
-                ORDER BY a."CreatedDate" LIMIT 1000)
+            WHERE k."Deleted" = 0 AND EXISTS (
+                SELECT 1 FROM "Archive" a
+                WHERE a."EntityAnalysisModelInstanceEntryGuid" = k."EntityAnalysisModelInstanceEntryGuid"
+                AND a."CreatedDate" >= @since)
             """;
 
         public async Task<long> ExecuteAsync(DateTime since, CancellationToken token = default)

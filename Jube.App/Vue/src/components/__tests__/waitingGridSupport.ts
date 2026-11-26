@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {TabulatorFull} from 'tabulator-tables'
-import type {WaitingItem} from '../waitingGrid'
+import { TabulatorFull } from 'tabulator-tables'
+import type { WaitingItem } from '../waitingGrid'
 
 export function gridTable(): TabulatorFull {
   return (TabulatorFull.findTable('.tabulator') as TabulatorFull[])[0]!
@@ -37,7 +37,9 @@ export function gridOrder(): string[] {
 }
 
 export function cellOf(rowId: string, field: string): HTMLElement {
-  const row = gridTable().getRows().find((candidate) => (candidate.getData() as WaitingItem).rowId === rowId)!
+  const row = gridTable()
+    .getRows()
+    .find((candidate) => (candidate.getData() as WaitingItem).rowId === rowId)!
 
   return row.getCell(field).getElement()
 }

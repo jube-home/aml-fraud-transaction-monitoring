@@ -18,6 +18,7 @@ using Xunit;
 
 namespace Jube.Test.Analytics
 {
+    [Trait("Category", "Unit")]
     public class RegressionAndThresholdTests
     {
         private static readonly double[] actual = [3, -0.5, 2, 7, 0, 4];

@@ -86,7 +86,7 @@ namespace Jube.Test.Repository
             await repository.EnterAsync(caseId, workflow, two, CaseTransitionEnterReason.StatusChanged, "alice",
                 start.AddSeconds(90));
 
-            var stays = await repository.ListForCaseAsync(caseId);
+            var stays = await repository.GetByCaseIdOrderByEnteredDateAsync(caseId);
             stays.Should().HaveCount(2);
             stays[0].DurationSeconds.Should().Be(90);
             stays[0].ExitReasonId.Should().Be((byte)CaseTransitionExitReason.StatusChanged);
@@ -110,7 +110,7 @@ namespace Jube.Test.Repository
             await repository.EnterAsync(caseId, workflow, status, CaseTransitionEnterReason.StatusChanged, "alice",
                 start.AddMinutes(5));
 
-            (await repository.ListForCaseAsync(caseId)).Should().ContainSingle();
+            (await repository.GetByCaseIdOrderByEnteredDateAsync(caseId)).Should().ContainSingle();
         }
 
         [Fact]
@@ -123,13 +123,13 @@ namespace Jube.Test.Repository
             var repository = new CaseStatusTransitionRepository(dbContext);
 
             await repository.CloseAsync(caseId, start, "x");
-            (await repository.ListForCaseAsync(caseId)).Should().BeEmpty();
+            (await repository.GetByCaseIdOrderByEnteredDateAsync(caseId)).Should().BeEmpty();
 
             await repository.EnterAsync(caseId, workflow, status, CaseTransitionEnterReason.Created, null, start);
             await repository.CloseAsync(caseId, start.AddHours(2), "bob");
             await repository.CloseAsync(caseId, start.AddHours(3), "bob");
 
-            var stay = (await repository.ListForCaseAsync(caseId)).Single();
+            var stay = (await repository.GetByCaseIdOrderByEnteredDateAsync(caseId)).Single();
             stay.ExitReasonId.Should().Be((byte)CaseTransitionExitReason.Closed);
             stay.DurationSeconds.Should().Be(7200);
             stay.ExitedUser.Should().Be("bob");
@@ -214,7 +214,7 @@ namespace Jube.Test.Repository
 
             await dbContext.ExecuteAsync(CreateCaseStatusTransitionTable.BackfillSql($"c.\"Id\" = {caseId}"));
 
-            var stays = await new CaseStatusTransitionRepository(dbContext).ListForCaseAsync(caseId);
+            var stays = await new CaseStatusTransitionRepository(dbContext).GetByCaseIdOrderByEnteredDateAsync(caseId);
 
             stays.Select(s => s.CaseWorkflowStatusGuid).Should().Equal(a, b, c);
             stays.Select(s => s.DurationSeconds).Should().Equal(3600, 7200, 7200);
@@ -238,7 +238,7 @@ namespace Jube.Test.Repository
 
             await dbContext.ExecuteAsync(CreateCaseStatusTransitionTable.BackfillSql($"c.\"Id\" = {caseId}"));
 
-            var stay = (await new CaseStatusTransitionRepository(dbContext).ListForCaseAsync(caseId)).Single();
+            var stay = (await new CaseStatusTransitionRepository(dbContext).GetByCaseIdOrderByEnteredDateAsync(caseId)).Single();
             stay.CaseWorkflowStatusGuid.Should().Be(status);
             stay.EnteredDate.Should().Be(start);
             stay.ExitedDate.Should().BeNull();

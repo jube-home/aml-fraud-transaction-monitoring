@@ -24,70 +24,28 @@ namespace Jube.Data.Repository
     using Models;
     using Poco;
 
-    public class GraphNodeRepository(DbContext dbContext)
+    public class GraphNodeRepository(DbContext dbContext, int tenantRegistryId)
     {
-        private const string UpsertSql = """
-            WITH incoming AS (
-                SELECT k."Key", k."Value", k."FirstSeen", k."LastSeen"
-                FROM unnest(@keys::text[], @values::text[], @firsts::timestamp[], @lasts::timestamp[])
-                    AS k("Key", "Value", "FirstSeen", "LastSeen")
-            ), upserted AS (
-                INSERT INTO "GraphNode" ("TenantRegistryId", "Key", "Value", "FirstSeen", "LastSeen")
-                SELECT @tenant, i."Key", i."Value", i."FirstSeen", i."LastSeen" FROM incoming i
-                ON CONFLICT ("TenantRegistryId", "Key", "Value") DO UPDATE SET
-                    "FirstSeen" = LEAST("GraphNode"."FirstSeen", EXCLUDED."FirstSeen"),
-                    "LastSeen" = GREATEST("GraphNode"."LastSeen", EXCLUDED."LastSeen")
-                RETURNING "Id", "Key", "Value"
-            )
-            SELECT "Id", "Key", "Value" FROM upserted
-            """;
-
-        public async Task<Dictionary<(string Key, string Value), long>> UpsertManyAsync(int tenantRegistryId,
-            IReadOnlyList<GraphNodeTouch> touches, CancellationToken token = default)
-        {
-            var result = new Dictionary<(string Key, string Value), long>();
-
-            if (touches.Count == 0)
-            {
-                return result;
-            }
-
-            var rows = await dbContext.QueryToListAsync<GraphNodeKeyRow>(UpsertSql, token,
-                    new DataParameter("tenant", tenantRegistryId, DataType.Int32),
-                    new DataParameter("keys", touches.Select(t => t.Key).ToArray()),
-                    new DataParameter("values", touches.Select(t => t.Value).ToArray()),
-                    new DataParameter("firsts", touches.Select(t => t.FirstSeen).ToArray()),
-                    new DataParameter("lasts", touches.Select(t => t.LastSeen).ToArray()))
-                .ConfigureAwait(false);
-
-            foreach (var row in rows)
-            {
-                result[(row.Key, row.Value)] = row.Id;
-            }
-
-            return result;
-        }
-
-        public Task<GraphNode> GetAsync(int tenantRegistryId, string key, string value, CancellationToken token = default)
+        public Task<GraphNode> GetByKeyValueAsync(string key, string value, CancellationToken token = default)
         {
             return dbContext.GraphNode.FirstOrDefaultAsync(n => n.TenantRegistryId == tenantRegistryId
                                                                 && n.Key == key && n.Value == value, token);
         }
 
-        public Task<GraphNode> GetByIdAsync(int tenantRegistryId, long id, CancellationToken token = default)
+        public Task<GraphNode> GetByIdAsync(long id, CancellationToken token = default)
         {
             return dbContext.GraphNode.FirstOrDefaultAsync(n => n.TenantRegistryId == tenantRegistryId && n.Id == id,
                 token);
         }
 
-        public Task<List<GraphNode>> GetByIdsAsync(int tenantRegistryId, IReadOnlyCollection<long> ids,
+        public Task<List<GraphNode>> GetByIdsAsync(IReadOnlyCollection<long> ids,
             CancellationToken token = default)
         {
             return dbContext.GraphNode.Where(n => n.TenantRegistryId == tenantRegistryId && ids.Contains(n.Id))
                 .ToListAsync(token);
         }
 
-        public Task<int> SetHubOverrideAsync(int tenantRegistryId, long id, byte overrideId,
+        public Task<int> SetHubOverrideAsync(long id, byte overrideId,
             CancellationToken token = default)
         {
             return dbContext.GraphNode.Where(n => n.TenantRegistryId == tenantRegistryId && n.Id == id)
@@ -96,11 +54,38 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public Task<List<GraphNode>> GetHubsAsync(int tenantRegistryId, int limit, CancellationToken token = default)
+        public Task<List<GraphNode>> GetHubsOrderByDegreeDescAsync(int limit, CancellationToken token = default)
         {
             return dbContext.GraphNode
                 .Where(n => n.TenantRegistryId == tenantRegistryId && (n.Hub == 1 || n.HubOverrideId != 0))
                 .OrderByDescending(n => n.Degree).ThenBy(n => n.Id).Take(limit).ToListAsync(token);
+        }
+
+        public Task<List<GraphNode>> GetByCommunityIdOrderByPageRankDescAsync(long communityId,
+            int take, CancellationToken token = default)
+        {
+            return dbContext.GraphNode
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.CommunityId == communityId)
+                .OrderByDescending(o => o.PageRank).ThenBy(o => o.Id).Take(take)
+                .ToListAsync(token);
+        }
+
+        public Task<List<GraphNode>> GetDistanceToConfirmedAsync(CancellationToken token = default)
+        {
+            return dbContext.GraphNode
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.DistanceToConfirmed != null)
+                .Select(s => new GraphNode { Id = s.Id, DistanceToConfirmed = s.DistanceToConfirmed })
+                .ToListAsync(token);
+        }
+
+        public Task<List<GraphNode>> GetValueByKeyOrderByIdAsync(string key, int take,
+            CancellationToken token = default)
+        {
+            return dbContext.GraphNode
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Key == key)
+                .OrderBy(o => o.Id).Take(take)
+                .Select(s => new GraphNode { Id = s.Id, Value = s.Value })
+                .ToListAsync(token);
         }
     }
 }

@@ -111,4 +111,16 @@
     <data name="ProcessStepsUnavailable" xml:space="preserve">
     <value>Jube tidak dapat menghubungi mesin proses, sehingga tidak dapat memastikan apakah kasus ini masih memiliki langkah berikutnya yang terbuka. Coba lagi sebentar lagi.</value>
   </data>
+    <data name="ClosedStatusIdMinimum" xml:space="preserve">
+    <value>Status penutupan harus berupa bilangan bulat nol atau lebih.</value>
+  </data>
+    <data name="ClosedStatusIdRange" xml:space="preserve">
+    <value>Status penutupan harus berupa bilangan bulat dari 0 sampai 4.</value>
+  </data>
+    <data name="ClosedReasonIdRange" xml:space="preserve">
+    <value>Alasan penutupan harus berupa bilangan bulat dari 0 sampai 8.</value>
+  </data>
+    <data name="ClosedReasonNoteLength" xml:space="preserve">
+    <value>Catatan alasan penutupan tidak boleh lebih dari 1000 karakter.</value>
+  </data>
 </root>

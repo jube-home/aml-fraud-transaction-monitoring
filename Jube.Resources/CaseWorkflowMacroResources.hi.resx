@@ -63,9 +63,6 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>विवरण {0} वर्णों से अधिक नहीं हो सकता।</value>
   </data>
-    <data name="JavascriptRequired" xml:space="preserve">
-    <value>JavaScript आवश्यक है।</value>
-  </data>
     <data name="HttpEndpointRequired" xml:space="preserve">
     <value>HTTP एंडपॉइंट सक्षम होने पर webhook URL आवश्यक है।</value>
   </data>

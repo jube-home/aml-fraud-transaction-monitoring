@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -16,6 +16,7 @@ using Jube.Data.Poco;
 using Jube.Data.Query.GetGraphPatternEventsQuery;
 using Jube.Data.Repository;
 using Jube.Graph.Motifs;
+using Jube.Graph.Motifs.Models;
 using Jube.Service.Query.Graph.Jobs.Models;
 using log4net;
 using Newtonsoft.Json;
@@ -36,6 +37,7 @@ namespace Jube.Service.Query.Graph.Jobs
             var tenants = await GraphAlgorithmSupport.TenantsAsync(dbContext, token).ConfigureAwait(false);
             var events = 0;
             var patterns = 0;
+            Exception? failure = null;
 
             foreach (var tenant in tenants)
             {
@@ -52,13 +54,18 @@ namespace Jube.Service.Query.Graph.Jobs
                     events += outcome.Events;
                     patterns += outcome.Patterns;
                 }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    failure = ex;
+                    log.Error($"GraphPatternJob: the patterns of tenant {tenant} failed.", ex);
+                }
                 finally
                 {
-                    await GraphAlgorithmSupport.UnlockAsync(dbContext, Cycle, tenant, token).ConfigureAwait(false);
+                    await GraphAlgorithmSupport.UnlockAsync(dbContext, Cycle, tenant, CancellationToken.None).ConfigureAwait(false);
                 }
             }
 
-            return new GraphPatternResult(tenants.Count, events, patterns);
+            return new GraphPatternResult(tenants.Count, events, patterns, failure);
         }
 
         public async Task<(int Events, int Patterns)> RunTenantAsync(DbContext dbContext, int tenant, DateTime now,
@@ -75,7 +82,7 @@ namespace Jube.Service.Query.Graph.Jobs
             var events = rows.Select(r => new GraphEvent(r.FromNodeId, r.ToNodeId,
                 new DateTimeOffset(DateTime.SpecifyKind(r.OccurredDate, DateTimeKind.Utc)), r.Amount, r.ArchiveId)).ToList();
             var found = Detect(events);
-            var repository = new GraphPatternRepository(dbContext);
+            var repository = new GraphPatternRepository(dbContext, tenant);
             var written = 0;
 
             foreach (var instance in found.OrderByDescending(p => p.Score).ThenBy(p => p.Kind).ThenBy(p => p.AnchorNode)

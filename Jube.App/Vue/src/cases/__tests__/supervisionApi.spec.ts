@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {defaultIdle, idleChoices, idleOf, takeOverPermission} from '../supervisionApi'
+import { describe, expect, it } from 'vitest'
+import { defaultIdle, idleChoices, idleOf, takeOverPermission } from '../supervisionApi'
 
 describe('idleOf', () => {
   it('accepts only the offered idle times and otherwise uses the default', () => {

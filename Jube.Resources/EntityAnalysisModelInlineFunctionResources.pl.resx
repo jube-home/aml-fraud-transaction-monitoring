@@ -66,4 +66,7 @@
     <data name="EncryptionIdInvalid" xml:space="preserve">
     <value>Opcja szyfrowania musi mieć wartość None, Deterministic lub Random.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Opis może mieć co najwyżej {0} znaków.</value>
+  </data>
 </root>

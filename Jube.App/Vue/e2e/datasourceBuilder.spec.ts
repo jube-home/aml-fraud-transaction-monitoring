@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {openEditorHost, stubEditorHost} from './editorHost'
-import {setLanguage, setTheme, settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { openEditorHost, stubEditorHost } from './editorHost'
+import { setLanguage, setTheme, settleAnimations } from './support'
 
 const kinds = [
   {
@@ -75,18 +75,18 @@ const templateKind = {
 const introspection = {
   valid: true,
   columns: [
-    {name: 'region', ordinal: 1, dataTypeName: 'text', dataTypeId: 1},
-    {name: 'total', ordinal: 2, dataTypeName: 'numeric', dataTypeId: 3},
+    { name: 'region', ordinal: 1, dataTypeName: 'text', dataTypeId: 1 },
+    { name: 'total', ordinal: 2, dataTypeName: 'numeric', dataTypeId: 3 },
   ],
   error: null,
   kinds: [
-    {kindId: 2, fitsByPosition: true, reason: null},
-    {kindId: 11, fitsByPosition: true, reason: null},
-    {kindId: 29, fitsByPosition: true, reason: null},
+    { kindId: 2, fitsByPosition: true, reason: null },
+    { kindId: 11, fitsByPosition: true, reason: null },
+    { kindId: 29, fitsByPosition: true, reason: null },
   ],
   resolvedMapping: [
-    {roleId: 1, columns: ['region'], explicit: false},
-    {roleId: 2, columns: ['total'], explicit: false},
+    { roleId: 1, columns: ['region'], explicit: false },
+    { roleId: 2, columns: ['total'], explicit: false },
   ],
   mappingError: null,
   templateError: null,
@@ -107,32 +107,32 @@ const card = {
   rowCount: 2,
   truncated: false,
   executionMilliseconds: 7,
-  display: {kindId: 2, markupKindId: 1, markup: svg},
+  display: { kindId: 2, markupKindId: 1, markup: svg },
   grid: {
     columns: [
-      {name: 'region', ordinal: 1, dataTypeId: 1},
-      {name: 'total', ordinal: 2, dataTypeId: 3},
+      { name: 'region', ordinal: 1, dataTypeId: 1 },
+      { name: 'total', ordinal: 2, dataTypeId: 3 },
     ],
     rows: [
       ['North', 10.5],
       ['South', 20],
     ],
   },
-  style: {modeId: 1, version: 'v1', css: null},
+  style: { modeId: 1, version: 'v1', css: null },
 }
 
 async function stub(page: Page, calls: string[] = [], invalid = false, parameters: unknown[] = []) {
-  const sent = await stubEditorHost(page, {editor: 'datasource'})
+  const sent = await stubEditorHost(page, { editor: 'datasource' })
 
   await page.route('**/api/VisualisationRegistryDatasource/CheckSql', (route) =>
-    route.fulfill({json: {valid: true, findings: []}}),
+    route.fulfill({ json: { valid: true, findings: [] } }),
   )
   await page.route(
     '**/api/VisualisationRegistryParameter/ByVisualisationRegistryIdActiveOnly/1',
-    (route) => route.fulfill({json: parameters}),
+    (route) => route.fulfill({ json: parameters }),
   )
   await page.route('**/api/VisualisationRegistryDatasource/ChartKinds', (route) =>
-    route.fulfill({json: [...kinds, templateKind]}),
+    route.fulfill({ json: [...kinds, templateKind] }),
   )
   await page.route('**/api/VisualisationRegistryDatasource/Introspect', (route) => {
     calls.push(`Introspect ${route.request().postData() ?? ''}`)
@@ -142,19 +142,19 @@ async function stub(page: Page, calls: string[] = [], invalid = false, parameter
     return route.fulfill({
       json: invalid
         ? {
-          valid: false,
-          columns: [],
-          error: 'syntax error at or near "selec"',
-          errorLine: 1,
-          errorColumn: 1,
-          kinds: [],
-        }
+            valid: false,
+            columns: [],
+            error: 'syntax error at or near "selec"',
+            errorLine: 1,
+            errorColumn: 1,
+            kinds: [],
+          }
         : {
-          ...introspection,
-          templateError: body.templateText?.includes('nope')
-            ? 'Template line 1, column 4: "nope" is not known here.'
-            : null,
-        },
+            ...introspection,
+            templateError: body.templateText?.includes('nope')
+              ? 'Template line 1, column 4: "nope" is not known here.'
+              : null,
+          },
     })
   })
   await page.route('**/api/VisualisationRegistryDatasource/Preview', (route) => {
@@ -166,13 +166,13 @@ async function stub(page: Page, calls: string[] = [], invalid = false, parameter
       json:
         body.displayKindId === 29
           ? {
-            ...card,
-            display: {
-              kindId: 29,
-              markupKindId: 2,
-              markup: '<ul><li>North</li><li>South</li></ul><script>window.__hacked = 1</script>',
-            },
-          }
+              ...card,
+              display: {
+                kindId: 29,
+                markupKindId: 2,
+                markup: '<ul><li>North</li><li>South</li></ul><script>window.__hacked = 1</script>',
+              },
+            }
           : card,
     })
   })
@@ -191,7 +191,7 @@ async function type(page: Page, text: string) {
 }
 
 test.describe('datasource builder', () => {
-  test('checks the command and shows its columns', async ({page}) => {
+  test('checks the command and shows its columns', async ({ page }) => {
     await stub(page)
     await open(page)
     await type(page, 'select region, total from sales')
@@ -201,7 +201,7 @@ test.describe('datasource builder', () => {
     await expect(page.getByTestId('datasource-column-2')).toContainText('numeric')
   })
 
-  test('reports a rejected command', async ({page}) => {
+  test('reports a rejected command', async ({ page }) => {
     await stub(page, [], true)
     await open(page)
     await type(page, 'selec 1')
@@ -214,7 +214,7 @@ test.describe('datasource builder', () => {
     await expect(page.getByTestId('datasource-preview-waiting')).toBeVisible()
   })
 
-  test('runs the command on its own before any display is chosen', async ({page}) => {
+  test('runs the command on its own before any display is chosen', async ({ page }) => {
     const calls: string[] = []
 
     await stub(page, calls)
@@ -234,7 +234,7 @@ test.describe('datasource builder', () => {
     expect(run).toContain('"displayKindId":0')
   })
 
-  test('previews the chart and the grid from one response', async ({page}) => {
+  test('previews the chart and the grid from one response', async ({ page }) => {
     const calls: string[] = []
 
     await stub(page, calls)
@@ -244,14 +244,14 @@ test.describe('datasource builder', () => {
     await page.getByTestId('datasource-grid-toggle').check()
 
     await expect(page.getByTestId('datasource-card-rows')).toContainText('2')
-    await expect(page.getByRole('img', {name: 'Totals'})).toBeVisible()
+    await expect(page.getByRole('img', { name: 'Totals' })).toBeVisible()
     await expect(page.getByText('North')).toBeVisible()
     expect(
       calls.some((call) => call.startsWith('Preview') && call.includes('"includeGrid":true')),
     ).toBe(true)
   })
 
-  test('saves the consolidated value', async ({page}) => {
+  test('saves the consolidated value', async ({ page }) => {
     const sent = await stub(page)
     await open(page)
     await type(page, 'select region, total from sales')
@@ -261,11 +261,11 @@ test.describe('datasource builder', () => {
     await page.getByTestId('crud-save').click()
     await expect.poll(() => sent.length).toBe(1)
 
-    expect(sent[0]!.body).toMatchObject({displayKindId: 2, includeGrid: false})
+    expect(sent[0]!.body).toMatchObject({ displayKindId: 2, includeGrid: false })
     expect(String(sent[0]!.body.command)).toContain('select region')
   })
 
-  test('assigns a column to a role', async ({page}) => {
+  test('assigns a column to a role', async ({ page }) => {
     const calls: string[] = []
 
     await stub(page, calls)
@@ -282,7 +282,7 @@ test.describe('datasource builder', () => {
       .toBe(true)
   })
 
-  test('writes a template and previews its markup', async ({page}) => {
+  test('writes a template and previews its markup', async ({ page }) => {
     const calls: string[] = []
 
     await stub(page, calls)
@@ -303,7 +303,7 @@ test.describe('datasource builder', () => {
     ).toBe(true)
   })
 
-  test('shows a template error and holds the preview back', async ({page}) => {
+  test('shows a template error and holds the preview back', async ({ page }) => {
     await stub(page)
     await open(page)
     await type(page, 'select region, total from sales')
@@ -316,7 +316,7 @@ test.describe('datasource builder', () => {
     await expect(page.getByTestId('datasource-preview-waiting')).toBeVisible()
   })
 
-  test('is not valid with an empty template', async ({page}) => {
+  test('is not valid with an empty template', async ({ page }) => {
     await stub(page)
     await open(page)
     await type(page, 'select region, total from sales')
@@ -326,11 +326,11 @@ test.describe('datasource builder', () => {
     await expect(page.getByTestId('datasource-preview-waiting')).toBeVisible()
   })
 
-  test('previews with the registry parameters and reruns them when changed', async ({page}) => {
+  test('previews with the registry parameters and reruns them when changed', async ({ page }) => {
     const calls: string[] = []
 
     await stub(page, calls, false, [
-      {id: 11, name: 'Region', dataTypeId: 1, defaultValue: 'North', required: true},
+      { id: 11, name: 'Region', dataTypeId: 1, defaultValue: 'North', required: true },
     ])
     await open(page)
     await type(page, 'select region, total from sales')
@@ -348,7 +348,7 @@ test.describe('datasource builder', () => {
       .toBe(true)
   })
 
-  test('is not valid until a chart or a grid is on', async ({page}) => {
+  test('is not valid until a chart or a grid is on', async ({ page }) => {
     await stub(page)
     await open(page)
     await type(page, 'select region, total from sales')
@@ -360,7 +360,7 @@ test.describe('datasource builder', () => {
 
 test.describe('datasource builder accessibility', () => {
   for (const theme of ['light', 'dark'] as const) {
-    test(`has no violations in the ${theme} theme`, async ({page}) => {
+    test(`has no violations in the ${theme} theme`, async ({ page }) => {
       await stub(page)
       await open(page)
       await page.getByTestId('account-button').click()
@@ -372,7 +372,7 @@ test.describe('datasource builder accessibility', () => {
       await expect(page.getByTestId('datasource-card-rows')).toBeVisible()
       await settleAnimations(page)
 
-      const results = await new AxeBuilder({page})
+      const results = await new AxeBuilder({ page })
         .include('[data-testid="datasource-builder"]')
         .analyze()
 
@@ -384,7 +384,7 @@ test.describe('datasource builder accessibility', () => {
     })
   }
 
-  test('has no violations with the template editor in the dark theme', async ({page}) => {
+  test('has no violations with the template editor in the dark theme', async ({ page }) => {
     await stub(page)
     await open(page)
     await page.getByTestId('account-button').click()
@@ -398,7 +398,7 @@ test.describe('datasource builder accessibility', () => {
     await expect(page.getByTestId('datasource-markup').locator('li')).toHaveCount(2)
     await settleAnimations(page)
 
-    const results = await new AxeBuilder({page})
+    const results = await new AxeBuilder({ page })
       .include('[data-testid="datasource-builder"]')
       .analyze()
 
@@ -409,18 +409,20 @@ test.describe('datasource builder accessibility', () => {
     ).toEqual([])
   })
 
-  test('has no violations in Arabic', async ({page}) => {
+  test('has no violations in Arabic', async ({ page }) => {
     await stub(page)
     await open(page)
     await page.getByTestId('account-button').click()
     await setLanguage(page, 'ar')
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
     await page.keyboard.press('Escape')
+    await expect(page.getByTestId('datasource-builder')).toBeVisible()
     await type(page, 'select region, total from sales')
     await page.getByTestId('datasource-chart-toggle').check()
     await expect(page.getByTestId('datasource-card-rows')).toBeVisible()
     await settleAnimations(page)
 
-    const results = await new AxeBuilder({page})
+    const results = await new AxeBuilder({ page })
       .include('[data-testid="datasource-builder"]')
       .analyze()
 

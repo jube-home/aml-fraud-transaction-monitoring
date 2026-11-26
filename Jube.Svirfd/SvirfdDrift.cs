@@ -12,6 +12,7 @@
  */
 using System;
 using System.Collections.Generic;
+using Jube.Svirfd.Models;
 using Svirfd;
 
 namespace Jube.Svirfd

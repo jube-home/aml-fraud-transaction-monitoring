@@ -29,6 +29,7 @@ namespace Jube.Service.OpenTelemetryLogCounter
                 {
                     Id = logCounter.Id,
                     Name = logCounter.Name,
+                    Description = logCounter.Description,
                     Regex = logCounter.Regex,
                     Active = logCounter.Active == 1,
                     Locked = logCounter.Locked == 1,
@@ -54,6 +55,7 @@ namespace Jube.Service.OpenTelemetryLogCounter
                 Version = dto.Version,
                 Id = dto.Id,
                 Name = dto.Name,
+                Description = dto.Description,
                 Regex = dto.Regex,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0)

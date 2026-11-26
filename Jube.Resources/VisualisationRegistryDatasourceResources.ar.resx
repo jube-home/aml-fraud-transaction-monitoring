@@ -93,4 +93,7 @@
     <data name="MappingColumnDuplicate" xml:space="preserve">
     <value>يمكن لعمود واحد أن يؤدي دور مخطط واحدًا فقط.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
+  </data>
 </root>

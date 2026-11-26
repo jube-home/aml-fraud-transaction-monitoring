@@ -20,7 +20,7 @@ using Jube.App.Code;
 using Jube.Data.Context;
 using Jube.Dto.Repository.ProcessHook;
 using Jube.Dto.Repository.ProcessTrigger;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessTrigger;
 using log4net;
@@ -28,6 +28,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Endpoints.Repository
 {
@@ -41,7 +42,7 @@ namespace Jube.App.Endpoints.Repository
                 .RequireAuthorization()
                 .WithTags("ProcessTrigger");
 
-            group.MapGet("", ListAsync)
+            group.MapGet("ByDefinitionKey/{definitionKey}", ListAsync)
                 .Produces<List<ProcessTriggerDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -56,9 +57,9 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessTriggerAddHook");
         }
 
-        private static async Task<IResult> ListAsync([FromQuery] string? definitionKey, HttpContext httpContext,
+        private static async Task<IResult> ListAsync(string definitionKey, HttpContext httpContext,
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus serviceChangeBus,
-            CancellationToken token)
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
 
@@ -67,19 +68,21 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await ProcessTriggerService.CreateAsync(dbContext, user, log, serviceChangeBus, token);
+                var service = await ProcessTriggerService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, token);
 
-                return TypedResults.Ok(await service.ListAsync(definitionKey ?? string.Empty, token));
+                return TypedResults.Ok(await service.ListAsync(definitionKey, token));
             }
             catch (Exception e) when (e is not OperationCanceledException)
             {
-                return Map(e, "GET", Base, user, log);
+                return Map(e, "GET", $"{Base}/ByDefinitionKey/{definitionKey}", user, log);
             }
         }
 
         private static async Task<IResult> AddAsync([FromBody] ProcessTriggerRequestDto request,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
-            IServiceChangeBus serviceChangeBus, CancellationToken token)
+            IServiceChangeBus serviceChangeBus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
 
@@ -88,7 +91,8 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await ProcessTriggerService.CreateAsync(dbContext, user, log, serviceChangeBus, token);
+                var service = await ProcessTriggerService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, token);
 
                 return TypedResults.Ok(await service.AddHookAsync(request, token));
             }
@@ -98,7 +102,7 @@ namespace Jube.App.Endpoints.Repository
             }
         }
 
-        private static IResult Map(Exception e, string verb, string path, string? user, ILog log)
+        private static IResult Map(Exception e, string verb, string path, string user, ILog log)
         {
             switch (e)
             {
@@ -114,8 +118,8 @@ namespace Jube.App.Endpoints.Repository
                     return TypedResults.NotFound();
                 case ConflictException c:
                     return TypedResults.Conflict(c.Message);
-                case ValidationException v:
-                    return TypedResults.BadRequest(v.Message);
+                case DtoValidationException v:
+                    return TypedResults.BadRequest(v.Result);
                 default:
                     log.Error($"{verb} {path}: 500 user={user}", e);
 

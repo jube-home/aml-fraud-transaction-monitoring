@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {Cog} from 'lucide-vue-next'
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {avatarOf} from './noteAvatar'
-import type {CaseNoteEntry} from './types'
+import { Cog } from 'lucide-vue-next'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { avatarOf } from './noteAvatar'
+import type { CaseNoteEntry } from './types'
 
 const props = defineProps<{ note: CaseNoteEntry }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const avatar = computed(() => avatarOf(props.note))
 
@@ -65,7 +65,7 @@ const label = computed(() =>
     :data-kind="avatar.kind"
   >
     <div class="w-8 rounded-full bg-base-300 text-base-content">
-      <Cog v-if="avatar.kind === 'system'" class="size-4" aria-hidden="true"/>
+      <Cog v-if="avatar.kind === 'system'" class="size-4" aria-hidden="true" />
       <span v-else class="text-xs font-semibold" aria-hidden="true">{{ avatar.letter }}</span>
     </div>
   </div>

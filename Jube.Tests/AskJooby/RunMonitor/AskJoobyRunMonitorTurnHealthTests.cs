@@ -16,13 +16,14 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using Jube.AskJooby.Health.Models;
-using Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery;
+using Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery;
 using Jube.Data.Repository.Models;
-using Jube.Dto.AskJoobyRunMonitor;
+using Jube.Dto.Query.AskJoobyRunMonitor;
 using Jube.Service.AskJoobyConversation.Models;
-using Jube.Service.AskJoobyRunMonitor;
-using Jube.Service.AskJoobyRunMonitor.Models;
+using Jube.Service.Query.AskJoobyRunMonitor;
+using Jube.Service.Query.AskJoobyRunMonitor.Models;
 using Xunit;
+using Jube.Data.Query.Models;
 
 namespace Jube.Test.AskJooby.RunMonitor
 {
@@ -31,10 +32,10 @@ namespace Jube.Test.AskJooby.RunMonitor
     {
         private static readonly DateTime start = new(2026, 11, 20, 10, 0, 0, DateTimeKind.Utc);
 
-        private static AskJoobyRunMonitorTurnRunDto Run(int id, int? parent = null, string agent = "general",
+        private static GetAskJoobyRunMonitorTurnFactsQueryRunDto Run(int id, int? parent = null, string agent = "general",
             int depth = 0, byte? stop = 1, long? duration = 20_000)
         {
-            return new AskJoobyRunMonitorTurnRunDto
+            return new GetAskJoobyRunMonitorTurnFactsQueryRunDto
             {
                 Id = id, ParentRunId = parent, RootRunId = 1, AgentType = agent, Depth = depth, StopReasonId = stop,
                 DurationMs = duration, CreatedDate = start
@@ -51,9 +52,9 @@ namespace Jube.Test.AskJooby.RunMonitor
             };
         }
 
-        private static List<AskJoobyRunMonitorTurnModelCallDto> Models(int count, int tokens = 1000)
+        private static List<GetAskJoobyRunMonitorTurnFactsQueryModelCallDto> Models(int count, int tokens = 1000)
         {
-            return [.. Enumerable.Range(1, count).Select(i => new AskJoobyRunMonitorTurnModelCallDto
+            return [.. Enumerable.Range(1, count).Select(i => new GetAskJoobyRunMonitorTurnFactsQueryModelCallDto
             {
                 Id = i, RunId = 1, InputTokens = tokens, OutputTokens = 100
             })];
@@ -65,9 +66,9 @@ namespace Jube.Test.AskJooby.RunMonitor
                 0, delegated, delegated);
         }
 
-        private static TurnHealthReport Evaluate(IReadOnlyList<AskJoobyRunMonitorTurnRunDto> runs,
+        private static TurnHealthReport Evaluate(IReadOnlyList<GetAskJoobyRunMonitorTurnFactsQueryRunDto> runs,
             IReadOnlyList<AskJoobyRunMonitorTurnToolCallDto> calls, int modelCalls = 4,
-            IReadOnlyList<AskJoobyRunMonitorTurnEventDto>? events = null,
+            IReadOnlyList<GetAskJoobyRunMonitorTurnFactsQueryEventDto>? events = null,
             AskJoobyRunHealthFlag flags = AskJoobyRunHealthFlag.None, byte? stop = 1)
         {
             var root = runs[0];
@@ -112,7 +113,7 @@ namespace Jube.Test.AskJooby.RunMonitor
         [Fact]
         public void SpecialistsAndTheDepthTheyReachedComeFromTheRunTree()
         {
-            var runs = new List<AskJoobyRunMonitorTurnRunDto> { Run(1) };
+            var runs = new List<GetAskJoobyRunMonitorTurnFactsQueryRunDto> { Run(1) };
 
             runs.AddRange(Enumerable.Range(2, 8).Select(i => Run(i, 1, "case-analyst", i == 9 ? 2 : 1)));
 
@@ -148,12 +149,12 @@ namespace Jube.Test.AskJooby.RunMonitor
         [Fact]
         public void DriftSignalsComeFromTheRecordedDetectionEvents()
         {
-            var oneSignal = new List<AskJoobyRunMonitorTurnEventDto>
+            var oneSignal = new List<GetAskJoobyRunMonitorTurnFactsQueryEventDto>
             {
                 new() { KindId = (short)AskJoobyTurnEventKind.DriftDetected, DetailJson = "{\"signals\":[\"OffPlanSpawns\"]}" }
             };
 
-            var twoSignals = new List<AskJoobyRunMonitorTurnEventDto>
+            var twoSignals = new List<GetAskJoobyRunMonitorTurnFactsQueryEventDto>
             {
                 new() { KindId = (short)AskJoobyTurnEventKind.DriftDetected, DetailJson = "{\"signals\":[\"OffPlanSpawns\"]}" },
                 new() { KindId = (short)AskJoobyTurnEventKind.DriftDetected, DetailJson = "{\"signals\":[\"OffPlanSpawns\",\"NoNewEvidence\"]}" }
@@ -166,7 +167,7 @@ namespace Jube.Test.AskJooby.RunMonitor
         [Fact]
         public void ABrokenEventPayloadIsIgnoredNotFatal()
         {
-            List<AskJoobyRunMonitorTurnEventDto> events =
+            List<GetAskJoobyRunMonitorTurnFactsQueryEventDto> events =
             [
                 new() { KindId = (short)AskJoobyTurnEventKind.DriftDetected, DetailJson = "{not json" },
                 new() { KindId = (short)AskJoobyTurnEventKind.DriftDetected, DetailJson = null }
@@ -193,7 +194,7 @@ namespace Jube.Test.AskJooby.RunMonitor
         [Fact]
         public void ATrainingTurnIsStillGradedForEffort()
         {
-            var runs = new List<AskJoobyRunMonitorTurnRunDto> { Run(1), Run(2, 1, "advanced-analytics-training-gbm", 1) };
+            var runs = new List<GetAskJoobyRunMonitorTurnFactsQueryRunDto> { Run(1), Run(2, 1, "advanced-analytics-training-gbm", 1) };
             var calls = Enumerable.Range(1, 40).Select(i => Call(i, "RunSqlQuery", "poll")).ToList();
 
             Evaluate(runs, calls).Effort.Should().Be(TurnEffortGrade.Extreme);

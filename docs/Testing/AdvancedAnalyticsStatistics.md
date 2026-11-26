@@ -14,7 +14,7 @@ diagnostics and the numerical building blocks behind the semantic statistics too
 
 ### CategoricalAndSurvivalClassifierToolsTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.CategoricalAndSurvivalClassifierToolsTests` — 57 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.CategoricalAndSurvivalClassifierToolsTests` — 57 tests. Category: Unit.
 
 | Test                                                                                      | Kind | Verifies                                                                                            |
 |-------------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------|
@@ -78,7 +78,7 @@ diagnostics and the numerical building blocks behind the semantic statistics too
 
 ### CategoricalAndSurvivalSurvivalToolsTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.CategoricalAndSurvivalSurvivalToolsTests` — 38 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.CategoricalAndSurvivalSurvivalToolsTests` — 38 tests. Category: Unit.
 
 | Test                                                                                          | Kind   | Verifies                                                                                                  |
 |-----------------------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------|
@@ -123,7 +123,7 @@ diagnostics and the numerical building blocks behind the semantic statistics too
 
 ### CategoricalAndSurvivalToolsTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.CategoricalAndSurvivalToolsTests` — 58 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.CategoricalAndSurvivalToolsTests` — 58 tests. Category: Unit.
 
 | Test                                                                                                  | Kind   | Verifies                                                                                                           |
 |-------------------------------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------------------|
@@ -188,7 +188,7 @@ diagnostics and the numerical building blocks behind the semantic statistics too
 
 ### DataPreparationAndResamplingToolsTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.DataPreparationAndResamplingToolsTests` — 134 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.DataPreparationAndResamplingToolsTests` — 134 tests. Category: Unit.
 
 | Test                                                                              | Kind | Verifies                                                                                      |
 |-----------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------|
@@ -329,7 +329,7 @@ diagnostics and the numerical building blocks behind the semantic statistics too
 
 ### DescriptiveStatisticsToolsTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.DescriptiveStatisticsToolsTests` — 100 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.DescriptiveStatisticsToolsTests` — 100 tests. Category: Unit.
 
 | Test                                                       | Kind | Verifies                                                            |
 |------------------------------------------------------------|------|---------------------------------------------------------------------|
@@ -605,7 +605,7 @@ Unit.
 
 ### HypothesisTestsToolsTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.HypothesisTestsToolsTests` — 143 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.HypothesisTestsToolsTests` — 143 tests. Category: Unit.
 
 | Test                                                                                   | Kind | Verifies                                                                                           |
 |----------------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------|
@@ -755,7 +755,7 @@ Unit.
 
 ### ModelEvaluationMulticlassAndAnomalyTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.ModelEvaluationMulticlassAndAnomalyTests` — 3 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.ModelEvaluationMulticlassAndAnomalyTests` — 3 tests. Category: Unit.
 
 | Test                                          | Kind | Verifies                                           |
 |-----------------------------------------------|------|----------------------------------------------------|
@@ -765,7 +765,7 @@ Unit.
 
 ### ModelEvaluationRegressionTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.ModelEvaluationRegressionTests` — 8 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.ModelEvaluationRegressionTests` — 8 tests. Category: Unit.
 
 | Test                                                           | Kind | Verifies                                                              |
 |----------------------------------------------------------------|------|-----------------------------------------------------------------------|
@@ -780,7 +780,7 @@ Unit.
 
 ### ModelEvaluationSelectionTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.ModelEvaluationSelectionTests` — 9 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.ModelEvaluationSelectionTests` — 9 tests. Category: Unit.
 
 | Test                                                                   | Kind | Verifies                                                                   |
 |------------------------------------------------------------------------|------|----------------------------------------------------------------------------|
@@ -796,7 +796,7 @@ Unit.
 
 ### ModelEvaluationToolsTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.ModelEvaluationToolsTests` — 13 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.ModelEvaluationToolsTests` — 13 tests. Category: Unit.
 
 | Test                                                              | Kind | Verifies                                                                    |
 |-------------------------------------------------------------------|------|-----------------------------------------------------------------------------|
@@ -816,7 +816,7 @@ Unit.
 
 ### ModelSelectionToolsCachePointerTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.ModelSelectionToolsCachePointerTests` — 6 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.ModelSelectionToolsCachePointerTests` — 6 tests. Category: Unit.
 
 | Test                                                                      | Kind | Verifies                                                                        |
 |---------------------------------------------------------------------------|------|---------------------------------------------------------------------------------|
@@ -829,7 +829,7 @@ Unit.
 
 ### MultivariateAndClusteringToolsTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.MultivariateAndClusteringToolsTests` — 119 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.MultivariateAndClusteringToolsTests` — 119 tests. Category: Unit.
 
 | Test                                                                                     | Kind   | Verifies                                                                                             |
 |------------------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------|
@@ -955,7 +955,7 @@ Unit.
 
 ### NumericsAndOptimisationCalculusAndRootFindingToolsTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.NumericsAndOptimisationCalculusAndRootFindingToolsTests` — 22 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.NumericsAndOptimisationCalculusAndRootFindingToolsTests` — 22 tests. Category: Unit.
 
 | Test                                                                | Kind | Verifies                                                                     |
 |---------------------------------------------------------------------|------|------------------------------------------------------------------------------|
@@ -984,7 +984,7 @@ Unit.
 
 ### NumericsAndOptimisationCombinatoricsAndUtilityToolsTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.NumericsAndOptimisationCombinatoricsAndUtilityToolsTests` — 27 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.NumericsAndOptimisationCombinatoricsAndUtilityToolsTests` — 27 tests. Category: Unit.
 
 | Test                                                      | Kind | Verifies                                                         |
 |-----------------------------------------------------------|------|------------------------------------------------------------------|
@@ -1018,7 +1018,7 @@ Unit.
 
 ### NumericsAndOptimisationLinearAlgebraToolsTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.NumericsAndOptimisationLinearAlgebraToolsTests` — 28 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.NumericsAndOptimisationLinearAlgebraToolsTests` — 28 tests. Category: Unit.
 
 | Test                                                         | Kind | Verifies                                                             |
 |--------------------------------------------------------------|------|----------------------------------------------------------------------|
@@ -1053,7 +1053,7 @@ Unit.
 
 ### NumericsAndOptimisationMatrixDecompositionToolsTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.NumericsAndOptimisationMatrixDecompositionToolsTests` — 10 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.NumericsAndOptimisationMatrixDecompositionToolsTests` — 10 tests. Category: Unit.
 
 | Test                                                                        | Kind | Verifies                                                                             |
 |-----------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------|
@@ -1070,7 +1070,7 @@ Unit.
 
 ### NumericsAndOptimisationOptimisationToolsTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.NumericsAndOptimisationOptimisationToolsTests` — 13 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.NumericsAndOptimisationOptimisationToolsTests` — 13 tests. Category: Unit.
 
 | Test                                                                     | Kind | Verifies                                                                           |
 |--------------------------------------------------------------------------|------|------------------------------------------------------------------------------------|
@@ -1090,7 +1090,7 @@ Unit.
 
 ### NumericsAndOptimisationSpecialFunctionToolsTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.NumericsAndOptimisationSpecialFunctionToolsTests` — 32 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.NumericsAndOptimisationSpecialFunctionToolsTests` — 32 tests. Category: Unit.
 
 | Test                                                 | Kind | Verifies                                                   |
 |------------------------------------------------------|------|------------------------------------------------------------|
@@ -1129,7 +1129,7 @@ Unit.
 
 ### RelationshipsAndRegressionCorrelationTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.RelationshipsAndRegressionCorrelationTests` — 28 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.RelationshipsAndRegressionCorrelationTests` — 28 tests. Category: Unit.
 
 | Test                                                                         | Kind | Verifies                                                                                 |
 |------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------|
@@ -1164,7 +1164,7 @@ Unit.
 
 ### RelationshipsAndRegressionCurveTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.RelationshipsAndRegressionCurveTests` — 7 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.RelationshipsAndRegressionCurveTests` — 7 tests. Category: Unit.
 
 | Test                                                          | Kind   | Verifies                                                              |
 |---------------------------------------------------------------|--------|-----------------------------------------------------------------------|
@@ -1178,7 +1178,7 @@ Unit.
 
 ### RelationshipsAndRegressionDiagnosticsTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.RelationshipsAndRegressionDiagnosticsTests` — 28 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.RelationshipsAndRegressionDiagnosticsTests` — 28 tests. Category: Unit.
 
 | Test                                                                 | Kind | Verifies                                                                     |
 |----------------------------------------------------------------------|------|------------------------------------------------------------------------------|
@@ -1213,7 +1213,7 @@ Unit.
 
 ### RelationshipsAndRegressionGeneralisedLinearTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.RelationshipsAndRegressionGeneralisedLinearTests` — 14 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.RelationshipsAndRegressionGeneralisedLinearTests` — 14 tests. Category: Unit.
 
 | Test                                                             | Kind | Verifies                                                                  |
 |------------------------------------------------------------------|------|---------------------------------------------------------------------------|
@@ -1234,7 +1234,7 @@ Unit.
 
 ### RelationshipsAndRegressionLinearTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.RelationshipsAndRegressionLinearTests` — 30 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.RelationshipsAndRegressionLinearTests` — 30 tests. Category: Unit.
 
 | Test                                                                   | Kind | Verifies                                                                        |
 |------------------------------------------------------------------------|------|---------------------------------------------------------------------------------|
@@ -1271,7 +1271,7 @@ Unit.
 
 ### RelationshipsAndRegressionSelectionTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.RelationshipsAndRegressionSelectionTests` — 8 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.RelationshipsAndRegressionSelectionTests` — 8 tests. Category: Unit.
 
 | Test                                                    | Kind | Verifies                                                          |
 |---------------------------------------------------------|------|-------------------------------------------------------------------|
@@ -1286,7 +1286,7 @@ Unit.
 
 ### TableShapingToolsTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.TableShapingToolsTests` — 17 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.TableShapingToolsTests` — 17 tests. Category: Unit.
 
 | Test                                                           | Kind | Verifies                                                                 |
 |----------------------------------------------------------------|------|--------------------------------------------------------------------------|
@@ -1310,7 +1310,7 @@ Unit.
 
 ### TimeSeriesAndSignalToolsTests
 
-`Jube.Test.AdvancedAnalytics.Statistics.TimeSeriesAndSignalToolsTests` — 219 tests.
+`Jube.Test.AdvancedAnalytics.Statistics.TimeSeriesAndSignalToolsTests` — 219 tests. Category: Unit.
 
 | Test                                                                           | Kind | Verifies                                                                                  |
 |--------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------|

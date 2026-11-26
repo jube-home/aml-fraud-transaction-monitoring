@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, onBeforeUnmount, onMounted, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import {
   explain,
   inputFromElement,
@@ -22,7 +22,7 @@ import {
   type ElementDetail,
   type Explanation,
 } from './diagramExplain'
-import {renderMessage, stateLine} from './diagramText'
+import { renderMessage, stateLine } from './diagramText'
 import ElementDetailsPanel from './ElementDetailsPanel.vue'
 
 const props = defineProps<{
@@ -33,7 +33,7 @@ const props = defineProps<{
   quiet?: boolean
 }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const container = ref<HTMLElement | null>(null)
 const failed = ref(false)
 const loading = ref(true)
@@ -44,7 +44,9 @@ interface HoverEvent {
 }
 
 interface Registry {
-  filter: (test: (element: DiagramElement & { id: string }) => boolean) => (DiagramElement & { id: string })[]
+  filter: (
+    test: (element: DiagramElement & { id: string }) => boolean,
+  ) => (DiagramElement & { id: string })[]
   get: (id: string) => (DiagramElement & { id: string }) | undefined
 }
 
@@ -68,10 +70,10 @@ interface Described {
 const wrapper = ref<HTMLElement | null>(null)
 const pinned = ref<Described | null>(null)
 const hovered = ref<Described | null>(null)
-const tooltipAt = ref({left: 0, top: 0})
+const tooltipAt = ref({ left: 0, top: 0 })
 const choices = ref<Described[]>([])
 
-const pendingDetail: ElementDetail = {state: 'pending'}
+const pendingDetail: ElementDetail = { state: 'pending' }
 
 function detailFor(id: string): ElementDetail | undefined {
   if (props.details === undefined) return undefined
@@ -79,7 +81,9 @@ function detailFor(id: string): ElementDetail | undefined {
   return props.details[id] ?? (props.partial ? undefined : pendingDetail)
 }
 
-const pinnedDetail = computed(() => (pinned.value === null ? undefined : detailFor(pinned.value.id)))
+const pinnedDetail = computed(() =>
+  pinned.value === null ? undefined : detailFor(pinned.value.id),
+)
 
 const tooltipText = computed(() => {
   if (hovered.value === null) return ''
@@ -118,7 +122,10 @@ function listen(target: Viewer): void {
     const frame = wrapper.value?.getBoundingClientRect()
 
     if (described && box && frame) {
-      tooltipAt.value = {left: Math.max(0, box.left - frame.left), top: box.bottom - frame.top + 4}
+      tooltipAt.value = {
+        left: Math.max(0, box.left - frame.left),
+        top: box.bottom - frame.top + 4,
+      }
     }
   })
 
@@ -162,7 +169,7 @@ async function render(): Promise<void> {
   loading.value = true
 
   try {
-    const [{default: NavigatedViewer}] = await Promise.all([
+    const [{ default: NavigatedViewer }] = await Promise.all([
       import('bpmn-js/lib/NavigatedViewer'),
       import('bpmn-js/dist/assets/diagram-js.css'),
       import('bpmn-js/dist/assets/bpmn-js.css'),
@@ -171,7 +178,7 @@ async function render(): Promise<void> {
     if (mine !== generation || container.value === null) return
 
     viewer?.destroy()
-    viewer = new NavigatedViewer({container: container.value}) as unknown as Viewer
+    viewer = new NavigatedViewer({ container: container.value }) as unknown as Viewer
 
     await viewer.importXML(props.xml)
 
@@ -190,7 +197,11 @@ async function render(): Promise<void> {
   }
 }
 
-const markerClasses = {completed: 'jube-done', active: 'jube-active', incident: 'jube-incident'} as const
+const markerClasses = {
+  completed: 'jube-done',
+  active: 'jube-active',
+  incident: 'jube-incident',
+} as const
 const applied: [string, string][] = []
 
 function applyMarkers(): void {
@@ -206,7 +217,10 @@ function applyMarkers(): void {
     }
   }
 
-  for (const [kind, marker] of Object.entries(markerClasses) as [keyof typeof markerClasses, string][]) {
+  for (const [kind, marker] of Object.entries(markerClasses) as [
+    keyof typeof markerClasses,
+    string,
+  ][]) {
     for (const id of props.markers?.[kind] ?? []) {
       try {
         canvas.addMarker(id, marker)
@@ -219,8 +233,11 @@ function applyMarkers(): void {
 }
 
 onMounted(() => void render())
-watch(() => props.markers, applyMarkers, {deep: true})
-watch(() => props.xml, () => void render())
+watch(() => props.markers, applyMarkers, { deep: true })
+watch(
+  () => props.xml,
+  () => void render(),
+)
 onBeforeUnmount(() => {
   generation++
   viewer?.destroy()
@@ -229,55 +246,55 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="wrapper" class="relative flex min-w-0 flex-col gap-1" data-testid="process-preview" @keydown.esc="unpin">
-    <p v-if="loading" class="text-base-content/70 text-sm" role="status">{{ t('process.previewLoading') }}</p>
+  <div
+    ref="wrapper"
+    class="relative flex min-w-0 flex-col gap-1"
+    data-testid="process-preview"
+    @keydown.esc="unpin"
+  >
+    <p v-if="loading" class="text-base-content/70 text-sm" role="status">
+      {{ t('process.previewLoading') }}
+    </p>
     <p v-if="failed" class="text-sm" role="alert" data-testid="process-preview-failed">
       {{ t('process.previewFailed') }}
     </p>
     <div
       ref="container"
       class="border-base-300 bg-base-100 h-96 min-w-0 overflow-hidden rounded border"
-      role="img"
+      role="group"
       :aria-label="t('process.previewLabel')"
     ></div>
     <div
       v-if="hovered && !quiet"
       role="tooltip"
       class="bg-neutral text-neutral-content pointer-events-none absolute z-10 max-w-xs rounded px-2 py-1 text-xs shadow"
-      :style="{left: `${tooltipAt.left}px`, top: `${tooltipAt.top}px`}"
+      :style="{ left: `${tooltipAt.left}px`, top: `${tooltipAt.top}px` }"
       data-testid="process-preview-tooltip"
     >
       {{ tooltipText }}
     </div>
-    <p class="text-base-content/60 text-xs">{{ t('process.previewNote') }}</p>
-    <p v-if="!quiet" class="text-base-content/60 text-xs">{{ t('processDiagram.hint') }}</p>
+    <p class="text-base-content/70 text-xs">{{ t('process.previewNote') }}</p>
+    <p v-if="!quiet" class="text-base-content/70 text-xs">{{ t('processDiagram.hint') }}</p>
     <label v-if="choices.length > 0 && !quiet" class="flex flex-wrap items-center gap-2 text-xs">
       <span>{{ t('processDiagram.choose') }}</span>
-      <select class="select select-xs w-64" :value="pinned?.id ?? ''" data-testid="process-preview-choose"
-              @change="choose">
+      <select
+        class="select select-xs w-64"
+        :value="pinned?.id ?? ''"
+        data-testid="process-preview-choose"
+        @change="choose"
+      >
         <option value="">{{ t('processDiagram.chooseNone') }}</option>
-        <option v-for="choice in choices" :key="choice.id" :value="choice.id">{{ choice.title }}</option>
+        <option v-for="choice in choices" :key="choice.id" :value="choice.id">
+          {{ choice.title }}
+        </option>
       </select>
     </label>
-    <ElementDetailsPanel v-if="pinned" :title="pinned.title" :explanation="pinned.explanation"
-                         :detail="pinnedDetail" @close="unpin"/>
+    <ElementDetailsPanel
+      v-if="pinned"
+      :title="pinned.title"
+      :explanation="pinned.explanation"
+      :detail="pinnedDetail"
+      @close="unpin"
+    />
   </div>
 </template>
-
-<style>
-.jube-done .djs-visual > :nth-child(1) {
-  stroke: var(--color-success) !important;
-  stroke-width: 3px !important;
-}
-
-.jube-active .djs-visual > :nth-child(1) {
-  stroke: var(--color-info) !important;
-  stroke-width: 3px !important;
-  stroke-dasharray: 6 3;
-}
-
-.jube-incident .djs-visual > :nth-child(1) {
-  stroke: var(--color-error) !important;
-  stroke-width: 4px !important;
-}
-</style>

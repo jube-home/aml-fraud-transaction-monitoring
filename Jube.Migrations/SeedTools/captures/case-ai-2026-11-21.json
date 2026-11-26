@@ -1,0 +1,391 @@
+{
+ "capturedOn": "2026-11-21",
+ "mode": "live model through the application's own jobs on a copy of the demonstration database",
+ "model": "deepseek-v4.1-flash",
+ "promptNote": "narrative prompt as built at capture time, which is the shipped wording before the final trimming; triage prompt unchanged",
+ "narratives": [
+  {
+   "CaseId": 1423,
+   "CaseKey": "AccountId",
+   "CaseKeyValue": "ACC-S0071",
+   "Note": "An account held in the name of ACC-S0071 is the subject of this case. The account holder's identity, address and other personal details were not found in the records available to this review; the records describe the account and its payments only.\n\nOn 1 September 2026 the account made a card payment of about 155 euros, billed to France. Further payments followed through September. On 2 September a person-to-person payment of about 1,402 euros was billed to the United Arab Emirates, and a bank transfer of about 3,921 euros was billed to the United Kingdom. On 20 September a transfer of about 431 euros was billed to France, and on 23 September a payment of about 20 euros was billed to Nigeria.\n\nOn 29 September a payment of about 596 euros was billed to Italy. The following day, a web payment of about 29 euros was billed to the United Kingdom. On 12 October a transfer of about 603 euros was billed to the United Kingdom, and on 15 October an ATM withdrawal of about 2,510 euros was billed to Germany. On 22 October a payment of about 171 euros was billed to the United Kingdom.\n\nOn 25 October a person-to-person payment of about 394 euros was billed to the Netherlands. On 2 November a card payment of about 290 euros was billed to the Netherlands. On 8 November a payment of about 2,753 euros was billed to Nigeria. On 9 November a payment of about 254 euros was billed to the Netherlands. On 15 November a card payment of about 1,117 euros was billed to the United Arab Emirates. On 17 November a payment of about 32 euros was billed to Germany.\n\nThe account was used from locations far apart in short succession, including the Netherlands, the United Arab Emirates, Nigeria, Italy and France, and the payments varied sharply in size. Two of the payments matched against sanctions screening. The volume of activity on the account was well above its usual level.\n\nA case was opened on 29 June 2026. An analyst reviewed it and locked it, and it was escalated for supervisor review on 30 August 2026. It remains open with no decision reached.\n\nThere were 26 earlier cases on this account. All were closed, each with an outcome recorded.",
+   "FactsHash": "10ba2b903240907430c340a1774307d32e6e0cfd8f2a41a5ea141c2d09634eb1",
+   "CreatedDate": "2026-11-21 18:48:40",
+   "CaseCreatedDate": "2026-06-29 05:49:40"
+  },
+  {
+   "CaseId": 1498,
+   "CaseKey": "AccountId",
+   "CaseKeyValue": "ACC-S0083",
+   "Note": "On 17 July 2026 a payment of 4,438 euros left account ACC-S0083, sent person-to-person and billed to Germany. The account was recorded as being in Berlin at the time. No recipient account or recipient reference was recorded anywhere on the payment, so who received the money is not established by anything the case holds. No account holder name, address or entity type is recorded either.\n\nThe case was opened ten minutes later, at 08:00. The payment was one of a run of payments kept just below the amount that would normally prompt a check, repeated over a short period. Two separate checks in the institution's monitoring flagged that payment. Six other payments on the account were recorded that month, between 60 and 1,704 euros, across Germany, Britain, the Netherlands, Poland and Italy, on person-to-person, transfer, card and cash-machine channels.\n\nAt 09:10 an analyst pulled the full case, and at 09:35 locked it to herself. At 09:42 a note was added recording the pattern and the two checks. At 09:45 the lock was recorded as taken manually. The case has since stayed open and in its first review status, with the lock still held by the same analyst. No money was held, no form was completed, no file was attached, no message was sent, and no decision was taken. No screening result against a watchlist was recorded for the payment itself; the only such check in the window related to an earlier, smaller card payment.\n\nThis was not the first case on this account. Twenty-seven earlier cases on the same account were closed, between December 2025 and November 2026. Thirteen were closed after the customer confirmed the activity as consistent with the account's established pattern, seven as ordinary behaviour that had been caught in error, one for insufficient evidence of suspicion, and two as confirmed fraud where the payment was stopped before settlement. Four were closed with no note recorded. Several others passed through a supervisor before closing. Further cases on this account were opened and closed after this one began, while it remained open.",
+   "FactsHash": "1c4aa8c33987044a31bd082223284a95f03707e89320b67de143c9d355ed5bbd",
+   "CreatedDate": "2026-11-21 18:49:43",
+   "CaseCreatedDate": "2026-07-17 08:00:10"
+  },
+  {
+   "CaseId": 1555,
+   "CaseKey": "AccountId",
+   "CaseKeyValue": "ACC-S0068",
+   "Note": "The account ACC-S0068 belongs to a customer of the institution and was used for a long series of payments and cash withdrawals across several countries. The transactions ran through cash machines, online banking and card payments, with billing addresses in the Netherlands, Germany, the United Kingdom, Turkey, Egypt, the United Arab Emirates and Myanmar, and locations recorded in those countries as well.\n\nOn 25 August 2026 a cash withdrawal of about 436 euros was made in the Netherlands. Small withdrawals followed in Turkey and the Netherlands in early September, then a payment of about 4,731 euros from the United Kingdom on 4 September, a withdrawal of about 488 euros in Germany on 3 September, a payment of about 1,690 euros billed to Egypt on 22 September while a location was recorded in Egypt, and a payment of about 4,244 euros at a cash machine in Germany on 2 October. Late on 2 October a payment of about 407 euros was billed to the United Arab Emirates. On 15 October a card payment of about 9,517 euros was made in Germany. Further payments continued through October and November, ending on 18 November with a payment of about 436 euros billed to Myanmar.\n\nThe behaviour is suspicious because money arrives in the account and is passed on quickly to several different recipients, and because the account was used in places far apart within short periods, in a way that resembles an account used to move funds for others.\n\nThe institution opened a review on 28 July 2026, an analyst picked it up and locked the case the same day, and a note was recorded that day. The case remains open and under review; no decision has been reached. Three earlier cases on this same account were closed before this one, two as fraudulent and one after a first review.\n\nNo files were attached to the case. A sanctions screening result for this account was not found.",
+   "FactsHash": "92118791d98cabc78b305dc1f8771d49b69b61917de35f77b7db4a496992f4be",
+   "CreatedDate": "2026-11-21 18:50:26",
+   "CaseCreatedDate": "2026-07-28 06:10:37"
+  },
+  {
+   "CaseId": 1570,
+   "CaseKey": "AccountId",
+   "CaseKeyValue": "ACC-S0066",
+   "Note": "On 30 July 2026 a payment of about 219 euros was sent from account ACC-S0066 to another person, billed to Egypt, through a person-to-person channel. It arrived in an unusually fast run of payments, far quicker than the account's normal pace.\n\nThe institution opened a case on 30 July 2026 at 01:28. An analyst began reviewing it that morning: the case was fetched, triage accepted, and the case locked by an analyst at 09:41. One note was written on 30 July at 02:43 recording the payment, the rapid run of payments, and that a case had been opened and no decision had been reached. No attachments are held on the case.\n\nThe account then continued to move unusually. On 23 August 2026 an ATM withdrawal of 1,563.50 euros was made in Great Britain. On 16 September an ATM withdrawal of 203 euros in Great Britain came amid a further fast run of payments. On 21 September a web payment of 2,544.50 euros was made from Nigeria, a location far from the account's earlier activity. On 30 September a transfer of 25.21 euros was billed to Germany. On 17 November a transfer of 447 euros in Great Britain again came in a fast run of payments. Smaller transfers of 140.53, 21.67 and 63.69 euros were billed to Great Britain, the Netherlands and France. Every transaction settled successfully.\n\nOn 13 October 2026 the case was escalated automatically into supervisor review. It remains open at supervisor review, with no closure recorded.\n\nThe level of suspicion is raised by the pace of payments against the account's normal behaviour, by activity in Nigeria and across several countries inconsistent with the account's earlier pattern, and by the movement continuing after review began.\n\nNo sanctions screening result is held on this case. Whether earlier cases of the same kind existed cannot be stated: no comparison against earlier cases had been built, so no count and no decisions could be found.",
+   "FactsHash": "c4c786b29b09a303cc6b4177f9a1ded93e1a16c5a563b189f90c38597e133149",
+   "CreatedDate": "2026-11-21 18:55:24",
+   "CaseCreatedDate": "2026-07-30 01:28:59"
+  },
+  {
+   "CaseId": 1574,
+   "CaseKey": "AccountId",
+   "CaseKeyValue": "ACC-S0075",
+   "Note": "The case concerns account ACC-S0075. No customer name, counterparty, beneficiary, merchant or institution name is recorded in any case record, so none can be given here.\n\nOn 31 July 2026 a person-to-person payment of about 319 euros was made from the account to another person, billed to Germany. The payment sat inside an unusually fast run of payments, far quicker than the account's normal pace. Two separate checks in the institution's monitoring flagged it. What the run consisted of beyond that, and in which direction the money moved, is not recorded.\n\nThe institution opened a case the same day, at 00:55, one triage recommendation followed at 01:00, and a written summary was added at 02:36. An analyst took the case at 09:48, accepted triage at 09:52, a second analyst looked at it at 10:18, and the case was allocated to the first analyst at 11:51. On 22 September it escalated automatically for supervisor review, and on 21 November further administrative reviews were recorded. Recorded activity on the account between late August and 21 November shows payments across several countries and channels — person-to-person, transfer, card, cash machine and online — in amounts between about 179 and 4,378 euros, billed variously to the United Arab Emirates, Poland, France, Germany, Spain, the Netherlands and the United Kingdom. The payment that opened the case falls outside that window and appears only in the case record itself.\n\nNo hold was placed, released or requested on any payment. No files, tags, pinned transactions or dispatches are recorded, and no checklist or notification record was found for this case.\n\nThe account carries twenty-three earlier cases of the same kind. Of the twenty whose outcomes were recorded, twelve were closed after first-line review, four after supervisor review, two as reported, and one as fraudulent. One remains open. A direct comparison of this case against closer matches was not available, so no like-for-like tally can be given. This case remains open at supervisor review, with no decision reached.",
+   "FactsHash": "f37b08565d1b3840f5e6a055364ce84be8649ed4d407bf47418088cf70359a51",
+   "CreatedDate": "2026-11-21 18:56:28",
+   "CaseCreatedDate": "2026-07-31 00:55:23"
+  },
+  {
+   "CaseId": 1585,
+   "CaseKey": "AccountId",
+   "CaseKeyValue": "ACC-S0011",
+   "Note": "On 2 August 2026 a payment of about 430 euros left account ACC-S0011 through online banking, billed to Germany. At that time the account's volume of activity was well above its usual level. Nothing returned identifies the account holder, and no counterparty is named anywhere in the record.\n\nThe case was opened on 2 August 2026 at 21:30 and recommended for review five minutes later. It was accepted for review on 3 August 2026 at 03:54, after an analyst opened the case record at 03:50 and another looked at it at 04:20. A manual lock was placed at 05:41, and the case now sits in first-line review, held by one analyst, undecided.\n\nWhy it was raised is recorded as the combination of the payment itself and the elevated volume around it. The record does not show where the payment took place beyond the billing country, and nothing further explaining the suspicion is recorded on this case.\n\nNo payment was held, refused or released against this case, no attachment or tag was added, and no screening result is recorded for the payment itself.\n\nTwenty-two earlier cases of this kind were raised on this same account and all were closed. Ten were closed after the customer confirmed the activity as consistent with the account's established pattern. Five to seven were closed as ordinary behaviour caught by a threshold, with a recommendation that it be reviewed for that segment of customers. Two were closed after enquiries left evidence insufficient to establish suspicion. Two were closed as fraudulent with the payment stopped before settlement, and one was closed as suspicious and reported to the authorities.\n\nThe record does not name the account holder or say where the activity took place.",
+   "FactsHash": "5bb0400043055d62c0606e55ba8dac57c81396ebfec97c722760cfbc44b7c204",
+   "CreatedDate": "2026-11-21 18:58:07",
+   "CaseCreatedDate": "2026-08-02 21:30:35"
+  },
+  {
+   "CaseId": 1606,
+   "CaseKey": "AccountId",
+   "CaseKeyValue": "ACC-S0002",
+   "Note": "The account known as ACC-S0002 has been reviewed repeatedly over the past year, and the case now open was raised on the evening of 6 August 2026.\n\nThat evening a payment of about 1,363 euros left the account for another person, billed to Germany. The activity at that point was well above the account's usual level. An analyst took the case on the same night and began reviewing the account and its payments. No decision has yet been reached, and the case remains open.\n\nThe account has a longer history. Before this case, it had been reviewed many times. Eleven of those reviews found that the customer explained the activity and that it matched the account's established pattern. Eight found the activity ordinary and recommended the alert threshold be revisited for this kind of account. Two concluded that enquiries did not establish enough to show suspicion. Three found the behaviour suspicious and it was passed to the authorities: a payment to a recipient whose name sat close to a sanctions list and could not be cleared automatically; a payment that arrived and moved on quickly to several recipients; and a small payment in a run far faster than the account's normal pace.\n\nThe account stayed in use after this case was raised. In late August 2026 a bank transfer of about 9,501 euros arrived and left again quickly to several different recipients, which was judged suspicious and reported on 23 August 2026. In September, use of the account in places too far apart to have been travelled between in the time available was judged suspicious. In November 2026 a payment to a recipient whose name again sat close to a listed name could not be cleared automatically. Since the case opened, 35 related cases on this account have been raised in all, and all but this one are closed as reported.\n\nNo documents are attached to this case. The name of the account holder is not recorded in the case material.",
+   "FactsHash": "7f24ea8c84e99db2c5e45005135da6b2fa2b86bf2666caebeb206692f47675c0",
+   "CreatedDate": "2026-11-21 18:58:47",
+   "CaseCreatedDate": "2026-08-06 21:17:14"
+  },
+  {
+   "CaseId": 1610,
+   "CaseKey": "AccountId",
+   "CaseKeyValue": "ACC-S0056",
+   "Note": "The account ACC-S0056 is held by a customer whose name, address and city are not recorded on the transactions reviewed; only the country each payment was billed to is available. No account holder, assignee or counterparty could be identified from the records.\n\nOn 7 August 2026 at 00:00 a card payment of 625.24 euros was made from the account, billed to Nigeria. Nothing in the records says who received that money or where the card was used beyond the country it was billed to. What made the payment notable was that the account had been used in places too far apart for one person to have travelled between in the time that passed.\n\nA case was opened on that payment at 00:02 the same morning. A note written an hour later records the position then: the case was open, an analyst was reviewing it, and no decision had been reached. Between 04:04 and 04:59 that morning the case was reviewed, a recommendation was accepted and the case was locked. It then sat untouched until 21 November 2026, when it was reviewed twice more over the course of three minutes.\n\nIn the meantime the account kept moving. Fifteen further payments were recorded between 26 August and 16 November 2026, all in euros: card and transfer payments in Italy, the United Arab Emirates, the Netherlands, France and the United Kingdom; cash withdrawals in the London area and Rome; and large web payments billed to Egypt and Germany. On 4 November a web payment billed to the United Arab Emirates at 06:26 was followed by a cash withdrawal in the London area at 08:46, the same pattern the case was raised on. None of these records name a beneficiary, device, card or internet address.\n\nNo sanctions screening result was found for the account. No files or attachments exist on the case, and no decision has been recorded on it.\n\nThirty-one earlier cases have been raised on this account, between November 2025 and November 2026. Twenty-six were closed by ordinary review; five ended in formal outcomes, three as fraudulent and two as reported.",
+   "FactsHash": "2471abc14522cbb9342f91a25ef9dc663505a8c93f4b8651dbce4732b10324d8",
+   "CreatedDate": "2026-11-21 18:59:39",
+   "CaseCreatedDate": "2026-08-07 00:02:49"
+  },
+  {
+   "CaseId": 1621,
+   "CaseKey": "AccountId",
+   "CaseKeyValue": "ACC-S0015",
+   "Note": "Around the evening of 9 August 2026, a payment of about 4,652 euros was made from account ACC-S0015 at a cash machine, billed to Great Britain. It was one of a run of payments kept just below the amount that would normally prompt a check, repeated over a short period. The name of the account holder was not recorded on the case, and no recipient of any of the payments is identified. No address, city or institution is named, and the account's holder, where they are, and who received the money are all things the file does not say.\n\nThe account has been the subject of many earlier cases: twenty-six in total, of which twenty-five are closed and this one is open. Of the closed ones, eleven ended with the customer confirming the activity as consistent with the account's established pattern, eight with the conclusion that the check had caught ordinary behaviour and the rule should be reviewed for that segment, four with suspicion confirmed and a report prepared for the nominated officer, and two with fraud confirmed and the payment stopped before it settled. Their amounts ranged from about 302 euros in December 2025 to about 9,090 euros in January 2026, with two payments billed to Germany, one to Poland and one to Great Britain, some by transfer and some at cash machines.\n\nOne of those earlier cases, in March 2026, involved a recipient whose name was close to a name on a sanctions list and could not be ruled out automatically. No screening result for the sanctions question was found for the present case.\n\nThe institution opened this case on 9 August 2026. It is still open, held by an analyst who took it on 10 August 2026, and no decision has been reached. No files are attached to it and no disposition is recorded.",
+   "FactsHash": "90e325c525ef31d1d889d1e36b0fb815a609655b61cea3639ce434268069bf26",
+   "CreatedDate": "2026-11-21 19:03:05",
+   "CaseCreatedDate": "2026-08-09 21:11:43"
+  },
+  {
+   "CaseId": 1647,
+   "CaseKey": "AccountId",
+   "CaseKeyValue": "ACC-S0081",
+   "Note": "The account is held by a customer identified in the institution's records only as account ACC-S0081. The account first drew attention on 30 November 2025, when about 448 euros left it at a cash machine, billed to Spain, in a run of payments far faster than the account's normal pace. The institution opened a case, an analyst reviewed the account, assessed the activity as suspicious, reported it to the authorities on 1 December 2025 and closed the case.\n\nThe pattern repeated. On 9 January 2026 about 9,268 euros left as a bank transfer billed to the Netherlands, with money arriving and passing quickly to several different recipients. On 25 February 2026 about 4,575 euros left as a bank transfer billed to Britain, one of a run of payments kept just below the amount that would normally prompt a check. Both were assessed as suspicious, reported to the authorities the following day and closed.\n\nThe case now open was raised on 13 August 2026 after about 473 euros was taken at a cash machine billed to the Netherlands, again inside an unusually fast run of payments. An analyst began reviewing it the same morning and has not reached a decision. The case remains open.\n\nThirteen further payments on the account between 26 August and 21 November 2026 are recorded: cash machine, online banking, card, bank transfer and person-to-person payments, to the Netherlands, Britain, France, Spain, Germany and Turkey, from 20 euros to 3,876 euros. All completed successfully. No recipient is identifiable on any of them, and no device, internet address or merchant is recorded.\n\nInterest was not continuous. On 14 August 2026 about 321 euros moved through online banking billed to Germany, which was assessed as suspicious and reported on 15 August 2026. On 17 November 2026 about 364 euros moved to another person, billed to Britain; that case is also open with no decision reached.\n\nThirty-one cases have been raised on this account since 24 November 2025. Twenty-nine are closed and every one carries the same closed outcome, without distinction between them. Two remain open. How many earlier cases resemble this one, and how those resembling it were decided, could not be established from the case tools. No sanctions screening result, no payment hold, no checklist and no attachment was found for this account.",
+   "FactsHash": "b309ce7b87e8f1c29c4b01d68dbbc1370b8ce8b145eacb62cf8f44a357e0868b",
+   "CreatedDate": "2026-11-21 19:05:01",
+   "CaseCreatedDate": "2026-08-13 07:21:12"
+  },
+  {
+   "CaseId": 1733,
+   "CaseKey": "AccountId",
+   "CaseKeyValue": "ACC-S0075",
+   "Note": "On the last day of August 2026, EUR 414 left account ACC-S0075 by peer-to-peer payment, billed to the United Arab Emirates. It went to another person. The payment was far quicker than the account's usual pace. The institution opened a case on it two minutes later.\n\nAn analyst named Tomasz Kowalski fetched the case that night and accepted the triage. One note was written that the payment had come in an unusually fast run of payments and that no decision had been reached. Daniel Brooks looked at the case shortly after. Mr Kowalski then took the case personally and has held it since.\n\nThirteen further payments followed on the same account between 1 September and 15 November 2026, by transfer, card, cash machine, web and peer-to-peer, billed across Germany, Spain, Britain, the Netherlands, Poland, France and the Emirates, from EUR 179.09 to EUR 4,378.00. The account was recorded moving money in a pattern of impossible travel, of structured amounts, and of swelling volume and speed.\n\nWhat no record shows is to whom any of the money went. No counterparty, beneficiary, holder name, address, device or internet address is held on the case or on any payment. No file and no authority screening result is held either.\n\nThe institution has done little more. The case remains open in first-line review, unlocked only to Mr Kowalski, undecided, without a review date and with no escalation, hold or release recorded.\n\nTwenty-two earlier cases of this kind on the same account exist. Twenty closed without a fraud finding and two were confirmed as fraud.",
+   "FactsHash": "907f849a620b868daf47005b8d65b0832fd04e1d24c41f05261d90ff29903e3c",
+   "CreatedDate": "2026-11-21 19:08:14",
+   "CaseCreatedDate": "2026-08-30 22:17:04"
+  },
+  {
+   "CaseId": 2107,
+   "CaseKey": "AccountId",
+   "CaseKeyValue": "SMK-STATUS-SUPERVISOR-02",
+   "Note": "The account SMK-STATUS-SUPERVISOR-02 was referred into a detailed financial transactions case on 17 November 2026. The case was handled under a supervisor sign-off process that included a second-person review item, which was still outstanding and had not been completed, and no hold had been placed on the account. A search of earlier cases of the same kind returned one prior matter, which was decided by being resolved or closed. No further detail on who referred the case, what transactions prompted it, or where the activity took place could be found in the case tools. The institution had not recorded a final decision or outcome by the time the case was last updated.",
+   "FactsHash": "997267777a28bf1bda8fd380a079578963d972478f3b4ef96820951d9eabd1d7",
+   "CreatedDate": "2026-11-21 19:15:34",
+   "CaseCreatedDate": "2026-11-17 00:59:00"
+  },
+  {
+   "CaseId": 2110,
+   "CaseKey": "AccountId",
+   "CaseKeyValue": "SMK-OPEN-WORKED-03",
+   "Note": "On 17 November 2026 a payment of about 3,168 euros was made from the account SMK-OPEN-WORKED-03 at a cash machine, billed to GB. The payment came in an unusually fast run of payments, far quicker than the account's normal pace. The institution opened a case on 17 November 2026 at 20:59, and its status was First Line Review. A note was added on 17 November 2026 at 22:19 by an administrator, recording the payment and the unusual speed of the run of payments. On 18 November 2026 at 03:39 an administrator performed a full case fetch, and on 18 November 2026 at 10:19 an administrator applied a manual lock to the case. The case was locked on 18 November 2026 at 14:59 by an administrator. No case files were found for the account, and no earlier cases of the same kind could be found. The diary date returned was 0001-01-01, which is not a usable date; the record does not state why. It could not be found whether the payment was authorised by the account holder, whether the funds were recovered, and whether the account was closed or restricted beyond the lock.",
+   "FactsHash": "d9810482da6c2991d2efb329ad540306640380bb9b1003769e8035b9ccf54acf",
+   "CreatedDate": "2026-11-21 19:24:53",
+   "CaseCreatedDate": "2026-11-17 20:59:00"
+  }
+ ],
+ "triage": [
+  {
+   "Guid": "fe9cf270-008e-44a0-8cfd-bd1628ba41be",
+   "TenantRegistryId": 1,
+   "CaseId": 2,
+   "CaseKeyValue": "ACC-778",
+   "RecommendedOutcomeId": 0,
+   "Rationale": "The only case behind ACC-778 (caseId 2, opened 5 Nov 2026, now at Supervisor Review) rests on a single flagged pattern: a card payment of about €630 billed to Egypt on 5 Nov 2026, which the note records as differing from what is normal for the account. That much is real. Beyond it there is nothing to lean on. CaseSimilarityGet reports built:false with no similar, closed or confirmed cases and no neighbours, so no link to any other account is established. CaseTagListByCaseId, CaseFileListByCaseKeyValue and CaseSuppressionListByCase all return empty. No customer explanation appears in the notes. One unusual cross-border payment with no corroborating links supports neither escalation nor clearance.",
+   "Evidence": "[\"CaseNoteListByCaseKeyValue: card payment of about \\u20AC630 from ACC-778 billed to EG, differing from normal for the account\",\"CaseByCaseKeyValueGet ACC-778: caseId 2, opened 5 Nov 2026, status Supervisor Review, no decision reached\",\"CaseSimilarityGet caseId 2: built false, similar 0, confirmed 0, neighbours []\",\"CaseTagListByCaseId, CaseFileListByCaseKeyValue, CaseSuppressionListByCase: all empty\"]",
+   "FactsHash": "afe34e1fe6a644b0f70738eed0b7373c667bf6be00c29a040d48aceace977fe7",
+   "ModelName": "deepseek-v4.1-flash",
+   "AgentDefinitionHash": "debb831e04f5fff619e06114515967c9a03e73f76cd09849c3b90524824d64a4",
+   "StateId": 1,
+   "CreatedDate": "2026-11-21 18:49:05.251416",
+   "CaseCreatedDate": "2026-11-05 22:20:00",
+   "Events": [
+    {
+     "after": "0",
+     "created": "2026-11-21 18:49:05.301951",
+     "user": "Administrator"
+    }
+   ]
+  },
+  {
+   "Guid": "90ec95d7-8958-47b7-8aea-b4f75e2c1195",
+   "TenantRegistryId": 1,
+   "CaseId": 1423,
+   "CaseKeyValue": "ACC-S0071",
+   "RecommendedOutcomeId": 1,
+   "Rationale": "Case 1423 (ACC-S0071) shows repeat, escalating suspicion. The 18-transaction journal carries five distinct activation families: ImpossibleTravel x5, ThresholdSanctionsDistance x2, RapidVelocity, StructuringTuned and VolumeThresholdByAccountId, twice reaching Level 3. Two transactions hit a sanctions fuzzy-name distance of 2. Billing countries cycle NL, AE, NG, GB, FR, IT and DE within days while amounts swing from EUR 20 to EUR 3,921. Three earlier cases on this account were confirmed and reported on the same typologies: pass-through of funds, rapid velocity, impossible travel. No travel notice, employment marker or recurring-merchant pattern appears anywhere, and the note records the holder's identity and address as not found. No reasonable explanation is evidenced.",
+   "Evidence": "[\"Case 1423 (AccountId ACC-S0071), status Supervisor Review, priority 51, top driver VolumeThresholdByAccountId, likelihood 0.9724 Very likely\",\"Journal: EXE-21216 (2026-09-20) and EXE-21838 (2026-09-29) carry sanction FuzzyMatchDistance2JoinedName = 1, both response elevation Level 3\",\"Activations: ImpossibleTravel fired 5 times (anchor 2026-11-17, path BillingCountry=DE), ThresholdSanctionsDistance 2, StructuringTuned anchor path AmountEUR=3921\",\"Note id 3006: \\u0027Two of the payments matched against sanctions screening\\u0027; volume \\u0027well above its usual level\\u0027\",\"Cases 212, 1631 and 1846 closed \\u0027Suspicion confirmed; report prepared for the nominated officer\\u0027 - pass-through, rapid velocity, impossible travel\",\"Note id 3006: account holder\\u0027s \\u0027identity, address and other personal details were not found in the records available\\u0027\",\"KeyHistory: 3 earlier closed cases on ACC-S0071, 3 confirmed, plus 1 other open case\"]",
+   "FactsHash": "10ba2b903240907430c340a1774307d32e6e0cfd8f2a41a5ea141c2d09634eb1",
+   "ModelName": "deepseek-v4.1-flash",
+   "AgentDefinitionHash": "debb831e04f5fff619e06114515967c9a03e73f76cd09849c3b90524824d64a4",
+   "StateId": 1,
+   "CreatedDate": "2026-11-21 18:50:15.272466",
+   "CaseCreatedDate": "2026-06-29 05:49:40",
+   "Events": [
+    {
+     "after": "1",
+     "created": "2026-11-21 18:50:15.285181",
+     "user": "Administrator"
+    }
+   ]
+  },
+  {
+   "Guid": "7901e365-e353-4219-9977-e998fde8c97f",
+   "TenantRegistryId": 1,
+   "CaseId": 1498,
+   "CaseKeyValue": "ACC-S0083",
+   "RecommendedOutcomeId": 1,
+   "Rationale": "Case 1498 is open at First Line Review, locked since 17 July 2026 with no decision, no hold, no form, no file and no message taken. It was raised on a 4,438 EUR P2P payment to DE with elevation 3.931 (Level 3), fired by two independent rules, StructuringTuned and MuleRingFanOut, and one of a run kept just below a check threshold. No recipient account or reference, and no account-holder name, address or entity type, is recorded anywhere. No explanation for the activity exists on this case; the only exculpatory note on the key belongs to a different case. Twenty-eight cases sit on the same key, two closed Fraudulent in May 2026, and the journal shows repeated high-value activations, six sanctions-distance alerts at fuzzy name distance 1-2, and impossible travel. Unexplained, unreviewed and consistent with structu",
+   "Evidence": "[\"Case 1498, AccountId=ACC-S0083: status First Line Review, open, locked by Amara Okafor since 2026-07-17T09:35:10, no decision, no hold, no files\",\"Trigger EXE-16688, 2026-07-17T07:58:10, 4438 EUR P2P to DE, response elevation 3.931 (Level 3), activations StructuringTuned (prevailing) and MuleRingFanOut, driver AmountEUR=4438\",\"One of a run kept just below a check threshold; no recipient account or reference recorded\",\"No explanation for the activity recorded on this case; the \\u0027customer confirmed consistent with established pattern\\u0027 note (id 1939) belongs to case 2023, a different case on the same key\",\"28 cases total on AccountId=ACC-S0083; two closed as Fraudulent (ids 1172 on 2026-05-10, 1242 on 2026-05-20)\",\"ThresholdSanctionsDistance fired 6 times (2026-06-10 to 2026-11-03), fuzzy name distance 1-2; MuleRingFanOut 9,023 EUR 2026-08-02; RapidVelocity\\u002BMuleRingFanOut 9,056 EUR 2026-06-15; ImpossibleTravel (TR, 2026-09-25)\"]",
+   "FactsHash": "1c4aa8c33987044a31bd082223284a95f03707e89320b67de143c9d355ed5bbd",
+   "ModelName": "deepseek-v4.1-flash",
+   "AgentDefinitionHash": "debb831e04f5fff619e06114515967c9a03e73f76cd09849c3b90524824d64a4",
+   "StateId": 1,
+   "CreatedDate": "2026-11-21 18:51:05.584564",
+   "CaseCreatedDate": "2026-07-17 08:00:10",
+   "Events": [
+    {
+     "after": "1",
+     "created": "2026-11-21 18:51:05.598084",
+     "user": "Administrator"
+    }
+   ]
+  },
+  {
+   "Guid": "fbaea9c6-08d5-4c5d-90ff-f6101a5bb8b1",
+   "TenantRegistryId": 1,
+   "CaseId": 1555,
+   "CaseKeyValue": "ACC-S0068",
+   "RecommendedOutcomeId": 1,
+   "Rationale": "Case 1555 (AccountId ACC-S0068) was raised by two rules firing on one transaction — RapidVelocity and MuleRingFanOut — at Level 3 elevation 3.482, the highest band in the journal. The follow-on activity corroborates rather than explains it: MuleRingFanOut fired on three further dates, ImpossibleTravel three times (DE, EG, AE) and StructuringTuned twice, across billing countries NL, DE, GB, AE, EG and MM, with Level-3 rows carrying no hold and no counterparty recorded. Two earlier cases on this account closed fraudulent. No sanctions hit, no attachments, no documentary explanation, and the customer-contacted checklist item remains open and SLA-breached. Nothing in the record offers a reasonable innocent account, so escalation is warranted.",
+   "Evidence": "[\"Creating transaction EXE-17421, EUR 9561, ATM, NL, 2026-07-28: RapidVelocity \\u002B MuleRingFanOut, elevation Level 3 (3.482)\",\"MuleRingFanOut fired 2026-09-22 (EUR 1689.89, EG), 2026-10-02 (EUR 407.05, AE) and 2026-10-15 (EUR 9517.00, DE)\",\"ImpossibleTravel fired 2026-09-03 DE, 2026-09-22 EG, 2026-10-02 AE; StructuringTuned 2026-09-04 GB EUR 4731.00 and 2026-10-02 DE EUR 4244.00\",\"Billing countries across journal: NL, DE, GB, EG, AE, MM; latest 2026-11-18 MM\",\"Two prior cases on ACC-S0068 closed fraudulent (1883, 1941); case 1885 closed after first review\",\"No HoldState on any journal row, no case files, no sanctions result found; checklist items \\u0027Contact the customer\\u0027, \\u0027Record an investigation note\\u0027 and \\u0027Check related cases\\u0027 SLA-breached and incomplete\"]",
+   "FactsHash": "92118791d98cabc78b305dc1f8771d49b69b61917de35f77b7db4a496992f4be",
+   "ModelName": "deepseek-v4.1-flash",
+   "AgentDefinitionHash": "debb831e04f5fff619e06114515967c9a03e73f76cd09849c3b90524824d64a4",
+   "StateId": 1,
+   "CreatedDate": "2026-11-21 18:51:58.894940",
+   "CaseCreatedDate": "2026-07-28 06:10:37",
+   "Events": [
+    {
+     "after": "1",
+     "created": "2026-11-21 18:51:58.908367",
+     "user": "Administrator"
+    }
+   ]
+  },
+  {
+   "Guid": "b23287c6-fd01-4bda-85d1-270392e684a3",
+   "TenantRegistryId": 1,
+   "CaseId": 1564,
+   "CaseKeyValue": "ACC-S0031",
+   "RecommendedOutcomeId": 0,
+   "Rationale": "The case was raised on a 265 EUR card payment flagged by RapidVelocity and MuleRingFanOut at response elevation 3.015 (Level 3). That amount sits below the account's own median (37.5th percentile of the eight journal amounts), so the triggering value is not unusual for this account. Counterweight: four separate rules fired Aug-Oct 2026 (ImpossibleTravel to TR, RapidVelocity, ThresholdSanctionsDistance, StructuringTuned), three reaching Level 2-3, and case 883 was previously confirmed and reported to the authorities. Against that, 13 of 18 prior cases on this key closed as consistent with the account's established pattern, the two other Level 2 alerts were closed not-confirmed, sanctions columns are null on every row, no files exist and no analyst finding was recorded. The facts support neither escalation nor a clean explanation.",
+   "Evidence": "[\"Case 1564 created 2026-07-29 on TxnId EXE-17553, 265 EUR card payment, billed GB, responseElevation 3.015 (Level 3)\",\"Activations on the raising transaction: RapidVelocity and MuleRingFanOut (prevailing: RapidVelocity)\",\"Journal rows: ImpossibleTravel 2026-09-11 TR 63.21, RapidVelocity 2026-09-04, ThresholdSanctionsDistance 2026-09-01, StructuringTuned 2026-10-16 4594 EUR\",\"265 EUR percentile rank 37.5 of the eight journal amounts, below the account median of 442.80\",\"Case 883 closed confirmed with a report prepared for the nominated officer\",\"13 of 18 prior cases on ACC-S0031 closed \\u0027Customer confirmed the activity; consistent with the established pattern of the account\\u0027\",\"sanction:FuzzyMatchDistance2JoinedName is null on all 8 journal rows; no list name or match score obtainable\"]",
+   "FactsHash": "3d85d0e342d3abcb4087deeefb0ec273f2f52967b3c462efc2f0570c8b391f54",
+   "ModelName": "deepseek-v4.1-flash",
+   "AgentDefinitionHash": "debb831e04f5fff619e06114515967c9a03e73f76cd09849c3b90524824d64a4",
+   "StateId": 1,
+   "CreatedDate": "2026-11-21 18:53:00.811667",
+   "CaseCreatedDate": "2026-07-29 10:00:26",
+   "Events": [
+    {
+     "after": "0",
+     "created": "2026-11-21 18:53:00.818636",
+     "user": "Administrator"
+    }
+   ]
+  },
+  {
+   "Guid": "0b0f8244-58e2-4082-afbd-c24bc446c3bd",
+   "TenantRegistryId": 1,
+   "CaseId": 1570,
+   "CaseKeyValue": "ACC-S0066",
+   "RecommendedOutcomeId": 0,
+   "Rationale": "The case ACC-S0066 (case 1570) is open at Supervisor Review, raised by RapidVelocity on a €219 P2P payment billed to EG, elevation Level 1 (1.617). Supporting suspicion: the account carries a prior report to authorities and a sanctions-adjacency reading (FuzzyMatchDistance2JoinedName = 1) on an unrelated transaction. Against that: no counterparty is named anywhere reachable, no hold was ever placed, and the only case note is system-generated (sourceId 2, createdUser \"Administrator\"), stating no decision was reached. No sanction match, no fresh screening result, and no analyst finding exists to confirm or clear the activity. The record is incomplete rather than exculpatory, so neither outcome is supported.",
+   "Evidence": "[\"Case 1570 open, workflow status Supervisor Review, closedStatusId 0, no disposition reason\",\"Raising rule RapidVelocity on EXE-17637, \\u20AC219 EUR, ChannelId P2P, BillingCountry EG, elevation Level 1 = 1.617\",\"Sole note id 2863 is system-generated (createdUser \\u0022Administrator\\u0022, sourceId 2) and records no decision\",\"ImpossibleTravel on 21 Jan 2026 (case 423) closed as suspicious and reported to authorities 22 Jan 2026\",\"ThresholdSanctionsDistance on EXE-19264 (23 Aug 2026) with archived sanctions reading FuzzyMatchDistance2JoinedName = 1\",\"HoldState null on every one of the 8 journal rows; counterparties empty; no screened name available\"]",
+   "FactsHash": "c4c786b29b09a303cc6b4177f9a1ded93e1a16c5a563b189f90c38597e133149",
+   "ModelName": "deepseek-v4.1-flash",
+   "AgentDefinitionHash": "debb831e04f5fff619e06114515967c9a03e73f76cd09849c3b90524824d64a4",
+   "StateId": 1,
+   "CreatedDate": "2026-11-21 18:53:49.713479",
+   "CaseCreatedDate": "2026-07-30 01:28:59",
+   "Events": [
+    {
+     "after": "0",
+     "created": "2026-11-21 18:53:49.723430",
+     "user": "Administrator"
+    }
+   ]
+  },
+  {
+   "Guid": "446c8803-4ae5-44a0-a650-6b8a3c725759",
+   "TenantRegistryId": 1,
+   "CaseId": 1574,
+   "CaseKeyValue": "ACC-S0075",
+   "RecommendedOutcomeId": 0,
+   "Rationale": "Case 1574 on AccountId ACC-S0075 remains open, last moved into Supervisor Review by automatic escalation on 22 September, with no analyst decision recorded. The creating P2P payment of EUR 319 into DE raised RapidVelocity and ImpossibleTravel plus a Level 2 elevation of 2.859, and later transactions show StructuringTuned and VolumeThresholdByAccountId firing with elevations up to 2.86. That recurrence is suspicious, but every prior case on this key was closed promptly, sanctions screening could not be checked (no sanction fields, and the IP lookup failed on a tool error), and no disposition, counterparty identity or similar-case rate is available. Nothing supports a reasonable explanation, and nothing establishes suspicious activity.",
+   "Evidence": "[\"Case 1574 status Supervisor Review, closedStatusId 0, locked to Amara Okafor, open since 2026-07-31T00:55:23 (CaseByCaseKeyValueGet)\",\"Automatic escalation event 2026-09-22T09:17:35 moved case into status fc8aa125-268b-4f28-afcc-54330175452e with no analyst decision (CaseKeyJournalGet events, eventType 17)\",\"Creating transaction EXE-17658, EUR 319, P2P, BillingCountry DE, activated RapidVelocity and ImpossibleTravel, response elevation Level 2 / 2.859 (CaseByIdGet payload)\",\"Later journal: StructuringTuned on EUR 4378 ATM and VolumeThresholdByAccountId on EUR 2426.85, elevations up to 2.861 (CaseKeyJournalActivationsGet)\",\"Sanctions lens returned no sanction fields on any of 14 journal rows, and the Svirfd IP lookup failed with a tool error, so screening is unchecked not clean\",\"All six earlier cases on ACC-S0075 returned closedStatusId 3 or 0, each closed within about a day\"]",
+   "FactsHash": "f37b08565d1b3840f5e6a055364ce84be8649ed4d407bf47418088cf70359a51",
+   "ModelName": "deepseek-v4.1-flash",
+   "AgentDefinitionHash": "debb831e04f5fff619e06114515967c9a03e73f76cd09849c3b90524824d64a4",
+   "StateId": 1,
+   "CreatedDate": "2026-11-21 18:54:47.293975",
+   "CaseCreatedDate": "2026-07-31 00:55:23",
+   "Events": [
+    {
+     "after": "0",
+     "created": "2026-11-21 18:54:47.295478",
+     "user": "Administrator"
+    }
+   ]
+  },
+  {
+   "Guid": "295345c6-1ef2-4897-8caf-2e577f8b7706",
+   "TenantRegistryId": 1,
+   "CaseId": 1585,
+   "CaseKeyValue": "ACC-S0011",
+   "RecommendedOutcomeId": 0,
+   "Rationale": "The only case-specific evidence for case 1585 is the System narrative that volume was well above usual; the case itself carries no analyst note, no attachment, no tags, and an empty activation array. The journal read is windowed 2026-08-31 to 2026-11-21 and does not reach the alert date of 2026-08-02, so the volume baseline that triggered the VolumeThresholdByAccountId firing could not be confirmed or refuted. Key-level material cuts both ways: nine analyst notes say the threshold catches ordinary behaviour on this account and the customer confirmed the activity, while the same key shows a confirmed fraud five months earlier, two Level-3 sanctions-distance firings at fuzzy distance 2, and velocity firings on P2P/Transfer. Nothing proves suspicion for this case, nothing explains it away.",
+   "Evidence": "[\"Case 1585: created 2026-08-02T21:30:35Z by activation rule VolumeThresholdByAccountId on payload EXE-17821 (430.01 EUR, Web, BillingCountry DE), response elevation Level 2 value 2.368\",\"CaseByIdGet: activation array empty, closedStatusId 0, no case tags, CaseFileListByCaseKeyValue returned no attachments\",\"Only note on case 1585 is system narrative id 2864 (sourceId=2, kindId=2) asserting volume above usual level; not an analyst finding\",\"CaseEventByCaseKeyValueGet: Triage Recommended (Ask Jooby), Triage Accepted by Jonas Berg 2026-08-03T03:54:35, Manual Lock by Jonas Berg 2026-08-03T05:41:35; no disposition recorded\",\"Journal window 2026-08-31 to 2026-11-21 does not include 2026-08-02; filter 2026-07-20 to 2026-08-20 returned no rows, so the volume baseline is unverified\",\"24 notes on AccountId ACC-S0011: nine state the customer confirmed activity as consistent with the account\\u0027s pattern; nine state the threshold caught ordinary behaviour and recommend rule review (nearest in time, id 1610, 2026-08-17)\",\"Same key: note id 999 (2026-04-17) confirmed fraud with payment stopped, note id 963 (2026-04-13) suspicion confirmed and report prepared\",\"Same key: ThresholdSanctionsDistance fired twice at Level 3 (EXE-24566 2026-11-05 elevation 3.551; EXE-21017 2026-09-17 elevation 3.137) on FuzzyMatchDistance2JoinedName = 2, a near-miss not an exact match\",\"Same key: RapidVelocity fired twice plus RapidVelocityTightenedShadow once; billing countries spread DE, FR, IT, GB, ES, AE including Dubai\"]",
+   "FactsHash": "5bb0400043055d62c0606e55ba8dac57c81396ebfec97c722760cfbc44b7c204",
+   "ModelName": "deepseek-v4.1-flash",
+   "AgentDefinitionHash": "debb831e04f5fff619e06114515967c9a03e73f76cd09849c3b90524824d64a4",
+   "StateId": 1,
+   "CreatedDate": "2026-11-21 18:55:36.328509",
+   "CaseCreatedDate": "2026-08-02 21:30:35",
+   "Events": [
+    {
+     "after": "0",
+     "created": "2026-11-21 18:55:36.342754",
+     "user": "Administrator"
+    }
+   ]
+  },
+  {
+   "Guid": "d625d15d-943f-4bf3-91f5-5764a9122a15",
+   "TenantRegistryId": 1,
+   "CaseId": 1606,
+   "CaseKeyValue": "ACC-S0002",
+   "RecommendedOutcomeId": 1,
+   "Rationale": "The activation that raised this case (VolumeThresholdByAccountId, elevation 2.569 to Level 2) is supported by the account's own journal: 18 transactions post-dating the trigger, four separate rules firing, and a pattern that reads as active mule behaviour rather than noise. MuleRingFanOut fired at elevation 3.923 (Level 3) on a single EUR 9,871.00 P2P payment billed to DE, and ThresholdSanctionsDistance fired at 3.567 (Level 3) on a sanctions joined-name fuzzy match distance of 1. ImpossibleTravel and RapidVelocity also fired. The same account has 34 prior closed cases, four of them escalated to Reported, including one on 22 Aug 2026. No finding, disposition or rating exists on case 1606 yet, and the diary falls due 25 Nov 2026. The activity is suspicious and should be escalated.",
+   "Evidence": "[\"Case 1606 (AccountId ACC-S0002): status Supervisor Review, no disposition reached, diary due 2026-11-25T16:59:00Z\",\"Raised by activation rule VolumeThresholdByAccountId, response elevation Level 2 = 2.569, txn EXE-18119 EUR 1,362.56 P2P BillingCountry DE\",\"MuleRingFanOut fired on txn EXE-24287, EUR 9,871.00, 2026-11-05T10:20:03Z, elevation 3.923 Level 3\",\"ThresholdSanctionsDistance fired on txn EXE-24545, 2026-11-09T05:39:40Z, FuzzyMatchDistance2JoinedName = 1, elevation 3.567 Level 3\",\"Journal for ACC-S0002: 18 transactions summing EUR 21,705.66, all ResponseCode 0\",\"Also fired: ImpossibleTravel (txn 21648, 2026-09-22, BillingCountry EG) and RapidVelocity (txn 23115, 2026-10-14)\",\"35 cases total on ACC-S0002: 34 closed, including Reported cases 1698, 866, 462 and 448\"]",
+   "FactsHash": "7f24ea8c84e99db2c5e45005135da6b2fa2b86bf2666caebeb206692f47675c0",
+   "ModelName": "deepseek-v4.1-flash",
+   "AgentDefinitionHash": "debb831e04f5fff619e06114515967c9a03e73f76cd09849c3b90524824d64a4",
+   "StateId": 1,
+   "CreatedDate": "2026-11-21 18:56:42.658901",
+   "CaseCreatedDate": "2026-08-06 21:17:14",
+   "Events": [
+    {
+     "after": "1",
+     "created": "2026-11-21 18:56:42.672562",
+     "user": "Administrator"
+    }
+   ]
+  },
+  {
+   "Guid": "0580625d-47f6-436f-8574-fd597474266e",
+   "TenantRegistryId": 1,
+   "CaseId": 1610,
+   "CaseKeyValue": "ACC-S0056",
+   "RecommendedOutcomeId": 0,
+   "Rationale": "The case was raised on a single EUR 625.24 card payment billed to Nigeria, activating ImpossibleTravel, and one narrative note records the same geography point and no analyst decision. No sanctions outcome is available -- the screening lens returned no matching values, so silence there is not a clear. No rule thresholds are exposed, and no activation-watcher alerts are held. Case similarity is built=false, so nothing shows how the five prior closed cases on ACC-S0056 were dispositioned. Against the key, the later journal does show a genuine pattern -- StructuringTuned, MuleRingFanOut, repeated ImpossibleTravel and VolumeThreshold hits across EG, AE, DE, IT, with large Web tickets -- but those activations sit under other cases, not this one. The facts here support neither escalation nor a clean explanation.",
+   "Evidence": "[\"Case payload names one activation: ImpossibleTravel; TxnId EXE-18126, AmountEUR 625.24, ChannelId Card, BillingCountry NG, 2026-08-07T00:00:49, responseElevation Level 2 (2.27)\",\"Note id 2880, 2026-08-07, kindId=2 Narrative, isFinding=false: case opened, analyst reviewing, no decision reached; files empty\",\"Sanctions lens returned 15 rows with no sanction distance or match values -- outcome not established, not clear\",\"CaseSimilarityGet(1610): built=false, similar=0, confirmed=0, neighbours=[] -- no basis to judge how prior closed cases on ACC-S0056 were decided\",\"Case 1610 open: closedStatusId=0, closedDate=0001-01-01, rating=4; 5 earlier cases on ACC-S0056 all closedStatusId=3\"]",
+   "FactsHash": "2471abc14522cbb9342f91a25ef9dc663505a8c93f4b8651dbce4732b10324d8",
+   "ModelName": "deepseek-v4.1-flash",
+   "AgentDefinitionHash": "debb831e04f5fff619e06114515967c9a03e73f76cd09849c3b90524824d64a4",
+   "StateId": 1,
+   "CreatedDate": "2026-11-21 18:57:22.881741",
+   "CaseCreatedDate": "2026-08-07 00:02:49",
+   "Events": [
+    {
+     "after": "0",
+     "created": "2026-11-21 18:57:22.904732",
+     "user": "Administrator"
+    }
+   ]
+  },
+  {
+   "Guid": "c74a44c3-de95-43bb-96c3-eb1e8ee4f29e",
+   "TenantRegistryId": 1,
+   "CaseId": 1612,
+   "CaseKeyValue": "ACC-S0074",
+   "RecommendedOutcomeId": 0,
+   "Rationale": "Case 1612 on AccountId ACC-S0074 is open in Supervisor Review, rating 4, locked by Priya Raman, raised on a EUR 1,329.15 card payment billed to EG by the ImpossibleTravel rule at elevation 2.756, then automatically escalated on 2026-11-10. The journal shows 14 transactions with five rules firing once each, including ThresholdSanctionsDistance at elevation 3.596. But no rule thresholds, model scores or counterparty details could be read, no sanctions match was established either way, no holds exist and no files are attached. Two prior cases on this same account closed as threshold-caught ordinary behaviour. Nothing corroborates a real hit, and nothing explains the travel pattern, so neither outcome is supported.",
+   "Evidence": "[\"Case 1612: status Supervisor Review, rating 4, locked by Priya Raman, prevailing activation rule ImpossibleTravel, response elevation 2.756, payload amount EUR 1,329.15 billed EG\",\"Transaction journal: ThresholdSanctionsDistance fired on 2026-10-03 at response elevation 3.596, reading FuzzyMatchDistance2JoinedName = 2\",\"Case events: Automatic Escalation 2026-11-10T09:54:21Z moved status to Supervisor Review\",\"17 case rows on AccountId ACC-S0074; prior cases 1993 and 1932 both closed at closedStatusId 3 in October 2026\",\"Note id 1912 by Daniel Brooks: threshold caught ordinary behaviour, rule should be reviewed for this segment\",\"No files attached and HoldState null on all 14 journal rows\"]",
+   "FactsHash": "43595af984ea072315f693ad698c5aff1eb07676aff1cb168eaf0d31b83220c4",
+   "ModelName": "deepseek-v4.1-flash",
+   "AgentDefinitionHash": "debb831e04f5fff619e06114515967c9a03e73f76cd09849c3b90524824d64a4",
+   "StateId": 1,
+   "CreatedDate": "2026-11-21 18:59:20.390806",
+   "CaseCreatedDate": "2026-08-07 06:49:15",
+   "Events": [
+    {
+     "after": "0",
+     "created": "2026-11-21 18:59:20.404920",
+     "user": "Administrator"
+    }
+   ]
+  },
+  {
+   "Guid": "2e7dcae2-abd5-4460-af7f-26e3721194cc",
+   "TenantRegistryId": 1,
+   "CaseId": 1621,
+   "CaseKeyValue": "ACC-S0015",
+   "RecommendedOutcomeId": 1,
+   "Rationale": "Case 2069 was raised on account ACC-S0015 by activation rule StructuringTuned at response elevation Level 2 (2.746) on transaction EXE-24925: a 4,816 EUR ATM payment billed to PL on 13 Nov 2026, flagged as one of a run of payments kept just below the check threshold — classic structuring. The analyst note, dated the same day, records the activity as assessed suspicious and the trigger was the single boldlined transaction in the journal. The case then moved to status Reported, closed by Lena Fischer on 14 Nov 2026, with her note stating suspicion was confirmed and a report prepared for the nominated officer. A legal hold was placed on 16 Nov pending regulatory enquiry. The trigger transaction carries no sanctions match and no files were attached, but the rule hit, the structuring pattern and the recorded analyst confirmation all point the same way.",
+   "Evidence": "[\"Trigger: StructuringTuned activation on EXE-24925, 4,816 EUR ATM payment, BillingCountry PL, responseElevation 2.746 Level 2, 2026-11-13T17:52:02\",\"System narrative note Id 2670 (2026-11-13): payments kept just below the amount that would normally prompt a check, repeated over a short period\",\"Analyst note Id 1984, Lena Fischer (2026-11-14): \\u0027Suspicion confirmed; report prepared for the nominated officer.\\u0027\",\"Case 2069 status changed to Reported and closed 2026-11-14T19:54:02\",\"Legal Hold Placed 2026-11-16T17:54:02: \\u0027Held pending regulatory enquiry.\\u0027\"]",
+   "FactsHash": "90e325c525ef31d1d889d1e36b0fb815a609655b61cea3639ce434268069bf26",
+   "ModelName": "deepseek-v4.1-flash",
+   "AgentDefinitionHash": "debb831e04f5fff619e06114515967c9a03e73f76cd09849c3b90524824d64a4",
+   "StateId": 1,
+   "CreatedDate": "2026-11-21 19:00:00.237999",
+   "CaseCreatedDate": "2026-08-09 21:11:43",
+   "Events": [
+    {
+     "after": "1",
+     "created": "2026-11-21 19:00:00.242800",
+     "user": "Administrator"
+    }
+   ]
+  }
+ ]
+}

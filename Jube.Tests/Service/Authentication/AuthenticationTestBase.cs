@@ -11,6 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Localization;
+using Jube.Resources;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,7 +23,9 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
 using Jube.Data.Poco;
+using Jube.Data.Query.ResetUserRegistryTotpByIdQuery;
 using Jube.Dto.Authentication;
+using Jube.Mfa.Totp;
 using Jube.Service.Authentication;
 using Jube.Service.Authentication.Interfaces;
 using Jube.Service.Authentication.Models;
@@ -154,11 +160,31 @@ public abstract class AuthenticationTestBase(DatabaseFixture fx) : IAsyncLifetim
         return Service(db, Hash, env);
     }
 
+    protected static readonly IStringLocalizer Localiser =
+        new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()), NullLoggerFactory.Instance)
+            .Create(typeof(AuthenticationResources));
+
     protected AuthService Service(DbContext db, IPasswordHashScheme scheme, params (string Key, string Value)[] env)
     {
         var dynamicEnvironment = TestDynamicEnvironment.Create(env.ToDictionary(e => e.Key, e => e.Value));
 
-        return new AuthService(db, dynamicEnvironment, Log, Cookies, Mfa, scheme, Clock, Audit);
+        return new AuthService(db, dynamicEnvironment, Log, Cookies, Mfa, Localiser, scheme, Clock, Audit);
+    }
+
+    protected AuthService ServiceWithVerifier(DbContext db, IMfaVerifier verifier,
+        params (string Key, string Value)[] env)
+    {
+        var dynamicEnvironment = TestDynamicEnvironment.Create(env.ToDictionary(e => e.Key, e => e.Value));
+
+        return new AuthService(db, dynamicEnvironment, Log, Cookies, verifier, Localiser, Hash, Clock, Audit);
+    }
+
+    protected AuthService ServiceWithThrottle(DbContext db, LoginSourceIpThrottle throttle,
+        params (string Key, string Value)[] env)
+    {
+        var dynamicEnvironment = TestDynamicEnvironment.Create(env.ToDictionary(e => e.Key, e => e.Value));
+
+        return new AuthService(db, dynamicEnvironment, Log, Cookies, Mfa, Localiser, Hash, Clock, Audit, throttle);
     }
 
     protected AuthenticationRequestContext Context(NegotiateIdentity? identity = null, string? localIp = "10.0.0.1",
@@ -176,6 +202,16 @@ public abstract class AuthenticationTestBase(DatabaseFixture fx) : IAsyncLifetim
         tweak?.Invoke(dto);
 
         return await Service(db, env).ByUserNamePasswordAsync(dto, Context(identity), token);
+    }
+
+    protected async Task<string> IssueEnrolmentCodeAsync(TestUser user)
+    {
+        var code = TotpEnrolmentCode.Generate();
+        await using var db = Fx.GetDbContext();
+        await new ResetUserRegistryTotpByIdQuery(db).ExecuteAsync(user.Id, TotpEnrolmentCode.Hash(code)!,
+            Clock.GetUtcNow().UtcDateTime);
+
+        return code;
     }
 
     protected async Task<UserRegistry> ReloadAsync(TestUser user)

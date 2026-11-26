@@ -117,4 +117,7 @@
     <data name="AnomalyParametersInvalid" xml:space="preserve">
     <value>بے ضابطگی کے پیرامیٹرز درست نہیں ہیں۔ ⁨{0}⁩</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
+  </data>
 </root>

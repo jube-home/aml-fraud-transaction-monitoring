@@ -69,4 +69,7 @@
     <data name="ProcessTaskEmailSettingInvalid" xml:space="preserve">
         <value>Ustawienie e-maili o zadaniach musi być jedną z oferowanych opcji.</value>
     </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Opis może mieć co najwyżej {0} znaków.</value>
+  </data>
 </root>

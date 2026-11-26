@@ -25,9 +25,9 @@ namespace Jube.Test.Process
     [Trait("Category", "ProcessDocs")]
     public sealed class ProcessScenarioDocsTests
     {
-        private static readonly string[] ShotKeys = ["id", "route", "steps", "frame", "state", "conveys", "alt"];
+        private static readonly string[] shotKeys = ["id", "route", "steps", "frame", "state", "conveys", "alt"];
 
-        private static readonly string[] BaseCases =
+        private static readonly string[] baseCases =
             ["PRC-CLOSE-1", "PRC-CLOSE-2", "PRC-CLOSE-3", "PRC-CLOSE-4", "PRC-REOPEN-1", "PRC-REOPEN-2"];
 
         public static IEnumerable<object[]> Slugs()
@@ -164,8 +164,8 @@ namespace Jube.Test.Process
                 var keys = Regex.Matches(marker.Groups["body"].Value, @"(?:^|\n)\s*(?<k>[a-z]+)=").Select(m => m.Groups["k"].Value)
                     .ToList();
 
-                problems.AddRange(ShotKeys.Where(k => !keys.Contains(k)).Select(k => $"missing {k}"));
-                problems.AddRange(keys.Where(k => !ShotKeys.Contains(k)).Select(k => $"unknown {k}"));
+                problems.AddRange(shotKeys.Where(k => !keys.Contains(k)).Select(k => $"missing {k}"));
+                problems.AddRange(keys.Where(k => !shotKeys.Contains(k)).Select(k => $"unknown {k}"));
                 problems.AddRange(keys.GroupBy(k => k).Where(g => g.Count() > 1).Select(g => $"repeated {g.Key}"));
             }
 
@@ -202,7 +202,7 @@ namespace Jube.Test.Process
         [MemberData(nameof(Slugs))]
         public void EveryCaseKeyAScenarioPageMentionsIsSeededByTheDemonstrationSeed(string slug)
         {
-            var seeded = ProcessScenarioCatalogue.Cases.Select(c => c.Key).Concat(BaseCases).ToHashSet();
+            var seeded = ProcessScenarioCatalogue.Cases.Select(c => c.Key).Concat(baseCases).ToHashSet();
 
             Regex.Matches(Page(slug), @"PRC-[A-Z]+-\d+").Select(m => m.Value).Distinct().Where(k => !seeded.Contains(k))
                 .Should().BeEmpty(slug);

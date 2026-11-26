@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Lock, Plus, X} from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Lock, Plus, X } from 'lucide-vue-next'
 import FieldHelp from '../../components/FieldHelp.vue'
-import {useFormat} from '../../composables/useFormat'
-import type {BuilderGroup, BuilderRule} from '../../ruleBuilder/types'
-import {describeFilter, isGroup, ruleCount} from './filter'
+import { useFormat } from '../../composables/useFormat'
+import type { BuilderGroup, BuilderRule } from '../../ruleBuilder/types'
+import { describeFilter, isGroup, ruleCount } from './filter'
 import JournalFilterBuilder from './JournalFilterBuilder.vue'
 import {
   isLaneOperator,
@@ -29,7 +29,7 @@ import {
   sameLane,
   type LaneOperator,
 } from './lanes'
-import {maximumLanes, type JournalState, type Lane} from './state'
+import { maximumLanes, type JournalState, type Lane } from './state'
 
 const props = defineProps<{
   state: JournalState
@@ -42,8 +42,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{ change: [state: JournalState] }>()
 
-const {t} = useI18n()
-const {number} = useFormat()
+const { t } = useI18n()
+const { number } = useFormat()
 
 const laneKey = ref('')
 const choices = computed(() => props.keys.filter((choice) => choice.key !== props.primary.key))
@@ -54,12 +54,12 @@ const rangeKey = computed(() =>
   isRangeType(props.keys.find((choice) => choice.key === laneKey.value)?.dataTypeId),
 )
 const operatorChoices: { value: LaneOperator; label: string }[] = [
-  {value: 'eq', label: 'journal.merge.op.eq'},
-  {value: 'ge', label: 'journal.merge.op.ge'},
-  {value: 'gt', label: 'journal.merge.op.gt'},
-  {value: 'le', label: 'journal.merge.op.le'},
-  {value: 'lt', label: 'journal.merge.op.lt'},
-  {value: 'between', label: 'journal.merge.op.between'},
+  { value: 'eq', label: 'journal.merge.op.eq' },
+  { value: 'ge', label: 'journal.merge.op.ge' },
+  { value: 'gt', label: 'journal.merge.op.gt' },
+  { value: 'le', label: 'journal.merge.op.le' },
+  { value: 'lt', label: 'journal.merge.op.lt' },
+  { value: 'between', label: 'journal.merge.op.between' },
 ]
 
 const lanes = computed<Lane[]>(() => [props.primary, ...props.state.merge])
@@ -77,7 +77,7 @@ const joiner = computed(() =>
 const active = computed(() => ruleCount(props.state.filter) > 0 || props.state.merge.length > 0)
 
 function words(): { and: string; or: string } {
-  return {and: t('ruleBuilder.and'), or: t('ruleBuilder.or')}
+  return { and: t('ruleBuilder.and'), or: t('ruleBuilder.or') }
 }
 
 function operatorName(operator: string): string {
@@ -100,11 +100,11 @@ function ruleText(rule: BuilderRule): string {
 }
 
 function update(patch: Partial<JournalState>): void {
-  emit('change', {...props.state, transaction: null, ...patch})
+  emit('change', { ...props.state, transaction: null, ...patch })
 }
 
 function dropLane(index: number): void {
-  update({merge: props.state.merge.filter((_, position) => position !== index)})
+  update({ merge: props.state.merge.filter((_, position) => position !== index) })
 }
 
 function addLane(): void {
@@ -118,10 +118,10 @@ function addLane(): void {
   if (op === 'between' && to === '') return
 
   const lane: Lane =
-    op === 'eq' ? {key, value} : op === 'between' ? {key, value, op, to} : {key, value, op}
+    op === 'eq' ? { key, value } : op === 'between' ? { key, value, op, to } : { key, value, op }
   const exists = lanes.value.some((existing) => sameLane(existing, lane))
 
-  if (!exists) update({merge: [...props.state.merge, lane]})
+  if (!exists) update({ merge: [...props.state.merge, lane] })
 
   laneKey.value = ''
   laneValue.value = ''
@@ -136,13 +136,13 @@ function dropChip(index: number): void {
   if (!filter) return
 
   const rules = filter.rules.filter((_, position) => position !== index)
-  const next: BuilderGroup | null = rules.length > 0 ? {...filter, rules} : null
+  const next: BuilderGroup | null = rules.length > 0 ? { ...filter, rules } : null
 
-  update({filter: next})
+  update({ filter: next })
 }
 
 function clearAll(): void {
-  update({filter: null, merge: []})
+  update({ filter: null, merge: [] })
 }
 </script>
 
@@ -155,7 +155,7 @@ function clearAll(): void {
   >
     <div class="flex items-center gap-1 pt-1">
       <span class="text-xs font-semibold">{{ t('journal.scope.keys') }}</span>
-      <FieldHelp :label="t('journal.scope.label')" :text="t('journal.help.scope')"/>
+      <FieldHelp :label="t('journal.scope.label')" :text="t('journal.help.scope')" />
     </div>
 
     <div class="flex min-w-0 flex-wrap items-center gap-2">
@@ -190,7 +190,7 @@ function clearAll(): void {
             data-testid="journal-lane-remove"
             @click="dropLane(index - 1)"
           >
-            <X class="size-3" aria-hidden="true"/>
+            <X class="size-3" aria-hidden="true" />
           </button>
         </li>
       </ul>
@@ -203,7 +203,7 @@ function clearAll(): void {
           style="anchor-name: --journal-add-key"
           data-testid="journal-lane-open"
         >
-          <Plus class="size-4" aria-hidden="true"/>
+          <Plus class="size-4" aria-hidden="true" />
           {{ t('journal.scope.addKey') }}
         </button>
         <form
@@ -306,7 +306,7 @@ function clearAll(): void {
               data-testid="journal-filter-chip-remove"
               @click="dropChip(index)"
             >
-              <X class="size-3" aria-hidden="true"/>
+              <X class="size-3" aria-hidden="true" />
             </button>
           </li>
         </template>
@@ -330,7 +330,7 @@ function clearAll(): void {
           role="status"
           data-testid="journal-scope-count"
         >
-          {{ t('journal.scope.match', {shown: number(shown), total: number(total)}) }}
+          {{ t('journal.scope.match', { shown: number(shown), total: number(total) }) }}
         </span>
 
         <button
@@ -341,13 +341,13 @@ function clearAll(): void {
           data-testid="journal-scope-clear"
           @click="clearAll"
         >
-          <X class="size-3" aria-hidden="true"/>
+          <X class="size-3" aria-hidden="true" />
           {{ t('journal.scope.clear') }}
         </button>
       </div>
 
       <div class="ms-auto flex flex-wrap items-center gap-2">
-        <slot/>
+        <slot />
       </div>
     </div>
   </div>

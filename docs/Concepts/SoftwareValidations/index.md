@@ -57,7 +57,8 @@ The exception is a short, named list of anonymous routes, each declared with `Al
 | `/api/Authentication/Methods`                                     | The login page must learn which single sign-on methods are switched on.             |
 | `/api/Authentication/OAuth`                                       | Starts the OpenID Connect challenge for a browser not yet authenticated.            |
 | `/api/Authentication/ByUserNamePassword`                          | The password login itself.                                                          |
-| `/api/Authentication/TotpEnrolment`                               | First time set up of an authenticator app, refused unless the password is correct.  |
+| `/api/Authentication/TotpEnrolment`                               | First time set up of an authenticator app, refused unless the password and the administrator issued enrolment code are correct. |
+| `/api/Authentication/TotpEnrolmentConfirm`                        | Confirms a pending authenticator with its first valid code and signs the user in, refused unless the password and the code are both correct and the enrolment code has not expired, answers 400 with the validation messages for a malformed request, and 404 unless MFA with Totp is on. |
 | `/api/Authentication/Logout`                                      | Logout clears the cookies whatever the state of the credential.                     |
 | `/api/Ready`                                                      | The readiness probe for orchestration.                                              |
 | The mock endpoints (`/api/MockHttpAdaptation`, `/api/Mfa`)        | Test doubles used for demonstration, carrying no data.                              |
@@ -105,6 +106,8 @@ public class AuthenticationRequestDto
     public bool PasswordChangeState { get; set; }
     [Key(8)]
     public string? Mfa { get; set; }
+    [Key(9)]
+    public string? EnrolmentCode { get; set; }
 }
 ```
 
@@ -165,7 +168,7 @@ A validator is not confined to the shape of a value, and may consult the databas
 
 Where validation fails, nothing is written and the endpoint returns 400 with the result of the validation, which names each property at fault alongside a message in the language of the user. The user interface writes each problem beneath the field it relates to, and a summary at the head of the form gives the number of problems to fix (for example 2 problems to fix), each of which can be clicked to move to the field in question, as described in [Child Objects](../../Navigation/ChildObjects/index.html). As the validation takes place in the server, the same rules apply to a request made through the API directly.
 
-Assuming validation, there is other practical validation that takes place in the mapping of the DTO to the corresponding strongly typed data objects, which is handled by a mapper class kept beside the service (for example `EntityAnalysisModelRequestXPathMapper`), or via AutoMapper within the data layer.
+Assuming validation, there is other practical validation that takes place in the mapping of the DTO to the corresponding strongly typed data objects, which is handled by a mapper class kept beside the service (for example `EntityAnalysisModelRequestXPathMapper`), or by a mapper class kept beside the repository within the data layer.
 
 It is worth special mention that .NET is a strongly typed programming language and there is no dynamic invocation of code.
 
@@ -296,7 +299,7 @@ The rules engine operates by the compilation of .NET code dynamically, on model 
 
 In addition to the token allow-list, the parser rejects rule text that nests expressions beyond a fixed depth (`MaximumNestingDepth`, 64) before the text is ever handed to the compiler. Pathologically nested input, being long runs of the unary `Not` or `-` operators, or deeply nested parentheses and function calls, can otherwise exhaust the compiler's stack, and a stack overflow in .NET cannot be caught and terminates the whole process. A legitimate rule nests only a handful of levels deep, so the limit is invisible in normal authoring; a rule that exceeds it is refused in the same way as one carrying a restricted token, in well under a millisecond, before any compilation is attempted.
 
-This guard, and the hostile-rule corpus it sits alongside (process execution, reflection, file and environment access, and known VB escape tricks, each checked under a dozen obfuscation spellings, namely case, whitespace, comments, line endings, byte-order mark, homoglyphs and zero-width characters), are proved directly against the parser by 1,649 unit tests that need no database or HTTP host and run in about twenty seconds, in addition to the same corpus's coverage through the live HTTP endpoint. See [Automated Penetration Testing](#automated-penetration-testing) below.
+This guard, and the hostile-rule corpus it sits alongside (process execution, reflection, file and environment access, and known VB escape tricks, each checked under a dozen obfuscation spellings, namely case, whitespace, comments, line endings, byte-order mark, homoglyphs and zero-width characters), are proved directly against the parser by the unit tests under `Jube.Tests/RuleParser` (`RuleParseSecurityCorpusTests` and `RuleParseNestingDepthTests` among them), which need no database or HTTP host, in addition to the same corpus's coverage through the live HTTP endpoint. See [Automated Penetration Testing](#automated-penetration-testing) below.
 
 ## Web Application Firewall
 
@@ -307,8 +310,6 @@ It is defence-in-depth and audit, not a replacement for the structural defences 
 ### Enabled by default
 
 The WAF is controlled by the `WafEnabled` Environment Variable, which defaults to True. Because a dropping signature rejects a matching request with `403 Forbidden`, and because a fraud or anti-money-laundering payload can legitimately contain text that resembles an attack (a transaction narrative, or a name such as `Jean-Pierre O'Brien`, containing an apostrophe, angle brackets or SQL-looking words), it follows that the seeded signatures are to be reviewed, and any needed exceptions added, as part of bringing a deployment into service. See [Web Application Firewall](../WebApplicationFirewall/index.html) for the full operator's guide and [Environment Variables](../EnvironmentVariables/index.html) for the `Waf*` settings.
-
-{% comment %}TODO(verify): this page formerly stated that WafEnabled defaults to False, as docs/Concepts/WebApplicationFirewall/index.md and docs/Concepts/API/WafAttack/index.md still do, whereas Jube.DynamicEnvironment/DynamicEnvironment.cs and the Environment Variables page give True. Owner to confirm that True is the intended default.{% endcomment %}
 
 ### What is inspected
 
@@ -338,7 +339,7 @@ A content firewall driven by regular expressions is itself a potential denial-of
 
 Because signatures and exceptions are read from the database on a poll, they can be added, edited or disabled with no restart. The intended sequence is tune-then-enforce: begin with signatures as detect-only, watch the WafAttack table for false positives, add WafException rows for the legitimate ones, and only then set the Drop flag where there is confidence in the signature.
 
-66 tests (unit and database-backed) cover every seeded signature against its matching attack, against a set of benign look-alike payloads that must not match (an ordinary transaction narrative, a name such as `Jean-Pierre O'Brien`), the exception mechanism, scope, detect-versus-drop behaviour, and a real catastrophic-backtracking pattern proven not to hang a request.
+The tests under `Jube.Tests/Waf` (unit and database-backed) cover every seeded signature against its matching attack, against a set of benign look-alike payloads that must not match (an ordinary transaction narrative, a name such as `Jean-Pierre O'Brien`), the exception mechanism, scope, detect-versus-drop behaviour, and a real catastrophic-backtracking pattern proven not to hang a request.
 
 ## Automated Penetration Testing
 
@@ -346,18 +347,19 @@ Every control described above is verified continuously, and the penetration test
 
 ### Suite composition
 
-`Jube.Tests` holds 7,689 test methods across 485 files, carrying 14,850 written assertions. Because a `[Theory]` executes once per data row, those methods expand to 19,566 executed cases:
+`Jube.Tests` holds 19,509 test methods across 1,728 files, counted from the `[Fact]` and `[Theory]` attributes. Because a `[Theory]` executes once per data row, the number of cases executed is larger than the number of methods. The tests are divided by the `Category` trait:
 
-| Category           | Cases | Proves                                                        | Requires             |
-|--------------------|-------|---------------------------------------------------------------|----------------------|
-| `Unit`             | 8,080 | logic in isolation                                            | nothing              |
-| `Service`          | 5,393 | behaviour against the real database, with `Jube.Tests/Volume` | Postgres             |
-| `PermissionParity` | 20    | that the permission surface matches its declared shape        | Postgres             |
-| `PenTest`          | 6,073 | the controls on this page, under real attack traffic          | Postgres and Kestrel |
+| Category           | Proves                                                                                         | Requires             |
+|--------------------|------------------------------------------------------------------------------------------------|----------------------|
+| `Unit`             | logic in isolation                                                                             | nothing              |
+| `Service`          | behaviour against the real database, with `Jube.Tests/Volume`                                  | Postgres             |
+| `PermissionParity` | that the permission surface matches its declared shape                                         | Postgres             |
+| `PenTest`          | the controls on this page, under real attack traffic                                           | Postgres and Kestrel |
 
-{% comment %}TODO(verify): the counts on this page (7,689 methods, 485 files, 14,850 assertions, 19,566 cases, the four category counts, 25,670 sweep requests, 1,649 parser tests, 66 firewall tests) and the slice durations predate this branch and cannot be settled without running the suite. Re-count on vue-vapor and correct.{% endcomment %}
+`AskJooby`, `AdvancedAnalytics`, `Convention`, `Reporting`, `ProcessContract`, `ProcessDocs` and `SeedState` are further categories, which the end-to-end pipeline runs with `Unit`, `Service` and `PermissionParity`.
 
-The assertion count is the conservative measure, and most so for the penetration tests: a single method drives a whole payload corpus and checks every response as it returns, so an assertion written once is made thousands of times at run time. The monitoring sweeps alone issue 25,670 requests, each checked for status, shape, content type, credential leakage, reflected markup, header injection and timing.
+
+A single method of the penetration tests drives a whole payload corpus and checks every response as it returns, so an assertion written once is made many times at run time. The monitoring sweeps check each request for status, shape, content type, credential leakage, reflected markup, header injection and timing.
 
 ### Coverage
 
@@ -374,7 +376,7 @@ Targeted suites follow the platform's own structure, with Identity, Model, Case,
 
 ### Findings policy
 
-A finding is fixed in production code and then held by a permanent regression test at the fastest level that can prove it, so that the regression signal does not depend on standing up the HTTP harness. The rule-parser nesting-depth guard and the Web Application Firewall both arrived this way, and both carry close-to-the-code coverage of their own: 1,649 parser tests that need neither a database nor a host, and 66 for the firewall.
+A finding is fixed in production code and then held by a permanent regression test at the fastest level that can prove it, so that the regression signal does not depend on standing up the HTTP harness. The rule-parser nesting-depth guard and the Web Application Firewall both arrived this way, and both carry close-to-the-code coverage of their own: the parser tests under `Jube.Tests/RuleParser`, which need neither a database nor a host, and the firewall tests under `Jube.Tests/Waf`.
 
 A capability that is an intentional trade-off rather than a defect is recorded as accepted by design and is not re-raised on each run. The administrator-only page that executes read-only SQL, and the case workflow macro that makes an outbound HTTP call, are both of this kind.
 
@@ -395,10 +397,10 @@ The connection pool is to be sized for the whole run rather than for one test. x
 
 The end-to-end workflow runs two slices in parallel, each standing up a private copy of the whole docker-compose stack, so the wall clock is the slower of the two rather than their sum:
 
-| Slice | Content                                  | Duration on four cores |
-|-------|------------------------------------------|------------------------|
-| 1     | `Unit`, `Service` and `PermissionParity` | under four minutes     |
-| 2     | `PenTest`                                | seven to eight minutes |
+| Slice | Name                 | Content                                                                                                                                      |
+|-------|----------------------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| 1     | `units-and-services` | `Unit`, `Service`, `PermissionParity`, `AskJooby`, `AdvancedAnalytics`, `Convention`, `Reporting`, `ProcessContract`, `ProcessDocs` and `SeedState` |
+| 2     | `pen-test`           | `PenTest`                                                                                                                                    |
 
 Each slice carries its own `timeout-minutes` rather than sharing an estimated ceiling, because a slice that legitimately wants an hour is not a problem whereas a slice silently truncated at an estimate is. The split exists for isolation: run unfiltered, the penetration tests' thousands of deliberately concurrent hostile requests compete with the `Service` tests for the same Postgres instance and the same pool, and starve them of connections, failing classes that have nothing to do with the change under test.
 
@@ -418,7 +420,7 @@ These suites assert no throughput or latency figure. What was once a `Load` cate
 
 A throughput floor measured on whatever hardware the gate lands on cannot distinguish a regression from a busy neighbour. A floor of 2,000 records a second once failed a reprocessing test that recorded 741 on four cores, while the same run's own stage breakdown showed sanctions screening consuming 34.5 ms of each of 4,914 re-invocations: the floor was measuring sanctions latency, not reprocessing. Performance testing is worth doing, but it belongs in its own suite on hardware of known capacity, where a number can be compared with the same number from yesterday.
 
-Volumes default to 100,000 rows, chosen as the smallest number that still crosses the thresholds where behaviour changes, those being many pages rather than one, a keyset cursor that has to advance, and enough samples for heap behaviour to mean something. `JubeBacktestVolumeRows`, `JubeBacktestVolumeDatabaseRows` and `JubeReprocessingVolumeRows` raise them for a deeper run.
+Volumes default to 100,000 rows, and 200,000 for the backtest that reads from the database, chosen as the smallest number that still crosses the thresholds where behaviour changes, those being many pages rather than one, a keyset cursor that has to advance, and enough samples for heap behaviour to mean something. `JubeBacktestVolumeRows`, `JubeBacktestVolumeDatabaseRows` and `JubeReprocessingVolumeRows` raise them for a deeper run.
 
 #### Confirming a timing candidate
 
@@ -455,7 +457,7 @@ A cross-tenant assertion has to decide whether a response carries the other tena
 - FluentAssertions' `BeEquivalentTo` builds a structural match graph and is quadratic in collection size. Where the claim is set equality and uniqueness is already asserted separately, two `Except` assertions state the same thing, run in milliseconds, and name the offending items on failure.
 - Payload corpora stay exhaustive, which is to say every injection seed crossed with every encoding and evasion transform, against every parameter of every area. Where a sweep is slow, find what is slow about it rather than sampling the corpus down to fit a budget.
 
-`ResilientNpgsqlConnection`'s budget also means that an unreachable or failed-over Postgres costs a caller about three and a half minutes before the layer gives up. That is reasonable patience for engine work waiting on a leader election, and long past useful on a synchronous request path. `maxRetries` is already a constructor parameter with nothing configuring it, so a `DynamicEnvironment` key would expose it in the same shape as `PgPoolClearDebounceMilliseconds`.
+`ResilientNpgsqlConnection`'s budget also means that an unreachable or failed-over Postgres costs a caller about three and a half minutes before the layer gives up. That is reasonable patience for engine work waiting on a leader election, and long past useful on a synchronous request path. The number of attempts is set by the `PgMaxConnectionRetries` Environment Variable, 10 by default, which the application reads at start-up and a lower value shortens in proportion; zero allows a single attempt.
 
 ## Generic Validations and Display of Error Messages
 

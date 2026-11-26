@@ -19,6 +19,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class NumericsAndOptimisationOptimisationToolsTests
     {
         private static readonly double[][] diagonal24 = [[2.0, 0.0], [0.0, 4.0]];

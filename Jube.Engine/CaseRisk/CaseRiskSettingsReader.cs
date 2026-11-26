@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -17,6 +17,7 @@ namespace Jube.Engine.CaseRisk
     using System.Globalization;
     using System.Linq;
     using Jube.CaseRisk;
+    using Jube.CaseRisk.Models;
 
     public static class CaseRiskSettingsReader
     {

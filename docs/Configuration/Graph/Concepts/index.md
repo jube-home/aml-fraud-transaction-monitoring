@@ -68,15 +68,13 @@ The cast is as follows:
 | MAC-PUBLIC-WIFI-CAFE-01     | The network address of a public wifi, seen on transactions of 59 different accounts, among them ACC-441 once, 22 days before the installation.                       |
 | ACC-B01 to ACC-B40, ACC-W01 to ACC-W45, MER-01 to MER-05 | Ordinary customers and cafe visitors paying five merchants, as the background against which the above stands out.                       |
 
-{% comment %}TODO(verify): the figures and outcomes given for the demonstration network on this page and the three that follow (what is one, two and three hops from ACC-441, the hub, the paths, the tranches, the patterns detected) were worked out from the seed migration and the code, and have not been observed on a running installation. Confirm each on a clean installation and correct any that differ.{% endcomment %}
-
 ### What to expect of it on screen
 
 Three matters of timing decide what is seen of the demonstration network, and it is as well to know them before following the examples:
 
 * **It is dated from the day of installation.** Every transaction is placed relative to the moment the installation was migrated, the oldest some three months before it and the story itself between 36 days and a few hours before it. The explorer opens on the last 30 days, hence the earliest purchases of ACC-915 and many of the ordinary customers lie outside the window from the first day, and as the installation ages the remainder follows: the visit of ACC-441 to the public wifi leaves the window about a week after installation, and the payments from ACC-441 through ACC-02 to the exchange about three weeks after it. On an installation older than that, set the Default window days of the graph, in [Graph Registry](../GraphRegistry/index.html), to a figure that reaches back to the day of installation, upon which the examples can be followed as written.
 * **It is built after the first start.** The network is not seeded as nodes and edges. It is seeded as transactions, from which the background jobs build the network in the first minutes after the application is first started. Until the build has run ACC-441 is not yet a node, and drawing it reads AccountId ACC-441 is not a node in this graph yet.
-* **Hubs are worked out hourly.** The first calculation of hubs is made one minute after the start, and the next an hour later. Where the build had not finished within that first minute, the public wifi address is not yet a hub for the first hour: it is drawn as an ordinary node, ACC-441 appears joined through it to dozens of strangers, and the explorer reads no hubs hidden. This is the best demonstration there is of why hubs exist, and it corrects itself at the next cycle.
+* **Hubs are worked out hourly, the first time as soon as the build allows.** The first calculation of hubs waits for the build to have been through the seeded transactions, which on a new installation is about two minutes after the start, and the next follows an hour later. In those first two minutes the public wifi address is not yet a hub: it is drawn as an ordinary node, ACC-441 appears joined through it to dozens of strangers, and the explorer reads no hubs hidden. This is the best demonstration there is of why hubs exist, and it corrects itself at that first calculation.
 
 ## Nodes
 
@@ -134,9 +132,9 @@ An exploration always starts from one node, the seed. On a case the seed is the 
 
 A hop is one step along one edge. From the seed ACC-441:
 
-* **One hop** reaches what ACC-441 touches directly: the device DEV-8831A and the two devices used abroad, its email address and its card, its home network address and the five addresses it used while travelling, the beneficiary ACC-02, the five merchants, the branch CASH-BRANCH-07 that paid cash in, and its case. That is nineteen nodes, the public wifi address being a twentieth that is left out as a hub.
-* **Two hops** reaches what those touch: through the device, the accounts ACC-102, ACC-778 and ACC-915; through ACC-02, the next account ACC-77, and also ACC-102 and ACC-915, which paid ACC-02 as well; through the merchants, other customers of the same merchants.
-* **Three hops** reaches one step further: ACC-88, and the card that ACC-778 and ACC-915 share.
+* **One hop** reaches what ACC-441 touches directly: the device DEV-8831A and the two devices used abroad, its email address and its card, its home network address and the five addresses it used while travelling, the beneficiary ACC-02, the five merchants, the branch CASH-BRANCH-07 that paid cash in, and its two cases (the open case, and an earlier one that is closed). That is twenty nodes, drawn with ACC-441 itself as twenty-one, the public wifi address being a twenty-first neighbour that is left out as a hub.
+* **Two hops** reaches what those touch: through the device, the accounts ACC-102, ACC-778 and ACC-915; through ACC-02, the next account ACC-77, and also ACC-102 and ACC-915, which paid ACC-02 as well; through the merchants, other customers of the same merchants. The picture holds 77 nodes.
+* **Three hops** reaches one step further: ACC-88, and the card that ACC-778 and ACC-915 share. It also reaches many more customers of the merchants, 247 nodes in all, which is more than the default render cap of 150, and the explorer says so instead of drawing: The network is too large to draw legibly (247 against a maximum of 150), with Try again once the render cap or the number of hops has been lowered.
 
 The neighbourhood is everything within the chosen number of hops, which may be one, two or three, and is two unless the graph is configured otherwise. Three is the most that can be asked for, as each further hop multiplies the number of nodes, and a picture of several hundred nodes answers no question. It follows that EXCH-CRYPTO-01, being four hops from ACC-441, is not in any neighbourhood of ACC-441, and is reached instead by expanding a node, by a path, or by following the money, each of which is described below.
 
@@ -179,15 +177,15 @@ Whether a node is a hub is decided per edge definition by counting the distinct 
 
 The reason for the automatic threshold is that the right number differs for every kind of identifier and every tenant: four accounts on one device is suspicious, whereas four hundred on one wifi address is a cafe. The reason for the floor of 50 is that on a small network the busiest node would otherwise always be a hub.
 
-For the demonstration network the arithmetic runs as follows. Shares network has some fifty network addresses, every one of them used by a single account except the public wifi, which is used by 59. The 99.9th percentile of those counts falls a little beneath 59, at about 57, which is above the floor of 50, hence the threshold is 57 and the wifi address, at 59, is a hub. The five merchants are each paid by some forty five accounts, which is beneath the floor of 50, hence none of them is a hub, and the other customers of the merchants remain in the neighbourhood of ACC-441.
+For the demonstration network the arithmetic runs as follows. Shares network has 49 network addresses, every one of them used by a single account except the public wifi, which is used by 59. The 99.9th percentile of those counts falls a little beneath 59, at about 56, which is above the floor of 50, hence the threshold is 56 and the wifi address, at 59, is a hub. The five merchants are each paid by some forty five accounts, which is beneath the floor of 50, hence none of them is a hub, and the other customers of the merchants remain in the neighbourhood of ACC-441.
 
-Hubs are worked out by a background job once an hour by default (`WaitGraphHubs`). It follows that on a new installation, and after the Hub threshold of a definition is changed, up to an hour may pass before a node is marked or unmarked.
+Hubs are worked out by a background job once an hour by default (`WaitGraphHubs`). The first cycle is the exception: it runs once the build job has completed a cycle, without failing, that took up everything the archive held at the cycle before, and not an hour after the start, so on a new installation the hubs are marked within minutes of the first transactions being read, and the hourly schedule follows. Should no build cycle complete in that way, as where the build is switched on but is kept waiting or fails, the first cycle runs after one interval on the graph as it stands, so the hubs are never left unmarked for want of a build. After the Hub threshold of a definition is changed, up to an hour may pass before a node is marked or unmarked.
 
 A user holding the permission to do so may also overrule the calculation for one node, setting it to Always a hub or Never a hub, as described in [Exploring a Graph](../ExploringAGraph/index.html).
 
 ### The hub policy
 
-Each graph carries a Hub policy, being Hidden or Collapsed, which states the intention for how hubs are presented by default. See the note against the field in [Graph Registry](../GraphRegistry/index.html).
+Each graph carries a Hub policy, being Hidden or Shown, saved with the graph. It is the starting state of Show hubs in the explorer: with Hidden the explorer opens with hubs left out and says how many it left out, and with Shown it opens with hubs included. The person exploring can switch Show hubs either way, and the choice is not saved back to the graph. See [Graph Registry](../GraphRegistry/index.html).
 
 ## Weight: how strong a link is
 

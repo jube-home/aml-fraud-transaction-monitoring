@@ -31,6 +31,7 @@ using Newtonsoft.Json.Linq;
 using SnapshotRow = Jube.Data.Poco.PreservationSnapshot;
 using UserRow = Jube.Data.Poco.UserRegistry;
 using NotFoundException = Jube.Service.Exceptions.Repository.PreservationSnapshot.NotFoundException;
+using Jube.Data.Query.GetCarriedPermissionsByTenantRegistryIdQuery;
 
 namespace Jube.Service.Repository.Preservation
 {
@@ -42,7 +43,7 @@ namespace Jube.Service.Repository.Preservation
         int tenantRegistryId,
         IStringLocalizer strings,
         ILog log,
-        long maximumDecompressedBytes)
+        PreservationLimits limits)
     {
         private const int OrphanNamesShown = 50;
 
@@ -119,7 +120,13 @@ namespace Jube.Service.Repository.Preservation
         {
             var library = new Library(dbContext, userName, ProcessGuardProvider.Current);
             var package = library.ReadPackage(bytes,
-                new ImportOptions { Password = password, MaximumDecompressedBytes = maximumDecompressedBytes });
+                new ImportOptions
+                {
+                    Password = password,
+                    MaximumDecompressedBytes = limits.MaximumDecompressedBytes,
+                    LegacySalt = limits.LegacyPackageSalt,
+                    LegacyFixedInitialisationVectorEnabled = limits.LegacyFixedInitialisationVectorEnabled
+                });
             var payload = package.Payload is null
                 ? []
                 : JObject.Parse(Library.PayloadJson(package.Payload));
@@ -277,8 +284,8 @@ namespace Jube.Service.Repository.Preservation
                 .Where(id => id.HasValue)
                 .Select(id => id.GetValueOrDefault());
 
-            var replaced = await new global::Jube.Data.Query.GetCarriedPermissionsQuery.GetCarriedPermissionsQuery(
-                dbContext, tenantRegistryId).ForTenantAsync(token).ConfigureAwait(false);
+            var replaced = await new GetCarriedPermissionsByTenantRegistryIdQuery(
+                dbContext, tenantRegistryId).ExecuteAsync(token).ConfigureAwait(false);
 
             return imported.Concat(replaced).Any(id => !held.Contains(id));
         }
@@ -295,12 +302,10 @@ namespace Jube.Service.Repository.Preservation
 
         private async Task<List<UserRow>> TenantUsersAsync(CancellationToken token)
         {
-            var names = await dbContext.UserInTenant.Where(w => w.TenantRegistryId == tenantRegistryId)
-                .Select(s => s.User).ToListAsync(token).ConfigureAwait(false);
+            var names = await UserInTenantRepository.ListUserByTenantRegistryIdAsync(dbContext, tenantRegistryId, token)
+                .ConfigureAwait(false);
 
-            return await dbContext.UserRegistry
-                .Where(w => names.Contains(w.Name) && (w.Deleted == 0 || w.Deleted == null))
-                .ToListAsync(token).ConfigureAwait(false);
+            return await new UserRegistryRepository(dbContext).GetByNamesAsync(names, token).ConfigureAwait(false);
         }
 
         private PreservationImportWarningDto Warning(string code, string resource, params object[] arguments)

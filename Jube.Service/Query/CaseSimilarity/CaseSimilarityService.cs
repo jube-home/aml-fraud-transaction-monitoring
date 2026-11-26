@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -13,7 +13,9 @@
 
 using System.ComponentModel;
 using Jube.CaseRisk.Similarity;
+using Jube.CaseRisk.Similarity.Models;
 using Jube.Data.Context;
+using Jube.Data.Query.GetCasesWithStatusByIdsQuery;
 using Jube.Data.Query.GetSimilarCaseComponentsQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
@@ -210,16 +212,8 @@ namespace Jube.Service.Query.CaseSimilarity
             var visible = await caseRepository.GetVisibleIdsActiveOnlyAsync([.. scored.Keys], token)
                 .ConfigureAwait(false);
 
-            var cases = await (from c in dbContext.Case
-                    from s in dbContext.CaseWorkflowStatus.Where(s =>
-                        s.Guid == c.CaseWorkflowStatusGuid && (s.Deleted == null || s.Deleted == 0))
-                    where visible.Contains(c.Id) && c.CaseWorkflowGuid == existing.CaseWorkflowGuid
-                    select new
-                    {
-                        c.Id, c.CaseKey, c.CaseKeyValue, c.ClosedStatusId, c.ClosedDate, c.CreatedDate,
-                        Status = s.Name, s.OutcomeId
-                    })
-                .ToListAsync(token).ConfigureAwait(false);
+            var cases = await new GetCasesWithStatusByIdsQuery(dbContext)
+                .ExecuteAsync(visible, existing.CaseWorkflowGuid, token).ConfigureAwait(false);
 
             var community = await CommunityAsync(existing.CaseKey, existing.CaseKeyValue, token)
                 .ConfigureAwait(false);
@@ -275,9 +269,8 @@ namespace Jube.Service.Query.CaseSimilarity
                 return null;
             }
 
-            return await dbContext.GraphNode
-                .Where(n => n.TenantRegistryId == tenantRegistryId && n.Key == caseKey && n.Value == caseKeyValue)
-                .Select(n => n.CommunityId).FirstOrDefaultAsync(token).ConfigureAwait(false);
+            return (await new GraphNodeRepository(dbContext, tenantRegistryId).GetByKeyValueAsync(caseKey, caseKeyValue, token)
+                .ConfigureAwait(false))?.CommunityId;
         }
 
         private void EnsurePermitted()

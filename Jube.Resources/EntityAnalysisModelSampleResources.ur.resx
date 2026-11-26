@@ -63,4 +63,7 @@
     <data name="SampleTooLarge" xml:space="preserve">
     <value>نمونہ ⁨{0}⁩ MiB سے بڑا ہے۔ تاریخوں کی حد کم کریں یا نمونے کی شرح گھٹائیں۔</value>
   </data>
+    <data name="SampleTooManyRows" xml:space="preserve">
+    <value>نمونے میں ⁨{0}⁩ سے زیادہ قطاریں ہیں۔ تاریخوں کی حد کم کریں یا نمونے کی شرح گھٹائیں تاکہ نمونہ مکمل رہے۔</value>
+  </data>
 </root>

@@ -24,7 +24,7 @@ namespace Jube.Data.Repository
     using Npgsql;
     using Poco;
 
-    public class SanctionExemptionRepository(DbContext dbContext)
+    public class SanctionExemptionRepository(DbContext dbContext, int? tenantRegistryId = null)
     {
         public const short Pending = 1;
         public const short Approved = 2;
@@ -45,13 +45,13 @@ namespace Jube.Data.Repository
             }
         }
 
-        public Task<SanctionExemption> GetAsync(int tenantRegistryId, int id, CancellationToken token = default)
+        public Task<SanctionExemption> GetByIdAsync(int id, CancellationToken token = default)
         {
             return dbContext.SanctionExemption
                 .FirstOrDefaultAsync(w => w.Id == id && w.TenantRegistryId == tenantRegistryId, token);
         }
 
-        public Task<List<SanctionExemption>> ListAsync(int tenantRegistryId, short? stateId, int take,
+        public Task<List<SanctionExemption>> GetByStateIdOrderByIdDescAsync(short? stateId, int take,
             CancellationToken token = default)
         {
             return dbContext.SanctionExemption
@@ -61,7 +61,7 @@ namespace Jube.Data.Repository
                 .ToListAsync(token);
         }
 
-        public Task<int> DecideAsync(int tenantRegistryId, int id, short expectedState, short newState, string user,
+        public Task<int> DecideAsync(int id, short expectedState, short newState, string user,
             string note, CancellationToken token = default)
         {
             return dbContext.SanctionExemption
@@ -73,7 +73,17 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public Task<List<SanctionExemption>> ListApprovedAsync(CancellationToken token = default)
+        public Task<int> RetractAsync(int id, short expectedState, string user, CancellationToken token = default)
+        {
+            return dbContext.SanctionExemption
+                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId && w.StateId == expectedState)
+                .Set(s => s.StateId, Retracted)
+                .Set(s => s.RetractedUser, user)
+                .Set(s => s.RetractedDate, DateTime.UtcNow)
+                .UpdateAsync(token);
+        }
+
+        public Task<List<SanctionExemption>> GetApprovedAllTenantsAsync(CancellationToken token = default)
         {
             return dbContext.SanctionExemption
                 .Where(w => w.StateId == Approved)

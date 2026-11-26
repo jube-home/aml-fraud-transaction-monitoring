@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, reactive, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {FileText} from 'lucide-vue-next'
+import { computed, reactive, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { FileText } from 'lucide-vue-next'
 import DecideCard from './DecideCard.vue'
-import {meQueryOptions} from '../../auth/me'
-import {useToasts} from '../../stores/toasts'
+import { meQueryOptions } from '../../auth/me'
+import { useToasts } from '../../stores/toasts'
 import {
   isEditable,
   isValidJsonObject,
@@ -33,10 +33,11 @@ import {
   reportState,
   type CaseReport,
 } from './reportsApi'
+import { queryKeys } from '../../api/queryKeys'
 
 const props = defineProps<{ caseId: number }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
@@ -61,7 +62,7 @@ const reports = useQuery({
 })
 
 const profiles = useQuery({
-  queryKey: ['service', 'CaseReportProfile', 'list'] as const,
+  queryKey: [...queryKeys.service('CaseReportProfile'), 'list'] as const,
   queryFn: () => reportsApi.profiles(),
   enabled: canFile,
   staleTime: 60_000,
@@ -82,7 +83,7 @@ watch(
   (list) => {
     for (const report of list ?? []) fields[report.guid] = report.fieldsJson
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 watch(
@@ -90,11 +91,11 @@ watch(
   (list) => {
     if (!profileName.value && list && list.length > 0) profileName.value = list[0]!.name
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 function refresh(): void {
-  void client.invalidateQueries({queryKey: ['service', 'CaseReport']})
+  void client.invalidateQueries({ queryKey: queryKeys.service('CaseReport') })
 }
 
 function run(work: () => Promise<CaseReport>) {
@@ -173,13 +174,14 @@ function withdraw(report: CaseReport): void {
 </script>
 
 <template>
-  <DecideCard v-if="canView"
+  <DecideCard
+    v-if="canView"
     :title="t('caseDetail.reports.title')"
     :help="t('caseDetail.reports.hint')"
     testid="case-reports"
   >
     <template #icon>
-      <FileText class="size-5"/>
+      <FileText class="size-5" />
     </template>
 
     <p v-if="reports.isError.value" role="alert" class="text-sm">
@@ -202,14 +204,14 @@ function withdraw(report: CaseReport): void {
       <div class="flex items-center gap-2 text-sm">
         <span class="font-semibold">{{ report.reportCode }}</span>
         <span class="text-base-content/70"
-        >{{ report.profileName }} ({{ report.profileVersion }})</span
+          >{{ report.profileName }} ({{ report.profileVersion }})</span
         >
         <span class="badge badge-sm" :data-testid="`case-report-state-${report.guid}`">{{
-            stateKeys.includes(report.stateId) ? t(`caseDetail.reports.states.${report.stateId}`) : ''
-          }}</span>
+          stateKeys.includes(report.stateId) ? t(`caseDetail.reports.states.${report.stateId}`) : ''
+        }}</span>
         <span v-if="report.fiuReference" class="text-base-content/70">{{
-            report.fiuReference
-          }}</span>
+          report.fiuReference
+        }}</span>
       </div>
 
       <template v-if="isEditable(report) && canFile">
@@ -253,7 +255,7 @@ function withdraw(report: CaseReport): void {
 
       <ul
         v-if="report.issues.length > 0 && report.stateId === reportState.draft"
-        class="text-error list-disc pl-5 text-sm"
+        class="text-error list-disc ps-5 text-sm"
         :aria-label="t('caseDetail.reports.issues')"
         :data-testid="`case-report-issues-${report.guid}`"
       >
@@ -364,7 +366,7 @@ function withdraw(report: CaseReport): void {
           :href="reportsApi.downloadUrl(report.guid)"
           download
           :data-testid="`case-report-download-${report.guid}`"
-        >{{ t('caseDetail.reports.download') }}</a
+          >{{ t('caseDetail.reports.download') }}</a
         >
         <button
           v-if="report.stateId === reportState.rejected && canFile"

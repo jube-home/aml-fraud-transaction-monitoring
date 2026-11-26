@@ -82,7 +82,7 @@ namespace Jube.Test.Process
         }
 
         [Fact]
-        public async Task OnlyTheTopicsInItsTableAreHandledAsync()
+        public Task OnlyTheTopicsInItsTableAreHandledAsync()
         {
             var executor = Executor();
 
@@ -94,7 +94,7 @@ namespace Jube.Test.Process
             ProcessCaseOperations.ServiceOperations.Keys.Should().BeEquivalentTo(
                 ProcessTopicCatalogue.CaseOperations.Select(o => ProcessTopicCatalogue.CasePrefix + o.Key));
 
-            await Task.CompletedTask;
+            return Task.CompletedTask;
         }
 
         [Fact]
@@ -173,7 +173,7 @@ namespace Jube.Test.Process
                 });
         }
 
-        private async Task<StepOutcome> RunAsync(string topic, int tenant, string user,
+        private Task<StepOutcome> RunAsync(string topic, int tenant, string user,
             IReadOnlyDictionary<string, ProcessVariable>? variables = null)
         {
             var identity = new ProcessIdentity(user, tenant, _ => true);
@@ -182,7 +182,7 @@ namespace Jube.Test.Process
                 new ProcessTenantMapper().ToEngineTenantId(tenant), null, null,
                 variables ?? new Dictionary<string, ProcessVariable>());
 
-            return await Executor().ExecuteAsync(new StepContext(tenant, task, identity, null, user),
+            return Executor().ExecuteAsync(new StepContext(tenant, task, identity, null, user),
                 CancellationToken.None);
         }
 

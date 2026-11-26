@@ -23,7 +23,14 @@ export interface RouteInput {
 }
 
 const bypassPrefixes = ['/api/', '/swagger', '/hubs/']
-const bypassExact = ['/sw.js', '/build-id.txt', '/api']
+const bypassExact = [
+  '/sw.js',
+  '/build-id.txt',
+  '/api',
+  '/signin-oidc',
+  '/signout-callback-oidc',
+  '/signout-oidc',
+]
 
 export function decideRoute(input: RouteInput): Route {
   if (input.method.toUpperCase() !== 'GET' || input.hasRange) return 'bypass'

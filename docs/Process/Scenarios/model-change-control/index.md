@@ -23,7 +23,7 @@ The demonstration seed adds all of this to every tenant that has the demonstrati
 - `Administrator`
 - `Reviewer`
 
-The accounts and their passwords are described in the [Analyst's guide](../../AnalystsGuide/index.md). `Supervisor` and `Analyst` are seeded in the same way as `Reviewer`, with the same arrangements for the first sign-in.
+The seeded `Reviewer`, `Supervisor` and `Analyst` users have a password that nobody knows. Before signing in as one of them, sign in as `Administrator`, open Administration, then Platform, then Security, then Users, choose the user and choose Temporary password on the Sign-in tile; the one time password shown is the one to sign in with, and it must be changed at the first sign-in (see the [Analyst's guide](../../AnalystsGuide/index.md#trying-it-with-the-demonstration-data)).
 
 ## The steps
 
@@ -49,7 +49,7 @@ This table is generated from the documentation inside the process diagram itself
 ## Walkthrough
 
 1. Sign in as `Administrator`.
-2. Open **Models**, open *Detailed Account Financial Transactions* and find **Decide with a process**. For *approving a change to this model* choose *Control a model change* under **Choose a process**, set **Reviewers needed** to 2 and press **Save**.
+2. Open **Models**, open *Detailed Account Financial Transactions* and open its **Processes** card. Open the row whose *What the process does* reads *Decide approval of the model's changes*, or add one, choose *Control a model change* for *Process*, set *People who must complete a task* to 2 and press **Save**.
 3. Change an item that needs approval and send it for approval.
 4. Open **Models**. **Waiting for you** lists *Technical review*. Choose **Review** and **Approve**.
 5. Sign out and sign in as `Reviewer`. **Waiting for you** lists *Risk sign-off*; the task needs a person other than the technical reviewer. Choose **Review** and **Approve**.
@@ -65,7 +65,7 @@ This table is generated from the documentation inside the process diagram itself
 
 ![The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time](scenario-model-change-control-needs-action.png)
 
-What you will see: The two tasks arrive one after the other on the Models page. The tool step *Approve the change* passes *Reviewers needed* of 2 to the approval service, so the maker and a single reviewer are still refused.
+What you will see: The two tasks arrive one after the other on the Models page. The tool step *Approve the change* passes `requiredApprovers` of 2 to the approval service, so the maker and a single reviewer are still refused.
 
 ## What to look at afterwards
 
@@ -84,4 +84,4 @@ What you will see: The two tasks arrive one after the other on the Models page. 
 
 ## How to reset
 
-Choose *Approve a change* again under **Decide with a process** and press **Save**.
+Open the same row of the **Processes** card of the model, choose *Approve a change* for *Process* again and press **Save**.

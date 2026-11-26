@@ -12,46 +12,77 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {StickyNote} from 'lucide-vue-next'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { StickyNote } from 'lucide-vue-next'
+import ApiAlert from '../../components/ApiAlert.vue'
 import TallySection from '../../components/TallySection.vue'
-import CaseNarrativeCard from './CaseNarrativeCard.vue'
 import CaseNoteItem from './CaseNoteItem.vue'
-import {narrativeChains, timelineNotes} from './noteGroups'
-import type {CaseNoteEntry} from './types'
+import { narrativeChains, timelineNotes } from './noteGroups'
+import type { CaseNoteEntry } from './types'
 
-const props = defineProps<{
-  notes: CaseNoteEntry[]
-  loading: boolean
-  failed: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    notes: CaseNoteEntry[]
+    loading: boolean
+    failed: boolean
+    caseId?: number
+    closed?: boolean
+    narrativeEnabled?: boolean
+  }>(),
+  { caseId: undefined, closed: undefined, narrativeEnabled: undefined },
+)
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const chains = computed(() => narrativeChains(props.notes))
+
+const status = computed((): 'off' | 'closed' | null => {
+  if (props.caseId === undefined || props.narrativeEnabled === undefined) return null
+  if (chains.value.some((chain) => chain.caseId === props.caseId)) return null
+  if (!props.narrativeEnabled) return 'off'
+
+  return props.closed === true ? 'closed' : null
+})
 const timeline = computed(() => timelineNotes(props.notes))
 </script>
 
 <template>
-  <TallySection
-    :label="t('caseDetail.notes.heading')"
-    :count="chains.length + timeline.length"
-    :loading="loading"
-    :failed="failed"
-    :failed-text="t('caseDetail.notes.failed')"
-    testid="case-notes"
-  >
-    <template #icon>
-      <StickyNote class="size-4"/>
-    </template>
-    <CaseNarrativeCard v-for="chain in chains" :key="chain.caseId" :chain="chain"/>
-    <ul
-      v-if="timeline.length > 0"
-      key="list"
-      class="list rounded-box border border-base-300 bg-base-100"
+  <div class="contents">
+    <ApiAlert
+      v-if="status === 'off'"
+      kind="info"
+      class="basis-full"
+      data-testid="case-narrative-off"
     >
-      <CaseNoteItem v-for="note in timeline" :key="note.id" :note="note"/>
-    </ul>
-  </TallySection>
+      {{ t('caseDetail.notes.narrative.status.off') }}
+    </ApiAlert>
+    <ApiAlert
+      v-else-if="status === 'closed'"
+      kind="info"
+      class="basis-full"
+      data-testid="case-narrative-closed"
+    >
+      {{ t('caseDetail.notes.narrative.status.closed') }}
+    </ApiAlert>
+    <TallySection
+      :label="t('caseDetail.notes.heading')"
+      :count="timeline.length"
+      :loading="loading"
+      :failed="failed"
+      :failed-text="t('caseDetail.notes.failed')"
+      testid="case-notes"
+    >
+      <template #icon>
+        <StickyNote class="size-4" />
+      </template>
+      <ul
+        v-if="timeline.length > 0"
+        key="list"
+        class="list rounded-box border border-base-300 bg-base-100"
+      >
+        <CaseNoteItem v-for="note in timeline" :key="note.id" :note="note" />
+      </ul>
+    </TallySection>
+  </div>
 </template>

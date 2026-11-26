@@ -11,12 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
+
 using System;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.AskJooby.Routing;
-using Jube.Service.AskJoobySetting;
+using Jube.Service.Repository.AskJoobySetting;
+using Jube.BackgroundJobs;
 using log4net;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Hosting;
@@ -26,7 +29,8 @@ namespace Jube.App.Code.AskJooby
     public sealed class RoutingExemplarWarmupService(
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ILog log,
-        IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator) : BackgroundService
+        IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
+        IBackgroundJobRegistry backgroundJobs) : BackgroundService
     {
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
@@ -36,6 +40,12 @@ namespace Jube.App.Code.AskJooby
                 return;
             }
 
+            var job = backgroundJobs.Register("RoutingExemplarWarmup:Warmup", oneShot: true);
+            job.Started();
+
+            using var run = job.Start();
+            Exception ended = null;
+
             try
             {
                 var stopwatch = Stopwatch.StartNew();
@@ -44,6 +54,7 @@ namespace Jube.App.Code.AskJooby
                     .ConfigureAwait(false);
 
                 stopwatch.Stop();
+                run.Items(warmed);
 
                 if (log.IsInfoEnabled)
                 {
@@ -52,16 +63,25 @@ namespace Jube.App.Code.AskJooby
                              + "process does not pay for them.");
                 }
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException ex)
             {
+                ended = ex;
+
                 throw;
             }
             catch (Exception ex)
             {
+                ended = ex;
+                run.Failed(ex);
+
                 log.Warn("AskJooby: could not warm the routing exemplar embeddings, so the first "
                          + "conversation will fall back to the model routing stage. Check "
                          + "AskJoobyEmbeddingApiEndpoint, AskJoobyEmbeddingApiKey and "
                          + $"AskJoobyEmbeddingModel. The failure was {ex}.");
+            }
+            finally
+            {
+                job.Ended(ended, stoppingToken.IsCancellationRequested);
             }
         }
     }

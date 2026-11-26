@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {useRoute, useRouter} from 'vue-router'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useRoute, useRouter } from 'vue-router'
 import {
   ArrowRightLeft,
   Banknote,
@@ -34,26 +34,32 @@ import {
   GitBranch,
   ListTodo,
 } from 'lucide-vue-next'
-import {meQueryOptions} from '../../auth/me'
-import {startPermission} from '../../process/instanceApi'
-import {offerApi, offerKey} from '../../process/offerApi'
-import {completePermission, taskApi, taskListKey, waitingFor, type ProcessTask} from '../../process/taskApi'
+import { meQueryOptions } from '../../auth/me'
+import { startPermission } from '../../process/instanceApi'
+import { offerApi, offerKey } from '../../process/offerApi'
+import {
+  completePermission,
+  taskApi,
+  taskListKey,
+  waitingFor,
+  type ProcessTask,
+} from '../../process/taskApi'
 import ConfirmDialog from '../../components/ConfirmDialog.vue'
 import RefreshButton from '../../components/RefreshButton.vue'
-import {safetyNetMilliseconds, useProcessRefresh} from '../../process/liveRefresh'
+import { safetyNetMilliseconds, useProcessRefresh } from '../../process/liveRefresh'
 import FieldHelp from '../../components/FieldHelp.vue'
-import {useToasts} from '../../stores/toasts'
-import {suppressionApi} from '../../suppression/api'
+import { useToasts } from '../../stores/toasts'
+import { suppressionApi } from '../../suppression/api'
 import DecideSuppressDialog from '../../suppression/DecideSuppressDialog.vue'
 import DecideSuppressionApprovalDialog from '../../suppression/DecideSuppressionApprovalDialog.vue'
 import CaseDiaryPanel from '../CaseDiaryPanel.vue'
-import {checklistKeys} from '../checklist/api'
+import { checklistKeys } from '../checklist/api'
 import ChecklistGateBanner from '../checklist/ChecklistGateBanner.vue'
 import ChecklistOverrideDialog from '../checklist/ChecklistOverrideDialog.vue'
 import ChecklistTile from '../checklist/ChecklistTile.vue'
-import {progressOf} from '../checklist/gate'
-import {handleChecklistRefusal} from '../checklist/refusal'
-import {useChecklistGate} from '../checklist/useCaseChecklist'
+import { progressOf } from '../checklist/gate'
+import { handleChecklistRefusal } from '../checklist/refusal'
+import { useChecklistGate } from '../checklist/useCaseChecklist'
 import CaseAgentRecommendation from './CaseAgentRecommendation.vue'
 import CaseDecisionBanner from './CaseDecisionBanner.vue'
 import DecideAssessment from './DecideAssessment.vue'
@@ -75,13 +81,23 @@ import DecideResearchDialog from './DecideResearchDialog.vue'
 import DecideStatusDialog from './DecideStatusDialog.vue'
 import DecideTakeOverDialog from './DecideTakeOverDialog.vue'
 import DecideTile from './DecideTile.vue'
-import {caseLabel} from '../labels'
-import type {CaseRow} from '../types'
-import {caseDetailApi} from './api'
-import {decisionKey, decisionPending, noteBlocked, noteDecision, noteGateRefusal, sentNotice} from './decisionApi'
-import {takeOverPermission} from '../supervisionApi'
-import {closedStatus, holdState, operationsApi} from './operationsApi'
-import type {CaseDetail} from './types'
+import { caseLabel } from '../labels'
+import type { CaseRow } from '../types'
+import { caseDetailApi } from './api'
+import {
+  decisionKey,
+  decisionPending,
+  noteBlocked,
+  noteDecision,
+  noteGateRefusal,
+  sentNotice,
+} from './decisionApi'
+import { takeOverPermission } from '../supervisionApi'
+import HotkeyHint from '../../hotkeys/HotkeyHint.vue'
+import { useCommands, useHotkey } from '../../hotkeys/useHotkey'
+import { closedStatus, holdState, operationsApi } from './operationsApi'
+import type { CaseDetail } from './types'
+import { queryKeys } from '../../api/queryKeys'
 
 const props = withDefaults(
   defineProps<{
@@ -93,10 +109,10 @@ const props = withDefaults(
     canOverrideChecklist?: boolean
     layout?: 'side' | 'story'
   }>(),
-  {canSuppress: false, canForce: false, canOverrideChecklist: false, layout: 'side'},
+  { canSuppress: false, canForce: false, canOverrideChecklist: false, layout: 'side' },
 )
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 const route = useRoute()
@@ -131,7 +147,7 @@ const closeReasonIds = [1, 2, 3, 4, 5, 6, 7, 8]
 const closeReasonId = ref(0)
 const closeNote = ref('')
 
-const {checklist, gate} = useChecklistGate(
+const { checklist, gate } = useChecklistGate(
   () => props.detail.id,
   () => ({
     open: open.value,
@@ -168,6 +184,13 @@ const macros = useQuery({
   staleTime: 60_000,
 })
 
+const formsMacrosCount = computed(
+  () => (forms.data.value?.length ?? 0) + (macros.data.value?.length ?? 0),
+)
+const startGroupShown = computed(
+  () => (mayStart.value && startable.value.length > 0) || formsMacrosCount.value > 0,
+)
+
 const forms = useQuery({
   queryKey: computed(() => ['service', 'Case', 'forms', workflow.value] as const),
   queryFn: () => operationsApi.forms(workflow.value),
@@ -195,14 +218,28 @@ const processTasks = useQuery({
   retry: false,
 })
 
-const {refresh: refreshProcess, refreshing: refreshingProcess} = useProcessRefresh(() => props.detail.id)
-
-const nextSteps = computed(() =>
-  waitingFor(Array.isArray(processTasks.data.value) ? processTasks.data.value : [], props.detail.id),
+const { refresh: refreshProcess, refreshing: refreshingProcess } = useProcessRefresh(
+  () => props.detail.id,
 )
 
+const nextSteps = computed(() =>
+  waitingFor(
+    Array.isArray(processTasks.data.value) ? processTasks.data.value : [],
+    props.detail.id,
+  ),
+)
+
+const startKey = ref('')
+
+function startFromBlank(): void {
+  startKey.value = ''
+  panel.value = 'processStart'
+}
+
 const stepTaskId = ref('')
-const step = computed<ProcessTask | null>(() => nextSteps.value.find((task) => task.taskId === stepTaskId.value) ?? null)
+const step = computed<ProcessTask | null>(
+  () => nextSteps.value.find((task) => task.taskId === stepTaskId.value) ?? null,
+)
 
 function openStep(task: ProcessTask): void {
   stepTaskId.value = task.taskId
@@ -264,7 +301,7 @@ watch(
       panel.value = 'suppression'
     }
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 function closeApproval(): void {
@@ -272,7 +309,7 @@ function closeApproval(): void {
   approvalId.value = null
 
   if (requestedId.value !== null) {
-    void router.replace({query: {...route.query, suppression: undefined}})
+    void router.replace({ query: { ...route.query, suppression: undefined } })
   }
 }
 
@@ -299,11 +336,11 @@ const lockedOut = computed(() => heldByOther.value && open.value)
 const materialDisabled = computed(() => lockedOut.value && !mayTakeOver.value)
 
 function materialHint(hint = ''): string {
-  return lockedOut.value ? t('caseDetail.decide.takeOver.heldHint', {user: holder.value}) : hint
+  return lockedOut.value ? t('caseDetail.decide.takeOver.heldHint', { user: holder.value }) : hint
 }
 
 function materialTip(tip: string): string {
-  return lockedOut.value ? t('caseDetail.decide.takeOver.heldTip', {user: holder.value}) : tip
+  return lockedOut.value ? t('caseDetail.decide.takeOver.heldTip', { user: holder.value }) : tip
 }
 
 function material(action: () => void): void {
@@ -317,12 +354,14 @@ function takenOver(): void {
 }
 
 function refresh(): void {
-  void client.invalidateQueries({queryKey: ['service', 'Case']})
-  void client.invalidateQueries({queryKey: checklistKeys.all})
+  void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
+  void client.invalidateQueries({ queryKey: checklistKeys.all })
 }
 
 const gateStep = computed(
-  () => nextSteps.value.find((task) => gate.value.steps.some((open) => open.taskId === task.taskId)) ?? null,
+  () =>
+    nextSteps.value.find((task) => gate.value.steps.some((open) => open.taskId === task.taskId)) ??
+    null,
 )
 
 function openGateStep(): void {
@@ -350,7 +389,7 @@ const change = useMutation({
   onSuccess: (result) => {
     if (decisionPending(result)) {
       toasts.info(sentNotice(result, t))
-      void client.invalidateQueries({queryKey: decisionKey(props.detail.id)})
+      void client.invalidateQueries({ queryKey: decisionKey(props.detail.id) })
     } else {
       toasts.success(t('caseDetail.decide.saved'))
     }
@@ -379,7 +418,8 @@ const change = useMutation({
 const runMacro = useMutation({
   mutationFn: (macroId: number) => operationsApi.runMacro(props.detail.id, macroId),
   onSuccess: (result) => {
-    if (!noteDecision(result, toasts, t, client, props.detail.id)) toasts.success(t('caseDetail.decide.macroRan'))
+    if (!noteDecision(result, toasts, t, client, props.detail.id))
+      toasts.success(t('caseDetail.decide.macroRan'))
 
     refresh()
   },
@@ -389,11 +429,11 @@ const runMacro = useMutation({
 })
 
 function take(): void {
-  change.mutate({locked: true, lockedUser: props.userName})
+  change.mutate({ locked: true, lockedUser: props.userName })
 }
 
 function release(): void {
-  change.mutate({locked: false, lockedUser: null})
+  change.mutate({ locked: false, lockedUser: null })
 }
 
 function prefillClose(note: string): void {
@@ -414,7 +454,198 @@ function close(): void {
 }
 
 function reopen(): void {
-  change.mutate({closedStatusId: closedStatus.open})
+  change.mutate({ closedStatusId: closedStatus.open })
+}
+
+interface DecideAction {
+  id: string
+  title: string
+  run: () => void
+  key?: string
+}
+
+function decideActions(): DecideAction[] {
+  const list: DecideAction[] = []
+  const add = (id: string, title: string, run: () => void, key?: string): void => {
+    list.push({ id: `decide.${id}`, title, run, key })
+  }
+
+  nextSteps.value.forEach((task, index) => {
+    add(
+      `step.${task.taskId}`,
+      t('palette.nextStep', { name: task.name }),
+      () => openStep(task),
+      index === 0 ? '.' : undefined,
+    )
+  })
+
+  if (open.value && !props.detail.locked)
+    add('take', t('caseDetail.decide.tile.take.label'), take, 't')
+  else if (open.value && mine.value)
+    add('release', t('caseDetail.decide.tile.release.label'), release, 't')
+
+  add('note', t('caseDetail.decide.tile.note.label'), () => (panel.value = 'note'), 'n')
+  add('research', t('caseDetail.decide.tile.research.label'), () => (panel.value = 'research'), 'r')
+
+  if (props.canSuppress) {
+    add(
+      'suppress',
+      t('caseDetail.decide.tile.override.label'),
+      () => material(() => (panel.value = 'suppress')),
+      'o',
+    )
+  }
+
+  if (actionable.value.length > 0) {
+    add(
+      'suppression',
+      t('caseDetail.decide.tile.overrideAwaiting.label'),
+      () => (panel.value = 'suppression'),
+      'a',
+    )
+  }
+
+  add(
+    'status',
+    t('caseDetail.decide.tile.status.label'),
+    () => material(() => (panel.value = 'status')),
+    's',
+  )
+
+  if (progress.value.required > 0) {
+    add(
+      'checklist',
+      t('caseDetail.decide.tile.checklist.label'),
+      () => material(() => (panel.value = 'checklist')),
+      'c',
+    )
+  }
+
+  if (props.row)
+    add('diary', t('caseDetail.decide.tile.diary.label'), () => (panel.value = 'diary'), 'd')
+
+  if (heldCount.value > 0) {
+    add(
+      'hold',
+      t('caseDetail.decide.tile.hold.label'),
+      () => material(() => (panel.value = 'hold')),
+      'h',
+    )
+  }
+
+  if (mayStart.value && startable.value.length > 0) {
+    add('process', t('caseDetail.decide.tile.startProcess.label'), startFromBlank, 'p')
+
+    for (const offeredProcess of startable.value) {
+      add(
+        `process.${offeredProcess.definitionKey}`,
+        t('palette.startProcess', {
+          name: offeredProcess.definitionName ?? offeredProcess.definitionKey,
+        }),
+        () => {
+          startKey.value = offeredProcess.definitionKey
+          panel.value = 'processStart'
+        },
+      )
+    }
+  }
+
+  for (const form of forms.data.value ?? []) {
+    add(`form.${form.id}`, t('palette.openForm', { name: form.name ?? '' }), () =>
+      material(() => openForm(form.id)),
+    )
+  }
+
+  for (const macro of macros.data.value ?? []) {
+    add(`macro.${macro.id}`, t('palette.runMacro', { name: macro.name ?? '' }), () =>
+      material(() => runMacro.mutate(macro.id)),
+    )
+  }
+
+  if (open.value)
+    add(
+      'close',
+      t('caseDetail.decide.tile.close.label'),
+      () => material(() => (confirmClose.value = true)),
+      'x',
+    )
+  else add('reopen', t('caseDetail.decide.tile.reopen.label'), reopen, 'x')
+
+  return list
+}
+
+const keyActions = computed(decideActions)
+
+useCommands(() =>
+  keyActions.value.map((action) => ({
+    id: action.id,
+    title: action.title,
+    group: t('palette.group.decide'),
+    run: action.run,
+    hotkey: action.key,
+  })),
+)
+
+const keyed = (key: string): DecideAction | undefined =>
+  keyActions.value.find((action) => action.key === key)
+
+for (const key of ['.', 't', 'n', 'r', 'o', 'a', 's', 'c', 'd', 'h', 'p', 'x']) {
+  useHotkey({
+    id: `decide.key.${key}`,
+    spec: key,
+    labelKey: 'palette.group.decide',
+    label: () => keyed(key)?.title ?? '',
+    groupKey: 'palette.group.decide',
+    enabled: () =>
+      keyed(key) !== undefined &&
+      !(materialDisabled.value && !['t', 'n', 'r', 'd', 'a', '.'].includes(key)),
+    handler: () => keyed(key)?.run(),
+    inPalette: false,
+  })
+}
+
+const keyOf = (id: string): string | undefined => {
+  const key = keyActions.value.find((action) => action.id === `decide.${id}`)?.key
+
+  return key === undefined ? undefined : `decide.key.${key}`
+}
+
+function moveFocus(event: KeyboardEvent): void {
+  const from = event.target
+
+  if (
+    !(from instanceof HTMLButtonElement) &&
+    !(from instanceof HTMLElement && from.tagName === 'SUMMARY')
+  )
+    return
+  if (
+    !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.altKey
+  )
+    return
+
+  const root = event.currentTarget as HTMLElement
+  const stops = [...root.querySelectorAll<HTMLElement>('button:not([disabled]), summary')].filter(
+    (stop) =>
+      stop.checkVisibility?.({ visibilityProperty: true }) ?? stop.getClientRects().length > 0,
+  )
+  const at = stops.indexOf(from)
+
+  if (at < 0) return
+
+  const to =
+    event.key === 'Home'
+      ? 0
+      : event.key === 'End'
+        ? stops.length - 1
+        : at + (event.key === 'ArrowDown' ? 1 : -1)
+
+  if (to < 0 || to >= stops.length) return
+
+  event.preventDefault()
+  stops[to]!.focus()
 }
 </script>
 
@@ -424,12 +655,18 @@ function reopen(): void {
     :aria-label="t('caseDetail.decide.title')"
     :data-layout="layout"
     data-testid="case-decide"
+    @keydown="moveFocus"
   >
     <div class="flex items-center gap-1">
       <h3 class="text-sm font-semibold">{{ t('caseDetail.decide.title') }}</h3>
-      <FieldHelp :label="t('caseDetail.decide.title')" :text="t('caseDetail.help.decide.title')"/>
+      <HotkeyHint id="case.decide" />
+      <FieldHelp :label="t('caseDetail.decide.title')" :text="t('caseDetail.help.decide.title')" />
       <div class="ms-auto">
-        <RefreshButton :busy="refreshingProcess" testid="case-decide-refresh" @refresh="refreshProcess"/>
+        <RefreshButton
+          :busy="refreshingProcess"
+          testid="case-decide-refresh"
+          @refresh="refreshProcess"
+        />
       </div>
     </div>
 
@@ -438,15 +675,15 @@ function reopen(): void {
       data-testid="case-decide-owner"
     >
       <span class="grid size-9 shrink-0 place-items-center rounded-field bg-base-100">
-        <Lock v-if="detail.locked" class="size-5" aria-hidden="true"/>
-        <LockOpen v-else class="size-5" aria-hidden="true"/>
+        <Lock v-if="detail.locked" class="size-5" aria-hidden="true" />
+        <LockOpen v-else class="size-5" aria-hidden="true" />
       </span>
       <div class="flex min-w-0 flex-1 flex-col">
         <span v-if="mine" key="mine" class="text-sm font-medium">
           {{ t('caseDetail.decide.heldByYou') }}
         </span>
         <span v-else-if="heldByOther" key="other" class="truncate text-sm font-medium">
-          {{ t('caseDetail.header.heldBy', {user: detail.lockedUser ?? ''}) }}
+          {{ t('caseDetail.header.heldBy', { user: detail.lockedUser ?? '' }) }}
         </span>
         <span v-else key="free" class="text-sm font-medium">{{ t('caseDetail.header.free') }}</span>
         <span
@@ -469,6 +706,7 @@ function reopen(): void {
         @click="take()"
       >
         {{ t('caseDetail.decide.tile.take.label') }}
+        <HotkeyHint id="decide.key.t" />
       </button>
       <button
         v-else-if="heldByOther && open"
@@ -476,13 +714,15 @@ function reopen(): void {
         type="button"
         class="btn btn-sm btn-primary"
         :disabled="!mayTakeOver"
-        :title="mayTakeOver
-          ? t('caseDetail.decide.takeOver.tip', {user: holder})
-          : t('caseDetail.decide.takeOver.needsPermission')"
+        :title="
+          mayTakeOver
+            ? t('caseDetail.decide.takeOver.tip', { user: holder })
+            : t('caseDetail.decide.takeOver.needsPermission')
+        "
         data-testid="case-takeover"
         @click="panel = 'takeOver'"
       >
-        <UserRoundCheck class="size-4" aria-hidden="true"/>
+        <UserRoundCheck class="size-4" aria-hidden="true" />
         {{ t('caseDetail.decide.takeOver.label') }}
       </button>
       <button
@@ -496,10 +736,11 @@ function reopen(): void {
         @click="release()"
       >
         {{ t('caseDetail.decide.tile.release.label') }}
+        <HotkeyHint id="decide.key.t" />
       </button>
     </section>
 
-    <CaseDecisionBanner :case-id="detail.id" :user-name="userName"/>
+    <CaseDecisionBanner :case-id="detail.id" :user-name="userName" />
 
     <h4 class="text-xs font-semibold text-base-content/70">
       {{ t('caseDetail.decide.group.actions') }}
@@ -515,8 +756,13 @@ function reopen(): void {
         :icon="ListTodo"
         :label="t('caseDetail.decide.tile.nextStep.label', { task: task.name })"
         :tip="t('caseDetail.decide.tile.nextStep.tip')"
-        :hint="task.assignee && !task.claimedByMe ? t('caseDetail.decide.takeOver.stepAssigned', { user: task.assignee }) : ''"
+        :hint="
+          task.assignee && !task.claimedByMe
+            ? t('caseDetail.decide.takeOver.stepAssigned', { user: task.assignee })
+            : ''
+        "
         tone="primary"
+        :hotkey="keyOf(`step.${task.taskId}`)"
         :testid="`case-decide-tab-nextstep-${task.taskId}`"
         @select="openStep(task)"
       />
@@ -524,6 +770,7 @@ function reopen(): void {
         :icon="NotebookPen"
         :label="t('caseDetail.decide.tile.note.label')"
         :tip="t('caseDetail.decide.tile.note.tip')"
+        :hotkey="keyOf('note')"
         testid="case-decide-tab-note"
         @select="panel = 'note'"
       />
@@ -531,6 +778,7 @@ function reopen(): void {
         :icon="Search"
         :label="t('caseDetail.decide.tile.research.label')"
         :tip="t('caseDetail.decide.tile.research.tip')"
+        :hotkey="keyOf('research')"
         testid="case-decide-tab-research"
         @select="panel = 'research'"
       />
@@ -542,6 +790,7 @@ function reopen(): void {
         :tip="materialTip(t('caseDetail.decide.tile.override.tip'))"
         :hint="materialHint()"
         :disabled="materialDisabled"
+        :hotkey="keyOf('suppress')"
         testid="case-decide-tab-suppress"
         @select="material(() => (panel = 'suppress'))"
       />
@@ -552,6 +801,7 @@ function reopen(): void {
         :label="t('caseDetail.decide.tile.overrideAwaiting.label')"
         :tip="t('caseDetail.decide.tile.overrideAwaiting.tip')"
         :hint="t('suppression.tile.hint', { n: actionable.length }, actionable.length)"
+        :hotkey="keyOf('suppression')"
         testid="case-decide-tab-suppression"
         @select="panel = 'suppression'"
       />
@@ -561,6 +811,7 @@ function reopen(): void {
         :tip="materialTip(t('caseDetail.decide.tile.status.tip'))"
         :hint="materialHint(statusName)"
         :disabled="materialDisabled"
+        :hotkey="keyOf('status')"
         testid="case-decide-tab-status"
         @select="material(() => (panel = 'status'))"
       />
@@ -578,6 +829,7 @@ function reopen(): void {
         :icon="CalendarClock"
         :label="t('caseDetail.decide.tile.diary.label')"
         :tip="t('caseDetail.decide.tile.diary.tip')"
+        :hotkey="keyOf('diary')"
         testid="case-decide-tab-diary"
         @select="panel = 'diary'"
       />
@@ -589,40 +841,65 @@ function reopen(): void {
         :tip="materialTip(t('caseDetail.decide.tile.hold.tip'))"
         :hint="materialHint(t('caseDetail.hold.tileHint', { n: heldCount }))"
         :disabled="materialDisabled"
+        :hotkey="keyOf('hold')"
         testid="case-decide-tab-hold"
         @select="material(() => (panel = 'hold'))"
       />
+    </div>
+
+    <h4 v-if="startGroupShown" class="text-xs font-semibold text-base-content/70">
+      {{ t('caseDetail.decide.group.start') }}
+    </h4>
+    <div
+      v-if="startGroupShown"
+      class="-mt-2 grid min-w-0 gap-2"
+      :class="layout === 'story' ? 'sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4' : ''"
+      data-testid="case-decide-start"
+    >
       <DecideTile
         v-if="mayStart && startable.length > 0"
         key="processStart"
         :icon="GitBranch"
         :label="t('caseDetail.decide.tile.startProcess.label')"
         :tip="t('caseDetail.decide.tile.startProcess.tip')"
+        :hotkey="keyOf('process')"
         testid="case-decide-tab-process"
-        @select="panel = 'processStart'"
+        @select="startFromBlank"
       />
-      <DecideTile
-        v-for="form in forms.data.value ?? []"
-        :key="`form-${form.id}`"
-        :icon="FileText"
-        :label="form.name ?? ''"
-        :tip="materialTip(t('caseDetail.decide.tile.form', { name: form.name ?? '' }))"
-        :hint="materialHint()"
-        :disabled="materialDisabled"
-        :testid="`case-form-${form.id}`"
-        @select="material(() => openForm(form.id))"
-      />
-      <DecideTile
-        v-for="macro in macros.data.value ?? []"
-        :key="macro.id"
-        :icon="Zap"
-        :label="macro.name ?? ''"
-        :hint="materialHint(macro.description ?? '')"
-        :tip="materialTip(macro.description ?? '')"
-        :disabled="runMacro.isPending.value || materialDisabled"
-        :testid="`case-macro-${macro.id}`"
-        @select="material(() => runMacro.mutate(macro.id))"
-      />
+      <details
+        v-if="formsMacrosCount > 0"
+        class="collapse collapse-arrow rounded-box border border-base-300 bg-base-100 sm:col-span-full"
+        :open="formsMacrosCount <= 3"
+        data-testid="case-decide-forms-macros"
+      >
+        <summary class="collapse-title min-h-0 py-2 text-sm font-medium">
+          {{ t('caseDetail.decide.group.formsMacros', { count: formsMacrosCount }) }}
+        </summary>
+        <div class="collapse-content grid min-w-0 gap-2 px-2 pb-2">
+          <DecideTile
+            v-for="form in forms.data.value ?? []"
+            :key="`form-${form.id}`"
+            :icon="FileText"
+            :label="form.name ?? ''"
+            :tip="materialTip(t('caseDetail.decide.tile.form', { name: form.name ?? '' }))"
+            :hint="materialHint()"
+            :disabled="materialDisabled"
+            :testid="`case-form-${form.id}`"
+            @select="material(() => openForm(form.id))"
+          />
+          <DecideTile
+            v-for="macro in macros.data.value ?? []"
+            :key="macro.id"
+            :icon="Zap"
+            :label="macro.name ?? ''"
+            :hint="materialHint(macro.description ?? '')"
+            :tip="materialTip(macro.description ?? '')"
+            :disabled="runMacro.isPending.value || materialDisabled"
+            :testid="`case-macro-${macro.id}`"
+            @select="material(() => runMacro.mutate(macro.id))"
+          />
+        </div>
+      </details>
     </div>
 
     <h4 class="text-xs font-semibold text-base-content/70">
@@ -633,16 +910,31 @@ function reopen(): void {
       :class="layout === 'story' ? 'md:grid-cols-2 2xl:grid-cols-3' : ''"
       data-testid="case-decide-cards"
     >
-      <CaseAgentRecommendation :case-id="detail.id" @accepted="prefillClose"/>
-      <DecideAssessment :case-id="detail.id"/>
-      <DecideFindings :detail="detail" :user-name="userName"/>
-      <DecideJournal/>
-      <CaseTags :case-id="detail.id"/>
-      <CaseLinks :case-id="detail.id"/>
-      <CaseQaReview :case-id="detail.id"/>
-      <CaseReports :case-id="detail.id"/>
-      <CaseLegalHold :case-id="detail.id"/>
+      <CaseAgentRecommendation :case-id="detail.id" @accepted="prefillClose" />
+      <DecideAssessment :case-id="detail.id" />
+      <DecideFindings :detail="detail" :user-name="userName" />
+      <CaseTags :case-id="detail.id" />
+      <CaseQaReview :case-id="detail.id" />
+      <CaseLegalHold :case-id="detail.id" />
     </div>
+
+    <details
+      class="collapse collapse-arrow rounded-box border border-base-300 bg-base-100"
+      :open="layout === 'story'"
+      data-testid="case-decide-more"
+    >
+      <summary class="collapse-title min-h-0 py-2 text-sm font-medium">
+        {{ t('caseDetail.decide.group.more') }}
+      </summary>
+      <div
+        class="collapse-content grid min-w-0 items-start gap-2 px-2 pb-2"
+        :class="layout === 'story' ? 'md:grid-cols-2' : ''"
+      >
+        <DecideJournal />
+        <CaseLinks :case-id="detail.id" />
+        <CaseReports :case-id="detail.id" />
+      </div>
+    </details>
 
     <div class="border-t border-base-300 pt-3">
       <DecideTile
@@ -654,6 +946,7 @@ function reopen(): void {
         :hint="materialHint()"
         tone="error"
         :disabled="change.isPending.value || materialDisabled"
+        hotkey="decide.key.x"
         testid="case-close"
         @select="material(() => (confirmClose = true))"
       />
@@ -664,6 +957,7 @@ function reopen(): void {
         :label="t('caseDetail.decide.tile.reopen.label')"
         :tip="t('caseDetail.decide.tile.reopen.tip')"
         :disabled="change.isPending.value"
+        hotkey="decide.key.x"
         testid="case-reopen"
         @select="reopen()"
       />
@@ -682,7 +976,7 @@ function reopen(): void {
       @close="panel = null"
       @done="takenOver()"
     />
-    <DecideResearchDialog :open="panel === 'research'" :detail="detail" @close="panel = null"/>
+    <DecideResearchDialog :open="panel === 'research'" :detail="detail" @close="panel = null" />
     <DecideSuppressDialog
       v-if="canSuppress"
       key="suppressDialog"
@@ -729,18 +1023,19 @@ function reopen(): void {
       testid="case-diary-dialog"
       @close="panel = null"
     >
-      <CaseDiaryPanel v-if="row" :row="row"/>
+      <CaseDiaryPanel v-if="row" :row="row" />
     </DecideDialog>
-    <DecideProcessTaskDialog :open="panel === 'processTask'" :task="step" @close="panel = null"/>
+    <DecideProcessTaskDialog :open="panel === 'processTask'" :task="step" @close="panel = null" />
     <DecideProcessStartDialog
       :open="panel === 'processStart'"
       :case-id="detail.id"
       :case-key="detail.caseKey"
       :case-key-value="detail.caseKeyValue"
       :startable="startable"
+      :initial-key="startKey"
       @close="panel = null"
     />
-    <DecideHoldDialog :open="panel === 'hold'" :detail="detail" @close="panel = null"/>
+    <DecideHoldDialog :open="panel === 'hold'" :detail="detail" @close="panel = null" />
     <DecideFormsDialog
       :open="panel === 'forms'"
       :detail="detail"
@@ -757,6 +1052,7 @@ function reopen(): void {
       :confirm-label="t('caseDetail.decide.close')"
       :cancel-label="t('caseDetail.decide.cancel')"
       :confirm-disabled="gate.blocked"
+      submit-key
       @confirm="close()"
       @cancel="confirmClose = false"
     >

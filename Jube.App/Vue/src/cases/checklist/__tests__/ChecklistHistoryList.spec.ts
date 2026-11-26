@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import ChecklistHistoryList from '../ChecklistHistoryList.vue'
-import {historyActionKey} from '../historyText'
-import {historyAction} from '../types'
-import {mountWith, type Harness} from './support'
+import { historyActionKey } from '../historyText'
+import { historyAction } from '../types'
+import { mountWith, type Harness } from './support'
 
 let harness: Harness | undefined
 
@@ -45,14 +45,14 @@ describe('ChecklistHistoryList', () => {
   })
 
   it('titles the grid and says nothing is wrong when it has loaded', async () => {
-    harness = await mountWith(ChecklistHistoryList, {entries, loading: false, failed: false})
+    harness = await mountWith(ChecklistHistoryList, { entries, loading: false, failed: false })
 
     expect(harness.byTestId('checklist-history')!.textContent).toContain('Checklist history')
     expect(harness.byTestId('checklist-history-error')).toBeNull()
   })
 
   it('shows an alert when loading failed', async () => {
-    harness = await mountWith(ChecklistHistoryList, {entries: [], loading: false, failed: true})
+    harness = await mountWith(ChecklistHistoryList, { entries: [], loading: false, failed: true })
 
     expect(harness.byTestId('checklist-history-error')).not.toBeNull()
   })

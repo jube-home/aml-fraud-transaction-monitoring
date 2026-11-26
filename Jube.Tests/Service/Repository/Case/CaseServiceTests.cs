@@ -20,6 +20,7 @@ using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.Case;
+using Jube.Engine.CaseEscalation.Models;
 using Jube.Service.Exceptions.Repository.Case;
 using Jube.Service.Reactivity;
 using Jube.Service.Reactivity.Interfaces;
@@ -589,7 +590,7 @@ namespace Jube.Test.Service.Repository.Case
 
             var transitions = new CaseStatusTransitionRepository(dbContext);
 
-            var first = await transitions.ListForCaseAsync(created.Id);
+            var first = await transitions.GetByCaseIdOrderByEnteredDateAsync(created.Id);
             first.Should().ContainSingle();
             first[0].EnterReasonId.Should().Be((byte)CaseTransitionEnterReason.Created);
             first[0].CaseWorkflowStatusGuid.Should().Be(statusGuid);
@@ -606,7 +607,7 @@ namespace Jube.Test.Service.Repository.Case
 
             await service.UpdateAsync(Change(nextStatusGuid, 0));
 
-            var moved = await transitions.ListForCaseAsync(created.Id);
+            var moved = await transitions.GetByCaseIdOrderByEnteredDateAsync(created.Id);
             moved.Should().HaveCount(2);
             moved[0].ExitReasonId.Should().Be((byte)CaseTransitionExitReason.StatusChanged);
             moved[0].ExitedUser.Should().Be(user);
@@ -617,19 +618,19 @@ namespace Jube.Test.Service.Repository.Case
             moved[1].EnteredUser.Should().Be(user);
 
             await service.UpdateAsync(Change(nextStatusGuid, 0));
-            (await transitions.ListForCaseAsync(created.Id)).Should().HaveCount(2);
+            (await transitions.GetByCaseIdOrderByEnteredDateAsync(created.Id)).Should().HaveCount(2);
 
             await service.UpdateAsync(Change(nextStatusGuid, 3));
 
-            var closed = await transitions.ListForCaseAsync(created.Id);
+            var closed = await transitions.GetByCaseIdOrderByEnteredDateAsync(created.Id);
             closed.Should().HaveCount(2);
             closed[1].ExitReasonId.Should().Be((byte)CaseTransitionExitReason.Closed);
             closed[1].ExitedDate.Should().NotBeNull();
-            (await transitions.GetOpenAsync(created.Id)).Should().BeNull();
+            (await transitions.GetByCaseIdOpenOnlyAsync(created.Id)).Should().BeNull();
 
             await service.UpdateAsync(Change(nextStatusGuid, 0));
 
-            var reopened = await transitions.ListForCaseAsync(created.Id);
+            var reopened = await transitions.GetByCaseIdOrderByEnteredDateAsync(created.Id);
             reopened.Should().HaveCount(3);
             reopened[2].EnterReasonId.Should().Be((byte)CaseTransitionEnterReason.Reopened);
             reopened[2].ExitedDate.Should().BeNull();
@@ -789,7 +790,7 @@ namespace Jube.Test.Service.Repository.Case
                 Json = "{}"
             }, TestLog.NoOp, jsonSerializationHelper);
 
-            var stays = await new CaseStatusTransitionRepository(dbContext).ListForCaseAsync(created.Id);
+            var stays = await new CaseStatusTransitionRepository(dbContext).GetByCaseIdOrderByEnteredDateAsync(created.Id);
 
             stays.Should().HaveCount(2);
             stays[1].EnterReasonId.Should().Be((byte)CaseTransitionEnterReason.Escalated);
@@ -991,6 +992,57 @@ namespace Jube.Test.Service.Repository.Case
 
             unlocked.Locked.Should().BeFalse();
             unlocked.LockedDate.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task ADecidedUpdateKeepsTheLiveLockAndRatingInsteadOfTheOnesStoredWithTheRequestAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var (workflowGuid, statusGuid, modelId) =
+                await CreateWorkflowWithRoleAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var caseKey = "account";
+            var caseKeyValue = $"acc-{Guid.NewGuid():N}"[..20];
+            await CreateArchiveAsync(dbContext, modelId, caseKey, caseKeyValue);
+
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var created = (await service.CreateFromCaseKeyValueAsync(new CreateCaseDto
+            {
+                CaseWorkflowGuid = workflowGuid,
+                CaseWorkflowStatusGuid = statusGuid,
+                CaseKey = caseKey,
+                CaseKeyValue = caseKeyValue,
+            })).Required();
+
+            createdCaseIds.Add(created.Id);
+
+            var stored = new CaseDto
+            {
+                Id = created.Id,
+                CaseWorkflowStatusGuid = created.CaseWorkflowStatusGuid,
+                ClosedStatusId = created.ClosedStatusId,
+                Locked = true,
+                LockedUser = fx.Seed.UserWithPermission,
+                Rating = 1,
+                Payload = "{}",
+            };
+
+            await service.UpdateAsync(new CaseDto
+            {
+                Id = created.Id,
+                CaseWorkflowStatusGuid = created.CaseWorkflowStatusGuid,
+                ClosedStatusId = created.ClosedStatusId,
+                Locked = false,
+                Rating = 3,
+                Payload = "{}",
+            });
+
+            var decided = await service.ApplyDecidedAsync(stored);
+
+            decided.Locked.Should().BeFalse("the lock was released after the request was made");
+            decided.Rating.Should().Be(3, "the rating changed after the request was made");
         }
 
         [Fact]

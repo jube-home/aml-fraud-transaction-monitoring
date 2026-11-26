@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {lineMarkOf} from '../scanGutter'
+import { describe, expect, it } from 'vitest'
+import { lineMarkOf } from '../scanGutter'
 
 describe('scan gutter marks', () => {
   it('marks a line that ends the scan', () => {

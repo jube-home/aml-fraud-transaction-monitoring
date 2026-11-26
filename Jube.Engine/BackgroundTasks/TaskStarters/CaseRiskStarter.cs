@@ -18,21 +18,31 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using CaseRisk;
     using Context;
     using Data.Context;
+    using Jube.BackgroundJobs;
+    using Jube.TaskCancellation;
 
     public class CaseRiskStarter(Context context)
     {
+        private static readonly TimeSpan failureRetryWait = TimeSpan.FromSeconds(30);
+
         public async Task StartAsync()
         {
             var token = context.Services.TaskCoordinator.CancellationToken;
             var environment = context.Services.DynamicEnvironment;
             var log = context.Services.Log;
+            var job = context.Services.BackgroundJobs.Register("CaseRiskTask");
+            var wait = failureRetryWait;
 
             try
             {
                 while (!token.IsCancellationRequested)
                 {
+                    using var run = job.Start();
+
                     try
                     {
+                        wait = TimeSpan.FromMilliseconds(int.Parse(environment.AppSettings("CaseRiskWait")));
+
                         var settings = CaseRiskSettingsReader.Read(environment);
 
                         await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
@@ -43,6 +53,13 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                             int.Parse(environment.AppSettings("CaseRiskBatchSize")), DateTime.UtcNow, log, token)
                             .ConfigureAwait(false);
 
+                        run.Items(result.Examined);
+
+                        if (result.Examined == 0)
+                        {
+                            run.Skipped();
+                        }
+
                         if (result.Examined > 0 && log.IsInfoEnabled)
                         {
                             log.Info($"Case Risk: examined {result.Examined} cases, wrote {result.Written} " +
@@ -51,11 +68,13 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
+                        run.Failed(ex);
                         log.Error($"Case Risk: has created an error inside the loop {ex}");
                     }
 
-                    await Task.Delay(int.Parse(environment.AppSettings("CaseRiskWait")), token)
-                        .ConfigureAwait(false);
+                    run.Dispose();
+
+                    await Task.Delay(wait, token).ConfigureAwait(false);
                 }
             }
             catch (OperationCanceledException ex)

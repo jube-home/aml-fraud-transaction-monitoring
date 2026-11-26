@@ -34,11 +34,9 @@ namespace Jube.Service.Process
             var pending = (short)CaseDecisionState.Pending;
             var now = DateTime.UtcNow;
 
-            var due = await dbContext.CaseDecisionRequest
-                .Where(w => w.StateId == pending && w.ExpiresDate != null && w.ExpiresDate <= now)
-                .OrderBy(o => o.ExpiresDate)
-                .Take(BatchSize)
-                .ToListAsync(token).ConfigureAwait(false);
+            var due = await new CaseDecisionRequestRepository(dbContext, null)
+                .GetByStateIdExpiresDateOnOrBeforeOrderByExpiresDateAllTenantsAsync(pending, now, BatchSize, token)
+                .ConfigureAwait(false);
 
             var requests = new CaseDecisionRequestRepository(dbContext, Sweeper);
             var expired = 0;
@@ -75,8 +73,8 @@ namespace Jube.Service.Process
 
             var instanceId = request.ProcessInstanceId.Value;
 
-            var engineInstanceId = await dbContext.ProcessInstance.Where(w => w.Id == instanceId)
-                .Select(s => s.EngineInstanceId).FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var engineInstanceId = (await new ProcessInstanceRepository(dbContext, request.TenantRegistryId)
+                .GetByIdAsync(instanceId, token).ConfigureAwait(false))?.EngineInstanceId;
 
             if (string.IsNullOrEmpty(engineInstanceId))
             {

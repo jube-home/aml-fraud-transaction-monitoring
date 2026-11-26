@@ -60,4 +60,7 @@
     <data name="PriorityNegative" xml:space="preserve">
     <value>პრიორიტეტი უნდა იყოს ნული ან მეტი.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

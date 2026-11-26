@@ -11,9 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {resetAntiforgeryToken, setApiHandlers, useApi} from '../useApi'
-import {resetWire, setWireSchema, type WireSchema} from '../wire'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { resetAntiforgeryToken, setApiHandlers, useApi } from '../useApi'
+import { noteSessionExpiry } from '../../auth/sessionExpiry'
+import { resetWire, setWireSchema, type WireSchema } from '../wire'
 import {
   encryptedType,
   openBytes,
@@ -64,7 +65,7 @@ async function serverKeys() {
 }
 
 async function unwrap(privateKey: CryptoKey, wrapped: string): Promise<CryptoKey> {
-  const raw = await crypto.subtle.decrypt({name: 'RSA-OAEP'}, privateKey, fromBase64(wrapped))
+  const raw = await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, privateKey, fromBase64(wrapped))
 
   return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt'])
 }
@@ -74,7 +75,7 @@ describe('wire encryption', () => {
     const privateKey = await crypto.subtle.importKey(
       'pkcs8',
       fromBase64(interopPrivateKey),
-      {name: 'RSA-OAEP', hash: 'SHA-256'},
+      { name: 'RSA-OAEP', hash: 'SHA-256' },
       false,
       ['decrypt'],
     )
@@ -89,12 +90,12 @@ describe('wire encryption', () => {
   it('seals deterministically for a fixed key, nonce and context, matching the pinned bytes', async () => {
     const key = await crypto.subtle.importKey(
       'raw',
-      Uint8Array.from({length: 32}, (_, index) => index + 1),
+      Uint8Array.from({ length: 32 }, (_, index) => index + 1),
       'AES-GCM',
       false,
       ['encrypt'],
     )
-    const nonce = Uint8Array.from({length: 12}, (_, index) => 0xa0 + index)
+    const nonce = Uint8Array.from({ length: 12 }, (_, index) => 0xa0 + index)
     const aad = requestAssociatedData('POST', '/api/Rows?x=1', '1700000000000', 'application/json')
 
     const sealed = await sealBytes(
@@ -111,7 +112,7 @@ describe('wire encryption', () => {
     const privateKey = await crypto.subtle.importKey(
       'pkcs8',
       fromBase64(interopPrivateKey),
-      {name: 'RSA-OAEP', hash: 'SHA-256'},
+      { name: 'RSA-OAEP', hash: 'SHA-256' },
       false,
       ['decrypt'],
     )
@@ -127,7 +128,7 @@ describe('wire encryption', () => {
   })
 
   it('wraps a fresh key per request that only the server key opens, and opens the sealed reply', async () => {
-    const {privateKey, publicKey} = await serverKeys()
+    const { privateKey, publicKey } = await serverKeys()
 
     const sealed = await sealRequest(
       publicKey,
@@ -160,7 +161,7 @@ describe('wire encryption', () => {
     const opened = await sealed.open(
       new Response(reply, {
         status: 200,
-        headers: {'Content-Type': encryptedType, [wireInnerHeader]: 'application/json'},
+        headers: { 'Content-Type': encryptedType, [wireInnerHeader]: 'application/json' },
       }),
     )
 
@@ -168,7 +169,7 @@ describe('wire encryption', () => {
   })
 
   it('uses a different key for every request', async () => {
-    const {publicKey} = await serverKeys()
+    const { publicKey } = await serverKeys()
 
     const first = await sealRequest(publicKey, 'GET', '/api/Rows', 'application/json', undefined)
     const second = await sealRequest(publicKey, 'GET', '/api/Rows', 'application/json', undefined)
@@ -191,12 +192,13 @@ describe('useApi with wire encryption on', () => {
   afterEach(() => {
     fetchMock.mockReset()
     vi.unstubAllGlobals()
+    noteSessionExpiry(null, new Date().toUTCString())
   })
 
   async function schemaFor(publicKey: string): Promise<WireSchema> {
     return {
       hash: 'enc',
-      mode: 'Json',
+      modeId: 1,
       encryption: true,
       encryptionPublicKey: publicKey,
       types: {},
@@ -205,11 +207,11 @@ describe('useApi with wire encryption on', () => {
   }
 
   it('seals a JSON write and a read, and opens the sealed answers', async () => {
-    const {privateKey, publicKey} = await serverKeys()
+    const { privateKey, publicKey } = await serverKeys()
 
     setWireSchema(await schemaFor(publicKey))
 
-    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({token: 'tok'}), {status: 200}))
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ token: 'tok' }), { status: 200 }))
     fetchMock.mockImplementationOnce(async (_url, init) => {
       const headers = init?.headers as Record<string, string>
       const key = await unwrap(privateKey, headers[wireKeyHeader]!)
@@ -232,17 +234,17 @@ describe('useApi with wire encryption on', () => {
 
       return new Response(reply, {
         status: 200,
-        headers: {'Content-Type': encryptedType, [wireInnerHeader]: 'application/json'},
+        headers: { 'Content-Type': encryptedType, [wireInnerHeader]: 'application/json' },
       })
     })
 
-    const result = await useApi('/api/Thing', {method: 'POST', body: {name: 'alex'}})
+    const result = await useApi('/api/Thing', { method: 'POST', body: { name: 'alex' } })
 
-    expect(result).toEqual({saved: true})
+    expect(result).toEqual({ saved: true })
   })
 
   it('seals a read with no body and opens an encrypted error body', async () => {
-    const {privateKey, publicKey} = await serverKeys()
+    const { privateKey, publicKey } = await serverKeys()
 
     setWireSchema(await schemaFor(publicKey))
 
@@ -262,7 +264,7 @@ describe('useApi with wire encryption on', () => {
 
       return new Response(reply, {
         status: 400,
-        headers: {'Content-Type': encryptedType, [wireInnerHeader]: 'application/json'},
+        headers: { 'Content-Type': encryptedType, [wireInnerHeader]: 'application/json' },
       })
     })
 
@@ -270,18 +272,35 @@ describe('useApi with wire encryption on', () => {
       fieldErrors: Record<string, string[]>
     }
 
-    expect(error.fieldErrors).toEqual({Name: ['Required']})
+    expect(error.fieldErrors).toEqual({ Name: ['Required'] })
+  })
+
+  it('stamps a sealed call with the time the server reported, so a wrong workstation clock still works', async () => {
+    const { publicKey } = await serverKeys()
+
+    setWireSchema(await schemaFor(publicKey))
+    noteSessionExpiry(null, new Date(Date.now() + 10 * 60 * 1000).toUTCString())
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ token: 'tok' }), { status: 200 }))
+    fetchMock.mockResolvedValue(new Response('{}', { status: 200 }))
+
+    await useApi('/api/Thing', { method: 'POST', body: { a: 1 } })
+
+    const stamped = Number(
+      (fetchMock.mock.calls.at(-1)![1]?.headers as Record<string, string>)[wireTimeHeader],
+    )
+
+    expect(Math.abs(stamped - (Date.now() + 10 * 60 * 1000))).toBeLessThan(5000)
   })
 
   it('never seals an anonymous call or a form upload', async () => {
-    const {publicKey} = await serverKeys()
+    const { publicKey } = await serverKeys()
 
     setWireSchema(await schemaFor(publicKey))
-    fetchMock.mockResolvedValue(new Response('{}', {status: 200}))
+    fetchMock.mockResolvedValue(new Response('{}', { status: 200 }))
 
     await useApi('/api/Authentication/ByUserNamePassword', {
       method: 'POST',
-      body: {a: 1},
+      body: { a: 1 },
       anonymous: true,
     })
 

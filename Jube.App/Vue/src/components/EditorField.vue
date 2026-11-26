@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, inject, onBeforeUnmount, watch} from 'vue'
-import {exhaustiveSourceKey} from '../filterBuilder/api'
+import { computed, inject, onBeforeUnmount, watch } from 'vue'
+import { exhaustiveSourceKey } from '../filterBuilder/api'
 import {
   parameterMapOf,
   parameterSetOf,
@@ -21,7 +21,7 @@ import {
   sameMap,
   type ParameterMap,
 } from '../formModel/aggregationParameters'
-import {editorSettleKey, editorValidityKey} from '../formModel/editorValidityKey'
+import { editorSettleKey, editorValidityKey } from '../formModel/editorValidityKey'
 import {
   caseFilterChanges,
   caseFilterInitial,
@@ -37,16 +37,18 @@ import {
   ruleEditorChanges,
   ruleEditorInitial,
 } from '../formModel/editors'
-import type {FormEditor, FormModel, RecordValues} from '../formModel/types'
-import type {BuilderCoderValue} from '../ruleBuilder/types'
+import type { FormEditor, FormModel, RecordValues } from '../formModel/types'
+import type { BuilderCoderValue } from '../ruleBuilder/types'
 import AggregationParameters from './AggregationParameters.vue'
 import BuilderCoder from './BuilderCoder.vue'
 import CaseSqlEditor from './CaseSqlEditor.vue'
-import CaseFilterBuilder, {type CaseFilterValue} from './CaseFilterBuilder.vue'
-import DatasetUpload from './DatasetUpload.vue'
+import CaseFilterBuilder from './CaseFilterBuilder.vue'
+import type { CaseFilterValue } from './caseFilterValue'
+import DatasetUpload from '../dataset/DatasetUpload.vue'
 import DatasourceBuilder from '../datasource/DatasourceBuilder.vue'
-import type {DatasourceValue} from '../datasource/types'
-import ExhaustiveFilterBuilder, {type ExhaustiveFilterValue} from './ExhaustiveFilterBuilder.vue'
+import type { DatasourceValue } from '../datasource/types'
+import ExhaustiveFilterBuilder from './ExhaustiveFilterBuilder.vue'
+import type { ExhaustiveFilterValue } from './exhaustiveFilterValue'
 
 const props = defineProps<{
   model: FormModel

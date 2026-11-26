@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridActionEvent, GridColumn} from '../components/dataGridTypes'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import {useFormat} from '../composables/useFormat'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {directionFor} from '../i18n'
+import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { useFormat } from '../composables/useFormat'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { directionFor } from '../i18n'
 import GraphExplodeLane from './GraphExplodeLane.vue'
-import {byInterest, nearestTagOf} from './state'
-import type {GraphExplode, GraphExplodeLane as Lane, GraphWindow} from './types'
+import { byInterest, nearestTagOf } from './state'
+import type { GraphExplode, GraphExplodeLane as Lane, GraphWindow } from './types'
 
 const props = withDefaults(
   defineProps<{
@@ -34,7 +34,7 @@ const props = withDefaults(
     workflow?: string
     byInterest?: boolean
   }>(),
-  {pending: false, failed: false, workflow: '', byInterest: false},
+  { pending: false, failed: false, workflow: '', byInterest: false },
 )
 
 const emit = defineEmits<{
@@ -42,8 +42,8 @@ const emit = defineEmits<{
   pivot: [target: { key: string; value: string }]
 }>()
 
-const {t, locale} = useI18n()
-const {number, fixed, dateTime} = useFormat()
+const { t, locale } = useI18n()
+const { number, fixed, dateTime } = useFormat()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
 
@@ -89,8 +89,8 @@ function nearestTagText(node: Lane['node']): string {
   if (nearest === null) return ''
 
   return nearest.distance === 0
-    ? t('graph.panel.tagHere', {tag: nearest.tag})
-    : t('graph.panel.tagHops', {tag: nearest.tag, count: nearest.distance}, nearest.distance)
+    ? t('graph.panel.tagHere', { tag: nearest.tag })
+    : t('graph.panel.tagHops', { tag: nearest.tag, count: nearest.distance }, nearest.distance)
 }
 
 const hasInterest = computed(() => rows.value.some((row) => row.interest !== null))
@@ -102,14 +102,14 @@ function laneOf(id: unknown): Lane | undefined {
 }
 
 const columns = computed<GridColumn[]>(() => [
-  {field: 'counterpart', title: t('graph.explode.col.counterpart'), mono: true, minWidth: 180},
+  { field: 'counterpart', title: t('graph.explode.col.counterpart'), mono: true, minWidth: 180 },
   {
     field: 'key',
     title: t('graph.explode.col.kind'),
     width: 130,
-    badge: (value) => ({label: String(value ?? ''), tone: 'neutral'}),
+    badge: (value) => ({ label: String(value ?? ''), tone: 'neutral' }),
   },
-  {field: 'edges', title: t('graph.explode.col.edges'), minWidth: 160},
+  { field: 'edges', title: t('graph.explode.col.edges'), minWidth: 160 },
   {
     field: 'count',
     title: t('graph.explode.col.count'),
@@ -146,19 +146,19 @@ const columns = computed<GridColumn[]>(() => [
   },
   ...(hasInterest.value
     ? [
-      {
-        field: 'interest',
-        title: t('graph.explode.col.interest'),
-        type: 'number' as const,
-        mono: true,
-        align: 'end' as const,
-        width: 110,
-        format: (value: unknown) => (typeof value === 'number' ? fixed(value) : ''),
-      },
-    ]
+        {
+          field: 'interest',
+          title: t('graph.explode.col.interest'),
+          type: 'number' as const,
+          mono: true,
+          align: 'end' as const,
+          width: 110,
+          format: (value: unknown) => (typeof value === 'number' ? fixed(value) : ''),
+        },
+      ]
     : []),
   ...(hasTags.value
-    ? [{field: 'nearestTag', title: t('graph.explode.col.nearestTag'), minWidth: 150}]
+    ? [{ field: 'nearestTag', title: t('graph.explode.col.nearestTag'), minWidth: 150 }]
     : []),
   {
     field: 'hub',
@@ -166,8 +166,8 @@ const columns = computed<GridColumn[]>(() => [
     width: 90,
     badge: (value) =>
       value === true
-        ? {label: t('graph.explode.hubYes'), tone: 'warning'}
-        : {label: t('graph.explode.hubNo'), tone: 'neutral'},
+        ? { label: t('graph.explode.hubYes'), tone: 'warning' }
+        : { label: t('graph.explode.hubNo'), tone: 'neutral' },
   },
   {
     field: '',
@@ -175,8 +175,8 @@ const columns = computed<GridColumn[]>(() => [
     width: 150,
     pinned: true,
     actions: () => [
-      {id: 'select', label: t('graph.explode.select')},
-      {id: 'pivot', label: t('graph.explode.pivot')},
+      { id: 'select', label: t('graph.explode.select') },
+      { id: 'pivot', label: t('graph.explode.pivot') },
     ],
   },
 ])
@@ -185,7 +185,7 @@ function onAction(event: GridActionEvent): void {
   const row = event.row as Row
 
   if (event.id === 'select') emit('select', row.id)
-  else if (event.id === 'pivot') emit('pivot', {key: row.key, value: row.counterpart})
+  else if (event.id === 'pivot') emit('pivot', { key: row.key, value: row.counterpart })
 }
 </script>
 
@@ -199,7 +199,7 @@ function onAction(event: GridActionEvent): void {
         dir="ltr"
         class="badge badge-ghost badge-sm font-mono"
         data-testid="graph-explode-node"
-      >{{ data.node.value }}</span
+        >{{ data.node.value }}</span
       >
     </h3>
 

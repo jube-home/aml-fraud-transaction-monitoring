@@ -25,6 +25,7 @@ using Jube.Engine.EntityAnalysisModelInvoke.Models;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.Extensions;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
+using Jube.Engine.InlineScriptEvents;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using RabbitMQ.Client;
@@ -56,7 +57,19 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 return;
             }
 
+            var rangeEvent = await context.RaiseAfterAsync(InlineScriptEventKind.ResponseElevationRange, range.Id,
+                range.Guid, range.Name, range).ConfigureAwait(false);
+
+            range = rangeEvent.Value ?? range;
             payload.ResponseElevation.Name = range.Name;
+
+            if (rangeEvent.Cancel)
+            {
+                context.TraceLog(
+                    $"response elevation range {range.Id} has named the elevation but an Inline Script has vetoed its actions.");
+
+                return;
+            }
 
             if (payload.EntityAnalysisModelReprocessingRuleInstanceId.HasValue)
             {
@@ -84,10 +97,18 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 }
                 : null;
 
+            if (hold != null)
+            {
+                var holdEvent = await context.RaiseAfterAsync(InlineScriptEventKind.Hold, range.Id, range.Guid,
+                    range.Name, hold).ConfigureAwait(false);
+
+                hold = holdEvent.Cancel ? null : holdEvent.Value;
+            }
+
             if (await ClaimLegsAsync(context, range).ConfigureAwait(false))
             {
-                QueueNotification(context, range, hold);
-                QueueWebhook(context, range, hold);
+                await QueueNotificationAsync(context, range, hold).ConfigureAwait(false);
+                await QueueWebhookAsync(context, range, hold).ConfigureAwait(false);
             }
 
             payload.Hold = hold;
@@ -133,8 +154,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
             return claimed;
         }
 
-        private static void QueueNotification(Context context, EntityAnalysisModelResponseElevationRange range,
-            ResponseHold hold)
+        private static async ValueTask QueueNotificationAsync(Context context,
+            EntityAnalysisModelResponseElevationRange range, ResponseHold hold)
         {
             if (!range.EnableNotification)
             {
@@ -153,7 +174,19 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                     hold == null ? null : payload.EntityAnalysisModelInstanceEntryGuid
             };
 
-            var email = range.NotificationTypeId == (int)NotificationType.Email;
+            var notificationEvent = await context.RaiseBeforeAsync(InlineScriptEventKind.Notification, range.Id,
+                range.Guid, range.Name, notification).ConfigureAwait(false);
+
+            if (notificationEvent.Cancel || notificationEvent.Value == null)
+            {
+                context.TraceLog($"an Inline Script has vetoed the response elevation notification.");
+
+                return;
+            }
+
+            notification = notificationEvent.Value;
+
+            var email = notification.NotificationTypeId == (int)NotificationType.Email;
 
             hold?.Legs.Add(new ResponseHoldLeg
             {
@@ -183,8 +216,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
             }
         }
 
-        private static void QueueWebhook(Context context, EntityAnalysisModelResponseElevationRange range,
-            ResponseHold hold)
+        private static async ValueTask QueueWebhookAsync(Context context,
+            EntityAnalysisModelResponseElevationRange range, ResponseHold hold)
         {
             if (!range.EnableHttpEndpoint)
             {
@@ -208,15 +241,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
 
             if (url == null || refusal != null)
             {
-                hold?.Legs.Add(new ResponseHoldLeg
-                {
-                    KindId = (int)ResponseHoldLegKind.Webhook,
-                    OutcomeId = (int)ResponseHoldLegOutcome.Refused,
-                    Date = DateTime.UtcNow,
-                    Detail = refusal
-                });
-
-                context.TraceLog($"has refused the response elevation web hook as {refusal}.");
+                RefuseWebhook(context, hold, refusal);
 
                 return;
             }
@@ -228,8 +253,46 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 Body = range.HttpEndpointTypeId == (int)HttpEndpointType.Post ? BuildBody(payload, range) : null,
                 HeaderName = range.HttpEndpointHeaderName,
                 SecretEnvironmentVariable = range.HttpEndpointCredentialVariable,
+                TenantRegistryId = context.EntityAnalysisModel.Instance.TenantRegistryId,
                 EntityAnalysisModelInstanceEntryGuid = payload.EntityAnalysisModelInstanceEntryGuid
             };
+
+            var webhookEvent = await context.RaiseBeforeAsync(InlineScriptEventKind.Webhook, range.Id, range.Guid,
+                range.Name, webhook).ConfigureAwait(false);
+
+            if (webhookEvent.Cancel || webhookEvent.Value == null)
+            {
+                context.TraceLog($"an Inline Script has vetoed the response elevation web hook.");
+
+                return;
+            }
+
+            webhook = new Webhook
+            {
+                Url = webhookEvent.Value.Url,
+                HttpEndpointTypeId = webhookEvent.Value.HttpEndpointTypeId,
+                Body = webhookEvent.Value.Body,
+                HeaderName = webhookEvent.Value.HeaderName,
+                SecretEnvironmentVariable = webhookEvent.Value.SecretEnvironmentVariable,
+                TenantRegistryId = context.EntityAnalysisModel.Instance.TenantRegistryId,
+                EntityAnalysisModelInstanceEntryGuid = webhookEvent.Value.EntityAnalysisModelInstanceEntryGuid
+            };
+
+            if (!string.Equals(webhook.Url, url, StringComparison.Ordinal))
+            {
+                refusal = Uri.TryCreate(webhook.Url, UriKind.Absolute, out var changed)
+                    ? OutboundHostPolicy.From(context.Environment).CheckUri(changed)
+                    : "the web hook address set by an Inline Script is not an absolute address";
+
+                if (refusal != null)
+                {
+                    RefuseWebhook(context, hold, refusal);
+
+                    return;
+                }
+
+                url = webhook.Url;
+            }
 
             hold?.Legs.Add(new ResponseHoldLeg
             {
@@ -257,6 +320,19 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 context.TraceLog(
                     $"has not sent a message to the internal web hook dispatcher because AMQP is not enabled.");
             }
+        }
+
+        private static void RefuseWebhook(Context context, ResponseHold hold, string refusal)
+        {
+            hold?.Legs.Add(new ResponseHoldLeg
+            {
+                KindId = (int)ResponseHoldLegKind.Webhook,
+                OutcomeId = (int)ResponseHoldLegOutcome.Refused,
+                Date = DateTime.UtcNow,
+                Detail = refusal
+            });
+
+            context.TraceLog($"has refused the response elevation web hook as {refusal}.");
         }
 
         private static string BuildBody(EntityAnalysisModelInstanceEntryPayload payload,

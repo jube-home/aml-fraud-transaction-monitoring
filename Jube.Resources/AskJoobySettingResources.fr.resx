@@ -306,6 +306,12 @@
     <data name="AskJoobyShowPromptCacheShare.Description" xml:space="preserve">
         <value>Si activé, le bandeau de coût indique quelle part des entrées vient du cache de prompt.</value>
     </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Label" xml:space="preserve">
+        <value>Dépassement toléré sur la longueur d'un récit</value>
+    </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Description" xml:space="preserve">
+        <value>Un récit de dossier est demandé en moins de 350 mots. Ceci est la part au-delà de cette longueur qui reste acceptée : 0.2 accepte jusqu'à 420 mots. Un récit qui la dépasse est renvoyé une fois avec le motif et, s'il reste trop long, n'est pas écrit. À 0, la longueur demandée est appliquée exactement, ce qui coûte un second tour de modèle à chaque léger dépassement.</value>
+    </data>
     <data name="EnableAskJoobyCostBanner.Label" xml:space="preserve">
         <value>Afficher un bandeau de coût sous chaque réponse</value>
     </data>
@@ -563,6 +569,24 @@
     </data>
     <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
         <value>L'adresse de base du service de registre d'entreprises.</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Label" xml:space="preserve">
+        <value>Conservation des enregistrements d'exécution</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Description" xml:space="preserve">
+        <value>Sous réserve que EnableInfrastructureHealthMetricsPurge soit à True, le nombre de jours pendant lesquels les enregistrements d'exécution d'Ask Jooby sont conservés, avec leurs décisions de routage et leurs rejets du garde, lorsque la conversation n'est pas une preuve d'un dossier. 365 par défaut ; 0 les conserve indéfiniment. Les exécutions d'une conversation qu'un récit de dossier ou une recommandation de triage a enregistrée suivent AskJoobyEvidentialRunRetentionDays.</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Label" xml:space="preserve">
+        <value>Conservation des exécutions probantes</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Description" xml:space="preserve">
+        <value>Sous réserve que EnableInfrastructureHealthMetricsPurge soit à True, le nombre de jours pendant lesquels les enregistrements d'exécution d'Ask Jooby sont conservés, avec leurs décisions de routage et leurs rejets du garde, lorsque la conversation est une preuve d'un dossier parce qu'un récit de dossier ou une recommandation de triage l'a enregistrée. 2190, soit six ans, par défaut ; 0 les conserve indéfiniment. Jamais supprimés tant que le dossier fait l'objet d'une conservation légale. À régler sur la durée qu'exige la juridiction.</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Label" xml:space="preserve">
+        <value>Conservation des messages de conversation</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Description" xml:space="preserve">
+        <value>Sous réserve que EnableInfrastructureHealthMetricsPurge soit à True, le nombre de jours pendant lesquels les messages des conversations d'Ask Jooby sont conservés. 2190, soit six ans, par défaut ; 0 les conserve indéfiniment. Les messages d'une conversation liée à un dossier faisant l'objet d'une conservation légale ne sont jamais supprimés. Seuls les messages sont supprimés ; les lignes de conversation demeurent.</value>
     </data>
     <data name="AskJoobyPlanMode.Label" xml:space="preserve">
         <value>Obligation d'écrire d'abord un plan</value>

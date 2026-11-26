@@ -21,6 +21,8 @@ using System.Threading.Tasks;
 using Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Archiver;
 using Jube.Engine.Observability;
 using Jube.Engine.Observability.Models;
+using Jube.BackgroundJobs;
+using Jube.TaskCancellation;
 
 namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 {
@@ -30,12 +32,15 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     {
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("ArchiverTask");
+
             while (true)
             {
                 try
                 {
                     if (context.EntityAnalysisModels.ActiveEntityAnalysisModels is { Count: > 0 })
                     {
+                        using var run = job.Start();
                         var processedAny = false;
 
                         foreach (var model in context.EntityAnalysisModels.ActiveEntityAnalysisModels.Values)
@@ -47,10 +52,12 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                                         context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false))
                                 {
                                     processedAny = true;
+                                    run.Items(1);
                                 }
                             }
                             catch (Exception ex) when (ex is not OperationCanceledException)
                             {
+                                run.Failed(ex);
                                 context.Services.Log.Error(
                                     $"TryProcessSingleDequeueForCaseCreationAndArchiverDrainOnCancellationAsync threw an error as {ex}");
                             }
@@ -58,6 +65,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                         if (!processedAny)
                         {
+                            run.Skipped();
+                            run.Dispose();
+
                             // ReSharper disable once MethodSupportsCancellation
                             await Task.Delay(100).ConfigureAwait(false);
                         }

@@ -16,6 +16,8 @@ using MessagePack;
 
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
+// ReSharper disable NotAccessedPositionalProperty.Global
+// ReSharper disable RedundantAttributeUsageProperty
 
 namespace Jube.Dto.Authentication
 {
@@ -27,10 +29,10 @@ namespace Jube.Dto.Authentication
     {
         [Description("The otpauth:// link to render as a QR code.")]
         [Key(0)]
-        public string ProvisioningUri { get; init; } = string.Empty;
+        public string ProvisioningUri { get; set; } = string.Empty;
 
         [Description("The secret in base32, for typing into an authenticator app that cannot scan.")]
         [Key(1)]
-        public string Secret { get; init; } = string.Empty;
+        public string Secret { get; set; } = string.Empty;
     }
 }

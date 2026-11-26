@@ -92,7 +92,8 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseSuppressionListByCase");
 
-            group.MapGet("Awaiting", ListAwaitingAsync)
+            group.MapPost("Awaiting/Search", ListAwaitingAsync)
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<CaseSuppressionDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseSuppressionListAwaiting");
@@ -163,12 +164,14 @@ namespace Jube.App.Endpoints.Repository
                 "GET ByCase", async service => await service.ListByCaseAsync(caseId, token), token);
         }
 
-        private static Task<IResult> ListAwaitingAsync(HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, CancellationToken token, int limit = 100)
+        private static Task<IResult> ListAwaitingAsync([FromBody] CaseSuppressionAwaitingRequestDto request,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token)
         {
             return RunAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus,
-                "GET Awaiting", async service => await service.ListAwaitingAsync(limit, token), token);
+                "POST Awaiting/Search", async service => await service.ListAwaitingAsync(request.Limit ?? 100, token),
+                token);
         }
 
         private static Task<IResult> GetByIdAsync(int id, HttpContext httpContext, ILog log,

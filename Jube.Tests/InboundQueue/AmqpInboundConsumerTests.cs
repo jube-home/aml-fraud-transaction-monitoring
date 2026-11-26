@@ -20,6 +20,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Engine.InboundQueue;
+using Jube.Engine.InboundQueue.Models;
 using Jube.Test.Infrastructure;
 using RabbitMQ.Client;
 using Xunit;
@@ -236,7 +237,7 @@ namespace Jube.Test.InboundQueue
                     Interlocked.CompareExchange(ref peak, now, seenPeak);
                 }
 
-                await release.Task;
+                await release.Task.WaitAsync(CancellationToken.None);
                 Interlocked.Decrement(ref running);
 
                 return true;
@@ -297,7 +298,7 @@ namespace Jube.Test.InboundQueue
             var consumer = Start(async (_, _, _) =>
             {
                 started.TrySetResult();
-                await release.Task;
+                await release.Task.WaitAsync(CancellationToken.None);
 
                 return true;
             });

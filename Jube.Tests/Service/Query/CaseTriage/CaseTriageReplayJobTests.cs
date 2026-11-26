@@ -31,6 +31,7 @@ using LinqToDB;
 using LinqToDB.Async;
 using LinqToDB.Data;
 using Xunit;
+using Jube.Test.Service.Query.CaseTriage.Models;
 
 namespace Jube.Test.Service.Query.CaseTriage
 {
@@ -53,18 +54,6 @@ namespace Jube.Test.Service.Query.CaseTriage
             await dbContext.CaseAgentReplayResult.Where(w => replays.Contains(w.ReplayGuid)).DeleteAsync();
             await dbContext.CaseAgentReplay.Where(w => replays.Contains(w.Guid)).DeleteAsync();
             await seeder.CleanAsync(dbContext);
-        }
-
-        private sealed class Recorder(string reply) : ICaseTriageReplayAgent
-        {
-            public List<(string Prompt, string Facts)> Calls { get; } = [];
-
-            public Task<CaseNarrativeAnswer?> AskAsync(string prompt, string facts, CancellationToken token = default)
-            {
-                Calls.Add((prompt, facts));
-
-                return Task.FromResult<CaseNarrativeAnswer?>(new CaseNarrativeAnswer(reply, null, "model-y"));
-            }
         }
 
         private async Task<(int CaseId, int Tenant)> SeedAsync(DbContext dbContext)
@@ -138,7 +127,7 @@ namespace Jube.Test.Service.Query.CaseTriage
             await using var dbContext = fx.GetDbContext();
             var (target, tenant) = await SeedAsync(dbContext);
             var replay = await RequestAsync(dbContext, tenant);
-            var agent = new Recorder("{\"outcome\":\"confirmed\",\"reason\":\"Looks bad.\"}");
+            var agent = new CaseTriageReplayJobRecorder("{\"outcome\":\"confirmed\",\"reason\":\"Looks bad.\",\"evidence\":[\"BEFOREMARK seen\",\"one earlier confirmed case\"]}");
 
             await Job(agent).RunPendingAsync();
 
@@ -150,6 +139,7 @@ namespace Jube.Test.Service.Query.CaseTriage
 
             var result = await dbContext.CaseAgentReplayResult.SingleAsync(w => w.ReplayGuid == replay && w.CaseId == target);
             (result.HumanOutcomeId, result.RecommendedOutcomeId).Should().Be(((short)1, (short?)1));
+            (result.Rationale, result.Evidence).Should().Be(("Looks bad.", "[\"BEFOREMARK seen\",\"one earlier confirmed case\"]"));
 
             var header = await dbContext.CaseAgentReplay.SingleAsync(w => w.Guid == replay);
             (header.StatusId, header.ModelName).Should().Be(((short)CaseAgentReplayStatus.Completed, "model-y"));
@@ -161,7 +151,7 @@ namespace Jube.Test.Service.Query.CaseTriage
             await using var dbContext = fx.GetDbContext();
             var (target, tenant) = await SeedAsync(dbContext);
             var replay = await RequestAsync(dbContext, tenant, "Custom prompt text.");
-            var agent = new Recorder("no idea");
+            var agent = new CaseTriageReplayJobRecorder("no idea");
 
             await Job(agent).RunPendingAsync();
             var calls = agent.Calls.Count;
@@ -171,6 +161,8 @@ namespace Jube.Test.Service.Query.CaseTriage
             agent.Calls.Should().Contain(c => c.Prompt == "Custom prompt text." && c.Facts.Contains(key));
             var result = await dbContext.CaseAgentReplayResult.SingleAsync(w => w.ReplayGuid == replay && w.CaseId == target);
             result.RecommendedOutcomeId.Should().BeNull();
+            result.Rationale.Should().BeNull();
+            result.Evidence.Should().BeNull();
             (await dbContext.CaseAgentReplay.SingleAsync(w => w.Guid == replay)).CasesScored.Should().Be(0);
         }
 
@@ -187,12 +179,25 @@ namespace Jube.Test.Service.Query.CaseTriage
 
             var replay = await RequestAsync(dbContext, tenant);
 
-            await Job(new Recorder("{\"outcome\":\"confirmed\",\"reason\":\"x\"}")).RunPendingAsync();
+            await Job(new CaseTriageReplayJobRecorder("{\"outcome\":\"confirmed\",\"reason\":\"x\"}")).RunPendingAsync();
 
             var covered = await dbContext.CaseAgentReplayResult.Where(w => w.ReplayGuid == replay)
                 .Select(s => s.CaseId).ToListAsync();
 
             covered.Should().Contain(target).And.NotContain(hiddenCase);
+        }
+
+        [Fact]
+        public async Task AReplayInterruptedByACancellationIsSettledAsFailedNotLeftRunningAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (_, tenant) = await SeedAsync(dbContext);
+            var replay = await RequestAsync(dbContext, tenant);
+
+            await Job(new CaseTriageReplayJobCancellingAgent()).RunPendingAsync();
+
+            (await dbContext.CaseAgentReplay.SingleAsync(w => w.Guid == replay)).StatusId
+                .Should().Be((short)CaseAgentReplayStatus.Failed);
         }
     }
 }

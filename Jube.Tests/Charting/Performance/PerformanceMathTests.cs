@@ -22,6 +22,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.Performance
 {
+    [Trait("Category", "Unit")]
     public class PerformanceMathTests
     {
         private const double Tolerance = 1e-12;

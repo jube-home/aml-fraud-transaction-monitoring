@@ -306,6 +306,12 @@
     <data name="AskJoobyShowPromptCacheShare.Description" xml:space="preserve">
         <value>Jika aktif, spanduk biaya menyebutkan berapa masukan yang dilayani dari cache prompt.</value>
     </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Label" xml:space="preserve">
+        <value>Kelonggaran yang diizinkan pada panjang narasi</value>
+    </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Description" xml:space="preserve">
+        <value>Narasi kasus diminta kurang dari 350 kata. Ini adalah bagian di atas panjang tersebut yang masih diterima, sehingga 0.2 menerima hingga 420 kata. Narasi yang melampauinya dikembalikan satu kali beserta alasannya dan, jika masih terlalu panjang, tidak ditulis. Pada 0 panjang yang diminta diterapkan persis, yang memakan satu giliran model tambahan untuk setiap kelebihan kecil.</value>
+    </data>
     <data name="EnableAskJoobyCostBanner.Label" xml:space="preserve">
         <value>Tampilkan spanduk biaya di bawah tiap jawaban</value>
     </data>
@@ -563,6 +569,24 @@
     </data>
     <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
         <value>Alamat dasar layanan registri perusahaan.</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Label" xml:space="preserve">
+        <value>Retensi catatan eksekusi</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Description" xml:space="preserve">
+        <value>Dengan syarat EnableInfrastructureHealthMetricsPurge bernilai True, jumlah hari catatan eksekusi Ask Jooby disimpan, beserta keputusan perutean dan penolakan penjaganya, bila percakapan bukan bukti suatu kasus. Bawaannya 365; 0 menyimpannya selamanya. Eksekusi percakapan yang dicatat oleh narasi kasus atau rekomendasi triase mengikuti AskJoobyEvidentialRunRetentionDays.</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Label" xml:space="preserve">
+        <value>Retensi eksekusi sebagai bukti</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Description" xml:space="preserve">
+        <value>Dengan syarat EnableInfrastructureHealthMetricsPurge bernilai True, jumlah hari catatan eksekusi Ask Jooby disimpan, beserta keputusan perutean dan penolakan penjaganya, bila percakapan merupakan bukti suatu kasus karena dicatat oleh narasi kasus atau rekomendasi triase. Bawaannya 2190, enam tahun; 0 menyimpannya selamanya. Tidak pernah dihapus selama kasus berada di bawah penahanan hukum. Atur sesuai jangka waktu yang diwajibkan yurisdiksi.</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Label" xml:space="preserve">
+        <value>Retensi pesan percakapan</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Description" xml:space="preserve">
+        <value>Dengan syarat EnableInfrastructureHealthMetricsPurge bernilai True, jumlah hari pesan percakapan Ask Jooby disimpan. Bawaannya 2190, enam tahun; 0 menyimpannya selamanya. Pesan percakapan yang terkait dengan kasus di bawah penahanan hukum tidak pernah dihapus. Hanya pesan yang dihapus; baris percakapan tetap ada.</value>
     </data>
     <data name="AskJoobyPlanMode.Label" xml:space="preserve">
         <value>Apakah giliran harus menulis rencana lebih dulu</value>

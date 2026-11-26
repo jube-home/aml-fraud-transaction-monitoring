@@ -94,6 +94,9 @@
     <data name="LayoutInvalid" xml:space="preserve">
     <value>लेआउट पहचाना नहीं गया।</value>
   </data>
+    <data name="RenderTooLarge" xml:space="preserve">
+    <value>नेटवर्क इतना बड़ा है कि उसे स्पष्ट रूप से नहीं बनाया जा सकता ({0}, जबकि अधिकतम {1} है)। रेंडर सीमा या हॉप की संख्या घटाएँ।</value>
+  </data>
     <data name="CaseNotFound" xml:space="preserve">
     <value>मामला नहीं मिला या आपके लिए खुला नहीं है।</value>
   </data>
@@ -177,5 +180,17 @@
   </data>
     <data name="SentenceCommunityNoRate" xml:space="preserve">
     <value>समुदाय {0}, {1} नोड: {3} बंद मामलों में से {2} पुष्ट।</value>
+  </data>
+    <data name="MatchDecisionInvalid" xml:space="preserve">
+    <value>निर्णय 1, 2 या 3 होना चाहिए।</value>
+  </data>
+    <data name="MatchNoteMaxLength" xml:space="preserve">
+    <value>टिप्पणी अधिकतम {0} वर्णों की होनी चाहिए।</value>
+  </data>
+    <data name="MatchNotFound" xml:space="preserve">
+    <value>उम्मीदवार नहीं मिला।</value>
+  </data>
+    <data name="MatchAlreadyDecided" xml:space="preserve">
+    <value>उम्मीदवार पर पहले से यही निर्णय है।</value>
   </data>
 </root>

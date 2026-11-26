@@ -36,10 +36,9 @@ Incrementation takes place after the activation of the rule, whereas the TTL Cou
 
 Upon the Activation Rule matching, the value of the counter held for the transaction in process is advanced by the increment also, such that Activation Rules of a later priority, and the response, are presented with the value inclusive of the increment.
 
-{% comment %}TODO(verify): the page formerly showed the first response after configuration with the counter still at 0, on the basis that counts are fetched before incrementation. ActivationRuleTtlCounterExtensions now also adds the increment to the TtlCounter collection of the transaction in process, so the first response is expected to show 1. Confirm on a running system which value the first response carries, and correct the paragraph above and the example below if it is still 0.{% endcomment %}
-
 A TTL Counter is not incremented where:
 
+* An Inline Script has vetoed the increment, through the TTL counter increment event described in [Inline Script Events](../InlineScriptEvents/index.html).
 * The Activation Rule is in shadow mode, as a match in shadow has no effect.
 * The transaction is being processed by a reprocessing job.
 * The payload of the transaction does not carry the field named as the TTL counter data name.
@@ -56,16 +55,16 @@ The TTL Counter by the name of IP is to be incremented on the match of the Activ
 | Model | The same model |
 | TTL counter | IP |
 
-Upon the change to the Activation Rule being approved, and taken up by the engine at its next cycle, the HTTP POST to the endpoint [https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc](https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc) is repeated. The Activation Rule should of course be showing as activated, however, the TTL Counter will have been incremented also. Repeating the HTTP POST once more returns a response as follows:
+Upon the change to the Activation Rule being approved, and taken up by the engine at its next cycle, the HTTP POST to the endpoint [https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc](https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc) is repeated. The Activation Rule should of course be showing as activated, and the TTL Counter will have been incremented also, the first response carrying the counter at 1 as the increment is added to the value held for the transaction in process. Repeating the HTTP POST once more finds the 1 already in the cache and, the Activation Rule matching again, returns the counter at 2, as follows:
 
 ```json
-"ttlCounter": {
+"TtlCounter": {
   "TtlCounterAll": 145,
-  "IP": 1
+  "IP": 2
 }
 ```
 
-It can be seen that the TTL counter was incremented on the first post, and is now available for the subsequent transaction.
+It can be seen that the TTL counter was incremented on the first post, was available to the second, and advanced again upon it.
 
 The TTL Counter is thereafter available for rule construction, being offered among the fields of the Builder as `TTLCounter.IP`, and written in the same manner in the Coder.
 

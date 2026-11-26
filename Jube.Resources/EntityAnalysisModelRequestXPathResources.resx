@@ -102,4 +102,13 @@
     <data name="SearchKeyCacheTtlValueRange" xml:space="preserve">
     <value>The search key cache TTL interval value must be zero or more and within the limit for the chosen interval.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>The description must be {0} characters or fewer.</value>
+  </data>
+  <data name="XPathInvalid" xml:space="preserve">
+    <value>The path is not a valid XPath expression.</value>
+  </data>
+  <data name="JsonPathInvalid" xml:space="preserve">
+    <value>The path is not a valid JSONPath expression.</value>
+  </data>
 </root>

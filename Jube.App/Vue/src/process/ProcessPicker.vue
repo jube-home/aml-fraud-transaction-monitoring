@@ -12,19 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {definitionLabel} from './definitionName'
-import {processApi} from './processApi'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { definitionLabel } from './definitionName'
+import { processApi } from './processApi'
+import { queryKeys } from '../api/queryKeys'
 
 const props = defineProps<{ modelValue: string; label: string; exclude?: string[] }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const definitions = useQuery({
-  queryKey: ['service', 'ProcessDefinition', 'startable'],
+  queryKey: [...queryKeys.service('ProcessDefinition'), 'startable'],
   queryFn: () => processApi.list(),
   staleTime: 60_000,
   retry: false,
@@ -38,12 +39,15 @@ const options = computed(() => {
         definition.approvedVersionNumber !== null &&
         !(props.exclude ?? []).includes(definition.definitionKey),
     )
-    .map((definition) => ({key: definition.definitionKey, label: definitionLabel(definition.name, definition.definitionKey)}))
+    .map((definition) => ({
+      key: definition.definitionKey,
+      label: definitionLabel(definition.name, definition.definitionKey),
+    }))
 
   const saved = props.modelValue.trim()
 
   if (saved !== '' && !approved.some((option) => option.key === saved)) {
-    approved.unshift({key: saved, label: saved})
+    approved.unshift({ key: saved, label: saved })
   }
 
   return approved

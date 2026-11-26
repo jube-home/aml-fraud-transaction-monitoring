@@ -69,6 +69,10 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "Reads the columns a Datasource's SQL Command would return, in order and with their types, without saving; a rejected command is reported with its reason.",
                     VisualisationRegistryDatasourceService.WritePermissions),
                 new ServiceToolDescriptor(
+                    "VisualisationRegistryDatasourceCheckSql", OperationKind.Read, true, false,
+                    "Checks a Datasource's SQL Command against the permitted tables and columns without running or saving it and returns every finding.",
+                    VisualisationRegistryDatasourceService.WritePermissions),
+                new ServiceToolDescriptor(
                     "VisualisationRegistryDatasourceChartKinds", OperationKind.Read, true, false,
                     "Lists the chart kinds a Datasource can be drawn as and the column roles each one reads.",
                     VisualisationRegistryDatasourceService.ListPermissions),

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Nie jesteś uwierzytelniony.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Nie masz uprawnień do wykonania tej czynności.</value>
+  </data>
+    <data name="BindingNotFound" xml:space="preserve">
+    <value>Nie ma takiego powiązania.</value>
+  </data>
+    <data name="BindingIdentityFixed" xml:space="preserve">
+    <value>Powiązania nie można przenieść do innej encji ani zmienić tego, o czym decyduje: usuń je i dodaj inne.</value>
+  </data>
+    <data name="EntityNotFound" xml:space="preserve">
+    <value>W tym najemcy nie ma formularza, makra, statusu, przepływu pracy sprawy, akcji ani modelu o tym guid.</value>
+  </data>
+    <data name="CompletionPolicyDeciding" xml:space="preserve">
+    <value>Proces, który decyduje, nie może jednocześnie wstrzymywać sprawy: CompletionPolicy musi mieć wartość 0.</value>
+  </data>
+    <data name="RequiredApproversRange" xml:space="preserve">
+    <value>RequiredApprovers musi mieścić się w zakresie od 1 do 10.</value>
+  </data>
+    <data name="ApprovalDoesNotExpire" xml:space="preserve">
+    <value>Zatwierdzenie nie wygasa: ExpireAfterHours musi być puste.</value>
+  </data>
+    <data name="RefuseButtonsModelOnly" xml:space="preserve">
+    <value>Tylko zatwierdzanie zmian modelu może odrzucić zwykłe przyciski Approve i Reject.</value>
+  </data>
+    <data name="ExpireAfterHoursRange" xml:space="preserve">
+    <value>ExpireAfterHours musi mieścić się w zakresie od 1 do 8760 (jeden rok) albo być puste.</value>
+  </data>
+    <data name="RequiredApproversDecidingOnly" xml:space="preserve">
+    <value>Tylko proces, który decyduje, potrzebuje zatwierdzających: RequiredApprovers musi mieć wartość 1.</value>
+  </data>
+    <data name="ExpireDecidingOnly" xml:space="preserve">
+    <value>Tylko proces, który decyduje, może wygasnąć: ExpireAfterHours musi być puste.</value>
+  </data>
+    <data name="CompletionPolicyInvalid" xml:space="preserve">
+    <value>CompletionPolicy musi mieć wartość 0 (nic) lub 1 (sprawy nie można zamknąć, dopóki trwa proces); powiązanie statusu może też użyć 2 (sprawa nie może opuścić statusu).</value>
+  </data>
+    <data name="DefinitionKeyLength" xml:space="preserve">
+    <value>DefinitionKey musi mieć od 1 do 64 znaków.</value>
+  </data>
+    <data name="EntityOfKindNotFound" xml:space="preserve">
+    <value>W tym najemcy nie ma takiego elementu: {0}.</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>Mapowana nazwa zmiennej „{0}” jest niedozwolona.</value>
+  </data>
+    <data name="VariableSourceNotExposed" xml:space="preserve">
+    <value>Zdarzenie nie udostępnia „{0}”. Udostępnia: {1}.</value>
+  </data>
+    <data name="DefinitionKeyNotFound" xml:space="preserve">
+    <value>Nie ma procesu o kluczu „{0}”.</value>
+  </data>
+    <data name="DefinitionNotApproved" xml:space="preserve">
+    <value>Proces „{0}” nie ma zatwierdzonej wersji, więc nie można go dołączyć.</value>
+  </data>
+    <data name="ClosingStepMissing" xml:space="preserve">
+    <value>Proces „{0}” nigdy nie dochodzi do kroku {1}, więc wysłane do niego żądanie nigdy nie mogłoby zostać wykonane.</value>
+  </data>
+    <data name="BindingAlreadyExists" xml:space="preserve">
+    <value>Ta encja ma już powiązanie dla tej decyzji: otwórz je, aby je zmienić.</value>
+  </data>
+    <data name="EntityKindInvalid" xml:space="preserve">
+    <value>EntityKind musi mieć wartość 1 (formularz), 2 (makro), 3 (status), 4 (przepływ pracy sprawy), 5 (akcja) lub 6 (model).</value>
+  </data>
+    <data name="DecisionNotAvailable" xml:space="preserve">
+    <value>Decision {0} nie jest dostępna dla tego rodzaju encji. Przepływ pracy przyjmuje 1, 3, 4 lub 5; status 0 lub 2; formularz 0 lub 6; makro 0 lub 7.</value>
+  </data>
+    <data name="ModeDeciding" xml:space="preserve">
+    <value>Mode 2 to jedyny tryb dla procesu, który decyduje: ustaw Decision na działanie, o którym decyduje.</value>
+  </data>
+    <data name="ModeStarting" xml:space="preserve">
+    <value>Mode 1 to jedyny tryb dla procesu, który startuje, gdy encja jest używana.</value>
+  </data>
+</root>

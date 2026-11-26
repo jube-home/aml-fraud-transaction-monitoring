@@ -23,15 +23,17 @@ are refused to other users likewise. Tenant isolation applies first.
 
 Replies are rendered as Markdown with raw HTML switched off. Markdown images are replaced by the text
 `[image removed: alt]` so a reply cannot make the browser fetch a remote address carrying data in the query string.
-Links are safe schemes only and open in a new tab. The content security policy (`img-src 'self' data:` plus the map tile
-hosts) is the second line of defence.
+Links are safe schemes only and open in a new tab. The content security policy (`img-src 'self' data: blob:`, with no remote
+image host) is the second line of defence.
 
 ## Changes need your approval
 
 A tool that writes or deletes (a Write or Delete service operation) never runs the first time the agent asks. The server
 holds the call, the chat shows a card with the tool name and the exact arguments, and nothing has changed. Approve or
 Decline posts the decision to `POST /api/AskJoobyConversation/{id}/Approvals/{approvalId}`; the chat then tells Jooby,
-which repeats the identical call. An approval covers exactly that tool with exactly those arguments, once, for that user
+with the exact arguments, and Jooby repeats the identical call. A change that is still waiting is listed by
+`GET /api/AskJoobyConversation/{id}/Approvals`, so the card comes back when the conversation is reopened, and it comes back after the application restarts too: the waiting change is rebuilt from the held-back call recorded with the run, by the same user in the same conversation and within the 30 minutes, and is not offered once Jooby has repeated that call. A change you had already approved or declined but that Jooby had not yet repeated when the application restarted is offered again, and deciding an approval whose recorded call is gone, repeated or expired answers not found. A typed
+"yes" is not an approval: only the buttons record one, and Jooby says so when asked to go ahead without it. An approval covers exactly that tool with exactly those arguments, once, for that user
 in that conversation, and expires after 30 minutes; the agent cannot approve its own request because only an
 authenticated call from the conversation's owner can. A restore point is still taken immediately before the approved
 write. Writing to the tenant-wide (System) memory needs the same approval. `AskJoobyRequireWriteApproval=False` switches
@@ -46,7 +48,7 @@ capped per user and per tenant. A refusal is HTTP 429 with a localised message a
 deployment multiplies the figure. Tool calls and tokens per turn are bounded by the
 `AskJoobyMaxSearchesPerTurn`, `AskJoobyMaxConcurrentToolCalls` and token budget settings.
 
-Every one of these limits, and the rest of the turn limits, retrieval, validation and model settings, can be seen with the value in force and its source, changed, versioned and reverted under Administration, then Platform, then Ask Jooby settings, without a restart. A limit has a smallest value of 1, so zero never means unlimited, and a tenant may tighten but never loosen what the platform owner has set. The page, the override rules and guidance on tuning the limits to keep a turn on trail are in [Settings and Turn Limits](Settings.html).
+Every one of these limits, and the rest of the turn limits, retrieval, validation and model settings, can be seen with the value in force and its source, changed, versioned and reverted under Administration, then Ask Jooby, then Ask Jooby settings, without a restart. A limit has a smallest value of 1, so zero never means unlimited, and a tenant may tighten but never loosen what the platform owner has set. The page, the override rules and guidance on tuning the limits to keep a turn on trail are in [Settings and Turn Limits](Settings.html).
 
 How a turn is kept on what was asked, by a plan whose steps carry a status and a reminder of the request added to the end of what the model reads, is in [The plan and the anchor](TurnPlan.html). How a specialist is held back from repeating a task, from being sent more than a set number of times by one agent, or from being sent when the plan did not ask for it, is in [Sending specialists out](Delegation.html).
 
@@ -58,7 +60,9 @@ How a turn that has moved away from what was asked is noticed, reminded of the r
 
 How a turn is graded while it runs, for whether it is going the right way and whether its effort is in proportion to what it found, shown beside the chat, on the runs monitor and to Ask Jooby itself through a tool, is in [Turn health](TurnHealth.html).
 
-What each turn actually did, across every user and session, is seen under Administration, then Governance, then Ask Jooby runs: how each turn ended and what it cost, a badge for each known sign of trouble, the tree of specialists it sent out, and the path it took against the plan it wrote, including the point at which it left the plan. The page, what a reader can and cannot see, and how to use it to check the effect of changing a setting are in [The Ask Jooby runs monitor](RunMonitor.html).
+Every conversation held with Ask Jooby in a tenant, whoever started it, is searched and read under Administration, then Ask Jooby, then Ask Jooby conversations. That page is where the conversations started by the case narrative, the case triage and the agent steps of processes are found, since they are kept out of the history of the user they ran as, and where a conversation that its owner deleted can still be read. It is described in [Searching Ask Jooby conversations](ConversationSearch.html).
+
+What each turn actually did, across every user and session, is seen under Administration, then Ask Jooby, then Ask Jooby runs: how each turn ended and what it cost, a badge for each known sign of trouble, the tree of specialists it sent out, and the path it took against the plan it wrote, including the point at which it left the plan. The page, what a reader can and cannot see, and how to use it to check the effect of changing a setting are in [The Ask Jooby runs monitor](RunMonitor.html).
 
 ## Sandboxed R
 

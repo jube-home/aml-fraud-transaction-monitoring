@@ -14,6 +14,11 @@
 using System.Collections.Generic;
 using Jube.Data.Poco;
 
+// ReSharper disable ClassNeverInstantiated.Global
+// ReSharper disable UnusedAutoPropertyAccessor.Global
+// ReSharper disable NotAccessedPositionalProperty.Global
+// ReSharper disable RedundantAttributeUsageProperty
+
 namespace Jube.Data.Repository.Models
 {
     public sealed record WorkingCalendarRows(

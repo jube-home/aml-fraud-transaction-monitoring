@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {filenameFromDisposition} from '../file'
+import { describe, expect, it } from 'vitest'
+import { filenameFromDisposition } from '../file'
 
 describe('filenameFromDisposition', () => {
   it.each([

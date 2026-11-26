@@ -50,7 +50,7 @@ namespace Jube.Test.AskJooby
         [Fact]
         public async Task ANormalCallPassesThroughUntouchedAsync()
         {
-            var inner = new CapturingChatClient();
+            var inner = new GovernedChatClientCapturingChatClient();
             var client = new GovernedChatClient(inner, Governor(TurnGovernorOptions.Default, out _));
             var options = WithATool();
 
@@ -71,7 +71,7 @@ namespace Jube.Test.AskJooby
                 governor.RecordModelCall();
             }
 
-            var inner = new CapturingChatClient();
+            var inner = new GovernedChatClientCapturingChatClient();
             var client = new GovernedChatClient(inner, governor);
 
             await client.GetResponseAsync([new ChatMessage(ChatRole.User, "hello")], WithATool());
@@ -92,7 +92,7 @@ namespace Jube.Test.AskJooby
             governor.RecordModelCall();
             governor.RecordModelCall();
 
-            var inner = new CapturingChatClient();
+            var inner = new GovernedChatClientCapturingChatClient();
             var client = new GovernedChatClient(inner, governor);
             var options = WithATool();
 
@@ -110,7 +110,7 @@ namespace Jube.Test.AskJooby
         public async Task TheSameShapingAppliesToStreamingCallsAsync()
         {
             var governor = Governor(new TurnGovernorOptions(MaxModelCalls: 1), out _);
-            var inner = new CapturingChatClient();
+            var inner = new GovernedChatClientCapturingChatClient();
             var client = new GovernedChatClient(inner, governor);
 
             await foreach (var _ in client.GetStreamingResponseAsync(
@@ -127,7 +127,7 @@ namespace Jube.Test.AskJooby
         {
             var governor = Governor(new TurnGovernorOptions(MaxModelCalls: 1), out _);
             var channel = Channel.CreateUnbounded<AgentStreamItem>();
-            var client = new GovernedChatClient(new CapturingChatClient(), governor, channel.Writer, "[Jooby]");
+            var client = new GovernedChatClient(new GovernedChatClientCapturingChatClient(), governor, channel.Writer, "[Jooby]");
 
             await client.GetResponseAsync([new ChatMessage(ChatRole.User, "a")], WithATool());
             await client.GetResponseAsync([new ChatMessage(ChatRole.User, "b")], WithATool());
@@ -151,7 +151,7 @@ namespace Jube.Test.AskJooby
         public async Task EveryModelCallIsCountedAgainstTheTurnAsync()
         {
             var governor = Governor(TurnGovernorOptions.Default, out _);
-            var client = new GovernedChatClient(new CapturingChatClient(), governor);
+            var client = new GovernedChatClient(new GovernedChatClientCapturingChatClient(), governor);
 
             await client.GetResponseAsync([new ChatMessage(ChatRole.User, "a")]);
             await client.GetResponseAsync([new ChatMessage(ChatRole.User, "b")]);
@@ -194,42 +194,6 @@ namespace Jube.Test.AskJooby
 
             ledger.ToolCalls.Should().Be(3);
             governor.Assess().Reason.Should().Be(TurnStopReason.LoopDetected);
-        }
-
-        private sealed class CapturingChatClient : IChatClient
-        {
-            public IReadOnlyList<ChatMessage> Messages { get; private set; } = [];
-            public ChatOptions? Options { get; private set; }
-
-            public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages,
-                ChatOptions? options = null, CancellationToken cancellationToken = default)
-            {
-                Messages = messages.ToList();
-                Options = options;
-
-                return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, "reply")));
-            }
-
-            public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
-                IEnumerable<ChatMessage> messages, ChatOptions? options = null,
-                [EnumeratorCancellation] CancellationToken cancellationToken = default)
-            {
-                Messages = messages.ToList();
-                Options = options;
-
-                await Task.CompletedTask;
-
-                yield return new ChatResponseUpdate(ChatRole.Assistant, "reply");
-            }
-
-            public object? GetService(Type serviceType, object? serviceKey = null)
-            {
-                return null;
-            }
-
-            public void Dispose()
-            {
-            }
         }
     }
 }

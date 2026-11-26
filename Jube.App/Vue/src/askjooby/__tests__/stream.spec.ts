@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {readStreamItems, StreamFailure} from '../stream'
-import type {StreamItem} from '../types'
+import { describe, expect, it } from 'vitest'
+import { readStreamItems, StreamFailure } from '../stream'
+import type { StreamItem } from '../types'
 
 function responseOf(...chunks: string[]): Response {
   const encoder = new TextEncoder()
@@ -45,7 +45,7 @@ describe('readStreamItems', () => {
       ),
     )
 
-    expect(items).toEqual([{kind: 'Text', text: 'a'}, {kind: 'Title'}])
+    expect(items).toEqual([{ kind: 'Text', text: 'a' }, { kind: 'Title' }])
   })
 
   it('reassembles a frame split across chunks, including CRLF line endings', async () => {
@@ -53,7 +53,7 @@ describe('readStreamItems', () => {
       responseOf('event: item\r\ndata: {"kind":"Te', 'xt","text":"hi"}\r\n\r\n'),
     )
 
-    expect(items).toEqual([{kind: 'Text', text: 'hi'}])
+    expect(items).toEqual([{ kind: 'Text', text: 'hi' }])
   })
 
   it('stops at the complete event and ignores anything after it', async () => {
@@ -69,7 +69,7 @@ describe('readStreamItems', () => {
   it('joins multi-line data and skips frames without data', async () => {
     const items = await collect(responseOf(': keep-alive\n\ndata: {"kind":\ndata: "Title"}\n\n'))
 
-    expect(items).toEqual([{kind: 'Title'}])
+    expect(items).toEqual([{ kind: 'Title' }])
   })
 
   it('raises the server message on an error event', async () => {

@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, type Ref} from 'vue'
-import {useQueries} from '@tanstack/vue-query'
-import {approvalApi} from '../approval/api'
-import type {ApprovalStatus} from '../approval/model'
-import {queryKeys} from '../api/queryKeys'
+import { computed, type Ref } from 'vue'
+import { useQueries } from '@tanstack/vue-query'
+import { approvalApi } from '../approval/api'
+import type { ApprovalStatus } from '../approval/model'
+import { queryKeys } from '../api/queryKeys'
 
 export interface ApprovalTarget {
   kind: number
@@ -34,7 +34,7 @@ export function useRecordApprovals(targets: Ref<ApprovalTarget[]>) {
         queryFn: () =>
           approvalApi.status({
             endpoint: '',
-            kind: {kind: target.kind, historyRoute: ''},
+            kind: { kind: target.kind, historyRoute: '' },
             entityId: target.id,
           }),
         retry: false,

@@ -14,7 +14,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using FluentValidation.Results;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.CaseWorkflowChecklistItem;
@@ -570,7 +570,7 @@ namespace Jube.Service.Repository.CaseWorkflowChecklistItem
                 }
 
                 var outcome = await RunAsync(sql, model.CaseId, caseKeyValue,
-                    FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log), token).ConfigureAwait(false);
+                    FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log, "ChecklistAuthoring"), token).ConfigureAwait(false);
 
                 return new CaseWorkflowChecklistItemTestResultDto
                 {
@@ -681,7 +681,7 @@ namespace Jube.Service.Repository.CaseWorkflowChecklistItem
             var tables = DynamicSqlTableAccess.BuildVisualisationAllowedTables(userName,
                 permissionValidation.Validate);
 
-            return new ValidationResult(authoring.Check(model, tables));
+            return new ValidationResult(await authoring.CheckAsync(model, tables, token).ConfigureAwait(false));
         }
 
         private async Task ValidateOrThrowAsync(CaseWorkflowChecklistItemDto model, string operation,

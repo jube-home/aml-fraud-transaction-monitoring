@@ -12,6 +12,7 @@
  */
 
 using Jube.Dto.Options;
+using Jube.Service.Charts.Datasource.Exceptions;
 using Jube.Service.Charts.Datasource.Models;
 
 namespace Jube.Service.Charts.Datasource

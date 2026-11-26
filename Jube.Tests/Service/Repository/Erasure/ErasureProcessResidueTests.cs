@@ -11,6 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,7 +22,8 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
 using Jube.Data.Poco;
-using Jube.Data.Process;
+using Jube.Data.Helpers;
+using Jube.Data.Helpers.Interfaces;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.Erasure;
@@ -32,6 +36,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
+using Jube.Test.Service.Repository.Erasure.Models;
 
 namespace Jube.Test.Service.Repository.Erasure
 {
@@ -39,6 +44,10 @@ namespace Jube.Test.Service.Repository.Erasure
     [Collection("Database")]
     public sealed class ErasureProcessResidueTests(DatabaseFixture fx) : IAsyncLifetime
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         private static readonly DateTime now = DateTime.UtcNow;
         private readonly CaseRiskSeeder seeder = new(fx);
         private readonly List<Guid> entries = [];
@@ -238,10 +247,10 @@ namespace Jube.Test.Service.Repository.Erasure
             });
         }
 
-        private static async Task LedgerAsync(DbContext dbContext, int tenant, int caseId, string engineId,
+        private static Task LedgerAsync(DbContext dbContext, int tenant, int caseId, string engineId,
             int? conversationId)
         {
-            await dbContext.InsertAsync(new ProcessStepLedger
+            return dbContext.InsertAsync(new ProcessStepLedger
             {
                 TenantRegistryId = tenant,
                 ExternalTaskId = Guid.NewGuid().ToString("N"),
@@ -318,11 +327,11 @@ namespace Jube.Test.Service.Repository.Erasure
         private async Task<ErasureRequestDto> ApprovedAsync(DbContext dbContext, string value)
         {
             var requested = await (await ErasureService.CreateAsync(dbContext, Requester, TestLog.NoOp,
-                new NullServiceChangeBus(), 0)).RequestAsync(
+                localizers, new NullServiceChangeBus(), 0)).RequestAsync(
                 new ErasureRequestCreateDto { KeyName = keyName, KeyValue = value, Reason = "DSR-1" });
 
             return await (await ErasureService.CreateAsync(dbContext, Approver, TestLog.NoOp,
-                new NullServiceChangeBus(), 0)).ApproveAsync(new ErasureDecisionDto { Guid = requested.Guid });
+                localizers, new NullServiceChangeBus(), 0)).ApproveAsync(new ErasureDecisionDto { Guid = requested.Guid });
         }
 
         [Fact]
@@ -424,7 +433,7 @@ namespace Jube.Test.Service.Repository.Erasure
             (await dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == entry)).Should().BeTrue();
             (await dbContext.ProcessStepLedger.FirstAsync(w => w.BusinessKey == subjectCase.ToString()))
                 .ResultJson.Should().NotBeNull();
-            (await new ErasureRequestRepository(dbContext).GetAsync(tenant, approved.Guid)).StateId
+            (await new ErasureRequestRepository(dbContext, tenant).GetByGuidAsync(approved.Guid)).StateId
                 .Should().Be((short)ErasureState.Approved);
 
             engine.Failure = null;
@@ -449,23 +458,30 @@ namespace Jube.Test.Service.Repository.Erasure
             (await dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == entry)).Should().BeTrue();
         }
 
-        private sealed class RecordingErasureEngine : IProcessErasureEngine
+        [Fact]
+        public async Task AnErasureThatCannotBePerformedDoesNotStopTheApprovedErasuresBehindItAsync()
         {
-            public List<(int Tenant, IReadOnlyCollection<string> Ids)> Erased { get; } = [];
-            public Exception? Failure { get; set; }
+            await using var dbContext = fx.GetDbContext();
+            var tenant = await TenantAsync(dbContext, Requester);
+            var (stuckEntry, stuckCase) = await SubjectCaseAsync(dbContext, tenant, "pr-stuck");
+            await InstanceAsync(dbContext, tenant, stuckCase, "eng-stuck");
+            var (behindEntry, _) = await SubjectCaseAsync(dbContext, tenant, "pr-behind");
 
-            public Task<int> EraseAsync(int tenantRegistryId, IReadOnlyCollection<string> engineInstanceIds,
-                CancellationToken token = default)
-            {
-                if (Failure is not null)
-                {
-                    throw Failure;
-                }
+            var stuck = await ApprovedAsync(dbContext, "pr-stuck");
+            var behind = await ApprovedAsync(dbContext, "pr-behind");
+            engine.Failure = new InvalidOperationException("The engine is down.");
 
-                Erased.Add((tenantRegistryId, engineInstanceIds));
+            var attempt = () => ErasureExecutor.RunAsync(dbContext, 0, now);
+            await attempt.Should().ThrowAsync<InvalidOperationException>();
 
-                return Task.FromResult(engineInstanceIds.Count);
-            }
+            (await dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == behindEntry))
+                .Should().BeFalse("the request behind the stuck one still runs");
+            (await dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == stuckEntry))
+                .Should().BeTrue();
+            (await new ErasureRequestRepository(dbContext, tenant).GetByGuidAsync(behind.Guid)).StateId
+                .Should().Be((short)ErasureState.Executed);
+            (await new ErasureRequestRepository(dbContext, tenant).GetByGuidAsync(stuck.Guid)).StateId
+                .Should().Be((short)ErasureState.Approved);
         }
     }
 }

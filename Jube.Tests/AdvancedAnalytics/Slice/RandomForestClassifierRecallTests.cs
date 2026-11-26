@@ -23,6 +23,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class RandomForestClassifierRecallTests
     {
         private static RandomForestClassifierOptions FastOptions(int seed = 1)

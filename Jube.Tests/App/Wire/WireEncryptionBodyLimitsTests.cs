@@ -22,6 +22,7 @@ using Jube.App.Wire;
 using Jube.Cache.Resp.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Xunit;
+using Jube.Test.App.Wire.Models;
 
 namespace Jube.Test.App.Wire
 {
@@ -30,7 +31,7 @@ namespace Jube.Test.App.Wire
     {
         private readonly RSA serverKey = RSA.Create(2048);
         private readonly WireCipher cipher;
-        private readonly CountingReplay replay = new();
+        private readonly WireEncryptionBodyLimitsCountingReplay replay = new();
 
         public WireEncryptionBodyLimitsTests()
         {
@@ -127,18 +128,6 @@ namespace Jube.Test.App.Wire
             status.Should().Be(StatusCodes.Status400BadRequest);
             reached.Should().BeFalse();
             replay.Claims.Should().Be(0);
-        }
-
-        private sealed class CountingReplay : ICacheWireReplayRepository
-        {
-            public int Claims { get; private set; }
-
-            public Task<bool> TryClaimAsync(string fingerprint, TimeSpan retention)
-            {
-                Claims++;
-
-                return Task.FromResult(true);
-            }
         }
     }
 }

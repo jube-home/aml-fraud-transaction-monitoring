@@ -41,13 +41,13 @@ export function planChanges(grants: Grant[], desired: ReadonlySet<number>): Chan
 
     if (grant.locked) continue
 
-    if (wanted && first && !grant.active) changes.push({kind: 'activate', grantId: grant.id})
+    if (wanted && first && !grant.active) changes.push({ kind: 'activate', grantId: grant.id })
     else if ((!wanted && grant.active) || !first)
-      changes.push({kind: 'remove', grantId: grant.id})
+      changes.push({ kind: 'remove', grantId: grant.id })
   }
 
   for (const id of desired) {
-    if (!seen.has(id)) changes.push({kind: 'create', permissionSpecificationId: id})
+    if (!seen.has(id)) changes.push({ kind: 'create', permissionSpecificationId: id })
   }
 
   return changes

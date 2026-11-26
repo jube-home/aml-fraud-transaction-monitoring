@@ -63,9 +63,6 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Opis nie może przekraczać {0} znaków.</value>
   </data>
-    <data name="JavascriptRequired" xml:space="preserve">
-    <value>JavaScript jest wymagany.</value>
-  </data>
     <data name="HttpEndpointRequired" xml:space="preserve">
     <value>Adres URL webhooka jest wymagany, gdy punkt końcowy HTTP jest włączony.</value>
   </data>

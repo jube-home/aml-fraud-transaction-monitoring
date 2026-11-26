@@ -196,7 +196,7 @@ namespace Jube.Test.Service.Query.Graph
 
             var invalid = () => service.SaveExplorationAsync(new GraphExplorationDto
                 { Name = "", GraphRegistryGuid = seed.Registry, Address = "x" });
-            await invalid.Should().ThrowAsync<ArgumentException>();
+            await invalid.Should().ThrowAsync<DtoValidationException>();
 
             await service.DeleteExplorationAsync(saved.Id);
             (await service.GetExplorationsAsync()).Should().NotContain(e => e.Id == saved.Id);
@@ -219,6 +219,41 @@ namespace Jube.Test.Service.Query.Graph
         }
 
         [Fact]
+        public async Task ANeighbourhoodTooLargeToDrawIsRefusedAsAValidationFailureNotAServerErrorAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            await SeedRingAsync(dbContext);
+            var service = await BuildServiceAsync(dbContext, seed.Me);
+            var a1 = await dbContext.GraphNode.FirstAsync(n => n.Key == seed.AccountKey && n.Value == "A1");
+            var now = DateTime.UtcNow;
+            var firstHop = new System.Collections.Generic.List<long>();
+
+            for (var i = 0; i < 100; i++)
+            {
+                var id = await InsertNodeAsync(dbContext, $"FAN-{i}", now);
+                firstHop.Add(id);
+                await InsertEdgeAsync(dbContext, seed.PaysDefinition, 2, a1.Id, id);
+            }
+
+            for (var i = 0; i < 100; i++)
+            {
+                var id = await InsertNodeAsync(dbContext, $"LEAF-{i}", now);
+                await InsertEdgeAsync(dbContext, seed.PaysDefinition, 2, firstHop[i % 4], id);
+            }
+
+            var request = Request(2, cap: GraphService.MaximumCap);
+            request.FanOut = GraphService.MaximumFanOut;
+
+            var capped = await service.GetNeighbourhoodAsync(request);
+            capped.Nodes.Count.Should().Be(GraphService.MaximumCap);
+            capped.Combos.Should().NotBeEmpty();
+
+            var render = () => service.RenderAsync(new GraphRenderRequestDto { Query = request, LayoutId = 1 });
+            var refused = (await render.Should().ThrowAsync<DtoValidationException>()).Which;
+            refused.Result.Errors.Should().ContainSingle(e => e.PropertyName == "Query" && e.ErrorCode == "RenderTooLarge");
+        }
+
+        [Fact]
         public async Task RefusesBadArgumentsUnknownRegistriesAndMissingPermissionAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -226,12 +261,12 @@ namespace Jube.Test.Service.Query.Graph
             var service = await BuildServiceAsync(dbContext, seed.Me);
 
             var hops = () => service.GetNeighbourhoodAsync(Request(9));
-            await hops.Should().ThrowAsync<ArgumentException>();
+            await hops.Should().ThrowAsync<DtoValidationException>();
             var registry = () => service.GetNeighbourhoodAsync(new GraphNeighbourhoodRequestDto
                 { RegistryGuid = Guid.NewGuid(), Key = seed.AccountKey, Value = "A1" });
             await registry.Should().ThrowAsync<NotFoundException>();
             var missingKey = () => service.GetNeighbourhoodAsync(new GraphNeighbourhoodRequestDto { RegistryGuid = seed.Registry });
-            await missingKey.Should().ThrowAsync<ArgumentException>();
+            await missingKey.Should().ThrowAsync<DtoValidationException>();
 
             var other = await BuildServiceAsync(dbContext, fx.Seed.UserWithoutPermission);
             var forbidden = () => other.GetNeighbourhoodAsync(Request(1));
@@ -334,6 +369,20 @@ namespace Jube.Test.Service.Query.Graph
             hidden.Lanes.Should().NotBeEmpty();
         }
 
+        [Fact]
+        public async Task AWindowEndingWithinTheFirstDaysOfTheCalendarIsARefusalNotAServerErrorAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            await SeedRingAsync(dbContext);
+            var service = await BuildServiceAsync(dbContext, seed.Me);
+
+            await Assert.ThrowsAsync<DtoValidationException>(() => service.GetExplodeAsync(new GraphExplodeRequestDto
+            {
+                RegistryGuid = seed.Registry,
+                To = new DateTime(1, 1, 2)
+            }));
+        }
+
         private async Task<(Guid CaseDefinition, long CaseNode, long A1, long A3)> SeedCaseNodeAsync(DbContext dbContext)
         {
             await SeedRingAsync(dbContext);
@@ -350,11 +399,20 @@ namespace Jube.Test.Service.Query.Graph
             return (caseDefinition, caseNode, a1.Id, a3.Id);
         }
 
-        private async Task<long> InsertEdgeAsync(DbContext dbContext, Guid definition, byte kind, long from, long to)
+        private Task<long> InsertNodeAsync(DbContext dbContext, string value, DateTime now)
+        {
+            return dbContext.InsertWithInt64IdentityAsync(new Data.Poco.GraphNode
+            {
+                TenantRegistryId = seed.TenantRegistryId, Key = seed.AccountKey, Value = value, FirstSeen = now.AddDays(-3),
+                LastSeen = now.AddDays(-1)
+            });
+        }
+
+        private Task<long> InsertEdgeAsync(DbContext dbContext, Guid definition, byte kind, long from, long to)
         {
             var now = DateTime.UtcNow;
 
-            return await dbContext.InsertWithInt64IdentityAsync(new Data.Poco.GraphEdge
+            return dbContext.InsertWithInt64IdentityAsync(new Data.Poco.GraphEdge
             {
                 TenantRegistryId = seed.TenantRegistryId, GraphRegistryEdgeGuid = definition, KindId = kind, FromNodeId = from,
                 ToNodeId = to, Count = 1, AmountSum = 0, FirstSeen = now.AddDays(-3), LastSeen = now.AddDays(-1),
@@ -396,7 +454,7 @@ namespace Jube.Test.Service.Query.Graph
 
             request.Expanded = string.Join(",", Enumerable.Range(1, GraphService.MaximumExpanded + 1));
             var tooMany = () => service.GetNeighbourhoodAsync(request);
-            await tooMany.Should().ThrowAsync<ArgumentException>();
+            await tooMany.Should().ThrowAsync<DtoValidationException>();
 
             request.Expanded = "9223372036854775807,-5,abc";
             var result = await service.GetNeighbourhoodAsync(request);
@@ -430,14 +488,14 @@ namespace Jube.Test.Service.Query.Graph
 
             var flow = () => service.GetFlowAsync(new GraphFlowRequestDto
                 { RegistryGuid = seed.Registry, NodeId = node.Id, FanOut = 50, Depth = 6 });
-            await flow.Should().ThrowAsync<ArgumentException>();
+            await flow.Should().ThrowAsync<DtoValidationException>();
 
             var pinned = () => service.SaveExplorationAsync(new GraphExplorationDto
             {
                 Name = "pinned", GraphRegistryGuid = seed.Registry, Address = "/graph",
                 Pinned = new string('x', GraphService.MaximumPinnedLength + 1)
             });
-            await pinned.Should().ThrowAsync<ArgumentException>();
+            await pinned.Should().ThrowAsync<DtoValidationException>();
         }
 
         [Fact]
@@ -493,7 +551,7 @@ namespace Jube.Test.Service.Query.Graph
             await seed.CaseAsync(dbContext, anchor, "A1", false);
             await seed.CaseAsync(dbContext, anchor, "A3", true);
             var definitions = (await new Data.Repository.GraphRegistryEdgeRepository(dbContext, seed.TenantRegistryId)
-                    .GetActiveByGraphRegistryGuidAsync(seed.Registry))
+                    .GetByGraphRegistryGuidOrderByIdActiveOnlyAsync(seed.Registry))
                 .Select(d => new GraphBuildDefinition(d.Guid, d.KindId!.Value, d.HalfLifeDays ?? 90, d.KindPrior ?? 1,
                     d.Restricted ?? 0)).ToList();
             await new GraphBuildJob(fx.ConnectionString, TestLog.NoOp, 5000, 50, 365, 1000, false)

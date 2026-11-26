@@ -16,7 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository.Models;
@@ -25,9 +25,9 @@ using LinqToDB.Async;
 
 namespace Jube.Data.Repository
 {
-    public class ProcessStepLedgerRepository(DbContext dbContext)
+    public class ProcessStepLedgerRepository(DbContext dbContext, int? tenantRegistryId = null)
     {
-        public Task<ProcessStepLedger> GetAsync(int tenantRegistryId, string externalTaskId,
+        public Task<ProcessStepLedger> GetByExternalTaskIdAsync(string externalTaskId,
             CancellationToken token = default)
         {
             return dbContext.ProcessStepLedger
@@ -58,7 +58,8 @@ namespace Jube.Data.Repository
             var failed = (short)ProcessStepStatus.Failed;
             var running = (short)ProcessStepStatus.Running;
 
-            return dbContext.ProcessStepLedger.Where(w => w.Id == id && w.StatusId == failed)
+            return dbContext.ProcessStepLedger.Where(w => w.TenantRegistryId == tenantRegistryId
+                    && w.Id == id && w.StatusId == failed)
                 .Set(s => s.StatusId, running)
                 .Set(s => s.Attempts, s => s.Attempts + 1)
                 .Set(s => s.WorkerId, workerId)
@@ -67,12 +68,13 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public Task<int> SaveOutcomeAsync(long id, ProcessStepStatus status, string resultJson, string errorCode,
+        public Task<int> UpdateOutcomeAsync(long id, ProcessStepStatus status, string resultJson, string errorCode,
             string message, CancellationToken token = default)
         {
             var statusId = (short)status;
 
-            return dbContext.ProcessStepLedger.Where(w => w.Id == id)
+            return dbContext.ProcessStepLedger.Where(w => w.TenantRegistryId == tenantRegistryId
+                    && w.Id == id)
                 .Set(s => s.StatusId, statusId)
                 .Set(s => s.ResultJson, resultJson)
                 .Set(s => s.ErrorCode, errorCode)
@@ -83,13 +85,14 @@ namespace Jube.Data.Repository
 
         public Task<int> MarkAcknowledgedAsync(long id, CancellationToken token = default)
         {
-            return dbContext.ProcessStepLedger.Where(w => w.Id == id)
+            return dbContext.ProcessStepLedger.Where(w => w.TenantRegistryId == tenantRegistryId
+                    && w.Id == id)
                 .Set(s => s.AcknowledgedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
         }
 
-        public async Task<(Dictionary<short, int> Recent, int Running, int Unacknowledged)> SummaryAsync(
-            int tenantRegistryId, DateTime since, CancellationToken token = default)
+        public async Task<ProcessStepLedgerSummary> GetSummarySinceAsync(DateTime since,
+            CancellationToken token = default)
         {
             var recent = await dbContext.ProcessStepLedger
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.StartedDate >= since)
@@ -104,10 +107,10 @@ namespace Jube.Data.Repository
                 .CountAsync(w => w.TenantRegistryId == tenantRegistryId && w.StatusId != running
                                                                      && w.AcknowledgedDate == null, token);
 
-            return (recent.ToDictionary(r => r.Key, r => r.Count), runningCount, unacknowledged);
+            return new ProcessStepLedgerSummary(recent.ToDictionary(r => r.Key, r => r.Count), runningCount, unacknowledged);
         }
 
-        public Task<List<ProcessStepLedger>> ListByTenantAsync(int tenantRegistryId, string processInstanceId,
+        public Task<List<ProcessStepLedger>> GetByProcessInstanceIdOrderByIdDescAsync(string processInstanceId,
             int limit, CancellationToken token = default)
         {
             return dbContext.ProcessStepLedger

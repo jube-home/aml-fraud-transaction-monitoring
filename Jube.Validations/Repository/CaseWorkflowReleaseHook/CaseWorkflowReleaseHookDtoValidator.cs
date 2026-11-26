@@ -24,6 +24,7 @@ namespace Jube.Validations.Repository.CaseWorkflowReleaseHook
 {
     public sealed class CaseWorkflowReleaseHookDtoValidator : AbstractValidator<CaseWorkflowReleaseHookDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
         private const int MaxSourceValueLength = 200;
         private const int MaxBodyLength = 8000;
@@ -39,8 +40,14 @@ namespace Jube.Validations.Repository.CaseWorkflowReleaseHook
             RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
         public CaseWorkflowReleaseHookDtoValidator(CaseWorkflowReleaseHookRepository repository,
-            IStringLocalizer localiser, OutboundHostPolicy policy)
+            IStringLocalizer localiser, OutboundHostPolicy policy, int tenantRegistryId)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[CaseWorkflowReleaseHookResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.CaseWorkflowId)
                 .Cascade(CascadeMode.Stop)
                 .MustAsync(async (id, cancellation) =>
@@ -166,13 +173,13 @@ namespace Jube.Validations.Repository.CaseWorkflowReleaseHook
                 .NotEmpty()
                 .WithMessage(_ => localiser[CaseWorkflowReleaseHookResources.CredentialRequired])
                 .WithErrorCode("CredentialVariableNotEmpty")
-                .Must(HookCredentials.IsAllowedSecretName)
+                .Must(m => HookCredentials.IsAllowedSecretName(m, tenantRegistryId))
                 .WithMessage(_ => localiser[CaseWorkflowReleaseHookResources.CredentialInvalid])
                 .WithErrorCode("CredentialVariableInvalid")
                 .When(w => !string.IsNullOrEmpty(w.HeaderName));
 
             RuleFor(p => p.CredentialVariable)
-                .Must(HookCredentials.IsAllowedSecretName)
+                .Must(m => HookCredentials.IsAllowedSecretName(m, tenantRegistryId))
                 .WithMessage(_ => localiser[CaseWorkflowReleaseHookResources.CredentialInvalid])
                 .WithErrorCode("CredentialVariableInvalid")
                 .When(w => !string.IsNullOrEmpty(w.CredentialVariable) && string.IsNullOrEmpty(w.HeaderName));

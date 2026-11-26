@@ -21,6 +21,7 @@ using Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.Model
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class RelationshipsAndRegressionSelectionTests
     {
         private readonly LinearRegressionTools linear = new();

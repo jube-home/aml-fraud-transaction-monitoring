@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 const reloadKey = 'jube.build-reload'
 
@@ -34,14 +34,22 @@ export function isDifferentBuild(target: unknown, current: string = clientBuildI
   const server = Number(target)
   const client = Number(current)
 
-  return Number.isFinite(server) && server > 0 && Number.isFinite(client) && client > 0 && server !== client
+  return (
+    Number.isFinite(server) &&
+    server > 0 &&
+    Number.isFinite(client) &&
+    client > 0 &&
+    server !== client
+  )
 }
 
 function readRecord(): ReloadRecord | undefined {
   try {
     const parsed = JSON.parse(sessionStorage.getItem(reloadKey) ?? 'null') as ReloadRecord | null
 
-    return parsed && typeof parsed.target === 'string' && typeof parsed.attempts === 'number' ? parsed : undefined
+    return parsed && typeof parsed.target === 'string' && typeof parsed.attempts === 'number'
+      ? parsed
+      : undefined
   } catch {
     return undefined
   }
@@ -67,10 +75,14 @@ export function canReload(target: string): boolean {
 }
 
 export function noteReload(target: string): void {
-  writeRecord({target, attempts: reloadAttempts(target) + 1})
+  writeRecord({ target, attempts: reloadAttempts(target) + 1 })
 }
 
-export function applyTarget(target: string, reload: () => void, schedule: typeof setTimeout = setTimeout): void {
+export function applyTarget(
+  target: string,
+  reload: () => void,
+  schedule: typeof setTimeout = setTimeout,
+): void {
   targetBuild.value = target
 
   if (!isDifferentBuild(target)) {

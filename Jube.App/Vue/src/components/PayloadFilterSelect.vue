@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {useApi} from '../api/useApi'
-import type {GridModelFilter} from '../gridModel/types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { useApi } from '../api/useApi'
+import type { GridModelFilter } from '../gridModel/types'
 
 const props = defineProps<{ filter: GridModelFilter; modelValue: string }>()
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const lookup = computed(() => props.filter.lookup)
 

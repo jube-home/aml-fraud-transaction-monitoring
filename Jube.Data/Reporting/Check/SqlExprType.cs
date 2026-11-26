@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Reporting.Check.Models;
+
 namespace Jube.Data.Reporting.Check
 {
     internal readonly record struct SqlExprType(

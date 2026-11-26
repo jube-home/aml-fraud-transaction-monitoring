@@ -21,6 +21,7 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
+using Jube.Engine.CaseEscalation.Models;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.CaseManagement;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 using Jube.Engine.CaseEscalation;
@@ -47,6 +48,11 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Case
             var dbContext =
                 DataConnectionDbContext.GetResilientDbContextDataConnection(
                     dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            async Task ReleaseConnectionAsync()
+            {
+                await dbContext.CloseAsync().ConfigureAwait(false);
+            }
 
             try
             {
@@ -192,6 +198,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Case
                         model.Id = existing.CaseId;
                         model.Locked = 0;
                         model.CaseWorkflowStatusGuid = createCase.CaseWorkflowStatusGuid;
+                        model.RiskRecheckTriggerId = (byte)CaseRiskTrigger.ActivationAttached;
                         await repositoryCase.UpdateCaseAsync(model, token).ConfigureAwait(false);
 
                         await new CaseStatusTransitionRepository(dbContext).EnterAsync(model.Id,
@@ -244,6 +251,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Case
                                 dbContext, createCase.TenantRegistryId, "Case creation", dynamicEnvironment, log,
                                 model, finalCasesWorkflowsStatus, context,
                                 jsonSerializationHelper.ArchiveJsonSerializer), token);
+
+                            await ReleaseConnectionAsync().ConfigureAwait(false);
 
                             if (finalCasesWorkflowsStatus.EnableNotification == 1)
                             {

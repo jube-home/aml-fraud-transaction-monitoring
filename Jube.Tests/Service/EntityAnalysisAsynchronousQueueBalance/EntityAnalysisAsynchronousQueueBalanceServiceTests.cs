@@ -71,7 +71,8 @@ namespace Jube.Test.Service.EntityAnalysisAsynchronousQueueBalance
         }
 
         private async Task<string> CreateRowAsync(DbContext dbContext, int caseCreation = 0, int tagging = 0,
-            int notification = 0, int asynchronousInvoke = 0, DateTime? createdDate = null, string? instance = null)
+            int notification = 0, int asynchronousInvoke = 0, DateTime? createdDate = null, string? instance = null,
+            int process = 0)
         {
             instance ??= $"{DatabaseFixture.Prefix}Instance{Guid.NewGuid():N}";
 
@@ -83,6 +84,7 @@ namespace Jube.Test.Service.EntityAnalysisAsynchronousQueueBalance
                     CaseCreation = caseCreation,
                     Tagging = tagging,
                     Notification = notification,
+                    Process = process,
                     AsynchronousInvoke = asynchronousInvoke
                 }).ConfigureAwait(false);
 
@@ -249,6 +251,31 @@ namespace Jube.Test.Service.EntityAnalysisAsynchronousQueueBalance
         }
 
         [Fact]
+        public async Task ListCarriesTheProcessColumnAndSortsByItAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var instanceHigh = await CreateRowAsync(dbContext, process: 30);
+            var instanceLow = await CreateRowAsync(dbContext, process: 10);
+            var instanceMid = await CreateRowAsync(dbContext, process: 20);
+
+            var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
+
+            var ascending = await service.ListAsync(sortField: "process", sortDirection: "asc");
+
+            ascending.Rows
+                .Where(r => r.Instance == instanceLow || r.Instance == instanceMid || r.Instance == instanceHigh)
+                .Select(r => r.Process).Should().Equal(10, 20, 30);
+
+            var descending = await service.ListAsync(sortField: "process", sortDirection: "desc");
+
+            descending.Rows
+                .Where(r => r.Instance == instanceLow || r.Instance == instanceMid || r.Instance == instanceHigh)
+                .Select(r => r.Process).Should().Equal(30, 20, 10);
+
+            descending.Statistics.Columns["process"].Max.Should().BeGreaterOrEqualTo(30);
+        }
+
+        [Fact]
         public async Task ListSortsByInstanceAscendingAndDescendingAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -338,6 +365,31 @@ namespace Jube.Test.Service.EntityAnalysisAsynchronousQueueBalance
         }
 
         [Fact]
+        public async Task ListShowsTheThreeColumnsThatWereStoredButHiddenAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var instance = $"{DatabaseFixture.Prefix}Instance{Guid.NewGuid():N}";
+
+            var id = await dbContext.InsertWithInt32IdentityAsync(new EntityAnalysisAsynchronousQueueBalancePoco
+            {
+                Instance = instance,
+                CreatedDate = DateTime.UtcNow,
+                AsynchronousInvoke = 17,
+                AsynchronousCallback = 4,
+                AsynchronousImplicitAsyncOverdue = 9
+            }).ConfigureAwait(false);
+            createdRowIds.Add(id);
+
+            var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
+            var row = (await service.ListAsync(sortField: "asynchronousInvoke", sortDirection: "desc")).Rows
+                .Single(r => r.Instance == instance);
+
+            row.AsynchronousInvoke.Should().Be(17);
+            row.Callback.Should().Be(4);
+            row.ImplicitAsyncOverdue.Should().Be(9);
+        }
+
+        [Fact]
         public async Task ListStatisticsIncludesEveryContinuousMeasuredColumnAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -347,7 +399,8 @@ namespace Jube.Test.Service.EntityAnalysisAsynchronousQueueBalance
             var result = await service.ListAsync();
 
             result.Statistics.Columns.Keys.Should().BeEquivalentTo(
-                "caseCreation", "tagging", "notification", "webhook", "asynchronousEntityInvoke");
+                "caseCreation", "tagging", "notification", "webhook", "process", "asynchronousEntityInvoke",
+                "asynchronousInvoke", "callback", "implicitAsyncOverdue");
 
             result.Statistics.Columns["asynchronousEntityInvoke"].Min.Should().Be(0,
                 "AsynchronousEntityInvoke is always 0 in the DTO -- a pre-existing mapping gap");

@@ -159,14 +159,14 @@ namespace Jube.Test.AskJooby.Health
             turn.Text.Should().Contain("Final answer.");
             turn.StopReasonId.Should().Be(1, "the grade only informs: it never stops or steers a turn");
 
-            var levels = turn.Health.Select(h => h.Level).ToList();
+            var levels = (turn.Health ?? []).Select(h => h.Level).ToList();
 
             levels.Should().Contain("Watching");
             levels.Should().Contain("OffTrack");
             levels.IndexOf("Watching").Should().BeLessThan(levels.IndexOf("OffTrack"));
 
-            turn.Health.Last().PeakLevel.Should().Be("OffTrack");
-            turn.Health.SelectMany(h => h.Reasons).Select(r => r.Code).Should().Contain("NoPlan").And.Contain("NoNewEvidence");
+            (turn.Health ?? []).Last().PeakLevel.Should().Be("OffTrack");
+            (turn.Health ?? []).SelectMany(h => h.Reasons).Select(r => r.Code).Should().Contain("NoPlan").And.Contain("NoNewEvidence");
 
             var stored = await StoredAsync(turn.RootRunId!.Value);
 
@@ -197,9 +197,10 @@ namespace Jube.Test.AskJooby.Health
             turn.StopReasonId.Should().Be(1);
 
             turn.Health.Should().NotBeEmpty();
-            turn.Health.Last().Effort.Should().Be("Extreme");
-            turn.Health.Last().Reasons.Count(r => r.Code.StartsWith("Effort")).Should().BeGreaterThanOrEqualTo(2);
-            turn.Health.Last().Meters.Single(m => m.Key == "ToolCalls").Used.Should().BeGreaterThanOrEqualTo(15);
+            var last = (turn.Health ?? []).Last();
+            last.Effort.Should().Be("Extreme");
+            last.Reasons.Count(r => r.Code.StartsWith("Effort")).Should().BeGreaterThanOrEqualTo(2);
+            last.Meters.Single(m => m.Key == "ToolCalls").Used.Should().BeGreaterThanOrEqualTo(15);
 
             var stored = await StoredAsync(turn.RootRunId!.Value);
 
@@ -273,7 +274,7 @@ namespace Jube.Test.AskJooby.Health
                 var turn = await scenario.RunAsync(client, new Dictionary<string, string> { ["AskJoobyDriftMode"] = mode },
                     PlanScripts.Ask, tenantId: tenant, userName: user);
 
-                levels.Add(turn.Health.LastOrDefault()?.PeakLevel);
+                levels.Add(turn.Health?.LastOrDefault()?.PeakLevel);
             }
 
             levels[0].Should().Be(levels[1]);

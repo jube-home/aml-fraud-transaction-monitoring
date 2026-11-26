@@ -22,6 +22,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class NeuralNetworkClassifierRecallTests
     {
         private static SliceDataset SeparableData(int n, int seed)

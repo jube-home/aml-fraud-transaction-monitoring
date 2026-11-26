@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+import { asFilterSort } from './labels'
+
 export const defaultView = 6
 export const defaultSort = 0
 export const pageSize = 100
@@ -34,9 +36,19 @@ export interface CasesPageState {
   tab: CasesTab
 }
 
+export function defaultSortFor(source: CaseSource): number {
+  return source.kind === 'view' ? defaultSort : asFilterSort
+}
+
+export function sortOnChoosing(current: number, source: CaseSource): number {
+  if (source.kind !== 'view') return asFilterSort
+
+  return current === asFilterSort ? defaultSort : current
+}
+
 export const defaultState: CasesPageState = {
   workflow: '',
-  source: {kind: 'view', view: defaultView},
+  source: { kind: 'view', view: defaultView },
   sort: defaultSort,
   caseId: null,
   tab: defaultTab,
@@ -71,17 +83,17 @@ export function parseState(query: Query): CasesPageState {
   const view = integer(first(query.view), 1, 9)
 
   const source: CaseSource = workflowFilter
-    ? {kind: 'workflow', guid: workflowFilter}
+    ? { kind: 'workflow', guid: workflowFilter }
     : own
-      ? {kind: 'own', guid: own}
-      : {kind: 'view', view: view ?? defaultView}
+      ? { kind: 'own', guid: own }
+      : { kind: 'view', view: view ?? defaultView }
 
   const tab = first(query.tab)
 
   return {
     workflow,
     source,
-    sort: integer(first(query.sort), 0, 6) ?? defaultSort,
+    sort: integer(first(query.sort), 0, 7) ?? defaultSortFor(source),
     caseId: integer(first(query.case), 1, 2_147_483_647),
     tab: (tabs as readonly string[]).includes(tab ?? '') ? (tab as CasesTab) : defaultTab,
   }
@@ -96,7 +108,7 @@ export function serialiseState(state: CasesPageState): Record<string, string> {
   else if (state.source.kind === 'own') query.mine = state.source.guid
   else if (state.source.view !== defaultView) query.view = String(state.source.view)
 
-  if (state.sort !== defaultSort) query.sort = String(state.sort)
+  if (state.sort !== defaultSortFor(state.source)) query.sort = String(state.sort)
   if (state.caseId !== null) query.case = String(state.caseId)
   if (state.tab !== defaultTab) query.tab = state.tab
 
@@ -155,7 +167,7 @@ export function mergeState(query: Query, state: CasesPageState): Record<string, 
     if (!stateKeys.includes(key) && single !== undefined) kept[key] = single
   }
 
-  return {...kept, ...serialiseState(state)}
+  return { ...kept, ...serialiseState(state) }
 }
 
 export function tabStep(key: string, rtl: boolean): number {

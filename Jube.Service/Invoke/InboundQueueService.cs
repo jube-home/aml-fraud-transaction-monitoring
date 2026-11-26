@@ -131,7 +131,7 @@ namespace Jube.Service.Invoke
                 }
             }
 
-            var pending = await repository.PendingBoundedAsync(maximum + 1, token).ConfigureAwait(false);
+            var pending = await repository.CountPendingAsync(maximum + 1, token).ConfigureAwait(false);
 
             lock (depthLock)
             {

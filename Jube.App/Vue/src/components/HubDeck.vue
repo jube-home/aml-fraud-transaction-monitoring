@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, provide, reactive, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Search} from 'lucide-vue-next'
-import {hubDeckKey} from './hubDeck'
+import { computed, provide, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Search } from 'lucide-vue-next'
+import { hubDeckKey } from './hubDeck'
 
 defineProps<{ bare?: boolean }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const query = ref('')
 const tiles = reactive(new Map<symbol, boolean>())
@@ -32,10 +32,14 @@ provide(hubDeckKey, {
 })
 
 const visibleCount = computed(() => [...tiles.values()].filter(Boolean).length)
-const noMatch = computed(() => query.value.trim() !== '' && tiles.size > 0 && visibleCount.value === 0)
+const noMatch = computed(
+  () => query.value.trim() !== '' && tiles.size > 0 && visibleCount.value === 0,
+)
 
 function openFirst(): void {
-  const buttons = container.value?.querySelectorAll<HTMLButtonElement>('button[data-testid^="hub-open-"]')
+  const buttons = container.value?.querySelectorAll<HTMLButtonElement>(
+    'button[data-testid^="hub-open-"]',
+  )
 
   for (const button of buttons ?? []) {
     if (button.offsetParent !== null) {
@@ -49,7 +53,7 @@ function openFirst(): void {
 
 <template>
   <template v-if="bare">
-    <slot/>
+    <slot />
   </template>
   <div
     v-else
@@ -58,7 +62,7 @@ function openFirst(): void {
     class="flex flex-col gap-2 rounded-box border border-base-300 bg-base-200/40 p-2"
   >
     <label class="input input-sm w-full">
-      <Search aria-hidden="true" class="size-4 shrink-0 opacity-70"/>
+      <Search aria-hidden="true" class="size-4 shrink-0 opacity-70" />
       <input
         v-model="query"
         type="search"
@@ -70,8 +74,13 @@ function openFirst(): void {
         @keydown.esc="query = ''"
       />
     </label>
-    <slot/>
-    <p v-if="noMatch" class="py-2 text-center text-sm text-secondary" role="status" data-testid="hub-no-match">
+    <slot />
+    <p
+      v-if="noMatch"
+      class="py-2 text-center text-sm text-secondary"
+      role="status"
+      data-testid="hub-no-match"
+    >
       {{ t('hierarchy.noMatch') }}
     </p>
   </div>

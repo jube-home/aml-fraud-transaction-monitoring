@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {nextTick} from 'vue'
-import {createPinia} from 'pinia'
+import { afterEach, describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
+import { createPinia } from 'pinia'
 import JubeChart from '../JubeChart.vue'
-import {mountVapor, type MountedVapor} from '../../test-support/mountVapor'
+import { mountVapor, type MountedVapor } from '../../test-support/mountVapor'
 
 const svg =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
@@ -29,7 +29,7 @@ let mounted: MountedVapor | undefined
 
 async function mount(props: Record<string, unknown> = {}): Promise<MountedVapor> {
   mounted = mountVapor(JubeChart, {
-    props: {svg, label: 'Test chart', interactive: true, ...props},
+    props: { svg, label: 'Test chart', interactive: true, ...props },
     events: ['pick', 'pickEdge'],
     plugins: [createPinia()],
   })
@@ -60,12 +60,12 @@ describe('JubeChart', () => {
     const chart = await mount()
 
     ;(query('[data-node="2"] circle') as SVGElement).dispatchEvent(
-      new MouseEvent('click', {bubbles: true}),
+      new MouseEvent('click', { bubbles: true }),
     )
     ;(query('[data-edge="11"] path') as SVGElement).dispatchEvent(
-      new MouseEvent('click', {bubbles: true}),
+      new MouseEvent('click', { bubbles: true }),
     )
-    ;(query('svg') as SVGElement).dispatchEvent(new MouseEvent('click', {bubbles: true}))
+    ;(query('svg') as SVGElement).dispatchEvent(new MouseEvent('click', { bubbles: true }))
 
     expect(chart.emitted.pick).toEqual([['2'], [null]])
     expect(chart.emitted.pickEdge).toEqual([['11']])
@@ -75,28 +75,28 @@ describe('JubeChart', () => {
     const chart = await mount()
     const edge = query('[data-edge="11"]') as SVGElement
 
-    edge.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}))
-    edge.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}))
+    edge.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    edge.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
 
     expect(chart.emitted.pickEdge).toEqual([['11'], [null]])
     expect(chart.emitted.pick).toEqual([[null]])
   })
 
   it('marks the selected edge and node with data-selected', async () => {
-    const chart = await mount({selected: '1', selectedEdge: '11'})
+    const chart = await mount({ selected: '1', selectedEdge: '11' })
 
     expect(query('[data-node="1"]')?.getAttribute('data-selected')).toBe('true')
     expect(query('[data-node="2"]')?.hasAttribute('data-selected')).toBe(false)
     expect(query('[data-edge="11"]')?.getAttribute('data-selected')).toBe('true')
 
-    chart.setProps({selectedEdge: null})
+    chart.setProps({ selectedEdge: null })
     await nextTick()
 
     expect(query('[data-edge="11"]')?.hasAttribute('data-selected')).toBe(false)
   })
 
   it('toggles data-hidden and data-emphasis from the sets without re-parsing the SVG', async () => {
-    const chart = await mount({hidden: new Set(['11', '2']), emphasised: new Set(['11'])})
+    const chart = await mount({ hidden: new Set(['11', '2']), emphasised: new Set(['11']) })
     const before = query('svg')
 
     expect(query('[data-edge="11"]')?.getAttribute('data-hidden')).toBe('true')
@@ -104,7 +104,7 @@ describe('JubeChart', () => {
     expect(query('[data-node="1"]')?.hasAttribute('data-hidden')).toBe(false)
     expect(query('[data-edge="11"]')?.getAttribute('data-emphasis')).toBe('true')
 
-    chart.setProps({hidden: new Set<string>(), emphasised: new Set<string>()})
+    chart.setProps({ hidden: new Set<string>(), emphasised: new Set<string>() })
     await nextTick()
 
     expect(query('[data-edge="11"]')?.hasAttribute('data-hidden')).toBe(false)
@@ -134,10 +134,10 @@ describe('JubeChart', () => {
   })
 
   it('does not pick when not interactive', async () => {
-    const chart = await mount({interactive: false})
+    const chart = await mount({ interactive: false })
 
     ;(query('[data-node="2"]') as SVGElement).dispatchEvent(
-      new MouseEvent('click', {bubbles: true}),
+      new MouseEvent('click', { bubbles: true }),
     )
 
     expect(chart.emitted.pick).toBeUndefined()

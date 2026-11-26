@@ -17,6 +17,7 @@ namespace Jube.Cache.Resp.Callback
     {
         public DateTime CreatedDate;
         public byte[] Payload;
+        public string ContentType = "application/json";
         public int TenantRegistryId;
     }
 }

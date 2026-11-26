@@ -31,6 +31,7 @@ namespace Jube.Preservation
     using Models;
     using Process.Abstractions.Interfaces;
     using BindingKind = Jube.Process.Abstractions.Models.ProcessBindingEntityKind;
+    using Jube.Data.Query.GetCarriedPermissionsByTenantRegistryIdQuery;
 
     public class Preservation(DbContext dbContext, string userName, IProcessDefinitionGuard? processGuard = null)
         : IAsyncDisposable
@@ -43,7 +44,7 @@ namespace Jube.Preservation
 
         public const byte BeforeImportSource = 4;
 
-        private static readonly ExportOptions BeforeImportOptions = new()
+        private static readonly ExportOptions beforeImportOptions = new()
         {
             Exhaustive = true,
             Lists = true,
@@ -156,8 +157,8 @@ namespace Jube.Preservation
                 .Where(id => id.HasValue)
                 .Select(id => id.GetValueOrDefault());
 
-            var replaced = await new Data.Query.GetCarriedPermissionsQuery.GetCarriedPermissionsQuery(dbContext,
-                tenantRegistryId.GetValueOrDefault()).ForTenantAsync(token).ConfigureAwait(false);
+            var replaced = await new GetCarriedPermissionsByTenantRegistryIdQuery(dbContext,
+                tenantRegistryId.GetValueOrDefault()).ExecuteAsync(token).ConfigureAwait(false);
 
             if (imported.Concat(replaced).Any(id => !held.Contains(id)))
             {
@@ -195,7 +196,7 @@ namespace Jube.Preservation
                     : ProcessPreservation.Prepare(wrapper.Payload.Process, import.TenantRegistryId, processGuard,
                         skipInvalidProcessDefinitions);
 
-                await SnapshotAsync(BeforeImportOptions, BeforeImportSource, "Before import of " + wrapper.Guid,
+                await SnapshotAsync(beforeImportOptions, BeforeImportSource, "Before import of " + wrapper.Guid,
                     token).ConfigureAwait(false);
 
                 await using var transaction = await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
@@ -2704,8 +2705,8 @@ namespace Jube.Preservation
 
         public async Task<Payload> LivePayloadAsync(ExportOptions options, CancellationToken token = default)
         {
-            var tenantRegistryId = await dbContext.UserInTenant.Where(w => w.User == userName)
-                .Select(s => s.TenantRegistryId).FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var tenantRegistryId = (await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, userName, token)
+                .ConfigureAwait(false)).GetValueOrDefault();
 
             return await ExportPayloadAsync(options, tenantRegistryId, token).ConfigureAwait(false);
         }
@@ -2726,7 +2727,8 @@ namespace Jube.Preservation
 
         public Wrapper ReadPackage(byte[] bytes, ImportOptions options)
         {
-            var aesEncryption = new JempAesEncryption(options.Password ?? "");
+            var aesEncryption = new JempAesEncryption(options.Password ?? "", options.LegacySalt,
+                options.LegacyFixedInitialisationVectorEnabled);
             var decryptedBytes = aesEncryption.Decrypt(bytes);
 
             PackageSizeGuard.EnsureWithin(decryptedBytes, options.MaximumDecompressedBytes);

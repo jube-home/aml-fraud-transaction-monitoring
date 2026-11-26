@@ -57,6 +57,7 @@ namespace Jube.Validations.Repository.CaseResearch
 
             RuleForEach(p => p.Sources)
                 .Must(source => source is not null)
+                .WithMessage(_ => localiser[CaseResearchResources.SourceRequired])
                 .WithErrorCode("SourceNotNull")
                 .SetValidator(new CaseResearchSourceDtoValidator(localiser));
         }

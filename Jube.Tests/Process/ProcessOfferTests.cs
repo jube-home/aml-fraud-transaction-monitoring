@@ -27,11 +27,14 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Xunit;
-using ConflictException = Jube.Service.Exceptions.Repository.ProcessDefinition.ConflictException;
-using ForbiddenException = Jube.Service.Exceptions.Repository.ProcessDefinition.ForbiddenException;
-using NotFoundException = Jube.Service.Exceptions.Repository.ProcessDefinition.NotFoundException;
-using ValidationException = Jube.Service.Exceptions.Repository.ProcessDefinition.ValidationException;
+using ConflictException = Jube.Service.Exceptions.Repository.Process.ConflictException;
+using ForbiddenException = Jube.Service.Exceptions.Repository.Process.ForbiddenException;
+using NotFoundException = Jube.Service.Exceptions.Repository.Process.NotFoundException;
+using DtoValidationException = Jube.Service.Exceptions.Repository.Process.DtoValidationException;
 
 namespace Jube.Test.Process
 {
@@ -43,7 +46,7 @@ namespace Jube.Test.Process
 
         public override async Task DisposeAsync()
         {
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.ProcessOffer.Where(w => tenantIds.Contains(w.TenantRegistryId)).DeleteAsync();
             }
@@ -79,14 +82,14 @@ namespace Jube.Test.Process
             var service = await OfferServiceAsync(world.Administrator);
 
             (await Record.ExceptionAsync(() => service.ReplaceAsync(3, world.StatusGuid, [ProcessKey, ProcessKey])))
-                .Should().BeOfType<ValidationException>();
+                .Should().BeOfType<DtoValidationException>();
             (await Record.ExceptionAsync(() => service.ReplaceAsync(3, world.StatusGuid, ["nothing-here"])))
-                .Should().BeOfType<ValidationException>();
+                .Should().BeOfType<DtoValidationException>();
             (await Record.ExceptionAsync(() => service.ReplaceAsync(3, world.StatusGuid,
                     [.. Enumerable.Range(0, 21).Select(i => $"key{i}")])))
-                .Should().BeOfType<ValidationException>();
+                .Should().BeOfType<DtoValidationException>();
             (await Record.ExceptionAsync(() => service.ReplaceAsync(5, world.StatusGuid, [ProcessKey])))
-                .Should().BeOfType<ValidationException>();
+                .Should().BeOfType<DtoValidationException>();
             (await Record.ExceptionAsync(() => service.ReplaceAsync(3, Guid.NewGuid(), [ProcessKey])))
                 .Should().BeOfType<NotFoundException>();
             (await Record.ExceptionAsync(() => service.ReplaceAsync(4, Guid.NewGuid(), [ProcessKey])))
@@ -277,7 +280,7 @@ namespace Jube.Test.Process
             (await StartAsync(instances, ProcessKey, "key-1")).AlreadyStarted.Should().BeFalse(
                 "a person can still start another one");
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.InsertAsync(new Jube.Data.Poco.ProcessHook
                 {
@@ -326,7 +329,7 @@ namespace Jube.Test.Process
                 }, ProcessInstanceService.UiStartedVia);
             }
 
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             (await dbContext.ProcessInstance.FirstAsync(w => w.Id == api.InstanceId)).StartedVia.Should().Be("api");
             (await dbContext.ProcessInstance.FirstAsync(w => w.Id == ui.InstanceId)).StartedVia.Should().Be("ui");
@@ -345,9 +348,9 @@ namespace Jube.Test.Process
             });
         }
 
-        private async Task SetCaseAsync(World world, byte closed, string? lockedTo)
+        private async Task SetCaseAsync(GovernedDecisionWorld world, byte closed, string? lockedTo)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             await dbContext.Case.Where(w => w.Id == world.CaseId)
                 .Set(s => s.ClosedStatusId, closed)
@@ -356,16 +359,16 @@ namespace Jube.Test.Process
                 .UpdateAsync();
         }
 
-        private async Task<ProcessOfferService> OfferServiceAsync(string user, bool anyWhenNone = false)
+        private Task<ProcessOfferService> OfferServiceAsync(string user, bool anyWhenNone = false)
         {
-            return await ProcessOfferService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
-                CancellationToken.None, Environment(anyWhenNone));
+            return ProcessOfferService.CreateAsync(Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp,
+                localizers, new NullServiceChangeBus(), CancellationToken.None, Environment(anyWhenNone));
         }
 
-        private async Task<ProcessInstanceService> InstanceServiceAsync(string user, bool anyWhenNone = false)
+        private Task<ProcessInstanceService> InstanceServiceAsync(string user, bool anyWhenNone = false)
         {
-            return await ProcessInstanceService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
-                new NullServiceChangeBus(), engine, new ProcessTenantMapper(), CancellationToken.None,
+            return ProcessInstanceService.CreateAsync(Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp,
+                localizers, new NullServiceChangeBus(), engine, new ProcessTenantMapper(), CancellationToken.None,
                 Environment(anyWhenNone));
         }
 
@@ -373,7 +376,7 @@ namespace Jube.Test.Process
         {
             return TestDynamicEnvironment.Create(new Dictionary<string, string>
             {
-                ["ConnectionString"] = fx.ConnectionString,
+                ["ConnectionString"] = Fixture.ConnectionString,
                 [ProcessOfferService.AnyWhenNoneSetting] = anyWhenNone ? "True" : "False"
             });
         }

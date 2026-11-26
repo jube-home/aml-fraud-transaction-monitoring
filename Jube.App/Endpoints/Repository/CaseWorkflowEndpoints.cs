@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -504,7 +504,6 @@ namespace Jube.App.Endpoints.Repository
                     currentVersion = ex.CurrentVersion
                 });
             }
-
             catch (OperationCanceledException)
             {
                 if (log.IsDebugEnabled)

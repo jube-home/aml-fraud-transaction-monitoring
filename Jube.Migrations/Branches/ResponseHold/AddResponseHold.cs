@@ -109,21 +109,20 @@ namespace Jube.Migrations.Branches.ResponseHold
 
             foreach (var permission in new[] { 68, 69 })
             {
-                Insert.IntoTable("RoleRegistryPermission").Row(new
-                {
-                    RoleRegistryId = 1,
-                    PermissionSpecificationId = permission,
-                    Active = 1,
-                    CreatedDate = DateTime.UtcNow,
-                    CreatedUser = "Administrator",
-                    Version = 1,
-                    Guid = Guid.NewGuid()
-                });
+                Execute.Sql($"""
+                            INSERT INTO public."RoleRegistryPermission" ("RoleRegistryId", "PermissionSpecificationId", "Active", "CreatedDate", "CreatedUser", "Version", "Guid")
+                            SELECT r."Id", {permission}, 1, now() at time zone 'utc', 'Administrator', 1,
+                                   md5('jube-seed:RoleRegistryPermission:' || coalesce((SELECT t."Name" FROM public."TenantRegistry" t WHERE t."Id" = r."TenantRegistryId"), '') || '/' || r."Name" || '/' || {permission})::uuid
+                            FROM public."RoleRegistry" r
+                            WHERE r."Name" = 'Administrator' AND (r."Deleted" = 0 OR r."Deleted" IS NULL)
+                              AND NOT EXISTS (SELECT 1 FROM public."RoleRegistryPermission" x WHERE x."RoleRegistryId" = r."Id"
+                                  AND x."PermissionSpecificationId" = {permission} AND (x."Deleted" = 0 OR x."Deleted" IS NULL));
+                            """);
             }
 
             Execute.Sql("""
                         COMMENT ON COLUMN public."EntityAnalysisModelResponseElevationRange"."HttpEndpointHeaderName" IS 'Optional name of the request header that carries a credential on the web hook call, for example Authorization or X-Api-Key. Set together with HttpEndpointCredentialVariable.';
-                        COMMENT ON COLUMN public."EntityAnalysisModelResponseElevationRange"."HttpEndpointCredentialVariable" IS 'Optional name of the environment variable, which must start with JUBE_HOOK_, whose value is sent in the header named by HttpEndpointHeaderName. The credential itself is never stored in the database.';
+                        COMMENT ON COLUMN public."EntityAnalysisModelResponseElevationRange"."HttpEndpointCredentialVariable" IS 'Optional name of the environment variable, which must start with JUBE_HOOK_T followed by the number of the tenant and an underscore, whose value is sent in the header named by HttpEndpointHeaderName. The credential itself is never stored in the database.';
                         COMMENT ON COLUMN public."EntityAnalysisAsynchronousQueueBalance"."Webhook" IS 'The number of web hook calls waiting in the engine queue when the interval was written, raised by a response elevation range that has a web hook.';
                         COMMENT ON COLUMN public."ActivationWatcher"."ResponseElevationName" IS 'The name of the response elevation range, from EntityAnalysisModelResponseElevationRange, that the ResponseElevation of the activation falls inside; null when it falls inside none.';
                         COMMENT ON COLUMN public."CaseWorkflowDispatch"."SourceKindId" IS 'What fired the call: 1 Form, a form entry was completed; 2 Macro, a macro was run; 3 Action, a note was added with the action; 4 Status, the case moved to the status; 5 Release hook, a held payment was released or refused.';
@@ -135,7 +134,7 @@ namespace Jube.Migrations.Branches.ResponseHold
                         COMMENT ON COLUMN public."CaseWorkflowReleaseHook"."RefuseUrl" IS 'Optional URL called to refuse the payment, with the same rules as ReleaseUrl. When blank a refusal is recorded without calling anything.';
                         COMMENT ON COLUMN public."CaseWorkflowReleaseHook"."HttpEndpointTypeId" IS 'The HTTP method used for the call: 1 POST, 2 GET.';
                         COMMENT ON COLUMN public."CaseWorkflowReleaseHook"."HeaderName" IS 'Optional name of the request header that carries the credential. Set together with CredentialVariable.';
-                        COMMENT ON COLUMN public."CaseWorkflowReleaseHook"."CredentialVariable" IS 'Optional name of the environment variable, which must start with JUBE_HOOK_, whose value is sent in the header named by HeaderName. The credential itself is never stored in the database.';
+                        COMMENT ON COLUMN public."CaseWorkflowReleaseHook"."CredentialVariable" IS 'Optional name of the environment variable, which must start with JUBE_HOOK_T followed by the number of the tenant and an underscore, whose value is sent in the header named by HeaderName. The credential itself is never stored in the database.';
                         COMMENT ON COLUMN public."CaseWorkflowReleaseHook"."Body" IS 'Optional body template for a POST, in which the tokens of the URL and [@Decision.Action@], [@Decision.Reason@] and [@Decision.User@] may be used; each value is escaped for JSON. When blank a fixed JSON body is sent.';
                         """);
         }

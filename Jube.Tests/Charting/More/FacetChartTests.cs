@@ -23,6 +23,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.More
 {
+    [Trait("Category", "Unit")]
     public class FacetChartTests
     {
         private static readonly double[] xs = [1, 2, 3, 4, 5];

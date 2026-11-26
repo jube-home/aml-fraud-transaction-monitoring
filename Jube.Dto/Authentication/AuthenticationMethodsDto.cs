@@ -40,5 +40,11 @@ namespace Jube.Dto.Authentication
                      "sign-in page offers to set one up.")]
         [Key(2)]
         public bool Totp { get; init; }
+
+        [Description("The Base64 encoded PEM RSA public key the sign-in page encrypts the password with before it " +
+                     "sends it, with RSA-OAEP and SHA-256. Present only when PasswordAsymmetricEncryption is True, " +
+                     "otherwise null and the password is sent as it is. It is a public key and not a secret.")]
+        [Key(3)]
+        public string? PasswordPublicKey { get; init; }
     }
 }

@@ -59,7 +59,7 @@ namespace Jube.Service.AskJoobyConversation
             compactionRepository = new AskJoobyCompactionRepository(dbContext, tenantRegistryId, userName);
         }
 
-        private static string BuildFileName(Data.Poco.AskJoobyConversation conversation, DateTime generatedAtUtc)
+        internal static string BuildFileName(Data.Poco.AskJoobyConversation conversation, DateTime generatedAtUtc)
         {
             var guidPart = (conversation.Guid ?? Guid.NewGuid()).ToString("N");
             var descriptionPart = SanitizeForFileName(conversation.Title);

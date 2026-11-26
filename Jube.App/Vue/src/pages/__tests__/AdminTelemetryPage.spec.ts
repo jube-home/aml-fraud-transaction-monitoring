@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {defineComponent, h} from 'vue'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
 import AdminTelemetryPage from '../AdminTelemetryPage.vue'
 
 const me = vi.fn()
@@ -21,8 +21,8 @@ const replace = vi.fn()
 let areaQuery: string | undefined
 
 vi.mock('vue-router', () => ({
-  useRoute: () => ({query: {area: areaQuery}}),
-  useRouter: () => ({replace}),
+  useRoute: () => ({ query: { area: areaQuery } }),
+  useRouter: () => ({ replace }),
 }))
 
 vi.mock('../../auth/me', () => ({
@@ -34,8 +34,8 @@ vi.mock('../../auth/me', () => ({
 
 vi.mock('../../components/CrudPanel.vue', () => ({
   default: defineComponent({
-    props: {area: {type: String, default: ''}},
-    setup: (props) => () => h('div', {'data-testid': 'crud-panel', 'data-area': props.area}),
+    props: { area: { type: String, default: '' } },
+    setup: (props) => () => h('div', { 'data-testid': 'crud-panel', 'data-area': props.area }),
   }),
 }))
 
@@ -50,7 +50,7 @@ afterEach(() => {
 
 describe('AdminTelemetryPage', () => {
   it('shows the tabs and the first area to the landlord', async () => {
-    me.mockResolvedValue({landlord: true, permissions: []})
+    me.mockResolvedValue({ landlord: true, permissions: [] })
     harness = await mountWith(AdminTelemetryPage, {})
 
     expect(harness.byTestId('adminTelemetry-denied')).toBeNull()
@@ -61,7 +61,7 @@ describe('AdminTelemetryPage', () => {
 
   it('opens the area named in the address for the landlord', async () => {
     areaQuery = 'OpenTelemetryExclude'
-    me.mockResolvedValue({landlord: true, permissions: []})
+    me.mockResolvedValue({ landlord: true, permissions: [] })
     harness = await mountWith(AdminTelemetryPage, {})
 
     expect(harness.byTestId('crud-panel')?.getAttribute('data-area')).toBe('OpenTelemetryExclude')
@@ -70,7 +70,7 @@ describe('AdminTelemetryPage', () => {
   it('denies a tenant user even with every permission and never mounts the panel', async () => {
     me.mockResolvedValue({
       landlord: false,
-      permissions: Array.from({length: 45}, (_, i) => i + 1),
+      permissions: Array.from({ length: 45 }, (_, i) => i + 1),
     })
     harness = await mountWith(AdminTelemetryPage, {})
 

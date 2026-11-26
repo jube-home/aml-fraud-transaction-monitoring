@@ -39,6 +39,11 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsInstance.Models
         [Key(0)]
         public string? Name { get; set; }
 
+        [Description("Optional free-text description of what this Ask Jooby Analytics Instance is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(14)]
+        public string? Description { get; set; }
+
         [Description("Identifier of the Model this instance is allocated to, or null when it is not allocated. " +
                      "Only the allocate and deallocate operations change it; it is ignored on create and update.")]
         [FormField(Group = "Allocation", Order = 10, ReadOnly = true)]

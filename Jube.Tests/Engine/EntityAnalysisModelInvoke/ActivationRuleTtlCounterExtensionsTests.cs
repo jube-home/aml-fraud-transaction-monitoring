@@ -21,6 +21,7 @@ using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRules;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 using Jube.Test.Infrastructure;
+using Jube.Test.Engine.InlineScriptEvents;
 using Xunit;
 using Context = Jube.Engine.EntityAnalysisModelInvoke.Context.Context;
 using EntityAnalysisModel = Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel;
@@ -397,6 +398,46 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await awaitPendingWrites.Should().NotThrowAsync();
             context.EntityAnalysisModelInstanceEntryPayload.TtlCounter[counter.Name].Should().Be(1);
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanChangeTheAmountATtlCounterIsIncrementedByAsync()
+        {
+            var context = NewContext();
+            context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("CurrencyAmount", "123.45");
+            var (model, counter) = NewTargetModel(enableSum: false);
+            var rule = NewRule(model.Instance.Guid, counter.Guid);
+            var availableModels = new Dictionary<int, EntityAnalysisModel> { [model.Instance.Id] = model };
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Weight", """
+                    [TtlCounterIncrementEvent]
+                    public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value *= 2; return Task.FromResult(true); }
+                """));
+
+            await context.ActivationRuleTtlCounterAsync(rule, availableModels, TestCacheService.Create(out _));
+            await Task.WhenAll(context.PendingWriteTasks);
+
+            context.EntityAnalysisModelInstanceEntryPayload.TtlCounter[counter.Name].Should().Be(2);
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanVetoTheIncrementOfATtlCounterAsync()
+        {
+            var context = NewContext();
+            context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("CurrencyAmount", "123.45");
+            var (model, counter) = NewTargetModel(enableSum: false);
+            var rule = NewRule(model.Instance.Guid, counter.Guid);
+            var availableModels = new Dictionary<int, EntityAnalysisModel> { [model.Instance.Id] = model };
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Veto", """
+                    [TtlCounterIncrementEvent]
+                    public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Cancel = true; return Task.FromResult(true); }
+                """));
+
+            await context.ActivationRuleTtlCounterAsync(rule, availableModels, TestCacheService.Create(out _));
+
+            context.EntityAnalysisModelInstanceEntryPayload.TtlCounter.Should().BeEmpty();
+            context.PendingWriteTasks.Should().BeEmpty();
         }
     }
 }

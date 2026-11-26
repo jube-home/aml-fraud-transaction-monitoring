@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 import type {
   CardParameter,
   CardRequest,
@@ -69,7 +69,7 @@ export const datasourceApi = {
   introspect: async (body: IntrospectBody, signal?: AbortSignal): Promise<Introspection> => {
     const response = await useApi<IntrospectionResponse>(
       '/api/VisualisationRegistryDatasource/Introspect',
-      {method: 'POST', body, signal},
+      { method: 'POST', body, signal },
     )
 
     return {
@@ -93,12 +93,12 @@ export const datasourceApi = {
       '/api/VisualisationRegistryDatasource/CheckSql',
       {
         method: 'POST',
-        body: {displayKindId: 0, mapping: [], templateText: '', ...body},
+        body: { displayKindId: 0, mapping: [], templateText: '', ...body },
         signal,
       },
     )
 
-    return {valid: response.valid ?? false, findings: response.findings ?? []}
+    return { valid: response.valid ?? false, findings: response.findings ?? [] }
   },
 
   preview: (body: PreviewBody, signal?: AbortSignal) =>

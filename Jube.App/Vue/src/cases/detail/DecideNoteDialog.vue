@@ -12,15 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQueryClient} from '@tanstack/vue-query'
-import {NotebookPen} from 'lucide-vue-next'
-import {useToasts} from '../../stores/toasts'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import { NotebookPen } from 'lucide-vue-next'
+import { useToasts } from '../../stores/toasts'
 import DecideDialog from './DecideDialog.vue'
-import {decisionAllKey, decisionKey, decisionPending, noteGateRefusal, sentNotice} from './decisionApi'
-import {operationsApi, type Choice} from './operationsApi'
-import type {CaseDetail} from './types'
+import {
+  decisionAllKey,
+  decisionKey,
+  decisionPending,
+  noteGateRefusal,
+  sentNotice,
+} from './decisionApi'
+import { operationsApi, type Choice } from './operationsApi'
+import type { CaseDetail } from './types'
+import { queryKeys } from '../../api/queryKeys'
 
 const props = defineProps<{
   open: boolean
@@ -31,7 +38,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -54,6 +61,13 @@ watch(
   },
 )
 
+watch(
+  () => props.priorities,
+  (choices) => {
+    if (props.open && priorityId.value === '') priorityId.value = String(choices[0]?.id ?? '')
+  },
+)
+
 const save = useMutation({
   mutationFn: async () => {
     const caseKey = props.detail.caseKey ?? ''
@@ -69,7 +83,7 @@ const save = useMutation({
     })
 
     if (decisionPending(saved)) {
-      return {pending: true, unattached: files.value.length, sent: saved}
+      return { pending: true, unattached: files.value.length, sent: saved }
     }
 
     let unattached = 0
@@ -77,7 +91,12 @@ const save = useMutation({
     for (const file of files.value) {
       try {
         await operationsApi.attachFile(
-          {caseKey, caseKeyValue, caseId: props.detail.id, caseNoteId: (saved as {id: number}).id},
+          {
+            caseKey,
+            caseKeyValue,
+            caseId: props.detail.id,
+            caseNoteId: (saved as { id: number }).id,
+          },
           file,
         )
       } catch {
@@ -85,22 +104,22 @@ const save = useMutation({
       }
     }
 
-    return {pending: false, unattached, sent: saved}
+    return { pending: false, unattached, sent: saved }
   },
-  onSuccess: ({pending, unattached, sent}) => {
+  onSuccess: ({ pending, unattached, sent }) => {
     if (pending) {
       toasts.info(sentNotice(sent, t))
-      void client.invalidateQueries({queryKey: decisionKey(props.detail.id)})
-      void client.invalidateQueries({queryKey: decisionAllKey(props.detail.id)})
+      void client.invalidateQueries({ queryKey: decisionKey(props.detail.id) })
+      void client.invalidateQueries({ queryKey: decisionAllKey(props.detail.id) })
 
-      if (unattached > 0) toasts.error(t('caseDetail.decision.filesNotCarried', {n: unattached}))
+      if (unattached > 0) toasts.error(t('caseDetail.decision.filesNotCarried', { n: unattached }))
     } else if (unattached > 0) {
-      toasts.error(t('caseDetail.decide.notAttached', {n: unattached}))
+      toasts.error(t('caseDetail.decide.notAttached', { n: unattached }))
     } else {
       toasts.success(t('caseDetail.decide.noteAdded'))
     }
 
-    void client.invalidateQueries({queryKey: ['service', 'Case']})
+    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
     emit('close')
   },
   onError: (error) => {
@@ -171,8 +190,8 @@ const canSave = computed(
           data-testid="case-note-text-input"
         ></textarea>
         <span class="label ms-auto font-mono text-xs">{{
-            t('caseDetail.decide.noteCount', {n: note.length, max: 4000})
-          }}</span>
+          t('caseDetail.decide.noteCount', { n: note.length, max: 4000 })
+        }}</span>
       </fieldset>
       <fieldset class="fieldset">
         <label class="label" for="case-note-files">{{ t('caseDetail.decide.attach') }}</label>

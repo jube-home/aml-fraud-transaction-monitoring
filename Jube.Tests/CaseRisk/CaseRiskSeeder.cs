@@ -21,6 +21,7 @@ using Jube.Data.Repository;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using Jube.Test.CaseRisk.Models;
 
 namespace Jube.Test.CaseRisk
 {
@@ -31,9 +32,7 @@ namespace Jube.Test.CaseRisk
         public List<int> CaseIds { get; } = [];
         public List<Guid> WorkflowGuids { get; } = [];
 
-        public sealed record Seeded(Guid WorkflowGuid, Guid Confirmed, Guid NotConfirmed, Guid Neutral);
-
-        public async Task<Seeded> SeedWorkflowAsync(DbContext dbContext, byte typologySeverity = 3,
+        public async Task<CaseRiskSeeded> SeedWorkflowAsync(DbContext dbContext, byte typologySeverity = 3,
             string? valueField = null)
         {
             var user = fx.Seed.UserWithPermission;
@@ -67,7 +66,7 @@ namespace Jube.Test.CaseRisk
             caseWorkflowIds.Add(workflowId);
             WorkflowGuids.Add(workflowGuid);
 
-            return new Seeded(workflowGuid,
+            return new CaseRiskSeeded(workflowGuid,
                 await SeedStatusAsync(dbContext, workflowId, 1),
                 await SeedStatusAsync(dbContext, workflowId, 2),
                 await SeedStatusAsync(dbContext, workflowId, 0));
@@ -96,7 +95,7 @@ namespace Jube.Test.CaseRisk
             return guid;
         }
 
-        public async Task SeedImportTwinsAsync(DbContext dbContext, Seeded workflow)
+        public async Task SeedImportTwinsAsync(DbContext dbContext, CaseRiskSeeded workflow)
         {
             var user = fx.Seed.UserWithPermission;
 
@@ -147,7 +146,7 @@ namespace Jube.Test.CaseRisk
                 CreatedDate = DateTime.UtcNow
             });
 
-        public async Task<int> SeedCaseAsync(DbContext dbContext, Seeded workflow, Guid statusGuid,
+        public async Task<int> SeedCaseAsync(DbContext dbContext, CaseRiskSeeded workflow, Guid statusGuid,
             byte closedStatusId = 0, string caseKeyValue = "K1", Guid? ruleGuid = null, byte diary = 0,
             DateTime? diaryDate = null, string? json = null, DateTime? riskCheckedDate = null,
             DateTime? closedDate = null)
@@ -176,7 +175,7 @@ namespace Jube.Test.CaseRisk
             return id;
         }
 
-        public async Task SeedClosedAsync(DbContext dbContext, Seeded workflow, int confirmed, int notConfirmed,
+        public async Task SeedClosedAsync(DbContext dbContext, CaseRiskSeeded workflow, int confirmed, int notConfirmed,
             Guid? ruleGuid = null, string caseKeyValue = "HISTORY")
         {
             for (var i = 0; i < confirmed; i++)
@@ -190,7 +189,7 @@ namespace Jube.Test.CaseRisk
             }
         }
 
-        public async Task GrantAsync(DbContext dbContext, Seeded workflow, params string[] users)
+        public async Task GrantAsync(DbContext dbContext, CaseRiskSeeded workflow, params string[] users)
         {
             foreach (var user in users)
             {
@@ -242,29 +241,31 @@ namespace Jube.Test.CaseRisk
                     ? "{\"value\":" + value.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) + "}"
                     : "{}",
                 LaneId = (byte)lane,
-                LaneReason = "Seeded lane",
+                LaneReason = "CaseRiskSeeded lane",
                 NextDeadlineDate = deadline,
                 ExpectedHarm = likelihood * 10,
                 Priority = priority
             });
 
-        public Task<CaseEvent> EventAsync(DbContext dbContext, int caseId, int type, string user,
-            DateTime? at = null) => new CaseEventRepository(dbContext, user).InsertAsync(new CaseEvent
+        public async Task<CaseEvent> EventAsync(DbContext dbContext, int caseId, int type, string user,
+            DateTime? at = null)
         {
-            CaseId = caseId,
-            CaseEventTypeId = type,
-            CaseKey = "AccountId",
-            CaseKeyValue = "k"
-        }).ContinueWith(async t =>
-        {
+            var inserted = await new CaseEventRepository(dbContext, user).InsertAsync(new CaseEvent
+            {
+                CaseId = caseId,
+                CaseEventTypeId = type,
+                CaseKey = "AccountId",
+                CaseKeyValue = "k"
+            });
+
             if (at.HasValue)
             {
-                await dbContext.CaseEvent.Where(w => w.Id == t.Result.Id).Set(s => s.CreatedDate, at.Value)
+                await dbContext.CaseEvent.Where(w => w.Id == inserted.Id).Set(s => s.CreatedDate, at.Value)
                     .UpdateAsync();
             }
 
-            return t.Result;
-        }).Unwrap();
+            return inserted;
+        }
 
         public async Task CleanAsync(DbContext dbContext)
         {

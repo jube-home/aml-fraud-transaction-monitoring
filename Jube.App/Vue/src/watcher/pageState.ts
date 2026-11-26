@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {MapMode} from './types'
+import type { MapMode } from './types'
 
 export interface WatcherView {
   live: boolean
@@ -40,7 +40,7 @@ export const defaultView: WatcherView = {
   to: '',
 }
 
-export const defaultPageState: WatcherPageState = {...defaultView, key: '', keyValue: ''}
+export const defaultPageState: WatcherPageState = { ...defaultView, key: '', keyValue: '' }
 
 const windows = [0, 1, 5, 15, 60]
 const localDateTime = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/

@@ -25,6 +25,7 @@ using Jube.Service.ModelDiagrams.Exceptions;
 
 namespace Jube.Test.ModelDiagrams
 {
+    [Trait("Category", "Unit")]
     public class DistributionAndTreeAdapterTests
     {
         private const string TwoByTwo =

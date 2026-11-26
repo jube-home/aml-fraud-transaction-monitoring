@@ -19,6 +19,7 @@ using Jube.Resources;
 using Jube.Service.DynamicSql;
 using Jube.Service.Security;
 using Microsoft.Extensions.Localization;
+using Jube.Data.Reporting.Check.Models;
 
 namespace Jube.Service.CaseDispatch
 {
@@ -29,10 +30,10 @@ namespace Jube.Service.CaseDispatch
 
         private static readonly int[] sqlPermissions = [SqlPermission];
 
-        private static readonly Regex ParameterPattern = new(@"(?<![\w:@])@([A-Za-z_]\w*)",
+        private static readonly Regex parameterPattern = new(@"(?<![\w:@])@([A-Za-z_]\w*)",
             RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
-        private static readonly string[] Allowed = ["Id", "CaseKeyValue"];
+        private static readonly string[] allowed = ["Id", "CaseKeyValue"];
 
         private static readonly IReadOnlyDictionary<string, SqlTypeCategory> caseParameterCategories =
             new Dictionary<string, SqlTypeCategory>(StringComparer.OrdinalIgnoreCase)
@@ -48,7 +49,7 @@ namespace Jube.Service.CaseDispatch
                        StringComparison.Ordinal) || permissionValidation.Validate(sqlPermissions);
         }
 
-        public void Append(ValidationResult results, string? sql)
+        public async Task AppendAsync(ValidationResult results, string? sql, CancellationToken token = default)
         {
             if (string.IsNullOrWhiteSpace(sql))
             {
@@ -62,8 +63,8 @@ namespace Jube.Service.CaseDispatch
                 return;
             }
 
-            foreach (var name in ParameterPattern.Matches(sql).Select(m => m.Groups[1].Value).Distinct()
-                         .Where(n => !Allowed.Contains(n, StringComparer.OrdinalIgnoreCase)))
+            foreach (var name in parameterPattern.Matches(sql).Select(m => m.Groups[1].Value).Distinct()
+                         .Where(n => !allowed.Contains(n, StringComparer.OrdinalIgnoreCase)))
             {
                 Add(results, string.Format(strings[CaseWorkflowSqlResources.SqlParameterUnknown], name),
                     "SqlParameterUnknown");
@@ -79,7 +80,8 @@ namespace Jube.Service.CaseDispatch
                 var tables = DynamicSqlTableAccess.BuildVisualisationAllowedTables(userName,
                     permissionValidation.Validate);
 
-                var finding = SqlAuthoringCheck.Describe(sql, tables, caseParameterCategories);
+                var finding = await SqlAuthoringCheck.DescribeAsync(sql, tables, caseParameterCategories, token)
+                    .ConfigureAwait(false);
 
                 if (finding != null)
                 {

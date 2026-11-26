@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Case.Outbound;
 using Jube.Data.Context;
@@ -65,7 +65,7 @@ namespace Jube.Service.EntityAnalysisModelResponseElevationRange
             repository = new EntityAnalysisModelResponseElevationRangeRepository(dbContext, userName);
 
             validator = new EntityAnalysisModelResponseElevationRangeDtoValidator(repository, strings,
-                outboundPolicy);
+                outboundPolicy, tenantRegistryId);
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;

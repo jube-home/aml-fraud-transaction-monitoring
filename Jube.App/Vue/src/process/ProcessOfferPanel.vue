@@ -12,21 +12,23 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {ArrowDown, ArrowUp, X} from 'lucide-vue-next'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import {useToasts} from '../stores/toasts'
-import {bindingPermission, kindWorkflow} from './bindingApi'
-import {definitionLabel} from './definitionName'
-import {offerApi, offerKey, type Offer} from './offerApi'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ArrowDown, ArrowUp, ListOrdered, Save, X } from 'lucide-vue-next'
+import PanelCard from '../components/PanelCard.vue'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import { useToasts } from '../stores/toasts'
+import { bindingPermission, kindWorkflow } from './bindingApi'
+import { definitionLabel } from './definitionName'
+import { offerApi, offerKey, type Offer } from './offerApi'
 import ProcessPicker from './ProcessPicker.vue'
-import {processApi} from './processApi'
+import { processApi } from './processApi'
+import { queryKeys } from '../api/queryKeys'
 
 const props = defineProps<{ kind: number; guid: string }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
@@ -42,7 +44,7 @@ const found = useQuery({
 })
 
 const definitions = useQuery({
-  queryKey: ['service', 'ProcessDefinition', 'startable'],
+  queryKey: [...queryKeys.service('ProcessDefinition'), 'startable'],
   queryFn: () => processApi.list(),
   staleTime: 60_000,
   retry: false,
@@ -65,21 +67,27 @@ const entries = ref<Entry[]>([])
 const adding = ref('')
 
 function entryOf(offer: Offer): Entry {
-  return {key: offer.definitionKey, name: definitionLabel(offer.definitionName, offer.definitionKey)}
+  return {
+    key: offer.definitionKey,
+    name: definitionLabel(offer.definitionName, offer.definitionKey),
+  }
 }
 
 watch(
   () => found.data.value,
   (offers) => {
-    entries.value = (Array.isArray(offers) ? [...offers] : []).sort((a, b) => a.sortOrder - b.sortOrder).map(entryOf)
+    entries.value = (Array.isArray(offers) ? [...offers] : [])
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map(entryOf)
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 watch(adding, (key) => {
   if (key === '') return
 
-  if (!entries.value.some((entry) => entry.key === key)) entries.value = [...entries.value, {key, name: nameOf(key)}]
+  if (!entries.value.some((entry) => entry.key === key))
+    entries.value = [...entries.value, { key, name: nameOf(key) }]
 
   adding.value = ''
 })
@@ -100,55 +108,108 @@ function move(index: number, by: number): void {
 const exclude = computed(() => entries.value.map((entry) => entry.key))
 
 const save = useMutation({
-  mutationFn: () => offerApi.save(props.kind, props.guid, entries.value.map((entry) => entry.key)),
+  mutationFn: () =>
+    offerApi.save(
+      props.kind,
+      props.guid,
+      entries.value.map((entry) => entry.key),
+    ),
   onSuccess: () => {
     toasts.success(t('processOffer.saved'))
-    void client.invalidateQueries({queryKey: offerKey})
+    void client.invalidateQueries({ queryKey: offerKey })
   },
   onError: (error) => toasts.apiError(error),
 })
 </script>
 
 <template>
-  <section v-if="allowed && present" class="flex min-w-0 flex-col gap-2" data-testid="offer-panel">
-    <h3 class="text-sm font-semibold">
-      {{ workflow ? t('processOffer.workflowTitle') : t('processOffer.title') }}
-    </h3>
-    <p class="text-base-content/70 text-sm">{{ workflow ? t('processOffer.workflowHint') : t('processOffer.hint') }}</p>
+  <PanelCard
+    v-if="allowed && present"
+    :title="workflow ? t('processOffer.workflowTitle') : t('processOffer.title')"
+    compact
+    data-testid="offer-panel"
+  >
+    <template #icon>
+      <ListOrdered class="size-4" />
+    </template>
+    <template #actions>
+      <span class="badge badge-primary badge-sm font-mono tabular-nums">{{ entries.length }}</span>
+    </template>
 
-    <form class="flex max-w-xl flex-col gap-2" @submit.prevent="save.mutate()">
-      <p v-if="entries.length === 0" class="text-sm" data-testid="offer-empty">{{ t('processOffer.empty') }}</p>
-      <ol v-else class="flex flex-col gap-1" :aria-label="workflow ? t('processOffer.workflowTitle') : t('processOffer.title')"
-          data-testid="offer-list">
-        <li v-for="(entry, index) in entries" :key="entry.key" class="flex items-center gap-2"
-            :data-testid="`offer-row-${entry.key}`">
+    <p class="text-sm text-secondary">
+      {{ workflow ? t('processOffer.workflowHint') : t('processOffer.hint') }}
+    </p>
+
+    <form class="flex max-w-xl flex-col gap-3" @submit.prevent="save.mutate()">
+      <p v-if="entries.length === 0" class="text-sm text-secondary" data-testid="offer-empty">
+        {{ t('processOffer.empty') }}
+      </p>
+      <ol
+        v-else
+        class="flex flex-col gap-1"
+        :aria-label="workflow ? t('processOffer.workflowTitle') : t('processOffer.title')"
+        data-testid="offer-list"
+      >
+        <li
+          v-for="(entry, index) in entries"
+          :key="entry.key"
+          class="flex items-center gap-2"
+          :data-testid="`offer-row-${entry.key}`"
+        >
           <span class="min-w-0 flex-1 truncate text-sm" :title="entry.key">{{ entry.name }}</span>
-          <button type="button" class="btn btn-ghost btn-xs btn-square" :disabled="index === 0"
-                  :aria-label="t('processOffer.moveUp', {name: entry.name})"
-                  :data-testid="`offer-up-${entry.key}`" @click="move(index, -1)">
-            <ArrowUp class="size-4" aria-hidden="true"/>
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs btn-square"
+            :disabled="index === 0"
+            :aria-label="t('processOffer.moveUp', { name: entry.name })"
+            :data-testid="`offer-up-${entry.key}`"
+            @click="move(index, -1)"
+          >
+            <ArrowUp class="size-4" aria-hidden="true" />
           </button>
-          <button type="button" class="btn btn-ghost btn-xs btn-square" :disabled="index === entries.length - 1"
-                  :aria-label="t('processOffer.moveDown', {name: entry.name})"
-                  :data-testid="`offer-down-${entry.key}`" @click="move(index, 1)">
-            <ArrowDown class="size-4" aria-hidden="true"/>
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs btn-square"
+            :disabled="index === entries.length - 1"
+            :aria-label="t('processOffer.moveDown', { name: entry.name })"
+            :data-testid="`offer-down-${entry.key}`"
+            @click="move(index, 1)"
+          >
+            <ArrowDown class="size-4" aria-hidden="true" />
           </button>
-          <button type="button" class="btn btn-ghost btn-xs btn-square"
-                  :aria-label="t('processOffer.remove', {name: entry.name})"
-                  :data-testid="`offer-remove-${entry.key}`" @click="remove(index)">
-            <X class="size-4" aria-hidden="true"/>
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs btn-square"
+            :aria-label="t('processOffer.remove', { name: entry.name })"
+            :data-testid="`offer-remove-${entry.key}`"
+            @click="remove(index)"
+          >
+            <X class="size-4" aria-hidden="true" />
           </button>
         </li>
       </ol>
 
-      <ProcessPicker v-model="adding" :label="t('processOffer.add')" :exclude="exclude" data-testid="offer-add"/>
+      <label class="flex flex-col gap-1">
+        <span class="label text-xs">{{ t('processOffer.add') }}</span>
+        <ProcessPicker
+          v-model="adding"
+          :label="t('processOffer.add')"
+          :exclude="exclude"
+          data-testid="offer-add"
+        />
+      </label>
 
-      <div class="flex gap-2">
-        <button type="submit" class="btn btn-sm btn-primary" :disabled="save.isPending.value"
-                data-testid="offer-save">
+      <div class="flex justify-end gap-2">
+        <button
+          type="submit"
+          class="btn btn-sm btn-primary"
+          :disabled="save.isPending.value"
+          data-testid="offer-save"
+        >
+          <Save class="size-4" aria-hidden="true" />
           {{ t('processOffer.save') }}
         </button>
       </div>
     </form>
-  </section>
+  </PanelCard>
 </template>

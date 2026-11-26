@@ -25,22 +25,22 @@ namespace Jube.Data.Repository
     using Npgsql;
     using Poco;
 
-    public class CaseReportProfileRepository(DbContext dbContext)
+    public class CaseReportProfileRepository(DbContext dbContext, int tenantRegistryId)
     {
-        public Task<CaseReportProfile> CurrentAsync(int tenantRegistryId, string name, CancellationToken token = default)
+        public Task<CaseReportProfile> GetLastByNameAsync(string name, CancellationToken token = default)
         {
             return dbContext.CaseReportProfile.Where(w => w.TenantRegistryId == tenantRegistryId && w.Name == name)
                 .OrderByDescending(o => o.Version).FirstOrDefaultAsync(token);
         }
 
-        public Task<CaseReportProfile> VersionAsync(int tenantRegistryId, string name, int version,
+        public Task<CaseReportProfile> GetByNameVersionAsync(string name, int version,
             CancellationToken token = default)
         {
             return dbContext.CaseReportProfile.FirstOrDefaultAsync(w => w.TenantRegistryId == tenantRegistryId
                                                                          && w.Name == name && w.Version == version, token);
         }
 
-        public Task<List<CaseReportProfile>> ListCurrentAsync(int tenantRegistryId, CancellationToken token = default)
+        public Task<List<CaseReportProfile>> GetLastOrderByNameAsync(CancellationToken token = default)
         {
             return (from p in dbContext.CaseReportProfile
                 where p.TenantRegistryId == tenantRegistryId
@@ -50,7 +50,7 @@ namespace Jube.Data.Repository
                 select p).ToListAsync(token);
         }
 
-        public async Task<bool> AppendAsync(CaseReportProfile model, int currentVersion,
+        public async Task<bool> InsertAsync(CaseReportProfile model, int currentVersion,
             CancellationToken token = default)
         {
             model.Version = currentVersion + 1;

@@ -111,4 +111,16 @@
     <data name="ProcessStepsUnavailable" xml:space="preserve">
     <value>Jube nie mógł połączyć się z silnikiem procesów, więc nie wie, czy sprawa ma jeszcze otwarte kolejne kroki. Spróbuj ponownie za chwilę.</value>
   </data>
+    <data name="ClosedStatusIdMinimum" xml:space="preserve">
+    <value>Status zamknięcia musi być liczbą całkowitą większą lub równą zero.</value>
+  </data>
+    <data name="ClosedStatusIdRange" xml:space="preserve">
+    <value>Status zamknięcia musi być liczbą całkowitą od 0 do 4.</value>
+  </data>
+    <data name="ClosedReasonIdRange" xml:space="preserve">
+    <value>Powód zamknięcia musi być liczbą całkowitą od 0 do 8.</value>
+  </data>
+    <data name="ClosedReasonNoteLength" xml:space="preserve">
+    <value>Notatka do powodu zamknięcia może mieć najwyżej 1000 znaków.</value>
+  </data>
 </root>

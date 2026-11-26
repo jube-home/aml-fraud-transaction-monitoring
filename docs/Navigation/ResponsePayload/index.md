@@ -11,13 +11,12 @@ The child objects of a model that create a value have the option to specify whet
 
 ## Where it lives
 
-Response Payload is a switch in the Properties form of the child object. Navigate through the menu to Models, open the model, then the hub card for the child object, and open the record, as described in [Child Objects](../ChildObjects/index.html). For a Request XPath and an Inline Function the switch is in the Behaviour group, for a Gateway Rule in the Gateway group, for an Activation Rule in the Output and Sampling group, and for the remainder in the Output group.
+Response Payload is a switch in the Properties form of the child object. Navigate through the menu to Models, open the model, then the hub card for the child object, and open the record, as described in [Child Objects](../ChildObjects/index.html). For a Request XPath and an Inline Function the switch is in the Behaviour group, for an Activation Rule in the Output and Sampling group, and for the remainder in the Output group.
 
 The switch is available to the child objects as follows:
 
 * Request XPath.
 * Inline Functions.
-* Gateway Rules.
 * Sanctions.
 * Dictionary.
 * TTL Counters.
@@ -55,14 +54,14 @@ Irrespective of the Response Payload being selected, the value will still be com
 
 ## Example
 
-Although JSON processing via HTTP or AMQP is outside the scope of this section of the documentation, it may be stated that in the default model the Request XPath named Currency is extracted from the JSON posted. With Response Payload switched on for the Currency, the element appears in the response payload, abridged here to the payload only:
+Although JSON processing via HTTP or AMQP is outside the scope of this section of the documentation, it may be stated that in the default model the Request XPath named Currency is extracted from the JSON posted. With Response Payload switched on for the Currency, the element appears in the response payload, abridged here to the Payload element, and within it to three of its members, the default model returning every Request XPath that has Response Payload switched on, and the request being that of `Http/Transaction.http`:
 
 ```json
 {
-  "payload": {
-    "AccountId": "Test1",
-    "Currency": "826",
-    "IP": "8.8.8.8"
+  "Payload": {
+    "AccountId": "Test5",
+    "Currency": "AED",
+    "IP": "123.456.789.123"
   }
 }
 ```
@@ -71,16 +70,15 @@ Switching off Response Payload for the Currency will, upon the change having bee
 
 ```json
 {
-  "payload": {
-    "AccountId": "Test1",
-    "IP": "8.8.8.8"
+  "Payload": {
+    "AccountId": "Test5",
+    "IP": "123.456.789.123"
   }
 }
 ```
 
 The Currency is nonetheless present in the Archive payload for the transaction.
 
-{% comment %}TODO(verify): the two JSON listings above replace screenshots of a response and were written from the behaviour of the engine (BuildJsonResponses.cs) rather than captured. Post the sample request in the Http folder to the default model on a running system, with Response Payload on and then off for Currency, and replace the listings with the responses returned, confirming the name and casing of the payload element.{% endcomment %}
 
 ## Permissions and security
 

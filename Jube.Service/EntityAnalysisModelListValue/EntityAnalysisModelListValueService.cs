@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using System.Globalization;
 using Jube.Data.Context;

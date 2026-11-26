@@ -28,10 +28,13 @@ namespace Jube.Engine.BackgroundTasks.Context.Models
         public EntityAnalysisModelManager.EntityAnalysisModelManager EntityAnalysisModelManager { get; set; }
         public Task EntityAnalysisModelManagerTask { get; set; }
         public Task AmqpTask { get; set; }
+        public Task InboundQueueTask { get; set; }
         public Task NotificationsViaAmqp { get; set; }
         public Task NotificationsViaConcurrentQueueTask { get; set; }
         public Task WebhooksViaAmqp { get; set; }
         public Task WebhooksViaConcurrentQueueTask { get; set; }
+        public Task ProcessesViaAmqp { get; set; }
+        public Task ProcessesViaConcurrentQueueTask { get; set; }
         public Task CaseAutomationTask { get; set; }
         public Task CaseRiskTask { get; set; }
         public Task CaseChecklistSlaSweepTask { get; set; }

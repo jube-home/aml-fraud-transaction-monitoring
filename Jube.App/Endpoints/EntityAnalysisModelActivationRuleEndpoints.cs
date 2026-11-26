@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -20,6 +20,7 @@ using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Dto.EntityAnalysisModelActivationRule;
 using Jube.Dto.EntityApproval;
+using Jube.Dto.Repository.ProcessBinding;
 using Jube.Service.EntityAnalysisModelActivationRule;
 using Jube.Service.Exceptions.EntityAnalysisModelActivationRule;
 using Jube.Service.Exceptions.EntityApproval;
@@ -50,6 +51,11 @@ namespace Jube.App.Endpoints
             group.MapGet("ByEntityAnalysisModelId/{entityAnalysisModelId:int}", GetByEntityAnalysisModelIdAsync)
                 .Produces<List<EntityAnalysisModelActivationRuleDto>>()
                 .WithName("EntityAnalysisModelActivationRuleGetByEntityAnalysisModelId");
+
+            group.MapGet("Processes", ProcessesAsync)
+                .Produces<List<ProcessBindingProcessDto>>()
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("EntityAnalysisModelActivationRuleProcesses");
 
             group.MapGet("{id:int}", GetByIdAsync)
                 .Produces<EntityAnalysisModelActivationRuleDto>()
@@ -211,6 +217,63 @@ namespace Jube.App.Endpoints
             catch (Exception e)
             {
                 log.Error($"GET {Base}/ByEntityAnalysisModelId/{entityAnalysisModelId}: 500 user={user}", e);
+
+                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
+            }
+        }
+
+        private static async Task<IResult> ProcessesAsync(
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            if (log.IsDebugEnabled)
+            {
+                log.Debug($"GET {Base}/Processes: entry user={user}");
+            }
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await EntityAnalysisModelActivationRuleService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, token);
+
+                return TypedResults.Ok(await service.ProcessesAsync(token));
+            }
+            catch (NotAuthenticatedException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"GET {Base}/Processes: 403 (not authenticated) user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (ForbiddenException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"GET {Base}/Processes: 403 user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (OperationCanceledException)
+            {
+                if (log.IsDebugEnabled)
+                {
+                    log.Debug($"GET {Base}/Processes: client cancelled user={user}");
+                }
+
+                throw;
+            }
+            catch (Exception e)
+            {
+                log.Error($"GET {Base}/Processes: 500 user={user}", e);
 
                 return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
             }
@@ -463,7 +526,6 @@ namespace Jube.App.Endpoints
                     currentVersion = ex.CurrentVersion
                 });
             }
-
             catch (OperationCanceledException)
             {
                 if (log.IsDebugEnabled)

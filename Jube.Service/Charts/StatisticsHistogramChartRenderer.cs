@@ -32,7 +32,7 @@ namespace Jube.Service.Charts
             var statistics = request?.Statistics;
             var buckets = statistics?.Histogram;
 
-            if (request?.Title == null || buckets == null || buckets.Any(b => b == null))
+            if (request?.Title == null || statistics == null || buckets == null || buckets.Any(b => b == null))
             {
                 throw new ArgumentException("The chart needs a title and statistics with a histogram.");
             }
@@ -58,7 +58,7 @@ namespace Jube.Service.Charts
                     .Legend(LegendPosition.None)
                     .Theme(request.Dark ? ThemeMode.Dark : ThemeMode.Light)
                     .Bins(Text(strings, StatisticsChartResources.RowsAxis, "Rows"), Edges(buckets, statistics), buckets.Select(b => (double)b.Frequency),
-                        string.IsNullOrWhiteSpace(request.Color) ? null : request.Color)
+                        string.IsNullOrWhiteSpace(request.Colour) ? null : request.Colour)
                     .Reference(statistics.Mean, Text(strings, StatisticsChartResources.Mean, "Mean"))
                     .Reference(statistics.Median, Text(strings, StatisticsChartResources.Median, "Median"))
                     .Render();

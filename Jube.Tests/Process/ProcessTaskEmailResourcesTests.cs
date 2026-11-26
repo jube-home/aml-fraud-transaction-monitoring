@@ -25,9 +25,9 @@ namespace Jube.Test.Process
     [Trait("Category", "Unit")]
     public sealed class ProcessTaskEmailResourcesTests
     {
-        private static readonly ResourceManager Strings = new(typeof(ProcessTaskEmailResources));
+        private static readonly ResourceManager strings = new(typeof(ProcessTaskEmailResources));
 
-        private static readonly string[] Keys =
+        private static readonly string[] keys =
         [
             .. typeof(ProcessTaskEmailResources).GetFields(BindingFlags.Public | BindingFlags.Static)
                 .Select(f => (string)f.GetRawConstantValue()!)
@@ -47,11 +47,11 @@ namespace Jube.Test.Process
         [InlineData("fr")]
         public void EveryTaskEmailTextIsTranslatedWithTheSamePlaceholdersAsTheEnglish(string culture)
         {
-            var set = Strings.GetResourceSet(CultureInfo.GetCultureInfo(culture), true, false)!;
+            var set = strings.GetResourceSet(CultureInfo.GetCultureInfo(culture), true, false)!;
 
-            foreach (var key in Keys)
+            foreach (var key in keys)
             {
-                var english = Strings.GetString(key, CultureInfo.InvariantCulture)!;
+                var english = strings.GetString(key, CultureInfo.InvariantCulture)!;
                 var translated = set.GetString(key);
 
                 translated.Should().NotBeNullOrWhiteSpace($"{culture} has no {key}");
@@ -60,17 +60,17 @@ namespace Jube.Test.Process
             }
 
             set.Cast<System.Collections.DictionaryEntry>().Select(e => (string)e.Key).Should()
-                .BeEquivalentTo(Keys, $"{culture} carries exactly the keys of the English text");
+                .BeEquivalentTo(keys, $"{culture} carries exactly the keys of the English text");
         }
 
         [Fact]
         public void TheEnglishTextCarriesEveryKey()
         {
-            Keys.Should().HaveCount(8);
+            keys.Should().HaveCount(8);
 
-            foreach (var key in Keys)
+            foreach (var key in keys)
             {
-                Strings.GetString(key, CultureInfo.InvariantCulture).Should().NotBeNullOrWhiteSpace(key);
+                strings.GetString(key, CultureInfo.InvariantCulture).Should().NotBeNullOrWhiteSpace(key);
             }
         }
     }

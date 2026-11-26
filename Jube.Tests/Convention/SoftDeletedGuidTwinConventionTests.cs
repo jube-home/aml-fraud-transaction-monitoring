@@ -27,9 +27,9 @@ namespace Jube.Test.Convention
     {
         private const int Window = 900;
 
-        private static readonly string[] Roots = ["Jube.Data", "Jube.Service", "Jube.App", "Jube.Engine"];
+        private static readonly string[] roots = ["Jube.Data", "Jube.Service", "Jube.App", "Jube.Engine"];
 
-        private static readonly Dictionary<string, string> ByDesign = new()
+        private static readonly Dictionary<string, string> byDesign = new()
         {
             ["Jube.Data/Query/ApproveEntireModelQuery/ApproveEntireModelQuery.cs"] =
                 "the model is pinned by its Id in the same statement, so the twin on Guid cannot multiply rows",
@@ -53,18 +53,18 @@ namespace Jube.Test.Convention
                 "the dynamic SQL catalogue lists rows as stored and exposes Deleted as an ordinary column"
         };
 
-        private static readonly string Tables = string.Join("|", SoftDeletableTables());
+        private static readonly string tables = string.Join("|", SoftDeletableTables());
 
-        private static readonly Regex RawSqlTable = new(
-            "\"(?:" + Tables + ")\"\\s+(?:as\\s+)?(?!(?:on|where|join|left|inner|set|using|cross|group|order|limit)\\b)(\\w+)",
+        private static readonly Regex rawSqlTable = new(
+            "\"(?:" + tables + ")\"\\s+(?:as\\s+)?(?!(?:on|where|join|left|inner|set|using|cross|group|order|limit)\\b)(\\w+)",
             RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-        private static readonly Regex LinqJoin = new(
-            "join\\s+(\\w+)\\s+in\\s+dbContext\\.(?:" + Tables + ")\\s+on\\s+[^\\r\\n]*(?:\\r?\\n\\s*equals[^\\r\\n]*)?",
+        private static readonly Regex linqJoin = new(
+            "join\\s+(\\w+)\\s+in\\s+dbContext\\.(?:" + tables + ")\\s+on\\s+[^\\r\\n]*(?:\\r?\\n\\s*equals[^\\r\\n]*)?",
             RegexOptions.Compiled);
 
-        private static readonly Regex LinqLookup = new(
-            "dbContext\\.(?:" + Tables + ")\\s*\\.(?:Where|First\\w*|Single\\w*|Any\\w*|Count\\w*)\\(\\s*(\\w+)\\s*=>[^;]{0,300}?\\b(?:\\b\\1\\.Guid\\s*==|Contains\\(\\s*\\1\\.Guid\\s*\\))",
+        private static readonly Regex linqLookup = new(
+            "dbContext\\.(?:" + tables + ")\\s*\\.(?:Where|First\\w*|Single\\w*|Any\\w*|Count\\w*)\\(\\s*(\\w+)\\s*=>[^;]{0,300}?\\b(?:\\b\\1\\.Guid\\s*==|Contains\\(\\s*\\1\\.Guid\\s*\\))",
             RegexOptions.Compiled | RegexOptions.Singleline);
 
         private static IEnumerable<string> SoftDeletableTables() =>
@@ -92,7 +92,7 @@ namespace Jube.Test.Convention
         {
             var separator = Path.DirectorySeparatorChar;
 
-            return Roots.SelectMany(root => Directory.EnumerateFiles(Path.Combine(SolutionRoot(), root), "*.cs",
+            return roots.SelectMany(root => Directory.EnumerateFiles(Path.Combine(SolutionRoot(), root), "*.cs",
                     SearchOption.AllDirectories))
                 .Where(p => !p.Contains($"{separator}obj{separator}") && !p.Contains($"{separator}bin{separator}")
                                                                       && !p.Contains($"{separator}Migrations{separator}")
@@ -122,12 +122,12 @@ namespace Jube.Test.Convention
                 var text = Normalise(File.ReadAllText(path));
                 var name = Path.GetRelativePath(SolutionRoot(), path).Replace('\\', '/');
 
-                if (ByDesign.ContainsKey(name))
+                if (byDesign.ContainsKey(name))
                 {
                     continue;
                 }
 
-                foreach (Match match in RawSqlTable.Matches(text))
+                foreach (Match match in rawSqlTable.Matches(text))
                 {
                     var alias = match.Groups[1].Value;
                     var window = Ahead(text, match.Index, Window);
@@ -138,7 +138,7 @@ namespace Jube.Test.Convention
                     }
                 }
 
-                foreach (Match match in LinqJoin.Matches(text))
+                foreach (Match match in linqJoin.Matches(text))
                 {
                     if (!match.Value.Contains("Guid", StringComparison.Ordinal))
                     {
@@ -153,7 +153,7 @@ namespace Jube.Test.Convention
                     }
                 }
 
-                foreach (Match match in LinqLookup.Matches(text))
+                foreach (Match match in linqLookup.Matches(text))
                 {
                     var alias = match.Groups[1].Value;
                     var before = text.Substring(Math.Max(0, match.Index - 400), Math.Min(400, match.Index));
@@ -176,7 +176,7 @@ namespace Jube.Test.Convention
         [Fact]
         public void EveryByDesignExemptionPointsAtARealFileAndStatesItsReason()
         {
-            foreach (var (name, reason) in ByDesign)
+            foreach (var (name, reason) in byDesign)
             {
                 File.Exists(Path.Combine(SolutionRoot(), name)).Should().BeTrue("{0} must still exist", name);
                 reason.Should().NotBeNullOrWhiteSpace();

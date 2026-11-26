@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Du är inte autentiserad.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Du har inte behörighet att göra detta.</value>
+  </data>
+    <data name="CalendarRequired" xml:space="preserve">
+    <value>En arbetskalender måste anges.</value>
+  </data>
+    <data name="TimeZoneInvalid" xml:space="preserve">
+    <value>Tidszonen är inte känd för den här servern. Använd ett IANA-namn som Europe/London.</value>
+  </data>
+    <data name="DaysRequired" xml:space="preserve">
+    <value>Minst en arbetsperiod krävs, annars kan inget någonsin förfalla.</value>
+  </data>
+    <data name="DaysMaxCount" xml:space="preserve">
+    <value>Högst {0} arbetsperioder kan sparas.</value>
+  </data>
+    <data name="WeekdayInvalid" xml:space="preserve">
+    <value>Veckodagen måste vara 0 (söndag) till 6 (lördag).</value>
+  </data>
+    <data name="PeriodInvalid" xml:space="preserve">
+    <value>Varje arbetsperiod behöver en start och ett slut som HH:mm, med slutet efter starten.</value>
+  </data>
+    <data name="PeriodsOverlap" xml:space="preserve">
+    <value>Arbetsperioder på samma veckodag får inte överlappa.</value>
+  </data>
+    <data name="HolidaysMaxCount" xml:space="preserve">
+    <value>Högst {0} helgdagar kan sparas.</value>
+  </data>
+    <data name="HolidayDateInvalid" xml:space="preserve">
+    <value>Varje helgdag behöver ett datum som yyyy-MM-dd.</value>
+  </data>
+    <data name="HolidayNameLength" xml:space="preserve">
+    <value>Varje helgdag behöver ett namn på 1 till {0} tecken.</value>
+  </data>
+    <data name="HolidayDuplicate" xml:space="preserve">
+    <value>Ett datum kan bara vara helgdag en gång.</value>
+  </data>
+</root>

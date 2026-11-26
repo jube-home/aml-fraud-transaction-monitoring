@@ -141,4 +141,16 @@
     <data name="ResponseElevationRangeNotFound" xml:space="preserve">
     <value>يجب أن يقع رفع الاستجابة ضمن نطاق رفع استجابة نشط للنموذج.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
+  </data>
+    <data name="ProcessDefinitionKeyRequired" xml:space="preserve">
+    <value>يجب اختيار عملية عند تفعيل بدء عملية.</value>
+  </data>
+    <data name="ProcessDefinitionKeyMaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد مفتاح العملية عن {0} حرفًا.</value>
+  </data>
+    <data name="ProcessDefinitionKeyNotApproved" xml:space="preserve">
+    <value>يجب أن تكون العملية عملية BPMN لها إصدار معتمد في هذا المستأجر.</value>
+  </data>
 </root>

@@ -31,6 +31,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
 using GraphRegistryService = Jube.Service.Repository.GraphRegistry.GraphRegistryService;
+using System.Threading;
 
 namespace Jube.Test.Service.Repository.GraphRegistry
 {
@@ -266,6 +267,82 @@ namespace Jube.Test.Service.Repository.GraphRegistry
                 .Where(w => w.RoleRegistryId != null && createdRoleRegistryIds.Contains(w.RoleRegistryId.Value))
                 .DeleteAsync();
             await dbContext.RoleRegistry.Where(w => createdRoleRegistryIds.Contains(w.Id)).DeleteAsync();
+        }
+
+        [Fact]
+        public async Task DescriptionRoundTripsThroughInsertUpdateAndTheVersionRowAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, authorA);
+
+            var dto = ValidDto();
+            dto.Description = "Payments between accounts that share a device.";
+            var created = await service.InsertAsync(dto);
+            createdRegistryIds.Add(created.Id);
+
+            created.Description.Should().Be("Payments between accounts that share a device.");
+            (await service.GetByIdAsync(created.Id))!.Description.Should()
+                .Be("Payments between accounts that share a device.");
+
+            var fetched = (await service.GetByIdAsync(created.Id))!;
+            fetched.Description = "Second description.";
+            (await service.UpdateAsync(fetched)).Description.Should().Be("Second description.");
+
+            var version = await dbContext.GraphRegistryVersion.Where(v => v.GraphRegistryId == created.Id).SingleAsync();
+            version.Description.Should().Be("Payments between accounts that share a device.");
+        }
+
+        [Fact]
+        public async Task ADescriptionOfFiveHundredAndOneCharactersIsRefusedWithTheLocalisedErrorAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, authorA);
+
+            var accepted = ValidDto();
+            accepted.Description = new string('d', 500);
+            createdRegistryIds.Add((await service.InsertAsync(accepted)).Id);
+
+            var refused = ValidDto();
+            refused.Description = new string('d', 501);
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(refused));
+            var error = ex.Result.Errors.Single(w => w.ErrorCode == "DescriptionMaximumLength");
+            error.ErrorMessage.Should().Be("The description must be 500 characters or fewer.");
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        public async Task AnEmptyOrNullDescriptionIsAcceptedAsync(string? description)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, authorA);
+
+            var dto = ValidDto();
+            dto.Description = description;
+
+            createdRegistryIds.Add((await service.InsertAsync(dto)).Id);
+        }
+
+        [Fact]
+        public async Task APreCancelledTokenStopsGetWithOperationCancelledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetAsync(cancellation.Token));
+        }
+
+        [Fact]
+        public async Task ASignedOutOrTenantlessCallerIsNotAuthenticatedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, null));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, fx.Seed.UnknownUser));
         }
     }
 }

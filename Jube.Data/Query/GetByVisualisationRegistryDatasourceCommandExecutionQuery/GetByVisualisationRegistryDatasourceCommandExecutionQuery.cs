@@ -112,11 +112,11 @@ namespace Jube.Data.Query.GetByVisualisationRegistryDatasourceCommandExecutionQu
             }
 
             await SqlPreflight.AssertAsync(visualisationRegistryDatasource.Command,
-                reportConnectionString ?? dbContext.Connection.ConnectionString, allowedTables,
+                reportConnectionString ?? dbContext.ConnectionString, allowedTables,
                 mergedParametersByName, token).ConfigureAwait(false);
 
-            using var postgres = new Postgres(reportConnectionString ?? dbContext.Connection.ConnectionString, log,
-                allowedTables == null);
+            using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log,
+                allowedTables == null, consumer: "DashboardRows");
 
             if (allowedTables == null)
             {

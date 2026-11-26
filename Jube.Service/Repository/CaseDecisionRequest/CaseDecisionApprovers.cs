@@ -14,6 +14,7 @@
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Query.GetCaseDecisionApproversQuery;
+using Jube.Data.Repository;
 using Jube.Service.Process;
 using Jube.Service.Process.Calendar;
 using Jube.Service.Repository.ProcessDefinition;
@@ -43,7 +44,7 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                 return CaseDecisionApproversResult.Unknown;
             }
 
-            var version = await VersionAsync(instance.DefinitionVersionId, token).ConfigureAwait(false);
+            var version = await VersionAsync(instance.DefinitionVersionId, viewer, token).ConfigureAwait(false);
 
             if (version is null)
             {
@@ -70,15 +71,13 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                     var engineInstanceId = instance.EngineInstanceId;
                     var stepKey = instance.CurrentStepKey;
 
-                    var earlier = await dbContext.ProcessTaskCompletion
-                        .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
-                                    && w.ProcessInstanceId == engineInstanceId
-                                    && (w.TaskDefinitionKey == null || w.TaskDefinitionKey != stepKey))
-                        .Select(s => s.CompletedUser).ToListAsync(token).ConfigureAwait(false);
+                    var earlier = await new ProcessTaskCompletionRepository(dbContext, tenantRegistryId)
+                        .GetByProcessInstanceIdOrderByIdAsync(engineInstanceId, token).ConfigureAwait(false);
 
-                    foreach (var user in earlier)
+                    foreach (var completion in earlier.Where(w =>
+                                 w.TaskDefinitionKey == null || w.TaskDefinitionKey != stepKey))
                     {
-                        excluded.Add(user);
+                        excluded.Add(completion.CompletedUser);
                     }
                 }
             }
@@ -93,15 +92,15 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                 remaining.Contains(viewer, StringComparer.Ordinal));
         }
 
-        private async Task<ProcessDefinitionVersion?> VersionAsync(int id, CancellationToken token)
+        private async Task<ProcessDefinitionVersion?> VersionAsync(int id, string viewer, CancellationToken token)
         {
             if (versions.TryGetValue(id, out var cached))
             {
                 return cached;
             }
 
-            var version = await dbContext.ProcessDefinitionVersion.Where(w => w.Id == id && w.Deleted == 0)
-                .FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var version = await new ProcessDefinitionVersionRepository(dbContext, viewer).GetByIdAsync(id, token)
+                .ConfigureAwait(false);
 
             versions[id] = version;
 

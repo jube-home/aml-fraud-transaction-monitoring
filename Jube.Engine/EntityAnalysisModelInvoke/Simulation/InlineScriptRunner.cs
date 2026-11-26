@@ -19,6 +19,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
     using System.Threading;
     using System.Threading.Tasks;
     using EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions;
+    using Jube.Dictionary;
     using Jube.Engine.EntityAnalysisModelInvoke.Simulation.Models;
     using EngineInlineScript =
         EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.EntityAnalysisModelInlineScript.
@@ -33,7 +34,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
         IReadOnlyDictionary<string, object> Properties,
         Exception Error,
         bool TimedOut,
-        long DurationMicroseconds);
+        long DurationMicroseconds,
+        string ResponseBody = null,
+        string ResponseContentType = null,
+        string ResponseRejectedReason = null);
 
     public static class InlineScriptRunner
     {
@@ -42,7 +46,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
 
         public static async Task<InlineScriptRunResult> RunAsync(string code, byte languageId, string dependencies,
             string binaryPath, string frameworkPath, RuleRunInputs inputs, DateTime? referenceDate,
-            TimeSpan timeout, ILog log, CancellationToken token = default)
+            TimeSpan timeout, ILog log, CancellationToken token = default, bool xmlResponse = false)
         {
             ArgumentNullException.ThrowIfNull(inputs);
 
@@ -85,7 +89,17 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
                 },
                 Log = log,
                 Stopwatch = Stopwatch.StartNew(),
-                Random = new Random()
+                Random = new Random(),
+                EntityAnalysisModel = new EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel
+                {
+                    Flags =
+                    {
+                        PayloadFormat = xmlResponse
+                            ? Jube.Dto.Options.PayloadFormat.Xml
+                            : Jube.Dto.Options.PayloadFormat.Json
+                    }
+                },
+                ResponseJObject = ResponseOf(inputs)
             };
 
             var stopwatch = Stopwatch.StartNew();
@@ -130,7 +144,52 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
                 }
             }
 
-            return new InlineScriptRunResult(true, null, succeeded, properties, null, false, Microseconds(stopwatch));
+            string responseBody = null;
+            string responseContentType = null;
+            string rejected = null;
+
+            if (succeeded && context.ScriptedResponseBody != null)
+            {
+                if (Response.ResponseScriptRunner.TryAccept(context.ScriptedResponseBody,
+                        context.ScriptedResponseContentType,
+                        Response.ResponseFinaliser.DefaultContentType(context), out var accepted, out var reason))
+                {
+                    responseBody = System.Text.Encoding.UTF8.GetString(context.ScriptedResponseBody);
+                    responseContentType = accepted;
+                }
+                else
+                {
+                    rejected = reason;
+                }
+            }
+
+            return new InlineScriptRunResult(true, null, succeeded, properties, null, false, Microseconds(stopwatch),
+                responseBody, responseContentType, rejected);
+        }
+
+        private static Newtonsoft.Json.Linq.JObject ResponseOf(RuleRunInputs inputs)
+        {
+            var payload = new Newtonsoft.Json.Linq.JObject();
+
+            if (inputs.Data != null)
+            {
+                foreach (var entry in inputs.Data)
+                {
+                    payload[entry.Key] = entry.Value.Type switch
+                    {
+                        InternalValue.ValueType.String => entry.Value.AsString(),
+                        InternalValue.ValueType.Int => entry.Value.AsInt(),
+                        InternalValue.ValueType.Double => entry.Value.AsDouble(),
+                        InternalValue.ValueType.Bool => entry.Value.AsBool(),
+                        InternalValue.ValueType.DateTime => entry.Value.AsDateTime()
+                            .ToString("O", System.Globalization.CultureInfo.InvariantCulture),
+                        InternalValue.ValueType.Guid => entry.Value.AsGuid().ToString(),
+                        _ => null
+                    };
+                }
+            }
+
+            return new Newtonsoft.Json.Linq.JObject { ["Payload"] = payload };
         }
 
         private static IReadOnlyDictionary<string, object> Empty()

@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 import {
   kindOfFile,
   type Dataset,
@@ -38,7 +38,7 @@ export const datasetApi = {
     })
   },
   confirm: (kind: DatasetKind, mapping: DatasetMapping) =>
-    useApi<Dataset>(`${endpoints[kind]}/Confirm`, {method: 'PUT', body: mapping}),
+    useApi<Dataset>(`${endpoints[kind]}/Confirm`, { method: 'PUT', body: mapping }),
   remove: (kind: DatasetKind, id: number) =>
-    useApi(`${endpoints[kind]}/${id}`, {method: 'DELETE'}),
+    useApi(`${endpoints[kind]}/${id}`, { method: 'DELETE' }),
 }

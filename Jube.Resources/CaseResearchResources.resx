@@ -69,6 +69,9 @@
     <data name="TooMany" xml:space="preserve">
     <value>Research can cite at most {0} sources.</value>
   </data>
+    <data name="SourceRequired" xml:space="preserve">
+    <value>A source cannot be empty.</value>
+  </data>
     <data name="CaseLocked" xml:space="preserve">
     <value>The case is locked by another user.</value>
   </data>

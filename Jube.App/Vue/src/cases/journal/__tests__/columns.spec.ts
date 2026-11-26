@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {buildColumns, buildRows, groupLabel, type JournalContext} from '../columns'
-import type {JournalColumn, JournalRow, NotableRow} from '../types'
+import { describe, expect, it } from 'vitest'
+import { buildColumns, buildRows, groupLabel, type JournalContext } from '../columns'
+import type { JournalColumn, JournalRow, NotableRow } from '../types'
 
 const context: JournalContext = {
   t: (key) => key,
@@ -36,17 +36,17 @@ function column(overrides: Partial<JournalColumn> & { name: string }): JournalCo
 }
 
 const base: JournalColumn[] = [
-  column({name: 'Id', type: 'number', lens: 'base', group: 'base'}),
-  column({name: 'EntityAnalysisModelInstanceEntryGuid', lens: 'base', group: 'base'}),
-  column({name: 'ReferenceDate', type: 'date', lens: 'base', group: 'base'}),
-  column({name: 'CreatedDate', type: 'date', lens: 'base', group: 'base'}),
-  column({name: 'ResponseElevation', type: 'number', lens: 'base', group: 'base'}),
-  column({name: 'ResponseElevationName', lens: 'base', group: 'base'}),
-  column({name: 'HoldState', type: 'number', lens: 'base', group: 'base'}),
-  column({name: 'EntryKeyValue', lens: 'base', group: 'base'}),
-  column({name: 'Activations', lens: 'base', group: 'base'}),
-  column({name: 'ActivationCount', type: 'number', lens: 'base', group: 'base'}),
-  column({name: 'Tag', type: 'array', lens: 'base', group: 'base'}),
+  column({ name: 'Id', type: 'number', lens: 'base', group: 'base' }),
+  column({ name: 'EntityAnalysisModelInstanceEntryGuid', lens: 'base', group: 'base' }),
+  column({ name: 'ReferenceDate', type: 'date', lens: 'base', group: 'base' }),
+  column({ name: 'CreatedDate', type: 'date', lens: 'base', group: 'base' }),
+  column({ name: 'ResponseElevation', type: 'number', lens: 'base', group: 'base' }),
+  column({ name: 'ResponseElevationName', lens: 'base', group: 'base' }),
+  column({ name: 'HoldState', type: 'number', lens: 'base', group: 'base' }),
+  column({ name: 'EntryKeyValue', lens: 'base', group: 'base' }),
+  column({ name: 'Activations', lens: 'base', group: 'base' }),
+  column({ name: 'ActivationCount', type: 'number', lens: 'base', group: 'base' }),
+  column({ name: 'Tag', type: 'array', lens: 'base', group: 'base' }),
 ]
 
 function drawn(grid: ReturnType<typeof buildColumns>, field: string, row: object): Element {
@@ -56,7 +56,7 @@ function drawn(grid: ReturnType<typeof buildColumns>, field: string, row: object
 describe('buildColumns for a held payment', () => {
   it('shows the range name beside the elevation and a state chip for a hold', () => {
     const grid = buildColumns(base, context, null)
-    const row = {Id: 1, ResponseElevation: 12, ResponseElevationName: 'Review hold', HoldState: 1}
+    const row = { Id: 1, ResponseElevation: 12, ResponseElevationName: 'Review hold', HoldState: 1 }
 
     expect(drawn(grid, 'ResponseElevation', row).textContent).toBe('12 · Review hold')
 
@@ -68,7 +68,7 @@ describe('buildColumns for a held payment', () => {
 
   it('shows the bare elevation and no chip when nothing was held', () => {
     const grid = buildColumns(base, context, null)
-    const row = {Id: 2, ResponseElevation: 3, ResponseElevationName: null, HoldState: null}
+    const row = { Id: 2, ResponseElevation: 3, ResponseElevationName: null, HoldState: null }
 
     expect(drawn(grid, 'ResponseElevation', row).textContent).toBe('3')
     expect(drawn(grid, 'HoldState', row).textContent).toBe('')
@@ -84,7 +84,7 @@ describe('buildColumns for a held payment', () => {
 describe('buildColumns', () => {
   it('offers the map as a second action only when the key can be located', () => {
     const plain = buildColumns(base, context, null)
-    const located = buildColumns(base, {...context, mappable: true}, null)
+    const located = buildColumns(base, { ...context, mappable: true }, null)
 
     expect(plain[0]!.actions!({}).map((action) => action.id)).toEqual(['open'])
     expect(located[0]!.actions!({}).map((action) => action.id)).toEqual(['open', 'map'])
@@ -92,7 +92,7 @@ describe('buildColumns', () => {
   })
 
   it('opens a row from a pinned action and hides the technical columns', () => {
-    const grid = buildColumns([...base, column({name: 'Amount', type: 'number'})], context, null)
+    const grid = buildColumns([...base, column({ name: 'Amount', type: 'number' })], context, null)
 
     expect(grid[0]!.field).toBe('actions')
     expect(grid[0]!.pinned).toBe(true)
@@ -108,7 +108,7 @@ describe('buildColumns', () => {
   })
 
   it('puts when, elevation, payment and activations first, then what stood out, then the lens', () => {
-    const grid = buildColumns([...base, column({name: 'Amount', type: 'number'})], context, null)
+    const grid = buildColumns([...base, column({ name: 'Amount', type: 'number' })], context, null)
 
     expect(grid.map((c) => c.field)).toEqual([
       'actions',
@@ -126,7 +126,7 @@ describe('buildColumns', () => {
     expect(buildColumns(base, context, null).map((c) => c.field)).not.toContain('__novel')
     expect(buildColumns(base, context, []).map((c) => c.field)).not.toContain('__novel')
     expect(
-      buildColumns(base, context, [{field: 'Beneficiary', distinct: 3, recent: []}]).map(
+      buildColumns(base, context, [{ field: 'Beneficiary', distinct: 3, recent: [] }]).map(
         (c) => c.field,
       ),
     ).toContain('__novel')
@@ -135,10 +135,10 @@ describe('buildColumns', () => {
   it('formats dates and numbers and leaves other values as text', () => {
     const grid = buildColumns(
       [
-        column({name: 'When', type: 'date'}),
-        column({name: 'Amount', type: 'number'}),
-        column({name: 'Rate', type: 'number'}),
-        column({name: 'Currency'}),
+        column({ name: 'When', type: 'date' }),
+        column({ name: 'Amount', type: 'number' }),
+        column({ name: 'Rate', type: 'number' }),
+        column({ name: 'Currency' }),
       ],
       context,
       null,
@@ -169,7 +169,7 @@ describe('buildColumns', () => {
           lens: 'models',
           group: 'exhaustive',
         }),
-        column({name: 'Amount'}),
+        column({ name: 'Amount' }),
       ],
       context,
       null,
@@ -186,15 +186,15 @@ describe('buildColumns', () => {
 
   it('draws a rule as fired or forced and nothing when it did not fire', () => {
     const grid = buildColumns(
-      [column({name: 'rule:Velocity', title: 'Velocity', lens: 'rules', group: 'rule'})],
+      [column({ name: 'rule:Velocity', title: 'Velocity', lens: 'rules', group: 'rule' })],
       context,
       null,
     )
 
-    expect(drawn(grid, 'rule:Velocity', {'rule:Velocity': 'fired'}).textContent).toBe(
+    expect(drawn(grid, 'rule:Velocity', { 'rule:Velocity': 'fired' }).textContent).toBe(
       'journal.rule.fired',
     )
-    expect(drawn(grid, 'rule:Velocity', {'rule:Velocity': 'forced'}).className).toContain(
+    expect(drawn(grid, 'rule:Velocity', { 'rule:Velocity': 'forced' }).className).toContain(
       'badge-warning',
     )
     expect(drawn(grid, 'rule:Velocity', {}).textContent).toBe('')
@@ -203,16 +203,16 @@ describe('buildColumns', () => {
   it('draws tags as chips and an unusual value with its direction and size', () => {
     const grid = buildColumns(base, context, null)
 
-    expect(drawn(grid, 'Tag', {Tag: ['mule', 'review']}).querySelectorAll('span')).toHaveLength(2)
-    expect(drawn(grid, 'Tag', {Tag: null}).querySelectorAll('span')).toHaveLength(0)
+    expect(drawn(grid, 'Tag', { Tag: ['mule', 'review'] }).querySelectorAll('span')).toHaveLength(2)
+    expect(drawn(grid, 'Tag', { Tag: null }).querySelectorAll('span')).toHaveLength(0)
 
-    const high = drawn(grid, '__unusual', {__unusual: 'Amount|4.2'})
-    const low = drawn(grid, '__unusual', {__unusual: 'Amount|-3.1'})
+    const high = drawn(grid, '__unusual', { __unusual: 'Amount|4.2' })
+    const low = drawn(grid, '__unusual', { __unusual: 'Amount|-3.1' })
 
     expect(high.textContent).toContain('Amount')
     expect(high.textContent).toContain('journal.unusual.above 4.2')
     expect(low.textContent).toContain('journal.unusual.below 3.1')
-    expect(drawn(grid, '__unusual', {__unusual: ''}).textContent).toBe('')
+    expect(drawn(grid, '__unusual', { __unusual: '' }).textContent).toBe('')
   })
 
   it('labels every facet and none for the plain ones', () => {
@@ -233,18 +233,18 @@ describe('buildColumns', () => {
 })
 
 describe('buildRows', () => {
-  const rows = [{Id: 10}, {Id: 11}, {Id: 12}] as JournalRow[]
+  const rows = [{ Id: 10 }, { Id: 11 }, { Id: 12 }] as JournalRow[]
   const notable: NotableRow[] = [
     {
       id: 11,
       score: 5,
       worst: 'Amount',
-      reasons: [{field: 'Amount', value: 9000, median: 100, z: 5}],
+      reasons: [{ field: 'Amount', value: 9000, median: 100, z: 5 }],
     },
   ]
 
   it('marks the unusual rows with their worst field and the new values with their fields', () => {
-    const built = buildRows(rows, notable, {'12': ['Beneficiary', 'Device']}, context.t)
+    const built = buildRows(rows, notable, { '12': ['Beneficiary', 'Device'] }, context.t)
 
     expect(built.map((row) => row.__row)).toEqual([0, 1, 2])
     expect(built.map((row) => row.__unusual)).toEqual(['', 'Amount|5.0', ''])
@@ -270,12 +270,12 @@ describe('buildRows', () => {
           BoldLineFormatBackColor: '#ffff00',
         },
       },
-      {Id: 2},
+      { Id: 2 },
     ] as JournalRow[]
 
     const built = buildRows(painted, [], null, context.t)
 
-    expect(built[0]?.__paint?.row).toEqual({fore: '#000000', back: '#ffff00', bold: true})
+    expect(built[0]?.__paint?.row).toEqual({ fore: '#000000', back: '#ffff00', bold: true })
     expect(built[0]?.__paint?.reasons).toEqual(['journal.format.bold'])
     expect(built[1]?.__paint).toBeNull()
   })
@@ -284,8 +284,8 @@ describe('buildRows', () => {
 describe('buildColumns formatting', () => {
   it('adds the reason column only when something is painted, and paints lens cells from the row', () => {
     const plain = buildColumns(base, context, null).map((column) => column.field)
-    const withAmount = [...base, column({name: 'Amount', type: 'number'})]
-    const formatted = buildColumns(withAmount, {...context, formatted: true}, null)
+    const withAmount = [...base, column({ name: 'Amount', type: 'number' })]
+    const formatted = buildColumns(withAmount, { ...context, formatted: true }, null)
 
     expect(plain).not.toContain('__why')
     expect(formatted.map((column) => column.field)).toContain('__why')
@@ -294,10 +294,10 @@ describe('buildColumns formatting', () => {
 
     expect(
       cell?.paint?.({
-        __paint: {row: {bold: false}, cells: {Amount: {back: '#fff'}}, reasons: []},
+        __paint: { row: { bold: false }, cells: { Amount: { back: '#fff' } }, reasons: [] },
       }),
-    ).toEqual({back: '#fff'})
-    expect(cell?.paint?.({__paint: null})).toBeNull()
+    ).toEqual({ back: '#fff' })
+    expect(cell?.paint?.({ __paint: null })).toBeNull()
     expect(formatted.find((column) => column.field === '__why')?.paint).toBeUndefined()
   })
 })

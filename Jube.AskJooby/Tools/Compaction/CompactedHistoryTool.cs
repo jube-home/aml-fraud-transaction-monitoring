@@ -13,12 +13,19 @@
 
 using System.ComponentModel;
 using System.Text;
+using Jube.AskJooby.Security;
+using Jube.AskJooby.Security.Interfaces;
+using Jube.AskJooby.Security.Models;
 using Jube.AskJooby.Tools.Compaction.Interfaces;
 
 namespace Jube.AskJooby.Tools.Compaction
 {
-    public sealed class CompactedHistoryTool(ICompactedHistoryClient client)
+    public sealed class CompactedHistoryTool(
+        ICompactedHistoryClient client,
+        IAgentGuardRejectionLedger? guardRejectionLedger = null,
+        IReadOnlyList<AgentGuardRuleSetting>? agentGuardRules = null)
     {
+        private const string ResultGuardPipelineName = "askjooby-compacted-history-withheld";
         private const int MaxCharactersPerEntry = 4000;
 
         [Description(
@@ -43,15 +50,31 @@ namespace Jube.AskJooby.Tools.Compaction
                 return "Say what you are trying to recover.";
             }
 
-            var entries = await client.SearchAsync(query, thisConversationOnly, 3, token).ConfigureAwait(false);
+            var found = await client.SearchAsync(query, thisConversationOnly, 3, token).ConfigureAwait(false);
 
-            if (entries.Count == 0)
+            if (found.Count == 0)
             {
                 return "Nothing compacted matches that. Either it was never said, or it is still in front "
                        + "of you -- re-read what you already have rather than asking again.";
             }
 
+            var screened = await AskJoobyHitScreen.ScreenAsync(found, entry => $"{entry.Title}\n{entry.Before}",
+                ResultGuardPipelineName, "stretch", "stretches", guardRejectionLedger, agentGuardRules, token);
+
+            var withheldNote = AskJoobyHitScreen.WithheldNote(screened.Withheld, "stretch", "stretches");
+            var entries = screened.Clean;
+
+            if (entries.Count == 0)
+            {
+                return withheldNote + " Nothing else compacted matches that.";
+            }
+
             var builder = new StringBuilder();
+
+            if (withheldNote.Length > 0)
+            {
+                builder.AppendLine(withheldNote);
+            }
 
             builder.AppendLine($"Found {entries.Count} compacted stretch"
                                + $"{(entries.Count == 1 ? "" : "es")} of original conversation.");

@@ -66,4 +66,7 @@
     <data name="EncryptionIdInvalid" xml:space="preserve">
     <value>Opsi enkripsi harus None, Deterministic, atau Random.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
 </root>

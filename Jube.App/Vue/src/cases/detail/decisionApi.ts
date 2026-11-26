@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {QueryClient} from '@tanstack/vue-query'
-import {ApiError, useApi} from '../../api/useApi'
-import type {HistoryMarkers, ProcessActivity} from '../../process/instanceApi'
+import type { QueryClient } from '@tanstack/vue-query'
+import { ApiError, useApi } from '../../api/useApi'
+import type { HistoryMarkers, ProcessActivity } from '../../process/instanceApi'
 
 export const administerPermission = 84
 export const pendingState = 1
@@ -24,6 +24,7 @@ export interface DecisionRequest {
   kind: number
   state: number
   requester: string
+  processInstanceId?: number | null
   createdDate: string
   decisionReason: string | null
   expiresDate?: string | null
@@ -38,7 +39,11 @@ export interface DecisionReviewer {
 }
 
 export interface DecisionDetail {
-  request: DecisionRequest & {decidedUser: string | null; decidedDate: string | null; errorCode: string | null}
+  request: DecisionRequest & {
+    decidedUser: string | null
+    decidedDate: string | null
+    errorCode: string | null
+  }
   definitionKey: string | null
   definitionName?: string | null
   versionNumber: number
@@ -81,25 +86,28 @@ export const waitingOnRole = 1
 export const waitingOnPerson = 2
 export const decisionWaitingKey = ['service', 'CaseDecisionRequest', 'waiting'] as const
 
-export const decisionAllKey = (caseId: number) => ['service', 'CaseDecisionRequest', 'all', caseId] as const
-export const decisionDetailKey = (id: number) => ['service', 'CaseDecisionRequest', 'detail', id] as const
+export const decisionAllKey = (caseId: number) =>
+  ['service', 'CaseDecisionRequest', 'all', caseId] as const
+export const decisionDetailKey = (id: number) =>
+  ['service', 'CaseDecisionRequest', 'detail', id] as const
 
 export function progressMarkers(activities: ProcessActivity[]): HistoryMarkers {
   const completed = new Set<string>()
   const active = new Set<string>()
 
   for (const activity of activities) {
-    if (activity.canceled) continue
+    if (activity.cancelled) continue
     if (activity.endTime === null) active.add(activity.activityId)
     else completed.add(activity.activityId)
   }
 
   for (const id of active) completed.delete(id)
 
-  return {completed: [...completed], active: [...active], incident: []}
+  return { completed: [...completed], active: [...active], incident: [] }
 }
 
-export const decisionKey = (caseId: number) => ['service', 'CaseDecisionRequest', 'pending', caseId] as const
+export const decisionKey = (caseId: number) =>
+  ['service', 'CaseDecisionRequest', 'pending', caseId] as const
 
 function record(value: unknown): Record<string, unknown> | null {
   return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : null
@@ -110,7 +118,11 @@ export function decisionPending(result: unknown): boolean {
 }
 
 export function gateUnavailable(error: unknown): boolean {
-  return error instanceof ApiError && error.status === 503 && record(error.body)?.code === 'DecisionGateUnavailable'
+  return (
+    error instanceof ApiError &&
+    error.status === 503 &&
+    record(error.body)?.code === 'DecisionGateUnavailable'
+  )
 }
 
 interface Notices {
@@ -118,11 +130,14 @@ interface Notices {
   error: (text: string) => number
 }
 
-export function sentNotice(result: unknown, t: (key: string, named?: Record<string, unknown>) => string): string {
+export function sentNotice(
+  result: unknown,
+  t: (key: string, named?: Record<string, unknown>) => string,
+): string {
   const kind = record(result)?.kind
 
   return typeof kind === 'number' && kind >= 1 && kind <= 8
-    ? t('caseDetail.decision.sentFor', {kind: t(`caseDetail.decision.kinds.${kind}`)})
+    ? t('caseDetail.decision.sentFor', { kind: t(`caseDetail.decision.kinds.${kind}`) })
     : t('caseDetail.decision.sent')
 }
 
@@ -136,17 +151,25 @@ export function noteDecision(
   if (!decisionPending(result)) return false
 
   notices.info(sentNotice(result, t))
-  void client.invalidateQueries({queryKey: decisionKey(caseId)})
-  void client.invalidateQueries({queryKey: decisionAllKey(caseId)})
+  void client.invalidateQueries({ queryKey: decisionKey(caseId) })
+  void client.invalidateQueries({ queryKey: decisionAllKey(caseId) })
 
   return true
 }
 
 export function stepGateUnavailable(error: unknown): boolean {
-  return error instanceof ApiError && error.status === 503 && record(error.body)?.code === 'ProcessStepGateUnavailable'
+  return (
+    error instanceof ApiError &&
+    error.status === 503 &&
+    record(error.body)?.code === 'ProcessStepGateUnavailable'
+  )
 }
 
-export function noteGateRefusal(error: unknown, notices: Notices, t: (key: string) => string): boolean {
+export function noteGateRefusal(
+  error: unknown,
+  notices: Notices,
+  t: (key: string) => string,
+): boolean {
   if (stepGateUnavailable(error)) {
     notices.error(t('caseDetail.checklist.gate.stepsUnavailable'))
 
@@ -173,26 +196,45 @@ export function blockedProcesses(error: unknown): { processes: string[]; action:
   }
 }
 
-export function noteBlocked(error: unknown, notices: Notices, t: (key: string, named?: Record<string, unknown>) => string): boolean {
+export function noteBlocked(
+  error: unknown,
+  notices: Notices,
+  t: (key: string, named?: Record<string, unknown>) => string,
+): boolean {
   const blocked = blockedProcesses(error)
 
   if (blocked === null) return false
 
   notices.error(
-    t(blocked.action === 'leave' ? 'caseDetail.policy.blockedLeave' : 'caseDetail.policy.blockedClose', {
-      processes: blocked.processes.join(', '),
-    }),
+    t(
+      blocked.action === 'leave'
+        ? 'caseDetail.policy.blockedLeave'
+        : 'caseDetail.policy.blockedClose',
+      {
+        processes: blocked.processes.join(', '),
+      },
+    ),
   )
 
   return true
 }
 
 export const decisionApi = {
-  all: (caseId: number) => useApi<DecisionRequest[]>('/api/CaseDecisionRequest', {query: {caseId}}),
+  all: (caseId: number) =>
+    useApi<DecisionRequest[]>('/api/CaseDecisionRequest/Search', {
+      method: 'POST',
+      body: { caseId },
+    }),
   detail: (id: number) => useApi<DecisionDetail>(`/api/CaseDecisionRequest/${id}/Detail`),
   waiting: () => useApi<DecisionWaiting[]>('/api/CaseDecisionRequest/Waiting'),
   pending: (caseId: number) =>
-    useApi<DecisionRequest[]>('/api/CaseDecisionRequest', {query: {caseId, state: pendingState}}),
+    useApi<DecisionRequest[]>('/api/CaseDecisionRequest/Search', {
+      method: 'POST',
+      body: { caseId, stateId: pendingState },
+    }),
   withdraw: (id: number, reason: string | null) =>
-    useApi<DecisionRequest>(`/api/CaseDecisionRequest/${id}/Withdraw`, {method: 'POST', body: {reason}}),
+    useApi<DecisionRequest>(`/api/CaseDecisionRequest/${id}/Withdraw`, {
+      method: 'POST',
+      body: { reason },
+    }),
 }

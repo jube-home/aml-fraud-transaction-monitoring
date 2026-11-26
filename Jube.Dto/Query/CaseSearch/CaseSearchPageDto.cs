@@ -48,5 +48,15 @@ namespace Jube.Dto.Query.CaseSearch
         [Description("The cases of the page, in order.")]
         [Key(5)]
         public List<CaseSearchRowDto> Rows { get; set; } = [];
+
+        [Description("The extra columns the Case Workflow Filter or saved search stores, in the order it stores " +
+                     "them. A column that repeats what every list already shows (the case key and its value, the " +
+                     "case id, the status, the lock and who holds it) is left out. Empty when it stores none.")]
+        [Key(6)]
+        public List<CaseSearchColumnDto> Columns { get; set; } = [];
+
+        [Description("True when the Case Workflow Filter or saved search stores a sort, whichever order was applied.")]
+        [Key(7)]
+        public bool FilterSorted { get; set; }
     }
 }

@@ -105,4 +105,7 @@
     <data name="MaxDwellMinutesOutOfRange" xml:space="preserve">
     <value>Maksymalny czas w statusie musi mieścić się w przedziale od 1 do 525600 minut albo pozostać pusty, gdy celu nie ma.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Opis może mieć co najwyżej {0} znaków.</value>
+  </data>
 </root>

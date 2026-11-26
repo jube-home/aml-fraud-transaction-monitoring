@@ -66,4 +66,7 @@
     <data name="EncryptionIdInvalid" xml:space="preserve">
     <value>დაშიფვრის პარამეტრი უნდა იყოს None, Deterministic ან Random.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

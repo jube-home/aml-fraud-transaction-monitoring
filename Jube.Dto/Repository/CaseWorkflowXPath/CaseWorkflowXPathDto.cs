@@ -48,6 +48,11 @@ namespace Jube.Dto.Repository.CaseWorkflowXPath
         [Key(1)]
         public string? Name { get; set; }
 
+        [Description("Optional free-text description of what this Case Workflow X Path is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(27)]
+        public string? Description { get; set; }
+
         [Description("When true, the extraction participates in Case Key Journal presentation.")]
         [FormField(Group = "Identity", Order = 20, Widget = "switch")]
         [ListColumn(Order = 20, Title = "Active")]

@@ -63,6 +63,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
         public bool EnableOverride { get; set; }
         public bool EnableForce { get; set; }
         public bool Shadow { get; set; }
+        public bool EnableProcess { get; set; }
+        public string ProcessDefinitionKey { get; set; }
         public string OverrideKey { get; set; }
         public bool SendToActivationWatcher { get; set; }
         public string ResponseElevationForeColor { get; set; }

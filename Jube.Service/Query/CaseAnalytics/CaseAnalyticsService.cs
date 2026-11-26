@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -13,6 +13,7 @@
 
 using System.ComponentModel;
 using Jube.CaseRisk.Analytics;
+using Jube.CaseRisk.Analytics.Models;
 using Jube.Data.Context;
 using Jube.Data.Query.GetCaseAnalyticsFactsQuery;
 using Jube.Data.Query.GetCaseChecklistSlaFactsQuery;
@@ -67,7 +68,8 @@ namespace Jube.Service.Query.CaseAnalytics
             this.search = search;
 
             reportConnectionString = dynamicEnvironment.AppSettings("ReportConnectionString")
-                                     ?? dbContext.Connection.ConnectionString;
+                                     ?? dbContext.ConnectionString
+                                     ?? throw new InvalidOperationException("No report or primary connection string is available.");
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
@@ -171,9 +173,8 @@ namespace Jube.Service.Query.CaseAnalytics
                 var statusGuids = stays.Select(s => s.CaseWorkflowStatusGuid)
                     .Concat(facts.Select(f => f.CaseWorkflowStatusGuid)).Distinct().ToList();
 
-                var statuses = (await dbContext.CaseWorkflowStatus.Where(w => statusGuids.Contains(w.Guid))
-                        .Select(s => new { s.Guid, s.Name, s.MaxDwellMinutes, s.Deleted }).ToListAsync(token)
-                        .ConfigureAwait(false))
+                var statuses = (await new CaseWorkflowStatusRepository(dbContext, tenantRegistryId)
+                        .GetByGuidsIncludingDeletedAsync(statusGuids, token).ConfigureAwait(false))
                     .GroupBy(s => s.Guid)
                     .Select(g => g.OrderBy(s => s.Deleted == 1 ? 1 : 0).First())
                     .ToList();
@@ -185,8 +186,8 @@ namespace Jube.Service.Query.CaseAnalytics
                 var sla = SlaCalculator.Compute(cohort.Concat(facts.Where(f => !f.Closed && f.CreatedDate < from))
                     .ToList(), now);
 
-                var dailyGoal = await dbContext.CaseWorkflow.Where(w => w.Guid == request.CaseWorkflowGuid && (w.Deleted == null || w.Deleted == 0))
-                    .Select(w => w.DailyGoal).FirstOrDefaultAsync(token).ConfigureAwait(false);
+                var dailyGoal = (await new CaseWorkflowRepository(dbContext, tenantRegistryId)
+                    .GetByGuidAsync(request.CaseWorkflowGuid, token).ConfigureAwait(false))?.DailyGoal;
 
                 var dto = new CaseAnalyticsDto
                 {
@@ -273,12 +274,12 @@ namespace Jube.Service.Query.CaseAnalytics
             };
         }
 
-        private static ChecklistItemFact ToChecklistFact(GetCaseChecklistSlaFactsQueryDto.Row r) => new(r.ItemGuid,
+        private static ChecklistItemFact ToChecklistFact(GetCaseChecklistSlaFactsQueryRowDto r) => new(r.ItemGuid,
             r.ChecklistGuid, r.ChecklistName, r.ItemName, r.StateId == (int)CaseChecklistItemState.Done,
             r.StateId == (int)CaseChecklistItemState.Hidden, r.FirstShownDate, r.DueDate, r.CompletedDate,
             r.SlaBreachedDate);
 
-        private static CaseFact ToFact(GetCaseAnalyticsFactsQueryDto.Row r) => new(r.CaseId,
+        private static CaseFact ToFact(GetCaseAnalyticsFactsQueryRowDto r) => new(r.CaseId,
             r.CaseWorkflowStatusGuid, r.CreatedDate, r.ClosedDate, r.Closed, r.OutcomeId, r.RuleGuid, r.RuleName,
             r.FirstViewedDate, r.FirstOwnedDate, r.Reopens, r.Handoffs, r.LaneId, r.Priority, r.Likelihood,
             r.ImpactId, r.FirstViewTargetMinutes, r.OwnershipTargetMinutes, r.ResolutionTargetMinutes,

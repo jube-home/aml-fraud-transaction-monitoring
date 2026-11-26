@@ -10,16 +10,18 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+using Jube.BackgroundJobs.Interfaces;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Svirfd;
+using Jube.BackgroundJobs;
 using log4net;
 using Microsoft.Extensions.Hosting;
 
 namespace Jube.App.Code
 {
-    public sealed class SvirfdStartup(SvirfdHost host, SvirfdSettings settings, ILog log) : IHostedService
+    public sealed class SvirfdStartup(SvirfdHost host, SvirfdSettings settings, ILog log, IBackgroundJobRegistry backgroundJobs) : IHostedService
     {
         private Task started = Task.CompletedTask;
 
@@ -30,7 +32,7 @@ namespace Jube.App.Code
                 return;
             }
 
-            started = host.StartAsync(CancellationToken.None);
+            started = ObservedStartAsync();
 
             if (!settings.WaitForReady)
             {
@@ -56,8 +58,37 @@ namespace Jube.App.Code
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"Svirfd: disposing the client failed with {ex.Message}.");
+                    log.Warn("Svirfd: disposing the client failed.", ex);
                 }
+            }
+        }
+
+        private async Task ObservedStartAsync()
+        {
+            var job = backgroundJobs.Register("SvirfdStartup:Start", oneShot: true);
+            job.Started();
+
+            using var run = job.Start();
+            Exception ended = null;
+
+            try
+            {
+                await host.StartAsync(CancellationToken.None).ConfigureAwait(false);
+
+                run.Items(1);
+            }
+            catch (Exception ex)
+            {
+                ended = ex;
+                run.Failed(ex);
+
+                log.Error("Svirfd: loading the index failed, so lookups will not answer.", ex);
+
+                throw;
+            }
+            finally
+            {
+                job.Ended(ended, true);
             }
         }
     }

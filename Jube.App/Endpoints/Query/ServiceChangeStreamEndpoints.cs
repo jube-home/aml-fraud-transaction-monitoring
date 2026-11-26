@@ -124,9 +124,11 @@ namespace Jube.App.Endpoints.Query
                         ? configuredHeartbeatSeconds
                         : 15;
 
+                Task<bool> readTask = null;
+
                 while (!cancellationTokenSource.IsCancellationRequested)
                 {
-                    var readTask = channel.Reader.WaitToReadAsync(cancellationTokenSource.Token).AsTask();
+                    readTask ??= channel.Reader.WaitToReadAsync(cancellationTokenSource.Token).AsTask();
 
                     var heartbeatTask = Task.Delay(TimeSpan.FromSeconds(heartbeatIntervalSeconds),
                         cancellationTokenSource.Token);
@@ -145,6 +147,8 @@ namespace Jube.App.Endpoints.Query
                     {
                         break;
                     }
+
+                    readTask = null;
 
                     while (channel.Reader.TryRead(out var payload))
                     {

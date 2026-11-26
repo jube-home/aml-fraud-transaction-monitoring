@@ -117,7 +117,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 await ResolveAsync(caseId, token).ConfigureAwait(false);
 
                 var pinned = await new CaseKeyJournalPinRepository(dbContext, userName)
-                    .GetPinnedAsync(caseId, token).ConfigureAwait(false);
+                    .ListEntityAnalysisModelInstanceEntryGuidByCaseIdPinnedOnlyAsync(caseId, token).ConfigureAwait(false);
 
                 op.Rows(pinned.Count);
 
@@ -180,15 +180,13 @@ namespace Jube.Service.Query.CaseKeyJournal
                 if (request.Pinned)
                 {
                     var requested = distinct;
-                    var known = await dbContext.Archive
-                        .Where(a => a.EntityAnalysisModelId == modelId
-                                    && requested.Contains(a.EntityAnalysisModelInstanceEntryGuid))
-                        .Select(a => a.EntityAnalysisModelInstanceEntryGuid).ToListAsync(token)
+                    var known = await new ArchiveRepository(dbContext)
+                        .ListEntityAnalysisModelInstanceEntryGuidByEntityAnalysisModelIdAsync(modelId, requested, token)
                         .ConfigureAwait(false);
 
                     distinct = distinct.Where(known.Contains).ToList();
 
-                    var current = await repository.GetPinnedAsync(request.CaseId, token).ConfigureAwait(false);
+                    var current = await repository.ListEntityAnalysisModelInstanceEntryGuidByCaseIdPinnedOnlyAsync(request.CaseId, token).ConfigureAwait(false);
 
                     if (current.Union(distinct).Count() > MaximumPins)
                     {
@@ -199,7 +197,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
                 await repository.SetAsync(request.CaseId, distinct, request.Pinned, token).ConfigureAwait(false);
 
-                var pinned = await repository.GetPinnedAsync(request.CaseId, token).ConfigureAwait(false);
+                var pinned = await repository.ListEntityAnalysisModelInstanceEntryGuidByCaseIdPinnedOnlyAsync(request.CaseId, token).ConfigureAwait(false);
 
                 op.Rows(distinct.Count);
 
@@ -225,7 +223,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
         private async Task<(Data.Poco.Case Case, int ModelId)> ResolveAsync(int caseId, CancellationToken token)
         {
-            var existing = await dbContext.Case.FirstOrDefaultAsync(c => c.Id == caseId, token)
+            var existing = await new CaseRepository(dbContext, tenantRegistryId).GetByIdAsync(caseId, token)
                 .ConfigureAwait(false) ?? throw new NotFoundException(strings[CaseKeyJournalResources.CaseNotFound]);
 
             try
@@ -237,8 +235,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                 throw new NotFoundException(strings[CaseKeyJournalResources.CaseNotFound]);
             }
 
-            var modelId = await dbContext.CaseWorkflow.Where(w => w.Guid == existing.CaseWorkflowGuid && (w.Deleted == null || w.Deleted == 0))
-                .Select(w => w.EntityAnalysisModelId).FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var modelId = (await new CaseWorkflowRepository(dbContext, tenantRegistryId)
+                .GetByGuidAsync(existing.CaseWorkflowGuid, token).ConfigureAwait(false))?.EntityAnalysisModelId;
 
             return (existing, modelId ?? throw new NotFoundException(strings[CaseKeyJournalResources.CaseNotFound]));
         }

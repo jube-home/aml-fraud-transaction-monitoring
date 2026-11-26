@@ -17,9 +17,11 @@ using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseKeyJournal;
-using Jube.Service.Exceptions.Query.CaseKeyJournal;
 using Jube.Resources;
+using Jube.Service.Exceptions;
+using Jube.Service.Exceptions.Query.CaseKeyJournal;
 using Jube.Service.Query.ArchiveKeyFields;
+using Jube.Service.Query.CaseKeyJournal.Models;
 using Jube.Service.Reactivity.Interfaces;
 using LinqToDB;
 using LinqToDB.Async;
@@ -55,7 +57,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             try
             {
-                if (await repository.CancelRequestedAsync(job.Id, token).ConfigureAwait(false))
+                if (await repository.IsCancelRequestedAsync(job.Id, token).ConfigureAwait(false))
                 {
                     await repository.FinishAsync(job.Id, CaseKeyJournalTagJobState.Cancelled, null, token)
                         .ConfigureAwait(false);
@@ -67,7 +69,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                     localizers, serviceChangeBus, dynamicEnvironment, token).ConfigureAwait(false);
 
                 var state = job.KindId == (byte)CaseKeyJournalTagJobKind.Undo
-                    ? await UndoAsync(repository, service, job, token).ConfigureAwait(false)
+                    ? await UndoAsync(dbContext, repository, service, job, token).ConfigureAwait(false)
                     : await TagAsync(dbContext, repository, service, job, token).ConfigureAwait(false);
 
                 await repository.FinishAsync(job.Id, state, null, token).ConfigureAwait(false);
@@ -78,10 +80,10 @@ namespace Jube.Service.Query.CaseKeyJournal
             }
             catch (Exception ex)
             {
-                log.Error($"CaseKeyJournalTagJobRunner: job {job.Guid} failed as {ex}.");
+                log.Error($"CaseKeyJournalTagJobRunner: job {job.Guid} failed.", ex);
 
-                await repository.FinishAsync(job.Id, CaseKeyJournalTagJobState.Failed, Describe(ex), token)
-                    .ConfigureAwait(false);
+                await repository.FinishAsync(job.Id, CaseKeyJournalTagJobState.Failed, Describe(ex),
+                    CancellationToken.None).ConfigureAwait(false);
             }
 
             return true;
@@ -89,9 +91,12 @@ namespace Jube.Service.Query.CaseKeyJournal
 
         private static string Describe(Exception ex)
         {
-            var message = ex is DtoValidationException { Result.Errors.Count: > 0 } validation
-                ? validation.Result.Errors[0].ErrorMessage
-                : ex.Message;
+            var message = ex switch
+            {
+                DtoValidationException { Result.Errors.Count: > 0 } validation => validation.Result.Errors[0].ErrorMessage,
+                ServiceException service => service.Code,
+                _ => "Unexpected"
+            };
 
             return message.Length > MaximumErrorLength ? message[..MaximumErrorLength] : message;
         }
@@ -100,9 +105,8 @@ namespace Jube.Service.Query.CaseKeyJournal
             CaseKeyJournalTagJobRepository repository, CaseKeyJournalTagService service, CaseKeyJournalTagJob job,
             CancellationToken token)
         {
-            var modelId = await dbContext.CaseWorkflow
-                .Where(w => w.Guid == job.CaseWorkflowGuid && (w.Deleted == null || w.Deleted == 0))
-                .Select(w => w.EntityAnalysisModelId).FirstOrDefaultAsync(token).ConfigureAwait(false)
+            var modelId = (await new CaseWorkflowRepository(dbContext, 0).GetByGuidAllTenantsAsync(job.CaseWorkflowGuid, token)
+                              .ConfigureAwait(false))?.EntityAnalysisModelId
                           ?? throw new NotFoundException("The workflow was not found.");
 
             IReadOnlyDictionary<string, ArchiveFilterField> fields = string.IsNullOrWhiteSpace(job.FilterJson)
@@ -143,7 +147,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             foreach (var batch in guids.Chunk(BatchSize))
             {
-                if (await repository.CancelRequestedAsync(job.Id, token).ConfigureAwait(false))
+                if (await repository.IsCancelRequestedAsync(job.Id, token).ConfigureAwait(false))
                 {
                     return CaseKeyJournalTagJobState.Cancelled;
                 }
@@ -156,7 +160,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 var now = result.Current.ToDictionary(set => set.Transaction, set => set.Tag);
                 var before = result.Previous.Where(set => !now[set.Transaction].SequenceEqual(set.Tag)).ToList();
 
-                await repository.AddRowsAsync(job.Id,
+                await new CaseKeyJournalTagJobRowRepository(dbContext).BulkInsertAsync(job.Id,
                     before.Select(set => (set.Transaction, JsonConvert.SerializeObject(set.Tag))).ToList(), token)
                     .ConfigureAwait(false);
 
@@ -172,10 +176,11 @@ namespace Jube.Service.Query.CaseKeyJournal
             return CaseKeyJournalTagJobState.Done;
         }
 
-        private async Task<CaseKeyJournalTagJobState> UndoAsync(CaseKeyJournalTagJobRepository repository, CaseKeyJournalTagService service, CaseKeyJournalTagJob job,
+        private async Task<CaseKeyJournalTagJobState> UndoAsync(DbContext dbContext,
+            CaseKeyJournalTagJobRepository repository, CaseKeyJournalTagService service, CaseKeyJournalTagJob job,
             CancellationToken token)
         {
-            var original = await repository.GetAsync(job.UndoOfGuid!.Value, token).ConfigureAwait(false)
+            var original = await repository.GetByGuidAsync(job.UndoOfGuid!.Value, token).ConfigureAwait(false)
                            ?? throw new NotFoundException("The tagging to undo was not found.");
 
             await repository.SetTotalAsync(job.Id, original.Changed, token).ConfigureAwait(false);
@@ -188,12 +193,14 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             while (true)
             {
-                if (await repository.CancelRequestedAsync(job.Id, token).ConfigureAwait(false))
+                if (await repository.IsCancelRequestedAsync(job.Id, token).ConfigureAwait(false))
                 {
                     return CaseKeyJournalTagJobState.Cancelled;
                 }
 
-                var rows = await repository.RowsAsync(original.Id, after, BatchSize, token).ConfigureAwait(false);
+                var rows = await new CaseKeyJournalTagJobRowRepository(dbContext)
+                    .GetByCaseKeyJournalTagJobIdAfterIdOrderByIdAsync(original.Id, after, BatchSize, token)
+                    .ConfigureAwait(false);
 
                 if (rows.Count == 0)
                 {

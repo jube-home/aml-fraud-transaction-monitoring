@@ -19,6 +19,7 @@ using Jube.Test.AskJooby.Planning;
 using Jube.Test.AskJooby.Scenario;
 using Microsoft.Extensions.AI;
 using Newtonsoft.Json.Linq;
+using Jube.Test.AskJooby.Golden.Models;
 
 namespace Jube.Test.AskJooby.Golden
 {

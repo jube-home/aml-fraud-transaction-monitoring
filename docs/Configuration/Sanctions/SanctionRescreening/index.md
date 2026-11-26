@@ -60,7 +60,7 @@ The following should be kept in mind when relying upon rescreening:
 * Only entries inserted or revived are rescreened. An entry whose list data changed under the same hash is not, and removals are not reported.
 * The pass reads the archive for each check, which on a very large archive with a long window is heavy, the window and the cap on names being the controls.
 
-{% comment %}TODO(verify): owner to decide whether a page listing the hits is to be built, with a link to the transactions of the name and an action to request an exemption, as at present the hits can be read from the database only.{% endcomment %}
+There is no page that lists the hits, no link from a hit to the transactions of the name and no action on a hit to request an exemption: the hits are read from the database only.
 
 ## Permissions and security
 

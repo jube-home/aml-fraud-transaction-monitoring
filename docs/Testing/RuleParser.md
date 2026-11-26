@@ -395,3 +395,14 @@ rule text.
 | `EveryFunctionHasAReceiverAReturnTypeAndADescription`                             | Fact   | Every function has a receiver, a return type and a description.                                |
 | `AFunctionCarriesTheDescriptionOfEachOverloadAndParameter`                        | Fact   | A function carries the description of each overload and parameter.                             |
 | `EvalIsNeverOffered`                                                              | Fact   | Eval is never offered.                                                                         |
+
+### HttpAdaptationSuppressedValueRuleTests
+
+`Jube.Test.RuleParser.HttpAdaptationSuppressedValueRuleTests` — 4 tests. Category: Unit. Collection: EvalExpressionRegistry.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheNameAloneReadAsANumberWithOrNaNComparesAndIsFalseWhenSuppressed` | Theory | The name alone read as a number with or na n compares and is false when suppressed. |
+| `TheNameAloneReadAsANumberWithOrZeroComparesAndIsFalseWhenSuppressed` | Theory | The name alone read as a number with or zero compares and is false when suppressed. |
+| `TheFormWithValueBeforeOrNaNDoesNotCompileWhichIsWhyTheDocumentationNoLongerShowsIt` | Fact | The form with value before or na n does not compile which is why the documentation no longer shows it. |
+| `TheValueTokenAloneStillCompilesAndThrowsForASuppressedAdaptation` | Fact | The value token alone still compiles and throws for a suppressed adaptation. |

@@ -182,5 +182,7 @@ namespace Jube.Data.Poco
             get;
             set;
         }
+        [Column] [Nullable] [Key(73)] public string Description { get; set; }
+        [Column] [Nullable] [Key(74)] public byte? EntryPayloadLocationTypeId { get; set; }
     }
 }

@@ -12,23 +12,11 @@
  */
 
 
+using Jube.Dto.Query.CaseKeyJournal;
 using MessagePack;
 
 namespace Jube.CaseRisk.Journal
 {
-    [MessagePackObject]
-    public sealed record FieldDrift(
-        [property: Key(0)] string Field,
-        [property: Key(1)] double Statistic,
-        [property: Key(2)] double Critical,
-        [property: Key(3)] bool Drifted,
-        [property: Key(4)] double PriorMedian,
-        [property: Key(5)] double RecentMedian,
-        [property: Key(6)] double? Shift);
-
-    [MessagePackObject]
-    public sealed record DriftReport([property: Key(0)] DateTime? SplitAt, [property: Key(1)] int Prior, [property: Key(2)] int Recent, [property: Key(3)] IReadOnlyList<FieldDrift> Fields);
-
     public static class DriftCalculator
     {
         public const int MinimumEvents = 40;

@@ -13,6 +13,7 @@
 
 using System.Globalization;
 using System.Reflection;
+using Jube.Charting.Maps.Models;
 
 namespace Jube.Charting.Maps
 {

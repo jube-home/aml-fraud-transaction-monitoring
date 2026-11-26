@@ -12,17 +12,22 @@
  */
 
 using Jube.Data.Context;
-using LinqToDB.Data;
+using Jube.Data.Query.ExecuteSeedQuery;
+using Jube.Data.Seeding;
 
 namespace Jube.Service.Process.Library
 {
     public sealed class ProcessDemonstrationSeeder(DbContext dbContext)
     {
+        private const string CasesSeedName = "ProcessDemonstrationSeeder.Cases";
+        private const string OffersSeedName = "ProcessDemonstrationSeeder.Offers";
+        private const string StartFormSeedName = "ProcessDemonstrationSeeder.StartForm";
+
         private const string Seed = """
                         DO $seed$
                         DECLARE
                             v_model integer;
-                            v_model_guid uuid := '90c425fd-101a-420b-91d1-cb7a24a969cc';
+                            v_model_guid uuid;
                             v_workflow uuid;
                             v_workflow_id integer;
                             v_open uuid;
@@ -31,30 +36,32 @@ namespace Jube.Service.Process.Library
                             v_rule_guid uuid;
                             v_now timestamp := date_trunc('minute', now() at time zone 'utc');
                         BEGIN
-                            SELECT m."Id" INTO v_model FROM "EntityAnalysisModel" m WHERE m."Guid" = v_model_guid AND coalesce(m."Deleted", 0) = 0;
-
-                            IF v_model IS NULL THEN
+                            IF pg_temp.seed_skip({seedKey}) THEN
                                 RETURN;
                             END IF;
+
+                            v_model := pg_temp.seed_model_id();
+                            v_model_guid := pg_temp.seed_model_guid();
 
                             IF EXISTS (SELECT 1 FROM "Case" WHERE "CaseKeyValue" LIKE 'PRC-%' LIMIT 1) THEN
                                 RETURN;
                             END IF;
 
-                            SELECT w."Id", w."Guid" INTO v_workflow_id, v_workflow FROM "CaseWorkflow" w
-                            WHERE w."EntityAnalysisModelId" = v_model AND w."Name" = 'Detailed Account Financial Transactions Cases' AND coalesce(w."Deleted", 0) = 0 ORDER BY w."Id" LIMIT 1;
+                            v_workflow_id := pg_temp.seed_workflow_id();
+                            v_workflow := pg_temp.seed_workflow_guid();
+                            v_open := pg_temp.seed_status_guid('Restricted');
+                            v_closed := pg_temp.seed_status_guid('Reported');
 
-                            SELECT s."Guid" INTO v_open FROM "CaseWorkflowStatus" s WHERE s."CaseWorkflowId" = v_workflow_id AND s."Name" = 'Restricted' AND coalesce(s."Deleted", 0) = 0 LIMIT 1;
-                            SELECT s."Guid" INTO v_closed FROM "CaseWorkflowStatus" s WHERE s."CaseWorkflowId" = v_workflow_id AND s."Name" = 'Reported' AND coalesce(s."Deleted", 0) = 0 LIMIT 1;
                             SELECT r."Id", r."Guid" INTO v_rule_id, v_rule_guid FROM "EntityAnalysisModelActivationRule" r
                             WHERE r."EntityAnalysisModelId" = v_model AND r."Name" = 'StructuringBroad' AND coalesce(r."Deleted", 0) = 0 ORDER BY r."Id" LIMIT 1;
 
                             IF v_workflow IS NULL OR v_open IS NULL OR v_closed IS NULL OR v_rule_id IS NULL THEN
+                                PERFORM pg_temp.seed_not_applied({seedKey}, 'The example workflow, its Restricted or Reported status, or the StructuringBroad rule could not be resolved.');
                                 RETURN;
                             END IF;
 
                             CREATE TEMP TABLE prc ON COMMIT DROP AS
-                            SELECT k.kv, k.is_closed, gen_random_uuid() AS guid, v_now - interval '3 hours' AS created, v_now - interval '10 minutes' AS closed_at, 4800 + k.n * 250 AS amount, k.n
+                            SELECT k.kv, k.is_closed, md5('jube-seed:Archive:' || k.kv)::uuid AS guid, v_now - interval '3 hours' AS created, v_now - interval '10 minutes' AS closed_at, 4800 + k.n * 250 AS amount, k.n
                             FROM (VALUES ('PRC-CLOSE-1', false, 1), ('PRC-CLOSE-2', false, 2), ('PRC-CLOSE-3', false, 3), ('PRC-CLOSE-4', false, 4),
                                          ('PRC-REOPEN-1', true, 5), ('PRC-REOPEN-2', true, 6)) AS k(kv, is_closed, n);
 
@@ -66,7 +73,7 @@ namespace Jube.Service.Process.Library
                                 'tag', '[]'::jsonb, 'activation', jsonb_build_object('StructuringBroad', jsonb_build_object('visible', true, 'forced', false)), 'shadowActivation', '{}'::jsonb, 'abstraction', '{}'::jsonb, 'ttlCounter', '{}'::jsonb,
                                 'responseElevation', jsonb_build_object('value', 2, 'name', 'Level 2', 'createdDate', to_char(p.created, 'YYYY-MM-DD"T"HH24:MI:SS"Z"')),
                                 'prevailingEntityAnalysisModelActivationRuleName', 'StructuringBroad', 'entityAnalysisModelActivationRuleCount', 1, 'entityAnalysisModelGuid', v_model_guid::text,
-                                'entityAnalysisModelName', 'Detailed Account Financial Transactions', 'entityAnalysisModelInstanceEntryGuid', p.guid::text,
+                                'entityAnalysisModelName', pg_temp.seed_model_name(), 'entityAnalysisModelInstanceEntryGuid', p.guid::text,
                                 'createdDate', to_char(p.created, 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), 'referenceDate', to_char(p.created, 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), 'createCase', true);
 
                             INSERT INTO "Archive" ("Json", "EntityAnalysisModelInstanceEntryGuid", "EntryKeyValue", "ResponseElevation", "EntityAnalysisModelActivationRuleId", "EntityAnalysisModelId", "ActivationRuleCount", "CreatedDate", "ReferenceDate", "Version")
@@ -99,35 +106,33 @@ namespace Jube.Service.Process.Library
         private const string Offers = """
                         DO $offers$
                         DECLARE
-                            v_model integer;
                             v_tenant integer;
-                            v_workflow_id integer;
                             v_workflow uuid;
                             v_restricted uuid;
                             v_first uuid;
                         BEGIN
-                            SELECT m."Id", m."TenantRegistryId" INTO v_model, v_tenant FROM "EntityAnalysisModel" m WHERE m."Guid" = '90c425fd-101a-420b-91d1-cb7a24a969cc' AND coalesce(m."Deleted", 0) = 0;
-
-                            IF v_model IS NULL OR v_tenant IS NULL THEN
+                            IF pg_temp.seed_skip({seedKey}) THEN
                                 RETURN;
                             END IF;
+
+                            v_tenant := pg_temp.seed_tenant();
 
                             IF EXISTS (SELECT 1 FROM "ProcessOffer" WHERE "TenantRegistryId" = v_tenant AND "Deleted" = 0) THEN
                                 RETURN;
                             END IF;
 
-                            SELECT w."Id", w."Guid" INTO v_workflow_id, v_workflow FROM "CaseWorkflow" w
-                            WHERE w."EntityAnalysisModelId" = v_model AND w."Name" = 'Detailed Account Financial Transactions Cases' AND coalesce(w."Deleted", 0) = 0 ORDER BY w."Id" LIMIT 1;
+                            v_workflow := pg_temp.seed_workflow_guid();
 
                             IF v_workflow IS NULL THEN
+                                PERFORM pg_temp.seed_not_applied({seedKey}, 'The example workflow could not be resolved.');
                                 RETURN;
                             END IF;
 
-                            SELECT s."Guid" INTO v_restricted FROM "CaseWorkflowStatus" s WHERE s."CaseWorkflowId" = v_workflow_id AND s."Name" = 'Restricted' AND coalesce(s."Deleted", 0) = 0 LIMIT 1;
-                            SELECT s."Guid" INTO v_first FROM "CaseWorkflowStatus" s WHERE s."CaseWorkflowId" = v_workflow_id AND s."Name" = 'First Line Review' AND coalesce(s."Deleted", 0) = 0 LIMIT 1;
+                            v_restricted := pg_temp.seed_status_guid('Restricted');
+                            v_first := pg_temp.seed_status_guid('First Line Review');
 
                             INSERT INTO "ProcessOffer" ("Guid", "TenantRegistryId", "EntityKindId", "EntityGuid", "DefinitionKey", "SortOrder", "CreatedUser", "CreatedDate")
-                            SELECT gen_random_uuid(), v_tenant, o.kind, o.entity, o.key, o.sort, 'Administrator', now() at time zone 'utc'
+                            SELECT pg_temp.seed_guid('ProcessOffer', o.key || '/' || o.kind::text || '/' || o.entity::text), v_tenant, o.kind, o.entity, o.key, o.sort, 'Administrator', now() at time zone 'utc'
                             FROM (VALUES (3::smallint, v_restricted, 'request-information', 0), (3::smallint, v_restricted, 'escalate-on-breach', 1),
                                          (3::smallint, v_first, 'request-information', 0), (4::smallint, v_workflow, 'request-information', 0)) AS o(kind, entity, key, sort)
                             WHERE o.entity IS NOT NULL
@@ -139,27 +144,27 @@ namespace Jube.Service.Process.Library
         private const string StartForm = """
                         DO $startform$
                         DECLARE
-                            v_model integer;
                             v_tenant integer;
                             v_workflow_id integer;
                             v_workflow uuid;
                             v_form uuid := {formGuid}::uuid;
                             v_now timestamp := now() at time zone 'utc';
                         BEGIN
-                            SELECT m."Id", m."TenantRegistryId" INTO v_model, v_tenant FROM "EntityAnalysisModel" m WHERE m."Guid" = '90c425fd-101a-420b-91d1-cb7a24a969cc' AND coalesce(m."Deleted", 0) = 0;
-
-                            IF v_model IS NULL OR v_tenant IS NULL THEN
+                            IF pg_temp.seed_skip({seedKey}) THEN
                                 RETURN;
                             END IF;
+
+                            v_tenant := pg_temp.seed_tenant();
 
                             IF EXISTS (SELECT 1 FROM "CaseWorkflowForm" WHERE "Guid" = v_form) THEN
                                 RETURN;
                             END IF;
 
-                            SELECT w."Id", w."Guid" INTO v_workflow_id, v_workflow FROM "CaseWorkflow" w
-                            WHERE w."EntityAnalysisModelId" = v_model AND w."Name" = 'Detailed Account Financial Transactions Cases' AND coalesce(w."Deleted", 0) = 0 ORDER BY w."Id" LIMIT 1;
+                            v_workflow_id := pg_temp.seed_workflow_id();
+                            v_workflow := pg_temp.seed_workflow_guid();
 
                             IF v_workflow IS NULL THEN
+                                PERFORM pg_temp.seed_not_applied({seedKey}, 'The example workflow could not be resolved.');
                                 RETURN;
                             END IF;
 
@@ -167,14 +172,14 @@ namespace Jube.Service.Process.Library
                             VALUES (v_workflow_id, {formName}, 1, 0, v_now, 'Administrator', 0, 1, {formHtml}, 0, 0, v_form);
 
                             INSERT INTO "CaseWorkflowFormRole" ("Guid", "CaseWorkflowFormGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            SELECT gen_random_uuid(), v_form, r.role, v_now, 'Administrator', 0, 1
+                            SELECT pg_temp.seed_guid('CaseWorkflowFormRole', v_form::text || '/' || r.role::text), v_form, r.role, v_now, 'Administrator', 0, 1
                             FROM (SELECT DISTINCT u."RoleRegistryGuid" AS role FROM "UserRegistry" u JOIN "UserInTenant" t ON t."User" = u."Name"
                                   WHERE t."TenantRegistryId" = v_tenant AND u."Name" IN ('Administrator', 'Reviewer', 'Supervisor', 'Analyst') AND u."RoleRegistryGuid" IS NOT NULL) r;
 
                             INSERT INTO "ProcessOffer" ("Guid", "TenantRegistryId", "EntityKindId", "EntityGuid", "DefinitionKey", "SortOrder", "CreatedUser", "CreatedDate")
-                            SELECT gen_random_uuid(), v_tenant, o.kind, o.entity, 'platform-health-review', 10, 'Administrator', v_now
+                            SELECT pg_temp.seed_guid('ProcessOffer', 'platform-health-review/' || o.kind::text || '/' || o.entity::text), v_tenant, o.kind, o.entity, 'platform-health-review', 10, 'Administrator', v_now
                             FROM (VALUES (4::smallint, v_workflow),
-                                         (3::smallint, (SELECT s."Guid" FROM "CaseWorkflowStatus" s WHERE s."CaseWorkflowId" = v_workflow_id AND s."Name" = 'Restricted' AND coalesce(s."Deleted", 0) = 0 LIMIT 1))) AS o(kind, entity)
+                                         (3::smallint, pg_temp.seed_status_guid('Restricted'))) AS o(kind, entity)
                             WHERE o.entity IS NOT NULL
                             ON CONFLICT DO NOTHING;
                         END
@@ -183,9 +188,11 @@ namespace Jube.Service.Process.Library
 
         public async Task SeedAsync(CancellationToken token = default)
         {
-            await dbContext.ExecuteAsync(Seed, token).ConfigureAwait(false);
-            await dbContext.ExecuteAsync(Offers, token).ConfigureAwait(false);
-            await dbContext.ExecuteAsync(StartForm
+            var query = new ExecuteSeedQuery(dbContext);
+
+            await query.ExecuteAsync(CasesSeedName, For(Seed, CasesSeedName), token).ConfigureAwait(false);
+            await query.ExecuteAsync(OffersSeedName, For(Offers, OffersSeedName), token).ConfigureAwait(false);
+            await query.ExecuteAsync(StartFormSeedName, For(StartForm, StartFormSeedName)
                 .Replace("{formGuid}", Literal(ProcessLibrary.PlatformHealthStartFormGuid))
                 .Replace("{formName}", Literal(ProcessLibrary.PlatformHealthStartFormName))
                 .Replace("{formHtml}", Literal(ProcessLibrary.PlatformHealthStartFormHtml)), token)
@@ -193,6 +200,11 @@ namespace Jube.Service.Process.Library
 
             await new ProcessScenarioSeeder(dbContext).SeedAsync(token).ConfigureAwait(false);
             await new AskJoobyHealthReviewSeeder(dbContext).SeedAsync(token).ConfigureAwait(false);
+        }
+
+        private static string For(string sql, string seedName)
+        {
+            return sql.Replace("{seedKey}", Literal(SeedAnchors.Key(seedName)));
         }
 
         private static string Literal(string value)

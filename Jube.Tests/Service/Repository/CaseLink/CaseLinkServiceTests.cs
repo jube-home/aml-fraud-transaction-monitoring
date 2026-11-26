@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Exceptions.Repository.CaseLink;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -26,7 +27,10 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using System.Threading;
 
 namespace Jube.Test.Service.Repository.CaseLink
 {
@@ -34,6 +38,10 @@ namespace Jube.Test.Service.Repository.CaseLink
     [Collection("Database")]
     public sealed class CaseLinkServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         private readonly CaseRiskSeeder seeder = new(fx);
 
         private string User => fx.Seed.UserWithPermission;
@@ -48,8 +56,8 @@ namespace Jube.Test.Service.Repository.CaseLink
             await seeder.CleanAsync(dbContext);
         }
 
-        private static Task<CaseLinkService> BuildAsync(DbContext dbContext, string user) =>
-            CaseLinkService.CreateAsync(dbContext, user, TestLog.NoOp, new NullServiceChangeBus());
+        private static Task<CaseLinkService> BuildAsync(DbContext dbContext, string? user) =>
+            CaseLinkService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus());
 
         private async Task<(int A, int B)> TwoVisibleCasesAsync(DbContext dbContext)
         {
@@ -119,9 +127,9 @@ namespace Jube.Test.Service.Repository.CaseLink
             await service.LinkAsync(new CaseLinkRequestDto { CaseId = a, OtherCaseId = b });
 
             await ((Func<Task>)(() => service.LinkAsync(new CaseLinkRequestDto { CaseId = b, OtherCaseId = a })))
-                .Should().ThrowAsync<CaseExceptions.ConflictException>();
+                .Should().ThrowAsync<ConflictException>();
             await ((Func<Task>)(() => service.LinkAsync(new CaseLinkRequestDto { CaseId = a, OtherCaseId = b })))
-                .Should().ThrowAsync<CaseExceptions.ConflictException>();
+                .Should().ThrowAsync<ConflictException>();
         }
 
         [Fact]
@@ -132,14 +140,14 @@ namespace Jube.Test.Service.Repository.CaseLink
             var service = await BuildAsync(dbContext, User);
 
             await ((Func<Task>)(() => service.LinkAsync(new CaseLinkRequestDto { CaseId = a, OtherCaseId = a })))
-                .Should().ThrowAsync<ArgumentException>();
+                .Should().ThrowAsync<DtoValidationException>();
             await ((Func<Task>)(() => service.LinkAsync(new CaseLinkRequestDto { CaseId = 0, OtherCaseId = b })))
-                .Should().ThrowAsync<ArgumentException>();
+                .Should().ThrowAsync<DtoValidationException>();
             await ((Func<Task>)(() => service.LinkAsync(new CaseLinkRequestDto
                 { CaseId = a, OtherCaseId = b, Reason = new string('x', 501) }))).Should()
-                .ThrowAsync<ArgumentException>();
+                .ThrowAsync<DtoValidationException>();
             await ((Func<Task>)(() => service.LinkAsync(new CaseLinkRequestDto { CaseId = a, OtherCaseId = int.MaxValue })))
-                .Should().ThrowAsync<CaseExceptions.NotFoundException>();
+                .Should().ThrowAsync<NotFoundException>();
 
             (await service.ListAsync(a)).Should().BeEmpty();
         }
@@ -152,12 +160,12 @@ namespace Jube.Test.Service.Repository.CaseLink
 
             var without = await BuildAsync(dbContext, fx.Seed.UserWithoutPermission);
             await ((Func<Task>)(() => without.LinkAsync(new CaseLinkRequestDto { CaseId = a, OtherCaseId = b })))
-                .Should().ThrowAsync<CaseExceptions.ForbiddenException>();
+                .Should().ThrowAsync<ForbiddenException>();
 
             var otherTenant = await BuildAsync(dbContext, fx.Seed.UserTenantB);
             await ((Func<Task>)(() => otherTenant.LinkAsync(new CaseLinkRequestDto { CaseId = a, OtherCaseId = b })))
-                .Should().ThrowAsync<CaseExceptions.NotFoundException>();
-            await ((Func<Task>)(() => otherTenant.ListAsync(a))).Should().ThrowAsync<CaseExceptions.NotFoundException>();
+                .Should().ThrowAsync<NotFoundException>();
+            await ((Func<Task>)(() => otherTenant.ListAsync(a))).Should().ThrowAsync<NotFoundException>();
         }
 
         [Fact]
@@ -188,7 +196,28 @@ namespace Jube.Test.Service.Repository.CaseLink
             (await service.ListAsync(a)).Should().BeEmpty();
             (await service.ListAsync(b)).Should().BeEmpty();
             await ((Func<Task>)(() => service.UnlinkAsync(new CaseLinkRequestDto { CaseId = a, OtherCaseId = b })))
-                .Should().ThrowAsync<CaseExceptions.NotFoundException>();
+                .Should().ThrowAsync<NotFoundException>();
+        }
+
+        [Fact]
+        public async Task APreCancelledTokenStopsListWithOperationCancelledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildAsync(dbContext, fx.Seed.UserWithPermission);
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.ListAsync(int.MaxValue, cancellation.Token));
+        }
+
+        [Fact]
+        public async Task ASignedOutOrTenantlessCallerIsNotAuthenticatedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, null));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, fx.Seed.UserNoTenant));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, fx.Seed.UnknownUser));
         }
     }
 }

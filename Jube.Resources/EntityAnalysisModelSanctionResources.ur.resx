@@ -84,4 +84,7 @@
     <data name="MinimumSimilarityRange" xml:space="preserve">
     <value>کم از کم مماثلت 0 اور 1 کے درمیان ہونی چاہیے۔</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
+  </data>
 </root>

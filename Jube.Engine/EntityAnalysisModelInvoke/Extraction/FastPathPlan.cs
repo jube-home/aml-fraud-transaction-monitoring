@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.EntityAnalysisModelInvoke.Extraction.Models;
+
 namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 {
     using System;
@@ -20,16 +22,16 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
     public sealed class FastPathPlan
     {
         private const int MaximumIndexDigits = 6;
-        private const int MaximumTrackedChildren = 63;
+        internal const int MaximumTrackedChildren = 63;
 
         private readonly Dictionary<string, int> identifiers = new(StringComparer.Ordinal);
 
         private FastPathPlan()
         {
-            Root = new PlanNode();
+            Root = new FastPathPlanNode();
         }
 
-        internal PlanNode Root { get; }
+        internal FastPathPlanNode Root { get; }
 
         internal int Count => identifiers.Count;
 
@@ -84,14 +86,14 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             return xPath != null && identifiers.TryGetValue(xPath, out identifier);
         }
 
-        private static List<PathStep> ParseSimplePath(string xPath)
+        private static List<FastPathStep> ParseSimplePath(string xPath)
         {
             if (xPath[0] != '$' || xPath.Length < 3)
             {
                 return null;
             }
 
-            var steps = new List<PathStep>();
+            var steps = new List<FastPathStep>();
             var position = 1;
 
             while (position < xPath.Length)
@@ -110,7 +112,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                         position++;
                     }
 
-                    steps.Add(new PathStep(xPath.Substring(start, position - start), 0));
+                    steps.Add(new FastPathStep(xPath.Substring(start, position - start), 0));
                 }
                 else if (xPath[position] == '[')
                 {
@@ -129,7 +131,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                         return null;
                     }
 
-                    steps.Add(new PathStep(null,
+                    steps.Add(new FastPathStep(null,
                         int.Parse(xPath.AsSpan(start, digits), NumberStyles.None, CultureInfo.InvariantCulture)));
 
                     position++;
@@ -152,62 +154,5 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
         {
             return IsNameStart(c) || c is >= '0' and <= '9';
         }
-
-        internal sealed class PlanNode
-        {
-            private readonly Dictionary<string, PlanNode> children = new(StringComparer.Ordinal);
-            private readonly Dictionary<int, PlanNode> items = [];
-
-            internal List<int> Terminals { get; } = [];
-
-            internal int ChildCount => children.Count;
-
-            internal PlanNode ChildNamed(string name)
-            {
-                if (children.TryGetValue(name, out var existing))
-                {
-                    return existing;
-                }
-
-                if (children.Count >= MaximumTrackedChildren)
-                {
-                    return null;
-                }
-
-                var created = new PlanNode { Ordinal = children.Count };
-
-                children.Add(name, created);
-
-                return created;
-            }
-
-            internal PlanNode ChildIndexed(int index)
-            {
-                if (items.TryGetValue(index, out var existing))
-                {
-                    return existing;
-                }
-
-                var created = new PlanNode();
-
-                items.Add(index, created);
-
-                return created;
-            }
-
-            internal int Ordinal { get; private init; }
-
-            internal bool TryGetNamed(string name, out PlanNode node)
-            {
-                return children.TryGetValue(name, out node);
-            }
-
-            internal bool TryGetIndexed(int index, out PlanNode node)
-            {
-                return items.TryGetValue(index, out node);
-            }
-        }
-
-        private readonly record struct PathStep(string Name, int Index);
     }
 }

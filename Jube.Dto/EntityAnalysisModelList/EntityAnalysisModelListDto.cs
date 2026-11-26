@@ -46,6 +46,11 @@ namespace Jube.Dto.EntityAnalysisModelList
         [Key(1)]
         public string? Name { get; set; }
 
+        [Description("Optional free-text description of what this List is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(13)]
+        public string? Description { get; set; }
+
         [Description("Globally-addressable identifier for this row, stable across environments and the form "
                      + "in which every other area refers to it. Server-assigned. Read-only.")]
         [Key(2)]

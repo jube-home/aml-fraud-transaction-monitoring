@@ -14,6 +14,7 @@
 namespace Jube.Migrations.Branches.ArchiveKeyIndexing
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(20263108470000)]
     public class MigrateCaseKeyJournalIndexingToArchiveKey : Migration
@@ -23,7 +24,9 @@ namespace Jube.Migrations.Branches.ArchiveKeyIndexing
             CreateArchiveKeyBackfillTables();
             RetireCaseKeyJournalKeyIndexing();
             GuardRequestKeyIdentityOnSmallTables();
+            Execute.Sql(SeedAnchors.Sql);
             AddCaseWorkflowXPathSource();
+            Execute.Sql(SeedAnchors.Refresh("CaseWorkflowXPath", "Active"));
             AddLatestRiskToCase();
         }
 

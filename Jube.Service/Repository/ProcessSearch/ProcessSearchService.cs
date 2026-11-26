@@ -11,19 +11,31 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Agent.Models;
+using System.ComponentModel;
 using System.Globalization;
-using System.Linq.Expressions;
 using System.Text;
+using FluentValidation.Results;
 using Jube.Data.Context;
-using Jube.Data.Query.GetProcessCaseScopeQuery;
+using Jube.Data.Query.GetProcessDefinitionVersionPermissionsQuery;
+using Jube.Data.Query.GetProcessInstanceStatisticsQuery;
+using Jube.Data.Query.GetProcessVisibleCasesByIdsQuery;
+using Jube.Data.Query.SearchProcessInstancesQuery;
+using Jube.Data.Query.SearchProcessInstancesQuery.Models;
 using Jube.Data.Repository;
+using Jube.Dto.Options;
 using Jube.Dto.Repository.ProcessSearch;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Resources;
+using Jube.Service.Exceptions.Repository.Process;
+using Jube.Service.Observability;
+using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessDefinition;
+using Jube.Service.Repository.ProcessSearch.Models;
 using Jube.Service.Security;
 using LinqToDB;
 using LinqToDB.Async;
 using log4net;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.Service.Repository.ProcessSearch
 {
@@ -38,391 +50,404 @@ namespace Jube.Service.Repository.ProcessSearch
 
         private static readonly int[] permissions = [ViewPermission];
         private static readonly DateTime noDueDate = new(9999, 1, 1, 0, 0, 0, DateTimeKind.Unspecified);
-        private static readonly string[] kindNames = ["NONE", "ROLE", "PERSON", "TIMER", "MESSAGE", "NONE"];
 
+        private readonly ILog auditLog;
         private readonly DbContext dbContext;
+        private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
+        private readonly IServiceChangeBus serviceChangeBus;
+        private readonly IStringLocalizer strings;
         private readonly int tenantRegistryId;
         private readonly string userName;
 
-        private ProcessSearchService(
-            DbContext dbContext, string userName, int tenantRegistryId, PermissionValidation permissionValidation)
+        private ProcessSearchService(DbContext dbContext, string userName, int tenantRegistryId,
+            PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
+            IStringLocalizer strings)
         {
             this.dbContext = dbContext;
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
+            this.log = log;
+            this.auditLog = auditLog;
+            this.serviceChangeBus = serviceChangeBus;
+            this.strings = strings;
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
 
-        public static async Task<ProcessSearchService> CreateAsync(
-            DbContext dbContext, string? userName, ILog log, CancellationToken token = default)
+        public static Task<ProcessSearchService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token = default)
         {
+            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
+                LogManager.GetLogger("Jube.Audit"), token);
+        }
+
+        internal static async Task<ProcessSearchService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
+            CancellationToken token = default)
+        {
+            var strings = stringLocalizerFactory.Create(typeof(ProcessSearchResources));
+
             if (string.IsNullOrWhiteSpace(userName))
             {
-                throw new NotAuthenticatedException("The request is not authenticated.");
-            }
-
-            var tenant = await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, userName, token)
-                .ConfigureAwait(false) ?? throw new NotAuthenticatedException("The request is not authenticated.");
-
-            return new ProcessSearchService(dbContext, userName, tenant,
-                await PermissionValidation.CreateAsync(dbContext, userName, log, token).ConfigureAwait(false));
-        }
-
-        public async Task<ProcessSearchResultDto> SearchAsync(ProcessSearchQuery query, CancellationToken token = default)
-        {
-            Require();
-
-            var state = (query.State ?? "all").Trim().ToLowerInvariant();
-
-            if (state is not ("running" or "completed" or "all"))
-            {
-                throw new ValidationException("State must be running, completed or all.");
-            }
-
-            var sort = (query.Sort ?? "started").Trim().ToLowerInvariant();
-
-            if (sort is not ("started" or "age" or "due" or "lastchange"))
-            {
-                throw new ValidationException("Sort must be started, age, due or lastChange.");
-            }
-
-            var limit = Math.Clamp(query.Limit ?? DefaultLimit, 1, MaximumLimit);
-            var descending = query.Descending ?? true;
-
-            var visible = await VisibleVersionsAsync(token).ConfigureAwait(false);
-            var filtered = await FilterAsync(query, visible, state, token).ConfigureAwait(false);
-            var unstated = await FilterAsync(query, visible, "all", token).ConfigureAwait(false);
-
-            var holder = new CursorHolder();
-            var ascending = sort == "age" ? descending : !descending;
-            var parameter = Expression.Parameter(typeof(Data.Poco.ProcessInstance), "p");
-            var key = SortKey(sort, parameter);
-            var page = filtered;
-
-            if (!string.IsNullOrWhiteSpace(query.Cursor))
-            {
-                (holder.Value, holder.Id) = DecodeCursor(query.Cursor, sort);
-
-                page = page.Where(KeysetPredicate(key, parameter, holder, ascending));
-            }
-
-            var keySelector = Expression.Lambda<Func<Data.Poco.ProcessInstance, DateTime?>>(key, parameter);
-            var ordered = ascending
-                ? page.OrderBy(keySelector).ThenBy(o => o.Id)
-                : page.OrderByDescending(keySelector).ThenByDescending(o => o.Id);
-
-            var rows = await ordered.Take(limit + 1).ToListAsync(token).ConfigureAwait(false);
-            var more = rows.Count > limit;
-
-            rows = [.. rows.Take(limit)];
-
-            var result = new ProcessSearchResultDto
-            {
-                Total = await filtered.CountAsync(token).ConfigureAwait(false)
-            };
-
-            if (more)
-            {
-                var last = rows[^1];
-
-                result.NextCursor = EncodeCursor(sort, SortValue(sort, last), last.Id);
-            }
-
-            var names = await dbContext.ProcessDefinition
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
-                .Select(s => new { s.DefinitionKey, s.Name }).ToListAsync(token).ConfigureAwait(false);
-
-            var nameOf = names.GroupBy(n => n.DefinitionKey, StringComparer.Ordinal)
-                .ToDictionary(g => g.Key, g => g.First().Name, StringComparer.Ordinal);
-
-            var cases = await CasesAsync(rows, token).ConfigureAwait(false);
-
-            result.Rows = [.. rows.Select(r =>
-            {
-                cases.TryGetValue(r.BusinessKey, out var caseRow);
-
-                return new ProcessSearchRowDto
+                if (log.IsWarnEnabled)
                 {
-                    InstanceId = r.Id,
-                    DefinitionKey = r.DefinitionKey,
-                    DefinitionName = nameOf.GetValueOrDefault(r.DefinitionKey, r.DefinitionKey),
-                    BusinessKey = r.BusinessKey,
-                    CaseId = caseRow?.Id,
-                    CaseKeyValue = caseRow?.CaseKeyValue,
-                    State = StateName(r.StateId),
-                    StepName = r.CurrentStepName,
-                    WaitingOnKind = r.WaitingOnKindId is { } kind && kind is >= 1 and <= 5 ? kindNames[kind] : null,
-                    WaitingOnName = r.WaitingOnName,
-                    WaitingSince = r.WaitingSince,
-                    DueDate = r.DueDate,
-                    Overdue = r.Overdue,
-                    HasIncident = r.HasIncident,
-                    StartedUser = r.StartedUser,
-                    CreatedDate = r.CreatedDate,
-                    EndedDate = r.EndedDate,
-                    Outcome = r.Outcome,
-                    MirroredDate = r.MirroredDate,
-                    StartedVia = r.StartedVia
-                };
-            })];
+                    log.Warn("ProcessSearch.Create: no authenticated user; refusing.");
+                }
 
-            result.ByState = [.. (await unstated.GroupBy(g => g.StateId)
-                    .Select(s => new { s.Key, Count = s.Count() }).ToListAsync(token).ConfigureAwait(false))
-                .GroupBy(g => StateName(g.Key))
-                .Select(g => new ProcessSearchFacetDto { Name = g.Key, Count = g.Sum(x => x.Count) })
-                .OrderBy(o => o.Name, StringComparer.Ordinal)];
+                throw new NotAuthenticatedException(strings[ProcessSearchResources.NotAuthenticated]);
+            }
 
-            result.ByDefinition = [.. (await filtered.GroupBy(g => g.DefinitionKey)
-                    .Select(s => new { s.Key, Count = s.Count() }).ToListAsync(token).ConfigureAwait(false))
-                .OrderByDescending(o => o.Count).ThenBy(o => o.Key, StringComparer.Ordinal)
-                .Select(s => new ProcessSearchFacetDto { Name = s.Key, Count = s.Count })];
+            var resolvedTenantRegistryId = await UserInTenantRepository
+                .GetTenantRegistryIdAsync(dbContext, userName, token).ConfigureAwait(false);
 
-            result.ByStep = [.. (await filtered.Where(w => w.CurrentStepName != null)
-                    .GroupBy(g => g.CurrentStepName!).Select(s => new { s.Key, Count = s.Count() })
-                    .ToListAsync(token).ConfigureAwait(false))
-                .OrderByDescending(o => o.Count).ThenBy(o => o.Key, StringComparer.Ordinal)
-                .Select(s => new ProcessSearchFacetDto { Name = s.Key, Count = s.Count })];
+            if (resolvedTenantRegistryId is null)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"ProcessSearch.Create: user '{userName}' resolves to no tenant; refusing.");
+                }
 
-            return result;
+                throw new NotAuthenticatedException(strings[ProcessSearchResources.NotAuthenticated]);
+            }
+
+            var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
+                .ConfigureAwait(false);
+
+            return new ProcessSearchService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log, auditLog,
+                serviceChangeBus, strings);
         }
 
+        [Description("Searches process instances by state (running, completed or all), process, business key, " +
+                     "case, starter, who they wait on, step, overdue and incident, and returns the matches, " +
+                     "capped by the optional limit. Use ProcessInstanceList for the plain list and this to " +
+                     "filter.")]
+        [ServiceOperation("ProcessSearchList", OperationKind.Read, Idempotent = true)]
+        public async Task<ProcessSearchResultDto> SearchAsync(
+            [Description("The filters, all optional: state, definition key, business key, case key value, started user, waiting on (me, any or none), step key, overdue and has-incident flags, and a limit.")]
+            ProcessSearchRequestDto query,
+            CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("ProcessSearch", "Search", userName, tenantRegistryId, auditLog, log,
+                serviceChangeBus);
+
+            try
+            {
+                EnsurePermitted("ProcessSearch.Search");
+
+                var state = (query.State ?? "all").Trim().ToLowerInvariant();
+
+                if (state is not ("running" or "completed" or "all"))
+                {
+                    throw Invalid("State", ProcessSearchResources.StateInvalid, "StateInvalid");
+                }
+
+                var sort = (query.Sort ?? "started").Trim().ToLowerInvariant();
+
+                if (sort is not ("started" or "age" or "due" or "lastchange"))
+                {
+                    throw Invalid("Sort", ProcessSearchResources.SortInvalid, "SortInvalid");
+                }
+
+                var limit = Math.Clamp(query.Limit ?? DefaultLimit, 1, MaximumLimit);
+                var descending = query.Descending ?? true;
+
+                var visible = await VisibleVersionsAsync(token).ConfigureAwait(false);
+                var ascending = sort == "age" ? descending : !descending;
+
+                var filter = BuildFilter(query, visible, state, sort, ascending, limit);
+
+                if (!string.IsNullOrWhiteSpace(query.Cursor))
+                {
+                    (var cursorValue, var cursorId) = DecodeCursor(query.Cursor, sort);
+
+                    filter.CursorValue = cursorValue;
+                    filter.CursorId = cursorId;
+                }
+
+                var found = await new SearchProcessInstancesQuery(dbContext, tenantRegistryId, userName)
+                    .ExecuteAsync(filter, token).ConfigureAwait(false);
+
+                var rows = found.Rows;
+
+                var result = new ProcessSearchResultDto
+                {
+                    Total = found.Total
+                };
+
+                if (found.More)
+                {
+                    var last = rows[^1];
+
+                    result.NextCursor = EncodeCursor(sort, SortValue(sort, last), last.Id);
+                }
+
+                var nameOf = (await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName).ListAsync(token)
+                        .ConfigureAwait(false))
+                    .GroupBy(n => n.DefinitionKey, StringComparer.Ordinal)
+                    .ToDictionary(g => g.Key, g => g.First().Name, StringComparer.Ordinal);
+
+                var cases = await CasesAsync(rows, token).ConfigureAwait(false);
+
+                result.Rows = [.. rows.Select(r =>
+                {
+                    cases.TryGetValue(r.BusinessKey, out var caseRow);
+
+                    return new ProcessSearchRowDto
+                    {
+                        InstanceId = r.Id,
+                        DefinitionKey = r.DefinitionKey,
+                        DefinitionName = nameOf.GetValueOrDefault(r.DefinitionKey, r.DefinitionKey),
+                        BusinessKey = r.BusinessKey,
+                        CaseId = caseRow?.Id,
+                        CaseKeyValue = caseRow?.CaseKeyValue,
+                        StateId = r.StateId is RunningState or CompletedState ? r.StateId : (int)ProcessSearchRowState.Cancelled,
+                        StepName = r.CurrentStepName,
+                        WaitingOnKindId = r.WaitingOnKindId is { } kind && kind is >= 1 and <= 5 ? kind : null,
+                        WaitingOnName = r.WaitingOnName,
+                        WaitingSince = r.WaitingSince,
+                        DueDate = r.DueDate,
+                        Overdue = r.Overdue,
+                        HasIncident = r.HasIncident,
+                        StartedUser = r.StartedUser,
+                        CreatedDate = r.CreatedDate,
+                        EndedDate = r.EndedDate,
+                        Outcome = r.Outcome,
+                        MirroredDate = r.MirroredDate,
+                        StartedVia = r.StartedVia
+                    };
+                })];
+
+                result.ByState = [.. found.ByState
+                    .GroupBy(g => StateName(g.StateId))
+                    .Select(g => new ProcessSearchFacetDto { Name = g.Key, Count = g.Sum(x => x.Count) })
+                    .OrderBy(o => o.Name, StringComparer.Ordinal)];
+
+                result.ByDefinition = [.. found.ByDefinition
+                    .OrderByDescending(o => o.Count).ThenBy(o => o.Name, StringComparer.Ordinal)
+                    .Select(s => new ProcessSearchFacetDto { Name = s.Name, Count = s.Count })];
+
+                result.ByStep = [.. found.ByStep
+                    .OrderByDescending(o => o.Count).ThenBy(o => o.Name, StringComparer.Ordinal)
+                    .Select(s => new ProcessSearchFacetDto { Name = s.Name, Count = s.Count })];
+
+                return result;
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"ProcessSearch.Search: unexpected failure user={userName}", ex);
+                throw;
+            }
+        }
+
+        [Description("Counts, for every process and each of its steps, the instances running, overdue and with " +
+                     "an incident, instances finished in the last 24 hours and the average minutes a step " +
+                     "takes.")]
+        [ServiceOperation("ProcessSearchGetStatistics", OperationKind.Read, Idempotent = true)]
         public async Task<List<ProcessStatisticsRowDto>> StatisticsAsync(CancellationToken token = default)
         {
-            Require();
+            using var op = OperationScope.Start("ProcessSearch", "Statistics", userName, tenantRegistryId, auditLog, log,
+                serviceChangeBus);
 
-            var visible = await VisibleVersionsAsync(token).ConfigureAwait(false);
-            var since = DateTime.UtcNow.AddHours(-24);
-
-            var tenant = dbContext.ProcessInstance
-                .Where(w => w.TenantRegistryId == tenantRegistryId && visible.Contains(w.DefinitionVersionId));
-
-            var steps = await tenant.Where(w => w.StateId == RunningState)
-                .GroupBy(g => new { g.DefinitionKey, g.CurrentStepKey, g.CurrentStepName })
-                .Select(s => new
-                {
-                    s.Key.DefinitionKey,
-                    s.Key.CurrentStepKey,
-                    s.Key.CurrentStepName,
-                    Running = s.Count(),
-                    Overdue = s.Count(c => c.Overdue),
-                    Incidents = s.Count(c => c.HasIncident)
-                }).ToListAsync(token).ConfigureAwait(false);
-
-            var completed = (await tenant.Where(w => w.StateId == CompletedState && w.EndedDate >= since)
-                    .GroupBy(g => g.DefinitionKey).Select(s => new { s.Key, Count = s.Count() })
-                    .ToListAsync(token).ConfigureAwait(false))
-                .ToDictionary(r => r.Key, r => r.Count, StringComparer.Ordinal);
-
-            var ledger = (await dbContext.ProcessStepLedger
-                    .Where(w => w.TenantRegistryId == tenantRegistryId && w.FinishedDate != null
-                                                                       && w.ActivityId != null)
-                    .GroupBy(g => new { g.DefinitionKey, g.ActivityId })
-                    .Select(s => new
-                    {
-                        s.Key.DefinitionKey,
-                        s.Key.ActivityId,
-                        Seconds = s.Average(a => Sql.DateDiff(Sql.DateParts.Second, a.StartedDate, a.FinishedDate!.Value))
-                    }).ToListAsync(token).ConfigureAwait(false))
-                .ToDictionary(r => (r.DefinitionKey, r.ActivityId!), r => r.Seconds);
-
-            var names = (await dbContext.ProcessDefinition.Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
-                    .Select(s => new { s.DefinitionKey, s.Name }).ToListAsync(token).ConfigureAwait(false))
-                .GroupBy(n => n.DefinitionKey, StringComparer.Ordinal)
-                .ToDictionary(g => g.Key, g => g.First().Name, StringComparer.Ordinal);
-
-            var keys = steps.Select(s => s.DefinitionKey).Union(completed.Keys).Distinct(StringComparer.Ordinal)
-                .OrderBy(k => k, StringComparer.Ordinal);
-
-            var rows = new List<ProcessStatisticsRowDto>();
-
-            foreach (var key in keys)
+            try
             {
-                var own = steps.Where(s => s.DefinitionKey == key).ToList();
-                var name = names.GetValueOrDefault(key, key);
+                EnsurePermitted("ProcessSearch.Statistics");
 
-                rows.Add(new ProcessStatisticsRowDto
-                {
-                    DefinitionKey = key,
-                    DefinitionName = name,
-                    Running = own.Sum(s => s.Running),
-                    CompletedLast24Hours = completed.GetValueOrDefault(key),
-                    Overdue = own.Sum(s => s.Overdue),
-                    Incidents = own.Sum(s => s.Incidents)
-                });
+                var visible = await VisibleVersionsAsync(token).ConfigureAwait(false);
+                var since = DateTime.UtcNow.AddHours(-24);
 
-                foreach (var step in own.Where(s => s.CurrentStepKey is not null)
-                             .OrderByDescending(s => s.Running).ThenBy(s => s.CurrentStepName, StringComparer.Ordinal))
+                var statistics = await new GetProcessInstanceStatisticsQuery(dbContext, tenantRegistryId)
+                    .ExecuteAsync(visible, since, token).ConfigureAwait(false);
+
+                var steps = statistics.Steps;
+
+                var completed = statistics.Completed
+                    .ToDictionary(r => r.DefinitionKey, r => r.Count, StringComparer.Ordinal);
+
+                var ledger = statistics.Durations
+                    .ToDictionary(r => (r.DefinitionKey, r.ActivityId!), r => r.Seconds);
+
+                var names = (await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName).ListAsync(token)
+                        .ConfigureAwait(false))
+                    .GroupBy(n => n.DefinitionKey, StringComparer.Ordinal)
+                    .ToDictionary(g => g.Key, g => g.First().Name, StringComparer.Ordinal);
+
+                var keys = steps.Select(s => s.DefinitionKey).Union(completed.Keys).Distinct(StringComparer.Ordinal)
+                    .OrderBy(k => k, StringComparer.Ordinal);
+
+                var rows = new List<ProcessStatisticsRowDto>();
+
+                foreach (var key in keys)
                 {
+                    var own = steps.Where(s => s.DefinitionKey == key).ToList();
+                    var name = names.GetValueOrDefault(key, key);
+
                     rows.Add(new ProcessStatisticsRowDto
                     {
                         DefinitionKey = key,
                         DefinitionName = name,
-                        StepKey = step.CurrentStepKey,
-                        StepName = step.CurrentStepName,
-                        Running = step.Running,
-                        Overdue = step.Overdue,
-                        Incidents = step.Incidents,
-                        AverageMinutesInStep = ledger.TryGetValue((key, step.CurrentStepKey!), out var seconds)
-                            ? Math.Round((double)seconds / 60d, 2)
-                            : null
+                        Running = own.Sum(s => s.Running),
+                        CompletedLast24Hours = completed.GetValueOrDefault(key),
+                        Overdue = own.Sum(s => s.Overdue),
+                        Incidents = own.Sum(s => s.Incidents)
                     });
-                }
-            }
 
-            return rows;
+                    foreach (var step in own.Where(s => s.CurrentStepKey is not null)
+                                 .OrderByDescending(s => s.Running).ThenBy(s => s.CurrentStepName, StringComparer.Ordinal))
+                    {
+                        rows.Add(new ProcessStatisticsRowDto
+                        {
+                            DefinitionKey = key,
+                            DefinitionName = name,
+                            StepKey = step.CurrentStepKey,
+                            StepName = step.CurrentStepName,
+                            Running = step.Running,
+                            Overdue = step.Overdue,
+                            Incidents = step.Incidents,
+                            AverageMinutesInStep = ledger.TryGetValue((key, step.CurrentStepKey!), out var seconds) && seconds.HasValue
+                                ? Math.Round((double)seconds.Value / 60d, 2)
+                                : null
+                        });
+                    }
+                }
+
+                return rows;
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"ProcessSearch.Statistics: unexpected failure user={userName}", ex);
+                throw;
+            }
         }
 
-        private async Task<IQueryable<Data.Poco.ProcessInstance>> FilterAsync(
-            ProcessSearchQuery query, List<int> visible, string state, CancellationToken token)
+        private SearchProcessInstancesFilter BuildFilter(ProcessSearchRequestDto query, List<int> visible,
+            string state, string sort, bool ascending, int limit)
         {
-            var filtered = dbContext.ProcessInstance
-                .Where(w => w.TenantRegistryId == tenantRegistryId && visible.Contains(w.DefinitionVersionId));
-
-            filtered = state switch
+            var filter = new SearchProcessInstancesFilter
             {
-                "running" => filtered.Where(w => w.StateId == RunningState),
-                "completed" => filtered.Where(w => w.StateId != RunningState),
-                _ => filtered
+                DefinitionVersionIds = visible,
+                Running = state switch
+                {
+                    "running" => true,
+                    "completed" => false,
+                    _ => null
+                },
+                DefinitionKey = string.IsNullOrWhiteSpace(query.DefinitionKey) ? null : query.DefinitionKey.Trim(),
+                BusinessKey = string.IsNullOrWhiteSpace(query.BusinessKey) ? null : query.BusinessKey.Trim(),
+                CaseKeyValue = string.IsNullOrWhiteSpace(query.CaseKeyValue) ? null : query.CaseKeyValue.Trim(),
+                MaximumCaseKeyMatches = MaximumCaseKeyMatches,
+                StartedUser = string.IsNullOrWhiteSpace(query.StartedUser) ? null : query.StartedUser.Trim(),
+                StepKey = string.IsNullOrWhiteSpace(query.StepKey) ? null : query.StepKey.Trim(),
+                Overdue = query.Overdue,
+                HasIncident = query.HasIncident,
+                StartedFrom = query.StartedFrom,
+                StartedBefore = query.StartedTo is { } startedTo
+                    ? startedTo.TimeOfDay == TimeSpan.Zero ? startedTo.AddDays(1) : startedTo
+                    : null,
+                EndedFrom = query.EndedFrom,
+                EndedBefore = query.EndedTo is { } endedTo
+                    ? endedTo.TimeOfDay == TimeSpan.Zero ? endedTo.AddDays(1) : endedTo
+                    : null,
+                Sort = sort switch
+                {
+                    "due" => SearchProcessInstancesSort.Due,
+                    "lastchange" => SearchProcessInstancesSort.LastChange,
+                    _ => SearchProcessInstancesSort.Started
+                },
+                NoDueDate = noDueDate,
+                Ascending = ascending,
+                Limit = limit
             };
 
-            var hidden = new GetProcessCaseScopeQuery(dbContext, tenantRegistryId, userName).HiddenBusinessKeys();
-
-            filtered = filtered.Where(w => !hidden.Contains(w.BusinessKey));
-
-            if (!string.IsNullOrWhiteSpace(query.DefinitionKey))
+            if (string.IsNullOrWhiteSpace(query.WaitingOn))
             {
-                var definitionKey = query.DefinitionKey.Trim();
-
-                filtered = filtered.Where(w => w.DefinitionKey == definitionKey);
+                return filter;
             }
 
-            if (!string.IsNullOrWhiteSpace(query.BusinessKey))
-            {
-                var businessKey = query.BusinessKey.Trim();
+            var waiting = query.WaitingOn.Trim();
 
-                filtered = filtered.Where(w => w.BusinessKey == businessKey);
+            if (waiting.StartsWith("role:", StringComparison.OrdinalIgnoreCase)
+                || waiting.StartsWith("user:", StringComparison.OrdinalIgnoreCase))
+            {
+                filter.WaitingOn = waiting.StartsWith("role:", StringComparison.OrdinalIgnoreCase)
+                    ? SearchProcessInstancesWaitingOn.Role
+                    : SearchProcessInstancesWaitingOn.User;
+
+                filter.WaitingOnName = waiting[5..].Trim();
+
+                return filter;
             }
 
-            if (!string.IsNullOrWhiteSpace(query.CaseKeyValue))
+            filter.WaitingOn = waiting.ToLowerInvariant() switch
             {
-                var value = query.CaseKeyValue.Trim();
+                "" => SearchProcessInstancesWaitingOn.Unfiltered,
+                "me" => SearchProcessInstancesWaitingOn.Me,
+                "any" => SearchProcessInstancesWaitingOn.Any,
+                "none" => SearchProcessInstancesWaitingOn.None,
+                _ => throw Invalid("WaitingOn", ProcessSearchResources.WaitingOnInvalid, "WaitingOnInvalid")
+            };
 
-                var caseKeys = (await new GetProcessCaseScopeQuery(dbContext, tenantRegistryId, userName)
-                                   .VisibleCases().Where(c => c.CaseKeyValue == value).Select(c => c.Id)
-                                   .Take(MaximumCaseKeyMatches).ToListAsync(token).ConfigureAwait(false))
-                    .Select(id => id.ToString(CultureInfo.InvariantCulture)).ToList();
-
-                filtered = filtered.Where(w => caseKeys.Contains(w.BusinessKey));
-            }
-
-            if (!string.IsNullOrWhiteSpace(query.StartedUser))
-            {
-                var startedUser = query.StartedUser.Trim();
-
-                filtered = filtered.Where(w => w.StartedUser == startedUser);
-            }
-
-            if (!string.IsNullOrWhiteSpace(query.WaitingOn))
-            {
-                var waiting = query.WaitingOn.Trim();
-
-                if (waiting.StartsWith("role:", StringComparison.OrdinalIgnoreCase)
-                    || waiting.StartsWith("user:", StringComparison.OrdinalIgnoreCase))
-                {
-                    var name = waiting[5..].Trim();
-                    var kind = waiting.StartsWith("role:", StringComparison.OrdinalIgnoreCase) ? 1 : 2;
-
-                    filtered = filtered.Where(w => w.StateId == RunningState && w.WaitingOnKindId == kind
-                                                                              && w.WaitingOnName == name);
-                    waiting = string.Empty;
-                }
-
-                switch (waiting.ToLowerInvariant())
-                {
-                    case "":
-                        break;
-                    case "me":
-                        var me = userName;
-                        var role = await (from u in dbContext.UserRegistry
-                                          join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
-                                          where u.Name == me && r.TenantRegistryId == tenantRegistryId
-                                                && (r.Deleted == 0 || r.Deleted == null)
-                                          select r.Name).FirstOrDefaultAsync(token).ConfigureAwait(false);
-
-                        filtered = filtered.Where(w => w.StateId == RunningState
-                                                       && ((w.WaitingOnKindId == 2 && w.WaitingOnName == me)
-                                                           || (w.WaitingOnKindId == 1 && role != null
-                                                               && w.WaitingOnName == role)));
-
-                        break;
-                    case "any":
-                        filtered = filtered.Where(w => w.StateId == RunningState
-                                                       && (w.WaitingOnKindId == 1 || w.WaitingOnKindId == 2));
-
-                        break;
-                    case "none":
-                        filtered = filtered.Where(w => w.WaitingOnKindId == null || w.WaitingOnKindId == 5);
-
-                        break;
-                    default:
-                        throw new ValidationException("WaitingOn must be me, any, none, role:NAME or user:NAME.");
-                }
-            }
-
-            if (!string.IsNullOrWhiteSpace(query.StepKey))
-            {
-                var stepKey = query.StepKey.Trim();
-
-                filtered = filtered.Where(w => w.CurrentStepKey == stepKey || w.CurrentStepName == stepKey);
-            }
-
-            if (query.Overdue is { } overdue)
-            {
-                filtered = filtered.Where(w => w.Overdue == overdue);
-            }
-
-            if (query.HasIncident is { } hasIncident)
-            {
-                filtered = filtered.Where(w => w.HasIncident == hasIncident);
-            }
-
-            if (query.StartedFrom is { } startedFrom)
-            {
-                filtered = filtered.Where(w => w.CreatedDate >= startedFrom);
-            }
-
-            if (query.StartedTo is { } startedTo)
-            {
-                var startedBefore = startedTo.TimeOfDay == TimeSpan.Zero ? startedTo.AddDays(1) : startedTo;
-
-                filtered = filtered.Where(w => w.CreatedDate < startedBefore);
-            }
-
-            if (query.EndedFrom is { } endedFrom)
-            {
-                filtered = filtered.Where(w => w.EndedDate >= endedFrom);
-            }
-
-            if (query.EndedTo is { } endedTo)
-            {
-                var endedBefore = endedTo.TimeOfDay == TimeSpan.Zero ? endedTo.AddDays(1) : endedTo;
-
-                filtered = filtered.Where(w => w.EndedDate < endedBefore);
-            }
-
-            return filtered;
+            return filter;
         }
 
         private async Task<List<int>> VisibleVersionsAsync(CancellationToken token)
         {
-            var versions = await (from v in dbContext.ProcessDefinitionVersion
-                                  join d in dbContext.ProcessDefinition on v.ProcessDefinitionId equals d.Id
-                                  where d.TenantRegistryId == tenantRegistryId && d.Deleted == 0 && v.Deleted == 0
-                                  select new { v.Id, v.RequiredPermissionsJson })
-                .ToListAsync(token).ConfigureAwait(false);
+            var versions = await new GetProcessDefinitionVersionPermissionsQuery(dbContext, tenantRegistryId)
+                .ExecuteAsync(token).ConfigureAwait(false);
 
             var visible = versions
                 .Where(v => permissionValidation.HoldsAll(ProcessDefinitionMapper.ToIntList(v.RequiredPermissionsJson)))
@@ -431,7 +456,7 @@ namespace Jube.Service.Repository.ProcessSearch
             return visible.Count == 0 ? [-1] : visible;
         }
 
-        private async Task<Dictionary<string, CaseMatch>> CasesAsync(
+        private async Task<Dictionary<string, ProcessSearchCaseMatch>> CasesAsync(
             List<Data.Poco.ProcessInstance> rows, CancellationToken token)
         {
             var ids = rows.Select(r => int.TryParse(r.BusinessKey, NumberStyles.None, CultureInfo.InvariantCulture,
@@ -443,30 +468,13 @@ namespace Jube.Service.Repository.ProcessSearch
                 return [];
             }
 
-            var found = await (from c in new GetProcessCaseScopeQuery(dbContext, tenantRegistryId, userName)
-                                   .VisibleCases()
-                               where ids.Contains(c.Id)
-                               select new CaseMatch { Id = c.Id, CaseKeyValue = c.CaseKeyValue })
-                .ToListAsync(token).ConfigureAwait(false);
+            var found = (await new GetProcessVisibleCasesByIdsQuery(dbContext, tenantRegistryId, userName)
+                    .ExecuteAsync(ids, token).ConfigureAwait(false))
+                .Select(c => new ProcessSearchCaseMatch { Id = c.Id, CaseKeyValue = c.CaseKeyValue })
+                .ToList();
 
             return found.GroupBy(f => f.Id.ToString(CultureInfo.InvariantCulture))
                 .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
-        }
-
-        private static Expression SortKey(string sort, ParameterExpression parameter)
-        {
-            var created = Expression.Convert(Expression.Property(parameter, nameof(Data.Poco.ProcessInstance.CreatedDate)),
-                typeof(DateTime?));
-
-            return sort switch
-            {
-                "due" => Expression.Coalesce(
-                    Expression.Property(parameter, nameof(Data.Poco.ProcessInstance.DueDate)),
-                    Expression.Constant(noDueDate, typeof(DateTime?))),
-                "lastchange" => Expression.Coalesce(
-                    Expression.Property(parameter, nameof(Data.Poco.ProcessInstance.LastChangeDate)), created),
-                _ => created
-            };
         }
 
         private static DateTime SortValue(string sort, Data.Poco.ProcessInstance row)
@@ -479,21 +487,6 @@ namespace Jube.Service.Repository.ProcessSearch
             };
         }
 
-        private static Expression<Func<Data.Poco.ProcessInstance, bool>> KeysetPredicate(
-            Expression key, ParameterExpression parameter, CursorHolder holder, bool ascending)
-        {
-            var value = Expression.Convert(Expression.Property(Expression.Constant(holder), nameof(CursorHolder.Value)),
-                typeof(DateTime?));
-            var id = Expression.Property(Expression.Constant(holder), nameof(CursorHolder.Id));
-            var rowId = Expression.Property(parameter, nameof(Data.Poco.ProcessInstance.Id));
-
-            var beyond = ascending ? Expression.GreaterThan(key, value) : Expression.LessThan(key, value);
-            var tie = ascending ? Expression.GreaterThan(rowId, id) : Expression.LessThan(rowId, id);
-
-            return Expression.Lambda<Func<Data.Poco.ProcessInstance, bool>>(
-                Expression.OrElse(beyond, Expression.AndAlso(Expression.Equal(key, value), tie)), parameter);
-        }
-
         private static string EncodeCursor(string sort, DateTime value, long id)
         {
             var text = $"{sort}|{value.Ticks.ToString(CultureInfo.InvariantCulture)}|{id.ToString(CultureInfo.InvariantCulture)}";
@@ -502,7 +495,7 @@ namespace Jube.Service.Repository.ProcessSearch
                 .TrimEnd('=');
         }
 
-        private static (DateTime Value, long Id) DecodeCursor(string cursor, string sort)
+        private (DateTime Value, long Id) DecodeCursor(string cursor, string sort)
         {
             try
             {
@@ -522,7 +515,7 @@ namespace Jube.Service.Repository.ProcessSearch
             {
             }
 
-            throw new ValidationException("The cursor is not valid for this sort; start again from the first page.");
+            throw Invalid("Cursor", ProcessSearchResources.CursorInvalid, "CursorInvalid");
         }
 
         private static string StateName(short state)
@@ -535,24 +528,36 @@ namespace Jube.Service.Repository.ProcessSearch
             };
         }
 
-        private void Require()
+        private void EnsurePermitted(string op)
         {
-            if (!permissionValidation.ActiveUser || !permissionValidation.Validate(permissions))
+            if (permissionValidation.ActiveUser && permissionValidation.Validate(permissions))
             {
-                throw new ForbiddenException("The permission needed to search processes is not held.", permissions);
+                return;
             }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: permission denied user={userName} specs=[{string.Join(",", permissions)}]");
+            }
+
+            throw new ForbiddenException(strings[ProcessSearchResources.PermissionDenied], permissions);
         }
 
-        private sealed class CursorHolder
+        private DtoValidationException Invalid(string propertyName, string resourceKey, string errorCode,
+            params object[] arguments)
         {
-            public DateTime Value { get; set; }
-            public long Id { get; set; }
-        }
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"ProcessSearch: validation failed user={userName} props=[{propertyName}] code={errorCode}");
+            }
 
-        private sealed class CaseMatch
-        {
-            public int Id { get; set; }
-            public string? CaseKeyValue { get; set; }
+            return new DtoValidationException(new ValidationResult(
+            [
+                new ValidationFailure(propertyName, string.Format(strings[resourceKey], arguments))
+                {
+                    ErrorCode = errorCode
+                }
+            ]));
         }
     }
 }

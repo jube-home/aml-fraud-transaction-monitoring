@@ -12,7 +12,9 @@
  */
 
 using Jube.Data.Context;
-using Jube.Data.Query.GetCarriedPermissionsQuery;
+using Jube.Data.Query.GetCarriedPermissionsByRoleRegistryGuidQuery;
+using Jube.Data.Query.GetCarriedPermissionsByRoleRegistryIdQuery;
+using Jube.Data.Query.GetCarriedPermissionsByUserRegistryIdQuery;
 
 namespace Jube.Service.Security
 {
@@ -21,8 +23,6 @@ namespace Jube.Service.Security
         int tenantRegistryId,
         PermissionValidation callerPermissions)
     {
-        private readonly GetCarriedPermissionsQuery query = new(dbContext, tenantRegistryId);
-
         public bool MayGrant(int? permissionSpecificationId)
         {
             return callerPermissions.Landlord
@@ -36,7 +36,8 @@ namespace Jube.Service.Security
                 return true;
             }
 
-            var carried = await query.ForRoleAsync(roleRegistryGuid, token).ConfigureAwait(false);
+            var carried = await new GetCarriedPermissionsByRoleRegistryGuidQuery(dbContext, tenantRegistryId)
+                .ExecuteAsync(roleRegistryGuid, token).ConfigureAwait(false);
 
             return callerPermissions.HoldsAll(carried);
         }
@@ -48,7 +49,8 @@ namespace Jube.Service.Security
                 return true;
             }
 
-            var carried = await query.ForRoleIdAsync(roleRegistryId, token).ConfigureAwait(false);
+            var carried = await new GetCarriedPermissionsByRoleRegistryIdQuery(dbContext, tenantRegistryId)
+                .ExecuteAsync(roleRegistryId, token).ConfigureAwait(false);
 
             return callerPermissions.HoldsAll(carried);
         }
@@ -60,7 +62,8 @@ namespace Jube.Service.Security
                 return true;
             }
 
-            var carried = await query.ForUserAsync(userRegistryId, token).ConfigureAwait(false);
+            var carried = await new GetCarriedPermissionsByUserRegistryIdQuery(dbContext, tenantRegistryId)
+                .ExecuteAsync(userRegistryId, token).ConfigureAwait(false);
 
             return callerPermissions.HoldsAll(carried);
         }

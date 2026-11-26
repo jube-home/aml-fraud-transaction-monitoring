@@ -13,7 +13,7 @@
 
 using System.ComponentModel;
 using Jube.Data.Context;
-using Jube.Data.Process;
+using Jube.Data.Helpers;
 using Jube.Process.Abstractions.Models;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
@@ -179,7 +179,7 @@ namespace Jube.Service.Query.CaseWorkflowMacroExecution
                 }
 
                 var caseWorkflowMacro = await caseWorkflowMacroRepository
-                    .GetByIdActiveForCaseWorkflowGuidAsync(model.CaseWorkflowMacroId, existingCase.CaseWorkflowGuid,
+                    .GetByIdCaseWorkflowGuidActiveOnlyAsync(model.CaseWorkflowMacroId, existingCase.CaseWorkflowGuid,
                         token).ConfigureAwait(false);
 
                 if (caseWorkflowMacro == null)
@@ -231,7 +231,7 @@ namespace Jube.Service.Query.CaseWorkflowMacroExecution
 
                 await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, existingCase.Id,
                     ProcessEventKind.CaseMacroRun,
-                    new Dictionary<string, object>
+                    new Dictionary<string, object?>
                     {
                         ["macroId"] = (long)caseWorkflowMacro.Id,
                         ["macroGuid"] = caseWorkflowMacro.Guid.ToString(),

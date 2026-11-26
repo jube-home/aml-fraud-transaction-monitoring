@@ -25,6 +25,7 @@ using Jube.Service.ModelDiagrams.Exceptions;
 
 namespace Jube.Test.ModelDiagrams
 {
+    [Trait("Category", "Unit")]
     public class MarkovAndComponentsAdapterTests
     {
         private const string Chain =

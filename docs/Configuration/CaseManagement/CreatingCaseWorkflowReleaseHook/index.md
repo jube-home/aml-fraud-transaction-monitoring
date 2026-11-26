@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Case Workflow Release Hook
-nav_order: 14
+nav_order: 11.5
 parent: Case Management
 grand_parent: Configuration
 ---
@@ -21,6 +21,7 @@ The fields are arranged in the groups Identity, Source, Release and Credential, 
 | Value               | Description                                                                                                                                                                                                                         | Example                                                    |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------|
 | Name                | Required, up to 256 characters, unique within the Case Workflow without regard to case. Shown to the analyst who releases.                                                                                                          | Faster payments release                                    |
+| Description | Optional free text on what the hook is for, limited to 500 characters. | Releases payments that came in by Faster Payments |
 | Active              | Only active hooks are used.                                                                                                                                                                                                         | True                                                       |
 | Locked              | A locked hook cannot be changed or deleted.                                                                                                                                                                                         | False                                                      |
 | Source field        | Optional. The field of the payload by which the hook is chosen.                                                                                                                                                                     | SourceSystem                                               |
@@ -30,7 +31,7 @@ The fields are arranged in the groups Identity, Source, Release and Credential, 
 | Http endpoint type  | POST or GET.                                                                                                                                                                                                                        | POST                                                       |
 | Body                | Optional, POST only. A template for the body of the request.                                                                                                                                                                        |                                                            |
 | Header name         | Optional. The header that carries the credential.                                                                                                                                                                                   | Authorization                                              |
-| Credential variable | Optional. The name of an Environment Variable holding the credential, which must start with `JUBE_HOOK_`. The Header name and Credential variable are set together or not at all.                                                  | JUBE_HOOK_PAYMENTS                                         |
+| Credential variable | Optional. The name of an Environment Variable holding the credential, which must start with `JUBE_HOOK_T`, the number of the tenant and an underscore, for example `JUBE_HOOK_T1_PAYMENTS` for tenant 1. A tenant can never name another tenant's variable. The Header name and Credential variable are set together or not at all.                                                  | JUBE_HOOK_T1_PAYMENTS                                       |
 
 ### Choosing the hook
 
@@ -79,7 +80,7 @@ Validation takes place in the server. A Release Hook is refused where:
 * The Release URL is empty, or the Release URL or Refuse URL is not a well formed address, uses a token other than those listed or a token outside the path and query, or names a host refused by the Outbound Host Policy.
 * The Http endpoint type is neither POST nor GET.
 * The Body is longer than 8,000 characters, uses a token other than those listed, or is given for a GET.
-* The Header name is given without the Credential variable or the reverse, the Header name is not a valid header name, or the Credential variable does not start with `JUBE_HOOK_`.
+* The Header name is given without the Credential variable or the reverse, the Header name is not a valid header name, or the Credential variable does not start with `JUBE_HOOK_T`, the number of the tenant and an underscore.
 
 The messages returned are as follows, every problem being reported at once against the field to which it belongs:
 
@@ -88,6 +89,7 @@ The messages returned are as follows, every problem being reported at once again
 | Name empty                                               | A name is required.                                                                                                                                             |
 | Name longer than 256 characters                          | The name must be 256 characters or fewer.                                                                                                                       |
 | Name already in use in the Case Workflow                 | A release hook with this name already exists in the case workflow.                                                                                              |
+| Description longer than 500 characters | The description must be 500 characters or fewer. |
 | Source field not a plain field name                      | The source field must be a plain payload field name.                                                                                                            |
 | Source field without a Source value                      | A source value is required when a source field is given.                                                                                                        |
 | Source value without a Source field                      | A source value needs a source field.                                                                                                                            |
@@ -102,7 +104,7 @@ The messages returned are as follows, every problem being reported at once again
 | Credential variable without a Header name                | The credential header name is required when a credential variable is given.                                                                                     |
 | Header name without a Credential variable                | The credential variable is required when a credential header name is given.                                                                                     |
 | Header name not valid                                    | The credential header name must be a plain header name and not a reserved one.                                                                                  |
-| Credential variable of the wrong form                    | The credential variable must be an environment variable name that starts with JUBE_HOOK_ followed by capital letters, digits or underscores.                    |
+| Credential variable of the wrong form                    | The credential variable must be an environment variable name that starts with JUBE_HOOK_T, the number of the tenant and an underscore, followed by capital letters, digits or underscores.                    |
 | Parent Case Workflow missing                             | The case workflow was not found.                                                                                                                                |
 
 Keep in mind that a token which is not accepted in the Refuse URL is reported against the Release URL, both addresses being checked together. For a new hook Active is off and the Http endpoint type is POST.
@@ -121,7 +123,7 @@ A hook for payments originating from a Faster Payments source system, releasing 
 | Refuse URL          | https://payments.example.com/refuse/[@Payload.PaymentId@]  |
 | Http endpoint type  | POST                                                       |
 | Header name         | Authorization                                              |
-| Credential variable | JUBE_HOOK_PAYMENTS                                         |
+| Credential variable | JUBE_HOOK_T1_PAYMENTS                                         |
 
 With a Body as follows, keeping in mind that each value is escaped for JSON:
 
@@ -136,7 +138,7 @@ With a Body as follows, keeping in mind that each value is escaped for JSON:
 }
 ```
 
-The Environment Variable JUBE_HOOK_PAYMENTS is then set, in the environment of the application, to the value to be sent in the Authorization header.
+The Environment Variable JUBE_HOOK_T1_PAYMENTS is then set, in the environment of the application, to the value to be sent in the Authorization header.
 
 ## Permissions and security
 

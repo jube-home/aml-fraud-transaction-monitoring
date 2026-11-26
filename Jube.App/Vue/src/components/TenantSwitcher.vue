@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, nextTick, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {keepPreviousData, useQuery} from '@tanstack/vue-query'
-import {Building2, Check, ChevronDown, Search} from 'lucide-vue-next'
-import {queryKeys} from '../api/queryKeys'
-import {useApi} from '../api/useApi'
-import {useToasts} from '../stores/toasts'
+import { computed, nextTick, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { keepPreviousData, useQuery } from '@tanstack/vue-query'
+import { Building2, Check, ChevronDown, Search } from 'lucide-vue-next'
+import { queryKeys } from '../api/queryKeys'
+import { useApi } from '../api/useApi'
+import { useToasts } from '../stores/toasts'
 
 const props = defineProps<{ current: number }>()
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 
 interface Tenant {
@@ -49,17 +49,17 @@ watch(term, (value) => {
   }, 250)
 })
 
-const {data: matches} = useQuery({
+const { data: matches } = useQuery({
   queryKey: [...queryKeys.tenants(), debounced],
   enabled: opened,
   queryFn: () =>
     useApi<Tenant[]>('/api/TenantRegistry/ByFilter', {
-      query: {'filter[filters][0][value]': debounced.value},
+      query: { 'filter[filters][0][value]': debounced.value },
     }),
   placeholderData: keepPreviousData,
 })
 
-const {data: currentTenant} = useQuery({
+const { data: currentTenant } = useQuery({
   queryKey: [...queryKeys.tenants(), 'current', currentId],
   enabled: computed(() => props.current > 0),
   queryFn: () => useApi<Tenant>(`/api/TenantRegistry/${props.current}`),
@@ -103,7 +103,7 @@ async function choose(tenant: Tenant): Promise<void> {
   busy.value = true
 
   try {
-    await useApi('/api/UserInTenant', {method: 'PUT', body: {tenantRegistryId: tenant.id}})
+    await useApi('/api/UserInTenant', { method: 'PUT', body: { tenantRegistryId: tenant.id } })
     window.location.reload()
   } catch (error) {
     busy.value = false
@@ -140,9 +140,9 @@ function onKeydown(event: KeyboardEvent): void {
     :title="currentName"
     data-testid="tenant-switcher"
   >
-    <Building2 aria-hidden="true" class="size-4 shrink-0"/>
+    <Building2 aria-hidden="true" class="size-4 shrink-0" />
     <span class="hidden max-w-36 truncate sm:inline">{{ currentName }}</span>
-    <ChevronDown aria-hidden="true" class="size-3.5 shrink-0 opacity-70"/>
+    <ChevronDown aria-hidden="true" class="size-3.5 shrink-0 opacity-70" />
   </button>
   <div
     id="tenant-panel"
@@ -154,7 +154,7 @@ function onKeydown(event: KeyboardEvent): void {
   >
     <div class="card-body gap-2">
       <label class="input input-sm w-full">
-        <Search aria-hidden="true" class="size-4 opacity-70"/>
+        <Search aria-hidden="true" class="size-4 opacity-70" />
         <input
           ref="search"
           v-model="term"
@@ -196,7 +196,7 @@ function onKeydown(event: KeyboardEvent): void {
             @mousemove="active = index"
           >
             <span class="flex-1 truncate text-start">{{ tenant.name }}</span>
-            <Check v-if="tenant.id === props.current" aria-hidden="true" class="size-4 shrink-0"/>
+            <Check v-if="tenant.id === props.current" aria-hidden="true" class="size-4 shrink-0" />
           </button>
         </li>
       </ul>
@@ -204,7 +204,7 @@ function onKeydown(event: KeyboardEvent): void {
         {{ t('shell.tenantNone') }}
       </p>
       <p v-else-if="truncated" class="px-1 text-xs" data-testid="tenant-more">
-        {{ t('shell.tenantMore', {count: visibleLimit}) }}
+        {{ t('shell.tenantMore', { count: visibleLimit }) }}
       </p>
     </div>
   </div>

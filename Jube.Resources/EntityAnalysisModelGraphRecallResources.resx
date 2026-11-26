@@ -76,4 +76,7 @@
     <data name="ReportTableAndResponsePayloadExclusive" xml:space="preserve">
     <value>Archive Key and Response Payload are exclusive: an entity is either stored with the archived transaction or returned in the response, not both.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>The description must be {0} characters or fewer.</value>
+  </data>
 </root>

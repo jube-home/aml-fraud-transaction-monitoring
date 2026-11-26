@@ -11,17 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  -->
 
-
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {Check, Minus} from 'lucide-vue-next'
-import {useI18n} from 'vue-i18n'
-import {useFormat} from '../composables/useFormat'
-import {parentValueOf, recordName} from '../formModel/hierarchy'
-import {recordFactGroups} from '../formModel/recordFacts'
-import type {FormChild, FormModel, RecordValues} from '../formModel/types'
-import {withUnsetChoices} from '../formModel/values'
-import type {StoryStep} from '../story/path'
+import { computed } from 'vue'
+import { Check, Minus } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import { useFormat } from '../composables/useFormat'
+import { parentValueOf, recordName } from '../formModel/hierarchy'
+import { recordFactGroups } from '../formModel/recordFacts'
+import type { FormChild, FormModel, RecordValues } from '../formModel/types'
+import { withUnsetChoices } from '../formModel/values'
+import type { StoryStep } from '../story/path'
 import GridRowSummary from './GridRowSummary.vue'
 import HubDeck from './HubDeck.vue'
 import PanelCard from './PanelCard.vue'
@@ -31,12 +30,13 @@ const props = defineProps<{
   model: FormModel
   row: RecordValues
   listed?: string[]
+  hidden?: string[]
 }>()
 
 const emit = defineEmits<{ open: [steps: StoryStep[]] }>()
 
-const {t} = useI18n()
-const {dateTime} = useFormat()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 
 const id = computed(() => props.row[props.model.keys.id] as number)
 
@@ -44,12 +44,16 @@ const groups = computed(() =>
   recordFactGroups(
     props.model,
     withUnsetChoices(props.model, props.row),
-    {yes: t('crud.yes'), no: t('crud.no'), dateTime},
+    { yes: t('crud.yes'), no: t('crud.no'), dateTime },
     props.listed,
   ),
 )
 
-const children = computed(() => [...props.model.children].sort((a, b) => a.order - b.order))
+const children = computed(() =>
+  [...props.model.children]
+    .filter((child) => !props.hidden?.includes(child.area))
+    .sort((a, b) => a.order - b.order),
+)
 
 function parentOf(child: FormChild): number | string | undefined {
   const guid = props.row.guid
@@ -82,7 +86,7 @@ function parentOf(child: FormChild): number | string | undefined {
             :key="child.area"
             :child="child"
             :parent-value="parentOf(child)"
-            @open="(below) => emit('open', [{area: model.area, id}, ...below])"
+            @open="(below) => emit('open', [{ area: model.area, id }, ...below])"
           />
         </ul>
       </HubDeck>

@@ -16,6 +16,8 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
+using Jube.Data.Query.GetUserNamesByTenantRegistryIdAndPermissionSpecificationIdQuery;
+using Jube.Data.Query.GetEntityRiskRatingDueCountsQuery;
 
 namespace Jube.Service.Query.EntityRiskRating
 {
@@ -27,15 +29,15 @@ namespace Jube.Service.Query.EntityRiskRating
             CancellationToken token = default)
         {
             var ratings = new EntityRiskRatingRepository(dbContext);
-            var holders = new SanctionRescreenRepository(dbContext);
+            var holders = new GetUserNamesByTenantRegistryIdAndPermissionSpecificationIdQuery(dbContext);
             var notifications = new UserNotificationRepository(dbContext);
             var notified = 0;
 
-            foreach (var due in await ratings.CountDueByTenantAsync(now, token).ConfigureAwait(false))
+            foreach (var due in await new GetEntityRiskRatingDueCountsQuery(dbContext).ExecuteAsync(now, token).ConfigureAwait(false))
             {
                 var arguments = JsonSerializer.Serialize(new { count = due.Due });
 
-                foreach (var user in await holders.ListPermissionHoldersAsync(due.TenantRegistryId, WritePermission,
+                foreach (var user in await holders.ExecuteAsync(due.TenantRegistryId, WritePermission,
                              token).ConfigureAwait(false))
                 {
                     if (await notifications.InsertIfNewAsync(new UserNotification

@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import type {GridExpandLabels} from '../components/dataGridTypes'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import type { GridExpandLabels } from '../components/dataGridTypes'
 
 export function useGridExpandLabels() {
-  const {t} = useI18n()
+  const { t } = useI18n()
 
   return computed<GridExpandLabels>(() => ({
     expand: t('grid.showSummary'),

@@ -19,6 +19,7 @@ using Jube.Data.Context;
 using Jube.Data.Query.GetGraphRecallDefinitionsQuery;
 using Jube.Data.Query.GetGraphRecallEdgesQuery;
 using Jube.Data.Query.GetGraphRecallSnapshotQuery;
+using Jube.Engine.GraphRecall.Models;
 using log4net;
 
 namespace Jube.Engine.GraphRecall
@@ -59,6 +60,60 @@ namespace Jube.Engine.GraphRecall
         public static double BytesPerNode(GraphRecallSnapshot snapshot)
         {
             return snapshot.NodeCount == 0 ? 0 : (double)snapshot.Bytes / snapshot.NodeCount;
+        }
+
+        public static GraphRecallNode ToNode(GetGraphRecallSnapshotQueryDto row)
+        {
+            return new GraphRecallNode
+            {
+                Id = row.Id,
+                Hub = row.Hub == 1,
+                Degree = row.Degree,
+                DegreeMoney = row.DegreeMoney,
+                DegreeIdentity = row.DegreeIdentity,
+                HubNeighbourCount = row.HubNeighbourCount,
+                CommunitySize = row.CommunitySize ?? 0,
+                CommunityId = row.CommunityId ?? GraphRecallNode.Unknown,
+                CoreNumber = (short)Math.Clamp(row.CoreNumber ?? 0, short.MinValue, short.MaxValue),
+                PageRank = (float)(row.PageRank ?? 0),
+                HubScore = (float)(row.HubScore ?? 0),
+                AuthorityScore = (float)(row.AuthorityScore ?? 0),
+                ClusteringCoefficient = (float)(row.ClusteringCoefficient ?? 0),
+                PropagationScore = (float)(row.PropagationScore ?? 0),
+                CommunityConfirmedRate = (float)(row.CommunityConfirmedRate ?? 0),
+                CommunityTenantRateRatio = (float)(row.CommunityTenantRateRatio ?? 0),
+                DistanceToConfirmed = row.DistanceToConfirmed ?? GraphRecallNode.Unknown,
+                DistanceToNotConfirmed = row.DistanceToNotConfirmed ?? GraphRecallNode.Unknown,
+                ConfirmedWithin1 = row.ConfirmedWithin1 ?? 0,
+                ConfirmedWithin2 = row.ConfirmedWithin2 ?? 0,
+                ConfirmedWithin3 = row.ConfirmedWithin3 ?? 0,
+                PatternKinds = row.PatternKinds,
+                Tags = ParseTags(row.Tags)
+            };
+        }
+
+        public static GraphRecallTag[] ParseTags(string tags)
+        {
+            if (string.IsNullOrEmpty(tags))
+            {
+                return null;
+            }
+
+            var entries = tags.Split(GetGraphRecallSnapshotQuery.TagSeparator);
+            var parsed = new GraphRecallTag[entries.Length];
+
+            for (var i = 0; i < entries.Length; i++)
+            {
+                var fields = entries[i].Split(GetGraphRecallSnapshotQuery.TagFieldSeparator);
+
+                parsed[i] = new GraphRecallTag(string.Intern(fields[0]),
+                    short.Parse(fields[1], CultureInfo.InvariantCulture),
+                    int.Parse(fields[2], CultureInfo.InvariantCulture),
+                    int.Parse(fields[3], CultureInfo.InvariantCulture),
+                    int.Parse(fields[4], CultureInfo.InvariantCulture));
+            }
+
+            return parsed;
         }
 
         private static async Task LoadNodesAsync(DbContext dbContext, int tenantRegistryId, bool priority,
@@ -127,60 +182,6 @@ namespace Jube.Engine.GraphRecall
             {
                 builder.AddDefinition(new GraphRecallDefinition(row.RegistryGuid, row.FromNodeKey, row.ToNodeKey));
             }
-        }
-
-        public static GraphRecallNode ToNode(GetGraphRecallSnapshotQueryDto row)
-        {
-            return new GraphRecallNode
-            {
-                Id = row.Id,
-                Hub = row.Hub == 1,
-                Degree = row.Degree,
-                DegreeMoney = row.DegreeMoney,
-                DegreeIdentity = row.DegreeIdentity,
-                HubNeighbourCount = row.HubNeighbourCount,
-                CommunitySize = row.CommunitySize ?? 0,
-                CommunityId = row.CommunityId ?? GraphRecallNode.Unknown,
-                CoreNumber = (short)Math.Clamp(row.CoreNumber ?? 0, short.MinValue, short.MaxValue),
-                PageRank = (float)(row.PageRank ?? 0),
-                HubScore = (float)(row.HubScore ?? 0),
-                AuthorityScore = (float)(row.AuthorityScore ?? 0),
-                ClusteringCoefficient = (float)(row.ClusteringCoefficient ?? 0),
-                PropagationScore = (float)(row.PropagationScore ?? 0),
-                CommunityConfirmedRate = (float)(row.CommunityConfirmedRate ?? 0),
-                CommunityTenantRateRatio = (float)(row.CommunityTenantRateRatio ?? 0),
-                DistanceToConfirmed = row.DistanceToConfirmed ?? GraphRecallNode.Unknown,
-                DistanceToNotConfirmed = row.DistanceToNotConfirmed ?? GraphRecallNode.Unknown,
-                ConfirmedWithin1 = row.ConfirmedWithin1 ?? 0,
-                ConfirmedWithin2 = row.ConfirmedWithin2 ?? 0,
-                ConfirmedWithin3 = row.ConfirmedWithin3 ?? 0,
-                PatternKinds = row.PatternKinds,
-                Tags = ParseTags(row.Tags)
-            };
-        }
-
-        public static GraphRecallTag[] ParseTags(string tags)
-        {
-            if (string.IsNullOrEmpty(tags))
-            {
-                return null;
-            }
-
-            var entries = tags.Split(GetGraphRecallSnapshotQuery.TagSeparator);
-            var parsed = new GraphRecallTag[entries.Length];
-
-            for (var i = 0; i < entries.Length; i++)
-            {
-                var fields = entries[i].Split(GetGraphRecallSnapshotQuery.TagFieldSeparator);
-
-                parsed[i] = new GraphRecallTag(string.Intern(fields[0]),
-                    short.Parse(fields[1], CultureInfo.InvariantCulture),
-                    int.Parse(fields[2], CultureInfo.InvariantCulture),
-                    int.Parse(fields[3], CultureInfo.InvariantCulture),
-                    int.Parse(fields[4], CultureInfo.InvariantCulture));
-            }
-
-            return parsed;
         }
     }
 }

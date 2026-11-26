@@ -24,7 +24,7 @@ analytics service, exposed two ways:
   analyst — the same role R's interactive console played, but exact instead of approximate, and without an analyst
   having to know which function or package to reach for.
 - **Thirty-one trainable model families**, each with its own training service under
-  `Jube.Service/Repository/AnalyticsTrainingRun/` (for example `AdvancedAnalyticsLinearRegressionTrainingService`,
+  `Jube.Service/Repository/AdvancedAnalyticsTrainingRun/` (for example `AdvancedAnalyticsLinearRegressionTrainingService`,
   `AdvancedAnalyticsNeuralNetworkClassifierTrainingService`, `AdvancedAnalyticsDecisionTreeClassifierTrainingService`).
   These cover the regression, classification, clustering, anomaly-detection and neural-network work this guide's R
   procedures demonstrate module by module.

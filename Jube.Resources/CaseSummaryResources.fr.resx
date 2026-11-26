@@ -45,4 +45,7 @@
     <data name="NotFound" xml:space="preserve">
     <value>Le dossier est introuvable ou vous n'y avez pas accès.</value>
   </data>
+    <data name="RiskAssessmentRequired" xml:space="preserve">
+    <value>Le dossier n'a aucune évaluation des risques à représenter.</value>
+  </data>
 </root>

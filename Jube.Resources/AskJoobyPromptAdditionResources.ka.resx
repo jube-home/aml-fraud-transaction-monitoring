@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>თქვენ არ ხართ ავთენტიფიცირებული.</value>
+  </data>
+    <data name="ReadPermissionDenied" xml:space="preserve">
+    <value>პრომპტის დამატებების სანახავად საჭირო უფლება არ არის მინიჭებული.</value>
+  </data>
+    <data name="WritePermissionDenied" xml:space="preserve">
+    <value>პრომპტის დამატებების შესაცვლელად საჭირო უფლება არ არის მინიჭებული.</value>
+  </data>
+    <data name="VersionRequired" xml:space="preserve">
+    <value>საჭიროა ვერსია, რომელზეც უნდა დაბრუნდეს.</value>
+  </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>ეს ვერსია არ არსებობს.</value>
+  </data>
+    <data name="VersionWasDeletion" xml:space="preserve">
+    <value>ეს ვერსია წაშლა იყო და აღსადგენი შინაარსი არ აქვს.</value>
+  </data>
+    <data name="AdditionNotFound" xml:space="preserve">
+    <value>ეს დამატება არ არსებობს.</value>
+  </data>
+    <data name="ChangeNoteMaxLength" xml:space="preserve">
+    <value>შენიშვნა შეიძლება შეიცავდეს არაუმეტეს {0} სიმბოლოს.</value>
+  </data>
+    <data name="ChangedBySomeoneElse" xml:space="preserve">
+    <value>დამატება სხვამ შეცვალა. გადატვირთეთ და სცადეთ ხელახლა.</value>
+  </data>
+    <data name="TenantNotFound" xml:space="preserve">
+    <value>ეს ტენანტი არ არსებობს.</value>
+  </data>
+    <data name="AdditionRequired" xml:space="preserve">
+    <value>დამატება სავალდებულოა.</value>
+  </data>
+    <data name="ScopeInvalid" xml:space="preserve">
+    <value>არეალი უნდა იყოს All, Narrative, Triage ან აგენტის სისტემური სახელი.</value>
+  </data>
+    <data name="BodyRequired" xml:space="preserve">
+    <value>მითითება ცარიელი ვერ იქნება.</value>
+  </data>
+    <data name="BodyMaxLength" xml:space="preserve">
+    <value>მითითება შეიძლება შეიცავდეს არაუმეტეს {0} სიმბოლოს.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა შეიძლება შეიცავდეს არაუმეტეს {0} სიმბოლოს.</value>
+  </data>
+    <data name="BodyRefusedByScreening" xml:space="preserve">
+    <value>მითითება უარყოფილია, რადგან ის ჰგავს პლატფორმის ინსტრუქციების გადაფარვის მცდელობას ან შეიცავს საიდუმლოს. მიუთითეთ, რა უნდა იცოდეს ან გააკეთოს აგენტმა, და არა ის, რომ მისი ინსტრუქციები უგულებელყოფილ იქნას.</value>
+  </data>
+    <data name="ActiveMaximumCount" xml:space="preserve">
+    <value>ტენანტს შეიძლება ჰქონდეს არაუმეტეს {0} აქტიური დამატება. ჯერ ერთი გააუქმეთ ან წაშალეთ.</value>
+  </data>
+    <data name="ActiveMaximumCharacters" xml:space="preserve">
+    <value>ტენანტის აქტიური დამატებები ჯამში შეიძლება შეიცავდეს არაუმეტეს {0} სიმბოლოს. ჯერ ერთი შეამოკლეთ ან გააუქმეთ.</value>
+  </data>
+</root>

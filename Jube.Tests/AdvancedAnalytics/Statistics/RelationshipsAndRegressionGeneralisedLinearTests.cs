@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class RelationshipsAndRegressionGeneralisedLinearTests
     {
         private static readonly double[] dobsonCounts = [18, 17, 15, 20, 10, 20, 25, 13, 12];

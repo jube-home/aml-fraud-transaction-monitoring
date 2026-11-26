@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {ApiError} from '../api/useApi'
-import {directionFor} from '../i18n'
-import {useFormat} from '../composables/useFormat'
-import {useToasts} from '../stores/toasts'
-import {approvalApi, type ApprovalTarget} from '../approval/api'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { ApiError } from '../api/useApi'
+import { directionFor } from '../i18n'
+import { useFormat } from '../composables/useFormat'
+import { useToasts } from '../stores/toasts'
+import { entityApprovalSource, type ApprovalSource } from '../approval/source'
 import {
   buildHistoryRows,
   refusalReasons,
@@ -36,30 +36,45 @@ import {
 } from '../approval/model'
 import DataGrid from './DataGrid.vue'
 import ProblemAlert from './ProblemAlert.vue'
-import type {GridActionEvent, GridBadge, GridColumn, GridInputEvent} from './dataGridTypes'
+import type { GridActionEvent, GridBadge, GridColumn, GridInputEvent } from './dataGridTypes'
 
-const props = defineProps<{ endpoint: string; approval: ApprovalKind; entityId: number }>()
+const props = defineProps<{
+  endpoint?: string
+  approval?: ApprovalKind
+  entityId?: number
+  source?: ApprovalSource
+}>()
 
-const emit = defineEmits<{ changed: []; status: [status: ApprovalStatus | undefined] }>()
+const emit = defineEmits<{
+  changed: []
+  status: [status: ApprovalStatus | undefined]
+  openVersion: [versionId: number]
+}>()
 
-const {t, locale} = useI18n()
-const {dateTime} = useFormat()
+const { t, locale } = useI18n()
+const { dateTime } = useFormat()
 const toasts = useToasts()
 const queryClient = useQueryClient()
 
 const direction = computed(() => directionFor(locale.value))
 
-const target = computed<ApprovalTarget>(() => ({
-  endpoint: props.endpoint,
-  kind: props.approval,
-  entityId: props.entityId,
-}))
+const source = computed<ApprovalSource>(
+  () =>
+    props.source ??
+    entityApprovalSource({
+      endpoint: props.endpoint!,
+      kind: props.approval!,
+      entityId: props.entityId!,
+    }),
+)
 
-const base = computed(() => queryKeys.approval(props.endpoint, props.entityId))
+const base = computed(() => source.value.key)
+
+const statusKey = computed(() => source.value.statusKey ?? [...base.value, 'status'])
 
 const status = useQuery({
-  queryKey: computed(() => [...base.value, 'status']),
-  queryFn: () => approvalApi.status(target.value!),
+  queryKey: statusKey,
+  queryFn: () => source.value.status(),
   retry: false,
 })
 
@@ -67,14 +82,14 @@ const loaded = computed(() => status.data.value !== undefined)
 
 const records = useQuery({
   queryKey: computed(() => [...base.value, 'history']),
-  queryFn: () => approvalApi.history(target.value!),
+  queryFn: () => source.value.history(),
   enabled: loaded,
   retry: false,
 })
 
 const versions = useQuery({
   queryKey: computed(() => [...base.value, 'versions']),
-  queryFn: () => approvalApi.versions(target.value!),
+  queryFn: () => source.value.versions(),
   enabled: loaded,
   retry: false,
 })
@@ -84,29 +99,30 @@ const compared = ref<VersionSummary>()
 const changes = useQuery({
   queryKey: computed(() =>
     queryKeys.approvalCompare(
-      props.endpoint,
+      String(base.value.join(':')),
       compared.value?.previousId ?? 0,
       compared.value?.id ?? 0,
     ),
   ),
-  queryFn: () =>
-    approvalApi.compare(target.value!, compared.value!.previousId!, compared.value!.id),
-  enabled: computed(() => compared.value?.previousId != null),
+  queryFn: () => source.value.compare!(compared.value!.previousId!, compared.value!.id),
+  enabled: computed(() => source.value.compare !== undefined && compared.value?.previousId != null),
   retry: false,
 })
 
 watch(
   () => status.data.value,
   (value) => emit('status', value),
-  {immediate: true},
+  { immediate: true },
 )
 
 watch(
-  () => [props.endpoint, props.entityId],
+  () => base.value.join(':'),
   () => {
     compared.value = undefined
   },
 )
+
+class MissingNote extends Error {}
 
 const checkerNote = ref('')
 const returnNote = ref('')
@@ -129,6 +145,7 @@ const stateLabels: Record<ApprovalState, string> = {
   deleted: t('approval.state.deleted'),
   deletionAwaiting: t('approval.state.deletionAwaiting'),
   deletionRejected: t('approval.state.deletionRejected'),
+  draft: t('process.statuses.1'),
 }
 
 const stateTone: Record<ApprovalState, string> = {
@@ -138,6 +155,7 @@ const stateTone: Record<ApprovalState, string> = {
   deleted: 'badge-neutral',
   deletionAwaiting: 'badge-warning',
   deletionRejected: 'badge-error',
+  draft: 'badge-info',
 }
 
 const changeLabels: Record<ChangeKind, string> = {
@@ -162,14 +180,14 @@ const facts = computed(() => {
   if (!value) return []
 
   return [
-    {id: 'current', label: t('approval.currentVersion'), text: String(value.currentVersion)},
+    { id: 'current', label: t('approval.currentVersion'), text: String(value.currentVersion) },
     {
       id: 'running',
       label: t('approval.runningVersion'),
       text:
         value.effectiveVersion === null ? t('approval.notRunning') : String(value.effectiveVersion),
     },
-    {id: 'maker', label: t('approval.madeBy'), text: value.makerUser ?? t('approval.unknown')},
+    { id: 'maker', label: t('approval.madeBy'), text: value.makerUser ?? t('approval.unknown') },
     {
       id: 'approvals',
       label: t('approval.approvals'),
@@ -181,17 +199,19 @@ const facts = computed(() => {
   ]
 })
 
-const historyRows = computed<HistoryRow[]>(() =>
-  status.data.value && records.data.value
-    ? buildHistoryRows(status.data.value, records.data.value, versions.data.value ?? [])
-    : [],
-)
+const historyRows = computed<HistoryRow[]>(() => {
+  if (!status.data.value || !records.data.value) return []
+
+  const build = source.value.rows ?? buildHistoryRows
+
+  return build(status.data.value, records.data.value, versions.data.value ?? [])
+})
 
 const versionRows = computed(() => summariseVersions(versions.data.value ?? []))
 const changeRows = computed(() => summariseChanges(changes.data.value ?? []))
 
 const historyColumns = computed<GridColumn[]>(() => [
-  {field: 'version', title: t('approval.col.version'), mono: true, width: 105},
+  { field: 'version', title: t('approval.col.version'), mono: true, width: 105 },
   {
     field: 'change',
     title: t('approval.col.change'),
@@ -204,10 +224,10 @@ const historyColumns = computed<GridColumn[]>(() => [
     width: 130,
     badge: (value): GridBadge =>
       value === ''
-        ? {label: t('approval.awaitingDecision'), tone: 'warning'}
-        : {label: String(value), tone: value === 'Rejected' ? 'error' : 'neutral'},
+        ? { label: t('approval.awaitingDecision'), tone: 'warning' }
+        : { label: String(value), tone: value === 'Rejected' ? 'error' : 'neutral' },
   },
-  {field: 'by', title: t('approval.col.by'), width: 150},
+  { field: 'by', title: t('approval.col.by'), width: 150 },
   {
     field: 'when',
     title: t('approval.col.when'),
@@ -222,10 +242,10 @@ const historyColumns = computed<GridColumn[]>(() => [
     input: (row) =>
       (row as HistoryRow).pending
         ? {
-          placeholder: t('approval.notePlaceholder'),
-          label: t('approval.col.checkerNote'),
-          value: checkerNote.value,
-        }
+            placeholder: t('approval.notePlaceholder'),
+            label: t('approval.col.checkerNote'),
+            value: checkerNote.value,
+          }
         : null,
   },
   {
@@ -235,11 +255,11 @@ const historyColumns = computed<GridColumn[]>(() => [
     input: (row) =>
       (row as HistoryRow).currentRejected
         ? {
-          placeholder: t('approval.notePlaceholder'),
-          label: t('approval.col.returnNote'),
-          value: returnNote.value,
-          prefix: (row as HistoryRow).returnNote || undefined,
-        }
+            placeholder: t('approval.notePlaceholder'),
+            label: t('approval.col.returnNote'),
+            value: returnNote.value,
+            prefix: (row as HistoryRow).returnNote || undefined,
+          }
         : null,
   },
   {
@@ -250,17 +270,19 @@ const historyColumns = computed<GridColumn[]>(() => [
     actions: (row) => {
       const history = row as HistoryRow
 
+      if (source.value.actions) return source.value.actions(history)
+
       if (history.pending) {
         return [
-          {id: 'approve', label: t('approval.approve'), tone: 'success'},
-          {id: 'reject', label: t('approval.reject'), tone: 'error'},
+          { id: 'approve', label: t('approval.approve') },
+          { id: 'reject', label: t('approval.reject') },
         ]
       }
 
       if (history.currentRejected) {
         return [
-          {id: 'resubmit', label: t('approval.resubmit'), tone: 'primary'},
-          ...(hasBaseline.value ? [{id: 'retract', label: t('approval.retract')}] : []),
+          { id: 'resubmit', label: t('approval.resubmit') },
+          ...(hasBaseline.value ? [{ id: 'retract', label: t('approval.retract') }] : []),
         ]
       }
 
@@ -270,8 +292,8 @@ const historyColumns = computed<GridColumn[]>(() => [
 ])
 
 const versionColumns = computed<GridColumn[]>(() => [
-  {field: 'version', title: t('approval.col.version'), mono: true, width: 105},
-  {field: 'by', title: t('approval.col.by'), width: 150},
+  { field: 'version', title: t('approval.col.version'), mono: true, width: 105 },
+  { field: 'by', title: t('approval.col.by'), width: 150 },
   {
     field: 'when',
     title: t('approval.col.when'),
@@ -284,14 +306,17 @@ const versionColumns = computed<GridColumn[]>(() => [
     title: t('approval.col.actions'),
     width: 120,
     pinned: true,
-    actions: () => [{id: 'compare', label: t('approval.compare')}],
+    actions: () =>
+      source.value.compare
+        ? [{ id: 'compare', label: t('approval.compare') }]
+        : [{ id: 'open', label: t('process.view') }],
   },
 ])
 
 const changeColumns = computed<GridColumn[]>(() => [
-  {field: 'field', title: t('approval.col.field'), width: 200},
-  {field: 'earlier', title: t('approval.col.earlier')},
-  {field: 'version', title: t('approval.col.thisVersion')},
+  { field: 'field', title: t('approval.col.field'), width: 200 },
+  { field: 'earlier', title: t('approval.col.earlier') },
+  { field: 'version', title: t('approval.col.thisVersion') },
 ])
 
 const act = useMutation({
@@ -301,14 +326,13 @@ const act = useMutation({
     ).value.trim()
 
     if (variables.type === 'Approve' || variables.type === 'Reject') {
-      await approvalApi.decide(
-        target.value!,
-        variables.type,
-        status.data.value!.currentVersion,
-        note || null,
-      )
+      if (note === '' && source.value.noteRequired?.includes(variables.type)) {
+        throw new MissingNote()
+      }
+
+      await source.value.decide(variables.type, status.data.value!.currentVersion, note || null)
     } else {
-      await approvalApi.act(target.value!, variables.type, note || null)
+      await source.value.act(variables.type, note || null)
     }
 
     return variables.type
@@ -318,12 +342,21 @@ const act = useMutation({
     checkerNote.value = ''
     returnNote.value = ''
     toasts.success(doneLabels[type])
-    await queryClient.invalidateQueries({queryKey: base.value})
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: base.value }),
+      queryClient.invalidateQueries({ queryKey: statusKey.value }),
+    ])
     emit('changed')
   },
   onError: (error, variables) => {
+    if (error instanceof MissingNote) {
+      reasons.value = [t('process.reason')]
+
+      return
+    }
+
     if (error instanceof ApiError && error.kind === 'validation') {
-      reasons.value = refusalReasons(error.body, t('approval.refused', {action: variables.type}))
+      reasons.value = refusalReasons(error.body, t('approval.refused', { action: variables.type }))
 
       return
     }
@@ -333,10 +366,13 @@ const act = useMutation({
 })
 
 function onHistoryAction(event: GridActionEvent): void {
-  if (event.id === 'approve') act.mutate({type: 'Approve'})
-  else if (event.id === 'reject') act.mutate({type: 'Reject'})
-  else if (event.id === 'resubmit') act.mutate({type: 'Resubmit'})
-  else if (event.id === 'retract') act.mutate({type: 'Retract'})
+  if (source.value.custom?.(event.id, event.row as HistoryRow)) return
+  if (act.isPending.value) return
+
+  if (event.id === 'approve') act.mutate({ type: 'Approve' })
+  else if (event.id === 'reject') act.mutate({ type: 'Reject' })
+  else if (event.id === 'resubmit') act.mutate({ type: 'Resubmit' })
+  else if (event.id === 'retract') act.mutate({ type: 'Retract' })
 }
 
 function onHistoryInput(event: GridInputEvent): void {
@@ -346,6 +382,7 @@ function onHistoryInput(event: GridInputEvent): void {
 
 function onVersionAction(event: GridActionEvent): void {
   if (event.id === 'compare') compared.value = event.row as VersionSummary
+  else if (event.id === 'open') emit('openVersion', (event.row as VersionSummary).id)
 }
 </script>
 
@@ -375,7 +412,7 @@ function onVersionAction(event: GridActionEvent): void {
       </div>
     </dl>
 
-    <ProblemAlert v-if="reasons.length > 0" :reasons="reasons" data-testid="approval-reasons"/>
+    <ProblemAlert v-if="reasons.length > 0" :reasons="reasons" data-testid="approval-reasons" />
 
     <section class="flex flex-col gap-2">
       <h4 class="text-sm font-semibold">{{ t('approval.history') }}</h4>
@@ -417,7 +454,7 @@ function onVersionAction(event: GridActionEvent): void {
       data-testid="approval-changes"
     >
       <h4 class="text-sm font-semibold">
-        {{ t('approval.changesTitle', {version: compared.version}) }}
+        {{ t('approval.changesTitle', { version: compared.version }) }}
       </h4>
       <p v-if="compared.previousId === null" class="text-sm" data-testid="approval-first">
         {{ t('approval.firstVersion') }}

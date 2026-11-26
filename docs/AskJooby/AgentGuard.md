@@ -34,28 +34,27 @@ deterministic regex floor, unconditional, never gated by anything below), then `
 connection strings pasted into chat) also unconditionally, then `BlockPromptInjectionWithDefender` (the bundled StackOne
 Defender ONNX model) at a confidence bar set by `AskJoobyChatInputPromptInjectionMainThreshold` (default 0.97,
 deliberately liberal -- see that variable's own entry in `docs/Concepts/EnvironmentVariables/index.md` for why 0.97
-specifically), and finally `EnforceTopicBoundaryWithLlm` only when the tenant's `TopicBoundaryInput` rule is enabled,
-which is **off by default** (`AskJoobyEnableChatInputTopicBoundary`, also False by default) -- unlike every other rule
-in this pipeline, which defaults to enabled with no row configured. All of these cross-cutting defaults are read once at
+specifically), and finally `EnforceTopicBoundaryWithLlm` only when the `TopicBoundaryInput` rule is enabled,
+which is **on by default** (`AskJoobyEnableChatInputTopicBoundary`, default True; a tenant's `TopicBoundaryInput` rule row
+wins when one exists). All of these cross-cutting defaults are read once at
 startup into one `AskJoobyInjectionGuardSettings` record via `AskJoobyInjectionGuard.Configure`, not as separate loose
-parameters. The topic-boundary rule defaults to off because, in practice, it rejects ordinary, squarely on-platform
-requests ("build me a c5 tree in r using the demo dataset") often enough to be unworkable for a trusted on-prem
-deployment, and -- unlike the Defender classifier -- it is binary with no confidence threshold to loosen instead of just
-turning off. Secrets detection is never part of either toggle -- a leaked key is worth catching regardless of how
+parameters. In practice the topic-boundary rule has rejected ordinary, squarely on-platform
+requests ("build me a c5 tree in r using the demo dataset") often enough to be unworkable for some deployments, and --
+unlike the Defender classifier -- it is binary with no confidence threshold to loosen, so the lever is to set
+`AskJoobyEnableChatInputTopicBoundary` to False or to disable the rule for one tenant. Secrets detection is never part of either toggle -- a leaked key is worth catching regardless of how
 trusted the person pasting it is. It deliberately does **not** run PII redaction here -- AskJooby's entire job is
 reasoning about PII-bearing fraud/AML data, so redacting PII from ordinary chat input would break the product rather
 than protect it; PII screening is scoped to the one place that actually needs it, `AskJoobySensitiveDataGuard`, over
 what a `Remember` call tries to persist long-term.
 
-**Retrieved content takes a different, narrower pipeline, never this one.** `MemoryTool`, `RagSearchTool`,
-`ConversationHistoryTool`, `WebSearchTool` and `OpenCorporatesTool` run each candidate memory, Bite, history hit or
-external result through `AskJoobyInjectionGuard.CheckToolContentAsync`/`FindInToolContentAsync` individually --
+**Retrieved content takes a different, narrower pipeline, never this one.** `WebSearchTool`, `OpenCorporatesTool` and
+`RunSqlQueryTool` run each external result, company record or result row through `AskJoobyInjectionGuard.CheckToolContentAsync`/`FindInToolContentAsync` individually --
 `NormalizeInput`, `BlockPromptInjection` and `BlockPromptInjectionWithDefender` unconditionally (this one has no tenant
 toggle, because the content here did not originate with the logged-in caller and the risk does not shrink because the
 caller is trusted), then `DetectSecrets`, and **no topic-boundary judge at all**. A decontextualised row -- a
 transaction field, a rule fragment, one Bite out of a search result -- has no topic of its own for an LLM judge to
 classify, and running one here reliably misjudged the platform's own data as off-topic; injection and secrets screening
-are deterministic and need no topic to apply to. Each hit that fails is withheld individually (the turn is not blocked
+are deterministic and need no topic to apply to. Each item that fails is withheld individually (the turn is not blocked
 over it), recording the withheld count and the rule that caught it via `AgentGuardRejection.ForWithheldContent`.
 
 ### 2. Chat output (`askjooby-output-guard`)
@@ -78,7 +77,7 @@ The topic-boundary classifier judges the bare reply text in isolation against `A
 authoring or training anything on Jube's platform (deliberately broad: a request using only generic business,
 statistical or technical vocabulary and naming no Jube-specific term is still in scope, since ordinary platform work
 routinely reads exactly like that in isolation), the account/transaction/case data AskJooby reasons about, and
-AskJooby's own procedural narration. This same broadened list is what the input pipeline's (off-by-default) topic check
+AskJooby's own procedural narration. This same broadened list is what the input pipeline's topic check
 above judges against too. Because some of AskJooby's own replies are not conversational prose -- the validator agent (
 "Jadek", see `ResponseValidator`) answers in a terse `STATUS: PASSED`/`STATUS: FAILED`/`REASON:`/`KIND:` form when
 fact-checking another agent's draft -- the output pipeline's topic-boundary prompt explicitly names that shape as
@@ -98,8 +97,8 @@ against. This is a scoped widening, not a general loosening of the rule: every t
 the topic-boundary classifier would allow, and a non-Landlord caller's own `AllowedTopics` are completely unchanged.
 `isLandlord` is threaded through from `permissionValidation.Landlord` at the pre-send input check
 (`AskJoobyConversationService.SendMessageAsync`) and from `RunContext.IsLandlord` at `ToolCallAndResultGuardChatClient`
-'s construction in `AgentFactory` for the output check; the retrieved-content checks in `RagSearchTool`/
-`ConversationHistoryTool`/`MemoryTool`/`CompactedHistoryTool` and the small-attachment check in
+'s construction in `AgentFactory` for the output check; the retrieved-content checks in `WebSearchTool`/
+`OpenCorporatesTool`/`RunSqlQueryTool` and the small-attachment check in
 `BuildAttachmentContextAsync` are deliberately left on the narrower default, since the widening is about the
 *conversational framing* of a reply discussing live infrastructure, not about whether infrastructure-related Pasture
 content is itself in scope (it already is, under the existing "...and codebase" topic).
@@ -136,20 +135,7 @@ one (content that is about to re-enter the model's context from a tool it just c
   (`Jube.AskJooby/Tools/Clarification/AskClarifyingQuestionTool.cs`), whose JSON result carries a hardcoded
   `instruction` field telling the model its turn is over, and whose literal shape `"instruction": "..."` is exactly the
   "JSON-style role injection" pattern this rule exists to catch in a *genuinely external* tool result (a poisoned email,
-  a scraped document). `ToolResultProvenance.PreScreened` covers a result assembled entirely from items that were
-  already screened individually before assembly -- `SearchRag` (`RagSearchTool`), whose every candidate Bite already
-  passes through `AskJoobyInjectionGuard.CheckToolContentAsync`'s injection/secrets pipeline before assembly (see §1
-  above), so by the time a result reaches this second, cruder regex pass it has already been through the one that
-  actually distinguishes adversarial content from data; the second pass added nothing except a structural,
-  self-referential failure mode, since large parts of the Pasture are AgentGuard's own security documentation, written
-  in exactly the vocabulary ("injection," "override," "instruction," "role," JSON samples) this rule matches on, so
-  asking Jadek to research AgentGuard's own behaviour would otherwise reliably trip the detector on the very docs
-  describing it. The general principle still holds for anything not declared in `AgentGuardToolProvenance` -- a tool
-  whose result can carry retrieved, user-, or document-controlled content keeps full screening by default --
-  `MemoryTool` and `ConversationHistoryTool` are not declared `PreScreened`, because nothing about their design
-  currently guarantees the same prior per-item screening invariant for every code path that reaches them; if that ever
-  changes for one of them, a `PreScreened` declaration is the right fix, but it must be verified for that tool
-  specifically, never assumed or added to silence one false positive.
+  a scraped document). `ToolResultProvenance.PreScreened` covers a result whose tool has already screened each piece of it before it is returned, so the generic whole-result pass is skipped as a second, cruder look at the same text -- `SearchRag` (`RagSearchTool`) is the one tool declared this way. The declaration is true because `RagSearchTool` runs every Bite it retrieved through `AskJoobyInjectionGuard.CheckToolContentAsync` (the Bite's name and content), withholds the Bite that matches, names the withholding in its reply ("1 Bite withheld: they matched prompt-injection screening.") and records it on the rejection ledger under the pipeline `askjooby-rag-withheld`. The Pasture is not trusted because it is documentation: a tenant can edit its chunks through the Rag chunk API, so a stored Bite is screened like any other retrieved text. Large parts of the Pasture are AgentGuard's own security documentation, written in the vocabulary ("injection," "override," "instruction," "role," JSON samples) the rule matches on, so a Bite that describes AgentGuard's own behaviour can be withheld; the answer is then to read the page in the documentation, or to switch the `ToolContentScreening` rule off for the tenant, never to add a declaration that is not true. The general principle holds for anything not declared in `AgentGuardToolProvenance`: a tool whose result can carry retrieved, user-, or document-controlled content keeps the full generic screening by default. `MemoryTool` (`Recall`), `ConversationHistoryTool` and `CompactedHistoryTool` are not declared, so the generic pass reads what they return as well, and each also screens its own hits first, withholding only the matching memory, Hoofprint or compacted stretch (pipelines `askjooby-memory-withheld`, `askjooby-hoofprints-withheld`, `askjooby-compacted-history-withheld`), so one poisoned entry does not remove the rest of the result. A declaration must be verified for that tool specifically in code, never assumed or added to silence one false positive.
 
 Both of these run at the `Output` guardrail phase (the model's proposed next action, or what it is about to be shown),
 independent of the two `AskJoobyInjectionGuard` pipelines above.
@@ -170,7 +156,7 @@ fired and on what, without needing to reproduce the call to find out.
 
 ## Where to look when a turn hits AgentGuard
 
-* A chat message or a retrieved chunk/memory/history hit was blocked or withheld: `AskJoobyInjectionGuard.CheckAsync`/
+* A chat message or a retrieved web, company or SQL row item was blocked or withheld: `AskJoobyInjectionGuard.CheckAsync`/
   `FindAsync`, `Jube.AskJooby/Security/AskJoobyInjectionGuard.cs`.
 * A reply the model was about to send was replaced: `AskJoobyInjectionGuard.CheckOutputAsync`, same file -- check the
   topic-boundary `AllowedTopics`/system prompt first, since that is the rule this screens with.

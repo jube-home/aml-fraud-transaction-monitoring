@@ -102,4 +102,13 @@
     <data name="SearchKeyCacheTtlValueRange" xml:space="preserve">
     <value>सर्च कुंजी के कैश TTL अंतराल का मान शून्य या अधिक होना चाहिए और चुने गए अंतराल की सीमा के भीतर होना चाहिए।</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
+  </data>
+  <data name="XPathInvalid" xml:space="preserve">
+    <value>पथ मान्य XPath अभिव्यक्ति नहीं है।</value>
+  </data>
+  <data name="JsonPathInvalid" xml:space="preserve">
+    <value>पथ मान्य JSONPath अभिव्यक्ति नहीं है।</value>
+  </data>
 </root>

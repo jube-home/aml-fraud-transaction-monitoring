@@ -16,6 +16,7 @@ using FluentAssertions;
 using Jube.Service.Agent.Models;
 using Jube.Service.Agent.PageAgentToolBinder;
 using Jube.Service.Process.Tools;
+using Jube.Service.Process.Tools.Models;
 using Xunit;
 using Catalogue = Jube.Service.Agent.ServiceToolCatalogue.ServiceToolCatalogue;
 
@@ -70,7 +71,7 @@ namespace Jube.Test.Process
 
         private static int ReviewedReads => ExpectedReads;
 
-        private const int ExpectedReads = 586;
+        private const int ExpectedReads = 687;
 
         [Fact]
         public void ReadsAreAllowedExceptWhatAgentsCannotBindOrOnlyTheOperatorMayUse()

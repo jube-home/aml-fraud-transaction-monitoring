@@ -63,4 +63,7 @@
     <data name="SampleTooLarge" xml:space="preserve">
     <value>ნიმუში აღემატება {0} მიბ-ს. შეამცირეთ თარიღების დიაპაზონი ან შერჩევის კოეფიციენტი.</value>
   </data>
+    <data name="SampleTooManyRows" xml:space="preserve">
+    <value>ნიმუში შეიცავს {0}-ზე მეტ სტრიქონს. შეამცირეთ თარიღების დიაპაზონი ან შერჩევის კოეფიციენტი, რომ ნიმუში სრული იყოს.</value>
+  </data>
 </root>

@@ -472,8 +472,9 @@ These are known edges of the extension methods. None changes behaviour today.
   is. Functions whose result is undefined when the denominator is zero end in `ZeroIfUndefined()`, which stores zero
   instead. A stored zero cannot be told apart from an undefined result, so where an undefined value must fail a
   comparison, leave the `NaN` in place or compute it inline in the rule.
-* **An HTTP Adaptation value is a nullable number.** `Value.OrNaN()` and `Value.OrZero()` read it, but the `Value` token
-  has to be permitted on the instance, as it is not one of the parser's hard coded tokens.
+* **An HTTP Adaptation value is a nullable number.** `HttpAdaptation.Name.OrNaN()` and `HttpAdaptation.Name.OrZero()` read
+  it. Write the name and nothing after it but the call: the name is already compiled to the nullable value, and
+  `HttpAdaptation.Name.Value.OrNaN()` does not compile, because `.Value` is already a plain number, which has no `OrNaN`.
 * **A pipeline cannot follow a plain Boolean.** `Payload.Count > 5 And Payload.Amount.MatchGreater(100)` does not
   compile, because VB cannot choose between the conversions, while
   `Payload.Amount.MatchGreater(100) And Payload.Count > 5` does.

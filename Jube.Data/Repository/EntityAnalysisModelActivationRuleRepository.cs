@@ -10,8 +10,6 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-
-using Jube.Data.Concurrency;
 using Jube.Data.Query.GetApprovedEntityQuery;
 using Jube.Data.Repository.Models;
 using System;
@@ -20,13 +18,11 @@ using System.Linq;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Jube.Data.Context;
 using Jube.Data.Extensions;
 using Jube.Data.Poco;
 using LinqToDB;
 using LinqToDB.Async;
-using Microsoft.Extensions.Logging.Abstractions;
 using Jube.Data.Helpers;
 
 namespace Jube.Data.Repository
@@ -75,7 +71,7 @@ namespace Jube.Data.Repository
                 token);
         }
 
-        public Task<bool> TtlCounterVisibleAsync(Guid entityAnalysisModelGuid, Guid entityAnalysisModelTtlCounterGuid,
+        public Task<bool> ExistsEntityAnalysisModelTtlCounterAsync(Guid entityAnalysisModelGuid, Guid entityAnalysisModelTtlCounterGuid,
             CancellationToken token = default)
         {
             return dbContext.EntityAnalysisModelTtlCounter.AnyAsync(w =>
@@ -106,7 +102,7 @@ namespace Jube.Data.Repository
                 .ToListAsync(token);
         }
 
-        public Task<bool> CaseWorkflowStatusVisibleAsync(int entityAnalysisModelId, Guid caseWorkflowGuid,
+        public Task<bool> ExistsCaseWorkflowStatusAsync(int entityAnalysisModelId, Guid caseWorkflowGuid,
             Guid caseWorkflowStatusGuid, CancellationToken token = default)
         {
             return dbContext.CaseWorkflowStatus.AnyAsync(w =>
@@ -312,13 +308,7 @@ namespace Jube.Data.Repository
 
             await dbContext.UpdateAsync(model, token: token);
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg =>
-                {
-                    cfg.CreateMap<EntityAnalysisModelActivationRule, EntityAnalysisModelActivationRuleVersion>();
-                }, NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelActivationRuleVersion>(existing);
+            var audit = EntityAnalysisModelActivationRuleVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelActivationRuleId = existing.Id;
 
             if (existing.Deleted != 1)
@@ -387,14 +377,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg =>
-                {
-                    cfg.CreateMap<EntityAnalysisModelActivationRule, EntityAnalysisModelActivationRuleVersion>();
-                },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelActivationRuleVersion>(existing);
+            var audit = EntityAnalysisModelActivationRuleVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelActivationRuleId = existing.Id;
 
             await dbContext.InsertAsync(audit, token: token);
@@ -416,7 +399,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var deletedState = mapper.Map<EntityAnalysisModelActivationRuleVersion>(existing);
+            var deletedState = EntityAnalysisModelActivationRuleVersionMapper.ToVersion(existing);
             deletedState.EntityAnalysisModelActivationRuleId = existing.Id;
             deletedState.Deleted = Convert.ToByte(1);
             deletedState.DeletedDate = DateTime.UtcNow;

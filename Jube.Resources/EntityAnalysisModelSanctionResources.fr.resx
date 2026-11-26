@@ -84,4 +84,7 @@
     <data name="MinimumSimilarityRange" xml:space="preserve">
     <value>La similarité minimale doit être comprise entre 0 et 1.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La description ne doit pas dépasser {0} caractères.</value>
+  </data>
 </root>

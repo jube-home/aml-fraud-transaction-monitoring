@@ -1140,7 +1140,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         }
 
         [Fact]
-        public async Task DescriptionAndColumnsLegacyFieldsAreNeverPersistedAsync()
+        public async Task ColumnsLegacyFieldIsNeverPersistedAndDescriptionIsPersistedAsync()
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -1158,7 +1158,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             createdDatasourceIds.Add(saved.Id);
 
             var fetched = await service.GetByIdAsync(saved.Id);
-            fetched.Required().Description.Should().BeNull();
+            fetched.Required().Description.Should().Be(dto.Description);
             fetched.Required().Columns.Should().Be(0);
         }
 

@@ -60,4 +60,7 @@
     <data name="DataNameMaxLength" xml:space="preserve">
     <value>Nama data tidak boleh lebih dari {0} karakter.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
 </root>

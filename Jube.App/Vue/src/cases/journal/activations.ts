@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {ActivationCard} from './types'
+import { activationCardKind, type ActivationCard } from './types'
 
 export type ActivationSort = 'score' | 'fired' | 'recent' | 'name'
 
@@ -52,8 +52,9 @@ export function sortCards(
     )
 
   return copy.sort((a, b) => {
-    if (a.kind !== b.kind) return a.kind === 'model' ? -1 : 1
-    if (a.kind === 'model') return (b.value ?? 0) - (a.value ?? 0) || byName(a, b)
+    if (a.kindId !== b.kindId) return a.kindId === activationCardKind.model ? -1 : 1
+    if (a.kindId === activationCardKind.model)
+      return (b.value ?? 0) - (a.value ?? 0) || byName(a, b)
 
     return b.fired - a.fired || byName(a, b)
   })

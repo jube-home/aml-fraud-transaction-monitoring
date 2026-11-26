@@ -23,6 +23,7 @@ using Xunit;
 
 namespace Jube.Test.Preservation
 {
+    [Trait("Category", "Unit")]
     public class PocoMessagePackKeysAreUniqueTests
     {
         public static IEnumerable<object[]> MessagePackPocos()

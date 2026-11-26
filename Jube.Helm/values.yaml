@@ -116,7 +116,6 @@ env:
     EnableCasesAutomation: "True"
     CaseSimilarityHashingKey: "[@CASE_SIMILARITY_HASHING_KEY@]"
     StreamingActivationWatcher: "False"
-    EnableCallback: "True"
     EnableMigration: "True"
     EnableEngine: "True"
     EnableEntityModel: "True"

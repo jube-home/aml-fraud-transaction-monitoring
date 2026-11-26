@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   analystLikelihoodKeys,
   canRecord,
@@ -50,10 +50,15 @@ describe('assessmentApi', () => {
 
   it('lists every view but the current one as earlier, withdrawn ones included', () => {
     const current = assessment('b')
-    const state = {current, history: [assessment('c', '2026-11-14T11:00:00Z'), current, assessment('a')]}
+    const state = {
+      current,
+      history: [assessment('c', '2026-11-14T11:00:00Z'), current, assessment('a')],
+    }
 
     expect(earlierOf(state).map((item) => item.guid)).toEqual(['c', 'a'])
-    expect(earlierOf({current: null, history: [assessment('a')]}).map((item) => item.guid)).toEqual(['a'])
+    expect(
+      earlierOf({ current: null, history: [assessment('a')] }).map((item) => item.guid),
+    ).toEqual(['a'])
     expect(earlierOf(undefined)).toEqual([])
   })
 })

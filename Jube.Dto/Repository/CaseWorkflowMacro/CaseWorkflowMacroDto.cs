@@ -16,6 +16,7 @@ using Jube.Dto.Forms;
 using Jube.Dto.Options;
 using Jube.Dto.Interfaces;
 using MessagePack;
+using Jube.Dto.Repository.ProcessBinding;
 
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
@@ -24,6 +25,7 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.CaseWorkflowMacro
 {
+    [FormChild(typeof(ProcessBindingDto), Label = "Processes", Hub = "", Order = 900)]
     [FormEndpoint("CaseWorkflowMacro")]
     [CaseSqlEditor(Sql = nameof(Sql))]
     [FormRoles]
@@ -49,8 +51,8 @@ namespace Jube.Dto.Repository.CaseWorkflowMacro
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Present on the API contract for backward compatibility, but not backed by any column -- " +
-                     "the server never persists a submitted value and always returns null.")]
+        [Description("Optional free-text description of what this Case Workflow Macro is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(2)]
         public string? Description { get; set; }
 
@@ -65,12 +67,12 @@ namespace Jube.Dto.Repository.CaseWorkflowMacro
         [Key(4)]
         public bool Locked { get; set; }
 
-        [Description("JavaScript evaluated on the Case page when the Macro's button is clicked. Required.")]
+        [Description("JavaScript kept with the Macro. Optional. The Case page runs the Macro in the server and does not evaluate it.")]
         [FormField(Group = "Script", Order = 10, Widget = "code")]
         [Key(5)]
         public string? Javascript { get; set; }
 
-        [Description("Image shown on the Macro's button; the image's name is also its tool-tip.")]
+        [Description("Image location kept with the Macro. Optional. The Case page does not show it on the Macro's button.")]
         [FormField(Group = "Script", Order = 20)]
         [Key(6)]
         public string? ImageLocation { get; set; }

@@ -50,6 +50,11 @@ namespace Jube.Dto.Repository.EntityAnalysisModelGraphRecall
         [Key(2)]
         public string? Name { get; set; }
 
+        [Description("Optional free-text description of what this Graph Recall is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(19)]
+        public string? Description { get; set; }
+
         [Description("When true, the entity is recalled from the graph on every invocation of the model.")]
         [FormField(Group = "Identity", Order = 20, Widget = "switch")]
         [ListColumn(Order = 20, Title = "Active")]

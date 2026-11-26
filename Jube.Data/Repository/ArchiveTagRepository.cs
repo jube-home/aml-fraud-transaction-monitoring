@@ -18,11 +18,9 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using AutoMapper;
     using Context;
     using LinqToDB;
     using LinqToDB.Async;
-    using Microsoft.Extensions.Logging.Abstractions;
     using Poco;
 
     public class ArchiveTagRepository(DbContext dbContext, string userName)
@@ -60,7 +58,7 @@ namespace Jube.Data.Repository
             }
             catch
             {
-                await dbContext.RollbackTransactionAsync(token).ConfigureAwait(false);
+                await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
                 throw;
             }
         }
@@ -100,14 +98,21 @@ namespace Jube.Data.Repository
 
                 await dbContext.UpdateAsync(model, token: token);
 
-                var mapper = new Mapper(new MapperConfiguration(
-                    cfg => { cfg.CreateMap<ArchiveTag, ArchiveTagVersion>(); }, NullLoggerFactory.Instance));
-
-                var audit = mapper.Map<ArchiveTagVersion>(existing);
+                var audit = ArchiveTagVersionMapper.ToVersion(existing);
                 audit.ArchiveTagId = existing.Id;
 
                 await dbContext.InsertAsync(audit, token: token);
             }
+        }
+
+        public Task<List<string>> ListNameByEntityAnalysisModelInstanceEntryGuidsAsync(
+            IReadOnlyCollection<Guid> entityAnalysisModelInstanceEntryGuids, CancellationToken token = default)
+        {
+            return dbContext.ArchiveTag
+                .Where(w => entityAnalysisModelInstanceEntryGuids.Contains(w.EntityAnalysisModelInstanceEntryGuid)
+                            && (w.Deleted == null || w.Deleted == 0) && w.Name != null)
+                .Select(s => s.Name).Distinct()
+                .ToListAsync(token);
         }
     }
 }

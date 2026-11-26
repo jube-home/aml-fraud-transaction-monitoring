@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {effectScope, nextTick, ref} from 'vue'
+import { describe, expect, it } from 'vitest'
+import { effectScope, nextTick, ref } from 'vue'
 import {
   containZoom,
   minimumFitZoom,
@@ -57,15 +57,15 @@ describe('useSvgViewport', () => {
     const scope = effectScope()
     const viewport = scope.run(() => useSvgViewport(wrap, scroller))!
 
-    viewport.onPointerDown({button: 0, clientX: 100, clientY: 100} as PointerEvent)
-    viewport.onPointerMove({clientX: 60, clientY: 90, buttons: 1} as PointerEvent)
+    viewport.onPointerDown({ button: 0, clientX: 100, clientY: 100 } as PointerEvent)
+    viewport.onPointerMove({ clientX: 60, clientY: 90, buttons: 1 } as PointerEvent)
 
     expect(viewport.dragging.value).toBe(true)
     expect(scroller.value!.scrollLeft).toBe(40)
     expect(scroller.value!.scrollTop).toBe(10)
 
-    viewport.onPointerDown({button: 0, clientX: 0, clientY: 0} as PointerEvent)
-    viewport.onPointerMove({clientX: 1, clientY: 1, buttons: 1} as PointerEvent)
+    viewport.onPointerDown({ button: 0, clientX: 0, clientY: 0 } as PointerEvent)
+    viewport.onPointerMove({ clientX: 1, clientY: 1, buttons: 1 } as PointerEvent)
 
     expect(viewport.dragging.value).toBe(false)
     scope.stop()
@@ -103,7 +103,7 @@ describe('useSvgViewport', () => {
 
 describe('containZoom and viewBoxSize', () => {
   it('reads the drawing size from the viewBox', () => {
-    expect(viewBoxSize('<svg viewBox="0 0 1200 800"></svg>')).toEqual({width: 1200, height: 800})
+    expect(viewBoxSize('<svg viewBox="0 0 1200 800"></svg>')).toEqual({ width: 1200, height: 800 })
     expect(viewBoxSize('<svg></svg>')).toBeNull()
     expect(viewBoxSize(null)).toBeNull()
   })

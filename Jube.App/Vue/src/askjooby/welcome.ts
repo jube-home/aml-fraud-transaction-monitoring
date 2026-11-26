@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {pickOfflineWelcome, type StartupStats} from './offlineWelcome'
+import { pickOfflineWelcome, type StartupStats } from './offlineWelcome'
 
 const format = (value: number): string => Number(value).toLocaleString('en-US')
 

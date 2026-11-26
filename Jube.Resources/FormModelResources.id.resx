@@ -814,4 +814,615 @@
     <data name="option.ProcessHookCompletionPolicy.NoClose" xml:space="preserve">
         <value>Kasus tidak dapat ditutup</value>
     </data>
+    <data name="EntityAnalysisModelActivationRule.enableProcess.description" xml:space="preserve">
+        <value>Jika benar, proses BPMN dimulai sebagai akibat dari kecocokan aturan aktivasi ini. Proses berjalan tanpa Kasus dan diidentifikasi oleh Entity Analysis Model Instance Entry Guid dari kecocokan tersebut. Aturan dalam mode bayangan tidak pernah memulai proses.</value>
+        <comment>dbe34b64</comment>
+    </data>
+    <data name="EntityAnalysisModelActivationRule.processDefinitionKey.description" xml:space="preserve">
+        <value>Kunci definisi proses BPMN yang akan dimulai. Wajib diisi jika EnableProcess bernilai benar, maksimal 64 karakter, dan proses harus memiliki versi yang disetujui.</value>
+        <comment>59294d28</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.id.description" xml:space="preserve">
+        <value>Pengenal baris yang ditetapkan server, yang terbaru lebih dulu saat didaftarkan.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>Stempel waktu (UTC) saat sampel satu menit baris ini ditulis.</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.job.description" xml:space="preserve">
+        <value>Nama tetap tugas latar belakang, mis. CachePruneTask, GraphJobs:Build atau Purge:OpenTelemetryMetric. Satu baris ditulis setiap menit meskipun tugas tidak melakukan apa pun.</value>
+        <comment>14c6b9fa</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.instance.description" xml:space="preserve">
+        <value>Nama host node yang menulis baris ini.</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.alive.description" xml:space="preserve">
+        <value>1 selama loop atau layanan tugas berjalan, 0 setelah berakhir atau mengalami kesalahan. Nilai 0 pada tugas yang seharusnya berjalan selamanya berarti tugas mati: lihat LastError dan LastFailedDate untuk penyebabnya.</value>
+        <comment>253b5f46</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.workers.description" xml:space="preserve">
+        <value>Berapa banyak loop atau tugas dengan nama tugas yang sama yang masih berjalan saat sampel diambil.</value>
+        <comment>ecc67976</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runs.description" xml:space="preserve">
+        <value>Siklus atau item yang selesai dalam menit ini, berhasil maupun tidak.</value>
+        <comment>232a566e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.failures.description" xml:space="preserve">
+        <value>Proses dalam menit ini yang gagal.</value>
+        <comment>74182185</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.skipped.description" xml:space="preserve">
+        <value>Proses dalam menit ini yang tidak punya pekerjaan atau menunda pekerjaannya.</value>
+        <comment>a2345640</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.items.description" xml:space="preserve">
+        <value>Hal yang diproses dalam menit ini, mis. baris yang dibersihkan, peristiwa yang dikosongkan, atau pesan yang diteruskan.</value>
+        <comment>fd4cbecb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>Total milidetik yang dihabiskan dalam proses yang selesai dalam menit ini; bagi dengan Runs untuk mendapatkan rata-rata.</value>
+        <comment>50579029</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>Satu proses paling lambat yang selesai dalam menit ini, dalam milidetik.</value>
+        <comment>f19e1a91</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runningMilliseconds.description" xml:space="preserve">
+        <value>Berapa lama proses tertua yang masih berjalan telah berjalan saat sampel diambil, dalam milidetik; 0 jika tidak ada yang berjalan. Nilai yang jauh di atas maksimum normal tugas berarti tugas macet.</value>
+        <comment>0039e5d8</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.consecutiveFailures.description" xml:space="preserve">
+        <value>Berapa proses berturut-turut yang gagal hingga saat sampel diambil; diatur ulang pada keberhasilan berikutnya. Tugas dengan nilai 3 atau lebih diberi peringatan di log.</value>
+        <comment>b38b236a</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastStartedDate.description" xml:space="preserve">
+        <value>Waktu UTC proses terbaru dimulai, jika ada sejak node dimulai.</value>
+        <comment>e06a696e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastCompletedDate.description" xml:space="preserve">
+        <value>Waktu UTC proses terbaru selesai, jika ada sejak node dimulai.</value>
+        <comment>42577da3</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastFailedDate.description" xml:space="preserve">
+        <value>Waktu UTC kegagalan atau akhir tak terduga terbaru, jika ada sejak node dimulai.</value>
+        <comment>2fa9fcbb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastError.description" xml:space="preserve">
+        <value>Kategori kegagalan terbaru diikuti referensnya, misalnya DatabaseTimeout (ref 1a2b3c4d); tidak pernah teks pengecualian. Cari referensnya di log aplikasi untuk menemukan kesalahan lengkap.</value>
+        <comment>7d90a0d0</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.id.description" xml:space="preserve">
+        <value>Pengenal baris yang ditetapkan server, yang terbaru lebih dulu saat didaftarkan.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>Stempel waktu (UTC) saat interval satu menit baris ini ditulis.</value>
+        <comment>7e891410</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.consumer.description" xml:space="preserve">
+        <value>Nama tetap pemanggil yang menjalankan pernyataan, mis. AskJooby, DashboardCard, CaseForm atau Other. Baris hanya ada untuk interval saat konsumen menjalankan sesuatu.</value>
+        <comment>e8d17a0d</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.instance.description" xml:space="preserve">
+        <value>Nama host node yang menulis baris ini.</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.executions.description" xml:space="preserve">
+        <value>Pernyataan yang dieksekusi dalam interval ini, apa pun hasilnya.</value>
+        <comment>d037f693</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.failures.description" xml:space="preserve">
+        <value>Pernyataan yang gagal karena alasan apa pun selain batas waktu atau pembatalan.</value>
+        <comment>bfac4b67</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.timeouts.description" xml:space="preserve">
+        <value>Pernyataan yang dihentikan oleh batas waktu pernyataan (SQLSTATE 57014) atau oleh batas waktu perintah klien.</value>
+        <comment>2a27a7bd</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.cancellations.description" xml:space="preserve">
+        <value>Pernyataan yang dibatalkan oleh pemanggil, mis. tab browser yang ditutup atau pematian.</value>
+        <comment>d6848c30</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rowLimitHits.description" xml:space="preserve">
+        <value>Pernyataan yang hasilnya dipotong atau ditolak oleh batas jumlah baris.</value>
+        <comment>4e6f990f</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rows.description" xml:space="preserve">
+        <value>Baris yang dikembalikan oleh seluruh pernyataan dalam interval ini.</value>
+        <comment>05327ec6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>Total milidetik yang dihabiskan untuk mengeksekusi pernyataan; bagi dengan Executions untuk mendapatkan rata-rata.</value>
+        <comment>f2118a86</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>Satu pernyataan paling lambat dalam interval ini, dalam milidetik.</value>
+        <comment>4aea7cb3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.id.description" xml:space="preserve">
+        <value>Pengenal baris yang ditetapkan server, yang terbaru lebih dulu saat didaftarkan.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>Stempel waktu (UTC) saat sampel satu menit baris ini ditulis.</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.queue.description" xml:space="preserve">
+        <value>Nama tetap antrean, buffer, backlog atau pengukur, mis. CaseNarrativeRefreshQueue, GraphBuildQueue, WafAttackCapture, ApplicationLogCapture, ProcessOutbox:Dead, AMQP:jubeProcesses atau ConnectionPool:Busy. Satu baris ditulis setiap menit meskipun antrean kosong.</value>
+        <comment>472c40ca</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.instance.description" xml:space="preserve">
+        <value>Nama host node yang menulis baris ini.</value>
+        <comment>2dcd087d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.depth.description" xml:space="preserve">
+        <value>Item yang menunggu saat sampel diambil: baris untuk antrean ProcessOutbox, pesan untuk antrean AMQP. Untuk pengukur AMQP :Consumers dan ConnectionPool, nilainya adalah nilai pengukur itu sendiri.</value>
+        <comment>dcbcd17d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.maximumDepth.description" xml:space="preserve">
+        <value>Kedalaman tertinggi yang terlihat dalam menit ini jika antrean melacaknya dengan murah; jika tidak, sama dengan Depth.</value>
+        <comment>94eb75da</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.enqueued.description" xml:space="preserve">
+        <value>Item yang ditambahkan dalam menit ini, jika antrean sudah menghitungnya; jika tidak, 0.</value>
+        <comment>0769651c</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dequeued.description" xml:space="preserve">
+        <value>Item yang diambil keluar dalam menit ini, jika antrean sudah menghitungnya; jika tidak, 0.</value>
+        <comment>9e1740b3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dropped.description" xml:space="preserve">
+        <value>Item yang ditolak atau dibuang dalam menit ini karena antrean penuh, jika antrean sudah menghitungnya; jika tidak, 0. Nilai di atas 0 berarti pekerjaan hilang.</value>
+        <comment>9b899dc9</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.oldestMilliseconds.description" xml:space="preserve">
+        <value>Usia item tertua yang menunggu saat sampel diambil, dalam milidetik, jika diketahui; kosong jika antrean tidak dapat menyebutkannya.</value>
+        <comment>9396f15a</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.id.description" xml:space="preserve">
+        <value>Pengenal baris yang ditetapkan server, yang terbaru lebih dulu saat didaftarkan.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>Stempel waktu (UTC) saat proses pemangkasan dimulai dan barisnya ditulis.</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.modelName.description" xml:space="preserve">
+        <value>Nama Entity Analysis Model yang cache payload-nya dipangkas; kosong jika model tidak ada lagi.</value>
+        <comment>658f16ac</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>Tanggal referensi yang digunakan proses pemangkasan sebagai 'sekarang' saat menentukan entri mana yang telah kedaluwarsa.</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>Berapa banyak entri sorted-set kedaluwarsa yang dihapus proses ini dari cache payload.</value>
+        <comment>8b5e56c0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>Tanggal referensi entri tertua yang dihapus proses ini.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>Tanggal referensi entri terbaru yang dihapus proses ini.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>Waktu UTC proses selesai; kosong selama masih berjalan atau jika berakhir tanpa selesai.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>Berapa lama batch berlangsung, dalam milidetik, sejak baris dibuat hingga batch selesai; kosong selama batch belum selesai atau jika tidak pernah selesai.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>Pengenal Entity Analysis Model yang cache payload-nya dipangkas.</value>
+        <comment>ba8ff3b7</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.id.description" xml:space="preserve">
+        <value>Pengenal baris yang ditetapkan server, yang terbaru lebih dulu saat didaftarkan.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>Stempel waktu (UTC) saat proses pemangkasan dimulai dan barisnya ditulis.</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.modelName.description" xml:space="preserve">
+        <value>Nama Entity Analysis Model yang cache payload terbarunya dipangkas; kosong jika model tidak ada lagi.</value>
+        <comment>7a5b97ee</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.key.description" xml:space="preserve">
+        <value>Nama hitungan terbaru yang dipangkas proses ini. Ini adalah nama penghitung yang dikonfigurasi, bukan nilai yang diambil dari transaksi.</value>
+        <comment>0c64175f</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>Tanggal referensi yang digunakan proses pemangkasan sebagai 'sekarang' saat menentukan entri mana yang telah kedaluwarsa.</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>Berapa banyak entri sorted-set kedaluwarsa yang dihapus proses ini dari cache payload terbaru.</value>
+        <comment>50937478</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>Tanggal referensi entri tertua yang dihapus proses ini.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>Tanggal referensi entri terbaru yang dihapus proses ini.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>Waktu UTC proses selesai; kosong selama masih berjalan atau jika berakhir tanpa selesai.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>Berapa lama batch berlangsung, dalam milidetik, sejak baris dibuat hingga batch selesai; kosong selama batch belum selesai atau jika tidak pernah selesai.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>Pengenal Entity Analysis Model yang cache payload terbarunya dipangkas.</value>
+        <comment>6070271f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.id.description" xml:space="preserve">
+        <value>Pengenal baris yang ditetapkan server, yang terbaru lebih dulu saat didaftarkan.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>Stempel waktu (UTC) saat proses penghapusan dimulai dan barisnya ditulis.</value>
+        <comment>5d08a28d</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.counterName.description" xml:space="preserve">
+        <value>Nama penghitung TTL yang entri kedaluwarsanya dihapus; kosong jika penghitung tidak ada lagi.</value>
+        <comment>94cf0b2a</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.modelName.description" xml:space="preserve">
+        <value>Nama Entity Analysis Model tempat penghitung TTL berada; kosong jika tidak ada lagi.</value>
+        <comment>03908da1</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>Tanggal referensi yang digunakan proses penghapusan sebagai 'sekarang' saat menentukan entri mana yang telah kedaluwarsa.</value>
+        <comment>19949268</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.expiredHashSetCount.description" xml:space="preserve">
+        <value>Berapa banyak entri hash-set kedaluwarsa yang dihapus proses ini dari cache.</value>
+        <comment>cef8990f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.firstExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>Tanggal referensi entri tertua yang dihapus proses ini.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.lastExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>Tanggal referensi entri terbaru yang dihapus proses ini.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>Waktu UTC proses selesai; kosong selama masih berjalan atau jika berakhir tanpa selesai.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>Berapa lama batch berlangsung, dalam milidetik, sejak baris dibuat hingga batch selesai; kosong selama batch belum selesai atau jika tidak pernah selesai.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.entityAnalysisModelTtlCounterGuid.description" xml:space="preserve">
+        <value>Pengenal penghitung TTL yang entri kedaluwarsanya dihapus.</value>
+        <comment>031d7efb</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.id.description" xml:space="preserve">
+        <value>Pengenal baris yang ditetapkan server, yang terbaru lebih dulu saat didaftarkan.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.createdDate.description" xml:space="preserve">
+        <value>Stempel waktu (UTC) saat penghitung untuk kunci ini dikosongkan.</value>
+        <comment>1f0dd8c3</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.instance.description" xml:space="preserve">
+        <value>Nama host node yang cache lokalnya memiliki penghitung ini; kosong jika baris instance cache sudah tidak ada.</value>
+        <comment>ed65e0ed</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.key.description" xml:space="preserve">
+        <value>Kunci cache struktural tempat penghitung berada, mis. Payload:&lt;model id&gt;:&lt;identifier&gt;. Bukan nilai transaksi.</value>
+        <comment>55e06f51</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.requests.description" xml:space="preserve">
+        <value>Permintaan untuk kunci ini sejak pengosongan sebelumnya.</value>
+        <comment>7211ca6c</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.misses.description" xml:space="preserve">
+        <value>Permintaan untuk kunci ini yang tidak ditemukan di cache lokal dan diteruskan ke cache jarak jauh sejak pengosongan sebelumnya.</value>
+        <comment>25154f8e</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.unpackResponseTime.description" xml:space="preserve">
+        <value>Total waktu yang dihabiskan untuk membuka kemasan nilai cache untuk kunci ini sejak pengosongan sebelumnya, dalam mikrodetik.</value>
+        <comment>3e6db1b0</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashSetSubscriptions.description" xml:space="preserve">
+        <value>Peristiwa langganan hash-set yang diterapkan pada cache lokal kunci ini sejak pengosongan sebelumnya.</value>
+        <comment>f0fd5f57</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemove.description" xml:space="preserve">
+        <value>Penghapusan hash yang diterapkan pada kunci ini sejak pengosongan sebelumnya.</value>
+        <comment>c8165cc4</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveMiss.description" xml:space="preserve">
+        <value>Penghapusan hash yang tidak menemukan apa pun di cache lokal sejak pengosongan sebelumnya.</value>
+        <comment>e43b552d</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscription.description" xml:space="preserve">
+        <value>Penghapusan hash yang diterima melalui langganan sejak pengosongan sebelumnya.</value>
+        <comment>6408bfd5</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscriptionMiss.description" xml:space="preserve">
+        <value>Penghapusan hash melalui langganan yang tidak menemukan apa pun di cache lokal sejak pengosongan sebelumnya.</value>
+        <comment>f01348f7</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.dualMiss.description" xml:space="preserve">
+        <value>Permintaan yang tidak ditemukan baik di cache lokal maupun di cache jarak jauh sejak pengosongan sebelumnya.</value>
+        <comment>6b887a71</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.id.description" xml:space="preserve">
+        <value>Pengenal baris yang ditetapkan server, yang terbaru lebih dulu saat didaftarkan.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.createdDate.description" xml:space="preserve">
+        <value>Stempel waktu (UTC) saat angka cache lokal ini dikosongkan.</value>
+        <comment>8b8052cf</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.instance.description" xml:space="preserve">
+        <value>Nama host node yang cache lokalnya memiliki angka ini; kosong jika baris instance cache sudah tidak ada.</value>
+        <comment>72a31444</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.bytes.description" xml:space="preserve">
+        <value>Ukuran cache lokal saat pengosongan, dalam byte.</value>
+        <comment>ebd5b97b</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.count.description" xml:space="preserve">
+        <value>Jumlah entri di cache lokal saat pengosongan.</value>
+        <comment>d11ebb07</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestBytes.description" xml:space="preserve">
+        <value>Byte yang dibaca dari cache lokal sejak pengosongan sebelumnya.</value>
+        <comment>950a44ed</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestCount.description" xml:space="preserve">
+        <value>Pembacaan dari cache lokal sejak pengosongan sebelumnya.</value>
+        <comment>c5a39c84</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addBytes.description" xml:space="preserve">
+        <value>Byte yang ditambahkan ke cache lokal sejak pengosongan sebelumnya.</value>
+        <comment>c0638ff6</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addCount.description" xml:space="preserve">
+        <value>Entri yang ditambahkan ke cache lokal sejak pengosongan sebelumnya.</value>
+        <comment>9f21e293</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeBytes.description" xml:space="preserve">
+        <value>Byte yang dihapus dari cache lokal sejak pengosongan sebelumnya.</value>
+        <comment>9f7c4277</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeCount.description" xml:space="preserve">
+        <value>Entri yang dihapus dari cache lokal sejak pengosongan sebelumnya.</value>
+        <comment>590aa3b3</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionBytes.description" xml:space="preserve">
+        <value>Byte yang dikeluarkan oleh kebijakan least-recently-used sejak pengosongan sebelumnya karena cache penuh.</value>
+        <comment>85aca5d4</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionCount.description" xml:space="preserve">
+        <value>Entri yang dikeluarkan oleh kebijakan least-recently-used sejak pengosongan sebelumnya karena cache penuh.</value>
+        <comment>2632cade</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateBytes.description" xml:space="preserve">
+        <value>Byte yang diganti oleh pembaruan sejak pengosongan sebelumnya.</value>
+        <comment>70d75f02</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateCount.description" xml:space="preserve">
+        <value>Entri yang diganti oleh pembaruan sejak pengosongan sebelumnya.</value>
+        <comment>fd509844</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.id.description" xml:space="preserve">
+        <value>Pengenal baris yang ditetapkan server, yang terbaru lebih dulu saat didaftarkan.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.createdDate.description" xml:space="preserve">
+        <value>Stempel waktu (UTC) saat pengamatan ini ditulis.</value>
+        <comment>13832abb</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.instance.description" xml:space="preserve">
+        <value>Nama host node yang assembly hash cache-nya dijelaskan oleh angka ini; kosong jika baris instance sudah tidak ada.</value>
+        <comment>ebe61850</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.count.description" xml:space="preserve">
+        <value>Jumlah assembly hash-cache terkompilasi yang dimiliki node saat pengamatan ini.</value>
+        <comment>d75eadaf</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.bytes.description" xml:space="preserve">
+        <value>Total ukuran assembly tersebut dalam byte.</value>
+        <comment>f4c13288</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.id.description" xml:space="preserve">
+        <value>Pengenal baris yang ditetapkan server, yang terbaru lebih dulu saat didaftarkan.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdDate.description" xml:space="preserve">
+        <value>Stempel waktu (UTC) saat eksekusi dicatat.</value>
+        <comment>42eb8241</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.datasourceName.description" xml:space="preserve">
+        <value>Nama sumber data dasbor yang dieksekusi; kosong jika sumber data tidak ada lagi.</value>
+        <comment>db02e847</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.dashboardName.description" xml:space="preserve">
+        <value>Nama dasbor tempat sumber data berada; kosong jika tidak ada lagi.</value>
+        <comment>8faccbff</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdUser.description" xml:space="preserve">
+        <value>Pengguna yang atas namanya sumber data dieksekusi.</value>
+        <comment>a6c4d88f</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.outcome.description" xml:space="preserve">
+        <value>Succeeded jika tidak ada kesalahan yang dicatat, Timed out jika kesalahannya adalah batas waktu pernyataan atau perintah, selain itu Failed.</value>
+        <comment>4bd8fc59</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.records.description" xml:space="preserve">
+        <value>Jumlah catatan yang dikembalikan eksekusi, 0 untuk kegagalan.</value>
+        <comment>a6a3972a</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.responseTime.description" xml:space="preserve">
+        <value>Berapa lama eksekusi berlangsung, dalam milidetik, termasuk eksekusi yang gagal atau melewati batas waktu.</value>
+        <comment>b06b02ac</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.error.description" xml:space="preserve">
+        <value>Kategori eksekusi yang gagal: Timeout bila dihentikan oleh batas waktu pernyataan, RowLimit bila hasil atau sebuah nilai melebihi batas ukuran, selain itu Failed; kosong jika berhasil. Teks kesalahan tidak pernah dikembalikan di sini, dan nilai parameter tidak pernah dicatat.</value>
+        <comment>c12cbd2c</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.id.description" xml:space="preserve">
+        <value>Pengenal baris yang ditetapkan server, yang terbaru lebih dulu saat didaftarkan.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdDate.description" xml:space="preserve">
+        <value>Stempel waktu (UTC) saat pernyataan selesai dan barisnya ditulis.</value>
+        <comment>217b40eb</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdUser.description" xml:space="preserve">
+        <value>Pengguna yang percakapan Ask Jooby-nya menjalankan pernyataan.</value>
+        <comment>68ee7b5b</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.outcome.description" xml:space="preserve">
+        <value>Succeeded jika pernyataan berjalan, Timed out jika database atau klien berhenti menunggu, selain itu Failed. Teks kesalahannya sendiri tidak ditampilkan.</value>
+        <comment>5a764a25</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.rowCount.description" xml:space="preserve">
+        <value>Jumlah baris yang dikembalikan pernyataan, 0 untuk kegagalan.</value>
+        <comment>8c9c0aaa</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.durationMs.description" xml:space="preserve">
+        <value>Berapa lama pernyataan berlangsung, dalam milidetik, termasuk yang gagal atau melewati batas waktu.</value>
+        <comment>3853ff20</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.asynchronousInvoke.description" xml:space="preserve">
+        <value>Jumlah pemanggilan model asinkron yang menunggu di antrean pemanggilan dalam memori saat baris ini disampel.</value>
+        <comment>73d75497</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.callback.description" xml:space="preserve">
+        <value>Jumlah callback asinkron yang masih menunggu responsnya saat baris ini disampel.</value>
+        <comment>5d23e80d</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.implicitAsyncOverdue.description" xml:space="preserve">
+        <value>Jumlah pemanggilan asinkron implisit yang terlambat dipanggil ulang saat baris ini disampel.</value>
+        <comment>f383732e</comment>
+    </data>
+    <data name="UserLogin.title" xml:space="preserve">
+        <value>Login pengguna</value>
+    </data>
+    <data name="UserLogin.column.id" xml:space="preserve">
+        <value>Id</value>
+    </data>
+    <data name="UserLogin.column.createdDate" xml:space="preserve">
+        <value>Tanggal dibuat</value>
+    </data>
+    <data name="UserLogin.column.createdUser" xml:space="preserve">
+        <value>Pengguna</value>
+    </data>
+    <data name="UserLogin.column.failed" xml:space="preserve">
+        <value>Gagal</value>
+    </data>
+    <data name="UserLogin.column.authenticationTypeId" xml:space="preserve">
+        <value>Jenis autentikasi</value>
+    </data>
+    <data name="UserLogin.column.authenticationScheme" xml:space="preserve">
+        <value>Skema</value>
+    </data>
+    <data name="UserLogin.column.failureTypeId" xml:space="preserve">
+        <value>Jenis kegagalan</value>
+    </data>
+    <data name="UserLogin.column.failureReason" xml:space="preserve">
+        <value>Alasan kegagalan</value>
+    </data>
+    <data name="UserLogin.column.failureMessage" xml:space="preserve">
+        <value>Pesan kegagalan</value>
+    </data>
+    <data name="UserLogin.column.remoteIp" xml:space="preserve">
+        <value>IP jarak jauh</value>
+    </data>
+    <data name="UserLogin.column.localIp" xml:space="preserve">
+        <value>IP lokal</value>
+    </data>
+    <data name="UserLogin.column.userAgent" xml:space="preserve">
+        <value>Agen pengguna</value>
+    </data>
+    <data name="UserLogin.filter.search" xml:space="preserve">
+        <value>Pengguna, IP, agen pengguna, pesan kegagalan berisi</value>
+    </data>
+    <data name="UserLogout.title" xml:space="preserve">
+        <value>Logout pengguna</value>
+    </data>
+    <data name="UserLogout.column.id" xml:space="preserve">
+        <value>Id</value>
+    </data>
+    <data name="UserLogout.column.createdDate" xml:space="preserve">
+        <value>Keluar pada</value>
+    </data>
+    <data name="UserLogout.column.createdUser" xml:space="preserve">
+        <value>Pengguna</value>
+    </data>
+    <data name="UserLogout.column.tenantRegistryId" xml:space="preserve">
+        <value>Penyewa</value>
+    </data>
+    <data name="UserLogout.column.reasonId" xml:space="preserve">
+        <value>Alasan</value>
+    </data>
+    <data name="UserLogout.column.reason" xml:space="preserve">
+        <value>Alasan</value>
+    </data>
+    <data name="UserLogout.column.outcomeId" xml:space="preserve">
+        <value>Hasil</value>
+    </data>
+    <data name="UserLogout.column.outcome" xml:space="preserve">
+        <value>Hasil</value>
+    </data>
+    <data name="UserLogout.column.remoteIp" xml:space="preserve">
+        <value>IP jarak jauh</value>
+    </data>
+    <data name="UserLogout.column.localIp" xml:space="preserve">
+        <value>IP lokal</value>
+    </data>
+    <data name="UserLogout.column.userAgent" xml:space="preserve">
+        <value>Agen pengguna</value>
+    </data>
+    <data name="UserLogout.column.sessionStartDate" xml:space="preserve">
+        <value>Sesi dimulai</value>
+    </data>
+    <data name="UserLogout.column.sessionSeconds" xml:space="preserve">
+        <value>Sesi</value>
+    </data>
+    <data name="UserLogout.column.cutByUser" xml:space="preserve">
+        <value>Diputus oleh</value>
+    </data>
+    <data name="UserLogout.column.message" xml:space="preserve">
+        <value>Pesan</value>
+    </data>
+    <data name="UserLogout.filter.search" xml:space="preserve">
+        <value>Pengguna, diputus oleh, IP, agen pengguna, pesan berisi</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.NotAllocated" xml:space="preserve">
+        <value>Belum dialokasikan</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Allocated" xml:space="preserve">
+        <value>Dialokasikan</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.InitialCount" xml:space="preserve">
+        <value>Penghitungan awal</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Processing" xml:space="preserve">
+        <value>Sedang diproses</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Completed" xml:space="preserve">
+        <value>Selesai</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Failed" xml:space="preserve">
+        <value>Gagal</value>
+    </data>
 </root>

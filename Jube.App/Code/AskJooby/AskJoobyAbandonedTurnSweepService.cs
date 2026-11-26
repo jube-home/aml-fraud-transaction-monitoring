@@ -11,12 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
+
 using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
-using Jube.Service.AskJoobySetting;
+using Jube.Service.Repository.AskJoobySetting;
 using Jube.Service.AskJoobyTurnControl;
+using Jube.BackgroundJobs;
 using log4net;
 using Microsoft.Extensions.Hosting;
 
@@ -24,7 +27,8 @@ namespace Jube.App.Code.AskJooby
 {
     public sealed class AskJoobyAbandonedTurnSweepService(
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
-        ILog log) : BackgroundService
+        ILog log,
+        IBackgroundJobRegistry backgroundJobs) : BackgroundService
     {
         public static readonly TimeSpan Interval = TimeSpan.FromSeconds(60);
 
@@ -36,31 +40,56 @@ namespace Jube.App.Code.AskJooby
                 return;
             }
 
-            using var timer = new PeriodicTimer(Interval);
+            var job = backgroundJobs.Register("AskJoobyAbandonedTurnSweep:Sweep");
+            job.Started();
 
-            while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
+            Exception ended = null;
+
+            try
             {
-                try
+                using var timer = new PeriodicTimer(Interval);
+
+                while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
                 {
-                    await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                        dynamicEnvironment.AppSettings("ConnectionString"), log);
+                    using var run = job.Start();
 
-                    var closed = await AskJoobyAbandonedTurnSweep.RunAsync(dbContext, stoppingToken)
-                        .ConfigureAwait(false);
-
-                    if (closed > 0 && log.IsWarnEnabled)
+                    try
                     {
-                        log.Warn($"AskJooby: closed {closed} abandoned turn(s) whose server stopped heartbeating.");
+                        await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                            dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+                        var closed = await AskJoobyAbandonedTurnSweep.RunAsync(dbContext, stoppingToken)
+                            .ConfigureAwait(false);
+
+                        run.Items(closed);
+
+                        if (closed == 0)
+                        {
+                            run.Skipped();
+                        }
+
+                        if (closed > 0 && log.IsWarnEnabled)
+                        {
+                            log.Warn($"AskJooby: closed {closed} abandoned turn(s) whose server stopped heartbeating.");
+                        }
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException ||
+                                               !stoppingToken.IsCancellationRequested)
+                    {
+                        run.Failed(ex);
+                        log.Warn("AskJooby: the abandoned turn sweep failed and will retry.", ex);
                     }
                 }
-                catch (OperationCanceledException)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    log.Warn("AskJooby: the abandoned turn sweep failed and will retry.", ex);
-                }
+            }
+            catch (Exception ex)
+            {
+                ended = ex;
+
+                throw;
+            }
+            finally
+            {
+                job.Ended(ended, stoppingToken.IsCancellationRequested);
             }
         }
     }

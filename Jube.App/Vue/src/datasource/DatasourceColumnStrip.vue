@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import type {ColumnRole} from './state'
-import type {IntrospectionColumn} from './types'
+import { useI18n } from 'vue-i18n'
+import type { ColumnRole } from './state'
+import type { IntrospectionColumn } from './types'
 
 defineProps<{ columns: IntrospectionColumn[]; roles: Map<string, ColumnRole> }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 </script>
 
 <template>
@@ -48,8 +48,8 @@ const {t} = useI18n()
         {{ roles.get(column.name)?.name }}
       </span>
       <span v-else key="unused" class="text-xs text-secondary">{{
-          t('datasource.columns.unused')
-        }}</span>
+        t('datasource.columns.unused')
+      }}</span>
     </li>
   </ol>
 </template>

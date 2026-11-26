@@ -15,7 +15,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Jube.App.Code;
-using MessagePack;
+using Jube.App.Endpoints.Models;
 using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -61,7 +61,8 @@ namespace Jube.App.Endpoints
                 CanChangePassword = !externalAuthentication,
                 AskJoobyInference = IsEnabled(dynamicEnvironment, "EnableAskJooby"),
                 SessionExpiry = SessionExpiry.Resolve(httpContext),
-                Svirfd = httpContext.RequestServices.GetService<Jube.Svirfd.Interfaces.ISvirfdLookup>()?.Enabled ?? false
+                Svirfd = httpContext.RequestServices.GetService<Jube.Svirfd.Interfaces.ISvirfdLookup>()?.Enabled ?? false,
+                ProcessEngine = httpContext.RequestServices.GetService<Jube.Process.Abstractions.Interfaces.IProcessEngine>() is not null
             });
         }
 
@@ -69,27 +70,6 @@ namespace Jube.App.Endpoints
         {
             return (dynamicEnvironment.AppSettings(key) ?? "False").Equals("True",
                 StringComparison.OrdinalIgnoreCase);
-        }
-
-        [MessagePackObject]
-        public class MeResponse
-        {
-            [Key(0)]
-            public string UserName { get; init; }
-            [Key(1)]
-            public bool Landlord { get; init; }
-            [Key(2)]
-            public int[] Permissions { get; init; }
-            [Key(3)]
-            public int TenantRegistryId { get; init; }
-            [Key(4)]
-            public bool CanChangePassword { get; init; }
-            [Key(5)]
-            public bool AskJoobyInference { get; init; }
-            [Key(6)]
-            public DateTime? SessionExpiry { get; init; }
-            [Key(7)]
-            public bool Svirfd { get; init; }
         }
     }
 }

@@ -37,5 +37,7 @@ namespace Jube.Data.Query.GetCaseNoteByCaseKeyValueQuery
         public int Version { get; set; }
         public int? SupersedesNoteId { get; set; }
         public int? AskJoobyConversationId { get; set; }
+        public string FixedUser { get; set; }
+        public DateTime? FixedDate { get; set; }
     }
 }

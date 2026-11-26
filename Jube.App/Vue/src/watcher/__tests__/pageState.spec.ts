@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {defaultPageState, parsePageState, sameState, serialisePageState} from '../pageState'
+import { describe, expect, it } from 'vitest'
+import { defaultPageState, parsePageState, sameState, serialisePageState } from '../pageState'
 
 describe('watcher page state', () => {
   it('reads nothing as the defaults', () => {
@@ -41,7 +41,7 @@ describe('watcher page state', () => {
   })
 
   it('ignores values outside the choices the controls offer', () => {
-    const state = parsePageState({window: '7', fade: 'x', mode: 'nonsense', live: 'maybe'})
+    const state = parsePageState({ window: '7', fade: 'x', mode: 'nonsense', live: 'maybe' })
 
     expect(state.window).toBe(0)
     expect(state.fade).toBe(15)
@@ -50,19 +50,19 @@ describe('watcher page state', () => {
   })
 
   it('keeps the replay range only when both ends are valid', () => {
-    expect(parsePageState({from: '2026-10-21T10:00'}).from).toBe('')
-    expect(parsePageState({from: 'soon', to: '2026-10-21T11:00'}).to).toBe('')
-    expect(parsePageState({from: '2026-10-21T10:00', to: '2026-10-21T11:00'}).to).toBe(
+    expect(parsePageState({ from: '2026-10-21T10:00' }).from).toBe('')
+    expect(parsePageState({ from: 'soon', to: '2026-10-21T11:00' }).to).toBe('')
+    expect(parsePageState({ from: '2026-10-21T10:00', to: '2026-10-21T11:00' }).to).toBe(
       '2026-10-21T11:00',
     )
   })
 
   it('treats array and missing query values as empty', () => {
-    expect(parsePageState({key: ['a', 'b']}).key).toBe('')
+    expect(parsePageState({ key: ['a', 'b'] }).key).toBe('')
   })
 
   it('compares states by what they write to the address', () => {
-    expect(sameState(defaultPageState, {...defaultPageState})).toBe(true)
-    expect(sameState(defaultPageState, {...defaultPageState, heat: true})).toBe(false)
+    expect(sameState(defaultPageState, { ...defaultPageState })).toBe(true)
+    expect(sameState(defaultPageState, { ...defaultPageState, heat: true })).toBe(false)
   })
 })

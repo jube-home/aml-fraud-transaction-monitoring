@@ -37,5 +37,6 @@ namespace Jube.Resources
         public const string ColorInvalid = nameof(ColorInvalid);
         public const string SourceRequired = nameof(SourceRequired);
         public const string SourceNotFound = nameof(SourceNotFound);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

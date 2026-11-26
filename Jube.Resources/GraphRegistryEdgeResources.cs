@@ -33,5 +33,6 @@ namespace Jube.Resources
         public const string KindPriorOutOfRange = nameof(KindPriorOutOfRange);
         public const string HubThresholdOutOfRange = nameof(HubThresholdOutOfRange);
         public const string MinimumAmountNegative = nameof(MinimumAmountNegative);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

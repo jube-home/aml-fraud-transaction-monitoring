@@ -12,12 +12,15 @@
  */
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseChecklist;
 using Jube.Engine.CaseEscalation;
+using Jube.Engine.CaseEscalation.Interfaces;
+using Jube.Engine.CaseEscalation.Models;
 using Jube.Service.Exceptions.Query.CaseChecklist;
 using Jube.Service.Query.CaseChecklist;
 using Jube.Test.Infrastructure;
@@ -59,7 +62,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AStatusMoveWithShownItemsOpenIsRefusedAndTheRefusalIsAuditedOutsideTheRefusedUpdate()
+        public async Task AStatusMoveWithShownItemsOpenIsRefusedAndTheRefusalIsAuditedOutsideTheRefusedUpdateAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, _) = await OpenCaseAsync(dbContext);
@@ -79,7 +82,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ClosingWithShownItemsOpenIsRefused()
+        public async Task ClosingWithShownItemsOpenIsRefusedAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, _) = await OpenCaseAsync(dbContext);
@@ -94,7 +97,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task TheMoveIsAllowedOnceEveryShownItemIsTickedAndHiddenOnesDoNotCount()
+        public async Task TheMoveIsAllowedOnceEveryShownItemIsTickedAndHiddenOnesDoNotCountAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, holder) = await OpenCaseAsync(dbContext);
@@ -111,7 +114,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AStatusWithNoChecklistsIsNotGated()
+        public async Task AStatusWithNoChecklistsIsNotGatedAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, "Reported", UniqueKey(), 100, Users.Holder);
@@ -124,7 +127,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task EditsThatDoNotMoveOrCloseTheCaseAreNotGated()
+        public async Task EditsThatDoNotMoveOrCloseTheCaseAreNotGatedAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, _) = await OpenCaseAsync(dbContext);
@@ -139,12 +142,46 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ReopeningAClosedCaseIsNotGatedEvenWithOpenRows()
+        public async Task ReopeningAClosedCaseIsNotGatedEvenWithOpenRowsAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100, Users.Holder, 3);
             var current = await StatusGuidAsync(dbContext, FirstLine);
+            var switchedOff = await SwitchOffReopenBindingsAsync(dbContext);
 
+            try
+            {
+                await ReopenWithAShownItemOpenAsync(dbContext, caseId, current);
+            }
+            finally
+            {
+                await SwitchBackOnAsync(dbContext, switchedOff);
+            }
+        }
+
+        private static async Task<List<int>> SwitchOffReopenBindingsAsync(Jube.Data.Context.DbContext dbContext)
+        {
+            var workflowGuid = await dbContext.CaseWorkflow.Where(w => w.Name == WorkflowName)
+                .Select(s => s.Guid).FirstAsync();
+
+            var enabled = await dbContext.ProcessBinding.Where(w => w.EntityKindId == 4 && w.EntityGuid == workflowGuid
+                                                                       && w.DecisionKindId == (short)CaseDecisionKind.Reopen
+                                                                       && w.Enabled)
+                .Select(s => s.Id).ToListAsync();
+
+            await dbContext.ProcessBinding.Where(w => enabled.Contains(w.Id)).Set(w => w.Enabled, false).UpdateAsync();
+
+            return enabled;
+        }
+
+        private static Task SwitchBackOnAsync(Jube.Data.Context.DbContext dbContext, List<int> switchedOff)
+        {
+            return dbContext.ProcessBinding.Where(w => switchedOff.Contains(w.Id)).Set(w => w.Enabled, true)
+                .UpdateAsync();
+        }
+
+        private async Task ReopenWithAShownItemOpenAsync(Jube.Data.Context.DbContext dbContext, int caseId, Guid current)
+        {
             await dbContext.InsertAsync(new Data.Poco.CaseChecklistItem
             {
                 CaseId = caseId,
@@ -167,7 +204,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task TheHolderOfTheCaseCannotOverrideItsGateEvenWithThePermission()
+        public async Task TheHolderOfTheCaseCannotOverrideItsGateEvenWithThePermissionAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100, Administrator);
@@ -179,7 +216,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AnOverrideNeedsAReasonOfSensibleLengthAndSomethingOpen()
+        public async Task AnOverrideNeedsAReasonOfSensibleLengthAndSomethingOpenAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, holder) = await OpenCaseAsync(dbContext);
@@ -204,7 +241,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AGrantIsConsumedByTheHoldersMoveAndTheNextMoveIsGatedAgain()
+        public async Task AGrantIsConsumedByTheHoldersMoveAndTheNextMoveIsGatedAgainAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, holder) = await OpenCaseAsync(dbContext);
@@ -240,7 +277,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AGrantIsDeadOnceTheCaseHasEnteredAnotherStatusEvenIfItComesBack()
+        public async Task AGrantIsDeadOnceTheCaseHasEnteredAnotherStatusEvenIfItComesBackAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, _) = await OpenCaseAsync(dbContext);
@@ -266,7 +303,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task TheUserWhoGrantedAnOverrideCannotBeTheOneWhoUsesIt()
+        public async Task TheUserWhoGrantedAnOverrideCannotBeTheOneWhoUsesItAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100);
@@ -281,7 +318,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AutomationMovesTheCaseWithItemsOpenAndRecordsTheBypass()
+        public async Task AutomationMovesTheCaseWithItemsOpenAndRecordsTheBypassAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, _) = await OpenCaseAsync(dbContext);
@@ -305,7 +342,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AutomationThatLostTheRaceMovesNothingAndRecordsNoBypass()
+        public async Task AutomationThatLostTheRaceMovesNothingAndRecordsNoBypassAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, _) = await OpenCaseAsync(dbContext);
@@ -324,7 +361,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AutomationMovingACaseWithNothingOpenRecordsNoBypass()
+        public async Task AutomationMovingACaseWithNothingOpenRecordsNoBypassAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, "Reported", UniqueKey(), 100);
@@ -341,7 +378,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AFailureRecordingTheBypassNeverStopsTheAutomatedMove()
+        public async Task AFailureRecordingTheBypassNeverStopsTheAutomatedMoveAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, _) = await OpenCaseAsync(dbContext);

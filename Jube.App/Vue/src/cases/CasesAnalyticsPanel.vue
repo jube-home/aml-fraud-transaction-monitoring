@@ -12,17 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useRoute, useRouter} from 'vue-router'
-import {useQuery} from '@tanstack/vue-query'
-import {useCanvasSections} from '../canvas/useCanvasSections'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+import { useQuery } from '@tanstack/vue-query'
+import { useCanvasSections } from '../canvas/useCanvasSections'
 import CanvasIndex from '../components/CanvasIndex.vue'
 import CanvasSection from '../components/CanvasSection.vue'
 import ServerChart from '../components/ServerChart.vue'
+import { useUiStore } from '../stores/ui'
 import CasesAnalyticsStats from './CasesAnalyticsStats.vue'
 import CasesQaCard from './CasesQaCard.vue'
-import {casesApi} from './api'
+import { casesApi } from './api'
 import {
   canvasLayouts,
   chartBody,
@@ -35,7 +36,9 @@ import {
 
 const props = defineProps<{ canvas: CanvasName; workflow: string }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
+const ui = useUiStore()
+const dark = computed(() => ui.resolvedTheme === 'jube-dark')
 const route = useRoute()
 const router = useRouter()
 const layout = computed(() => canvasLayouts[props.canvas])
@@ -52,7 +55,7 @@ const summary = useQuery({
   retry: false,
 })
 
-const {opened, pick} = useCanvasSections<string>(
+const { opened, pick } = useCanvasSections<string>(
   [
     'ageing',
     'flow',
@@ -79,12 +82,12 @@ const {opened, pick} = useCanvasSections<string>(
 )
 
 const items = computed(() =>
-  layout.value.sections.map((section) => ({id: section.id, label: t(section.titleKey)})),
+  layout.value.sections.map((section) => ({ id: section.id, label: t(section.titleKey) })),
 )
 
 function change(next: { days?: number }): void {
   void router.replace({
-    query: {...route.query, days: String(next.days ?? days.value)},
+    query: { ...route.query, days: String(next.days ?? days.value) },
   })
 }
 </script>
@@ -103,7 +106,7 @@ function change(next: { days?: number }): void {
           @change="change({ days: Number(($event.target as HTMLSelectElement).value) })"
         >
           <option v-for="period in periods" :key="period" :value="period">
-            {{ t('cases.analytics.days', {n: period}) }}
+            {{ t('cases.analytics.days', { n: period }) }}
           </option>
         </select>
       </label>
@@ -122,7 +125,7 @@ function change(next: { days?: number }): void {
       class="grid h-[max(24rem,calc(100dvh-29rem))] min-w-0 gap-4 lg:grid-cols-[13rem_minmax(0,1fr)]"
     >
       <div class="lg:self-start">
-        <CanvasIndex :items="items" :label="t(layout.indexKey)" @pick="pick"/>
+        <CanvasIndex :items="items" :label="t(layout.indexKey)" @pick="pick" />
       </div>
 
       <div
@@ -150,7 +153,7 @@ function change(next: { days?: number }): void {
             v-for="chart in section.charts"
             :key="`${workflow}-${days}-${chart.kind}`"
             :url="chartPath(chart.kind)"
-            :body="chartBody(workflow, days, now)"
+            :body="chartBody(workflow, days, now, dark)"
             :label="t(chart.labelKey)"
             :stale-seconds="60"
             empty-on-refusal

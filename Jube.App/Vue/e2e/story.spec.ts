@@ -12,15 +12,15 @@
  */
 
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {stubHierarchy} from './hierarchyStub'
-import {setLanguage, settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { stubHierarchy } from './hierarchyStub'
+import { setLanguage, settleAnimations } from './support'
 
 async function stub(page: Page) {
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
-    (route) => route.fulfill({status: 404, json: {}}),
+    (route) => route.fulfill({ status: 404, json: {} }),
   )
   await stubHierarchy(page)
 }
@@ -28,28 +28,28 @@ async function stub(page: Page) {
 async function openCaseWorkflows(page: Page) {
   await page.goto('/models')
   await page
-    .locator('.tabulator-row', {hasText: 'Fraud model'})
+    .locator('.tabulator-row', { hasText: 'Fraud model' })
     .getByTestId('grid-action-open')
     .click()
   await page.getByTestId('hub-open-CaseWorkflow').click()
 }
 
 test.describe('StorySpine', () => {
-  test.use({viewport: {width: 1440, height: 900}})
+  test.use({ viewport: { width: 1440, height: 900 } })
 
-  test.beforeEach(async ({page}) => {
+  test.beforeEach(async ({ page }) => {
     await stub(page)
   })
 
-  test('starts with one working beat', async ({page}) => {
+  test('starts with one working beat', async ({ page }) => {
     await page.goto('/models')
 
     await expect(page.getByTestId('beat-models')).toHaveAttribute('data-state', 'working')
   })
 
   test('choosing turns the beat into a receipt and opens the next as the only working beat', async ({
-                                                                                                      page,
-                                                                                                    }) => {
+    page,
+  }) => {
     await openCaseWorkflows(page)
 
     await expect(page.getByTestId('beat-model')).toHaveAttribute('data-state', 'receipt')
@@ -60,7 +60,7 @@ test.describe('StorySpine', () => {
     await expect(page).toHaveURL(/path=EntityAnalysisModel:12/)
   })
 
-  test('a receipt climbs back to its beat', async ({page}) => {
+  test('a receipt climbs back to its beat', async ({ page }) => {
     await openCaseWorkflows(page)
 
     await page.getByTestId('receipt-model').click()
@@ -69,14 +69,14 @@ test.describe('StorySpine', () => {
     await expect(page.getByTestId('beat-CaseWorkflow:12')).toHaveCount(0)
   })
 
-  test('has no accessibility violations in Arabic and mirrors', async ({page}) => {
+  test('has no accessibility violations in Arabic and mirrors', async ({ page }) => {
     await page.goto('/models')
     await page.getByTestId('account-button').click()
     await setLanguage(page, 'ar')
     await page.keyboard.press('Escape')
     await settleAnimations(page)
 
-    const results = await new AxeBuilder({page}).include('[data-testid="story"]').analyze()
+    const results = await new AxeBuilder({ page }).include('[data-testid="story"]').analyze()
 
     expect(results.violations.map((v) => v.id)).toEqual([])
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')

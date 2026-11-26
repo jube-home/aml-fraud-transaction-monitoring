@@ -16,6 +16,7 @@ using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Agent.Models;
 using Jube.Service.Agent.PageAgentToolBinder;
+using Jube.Service.Process.Tools.Models;
 using Microsoft.Extensions.AI;
 using Catalogue = Jube.Service.Agent.ServiceToolCatalogue.ServiceToolCatalogue;
 

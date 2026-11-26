@@ -12,21 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, onBeforeUnmount, onMounted, ref} from 'vue'
-import {isRangeType, sameLane, type LaneOperator} from './lanes'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery} from '@tanstack/vue-query'
-import {Lock, MapPin, X} from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { useEscapeLayer } from '../../hotkeys/useHotkey'
+import { isRangeType, sameLane, type LaneOperator } from './lanes'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery } from '@tanstack/vue-query'
+import { Lock, MapPin, X } from 'lucide-vue-next'
 import FieldHelp from '../../components/FieldHelp.vue'
-import {useFormat} from '../../composables/useFormat'
+import { useFormat } from '../../composables/useFormat'
 import HoldLegs from '../detail/HoldLegs.vue'
-import {stateClass, stateText} from '../detail/holdText'
-import {journalApi} from './api'
-import {meQueryOptions} from '../../auth/me'
+import { stateClass, stateText } from '../detail/holdText'
+import { journalApi } from './api'
+import { meQueryOptions } from '../../auth/me'
 import SvirfdPanel from './SvirfdPanel.vue'
-import type {TransactionKey, TransactionPayload} from './types'
-import type {Lane} from './state'
-import type {RowPaint} from './paint'
+import type { TransactionKey, TransactionPayload } from './types'
+import type { Lane } from './state'
+import type { RowPaint } from './paint'
 
 const props = defineProps<{
   workflow: string
@@ -47,8 +48,8 @@ const emit = defineEmits<{
   facts: [id: number]
 }>()
 
-const {t} = useI18n()
-const {dateTime, fixed} = useFormat()
+const { t } = useI18n()
+const { dateTime, fixed } = useFormat()
 const me = useQuery(meQueryOptions)
 const svirfdKey = ref<string | null>(null)
 const svirfdEnabled = computed(() => me.data.value?.svirfd === true)
@@ -128,19 +129,14 @@ function rangeable(key: TransactionKey): boolean {
 }
 
 function inRangeLane(key: string, value: string, op: LaneOperator): boolean {
-  return props.lanes.some((lane) => sameLane(lane, {key, value, op}))
+  return props.lanes.some((lane) => sameLane(lane, { key, value, op }))
 }
 
 function inLane(key: string, value: string): boolean {
   return props.lanes.some((lane) => lane.key === key && lane.value === value)
 }
 
-function keys(event: KeyboardEvent): void {
-  if (event.key === 'Escape') emit('close')
-}
-
-onMounted(() => window.addEventListener('keydown', keys))
-onBeforeUnmount(() => window.removeEventListener('keydown', keys))
+useEscapeLayer(() => emit('close'))
 </script>
 
 <template>
@@ -151,7 +147,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
   >
     <div class="flex items-center justify-between gap-2">
       <h3 class="font-mono text-base font-semibold" data-testid="journal-drawer-title">
-        {{ t('journal.drawer.title', {id}) }}
+        {{ t('journal.drawer.title', { id }) }}
       </h3>
       <button
         type="button"
@@ -160,7 +156,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
         data-testid="journal-drawer-close"
         @click="emit('close')"
       >
-        <X class="size-4" aria-hidden="true"/>
+        <X class="size-4" aria-hidden="true" />
       </button>
     </div>
 
@@ -177,10 +173,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
     <template v-else-if="data">
       <p class="flex flex-wrap gap-x-3 font-mono text-xs text-base-content/70">
         <span v-if="data.referenceDate">{{ dateTime(data.referenceDate) }}</span>
-        <span>{{ t('journal.drawer.elevation', {n: fixed(data.responseElevation, 0)}) }}</span>
+        <span>{{ t('journal.drawer.elevation', { n: fixed(data.responseElevation, 0) }) }}</span>
         <span v-if="data.responseElevationName" data-testid="journal-drawer-range">{{
-            data.responseElevationName
-          }}</span>
+          data.responseElevationName
+        }}</span>
         <span v-if="data.modelName">{{ data.modelName }}</span>
         <span v-for="tag in data.tags" :key="tag" class="badge badge-soft badge-sm">{{ tag }}</span>
       </p>
@@ -193,7 +189,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
         data-testid="journal-drawer-map"
         @click="emit('showOnMap', data.entityAnalysisModelInstanceEntryGuid)"
       >
-        <MapPin class="size-4" aria-hidden="true"/>
+        <MapPin class="size-4" aria-hidden="true" />
         {{ t('journal.drawer.map') }}
       </button>
 
@@ -235,7 +231,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
             class="badge badge-sm"
             :class="stateClass(data.hold.stateId)"
             data-testid="journal-drawer-hold-state"
-          >{{ stateText(t, data.hold.stateId) }}</span
+            >{{ stateText(t, data.hold.stateId) }}</span
           >
         </h4>
         <p v-if="data.hold.decision" class="text-sm">
@@ -247,10 +243,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
             })
           }}
           <span class="block text-xs text-base-content/70">{{
-              t('caseDetail.hold.decisionReason', {reason: data.hold.decision.reason ?? ''})
-            }}</span>
+            t('caseDetail.hold.decisionReason', { reason: data.hold.decision.reason ?? '' })
+          }}</span>
         </p>
-        <HoldLegs :legs="data.hold.legs" testid="journal-drawer-hold-legs"/>
+        <HoldLegs :legs="data.hold.legs" testid="journal-drawer-hold-legs" />
       </section>
 
       <div class="flex flex-wrap gap-2" data-testid="journal-drawer-launch">
@@ -282,7 +278,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
       >
         <h4 class="flex items-center gap-1 text-sm font-semibold">
           {{ t('journal.drawer.values') }}
-          <FieldHelp :label="t('journal.drawer.values')" :text="t('journal.help.drawer.values')"/>
+          <FieldHelp :label="t('journal.drawer.values')" :text="t('journal.help.drawer.values')" />
         </h4>
         <dl v-for="[group, entries] in groups" :key="group" class="flex flex-col gap-1">
           <dt class="text-xs text-base-content/70">{{ groupText(group) }}</dt>
@@ -305,7 +301,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
       >
         <h4 class="flex items-center gap-1 text-sm font-semibold">
           {{ t('journal.drawer.keys') }}
-          <FieldHelp :label="t('journal.drawer.keys')" :text="t('journal.help.drawer.keys')"/>
+          <FieldHelp :label="t('journal.drawer.keys')" :text="t('journal.help.drawer.keys')" />
         </h4>
         <ul class="flex flex-col gap-1">
           <li
@@ -389,7 +385,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
       <section class="flex flex-col gap-2" data-testid="journal-drawer-around">
         <h4 class="flex items-center gap-1 text-sm font-semibold">
           {{ t('journal.around.title') }}
-          <FieldHelp :label="t('journal.around.title')" :text="t('journal.help.drawer.around')"/>
+          <FieldHelp :label="t('journal.around.title')" :text="t('journal.help.drawer.around')" />
         </h4>
         <template v-if="!aroundShown">
           <p class="text-xs text-base-content/70">{{ t('journal.around.note') }}</p>
@@ -433,7 +429,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
               <span dir="auto" class="font-mono font-normal">{{ group.value }}</span>
             </p>
             <p v-if="group.truncated" key="more" class="text-xs text-base-content/70">
-              {{ t('journal.around.truncated', {n: group.rows.length}) }}
+              {{ t('journal.around.truncated', { n: group.rows.length }) }}
             </p>
             <ul class="flex flex-col gap-1">
               <li
@@ -443,10 +439,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
               >
                 <span class="flex flex-wrap items-center gap-x-3">
                   <span dir="ltr" class="font-mono">{{
-                      row.referenceDate ? dateTime(row.referenceDate) : ''
-                    }}</span>
+                    row.referenceDate ? dateTime(row.referenceDate) : ''
+                  }}</span>
                   <span class="font-mono tabular-nums">
-                    {{ t('journal.drawer.elevation', {n: fixed(row.responseElevation, 0)}) }}
+                    {{ t('journal.drawer.elevation', { n: fixed(row.responseElevation, 0) }) }}
                   </span>
                   <span v-if="row.activations" dir="auto">{{ row.activations }}</span>
                 </span>
@@ -474,7 +470,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
         </h4>
         <template v-if="payload === null">
           <p class="flex items-center gap-1 text-xs text-base-content/70">
-            <Lock class="size-3" aria-hidden="true"/>
+            <Lock class="size-3" aria-hidden="true" />
             {{ t('journal.drawer.payloadNote') }}
           </p>
           <button

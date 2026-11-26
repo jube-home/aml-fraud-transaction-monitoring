@@ -22,6 +22,7 @@ using Jube.Engine.AdvancedAnalytics.Regression.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class LogisticRegressionValidationTests
     {
         private static readonly string[] names = ["a", "b"];

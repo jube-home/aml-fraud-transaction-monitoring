@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {CaseStatusChoice} from './types'
+import type { CaseStatusChoice } from './types'
 
 export function escalationTarget(
   statuses: CaseStatusChoice[],

@@ -70,16 +70,16 @@ namespace Jube.Test.Repository
             var repository = new CaseViewRepository(dbContext, fx.Seed.UserWithPermission);
             var before = DateTime.UtcNow.AddSeconds(-5);
 
-            (await repository.GetAsync(caseId)).Should().BeNull();
+            (await repository.GetByCaseIdAsync(caseId)).Should().BeNull();
 
             await repository.UpsertAsync(caseId, 10, 1);
-            var first = await repository.GetAsync(caseId);
+            var first = await repository.GetByCaseIdAsync(caseId);
             first.LastViewedCaseEventId.Should().Be(10);
             first.LastViewedRiskSequence.Should().Be(1);
             first.LastViewedDate.Should().BeAfter(before);
 
             await repository.UpsertAsync(caseId, 25, null);
-            var second = await repository.GetAsync(caseId);
+            var second = await repository.GetByCaseIdAsync(caseId);
             second.Id.Should().Be(first.Id);
             second.LastViewedCaseEventId.Should().Be(25);
             second.LastViewedRiskSequence.Should().BeNull();
@@ -98,13 +98,13 @@ namespace Jube.Test.Repository
 
             await mine.UpsertAsync(caseId, 5, 2);
 
-            (await theirs.GetAsync(caseId)).Should().BeNull();
-            (await theirs.GetForCasesAsync([caseId])).Should().BeEmpty();
+            (await theirs.GetByCaseIdAsync(caseId)).Should().BeNull();
+            (await theirs.GetByCaseIdsAsync([caseId])).Should().BeEmpty();
 
             await theirs.UpsertAsync(caseId, 9, 3);
 
-            (await mine.GetAsync(caseId)).LastViewedCaseEventId.Should().Be(5);
-            (await theirs.GetAsync(caseId)).LastViewedCaseEventId.Should().Be(9);
+            (await mine.GetByCaseIdAsync(caseId)).LastViewedCaseEventId.Should().Be(5);
+            (await theirs.GetByCaseIdAsync(caseId)).LastViewedCaseEventId.Should().Be(9);
             (await dbContext.CaseView.CountAsync(w => w.CaseId == caseId)).Should().Be(2);
         }
 
@@ -121,7 +121,7 @@ namespace Jube.Test.Repository
             await mine.UpsertAsync(seen, 1, 1);
             await theirs.UpsertAsync(seenByOther, 1, 1);
 
-            var views = await mine.GetForCasesAsync([seen, unseen, seenByOther]);
+            var views = await mine.GetByCaseIdsAsync([seen, unseen, seenByOther]);
 
             views.Keys.Should().BeEquivalentTo([seen]);
         }

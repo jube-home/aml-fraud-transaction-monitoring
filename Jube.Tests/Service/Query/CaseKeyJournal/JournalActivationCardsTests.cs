@@ -18,6 +18,7 @@ using FluentAssertions;
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseKeyJournal;
 using Jube.Service.Query.CaseKeyJournal;
+using Jube.Service.Query.CaseKeyJournal.Models;
 using Newtonsoft.Json.Linq;
 using Xunit;
 
@@ -74,8 +75,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 [Row(1, Archived(0.9, true)), Row(3, Archived(0.95, true)), Row(2, Archived(0.2, false))], visible,
                 none);
 
-            var model = cards.Single(card => card.Kind == "model");
-            var rule = cards.Single(card => card.Kind == "rule");
+            var model = cards.Single(card => card.KindId == (int)JournalActivationCardKind.Model);
+            var rule = cards.Single(card => card.KindId == (int)JournalActivationCardKind.Rule);
 
             model.AnchorId.Should().Be(3);
             model.Fired.Should().Be(2);
@@ -92,8 +93,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         {
             var cards = JournalActivationCards.Build([Row(1, Archived(0.3, false))], visible, none);
 
-            cards.Should().ContainSingle(card => card.Kind == "rule" && card.Name == "Velocity");
-            cards.Should().NotContain(card => card.Kind == "model");
+            cards.Should().ContainSingle(card => card.KindId == (int)JournalActivationCardKind.Rule && card.Name == "Velocity");
+            cards.Should().NotContain(card => card.KindId == (int)JournalActivationCardKind.Model);
             cards.Should().NotContain(card => card.Name == "Internal");
         }
 
@@ -101,7 +102,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         public void ACalibratedProbabilityCarriesItsBandAndTheRateObservedInItsReliabilityBand()
         {
             var card = JournalActivationCards.Build([Row(1, Archived(0.91, true))], visible, none)
-                .Single(item => item.Kind == "model");
+                .Single(item => item.KindId == (int)JournalActivationCardKind.Model);
 
             card.Calibrated.Should().BeTrue();
             card.BandId.Should().Be((int)JournalScoreBand.VeryLikely);
@@ -114,7 +115,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         public void AScoreThatIsNotCalibratedIsNeverGivenABandOrCalledAProbability()
         {
             var card = JournalActivationCards.Build([Row(1, Archived(0.91, true, calibrated: false))], visible, none)
-                .Single(item => item.Kind == "model");
+                .Single(item => item.KindId == (int)JournalActivationCardKind.Model);
 
             card.Calibrated.Should().BeFalse();
             card.BandId.Should().BeNull();
@@ -141,7 +142,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         public void TheFourLargestDriversAreKeptAndANegativeOneIsNeverDroppedForAPositive()
         {
             var card = JournalActivationCards.Build([Row(1, Archived(0.91, true))], visible, none)
-                .Single(item => item.Kind == "model");
+                .Single(item => item.KindId == (int)JournalActivationCardKind.Model);
 
             card.Drivers.Should().HaveCount(JournalActivationCards.TopDrivers);
             card.Drivers.Select(driver => driver.Label).Should().Equal("Amount", "Deposits", "Volume", "Tenure");
@@ -153,7 +154,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         public void AnInputTheCallersRolesCannotSeeIsNeverNamedAsADriver()
         {
             var card = JournalActivationCards.Build([Row(1, Archived(0.91, true))], visible, none)
-                .Single(item => item.Kind == "model");
+                .Single(item => item.KindId == (int)JournalActivationCardKind.Model);
 
             Newtonsoft.Json.JsonConvert.SerializeObject(card).Should().NotContain("Secret");
         }
@@ -174,8 +175,9 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             var card = JournalActivationCards.Build([Row(1, Archived(0.3, false))], visible, inputs).Single();
 
-            card.Path.Select(path => (path.Group, path.Name)).Should()
-                .Equal(("counter", "Deposits9d"), ("payload", "Amount"));
+            card.Path.Select(path => (path.GroupId, path.Name)).Should()
+                .Equal(((int)JournalActivationPathGroup.Counter, "Deposits9d"),
+                    ((int)JournalActivationPathGroup.Payload, "Amount"));
             card.Path.Single(path => path.Name == "Deposits9d").Value.Should().Be(11L);
             card.HiddenPath.Should().Be(1);
             Newtonsoft.Json.JsonConvert.SerializeObject(card).Should().NotContain("Secret");

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {parseCaseNumber} from '../linksApi'
+import { describe, expect, it } from 'vitest'
+import { parseCaseNumber } from '../linksApi'
 
 describe('parseCaseNumber', () => {
   it('reads a plain number and one with a leading hash', () => {
@@ -25,7 +25,21 @@ describe('parseCaseNumber', () => {
     expect(parseCaseNumber(' c-7 ')).toBe(7)
   })
 
-  it.each(['', ' ', '0', '-3', '4.5', 'abc', '12a', '1234567890', '#', 'C-', 'C-0', 'C--3', '#C-4'])('refuses %j', (text) => {
+  it.each([
+    '',
+    ' ',
+    '0',
+    '-3',
+    '4.5',
+    'abc',
+    '12a',
+    '1234567890',
+    '#',
+    'C-',
+    'C-0',
+    'C--3',
+    '#C-4',
+  ])('refuses %j', (text) => {
     expect(parseCaseNumber(text)).toBeNull()
   })
 })

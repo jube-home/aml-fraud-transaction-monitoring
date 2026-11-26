@@ -106,7 +106,7 @@ namespace Jube.Data.Query.GetRuleParseEnvironmentQuery
                 [
                     .. (await new AskJoobyAnalyticsTrainedModelRepository(
                             dbContext, tenantRegistryId, string.Empty)
-                        .ListActiveByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token)
+                        .GetByEntityAnalysisModelIdOrderByIdActiveOnlyAsync(entityAnalysisModelId, token)
                         .ConfigureAwait(false))
                     .Select(s => s.Name)
                 ];

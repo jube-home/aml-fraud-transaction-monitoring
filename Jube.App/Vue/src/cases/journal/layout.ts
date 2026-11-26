@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {GridColumn} from '../../components/dataGridTypes'
+import type { GridColumn } from '../../components/dataGridTypes'
 
 export interface ColumnEntry {
   field: string
@@ -27,7 +27,7 @@ export interface JournalLayout {
 export const minimumWidth = 40
 
 export function emptyLayout(): JournalLayout {
-  return {version: 1, lenses: {}}
+  return { version: 1, lenses: {} }
 }
 
 function entryOf(value: unknown): ColumnEntry | null {
@@ -37,7 +37,7 @@ function entryOf(value: unknown): ColumnEntry | null {
 
   if (typeof record.field !== 'string' || record.field === '') return null
 
-  const entry: ColumnEntry = {field: record.field}
+  const entry: ColumnEntry = { field: record.field }
 
   if (typeof record.width === 'number' && Number.isFinite(record.width)) {
     entry.width = Math.max(minimumWidth, Math.round(record.width))
@@ -46,6 +46,39 @@ function entryOf(value: unknown): ColumnEntry | null {
   if (record.hidden === true) entry.hidden = true
 
   return entry
+}
+
+function widthOf(value: unknown): number | undefined {
+  if (typeof value === 'number') return value
+
+  return typeof value === 'string' && /^\d+(\.\d+)?px$/.test(value) ? parseFloat(value) : undefined
+}
+
+function legacyLayout(columns: unknown[]): JournalLayout {
+  const entries: ColumnEntry[] = []
+  const seen = new Set<string>()
+
+  for (const column of columns) {
+    if (typeof column !== 'object' || column === null) continue
+
+    const record = column as Record<string, unknown>
+    const entry = entryOf({
+      field: record.field,
+      width: widthOf(record.width),
+      hidden: record.hidden,
+    })
+
+    if (entry && !seen.has(entry.field)) {
+      seen.add(entry.field)
+      entries.push(entry)
+    }
+  }
+
+  const result = emptyLayout()
+
+  if (entries.length > 0) result.lenses.payload = entries
+
+  return result
 }
 
 export function parseLayout(json: string | null | undefined): JournalLayout {
@@ -59,7 +92,9 @@ export function parseLayout(json: string | null | undefined): JournalLayout {
     return emptyLayout()
   }
 
-  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return emptyLayout()
+  if (Array.isArray(parsed)) return legacyLayout(parsed)
+
+  if (typeof parsed !== 'object' || parsed === null) return emptyLayout()
 
   const lenses = (parsed as Record<string, unknown>).lenses
 
@@ -103,10 +138,10 @@ export function complete(
   const known = new Map(movable(defaults).map((column) => [column.field, column]))
   const saved = entries ?? []
   const savedFields = new Set(saved.map((entry) => entry.field))
-  const result = saved.map((entry) => ({...entry}))
+  const result = saved.map((entry) => ({ ...entry }))
 
   for (const field of known.keys()) {
-    if (!savedFields.has(field)) result.push({field})
+    if (!savedFields.has(field)) result.push({ field })
   }
 
   return result
@@ -125,7 +160,7 @@ export function apply(
 
     if (!column || entry.hidden) continue
 
-    shown.push(entry.width ? {...column, width: entry.width, minWidth: undefined} : column)
+    shown.push(entry.width ? { ...column, width: entry.width, minWidth: undefined } : column)
   }
 
   return [...pinned, ...shown]
@@ -160,7 +195,7 @@ export function moved(
 
     const field = queue.shift() as string
 
-    return {...(all.find((item) => item.field === field) as ColumnEntry)}
+    return { ...(all.find((item) => item.field === field) as ColumnEntry) }
   })
 }
 
@@ -171,7 +206,7 @@ export function resized(
   width: number,
 ): ColumnEntry[] {
   return complete(defaults, entries).map((entry) =>
-    entry.field === field ? {...entry, width: Math.max(minimumWidth, Math.round(width))} : entry,
+    entry.field === field ? { ...entry, width: Math.max(minimumWidth, Math.round(width)) } : entry,
   )
 }
 
@@ -184,9 +219,9 @@ export function shown(
   return complete(defaults, entries).map((entry) => {
     if (entry.field !== field) return entry
 
-    const {hidden: _hidden, ...rest} = entry
+    const { hidden: _hidden, ...rest } = entry
 
-    return on ? rest : {...rest, hidden: true}
+    return on ? rest : { ...rest, hidden: true }
   })
 }
 
@@ -195,10 +230,10 @@ export function withLens(
   lens: string,
   entries: ColumnEntry[] | undefined,
 ): JournalLayout {
-  const lenses = {...layout.lenses}
+  const lenses = { ...layout.lenses }
 
   if (entries === undefined) delete lenses[lens]
   else lenses[lens] = entries
 
-  return {version: 1, lenses}
+  return { version: 1, lenses }
 }

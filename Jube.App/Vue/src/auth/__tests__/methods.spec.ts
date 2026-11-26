@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {noSignInMethods, oauthAddress, readSignInMethods} from '../methods'
-import {setApiHandlers} from '../../api/useApi'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { noSignInMethods, oauthAddress, readSignInMethods } from '../methods'
+import { setApiHandlers } from '../../api/useApi'
 
 describe('readSignInMethods', () => {
   afterEach(() => {
@@ -25,18 +25,35 @@ describe('readSignInMethods', () => {
       'fetch',
       vi.fn(
         async () =>
-          new Response(JSON.stringify({negotiate: true, oauth: 'yes'}), {status: 200}),
+          new Response(JSON.stringify({ negotiate: true, oauth: 'yes' }), { status: 200 }),
       ),
     )
     setApiHandlers({})
 
-    expect(await readSignInMethods()).toEqual({negotiate: true, oauth: false, totp: false})
+    expect(await readSignInMethods()).toEqual({
+      negotiate: true,
+      oauth: false,
+      totp: false,
+      passwordPublicKey: null,
+    })
+  })
+
+  it('carries the password public key when the server serves one', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () => new Response(JSON.stringify({ passwordPublicKey: 'a2V5' }), { status: 200 }),
+      ),
+    )
+    setApiHandlers({})
+
+    expect((await readSignInMethods()).passwordPublicKey).toBe('a2V5')
   })
 
   it('falls back to no single sign-on when the server cannot be read', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response('', {status: 500})),
+      vi.fn(async () => new Response('', { status: 500 })),
     )
     setApiHandlers({})
 

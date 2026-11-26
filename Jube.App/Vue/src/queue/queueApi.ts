@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export interface QueueDepth {
   pending: number
@@ -35,8 +35,8 @@ const base = '/api/InboundQueue'
 export const queueApi = {
   depth: () => useApi<QueueDepth>(`${base}/Depth`),
   dead: () => useApi<DeadRow[]>(`${base}/Dead`),
-  requeue: (id: number) => useApi<unknown>(`${base}/Dead/${id}/Requeue`, {method: 'POST'}),
-  remove: (id: number) => useApi<unknown>(`${base}/Dead/${id}`, {method: 'DELETE'}),
+  requeue: (id: number) => useApi<unknown>(`${base}/Dead/${id}/Requeue`, { method: 'POST' }),
+  remove: (id: number) => useApi<unknown>(`${base}/Dead/${id}`, { method: 'DELETE' }),
 }
 
 export function backlog(depth: QueueDepth | undefined): number {

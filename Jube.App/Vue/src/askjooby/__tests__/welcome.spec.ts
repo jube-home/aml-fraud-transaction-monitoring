@@ -11,23 +11,23 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {joobyWelcome, welcomeFor} from '../welcome'
+import { describe, expect, it } from 'vitest'
+import { joobyWelcome, welcomeFor } from '../welcome'
 
 describe('joobyWelcome', () => {
   it('says the same welcome as the chat, with thousands separators', () => {
     expect(
-      joobyWelcome({bites: 117683, trails: 3, saltlicks: 0, joobriks: 223, yokes: 824}),
+      joobyWelcome({ bites: 117683, trails: 3, saltlicks: 0, joobriks: 223, yokes: 824 }),
     ).toBe(
       "I'm Jooby -- this platform's fraud and AML assistant, not anyone standing in for me. " +
-      '117,683 Bites, 3 Trails, 0 Saltlicks, 223 Joobriks on call, 824 Yokes ready, and counting. ' +
-      'What brings you in?',
+        '117,683 Bites, 3 Trails, 0 Saltlicks, 223 Joobriks on call, 824 Yokes ready, and counting. ' +
+        'What brings you in?',
     )
   })
 })
 
 describe('welcomeFor', () => {
-  const stats = {bites: 1, trails: 2, saltlicks: 3, joobriks: 4, yokes: 5}
+  const stats = { bites: 1, trails: 2, saltlicks: 3, joobriks: 4, yokes: 5 }
 
   it('is the online welcome when Jooby is switched on', () => {
     expect(welcomeFor(stats, false)).toBe(joobyWelcome(stats))

@@ -40,19 +40,21 @@
     "adminHubData": "Données et intégration",
     "adminHubGovernance": "Gouvernance",
     "adminHubProcesses": "Processus",
-    "adminProcessNew": "Nouveau processus",
     "adminWorkingHours": "Heures ouvrées",
     "adminAskJoobySettings": "Paramètres d'Ask Jooby",
-    "adminAskJoobyRuns": "Exécutions d'Ask Jooby"
+    "adminAskJoobyRuns": "Exécutions d'Ask Jooby",
+    "adminHubAskJooby": "Ask Jooby",
+    "adminAskJoobyConversations": "Conversations d'Ask Jooby"
   },
   "adminHub": {
     "breadcrumb": "Fil d'Ariane",
     "denied": "Vous n'avez l'autorisation d'ouvrir aucune page de ce groupe.",
     "hubs": {
       "platform": "Locataires, utilisateurs et rôles, paramètres de télémétrie et performance de la plateforme.",
-      "data": "D'où viennent les données et comment elles sont préparées : visualisations, graphes, file entrante, listes de sanctions, résolution d'entités et risque des entités.",
-      "governance": "Approbation, conservation et responsabilité : gouvernance des modèles, préservation, effacement et accès des personnes concernées, et rejeu des agents.",
-      "processes": "Dessiner, approuver, raccorder, rechercher et surveiller les processus."
+      "data": "D'où viennent les données et comment elles sont préparées : visualisations, graphes, file entrante, listes de sanctions et résolution d'entités.",
+      "governance": "Approbation, conservation et responsabilité : gouvernance des modèles, préservation, effacement et accès des personnes concernées, risque des entités, et rejeu des agents.",
+      "processes": "Dessiner, approuver, raccorder, rechercher et surveiller les processus.",
+      "askJooby": "Réglages, conversations et exécutions d'Ask Jooby : comment il est configuré, ce qui lui a été demandé et comment chaque tour s'est déroulé."
     },
     "kinds": {
       "records": "Enregistrements",
@@ -79,10 +81,10 @@
       "processStatus": "État du moteur de processus, émissions et remises en file.",
       "processMap": "Où les processus sont utilisés dans la plateforme.",
       "processDefinitions": "Téléverser, versionner et approuver les définitions de processus.",
-      "processEditor": "Dessiner un nouveau processus dans l'éditeur.",
       "workingHours": "Les jours, heures et jours fériés ouvrés dans lesquels sont comptées les échéances en heures ouvrées.",
       "askJoobySettings": "Les limites de tour, la recherche documentaire, la validation et les paramètres du modèle qui gardent Ask Jooby sur la bonne voie, avec la valeur en vigueur, son origine et un historique de versions que vous pouvez rétablir.",
-      "askJoobyRuns": "Chaque tour d'Ask Jooby : qui a demandé, comment il s'est terminé, ce qu'il a coûté et s'il est resté sur son plan, avec l'arbre des spécialistes et le parcours de chaque tour."
+      "askJoobyRuns": "Chaque tour d'Ask Jooby : qui a demandé, comment il s'est terminé, ce qu'il a coûté et s'il est resté sur son plan, avec l'arbre des spécialistes et le parcours de chaque tour.",
+      "askJoobyConversations": "Toutes les conversations d'Ask Jooby du locataire, y compris celles lancées par le récit de dossier, le triage de dossier et les étapes de processus : recherchez ce qui a été dit, par qui et quand, et lisez n'importe laquelle."
     }
   },
   "prefs": {
@@ -144,10 +146,13 @@
       "submit": "Vérifier et continuer",
       "totp": {
         "setUp": "Configurer une application d'authentification",
-        "explain": "Scannez ce code avec une application d'authentification, puis saisissez dans la zone ci-dessus le code à six chiffres qu'elle affiche.",
+        "explain": "Scannez ce code avec une application d'authentification, puis saisissez dans la zone ci-dessus le code à six chiffres qu'elle affiche. L'authentificateur ne compte qu'une fois ce code accepté ; d'ici là il ne peut pas servir à se connecter. Si vous partez maintenant, saisissez à nouveau le même code d'enrôlement pour recommencer, tant qu'il n'a pas expiré.",
         "qrAlt": "Code QR pour votre application d'authentification",
         "secretLabel": "Ou saisissez cette clé dans l'application",
-        "already": "Une application d'authentification est déjà configurée pour ce compte. Saisissez le code qu'elle affiche ou demandez à un administrateur de la réinitialiser."
+        "already": "Une application d'authentification est déjà configurée pour ce compte. Saisissez le code qu'elle affiche ou demandez à un administrateur de la réinitialiser.",
+        "codeLabel": "Code d'inscription",
+        "codeHint": "Ce code est délivré par un administrateur. Si vous n'en avez pas, demandez-lui de réinitialiser votre authentificateur.",
+        "codeRefused": "Le code d'inscription est absent, incorrect, expiré ou déjà utilisé. Demandez à un administrateur de réinitialiser votre authentificateur pour en obtenir un nouveau."
       }
     },
     "change": {
@@ -279,7 +284,9 @@
     "planDone": "Terminée",
     "planBlocked": "Bloquée",
     "planSkipped": "Ignorée",
-    "planReturned": "Rapporté, à vérifier"
+    "planReturned": "Rapporté, à vérifier",
+    "olderConversations": "Conversations plus anciennes",
+    "noConversationsFound": "Aucune conversation ne correspond."
   },
   "turnHealth": {
     "title": "Santé du tour",
@@ -334,7 +341,9 @@
       "EffortWastedCalls": "{value} appels ont répété un appel précédent ou n'ont rien apporté.",
       "EffortCallsAfterEvidence": "{value} appels ont été faits alors que les preuves suffisaient pour répondre.",
       "EffortTokensPerEvidence": "{value} jetons ont été dépensés pour chaque élément de preuve trouvé.",
-      "EffortSpawnsOverPlan": "{value} spécialistes de plus ont été envoyés que le plan n'a d'étapes."
+      "EffortSpawnsOverPlan": "{value} spécialistes de plus ont été envoyés que le plan n'a d'étapes.",
+      "RouteUncertain": "Le tour a été acheminé en interrogeant un modèle ou par défaut, et non par une règle ou par le sens, donc l'acheminement est la première chose à vérifier si la réponse a manqué sa cible.",
+      "RouteDeclined": "Le spécialiste qui a répondu a indiqué que la demande sortait de son périmètre ; le message suivant est donc acheminé à nouveau."
     },
     "observeOnly": "Ceci informe seulement. Cela n'arrête ni ne réoriente le tour.",
     "steerLabel": "Consigne pour Jooby",
@@ -359,7 +368,8 @@
       "unknown": "Une notification",
       "10": "{action} sur le dossier {id} : {outcome}. {detail}",
       "11": "Une étape est en retard : {task}",
-      "12": "{user} a repris le dossier {id} : {reason}"
+      "12": "{user} a repris le dossier {id} : {reason}",
+      "13": "{user} a demandé une exemption de sanction pour {name}, en attente de votre décision"
     },
     "dimensions": {
       "0": "inconnu",
@@ -711,7 +721,8 @@
       "87": "Consulter les paramètres d'Ask Jooby",
       "88": "Modifier les paramètres d'Ask Jooby",
       "89": "Lire les exécutions d'Ask Jooby",
-      "90": "Contrôler les exécutions d'Ask Jooby"
+      "90": "Contrôler les exécutions d'Ask Jooby",
+      "91": "Lire les conversations d'Ask Jooby"
     }
   },
   "roleAllocation": {
@@ -838,6 +849,11 @@
       "checkerNote": "Note du vérificateur",
       "returnNote": "Note de retour",
       "actions": "Actions"
+    },
+    "csv": {
+      "file": "Fichier CSV de valeurs",
+      "template": "Télécharger le modèle CSV",
+      "uploaded": "Le fichier CSV a été téléversé."
     }
   },
   "statistics": {
@@ -1076,7 +1092,18 @@
         "version": "Version",
         "madeBy": "Effectué par",
         "values": "Valeurs",
-        "actions": "Actions"
+        "actions": "Actions",
+        "step": "Étape"
+      },
+      "step": {
+        "waitingTitle": "En attente dans le processus d'approbation",
+        "waiting": "Cette modification est dans le processus {process}, lancé par {user}. La prochaine étape n'attend pas votre action.",
+        "due": "À faire avant {when}",
+        "overdue": "En retard",
+        "sendTitle": "Envoyer pour approbation",
+        "sendHint": "Les approbations de ce modèle passent par un processus. Envoyez-y la modification pour la faire examiner.",
+        "send": "Envoyer pour approbation",
+        "sent": "Envoyé pour approbation"
       }
     },
     "verdict": {
@@ -1656,6 +1683,7 @@
   "exhaustive": {
     "anomaly": "Détection d'anomalies :",
     "band": {
+      "active": "Actif",
       "best": "Meilleur score",
       "completed": "Terminé",
       "models": "Modèles entraînés",
@@ -1835,7 +1863,8 @@
       "on": "activé",
       "off": "désactivé",
       "summary": "{source}, définition de la classe {filter}, bootstrap {bootstrap}, détection d'anomalies {anomaly}. Ouvrir pour modifier."
-    }
+    },
+    "activateFailed": "L'état Actif n'a pas pu être modifié."
   },
   "analytics": {
     "band": {
@@ -2412,7 +2441,7 @@
       },
       "infrastructure": {
         "title": "Infrastructure",
-        "hint": "Clusters Etcd et Patroni, Docker, HAProxy et réseau overlay."
+        "hint": "Clusters Etcd et Patroni, Docker, HAProxy et réseau overlay. Les trois zones Docker ne sont alimentées que sur un hôte unique doté du sidecar de supervision configuré pour cela, et restent vides dans le cluster Swarm."
       }
     },
     "area": {
@@ -2426,6 +2455,17 @@
       "EntityAnalysisModelTaskPerformanceCounter": "Compteur de performance des tâches des modèles",
       "ArchiverStagePerformanceCounter": "Compteur de performance des étapes de l'archiveur",
       "CaseCreationStagePerformanceCounter": "Compteur de performance des étapes de création de dossiers",
+      "BackgroundJobPerformanceCounter": "Compteur de performance des tâches d'arrière-plan",
+      "DynamicSqlPerformanceCounter": "Compteur de performance du SQL dynamique",
+      "BackgroundQueuePerformanceCounter": "Compteur de performance des files d'arrière-plan",
+      "CachePayloadRemovalBatch": "Lot de suppression des charges utiles du cache",
+      "CachePayloadLatestRemovalBatch": "Lot de suppression des dernières charges utiles du cache",
+      "CacheTtlCounterEntryRemovalBatch": "Lot de suppression des entrées de compteur TTL du cache",
+      "LocalCacheInstanceKey": "Compteur de clés du cache local",
+      "LocalCacheInstanceLru": "Compteur LRU du cache local",
+      "HashCacheAssemblyInstanceJournal": "Journal des assemblages du cache de hachage",
+      "VisualisationRegistryDatasourceExecutionLog": "Journal d'exécution des sources de données de tableau de bord",
+      "DynamicSqlQueryLog": "Journal des requêtes SQL d'Ask Jooby",
       "ArchiverWarning": "Avertissements de l'archiveur",
       "CaseCreationWarning": "Avertissements de création de dossiers",
       "ApplicationLogEntry": "Journal de l'application",
@@ -2562,9 +2602,13 @@
       "revokeBody": "Les sessions de navigateur et de jeton porteur prennent fin immédiatement et l'utilisateur doit se reconnecter. Les clés API ne sont pas affectées. Révoquez-les depuis la liste des clés API.",
       "reset": "Réinitialiser l'authentificateur",
       "resetTitle": "Réinitialiser l'authentificateur de {name} ?",
-      "resetBody": "Il lui sera demandé de configurer à nouveau une application d'authentification à sa prochaine connexion. À utiliser si le téléphone est perdu ou remplacé.",
+      "resetBody": "L'authentificateur actuel cesse de fonctionner. Un code d'inscription à usage unique vous est affiché ; il est nécessaire pour configurer à nouveau une application d'authentification à la prochaine connexion. À utiliser quand le téléphone est perdu ou remplacé.",
       "resetDone": "Authentificateur réinitialisé",
-      "revoked": "Sessions révoquées. Les clés API ne sont pas affectées."
+      "revoked": "Sessions révoquées. Les clés API ne sont pas affectées.",
+      "codeTitle": "Remettez ce code d'inscription à {name}",
+      "codeBody": "{name} en a besoin pour configurer une application d'authentification à sa prochaine connexion. Il n'est affiché qu'une fois et ne sert qu'une fois. Transmettez-le par un autre canal que son mot de passe.",
+      "codeLabel": "Code d'inscription",
+      "codeCopyFailed": "Le code n'a pas pu être copié. Sélectionnez-le et copiez-le vous-même."
     }
   },
   "adminTenants": {
@@ -2700,7 +2744,10 @@
       "assessmentWithdrawn": "Évaluation de l'analyste retirée",
       "caseLinked": "Dossier lié",
       "caseUnlinked": "Dossier délié",
-      "caseTakenOver": "Dossier repris"
+      "caseTakenOver": "Dossier repris",
+      "narrativeFixed": "Récit approuvé et figé",
+      "narrativeUnfixed": "Récit défigé",
+      "narrativeRefreshRequested": "Actualisation du récit demandée"
     },
     "headline": {
       "atRisk": "{n} à risque",
@@ -2777,7 +2824,8 @@
         "raised": "Relevé d'un niveau",
         "notRaised": "Non relevé",
         "rule": "Le plus élevé entre la typologie et le montant, relevé par l'exposition et l'étendue, et jamais sous le minimum."
-      }
+      },
+      "narrative": "Récit"
     },
     "rail": {
       "failed": "Échec",
@@ -2813,6 +2861,7 @@
     "sort": {
       "age": "Plus anciens d'abord",
       "due": "Échéance la plus proche",
+      "filter": "Selon le filtre",
       "label": "Ordre",
       "likelihood": "Plus probables d'abord",
       "newest": "Plus récents d'abord",
@@ -2889,7 +2938,9 @@
       "close": "Fermer l'éditeur",
       "loading": "Chargement du filtre",
       "loadFailed": "Le filtre n'a pas pu être chargé.",
-      "invalid": "Le filtre comporte des problèmes à corriger avant de pouvoir être enregistré."
+      "invalid": "Le filtre comporte des problèmes à corriger avant de pouvoir être enregistré.",
+      "sharedKept": "Partagé avec un rôle",
+      "shareRefused": "Seul un utilisateur disposant de la permission 34 peut lister les rôles, donc seul lui peut changer le partage. Le filtre garde son partage actuel."
     },
     "analytics": {
       "period": "Période",
@@ -3031,6 +3082,16 @@
         "customerResponse": "Réponse du client",
         "regulatoryDeadline": "Échéance réglementaire",
         "paymentHold": "Blocage de paiement"
+      },
+      "suspend": {
+        "action": "Suspendre",
+        "current": "{status} jusqu'au {when}.",
+        "hint": "Masquer le dossier jusqu'à la date d'agenda ci-dessus, puis le remettre dans la file comme ouvert ou le clore.",
+        "modeLabel": "À la date d'agenda",
+        "resume": "Reprendre maintenant",
+        "resumed": "Le dossier est de nouveau ouvert.",
+        "saved": "Le dossier est suspendu.",
+        "title": "Suspendre le dossier"
       }
     },
     "qa": {
@@ -3109,7 +3170,7 @@
       }
     },
     "help": {
-      "open": "Nombre de dossiers ouverts actuellement dans les files que vous pouvez voir.\nLe chiffre urgent est le nombre de dossiers en retard ou menacés de dépasser leur échéance. La petite ligne indique le nombre de dossiers ouverts sur les 14 derniers jours, ce qui permet de distinguer un arriéré qui grossit d'un arriéré qui diminue.",
+      "open": "Nombre de dossiers ouverts actuellement dans les files que vous pouvez voir.\nLe chiffre urgent est le nombre de dossiers dans les voies les plus pressantes : argent en cours, action obligatoire ou échéance proche. La petite ligne indique le nombre de dossiers ouverts sur les 14 derniers jours, ce qui permet de distinguer un arriéré qui grossit d'un arriéré qui diminue.",
       "closed": "Nombre de dossiers clos aujourd'hui, avec le nombre de dossiers ouverts aujourd'hui.\nLa petite ligne indique les dossiers clos chacun des 14 derniers jours. Un nombre de clos supérieur au nombre d'ouverts signifie que l'arriéré diminue.",
       "overdue": "Dossiers qui ont dépassé l'échéance de leur niveau de service.\nLes dossiers à risque sont les dossiers ouverts proches de cette échéance. La première consultation est le délai médian entre la création d'un dossier et le moment où quelqu'un le touche pour la première fois, ce qui montre la rapidité de prise en charge du travail.",
       "mine": "Votre propre journée par rapport à votre objectif quotidien.\nL'anneau représente les dossiers que vous avez clos aujourd'hui par rapport à l'objectif, et la série compte les jours consécutifs où vous l'avez atteint. La comparaison se fait avec votre propre journée habituelle, pas avec celle de quelqu'un d'autre. Les barres montrent vos 14 derniers jours, et le record est votre meilleur jour."
@@ -3122,8 +3183,9 @@
       "waitingOnOthers": "En attente d'autres personnes"
     },
     "find": {
-      "label": "Trouver un dossier par sa clé",
-      "placeholder": "Trouver par clé"
+      "label": "Rechercher un dossier",
+      "placeholder": "Rechercher un dossier : une valeur de clé, Key:value, Field=exact",
+      "help": "Saisissez une partie de la valeur d'une clé de dossier pour le retrouver, par exemple ACC-441.\nSaisissez Key:value pour chercher dans un seul champ, par exemple AccountId:ACC-441 ou BillingCountry:GB. Key=value correspond exactement à la valeur entière.\nPlusieurs termes doivent tous correspondre. Mettez entre guillemets une valeur qui contient des espaces. Appuyez sur Tab pour compléter un nom de champ."
     }
   },
   "caseDetail": {
@@ -3150,7 +3212,8 @@
       "events": "Événements",
       "forms": "Formulaires",
       "messages": "Messages",
-      "dashboard": "Tableau de bord"
+      "dashboard": "Tableau de bord",
+      "keyHint": "Appuyez sur G, puis sur 1 à 8, pour accéder à une section."
     },
     "details": {
       "empty": "Aucun champ de charge utile n'est configuré pour ce flux de travail.",
@@ -3180,7 +3243,33 @@
         "written": "Rédigé le {date}",
         "readOnly": "Rédigé par AskJooby à partir des faits du dossier à ce moment-là. Il ne peut pas être modifié ; une nouvelle version est rédigée lorsque les faits changent.",
         "earlier": "Versions antérieures ({n})",
-        "run": "Exécution {n}"
+        "run": "Exécution {n}",
+        "source": {
+          "askJooby": "Ask Jooby",
+          "demonstration": "Texte de démonstration"
+        },
+        "readOnlyDemonstration": "Saisi comme texte de démonstration à partir des faits du dossier, et non rédigé par un modèle. Il ne peut pas être modifié ; Ask Jooby rédige une nouvelle version lorsque les faits changent.",
+        "status": {
+          "off": "Le récit est désactivé pour ce workflow de dossier. Activez Enable narrative dans le workflow de dossier, avec Ask Jooby activé, pour qu'un récit soit rédigé et tenu à jour.",
+          "closed": "Aucun récit n'a été rédigé avant la clôture de ce dossier. Les récits ne sont rédigés que pour les dossiers ouverts.",
+          "waiting": "Aucun récit n'a encore été rédigé. Ask Jooby en rédige un à son prochain cycle, environ toutes les heures, puis une nouvelle version chaque fois que les faits du dossier changent."
+        },
+        "fix": "Approuver et figer",
+        "unfix": "Défiger",
+        "fixThis": "Figer cette version",
+        "fixedBy": "Figé par {user} le {date}",
+        "notApproved": "Pas encore approuvé",
+        "fixedDone": "Le récit est figé. Aucune nouvelle version ne sera rédigée et le rapport l'utilisera.",
+        "unfixedDone": "Le récit est défigé. Une nouvelle version est rédigée lorsque les faits changent.",
+        "refresh": "Actualiser le récit maintenant",
+        "refreshing": "Actualisation en cours",
+        "refreshQueued": "Un nouveau récit a été mis en file pour ce dossier.",
+        "refreshStillRunning": "L'actualisation est toujours en cours ou n'a pas produit de nouveau récit. Rechargez la page plus tard pour vérifier.",
+        "refreshRefused": {
+          "fixed": "Le récit est figé. Défigez-le avant d'en demander un nouveau.",
+          "busy": "Un nouveau récit est déjà en cours de rédaction pour ce dossier.",
+          "unavailable": "Ask Jooby n'est pas disponible ; un nouveau récit ne peut donc pas être rédigé maintenant."
+        }
       },
       "avatar": {
         "askJooby": "AskJooby",
@@ -3275,7 +3364,10 @@
     "decide": {
       "group": {
         "actions": "Actions",
-        "record": "Sur ce dossier"
+        "record": "Sur ce dossier",
+        "start": "Démarrer",
+        "formsMacros": "Formulaires et macros ({count})",
+        "more": "Plus sur le dossier"
       },
       "title": "Trancher",
       "heldByYou": "Détenu par vous",
@@ -3287,6 +3379,7 @@
       "addNote": "Ajouter la note",
       "close": "Clore le dossier",
       "cancel": "Annuler",
+      "submitKey": "pour valider",
       "closeTitle": "Clore {id} ?",
       "closeBody": "Le dossier est clos pour tout le monde et quitte la file. Vous pourrez le rouvrir ensuite.",
       "closeReason": "Motif de clôture",
@@ -3404,7 +3497,9 @@
         "heldHint": "Détenu par {user}",
         "heldTip": "Détenu par {user}. Reprenez-le pour faire cela.",
         "stepAssigned": "Attribuée à {user}"
-      }
+      },
+      "rating": "Note",
+      "ratingStars": "{count} étoiles"
     },
     "agent": {
       "title": "Recommandation de tri",
@@ -3800,11 +3895,16 @@
         "start_failed": "Le processus qui décide n'a pas pu démarrer. Demandez à un administrateur de le vérifier.",
         "decision_stale": "Le dossier a changé après la demande, elle n'a donc pas été appliquée. Redemandez si elle est encore souhaitée.",
         "other": "L'action a été refusée lors de son application. Demandez à un administrateur."
-      }
+      },
+      "details": "Détails"
     },
     "policy": {
       "blockedClose": "Ce dossier ne peut pas être clôturé tant qu'un processus qu'il a lancé est en cours : {processes}. Laissez-le se terminer ou demandez à un administrateur de l'annuler.",
       "blockedLeave": "Ce dossier ne peut pas quitter son statut tant qu'un processus qu'il a lancé est en cours : {processes}. Laissez-le se terminer ou demandez à un administrateur de l'annuler."
+    },
+    "narrativeBand": {
+      "label": "Récit du dossier",
+      "fixed": "Approuvé et figé"
     }
   },
   "journal": {
@@ -4851,6 +4951,12 @@
     "tenantRemoteOff": "Les recherches Svirfd distantes sont désactivées pour votre locataire par l'opérateur de la plateforme. Les recherches locales et par répertoire fonctionnent toujours.",
     "status": {
       "tenantRemoteLookups": "Recherches distantes pour ce locataire"
+    },
+    "mode": {
+      "auto": "automatique",
+      "remote": "à distance",
+      "local": "en local",
+      "directory": "depuis l'annuaire"
     }
   },
   "aggregationParameters": {
@@ -4904,6 +5010,7 @@
     }
   },
   "processHooks": {
+    "unscoped": "Ces hooks s’appliquent à tous les workflows de dossiers. Un hook propre à un workflow de dossiers se trouve sous ce workflow dans Modèles.",
     "title": "Hooks de processus",
     "hint": "Un hook démarre un processus approuvé, ou envoie un message à un processus en attente, quand quelque chose se produit sur la plateforme, comme la création d'un dossier. Seules les variables exposées par l'événement peuvent être transmises.",
     "denied": "Vous n'avez pas l'autorisation de gérer les hooks de processus.",
@@ -5054,44 +5161,6 @@
     "averageInStep": "Durée moyenne dans l'étape"
   },
   "processBinding": {
-    "title": "Démarrer un processus",
-    "hint": {
-      "1": "À la soumission de ce formulaire, démarrer le processus ci-dessous. Rien ne se passe tant qu'aucun processus n'est nommé.",
-      "2": "À l'exécution de cette macro, démarrer le processus ci-dessous. Rien ne se passe tant qu'aucun processus n'est nommé.",
-      "3": "Quand un dossier passe dans ce statut, démarrer le processus ci-dessous. Rien ne se passe tant qu'aucun processus n'est nommé.",
-      "5": "Lorsqu'une note est classée sous cette action, démarrer le processus ci-dessous. Rien ne se passe tant qu'aucun processus n'est nommé.",
-      "6": "Le processus qui prend en charge les approbations des modifications de ce modèle. Désactivez les boutons pour faire du processus la seule voie."
-    },
-    "process": "Clé du processus",
-    "enabled": "Activé",
-    "reEntrant": "Réagir aussi quand une étape de processus en est la cause",
-    "save": "Enregistrer",
-    "remove": "Retirer",
-    "saved": "Processus rattaché.",
-    "removed": "Processus retiré.",
-    "decideTitle": "Faire décider par un processus",
-    "decideHint": "Lorsque {action}, un processus décide. La demande est suspendue et rien ne change tant que le processus ne l'approuve pas ; si le processus est indisponible, elle est refusée.",
-    "decideAction": {
-      "1": "un dossier de ce workflow est clôturé",
-      "2": "un dossier est déplacé vers ce statut",
-      "3": "un dossier clôturé de ce workflow est rouvert",
-      "4": "un paiement bloqué de ce workflow est libéré",
-      "5": "un paiement bloqué de ce workflow est refusé",
-      "6": "ce formulaire est soumis",
-      "7": "cette macro est exécutée",
-      "8": "une note est classée sous cette action",
-      "9": "l’approbation d’une modification de ce modèle"
-    },
-    "policyLabel": "Pendant l'exécution du processus",
-    "policy": {
-      "0": "Rien",
-      "1": "Le dossier ne peut pas être clôturé",
-      "2": "Le dossier ne peut pas quitter ce statut"
-    },
-    "expireLabel": "Faire expirer une demande après (heures)",
-    "expireHint": "Vide : n'expire jamais d'elle-même",
-    "requiredLabel": "Évaluateurs requis",
-    "outsideLabel": "Laisser les boutons Approuver et Rejeter ordinaires utilisables à côté du processus",
     "choose": "Choisir un processus"
   },
   "processInstances": {
@@ -5171,7 +5240,15 @@
     "startTitle": "Démarrer un processus",
     "startFormMissing": "Ce processus demande un formulaire que le workflow de ce dossier ne possède pas ; il ne peut donc pas être démarré d'ici.",
     "startFormFailed": "Le formulaire n'a pas pu être affiché.",
-    "doFromDecide": "Faites-le depuis Décider : choisissez Prochaine étape."
+    "doFromDecide": "Faites-le depuis Décider : choisissez Prochaine étape.",
+    "variableTypes": {
+      "text": "Texte",
+      "integer": "Entier",
+      "decimal": "Décimal",
+      "boolean": "Booléen",
+      "json": "JSON",
+      "null": "Vide"
+    }
   },
   "caseProcess": {
     "pathTitle": "Où en est ce processus",
@@ -5191,7 +5268,10 @@
     "preparing": "Démarré, préparation de la première étape",
     "agentFindingTitle": "Ce qu’Ask Jooby a trouvé",
     "agentFindingUnavailable": "Ask Jooby n’était pas disponible, donc rien n’a vérifié ceci pour vous. Examinez-le vous-même.",
-    "agentFindingIncomplete": "Ask Jooby n’a pas terminé ({status}). Lisez ce qu’il avait avec prudence."
+    "agentFindingIncomplete": "Ask Jooby n’a pas terminé ({status}). Lisez ce qu’il avait avec prudence.",
+    "decidedInDecide": "{process} est la décision en attente dans Trancher.",
+    "goDecide": "Aller à Trancher",
+    "groupRunning": "{count} en cours"
   },
   "processDiagram": {
     "hint": "Survolez une étape ou donnez-lui le focus pour obtenir une courte explication. Sélectionnez une étape, ou choisissez-en une ci-dessous, pour épingler ses détails.",
@@ -5293,7 +5373,7 @@
     "hint": "Processus BPMN et tables de décision DMN exécutés sur le moteur Fluxnova. Chaque envoi est vérifié par un garde de déploiement avant tout stockage, et une version approuvée est déployée sur le moteur par une seconde personne.",
     "denied": "Vous n'avez pas l'autorisation de consulter les définitions de processus.",
     "failed": "Les définitions de processus n'ont pas pu être chargées.",
-    "none": "Aucune définition de processus pour le moment. Envoyez-en une ci-dessous.",
+    "none": "Aucune définition de processus pour le moment.",
     "pending": "En attente d'approbation : {count}",
     "kind": "Type",
     "kinds": {
@@ -5322,13 +5402,11 @@
     "templates": "Télécharger les modèles d'éléments",
     "uploaded": "La définition a passé le garde et est enregistrée comme brouillon.",
     "refused": "Le garde de déploiement a refusé ce document :",
-    "versions": "Versions",
     "version": "Version",
     "versionLabel": "v{version}",
     "status": "Statut",
     "uploadedBy": "Envoyée par",
     "submittedBy": "Soumise par",
-    "decidedBy": "Décidée par",
     "runAs": "Exécuter en tant que",
     "actions": "Actions",
     "view": "Afficher",
@@ -5341,7 +5419,6 @@
     "submitTitle": "Soumettre la version {version} pour approbation",
     "requiredPermissions": "Identifiants d'autorisation requis pour démarrer (séparés par des virgules)",
     "authorityNote": "L'approbateur approuve l'autorité de l'utilisateur d'exécution avec le document.",
-    "rejectTitle": "Rejeter la version {version}",
     "reason": "Motif",
     "cancel": "Annuler",
     "done": {
@@ -5413,31 +5490,173 @@
   },
   "replay": {
     "title": "Rejeu de l'agent",
-    "hint": "Exécutez l'agent de tri sur des dossiers clos sans lui montrer l'issue, et comparez les versions de l'agent selon leur accord avec l'analyste.",
+    "one": "Rejeu",
+    "hint": "Exécutez l'agent de tri sur des dossiers clos sans lui montrer l'issue, puis auditez les cas où il a divergé de l'analyste et comparez une invite ou un modèle à un autre.",
     "from": "Du",
+    "fromHelp": "Les dossiers clos à partir de ce jour sont rejoués.",
     "to": "Au",
+    "toHelp": "Les dossiers clos jusqu'à la fin de ce jour sont rejoués. La période ne peut pas dépasser 366 jours.",
     "maximum": "Nombre max. de dossiers",
+    "maximumHelp": "Les dossiers clos les plus récents sont pris en premier, jusqu'à 200. Trente dossiers notés est le minimum pour tirer une conclusion.",
     "asOf": "Masquer les événements après (minutes)",
+    "asOfHelp": "L'agent ne voit que ce qui existait ce nombre de minutes après la création du dossier, de sorte qu'il ne peut pas lire l'enquête qui a suivi.",
     "start": "Lancer le rejeu",
+    "startGuide": "Un rejeu pose une question au modèle pour chaque dossier clos et coûte un appel au modèle par dossier. Il ne modifie rien dans les dossiers. Rejouez deux fois la même période, avec une invite ou un modèle différent, pour comparer les deux.",
     "started": "Rejeu lancé.",
-    "none": "Aucun rejeu.",
+    "cancel": "Annuler",
+    "none": "Aucun rejeu pour l'instant. Lancez-en un sur une période de dossiers clos pour voir comment l'agent aurait décidé.",
     "failed": "Impossible de charger les rejeux.",
+    "recordFailed": "Impossible de charger ce rejeu.",
     "select": "Sélectionner pour comparer",
+    "requested": "Demandé le",
     "status": "Statut",
-    "agent": "Agent",
+    "prompt": "Invite",
+    "builtIn": "Intégrée",
+    "custom": "À l'essai",
+    "promptBuiltIn": "L'invite intégrée, mot pour mot",
+    "promptCustom": "L'invite à l'essai, mot pour mot",
+    "model": "Modèle",
+    "modelUnknown": "Pas encore communiqué",
+    "window": "Dossiers clos entre",
+    "ran": "Exécuté le",
     "selected": "Dossiers",
     "scored": "Notés",
     "agreed": "D'accord",
     "missed": "Risque manqué",
     "over": "Sur-escalade",
+    "inconclusive": "Non concluants",
+    "unusable": "Réponses inutilisables",
     "rate": "Accord",
+    "of": "{count} sur {total} notés",
+    "all": "Tous",
+    "what": "Ce qui a été exécuté",
+    "whatHint": "L'invite, le modèle et la période que ce rejeu a mesurés. Deux rejeux ne sont comparables que si la période et l'heure de coupure sont identiques.",
+    "cases": "Dossiers à auditer",
+    "casesHint": "Chaque dossier du rejeu avec la décision de l'analyste et la recommandation de l'agent. Les désaccords sont listés en premier, le risque manqué avant tout. Ouvrez un dossier pour lire le motif de l'agent et consigner l'audit.",
+    "casesNone": "Aucun dossier ne correspond.",
+    "withheld": "Exclus : {count}, appartenant à un workflow de dossiers auquel vous n'avez pas accès. Les chiffres ci-dessus les comptent toujours.",
     "compare": "Comparer la sélection",
+    "comparing": "Comparaison",
+    "compareHint": "Seuls les dossiers notés par les deux rejeux sont comparés, si bien que les chiffres ici peuvent différer de ceux de chaque rejeu.",
+    "compareFailed": "Impossible de comparer les rejeux.",
     "comparison": "{common} dossiers en commun ; même recommandation sur {same} ; le premier est d'accord avec l'analyste sur {first} et le second sur {second}.",
+    "first": "Premier",
+    "second": "Second",
+    "agreedCommon": "D'accord, dossiers en commun",
+    "better": {
+      "none": "Les deux rejeux n'ont aucun dossier noté en commun : ils ne peuvent pas être comparés. Rejouez la même période avec les deux.",
+      "same": "Aucun des deux n'a été d'accord avec l'analyste plus souvent que l'autre. Lisez les différences ci-dessous pour choisir entre eux.",
+      "first": "Le premier a été plus souvent d'accord avec l'analyste sur les dossiers en commun.",
+      "second": "Le second a été plus souvent d'accord avec l'analyste sur les dossiers en commun."
+    },
+    "differences": "Où les deux diffèrent",
+    "differencesHint": "Les dossiers auxquels les deux rejeux ont répondu différemment. Sélectionnez une réponse pour lire le motif de ce rejeu.",
+    "differencesNone": "Les deux ont donné la même recommandation sur tous les dossiers en commun auxquels vous avez accès.",
     "states": {
       "1": "En attente",
       "2": "En cours",
       "3": "Terminé",
       "4": "Échec"
+    },
+    "verdicts": {
+      "1": "D'accord",
+      "2": "Risque manqué",
+      "3": "Sur-escalade",
+      "4": "Non concluant",
+      "5": "Inutilisable"
+    },
+    "outcomes": {
+      "0": "Non concluant",
+      "1": "Confirmé",
+      "2": "Non confirmé",
+      "none": "Aucune réponse utilisable"
+    },
+    "dispositions": {
+      "1": "L'agent avait raison",
+      "2": "L'analyste avait raison",
+      "3": "Incertain"
+    },
+    "help": {
+      "rate": "La part des dossiers notés où l'agent a recommandé l'issue à laquelle l'analyste est parvenu.",
+      "missed": "Dossiers que l'analyste a confirmés et pas l'agent. C'est l'erreur coûteuse : une activité suspecte que l'agent aurait laissée passer.",
+      "over": "Dossiers que l'agent aurait confirmés et pas l'analyste. C'est l'erreur qui fait perdre du temps : du travail déclenché pour rien.",
+      "inconclusive": "Dossiers où l'agent a dit que les faits ne soutenaient aucune des deux issues. Un cas sur un dossier confirmé compte aussi comme risque manqué.",
+      "selected": "Les dossiers clos que le rejeu a retenus dans la période.",
+      "scored": "Les dossiers auxquels l'agent a répondu sous une forme interprétable comme une issue.",
+      "unusable": "Réponses qui n'ont pas pu être interprétées comme une issue. Beaucoup d'entre elles mettent en cause le modèle plutôt que les dossiers.",
+      "audited": "Les résultats qu'une personne a ouverts et pour lesquels elle a donné un constat."
+    },
+    "advice": {
+      "title": "Ce que suggèrent les chiffres",
+      "hint": "Établi à partir des chiffres au regard de seuils fixes, et non rédigé par un modèle. Les seuils sont définis par les variables d'environnement de CaseTriageReplay.",
+      "finding": {
+        "1": "Trop peu de dossiers notés pour juger : {value}, alors que {threshold} sont nécessaires.",
+        "2": "Réponses inutilisables : {cases}, soit {value} des réponses, alors que {threshold} au plus sont tolérés.",
+        "3": "Risque manqué : {cases}, soit {value} des dossiers notés, alors que {threshold} au plus sont tolérés.",
+        "4": "Sur-escalade : {cases}, soit {value} des dossiers notés, alors que {threshold} au plus sont tolérés.",
+        "5": "Non concluants : {cases}, soit {value} des dossiers notés, alors que {threshold} au plus sont tolérés.",
+        "6": "L'accord avec l'analyste est de {value}, alors qu'au moins {threshold} sont attendus.",
+        "7": "Chaque chiffre respecte son seuil : l'accord est de {value} sur les {cases} dossiers notés.",
+        "8": "Désaccords pas encore audités : {cases}.",
+        "9": "Dossiers où l'audit a conclu que l'agent avait raison et l'analyste tort : {cases}."
+      },
+      "action": {
+        "1": "Ne tirez aucune conclusion de ce rejeu. Élargissez la période ou augmentez le nombre max. de dossiers, puis relancez-le.",
+        "2": "Le modèle ne respecte pas le format de réponse. Essayez un modèle plus performant et vérifiez qu'une invite à l'essai demande toujours la même réponse.",
+        "3": "Auditez chaque dossier manqué avant d'accorder du poids à la recommandation de l'agent. Tant que chacun n'est pas expliqué, considérez ses recommandations comme de simples avis et ne laissez jamais l'une d'elles écourter une revue.",
+        "4": "Chacun de ces cas aurait coûté du temps à un analyste. Auditez un échantillon : là où les preuves citées sont minces, resserrez l'invite pour les dossiers reposant sur un seul fait et rejouez la même période pour comparer.",
+        "5": "L'agent a probablement vu trop peu de choses. Augmentez la valeur de Masquer les événements après, pour qu'une plus grande part du dossier existe à l'heure de coupure, et rejouez la même période.",
+        "6": "Cette invite et ce modèle ne sont pas prêts à guider les analystes. Changez une seule chose, l'invite ou le modèle, rejouez la même période et utilisez Comparer la sélection pour voir si cela a aidé.",
+        "7": "Cette invite et ce modèle sont aptes à conseiller. Auditez tout de même un échantillon des désaccords et rejouez après tout changement d'invite ou de modèle.",
+        "8": "Ouvrez chacun, lisez le motif de l'agent au regard du dossier et consignez qui avait raison. Les chiffres disent à quelle fréquence les deux ont divergé ; seul l'audit dit pourquoi.",
+        "9": "Transmettez ces dossiers à l'assurance qualité. Ce sont des dossiers clos dont l'issue est peut-être erronée."
+      }
+    },
+    "guide": {
+      "1": "L'agent a recommandé l'issue à laquelle l'analyste est parvenu. L'audit est facultatif ici : examinez-en quelques-uns pour vérifier que l'accord tenait aux bonnes raisons.",
+      "2": "L'analyste a confirmé ce dossier et pas l'agent. Lisez le motif de l'agent au regard du dossier : s'il a négligé un fait qui existait à l'heure de coupure, l'invite est en cause ; si le fait décisif est arrivé plus tard, une coupure plus tardive est un test plus équitable ; si la lecture de l'agent se tient, l'issue retenue par l'analyste mérite un second examen.",
+      "3": "L'agent aurait confirmé un dossier que l'analyste a classé. Vérifiez si les preuves qu'il cite suffisent à elles seules, ou si l'analyste disposait d'une explication que l'agent ne pouvait pas voir à l'heure de coupure.",
+      "4": "L'agent n'a pas pu trancher sur un dossier que l'analyste a classé. Vérifiez si les faits à l'heure de coupure ne soutenaient réellement aucune des deux issues, ou si l'agent a été trop prudent.",
+      "5": "La réponse du modèle n'a pas pu être interprétée comme une issue, il n'y a donc aucune recommandation à auditer. Ne consignez un constat que si le dossier lui-même mérite une note."
+    },
+    "result": {
+      "title": "Dossier",
+      "case": "Dossier",
+      "caseTitle": "Le dossier",
+      "openCase": "Ouvrir le dossier",
+      "key": "Clé",
+      "workflow": "Workflow de dossiers",
+      "created": "Créé",
+      "cutOff": "L'agent n'a rien vu après",
+      "closed": "Clos",
+      "outcomes": "Analyste et agent",
+      "verdict": "Verdict",
+      "human": "Décision de l'analyste",
+      "agent": "Recommandation de l'agent",
+      "reason": "Le motif de l'agent",
+      "evidence": "Faits sur lesquels l'agent dit s'être appuyé",
+      "noReason": "Le motif n'a pas été conservé pour ce rejeu. Les rejeux lancés à partir de maintenant le conservent.",
+      "noAnswer": "Le modèle n'a donné aucune réponse interprétable.",
+      "failed": "Impossible de charger ce dossier du rejeu, ou il appartient à un workflow de dossiers auquel vous n'avez pas accès."
+    },
+    "audit": {
+      "title": "Constat d'audit",
+      "hint": "Consignez qui avait raison après avoir lu le motif de l'agent au regard du dossier. Le constat peut être modifié ensuite, et le nom et l'heure de la dernière personne qui l'a défini sont conservés.",
+      "column": "Audit",
+      "disposition": "Qui avait raison ?",
+      "by": "Défini par {user}, {when}.",
+      "none": "Non audité",
+      "waiting": "{count} à auditer",
+      "done": "{count} audités",
+      "notes": "Notes : {count}",
+      "onlyWaiting": "Uniquement ceux en attente d'audit",
+      "next": "Prochain à auditer",
+      "notesTitle": "Notes d'audit",
+      "notesNone": "Aucune note pour l'instant.",
+      "notesFailed": "Impossible de charger les notes.",
+      "note": "Ajouter une note",
+      "addNote": "Ajouter une note",
+      "noteAdded": "Note ajoutée."
     }
   },
   "resolution": {
@@ -5527,7 +5746,8 @@
       "hook": "Hooks"
     },
     "nothingAttached": "Rien de rattaché",
-    "emptyWorkflow": "Ce workflow n’a ni statut, ni formulaire, ni macro, ni action, ni hook à afficher."
+    "emptyWorkflow": "Ce workflow n’a ni statut, ni formulaire, ni macro, ni action, ni hook à afficher.",
+    "tile": "Où il est utilisé"
   },
   "processSearch": {
     "title": "Instances de processus",
@@ -5619,7 +5839,8 @@
     "saved": "Processus proposés enregistrés.",
     "moveUp": "Monter {name}",
     "moveDown": "Descendre {name}",
-    "remove": "Retirer {name}"
+    "remove": "Retirer {name}",
+    "tile": "Processus proposés"
   },
   "editor": {
     "titleNew": "Dessiner un processus",
@@ -5633,17 +5854,13 @@
     "processName": "Nom du processus",
     "processKey": "Clé",
     "toolbar": "Actions de l'éditeur de processus",
-    "save": "Enregistrer comme nouvelle version",
     "download": "Télécharger le BPMN",
     "undo": "Annuler",
     "redo": "Rétablir",
     "fit": "Ajuster la vue",
-    "back": "Retour aux définitions de processus",
-    "lockedNote": "Ceci enregistre une nouvelle version du processus {key}. Son nom et sa clé restent inchangés.",
     "startFrom": "Partir de",
     "startBlank": "Un schéma vierge",
     "startFromFailed": "Ce processus n'a pas pu être copié.",
-    "more": "Plus",
     "stateNew": "Pas encore enregistré",
     "stateVersion": "Version {version}",
     "keyTaken": "Un processus portant cette clé existe déjà. Ouvrez-le sur la page Définitions de processus et modifiez plutôt l'une de ses versions.",
@@ -5661,7 +5878,6 @@
     "savedWithWarnings": "Enregistré comme version {version} avec {count} avertissement(s). Une version ne peut pas être approuvée tant qu'une étape confiée à une personne n'a pas de consigne.",
     "exportFailed": "Le dessin n'a pas pu être transformé en document.",
     "newProcess": "Nouveau processus",
-    "editInJube": "Modifier dans Jube",
     "downloadBpmn": "Télécharger le BPMN",
     "downloadDmn": "Télécharger le DMN",
     "kinds": {
@@ -6017,8 +6233,48 @@
       "holidayRepeat": "Une date ne peut être un jour férié qu'une seule fois."
     }
   },
+  "promptAdditions": {
+    "tab": "Ajouts au prompt",
+    "ownTenant": "Votre propre locataire",
+    "title": "Ajouts au prompt",
+    "note": "Les ajouts au prompt sont des consignes que votre organisation ajoute à ce que dit Ask Jooby, avec ses propres mots. Ils sont ajoutés à un prompt et ne remplacent ni n'assouplissent jamais les règles de la plateforme : son périmètre, sa sécurité en écriture, les contrôles de ses réponses, son aiguillage d'une question et le format d'une recommandation. Lorsqu'un ajout semble entrer en conflit avec elles, ce sont elles qui l'emportent. Le texte est contrôlé avant l'enregistrement pour détecter toute tentative de contourner la plateforme, chaque modification est versionnée et une courte empreinte des ajouts en vigueur est enregistrée à chaque tour.",
+    "failed": "Les ajouts au prompt n'ont pas pu être chargés. Actualisez la page pour réessayer.",
+    "used": "Caractères utilisés : {used} sur {total}",
+    "hash": "Empreinte des ajouts en vigueur :",
+    "noneActive": "Aucun ajout n'est en vigueur.",
+    "add": "Ajouter un ajout",
+    "edit": "Modifier l'ajout",
+    "scope": "S'applique à",
+    "scopeAll": "Tous les agents",
+    "scopeNarrative": "Récit du dossier",
+    "scopeTriage": "Triage du dossier",
+    "body": "Consigne",
+    "count": "{used} caractères sur {total}",
+    "description": "À quoi il sert (facultatif, jamais envoyé au modèle)",
+    "active": "En vigueur",
+    "cancel": "Annuler la modification",
+    "issueNoBody": "Saisissez la consigne à ajouter.",
+    "issueLongBody": "La consigne ne peut pas dépasser {max} caractères.",
+    "issueLongDescription": "La description ne peut pas dépasser {max} caractères.",
+    "saved": "L'ajout a été enregistré.",
+    "deleted": "L'ajout a été supprimé.",
+    "reverted": "Le contenu précédent a été rétabli.",
+    "retired": "L'ajout a été retiré.",
+    "activated": "L'ajout est de nouveau en vigueur.",
+    "empty": "Il n'y a aucun ajout au prompt.",
+    "stateActive": "En vigueur",
+    "stateRetired": "Retiré",
+    "retire": "Retirer",
+    "activate": "Rétablir",
+    "delete": "Supprimer",
+    "confirmDelete": "Supprimer cet ajout ? Son historique est conservé.",
+    "actionSet": "Enregistré",
+    "actionDelete": "Supprimé",
+    "actionRevert": "Rétabli"
+  },
   "askJoobySettings": {
     "title": "Paramètres d'Ask Jooby",
+    "tabSettings": "Paramètres",
     "hint": "Chaque paramètre d'Ask Jooby avec la valeur en vigueur, son origine (la valeur par défaut intégrée, l'environnement, une surcharge pour tous les locataires ou une surcharge pour ce locataire), la plage autorisée et l'historique de chaque modification que vous pouvez rétablir. Une modification enregistrée atteint chaque nœud dans le délai indiqué. Un tour déjà en cours conserve les paramètres avec lesquels il a démarré.",
     "denied": "Vous n'avez pas l'autorisation de consulter les paramètres d'Ask Jooby.",
     "failed": "Les paramètres n'ont pas pu être chargés. Actualisez la page pour réessayer.",
@@ -6101,7 +6357,8 @@
     "inputs": "Entrées",
     "outputs": "Sorties",
     "statusTitle": "Historique des décisions dans le moteur",
-    "statusOutstanding": "{count} évaluations de décision ont encore dans le moteur une copie non supprimée ({exhausted} ont épuisé toutes les tentatives et nécessitent un opérateur)."
+    "statusOutstanding": "{count} évaluations de décision ont encore dans le moteur une copie non supprimée ({exhausted} ont épuisé toutes les tentatives et nécessitent un opérateur).",
+    "byProcess": "Décisions prises par ce processus"
   },
   "askJoobyRuns": {
     "title": "Exécutions d'Ask Jooby",
@@ -6175,7 +6432,9 @@
       "Conversation": "relance",
       "Model": "modèle",
       "Default": "défaut",
-      "NoCandidates": "aucun candidat"
+      "NoCandidates": "aucun candidat",
+      "Pinned": "désigné par son nom",
+      "Safeguard": "garde-fou"
     },
     "health": {
       "RetryLoop": "Boucle de répétition",
@@ -6229,6 +6488,7 @@
       "failed": "Ce tour n'a pas pu être chargé. Il n'existe peut-être pas, ou vous n'avez pas le droit de le voir.",
       "tree": "Exécutions de ce tour",
       "stamp": "Empreinte des paramètres",
+      "promptAdditions": "Empreinte des ajouts au prompt",
       "noFlags": "Aucun badge de santé n'a été levé pour ce tour.",
       "noToolCalls": "Aucun appel d'outil.",
       "showFull": "Afficher en entier",
@@ -6350,6 +6610,13 @@
         "AlreadyFinished": "Ce tour était déjà terminé.",
         "steered": "Consigne envoyée au tour."
       }
+    },
+    "outcomes": {
+      "running": "En cours",
+      "completed": "Terminé",
+      "failed": "Échec",
+      "cancelled": "Annulé",
+      "refused": "Refusé"
     }
   },
   "decisionWaiting": {
@@ -6381,5 +6648,183 @@
       "stuck": "Processus bloqué",
       "expiresSoon": "Expire bientôt"
     }
+  },
+  "processHub": {
+    "tile": "Processus",
+    "tileMeta": "Ce qui démarre tout seul, ce que les analystes peuvent lancer et ce qui décide d'une action.",
+    "hooksTitle": "Démarre tout seul",
+    "hooksHint": "Un hook démarre un processus lorsqu'il se passe quelque chose sur la plateforme, par exemple la création d'un dossier.",
+    "offersTitle": "Proposés aux analystes",
+    "offersHint": "Les processus qu'un analyste peut lancer à la main sur un dossier.",
+    "decidesTitle": "Décide d'une action",
+    "decidesHint": "Un processus qui décide de la clôture, de la réouverture, de la libération ou du refus d'un dossier de ce workflow. Les statuts, formulaires, macros et actions ont les leurs.",
+    "show": "Afficher",
+    "hide": "Masquer",
+    "add": "Ajouter",
+    "edit": "Modifier",
+    "off": "Désactivé",
+    "none": "Rien n'est encore configuré.",
+    "startsWhenUsed": "Démarre à l'utilisation",
+    "hookStarts": "Quand {event}, démarrer {process}",
+    "hookWakes": "Quand {event}, réveiller {process} en attente de {message}",
+    "decideSentence": "{decision} : {process}"
+  },
+  "hotkeys": {
+    "title": "Raccourcis clavier",
+    "close": "Fermer",
+    "filter": "Rechercher un raccourci",
+    "none": "Aucun raccourci ne correspond.",
+    "then": "puis",
+    "help": "Afficher les raccourcis clavier",
+    "group": {
+      "global": "Partout",
+      "cases": "Dossiers",
+      "case": "Un dossier",
+      "slots": "Vos emplacements rapides"
+    },
+    "cases": {
+      "skim": "Ouvrir le dossier suivant de la file",
+      "rowNext": "Passer au dossier suivant de la liste",
+      "rowPrevious": "Passer au dossier précédent de la liste",
+      "rowOpen": "Ouvrir le dossier sous le curseur",
+      "rowPeek": "Aperçu du dossier sous le curseur",
+      "rowSelect": "Sélectionner ou désélectionner le dossier sous le curseur",
+      "find": "Aller au champ de recherche"
+    },
+    "case": {
+      "next": "Dossier suivant",
+      "back": "Retour aux dossiers",
+      "section": "Aller à {name}",
+      "decide": "Aller au volet Trancher",
+      "toggleLeft": "Afficher ou masquer l'index des sections",
+      "toggleRight": "Afficher ou masquer le volet Trancher"
+    },
+    "palette": "Ouvrir la palette de commandes",
+    "slot": "Exécuter une commande épinglée"
+  },
+  "palette": {
+    "title": "Palette de commandes",
+    "label": "Rechercher une commande",
+    "placeholder": "Saisissez pour trouver une action, une page ou un raccourci",
+    "none": "Aucune correspondance.",
+    "move": "naviguer",
+    "run": "exécuter",
+    "close": "fermer",
+    "goTo": "Aller à {name}",
+    "startProcess": "Démarrer le processus {name}",
+    "openForm": "Ouvrir le formulaire {name}",
+    "runMacro": "Exécuter la macro {name}",
+    "nextStep": "Étape suivante : {name}",
+    "group": {
+      "recent": "Récents",
+      "navigate": "Aller à une page",
+      "decide": "Décider de ce dossier"
+    },
+    "pinHint": "Appuyez sur Ctrl+Maj+1 à 9 pour épingler la commande en surbrillance à un emplacement rapide, ou sur Ctrl+Maj+0 pour l'effacer."
+  },
+  "slots": {
+    "run": "Exécuter {title}",
+    "unavailable": "« {title} » n'est pas disponible ici."
+  },
+  "askJoobyConversations": {
+    "title": "Conversations d'Ask Jooby",
+    "hint": "Toutes les conversations tenues avec Ask Jooby dans ce locataire, quel qu'en soit l'auteur, y compris celles que leur propriétaire a supprimées et celles lancées automatiquement par le récit de dossier, le triage de dossier et les étapes de processus. Recherchez les mots d'un titre ou de tout ce qui a été dit. L'ouverture d'une conversation l'affiche en entier et est consignée dans le journal d'audit.",
+    "denied": "Vous n'avez pas le droit de rechercher dans les conversations d'Ask Jooby.",
+    "failed": "Les conversations n'ont pas pu être chargées. Actualisez la page pour réessayer.",
+    "empty": "Aucune conversation ne correspond à ces filtres.",
+    "newer": "Plus récents",
+    "older": "Plus anciens",
+    "deletedBy": "Supprimée par {user} le {when}",
+    "filters": {
+      "text": "Mots du titre ou de la conversation",
+      "user": "Utilisateur",
+      "origin": "Lancée par",
+      "state": "Conservée ou supprimée",
+      "tenant": "Numéro de locataire",
+      "from": "Du",
+      "to": "Au",
+      "flagged": "Signalée comme hors sujet",
+      "guard": "Refusée par un garde",
+      "apply": "Appliquer",
+      "clear": "Effacer",
+      "any": "Tous"
+    },
+    "col": {
+      "started": "Début",
+      "conversation": "Conversation",
+      "origin": "Lancée par",
+      "lastActivity": "Dernière activité",
+      "messages": "Messages",
+      "turns": "Tours",
+      "marks": "Marques",
+      "runAs": "Exécutée en tant que"
+    },
+    "origins": {
+      "User": "Une personne",
+      "CaseNarrative": "Récit de dossier",
+      "CaseTriage": "Triage de dossier",
+      "ProcessStep": "Étape de processus"
+    },
+    "states": {
+      "Active": "Conservées",
+      "Deleted": "Supprimées",
+      "Both": "Les deux"
+    },
+    "marks": {
+      "deleted": "Supprimées",
+      "flagged": "Pas ce qui était demandé",
+      "guard": "Refus d'un garde"
+    },
+    "record": {
+      "title": "Conversation",
+      "transcript": "Ce qui a été dit",
+      "hint": "La conversation telle qu'elle a été écrite, de la plus ancienne à la plus récente, en texte brut. Rien ici ne peut être modifié.",
+      "failed": "Cette conversation n'a pas pu être chargée. Elle n'existe peut-être pas, ou vous n'avez pas le droit de la voir.",
+      "empty": "Rien n'a été dit dans cette conversation.",
+      "working": "Afficher le travail ({count})",
+      "case": "Dossier {id}",
+      "process": "Instance de processus {id}",
+      "lastActivity": "Dernière activité {when}",
+      "turns": "Tours : {count}",
+      "person": "Personne",
+      "jooby": "Ask Jooby",
+      "kinds": {
+        "Step": "Étape",
+        "Thought": "Réflexion",
+        "Thinking": "Raisonnement",
+        "Delegation": "Délégation",
+        "Handoff": "Passation",
+        "Validation": "Validation",
+        "Revision": "Révision",
+        "Guard": "Garde",
+        "Plan": "Plan"
+      }
+    },
+    "runAs": "Exécutée en tant que {user}"
+  },
+  "caseTest": {
+    "addValue": "Ajouter une valeur",
+    "caseId": "Id du dossier (0 pour aucun)",
+    "failed": "Échec",
+    "milliseconds": "{count} ms",
+    "name": "Nom du champ",
+    "passed": "Réussi",
+    "run": "Lancer le test",
+    "value": "Valeur",
+    "validator": {
+      "hint": "Essayez le validateur enregistré sur des valeurs sans soumettre de formulaire. Rien n'est enregistré. Donnez la valeur du champ qu'il vérifie et les autres champs que la règle lit.",
+      "title": "Essayer ce validateur"
+    },
+    "item": {
+      "condition": "Condition",
+      "hint": "Essayez une condition de l'élément enregistré sur un vrai dossier sans rien cocher. Rien n'est enregistré sur le dossier.",
+      "show": "SQL d'affichage",
+      "title": "Essayer cet élément",
+      "validate": "SQL de validation"
+    }
+  },
+  "processEngineOff": {
+    "title": "Le moteur de processus est désactivé",
+    "body": "Cette installation a démarré sans le moteur de processus : il n'y a donc ici ni définitions, ni crochets, ni instances, ni tâches de processus à afficher. Les dossiers, les formulaires et les approbations fonctionnent comme toujours. Pour l'activer, réglez EnableProcess sur True, indiquez l'adresse et le mot de passe du moteur, puis redémarrez."
   }
 }

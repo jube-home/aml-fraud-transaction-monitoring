@@ -13,7 +13,6 @@
 
 namespace Jube.Migrations.Branches.CaseChecklists
 {
-    using System;
     using FluentMigrator;
 
     [Migration(20263108440000)]
@@ -47,22 +46,22 @@ namespace Jube.Migrations.Branches.CaseChecklists
                 Name = "Override Case Checklist Gate"
             });
 
-            Insert.IntoTable("RoleRegistryPermission").Row(new
-            {
-                RoleRegistryId = 1,
-                PermissionSpecificationId = 71,
-                Active = 1,
-                CreatedDate = DateTime.UtcNow,
-                CreatedUser = "Administrator",
-                Version = 1,
-                Guid = Guid.NewGuid()
-            });
-
             Execute.Sql("""
                         INSERT INTO public."RoleRegistryPermission" ("RoleRegistryId", "PermissionSpecificationId", "Active",
                             "CreatedDate", "CreatedUser", "Version", "Guid")
-                        SELECT DISTINCT p."RoleRegistryId", 71, 1, now() at time zone 'utc', 'Administrator', 1, gen_random_uuid()
+                        SELECT r."Id", 71, 1, now() at time zone 'utc', 'Administrator', 1,
+                               md5('jube-seed:RoleRegistryPermission:' || coalesce((SELECT t."Name" FROM public."TenantRegistry" t WHERE t."Id" = r."TenantRegistryId"), '') || '/' || r."Name" || '/71')::uuid
+                        FROM public."RoleRegistry" r
+                        WHERE r."Name" = 'Administrator' AND (r."Deleted" = 0 OR r."Deleted" IS NULL)
+                          AND NOT EXISTS (SELECT 1 FROM public."RoleRegistryPermission" x
+                                          WHERE x."RoleRegistryId" = r."Id" AND x."PermissionSpecificationId" = 71);
+
+                        INSERT INTO public."RoleRegistryPermission" ("RoleRegistryId", "PermissionSpecificationId", "Active",
+                            "CreatedDate", "CreatedUser", "Version", "Guid")
+                        SELECT DISTINCT p."RoleRegistryId", 71, 1, now() at time zone 'utc', 'Administrator', 1,
+                               md5('jube-seed:RoleRegistryPermission:' || coalesce((SELECT t."Name" FROM public."TenantRegistry" t WHERE t."Id" = r."TenantRegistryId"), '') || '/' || r."Name" || '/71')::uuid
                         FROM public."RoleRegistryPermission" p
+                        JOIN public."RoleRegistry" r ON r."Id" = p."RoleRegistryId"
                         WHERE p."PermissionSpecificationId" = 18
                           AND p."Active" = 1
                           AND (p."Deleted" = 0 OR p."Deleted" IS NULL)

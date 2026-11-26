@@ -11,22 +11,23 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
-import {nextTick} from 'vue'
-import {TabulatorFull} from 'tabulator-tables'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
+import { TabulatorFull } from 'tabulator-tables'
 import DataGrid from '../DataGrid.vue'
 import DataGridSummaryHost from './DataGridSummaryHost.vue'
-import {mountVapor, type MountedVapor} from '../../test-support/mountVapor'
+import { createI18nInstance, loadLocale } from '../../i18n'
+import { mountVapor, type MountedVapor } from '../../test-support/mountVapor'
 
 const columns = [
-  {title: 'Name', field: 'name'},
-  {title: 'Amount', field: 'amount'},
+  { title: 'Name', field: 'name' },
+  { title: 'Amount', field: 'amount' },
 ]
 
 const rows = [
-  {name: 'Alpha', amount: 3},
-  {name: 'Beta', amount: 1},
-  {name: 'Alphabet', amount: 2},
+  { name: 'Alpha', amount: 3 },
+  { name: 'Beta', amount: 1 },
+  { name: 'Alphabet', amount: 2 },
 ]
 
 let mounted: MountedVapor | undefined
@@ -36,10 +37,18 @@ async function settle(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 20))
 }
 
-async function mountGrid(props: Record<string, unknown> = {}): Promise<MountedVapor> {
+async function mountGrid(
+  props: Record<string, unknown> = {},
+  locale = 'en',
+): Promise<MountedVapor> {
+  const i18n = createI18nInstance()
+
+  await loadLocale(i18n.global, locale)
+
   mounted = mountVapor(DataGrid, {
-    props: {columns, rows, emptyText: 'Nothing here', label: 'Test grid', ...props},
+    props: { columns, rows, emptyText: 'Nothing here', label: 'Test grid', ...props },
     events: ['ready', 'sort', 'visibleRows'],
+    plugins: [i18n],
   })
   await settle()
 
@@ -58,6 +67,43 @@ afterEach(() => {
 })
 
 describe('DataGrid', () => {
+  it.each([
+    ['en', 'Actions'],
+    ['pl', 'Akcje'],
+    ['ar', 'الإجراءات'],
+  ])(
+    'titles an untitled column of row buttons in the language of the interface (%s)',
+    async (locale, title) => {
+      await mountGrid(
+        {
+          columns: [
+            { title: 'Name', field: 'name' },
+            { title: '', actions: () => [{ id: 'open', label: 'Open' }] },
+          ],
+          direction: locale === 'ar' ? 'rtl' : 'ltr',
+        },
+        locale,
+      )
+
+      const titles = [...document.querySelectorAll('.tabulator-col-title')].map((element) =>
+        element.textContent?.trim(),
+      )
+
+      expect(titles).toEqual(['Name', title])
+    },
+  )
+
+  it("resolves each cell's direction from its own text so Latin text clipped in a right to left grid keeps its start", async () => {
+    const host = await mountGrid({
+      direction: 'rtl',
+      rows: [{ name: 'Username and Password', amount: 1 }],
+    })
+
+    expect(host.root.querySelector('.tabulator')!.className).toContain(
+      '[&_.tabulator-cell]:[unicode-bidi:plaintext]',
+    )
+  })
+
   it('labels the grid and emits ready once built', async () => {
     const grid = await mountGrid()
 
@@ -72,27 +118,27 @@ describe('DataGrid', () => {
   })
 
   it('applies an initial filter', async () => {
-    const grid = await mountGrid({filterField: 'name', filterText: 'alpha'})
+    const grid = await mountGrid({ filterField: 'name', filterText: 'alpha' })
 
     expect(grid.emitted.visibleRows?.at(-1)).toEqual([2])
   })
 
   it('re-filters when the filter text changes', async () => {
-    const grid = await mountGrid({filterField: 'name', filterText: ''})
+    const grid = await mountGrid({ filterField: 'name', filterText: '' })
 
-    grid.setProps({filterText: 'beta'})
+    grid.setProps({ filterText: 'beta' })
     await settle()
 
     expect(grid.emitted.visibleRows?.at(-1)).toEqual([1])
 
-    grid.setProps({filterText: ''})
+    grid.setProps({ filterText: '' })
     await settle()
 
     expect(grid.emitted.visibleRows?.at(-1)).toEqual([3])
   })
 
   it('applies an initial sort', async () => {
-    await mountGrid({sort: {field: 'amount', dir: 'asc'}})
+    await mountGrid({ sort: { field: 'amount', dir: 'asc' } })
 
     expect(renderedNames()).toEqual(['Beta', 'Alphabet', 'Alpha'])
   })
@@ -100,7 +146,7 @@ describe('DataGrid', () => {
   it('replaces its data when the rows change', async () => {
     const grid = await mountGrid()
 
-    grid.setProps({rows: [{name: 'Gamma', amount: 9}]})
+    grid.setProps({ rows: [{ name: 'Gamma', amount: 9 }] })
     await settle()
 
     expect(renderedNames()).toEqual(['Gamma'])
@@ -124,8 +170,8 @@ describe('DataGrid', () => {
 
   describe('summary slot', () => {
     const summaryRows = [
-      {id: 1, name: 'Alpha'},
-      {id: 2, name: 'Beta'},
+      { id: 1, name: 'Alpha' },
+      { id: 2, name: 'Beta' },
     ]
 
     const heights = ['clientHeight', 'offsetHeight'] as const
@@ -135,7 +181,7 @@ describe('DataGrid', () => {
 
     beforeEach(() => {
       for (const name of heights) {
-        Object.defineProperty(HTMLElement.prototype, name, {configurable: true, value: 600})
+        Object.defineProperty(HTMLElement.prototype, name, { configurable: true, value: 600 })
       }
 
       return () => {
@@ -150,7 +196,8 @@ describe('DataGrid', () => {
 
     async function mountSummaryGrid(): Promise<void> {
       mounted = mountVapor(DataGridSummaryHost, {
-        props: {columns: [{title: 'Name', field: 'name'}], rows: summaryRows},
+        props: { columns: [{ title: 'Name', field: 'name' }], rows: summaryRows },
+        plugins: [createI18nInstance()],
       })
       await settle()
     }
@@ -210,8 +257,7 @@ describe('DataGrid', () => {
     it('keeps a visible reset in the header that is live only while something is open, and collapses every open row', async () => {
       await mountSummaryGrid()
 
-      const reset = () =>
-        document.querySelector<HTMLButtonElement>('[data-testid="grid-reset"]')
+      const reset = () => document.querySelector<HTMLButtonElement>('[data-testid="grid-reset"]')
 
       expect(reset()).not.toBeNull()
       expect(reset()!.disabled).toBe(true)

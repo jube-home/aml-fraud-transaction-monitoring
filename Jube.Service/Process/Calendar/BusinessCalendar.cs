@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Process.Calendar.Models;
+
 namespace Jube.Service.Process.Calendar
 {
     public sealed class BusinessCalendar

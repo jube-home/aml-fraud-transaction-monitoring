@@ -20,12 +20,12 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
 {
     public class Flags
     {
+        public Jube.Dto.Options.PayloadFormat PayloadFormat { get; set; } = Jube.Dto.Options.PayloadFormat.Json;
         public bool EnableCache { get; set; }
         public bool EnableSanctionCache { get; set; }
         public bool EnableTtlCounter { get; set; }
         public bool EnableActivationArchive { get; set; }
         public bool EnableRdbmsArchive { get; set; }
-        public bool EnablePayloadJObject { get; set; } = true;
         public bool EnableActivationWatcher { get; set; }
         public bool EnableResponseElevationLimit { get; set; }
         public bool EnableImplicitAsync { get; set; }

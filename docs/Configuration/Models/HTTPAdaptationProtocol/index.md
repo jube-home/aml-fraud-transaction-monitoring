@@ -89,11 +89,23 @@ Also accepted, for compatibility with the default vector serialisation of jsonli
 | `LabelsVersion`, `LabelsHash`                     | string                    | Provenance of the curated `Narrative`/`HumanLabel` template dictionary. No wire member is produced by a generative language model; a phrasing change is traceable the same way a weights change is. |
 | `TopologyVersion`, `TopologyHash`, `TopologyDate` | string, string, date-time | Structure, versioned separately from weights, so a re-fit on an unchanged topology doesn't duplicate `ArtifactHash`.                                                                                |
 | `WeightsVersion`, `WeightsHash`, `WeightsDate`    | string, string, date-time |                                                                                                                                                                                                     |
-| `StructureLearning`                               | string                    | Open vocabulary: `HillClimbing`, `MMHC`, `TabuSearch`, `Expert`, `Constrained`, `None`.                                                                                                             |
+| `StructureLearning`                               | string                    | Open vocabulary: `HillClimbing`, `MMHC`, `TabuSearch`, `Expert`, `Constrained`, `None`, `ChowLiu`.                                                                                                             |
 | `WhitelistedArcs`, `BlacklistedArcs`              | integer                   | Bayesian networks: counts of expert-constrained arcs.                                                                                                                                               |
 | `HiddenLayers`, `ProcessingElements`              | integer                   | Populated for `NeuralNetwork`, omitted otherwise.                                                                                                                                                   |
 
 Where a family has no meaningful split between topology and weights, the topology and weights fields are to be omitted entirely, rather than duplicating `ArtifactHash` into them.
+
+**`ValidationDescriptor`**
+
+| Member                     | Type      | Notes                                                              |
+|----------------------------|-----------|--------------------------------------------------------------------|
+| `Date`                     | date-time | When the model was validated.                                      |
+| `Sample`                   | integer   | The size of the validation sample.                                 |
+| `Auc`, `Gini`, `Ks`        | number    | Discrimination on the validation sample.                           |
+| `Brier`                    | number    | The Brier score on the validation sample.                          |
+| `PopulationStabilityIndex` | number    | The drift of the population since validation.                      |
+| `NextReviewDate`           | date-time | When the validation is next due.                                   |
+| `Stale`                    | boolean   | True where the validation is out of date.                          |
 
 ### 3.4 `ResultDescriptor`
 
@@ -171,15 +183,15 @@ The `JourneyDescriptor` is the single fired path through a model that has one, s
 
 These are documented values, not a closed set. An endpoint may emit a value not listed here, in which case Jube archives it rather than rejecting the response.
 
-| Vocabulary           | Values                                                                                          |
-|----------------------|-------------------------------------------------------------------------------------------------|
-| `Family`             | `GLM`, `RandomForest`, `C5`, `XGBoost`, `SVM`, `BayesianNetwork`, `NeuralNetwork`, `ExpertRule` |
-| `ContributionSpace`  | `Relative`                                                                                      |
-| `ContributionMethod` | `Coefficient`, `BootstrapStrength`, `ArcStrength`, `ConnectionWeight`                           |
-| `ValueSpace`         | `Probability`, `LogOdds`, `DecisionFunction`, `VoteFraction`, `Score`                           |
-| `CalibrationMethod`  | `None`, `Native`, `Platt`, `Isotonic`, `Beta`                                                   |
-| `StructureLearning`  | `HillClimbing`, `MMHC`, `TabuSearch`, `Expert`, `Constrained`, `None`                           |
-| `Source`             | `Payload`, `Abstraction`, `AbstractionCalculation`, `TtlCounter`, `Dictionary`, `Sanction`      |
+| Vocabulary           | Values                                                                                                                                                                                                                                              |
+|----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Family`             | `GLM`, `RandomForest`, `C5`, `XGBoost`, `SVM`, `BayesianNetwork`, `NeuralNetwork`, `ExpertRule`, `Gaussian`, `KNearestNeighbours`, `AdaBoost`, `IsolationForest`                                                                                    |
+| `ContributionSpace`  | `Relative`                                                                                                                                                                                                                                          |
+| `ContributionMethod` | `Coefficient`, `BootstrapStrength`, `ArcStrength`, `ConnectionWeight`, `LayerwiseRelevance`, `MahalanobisTerm`, `Gradient`, `TreePathContribution`, `DecisionPath`, `LogLikelihoodRatio`, `NeighbourDistanceShare`, `WeightedVoteContribution`        |
+| `ValueSpace`         | `Probability`, `LogOdds`, `DecisionFunction`, `VoteFraction`, `Score`, `Distance`, `LogLikelihood`                                                                                                                                                  |
+| `CalibrationMethod`  | `None`, `Native`, `Platt`, `Isotonic`, `Beta`                                                                                                                                                                                                       |
+| `StructureLearning`  | `HillClimbing`, `MMHC`, `TabuSearch`, `Expert`, `Constrained`, `None`, `ChowLiu`                                                                                                                                                                    |
+| `Source`             | `Payload`, `Abstraction`, `AbstractionCalculation`, `TtlCounter`, `Dictionary`, `Sanction`, `Graph`, `Svirfd`                                                                                                                                       |
 
 ## 4. Suppression
 
@@ -197,13 +209,13 @@ Where Archive Key (`ReportTable`) is enabled on the adaptation, `Value` is addit
 
 ### 5.2 Rule script access
 
-A rule authored (Builder or Coder) as `HttpAdaptation.Example` is compiled through to `HTTPAdaptation("Example").Value`, the Parser rewriting the dot-notation path automatically, so existing rule text does not need to be rewritten by hand. The path stays recognisable, and only the compiled output changed.
+A rule authored (Builder or Coder) as `HttpAdaptation.Example` is compiled through to `(HTTPAdaptation("Example")?.Value)`, the Parser rewriting the dot-notation path automatically, so existing rule text does not need to be rewritten by hand. The path stays recognisable, and only the compiled output changed.
 
 The `Value` of a suppressed adaptation is `null`. A VB.NET expression that compares or does arithmetic on a null `Nullable(Of Double)` and assigns the (nullable) result to the rule's `Matched` boolean throws `InvalidOperationException` on that narrowing conversion; the exception is caught by the rule's own wrapper (every rule is compiled inside a `Try`/`Catch`), logged at Info level, and `Matched` defaults to `False`. It follows that a suppressed adaptation safely does not match, at the cost of a log line rather than a silent short-circuit.
 
 `Value` is registered as an always-allowed token in the Parser (alongside `HttpAdaptation` itself), so it does not need to be added to the `RuleScriptToken` table for existing or new rules to compile.
 
-To avoid the exception and the log line, read the value as a number with `HttpAdaptation.Example.Value.OrNaN()`, which is `NaN` for a suppressed adaptation, such that the comparison fails and nothing is logged, or with `OrZero()` to read it as zero. `GetValueOrDefault` is not a permitted token. See [Rule Compilation Tokens and Extensions](../RuleCompilationAlgorithm/index.html).
+To avoid the exception and the log line, read the value as a number with `HttpAdaptation.Example.OrNaN()`, which is `NaN` for a suppressed adaptation, such that the comparison fails and nothing is logged, or with `OrZero()` to read it as zero. `GetValueOrDefault` is not a permitted token. See [Rule Compilation Tokens and Extensions](../RuleCompilationAlgorithm/index.html).
 
 ### 5.3 Execution order: Priority and boosting
 

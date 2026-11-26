@@ -20,19 +20,21 @@ namespace Jube.Data.Query.GetCaseTriagePageQuery
     using log4net;
     using Models;
     using Reporting;
+    using Jube.Data.Helpers;
+    using Jube.Data.Helpers.Models;
 
     public class GetCaseTriagePageQuery(string connectionString, ILog log)
     {
         public async Task<GetCaseTriagePageQueryDto> ExecuteAsync(string whereSql, List<object> tokens,
             string extraCondition, string userName, CaseSearchSort sort, int take, int skip,
-            CancellationToken token = default)
+            IReadOnlyList<CaseTriageTerm> terms, CancellationToken token = default)
         {
             var parameters = new List<object>(tokens) { userName };
 
             var sql = CaseTriageSql.Page(whereSql, CaseTriageSql.Resolve(extraCondition, parameters.Count),
-                parameters.Count, sort, take, skip);
+                parameters.Count, sort, take, skip, terms);
 
-            using var postgres = new Postgres(connectionString, log);
+            using var postgres = new Postgres(connectionString, log, consumer: "CaseTriage");
 
             var rows = await postgres.ExecuteByOrderedParametersAsync(sql, parameters, token).ConfigureAwait(false);
 
@@ -42,8 +44,16 @@ namespace Jube.Data.Query.GetCaseTriagePageQuery
             {
                 dto.Total = RowReader.Long(r, "Total");
 
-                dto.Rows.Add(new GetCaseTriagePageQueryDto.Row
+                var extras = new List<object>();
+
+                for (var index = 0; index < terms.Count; index++)
                 {
+                    extras.Add(r.TryGetValue(CaseTriageSql.Alias(index), out var extra) ? extra : null);
+                }
+
+                dto.Rows.Add(new GetCaseTriagePageQueryRowDto
+                {
+                    Extras = extras,
                     CaseId = RowReader.Int(r, "CaseId"),
                     CaseKey = RowReader.Str(r, "CaseKey"),
                     CaseKeyValue = RowReader.Str(r, "CaseKeyValue"),

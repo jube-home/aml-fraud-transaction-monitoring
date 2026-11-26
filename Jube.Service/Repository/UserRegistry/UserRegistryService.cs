@@ -11,14 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Data.Security;
+using Jube.Dto.Authentication;
 using Jube.Dto.Filter;
 using Jube.Dto.Repository.UserRegistry;
 using Jube.Dto.Validation;
+using Jube.Mfa.Totp;
 using Jube.Resources;
 using Jube.Service.Agent;
 using Jube.Service.Agent.Models;
@@ -34,6 +36,7 @@ using Microsoft.Extensions.Localization;
 using PermissionValidation = Jube.Service.Security.PermissionValidation;
 using PrivilegeEscalationGuard = Jube.Service.Security.PrivilegeEscalationGuard;
 using RulePoco = Jube.Data.Poco.UserRegistry;
+using Jube.Data.Query.ResetUserRegistryTotpByIdQuery;
 
 namespace Jube.Service.Repository.UserRegistry
 {
@@ -972,10 +975,11 @@ namespace Jube.Service.Repository.UserRegistry
             }
         }
 
-        [Description("Clears a user's TOTP enrolment in the caller's tenant, so the user must enrol an " +
-                     "authenticator again at the next sign-in. Needs the user registry permission and is " +
-                     "audited. Not registered as an agent tool.")]
-        public async Task ResetTotpAsync(int id, CancellationToken token = default)
+        [Description("Clears a user's TOTP enrolment in the caller's tenant and issues a single use enrolment code, " +
+                     "returned once, which the user needs to enrol an authenticator again. The code works until the " +
+                     "authenticator is confirmed or MfaTotpEnrolmentCodeLifetimeHours pass. Needs the user " +
+                     "registry permission and is audited. Not registered as an agent tool.")]
+        public async Task<TotpEnrolmentCodeDto> ResetTotpAsync(int id, CancellationToken token = default)
         {
             using var op = OperationScope.Start("UserRegistry", "ResetTotp", userName, tenantRegistryId, auditLog,
                 log, serviceChangeBus);
@@ -985,7 +989,10 @@ namespace Jube.Service.Repository.UserRegistry
                 EnsurePermitted("UserRegistry.ResetTotp");
                 await EnsureMayActAsUserAsync("UserRegistry.ResetTotp", id, token).ConfigureAwait(false);
 
-                var reset = await new UserRegistryTotpRepository(dbContext).ResetByIdAsync(id, token)
+                var enrolmentCode = TotpEnrolmentCode.Generate();
+
+                var reset = await new ResetUserRegistryTotpByIdQuery(dbContext)
+                    .ExecuteAsync(id, TotpEnrolmentCode.Hash(enrolmentCode)!, DateTime.UtcNow, token)
                     .ConfigureAwait(false);
 
                 if (reset == 0)
@@ -995,6 +1002,8 @@ namespace Jube.Service.Repository.UserRegistry
 
                 op.Entity(id);
                 op.Updated();
+
+                return new TotpEnrolmentCodeDto {EnrolmentCode = enrolmentCode};
             }
             catch (ForbiddenException)
             {

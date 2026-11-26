@@ -24,34 +24,6 @@ namespace Jube.Data.Query.GetCaseAnalyticsFactsQuery
     public class GetCaseAnalyticsFactsQueryDto
     {
         public bool Truncated { get; set; }
-        public List<Row> Rows { get; set; } = [];
-
-        public class Row
-        {
-            public int CaseId { get; set; }
-            public Guid CaseWorkflowStatusGuid { get; set; }
-            public DateTime CreatedDate { get; set; }
-            public DateTime? ClosedDate { get; set; }
-            public bool Closed { get; set; }
-            public int OutcomeId { get; set; }
-            public Guid? RuleGuid { get; set; }
-            public string RuleName { get; set; }
-            public DateTime? FirstViewedDate { get; set; }
-            public DateTime? FirstOwnedDate { get; set; }
-            public int Reopens { get; set; }
-            public int Handoffs { get; set; }
-            public int? LaneId { get; set; }
-            public int? Priority { get; set; }
-            public double? Likelihood { get; set; }
-            public int? ImpactId { get; set; }
-            public int? FirstViewTargetMinutes { get; set; }
-            public int? OwnershipTargetMinutes { get; set; }
-            public int? ResolutionTargetMinutes { get; set; }
-            public DateTime? StayEnteredDate { get; set; }
-            public int? MaxDwellMinutes { get; set; }
-            public string ClosedUser { get; set; }
-            public string LockedUser { get; set; }
-            public bool QaSample { get; set; }
-        }
+        public List<GetCaseAnalyticsFactsQueryRowDto> Rows { get; set; } = [];
     }
 }

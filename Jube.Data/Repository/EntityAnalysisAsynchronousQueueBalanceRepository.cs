@@ -62,6 +62,10 @@ namespace Jube.Data.Repository
                 "tagging" => query.OrderByField(o => o.Tagging, descending),
                 "notification" => query.OrderByField(o => o.Notification, descending),
                 "webhook" => query.OrderByField(o => o.Webhook, descending),
+                "process" => query.OrderByField(o => o.Process, descending),
+                "asynchronousInvoke" => query.OrderByField(o => o.AsynchronousInvoke, descending),
+                "callback" => query.OrderByField(o => o.AsynchronousCallback, descending),
+                "implicitAsyncOverdue" => query.OrderByField(o => o.AsynchronousImplicitAsyncOverdue, descending),
                 _ => query.OrderByField(o => o.Id, true)
             };
         }

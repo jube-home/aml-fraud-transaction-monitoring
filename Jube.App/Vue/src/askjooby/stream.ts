@@ -11,10 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {StreamItem} from './types'
+import type { StreamItem } from './types'
 
-export class StreamFailure extends Error {
-}
+export class StreamFailure extends Error {}
 
 function parseFrame(frame: string): { event: string; data: string } | undefined {
   let event = 'item'
@@ -25,7 +24,7 @@ function parseFrame(frame: string): { event: string; data: string } | undefined 
     else if (line.startsWith('data:')) data.push(line.slice(5).replace(/^ /, ''))
   }
 
-  return data.length === 0 ? undefined : {event, data: data.join('\n')}
+  return data.length === 0 ? undefined : { event, data: data.join('\n') }
 }
 
 export async function* readStreamItems(response: Response): AsyncGenerator<StreamItem> {
@@ -36,12 +35,12 @@ export async function* readStreamItems(response: Response): AsyncGenerator<Strea
   let buffer = ''
 
   try {
-    for (; ;) {
-      const {done, value} = await reader.read()
+    for (;;) {
+      const { done, value } = await reader.read()
 
       if (done) return
 
-      buffer += decoder.decode(value, {stream: true}).replace(/\r\n/g, '\n')
+      buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n')
 
       let boundary = buffer.indexOf('\n\n')
 

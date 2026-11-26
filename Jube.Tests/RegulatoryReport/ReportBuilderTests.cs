@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using FluentAssertions;
 using Jube.RegulatoryReport;
+using Jube.RegulatoryReport.Models;
 using Xunit;
 
 namespace Jube.Test.RegulatoryReport
@@ -160,6 +161,14 @@ namespace Jube.Test.RegulatoryReport
             ReportBuilder.Build(none, Data(Good)).Issues.Should().ContainSingle(i => i.Code == "NoSchema");
             ReportBuilder.Build(ExampleProfile.Create(schema: "<xs:schema"), Data(Good)).Issues
                 .Should().Contain(i => i.Stage == ReportIssueStage.Profile && i.Code == "SchemaInvalid");
+        }
+
+        [Fact]
+        public void ASchemaDocumentWhoseRootIsNotASchemaIsReportedAsAnIssueNotAThrownException()
+        {
+            var result = ReportBuilder.Build(ExampleProfile.Create(schema: "<notaschema/>"), Data(Good));
+
+            result.Issues.Should().Contain(i => i.Stage == ReportIssueStage.Profile && i.Code == "SchemaInvalid");
         }
 
         [Fact]

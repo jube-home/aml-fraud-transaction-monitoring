@@ -17,6 +17,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.RScript
 {
+    [Trait("Category", "Unit")]
     public class RScriptResultParserTests
     {
         [Fact]

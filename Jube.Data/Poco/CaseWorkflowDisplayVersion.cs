@@ -45,5 +45,6 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(16)] public Guid Guid { get; set; }
 
         [Column] [Nullable] [Key(17)] public string Sql { get; set; }
+        [Column] [Nullable] [Key(18)] public string Description { get; set; }
     }
 }

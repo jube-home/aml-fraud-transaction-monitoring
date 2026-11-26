@@ -49,17 +49,17 @@ namespace Jube.Test.AskJooby
         }
 
         [Fact]
-        public async Task WritePlanRejectsAnEmptyPlanAsync()
+        public Task WritePlanRejectsAnEmptyPlanAsync()
         {
             var tool = new PlanTool(new TurnActivityLedger());
 
             var act = () => tool.WritePlan([]);
 
-            await act.Should().ThrowAsync<ArgumentException>();
+            return act.Should().ThrowAsync<ArgumentException>();
         }
 
         [Fact]
-        public async Task WritePlanRejectsAPlanLongerThanTheCeilingAsync()
+        public Task WritePlanRejectsAPlanLongerThanTheCeilingAsync()
         {
             var tool = new PlanTool(new TurnActivityLedger());
             var steps = new List<PlanStep>();
@@ -71,7 +71,7 @@ namespace Jube.Test.AskJooby
 
             var act = () => tool.WritePlan(steps);
 
-            await act.Should().ThrowAsync<ArgumentException>().WithMessage("*between 1 and 8*");
+            return act.Should().ThrowAsync<ArgumentException>().WithMessage("*between 1 and 8*");
         }
 
         [Fact]
@@ -98,13 +98,13 @@ namespace Jube.Test.AskJooby
         }
 
         [Fact]
-        public async Task WritePlanRejectsAStatusItDoesNotKnowAsync()
+        public Task WritePlanRejectsAStatusItDoesNotKnowAsync()
         {
             var tool = new PlanTool(new TurnActivityLedger());
 
             var act = () => tool.WritePlan([new PlanStep("Do the thing", null, "It is seen", Status: "halfway")]);
 
-            await act.Should().ThrowAsync<ArgumentException>().WithMessage("*is not a status*");
+            return act.Should().ThrowAsync<ArgumentException>().WithMessage("*is not a status*");
         }
 
         [Fact]
@@ -277,50 +277,25 @@ namespace Jube.Test.AskJooby
             reply.Should().Contain("Every step is settled");
         }
 
-        private sealed class RecordingRecorder : IRunRecorder
+        [Fact]
+        public async Task WhenOnlyBlockedStepsAreLeftTheReplyNamesThemInsteadOfCallingThePlanSettledAsync()
         {
-            public List<(int Kind, string Detail)> Events { get; } = [];
+            var turn = new TurnActivityLedger();
+            var tool = new PlanTool(turn);
 
-            public Task<string> StartRunAsync(string agentType, int depth, string? parentRunId, string task,
-                System.Threading.CancellationToken token = default)
-            {
-                return Task.FromResult("1");
-            }
+            await tool.WritePlan(Three("in_progress", "pending", "pending"));
 
-            public Task CompleteRunAsync(string runId, string status, string? result, long durationMs,
-                System.Threading.CancellationToken token = default)
-            {
-                return Task.CompletedTask;
-            }
+            var reply = await tool.WritePlan(Three("done", "blocked", "blocked"));
 
-            public Task RecordToolCallAsync(string runId, string toolName, string? argumentsJson, string? result,
-                string status, long durationMs, System.Threading.CancellationToken token = default)
-            {
-                return Task.CompletedTask;
-            }
-
-            public Task RecordTurnEventAsync(string runId, int kindId, string detailJson,
-                System.Threading.CancellationToken token = default)
-            {
-                Events.Add((kindId, detailJson));
-
-                return Task.CompletedTask;
-            }
-
-            public Task RecordModelCallAsync(string runId, string model, int? inputTokens, int? outputTokens,
-                long? cachedInputTokens, string? promptPrefixHash, string? usageCountsJson,
-                long? promptDetailCachedTokens, string? finishReason, long durationMs, long? firstChunkMs,
-                System.Threading.CancellationToken token = default)
-            {
-                return Task.CompletedTask;
-            }
+            reply.Should().NotContain("Every step is settled");
+            reply.Should().Contain("step 2, 3 is blocked");
         }
 
         [Fact]
         public async Task EachCallWritesAnEventAndStreamsAPlanItemAndTheReasonIsStoredAsync()
         {
             var turn = new TurnActivityLedger();
-            var recorder = new RecordingRecorder();
+            var recorder = new PlanToolRecordingRecorder();
             var channel = Channel.CreateUnbounded<AgentStreamItem>();
             var tool = new PlanTool(turn, null, null, recorder, "7", channel.Writer);
 
@@ -363,7 +338,7 @@ namespace Jube.Test.AskJooby
         public async Task ARefusedReplanIsRecordedAsARefusalEventAsync()
         {
             var turn = new TurnActivityLedger();
-            var recorder = new RecordingRecorder();
+            var recorder = new PlanToolRecordingRecorder();
             var tool = new PlanTool(turn, null, new PlanningOptions(MaxReplansPerTurn: 1), recorder, "7");
 
             await tool.WritePlan(Three("in_progress", "pending", "pending"));

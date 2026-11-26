@@ -11,45 +11,73 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
+
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.BackgroundJobs;
 using log4net;
 using Microsoft.Extensions.Hosting;
 
 namespace Jube.App.Code
 {
-    public sealed class ClientAssetPublisher(ClientAssetStore store, ClientAssetCompressor compressor, ILog log) : IHostedService
+    public sealed class ClientAssetPublisher(ClientAssetStore store, ClientAssetCompressor compressor, ILog log, IBackgroundJobRegistry backgroundJobs) : IHostedService
     {
         public Task StartAsync(CancellationToken cancellationToken)
         {
+            var publishJob = backgroundJobs.Register("ClientAssetPublisher:Publish", oneShot: true);
+            var compressJob = backgroundJobs.Register("ClientAssetPublisher:Compress", oneShot: true);
+
             _ = Task.Run(async () =>
             {
+                publishJob.Started();
+                using var run = publishJob.Start();
+                Exception ended = null;
+
                 try
                 {
                     await store.PublishAsync().ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
+                    ended = ex;
+                    run.Failed(ex);
+
                     if (log.IsWarnEnabled)
                     {
-                        log.Warn($"Client assets: could not publish to the shared inventory as {ex.Message}.");
+                        log.Warn("Client assets: could not publish to the shared inventory.", ex);
                     }
+                }
+                finally
+                {
+                    publishJob.Ended(ended);
                 }
             }, CancellationToken.None);
 
             _ = Task.Run(async () =>
             {
+                compressJob.Started();
+                using var run = compressJob.Start();
+                Exception ended = null;
+
                 try
                 {
                     await compressor.CompressAsync().ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
+                    ended = ex;
+                    run.Failed(ex);
+
                     if (log.IsWarnEnabled)
                     {
-                        log.Warn($"Client assets: could not precompress as {ex.Message}.");
+                        log.Warn("Client assets: could not precompress.", ex);
                     }
+                }
+                finally
+                {
+                    compressJob.Ended(ended);
                 }
             }, CancellationToken.None);
 

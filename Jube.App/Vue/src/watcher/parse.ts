@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {Activation} from './types'
+import type { Activation } from './types'
 
 const hex = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
 
@@ -55,7 +55,7 @@ export function parseActivation(raw: unknown): Activation | null {
     Math.abs(previousLongitude) <= 180 &&
     !(previousLatitude === 0 && previousLongitude === 0) &&
     !Number.isNaN(previousAt)
-      ? {latitude: previousLatitude, longitude: previousLongitude, createdAt: previousAt}
+      ? { latitude: previousLatitude, longitude: previousLongitude, createdAt: previousAt }
       : null
 
   const key = text(pick(record, 'key'))

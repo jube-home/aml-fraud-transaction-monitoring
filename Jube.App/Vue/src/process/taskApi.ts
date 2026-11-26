@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
-import type {FormSubmission} from '../cases/detail/operationsApi'
+import { useApi } from '../api/useApi'
+import type { FormSubmission } from '../cases/detail/operationsApi'
 
 export const completePermission = 83
 export const reassignPermission = 84
@@ -67,14 +67,34 @@ export const taskListKey = [...taskKey, 'list'] as const
 export const taskApi = {
   list: () => useApi<ProcessTask[]>(base),
   diagram: (taskId: string) => useApi<TaskDiagram>(`${base}/${encodeURIComponent(taskId)}/Diagram`),
-  claim: (taskId: string) => useApi<ProcessTask>(`${base}/${encodeURIComponent(taskId)}/Claim`, {method: 'POST', body: {}}),
-  release: (taskId: string) => useApi<ProcessTask>(`${base}/${encodeURIComponent(taskId)}/Release`, {method: 'POST', body: {}}),
+  claim: (taskId: string) =>
+    useApi<ProcessTask>(`${base}/${encodeURIComponent(taskId)}/Claim`, {
+      method: 'POST',
+      body: {},
+    }),
+  release: (taskId: string) =>
+    useApi<ProcessTask>(`${base}/${encodeURIComponent(taskId)}/Release`, {
+      method: 'POST',
+      body: {},
+    }),
   reassign: (taskId: string, user: string, reason: string) =>
-    useApi<ProcessTask>(`${base}/${encodeURIComponent(taskId)}/Reassign`, {method: 'POST', body: {user, reason}}),
-  complete: (taskId: string, submission: FormSubmission | null, outcome?: string, reason?: string) =>
+    useApi<ProcessTask>(`${base}/${encodeURIComponent(taskId)}/Reassign`, {
+      method: 'POST',
+      body: { user, reason },
+    }),
+  complete: (
+    taskId: string,
+    submission: FormSubmission | null,
+    outcome?: string,
+    reason?: string,
+  ) =>
     useApi<CompleteResult>(`${base}/${encodeURIComponent(taskId)}/Complete`, {
       method: 'POST',
-      body: {entry: submission, outcome: outcome ?? null, reason: reason && reason.trim() !== '' ? reason.trim() : null},
+      body: {
+        entry: submission,
+        outcome: outcome ?? null,
+        reason: reason && reason.trim() !== '' ? reason.trim() : null,
+      },
     }),
 }
 
@@ -98,7 +118,10 @@ export function needsForm(task: ProcessTask): boolean {
   return task.caseWorkflowFormId !== null && task.caseId !== null
 }
 
-export function submissionFor(task: ProcessTask, payload: Record<string, string>): FormSubmission | null {
+export function submissionFor(
+  task: ProcessTask,
+  payload: Record<string, string>,
+): FormSubmission | null {
   if (!needsForm(task)) return null
 
   return {

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {createOverrideSelection} from '../selection'
+import { describe, expect, it } from 'vitest'
+import { createOverrideSelection } from '../selection'
 
 describe('createOverrideSelection', () => {
   it('toggles a model and a rule independently and starts both as suppress', async () => {

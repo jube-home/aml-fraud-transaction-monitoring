@@ -168,6 +168,8 @@ The band follows the scope of the journal, which is to say the window, the filte
      conveys=why a transaction activated is explained in place, for rules and models alike
      alt=The What fired drawer listing the rules that matched a transaction and a model score shown as a gauge with its largest contributions{% endcomment %}
 
+![The What fired drawer listing the rules that matched a transaction and a model score shown as a gauge with its largest contributions](case-key-journal-what-fired.png)
+
 ## Transactions
 
 The grid returns the transaction history in descending, most recent first order. The most recent 1,000 transactions matching the scope are returned, then paged in the browser at 100 to a page by default, with 10, 25 and 50 also available.
@@ -194,9 +196,9 @@ Rows are emboldened and coloured according to the Bold Line Matching and Conditi
 
 ### Columns
 
-The Columns control shows or hides columns. To move a column, drag its heading, and to alter its width, drag the edge of its heading. The layout is saved a moment after each change, without a save button, and is stored for the user by Case Workflow and by lens, so the time spent organising the columns will not be redundant upon a new session being established. Reset layout restores the default.
+The Columns control shows or hides columns. To move a column, drag its heading, and to alter its width, drag the edge of its heading. The layout is saved a moment after each change, without a save button, and is stored for the user by Case Workflow and by lens, so the time spent organising the columns will not be redundant upon a new session being established. Reset layout restores the default. A layout that was saved by the earlier grid of the Journal, which kept a single list of columns for the Workflow, is read as the layout of the Payload lens, keeping its order, its widths and the columns that were hidden, and every other lens begins from its defaults.
 
-{% comment %}TODO(verify): confirm on a running system that clicking a column heading sorts the loaded rows, then state it here; pinned rows are expected to stay first{% endcomment %}
+Selecting a column heading sorts the transactions loaded in the grid by that column, and selecting it again reverses the order. The sort covers every row, pinned ones included, so a pinned transaction moves with the sort and is no longer at the head of the grid.
 
 ### Exporting
 
@@ -261,11 +263,13 @@ The values under What the rules saw are those of the moment the transaction was 
 
 ## Pins and saved views
 
-A transaction is pinned with the star in its row. Pins belong to the case and are shared by everyone working it, to a limit of 50. Pinned transactions are always first in the grid, and Pinned only reduces the grid to them.
+A transaction is pinned with the star in its row. Pins belong to the case and are shared by everyone working it, to a limit of 50. Pinned transactions are first in the grid as it is loaded, until a column heading is selected, when they take their place in the sort like any other, and Pinned only reduces the grid to them.
 
 Save view stores the present scope under a name, and Saved views lists those stored, each of which can be opened or deleted. A saved view holds the window, the keys, the filter, the lens and the limits of the map. It does not hold Activations only, Trails or Heat. Saved views belong to the case and are shared, to a limit of 10.
 
 Pinned only is labelled with the number of pins, as Pinned only (2), and a pinned transaction is shown at the head of the grid in every lens even where it falls outside the window. Pins cannot be changed on a case held by another user. Save view asks for a Name of up to 100 characters under the heading Save this view, and is confirmed by the message View saved. Deleting a view is confirmed by View deleted, and before any has been stored the list states No views are saved on this case. Opening a saved view reads the Archive afresh, a view being a stored scope and never a stored set of transactions.
+
+The demonstration data carries two saved views on one open case of the example Case Workflow, the open case on account ACC-S0020 that was raised by the ImpossibleTravel rule, saved through the journal's own API and captured (see [Demonstration Data Captured from Real Use](../../../Testing/ExecutedSeedData.html)): Last 30 days: impossible journeys only, and Whole quarter, every movement. Open the case, open its journal and open each from Saved views to see the scope change. When they were saved the first read 6 transactions and the second 27, all of them located, and neither found a journey faster than the limit of 900 kilometres an hour, which is itself worth knowing: the demonstration transactions of that account do not contain the journey its rule name suggests.
 
 ## Tagging Records in the Case Key Journal
 

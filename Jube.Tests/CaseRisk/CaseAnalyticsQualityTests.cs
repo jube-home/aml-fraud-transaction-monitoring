@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -15,6 +15,7 @@ using System;
 using System.Linq;
 using FluentAssertions;
 using Jube.CaseRisk.Analytics;
+using Jube.CaseRisk.Analytics.Models;
 using Xunit;
 using static Jube.Test.CaseRisk.FactBuilder;
 
@@ -23,22 +24,22 @@ namespace Jube.Test.CaseRisk
     [Trait("Category", "Unit")]
     public sealed class CaseAnalyticsQualityTests
     {
-        private static readonly Guid Noisy = Guid.Parse("00000000-0000-0000-0000-00000000aa01");
-        private static readonly Guid Sharp = Guid.Parse("00000000-0000-0000-0000-00000000aa02");
+        private static readonly Guid noisyRuleGuid = Guid.Parse("00000000-0000-0000-0000-00000000aa01");
+        private static readonly Guid sharpRuleGuid = Guid.Parse("00000000-0000-0000-0000-00000000aa02");
 
         [Fact]
         public void RulesAreRankedByTheEffortTheirFalsePositivesCostAndShowTheirPrecision()
         {
             var facts = new[]
             {
-                Fact(1, 0, 60, 2, Noisy, "Noisy rule"),
-                Fact(2, 0, 120, 2, Noisy, "Noisy rule"),
-                Fact(3, 0, 30, 1, Noisy, "Noisy rule"),
-                Fact(4, 0, 30, 1, Sharp, "Sharp rule"),
-                Fact(5, 0, 90, 1, Sharp, "Sharp rule"),
-                Fact(6, 0, 45, 2, Sharp, "Sharp rule"),
-                Fact(7, 0, 20, 0, Sharp, "Sharp rule"),
-                Fact(8, rule: Sharp, ruleName: "Sharp rule"),
+                Fact(1, 0, 60, 2, noisyRuleGuid, "Noisy rule"),
+                Fact(2, 0, 120, 2, noisyRuleGuid, "Noisy rule"),
+                Fact(3, 0, 30, 1, noisyRuleGuid, "Noisy rule"),
+                Fact(4, 0, 30, 1, sharpRuleGuid, "Sharp rule"),
+                Fact(5, 0, 90, 1, sharpRuleGuid, "Sharp rule"),
+                Fact(6, 0, 45, 2, sharpRuleGuid, "Sharp rule"),
+                Fact(7, 0, 20, 0, sharpRuleGuid, "Sharp rule"),
+                Fact(8, rule: sharpRuleGuid, ruleName: "Sharp rule"),
                 Fact(9, 0, 10, 2)
             };
 
@@ -68,7 +69,7 @@ namespace Jube.Test.CaseRisk
         [Fact]
         public void ARuleWithNoDecidedCasesHasNoPrecisionRatherThanZero()
         {
-            var rules = RuleEffectivenessCalculator.Compute([Fact(1, rule: Sharp), Fact(2, 0, 10, 0, Sharp)]);
+            var rules = RuleEffectivenessCalculator.Compute([Fact(1, rule: sharpRuleGuid), Fact(2, 0, 10, 0, sharpRuleGuid)]);
 
             rules.Single().Precision.Should().BeNull();
         }

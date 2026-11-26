@@ -14,10 +14,12 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Threading.Tasks;
 using Jube.Cryptography;
 using Jube.Data.Poco;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHelpers;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
+using Jube.Engine.InlineScriptEvents;
 using Jube.TaskCancellation.TaskHelper;
 using Jube.TaskCancellation.TaskHelper.Models;
 
@@ -28,14 +30,14 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
     public static class InlineFunctionsExtensions
     {
-        public static Context ExecuteInlineFunctions(this Context context)
+        public static async ValueTask<Context> ExecuteInlineFunctionsAsync(this Context context)
         {
             var stopwatch = Stopwatch.StartNew();
             var items = new Dictionary<string, TaskPerformance>();
 
             try
             {
-                IterateAndProcess(context, items);
+                await IterateAndProcessAsync(context, items).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -61,7 +63,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             return context;
         }
 
-        private static void IterateAndProcess(Context context, Dictionary<string, TaskPerformance> items)
+        private static async ValueTask IterateAndProcessAsync(Context context,
+            Dictionary<string, TaskPerformance> items)
         {
             context.TraceLog($"is going to check for inline functions.");
 
@@ -71,16 +74,25 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
                 try
                 {
-                    object output = null;
+                    var before = await context.RaiseBeforeAsync<object>(InlineScriptEventKind.InlineFunction,
+                        inlineFunction.Id, null, inlineFunction.Name).ConfigureAwait(false);
 
-                    var timed = TaskHelper.MeasureTimeAndMemoryAllocated(TaskType.InlineFunction, () =>
+                    var output = before.Value;
+
+                    if (!before.Cancel)
                     {
-                        output = ReflectRuleHelper.Execute(inlineFunction, context.Snapshot,
-                            context.EntityAnalysisModelInstanceEntryPayload,
-                            context.EntityAnalysisModelInstanceEntryPayload.Dictionary, context.Log);
-                    });
+                        var timed = TaskHelper.MeasureTimeAndMemoryAllocated(TaskType.InlineFunction, () =>
+                        {
+                            output = ReflectRuleHelper.Execute(inlineFunction, context.Snapshot,
+                                context.EntityAnalysisModelInstanceEntryPayload,
+                                context.EntityAnalysisModelInstanceEntryPayload.Dictionary, context.Log);
+                        });
 
-                    items[inlineFunction.Name] = new TaskPerformance(timed.ComputeTime, timed.ThreadMemory);
+                        items[inlineFunction.Name] = new TaskPerformance(timed.ComputeTime, timed.ThreadMemory);
+                    }
+
+                    output = (await context.RaiseAfterAsync(InlineScriptEventKind.InlineFunction, inlineFunction.Id,
+                        null, inlineFunction.Name, output).ConfigureAwait(false)).Value;
 
                     context.TraceLog(
                         $"has invoked inline function {inlineFunction.Id} and returned a value of {output}.");

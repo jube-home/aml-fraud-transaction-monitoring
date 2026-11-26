@@ -67,6 +67,8 @@ Until a seed is drawn the page reads Enter a key and value above to draw its net
 
 To follow the example, choose the Key AccountId, enter the Value ACC-441 and click Draw. The network of ACC-441 is drawn at the Default hops of the graph, which is two in the demonstration, in the default layout of the graph, over the default window of the graph, with hubs hidden.
 
+On a new installation nobody has to prepare the demonstration data. The seeded transactions are read into the graph by the build job (`WaitGraphBuild`, a cycle a minute) from the start of the retention period, so the network of ACC-441 is complete a few minutes after the application starts; before that the page draws what has been read so far. The hubs are marked by a separate job (`WaitGraphHubs`, once an hour). Its first cycle does not wait for the hour and does not run on a graph that is still empty: it runs once the build job has completed a cycle, without failing, that took up everything the archive held at the cycle before, and in any case no sooner than a minute after the application starts. The hourly schedule follows from that cycle. On a new installation the build is a cycle a minute and the first cycle only notes where the archive has reached, so the hubs are marked about two minutes after the application starts, once the build has been through the seeded transactions; until then the café network address MAC-PUBLIC-WIFI-CAFE-01 is an ordinary node, the hubs badge reads no hubs hidden and the network shows one node more than the figures on this page (22 at one hop, 78 at two, 248 at three). Every figure on this page is the one read after that cycle.
+
 Drawing a new seed starts afresh: the selection, the expanded nodes, the cursor of the time strip, any paths and any highlighted pattern or community are cleared. The view, the hops, the layout and the edge kinds chosen are kept.
 
 For the demonstration network the Key list offers AccountId, CreditCardHash, Email, FingerprintHash and MAC, being the kinds of node of its five edges, and also Case, which arises from the In case edge added to every graph. Case, with the number of a case as the Value, draws the network around that case.
@@ -87,9 +89,9 @@ The canvas is the picture of the neighbourhood. It is read by shape, by line and
 
 | What is drawn                          | Meaning                                                                                                                                              |
 |----------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| A circle                               | A node of the same kind as the seed.                                                                                                                 |
-| A square, a diamond or a triangle      | A node of another kind. The shapes are given to the other kinds in order of name and are used again where there are more than three other kinds.    |
-| The colour of a shape                  | The kind of node also. Each kind has a colour of its own, such that two kinds obliged to share a shape are still told apart.                         |
+| A circle                               | A node. Every node but a hub and a cluster is a circle.                                                                                                |
+| The icon within a circle               | The kind of node. It is the icon chosen for the kind in the Icons group of an edge definition, as described in [Graph Registry](../GraphRegistry/index.html), and where none is chosen the one the graph picks from the name of the key, such as a bank for AccountId and a handset for FingerprintHash. |
+| The colour of a shape                  | The kind of node also. Each kind has a colour of its own, the kind of the seed being the first.                                                        |
 | A hexagon                              | A hub. Drawn only where Show hubs is on, or where the hub is itself the seed.                                                                        |
 | A stack                                | A cluster: several nodes of one kind, reached through the same node, gathered together for being beyond the render cap. Joined by a dashed line, and labelled with the count and the kind, as in 12 AccountId. |
 | A larger shape                         | A node with more neighbours across the whole network, the largest being two and a half times the smallest.                                           |
@@ -119,9 +121,8 @@ A label is written on a line only where the picture holds 40 edges or fewer, as 
 
 Resting the pointer on a node presents, in this order: its value; its kind; a line giving the kind again, degree and its number of neighbours, and where they apply hub, its hops from a confirmed case, its open cases and its confirmed cases; Edges in and out, being the lines drawn to and from it in this picture; First seen; and its badges. Resting the pointer on a line presents the two ends, joined by to where the line has an arrow and by and where it has none; Weight; the name of the edge definition; Events, where there is more than one transaction in the window; and First and Last, being the earliest and the latest transaction in the window. The dates so shown are in UTC.
 
-For ACC-441 the shapes fall out as follows: accounts are circles, being of the kind of the seed; cases and devices are squares; cards and network addresses are diamonds; and email addresses are triangles, the kinds sharing a shape differing in colour.
+For ACC-441 the icons fall out as follows, from the Icons group of the seeded edge definitions: accounts, including the beneficiaries, bear a landmark; devices a smartphone; network addresses a router; email addresses an envelope; cards a credit card; and cases a briefcase. The colours tell the kinds apart as well.
 
-{% comment %}TODO(verify): confirm on a running system the placing of the key of colours by kind within the picture.{% endcomment %}
 
 Above the canvas, to the right, are Zoom out, Fit and Zoom in. The canvas is moved by dragging, and is fitted to the space each time it is drawn afresh. While a change is being fetched the previous picture remains, with a small spinner, such that the canvas does not flash empty between changes, and the nodes already on screen keep their positions where the layout allows.
 
@@ -192,6 +193,19 @@ Keep in mind that only a Money flow edge carries an amount, hence Min amount is 
 | Edges were last built {when}.                                                                   | The build last ran for this graph more than 24 hours ago, at the date and time given, whether or not it found a transaction to take up. Transactions processed since may be missing, and the administrator should establish why the build is not running. On a system that is merely idle the build still runs each cycle, and the message is not shown. |
 | {count} more nodes are collapsed into clusters; open Explode for the full list.                 | The neighbourhood is larger than the render cap. The nearest nodes are drawn and the remainder are in clusters.                                                      |
 | {count} less relevant nodes are collapsed into clusters; open Explode for the full list.        | The same, in the Relevance view, where it is the least relevant that are in clusters.                                                                                |
+| The network is too large to draw legibly ({count} against a maximum of {limit}). Lower the render cap or the number of hops. | The picture would hold more than 150 shapes once the clusters are counted, as happens at a render cap of 150 where the neighbourhood is larger than the cap. Nothing is drawn and the request is refused as invalid, not as a server error; lower the render cap or the hops, or use Explode for the full list. |
+
+A request that is refused in this way is answered with HTTP status 400 and the error code `RenderTooLarge`, as is any invalid request, and not with a server error. It is shown once, in place of the picture, as a message the person acts on, and Try again asks the server again once the render cap or the hops have been lowered. The browser records every answer of 400 in its own console, which is the browser and not the page reporting a fault.
+
+{% comment %}SHOT id=graph-exploring-render-too-large
+     route=/graph/6f1a3c2e-9b7d-4e2a-8c3f-2d9e1b7a5c41?gk=AccountId&gq=ACC-441
+     steps=click:3 hops, wait-for:too large to draw
+     frame=page
+     state=the demonstration network opened at ACC-441 with 3 hops, where the picture would hold more shapes than the render cap allows, so that the message The network is too large to draw legibly takes the place of the picture, with Try again
+     conveys=a network that cannot be drawn legibly is refused with a message that says by how much and what to lower, rather than being drawn badly
+     alt=The graph page for ACC-441 at 3 hops with the message that the network is too large to draw legibly, giving the count against the maximum, and a Try again button{% endcomment %}
+
+![The graph page for ACC-441 at 3 hops with the message that the network is too large to draw legibly, giving the count against the maximum, and a Try again button](graph-exploring-render-too-large.png)
 
 ## States in which nothing is drawn
 
@@ -411,7 +425,7 @@ To follow the example, with ACC-441 drawn at two hops, click Play. The deposits 
 
 ## The legend
 
-Beneath the time strip the legend states what the shapes and lines mean: a shape for each kind of node drawn, being the circle for the kind of the seed and the square, the diamond and the triangle for the other kinds in order of name, as on the canvas, Hub, Cluster, Confirmed true positive, Open case, Soft link, Money or ownership, and Tagged, with hops to the nearest tagged transaction or case. It then lists each edge definition of the graph with its kind (Identity, Money, Ownership, Resolution or Case), and Restricted where it applies.
+Beneath the time strip the legend, which is the key to the icons of the canvas, states what the icons, shapes and lines mean: the icon of each kind of node drawn, the kind of the seed first and the others in order of name, Hub, Cluster, Confirmed true positive, Open case, Soft link, Money or ownership, and Tagged, with hops to the nearest tagged transaction or case. It then lists each edge definition of the graph with its kind (Identity, Money, Ownership, Resolution or Case), and Restricted where it applies.
 
 ## The rail
 

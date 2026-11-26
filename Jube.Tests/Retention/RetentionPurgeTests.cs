@@ -87,8 +87,8 @@ namespace Jube.Test.Retention
                 .Set(s => s.LegalHold, legalHold).UpdateAsync();
         }
 
-        private async Task<bool> ExistsAsync(DbContext dbContext, Guid guid) =>
-            await dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == guid);
+        private Task<bool> ExistsAsync(DbContext dbContext, Guid guid) =>
+dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == guid);
 
         [Fact]
         public async Task OldArchivedTransactionsAreRemovedWithTheirKeysAndTagsAsync()
@@ -225,6 +225,52 @@ namespace Jube.Test.Retention
             {
                 await dbContext.ExecuteAsync("DELETE FROM \"AskJoobyDataCache\" WHERE \"PointerKey\" LIKE @p",
                     new DataParameter("p", marker + "%"));
+            }
+        }
+
+        [Fact]
+        public async Task ExpiredAskJoobyRowsAndOrphanedQueueRowsAreRemovedInSeveralChunksAndLiveOnesKeptAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var marker = $"{DatabaseFixture.Prefix}{Guid.NewGuid():N}";
+            var missing = Guid.NewGuid();
+
+            for (var i = 0; i < 5; i++)
+            {
+                await dbContext.ExecuteAsync(
+                    "INSERT INTO \"AskJoobyDataCache\" (\"PointerKey\", \"TenantRegistryId\", \"CreatedUser\", \"Label\", \"ColumnsJson\", \"RowCount\", \"DataJson\", \"CreatedDate\", \"ExpiresAt\") VALUES (@k, 1, 'u', 'l', '[]', 0, '[]', now() at time zone 'utc', (now() at time zone 'utc') - interval '1 day')",
+                    new DataParameter("k", marker + "old" + i));
+                await dbContext.InsertWithInt64IdentityAsync(new TransactionInboundQueue
+                {
+                    EntityAnalysisModelGuid = missing,
+                    Payload = [123, 125],
+                    EnqueuedBy = marker
+                });
+            }
+
+            await dbContext.ExecuteAsync(
+                "INSERT INTO \"AskJoobyDataCache\" (\"PointerKey\", \"TenantRegistryId\", \"CreatedUser\", \"Label\", \"ColumnsJson\", \"RowCount\", \"DataJson\", \"CreatedDate\", \"ExpiresAt\") VALUES (@k, 1, 'u', 'l', '[]', 0, '[]', now() at time zone 'utc', (now() at time zone 'utc') + interval '1 day')",
+                new DataParameter("k", marker + "live"));
+
+            try
+            {
+                var result = await RetentionPurge.RunAsync(dbContext, 0, false, 2, now);
+
+                (await dbContext.QueryToListAsync<string>(
+                    "SELECT \"PointerKey\" FROM \"AskJoobyDataCache\" WHERE \"PointerKey\" LIKE @p",
+                    new DataParameter("p", marker + "%"))).Should().Equal(marker + "live");
+                (await dbContext.QueryToListAsync<long>(
+                    "SELECT count(*) FROM \"TransactionInboundQueue\" WHERE \"EnqueuedBy\" = @m",
+                    new DataParameter("m", marker))).Single().Should().Be(0);
+                result.AskJooby.Should().BeGreaterThanOrEqualTo(5);
+                result.Queue.Should().BeGreaterThanOrEqualTo(5);
+            }
+            finally
+            {
+                await dbContext.ExecuteAsync("DELETE FROM \"AskJoobyDataCache\" WHERE \"PointerKey\" LIKE @p",
+                    new DataParameter("p", marker + "%"));
+                await dbContext.ExecuteAsync("DELETE FROM \"TransactionInboundQueue\" WHERE \"EnqueuedBy\" = @m",
+                    new DataParameter("m", marker));
             }
         }
 

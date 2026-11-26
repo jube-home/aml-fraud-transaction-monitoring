@@ -18,17 +18,15 @@ Given the evolutionary nature of Exhaustive model training, and indeed retrainin
 
 ## Recall as part of model invocation
 
-Upon posting a transaction to the model, in the manner of the example JSON posted to `https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc`, each Exhaustive Adaptation is recalled in turn and its score is added to the exhaustiveAdaptation element of the response, under the name of the Exhaustive Adaptation, where Response payload is switched on:
+Upon posting a transaction to the model, in the manner of the example JSON posted to `https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc`, each Exhaustive Adaptation is recalled in turn and its score is added to the ExhaustiveAdaptation element of the response, under the name of the Exhaustive Adaptation, where Response payload is switched on:
 
 ```json
 {
-  "exhaustiveAdaptation": {
+  "ExhaustiveAdaptation": {
     "FraudScore": 0.10920667766782208
   }
 }
 ```
-
-{% comment %}TODO(verify): the response captured from a running system carried the element as ExhaustiveAdaptation, with a capital, where this page writes exhaustiveAdaptation. Owner to confirm which casing the page is to show.{% endcomment %}
 
 The value shown is that returned upon a clean installation for the example JSON, posted once for an account without history. FraudScore was trained on the variables of the demonstration dataset, and the default model of a clean installation carries an Abstraction Rule of the same name for each of the twenty variables the active model reads, as set out under The inputs of FraudScore on a clean installation, henceforth the score moves with the transaction and with the history of its account. By way of example, six purchases by chip in the home country of an account, authenticated and spread over a day and more, are recalled between 0.09 and 0.00, whereas an account that makes one such purchase and is then seen at a cash machine in a high risk country, by swipe, without authentication and upon an unsafe terminal, eight times in forty minutes with three declines among them, is recalled between 0.89 and 1.00 from the first of those withdrawals onwards.
 
@@ -127,7 +125,7 @@ It is worth dwelling upon why a calibrated score looks small. A model is trained
 
 Rules that compare the score against a fixed value such as 0.5 will see different values for a newly promoted model: at a low base rate few cases reach 0.5. Activation Rule thresholds are to be reviewed after retraining, with the Threshold sweep chart described in [Promoted Model Performance](../TrainingPromotedModelPerformance/index.html) showing the consequence of each threshold.
 
-{% comment %}TODO(verify): the page formerly advised the use of the minimum-risk threshold on the Threshold sweep, which supports costs. The chart endpoint accepts falseNegativeCost and falsePositiveCost, yet the Vue section How well it detects supplies neither, so the minimum-risk threshold is not drawn in the user interface. Owner to decide whether inputs for the costs are to be added.{% endcomment %}
+The Threshold sweep chart of the user interface is drawn without costs for a false negative or a false positive, so it does not draw a minimum-risk threshold. The chart endpoint accepts `falseNegativeCost` and `falsePositiveCost`, with which a minimum-risk threshold is drawn.
 
 Models promoted before calibration was introduced have no stored calibrator, keep returning raw scores and show "Not calibrated (promoted before calibration was introduced)" in the caption of the Calibration chart until they are retrained. Calibration is skipped, with the reason recorded, when the model has a hard output activation function, the validation split has a single class or fewer than 20 of either class, or the scores are constant.
 

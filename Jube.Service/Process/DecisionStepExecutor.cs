@@ -13,7 +13,7 @@
 
 using System.Globalization;
 using Jube.Data.Context;
-using Jube.Data.Process;
+using Jube.Data.Helpers;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseHold;
@@ -73,7 +73,7 @@ namespace Jube.Service.Process
             await using var dbContext = contextFactory();
 
             var requests = new CaseDecisionRequestRepository(dbContext, context.Identity.UserName);
-            var row = await requests.GetForTenantAsync(requestId.Value, context.TenantRegistryId, token)
+            var row = await requests.GetByIdTenantRegistryIdAsync(requestId.Value, context.TenantRegistryId, token)
                 .ConfigureAwait(false);
 
             if (row is null || !await BelongsToInstanceAsync(dbContext, row, context, token).ConfigureAwait(false))
@@ -135,12 +135,24 @@ namespace Jube.Service.Process
                     $"case permission; {approvers.Count} found.");
             }
 
+            await using var claim = contextFactory();
+            await claim.BeginTransactionAsync(token).ConfigureAwait(false);
+
+            if (!await new CaseDecisionRequestRepository(claim, context.Identity.UserName)
+                    .TransitionAsync(row.Id, CaseDecisionState.Applied, string.Join(", ", approvers), "Approved.",
+                        null, token).ConfigureAwait(false))
+            {
+                return StepOutcome.BpmnError(ProcessErrorCodes.DecisionNotPending,
+                    "The request is no longer pending, so it cannot be applied.");
+            }
+
             try
             {
                 using var origin = ProcessEventOrigin.Begin(context.Task.ProcessInstanceId);
 
                 if (!await ApplyKindAsync(dbContext, row, token).ConfigureAwait(false))
                 {
+                    await claim.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
                     await requests.TransitionAsync(row.Id, CaseDecisionState.Failed, row.Requester,
                         "The stored request could not be read.", "payload_unreadable", token).ConfigureAwait(false);
 
@@ -150,6 +162,7 @@ namespace Jube.Service.Process
             }
             catch (ServiceException ex)
             {
+                await claim.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
                 await requests.TransitionAsync(row.Id, CaseDecisionState.Failed, row.Requester, ex.Message, ex.Code,
                     token).ConfigureAwait(false);
                 await CaseDecisionNotice.SendAsync(dbContext, row, CaseDecisionState.Failed, ex.Message, token)
@@ -158,8 +171,7 @@ namespace Jube.Service.Process
                 return StepOutcome.BpmnError(ProcessErrorCodes.StepRefused, ex.Message);
             }
 
-            await requests.TransitionAsync(row.Id, CaseDecisionState.Applied, string.Join(", ", approvers),
-                "Approved.", null, token).ConfigureAwait(false);
+            await claim.CommitTransactionAsync(CancellationToken.None).ConfigureAwait(false);
 
             return Done("applied");
         }
@@ -327,28 +339,33 @@ namespace Jube.Service.Process
 
             var instanceId = row.ProcessInstanceId.Value;
 
-            return await dbContext.ProcessInstance
-                .Where(w => w.Id == instanceId && w.TenantRegistryId == context.TenantRegistryId
-                                               && w.EngineInstanceId == context.Task.ProcessInstanceId)
-                .AnyAsync(token).ConfigureAwait(false);
+            var instance = await new ProcessInstanceRepository(dbContext, context.TenantRegistryId)
+                .GetByIdAsync(instanceId, token).ConfigureAwait(false);
+
+            return instance is not null && instance.EngineInstanceId == context.Task.ProcessInstanceId;
         }
 
-        private static Task<List<string>> ReviewersAsync(
+        private static async Task<List<string>> ReviewersAsync(
             DbContext dbContext, StepContext context, CancellationToken token)
         {
-            return dbContext.ProcessTaskCompletion
-                .Where(w => w.TenantRegistryId == context.TenantRegistryId && w.Deleted == 0
-                            && w.ProcessInstanceId == context.Task.ProcessInstanceId)
-                .OrderBy(o => o.Id)
-                .Select(s => s.CompletedUser)
-                .ToListAsync(token);
+            var completions = await new ProcessTaskCompletionRepository(dbContext, context.TenantRegistryId)
+                .GetByProcessInstanceIdOrderByIdAsync(context.Task.ProcessInstanceId, token).ConfigureAwait(false);
+
+            return completions.Select(s => s.CompletedUser).ToList();
         }
 
         private async Task<List<string>> ApproversAsync(
             DbContext dbContext, RequestRow row, StepContext context, CancellationToken token)
         {
-            var candidates = (await ReviewersAsync(dbContext, context, token).ConfigureAwait(false))
-                .Where(user => !string.Equals(user, row.Requester, StringComparison.Ordinal))
+            var completions = await new ProcessTaskCompletionRepository(dbContext, context.TenantRegistryId)
+                .GetByProcessInstanceIdOrderByIdAsync(context.Task.ProcessInstanceId, token).ConfigureAwait(false);
+
+            var rejecters = ProcessReviewOutcomes.Rejecters(completions, context.Task.Variables,
+                StringComparer.Ordinal);
+
+            var candidates = completions.Select(s => s.CompletedUser)
+                .Where(user => !string.Equals(user, row.Requester, StringComparison.Ordinal)
+                               && !rejecters.Contains(user))
                 .Distinct(StringComparer.Ordinal)
                 .ToList();
 

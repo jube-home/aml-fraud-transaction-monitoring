@@ -14,9 +14,19 @@ Only one uncompleted reprocessing request may exist for a filter at any given po
 
 ## Where it lives
 
-{% comment %}TODO(verify): the Vue user interface on this branch presents the Reprocessing hub card and the form of a Reprocessing Filter, yet has no Reprocess button, no grid of instances beneath the filter and no control to delete an instance: EntityAnalysisModelReprocessingRuleInstance is not registered as a child of the filter, and nothing under Jube.App/Vue/src calls /api/EntityAnalysisModelReprocessingRuleInstance. Owner to decide whether the instances surface is to be restored (the permissions for it are already mapped in permissions/areaOperations.ts); this section then needs the names of the controls, and a shot of the instances of a filter is to be requested.{% endcomment %}
+On the form of a saved Reprocessing Filter the hub card Reprocessing Instances lists the instances of the filter, with the columns Status, Created Date, Reference Date, Started Date and the counts. New makes a request of the filter, in the status Not Allocated, with no more to enter, and is refused as a conflict where the filter already has an uncompleted instance. Opening a row shows the instance read only, and Delete removes it, which will also stop it. The instance is never edited: its values are assigned by the engine.
 
-Instances are created, read and deleted through the API, or through the Ask Jooby tool for the same purpose. A request is made by posting the identifier of the filter, every other value being assigned by the server:
+{% comment %}SHOT id=reprocessing-instances-list
+     route=/models
+     steps=open-default-model, open-hub:Reprocessing, open-first-row, open-hub:Reprocessing Instances
+     frame=page
+     state=the Reprocessing Instances card of a saved Reprocessing Filter, listing the instances of the filter with their Status, Created Date, Reference Date, Started Date and counts, and the New button that makes a request
+     conveys=the instances of a filter are listed on the filter itself, and New makes a request of it
+     alt=The Reprocessing Instances list of a Reprocessing Filter with a row for each of its three instances showing its status, created, started and reference dates and its counts, an Open button on each, and a New button{% endcomment %}
+
+![The Reprocessing Instances list of a Reprocessing Filter with a row for each of its three instances showing its status, created, started and reference dates and its counts, an Open button on each, and a New button](reprocessing-instances-list.png)
+
+The same is done through the API, or through the Ask Jooby tool for the same purpose. A request is made by posting the identifier of the filter, every other value being assigned by the server:
 
 ```http
 POST https://localhost:5001/api/EntityAnalysisModelReprocessingRuleInstance/ByExistingUpdateUncompleted
@@ -27,9 +37,7 @@ Content-Type: application/json
 }
 ```
 
-The instance is created in the status Not Allocated. The instances of a filter are read by `GET /api/EntityAnalysisModelReprocessingRuleInstance/ByEntityAnalysisModelReprocessingId`, a single instance by `GET /api/EntityAnalysisModelReprocessingRuleInstance/{id}`, and an instance is deleted, which will also stop it, by `DELETE /api/EntityAnalysisModelReprocessingRuleInstance/{id}`.
-
-{% comment %}TODO(verify): confirm against a running system the casing of the request body and the name of the query string parameter taken by ByEntityAnalysisModelReprocessingId, and add both to the examples above.{% endcomment %}
+The instance is created in the status Not Allocated. The instances of a filter are read by `GET /api/EntityAnalysisModelReprocessingRuleInstance/ByEntityAnalysisModelReprocessingId?entityAnalysisModelReprocessingId=1`, the query string parameter holding the identifier of the filter, or by `GET /api/EntityAnalysisModelReprocessingRuleInstance/ByEntityAnalysisModelReprocessingId/1`, which is the route the hub card uses, a single instance by `GET /api/EntityAnalysisModelReprocessingRuleInstance/{id}`, and an instance is deleted, which will also stop it, by `DELETE /api/EntityAnalysisModelReprocessingRuleInstance/{id}`.
 
 ## Status
 
@@ -44,7 +52,7 @@ The reprocessing job has the following processing steps:
 | Completed     | The request has completed.                                                                                                                                        |
 | Failed        | The request could not run: the filter rule does not parse or compile, its interval is not valid, or an unexpected error stopped it. A new request can be created. |
 
-In the API the status is returned as a number, from 0 for Not Allocated through to 4 for Completed and 5 for Failed. Where more than one request is waiting for a model, that of the filter with the lowest Priority is picked up first.
+In the list and the record of an instance the status is shown by its name. In the API the status is returned as a number, from 0 for Not Allocated through to 4 for Completed and 5 for Failed. Where more than one request is waiting for a model, that of the filter with the lowest Priority is picked up first.
 
 ## Fields
 
@@ -91,12 +99,13 @@ A request that is interrupted is dealt with on the following basis, keeping in m
 | Shutdown                        | If the service is stopped while a request is running, the request goes back to Not Allocated and starts again from the beginning of its window when the service is next up.                                                                                           |
 | Crash                           | A request that shows Allocated, Initial Count or Processing, and whose progress has not moved for 30 minutes, is treated as abandoned and goes back to Not Allocated. Progress is written at least every 10 seconds while records are being processed, so a live run is never taken over. |
 | Unexpected error                | The request is marked Failed, not left running, so it does not block a new request for the filter.                                                                                                                                                                    |
-| Editing or deleting the filter  | Saving a new version of a filter, or deleting it, deletes its uncompleted requests (a running one stops, a waiting one never starts). Completed and Failed requests are kept.                                                                                         |
+| Editing or deleting the filter  | Saving a new version of a filter, or deleting it, deletes its uncompleted requests (a running one stops, a waiting one never starts). Completed and Failed requests are kept, and move to the new version.                                                                                         |
 
 The number of records read per page is set by the ReprocessingBulkLimit Environment Variable, which is 10,000 by default. A value that is not a positive whole number falls back to 10,000 and anything above 100,000 is held at 100,000, so memory use on a very large archive is bounded.
 
-{% comment %}TODO(verify): owner to confirm the 30 minute abandonment window and whether it should be a setting.{% endcomment %}
-{% comment %}TODO(verify): the history of finished requests is attached to the filter version they ran under, so after the filter is edited the instances of the new version start empty (existing behaviour of versioned filters); owner to confirm this is acceptable.{% endcomment %}
+The 30 minutes is fixed in the engine and is not a setting.
+
+The Completed and Failed requests of a filter are moved to the new version of the filter when it is saved, so the history of a filter is kept across its edits and the instances listed for the new version are those of the old one that had finished.
 
 ## Behaviour across volume
 
@@ -120,4 +129,4 @@ Reading (list, open, and the SQL tables behind them) is allowed to a role holdin
 
 Everything is limited to the caller's own tenant, and a request, its status, its counts and its dates are assigned by the server, which is to say that values supplied by a client are ignored. A second request for a filter that already has an uncompleted one is refused (conflict), through the API and through the Ask Jooby tool alike.
 
-{% comment %}TODO(verify): owner to confirm that permission 26 can stop a run indirectly by editing or deleting its rule, and that this is acceptable.{% endcomment %}
+A user holding permission 26 can therefore stop a run indirectly, by editing or deleting the rule it belongs to, which deletes its uncompleted requests.

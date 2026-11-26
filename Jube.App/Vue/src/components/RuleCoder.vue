@@ -12,28 +12,28 @@
  -->
 
 <script setup vapor lang="ts">
-import {onBeforeUnmount, onMounted, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {EditorState, Prec} from '@codemirror/state'
-import {EditorView, keymap} from '@codemirror/view'
-import {indentWithTab} from '@codemirror/commands'
-import {indentService, indentUnit as editorIndentUnit} from '@codemirror/language'
-import {autocompletion} from '@codemirror/autocomplete'
-import {forEachDiagnostic, setDiagnostics, type Diagnostic} from '@codemirror/lint'
-import {basicSetup} from 'codemirror'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { EditorState, Prec } from '@codemirror/state'
+import { EditorView, keymap } from '@codemirror/view'
+import { indentWithTab } from '@codemirror/commands'
+import { indentService, indentUnit as editorIndentUnit } from '@codemirror/language'
+import { autocompletion } from '@codemirror/autocomplete'
+import { forEachDiagnostic, setDiagnostics, type Diagnostic } from '@codemirror/lint'
+import { basicSetup } from 'codemirror'
 import {
   fieldSource,
   keywordSource,
   memberSource,
   ruleIntellisense,
 } from '../ruleBuilder/intellisense/extension'
-import {blockCloser, leadingSpace} from '../ruleBuilder/intellisense/blocks'
-import {localProblems, type LocalProblem} from '../ruleBuilder/intellisense/diagnostics'
-import {scanGutter} from '../ruleBuilder/intellisense/scanGutter'
-import {dedentOnInput, indentLevelFor, indentUnit} from '../ruleBuilder/format'
-import type {Vocabulary} from '../ruleBuilder/intellisense/typeResolver'
-import {ruleLanguage} from '../ruleBuilder/language/ruleLanguage'
-import type {Completion, ErrorSpan} from '../ruleBuilder/types'
+import { blockCloser, leadingSpace } from '../ruleBuilder/intellisense/blocks'
+import { localProblems, type LocalProblem } from '../ruleBuilder/intellisense/diagnostics'
+import { scanGutter } from '../ruleBuilder/intellisense/scanGutter'
+import { dedentOnInput, indentLevelFor, indentUnit } from '../ruleBuilder/format'
+import type { Vocabulary } from '../ruleBuilder/intellisense/typeResolver'
+import { ruleLanguage } from '../ruleBuilder/language/ruleLanguage'
+import type { Completion, ErrorSpan } from '../ruleBuilder/types'
 
 const props = defineProps<{
   modelValue: string
@@ -46,7 +46,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const host = ref<HTMLElement>()
 
 let view: EditorView | undefined
@@ -82,17 +82,17 @@ const resultDiscarded = 'ResultDiscarded'
 
 function localMessage(problem: LocalProblem): string {
   if (problem.kind === 'notAllowed') {
-    return t('ruleBuilder.diagnostics.notAllowed', {word: problem.name})
+    return t('ruleBuilder.diagnostics.notAllowed', { word: problem.name })
   }
 
   if (problem.kind === 'noMember') {
-    return t('ruleBuilder.diagnostics.noMember', {owner: problem.owner, name: problem.name})
+    return t('ruleBuilder.diagnostics.noMember', { owner: problem.owner, name: problem.name })
   }
 
-  const unknown = t('ruleBuilder.diagnostics.unknownField', {name: problem.name})
+  const unknown = t('ruleBuilder.diagnostics.unknownField', { name: problem.name })
 
   return problem.suggestion
-    ? `${unknown} ${t('ruleBuilder.diagnostics.didYouMean', {suggestion: problem.suggestion})}`
+    ? `${unknown} ${t('ruleBuilder.diagnostics.didYouMean', { suggestion: problem.suggestion })}`
     : unknown
 }
 
@@ -109,12 +109,12 @@ function localDiagnostics(state: EditorState, taken: Diagnostic[]): Diagnostic[]
         message: localMessage(problem),
         actions: suggestion
           ? [
-            {
-              name: t('ruleBuilder.diagnostics.useSuggestion', {suggestion}),
-              apply: (target, from, to) =>
-                target.dispatch({changes: {from, to, insert: suggestion}}),
-            },
-          ]
+              {
+                name: t('ruleBuilder.diagnostics.useSuggestion', { suggestion }),
+                apply: (target, from, to) =>
+                  target.dispatch({ changes: { from, to, insert: suggestion } }),
+              },
+            ]
           : undefined,
       }
     })
@@ -127,7 +127,7 @@ function toDiagnostics(state: EditorState, errors: ErrorSpan[]): Diagnostic[] {
     const located =
       typeof error.column === 'number' && error.column >= 0 && error.column < line.length
 
-    if (!located) return {from: line.from, to: line.to, severity: 'error', message: error.message}
+    if (!located) return { from: line.from, to: line.to, severity: 'error', message: error.message }
 
     const from = line.from + error.column!
     const end = typeof error.endColumn === 'number' ? error.endColumn : error.column! + 1
@@ -141,12 +141,12 @@ function toDiagnostics(state: EditorState, errors: ErrorSpan[]): Diagnostic[] {
       actions:
         error.code === resultDiscarded
           ? [
-            {
-              name: t('ruleBuilder.diagnostics.assignToMatched'),
-              apply: (target, start) =>
-                target.dispatch({changes: {from: start, insert: 'Matched = '}}),
-            },
-          ]
+              {
+                name: t('ruleBuilder.diagnostics.assignToMatched'),
+                apply: (target, start) =>
+                  target.dispatch({ changes: { from: start, insert: 'Matched = ' } }),
+              },
+            ]
           : undefined,
     }
   })
@@ -168,7 +168,7 @@ function refreshLocal(): void {
   const server: Diagnostic[] = []
 
   forEachDiagnostic(view.state, (diagnostic, from, to) => {
-    if (diagnostic.severity === 'error') server.push({...diagnostic, from, to})
+    if (diagnostic.severity === 'error') server.push({ ...diagnostic, from, to })
   })
 
   show(server)
@@ -191,8 +191,8 @@ function closeBlock(target: EditorView): boolean {
   const body = `\n${indent}${indentUnit}`
 
   target.dispatch({
-    changes: {from: selection.head, insert: `${body}\n${indent}${closer}`},
-    selection: {anchor: selection.head + body.length},
+    changes: { from: selection.head, insert: `${body}\n${indent}${closer}` },
+    selection: { anchor: selection.head + body.length },
     scrollIntoView: true,
     userEvent: 'input',
   })
@@ -208,7 +208,7 @@ onMounted(() => {
     state: EditorState.create({
       doc: props.modelValue,
       extensions: [
-        Prec.high(keymap.of([{key: 'Enter', run: closeBlock}])),
+        Prec.high(keymap.of([{ key: 'Enter', run: closeBlock }])),
         ...scanGutter({
           stop: t('ruleBuilder.gutter.stop'),
           skip: t('ruleBuilder.gutter.skip'),
@@ -236,7 +236,7 @@ onMounted(() => {
           ],
         }),
         ...ruleIntellisense(intellisense),
-        EditorView.contentAttributes.of({'aria-label': props.label}),
+        EditorView.contentAttributes.of({ 'aria-label': props.label }),
         EditorView.theme({
           '&': {
             backgroundColor: 'var(--color-base-100)',
@@ -244,7 +244,7 @@ onMounted(() => {
             flex: '1 1 auto',
             minHeight: '0',
           },
-          '&.cm-focused': {outline: '2px solid var(--color-primary)'},
+          '&.cm-focused': { outline: '2px solid var(--color-primary)' },
           '.cm-scroller': {
             fontFamily: 'var(--font-mono, monospace)',
             overflow: 'auto',
@@ -252,8 +252,8 @@ onMounted(() => {
             flex: '1 1 auto',
             minHeight: '0',
           },
-          '.cm-diagnostic, .cm-completionSection': {unicodeBidi: 'plaintext'},
-          '.cm-content': {alignSelf: 'stretch'},
+          '.cm-diagnostic, .cm-completionSection': { unicodeBidi: 'plaintext' },
+          '.cm-content': { alignSelf: 'stretch' },
           '.cm-gutters': {
             height: 'auto',
             alignSelf: 'stretch',
@@ -261,8 +261,8 @@ onMounted(() => {
             color: 'var(--color-secondary)',
             borderRight: '1px solid var(--color-base-300)',
           },
-          '.cm-activeLine, .cm-activeLineGutter': {backgroundColor: 'var(--color-base-200)'},
-          '.cm-cursor': {borderLeftColor: 'var(--color-base-content)'},
+          '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'var(--color-base-200)' },
+          '.cm-cursor': { borderLeftColor: 'var(--color-base-content)' },
         }),
         EditorView.updateListener.of((update) => {
           if (!update.docChanged) return
@@ -287,7 +287,7 @@ watch(
   (value) => {
     if (!view || value === view.state.doc.toString()) return
 
-    view.dispatch({changes: {from: 0, to: view.state.doc.length, insert: value}})
+    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } })
   },
 )
 
@@ -301,11 +301,11 @@ function focusAt(line: number, column: number | null, endColumn: number | null):
   const from = target.from + Math.min(column ?? 0, target.length)
   const to = endColumn === null ? target.to : target.from + Math.min(endColumn, target.length)
 
-  view.dispatch({selection: {anchor: from, head: Math.max(to, from)}, scrollIntoView: true})
+  view.dispatch({ selection: { anchor: from, head: Math.max(to, from) }, scrollIntoView: true })
   view.focus()
 }
 
-defineExpose({focusAt})
+defineExpose({ focusAt })
 </script>
 
 <template>

@@ -13,6 +13,7 @@
 
 using System.ComponentModel;
 using MessagePack;
+
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global
@@ -35,9 +36,11 @@ namespace Jube.Dto.Query.Graph
         [Key(2)]
         public GraphCommunityDto? Community { get; set; }
 
+        [Description("The pattern instances the node is a member of.")]
         [Key(3)]
         public List<GraphPatternDto> Patterns { get; set; } = [];
 
+        [Description("One-line readings of the facts in the caller's language.")]
         [Key(4)]
         public List<string> Sentences { get; set; } = [];
     }

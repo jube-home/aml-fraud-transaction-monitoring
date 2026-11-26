@@ -57,7 +57,7 @@ namespace Jube.Service.Charts.Datasource.Template
             "text", "number", "date", "datetime-local", "email", "tel", "checkbox", "radio"
         };
 
-        private static readonly IReadOnlyDictionary<string, IReadOnlySet<string>> FormAttributes =
+        private static readonly IReadOnlyDictionary<string, IReadOnlySet<string>> formAttributes =
             new Dictionary<string, IReadOnlySet<string>>(StringComparer.Ordinal)
             {
                 ["input"] = new HashSet<string>(StringComparer.Ordinal) { "name", "type", "placeholder", "value" },
@@ -100,7 +100,7 @@ namespace Jube.Service.Charts.Datasource.Template
         public static bool AttributeAllowed(TemplateDialect dialect, string tag, string name)
         {
             return AttributeAllowed(name) || dialect != TemplateDialect.Datasource &&
-                FormAttributes.TryGetValue(tag, out var allowed) && allowed.Contains(name);
+                formAttributes.TryGetValue(tag, out var allowed) && allowed.Contains(name);
         }
 
         private static bool IsPrefixed(string name, string prefix)

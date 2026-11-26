@@ -70,7 +70,7 @@ namespace Jube.Test.App.Code.Watcher
             }
 
             var received = 0;
-            string last = null;
+            string? last = null;
 
             while (channel.Reader.TryRead(out var item))
             {

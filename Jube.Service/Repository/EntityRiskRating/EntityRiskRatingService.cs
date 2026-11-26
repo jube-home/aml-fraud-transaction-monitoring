@@ -11,16 +11,23 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Agent.Models;
+using System.ComponentModel;
+using Jube.Validations.Repository.EntityRiskRating;
+using FluentValidation.Results;
+using Jube.Resources;
+using Microsoft.Extensions.Localization;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.EntityRiskRating;
 using Jube.Dto.Validation;
+using Jube.Service.Exceptions.Repository.EntityRiskRating;
 using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using log4net;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
+using Jube.Data.Query.GetEntityRiskRatingsDueQuery;
 
 namespace Jube.Service.Repository.EntityRiskRating
 {
@@ -29,11 +36,11 @@ namespace Jube.Service.Repository.EntityRiskRating
         public const int ReadPermission = 1;
         public const int WritePermission = 18;
         public const int ApprovePermission = 80;
-        public const int MaximumKeyName = 128;
-        public const int MaximumKeyValue = 256;
-        public const int MaximumReason = 500;
+        public const int MaximumKeyName = EntityRiskRatingDtoValidator.MaxKeyNameLength;
+        public const int MaximumKeyValue = EntityRiskRatingDtoValidator.MaxKeyValueLength;
+        public const int MaximumReason = EntityRiskRatingDtoValidator.MaxReasonLength;
         public const int MaximumImport = 500;
-        private static readonly int[] readPermissions = [ReadPermission];
+        private static readonly int[] readPermissions = [ReadPermission, WritePermission, ApprovePermission];
         private static readonly int[] writePermissions = [WritePermission];
         private static readonly int[] approvePermissions = [ApprovePermission];
 
@@ -44,10 +51,17 @@ namespace Jube.Service.Repository.EntityRiskRating
         private readonly ILog log;
         private readonly ILog auditLog;
         private readonly IServiceChangeBus serviceChangeBus;
+        private readonly IStringLocalizer strings;
+        private readonly EntityRiskRatingDtoValidator validator;
+        private readonly EntityRiskRatingDtoValidator importValidator;
 
         private EntityRiskRatingService(DbContext dbContext, string userName, int tenantRegistryId,
-            PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus)
+            PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
+            IStringLocalizer strings)
         {
+            this.strings = strings;
+            validator = new EntityRiskRatingDtoValidator(strings, true);
+            importValidator = new EntityRiskRatingDtoValidator(strings, false);
             this.dbContext = dbContext;
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
@@ -57,67 +71,160 @@ namespace Jube.Service.Repository.EntityRiskRating
             this.serviceChangeBus = serviceChangeBus;
         }
 
-        public static async Task<EntityRiskRatingService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IServiceChangeBus serviceChangeBus, CancellationToken token = default)
-        {
-            if (string.IsNullOrWhiteSpace(userName))
-            {
-                throw new CaseExceptions.NotAuthenticatedException("Not authenticated.");
-            }
+        public static IReadOnlyList<int> RequiredPermissions => readPermissions;
 
-            var tenant = await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, userName, token)
-                .ConfigureAwait(false);
-
-            if (tenant is null)
-            {
-                throw new CaseExceptions.NotAuthenticatedException("Not authenticated.");
-            }
-
-            var validation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
-                .ConfigureAwait(false);
-
-            return new EntityRiskRatingService(dbContext, userName, tenant.Value, validation, log,
-                LogManager.GetLogger("Jube.Audit"), serviceChangeBus);
-        }
-
-        private void Ensure(int[] required)
-        {
-            if (!permissionValidation.Validate(required))
-            {
-                throw new CaseExceptions.ForbiddenException("Permission denied.", required);
-            }
-        }
-
-        public async Task<EntityRiskRatingHistoryDto> GetAsync(string? keyName, string? keyValue,
+        public static Task<EntityRiskRatingService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token = default)
         {
-            Ensure(readPermissions);
+            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
+                LogManager.GetLogger("Jube.Audit"), token);
+        }
 
-            if (string.IsNullOrWhiteSpace(keyName) || string.IsNullOrEmpty(keyValue))
+        internal static async Task<EntityRiskRatingService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
+            CancellationToken token = default)
+        {
+            var strings = stringLocalizerFactory.Create(typeof(EntityRiskRatingResources));
+
+            if (string.IsNullOrWhiteSpace(userName))
             {
-                throw new ArgumentException("The key name and value are required.");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("EntityRiskRating.Create: no authenticated user; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[EntityRiskRatingResources.NotAuthenticated]);
             }
 
-            var history = await new EntityRiskRatingRepository(dbContext)
-                .HistoryAsync(tenantRegistryId, keyName, keyValue, 50, token).ConfigureAwait(false);
+            var resolvedTenantRegistryId = await UserInTenantRepository
+                .GetTenantRegistryIdAsync(dbContext, userName, token).ConfigureAwait(false);
 
-            return new EntityRiskRatingHistoryDto
+            if (resolvedTenantRegistryId is null)
             {
-                Current = history.Count == 0 ? null : ToDto(history[0]),
-                History = history.Select(ToDto).ToList()
-            };
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"EntityRiskRating.Create: user '{userName}' resolves to no tenant; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[EntityRiskRatingResources.NotAuthenticated]);
+            }
+
+            var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
+                .ConfigureAwait(false);
+
+            return new EntityRiskRatingService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log,
+                auditLog, serviceChangeBus, strings);
         }
 
+        [Description("Returns the current risk rating of an entity key (for example an Account value) and its " +
+                     "version history. The current rating is empty when the key has never been rated.")]
+        [ServiceOperation("EntityRiskRatingGet", OperationKind.Read, Idempotent = true)]
+        public async Task<EntityRiskRatingHistoryDto> GetAsync(
+            [Description("The key field name, for example Account.")]
+            string? keyName,
+            [Description("The key value exactly as stored against transactions and cases.")]
+            string? keyValue,
+            CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("EntityRiskRating", "Get", userName, tenantRegistryId, auditLog,
+                log, serviceChangeBus);
+
+            try
+            {
+                EnsurePermitted("EntityRiskRating.Get", readPermissions);
+
+                if (string.IsNullOrWhiteSpace(keyName))
+                {
+                    throw Invalid("EntityRiskRating.Get", nameof(EntityRiskRatingDto.KeyName),
+                        EntityRiskRatingResources.KeyNameRequired, "KeyNameNotEmpty");
+                }
+
+                if (string.IsNullOrEmpty(keyValue))
+                {
+                    throw Invalid("EntityRiskRating.Get", nameof(EntityRiskRatingDto.KeyValue),
+                        EntityRiskRatingResources.KeyValueRequired, "KeyValueNotEmpty");
+                }
+
+                var history = await new EntityRiskRatingRepository(dbContext, tenantRegistryId)
+                    .GetByKeyNameKeyValueOrderByVersionDescAsync(keyName, keyValue, 50, token).ConfigureAwait(false);
+
+                op.Rows(history.Count);
+
+                return new EntityRiskRatingHistoryDto
+                {
+                    Current = history.Count == 0 ? null : EntityRiskRatingMapper.ToDto(history[0]),
+                    History = history.Select(EntityRiskRatingMapper.ToDto).ToList()
+                };
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"EntityRiskRating.Get: unexpected failure user={userName}", ex);
+                throw;
+            }
+        }
+
+        [Description("Lists the current ratings whose review date has passed or is due, so that they can be " +
+                     "reviewed.")]
+        [ServiceOperation("EntityRiskRatingListDue", OperationKind.Read, Idempotent = true)]
         public async Task<List<EntityRiskRatingDto>> ListDueAsync(CancellationToken token = default)
         {
-            Ensure(readPermissions);
+            using var op = OperationScope.Start("EntityRiskRating", "ListDue", userName, tenantRegistryId, auditLog,
+                log, serviceChangeBus);
 
-            return (await new EntityRiskRatingRepository(dbContext)
-                .ListDueAsync(tenantRegistryId, DateTime.UtcNow, 200, token).ConfigureAwait(false))
-                .Select(ToDto).ToList();
+            try
+            {
+                EnsurePermitted("EntityRiskRating.ListDue", readPermissions);
+
+                var dtos = (await new GetEntityRiskRatingsDueQuery(dbContext, tenantRegistryId)
+                        .ExecuteAsync(DateTime.UtcNow, 200, token).ConfigureAwait(false))
+                    .Select(EntityRiskRatingMapper.ToDto).ToList();
+
+                op.Rows(dtos.Count);
+
+                return dtos;
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"EntityRiskRating.ListDue: unexpected failure user={userName}", ex);
+                throw;
+            }
         }
 
-        public async Task<EntityRiskRatingRequestDto> SetAsync(EntityRiskRatingDto? model,
+        [Description("Proposes a new risk rating (low, medium or high) for an entity key, with a mandatory " +
+                     "reason. The proposal waits for a second person to approve it before it takes effect, and " +
+                     "is refused when one is already pending for the key.")]
+        [ServiceOperation("EntityRiskRatingSet", OperationKind.Write)]
+        public async Task<EntityRiskRatingRequestDto> SetAsync(
+            [Description("The rating: key name, key value, the tier (1 Low, 2 Medium, 3 High), an optional score, the reason (at most 500 characters) and an optional review-by date in UTC.")]
+            EntityRiskRatingDto? model,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("EntityRiskRating", "Propose", userName, tenantRegistryId, auditLog,
@@ -126,25 +233,31 @@ namespace Jube.Service.Repository.EntityRiskRating
             try
             {
                 ArgumentNullException.ThrowIfNull(model);
-                Ensure(writePermissions);
+                EnsurePermitted("EntityRiskRating.Propose", writePermissions);
 
-                var problem = Validate(model, requireReason: true);
+                var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
-                if (problem is not null)
+                if (!results.IsValid)
                 {
-                    throw new ArgumentException(problem);
+                    if (log.IsWarnEnabled)
+                    {
+                        log.Warn($"EntityRiskRating.Propose: validation failed user={userName} " +
+                                 $"props=[{string.Join(",", results.Errors.Select(e => e.PropertyName).Distinct())}]");
+                    }
+
+                    throw new DtoValidationException(results);
                 }
 
-                var requests = new EntityRiskRatingRequestRepository(dbContext);
+                var requests = new EntityRiskRatingRequestRepository(dbContext, tenantRegistryId);
 
-                if (await requests.CountPendingForKeyAsync(tenantRegistryId, model.KeyName, model.KeyValue, token)
+                if (await requests.CountByKeyNameKeyValuePendingOnlyAsync(model.KeyName, model.KeyValue, token)
                         .ConfigureAwait(false) > 0)
                 {
-                    throw new CaseExceptions.ConflictException("A change to this rating is already waiting for approval.");
+                    throw new ConflictException(strings[EntityRiskRatingResources.RequestAlreadyPending]);
                 }
 
-                var current = await new EntityRiskRatingRepository(dbContext)
-                    .CurrentAsync(tenantRegistryId, model.KeyName, model.KeyValue, token).ConfigureAwait(false);
+                var current = await new EntityRiskRatingRepository(dbContext, tenantRegistryId)
+                    .GetLastByKeyNameKeyValueAsync(model.KeyName, model.KeyValue, token).ConfigureAwait(false);
 
                 var created = await requests.InsertAsync(new Data.Poco.EntityRiskRatingRequest
                 {
@@ -162,22 +275,77 @@ namespace Jube.Service.Repository.EntityRiskRating
 
                 op.Created();
 
-                return ToDto(created);
+                return EntityRiskRatingMapper.ToDto(created);
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
             }
             catch (Exception ex)
             {
                 op.Error(ex);
-
+                log.Error($"EntityRiskRating.Propose: unexpected failure user={userName}", ex);
                 throw;
             }
         }
 
+        [Description("Lists the proposed ratings waiting for approval. Approving or rejecting is a human act " +
+                     "and no tool does it.")]
+        [ServiceOperation("EntityRiskRatingListPending", OperationKind.Read, Idempotent = true)]
         public async Task<List<EntityRiskRatingRequestDto>> ListPendingAsync(CancellationToken token = default)
         {
-            Ensure([ReadPermission]);
+            using var op = OperationScope.Start("EntityRiskRating", "ListPending", userName, tenantRegistryId,
+                auditLog, log, serviceChangeBus);
 
-            return (await new EntityRiskRatingRequestRepository(dbContext)
-                .ListPendingAsync(tenantRegistryId, 200, token).ConfigureAwait(false)).Select(ToDto).ToList();
+            try
+            {
+                EnsurePermitted("EntityRiskRating.ListPending", readPermissions);
+
+                var dtos = (await new EntityRiskRatingRequestRepository(dbContext, tenantRegistryId)
+                        .GetPendingOrderByIdAsync(200, token).ConfigureAwait(false))
+                    .Select(EntityRiskRatingMapper.ToDto).ToList();
+
+                op.Rows(dtos.Count);
+
+                return dtos;
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"EntityRiskRating.ListPending: unexpected failure user={userName}", ex);
+                throw;
+            }
         }
 
         public Task<EntityRiskRatingRequestDto> ApproveAsync(EntityRiskRatingDecisionDto? model,
@@ -198,7 +366,12 @@ namespace Jube.Service.Repository.EntityRiskRating
                 true, token);
         }
 
-        public Task<EntityRiskRatingRequestDto> RetractAsync(Guid guid, CancellationToken token = default)
+        [Description("Withdraws the caller's own pending rating proposal before it is decided.")]
+        [ServiceOperation("EntityRiskRatingRetract", OperationKind.Write)]
+        public Task<EntityRiskRatingRequestDto> RetractAsync(
+            [Description("Guid of the pending proposal, from EntityRiskRatingListPending.")]
+            Guid guid,
+            CancellationToken token = default)
         {
             return DecideAsync("Retract", guid, writePermissions, EntityRiskRequestState.Retracted, null, false,
                 token);
@@ -212,36 +385,38 @@ namespace Jube.Service.Repository.EntityRiskRating
 
             try
             {
-                Ensure(required);
+                EnsurePermitted($"EntityRiskRating.{operation}", required);
 
                 var note = string.IsNullOrWhiteSpace(noteText) ? null : noteText.Trim();
 
                 if (noteRequired && note is null)
                 {
-                    throw new ArgumentException("A reason is required to reject a change.");
+                    throw Invalid($"EntityRiskRating.{operation}", nameof(EntityRiskRatingDecisionDto.Note),
+                        EntityRiskRatingResources.NoteRequired, "NoteNotEmpty");
                 }
 
                 if (note is { Length: > MaximumReason })
                 {
-                    throw new ArgumentException($"The note must be at most {MaximumReason} characters.");
+                    throw Invalid($"EntityRiskRating.{operation}", nameof(EntityRiskRatingDecisionDto.Note),
+                        EntityRiskRatingResources.NoteMaxLength, "NoteMaximumLength", MaximumReason);
                 }
 
-                var requests = new EntityRiskRatingRequestRepository(dbContext);
-                var request = await requests.GetAsync(tenantRegistryId, guid, token).ConfigureAwait(false)
-                              ?? throw new CaseExceptions.NotFoundException("The request was not found.");
+                var requests = new EntityRiskRatingRequestRepository(dbContext, tenantRegistryId);
+                var request = await requests.GetByGuidAsync(guid, token).ConfigureAwait(false)
+                              ?? throw new NotFoundException(strings[EntityRiskRatingResources.RequestNotFound]);
 
                 if (request.StateId != (short)EntityRiskRequestState.Pending)
                 {
-                    throw new CaseExceptions.ConflictException("Only a pending request can be decided.");
+                    throw new ConflictException(strings[EntityRiskRatingResources.RequestNotPending]);
                 }
 
                 var own = string.Equals(request.RequestedUser, userName, StringComparison.OrdinalIgnoreCase);
 
                 if (to == EntityRiskRequestState.Retracted ? !own : own)
                 {
-                    throw new CaseExceptions.ConflictException(to == EntityRiskRequestState.Retracted
-                        ? "Only the person who proposed a change can retract it."
-                        : "A change cannot be decided by the person who proposed it.");
+                    throw new ConflictException(strings[to == EntityRiskRequestState.Retracted
+                        ? EntityRiskRatingResources.RetractByAnotherUser
+                        : EntityRiskRatingResources.DecideOwnRequest]);
                 }
 
                 int? resulting = null;
@@ -252,7 +427,7 @@ namespace Jube.Service.Repository.EntityRiskRating
                 {
                     await transaction.RollbackAsync(token).ConfigureAwait(false);
 
-                    throw new CaseExceptions.ConflictException("The request is no longer pending.");
+                    throw new ConflictException(strings[EntityRiskRatingResources.RequestNotPending]);
                 }
 
                 if (to == EntityRiskRequestState.Approved)
@@ -268,8 +443,8 @@ namespace Jube.Service.Repository.EntityRiskRating
                     {
                         await transaction.RollbackAsync(token).ConfigureAwait(false);
 
-                        throw new CaseExceptions.ConflictException(
-                            "The rating has changed since this was proposed; propose it again.");
+                        throw new ConflictException(
+                            strings[EntityRiskRatingResources.RatingChangedSinceProposed]);
                     }
 
                     resulting = written.Version;
@@ -281,17 +456,50 @@ namespace Jube.Service.Repository.EntityRiskRating
 
                 op.Updated();
 
-                return ToDto((await requests.GetAsync(tenantRegistryId, guid, token).ConfigureAwait(false))!);
+                return EntityRiskRatingMapper.ToDto(
+                    (await requests.GetByGuidAsync(guid, token).ConfigureAwait(false))!);
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
             }
             catch (Exception ex)
             {
                 op.Error(ex);
-
+                log.Error($"EntityRiskRating.{operation}: unexpected failure user={userName}", ex);
                 throw;
             }
         }
 
-        public async Task<EntityRiskRatingImportResultDto> ImportAsync(EntityRiskRatingImportDto? model,
+        [Description("Imports up to 500 institution-supplied ratings at once, recorded as Imported and taking " +
+                     "effect at once rather than waiting for approval; it needs both the write and the " +
+                     "approval permission. Each rating is checked on its own and the result lists which were " +
+                     "rejected and why.")]
+        [ServiceOperation("EntityRiskRatingImport", OperationKind.Write)]
+        public async Task<EntityRiskRatingImportResultDto> ImportAsync(
+            [Description("The batch: a list of ratings, each with key name, key value, tier and optional score and review date.")]
+            EntityRiskRatingImportDto? model,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("EntityRiskRating", "Import", userName, tenantRegistryId, auditLog,
@@ -300,33 +508,37 @@ namespace Jube.Service.Repository.EntityRiskRating
             try
             {
                 ArgumentNullException.ThrowIfNull(model);
-                Ensure(writePermissions);
-                Ensure(approvePermissions);
+                ArgumentNullException.ThrowIfNull(model.Ratings);
+                EnsurePermitted("EntityRiskRating.Import", writePermissions);
+                EnsurePermitted("EntityRiskRating.Import", approvePermissions);
 
                 if (model.Ratings.Count > MaximumImport)
                 {
-                    throw new ArgumentException($"At most {MaximumImport} ratings can be imported at once.");
+                    throw Invalid("EntityRiskRating.Import", nameof(EntityRiskRatingImportDto.Ratings),
+                        EntityRiskRatingResources.RatingsMaxCount, "RatingsMaximumCount", MaximumImport);
                 }
 
                 var result = new EntityRiskRatingImportResultDto();
-                var repository = new EntityRiskRatingRepository(dbContext);
+                var repository = new EntityRiskRatingRepository(dbContext, tenantRegistryId);
 
                 for (var i = 0; i < model.Ratings.Count; i++)
                 {
                     var rating = model.Ratings[i];
-                    var problem = Validate(rating, requireReason: false);
+                    var failures = await importValidator.ValidateAsync(rating, token).ConfigureAwait(false);
 
-                    if (problem is not null)
+                    if (!failures.IsValid)
                     {
                         result.Errors.Add(new ValidationErrorDto
                         {
-                            PropertyName = $"Ratings[{i}]", ErrorCode = "RatingInvalid", Message = problem
+                            PropertyName = $"Ratings[{i}]",
+                            ErrorCode = "RatingInvalid",
+                            Message = failures.Errors[0].ErrorMessage
                         });
 
                         continue;
                     }
 
-                    var current = await repository.CurrentAsync(tenantRegistryId, rating.KeyName, rating.KeyValue,
+                    var current = await repository.GetLastByKeyNameKeyValueAsync(rating.KeyName, rating.KeyValue,
                         token).ConfigureAwait(false);
 
                     if (current is not null && current.TierId == rating.TierId && Nullable.Equals(current.Score, rating.Score)
@@ -342,7 +554,7 @@ namespace Jube.Service.Repository.EntityRiskRating
                         result.Errors.Add(new ValidationErrorDto
                         {
                             PropertyName = $"Ratings[{i}]", ErrorCode = "RatingConflict",
-                            Message = "The rating was changed by someone else; send it again."
+                            Message = strings[EntityRiskRatingResources.RatingChangedByAnotherUser]
                         });
 
                         continue;
@@ -355,25 +567,50 @@ namespace Jube.Service.Repository.EntityRiskRating
 
                 return result;
             }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
             catch (Exception ex)
             {
                 op.Error(ex);
-
+                log.Error($"EntityRiskRating.Import: unexpected failure user={userName}", ex);
                 throw;
             }
         }
 
-        private async Task<Data.Poco.EntityRiskRating?> WriteAsync(EntityRiskRatingDto model, EntityRiskSource source,
+        private Task<Data.Poco.EntityRiskRating?> WriteAsync(EntityRiskRatingDto model, EntityRiskSource source,
             CancellationToken token)
         {
-            return await WriteAsync(model, source, userName, null, token).ConfigureAwait(false);
+            return WriteAsync(model, source, userName, null, token);
         }
 
         private async Task<Data.Poco.EntityRiskRating?> WriteAsync(EntityRiskRatingDto model, EntityRiskSource source,
             string madeBy, int? expectedVersion, CancellationToken token)
         {
-            var repository = new EntityRiskRatingRepository(dbContext);
-            var current = await repository.CurrentAsync(tenantRegistryId, model.KeyName, model.KeyValue, token)
+            var repository = new EntityRiskRatingRepository(dbContext, tenantRegistryId);
+            var current = await repository.GetLastByKeyNameKeyValueAsync(model.KeyName, model.KeyValue, token)
                 .ConfigureAwait(false);
 
             if (expectedVersion is not null && (current?.Version ?? 0) != expectedVersion)
@@ -394,79 +631,39 @@ namespace Jube.Service.Repository.EntityRiskRating
                 CreatedUser = madeBy
             };
 
-            return await repository.AppendAsync(row, current?.Version ?? 0, token).ConfigureAwait(false) ? row : null;
+            return await repository.InsertAsync(row, current?.Version ?? 0, token).ConfigureAwait(false) ? row : null;
         }
 
-        private static string? Validate(EntityRiskRatingDto model, bool requireReason)
+        private void EnsurePermitted(string op, int[] required)
         {
-            if (string.IsNullOrWhiteSpace(model.KeyName) || model.KeyName.Length > MaximumKeyName)
+            if (permissionValidation.Validate(required))
             {
-                return $"The key name is required and at most {MaximumKeyName} characters.";
+                return;
             }
 
-            if (string.IsNullOrEmpty(model.KeyValue) || model.KeyValue.Length > MaximumKeyValue)
+            if (log.IsWarnEnabled)
             {
-                return $"The key value is required and at most {MaximumKeyValue} characters.";
+                log.Warn($"{op}: permission denied user={userName} specs=[{string.Join(",", required)}]");
             }
 
-            if (!Enum.IsDefined((EntityRiskTier)model.TierId))
-            {
-                return "The tier must be 1 (Low), 2 (Medium) or 3 (High).";
-            }
-
-            if (model.Score is { } score && !double.IsFinite(score))
-            {
-                return "The score must be a finite number.";
-            }
-
-            if (model.Reason is { Length: > MaximumReason })
-            {
-                return $"The reason must be at most {MaximumReason} characters.";
-            }
-
-            if (requireReason && string.IsNullOrWhiteSpace(model.Reason))
-            {
-                return "A reason is required when a rating is set by hand.";
-            }
-
-            return null;
+            throw new ForbiddenException(strings[EntityRiskRatingResources.PermissionDenied], required);
         }
 
-        private static EntityRiskRatingRequestDto ToDto(Data.Poco.EntityRiskRatingRequest row)
+        private DtoValidationException Invalid(string op, string propertyName, string resourceKey, string errorCode,
+            params object[] arguments)
         {
-            return new EntityRiskRatingRequestDto
+            if (log.IsWarnEnabled)
             {
-                Guid = row.Guid, KeyName = row.KeyName, KeyValue = row.KeyValue, TierId = row.TierId,
-                Score = row.Score,
-                ReviewByDate = row.ReviewByDate is null
-                    ? null
-                    : DateTime.SpecifyKind(row.ReviewByDate.Value, DateTimeKind.Utc),
-                Reason = row.Reason, BasedOnVersion = row.BasedOnVersion, StateId = row.StateId,
-                ResultingVersion = row.ResultingVersion, RequestedUser = row.RequestedUser,
-                RequestedDate = DateTime.SpecifyKind(row.RequestedDate, DateTimeKind.Utc),
-                DecidedUser = row.DecidedUser,
-                DecidedDate = row.DecidedDate is null ? null : DateTime.SpecifyKind(row.DecidedDate.Value, DateTimeKind.Utc),
-                DecisionNote = row.DecisionNote
-            };
-        }
+                log.Warn($"{op}: validation failed user={userName} props=[{propertyName}] code={errorCode}");
+            }
 
-        private static EntityRiskRatingDto ToDto(Data.Poco.EntityRiskRating row)
-        {
-            return new EntityRiskRatingDto
-            {
-                KeyName = row.KeyName,
-                KeyValue = row.KeyValue,
-                Version = row.Version,
-                TierId = row.TierId,
-                Score = row.Score,
-                SourceId = row.SourceId,
-                Reason = row.Reason,
-                ReviewByDate = row.ReviewByDate is null
-                    ? null
-                    : DateTime.SpecifyKind(row.ReviewByDate.Value, DateTimeKind.Utc),
-                CreatedUser = row.CreatedUser,
-                CreatedDate = DateTime.SpecifyKind(row.CreatedDate, DateTimeKind.Utc)
-            };
+            return new DtoValidationException(new ValidationResult(
+            [
+                new ValidationFailure(propertyName, string.Format(strings[resourceKey], arguments))
+                {
+                    ErrorCode = errorCode
+                }
+            ]));
         }
     }
 }

@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {segmentOf} from '../../../watcher/geo'
-import type {Activation} from '../../../watcher/types'
-import {paintFor} from '../paint'
-import {laneLetters} from '../lanes'
-import type {Lane} from '../state'
-import type {Translate} from '../columns'
-import type {JournalRow} from '../types'
+import { segmentOf } from '../../../watcher/geo'
+import type { Activation } from '../../../watcher/types'
+import { paintFor } from '../paint'
+import { laneLetters } from '../lanes'
+import type { Lane } from '../state'
+import type { Translate } from '../columns'
+import type { JournalRow } from '../types'
 
 export interface MapLocation {
   latitude: string
@@ -43,7 +43,7 @@ function laneOf(row: JournalRow, lanes: readonly Lane[]): { letter: string; lane
   const letter = [...letters].find((item) => laneLetters.includes(item as 'A')) ?? 'A'
   const lane = lanes[letter.charCodeAt(0) - 65] ?? lanes[0]!
 
-  return {letter, lane}
+  return { letter, lane }
 }
 
 export function toRawPoints(
@@ -56,7 +56,7 @@ export function toRawPoints(
   const last = new Map<string, { latitude: number; longitude: number; at: string }>()
 
   return ordered.map((row) => {
-    const {letter, lane} = laneOf(row, lanes)
+    const { letter, lane } = laneOf(row, lanes)
     const dim = row.Matched === false
     const latitude = coordinate(row[location.latitude])
     const longitude = coordinate(row[location.longitude])
@@ -70,7 +70,7 @@ export function toRawPoints(
       .join('. ')
 
     if (!dim && latitude !== null && longitude !== null && !(latitude === 0 && longitude === 0)) {
-      last.set(entity, {latitude, longitude, at})
+      last.set(entity, { latitude, longitude, at })
     }
 
     return {
@@ -110,7 +110,7 @@ function usable(
     return null
   }
 
-  return {latitude, longitude, at}
+  return { latitude, longitude, at }
 }
 
 export function onImpossibleLegs(
@@ -132,7 +132,7 @@ export function onImpossibleLegs(
 
     if (previous) {
       const leg = segmentOf(
-        {latitude: previous.latitude, longitude: previous.longitude, createdAt: previous.at},
+        { latitude: previous.latitude, longitude: previous.longitude, createdAt: previous.at },
         {
           latitude: found.latitude,
           longitude: found.longitude,
@@ -148,7 +148,7 @@ export function onImpossibleLegs(
       }
     }
 
-    last.set(entity, {id, ...found})
+    last.set(entity, { id, ...found })
   }
 
   return points.filter((point) => point.dim === true || keep.has(String(point.id)))

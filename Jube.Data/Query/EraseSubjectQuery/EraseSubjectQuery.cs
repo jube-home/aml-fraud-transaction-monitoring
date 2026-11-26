@@ -43,22 +43,6 @@ namespace Jube.Data.Query.EraseSubjectQuery
                    (SELECT count(*) FROM payloads) AS "CasePayloadsNulled"
             """;
 
-        private const string LockSql = $"""
-            WITH subject AS ({ErasureSubjectSql.SubjectEntries})
-            SELECT c."Id" FROM "Case" c
-            WHERE c."EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject)
-               OR (c."CaseKey" = @key AND c."CaseKeyValue" = @value
-                   AND c."CaseWorkflowGuid" IN (SELECT "Guid" FROM "CaseWorkflow" WHERE "TenantRegistryId" = @tenant))
-            FOR SHARE OF c
-            """;
-
-        public async Task LockCasesAsync(int tenantRegistryId, string keyName, string keyValue,
-            CancellationToken token = default)
-        {
-            await dbContext.QueryToListAsync<long>(LockSql, token,
-                ErasureSubjectSql.Parameters(tenantRegistryId, keyName, keyValue)).ConfigureAwait(false);
-        }
-
         public async Task<EraseSubjectQueryDto> ExecuteAsync(int tenantRegistryId, string keyName, string keyValue,
             CancellationToken token = default)
         {

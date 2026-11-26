@@ -39,7 +39,7 @@ The Response Elevation is a group of fields on the Activation Rule, rather than 
 | Response elevation fore color | The fore colour, as a hex value, sent to the Activation Watcher and the response payload.                                                                                                                                                        | `#FFFFFF`                            |
 | Response elevation back color | The back colour, as a hex value, sent to the Activation Watcher and the response payload.                                                                                                                                                        | `#A1B2C3`                            |
 
-{% comment %}TODO(verify): the labels above are derived from the property names in the server; confirm them against the form on a running system, in particular whether the switch is presented as the heading of the group rather than as Enable response elevation.{% endcomment %}
+The server makes the labels from the names of the properties. The switch at the head of the group is an ordinary field labelled Enable response elevation, the group having no switch of its own as a heading.
 
 ## Ranges
 
@@ -87,18 +87,18 @@ The ResponseElevation element of the response, abbreviated here, is returned as 
   "EntityAnalysisModelInstanceEntryGuid": "...",
   "ResponseElevation": {
     "Value": 9.0,
-    "Name": "Decline",
+    "Name": "Level 5",
     "Redirect": "https://example.com/verify",
     "ForeColor": "#FFFFFF",
     "BackColor": "#A1B2C3",
-    "Content": "This transaction needs verification."
+    "Content": "This transaction needs verification.",
+    "CreatedDate": "2026-11-24T10:15:03.1234567Z"
   }
 }
 ```
 
-{% comment %}TODO(verify): replace the abbreviated response above with one captured from a running system, the Name being that of the Response Elevation Range into which level 9 falls in the default model{% endcomment %}
 
-It can be seen from the HTTP response payload that the Response Elevation has been returned as 9, alongside the URL and example messages configured.
+It can be seen from the HTTP response payload that the Response Elevation has been returned as 9, alongside the URL and example messages configured and the Name of the Response Elevation Range into which level 9 falls, which in the demonstration model is Level 5, the range of 5 to 10 that declines. The CreatedDate is the time at which the elevation was raised.
 
 ## Permissions and security
 

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export interface DecisionLogInput {
   name: string
@@ -53,16 +53,17 @@ export const decisionLogListKey = (caseId: number, processInstanceId: number | n
   [...decisionLogKey, 'list', caseId, processInstanceId] as const
 
 export const decisionLogApi = {
-  list: (caseId: number, processInstanceId: number | null = null) => {
-    const query = new URLSearchParams({caseId: String(caseId)})
-
-    if (processInstanceId !== null) query.set('processInstanceId', String(processInstanceId))
-
-    return useApi<DecisionLogRow[]>(`${base}?${query.toString()}`)
-  },
+  list: (caseId: number, processInstanceId: number | null = null) =>
+    useApi<DecisionLogRow[]>(`${base}/Search`, {
+      method: 'POST',
+      body: { caseId, processInstanceId: processInstanceId ?? undefined },
+    }),
 }
 
-export function filterDecisionLog(rows: DecisionLogRow[], filters: DecisionLogFilters): DecisionLogRow[] {
+export function filterDecisionLog(
+  rows: DecisionLogRow[],
+  filters: DecisionLogFilters,
+): DecisionLogRow[] {
   return rows.filter(
     (row) =>
       (filters.decisionKey === '' || row.decisionKey === filters.decisionKey) &&
@@ -70,6 +71,11 @@ export function filterDecisionLog(rows: DecisionLogRow[], filters: DecisionLogFi
   )
 }
 
-export function distinctValues(rows: DecisionLogRow[], pick: (row: DecisionLogRow) => string | null): string[] {
-  return [...new Set(rows.map(pick).filter((value): value is string => value !== null && value !== ''))].sort()
+export function distinctValues(
+  rows: DecisionLogRow[],
+  pick: (row: DecisionLogRow) => string | null,
+): string[] {
+  return [
+    ...new Set(rows.map(pick).filter((value): value is string => value !== null && value !== '')),
+  ].sort()
 }

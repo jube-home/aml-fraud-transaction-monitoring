@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useFormat} from '../composables/useFormat'
-import {otherKeys, widerKnown, widerNumber} from './state'
-import type {SuppressionCounts} from './types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useFormat } from '../composables/useFormat'
+import { otherKeys, widerKnown, widerNumber } from './state'
+import type { SuppressionCounts } from './types'
 
 const props = defineProps<{ heading: string; counts: SuppressionCounts; testid: string }>()
 
-const {t, locale} = useI18n()
-const {date} = useFormat()
+const { t, locale } = useI18n()
+const { date } = useFormat()
 
 const wider = computed(() => widerKnown(props.counts))
 const reach = computed(() => otherKeys(props.counts))
@@ -31,7 +31,7 @@ const reach = computed(() => otherKeys(props.counts))
   <div class="flex flex-col gap-0.5 text-sm" :data-testid="testid">
     <span class="font-medium">{{ heading }}</span>
     <span>
-      {{ t('suppression.context.inCase', {n: counts.countInCase}, counts.countInCase) }}
+      {{ t('suppression.context.inCase', { n: counts.countInCase }, counts.countInCase) }}
       <template v-if="counts.firstSeenDate && counts.lastSeenDate">
         {{
           t('suppression.context.range', {

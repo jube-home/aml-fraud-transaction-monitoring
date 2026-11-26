@@ -29,7 +29,7 @@ using Xunit;
 namespace Jube.Test.Code;
 
 [Trait("Category", "Unit")]
-public sealed class ClientBuildAssetMiddlewareTests : IDisposable
+public sealed class ClientBuildAssetMiddlewareTests : IDisposable, IAsyncLifetime
 {
     private readonly string oldRoot = Path.Combine(Path.GetTempPath(), "jube-mw-old-" + Guid.NewGuid().ToString("N"));
     private readonly string newRoot = Path.Combine(Path.GetTempPath(), "jube-mw-new-" + Guid.NewGuid().ToString("N"));
@@ -46,8 +46,16 @@ public sealed class ClientBuildAssetMiddlewareTests : IDisposable
         File.WriteAllText(Path.Combine(oldRoot, "images/jooby.png"), "old-image");
         File.WriteAllText(Path.Combine(newRoot, "build-id.txt"), "200");
         File.WriteAllText(Path.Combine(newRoot, "images/jooby.png"), "new-image");
+    }
 
-        StoreFor(oldRoot).PublishAsync().GetAwaiter().GetResult();
+    public Task InitializeAsync()
+    {
+        return StoreFor(oldRoot).PublishAsync();
+    }
+
+    public Task DisposeAsync()
+    {
+        return Task.CompletedTask;
     }
 
     public void Dispose()
@@ -62,7 +70,7 @@ public sealed class ClientBuildAssetMiddlewareTests : IDisposable
 
         cacheService.ResilientRespResilientRespDatabase = FakeRespDatabase.Create(shared);
 
-        return new ClientAssetStore(cacheService, new WebHost(root),
+        return new ClientAssetStore(cacheService, new FakeWebHostEnvironment(root),
             LogManager.GetLogger(typeof(ClientBuildAssetMiddlewareTests)));
     }
 
@@ -86,7 +94,7 @@ public sealed class ClientBuildAssetMiddlewareTests : IDisposable
             nextCalled = true;
 
             return Task.CompletedTask;
-        }, StoreFor(newRoot), new WebHost(newRoot));
+        }, StoreFor(newRoot), new FakeWebHostEnvironment(newRoot));
 
         await middleware.InvokeAsync(context);
 
@@ -96,7 +104,7 @@ public sealed class ClientBuildAssetMiddlewareTests : IDisposable
     }
 
     [Fact]
-    public async Task ATabOnAnOlderBuildGetsThatBuildsFileFromTheStore()
+    public async Task ATabOnAnOlderBuildGetsThatBuildsFileFromTheStoreAsync()
     {
         var result = await RunAsync("/images/jooby.png", "100");
 
@@ -107,19 +115,19 @@ public sealed class ClientBuildAssetMiddlewareTests : IDisposable
     }
 
     [Fact]
-    public async Task ATabOnThisReplicasOwnBuildIsLeftToTheNormalStaticFiles()
+    public async Task ATabOnThisReplicasOwnBuildIsLeftToTheNormalStaticFilesAsync()
     {
         (await RunAsync("/images/jooby.png", "200")).NextCalled.Should().BeTrue();
     }
 
     [Fact]
-    public async Task ARequestWithNoBuildCookieIsLeftToTheNormalStaticFiles()
+    public async Task ARequestWithNoBuildCookieIsLeftToTheNormalStaticFilesAsync()
     {
         (await RunAsync("/images/jooby.png", null)).NextCalled.Should().BeTrue();
     }
 
     [Fact]
-    public async Task AFileTheOlderBuildNeverHadFallsThroughToThisReplica()
+    public async Task AFileTheOlderBuildNeverHadFallsThroughToThisReplicaAsync()
     {
         (await RunAsync("/images/new-only.png", "100")).NextCalled.Should().BeTrue();
     }
@@ -127,24 +135,14 @@ public sealed class ClientBuildAssetMiddlewareTests : IDisposable
     [Theory]
     [InlineData("/api/Models")]
     [InlineData("/images/jooby.png", "POST")]
-    public async Task ApiCallsAndWritesAreNeverServedFromTheStore(string path, string method = "GET")
+    public async Task ApiCallsAndWritesAreNeverServedFromTheStoreAsync(string path, string method = "GET")
     {
         (await RunAsync(path, "100", method)).NextCalled.Should().BeTrue();
     }
 
     [Fact]
-    public async Task ABadCookieIsIgnored()
+    public async Task ABadCookieIsIgnoredAsync()
     {
         (await RunAsync("/images/jooby.png", "1x0")).NextCalled.Should().BeTrue();
-    }
-
-    private sealed class WebHost(string root) : IWebHostEnvironment
-    {
-        public string ApplicationName { get; set; } = "test";
-        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
-        public string ContentRootPath { get; set; } = root;
-        public string EnvironmentName { get; set; } = "Test";
-        public string WebRootPath { get; set; } = root;
-        public IFileProvider WebRootFileProvider { get; set; } = new PhysicalFileProvider(root);
     }
 }

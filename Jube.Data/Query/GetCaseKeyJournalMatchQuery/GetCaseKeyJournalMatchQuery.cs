@@ -41,7 +41,7 @@ namespace Jube.Data.Query.GetCaseKeyJournalMatchQuery
             tokens.Add(pageSize);
             sql += $"order by a.\"Id\" desc limit (@{tokens.Count})";
 
-            using var postgres = new Postgres(connectionString, log);
+            using var postgres = new Postgres(connectionString, log, consumer: "CaseKeyJournal");
 
             await postgres.PrepareAsync(sql, tokens, token).ConfigureAwait(false);
 
@@ -54,61 +54,5 @@ namespace Jube.Data.Query.GetCaseKeyJournalMatchQuery
             }).ToList();
         }
 
-        public static string CountStatement(int entityAnalysisModelId, string user, ArchiveKeyPredicate key,
-            DateTime from, DateTime to, double responseElevation, int activationRuleCount, int maximum,
-            List<object> tokens, Func<List<object>, string> filter = null)
-        {
-            tokens.AddRange([entityAnalysisModelId, user]);
-            var sql = "select count(*) as \"Count\" from (select 1 " +
-                      ArchiveKeyLookupSql.Scope(key, tokens) + GetCaseKeyJournalRowsQuery.FilterPredicate(filter, tokens) +
-                      GetCaseKeyJournalRowsQuery.WindowPredicate(tokens, from, to, responseElevation,
-                          activationRuleCount);
-
-            tokens.Add(maximum);
-
-            return sql + $"limit (@{tokens.Count})) counted";
-        }
-
-        public async Task<int> CountAsync(int entityAnalysisModelId, string user, ArchiveKeyPredicate key,
-            DateTime from, DateTime to, double responseElevation, int activationRuleCount, int maximum,
-            CancellationToken token = default, Func<List<object>, string> filter = null)
-        {
-            var tokens = new List<object>();
-            var sql = CountStatement(entityAnalysisModelId, user, key, from, to, responseElevation,
-                activationRuleCount, maximum, tokens, filter);
-
-            using var postgres = new Postgres(connectionString, log);
-
-            await postgres.PrepareAsync(sql, tokens, token).ConfigureAwait(false);
-
-            var records = await postgres.ExecuteByOrderedParametersAsync(sql, tokens, token).ConfigureAwait(false);
-
-            return records.Count == 0 ? 0 : Convert.ToInt32(records[0]["Count"], CultureInfo.InvariantCulture);
-        }
-
-        public async Task<List<GetCaseKeyJournalRowsQueryDto>> ExecuteRowsAsync(int entityAnalysisModelId,
-            string user, ArchiveKeyPredicate key, DateTime from, DateTime to, double responseElevation,
-            int activationRuleCount, long beforeId, int pageSize, CancellationToken token = default,
-            Func<List<object>, string> filter = null)
-        {
-            var tokens = new List<object> { entityAnalysisModelId, user };
-            var sql = ArchiveKeyLookupSql.Select + ArchiveKeyLookupSql.Scope(key, tokens) +
-                      GetCaseKeyJournalRowsQuery.FilterPredicate(filter, tokens) +
-                      GetCaseKeyJournalRowsQuery.WindowPredicate(tokens, from, to, responseElevation,
-                          activationRuleCount);
-
-            tokens.Add(beforeId);
-            sql += $"and a.\"Id\" < (@{tokens.Count}) ";
-            tokens.Add(pageSize);
-            sql += $"order by a.\"Id\" desc limit (@{tokens.Count})";
-
-            using var postgres = new Postgres(connectionString, log);
-
-            await postgres.PrepareAsync(sql, tokens, token).ConfigureAwait(false);
-
-            var records = await postgres.ExecuteByOrderedParametersAsync(sql, tokens, token).ConfigureAwait(false);
-
-            return records.Select(GetCaseKeyJournalRowsQuery.Map).ToList();
-        }
     }
 }

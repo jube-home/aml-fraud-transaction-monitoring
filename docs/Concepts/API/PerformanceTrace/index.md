@@ -33,6 +33,8 @@ invokeTaskPerformance
                                    endpoint responsible for it
 ```
 
+Where the Model has Inline Scripts with event methods, as described in [Inline Script Events](../../../Configuration/Models/InlineScriptEvents/index.html), `stages` also carries `inlineScriptEvents`, with the time and memory of each method that was called, keyed by event, phase, Inline Script and method, and totalled over the invocation. The time of a method is also part of the stage it was called from. The element is absent when no method was called.
+
 ## Enable Response Trace
 
 `taskWrapperStats` is always included in the direct `/api/invoke` response, since it is a small, bounded object. `stages` can be considerably larger for a Model with many configured rules, henceforth it is only added to the direct response when Enable Response Trace, in the Response Trace group, is switched on for that Model (see [Model Configuration](../../../Configuration/Models/Models/index.html)). The switch only ever echoes an already-captured breakdown into the direct response, and it never controls whether that breakdown is built in the first place. The Archive payload, which is what reaches case creation and webhook automation, always has the full breakdown regardless of the switch, since it is not constrained by the size of the direct response payload in the same manner.
@@ -128,7 +130,7 @@ All three of these endpoints, which is to say Stage, Response Time Pipeline and 
 
 The identifiers are indexed integer columns, not free text, so filtering by them never falls back to a sequential scan in the way that a substring match on `StageName` or `TaskName` would on these high-volume tables. It follows from `samplePercentage` being applied to each row independently that `samplePercentage=10` returns roughly a random one-tenth of matching rows rather than the newest tenth; it exists for the purposes of an agent drawing an unbiased random baseline sample of counter activity early on, to be compared against recent activity later.
 
-{% comment %}TODO(verify): confirm on a running system the filters offered above the grid of each counter in Administration, Platform, Performance; this page formerly stated a toolbar with the equivalent dropdowns and a date and time range, opened with the last hour, sorting on the server upon a column header being clicked, and samplePercentage not exposed{% endcomment %}
+In the user interface the grid of each of the three counters is headed by From and To (date and time boxes, opened on the last hour), the filters Stage for the Stage and Response Time Pipeline counters, and Direction and Task for the Task counter, then Apply, Clear, Refresh and the CSV and Excel exports. The rows are sorted on the server by clicking the header of a column, and `samplePercentage` is not offered.
 
 Each response is an envelope, not a bare array, of the form `{ rows, total, statistics }`. `rows` is the page of results actually returned (respecting `take`), `total` is the true count of every row matching the filter, regardless of `take`, and `statistics` is a block of summary statistics, being Min, Max, Mean, Median and StandardDeviation and a 10-bucket histogram, computed via the analytics library over the full filtered set (capped at 100000, independent of `take`), and keyed by the camelCase name of every continuous, measured numeric column, as follows:
 

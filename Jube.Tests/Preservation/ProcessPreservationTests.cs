@@ -68,9 +68,9 @@ namespace Jube.Test.Preservation
             return target;
         }
 
-        private async Task<byte[]> ExportAsync(PreservationTenant tenant)
+        private Task<byte[]> ExportAsync(PreservationTenant tenant)
         {
-            return await harness.ExportAsync(tenant, PreservationHarness.ExportOptionsFor());
+            return harness.ExportAsync(tenant, PreservationHarness.ExportOptionsFor());
         }
 
         private async Task<List<(ProcessDefinition Definition, List<ProcessDefinitionVersion> Versions)>>
@@ -399,12 +399,12 @@ namespace Jube.Test.Preservation
 
             await harness.ImportAsync(target, await ExportAsync(source.Tenant));
 
-            var engine = new Jube.Test.Process.ProcessDefinitionServiceTests.FakeEngine();
+            var engine = new Jube.Test.Process.ProcessDefinitionServiceFakeEngine();
 
             await using (var dbContext = fx.GetDbContext())
             {
                 await new Jube.Service.Process.ProcessCatalogueReconciler(dbContext, engine, new ProcessTenantMapper(),
-                    new ProcessDefinitionGuard(), TestLog.NoOp).ReconcileOnceAsync();
+                    new ProcessDefinitionGuard(tools: Jube.Service.Process.Tools.ProcessToolRegistry.Default), TestLog.NoOp).ReconcileOnceAsync();
             }
 
             engine.Deployments.Where(w => w.TenantRegistryId == target.Id).Select(s => s.DefinitionKey)
@@ -444,7 +444,7 @@ namespace Jube.Test.Preservation
                 .Should().Equal("Kept hook");
         }
 
-        public static IEnumerable<object[]> HostileTampering()
+        public static IEnumerable<object?[]> HostileTampering()
         {
             yield return
             [

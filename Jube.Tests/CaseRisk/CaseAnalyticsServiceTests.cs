@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.CaseRisk;
+using Jube.CaseRisk.Models;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
@@ -34,6 +35,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
 using JubeDynamicEnvironment = Jube.DynamicEnvironment.DynamicEnvironment;
+using Jube.Test.CaseRisk.Models;
 
 namespace Jube.Test.CaseRisk
 {
@@ -72,7 +74,7 @@ namespace Jube.Test.CaseRisk
             CaseAnalyticsService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus(),
                 dynamicEnvironment, TestLog.NoOp);
 
-        private async Task<CaseRiskSeeder.Seeded> WorkflowAsync(DbContext dbContext, params string[] users)
+        private async Task<CaseRiskSeeded> WorkflowAsync(DbContext dbContext, params string[] users)
         {
             var workflow = await seeder.SeedWorkflowAsync(dbContext);
             await seeder.GrantAsync(dbContext, workflow, users.Length == 0 ? [Me] : users);
@@ -80,7 +82,7 @@ namespace Jube.Test.CaseRisk
             return workflow;
         }
 
-        private static CaseAnalyticsRequestDto Request(CaseRiskSeeder.Seeded workflow) =>
+        private static CaseAnalyticsRequestDto Request(CaseRiskSeeded workflow) =>
             new() { CaseWorkflowGuid = workflow.WorkflowGuid };
 
         private async Task SetCreatedAsync(DbContext dbContext, int id, DateTime created)
@@ -90,7 +92,7 @@ namespace Jube.Test.CaseRisk
                 .DeleteAsync();
         }
 
-        private async Task<int> CaseAsync(DbContext dbContext, CaseRiskSeeder.Seeded workflow,
+        private async Task<int> CaseAsync(DbContext dbContext, CaseRiskSeeded workflow,
             CaseStatusTransitionRepository transitions, DateTime t0, string key, Guid? rule, int closedAfter,
             Guid status, string? closedUser = null)
         {
@@ -285,10 +287,8 @@ namespace Jube.Test.CaseRisk
             var mine = await (await BuildAsync(dbContext, Me)).GetAsync(Request(workflow));
             mine.CasesAnalysed.Should().Be(1);
 
-            await Assert.ThrowsAsync<NotFoundException>(() =>
-                BuildAsync(dbContext, fx.Seed.UserWithPermissionNoApproval).Result.GetAsync(Request(workflow)));
-            await Assert.ThrowsAsync<NotFoundException>(() =>
-                BuildAsync(dbContext, fx.Seed.UserTenantB).Result.GetAsync(Request(workflow)));
+            await Assert.ThrowsAsync<NotFoundException>(async () => await (await BuildAsync(dbContext, fx.Seed.UserWithPermissionNoApproval)).GetAsync(Request(workflow)));
+            await Assert.ThrowsAsync<NotFoundException>(async () => await (await BuildAsync(dbContext, fx.Seed.UserTenantB)).GetAsync(Request(workflow)));
         }
 
         [Fact]
@@ -300,8 +300,7 @@ namespace Jube.Test.CaseRisk
             await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, null));
             await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, fx.Seed.UserNoTenant));
 
-            var ex = await Assert.ThrowsAsync<ForbiddenException>(() =>
-                BuildAsync(dbContext, fx.Seed.UserWithoutPermission).Result.GetAsync(Request(workflow)));
+            var ex = await Assert.ThrowsAsync<ForbiddenException>(async () => await (await BuildAsync(dbContext, fx.Seed.UserWithoutPermission)).GetAsync(Request(workflow)));
             ex.RequiredSpecifications.Should().Equal(1);
         }
     }

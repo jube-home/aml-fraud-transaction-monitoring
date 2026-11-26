@@ -246,9 +246,9 @@ namespace Jube.Test.Service.Query.Graph
             return id;
         }
 
-        public async Task<long> ArchiveIdAsync(DbContext dbContext, Guid entry)
+        public Task<long> ArchiveIdAsync(DbContext dbContext, Guid entry)
         {
-            return await dbContext.Archive.Where(a => a.EntityAnalysisModelInstanceEntryGuid == entry).Select(a => a.Id)
+            return dbContext.Archive.Where(a => a.EntityAnalysisModelInstanceEntryGuid == entry).Select(a => a.Id)
                 .FirstAsync();
         }
 

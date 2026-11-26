@@ -14,9 +14,11 @@
 using System.Text;
 using Jube.AskJooby.Control;
 using Jube.Data.Context;
-using Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery;
-using Jube.Service.AskJoobyRunMonitor;
-using Jube.Service.AskJoobyRunMonitor.Models;
+using Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery;
+using Jube.Data.Repository.Models;
+using Jube.Dto.Options;
+using Jube.Service.Query.AskJoobyRunMonitor;
+using Jube.Service.Query.AskJoobyRunMonitor.Models;
 
 namespace Jube.Service.AskJoobyTurnControl
 {
@@ -33,7 +35,7 @@ namespace Jube.Service.AskJoobyTurnControl
 
             try
             {
-                var facts = await new AskJoobyRunMonitorTurnFactsQuery(dbContext)
+                var facts = await new GetAskJoobyRunMonitorTurnFactsQuery(dbContext)
                     .ExecuteAsync([rootRunId], false, token).ConfigureAwait(false);
 
                 var root = facts.Runs.FirstOrDefault(f => f.Id == rootRunId);
@@ -74,7 +76,7 @@ namespace Jube.Service.AskJoobyTurnControl
 
                 foreach (var step in steps.Take(MaximumLines))
                 {
-                    text.AppendLine($"{step.Number}. {step.Step} ({step.Status})");
+                    text.AppendLine($"{step.Number}. {step.Step} ({(AskJoobyRunMonitorPathStepStatus)step.StatusId})");
                 }
             }
 
@@ -97,7 +99,7 @@ namespace Jube.Service.AskJoobyTurnControl
 
                 foreach (var tool in tools)
                 {
-                    var failed = tool.Count(c => AskJoobyRunPathBuilder.ToolStatus(c.StatusId) == "Failed");
+                    var failed = tool.Count(c => AskJoobyRunPathBuilder.ToolStatusId(c.StatusId) == (int)AskJoobyToolCallStatus.Failed);
 
                     text.AppendLine(failed == 0
                         ? $"- {tool.Key}, {tool.Count()} time(s)"

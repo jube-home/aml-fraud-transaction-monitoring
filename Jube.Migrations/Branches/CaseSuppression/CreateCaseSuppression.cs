@@ -157,16 +157,15 @@ namespace Jube.Migrations.Branches.CaseSuppression
                 Name = "Approve Case Suppressions"
             });
 
-            Insert.IntoTable("RoleRegistryPermission").Row(new
-            {
-                RoleRegistryId = 1,
-                PermissionSpecificationId = 70,
-                Active = 1,
-                CreatedDate = DateTime.UtcNow,
-                CreatedUser = "Administrator",
-                Version = 1,
-                Guid = Guid.NewGuid()
-            });
+            Execute.Sql("""
+                        INSERT INTO public."RoleRegistryPermission" ("RoleRegistryId", "PermissionSpecificationId", "Active", "CreatedDate", "CreatedUser", "Version", "Guid")
+                        SELECT r."Id", 70, 1, now() at time zone 'utc', 'Administrator', 1,
+                               md5('jube-seed:RoleRegistryPermission:' || coalesce((SELECT t."Name" FROM public."TenantRegistry" t WHERE t."Id" = r."TenantRegistryId"), '') || '/' || r."Name" || '/' || 70)::uuid
+                        FROM public."RoleRegistry" r
+                        WHERE r."Name" = 'Administrator' AND (r."Deleted" = 0 OR r."Deleted" IS NULL)
+                          AND NOT EXISTS (SELECT 1 FROM public."RoleRegistryPermission" x WHERE x."RoleRegistryId" = r."Id"
+                              AND x."PermissionSpecificationId" = 70 AND (x."Deleted" = 0 OR x."Deleted" IS NULL));
+                        """);
 
             Execute.Sql("""
                         COMMENT ON TABLE public."CaseSuppression" IS 'A request, made from a case, to suppress or force an override key and value on models and activation rules. Nothing reaches the engine until enough different people have approved it; approval applies it through the override services in one transaction. The override tables are untouched until then. Not a kind of note and not an extension of the override tables.';

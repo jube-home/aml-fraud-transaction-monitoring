@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import type {DecisionDetail, DecisionRequest} from '../decisionApi'
+import { afterEach, describe, expect, it } from 'vitest'
+import type { DecisionDetail, DecisionRequest } from '../decisionApi'
 import {
   approverState,
   dismissedStorageKey,
@@ -44,7 +44,7 @@ function request(patch: Partial<DecisionRequest>): DecisionRequest {
 
 function detail(patch: Partial<DecisionDetail>): DecisionDetail {
   return {
-    request: {...request({}), decidedUser: null, decidedDate: null, errorCode: null},
+    request: { ...request({}), decidedUser: null, decidedDate: null, errorCode: null },
     definitionKey: 'k',
     versionNumber: 1,
     diagramXml: null,
@@ -58,12 +58,12 @@ function detail(patch: Partial<DecisionDetail>): DecisionDetail {
 describe('recentOutcomes', () => {
   it('keeps settled requests inside the window, newest first, and drops pending, old and dismissed ones', () => {
     const rows = [
-      request({id: 1, decidedDate: '2026-11-19T10:00:00Z'}),
-      request({id: 2, decidedDate: '2026-11-20T11:00:00Z'}),
-      request({id: 3, state: 1, decidedDate: null}),
-      request({id: 4, decidedDate: '2026-11-10T10:00:00Z'}),
-      request({id: 5}),
-      request({id: 6, decidedDate: null}),
+      request({ id: 1, decidedDate: '2026-11-19T10:00:00Z' }),
+      request({ id: 2, decidedDate: '2026-11-20T11:00:00Z' }),
+      request({ id: 3, state: 1, decidedDate: null }),
+      request({ id: 4, decidedDate: '2026-11-10T10:00:00Z' }),
+      request({ id: 5 }),
+      request({ id: 6, decidedDate: null }),
     ]
 
     expect(recentOutcomes(rows, now, new Set([5])).map((r) => r.id)).toEqual([2, 1])
@@ -83,19 +83,31 @@ describe('failureKey', () => {
 describe('approverState', () => {
   it('reads who can approve from the detail', () => {
     expect(approverState(detail({}))).toBe('unknown')
-    expect(approverState(detail({approversKnown: true, viewerCanApprove: true, approverCount: 1}))).toBe('viewer')
-    expect(approverState(detail({approversKnown: true, requesterIsOnlyApprover: true, approverCount: 0}))).toBe('onlyRequester')
-    expect(approverState(detail({approversKnown: true, approverCount: 0}))).toBe('nobody')
-    expect(approverState(detail({approversKnown: true, approverCount: 2}))).toBe('named')
+    expect(
+      approverState(detail({ approversKnown: true, viewerCanApprove: true, approverCount: 1 })),
+    ).toBe('viewer')
+    expect(
+      approverState(
+        detail({ approversKnown: true, requesterIsOnlyApprover: true, approverCount: 0 }),
+      ),
+    ).toBe('onlyRequester')
+    expect(approverState(detail({ approversKnown: true, approverCount: 0 }))).toBe('nobody')
+    expect(approverState(detail({ approversKnown: true, approverCount: 2 }))).toBe('named')
   })
 })
 
 describe('waitingKey', () => {
   it('picks the sentence for the kind of wait', () => {
     expect(waitingKey(detail({}))).toBe('waitingStart')
-    expect(waitingKey(detail({stepName: 's', waitingOnKind: 1, waitingOnName: 'r'}))).toBe('waitingRole')
-    expect(waitingKey(detail({stepName: 's', waitingOnKind: 2, waitingOnName: 'p'}))).toBe('waitingPerson')
-    expect(waitingKey(detail({stepName: 's', waitingOnKind: 3, waitingOnName: null}))).toBe('waitingStep')
+    expect(waitingKey(detail({ stepName: 's', waitingOnKind: 1, waitingOnName: 'r' }))).toBe(
+      'waitingRole',
+    )
+    expect(waitingKey(detail({ stepName: 's', waitingOnKind: 2, waitingOnName: 'p' }))).toBe(
+      'waitingPerson',
+    )
+    expect(waitingKey(detail({ stepName: 's', waitingOnKind: 3, waitingOnName: null }))).toBe(
+      'waitingStep',
+    )
   })
 })
 

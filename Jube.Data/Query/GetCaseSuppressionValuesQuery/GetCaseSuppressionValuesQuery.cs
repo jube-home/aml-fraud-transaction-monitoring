@@ -53,7 +53,7 @@ namespace Jube.Data.Query.GetCaseSuppressionValuesQuery
                       "group by v.\"Value\" order by count(*) desc, max(v.\"CreatedDate\") desc " +
                       $"limit (@{valueCap})";
 
-            using var postgres = new Postgres(connectionString, log);
+            using var postgres = new Postgres(connectionString, log, consumer: "CaseSuppression");
 
             await postgres.PrepareAsync(sql, tokens, token).ConfigureAwait(false);
 

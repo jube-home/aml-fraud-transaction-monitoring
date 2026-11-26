@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {parseState, serialiseState, type CasesPageState} from './pageState'
+import { parseState, serialiseState, type CasesPageState } from './pageState'
 
 const storagePrefix = 'jube.cases.last'
 
@@ -32,7 +32,7 @@ export function saveLastUsed(state: CasesPageState, scope: LastUsedScope | undef
   if (key === null || state.workflow === '') return
 
   try {
-    const query = serialiseState({...state, caseId: null, tab: 'queue'})
+    const query = serialiseState({ ...state, caseId: null, tab: 'queue' })
 
     window.localStorage.setItem(key, JSON.stringify(query))
   } catch {

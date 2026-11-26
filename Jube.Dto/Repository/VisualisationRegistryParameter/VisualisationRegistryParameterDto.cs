@@ -46,6 +46,11 @@ namespace Jube.Dto.Repository.VisualisationRegistryParameter
         [Key(1)]
         public string? Name { get; set; }
 
+        [Description("Optional free-text description of what this Visualisation Registry Parameter is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(16)]
+        public string? Description { get; set; }
+
         [Description("When true, the Parameter is available for collection and use in datasource SQL.")]
         [FormField(Group = "Identity", Order = 20, Widget = "switch")]
         [ListColumn(Order = 20, Title = "Active")]

@@ -233,14 +233,14 @@ namespace Jube.Service.Query.CaseKeyJournal
 
                 var requested = request.Sets ?? [];
 
-                if (requested.Any(set => set is null))
-                {
-                    throw Invalid(nameof(request.Sets), CaseKeyJournalResources.TagTransactionsInvalid,
-                        "TagTransactionsInvalid");
-                }
-
                 foreach (var set in requested)
                 {
+                    if (set is null)
+                    {
+                        throw Invalid(nameof(request.Sets), CaseKeyJournalResources.TagTransactionsInvalid,
+                            "TagTransactionsInvalid");
+                    }
+
                     sets.TryAdd(set.Transaction, Names(set.Tag));
                 }
 
@@ -289,18 +289,13 @@ namespace Jube.Service.Query.CaseKeyJournal
         {
             var distinct = transactions.Distinct().ToList();
 
-            var found = await dbContext.Archive
-                .Where(a => a.EntityAnalysisModelId == modelId
-                            && distinct.Contains(a.EntityAnalysisModelInstanceEntryGuid))
-                .Select(a => new { a.EntityAnalysisModelInstanceEntryGuid, a.Json })
-                .ToListAsync(token).ConfigureAwait(false);
+            var found = await new ArchiveRepository(dbContext)
+                .GetJsonByEntityAnalysisModelIdEntityAnalysisModelInstanceEntryGuidsAsync(modelId, distinct, token)
+                .ConfigureAwait(false);
 
-            var lockedByAnother = (await dbContext.Case
-                .Where(c => distinct.Contains(c.EntityAnalysisModelInstanceEntryGuid) && c.Locked == 1
-                                                                                      && c.LockedUser != null
-                                                                                      && c.LockedUser != userName)
-                .Select(c => c.EntityAnalysisModelInstanceEntryGuid)
-                .ToListAsync(token).ConfigureAwait(false)).ToHashSet();
+            var lockedByAnother = (await new CaseRepository(dbContext)
+                .ListEntityAnalysisModelInstanceEntryGuidLockedByOtherUserAsync(distinct, userName, token)
+                .ConfigureAwait(false)).ToHashSet();
 
             var archives = found.Where(a => !lockedByAnother.Contains(a.EntityAnalysisModelInstanceEntryGuid))
                 .ToList();
@@ -364,18 +359,17 @@ namespace Jube.Service.Query.CaseKeyJournal
                 throw new NotFoundException(strings[CaseKeyJournalResources.WorkflowNotFound]);
             }
 
-            var modelId = await dbContext.CaseWorkflow.Where(w => w.Guid == caseWorkflowGuid && (w.Deleted == null || w.Deleted == 0))
-                .Select(w => w.EntityAnalysisModelId).FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var modelId = (await new CaseWorkflowRepository(dbContext, tenantRegistryId)
+                .GetByGuidAsync(caseWorkflowGuid, token).ConfigureAwait(false))?.EntityAnalysisModelId;
 
             return modelId ?? throw new NotFoundException(strings[CaseKeyJournalResources.WorkflowNotFound]);
         }
 
         private async Task<HashSet<string>> ActiveTagNamesAsync(int modelId, CancellationToken token)
         {
-            var names = await dbContext.EntityAnalysisModelTag
-                .Where(t => t.EntityAnalysisModelId == modelId && t.Active == 1
-                                                               && (t.Deleted == null || t.Deleted == 0))
-                .Select(t => t.Name).ToListAsync(token).ConfigureAwait(false);
+            var names = (await new EntityAnalysisModelTagRepository(dbContext)
+                    .GetByEntityAnalysisModelIdOrderByNameActiveOnlyAsync(modelId, token).ConfigureAwait(false))
+                .Select(t => t.Name).ToList();
 
             return names.Where(name => !string.IsNullOrEmpty(name)).Select(name => name!)
                 .ToHashSet(StringComparer.Ordinal);
@@ -383,8 +377,8 @@ namespace Jube.Service.Query.CaseKeyJournal
 
         private async Task<HashSet<string>> KnownTagNamesAsync(int modelId, CancellationToken token)
         {
-            var names = await dbContext.EntityAnalysisModelTag.Where(t => t.EntityAnalysisModelId == modelId)
-                .Select(t => t.Name).ToListAsync(token).ConfigureAwait(false);
+            var names = await new EntityAnalysisModelTagRepository(dbContext)
+                .ListNameByEntityAnalysisModelIdIncludingDeletedAsync(modelId, token).ConfigureAwait(false);
 
             return names.Where(name => !string.IsNullOrEmpty(name)).Select(name => name!)
                 .ToHashSet(StringComparer.Ordinal);

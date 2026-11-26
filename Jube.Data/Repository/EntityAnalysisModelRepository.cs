@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
 using Jube.Data.Query.GetApprovedEntityQuery;
 using Jube.Data.Repository.Models;
 
@@ -22,12 +22,10 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using AutoMapper;
     using Context;
     using Extensions;
     using LinqToDB;
     using LinqToDB.Async;
-    using Microsoft.Extensions.Logging.Abstractions;
     using Poco;
 
     public class EntityAnalysisModelRepository :
@@ -143,11 +141,7 @@ namespace Jube.Data.Repository
 
             await dbContext.UpdateAsync(model, token: token);
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<EntityAnalysisModel, EntityAnalysisModelVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelVersion>(existing);
+            var audit = EntityAnalysisModelVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelId = existing.Id;
 
             if (existing.Deleted != 1)
@@ -210,11 +204,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<EntityAnalysisModel, EntityAnalysisModelVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelVersion>(existing);
+            var audit = EntityAnalysisModelVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelId = existing.Id;
 
             await dbContext.InsertAsync(audit, token: token);
@@ -258,11 +248,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<EntityAnalysisModel, EntityAnalysisModelVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelVersion>(existing);
+            var audit = EntityAnalysisModelVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelId = existing.Id;
 
             await dbContext.InsertAsync(audit, token: token);
@@ -283,7 +269,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var deletedState = mapper.Map<EntityAnalysisModelVersion>(existing);
+            var deletedState = EntityAnalysisModelVersionMapper.ToVersion(existing);
             deletedState.EntityAnalysisModelId = existing.Id;
             deletedState.Deleted = Convert.ToByte(1);
             deletedState.DeletedDate = DateTime.UtcNow;

@@ -12,6 +12,7 @@
  */
 
 using System.Collections.Concurrent;
+using Jube.ResilientHttp.Models;
 using Polly;
 using Polly.CircuitBreaker;
 using Polly.Retry;

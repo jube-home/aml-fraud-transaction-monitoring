@@ -23,7 +23,7 @@ using Jube.Data.Repository.Models;
 using Jube.Dto.Repository.ProcessInstance;
 using Jube.Process;
 using Jube.Process.Abstractions.Models;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Process;
 using Jube.Service.Reactivity;
 using Jube.Service.Repository.ProcessInstance;
@@ -32,6 +32,9 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Xunit;
 
@@ -41,6 +44,10 @@ namespace Jube.Test.Process
     [Collection("Database")]
     public sealed class ProcessMonitoringTests(DatabaseFixture fx) : IAsyncLifetime
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         private readonly List<DbContext> opened = [];
         private readonly List<int> roleIds = [];
         private readonly List<int> tenantIds = [];
@@ -264,7 +271,7 @@ namespace Jube.Test.Process
 
             (await service.ListOutboxAsync(null)).Select(r => r.BusinessKey).Should().BeEquivalentTo("dead-1", "pending-1");
             (await service.ListOutboxAsync(4)).Should().ContainSingle().Which.BusinessKey.Should().Be("dead-1");
-            (await Record.ExceptionAsync(() => service.ListOutboxAsync(9))).Should().BeOfType<ValidationException>();
+            (await Record.ExceptionAsync(() => service.ListOutboxAsync(9))).Should().BeOfType<DtoValidationException>();
         }
 
         [Fact]
@@ -315,7 +322,7 @@ namespace Jube.Test.Process
             {
                 var repository = new ProcessEmissionRepository(dbContext);
 
-                async Task Add(int owner, ProcessEmissionStatus status, string key, string? reason)
+                async Task AddAsync(int owner, ProcessEmissionStatus status, string key, string? reason)
                 {
                     await repository.InsertAsync(new ProcessEmission
                     {
@@ -328,10 +335,10 @@ namespace Jube.Test.Process
                     });
                 }
 
-                await Add(tenant, ProcessEmissionStatus.Recorded, "1", null);
-                await Add(tenant, ProcessEmissionStatus.Failed, "2", "NpgsqlException");
-                await Add(tenant, ProcessEmissionStatus.Skipped, "3", "CaseNotFound");
-                await Add(other, ProcessEmissionStatus.Failed, "4", "NpgsqlException");
+                await AddAsync(tenant, ProcessEmissionStatus.Recorded, "1", null);
+                await AddAsync(tenant, ProcessEmissionStatus.Failed, "2", "NpgsqlException");
+                await AddAsync(tenant, ProcessEmissionStatus.Skipped, "3", "CaseNotFound");
+                await AddAsync(other, ProcessEmissionStatus.Failed, "4", "NpgsqlException");
             }
 
             var service = await ServiceAsync(await SeedUserAsync(tenant, 86), new RecordingProcessEngine());
@@ -348,7 +355,7 @@ namespace Jube.Test.Process
             (await service.ListEmissionsAsync(null, false, "3")).Should().ContainSingle()
                 .Which.ReasonCode.Should().Be("CaseNotFound");
             (await Record.ExceptionAsync(() => service.ListEmissionsAsync(9, false, null)))
-                .Should().BeOfType<ValidationException>();
+                .Should().BeOfType<DtoValidationException>();
 
             await using var cleanup = fx.GetDbContext();
 
@@ -356,16 +363,16 @@ namespace Jube.Test.Process
                 .DeleteAsync();
         }
 
-        private async Task<ProcessMonitoringService> ServiceAsync(string user, RecordingProcessEngine engine)
+        private Task<ProcessMonitoringService> ServiceAsync(string user, RecordingProcessEngine engine)
         {
-            return await ProcessMonitoringService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
-                new NullServiceChangeBus(), engine, new ProcessTenantMapper());
+            return ProcessMonitoringService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
+                localizers, new NullServiceChangeBus(), engine, new ProcessTenantMapper());
         }
 
-        private async Task<ProcessInstanceService> InstanceServiceAsync(string user, RecordingProcessEngine engine)
+        private Task<ProcessInstanceService> InstanceServiceAsync(string user, RecordingProcessEngine engine)
         {
-            return await ProcessInstanceService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
-                new NullServiceChangeBus(), engine, new ProcessTenantMapper());
+            return ProcessInstanceService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
+                localizers, new NullServiceChangeBus(), engine, new ProcessTenantMapper());
         }
 
         private async Task<long> SeedOutboxAsync(int tenant, ProcessOutboxStatus status, string businessKey)

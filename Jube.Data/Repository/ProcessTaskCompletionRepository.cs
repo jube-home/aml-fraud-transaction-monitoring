@@ -11,11 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Collections.Generic;
 using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using LinqToDB;
@@ -25,7 +26,7 @@ namespace Jube.Data.Repository
 {
     public class ProcessTaskCompletionRepository(DbContext dbContext, int tenantRegistryId)
     {
-        public Task<ProcessTaskCompletion> GetAsync(string engineTaskId, CancellationToken token = default)
+        public Task<ProcessTaskCompletion> GetByEngineTaskIdAsync(string engineTaskId, CancellationToken token = default)
         {
             return dbContext.ProcessTaskCompletion
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.EngineTaskId == engineTaskId && w.Deleted == 0)
@@ -64,15 +65,45 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public Task<int> DeleteUnsubmittedAsync(long id, CancellationToken token = default)
+        public Task<int> UpdateCompletedUserAsync(long id, string expectedCompletedUser, string completedUser,
+            CancellationToken token = default)
+        {
+            return dbContext.ProcessTaskCompletion
+                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
+                            && w.AcknowledgedDate == null && w.CompletedUser == expectedCompletedUser)
+                .Set(s => s.CompletedUser, completedUser)
+                .UpdateAsync(token);
+        }
+
+        public Task<int> DeleteUnsubmittedAsync(long id, string completedUser, CancellationToken token = default)
         {
             return dbContext.ProcessTaskCompletion
                 .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId && w.FormEntryId == null
-                            && w.Deleted == 0)
+                            && w.Deleted == 0 && w.CompletedUser == completedUser)
                 .Set(s => s.Deleted, (byte)1)
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .Set(s => s.DeletedUser, "completion-abandoned")
                 .UpdateAsync(token);
+        }
+
+        public Task<List<ProcessTaskCompletion>> GetByProcessInstanceIdOrderByIdAsync(string processInstanceId,
+            CancellationToken token = default)
+        {
+            return dbContext.ProcessTaskCompletion
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
+                                                                   && w.ProcessInstanceId == processInstanceId)
+                .OrderBy(o => o.Id)
+                .ToListAsync(token);
+        }
+
+        public Task<bool> ExistsByProcessInstanceIdCompletedUserExceptTaskDefinitionKeyAsync(string processInstanceId,
+            string completedUser, string taskDefinitionKey, CancellationToken token = default)
+        {
+            return dbContext.ProcessTaskCompletion
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
+                            && w.ProcessInstanceId == processInstanceId && w.CompletedUser == completedUser
+                            && (w.TaskDefinitionKey == null || w.TaskDefinitionKey != taskDefinitionKey))
+                .AnyAsync(token);
         }
     }
 }

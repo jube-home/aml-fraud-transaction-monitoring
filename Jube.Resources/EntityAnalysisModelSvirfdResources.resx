@@ -70,4 +70,7 @@
     <data name="RequestXPathNotIp" xml:space="preserve">
     <value>The field must be a request XPath of this model with data type IP.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>The description must be {0} characters or fewer.</value>
+  </data>
 </root>

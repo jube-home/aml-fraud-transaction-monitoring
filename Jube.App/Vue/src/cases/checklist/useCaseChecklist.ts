@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, toValue, type MaybeRefOrGetter} from 'vue'
-import {useQuery} from '@tanstack/vue-query'
-import {checklistApi, checklistKeys} from './api'
-import {deriveGate} from './gate'
-import type {ChecklistGateContext} from './types'
+import { computed, toValue, type MaybeRefOrGetter } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
+import { checklistApi, checklistKeys } from './api'
+import { deriveGate } from './gate'
+import type { ChecklistGateContext } from './types'
 
 export function useCaseChecklist(caseId: MaybeRefOrGetter<number>) {
   return useQuery({
@@ -47,5 +47,5 @@ export function useChecklistGate(
   const checklist = useCaseChecklist(caseId)
   const gate = computed(() => deriveGate(checklist.data.value, toValue(context)))
 
-  return {checklist, gate}
+  return { checklist, gate }
 }

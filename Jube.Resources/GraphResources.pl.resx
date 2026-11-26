@@ -94,6 +94,9 @@
     <data name="LayoutInvalid" xml:space="preserve">
     <value>Układ nie został rozpoznany.</value>
   </data>
+    <data name="RenderTooLarge" xml:space="preserve">
+    <value>Sieć jest zbyt duża, by ją czytelnie narysować ({0} przy maksimum {1}). Zmniejsz limit renderowania lub liczbę skoków.</value>
+  </data>
     <data name="CaseNotFound" xml:space="preserve">
     <value>Nie znaleziono sprawy lub nie jest dla Ciebie dostępna.</value>
   </data>
@@ -177,5 +180,17 @@
   </data>
     <data name="SentenceCommunityNoRate" xml:space="preserve">
     <value>Społeczność {0} z {1} węzłów: {2} potwierdzonych z {3} zamkniętych spraw.</value>
+  </data>
+    <data name="MatchDecisionInvalid" xml:space="preserve">
+    <value>Decyzja musi mieć wartość 1, 2 lub 3.</value>
+  </data>
+    <data name="MatchNoteMaxLength" xml:space="preserve">
+    <value>Notatka może mieć najwyżej {0} znaków.</value>
+  </data>
+    <data name="MatchNotFound" xml:space="preserve">
+    <value>Nie znaleziono kandydata.</value>
+  </data>
+    <data name="MatchAlreadyDecided" xml:space="preserve">
+    <value>Kandydat ma już tę decyzję.</value>
   </data>
 </root>

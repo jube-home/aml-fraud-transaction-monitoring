@@ -71,7 +71,7 @@ namespace Jube.Data.Repository
                    && (!entityAnalysisModelId.HasValue || w.EntityAnalysisModelId == entityAnalysisModelId), token);
         }
 
-        public Task<bool> ModelExistsInTenantAsync(int entityAnalysisModelId, CancellationToken token = default)
+        public Task<bool> ExistsEntityAnalysisModelAsync(int entityAnalysisModelId, CancellationToken token = default)
         {
             return dbContext.EntityAnalysisModel.AnyAsync(a
                 => a.Id == entityAnalysisModelId

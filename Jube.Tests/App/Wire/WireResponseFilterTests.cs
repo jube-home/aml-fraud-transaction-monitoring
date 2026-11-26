@@ -27,9 +27,9 @@ namespace Jube.Test.App.Wire
     [Trait("Category", "Unit")]
     public sealed class WireResponseFilterTests
     {
-        private static readonly List<WireRouteDto> Rows = [new() { Method = "GET", Template = "a", Shape = "b" }];
+        private static readonly List<WireRouteDto> rows = [new() { Method = "GET", Template = "a", Shape = "b" }];
 
-        private static async Task<object> Run(object endpointResult, bool acceptMessagePack, HttpContext context = null)
+        private static async Task<object> RunAsync(object endpointResult, bool acceptMessagePack, HttpContext? context = null)
         {
             context ??= new DefaultHttpContext();
 
@@ -44,15 +44,15 @@ namespace Jube.Test.App.Wire
             var filter = new MessagePackResponseFilter(registry);
 
             return await filter.InvokeAsync(EndpointFilterInvocationContext.Create(context),
-                _ => ValueTask.FromResult(endpointResult));
+                _ => ValueTask.FromResult<object?>(endpointResult));
         }
 
         [Fact]
         public async Task WithoutTheMessagePackAcceptHeaderTheResultIsLeftAsJsonAsync()
         {
-            var original = TypedResults.Ok(Rows);
+            var original = TypedResults.Ok(rows);
 
-            (await Run(original, false)).Should().BeSameAs(original);
+            (await RunAsync(original, false)).Should().BeSameAs(original);
         }
 
         [Fact]
@@ -61,7 +61,7 @@ namespace Jube.Test.App.Wire
             var context = new DefaultHttpContext();
             context.Response.Body = new MemoryStream();
 
-            var result = await Run(TypedResults.Ok(Rows), true, context);
+            var result = await RunAsync(TypedResults.Ok(rows), true, context);
 
             result.Should().BeOfType<MessagePackHttpResult>();
             await ((IResult)result).ExecuteAsync(context);
@@ -80,15 +80,15 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task ABarePocoReturnedWithoutAnIResultIsAlsoWrittenAsMessagePackAsync()
         {
-            (await Run(Rows, true)).Should().BeOfType<MessagePackHttpResult>();
+            (await RunAsync(rows, true)).Should().BeOfType<MessagePackHttpResult>();
         }
 
         [Fact]
         public async Task ErrorStatusesStayJsonSoTheClientErrorMappingIsUnchangedAsync()
         {
-            var original = TypedResults.BadRequest(Rows);
+            var original = TypedResults.BadRequest(rows);
 
-            (await Run(original, true)).Should().BeSameAs(original);
+            (await RunAsync(original, true)).Should().BeSameAs(original);
         }
 
         [Fact]
@@ -97,7 +97,7 @@ namespace Jube.Test.App.Wire
             var context = new DefaultHttpContext();
             context.Response.Body = new MemoryStream();
 
-            var result = await Run(TypedResults.Created("/x", Rows[0]), true, context);
+            var result = await RunAsync(TypedResults.Created("/x", rows[0]), true, context);
 
             await ((IResult)result).ExecuteAsync(context);
 
@@ -109,7 +109,7 @@ namespace Jube.Test.App.Wire
         {
             var original = TypedResults.Ok(new { Anonymous = 1 });
 
-            (await Run(original, true)).Should().BeSameAs(original);
+            (await RunAsync(original, true)).Should().BeSameAs(original);
         }
 
         [Fact]
@@ -118,9 +118,9 @@ namespace Jube.Test.App.Wire
             var text = TypedResults.Text("hello");
             var empty = TypedResults.NoContent();
 
-            (await Run(text, true)).Should().BeSameAs(text);
-            (await Run(empty, true)).Should().BeSameAs(empty);
-            (await Run("raw", true)).Should().Be("raw");
+            (await RunAsync(text, true)).Should().BeSameAs(text);
+            (await RunAsync(empty, true)).Should().BeSameAs(empty);
+            (await RunAsync("raw", true)).Should().Be("raw");
         }
     }
 }

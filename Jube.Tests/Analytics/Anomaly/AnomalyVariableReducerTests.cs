@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Jube.Test.Analytics.Anomaly
 {
+    [Trait("Category", "Unit")]
     public class AnomalyVariableReducerTests
     {
         private static readonly ReductionOptions standard = new() { Mode = ReductionMode.Standard };

@@ -23,6 +23,7 @@ using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Dto.Options;
 using Jube.Engine.Sanctions;
+using Jube.Engine.Sanctions.Models;
 using Jube.Test.CaseRisk;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
@@ -70,12 +71,12 @@ namespace Jube.Test.Engine.Sanctions
             return (model.Id, model.TenantRegistryId.GetValueOrDefault());
         }
 
-        private async Task ScreenedAsync(DbContext dbContext, int modelId, string name, int daysAgo = 1)
+        private Task ScreenedAsync(DbContext dbContext, int modelId, string name, int daysAgo = 1)
         {
             var guid = Guid.NewGuid();
             archiveGuids.Add(guid);
 
-            await dbContext.InsertAsync(new Archive
+            return dbContext.InsertAsync(new Archive
             {
                 Json = $"{{\"payload\":{{\"JoinedName\":\"{name}\"}}}}",
                 EntityAnalysisModelInstanceEntryGuid = guid,
@@ -278,9 +279,9 @@ namespace Jube.Test.Engine.Sanctions
             revivedOutcome.Should().Be(SanctionEntryUpsertOutcome.Revived);
             (await dbContext.SanctionEntry.SingleAsync(w => w.Id == inserted.Id)).LastImportId.Should().Be(13);
 
-            var changed = await new SanctionRescreenRepository(dbContext).ListEntryIdsChangedAfterAsync(12);
+            var changed = await new SanctionEntryRepository(dbContext).GetIdsByLastImportIdAfterAsync(12);
             changed.Should().Contain(inserted.Id);
-            (await new SanctionRescreenRepository(dbContext).ListEntryIdsChangedAfterAsync(13)).Should()
+            (await new SanctionEntryRepository(dbContext).GetIdsByLastImportIdAfterAsync(13)).Should()
                 .NotContain(inserted.Id);
         }
     }

@@ -66,4 +66,7 @@
     <data name="EncryptionIdInvalid" xml:space="preserve">
     <value>خفیہ کاری کا اختیار ⁦None⁩، ⁦Deterministic⁩ یا ⁦Random⁩ ہونا چاہیے۔</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
+  </data>
 </root>

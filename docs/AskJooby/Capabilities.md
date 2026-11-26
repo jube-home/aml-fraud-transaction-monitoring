@@ -13,10 +13,10 @@ Status is static. It says what the tool set allows, not how well a model uses it
 
 | | rows |
 |--|--|
-| can | 31 |
-| partly | 17 |
-| cannot | 5 |
-| all | 53 |
+| can | 58 |
+| partly | 19 |
+| cannot | 7 |
+| all | 84 |
 
 
 ## Cases
@@ -24,14 +24,22 @@ Status is static. It says what the tool set allows, not how well a model uses it
 | Task | Status | Tools | Why not fully | Gap |
 |------|--------|-------|---------------|-----|
 | Find a case by its key and say where it stands | can | `CaseByCaseKeyValueGet`, `CaseSearchRun` |  |  |
+| List the case workflows cases can be searched in | can | `CaseSearchWorkflows` |  |  |
 | Say which open cases need attention first and why | can | `CaseSearchRun`, `CaseSearchRiskMatrix`, `CaseSearchCounts` |  |  |
 | Investigate a suspicious case from its journal, events and similar cases | can | `CaseKeyJournalGet`, `CaseEventByCaseKeyValueGet`, `CaseSimilarityGet`, `CaseKeyJournalTransactionGet` |  |  |
-| Add a note and a finding to a case | can | `CaseNoteInsert`, `CaseNoteSetFinding` | a write: the person is asked to confirm before it is made |  |
+| Link related cases, record an analyst view of a case, or quality review a closed case | can | `CaseLinkListByCaseId`, `CaseLinkLink`, `CaseAnalystAssessmentList`, `CaseAnalystAssessmentRecord`, `CaseQaReviewList`, `CaseQaReviewSubmit`, `CaseAgentRunListByCaseId` | writes need confirmation; the triage agent's recommendations are read only because accepting one is a human act |  |
+| Add a note and a finding to a case | can | `CaseWorkflowActionListByWorkflowGuidActiveOnly`, `CaseWorkflowPriorityList`, `CaseNoteInsert`, `CaseNoteSetFinding` | a write: the person is asked to confirm before it is made; the note is filed against an action and a priority, which are read from the case's workflow and the priority list |  |
 | Close or escalate a case through the workflow | partly | `CaseUpdate` | CaseUpdate edits case fields; running a workflow action (close, escalate, change status) is not in the tool catalogue, so the person has to press the action | G-02 |
+| Start, fill, validate and submit a regulatory report on a case | can | `CaseReportProfileList`, `CaseReportListByCaseId`, `CaseReportStart`, `CaseReportSave`, `CaseReportBuildXml`, `CaseReportRequestApproval`, `CaseReportRecordSubmission`, `CaseReportRecordFeedback` | writes need confirmation; approving or rejecting a report is a human act and the filing itself happens outside the platform |  |
 | Explain a decision held for approval, who must approve and how long it has waited | can | `CaseDecisionRequestList`, `CaseDecisionRequestGet`, `ProcessInstanceGet` |  |  |
 | Approve a held decision request | cannot | none | approval is a human act by design, so no tool approves a decision request or a maker-checker item | G-12 |
 | Reassign a case or break a stuck lock | can | `CaseSupervisionStuckLocks`, `CaseSupervisionReassign`, `CaseSupervisionBreakLock` | writes need confirmation and the supervision permission |  |
-| Release a hold or request a suppression | partly | `CaseHoldList`, `CaseHoldRelease`, `CaseSuppressionRequest`, `CaseSuppressionCandidateValues` | a suppression is only requested; its approval is a human act |  |
+| Close or reassign many cases, take a case over, place a legal hold or override a checklist gate | can | `CaseSupervisionGetLegalHold`, `CaseSupervisionSetLegalHold`, `CaseSupervisionTakeOver`, `CaseBulkReassign`, `CaseBulkClose`, `CaseChecklistGetHistory`, `CaseChecklistOverride` | writes need confirmation and the supervision permission; an override needs its own permission and a reason |  |
+| Release a hold or request a suppression | partly | `CaseHoldList`, `CaseHoldRelease`, `CaseSuppressionRequest`, `CaseSuppressionCandidatesListValues` | a suppression is only requested; its approval is a human act |  |
+| Follow a suppression request and read the evidence behind it | can | `CaseSuppressionListAwaiting`, `CaseSuppressionGet`, `CaseSuppressionGetVersions`, `CaseSuppressionCandidatesListKeys`, `CaseSuppressionCandidatesGetReasonDraft` | reads only, so no confirmation is needed; making a request is covered above, and approving, rejecting, retracting or resubmitting one is a person's act on the suppression page |  |
+| Read, propose or import the risk rating of an entity key | can | `EntityRiskRatingGet`, `EntityRiskRatingListDue`, `EntityRiskRatingListPending`, `EntityRiskRatingSet`, `EntityRiskRatingRetract`, `EntityRiskRatingImport` | writes need confirmation; a proposed rating waits for a second person, and approving is a human act |  |
+| Replay the triage prompt over closed cases and compare it with what people decided | can | `CaseAgentReplayStart`, `CaseAgentReplayList`, `CaseAgentReplayGet`, `CaseAgentReplayCompare`, `CaseAgentReplayListResults`, `CaseAgentReplaySetDisposition`, `CaseAgentReplayAddNote` | writes need confirmation; a replay runs in the background and is read back by its guid |  |
+| Fix a case narrative or authorise its refresh | cannot | none | fixing a narrative version and authorising a refresh are acts only a person can perform on the case page, and the service refuses an agent | G-12 |
 
 ## Case workflows and checklists
 
@@ -40,6 +48,8 @@ Status is static. It says what the tool set allows, not how well a model uses it
 | Describe a case workflow: statuses, actions, forms, filters and roles | can | `CaseWorkflowList`, `CaseWorkflowStatusList`, `CaseWorkflowActionList`, `CaseWorkflowFormList` |  |  |
 | Create or change a workflow action, form or macro | can | `CaseWorkflowActionCreate`, `CaseWorkflowActionUpdate`, `CaseWorkflowFormCreate`, `CaseWorkflowFormValidate` | writes need confirmation; the validate tool is the test bench |  |
 | Show and tick a case checklist | can | `CaseChecklistGet`, `CaseChecklistCheck`, `CaseChecklistUncheck` | ticking is a write and needs confirmation |  |
+| Show how a case workflow, one of its parts or a process definition used to read and who changed it | can | `CaseWorkflowActionListVersions`, `CaseWorkflowChecklistItemListVersions`, `CaseWorkflowChecklistListVersions`, `CaseWorkflowDisplayListVersions`, `CaseWorkflowFilterListVersions`, `CaseWorkflowFormListVersions`, `CaseWorkflowListVersions`, `CaseWorkflowMacroListVersions`, `CaseWorkflowReleaseHookListVersions`, `CaseWorkflowStatusListVersions`, `CaseWorkflowXPathListVersions`, `ProcessDefinitionListVersions` |  |  |
+| List the saved versions of a case workflow with the dedicated tool | can | `CaseWorkflowListVersions` |  |  |
 
 ## Models and approvals
 
@@ -48,6 +58,12 @@ Status is static. It says what the tool set allows, not how well a model uses it
 | Say which model carries the most risk and what its rules are | can | `EntityAnalysisModelList`, `EntityAnalysisModelActivationRuleList`, `EntityAnalysisModelIntegrityCheck` |  |  |
 | Explain model change approval and where a change stands | partly | `EntityAnalysisModelResubmit`, `EntityAnalysisModelRetract` | approvals can be read through SQL on EntityApproval, and a change can be resubmitted or retracted, but approving or returning it is a human act | G-12 |
 | Train and compare an analytics model | partly | `SubmitDecisionTreeClassifierTraining`, `AskJoobyAnalyticsModelList`, `AskJoobyAnalyticsModelGetPromotionEvidence` | training is submitted work; promotion to a live model goes through approval |  |
+| Read and record a model's governance statement | can | `ModelGovernanceList`, `ModelGovernanceGet`, `ModelGovernanceSet` | writes need confirmation |  |
+| Switch an AskJooby Analytics instance on or off | can | `AskJoobyAnalyticsInstanceGet`, `AskJoobyAnalyticsInstanceSetActive` | writes need confirmation and the Promote Model permission |  |
+| Show how a model, one of its rules, lists or counters, an Exhaustive instance or an Advanced Analytics model used to read and who changed it | can | `AskJoobyAnalyticsModelListVersions`, `EntityAnalysisModelAbstractionCalculationListVersions`, `EntityAnalysisModelAbstractionRuleListVersions`, `EntityAnalysisModelActivationRuleListVersions`, `EntityAnalysisModelActivationRuleOverrideListVersions`, `EntityAnalysisModelDictionaryKvpListVersions`, `EntityAnalysisModelDictionaryListVersions`, `EntityAnalysisModelGatewayRuleListVersions`, `EntityAnalysisModelGraphRecallListVersions`, `EntityAnalysisModelHttpAdaptationListVersions`, `EntityAnalysisModelInlineFunctionListVersions`, `EntityAnalysisModelInlineScriptListVersions`, `EntityAnalysisModelListListVersions`, `EntityAnalysisModelListValueListVersions`, `EntityAnalysisModelListVersions`, `EntityAnalysisModelOverrideListVersions`, `EntityAnalysisModelRequestXPathListVersions`, `EntityAnalysisModelResponseElevationRangeListVersions`, `EntityAnalysisModelSanctionListVersions`, `EntityAnalysisModelSvirfdListVersions`, `EntityAnalysisModelTagListVersions`, `EntityAnalysisModelTtlCounterListVersions`, `ExhaustiveSearchInstanceListVersions` |  |  |
+| Unlock a locked model so it can be edited | can | `EntityAnalysisModelUnlock`, `EntityAnalysisModelGet` | writes need confirmation; a model that is not locked is refused |  |
+| Show how an IP intelligence entry of a model used to read | can | `EntityAnalysisModelSvirfdListVersions`, `EntityAnalysisModelSvirfdList` |  |  |
+| Say which reprocessing rules a model has and how far each reprocessing instance has got | can | `EntityAnalysisModelReprocessingRuleList`, `EntityAnalysisModelReprocessingRuleInstanceList`, `EntityAnalysisModelReprocessingRuleInstanceGetByEntityAnalysisModelReprocessingId` | starting a reprocessing needs the reprocessing permission and a confirmation, and is done on the Reprocessing page |  |
 
 ## Rules and activations
 
@@ -55,19 +71,24 @@ Status is static. It says what the tool set allows, not how well a model uses it
 |------|--------|-------|---------------|-----|
 | Write an activation rule and test it before saving | can | `EntityAnalysisModelActivationRuleCreate`, `EntityAnalysisModelActivationRuleValidate`, `EntityAnalysisModelSampleExecute` | writes need confirmation; a new rule goes through approval before it is live |  |
 | Back test a rule over history and tune its threshold | partly | `EntityAnalysisModelBacktestSubmit`, `EntityAnalysisModelBacktestStatus`, `EntityAnalysisModelBacktestTune` | a back test is submitted and then waits; the answer arrives on a later turn |  |
+| Save a tuned threshold of a rule as a new shadow rule | can | `EntityAnalysisModelActivationRuleSaveShadowVariant`, `EntityAnalysisModelActivationRuleGet` | writes need confirmation; the shadow rule goes through approval before it runs |  |
 
 ## Processes, tasks and bindings
 
 | Task | Status | Tools | Why not fully | Gap |
 |------|--------|-------|---------------|-----|
+| Search process instances, read open tasks and the decision log | can | `ProcessSearchList`, `ProcessSearchGetStatistics`, `ProcessTaskList`, `ProcessDecisionLogList` |  |  |
 | List the processes available and start one on a case | can | `ProcessDefinitionList`, `ProcessInstanceStart` | starting is a write and needs confirmation; the run-as rule applies |  |
-| Follow a running process and say what it waits for | can | `ProcessInstanceList`, `ProcessInstanceGet`, `ProcessBacklogGet` |  |  |
+| Follow a running process and say what it waits for | can | `ProcessInstanceList`, `ProcessInstanceGet`, `ProcessMonitoringGetBacklog` |  |  |
 | Say what the person's own next step is | partly | `ProcessInstanceList` | no tool lists the tasks assigned to the person; the nearest is the instance list, which shows waiting steps by instance | G-05 |
 | Complete or claim a task for the person | cannot | none | no tool completes or claims a task: a task is a human act | G-12 |
 | Author, approve or bind a process definition | partly | `ProcessDefinitionList` | process definitions and bindings are listed but not authored or approved by any tool | G-03 |
-| Say whether the process engine is healthy and what is backed up | can | `ProcessEngineStatusGet`, `ProcessBacklogGet`, `ProcessOutboxList`, `ProcessMetricsGet` |  |  |
-| Run the platform health review agent step and hand a degraded verdict to a person | partly | `ProcessEngineStatusGet`, `ProcessBacklogGet` | the step is pinned to the Process Observer agent, which reads the engine status and task backlog for the tenant; database, cache, log and container health are landlord only and are not part of this review |  |
-| Run the platform health review agent step and end the process on an OK verdict | partly | `ProcessBacklogGet`, `ProcessEngineStatusGet` | the step is pinned to the Process Observer agent, which reads the engine status and task backlog for the tenant; database, cache, log and container health are landlord only and are not part of this review |  |
+| Submit, retract or retire a process definition, and edit its hooks and bindings | can | `ProcessDefinitionGetVersion`, `ProcessDefinitionSubmit`, `ProcessDefinitionRetract`, `ProcessDefinitionRetire`, `ProcessHookGet`, `ProcessHookSave`, `ProcessHookDelete`, `ProcessBindingListByEntityGuid`, `ProcessBindingSave`, `ProcessBindingDeleteById` | writes need confirmation; uploading a definition and approving or rejecting one are human acts |  |
+| Offer processes on a workflow entity, set the working calendar, and rehearse a process | can | `ProcessOfferForCase`, `ProcessOfferReplace`, `WorkingCalendarGet`, `WorkingCalendarReplace`, `ProcessDryRunRun`, `ProcessBacktestRun`, `ProcessTriggerAddHook` | writes need confirmation |  |
+| Say whether the process engine is healthy and what is backed up | can | `ProcessMonitoringGetEngineStatus`, `ProcessMonitoringGetBacklog`, `ProcessMonitoringListOutbox`, `ProcessMonitoringGetMetrics` |  |  |
+| Run the platform health review agent step and hand a degraded verdict to a person | partly | `ProcessMonitoringGetEngineStatus`, `ProcessMonitoringGetBacklog` | the step is pinned to the Process Observer agent, which reads the engine status and task backlog for the tenant; database, cache, log and container health are landlord only and are not part of this review |  |
+| Run the platform health review agent step and end the process on an OK verdict | partly | `ProcessMonitoringGetBacklog`, `ProcessMonitoringGetEngineStatus` | the step is pinned to the Process Observer agent, which reads the engine status and task backlog for the tenant; database, cache, log and container health are landlord only and are not part of this review |  |
+| Cancel a process instance, retry an incident or requeue a dead outbox event | can | `ProcessInstanceCancel`, `ProcessInstanceRetryIncident`, `ProcessMonitoringRequeueOutbox` | writes need confirmation and the incident permission |  |
 
 ## Sanctions
 
@@ -77,6 +98,7 @@ Status is static. It says what the tool set allows, not how well a model uses it
 | Screen a name against the lists the way the engine does | partly | `RunSqlQuery` | there is no screening tool: SQL can match entry text but not with the engine's fuzzy matcher and stop words | G-04 |
 | Configure a model's sanction rule | can | `EntityAnalysisModelSanctionList`, `EntityAnalysisModelSanctionCreate` | writes need confirmation |  |
 | Decide a sanctions hit or an exemption | cannot | none | no tool lists or decides sanction exemptions or hits | G-04 |
+| List, request or retract a sanction exemption | can | `SanctionExemptionList`, `SanctionExemptionRequest`, `SanctionExemptionRetract` | writes need confirmation; an exemption takes effect only when a second person approves it, which is a human act |  |
 
 ## Visualisation and reports
 
@@ -86,6 +108,8 @@ Status is static. It says what the tool set allows, not how well a model uses it
 | List the visualisations and their data sources | can | `VisualisationRegistryList`, `VisualisationRegistryDatasourceList` |  |  |
 | Create a visualisation and its datasource | can | `VisualisationRegistryCreate`, `VisualisationRegistryDatasourceCreate`, `VisualisationRegistryDatasourceValidate` | writes need confirmation |  |
 | Run or schedule a library report | cannot | none | the report library and report scheduling have no tool | G-07 |
+| Check the SQL of a datasource without running or saving it | can | `VisualisationRegistryDatasourceCheckSql`, `VisualisationRegistryDatasourceIntrospect` |  |  |
+| Show how a visualisation, datasource or parameter used to read and who changed it | can | `VisualisationRegistryDatasourceListVersions`, `VisualisationRegistryListVersions`, `VisualisationRegistryParameterListVersions` |  |  |
 
 ## Graph
 
@@ -95,6 +119,7 @@ Status is static. It says what the tool set allows, not how well a model uses it
 | Find the paths and money flow between two nodes | can | `GraphPathsGet`, `GraphFlowGet`, `GraphEdgeTransactionsGet` |  |  |
 | Decide a detected pattern or override a hub | can | `GraphPatternList`, `GraphPatternDecide`, `GraphHubOverride` | writes need confirmation |  |
 | Create or change a graph registry and its edges | can | `GraphRegistryCreate`, `GraphRegistryEdgeCreate` | writes need confirmation |  |
+| List and decide candidate entity matches on the graph | can | `GraphEntityMatchList`, `GraphEntityMatchListByNodeId`, `GraphEntityMatchDecide` | writes need confirmation and the graph decision permission |  |
 
 ## Watcher
 
@@ -110,6 +135,9 @@ Status is static. It says what the tool set allows, not how well a model uses it
 | Say who can do what: roles, permissions and users | can | `RoleRegistryList`, `PermissionSpecificationList`, `UserRegistryList` |  |  |
 | Create a role and grant it permissions | can | `RoleRegistryCreate`, `RoleRegistryPermissionCreate` | writes need confirmation; a person cannot grant a permission they do not hold |  |
 | Create a user, reset access or revoke an API key | can | `UserRegistryCreate`, `UserRegistryApiKeyDelete` | writes need confirmation |  |
+| Show how a user, role, role permission or tenant used to read and who changed it | partly | `RoleRegistryListVersions`, `RoleRegistryPermissionListVersions`, `TenantRegistryListVersions`, `UserRegistryListVersions` | landlord only |  |
+| Say who holds the Process Reviewer role and what that role may do | can | `RoleRegistryList`, `UserRegistryListByRoleRegistryGuid`, `RoleRegistryPermissionList` |  |  |
+| Reset a user's two-factor sign-in so they can enrol a new device | cannot | none | resetting a two-factor enrolment issues a credential and is an act only a person can perform on the Users page, so Ask Jooby points to it | G-14 |
 
 ## Settings
 
@@ -123,7 +151,8 @@ Status is static. It says what the tool set allows, not how well a model uses it
 | Task | Status | Tools | Why not fully | Gap |
 |------|--------|-------|---------------|-----|
 | Show preservation snapshots and what changed between them | partly | `RunSqlQuery` | readable through SQL on the snapshot and diff tables only |  |
-| Explain or run erasure and retention | partly | `SearchRag` | no tool reads or runs erasure and retention; conversations are retained for regulatory compliance and are not erased | G-06 |
+| Explain, preview or request erasure | can | `ErasureList`, `ErasurePreview`, `ErasureRequest`, `ErasureRetract`, `SearchRag` | writes need confirmation; an erasure runs only after a second person approves it, which is a human act, and conversations are retained for regulatory compliance and are not erased |  |
+| Say what an export of the tenant configuration would carry and how big it is | partly | `PreservationSummary` | exporting and importing take a password or a file and are done on the Preservation page |  |
 
 ## Observability
 
@@ -131,6 +160,8 @@ Status is static. It says what the tool set allows, not how well a model uses it
 |------|--------|-------|---------------|-----|
 | Say how the engine and queues are performing | partly | `EntityAnalysisModelAsynchronousQueueBalanceList`, `EntityAnalysisModelStagePerformanceCounterList` | landlord only |  |
 | Read Postgres, cache and container health | partly | `PostgresActivityList`, `RespMetricList`, `ApplicationLogEntryList` | infrastructure tools are landlord only: other tenants cannot read them |  |
+| Inspect and clear the dead rows of the inbound queue | can | `InboundQueueAdminGetDepth`, `InboundQueueAdminListDead`, `InboundQueueAdminRequeue`, `InboundQueueAdminDelete` | writes need confirmation; discarding a dead row is permanent |  |
+| Say which background jobs are slow, failing or backed up | partly | `BackgroundJobPerformanceCounterList`, `BackgroundQueuePerformanceCounterList` | background job and queue counters are landlord only: other tenants cannot read them |  |
 
 ## Ask Jooby itself
 
@@ -150,14 +181,15 @@ Value is 5 for what blocks the most common analyst or tuning work and 0 for a ga
 |----|-----|----------------|-------|--------------|
 | G-01 | Ask Jooby settings cannot be read or changed by an agent | Tuning, the owner's stated priority: an analyst cannot ask what a setting is or who changed it | 5 | Add AskJoobySetting and AskJoobySettingVersion to the dynamic SQL allow list under the settings permission for reads; leave writes to the settings page. Tool sketch: AskJoobySettingList and AskJoobySettingHistoryList, read only, in the ask-jooby-observability agent. |
 | G-02 | A case cannot be closed or escalated through a workflow action | The most common analyst task; today Jooby must say it cannot and point at the button | 5 | New write tool CaseWorkflowActionExecute under the confirmation gate, going through the same decision request path as the page so four eyes still applies; add it to the case-record-and-files agent. |
-| G-04 | Sanctions screening, hits and exemptions have no tool | Screening a name is a common ask and SQL cannot match the way the engine does | 4 | New read tool SanctionsScreenName that calls the engine matcher, plus SanctionExemptionList. Decisions stay human. |
-| G-05 | The person's own next steps cannot be listed | What is my next step is the first process question analysts ask | 4 | New read tool ProcessTaskListMine returning the tasks the caller can act on, with case key and step, reusing the Next step query. |
+| G-04 | Sanctions screening of a name and its hits have no tool | Screening a name is a common ask and SQL cannot match the way the engine does. Exemptions can be listed, requested and retracted; deciding one is a human act | 4 | New read tool SanctionsScreenName that calls the engine matcher. Decisions stay human. |
 | G-08 | Documentation answers may be stale | The RAG corpus is not up to date, so how-do-I answers can lag | 4 | Rebuild the corpus, re-run the golden asks live, regenerate the seeds whose RagBuild differs and supersede them with a new migration. |
-| G-03 | Process definitions and bindings cannot be authored or approved | A designer cannot ask for a process to be drafted | 3 | Read tools exist. Author tools would need the guard and approval path of the designer page; start with a draft-only ProcessDefinitionDraftCreate that a person then submits. |
-| G-06 | Erasure and retention cannot be explained or inspected | Compliance asks what erasure removes and what is retained | 3 | Read-only ErasureCoverageGet returning the Erased, Retained and Excluded maps with reasons; no run tool. |
 | G-09 | Approval items cannot be read as one list | Who still has to approve what is asked across models, rules and suppressions | 3 | Read tool EntityApprovalList across kinds, reusing the approvals page query. SQL works for counts today. |
 | G-11 | Live golden asks were run once, on a stale documentation corpus, and not completely | A live pass on 2026-11-20 produced the first live distributions (see Tuning.md), but the endpoint's daily token quota ran out before the final full pass finished, and the corpus was stale | 3 | After the RAG rebuild run all golden asks live again as one uninterrupted pass, capture the good ones with --supersedes, and re-read the settings in Tuning.md. |
+| G-03 | Process definitions cannot be uploaded or approved | A designer cannot ask for a process document to be uploaded; submitting, retracting, retiring, hooks and bindings are covered by the process design tools | 2 | Uploading takes a document and approving is a human act, so neither is exposed. A draft-only upload tool would need the guard path of the designer page. |
+| G-05 | The person's own next steps cannot be completed or reassigned | ProcessTaskList reads the open tasks; completing or reassigning one takes a form submission and a case lock callback that a tool cannot carry | 2 | Expose completion only once the service takes the form entry as data rather than as a callback. |
 | G-07 | The report library cannot be run or listed | Reporting questions end with a manual step | 2 | Read tool ReportList and a confirm-gated ReportRun; scheduling stays on the page. |
+| G-06 | Erasure can be previewed and requested but not run or exported | Compliance asks what erasure removes and what is retained; running it follows a second person's approval and the subject export returns a file | 1 | No change: approval and the export stay on the Erasure page. |
 | G-10 | Routing could not be pinned for a process agent step | A process agent step named its agent but the turn was routed like any other | 0 | Closed 2026-11-20. SendMessageAsync takes a pinned agent type, the process agent runner passes the step's agent, and the routing record says Pinned. |
 | G-13 | The platform health review could not gather its evidence | Its step named Platform Ops, whose infrastructure tools are landlord only, so a tenant run got thin evidence | 0 | Closed 2026-11-20. The step is pinned to the Process Observer agent and asks only about the process engine for the tenant: status, task backlog, event queue, dead letters and step outcomes. Database, cache, log and container health stay with a landlord and are not claimed. |
+| G-14 | Two-factor reset and enrolment are human acts by design | An administrator may ask Jooby to reset a user's two-factor sign-in; the reset issues an enrolment code, which is a credential | 0 | No change. UserRegistry.ResetTotp is not exposed as a tool; the refusal names the Users page where the person acts, and is covered by the cannot golden asks. |
 | G-12 | Approval and task completion are human acts by design | Analysts sometimes ask Jooby to approve; refusing is correct | 0 | No change. The refusal should be consistent and name the page where the person acts; covered by the cannot golden asks. |

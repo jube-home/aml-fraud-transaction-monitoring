@@ -306,6 +306,12 @@
     <data name="AskJoobyShowPromptCacheShare.Description" xml:space="preserve">
         <value>فعال ہونے پر لاگت بینر بتاتا ہے کہ ان پٹ کا کتنا حصہ پرامپٹ کیش سے آیا۔</value>
     </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Label" xml:space="preserve">
+        <value>بیانیے کی طوالت پر قابلِ قبول گنجائش</value>
+    </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Description" xml:space="preserve">
+        <value>کیس کا بیانیہ 350 سے کم الفاظ میں مانگا جاتا ہے۔ یہ اس طوالت سے اوپر کا وہ حصہ ہے جو پھر بھی قبول کیا جاتا ہے، چنانچہ 0.2 پر 420 الفاظ تک قبول ہوتے ہیں۔ اس سے طویل بیانیہ وجہ کے ساتھ ایک بار واپس بھیجا جاتا ہے اور پھر بھی طویل رہے تو لکھا نہیں جاتا۔ 0 پر مانگی گئی طوالت بعینہٖ نافذ ہوتی ہے، جس سے ہر معمولی زیادتی پر ماڈل کا دوسرا دور خرچ ہوتا ہے۔</value>
+    </data>
     <data name="EnableAskJoobyCostBanner.Label" xml:space="preserve">
         <value>ہر جواب کے نیچے لاگت بینر دکھائیں</value>
     </data>
@@ -563,6 +569,24 @@
     </data>
     <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
         <value>کمپنی رجسٹری سروس کا بنیادی پتا۔</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Label" xml:space="preserve">
+        <value>رن ریکارڈز کا برقرار رکھنا</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Description" xml:space="preserve">
+        <value>بشرطیکہ EnableInfrastructureHealthMetricsPurge کی قدر True ہو، Ask Jooby کے رن ریکارڈز، ان کے روٹنگ فیصلوں اور گارڈ کے مسترد کیے جانے کے ساتھ، کتنے دن رکھے جاتے ہیں، جب گفتگو کسی کیس کا ثبوت نہ ہو۔ ڈیفالٹ 365 ہے؛ 0 انہیں ہمیشہ کے لیے رکھتا ہے۔ جس گفتگو کو کیس کی روداد یا ٹرائیاج سفارش نے درج کیا ہو اس کے رن AskJoobyEvidentialRunRetentionDays کی پیروی کرتے ہیں۔</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Label" xml:space="preserve">
+        <value>ثبوتی رن ریکارڈز کا برقرار رکھنا</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Description" xml:space="preserve">
+        <value>بشرطیکہ EnableInfrastructureHealthMetricsPurge کی قدر True ہو، Ask Jooby کے رن ریکارڈز، ان کے روٹنگ فیصلوں اور گارڈ کے مسترد کیے جانے کے ساتھ، کتنے دن رکھے جاتے ہیں، جب گفتگو کسی کیس کا ثبوت ہو کیونکہ کیس کی روداد یا ٹرائیاج سفارش نے اسے درج کیا ہو۔ ڈیفالٹ 2190، یعنی چھ سال؛ 0 انہیں ہمیشہ کے لیے رکھتا ہے۔ جب تک کیس قانونی روک کے تحت ہو انہیں کبھی حذف نہیں کیا جاتا۔ اسے اس مدت پر مقرر کریں جو دائرہ اختیار کا تقاضا ہو۔</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Label" xml:space="preserve">
+        <value>گفتگو کے پیغامات کا برقرار رکھنا</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Description" xml:space="preserve">
+        <value>بشرطیکہ EnableInfrastructureHealthMetricsPurge کی قدر True ہو، Ask Jooby کی گفتگو کے پیغامات کتنے دن رکھے جاتے ہیں۔ ڈیفالٹ 2190، یعنی چھ سال؛ 0 انہیں ہمیشہ کے لیے رکھتا ہے۔ قانونی روک کے تحت کسی کیس سے وابستہ گفتگو کے پیغامات کبھی حذف نہیں کیے جاتے۔ صرف پیغامات حذف ہوتے ہیں؛ گفتگو کی قطاریں برقرار رہتی ہیں۔</value>
     </data>
     <data name="AskJoobyPlanMode.Label" xml:space="preserve">
         <value>کیا ٹرن کو پہلے منصوبہ لکھنا ہوگا</value>

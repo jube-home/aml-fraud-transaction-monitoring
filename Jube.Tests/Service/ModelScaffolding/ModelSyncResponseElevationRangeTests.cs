@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Jube.Test.Service.ModelScaffolding
 {
+    [Trait("Category", "Service")]
     [Collection("Database")]
     public sealed class ModelSyncResponseElevationRangeTests(ModelScaffoldFixture fixture)
         : IClassFixture<ModelScaffoldFixture>
@@ -106,6 +107,48 @@ namespace Jube.Test.Service.ModelScaffolding
             var after = fixture.Engine.FindActiveModel(scaffold.ModelGuid).Required().Snapshot.ModelActivationRules;
 
             Assert.All(after, rule => Assert.True(rule.EnableResponseElevation));
+        }
+
+        [Fact]
+        public async Task TheEngineSnapshotEnablesAProcessOnlyWhenTheFlagIsSetAndTheKeyIsNotBlankAsync()
+        {
+            await using var scaffold = await fixture.CreateIsolatedAsync();
+
+            async Task<Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models
+                .EntityAnalysisModelActivationRule[]> SyncedRulesAsync(string sql)
+            {
+                await ExecuteAsync(sql, scaffold.ModelId);
+                await ModelSync.SyncAsync(fixture.Engine, scaffold);
+
+                return fixture.Engine.FindActiveModel(scaffold.ModelGuid).Required().Snapshot.ModelActivationRules
+                    .ToArray();
+            }
+
+            var enabled = await SyncedRulesAsync("""
+                                                 UPDATE "EntityAnalysisModelActivationRule" SET "EnableProcess" = 1, "ProcessDefinitionKey" = 'review'
+                                                 WHERE "EntityAnalysisModelId" = @model AND coalesce("Deleted",0) = 0;
+                                                 """);
+
+            Assert.NotEmpty(enabled);
+            Assert.All(enabled, rule =>
+            {
+                Assert.True(rule.EnableProcess);
+                Assert.Equal("review", rule.ProcessDefinitionKey);
+            });
+
+            var blank = await SyncedRulesAsync("""
+                                               UPDATE "EntityAnalysisModelActivationRule" SET "EnableProcess" = 1, "ProcessDefinitionKey" = '  '
+                                               WHERE "EntityAnalysisModelId" = @model AND coalesce("Deleted",0) = 0;
+                                               """);
+
+            Assert.All(blank, rule => Assert.False(rule.EnableProcess));
+
+            var switchedOff = await SyncedRulesAsync("""
+                                                     UPDATE "EntityAnalysisModelActivationRule" SET "EnableProcess" = 0, "ProcessDefinitionKey" = 'review'
+                                                     WHERE "EntityAnalysisModelId" = @model AND coalesce("Deleted",0) = 0;
+                                                     """);
+
+            Assert.All(switchedOff, rule => Assert.False(rule.EnableProcess));
         }
     }
 }

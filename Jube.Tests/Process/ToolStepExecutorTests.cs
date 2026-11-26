@@ -43,16 +43,16 @@ namespace Jube.Test.Process
     [Collection("Database")]
     public sealed class ToolStepExecutorTests(DatabaseFixture fx) : GovernedDecisionTestBase(fx)
     {
-        public override async Task DisposeAsync()
+        public override Task DisposeAsync()
         {
             ProcessServiceRegistry.Clear();
 
-            await base.DisposeAsync();
+            return base.DisposeAsync();
         }
 
         private ToolStepExecutor Executor(params IStepExecutor[] natives)
         {
-            return new ToolStepExecutor(() => fx.GetDbContext(),
+            return new ToolStepExecutor(() => Fixture.GetDbContext(),
                 new ServiceAgentServiceProvider(TestLog.NoOp,
                     new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                         NullLoggerFactory.Instance),
@@ -62,7 +62,7 @@ namespace Jube.Test.Process
 
         private async Task<int> TenantAsync()
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var id = await dbContext.InsertWithInt32IdentityAsync(new TenantRegistry
             {
@@ -94,7 +94,7 @@ namespace Jube.Test.Process
 
             await SeedProcessAsync(tenant, "review", ["jube.tool.x"], xml);
 
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var version = await dbContext.ProcessDefinitionVersion
                 .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
@@ -129,7 +129,7 @@ namespace Jube.Test.Process
         [Fact]
         public void OnlyKnownToolTopicsAreHandledAndANativeKeepsItsIdentityMode()
         {
-            var decision = new Stub("jube.decision.apply", StepIdentityMode.Initiator);
+            var decision = new ToolStepExecutorStub("jube.decision.apply", StepIdentityMode.Initiator);
             var executor = Executor(decision);
 
             executor.Handles("jube.tool.ProcessHookList").Should().BeTrue();
@@ -210,7 +210,7 @@ namespace Jube.Test.Process
         [Fact]
         public async Task ANotificationToolDelegatesToTheExistingExecutorUnderItsOwnTopicAsync()
         {
-            var email = new Stub("jube.notify.email", StepIdentityMode.RunAs);
+            var email = new ToolStepExecutorStub("jube.notify.email", StepIdentityMode.RunAs);
             var tenant = await TenantAsync();
             var (user, _) = await SeedUserAsync(tenant, null, 85);
 
@@ -321,25 +321,6 @@ namespace Jube.Test.Process
             ProcessStepInputs.Declared("test:1", xml, "a").Should().BeEquivalentTo("one");
             ProcessStepInputs.Declared("test:1", xml, "b").Should().BeEmpty();
             ProcessStepInputs.Declared("test:2", "not xml", "a").Should().BeEmpty();
-        }
-
-        private sealed class Stub(string topic, StepIdentityMode mode) : IStepExecutor
-        {
-            public List<StepContext> Seen { get; } = [];
-
-            public StepIdentityMode IdentityMode => mode;
-
-            public bool Handles(string candidate)
-            {
-                return candidate == topic;
-            }
-
-            public Task<StepOutcome> ExecuteAsync(StepContext context, CancellationToken token)
-            {
-                Seen.Add(context);
-
-                return Task.FromResult(StepOutcome.Completed(new Dictionary<string, object?> { ["sent"] = true }));
-            }
         }
     }
 }

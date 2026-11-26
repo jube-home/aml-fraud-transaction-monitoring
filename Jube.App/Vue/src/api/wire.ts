@@ -11,9 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {decode, decodeTimestampExtension, encode, ExtensionCodec} from '@msgpack/msgpack'
-import {inflateLz4, lz4Name} from './wireCompression'
-import {buildRows, setOwn, type Convert} from './wireRuntime'
+import { decode, decodeTimestampExtension, encode, ExtensionCodec } from '@msgpack/msgpack'
+import { inflateLz4, lz4Name } from './wireCompression'
+import { noteSessionExpiry } from '../auth/sessionExpiry'
+import { buildRows, setOwn, type Convert } from './wireRuntime'
+import {
+  decoders as compiledDecoders,
+  typesHash as compiledTypesHash,
+} from '../generated/wire.generated'
 
 export const messagePackType = 'application/x-msgpack'
 export const columnarJsonType = 'application/vnd.jube.columnar+json'
@@ -21,22 +26,6 @@ export const wireShapeHeader = 'X-Wire-Shape'
 export const wireSchemaHeader = 'X-Wire-Schema'
 
 const schemaPath = '/api/WireSchema'
-const headPath = '/api/WireSchema/Head'
-const shapesPath = '/api/WireSchema/Shapes'
-const generatedIdleTimeout = 3000
-const defaultGeneratedStagingDelay = 0
-const shapeBatchWindow = 4
-const maximumShapesPerRequest = 64
-
-function configuredStagingDelay(): number {
-  const raw = (import.meta.env as Record<string, string | undefined>)
-    .VITE_JUBE_WIRE_STAGING_DELAY_MS
-  const parsed = raw === undefined || raw.trim() === '' ? Number.NaN : Number(raw)
-
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : defaultGeneratedStagingDelay
-}
-
-const generatedStagingDelay = configuredStagingDelay()
 const timestampExtension = -1
 const defaultDate = new Date('0001-01-01T00:00:00.000Z')
 
@@ -56,9 +45,11 @@ export interface WireRoute {
   shape: string
 }
 
+const wireModeMessagePack = 3
+
 export interface WireSchema {
   hash: string
-  mode?: string
+  modeId?: number
   typesHash?: string
   generatedDecoders?: boolean
   encryption?: boolean
@@ -72,11 +63,6 @@ interface CompiledRoute {
   pattern: RegExp
   literals: number
   shape: string
-}
-
-interface ShapeBatch {
-  shapes: Set<string>
-  waiters: { resolve: () => void; reject: (error: unknown) => void }[]
 }
 
 export class WireSchemaError extends Error {
@@ -101,13 +87,6 @@ codec.register({
 
 let schema: WireSchema | undefined
 let loading: Promise<WireSchema> | undefined
-let headLoading: Promise<WireSchema> | undefined
-let complete = false
-const shapeLoading = new Map<string, Promise<void>>()
-let known: Record<string, WireType> = {}
-let knownHash: string | undefined
-const shapeBatches = new Map<string, ShapeBatch>()
-const readyShapes = new Set<string>()
 let routes: CompiledRoute[] = []
 let generatedDecoders: Record<string, (value: unknown) => unknown> | undefined
 const walkers = new Map<string, Convert>()
@@ -117,13 +96,6 @@ let encoders = new Map<string, Convert>()
 export function resetWire(): void {
   schema = undefined
   loading = undefined
-  headLoading = undefined
-  complete = false
-  shapeLoading.clear()
-  shapeBatches.clear()
-  known = {}
-  knownHash = undefined
-  readyShapes.clear()
   routes = []
   decoders = new Map()
   encoders = new Map()
@@ -132,62 +104,17 @@ export function resetWire(): void {
 }
 
 export function setWireSchema(next: WireSchema): void {
-  applySchema(next, true)
-}
-
-function applySchema(next: WireSchema, whole: boolean): void {
   schema = next
-  complete = whole
-  shapeLoading.clear()
-
-  if (knownHash !== next.hash) {
-    known = {}
-    knownHash = undefined
-  }
-
-  readyShapes.clear()
+  generatedDecoders =
+    next.generatedDecoders !== false && next.typesHash === compiledTypesHash
+      ? compiledDecoders
+      : undefined
   decoders = new Map()
   encoders = new Map()
   walkers.clear()
   routes = next.routes
     .map((route) => compileRoute(route))
     .sort((left, right) => right.literals - left.literals)
-}
-
-let generatedModule: Promise<typeof import('../generated/wire.generated')> | undefined
-
-function stageGeneratedDecoders(): Promise<typeof import('../generated/wire.generated')> {
-  generatedModule ??= import('../generated/wire.generated')
-
-  return generatedModule
-}
-
-export async function adoptGeneratedDecoders(next: WireSchema): Promise<boolean> {
-  if (next.generatedDecoders === false) {
-    generatedDecoders = undefined
-    decoders = new Map()
-
-    return false
-  }
-
-  let generated: Awaited<ReturnType<typeof stageGeneratedDecoders>>
-
-  try {
-    generated = await stageGeneratedDecoders()
-  } catch {
-    generatedModule = undefined
-    generatedDecoders = undefined
-    decoders = new Map()
-
-    return false
-  }
-
-  if (schema !== next) return false
-
-  generatedDecoders = next.typesHash === generated.typesHash ? generated.decoders : undefined
-  decoders = new Map()
-
-  return generatedDecoders !== undefined
 }
 
 function compileRoute(route: WireRoute): CompiledRoute {
@@ -221,20 +148,19 @@ function escapePattern(text: string): string {
 export async function loadWireSchema(hash?: string): Promise<WireSchema> {
   if (schema && (hash === undefined || schema.hash === hash)) return schema
 
-  if (loading === undefined) stageGeneratedDecoders().catch(() => undefined)
-
-  loading ??= fetch(hash === undefined ? schemaPath : `${schemaPath}?hash=${hash}`, {
-    headers: {Accept: 'application/json'},
+  loading ??= fetch(schemaPath, {
+    headers: { Accept: 'application/json' },
     credentials: 'same-origin',
-    cache: hash === undefined ? 'no-cache' : 'default',
+    cache: 'no-cache',
   })
     .then(async (response) => {
       if (!response.ok) throw new WireSchemaError(response.status)
 
+      noteSessionExpiry(undefined, response.headers.get('Date'))
+
       const next = (await response.json()) as WireSchema
 
       setWireSchema(next)
-      void adoptGeneratedDecoders(next)
 
       return next
     })
@@ -243,197 +169,6 @@ export async function loadWireSchema(hash?: string): Promise<WireSchema> {
     })
 
   return loading
-}
-
-function scheduleGeneratedStaging(next: WireSchema): void {
-  if (generatedStagingDelay === 0) {
-    void adoptGeneratedDecoders(next)
-
-    return
-  }
-
-  const stage = () => {
-    if (schema !== next) return
-
-    const idle = (
-      globalThis as {
-        requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number
-      }
-    ).requestIdleCallback
-
-    const adopt = () => {
-      if (schema === next) void adoptGeneratedDecoders(next)
-    }
-
-    if (typeof idle === 'function') idle(adopt, {timeout: generatedIdleTimeout})
-    else adopt()
-  }
-
-  setTimeout(stage, generatedStagingDelay)
-}
-
-export async function loadWireHead(hash?: string): Promise<WireSchema> {
-  if (schema && (hash === undefined || schema.hash === hash)) return schema
-
-  if (headLoading === undefined) stageGeneratedDecoders().catch(() => undefined)
-
-  headLoading ??= fetch(headPath, {
-    headers: {Accept: 'application/json'},
-    credentials: 'same-origin',
-    cache: 'no-cache',
-  })
-    .then(async (response) => {
-      if (!response.ok) throw new WireSchemaError(response.status)
-
-      const next = (await response.json()) as WireSchema
-
-      next.types ??= {}
-      applySchema(next, false)
-      scheduleGeneratedStaging(next)
-
-      return next
-    })
-    .finally(() => {
-      headLoading = undefined
-    })
-
-  return headLoading
-}
-
-export type WireShapePurpose = 'decode' | 'walk' | 'encode'
-
-function shapeBase(shape: string): string {
-  let base = shape
-
-  for (; ;) {
-    if (base.endsWith(columnarSuffix)) base = base.slice(0, -columnarSuffix.length)
-    else if (base.endsWith('[]') || base.endsWith('{}')) base = base.slice(0, -2)
-    else if (base.endsWith('?')) base = base.slice(0, -1)
-    else return base
-  }
-}
-
-function typesAvailable(shape: string, purpose: WireShapePurpose, visited: Set<string>): boolean {
-  const base = shapeBase(shape)
-
-  if (primitiveTags.has(base) || visited.has(base)) return true
-
-  visited.add(base)
-
-  if (purpose === 'decode' && generatedDecoders?.[base] !== undefined) return true
-
-  const described = schema?.types[base] ?? known[base]
-
-  if (described === undefined) return false
-
-  return described.fields.every((field) => typesAvailable(field.type, purpose, visited))
-}
-
-async function fetchShapes(shapes: string[], hash: string): Promise<WireSchema> {
-  const query = new URLSearchParams()
-
-  for (const shape of shapes) query.append('shape', shape)
-
-  query.set('hash', hash)
-
-  const response = await fetch(`${shapesPath}?${query.toString()}`, {
-    headers: {Accept: 'application/json'},
-    credentials: 'same-origin',
-    cache: 'default',
-  })
-
-  if (!response.ok) throw new WireSchemaError(response.status)
-
-  return (await response.json()) as WireSchema
-}
-
-function absorbShapes(next: WireSchema): void {
-  if (knownHash !== next.hash) {
-    known = {}
-    knownHash = next.hash
-    decoders = new Map()
-    encoders = new Map()
-    walkers.clear()
-    readyShapes.clear()
-  }
-
-  Object.assign(known, next.types)
-}
-
-function flushShapes(hash: string): void {
-  const batch = shapeBatches.get(hash)
-
-  if (batch === undefined) return
-
-  shapeBatches.delete(hash)
-
-  const wanted = [...batch.shapes]
-  const groups: string[][] = []
-
-  for (let start = 0; start < wanted.length; start += maximumShapesPerRequest)
-    groups.push(wanted.slice(start, start + maximumShapesPerRequest))
-
-  Promise.all(groups.map((group) => fetchShapes(group, hash)))
-    .then((results) => {
-      for (const next of results) absorbShapes(next)
-
-      for (const waiter of batch.waiters) waiter.resolve()
-    })
-    .catch((error: unknown) => {
-      for (const waiter of batch.waiters) waiter.reject(error)
-    })
-}
-
-function queueShape(shape: string, hash: string): Promise<void> {
-  const key = `${hash}|${shape}`
-  const pending = shapeLoading.get(key)
-
-  if (pending !== undefined) return pending
-
-  const created = new Promise<void>((resolve, reject) => {
-    let batch = shapeBatches.get(hash)
-
-    if (batch === undefined) {
-      batch = {shapes: new Set(), waiters: []}
-      shapeBatches.set(hash, batch)
-      setTimeout(() => flushShapes(hash), shapeBatchWindow)
-    }
-
-    batch.shapes.add(shape)
-    batch.waiters.push({resolve, reject})
-  }).finally(() => {
-    shapeLoading.delete(key)
-  })
-
-  shapeLoading.set(key, created)
-
-  return created
-}
-
-export async function ensureWireShape(
-  shape: string,
-  purpose: WireShapePurpose,
-  hash?: string,
-): Promise<void> {
-  if (hash === undefined || (schema !== undefined && schema.hash !== hash)) await loadWireHead(hash)
-
-  if (complete) return
-
-  const target = hash ?? schema?.hash
-
-  if (target === undefined) return
-
-  const key = `${purpose}|${shape}`
-
-  if (readyShapes.has(key) || typesAvailable(shape, purpose, new Set())) {
-    readyShapes.add(key)
-
-    return
-  }
-
-  await queueShape(shape, target)
-
-  if (typesAvailable(shape, purpose, new Set())) readyShapes.add(key)
 }
 
 export function generatedDecodersInUse(): boolean {
@@ -447,7 +182,7 @@ export function wireEncryptionKey(): string | undefined {
 }
 
 export function requestShape(method: string, path: string): string | undefined {
-  if (schema?.mode !== undefined && schema.mode !== 'MessagePack') return undefined
+  if (schema?.modeId !== undefined && schema.modeId !== wireModeMessagePack) return undefined
 
   const pathOnly = path.split('?')[0] ?? path
   const upper = method.toUpperCase()
@@ -479,7 +214,7 @@ function splitShape(shape: string): {
 
   if (nullable) base = base.slice(0, -1)
 
-  return {base, many, map, nullable}
+  return { base, many, map, nullable }
 }
 
 const primitiveTags = new Set([
@@ -497,7 +232,7 @@ const primitiveTags = new Set([
 function decoderFor(shape: string): Convert {
   if (decoders.has(shape)) return decoders.get(shape) ?? null
 
-  const {base, many, map} = splitShape(shape)
+  const { base, many, map } = splitShape(shape)
   let compiled: Convert
 
   if (shape.endsWith(columnarSuffix)) {
@@ -510,8 +245,8 @@ function decoderFor(shape: string): Convert {
         number,
         string[],
         unknown[][],
-          [number, number[]][] | null,
-          number[] | null,
+        [number, number[]][] | null,
+        number[] | null,
       ]
 
       return buildRows(rowCount, keys, columns, sparse, nullRows, inner)
@@ -581,7 +316,7 @@ interface ColumnarJsonRows {
 function walkerFor(shape: string, visiting: Set<string> = new Set()): Convert {
   if (walkers.has(shape)) return walkers.get(shape) ?? null
 
-  const {base, many, map} = splitShape(shape)
+  const { base, many, map } = splitShape(shape)
   let compiled: Convert = null
 
   if (shape.endsWith(columnarSuffix)) {
@@ -622,7 +357,7 @@ function walkerFor(shape: string, visiting: Set<string> = new Set()): Convert {
     visiting.add(base)
 
     const fields = fieldsOf(base)
-      .map((field) => ({name: field.name, convert: walkerFor(field.type, visiting)}))
+      .map((field) => ({ name: field.name, convert: walkerFor(field.type, visiting) }))
       .filter((field) => field.convert !== null)
 
     visiting.delete(base)
@@ -674,7 +409,7 @@ function defaultFor(base: string): unknown {
 function encoderFor(shape: string): Convert {
   if (encoders.has(shape)) return encoders.get(shape) ?? null
 
-  const {base, many, map, nullable} = splitShape(shape)
+  const { base, many, map, nullable } = splitShape(shape)
   let compiled: Convert
 
   if (shape.endsWith(columnarSuffix)) {
@@ -758,7 +493,9 @@ function encoderFor(shape: string): Convert {
     const fallback = nullable ? null : defaultFor(base)
 
     compiled = (value) => {
-      if (value === undefined || value === null) return fallback
+      if (value === undefined) return fallback
+
+      if (value === null) return null
 
       return base === 'date' && typeof value === 'string' ? new Date(value) : value
     }
@@ -799,11 +536,47 @@ function encoderFor(shape: string): Convert {
 }
 
 function fieldsOf(type: string): WireField[] {
-  const described = schema?.types[type] ?? known[type]
+  const described = schema?.types[type]
 
   if (described === undefined) throw new Error(`Wire type ${type} is not in the loaded schema.`)
 
   return described.fields
+}
+
+const protoKey = '__proto__'
+const protoStandIn = '\u0000__proto__'
+const keyText = new TextDecoder('utf-8', { ignoreBOM: true })
+let protoKeySeen = false
+
+const protoSafeKeys = {
+  canBeCached: (byteLength: number): boolean => byteLength === protoKey.length,
+  decode: (bytes: Uint8Array, offset: number, byteLength: number): string => {
+    const key = keyText.decode(bytes.subarray(offset, offset + byteLength))
+
+    if (key !== protoKey) return key
+
+    protoKeySeen = true
+
+    return protoStandIn
+  },
+}
+
+function restoreProtoKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(restoreProtoKeys)
+
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    Object.getPrototypeOf(value) !== Object.prototype
+  )
+    return value
+
+  const result: Record<string, unknown> = {}
+
+  for (const [key, item] of Object.entries(value))
+    setOwn(result, key === protoStandIn ? protoKey : key, restoreProtoKeys(item))
+
+  return result
 }
 
 export function decodeWire(
@@ -815,7 +588,10 @@ export function decodeWire(
     throw new Error(`Unknown wire compression ${compression}.`)
 
   const body = compression === lz4Name ? inflateLz4(buffer) : buffer
-  const value = decode(body, {extensionCodec: codec})
+  protoKeySeen = false
+
+  const decoded = decode(body, { extensionCodec: codec, keyDecoder: protoSafeKeys })
+  const value = protoKeySeen ? restoreProtoKeys(decoded) : decoded
   const convert = decoderFor(shape)
 
   return convert === null ? value : convert(value)

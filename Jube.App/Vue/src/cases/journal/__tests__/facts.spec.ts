@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {directionOf, scoreKind, shownInputs, trainedAgeDays, unlabelled} from '../facts'
-import type {Adaptation, ContributionItem} from '../types'
+import { describe, expect, it } from 'vitest'
+import { directionOf, scoreKind, shownInputs, trainedAgeDays, unlabelled } from '../facts'
+import type { Adaptation, ContributionItem } from '../types'
 
 function adaptation(overrides: Partial<Adaptation>): Adaptation {
   return {
-    source: 'exhaustive',
+    sourceId: 1,
     name: 'StructNet',
     value: 0.9,
     error: null,
@@ -66,22 +66,22 @@ describe('model facts', () => {
       bands: [],
     }
 
-    expect(scoreKind(adaptation({calibration: calibrated}))).toBe('probability')
-    expect(scoreKind(adaptation({calibration: {...calibrated, calibrated: false}}))).toBe(
+    expect(scoreKind(adaptation({ calibration: calibrated }))).toBe('probability')
+    expect(scoreKind(adaptation({ calibration: { ...calibrated, calibrated: false } }))).toBe(
       'score',
     )
-    expect(scoreKind(adaptation({calibration: {...calibrated, space: 'LogOdds'}}))).toBe(
+    expect(scoreKind(adaptation({ calibration: { ...calibrated, space: 'LogOdds' } }))).toBe(
       'score',
     )
     expect(scoreKind(adaptation({}))).toBe('score')
   })
 
   it('reads the direction of an input and flags one with no description', () => {
-    expect(directionOf(item({direction: 1}))).toBe('higher')
-    expect(directionOf(item({direction: -1}))).toBe('lower')
-    expect(directionOf(item({direction: null}))).toBe('undeclared')
-    expect(directionOf(item({direction: 0}))).toBe('undeclared')
-    expect(unlabelled(item({humanLabel: null}))).toBe(true)
+    expect(directionOf(item({ direction: 1 }))).toBe('higher')
+    expect(directionOf(item({ direction: -1 }))).toBe('lower')
+    expect(directionOf(item({ direction: null }))).toBe('undeclared')
+    expect(directionOf(item({ direction: 0 }))).toBe('undeclared')
+    expect(unlabelled(item({ humanLabel: null }))).toBe(true)
     expect(unlabelled(item({}))).toBe(false)
   })
 
@@ -94,7 +94,7 @@ describe('model facts', () => {
           exact: null,
           baseValue: null,
           hiddenItems: 1,
-          items: [item({}), item({hidden: true, name: null}), item({name: null})],
+          items: [item({}), item({ hidden: true, name: null }), item({ name: null })],
         },
       }),
     )

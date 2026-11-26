@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Nie jesteś uwierzytelniony.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Nie masz uprawnień do zarządzania ocenami ryzyka podmiotów.</value>
+  </data>
+    <data name="KeyNameRequired" xml:space="preserve">
+    <value>Nazwa klucza jest wymagana.</value>
+  </data>
+    <data name="KeyNameMaxLength" xml:space="preserve">
+    <value>Nazwa klucza może mieć maksymalnie {0} znaków.</value>
+  </data>
+    <data name="KeyValueRequired" xml:space="preserve">
+    <value>Wartość klucza jest wymagana.</value>
+  </data>
+    <data name="KeyValueMaxLength" xml:space="preserve">
+    <value>Wartość klucza może mieć maksymalnie {0} znaków.</value>
+  </data>
+    <data name="TierIdInvalid" xml:space="preserve">
+    <value>Poziom musi mieć wartość 1 (niski), 2 (średni) lub 3 (wysoki).</value>
+  </data>
+    <data name="ScoreInvalid" xml:space="preserve">
+    <value>Wynik musi być liczbą skończoną.</value>
+  </data>
+    <data name="ReasonRequired" xml:space="preserve">
+    <value>Powód jest wymagany, gdy ocena jest ustawiana ręcznie.</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>Powód może mieć maksymalnie {0} znaków.</value>
+  </data>
+    <data name="NoteRequired" xml:space="preserve">
+    <value>Aby odrzucić zmianę, wymagany jest powód.</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>Notatka może mieć maksymalnie {0} znaków.</value>
+  </data>
+    <data name="RatingsMaxCount" xml:space="preserve">
+    <value>Jednorazowo można zaimportować najwyżej {0} ocen.</value>
+  </data>
+    <data name="RequestAlreadyPending" xml:space="preserve">
+    <value>Zmiana tej oceny już oczekuje na zatwierdzenie.</value>
+  </data>
+    <data name="RequestNotFound" xml:space="preserve">
+    <value>Nie znaleziono żądania.</value>
+  </data>
+    <data name="RequestNotPending" xml:space="preserve">
+    <value>Rozstrzygnąć można tylko oczekujące żądanie.</value>
+  </data>
+    <data name="RetractByAnotherUser" xml:space="preserve">
+    <value>Zmianę może wycofać tylko osoba, która ją zaproponowała.</value>
+  </data>
+    <data name="DecideOwnRequest" xml:space="preserve">
+    <value>Zmiany nie może rozstrzygać osoba, która ją zaproponowała.</value>
+  </data>
+    <data name="RatingChangedSinceProposed" xml:space="preserve">
+    <value>Ocena zmieniła się od czasu tej propozycji; zaproponuj ją ponownie.</value>
+  </data>
+    <data name="RatingChangedByAnotherUser" xml:space="preserve">
+    <value>Ocena została zmieniona przez kogoś innego; wyślij ją ponownie.</value>
+  </data>
+</root>

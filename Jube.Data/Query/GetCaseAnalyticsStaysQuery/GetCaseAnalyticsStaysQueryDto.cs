@@ -24,14 +24,6 @@ namespace Jube.Data.Query.GetCaseAnalyticsStaysQuery
     public class GetCaseAnalyticsStaysQueryDto
     {
         public bool Truncated { get; set; }
-        public List<Row> Rows { get; set; } = [];
-
-        public class Row
-        {
-            public int CaseId { get; set; }
-            public Guid CaseWorkflowStatusGuid { get; set; }
-            public DateTime EnteredDate { get; set; }
-            public DateTime? ExitedDate { get; set; }
-        }
+        public List<GetCaseAnalyticsStaysQueryRowDto> Rows { get; set; } = [];
     }
 }

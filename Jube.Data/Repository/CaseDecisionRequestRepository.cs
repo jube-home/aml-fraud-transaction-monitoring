@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,22 +36,7 @@ namespace Jube.Data.Repository
             return dbContext.CaseDecisionRequest.Where(w
                 => tenantRegistryId.HasValue
                    && w.TenantRegistryId == tenantRegistryId
-                   && (w.Case.CaseWorkflow.Deleted == 0 || w.Case.CaseWorkflow.Deleted == null)
-                   && (w.Case.CaseWorkflowStatus.Deleted == 0 || w.Case.CaseWorkflowStatus.Deleted == null)
-                   && dbContext.CaseWorkflowRole
-                       .Where(r => r.CaseWorkflowGuid == w.Case.CaseWorkflow.Guid
-                                   && (r.Deleted == 0 || r.Deleted == null))
-                       .Any(r => dbContext.RoleRegistry
-                           .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
-                           .Any(rr => dbContext.UserRegistry
-                               .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
-                   && dbContext.CaseWorkflowStatusRole
-                       .Where(r => r.CaseWorkflowStatusGuid == w.Case.CaseWorkflowStatus.Guid
-                                   && (r.Deleted == 0 || r.Deleted == null))
-                       .Any(r => dbContext.RoleRegistry
-                           .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
-                           .Any(rr => dbContext.UserRegistry
-                               .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName))));
+                   && dbContext.Case.VisibleInLiveWorkflowTo(dbContext, userName).Any(c => c.Id == w.CaseId));
         }
 
         public Task<CaseDecisionRequest> GetByIdAsync(long id, CancellationToken token = default)
@@ -58,7 +44,7 @@ namespace Jube.Data.Repository
             return Visible().FirstOrDefaultAsync(w => w.Id == id, token);
         }
 
-        public Task<CaseDecisionRequest> GetForTenantAsync(long id, int tenant, CancellationToken token = default)
+        public Task<CaseDecisionRequest> GetByIdTenantRegistryIdAsync(long id, int tenant, CancellationToken token = default)
         {
             return dbContext.CaseDecisionRequest.Where(w => w.Id == id && w.TenantRegistryId == tenant)
                 .FirstOrDefaultAsync(token);
@@ -76,7 +62,7 @@ namespace Jube.Data.Repository
                 .ToListAsync(token);
         }
 
-        public Task<List<CaseDecisionRequest>> ListPendingAsync(int limit, CancellationToken token = default)
+        public Task<List<CaseDecisionRequest>> GetPendingOrderByCreatedDateAsync(int limit, CancellationToken token = default)
         {
             var pending = (short)CaseDecisionState.Pending;
 
@@ -131,6 +117,40 @@ namespace Jube.Data.Repository
                 .Set(s => s.ProcessInstanceId, processInstanceId)
                 .Set(s => s.UpdatedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
+        }
+
+        public Task<CaseDecisionRequest> GetLastByCaseIdKindIdStateIdAsync(int caseId, short kindId, short stateId,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseDecisionRequest
+                .Where(w => tenantRegistryId.HasValue && w.TenantRegistryId == tenantRegistryId
+                                                      && w.CaseId == caseId && w.StateId == stateId
+                                                      && w.KindId == kindId)
+                .OrderByDescending(o => o.Id)
+                .FirstOrDefaultAsync(token);
+        }
+
+        public Task<bool> ExistsByCaseIdStateIdAsync(int caseId, short stateId, CancellationToken token = default)
+        {
+            return dbContext.CaseDecisionRequest.AnyAsync(w => w.CaseId == caseId && w.StateId == stateId, token);
+        }
+
+        public Task<List<CaseDecisionRequest>> GetByStateIdExpiresDateOnOrBeforeOrderByExpiresDateAllTenantsAsync(
+            short stateId, DateTime expiresDate, int take, CancellationToken token = default)
+        {
+            return dbContext.CaseDecisionRequest
+                .Where(w => w.StateId == stateId && w.ExpiresDate != null && w.ExpiresDate <= expiresDate)
+                .OrderBy(o => o.ExpiresDate)
+                .Take(take)
+                .ToListAsync(token);
+        }
+
+        public Task<CaseDecisionRequest> GetByProcessInstanceIdStateIdAsync(long processInstanceId, short stateId,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseDecisionRequest.FirstOrDefaultAsync(w => w.TenantRegistryId == tenantRegistryId
+                                                                          && w.ProcessInstanceId == processInstanceId
+                                                                          && w.StateId == stateId, token);
         }
     }
 }

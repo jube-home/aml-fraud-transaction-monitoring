@@ -12,6 +12,7 @@
  */
 
 
+using Jube.Service.Charts.Datasource.Exceptions;
 using System.Globalization;
 using System.Text;
 using Jube.Data.Reporting;
@@ -163,7 +164,7 @@ namespace Jube.Service.Charts.Datasource.Template
             });
         }
 
-        private static readonly string[][] Levels =
+        private static readonly string[][] levels =
         [
             ["||"],
             ["&&"],
@@ -175,14 +176,14 @@ namespace Jube.Service.Charts.Datasource.Template
 
         private TemplateExpression ParseBinary(int level)
         {
-            if (level == Levels.Length)
+            if (level == levels.Length)
             {
                 return ParseUnary();
             }
 
             var left = ParseBinary(level + 1);
 
-            while (Peek.Kind == "punct" && Levels[level].Contains(Peek.Text))
+            while (Peek.Kind == "punct" && levels[level].Contains(Peek.Text))
             {
                 var op = tokens[cursor++].Text;
                 var normalised = op switch { "===" => "==", "!==" => "!=", _ => op };

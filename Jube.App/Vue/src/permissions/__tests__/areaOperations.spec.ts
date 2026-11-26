@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import type {Me} from '../../auth/me'
-import {deniedOperations, operationPermitted, reprocessingPermission} from '../areaOperations'
-import {areaOf} from '../areas'
+import { describe, expect, it } from 'vitest'
+import type { Me } from '../../auth/me'
+import { deniedOperations, operationPermitted, reprocessingPermission } from '../areaOperations'
+import { areaOf } from '../areas'
 
 function me(permissions: number[]): Me {
   return {
@@ -25,6 +25,7 @@ function me(permissions: number[]): Me {
     canChangePassword: true,
     askJoobyInference: true,
     svirfd: false,
+    processEngine: true,
     sessionExpiry: null,
   }
 }
@@ -34,7 +35,7 @@ const instance = 'EntityAnalysisModelReprocessingRuleInstance'
 
 describe('the reprocessing permission split', () => {
   it('keeps 26 for the rule and uses the next free numbers for trigger and stop', () => {
-    expect(reprocessingPermission).toEqual({editRule: 26, triggerRun: 73, stopRun: 74})
+    expect(reprocessingPermission).toEqual({ editRule: 26, triggerRun: 73, stopRun: 74 })
   })
 
   it('lets only the edit permission change the rule', () => {

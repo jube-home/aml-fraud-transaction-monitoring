@@ -126,4 +126,7 @@
     <data name="TemplateInvalid" xml:space="preserve">
     <value>قالب النموذج لا يُترجم: ⁨{0}⁩</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
+  </data>
 </root>

@@ -13,6 +13,7 @@
 
 using System.Collections.Concurrent;
 using System.Reflection;
+using Jube.BackgroundJobs.Interfaces;
 using Jube.Cache;
 using Jube.Engine.EntityAnalysisModelInvoke.ImplicitAsync.Interfaces;
 using Jube.Engine.Models;
@@ -36,6 +37,7 @@ namespace Jube.Engine.BackgroundTasks.Context.Models
         public DynamicEnvironment.DynamicEnvironment DynamicEnvironment { get; set; }
         public ILog Log { get; set; }
         public ITaskCoordinator TaskCoordinator { get; set; }
+        public IBackgroundJobRegistry BackgroundJobs => TaskCoordinator.BackgroundJobs;
         public IConnection RabbitMqConnection { get; set; }
         public CacheService CacheService { get; set; }
         public IImplicitAsyncInvocationTracker ImplicitAsyncInvocationTracker { get; set; }

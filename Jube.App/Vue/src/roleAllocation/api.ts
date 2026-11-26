@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {useApi} from '../api/useApi'
-import {lookupPath, type Assignment, type RoleChanges, type RoleItem} from './plan'
+import { useApi } from '../api/useApi'
+import { lookupPath, type Assignment, type RoleChanges, type RoleItem } from './plan'
 
 export interface RoleAllocationTarget {
   baseEndpoint: string
@@ -33,9 +33,9 @@ export async function applyRoleChanges(
     ...changes.assign.map((roleRegistryGuid) =>
       useApi(target.baseEndpoint, {
         method: 'POST',
-        body: {[target.parentKeyField]: target.guid, roleRegistryGuid},
+        body: { [target.parentKeyField]: target.guid, roleRegistryGuid },
       }),
     ),
-    ...changes.unassign.map((id) => useApi(`${target.baseEndpoint}/${id}`, {method: 'DELETE'})),
+    ...changes.unassign.map((id) => useApi(`${target.baseEndpoint}/${id}`, { method: 'DELETE' })),
   ])
 }

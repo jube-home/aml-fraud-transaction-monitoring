@@ -14,6 +14,7 @@
 using System;
 using System.Buffers.Binary;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using FluentAssertions;
 using Jube.Cryptography;
@@ -187,7 +188,7 @@ namespace Jube.Test.Cryptography
         }
 
         [Fact]
-        public void DecryptOfAnEarlierReleaseFormatThrowsInvalidDecryptionException()
+        public void DecryptOfBytesThatAreNeitherTheCurrentNorAnEarlierFormatThrowsInvalidDecryptionException()
         {
             var earlierRelease = new byte[200];
             Random.Shared.NextBytes(earlierRelease);
@@ -233,6 +234,108 @@ namespace Jube.Test.Cryptography
             var act = () => encryption.Decrypt(encrypted);
 
             act.Should().Throw<InvalidDecryptionException>();
+        }
+
+        private const string MasterSalt = "environment-specific-salt";
+
+        private static byte[] MasterRandomVectorPackage(string password, string salt, byte[] data)
+        {
+            var derived = Rfc2898DeriveBytes.Pbkdf2(password, Encoding.UTF8.GetBytes(salt), 100_000,
+                HashAlgorithmName.SHA256, 48);
+            var iv = RandomNumberGenerator.GetBytes(16);
+
+            using var aes = Aes.Create();
+            aes.Key = derived[..32];
+
+            return
+            [
+                .. HMACSHA256.HashData(derived[..32], data), .. iv,
+                .. aes.EncryptCbc(data, iv, PaddingMode.PKCS7)
+            ];
+        }
+
+        private static byte[] MasterFixedVectorPackage(string password, string salt, byte[] data)
+        {
+            var derived = Rfc2898DeriveBytes.Pbkdf2(password, Encoding.UTF8.GetBytes(salt), 100_000,
+                HashAlgorithmName.SHA256, 48);
+
+            using var aes = Aes.Create();
+            aes.Key = derived[..32];
+
+            return
+            [
+                .. HMACSHA256.HashData(Encoding.UTF8.GetBytes(salt), data),
+                .. aes.EncryptCbc(data, derived[32..48], PaddingMode.PKCS7)
+            ];
+        }
+
+        [Fact]
+        public void APackageWrittenByMasterWithTheRandomVectorLayoutIsStillReadWithItsSalt()
+        {
+            var data = Encoding.UTF8.GetBytes("written by master");
+            var package = MasterRandomVectorPackage("short", MasterSalt, data);
+
+            new JempAesEncryption("short", MasterSalt).Decrypt(package).Should().Equal(data);
+        }
+
+        [Fact]
+        public void APackageWrittenByMasterWithNoSaltConfiguredIsReadWithAnEmptySalt()
+        {
+            var data = Encoding.UTF8.GetBytes("written by master with no salt");
+            var package = MasterRandomVectorPackage("", "", data);
+
+            new JempAesEncryption("").Decrypt(package).Should().Equal(data);
+        }
+
+        [Fact]
+        public void APackageWrittenByAnEarlierReleaseWithAFixedVectorIsReadWhileTheFallbackIsOn()
+        {
+            var data = Encoding.UTF8.GetBytes("written before the random vector");
+            var package = MasterFixedVectorPackage(Password, MasterSalt, data);
+
+            new JempAesEncryption(Password, MasterSalt).Decrypt(package).Should().Equal(data);
+        }
+
+        [Fact]
+        public void APackageWrittenByAnEarlierReleaseWithAFixedVectorIsRefusedWhileTheFallbackIsOff()
+        {
+            var package = MasterFixedVectorPackage(Password, MasterSalt, [1, 2, 3]);
+
+            var act = () => new JempAesEncryption(Password, MasterSalt, false).Decrypt(package);
+
+            act.Should().Throw<InvalidDecryptionException>();
+        }
+
+        [Theory]
+        [InlineData("a-different-password", MasterSalt)]
+        [InlineData(Password, "another-salt")]
+        public void APackageWrittenByMasterIsRefusedWithAWrongPasswordOrSalt(string password, string salt)
+        {
+            var package = MasterRandomVectorPackage(Password, MasterSalt, [1, 2, 3]);
+
+            var act = () => new JempAesEncryption(password, salt).Decrypt(package);
+
+            act.Should().Throw<InvalidDecryptionException>();
+        }
+
+        [Fact]
+        public void ATamperedPackageWrittenByMasterIsRefused()
+        {
+            var package = MasterRandomVectorPackage(Password, MasterSalt, Encoding.UTF8.GetBytes("tamper evident"));
+            package[^1] ^= 0x01;
+
+            var act = () => new JempAesEncryption(Password, MasterSalt).Decrypt(package);
+
+            act.Should().Throw<InvalidDecryptionException>();
+        }
+
+        [Fact]
+        public void ThePackageThisReleaseWritesIsNeverReadByTheMasterLayoutPath()
+        {
+            var data = Encoding.UTF8.GetBytes("current format");
+            var package = new JempAesEncryption(Password, MasterSalt).Encrypt(data);
+
+            new JempAesEncryption(Password, "another-salt").Decrypt(package).Should().Equal(data);
         }
     }
 }

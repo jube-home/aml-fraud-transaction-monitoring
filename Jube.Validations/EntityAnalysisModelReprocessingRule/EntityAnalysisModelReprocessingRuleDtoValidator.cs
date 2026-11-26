@@ -25,6 +25,7 @@ namespace Jube.Validations.EntityAnalysisModelReprocessingRule
     public sealed class EntityAnalysisModelReprocessingRuleDtoValidator :
         AbstractValidator<EntityAnalysisModelReprocessingRuleDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
         private const int MaxRuleScriptLength = 65536;
         private static readonly byte[] allowedRuleScriptTypeIds = [1, 2];
@@ -35,6 +36,12 @@ namespace Jube.Validations.EntityAnalysisModelReprocessingRule
             EntityAnalysisModelRepository entityAnalysisModelRepository,
             RuleScriptParser? ruleScriptParser = null)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelReprocessingRuleResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.EntityAnalysisModelId)
                 .Cascade(CascadeMode.Stop)
                 .GreaterThan(0)

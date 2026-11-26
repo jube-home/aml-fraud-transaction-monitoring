@@ -10,8 +10,6 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-
-using Jube.Data.Concurrency;
 using Jube.Data.Query.GetApprovedEntityQuery;
 using Jube.Data.Repository.Models;
 using System;
@@ -19,13 +17,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Jube.Data.Context;
 using Jube.Data.Extensions;
 using Jube.Data.Poco;
 using LinqToDB;
 using LinqToDB.Async;
-using Microsoft.Extensions.Logging.Abstractions;
 using Jube.Data.Helpers;
 
 namespace Jube.Data.Repository
@@ -187,11 +183,7 @@ namespace Jube.Data.Repository
 
             await dbContext.UpdateAsync(model, token: token);
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<EntityAnalysisModelDictionary, EntityAnalysisModelDictionaryVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelDictionaryVersion>(existing);
+            var audit = EntityAnalysisModelDictionaryVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelDictionaryId = existing.Id;
 
             if (existing.Deleted != 1)
@@ -254,11 +246,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<EntityAnalysisModelDictionary, EntityAnalysisModelDictionaryVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelDictionaryVersion>(existing);
+            var audit = EntityAnalysisModelDictionaryVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelDictionaryId = existing.Id;
 
             await dbContext.InsertAsync(audit, token: token);
@@ -280,7 +268,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var deletedState = mapper.Map<EntityAnalysisModelDictionaryVersion>(existing);
+            var deletedState = EntityAnalysisModelDictionaryVersionMapper.ToVersion(existing);
             deletedState.EntityAnalysisModelDictionaryId = existing.Id;
             deletedState.Deleted = Convert.ToByte(1);
             deletedState.DeletedDate = DateTime.UtcNow;

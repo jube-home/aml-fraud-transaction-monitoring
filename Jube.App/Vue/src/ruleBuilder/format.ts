@@ -32,7 +32,7 @@ function atomise(line: string): Atom[] {
     if (character === ' ' || character === '\t') {
       while (line[index] === ' ' || line[index] === '\t') index++
 
-      atoms.push({kind: 'space'})
+      atoms.push({ kind: 'space' })
     } else if (character === '"') {
       let end = index + 1
 
@@ -42,26 +42,26 @@ function atomise(line: string): Atom[] {
         else end++
       }
 
-      atoms.push({kind: 'literal', text: line.slice(index, end + 1)})
+      atoms.push({ kind: 'literal', text: line.slice(index, end + 1) })
       index = end + 1
     } else if (character === "'") {
-      atoms.push({kind: 'comment', text: line.slice(index)})
+      atoms.push({ kind: 'comment', text: line.slice(index) })
       index = line.length
     } else if (character === '(') {
-      atoms.push({kind: 'open'})
+      atoms.push({ kind: 'open' })
       index++
     } else if (character === ')') {
-      atoms.push({kind: 'close'})
+      atoms.push({ kind: 'close' })
       index++
     } else if (character === ',') {
-      atoms.push({kind: 'comma'})
+      atoms.push({ kind: 'comma' })
       index++
     } else {
       let end = index
 
       while (end < line.length && !' \t"\'(),'.includes(line[end]!)) end++
 
-      atoms.push({kind: 'word', text: line.slice(index, end)})
+      atoms.push({ kind: 'word', text: line.slice(index, end) })
       index = end
     }
   }
@@ -151,7 +151,7 @@ function splitTopLevel(expression: string): { terms: string[]; operators: string
 
   terms.push(render(current).trim())
 
-  return {terms, operators}
+  return { terms, operators }
 }
 
 function wholeGroup(term: string): { prefix: string; inner: string } | null {
@@ -179,11 +179,11 @@ function wholeGroup(term: string): { prefix: string; inner: string } | null {
   const firstOpen = atoms.findIndex((atom) => atom.kind === 'open')
   const inner = render(atoms.slice(firstOpen + 1, consumed)).trim()
 
-  return {prefix: match[1] ? 'NOT ' : '', inner}
+  return { prefix: match[1] ? 'NOT ' : '', inner }
 }
 
 function layoutTerms(expression: string, level: number): Line[] {
-  const {terms, operators} = splitTopLevel(expression)
+  const { terms, operators } = splitTopLevel(expression)
   const lines: Line[] = []
 
   terms.forEach((term, position) => {
@@ -193,14 +193,14 @@ function layoutTerms(expression: string, level: number): Line[] {
     const group = wholeGroup(term)
 
     if (!group || level * indentUnit.length + inline.length <= wrapColumn) {
-      lines.push({level, text: inline})
+      lines.push({ level, text: inline })
 
       return
     }
 
-    lines.push({level, text: `${group.prefix}(`})
+    lines.push({ level, text: `${group.prefix}(` })
     lines.push(...layoutTerms(group.inner, level + 1))
-    lines.push({level, text: `)${suffix}`})
+    lines.push({ level, text: `)${suffix}` })
   })
 
   return lines
@@ -211,24 +211,24 @@ function layoutConditional(statement: string): Line[] {
   const expression = statement.slice(keyword.length, statement.length - 4).trim()
   const head = keyword.trim()
 
-  if (statement.length <= wrapColumn) return [{level: 0, text: statement}]
+  if (statement.length <= wrapColumn) return [{ level: 0, text: statement }]
 
   const group = wholeGroup(expression)
 
   if (group && group.prefix === '') {
     return [
-      {level: 0, text: `${head} (`},
+      { level: 0, text: `${head} (` },
       ...layoutTerms(group.inner, 1),
-      {level: 0, text: ') Then'},
+      { level: 0, text: ') Then' },
     ]
   }
 
   const lines = layoutTerms(expression, 1)
 
   return [
-    {level: 0, text: head},
+    { level: 0, text: head },
     ...lines.slice(0, -1),
-    {level: 1, text: `${lines[lines.length - 1]!.text} Then`},
+    { level: 1, text: `${lines[lines.length - 1]!.text} Then` },
   ]
 }
 
@@ -244,13 +244,13 @@ function gatherStatement(lines: string[], start: number): { lines: Line[]; end: 
   const firstCode = withoutComment(first)
 
   if (endsWithThen(firstCode) && depthChange(firstCode) === 0) {
-    return {lines: layoutConditional(first), end: start}
+    return { lines: layoutConditional(first), end: start }
   }
 
   let joined = first
   let depth = depthChange(firstCode)
   let joinable = !hasComment(first) && !/\s_$/.test(first)
-  const kept: Line[] = [{level: 0, text: first}]
+  const kept: Line[] = [{ level: 0, text: first }]
 
   for (let index = start + 1; index < lines.length && index < start + 60; index++) {
     const line = tidy(lines[index]!)
@@ -260,12 +260,12 @@ function gatherStatement(lines: string[], start: number): { lines: Line[]; end: 
 
     if (hasComment(line) || /\s_$/.test(line)) joinable = false
 
-    kept.push({level: 1, text: line})
+    kept.push({ level: 1, text: line })
     joined = tidy(`${joined} ${line}`)
     depth += depthChange(code)
 
     if (depth <= 0 && endsWithThen(code)) {
-      return {lines: joinable ? layoutConditional(joined) : kept, end: index}
+      return { lines: joinable ? layoutConditional(joined) : kept, end: index }
     }
   }
 
@@ -289,7 +289,7 @@ function layoutRuleText(text: string): { output: string[]; depth: number } {
       statements.push(gathered.lines)
       index = gathered.end + 1
     } else {
-      statements.push([{level: 0, text: tidy(physical[index]!)}])
+      statements.push([{ level: 0, text: tidy(physical[index]!) }])
       index++
     }
   }
@@ -327,7 +327,7 @@ function layoutRuleText(text: string): { output: string[]; depth: number } {
 
   while (output.length > 0 && output[output.length - 1] === '') output.pop()
 
-  return {output, depth}
+  return { output, depth }
 }
 
 export function formatRuleText(text: string): string {

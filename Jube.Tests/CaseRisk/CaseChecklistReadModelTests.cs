@@ -35,6 +35,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
 using JubeDynamicEnvironment = Jube.DynamicEnvironment.DynamicEnvironment;
+using Jube.Test.CaseRisk.Models;
 
 namespace Jube.Test.CaseRisk
 {
@@ -83,13 +84,13 @@ namespace Jube.Test.CaseRisk
             CaseAnalyticsService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus(),
                 dynamicEnvironment, TestLog.NoOp);
 
-        private static CaseSearchRequestDto Request(CaseRiskSeeder.Seeded workflow, CaseSearchView view,
+        private static CaseSearchRequestDto Request(CaseRiskSeeded workflow, CaseSearchView view,
             int take = 50, int skip = 0) => new()
         {
             CaseWorkflowGuid = workflow.WorkflowGuid, View = view, Sort = CaseSearchSort.Age, Take = take, Skip = skip
         };
 
-        private async Task<CaseRiskSeeder.Seeded> WorkflowAsync(DbContext dbContext)
+        private async Task<CaseRiskSeeded> WorkflowAsync(DbContext dbContext)
         {
             var workflow = await seeder.SeedWorkflowAsync(dbContext);
             await seeder.GrantAsync(dbContext, workflow, Me);
@@ -244,9 +245,9 @@ namespace Jube.Test.CaseRisk
 
             var counts = await service.CountsAsync(workflow.WorkflowGuid);
 
-            counts.Single(c => c.Kind == "View" && c.Key == ((int)CaseSearchView.ChecklistBreached).ToString())
+            counts.Single(c => c.KindId == (int)CaseSearchCountKind.View && c.Key == ((int)CaseSearchView.ChecklistBreached).ToString())
                 .Count.Should().Be(2);
-            counts.Single(c => c.Kind == "View" && c.Key == ((int)CaseSearchView.ChecklistOpen).ToString())
+            counts.Single(c => c.KindId == (int)CaseSearchCountKind.View && c.Key == ((int)CaseSearchView.ChecklistOpen).ToString())
                 .Count.Should().Be(3);
         }
 

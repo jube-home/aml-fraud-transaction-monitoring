@@ -23,6 +23,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     using Context;
     using Data.Context;
     using Data.Repository;
+    using Jube.BackgroundJobs;
+    using Jube.TaskCancellation;
     using EntityAnalysisModelInvoke.Simulation;
     using Newtonsoft.Json;
     using Jube.Data.Query.GetNextEntityAnalysisModelBacktestInstanceQuery;
@@ -41,8 +43,12 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             var token = context.Services.TaskCoordinator.CancellationToken;
             var lastRecovery = DateTime.MinValue;
 
+            var job = context.Services.BackgroundJobs.Register("EntityBacktestTask", TimeSpan.FromHours(6));
+
             while (!token.IsCancellationRequested)
             {
+                using var run = job.Start();
+
                 try
                 {
                     if (thread == 1 && DateTime.UtcNow - lastRecovery > recoveryInterval)
@@ -51,8 +57,11 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                         lastRecovery = DateTime.UtcNow;
                     }
 
-                    if (!await RunNextAsync(token).ConfigureAwait(false))
+                    if (!await RunNextAsync(token, run).ConfigureAwait(false))
                     {
+                        run.Skipped();
+                        run.Dispose();
+
                         await Task.Delay(pollDelay, token).ConfigureAwait(false);
                     }
                 }
@@ -62,13 +71,16 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                 }
                 catch (Exception ex)
                 {
+                    run.Failed(ex);
+                    run.Dispose();
+
                     context.Services.Log.Error($"Entity Backtest: thread {thread} has produced an error {ex}");
                     await Task.Delay(pollDelay, token).ConfigureAwait(false);
                 }
             }
         }
 
-        public async Task<bool> RunNextAsync(CancellationToken token)
+        public async Task<bool> RunNextAsync(CancellationToken token, BackgroundJobRun run = null)
         {
             await using var dbContext = NewDbContext();
 
@@ -87,12 +99,15 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                     $"Entity Backtest: thread {thread} has claimed backtest instance {instanceId}.");
             }
 
-            await RunAsync(dbContext, instanceId.Value, token).ConfigureAwait(false);
+            await RunAsync(dbContext, instanceId.Value, token, run).ConfigureAwait(false);
+
+            run?.Items(1);
 
             return true;
         }
 
-        private async Task RunAsync(DbContext dbContext, int instanceId, CancellationToken shutdown)
+        private async Task RunAsync(DbContext dbContext, int instanceId, CancellationToken shutdown,
+            BackgroundJobRun run)
         {
             var instance = await EntityAnalysisModelBacktestInstanceRepository
                 .GetClaimedAsync(dbContext, instanceId, shutdown)
@@ -116,7 +131,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             await using var heartbeat = new BacktestHeartbeat(NewDbContext, instanceId,
                 BacktestHeartbeat.IntervalFor(SettingWindow("BacktestStaleInterval", "BacktestStaleIntervalValue",
                     120)),
-                context.Services.Log);
+                context.Services.Log, context.Services.BackgroundJobs);
 
             try
             {
@@ -160,6 +175,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             }
             catch (Exception ex)
             {
+                run?.Failed(ex);
+
                 context.Services.Log.Error(
                     $"Entity Backtest: backtest instance {instanceId} has produced an error {ex}");
 

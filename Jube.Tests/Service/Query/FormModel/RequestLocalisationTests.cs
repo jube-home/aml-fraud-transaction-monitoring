@@ -26,7 +26,7 @@ namespace Jube.Test.Service.Query.FormModel
     [Trait("Category", "Unit")]
     public sealed class RequestLocalisationTests
     {
-        private static async Task<(string Culture, string UiCulture)> Run(string? acceptLanguage)
+        private static async Task<(string Culture, string UiCulture)> RunAsync(string? acceptLanguage)
         {
             var captured = ("", "");
             var middleware = new RequestLocalizationMiddleware(_ =>
@@ -67,10 +67,10 @@ namespace Jube.Test.Service.Query.FormModel
         [InlineData("fr-FR,fr;q=0.9,en;q=0.5", "fr")]
         [InlineData("fr-CI,fr;q=0.9,en;q=0.5", "fr")]
         [InlineData("de-DE", "en")]
-        public async Task TheLanguageTheClientAsksForPicksTheResourceCultureAndAnUnsupportedOneFallsBackToEnglish(
+        public async Task TheLanguageTheClientAsksForPicksTheResourceCultureAndAnUnsupportedOneFallsBackToEnglishAsync(
             string header, string expected)
         {
-            var (_, ui) = await Run(header);
+            var (_, ui) = await RunAsync(header);
 
             ui.Should().Be(expected);
         }
@@ -79,17 +79,17 @@ namespace Jube.Test.Service.Query.FormModel
         [InlineData("pl")]
         [InlineData("ar")]
         [InlineData("fr")]
-        public async Task TheFormattingCultureStaysEnglishWhateverTheClientAsksFor(string header)
+        public async Task TheFormattingCultureStaysEnglishWhateverTheClientAsksForAsync(string header)
         {
-            var (culture, _) = await Run(header);
+            var (culture, _) = await RunAsync(header);
 
             culture.Should().Be("en");
         }
 
         [Fact]
-        public async Task NoLanguageHeaderGivesEnglish()
+        public async Task NoLanguageHeaderGivesEnglishAsync()
         {
-            var (culture, ui) = await Run(null);
+            var (culture, ui) = await RunAsync(null);
 
             (culture, ui).Should().Be(("en", "en"));
         }

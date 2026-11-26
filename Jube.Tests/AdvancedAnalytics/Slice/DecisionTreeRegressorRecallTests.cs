@@ -23,6 +23,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class DecisionTreeRegressorRecallTests
     {
         private static (double[][] Inputs, double[] Outputs, string[] Names) StepData(int n, int seed,

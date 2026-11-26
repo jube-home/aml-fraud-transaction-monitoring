@@ -13,6 +13,7 @@
 
 using System.ComponentModel;
 using MessagePack;
+
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global
@@ -27,9 +28,9 @@ namespace Jube.Dto.Repository.ProcessInstance
         [Key(0)]
         public string Name { get; set; } = string.Empty;
 
-        [Description("Text, Integer, Decimal, Boolean, Json or Null. Read-only.")]
+        [Description("The type of the value as an integer: 1 Text, 2 Integer, 3 Decimal, 4 Boolean, 5 Json, 6 Null. Read-only.")]
         [Key(1)]
-        public string Type { get; set; } = string.Empty;
+        public int TypeId { get; set; }
 
         [Description("The value as text, shortened when long. Read-only.")]
         [Key(2)]

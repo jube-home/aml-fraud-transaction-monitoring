@@ -12,19 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {Banknote} from 'lucide-vue-next'
-import {hasPermission, meQueryOptions} from '../../auth/me'
-import {useFormat} from '../../composables/useFormat'
-import {useToasts} from '../../stores/toasts'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { Banknote } from 'lucide-vue-next'
+import { hasPermission, meQueryOptions } from '../../auth/me'
+import { useFormat } from '../../composables/useFormat'
+import { useToasts } from '../../stores/toasts'
 import DecideDialog from './DecideDialog.vue'
 import HoldLegs from './HoldLegs.vue'
-import {rangeText, stateClass, stateText} from './holdText'
-import {noteDecision, noteGateRefusal} from './decisionApi'
-import {holdState, operationsApi, type HoldView} from './operationsApi'
-import type {CaseDetail} from './types'
+import { rangeText, stateClass, stateText } from './holdText'
+import { noteDecision, noteGateRefusal } from './decisionApi'
+import { holdState, operationsApi, type HoldView } from './operationsApi'
+import type { CaseDetail } from './types'
+import { queryKeys } from '../../api/queryKeys'
 
 const props = defineProps<{ open: boolean; detail: CaseDetail }>()
 
@@ -32,7 +33,7 @@ const emit = defineEmits<{ close: [] }>()
 
 const releasePermission = 68
 
-const {t} = useI18n()
+const { t } = useI18n()
 const format = useFormat()
 const toasts = useToasts()
 const client = useQueryClient()
@@ -66,7 +67,7 @@ watch(
 )
 
 function begin(hold: HoldView, release: boolean): void {
-  deciding.value = {guid: hold.entityAnalysisModelInstanceEntryGuid, release}
+  deciding.value = { guid: hold.entityAnalysisModelInstanceEntryGuid, release }
   reason.value = ''
 }
 
@@ -89,11 +90,13 @@ const decide = useMutation({
     )
     deciding.value = null
     reason.value = ''
-    void client.invalidateQueries({queryKey: ['service', 'Case']})
+    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
   },
   onError: (error) => {
     if (!noteGateRefusal(error, toasts, t)) toasts.apiError(error)
-    void client.invalidateQueries({queryKey: ['service', 'Case', 'holds', props.detail.id]})
+    void client.invalidateQueries({
+      queryKey: [...queryKeys.service('Case'), 'holds', props.detail.id],
+    })
   },
 })
 
@@ -134,20 +137,20 @@ function overdue(hold: HoldView): boolean {
             class="badge badge-sm"
             :class="stateClass(hold.stateId)"
             :data-testid="`case-hold-state-${hold.entityAnalysisModelInstanceEntryGuid}`"
-          >{{ stateText(t, hold.stateId) }}</span
+            >{{ stateText(t, hold.stateId) }}</span
           >
           <h4 class="min-w-0 text-sm font-semibold">
             {{ hold.rangeName }}
             <span class="font-mono text-xs font-normal text-base-content/70">{{
-                t('caseDetail.hold.elevation', {
-                  n: hold.elevation,
-                  range: rangeText(hold.rangeMinimum, hold.rangeMaximum),
-                })
-              }}</span>
+              t('caseDetail.hold.elevation', {
+                n: hold.elevation,
+                range: rangeText(hold.rangeMinimum, hold.rangeMaximum),
+              })
+            }}</span>
           </h4>
           <span v-if="hold.entryKeyValue" class="ms-auto font-mono text-xs">{{
-              hold.entryKeyValue
-            }}</span>
+            hold.entryKeyValue
+          }}</span>
         </header>
         <dl class="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 text-sm">
           <dt class="text-xs text-base-content/70">{{ t('caseDetail.hold.heldSince') }}</dt>
@@ -176,8 +179,8 @@ function overdue(hold: HoldView): boolean {
             })
           }}
           <span class="block text-xs text-base-content/70">{{
-              t('caseDetail.hold.decisionReason', {reason: hold.decision.reason ?? ''})
-            }}</span>
+            t('caseDetail.hold.decisionReason', { reason: hold.decision.reason ?? '' })
+          }}</span>
         </p>
         <HoldLegs
           :legs="hold.legs"
@@ -255,6 +258,7 @@ function overdue(hold: HoldView): boolean {
                 class="btn btn-sm"
                 :class="deciding.release ? 'btn-primary' : 'btn-error'"
                 :disabled="decide.isPending.value || reason.trim() === ''"
+                data-submit-key
                 data-testid="case-hold-confirm"
                 @click="confirm()"
               >

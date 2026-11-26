@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Query.GetVisualisationRegistrySummaryQuery;
@@ -557,6 +557,10 @@ namespace Jube.Service.Repository.VisualisationRegistry
             }
         }
 
+        [Description("Summarises each active Visualisation Registry shown in the Directory that the caller holds a " +
+                     "role grant on: how many datasources and parameters it has, the display kinds it uses, and how " +
+                     "often it ran, failed and was slow in the recent window, with the last run and who ran it.")]
+        [ServiceOperation("VisualisationRegistryGetDirectorySummary", OperationKind.Read, Idempotent = true)]
         public async Task<List<VisualisationRegistrySummaryDto>> GetDirectorySummaryAsync(
             CancellationToken token = default)
         {

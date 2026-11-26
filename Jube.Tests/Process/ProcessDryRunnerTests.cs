@@ -25,20 +25,8 @@ namespace Jube.Test.Process
     [Trait("Category", "Unit")]
     public sealed class ProcessDryRunnerTests
     {
-        private sealed class FixedTools : IProcessToolCatalogue
-        {
-            public ProcessToolSpec? Find(string toolName)
-            {
-                return toolName switch
-                {
-                    "CaseNoteInsert" => new ProcessToolSpec(toolName, true, []),
-                    "CaseGet" => new ProcessToolSpec(toolName, false, []),
-                    _ => null
-                };
-            }
-        }
 
-        private static readonly ProcessDryRunner runner = new(new FixedTools());
+        private static readonly ProcessDryRunner runner = new(new ProcessDryRunnerFixedTools());
 
         private static ProcessDryRunResult Run(string content, IReadOnlyDictionary<string, object?>? variables = null,
             Dictionary<string, string>? choices = null, Dictionary<string, string>? results = null,

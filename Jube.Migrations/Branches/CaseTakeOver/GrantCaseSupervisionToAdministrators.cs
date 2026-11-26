@@ -23,7 +23,8 @@ namespace Jube.Migrations.Branches.CaseTakeOver
         public const string Sql = """
                                   INSERT INTO public."RoleRegistryPermission" ("RoleRegistryId", "PermissionSpecificationId",
                                       "Active", "CreatedDate", "CreatedUser", "Version", "Guid")
-                                  SELECT r."Id", 18, 1, now() at time zone 'utc', 'Administrator', 1, gen_random_uuid()
+                                  SELECT r."Id", 18, 1, now() at time zone 'utc', 'Administrator', 1,
+                                         md5('jube-seed:RoleRegistryPermission:' || coalesce((SELECT t."Name" FROM public."TenantRegistry" t WHERE t."Id" = r."TenantRegistryId"), '') || '/' || r."Name" || '/18')::uuid
                                   FROM public."RoleRegistry" r
                                   WHERE r."Name" = 'Administrator'
                                     AND (r."Deleted" = 0 OR r."Deleted" IS NULL)

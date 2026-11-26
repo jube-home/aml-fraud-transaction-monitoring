@@ -67,9 +67,8 @@ namespace Jube.Data.Repository
                 return Task.FromResult(new List<AskJoobyFile>());
             }
 
-            return dbContext.AskJoobyFile
-                .Where(w => w.AskJoobyMessageId.HasValue && messageIds.Contains(w.AskJoobyMessageId.Value)
-                                                         && (w.Deleted == 0 || w.Deleted == null))
+            return Visible()
+                .Where(w => w.AskJoobyMessageId.HasValue && messageIds.Contains(w.AskJoobyMessageId.Value))
                 .ToListAsync(token);
         }
 

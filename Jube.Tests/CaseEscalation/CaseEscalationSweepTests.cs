@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -20,12 +20,14 @@ using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Engine.CaseEscalation;
+using Jube.Engine.CaseEscalation.Models;
 using Jube.Test.CaseRisk;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
+using Jube.Test.CaseRisk.Models;
 
 namespace Jube.Test.CaseEscalation
 {
@@ -62,7 +64,7 @@ namespace Jube.Test.CaseEscalation
                 .UpdateAsync();
         }
 
-        private async Task<int> CaseInAsync(DbContext dbContext, CaseRiskSeeder.Seeded workflow, Guid status,
+        private async Task<int> CaseInAsync(DbContext dbContext, CaseRiskSeeded workflow, Guid status,
             int minutesInStatus = 0, byte closedStatusId = 0, int ageMinutes = 0)
         {
             var caseId = await seeder.SeedCaseAsync(dbContext, workflow, status, closedStatusId);
@@ -97,7 +99,7 @@ namespace Jube.Test.CaseEscalation
             (await ReadAsync(dbContext, overdue)).CaseWorkflowStatusGuid.Should().Be(workflow.Confirmed);
             (await ReadAsync(dbContext, fresh)).CaseWorkflowStatusGuid.Should().Be(workflow.Neutral);
 
-            var stays = await new CaseStatusTransitionRepository(dbContext).ListForCaseAsync(overdue);
+            var stays = await new CaseStatusTransitionRepository(dbContext).GetByCaseIdOrderByEnteredDateAsync(overdue);
             stays.Should().HaveCount(2);
             stays[0].ExitedDate.Should().NotBeNull();
             stays[1].CaseWorkflowStatusGuid.Should().Be(workflow.Confirmed);
@@ -291,7 +293,7 @@ namespace Jube.Test.CaseEscalation
             await SweepAsync(dbContext);
 
             (await ReadAsync(dbContext, caseId)).CaseWorkflowStatusGuid.Should().Be(workflow.Confirmed);
-            (await new CaseStatusTransitionRepository(dbContext).ListForCaseAsync(caseId)).Should().HaveCount(3);
+            (await new CaseStatusTransitionRepository(dbContext).GetByCaseIdOrderByEnteredDateAsync(caseId)).Should().HaveCount(3);
         }
 
         [Fact]
@@ -307,7 +309,7 @@ namespace Jube.Test.CaseEscalation
             (await CaseStatusMover.MoveAsync(dbContext, move, DateTime.UtcNow)).Should().BeFalse();
 
             (await dbContext.CaseEvent.CountAsync(w => w.CaseId == caseId)).Should().Be(1);
-            (await new CaseStatusTransitionRepository(dbContext).ListForCaseAsync(caseId)).Should().HaveCount(2);
+            (await new CaseStatusTransitionRepository(dbContext).GetByCaseIdOrderByEnteredDateAsync(caseId)).Should().HaveCount(2);
         }
 
         [Fact]

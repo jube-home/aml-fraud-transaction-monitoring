@@ -18,11 +18,15 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     using Context;
     using Data.Context;
     using Data.Repository;
+    using Jube.BackgroundJobs;
+    using Jube.TaskCancellation;
 
     public class PersistToActivationWatcherPollingTaskStarter(Context context)
     {
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("ActivationWatcherTask");
+
             try
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
@@ -33,6 +37,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                         if (payload != null)
                         {
+                            using var run = job.Start();
+
                             try
                             {
                                 if (context.Services.Log.IsInfoEnabled)
@@ -52,9 +58,12 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                                     await repository
                                         .InsertAsync(payload, context.Services.TaskCoordinator.CancellationToken)
                                         .ConfigureAwait(false);
+
+                                    run.Items(1);
                                 }
                                 catch (Exception ex) when (ex is not OperationCanceledException)
                                 {
+                                    run.Failed(ex);
                                     context.Services.Log.Error(ex.ToString());
                                 }
                                 finally
@@ -77,6 +86,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                             }
                             catch (Exception ex) when (ex is not OperationCanceledException)
                             {
+                                run.Failed(ex);
                                 context.Services.Log.Error(
                                     $"Database Activation Watcher Persist: An error has occurred as {ex}.");
                             }

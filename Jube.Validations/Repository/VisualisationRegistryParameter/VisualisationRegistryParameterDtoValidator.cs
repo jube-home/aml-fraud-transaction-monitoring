@@ -23,6 +23,7 @@ namespace Jube.Validations.Repository.VisualisationRegistryParameter
     public sealed class VisualisationRegistryParameterDtoValidator
         : AbstractValidator<VisualisationRegistryParameterDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
         private const int MaxDefaultValueLength = 256;
         private static readonly int[] dataTypeIds = [1, 2, 3, 4, 5];
@@ -31,6 +32,12 @@ namespace Jube.Validations.Repository.VisualisationRegistryParameter
             VisualisationRegistryRepository visualisationRegistryRepository,
             VisualisationRegistryParameterRepository repository, IStringLocalizer localiser)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[VisualisationRegistryParameterResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.VisualisationRegistryId)
                 .Cascade(CascadeMode.Stop)
                 .GreaterThan(0)

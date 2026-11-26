@@ -12,21 +12,11 @@
  */
 
 
+using Jube.Dto.Query.CaseKeyJournal;
 using MessagePack;
 
 namespace Jube.CaseRisk.Journal
 {
-    [MessagePackObject]
-    public sealed record NewValue([property: Key(0)] string Value, [property: Key(1)] DateTime FirstSeen, [property: Key(2)] long EventId);
-
-    [MessagePackObject]
-    public sealed record NoveltyField([property: Key(0)] string Field, [property: Key(1)] int Distinct, [property: Key(2)] IReadOnlyList<NewValue> Recent);
-
-    [MessagePackObject]
-    public sealed record NoveltyReport(
-        [property: Key(0)] IReadOnlyList<NoveltyField> Fields,
-        [property: Key(1)] IReadOnlyDictionary<long, IReadOnlyList<string>> Rows);
-
     public static class NoveltyCalculator
     {
         public const int WarmUpEvents = 5;

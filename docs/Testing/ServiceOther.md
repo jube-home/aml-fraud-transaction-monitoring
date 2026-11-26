@@ -31,6 +31,18 @@ Tests of the remaining service surface: agent helpers, extension methods and sha
 | `APredictorNamedTwiceIsRefused`                                         | Fact | A predictor named twice is refused.                                                   |
 | `NamingNoPredictorAtAllIsRefused`                                       | Fact | Naming no predictor at all is refused.                                                |
 
+### AddedToolDescriptionTests
+
+`Jube.Test.Service.Agent.AddedToolDescriptionTests` — 5 tests. Category: Unit. Each runs once for every tool the agent audit exposed.
+
+| Test                                                                   | Kind   | Verifies                                                                                     |
+|------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------|
+| `TheToolMethodIsDescribedWellEnoughToChooseBy`                         | Theory | The tool method carries a description long enough to choose by that does not restate its name. |
+| `EveryParameterOfTheToolIsDescribed`                                   | Theory | Every parameter of the tool, except the cancellation token, carries a description.            |
+| `TheCatalogueAndTheMethodAgreeOnTheFlagsTheHostAsksFirstOn`            | Theory | The catalogue and the method agree on kind, idempotence and destructiveness, a delete is destructive and a read idempotent. |
+| `TheToolIsHeldByALeafAndAChangeByExactlyOne`                           | Theory | The tool is held by a leaf agent and a change by exactly one.                                 |
+| `TheDescriptorTakesItsPermissionsFromTheServiceItsRouteUses`           | Theory | The descriptor takes its permissions from the service's own field.                            |
+
 ### AgentHierarchyDocumentTests
 
 `Jube.Test.Service.Agent.AgentHierarchyDocumentTests` — 9 tests. Category: Unit.
@@ -59,7 +71,7 @@ Tests of the remaining service surface: agent helpers, extension methods and sha
 
 ### HierarchyAgentDefinitionsTests
 
-`Jube.Test.Service.Agent.HierarchyAgentDefinitionsTests` — 13 tests. Category: Unit.
+`Jube.Test.Service.Agent.HierarchyAgentDefinitionsTests` — 14 tests. Category: Unit.
 
 | Test                                                                       | Kind | Verifies                                                                                |
 |----------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------|
@@ -76,10 +88,11 @@ Tests of the remaining service surface: agent helpers, extension methods and sha
 | `AnAgentHoldingAMutatingToolRequiresAPreservationSnapshot`                 | Fact | An agent holding a mutating tool requires a preservation snapshot.                      |
 | `TheYokeCountReportsTheWholeBoundToolSurfaceNotJustTheGeneralistsOwnTools` | Fact | The yoke count reports the whole bound tool surface not just the generalists own tools. |
 | `EveryLeafDeclaresThePermissionsItsOwnToolsRequire`                        | Fact | Every leaf declares the permissions its own tools require.                              |
+| `TheAgentThatFilesCaseNotesCanListTheActionsAndPrioritiesANoteIsFiledAgainst` | Fact | The agent that files case notes holds the read tools that list the actions and priorities a note is filed against. |
 
 ### PageAgentToolBinderBindTests
 
-`Jube.Test.Service.Agent.PageAgentToolBinderBindTests` — 6 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Agent.PageAgentToolBinderBindTests` — 8 tests. Category: Service. Collection: Database.
 
 | Test                                                                            | Kind | Verifies                                                                              |
 |---------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------|
@@ -87,8 +100,10 @@ Tests of the remaining service surface: agent helpers, extension methods and sha
 | `ABoundWriteToolRequiresASnapshotAndIsSkippedEntirelyWhenReadOnly`              | Fact | A bound write tool requires a snapshot and is skipped entirely when read only.        |
 | `TheGeneratedSchemaCarriesTheParameterDescriptionsTheServiceDeclares`           | Fact | The generated schema carries the parameter descriptions the service declares.         |
 | `InvokingABoundReadToolConstructsTheServiceAndReturnsItsResultAsync`            | Fact | Invoking a bound read tool constructs the service and returns its result.             |
+| `TheProcessLookupAndTheDirectorySummaryAreBoundReadToolsThatAnswerAsync`        | Fact | The activation rule process lookup and the visualisation directory summary bind as read tools and answer. |
 | `InvokingABoundWriteToolReturnsItsResultWithoutWalkingTheAssociationGraphAsync` | Fact | Invoking a bound write tool returns its result without walking the association graph. |
 | `InvokingABoundToolAsAUserWithoutThePermissionIsRefusedByTheServiceAsync`       | Fact | Invoking a bound tool as a user without the permission is refused by the service.     |
+| `ThePreservationSummaryAndTheVersionReadsAreBoundReadsAndTheUnlockAndShadowVariantAreBoundWritesAsync` | Fact | The preservation summary and the sql check are bound reads and the unlock and shadow variant are bound writes. |
 
 ### PageAgentToolBinderTests
 

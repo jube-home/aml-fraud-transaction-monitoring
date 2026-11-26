@@ -18,7 +18,7 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using Concurrency;
+    using Jube.Data.Helpers;
     using Context;
     using LinqToDB;
     using LinqToDB.Async;
@@ -73,7 +73,7 @@ namespace Jube.Data.Repository
                 .OrderBy(o => o.Id).ToListAsync(token);
         }
 
-        public async Task<IEnumerable<GraphRegistryEdge>> GetActiveByGraphRegistryGuidAsync(Guid graphRegistryGuid,
+        public async Task<IEnumerable<GraphRegistryEdge>> GetByGraphRegistryGuidOrderByIdActiveOnlyAsync(Guid graphRegistryGuid,
             CancellationToken token = default)
         {
             return await dbContext.GraphRegistryEdge
@@ -86,7 +86,7 @@ namespace Jube.Data.Repository
                 .OrderBy(o => o.Id).ToListAsync(token);
         }
 
-        public async Task<IEnumerable<GraphRegistryEdge>> GetActiveForTenantAsync(CancellationToken token = default)
+        public async Task<IEnumerable<GraphRegistryEdge>> GetOrderByIdActiveOnlyAsync(CancellationToken token = default)
         {
             return await dbContext.GraphRegistryEdge
                 .Where(w => w.GraphRegistry.TenantRegistryId == tenantRegistryId
@@ -161,11 +161,8 @@ namespace Jube.Data.Repository
 
             if ((existing.Restricted ?? 0) != restricted)
             {
-                var tenant = tenantRegistryId;
-                var guid = existing.Guid;
-                await dbContext.GraphEdge
-                    .Where(e => e.TenantRegistryId == tenant && e.GraphRegistryEdgeGuid == guid && e.Restricted != restricted)
-                    .Set(e => e.Restricted, restricted).UpdateAsync(token);
+                await new GraphEdgeRepository(dbContext, tenantRegistryId)
+                    .UpdateRestrictedByGraphRegistryEdgeGuidAsync(existing.Guid, restricted, token);
             }
 
             var audit = new GraphRegistryEdgeVersion
@@ -173,6 +170,7 @@ namespace Jube.Data.Repository
                 GraphRegistryEdgeId = existing.Id,
                 GraphRegistryId = existing.GraphRegistryId,
                 Name = existing.Name,
+                Description = existing.Description,
                 KindId = existing.KindId,
                 FromKey = existing.FromKey,
                 ToKey = existing.ToKey,
@@ -236,6 +234,16 @@ namespace Jube.Data.Repository
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
+        }
+
+        public Task<GraphRegistryEdge> GetFirstByGraphRegistryIdKindIdOrderByIdAsync(int graphRegistryId, byte kindId,
+            CancellationToken token = default)
+        {
+            return dbContext.GraphRegistryEdge
+                .Where(w => w.GraphRegistryId == graphRegistryId && w.KindId == kindId
+                                                                 && (w.Deleted == null || w.Deleted == 0))
+                .OrderBy(o => o.Id)
+                .FirstOrDefaultAsync(token);
         }
     }
 }

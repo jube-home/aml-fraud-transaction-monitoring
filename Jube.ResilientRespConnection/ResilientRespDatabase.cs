@@ -231,12 +231,18 @@ namespace Jube.ResilientRespConnection
             return UnderlyingDatabase.HashScanAsync(key, pattern, pageSize, cursor, pageOffset, flags);
         }
 
+        public IAsyncEnumerable<RedisKey> KeyScanAsync(RedisValue pattern, int pageSize = 250,
+            CommandFlags flags = CommandFlags.None)
+        {
+            return hsetOffload ? PgKeyScanAsync(pattern) : RespKeyScanAsync(pattern, pageSize, flags);
+        }
+
         public IEnumerable<HashEntry> HashScan(RedisKey key, RedisValue pattern = default,
             int pageSize = 250, long cursor = 0, int pageOffset = 0, CommandFlags flags = CommandFlags.None)
         {
             if (hsetOffload)
             {
-                async Task<List<HashEntry>> Collect()
+                async Task<List<HashEntry>> CollectAsync()
                 {
                     var results = new List<HashEntry>();
 
@@ -248,7 +254,7 @@ namespace Jube.ResilientRespConnection
                     return results;
                 }
 
-                return Collect().GetAwaiter().GetResult();
+                return CollectAsync().GetAwaiter().GetResult();
             }
 
             return UnderlyingDatabase.HashScan(key, pattern, pageSize, cursor, pageOffset, flags);
@@ -387,6 +393,14 @@ namespace Jube.ResilientRespConnection
                 new Context());
         }
 
+        public Task<RedisValue> StringGetSetAsync(RedisKey key, RedisValue value,
+            CommandFlags flags = CommandFlags.None)
+        {
+            return nonIdempotentPolicy.ExecuteAsync(_ =>
+                    UnderlyingDatabase.StringGetSetAsync(key, value, flags),
+                new Context());
+        }
+
         public Task<long> PublishAsync(RedisChannel channel, RedisValue message,
             CommandFlags flags = CommandFlags.None)
         {
@@ -509,17 +523,17 @@ namespace Jube.ResilientRespConnection
                 return RedisValue.Null;
             }
 
-            if (!reader.IsDBNull(0))
+            if (!await reader.IsDBNullAsync(0))
             {
-                return (RedisValue)reader.GetFieldValue<byte[]>(0);
+                return (RedisValue)await reader.GetFieldValueAsync<byte[]>(0);
             }
 
-            if (!reader.IsDBNull(1))
+            if (!await reader.IsDBNullAsync(1))
             {
                 return (RedisValue)reader.GetInt64(1).ToString();
             }
 
-            if (!reader.IsDBNull(2))
+            if (!await reader.IsDBNullAsync(2))
             {
                 return (RedisValue)reader.GetDouble(2).ToString(CultureInfo.InvariantCulture);
             }
@@ -551,15 +565,15 @@ namespace Jube.ResilientRespConnection
                 var f = reader.GetString(0);
                 RedisValue value;
 
-                if (!reader.IsDBNull(1))
+                if (!await reader.IsDBNullAsync(1))
                 {
-                    value = (RedisValue)reader.GetFieldValue<byte[]>(1);
+                    value = (RedisValue)await reader.GetFieldValueAsync<byte[]>(1);
                 }
-                else if (!reader.IsDBNull(2))
+                else if (!await reader.IsDBNullAsync(2))
                 {
                     value = (RedisValue)reader.GetInt64(2).ToString();
                 }
-                else if (!reader.IsDBNull(3))
+                else if (!await reader.IsDBNullAsync(3))
                 {
                     value = (RedisValue)reader.GetDouble(3).ToString(CultureInfo.InvariantCulture);
                 }
@@ -681,17 +695,17 @@ namespace Jube.ResilientRespConnection
                 return 0L;
             }
 
-            if (!reader.IsDBNull(0))
+            if (!await reader.IsDBNullAsync(0))
             {
                 return Convert.ToInt64(reader.GetValue(0));
             }
 
-            if (!reader.IsDBNull(1))
+            if (!await reader.IsDBNullAsync(1))
             {
                 return Convert.ToInt64(reader.GetValue(1));
             }
 
-            if (!reader.IsDBNull(2))
+            if (!await reader.IsDBNullAsync(2))
             {
                 return Convert.ToInt64(reader.GetValue(2));
             }
@@ -724,15 +738,15 @@ namespace Jube.ResilientRespConnection
                 var field = reader.GetString(0);
                 RedisValue value;
 
-                if (!reader.IsDBNull(1))
+                if (!await reader.IsDBNullAsync(1))
                 {
-                    value = (RedisValue)reader.GetFieldValue<byte[]>(1);
+                    value = (RedisValue)await reader.GetFieldValueAsync<byte[]>(1);
                 }
-                else if (!reader.IsDBNull(2))
+                else if (!await reader.IsDBNullAsync(2))
                 {
                     value = (RedisValue)reader.GetInt64(2).ToString();
                 }
-                else if (!reader.IsDBNull(3))
+                else if (!await reader.IsDBNullAsync(3))
                 {
                     value = (RedisValue)reader.GetDouble(3).ToString(CultureInfo.InvariantCulture);
                 }
@@ -742,6 +756,54 @@ namespace Jube.ResilientRespConnection
                 }
 
                 yield return new HashEntry(field, value);
+            }
+        }
+
+        private async IAsyncEnumerable<RedisKey> RespKeyScanAsync(RedisValue pattern, int pageSize,
+            CommandFlags flags, [EnumeratorCancellation] CancellationToken token = default)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+
+            foreach (var server in UnderlyingDatabase.Multiplexer.GetServers())
+            {
+                if (!server.IsConnected || server.IsReplica)
+                {
+                    continue;
+                }
+
+                await foreach (var key in server.KeysAsync(UnderlyingDatabase.Database, pattern, pageSize,
+                                   flags: flags).WithCancellation(token))
+                {
+                    if (seen.Add(key.ToString()))
+                    {
+                        yield return key;
+                    }
+                }
+            }
+        }
+
+        private async IAsyncEnumerable<RedisKey> PgKeyScanAsync(RedisValue pattern,
+            [EnumeratorCancellation] CancellationToken token = default)
+        {
+            var like = GlobToLike(pattern);
+
+            var sql = like is null
+                ? """SELECT DISTINCT "Key" FROM "CacheSetHash" WHERE "Deleted"=0 ORDER BY "Key";"""
+                : """SELECT DISTINCT "Key" FROM "CacheSetHash" WHERE "Deleted"=0 AND "Key" LIKE @p ORDER BY "Key";""";
+
+            await using var conn = await OpenAsync(token);
+            await using var cmd = new ResilientNpgsqlCommand(conn, sql);
+
+            if (like is not null)
+            {
+                cmd.Parameters.AddWithValue("p", like);
+            }
+
+            await using var reader = await cmd.ExecuteReaderAsync(token);
+
+            while (await reader.ReadAsync(token))
+            {
+                yield return reader.GetString(0);
             }
         }
 

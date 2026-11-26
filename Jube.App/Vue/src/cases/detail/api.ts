@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../../api/useApi'
+import { useApi } from '../../api/useApi'
 import type {
   CaseDetail,
   CaseEventEntry,
@@ -30,23 +30,26 @@ export const caseDetailApi = {
   tags: (caseId: number) => useApi<CaseTag[]>(`/api/CaseTag/ByCaseId/${caseId}`),
   tagChoices: (caseId: number) => useApi<string[]>(`/api/CaseTag/Choices/${caseId}`),
   mergeTags: (caseId: number, tags: string[]) =>
-    useApi<CaseTag[]>('/api/CaseTag/Merge', {method: 'POST', body: {caseId, tags}}),
+    useApi<CaseTag[]>('/api/CaseTag/Merge', { method: 'POST', body: { caseId, tags } }),
   statuses: (caseWorkflowGuid: string) =>
     useApi<CaseStatusChoice[]>(
-      `/api/CaseWorkflowStatus/ByCaseWorkflowGuidActiveOnly/${caseWorkflowGuid}`,
+      `/api/CaseWorkflowStatus/ByCasesWorkflowGuidActiveOnly/${caseWorkflowGuid}`,
     ),
   workflowSettings: (entityAnalysisModelId: number) =>
     useApi<CaseWorkflowSettings[]>('/api/CaseWorkflow/ByEntityAnalysisModelIdActiveOnly', {
-      query: {id: entityAnalysisModelId},
+      query: { id: entityAnalysisModelId },
     }),
   byKey: (key: string, value: string) =>
-    useApi<CaseKeyCase[]>('/api/GetCaseByCaseKeyValueQuery', {query: {key, value}}),
+    useApi<CaseKeyCase[]>('/api/GetCaseByCaseKeyValueQuery', { query: { key, value } }),
   notes: (key: string, value: string) =>
-    useApi<CaseNoteEntry[]>('/api/GetCaseNoteByCaseKeyValueQuery', {query: {key, value}}),
+    useApi<CaseNoteEntry[]>('/api/GetCaseNoteByCaseKeyValueQuery', { query: { key, value } }),
   research: (key: string, value: string) =>
-    useApi<CaseResearchEntry[]>('/api/CaseResearch/ByCaseKeyValue', {query: {key, value}}),
+    useApi<CaseResearchEntry[]>('/api/CaseResearch/ByCaseKeyValue', {
+      method: 'POST',
+      body: { key, value },
+    }),
   events: (key: string, value: string) =>
-    useApi<CaseEventEntry[]>('/api/GetCaseEventByCaseKeyValueQuery', {query: {key, value}}),
+    useApi<CaseEventEntry[]>('/api/GetCaseEventByCaseKeyValueQuery', { query: { key, value } }),
   journal: (
     caseWorkflowGuid: string,
     drillName: string,

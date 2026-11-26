@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {buildWorkbook, saveBuffer} from '../export/xlsx'
-import {casesApi} from './api'
+import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { buildWorkbook, saveBuffer } from '../export/xlsx'
+import { casesApi } from './api'
 import {
   exportCap,
   exportColumns,
@@ -24,23 +24,31 @@ import {
   saveText,
   toCsv,
 } from './exportRows'
-import {requestFor, type CasesPageState} from './pageState'
-import type {CaseRow} from './types'
+import { requestFor, type CasesPageState } from './pageState'
+import type { CaseColumn, CaseRow } from './types'
 
 export function useCasesExport() {
-  const {t} = useI18n()
+  const { t } = useI18n()
   const busy = ref(false)
   const failed = ref(false)
   const capped = ref(false)
 
-  async function fetchAll(state: CasesPageState, find: string): Promise<CaseRow[]> {
+  async function fetchAll(
+    state: CasesPageState,
+    find: string,
+  ): Promise<{ rows: CaseRow[]; columns: CaseColumn[] }> {
     const rows: CaseRow[] = []
+    let columns: CaseColumn[] = []
     let total = Infinity
 
     while (rows.length < Math.min(total, exportCap)) {
-      const page = await casesApi.page({...requestFor(state, rows.length, find), take: exportPage})
+      const page = await casesApi.page({
+        ...requestFor(state, rows.length, find),
+        take: exportPage,
+      })
 
       total = page.total
+      if (rows.length === 0) columns = page.columns ?? []
       rows.push(...page.rows)
 
       if (page.rows.length === 0) break
@@ -48,7 +56,7 @@ export function useCasesExport() {
 
     capped.value = total > exportCap
 
-    return rows.slice(0, exportCap)
+    return { rows: rows.slice(0, exportCap), columns }
   }
 
   async function run(kind: 'csv' | 'excel', state: CasesPageState, find = ''): Promise<void> {
@@ -58,8 +66,9 @@ export function useCasesExport() {
     failed.value = false
 
     try {
-      const rows = (await fetchAll(state, find)).map((row) => flattenRow(row, t))
-      const columns = exportColumns(t)
+      const fetched = await fetchAll(state, find)
+      const rows = fetched.rows.map((row) => flattenRow(row, t, fetched.columns))
+      const columns = exportColumns(t, fetched.columns)
       const now = new Date()
 
       if (kind === 'csv') saveText(toCsv(columns, rows), exportName('csv', now))
@@ -75,5 +84,5 @@ export function useCasesExport() {
     }
   }
 
-  return {busy, failed, capped, run}
+  return { busy, failed, capped, run }
 }

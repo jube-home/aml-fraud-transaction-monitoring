@@ -22,6 +22,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
+using Jube.Test.Service.Query.CaseKeyJournal.Models;
 
 namespace Jube.Test.Service.Query.CaseKeyJournal
 {
@@ -29,11 +30,6 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
     public sealed class CaseKeyJournalBindingTests
     {
         private const string Workflow = "2bd7b1b4-6a0b-4a3d-8b0a-0d2b5f8f1c11";
-
-        private sealed class BodyPresent : Microsoft.AspNetCore.Http.Features.IHttpRequestBodyDetectionFeature
-        {
-            public bool CanHaveBody => true;
-        }
 
         private static async Task<(int Status, object? Bound)> BindAsync<T>(string json)
             where T : class
@@ -55,7 +51,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             context.Request.Body = new System.IO.MemoryStream(bytes);
             context.Request.ContentLength = bytes.Length;
             context.Features.Set<Microsoft.AspNetCore.Http.Features.IHttpRequestBodyDetectionFeature>(
-                new BodyPresent());
+                new CaseKeyJournalBindingBodyPresent());
             context.Response.Body = new System.IO.MemoryStream();
 
             await factory.RequestDelegate(context);

@@ -13,16 +13,16 @@
 -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {RouterLink} from 'vue-router'
-import {useQuery} from '@tanstack/vue-query'
-import {Bot} from 'lucide-vue-next'
-import {instanceApi, instanceDetailKey} from './instanceApi'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
+import { useQuery } from '@tanstack/vue-query'
+import { Bot } from 'lucide-vue-next'
+import { instanceApi, instanceDetailKey } from './instanceApi'
 
 const props = defineProps<{ instanceId: number }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const detail = useQuery({
   queryKey: computed(() => instanceDetailKey(props.instanceId)),
@@ -34,14 +34,19 @@ const detail = useQuery({
 function variable(name: string): string | null {
   const variables = detail.data.value?.variables
 
-  return Array.isArray(variables) ? (variables.find((found) => found.name === name || found.name.endsWith(`_${name}`))?.value ?? null) : null
+  return Array.isArray(variables)
+    ? (variables.find((found) => found.name === name || found.name.endsWith(`_${name}`))?.value ??
+        null)
+    : null
 }
 
 const status = computed(() => variable('agentStatus'))
 const answer = computed(() => variable('answer'))
 const present = computed(() => status.value !== null)
 const unavailable = computed(() => status.value === 'Unavailable')
-const incomplete = computed(() => status.value !== null && status.value !== 'Completed' && !unavailable.value)
+const incomplete = computed(
+  () => status.value !== null && status.value !== 'Completed' && !unavailable.value,
+)
 
 const runId = computed(() => {
   const parsed = Number(variable('rootRunId'))
@@ -51,18 +56,33 @@ const runId = computed(() => {
 </script>
 
 <template>
-  <div v-if="present" role="status" class="alert alert-soft alert-vertical items-start gap-1 text-sm" data-testid="task-agent-finding">
+  <div
+    v-if="present"
+    role="status"
+    class="alert alert-soft alert-vertical items-start gap-1 text-sm"
+    data-testid="task-agent-finding"
+  >
     <h3 class="flex items-center gap-2 font-semibold">
-      <Bot class="size-4" aria-hidden="true"/>
+      <Bot class="size-4" aria-hidden="true" />
       {{ t('caseProcess.agentFindingTitle') }}
     </h3>
-    <p v-if="unavailable" data-testid="task-agent-unavailable">{{ t('caseProcess.agentFindingUnavailable') }}</p>
+    <p v-if="unavailable" data-testid="task-agent-unavailable">
+      {{ t('caseProcess.agentFindingUnavailable') }}
+    </p>
     <template v-else>
-      <p v-if="incomplete" data-testid="task-agent-incomplete">{{ t('caseProcess.agentFindingIncomplete', {status: status}) }}</p>
-      <p v-if="answer" class="whitespace-pre-line break-words" data-testid="task-agent-answer">{{ answer }}</p>
+      <p v-if="incomplete" data-testid="task-agent-incomplete">
+        {{ t('caseProcess.agentFindingIncomplete', { status: status }) }}
+      </p>
+      <p v-if="answer" class="whitespace-pre-line break-words" data-testid="task-agent-answer">
+        {{ answer }}
+      </p>
     </template>
-    <RouterLink v-if="runId !== null" class="link text-xs" :to="{name: 'adminAskJoobyRun', params: {rootRunId: runId}}"
-                data-testid="task-agent-run">
+    <RouterLink
+      v-if="runId !== null"
+      class="link text-xs"
+      :to="{ name: 'adminAskJoobyRun', params: { rootRunId: runId } }"
+      data-testid="task-agent-run"
+    >
       {{ t('processInstances.askJoobyRun') }}
     </RouterLink>
   </div>

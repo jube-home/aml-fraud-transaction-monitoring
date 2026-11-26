@@ -61,5 +61,6 @@ namespace Jube.Data.Poco
         [Association(ThisKey = "Guid", OtherKey = "GraphRegistryGuid", CanBeNull = true)]
         [Key(24)]
         public IEnumerable<GraphRegistryRole> GraphRegistryRole { get; set; }
+        [Column] [Nullable] [Key(25)] public string Description { get; set; }
     }
 }

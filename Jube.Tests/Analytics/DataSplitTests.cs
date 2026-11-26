@@ -19,6 +19,7 @@ using Xunit;
 
 namespace Jube.Test.Analytics
 {
+    [Trait("Category", "Unit")]
     public class DataSplitTests
     {
         private static double[] Labels(int n, int positives)

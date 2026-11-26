@@ -65,5 +65,6 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(32)] public int? ImportId { get; set; }
         [Column] [Nullable] [Key(33)] public string HttpEndpointHeaderName { get; set; }
         [Column] [Nullable] [Key(34)] public string HttpEndpointCredentialVariable { get; set; }
+        [Column] [Nullable] [Key(35)] public string Description { get; set; }
     }
 }

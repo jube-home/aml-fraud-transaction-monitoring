@@ -14,29 +14,30 @@
 namespace Jube.Migrations.Branches.ExecutiveDashboards
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026111790000001)]
     public class SeedExecutiveDemonstrationTransactions : Migration
     {
-        public override void Up()
-        {
-            Execute.Sql("""
+        private const string Sql = """
                         DO $seed$
                         DECLARE
                             v_model integer;
                             v_tenant integer;
-                            v_now timestamp := date_trunc('minute', now() at time zone 'utc');
+                            v_now timestamp := date_trunc('hour', now() at time zone 'utc');
                             v_sanction text;
-                            v_model_guid uuid := '90c425fd-101a-420b-91d1-cb7a24a969cc';
+                            v_model_guid uuid := pg_temp.seed_model_guid();
+                            v_model_name text := pg_temp.seed_model_name();
                         BEGIN
-                            SELECT m."Id", m."TenantRegistryId" INTO v_model, v_tenant FROM "EntityAnalysisModel" m
-                            WHERE m."Guid" = v_model_guid AND coalesce(m."Deleted", 0) = 0;
-
-                            IF v_model IS NULL THEN
+                            IF pg_temp.seed_skip('jube-seed:Seed:SeedExecutiveDemonstrationTransactions') THEN
                                 RETURN;
                             END IF;
 
+                            v_model := pg_temp.seed_model_id();
+                            v_tenant := pg_temp.seed_tenant();
+
                             IF NOT EXISTS (SELECT 1 FROM "EntityAnalysisModelActivationRule" WHERE "EntityAnalysisModelId" = v_model AND "Name" = 'StructuringBroad') THEN
+                                PERFORM pg_temp.seed_not_applied('jube-seed:Seed:SeedExecutiveDemonstrationTransactions', 'The StructuringBroad rule of the target model does not exist.');
                                 RETURN;
                             END IF;
 
@@ -44,7 +45,7 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 RETURN;
                             END IF;
 
-                            SELECT "Name" INTO v_sanction FROM "EntityAnalysisModelSanction" WHERE "EntityAnalysisModelId" = v_model AND coalesce("Deleted", 0) = 0 ORDER BY "Id" LIMIT 1;
+                            SELECT "Name" INTO v_sanction FROM "EntityAnalysisModelSanction" WHERE "EntityAnalysisModelId" = v_model AND "Name" = 'FuzzyMatchDistance2JoinedName' AND coalesce("Deleted", 0) = 0;
 
                             CREATE TEMP TABLE exe_txn ON COMMIT DROP AS
                             SELECT row_number() OVER (ORDER BY d.days_ago DESC, d.k) AS n, d.days_ago, d.k
@@ -52,7 +53,7 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 SELECT g AS days_ago, s AS k
                                 FROM generate_series(0, 364) g
                                 CROSS JOIN LATERAL generate_series(1, 35
-                                    + CASE WHEN extract(dow FROM (v_now::date - g)) IN (0, 6) THEN 0 ELSE 30 END
+                                    + CASE WHEN (g % 7) IN (1, 2) THEN 0 ELSE 30 END
                                     + (abs(hashtext('d' || g)) % 25)) s
                             ) d;
 
@@ -122,7 +123,7 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                        ELSE round((20 + power(w.amt_roll / 10000.0, 3) * 3000)::numeric, 2)
                                    END AS amount,
                                    w.shadow_roll, w.elevation_roll, w.sanction_roll,
-                                   gen_random_uuid() AS guid
+                                   md5('jube-seed:Archive:EXE-' || w.n)::uuid AS guid
                             FROM exe_txn5 w;
 
                             CREATE TEMP TABLE exe_txn7 ON COMMIT DROP AS
@@ -133,6 +134,8 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                        CASE u.rule2 WHEN 'StructuringBroad' THEN 2 WHEN 'RapidVelocity' THEN 1 WHEN 'MuleRingFanOut' THEN 3 WHEN 'ImpossibleTravel' THEN 2
                                                     WHEN 'VolumeThresholdByAccountId' THEN 2 ELSE 0 END]) AS e) AS elevation_tier
                             FROM exe_txn6 u;
+
+                            ANALYZE exe_txn7;
 
                             INSERT INTO "Archive" ("Json", "EntityAnalysisModelInstanceEntryGuid", "EntryKeyValue", "ResponseElevation", "EntityAnalysisModelActivationRuleId",
                                 "EntityAnalysisModelId", "ActivationRuleCount", "CreatedDate", "ReferenceDate", "Version")
@@ -163,7 +166,7 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                        'prevailingEntityAnalysisModelActivationRuleName', t.rule1,
                                        'entityAnalysisModelActivationRuleCount', CASE WHEN t.rule1 IS NULL THEN 0 WHEN t.rule2 IS NULL THEN 1 ELSE 2 END,
                                        'entityAnalysisModelGuid', v_model_guid::text,
-                                       'entityAnalysisModelName', 'Detailed Account Financial Transactions',
+                                       'entityAnalysisModelName', v_model_name,
                                        'entityAnalysisModelInstanceEntryGuid', t.guid::text,
                                        'createdDate', to_char(t.at, 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
                                        'referenceDate', to_char(t.at, 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
@@ -214,7 +217,16 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 "EvaluationCounter" = h.e, "ActivationCounter" = h.a, "ActivationCounterDate" = v_now
                             FROM (SELECT "EntityAnalysisModelActivationRuleId" AS id, sum("EvaluationCounter") AS e, sum("ActivationCounter") AS a
                                   FROM "EntityAnalysisModelActivationRuleCounterHistory" WHERE "Instance" = 'demonstration' GROUP BY 1) h
-                            WHERE h.id = r."Id";
+                            WHERE h.id = r."Id" AND r."EntityAnalysisModelId" = v_model
+                              AND pg_temp.seed_is_as_seeded('EntityAnalysisModelActivationRule', r."Guid");
+
+                            CREATE TEMP TABLE exe_hourly ON COMMIT DROP AS
+                            SELECT (ceil(extract(epoch FROM (v_now - t.at)) / 3600.0))::integer - 1 AS ix,
+                                   count(*) AS invoked,
+                                   count(*) FILTER (WHERE t.rule1 IS NOT NULL) AS alerts
+                            FROM exe_txn7 t
+                            WHERE t.at < v_now
+                            GROUP BY 1;
 
                             INSERT INTO "EntityAnalysisModelProcessingCounter" ("CreatedDate", "Instance", "ModelInvoke", "GatewayMatch", "ResponseElevation", "ResponseElevationSum", "ActivationWatcher",
                                 "EntityAnalysisModelGuid", "ModelTotalResponseTime", "MinResponseTimeMicroseconds", "MaxResponseTimeMicroseconds", "ImplicitAsyncInvoke", "ImplicitAsyncTimeout", "ArchiveWalPendingCount")
@@ -223,17 +235,39 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                    14000 + (abs(hashtext('mx' || h.ix)) % 60000) * CASE WHEN h.ix % 97 = 0 THEN 5 ELSE 1 END, h.invoked / 4, CASE WHEN h.ix % 53 = 0 THEN 2 ELSE 0 END, abs(hashtext('wal' || h.ix)) % 40
                             FROM (
                                 SELECT g AS ix, v_now - make_interval(hours => g) AS "Hour",
-                                       (SELECT count(*) FROM exe_txn7 t WHERE t.at >= v_now - make_interval(hours => g + 1) AND t.at < v_now - make_interval(hours => g))::integer AS invoked,
-                                       (SELECT count(*) FROM exe_txn7 t WHERE t.rule1 IS NOT NULL AND t.at >= v_now - make_interval(hours => g + 1) AND t.at < v_now - make_interval(hours => g))::integer AS alerts
+                                       coalesce(b.invoked, 0)::integer AS invoked,
+                                       coalesce(b.alerts, 0)::integer AS alerts
                                 FROM generate_series(0, 719) g
+                                LEFT JOIN exe_hourly b ON b.ix = g
                             ) h;
 
                             INSERT INTO "EntityAnalysisModelAsynchronousQueueBalance" ("EntityAnalysisModelGuid", "CreatedDate", "Archive", "ActivationWatcher", "Instance", "ImplicitAsyncOverdue")
                             SELECT v_model_guid, v_now - make_interval(mins => g * 15), abs(hashtext('qa' || g)) % 40, abs(hashtext('qw' || g)) % 12, 'demonstration', CASE WHEN g % 211 = 0 THEN 1 ELSE 0 END
                             FROM generate_series(0, 2879) g;
+
+                            ANALYZE "Archive";
+                            ANALYZE "ArchiveKey";
+                            ANALYZE "ActivationWatcher";
+                            ANALYZE "EntityAnalysisModelActivationRuleCounterHistory";
+                            ANALYZE "EntityAnalysisModelProcessingCounter";
+                            ANALYZE "EntityAnalysisModelAsynchronousQueueBalance";
                         END
                         $seed$;
-                        """);
+                        """;
+
+        public override void Up()
+        {
+            Execute.Sql(SeedAnchors.Sql);
+            Execute.WithConnection((connection, transaction) =>
+            {
+                using var command = connection.CreateCommand();
+                command.Transaction = transaction;
+                command.CommandTimeout = 0;
+                command.CommandText = Sql;
+                command.ExecuteNonQuery();
+            });
+
+            Execute.Sql(SeedAnchors.Done(nameof(SeedExecutiveDemonstrationTransactions)));
         }
 
         public override void Down()

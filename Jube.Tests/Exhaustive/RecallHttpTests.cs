@@ -18,8 +18,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Accord.Neuro;
-using Jube.Engine.Exhaustive.Calibration;
-using Jube.Engine.Exhaustive.Models;
+using Jube.Data.Repository.Models;
 using Jube.Test.Infrastructure.ModelScaffolding;
 using Xunit;
 
@@ -52,49 +51,24 @@ namespace Jube.Test.Exhaustive
         }
 
         private Task<InvokeResponse> RecallAsync(ActivationNetwork network, string body,
-            params ExhaustiveSearchInstancePromotedTrialInstanceVariable[] variables)
+            params TrainedExhaustiveVariable[] variables)
         {
             return RecallAsync(network, body, null, variables);
         }
 
         private async Task<InvokeResponse> RecallAsync(ActivationNetwork network, string body,
-            ExhaustiveCalibration? calibration,
-            params ExhaustiveSearchInstancePromotedTrialInstanceVariable[] variables)
+            TrainedExhaustiveCalibration? calibration, params TrainedExhaustiveVariable[] variables)
         {
-            var engineModel = fixture.Engine.FindActiveModel(fixture.Shared.ModelGuid) ??
-                              throw new InvalidOperationException("The model is not synchronised.");
+            await using var instance = await TrainedExhaustiveInstance.CreateAsync(fixture,
+                new TrainedExhaustiveOptions("RecallHttpExhaustive", network, variables, calibration));
 
-            var instance = new ExhaustiveSearchInstance
-            {
-                Name = "RecallHttpExhaustive",
-                Id = -1,
-                Guid = Guid.NewGuid(),
-                TopologyNetwork = network
-            };
-
-            if (calibration != null)
-            {
-                instance.Calibration = calibration;
-            }
-
-            instance.NetworkVariablesInOrder.AddRange(variables);
-
-            engineModel.Snapshot.ExhaustiveModels.Add(instance);
-
-            try
-            {
-                return await fixture.Api.SendAsync("POST", "/api/Invoke/ExhaustiveSearchInstance/" + instance.Guid,
-                    fixture.Shared.UserName, Encoding.UTF8.GetBytes(body), Json);
-            }
-            finally
-            {
-                engineModel.Snapshot.ExhaustiveModels.Remove(instance);
-            }
+            return await fixture.Api.SendAsync("POST", "/api/Invoke/ExhaustiveSearchInstance/" + instance.Guid,
+                fixture.Shared.UserName, Encoding.UTF8.GetBytes(body), Json);
         }
 
-        private static ExhaustiveSearchInstancePromotedTrialInstanceVariable Variable(string name)
+        private static TrainedExhaustiveVariable Variable(string name)
         {
-            return new ExhaustiveSearchInstancePromotedTrialInstanceVariable { Name = name };
+            return new TrainedExhaustiveVariable(name);
         }
 
         [Theory]
@@ -120,8 +94,9 @@ namespace Jube.Test.Exhaustive
         [InlineData(2.5)]
         public async Task ACalibratedModelReturnsTheCalibratedProbabilityRoundedToFourDecimalsAsync(double input)
         {
-            var calibration = ExhaustiveCalibration.FromColumns("platt", "logit",
-                1.9, -0.3, 1e-6, 0.5, 0.02, "PopulationCount");
+            var calibration = new TrainedExhaustiveCalibration(ExhaustiveCalibrationMethod.Platt,
+                ExhaustiveCalibrationInput.Logit, 1.9, -0.3, 1e-6, 0.5, 0.02,
+                ExhaustiveBaseRateSource.PopulationCount);
 
             var raw = Network(0, 1).Compute([input])[0];
 
@@ -129,15 +104,15 @@ namespace Jube.Test.Exhaustive
                 CultureInfo.InvariantCulture) + "}", calibration, Variable("X"));
 
             Assert.Equal(200, response.Status);
-            Assert.Equal(Math.Round(calibration.Apply(raw), 4), response.Json.GetProperty("score").GetDouble());
+            Assert.Equal(Math.Round(calibration.ToCalibration().Apply(raw), 4), response.Json.GetProperty("score").GetDouble());
             Assert.NotEqual(Math.Round(raw, 4), response.Json.GetProperty("score").GetDouble());
         }
 
         [Fact]
         public async Task ASmallProbabilityKeepsItsResolutionAtFourDecimalsAsync()
         {
-            var calibration = ExhaustiveCalibration.FromColumns("platt", "logit",
-                1.9, -0.3, 1e-6, 0.5, 0.02, "Override");
+            var calibration = new TrainedExhaustiveCalibration(ExhaustiveCalibrationMethod.Platt,
+                ExhaustiveCalibrationInput.Logit, 1.9, -0.3, 1e-6, 0.5, 0.02, ExhaustiveBaseRateSource.Override);
 
             var response = await RecallAsync(Network(0, 1), "{\"X\": 0}", calibration, Variable("X"));
 
@@ -178,8 +153,7 @@ namespace Jube.Test.Exhaustive
         [Fact]
         public async Task AMissingKeyIsImputedWithTheMeanAsInThePipelineAsync()
         {
-            var variable = new ExhaustiveSearchInstancePromotedTrialInstanceVariable
-                { Name = "X", Mean = 0.3, Sd = 2, NormalisationTypeId = 1 };
+            var variable = new TrainedExhaustiveVariable("X", 0.3, 2, 1);
 
             var response = await RecallAsync(Network(0, 1), "{}", variable);
 
@@ -189,8 +163,7 @@ namespace Jube.Test.Exhaustive
         [Fact]
         public async Task AStandardisedVariableUsesTheStoredMeanAndSdAsync()
         {
-            var variable = new ExhaustiveSearchInstancePromotedTrialInstanceVariable
-                { Name = "X", Mean = 10, Sd = 4, NormalisationTypeId = 2 };
+            var variable = new TrainedExhaustiveVariable("X", 10, 4, 2);
 
             var response = await RecallAsync(Network(0, 1), "{\"X\": 12}", variable);
 

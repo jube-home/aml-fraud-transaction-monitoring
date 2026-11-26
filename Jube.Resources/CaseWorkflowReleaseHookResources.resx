@@ -97,7 +97,7 @@
     <value>The credential variable is required when a credential header name is given.</value>
   </data>
     <data name="CredentialInvalid" xml:space="preserve">
-    <value>The credential variable must be an environment variable name that starts with JUBE_HOOK_ followed by capital letters, digits or underscores.</value>
+    <value>The credential variable must be an environment variable name that starts with JUBE_HOOK_T, the number of the tenant and an underscore, followed by capital letters, digits or underscores.</value>
   </data>
     <data name="BodyTooLong" xml:space="preserve">
     <value>The body must be 8000 characters or fewer.</value>
@@ -107,5 +107,8 @@
   </data>
     <data name="TokenUnknown" xml:space="preserve">
     <value>The token {0} is not one this release hook can use.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>The description must be {0} characters or fewer.</value>
   </data>
 </root>

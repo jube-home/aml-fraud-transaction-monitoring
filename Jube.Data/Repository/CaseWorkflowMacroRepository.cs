@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -180,7 +180,7 @@ namespace Jube.Data.Repository
                 && w.Id == id && (w.Deleted == 0 || w.Deleted == null), token);
         }
 
-        public Task<CaseWorkflowMacro> GetByIdActiveForCaseWorkflowGuidAsync(int id, Guid caseWorkflowGuid,
+        public Task<CaseWorkflowMacro> GetByIdCaseWorkflowGuidActiveOnlyAsync(int id, Guid caseWorkflowGuid,
             CancellationToken token = default)
         {
             return dbContext.CaseWorkflowMacro.FirstOrDefaultAsync(w =>
@@ -252,6 +252,7 @@ namespace Jube.Data.Repository
                 CaseWorkflowMacroId = existing.Id,
                 CaseWorkflowId = existing.CaseWorkflowId,
                 Name = existing.Name,
+                Description = existing.Description,
                 Active = existing.Active,
                 Locked = existing.Locked,
                 CreatedDate = existing.CreatedDate,
@@ -310,6 +311,15 @@ namespace Jube.Data.Repository
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
+        }
+
+        public Task<List<CaseWorkflowMacro>> GetByCaseWorkflowIdsAsync(IReadOnlyCollection<int> caseWorkflowIds,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseWorkflowMacro
+                .Where(w => w.CaseWorkflowId != null && caseWorkflowIds.Contains(w.CaseWorkflowId.Value)
+                                                     && (w.Deleted == 0 || w.Deleted == null))
+                .ToListAsync(token);
         }
     }
 }

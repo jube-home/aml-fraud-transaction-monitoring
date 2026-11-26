@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {effectScope, ref} from 'vue'
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {pendingLimit, useWatcher} from '../useWatcher'
-import type {WatcherSource} from '../source'
+import { effectScope, ref } from 'vue'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { pendingLimit, useWatcher } from '../useWatcher'
+import type { WatcherSource } from '../source'
 
-const source: WatcherSource = {replay: async () => []}
+const source: WatcherSource = { replay: async () => [] }
 
 afterEach(() => {
   vi.useRealTimers()
@@ -28,10 +28,10 @@ describe('useWatcher backpressure', () => {
 
     const scope = effectScope()
     const watcher = scope.run(() =>
-      useWatcher(ref({mode: 'latest' as const, maxRows: 10}), ref(false), source),
+      useWatcher(ref({ mode: 'latest' as const, maxRows: 10 }), ref(false), source),
     )!
 
-    const batch = Array.from({length: pendingLimit + 50}, (_, index) => ({
+    const batch = Array.from({ length: pendingLimit + 50 }, (_, index) => ({
       key: 'AccountId',
       keyValue: `ACC-${index}`,
       latitude: 1,

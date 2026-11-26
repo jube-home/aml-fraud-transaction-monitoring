@@ -27,20 +27,20 @@ namespace Jube.Test.Service.Query.FormModel
     [Trait("Category", "Unit")]
     public sealed class FormModelChildTests
     {
-        private static readonly FormModelRegistry Registry =
+        private static readonly FormModelRegistry registry =
             FormModelRegistry.Build(typeof(FormEndpointAttribute).Assembly,
                 typeof(EntityAnalysisModelTagDtoValidator).Assembly);
 
         private static FormModelDto Model(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             return model!;
         }
 
         public static IEnumerable<object[]> ParentAreas()
         {
-            return Registry.Areas.Order()
+            return registry.Areas.Order()
                 .Where(area => Model(area).Children.Count > 0)
                 .Select(area => new object[] { area });
         }
@@ -59,7 +59,46 @@ namespace Jube.Test.Service.Query.FormModel
                 "Lists", "Dictionary", "Gateway Rules", "Sanctions", "Tags");
             Within("Abstraction").Should().Equal("TTL Counters", "Abstraction Rules", "Abstraction Calculation");
             Within("Machine Learning").Should().Equal("Exhaustive Adaptation", "HTTP Adaptation");
-            Within("").Should().Equal("Activation Rules", "Response Elevation Ranges", "Cases Workflows", "Reprocessing");
+            Within("Network").Should().Equal("Svirfd", "Graph Recall");
+            Within("").Should().Equal("Activation Rules", "Response Elevation Ranges", "Cases Workflows", "Reprocessing", "Processes");
+        }
+
+        [Fact]
+        public void TheModelDrawsItsCardsInTheOrderTheEngineRunsThem()
+        {
+            Model("EntityAnalysisModel").Children.Select(child => child.Label).Should().Equal("Request XPath", "Svirfd",
+                "Inline Functions", "Inline Scripts", "Lists", "Dictionary", "Gateway Rules", "Sanctions", "TTL Counters",
+                "Graph Recall", "Abstraction Rules", "Abstraction Calculation", "Exhaustive Adaptation", "HTTP Adaptation",
+                "Activation Rules", "Response Elevation Ranges", "Tags", "Cases Workflows", "Reprocessing", "Processes");
+        }
+
+        [Theory]
+        [MemberData(nameof(ParentAreas))]
+        public void EveryParentNumbersItsCardsInTensWithNoDuplicateAndKeepsProcessesLast(string area)
+        {
+            var orders = Model(area).Children.Select(child => child.Order).ToArray();
+
+            orders.Should().OnlyHaveUniqueItems();
+            orders.Should().OnlyContain(order => order % 10 == 0);
+            orders.Should().BeInAscendingOrder();
+
+            foreach (var process in Model(area).Children.Where(child => child.Area == "ProcessBinding"))
+            {
+                process.Order.Should().Be(900);
+            }
+        }
+
+        [Fact]
+        public void AReprocessingRuleOffersItsInstancesToListReadCreateAndDeleteButNeverUpdate()
+        {
+            var child = Model("EntityAnalysisModelReprocessingRule").Children.Single();
+
+            child.Area.Should().Be("EntityAnalysisModelReprocessingRuleInstance");
+            child.Label.Should().Be("Reprocessing Instances");
+            child.ListRoute.Should().EndWith("/EntityAnalysisModelReprocessingRuleInstance/ByEntityAnalysisModelReprocessingId");
+
+            Model("EntityAnalysisModelReprocessingRuleInstance").Operations.Should()
+                .BeEquivalentTo("list", "read", "create", "delete");
         }
 
         [Fact]
@@ -67,7 +106,24 @@ namespace Jube.Test.Service.Query.FormModel
         {
             Model("CaseWorkflow").Children.Select(child => child.Area).Should().Equal("CaseWorkflowStatus",
                 "CaseWorkflowXPath", "CaseWorkflowForm", "CaseWorkflowAction", "CaseWorkflowDisplay",
-                "CaseWorkflowMacro", "CaseWorkflowFilter", "CaseWorkflowFormValidator", "CaseWorkflowReleaseHook");
+                "CaseWorkflowMacro", "CaseWorkflowFilter", "CaseWorkflowFormValidator", "CaseWorkflowReleaseHook",
+                "ProcessHook", "ProcessBinding");
+        }
+
+        [Theory]
+        [InlineData("EntityAnalysisModel")]
+        [InlineData("CaseWorkflow")]
+        [InlineData("CaseWorkflowStatus")]
+        [InlineData("CaseWorkflowForm")]
+        [InlineData("CaseWorkflowMacro")]
+        [InlineData("CaseWorkflowAction")]
+        public void EveryRecordThatCanHaveAProcessOffersProcessBindingsKeyedToItsGuid(string area)
+        {
+            var child = Model(area).Children.Single(candidate => candidate.Area == "ProcessBinding");
+
+            child.ParentKey.Should().Be("entityGuid");
+            child.ParentField.Should().Be("guid");
+            child.ListRoute.Should().EndWith("/ProcessBinding/ByEntityGuid");
         }
 
         [Theory]
@@ -78,7 +134,7 @@ namespace Jube.Test.Service.Query.FormModel
 
             foreach (var child in Model(area).Children)
             {
-                Registry.TryGet(child.Area, out var childModel).Should().BeTrue($"{area} names {child.Area}");
+                registry.TryGet(child.Area, out var childModel).Should().BeTrue($"{area} names {child.Area}");
 
                 childModel!.Keys.Parent.Should().Be(child.ParentKey);
                 childModel.Operations.Should().Contain("list");
@@ -98,10 +154,15 @@ namespace Jube.Test.Service.Query.FormModel
         {
             var parentOf = new Dictionary<string, string>(StringComparer.Ordinal);
 
-            foreach (var area in Registry.Areas)
+            foreach (var area in registry.Areas)
             {
                 foreach (var child in Model(area).Children)
                 {
+                    if (child.Area == "ProcessBinding")
+                    {
+                        continue;
+                    }
+
                     parentOf.ContainsKey(child.Area).Should().BeFalse($"{child.Area} has more than one parent");
 
                     parentOf[child.Area] = area;
@@ -137,7 +198,7 @@ namespace Jube.Test.Service.Query.FormModel
             }
 
             DepthOf("EntityAnalysisModel").Should().Be(5);
-            Registry.Areas.Max(DepthOf).Should().Be(5);
+            registry.Areas.Max(DepthOf).Should().Be(5);
         }
 
         [Fact]

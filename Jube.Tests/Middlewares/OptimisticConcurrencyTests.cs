@@ -12,7 +12,8 @@
  */
 
 using FluentAssertions;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
+using Jube.Data.Helpers.Exceptions;
 using Xunit;
 
 namespace Jube.Test.Middlewares

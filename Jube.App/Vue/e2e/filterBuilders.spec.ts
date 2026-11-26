@@ -12,10 +12,10 @@
  */
 
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {openEditorHost, stubEditorHost, type Sent} from './editorHost'
-import {settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { openEditorHost, stubEditorHost, type Sent } from './editorHost'
+import { settleAnimations } from './support'
 
 const completions = [
   {
@@ -48,8 +48,8 @@ const completions = [
 ]
 
 const statuses = [
-  {guid: '11111111-1111-1111-1111-111111111111', name: 'New'},
-  {guid: '22222222-2222-2222-2222-222222222222', name: 'Review'},
+  { guid: '11111111-1111-1111-1111-111111111111', name: 'New' },
+  { guid: '22222222-2222-2222-2222-222222222222', name: 'Review' },
 ]
 
 async function stub(
@@ -58,16 +58,16 @@ async function stub(
   requested: string[] = [],
   completionsBody: unknown = completions,
 ) {
-  const sent = await stubEditorHost(page, {editor})
+  const sent = await stubEditorHost(page, { editor })
 
   await page.route('**/api/Completions/**', (route) => {
     requested.push(new URL(route.request().url()).pathname + new URL(route.request().url()).search)
 
     return Array.isArray(completionsBody) || completionsBody === null
-      ? route.fulfill({json: completionsBody})
-      : route.fulfill({status: 404, body: ''})
+      ? route.fulfill({ json: completionsBody })
+      : route.fulfill({ status: 404, body: '' })
   })
-  await page.route('**/api/CaseWorkflowStatus/**', (route) => route.fulfill({json: statuses}))
+  await page.route('**/api/CaseWorkflowStatus/**', (route) => route.fulfill({ json: statuses }))
 
   return sent
 }
@@ -84,11 +84,11 @@ async function save(page: Page, sent: Sent[]) {
 }
 
 test.describe('CaseFilterBuilder', () => {
-  test.use({viewport: {width: 1440, height: 1000}})
+  test.use({ viewport: { width: 1440, height: 1000 } })
 
   test('offers case columns, status names and payload fields, and says Incomplete until a rule exists', async ({
-                                                                                                                 page,
-                                                                                                               }) => {
+    page,
+  }) => {
     await stub(page, 'case')
     await open(page)
 
@@ -101,14 +101,14 @@ test.describe('CaseFilterBuilder', () => {
 
     const filterOptions = where.locator('.rule-filter-container select option')
 
-    await expect(filterOptions.filter({hasText: /^Locked$/})).toHaveCount(1)
-    await expect(filterOptions.filter({hasText: /^Payload\.Name$/})).toHaveCount(1)
+    await expect(filterOptions.filter({ hasText: /^Locked$/ })).toHaveCount(1)
+    await expect(filterOptions.filter({ hasText: /^Payload\.Name$/ })).toHaveCount(1)
 
     await where.locator('.rule-filter-container select').selectOption('CaseWorkflowStatusGuid')
     await expect(where.locator('.rule-value-container select option')).toHaveText(['New', 'Review'])
   })
 
-  test('starts calm: nothing is flagged before the user has done anything', async ({page}) => {
+  test('starts calm: nothing is flagged before the user has done anything', async ({ page }) => {
     await stub(page, 'case')
     await open(page)
 
@@ -120,8 +120,8 @@ test.describe('CaseFilterBuilder', () => {
   })
 
   test('builds a sort column and a filter and produces the JSON the case search needs', async ({
-                                                                                                 page,
-                                                                                               }) => {
+    page,
+  }) => {
     const sent = await stub(page, 'case')
     await open(page)
 
@@ -129,8 +129,8 @@ test.describe('CaseFilterBuilder', () => {
     const select = page.getByTestId('select-builder')
 
     await expect(select.locator('.rule-container')).toHaveCount(1)
-    await expect(select.getByRole('button', {name: 'Add column'})).toBeVisible()
-    await expect(select.getByRole('button', {name: 'Add group'})).toBeHidden()
+    await expect(select.getByRole('button', { name: 'Add column' })).toBeVisible()
+    await expect(select.getByRole('button', { name: 'Add group' })).toBeHidden()
 
     await select.locator('.rule-filter-container select').selectOption('CaseKey')
     await select.locator('input[type="radio"][value="DESC"]').check()
@@ -149,7 +149,7 @@ test.describe('CaseFilterBuilder', () => {
     expect(String(body.filterJson)).toContain('Smith')
   })
 
-  test('says what is missing and goes to it', async ({page}) => {
+  test('says what is missing and goes to it', async ({ page }) => {
     await stub(page, 'case')
     await open(page)
 
@@ -172,30 +172,30 @@ test.describe('CaseFilterBuilder', () => {
     await expect(page.getByTestId('compile-status')).toContainText('Valid')
   })
 
-  test('still works when the status names cannot be loaded', async ({page}) => {
+  test('still works when the status names cannot be loaded', async ({ page }) => {
     await stub(page, 'case')
     await page.route('**/api/CaseWorkflowStatus/**', (route) =>
-      route.fulfill({status: 500, body: ''}),
+      route.fulfill({ status: 500, body: '' }),
     )
     await open(page)
 
     await expect(page.getByTestId('where-builder').locator('.rule-container')).toHaveCount(1)
   })
 
-  test('says so when the columns cannot be loaded', async ({page}) => {
+  test('says so when the columns cannot be loaded', async ({ page }) => {
     await stub(page, 'case', [], 'not an array')
     await open(page)
 
     await expect(page.getByTestId('filter-builder-load-failed')).toBeVisible()
   })
 
-  test('has no accessibility violations', async ({page}) => {
+  test('has no accessibility violations', async ({ page }) => {
     await stub(page, 'case')
     await open(page)
     await expect(page.getByTestId('where-builder').locator('.rule-container')).toHaveCount(1)
     await settleAnimations(page)
 
-    const results = await new AxeBuilder({page})
+    const results = await new AxeBuilder({ page })
       .include('[data-testid="case-filter-builder"]')
       .analyze()
 
@@ -208,11 +208,11 @@ test.describe('CaseFilterBuilder', () => {
 })
 
 test.describe('ExhaustiveFilterBuilder', () => {
-  test.use({viewport: {width: 1440, height: 1000}})
+  test.use({ viewport: { width: 1440, height: 1000 } })
 
   test('produces the SQL, its parameters and the rules as the filter is built, treating a double as a real number', async ({
-                                                                                                                             page,
-                                                                                                                           }) => {
+    page,
+  }) => {
     const sent = await stub(page, 'exhaustive')
     await open(page)
 
@@ -235,7 +235,7 @@ test.describe('ExhaustiveFilterBuilder', () => {
     expect(String(body.filterJson)).toContain('Payload.Amount')
   })
 
-  test('starts calm: nothing is flagged before the user has done anything', async ({page}) => {
+  test('starts calm: nothing is flagged before the user has done anything', async ({ page }) => {
     await stub(page, 'exhaustive')
     await open(page)
 
@@ -246,7 +246,7 @@ test.describe('ExhaustiveFilterBuilder', () => {
     await expect(page.getByTestId('compile-messages')).toHaveCount(0)
   })
 
-  test('offers Yes and No for a boolean and only equals', async ({page}) => {
+  test('offers Yes and No for a boolean and only equals', async ({ page }) => {
     await stub(page, 'exhaustive')
     await open(page)
 
@@ -260,7 +260,7 @@ test.describe('ExhaustiveFilterBuilder', () => {
     await expect(page.getByTestId('compile-status')).toContainText('Valid')
   })
 
-  test('reports a text value that is missing', async ({page}) => {
+  test('reports a text value that is missing', async ({ page }) => {
     await stub(page, 'exhaustive')
     await open(page)
 
@@ -274,27 +274,27 @@ test.describe('ExhaustiveFilterBuilder', () => {
     await expect(page.getByTestId('problem-builder')).toContainText('A value is needed')
   })
 
-  test('says so when there is nothing to filter on', async ({page}) => {
+  test('says so when there is nothing to filter on', async ({ page }) => {
     await stub(page, 'exhaustive', [], [])
     await open(page)
 
     await expect(page.getByTestId('filter-builder-no-columns')).toBeVisible()
   })
 
-  test('says so when the columns cannot be loaded', async ({page}) => {
+  test('says so when the columns cannot be loaded', async ({ page }) => {
     await stub(page, 'exhaustive', [], 'not an array')
     await open(page)
 
     await expect(page.getByTestId('filter-builder-load-failed')).toBeVisible()
   })
 
-  test('has no accessibility violations', async ({page}) => {
+  test('has no accessibility violations', async ({ page }) => {
     await stub(page, 'exhaustive')
     await open(page)
     await expect(page.getByTestId('where-builder').locator('.rule-container')).toHaveCount(1)
     await settleAnimations(page)
 
-    const results = await new AxeBuilder({page})
+    const results = await new AxeBuilder({ page })
       .include('[data-testid="exhaustive-filter-builder"]')
       .analyze()
 

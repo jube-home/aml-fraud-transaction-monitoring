@@ -60,4 +60,7 @@
     <data name="EntityAnalysisInlineScriptIdInvalid" xml:space="preserve">
     <value>Wybrany skrypt Inline nie istnieje.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Opis może mieć co najwyżej {0} znaków.</value>
+  </data>
 </root>

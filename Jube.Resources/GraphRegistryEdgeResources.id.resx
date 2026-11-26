@@ -91,4 +91,7 @@
     <data name="MinimumAmountNegative" xml:space="preserve">
     <value>Jumlah minimum tidak boleh negatif.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
 </root>

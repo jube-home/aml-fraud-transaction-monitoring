@@ -102,4 +102,7 @@
     <data name="SourceNotFound" xml:space="preserve">
     <value>Källfältet är inte ett fält i arbetsflödets modell.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Beskrivningen får vara högst {0} tecken.</value>
+  </data>
 </root>

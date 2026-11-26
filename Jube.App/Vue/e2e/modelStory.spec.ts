@@ -12,18 +12,18 @@
  */
 
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {modelOf, stubFormModels} from './formModels'
-import {me, models as baseModels, stubHierarchy} from './hierarchyStub'
-import {setTheme, settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { modelOf, stubFormModels } from './formModels'
+import { me, models as baseModels, stubHierarchy } from './hierarchyStub'
+import { setTheme, settleAnimations } from './support'
 
 const modelForm = modelOf({
   area: 'EntityAnalysisModel',
-  keys: {id: 'id', parent: null, naturalKey: 'name'},
-  fields: [{name: 'active', type: 'boolean'}],
+  keys: { id: 'id', parent: null, naturalKey: 'name' },
+  fields: [{ name: 'active', type: 'boolean' }],
   lockFields: ['locked'],
-  approval: {kind: 1, historyRoute: '/api/EntityAnalysisModelVersionHistory'},
+  approval: { kind: 1, historyRoute: '/api/EntityAnalysisModelVersionHistory' },
   children: [
     {
       area: 'EntityAnalysisModelTag',
@@ -48,14 +48,37 @@ const modelForm = modelOf({
 
 const tagForm = modelOf({
   area: 'EntityAnalysisModelTag',
-  keys: {id: 'id', parent: 'entityAnalysisModelId', naturalKey: 'name'},
-  approval: {kind: 3, historyRoute: '/api/EntityAnalysisModelTagVersionHistory'},
+  keys: { id: 'id', parent: 'entityAnalysisModelId', naturalKey: 'name' },
+  approval: { kind: 3, historyRoute: '/api/EntityAnalysisModelTagVersionHistory' },
 })
+
+const modelRows = [
+  {
+    id: 12,
+    guid: 'g12',
+    name: 'Fraud model',
+    version: 14,
+    active: true,
+    locked: false,
+    updatedUser: 'alex',
+    updatedDate: '2026-10-21T09:12:00Z',
+  },
+  {
+    id: 13,
+    guid: 'g13',
+    name: 'AML model',
+    version: 6,
+    active: false,
+    locked: true,
+    updatedUser: 'sam',
+    updatedDate: '2026-10-19T16:40:00Z',
+  },
+]
 
 async function stub(page: Page) {
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
-    (route) => route.fulfill({status: 404, json: {}}),
+    (route) => route.fulfill({ status: 404, json: {} }),
   )
   await stubHierarchy(page)
   await stubFormModels(page, [
@@ -66,34 +89,14 @@ async function stub(page: Page) {
     ),
   ])
   await page.route('**/api/Me', (route) =>
-    route.fulfill({json: {...me, permissions: [5, 6, 40, 60]}}),
+    route.fulfill({ json: { ...me, permissions: [5, 6, 40, 60] } }),
   )
-  await page.route('**/api/EntityAnalysisModel', (route) =>
-    route.fulfill({
-      json: [
-        {
-          id: 12,
-          guid: 'g12',
-          name: 'Fraud model',
-          version: 14,
-          active: true,
-          locked: false,
-          updatedUser: 'alex',
-          updatedDate: '2026-10-21T09:12:00Z',
-        },
-        {
-          id: 13,
-          guid: 'g13',
-          name: 'AML model',
-          version: 6,
-          active: false,
-          locked: true,
-          updatedUser: 'sam',
-          updatedDate: '2026-10-19T16:40:00Z',
-        },
-      ],
-    }),
-  )
+  await page.route('**/api/EntityAnalysisModel', (route) => route.fulfill({ json: modelRows }))
+  await page.route('**/api/EntityAnalysisModel/*', (route) => {
+    const id = Number(new URL(route.request().url()).pathname.split('/').pop())
+
+    return route.fulfill({ json: modelRows.find((row) => row.id === id) ?? {} })
+  })
   await page.route('**/api/EntityApproval/Status**', (route) => {
     const id = Number(new URL(route.request().url()).searchParams.get('entityId'))
 
@@ -101,33 +104,33 @@ async function stub(page: Page) {
       json:
         id === 12
           ? {
-            kind: 1,
-            entityId: 12,
-            name: 'Fraud model',
-            currentVersion: 14,
-            effectiveVersion: 12,
-            deleted: false,
-            pending: true,
-            rejected: false,
-            makerUser: 'bob',
-            approvalsRecorded: 1,
-            approvalsRequired: 2,
-            canApprove: false,
-          }
+              kind: 1,
+              entityId: 12,
+              name: 'Fraud model',
+              currentVersion: 14,
+              effectiveVersion: 12,
+              deleted: false,
+              pending: true,
+              rejected: false,
+              makerUser: 'bob',
+              approvalsRecorded: 1,
+              approvalsRequired: 2,
+              canApprove: false,
+            }
           : {
-            kind: 1,
-            entityId: id,
-            name: 'AML model',
-            currentVersion: 6,
-            effectiveVersion: 6,
-            deleted: false,
-            pending: false,
-            rejected: false,
-            makerUser: null,
-            approvalsRecorded: 0,
-            approvalsRequired: 0,
-            canApprove: false,
-          },
+              kind: 1,
+              entityId: id,
+              name: 'AML model',
+              currentVersion: 6,
+              effectiveVersion: 6,
+              deleted: false,
+              pending: false,
+              rejected: false,
+              makerUser: null,
+              approvalsRecorded: 0,
+              approvalsRequired: 0,
+              canApprove: false,
+            },
     })
   })
   await page.route('**/api/EntityApproval/Pending**', (route) => {
@@ -137,16 +140,16 @@ async function stub(page: Page) {
       json:
         id === 12
           ? [
-            {
-              kind: 3,
-              entityId: 1,
-              name: 'high-risk',
-              version: 2,
-              deleted: false,
-              makerUser: 'bob',
-              parentId: 12,
-            },
-          ]
+              {
+                kind: 3,
+                entityId: 1,
+                name: 'high-risk',
+                version: 2,
+                deleted: false,
+                makerUser: 'bob',
+                parentId: 12,
+              },
+            ]
           : [],
     })
   })
@@ -167,16 +170,16 @@ async function stub(page: Page) {
 }
 
 test.describe('Model story', () => {
-  test.use({viewport: {width: 1500, height: 1100}})
+  test.use({ viewport: { width: 1500, height: 1100 } })
 
-  test.beforeEach(async ({page}) => {
+  test.beforeEach(async ({ page }) => {
     await stub(page)
   })
 
-  test('lists the models with their state and what awaits approval', async ({page}) => {
+  test('lists the models with their state and what awaits approval', async ({ page }) => {
     await page.goto('/models')
 
-    const rows = page.getByRole('grid', {name: 'Models'}).locator('.tabulator-row')
+    const rows = page.getByRole('grid', { name: 'Models' }).locator('.tabulator-row')
 
     await expect(rows).toHaveCount(2)
     await expect(rows.first()).toContainText('Fraud model')
@@ -187,7 +190,7 @@ test.describe('Model story', () => {
     await expect(page.getByTestId('models-count')).toHaveText('2 models')
   })
 
-  test('searching narrows the table and the count', async ({page}) => {
+  test('searching narrows the table and the count', async ({ page }) => {
     await page.goto('/models')
     await page.getByTestId('models-search').fill('fraud')
 
@@ -195,11 +198,12 @@ test.describe('Model story', () => {
   })
 
   test('opening a model leads with its status and what is under it, with no separate hub', async ({
-                                                                                                    page,
-                                                                                                  }) => {
+    page,
+  }) => {
     await page.goto('/models')
     await page
-      .locator('.tabulator-row', {hasText: 'Fraud model'})
+      .getByRole('grid', { name: 'Models' })
+      .locator('.tabulator-row', { hasText: 'Fraud model' })
       .getByTestId('grid-action-open')
       .click()
 
@@ -215,10 +219,11 @@ test.describe('Model story', () => {
     await expect(page).toHaveURL(/path=EntityAnalysisModel:12/)
   })
 
-  test('drills through an area to a record and back up through the receipts', async ({page}) => {
+  test('drills through an area to a record and back up through the receipts', async ({ page }) => {
     await page.goto('/models')
     await page
-      .locator('.tabulator-row', {hasText: 'Fraud model'})
+      .getByRole('grid', { name: 'Models' })
+      .locator('.tabulator-row', { hasText: 'Fraud model' })
       .getByTestId('grid-action-open')
       .click()
     await page.getByTestId('hub-open-CaseWorkflow').click()
@@ -244,11 +249,12 @@ test.describe('Model story', () => {
   })
 
   test('opening a record from a list replaces the list with the record, one line for the level', async ({
-                                                                                                          page,
-                                                                                                        }) => {
+    page,
+  }) => {
     await page.goto('/models')
     await page
-      .locator('.tabulator-row', {hasText: 'Fraud model'})
+      .getByRole('grid', { name: 'Models' })
+      .locator('.tabulator-row', { hasText: 'Fraud model' })
       .getByTestId('grid-action-open')
       .click()
     await page.getByTestId('hub-open-CaseWorkflow').click()
@@ -271,10 +277,62 @@ test.describe('Model story', () => {
     await expect(page.getByTestId('crud-list')).toHaveCount(0)
   })
 
-  test('the back button returns to the list and drops the record', async ({page}) => {
+  test('opening a record from a list reads the record and its approval status once', async ({
+    page,
+  }) => {
+    const reads: string[] = []
+
+    await stubFormModels(page, [
+      modelForm,
+      tagForm,
+      ...baseModels
+        .filter((model) => !['EntityAnalysisModel', 'EntityAnalysisModelTag'].includes(model.area))
+        .map((model) =>
+          model.area === 'CaseWorkflow'
+            ? { ...model, approval: { kind: 5, historyRoute: '/api/CaseWorkflowVersionHistory' } }
+            : model,
+        ),
+    ])
+    page.on('request', (request) => {
+      const url = new URL(request.url())
+
+      if (
+        request.method() === 'GET' &&
+        (url.pathname === '/api/CaseWorkflow/5' || url.pathname === '/api/EntityApproval/Status')
+      ) {
+        reads.push(`${url.pathname}${url.search}`)
+      }
+    })
+
     await page.goto('/models')
     await page
-      .locator('.tabulator-row', {hasText: 'Fraud model'})
+      .getByRole('grid', { name: 'Models' })
+      .locator('.tabulator-row', { hasText: 'Fraud model' })
+      .getByTestId('grid-action-open')
+      .click()
+    await page.getByTestId('hub-open-CaseWorkflow').click()
+    await page
+      .getByTestId('beat-CaseWorkflow:12')
+      .locator('.tabulator-row')
+      .first()
+      .getByTestId('grid-action-open')
+      .click()
+
+    await expect(page.getByTestId('beat-CaseWorkflow:12#record')).toContainText('Card fraud')
+    await expect(page.getByTestId('approval-panel')).toBeVisible()
+    await expect(page.getByTestId('crud-form')).toBeVisible()
+
+    expect(reads.filter((read) => read === '/api/CaseWorkflow/5')).toHaveLength(1)
+    expect(
+      reads.filter((read) => read === '/api/EntityApproval/Status?kind=5&entityId=5'),
+    ).toHaveLength(1)
+  })
+
+  test('the back button returns to the list and drops the record', async ({ page }) => {
+    await page.goto('/models')
+    await page
+      .getByRole('grid', { name: 'Models' })
+      .locator('.tabulator-row', { hasText: 'Fraud model' })
       .getByTestId('grid-action-open')
       .click()
     await page.getByTestId('hub-open-CaseWorkflow').click()
@@ -292,7 +350,7 @@ test.describe('Model story', () => {
     await expect(page).toHaveURL(/path=EntityAnalysisModel:12(&|$)/)
   })
 
-  test('properties sit open under the cards on every record', async ({page}) => {
+  test('properties sit open under the cards on every record', async ({ page }) => {
     await page.goto('/models?path=EntityAnalysisModel:12,CaseWorkflow:5')
 
     const workflow = page.getByTestId('beat-CaseWorkflow:12#record')
@@ -307,10 +365,11 @@ test.describe('Model story', () => {
     await expect(leaf.getByTestId('record-properties').getByTestId('crud-form')).toBeVisible()
   })
 
-  test('the model shows its properties below the cards', async ({page}) => {
+  test('the model shows its properties below the cards', async ({ page }) => {
     await page.goto('/models')
     await page
-      .locator('.tabulator-row', {hasText: 'Fraud model'})
+      .getByRole('grid', { name: 'Models' })
+      .locator('.tabulator-row', { hasText: 'Fraud model' })
       .getByTestId('grid-action-open')
       .click()
 
@@ -324,13 +383,14 @@ test.describe('Model story', () => {
   async function openWorkflowList(page: Page) {
     await page.goto('/models')
     await page
-      .locator('.tabulator-row', {hasText: 'Fraud model'})
+      .getByRole('grid', { name: 'Models' })
+      .locator('.tabulator-row', { hasText: 'Fraud model' })
       .getByTestId('grid-action-open')
       .click()
     await page.getByTestId('hub-open-CaseWorkflow').click()
   }
 
-  test('New folds the list away and opens a working beat for the new record', async ({page}) => {
+  test('New folds the list away and opens a working beat for the new record', async ({ page }) => {
     await openWorkflowList(page)
     await page.getByTestId('crud-new').click()
 
@@ -347,7 +407,7 @@ test.describe('Model story', () => {
     await expect(page.locator('[data-state="working"]')).toHaveCount(1)
   })
 
-  test('Back from a new record returns to the list', async ({page}) => {
+  test('Back from a new record returns to the list', async ({ page }) => {
     await openWorkflowList(page)
     await page.getByTestId('crud-new').click()
     await page.getByTestId('new-back').click()
@@ -357,10 +417,11 @@ test.describe('Model story', () => {
     await expect(page.getByTestId('crud-list')).toBeVisible()
   })
 
-  test('Add on a hub card opens the same new-record beat', async ({page}) => {
+  test('Add on a hub card opens the same new-record beat', async ({ page }) => {
     await page.goto('/models')
     await page
-      .locator('.tabulator-row', {hasText: 'Fraud model'})
+      .getByRole('grid', { name: 'Models' })
+      .locator('.tabulator-row', { hasText: 'Fraud model' })
       .getByTestId('grid-action-open')
       .click()
     await page.getByTestId('hub-add-CaseWorkflow').click()
@@ -372,23 +433,23 @@ test.describe('Model story', () => {
     await expect(page.getByTestId('crud-form')).toBeVisible()
   })
 
-  test('saving a new record turns it into the record beat', async ({page}) => {
+  test('saving a new record turns it into the record beat', async ({ page }) => {
     await page.route('**/api/CaseWorkflow', (route) =>
       route.request().method() === 'POST'
         ? route.fulfill({
-          json: {id: 9, guid: 'w9', name: 'Fresh', entityAnalysisModelId: 12, active: true},
-        })
+            json: { id: 9, guid: 'w9', name: 'Fresh', entityAnalysisModelId: 12, active: true },
+          })
         : route.fallback(),
     )
     await page.route('**/api/CaseWorkflow/9', (route) =>
       route.fulfill({
-        json: {id: 9, guid: 'w9', name: 'Fresh', entityAnalysisModelId: 12, active: true},
+        json: { id: 9, guid: 'w9', name: 'Fresh', entityAnalysisModelId: 12, active: true },
       }),
     )
     await openWorkflowList(page)
     await page.getByTestId('crud-new').click()
     await page
-      .getByRole('checkbox', {name: /active/i})
+      .getByRole('checkbox', { name: /active/i })
       .first()
       .check()
     await page.getByTestId('crud-save').click()
@@ -401,7 +462,7 @@ test.describe('Model story', () => {
     await expect(page.getByTestId('beat-CaseWorkflow:12#new')).toHaveCount(0)
   })
 
-  test('a new model also gets Back and cancelling returns to the table', async ({page}) => {
+  test('a new model also gets Back and cancelling returns to the table', async ({ page }) => {
     await page.goto('/models')
     await page.getByTestId('models-new').click()
 
@@ -413,10 +474,11 @@ test.describe('Model story', () => {
     await expect(page.getByTestId('beat-models')).toHaveAttribute('data-state', 'working')
   })
 
-  test('back to Models returns to the table', async ({page}) => {
+  test('back to Models returns to the table', async ({ page }) => {
     await page.goto('/models')
     await page
-      .locator('.tabulator-row', {hasText: 'AML model'})
+      .getByRole('grid', { name: 'Models' })
+      .locator('.tabulator-row', { hasText: 'AML model' })
       .getByTestId('grid-action-open')
       .click()
     await page.getByTestId('record-back').click()
@@ -426,7 +488,7 @@ test.describe('Model story', () => {
     await expect(page).not.toHaveURL(/path=/)
   })
 
-  test('a deep link rebuilds the model, the area and the record', async ({page}) => {
+  test('a deep link rebuilds the model, the area and the record', async ({ page }) => {
     await page.goto('/models?path=EntityAnalysisModel:12,CaseWorkflow:5,CaseWorkflowXPath:9')
 
     await expect(page.getByTestId('receipt-model')).toContainText('Fraud model')
@@ -438,10 +500,11 @@ test.describe('Model story', () => {
     )
   })
 
-  test('integrity and sample are beats of their own with the model fixed', async ({page}) => {
+  test('integrity and sample are beats of their own with the model fixed', async ({ page }) => {
     await page.goto('/models')
     await page
-      .locator('.tabulator-row', {hasText: 'Fraud model'})
+      .getByRole('grid', { name: 'Models' })
+      .locator('.tabulator-row', { hasText: 'Fraud model' })
       .getByTestId('grid-action-open')
       .click()
     await page.getByTestId('hub-open-integrity').click()
@@ -460,8 +523,8 @@ test.describe('Model story', () => {
   })
 
   test('advanced analytics lives under the model and lists only its instances', async ({
-                                                                                         page,
-                                                                                       }) => {
+    page,
+  }) => {
     await page.route('**/api/AskJoobyAnalyticsInstance**', (route) =>
       route.fulfill({
         json: [
@@ -492,13 +555,14 @@ test.describe('Model story', () => {
         ],
       }),
     )
-    await page.route('**/api/EntityApproval/ValueStatus', (route) => route.fulfill({json: []}))
+    await page.route('**/api/EntityApproval/ValueStatus', (route) => route.fulfill({ json: [] }))
     await page.route('**/api/Me', (route) =>
-      route.fulfill({json: {...me, permissions: [6, 45, 46, 47, 48]}}),
+      route.fulfill({ json: { ...me, permissions: [6, 45, 46, 47, 48] } }),
     )
     await page.goto('/models')
     await page
-      .locator('.tabulator-row', {hasText: 'Fraud model'})
+      .getByRole('grid', { name: 'Models' })
+      .locator('.tabulator-row', { hasText: 'Fraud model' })
       .getByTestId('grid-action-open')
       .click()
     await page.getByTestId('hub-open-analytics').click()
@@ -515,11 +579,12 @@ test.describe('Model story', () => {
     await expect(page).toHaveURL(/~analytics/)
   })
 
-  test('hides the operate cards from someone without the permissions', async ({page}) => {
-    await page.route('**/api/Me', (route) => route.fulfill({json: {...me, permissions: []}}))
+  test('hides the operate cards from someone without the permissions', async ({ page }) => {
+    await page.route('**/api/Me', (route) => route.fulfill({ json: { ...me, permissions: [] } }))
     await page.goto('/models')
     await page
-      .locator('.tabulator-row', {hasText: 'Fraud model'})
+      .getByRole('grid', { name: 'Models' })
+      .locator('.tabulator-row', { hasText: 'Fraud model' })
       .getByTestId('grid-action-open')
       .click()
 
@@ -529,7 +594,7 @@ test.describe('Model story', () => {
     await expect(page.getByTestId('hub-analytics')).toHaveCount(0)
   })
 
-  test('starts a new model as its own beat', async ({page}) => {
+  test('starts a new model as its own beat', async ({ page }) => {
     await page.goto('/models')
     await page.getByTestId('models-new').click()
 
@@ -537,10 +602,10 @@ test.describe('Model story', () => {
     await expect(page.getByTestId('receipt-models')).toContainText('New model')
   })
 
-  test("shows the model's own approval in the table, the receipt and the hub", async ({page}) => {
+  test("shows the model's own approval in the table, the receipt and the hub", async ({ page }) => {
     await page.goto('/models')
 
-    const rows = page.getByRole('grid', {name: 'Models'}).locator('.tabulator-row')
+    const rows = page.getByRole('grid', { name: 'Models' }).locator('.tabulator-row')
 
     await expect(rows.first()).toContainText('Awaiting approval')
     await expect(rows.nth(1)).toContainText('Approved')
@@ -548,24 +613,31 @@ test.describe('Model story', () => {
     await rows.first().getByTestId('grid-action-open').click()
 
     await expect(page.getByTestId('beat-model')).toContainText('Awaiting approval')
-    await expect(page.getByTestId('record-properties')).toContainText('Properties')
+    await expect(
+      page.getByTestId('record-properties').getByRole('region', { name: 'Properties' }),
+    ).toBeVisible()
   })
 
-  test('shows nothing about versions that agree for an approved model', async ({page}) => {
+  test('shows an approved model with agreeing versions and nothing awaiting', async ({ page }) => {
     await page.goto('/models')
     await page
-      .locator('.tabulator-row', {hasText: 'AML model'})
+      .getByRole('grid', { name: 'Models' })
+      .locator('.tabulator-row', { hasText: 'AML model' })
       .getByTestId('grid-action-open')
       .click()
 
     await expect(page.getByTestId('beat-model')).toContainText('Approved')
-    await expect(page.getByTestId('beat-model')).not.toContainText('Current version')
+    await expect(page.getByTestId('beat-model')).not.toContainText('Awaiting approval')
+    await expect(page.getByTestId('approval-state')).toHaveText('Approved')
+    await expect(page.getByTestId('approval-facts')).toContainText('Current version6')
+    await expect(page.getByTestId('approval-facts')).toContainText('Running version6')
   })
 
   async function openWorkflowForm(page: Page) {
     await page.goto('/models')
     await page
-      .locator('.tabulator-row', {hasText: 'Fraud model'})
+      .getByRole('grid', { name: 'Models' })
+      .locator('.tabulator-row', { hasText: 'Fraud model' })
       .getByTestId('grid-action-open')
       .click()
     await page.getByTestId('hub-open-CaseWorkflow').click()
@@ -576,15 +648,15 @@ test.describe('Model story', () => {
       .getByTestId('grid-action-open')
       .click()
     await page
-      .getByRole('checkbox', {name: /active/i})
+      .getByRole('checkbox', { name: /active/i })
       .first()
       .check()
     await expect(page.getByTestId('crud-dirty')).toBeVisible()
   }
 
   test('asks before a receipt discards unsaved edits, and keeps them on request', async ({
-                                                                                           page,
-                                                                                         }) => {
+    page,
+  }) => {
     await openWorkflowForm(page)
 
     await expect(page.getByTestId('unsaved-CaseWorkflow:12#record')).toHaveText('Unsaved')
@@ -604,7 +676,7 @@ test.describe('Model story', () => {
     await expect(page.getByTestId('crud-dirty')).toBeVisible()
   })
 
-  test('discarding unsaved edits goes back and drops the beats below', async ({page}) => {
+  test('discarding unsaved edits goes back and drops the beats below', async ({ page }) => {
     await openWorkflowForm(page)
     await page.getByTestId('receipt-model').click()
     await page.getByTestId('story-discard-confirm').click()
@@ -613,7 +685,7 @@ test.describe('Model story', () => {
     await expect(page.getByTestId('beat-CaseWorkflow:12')).toHaveCount(0)
   })
 
-  test('asks before descending from a record with unsaved edits', async ({page}) => {
+  test('asks before descending from a record with unsaved edits', async ({ page }) => {
     await openWorkflowForm(page)
     await page.getByTestId('hub-open-CaseWorkflowXPath').click()
 
@@ -627,10 +699,11 @@ test.describe('Model story', () => {
     )
   })
 
-  test('does not ask when nothing has changed', async ({page}) => {
+  test('does not ask when nothing has changed', async ({ page }) => {
     await page.goto('/models')
     await page
-      .locator('.tabulator-row', {hasText: 'Fraud model'})
+      .getByRole('grid', { name: 'Models' })
+      .locator('.tabulator-row', { hasText: 'Fraud model' })
       .getByTestId('grid-action-open')
       .click()
     await page.getByTestId('hub-open-CaseWorkflow').click()
@@ -641,21 +714,21 @@ test.describe('Model story', () => {
   })
 
   test('offers a whole-tenant synchronisation on the table, and the hub carries the model one', async ({
-                                                                                                         page,
-                                                                                                       }) => {
+    page,
+  }) => {
     const posts: Record<string, unknown>[] = []
 
     await page.route('**/api/EntityAnalysisModelSynchronisationSchedule**', (route) => {
       if (route.request().method() === 'POST') {
         posts.push(route.request().postDataJSON())
 
-        return route.fulfill({json: {id: 1}})
+        return route.fulfill({ json: { id: 1 } })
       }
 
-      return route.fulfill({json: {scheduleDate: '2026-10-21T12:00:00Z'}})
+      return route.fulfill({ json: { scheduleDate: '2026-10-21T12:00:00Z' } })
     })
     await page.route('**/api/GetEntityAnalysisModelSynchronisationNodeStatusEntries', (route) =>
-      route.fulfill({json: []}),
+      route.fulfill({ json: [] }),
     )
     await page.goto('/models')
     await page.getByTestId('models-sync-all').click()
@@ -668,10 +741,10 @@ test.describe('Model story', () => {
   })
 
   test('hides the whole-tenant synchronisation from someone without the permission', async ({
-                                                                                              page,
-                                                                                            }) => {
+    page,
+  }) => {
     await page.route('**/api/Me', (route) =>
-      route.fulfill({json: {...me, permissions: [6, 40, 60]}}),
+      route.fulfill({ json: { ...me, permissions: [6, 40, 60] } }),
     )
     await page.goto('/models')
 
@@ -680,26 +753,27 @@ test.describe('Model story', () => {
   })
 
   for (const theme of ['light', 'dark'] as const) {
-    test(`has no accessibility violations in the ${theme} theme`, async ({page}) => {
+    test(`has no accessibility violations in the ${theme} theme`, async ({ page }) => {
       await page.goto('/models')
       await page.getByTestId('account-button').click()
       await setTheme(page, theme)
       await page.keyboard.press('Escape')
       await settleAnimations(page)
 
-      const table = await new AxeBuilder({page}).include('[data-testid="story"]').analyze()
+      const table = await new AxeBuilder({ page }).include('[data-testid="story"]').analyze()
 
       expect(
         table.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html.slice(0, 90))}`),
       ).toEqual([])
 
       await page
-        .locator('.tabulator-row', {hasText: 'Fraud model'})
+        .getByRole('grid', { name: 'Models' })
+        .locator('.tabulator-row', { hasText: 'Fraud model' })
         .getByTestId('grid-action-open')
         .click()
       await settleAnimations(page)
 
-      const hub = await new AxeBuilder({page}).include('[data-testid="story"]').analyze()
+      const hub = await new AxeBuilder({ page }).include('[data-testid="story"]').analyze()
 
       expect(
         hub.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html.slice(0, 90))}`),
@@ -709,31 +783,32 @@ test.describe('Model story', () => {
 })
 
 test.describe('Models route', () => {
-  test.use({viewport: {width: 1500, height: 1100}})
+  test.use({ viewport: { width: 1500, height: 1100 } })
 
-  test.beforeEach(async ({page}) => {
+  test.beforeEach(async ({ page }) => {
     await stub(page)
   })
 
   test('is the Models entry in the menu, with no tree and no Lists, Dictionary or Integrity', async ({
-                                                                                                       page,
-                                                                                                     }) => {
+    page,
+  }) => {
     await page.goto('/models')
 
-    const menu = page.getByRole('navigation', {name: 'Main navigation'})
+    const menu = page.getByRole('navigation', { name: 'Main navigation' })
 
-    await expect(menu.getByRole('link', {name: 'Models'})).toBeVisible()
-    await expect(menu.getByRole('link', {name: 'Lists'})).toHaveCount(0)
-    await expect(menu.getByRole('link', {name: 'Dictionary'})).toHaveCount(0)
-    await expect(menu.getByRole('link', {name: 'Integrity'})).toHaveCount(0)
+    await expect(menu.getByRole('link', { name: 'Models' })).toBeVisible()
+    await expect(menu.getByRole('link', { name: 'Lists' })).toHaveCount(0)
+    await expect(menu.getByRole('link', { name: 'Dictionary' })).toHaveCount(0)
+    await expect(menu.getByRole('link', { name: 'Integrity' })).toHaveCount(0)
     await expect(page.getByTestId('beat-models')).toHaveAttribute('data-state', 'working')
     await expect(page).toHaveTitle(/Models/)
   })
 
-  test('starts the journey at the table and keeps the story in the address', async ({page}) => {
+  test('starts the journey at the table and keeps the story in the address', async ({ page }) => {
     await page.goto('/models')
     await page
-      .locator('.tabulator-row', {hasText: 'Fraud model'})
+      .getByRole('grid', { name: 'Models' })
+      .locator('.tabulator-row', { hasText: 'Fraud model' })
       .getByTestId('grid-action-open')
       .click()
     await page.getByTestId('hub-open-integrity').click()
@@ -741,7 +816,7 @@ test.describe('Models route', () => {
     await expect(page).toHaveURL(/\/models\?path=EntityAnalysisModel:12,~integrity/)
   })
 
-  test('a deep link opens the story and the menu entry returns to the table', async ({page}) => {
+  test('a deep link opens the story and the menu entry returns to the table', async ({ page }) => {
     await page.goto('/models?path=EntityAnalysisModel:12,~integrity')
 
     await expect(page.getByTestId('beat-operate-integrity')).toHaveAttribute(
@@ -750,12 +825,49 @@ test.describe('Models route', () => {
     )
 
     await page
-      .getByRole('navigation', {name: 'Main navigation'})
-      .getByRole('link', {name: 'Models'})
+      .getByRole('navigation', { name: 'Main navigation' })
+      .getByRole('link', { name: 'Models' })
       .click()
 
     await expect(page.getByTestId('beat-models')).toHaveAttribute('data-state', 'working')
     await expect(page.getByTestId('beat-operate-integrity')).toHaveCount(0)
     await expect(page).not.toHaveURL(/path=/)
+  })
+})
+
+test.describe('Model story load states', () => {
+  test.use({ viewport: { width: 1500, height: 1100 } })
+
+  test.beforeEach(async ({ page }) => {
+    await stub(page)
+  })
+
+  test('says so when there are no models', async ({ page }) => {
+    await page.route('**/api/EntityAnalysisModel', (route) => route.fulfill({ json: [] }))
+    await page.goto('/models')
+
+    await expect(page.getByTestId('models-count')).toHaveText('no models')
+    await expect(page.getByText('No models match.')).toBeVisible()
+  })
+
+  test('says the models could not be loaded when the server fails, and not that there are none', async ({
+    page,
+  }) => {
+    await page.route('**/api/EntityAnalysisModel', (route) =>
+      route.fulfill({ status: 500, json: {} }),
+    )
+    await page.goto('/models')
+
+    await expect(page.getByRole('alert')).toContainText('The models could not be loaded.')
+    await expect(page.getByText('No models match.')).toHaveCount(0)
+  })
+
+  test('says the person may not see models when the server forbids it', async ({ page }) => {
+    await page.route('**/api/EntityAnalysisModel', (route) =>
+      route.fulfill({ status: 403, json: {} }),
+    )
+    await page.goto('/models')
+
+    await expect(page.getByRole('alert')).toContainText('You do not have permission to see models.')
   })
 })

@@ -12,41 +12,41 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Undo2} from 'lucide-vue-next'
-import {useFormat} from '../../composables/useFormat'
-import {isActive, percent} from './jobs'
-import type {TagJob} from './types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Undo2 } from 'lucide-vue-next'
+import { useFormat } from '../../composables/useFormat'
+import { isActive, percent } from './jobs'
+import { tagJobKind, tagJobState, type TagJob } from './types'
 
 const props = defineProps<{ job: TagJob; busy: boolean }>()
 
 const emit = defineEmits<{ cancel: []; undo: []; dismiss: [] }>()
 
-const {t} = useI18n()
-const {number} = useFormat()
+const { t } = useI18n()
+const { number } = useFormat()
 
-const undoing = computed(() => props.job.kind === 'Undo')
+const undoing = computed(() => props.job.kindId === tagJobKind.undo)
 const active = computed(() => isActive(props.job))
 
 const headline = computed(() => {
-  const n = {done: number(props.job.processed), total: number(props.job.total)}
-  const changed = {changed: number(props.job.changed), total: number(props.job.total)}
+  const n = { done: number(props.job.processed), total: number(props.job.total) }
+  const changed = { changed: number(props.job.changed), total: number(props.job.total) }
 
-  if (props.job.state === 'Queued') return t('journal.job.queued')
-  if (props.job.state === 'Running')
+  if (props.job.stateId === tagJobState.queued) return t('journal.job.queued')
+  if (props.job.stateId === tagJobState.running)
     return undoing.value ? t('journal.job.undoing', n) : t('journal.job.running', n)
-  if (props.job.state === 'Done')
+  if (props.job.stateId === tagJobState.done)
     return undoing.value ? t('journal.job.restored', changed) : t('journal.job.done', changed)
-  if (props.job.state === 'Cancelled') return t('journal.job.cancelled', n)
+  if (props.job.stateId === tagJobState.cancelled) return t('journal.job.cancelled', n)
 
-  return t('journal.job.failed', {error: props.job.error ?? ''})
+  return t('journal.job.failed', { error: props.job.error ?? '' })
 })
 
 const notes = computed(() =>
   [
-    props.job.skipped > 0 ? t('journal.job.skipped', {n: number(props.job.skipped)}) : '',
-    props.job.locked > 0 ? t('journal.tags.locked', {n: number(props.job.locked)}) : '',
+    props.job.skipped > 0 ? t('journal.job.skipped', { n: number(props.job.skipped) }) : '',
+    props.job.locked > 0 ? t('journal.tags.locked', { n: number(props.job.locked) }) : '',
   ].filter((note) => note !== ''),
 )
 </script>
@@ -63,7 +63,7 @@ const notes = computed(() =>
         v-if="active"
         key="progress"
         class="progress w-full"
-        :value="job.state === 'Queued' ? undefined : percent(job)"
+        :value="job.stateId === tagJobState.queued ? undefined : percent(job)"
         max="100"
         :aria-label="t('journal.job.progress')"
         data-testid="journal-job-progress"
@@ -93,7 +93,7 @@ const notes = computed(() =>
         data-testid="journal-job-undo"
         @click="emit('undo')"
       >
-        <Undo2 class="size-4" aria-hidden="true"/>
+        <Undo2 class="size-4" aria-hidden="true" />
         {{ t('journal.tags.undo') }}
       </button>
       <button

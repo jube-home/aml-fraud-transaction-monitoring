@@ -19,15 +19,21 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     using Context;
     using Data.Context;
     using Jube.Data.Query.GetEntityAnalysisModelsSearchKeyCalculationInstancesLastSearchKeyDates;
+    using Jube.BackgroundJobs;
+    using Jube.TaskCancellation;
 
     public class AbstractionRuleCachingTaskStarter(Context context)
     {
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("AbstractionRuleCachingTask");
+
             try
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    using var run = job.Start();
+
                     try
                     {
                         foreach (var (key, value) in
@@ -151,6 +157,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                                         await dbContext.DisposeAsync().ConfigureAwait(false);
                                     }
 
+                                    run.Failed(ex);
+
                                     context.Services.Log.Error(
                                         $"Entity Abstraction Rule Caching: Error while fetching the last search key cache dates as {ex}.");
                                 }
@@ -174,6 +182,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                                 context.Services.DynamicEnvironment,
                                 context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
 
+                            run.Items(1);
+
                             if (context.Services.Log.IsDebugEnabled)
                             {
                                 context.Services.Log.Debug(
@@ -188,10 +198,18 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                     }
                     catch (Exception ex)
                     {
+                        run.Failed(ex);
                         context.Services.Log.Error($"AbstractionRuleCachingAsync: Error outside of loop {ex}");
                     }
                     finally
                     {
+                        if (run.ItemCount == 0)
+                        {
+                            run.Skipped();
+                        }
+
+                        run.Dispose();
+
                         await Task.Delay(10000, context.Services.TaskCoordinator.CancellationToken)
                             .ConfigureAwait(false);
                     }

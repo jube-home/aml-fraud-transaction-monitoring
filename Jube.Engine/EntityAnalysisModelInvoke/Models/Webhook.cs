@@ -27,6 +27,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models
         public string Body { get; init; }
         public string HeaderName { get; init; }
         public string SecretEnvironmentVariable { get; init; }
+        public int TenantRegistryId { get; init; }
         public Guid EntityAnalysisModelInstanceEntryGuid { get; init; }
     }
 }

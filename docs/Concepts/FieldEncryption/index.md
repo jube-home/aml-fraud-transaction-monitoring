@@ -7,13 +7,13 @@ parent: Concepts
 
 # Field Level Encryption
 
-Individual String fields extracted by [Request XPath](../../Configuration/Models/RequestXPath/index.html) or computed by an [Inline Function](../../Configuration/Models/InlineFunctions/index.html) can optionally be encrypted at the point they are resolved, rather than being stored and archived as plain text. This is intended for elements that are sensitive (for example, a national identifier or account number extracted from the payload) but that still need to be persisted, be that for reporting, for Case display, or so that a value can be compared for equality on a later transaction.
+Individual String fields extracted by [Request XPath](../../Configuration/Models/RequestXPath/index.html) or computed by an [Inline Function](../../Configuration/Models/InlineFunctions/index.html) can optionally be encrypted at the point they are resolved, rather than being stored and archived as plain text. This is intended for elements that are sensitive (for example, a national identifier or account number extracted from the payload) but that still need to be persisted, be that for reporting or so that a value can be compared for equality on a later transaction.
 
 ## Enabling encryption on a field
 
 Encryption is a property of the field itself, henceforth it is set where the field is defined: navigate through the menu to Models, open the model, then the Request XPath hub card or the Inline Functions hub card, and open the field of interest. Creating and changing a field otherwise follows the common manner described in [Child Objects](../../Navigation/ChildObjects/index.html).
 
-The option is labelled Encryption and is presented as a choice of three, directly beneath the data type, in the Extraction group of a Request XPath and the Function group of an Inline Function. It is presented only where the data type of the Request XPath, or the return data type of the Inline Function, is String, keeping in mind that it is only ever a String that the engine will encrypt, and it disappears upon any other data type being selected. The three settings are as follows:
+The option is labelled Encryption and is presented as a choice of three, in the Extraction group of a Request XPath, after the JSON path and the default value, and in the Function group of an Inline Function, after the Function Script. It is presented only where the data type of the Request XPath, or the return data type of the Inline Function, is String, keeping in mind that it is only ever a String that the engine will encrypt, and it disappears upon any other data type being selected. The three settings are as follows:
 
 | Value         | Effect                                                                                                                                      |
 |---------------|---------------------------------------------------------------------------------------------------------------------------------------------|
@@ -44,4 +44,6 @@ The `AesEncryption` instance for a model is created once, at model synchronisati
 
 Changing the key after data has already been encrypted under the old key means that the same plain text no longer produces the cipher text already stored, so Deterministic matching against the existing data is lost, and the data encrypted beforehand can only ever be recovered with the old key. It follows that the key should be set once, correctly, before the feature is first used in an environment, rather than rotated casually afterwards.
 
-{% comment %}TODO(verify): the product encrypts but offers no decryption anywhere (AesEncryption in Jube.Cryptography has an Encrypt method only), so an encrypted value is shown as cipher text in Case display and reporting. Owner to confirm this is the intended extent of the feature, or whether a decrypting display is planned, as the page formerly gave Case display as a purpose.{% endcomment %}
+## Reading an encrypted value
+
+The product encrypts and does not decrypt: `AesEncryption` in `Jube.Cryptography` has an `Encrypt` method and no method that reverses it. An encrypted value is therefore shown as cipher text wherever it is shown, in the case page and in reporting included, and it is the cipher text that rules, the cache and the Archive Key table compare. The plain text is recoverable only outside Jube, by whoever holds the `ElementSymmetricEncryptionKey` value.

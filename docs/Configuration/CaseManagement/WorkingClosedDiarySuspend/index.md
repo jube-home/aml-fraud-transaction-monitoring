@@ -77,7 +77,7 @@ Reopen is presented for a case that is Closed, and acts at once without asking f
 
 To place a case into a Suspend Open status is to hide it from view for a period of time, after which (subject to EnableCasesAutomation being True as an Environment Variable) it will return to an Open status upon Diary Date expiry. Suspend Closed is the same, except that the case moves on to Closed upon expiry.
 
-The case page does not, at present, offer a control with which to select Suspend Open or Suspend Closed, the Closed Status drop down not having been carried over, and nor can the Diary tile be used for the purpose, as it accepts only a case that is Open. It follows that a case is suspended through the API, by updating the case record with the Closed Status, the Diary flag and the Diary Date together, or by Ask Jooby through the operation CaseUpdate:
+A case is suspended from the Diary tile of the Decide pane, and from the peek of the case in the queue, in the Suspend the case part beneath the diary form. Set the Falls due date in the form above it, choose Suspended, open or Suspended, closed under On the diary date, and press Suspend: the Closed Status, the Diary flag and the Diary Date are saved together. Suspend is offered for a case that is Open, and is disabled until a date has been given. A case that is suspended shows its Closed Status and the date it returns, in place of the form, with Resume now, which makes it Open again at once. Suspend Bypass is set by the engine alone and is not offered. The same change is made through the API, by updating the case record with the Closed Status, the Diary flag and the Diary Date together, or by Ask Jooby through the operation CaseUpdate:
 
 ```http
 PUT /api/Case
@@ -97,8 +97,6 @@ Content-Type: application/json
 
 The body is abbreviated to the properties of concern. The whole of the record, as returned by `GET /api/Case/1234`, should be sent back with the three properties changed, as the update takes the lock, the status and the rating from the same body. The Closed Status is given by its number, being 0 for Open, 1 for Suspend Open, 2 for Suspend Closed, 3 for Closed and 4 for Suspend Bypass. A Diary Date is required wherever the Diary flag is true. The change is recorded in the events of the case as Suspended and open or Suspended and closed.
 
-{% comment %}TODO(verify): the Vue case page has no control to set Suspend Open or Suspend Closed; confirm with the owner whether one is to be added to the Decide pane, and document it once it exists{% endcomment %}
-
 It is important that the cases workflow filters are used to remove the Suspend Open (and Closed) statuses from view, as the intention is that such status be judged as being hidden from view for a period of time (i.e. suspended). Keep in mind that the built in filters of the queue return cases that are Suspend Open as well as those that are Open, whereas Suspend Closed, Closed and Suspend Bypass are not returned by them.
 
 ## Diary Date expiry
@@ -109,7 +107,7 @@ Unless the Diary flag has been set to true, no background administration will be
 
 Upon lapse of the Diary Date, again only if the Diary flag is set to true and the case is in one of the suspended dispositions, the Suspend status is evaluated. If the Closed Status is of Suspend Open, then the Closed Status becomes Open, such that the case is eligible for view. If the Closed Status is of Suspend Bypass or Suspend Closed, then the Closed Status becomes Closed. The change is recorded in the events of the case as Expired by process, with the Closed Status before and after. A case that is already Open is passed over, as described in [Working Typed Diaries](../WorkingTypedDiaries/index.html).
 
-{% comment %}TODO(verify): earlier versions set the Diary flag to false when the Diary Date lapsed; on this branch CaseRepository.UpdateExpiredCaseDiaryAsync changes only ClosedStatusId and LastClosedStatus, leaving the Diary flag true. Confirm whether the flag is meant to be cleared on expiry, as filters built on the Diary flag depend on it{% endcomment %}
+Upon expiry the Diary flag is left true and only the Closed Status changes, such that a cases workflow filter built on the Diary flag continues to return the case after its Diary Date has lapsed.
 
 ## Close Reason
 
@@ -146,7 +144,7 @@ The update of the case record is validated in the server, and is refused where:
 * The note is longer than 1000 characters, with the error code `ClosedReasonNoteMaximumLength`.
 * The Diary flag is true and no Diary Date is given, with the error code `DiaryDateNotEmpty`.
 
-The labels of the reasons are translated for every locale of the user interface. The error codes for the Closed Status, the reason and the note are returned without a localised message.
+The labels of the reasons are translated for every locale of the user interface. Each refusal for the Closed Status, the reason and the note is returned with its error code and a message in the language of the user, for example The close reason note must be 1000 characters or fewer.
 
 ## Permissions and security
 

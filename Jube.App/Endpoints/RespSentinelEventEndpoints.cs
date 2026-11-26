@@ -42,6 +42,14 @@ namespace Jube.App.Endpoints
             group.MapGet("", GetAsync)
                 .Produces<PayloadResult<RespSentinelEventDto>>()
                 .WithName("RespSentinelEventGetAll");
+
+            endpoints.MapGroup("/api/RedisSentinelEvent")
+                .RequireAuthorization()
+                .WithTags("RespSentinelEvent")
+                .MapGet("", GetAsync)
+                .Produces<PayloadResult<RespSentinelEventDto>>()
+                .ExcludeFromDescription()
+                .WithName("RedisSentinelEventGetAll");
         }
 
         private static async Task<IResult> GetAsync(

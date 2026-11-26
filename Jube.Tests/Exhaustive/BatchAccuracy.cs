@@ -25,6 +25,7 @@ using Xunit.Abstractions;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class Accuracy(ITestOutputHelper testOutputHelper)
     {
         internal static double AssertAccuracy(int countCorrect, int countRows, double passThreshold)

@@ -10,6 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using Jube.Service.Exceptions.Repository.CaseAnalystAssessment;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -25,7 +29,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
+using System.Threading;
 
 namespace Jube.Test.Service.Repository.CaseAnalystAssessment
 {
@@ -33,6 +37,10 @@ namespace Jube.Test.Service.Repository.CaseAnalystAssessment
     [Collection("Database")]
     public sealed class CaseAnalystAssessmentServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         private readonly CaseRiskSeeder seeder = new(fx);
 
         private string User => fx.Seed.UserWithPermission;
@@ -48,8 +56,8 @@ namespace Jube.Test.Service.Repository.CaseAnalystAssessment
             await seeder.CleanAsync(dbContext);
         }
 
-        private static Task<CaseAnalystAssessmentService> BuildAsync(DbContext dbContext, string user) =>
-            CaseAnalystAssessmentService.CreateAsync(dbContext, user, TestLog.NoOp, new NullServiceChangeBus());
+        private static Task<CaseAnalystAssessmentService> BuildAsync(DbContext dbContext, string? user) =>
+            CaseAnalystAssessmentService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus());
 
         private async Task<int> CaseAsync(DbContext dbContext, params string[] alsoGranted)
         {
@@ -168,7 +176,7 @@ namespace Jube.Test.Service.Repository.CaseAnalystAssessment
             (await other.ListAsync(caseId)).Current!.Mine.Should().BeFalse();
 
             await ((Func<Task>)(() => other.WithdrawAsync(new CaseAnalystAssessmentWithdrawDto { Guid = recorded.Guid })))
-                .Should().ThrowAsync<CaseExceptions.ConflictException>();
+                .Should().ThrowAsync<ConflictException>();
 
             (await dbContext.CaseAnalystAssessment.SingleAsync(w => w.Guid == recorded.Guid)).WithdrawnDate
                 .Should().BeNull();
@@ -187,7 +195,7 @@ namespace Jube.Test.Service.Repository.CaseAnalystAssessment
 
             await ((Func<Task>)(() => service.RecordAsync(new CaseAnalystAssessmentDto
                     { CaseId = caseId, LikelihoodId = likelihood, Reason = reason })))
-                .Should().ThrowAsync<ArgumentException>();
+                .Should().ThrowAsync<DtoValidationException>();
 
             (await dbContext.CaseAnalystAssessment.CountAsync(w => w.CaseId == caseId)).Should().Be(0);
         }
@@ -201,13 +209,13 @@ namespace Jube.Test.Service.Repository.CaseAnalystAssessment
 
             await ((Func<Task>)(() => service.RecordAsync(View(caseId, CaseAnalystLikelihood.Low,
                     new string('x', CaseAnalystAssessmentService.MaximumReason + 1)))))
-                .Should().ThrowAsync<ArgumentException>();
+                .Should().ThrowAsync<DtoValidationException>();
 
             await ((Func<Task>)(() => service.RecordAsync(View(int.MaxValue, CaseAnalystLikelihood.Low, "x"))))
-                .Should().ThrowAsync<CaseExceptions.NotFoundException>();
+                .Should().ThrowAsync<NotFoundException>();
 
             await ((Func<Task>)(() => service.WithdrawAsync(new CaseAnalystAssessmentWithdrawDto { Guid = Guid.NewGuid() })))
-                .Should().ThrowAsync<CaseExceptions.NotFoundException>();
+                .Should().ThrowAsync<NotFoundException>();
         }
 
         [Fact]
@@ -221,16 +229,37 @@ namespace Jube.Test.Service.Repository.CaseAnalystAssessment
             var withdraw = new CaseAnalystAssessmentWithdrawDto { Guid = recorded.Guid };
 
             var without = await BuildAsync(dbContext, fx.Seed.UserWithoutPermission);
-            await ((Func<Task>)(() => without.RecordAsync(view))).Should().ThrowAsync<CaseExceptions.ForbiddenException>();
-            await ((Func<Task>)(() => without.ListAsync(caseId))).Should().ThrowAsync<CaseExceptions.ForbiddenException>();
-            await ((Func<Task>)(() => without.WithdrawAsync(withdraw))).Should().ThrowAsync<CaseExceptions.ForbiddenException>();
+            await ((Func<Task>)(() => without.RecordAsync(view))).Should().ThrowAsync<ForbiddenException>();
+            await ((Func<Task>)(() => without.ListAsync(caseId))).Should().ThrowAsync<ForbiddenException>();
+            await ((Func<Task>)(() => without.WithdrawAsync(withdraw))).Should().ThrowAsync<ForbiddenException>();
 
             var otherTenant = await BuildAsync(dbContext, fx.Seed.UserTenantB);
-            await ((Func<Task>)(() => otherTenant.RecordAsync(view))).Should().ThrowAsync<CaseExceptions.NotFoundException>();
-            await ((Func<Task>)(() => otherTenant.ListAsync(caseId))).Should().ThrowAsync<CaseExceptions.NotFoundException>();
-            await ((Func<Task>)(() => otherTenant.WithdrawAsync(withdraw))).Should().ThrowAsync<CaseExceptions.NotFoundException>();
+            await ((Func<Task>)(() => otherTenant.RecordAsync(view))).Should().ThrowAsync<NotFoundException>();
+            await ((Func<Task>)(() => otherTenant.ListAsync(caseId))).Should().ThrowAsync<NotFoundException>();
+            await ((Func<Task>)(() => otherTenant.WithdrawAsync(withdraw))).Should().ThrowAsync<NotFoundException>();
 
             (await dbContext.CaseAnalystAssessment.SingleAsync(w => w.CaseId == caseId)).WithdrawnDate.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task APreCancelledTokenStopsListWithOperationCancelledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildAsync(dbContext, fx.Seed.UserWithPermission);
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.ListAsync(int.MaxValue, cancellation.Token));
+        }
+
+        [Fact]
+        public async Task ASignedOutOrTenantlessCallerIsNotAuthenticatedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, null));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, fx.Seed.UserNoTenant));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, fx.Seed.UnknownUser));
         }
     }
 }

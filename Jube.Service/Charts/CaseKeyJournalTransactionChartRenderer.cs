@@ -18,6 +18,7 @@ using Jube.Charting.Core.Models;
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseKeyJournal;
 using Jube.Resources;
+using Jube.Service.Exceptions.Query.Charts;
 using Jube.Service.Query.CaseKeyJournal;
 using Microsoft.Extensions.Localization;
 
@@ -64,7 +65,7 @@ namespace Jube.Service.Charts
 
             if (contribution is null || items.Count == 0)
             {
-                throw new ArgumentException("There is no contribution to chart.");
+                throw new NothingToChartException("There is no contribution to chart.");
             }
 
             var hidden = contribution.HiddenItems > 0
@@ -110,7 +111,7 @@ namespace Jube.Service.Charts
         {
             if (adaptation.Value is not { } value)
             {
-                throw new ArgumentException("There is no score to chart.");
+                throw new NothingToChartException("There is no score to chart.");
             }
 
             var band = JournalScoreBands.Of(adaptation);
@@ -141,7 +142,7 @@ namespace Jube.Service.Charts
 
             if (contribution is null || drivers.Count == 0)
             {
-                throw new ArgumentException("There is no contribution to chart.");
+                throw new NothingToChartException("There is no contribution to chart.");
             }
 
             var hidden = contribution.HiddenItems > 0
@@ -196,7 +197,7 @@ namespace Jube.Service.Charts
 
             if (bands.Count == 0)
             {
-                throw new ArgumentException("There is no calibration to chart.");
+                throw new NothingToChartException("There is no calibration to chart.");
             }
 
             var total = bands.Sum(band => band.Count ?? 0);

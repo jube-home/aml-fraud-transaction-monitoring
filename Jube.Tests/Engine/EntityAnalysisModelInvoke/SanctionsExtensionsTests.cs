@@ -28,6 +28,7 @@ using Jube.Engine.Sanctions;
 using Jube.Engine.Sanctions.Models;
 using Jube.Test.Infrastructure;
 using MessagePack;
+using Jube.Test.Engine.InlineScriptEvents;
 using Xunit;
 using JubeDynamicEnvironment = Jube.DynamicEnvironment.DynamicEnvironment;
 using Context = Jube.Engine.EntityAnalysisModelInvoke.Context.Context;
@@ -412,6 +413,58 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
                 .Subject;
             detail.Id.Should().Be(7);
             detail.Reference.Should().Be("R7");
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanClearASanctionsMatchAsync()
+        {
+            var (context, _) = NewContextWithResp(NewSanctionCheck());
+            AddSanctionEntry(context, 1, "osama bin laden");
+            context.EntityAnalysisModelInstanceEntryPayload.Payload.TryAdd("JoinedName", "Osama bin Laden");
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Clear", """
+                    [SanctionEvent(Name = "SDN")]
+                    public Task<bool> Run(Context context, InlineScriptEvent<double?> e) { e.Value = null; return Task.FromResult(true); }
+                """));
+
+            await context.ExecuteSanctionsAsync();
+
+            context.EntityAnalysisModelInstanceEntryPayload.Sanction.Should().NotContainKey("SDN");
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanReplaceTheDistanceOfASanctionsMatchAsync()
+        {
+            var (context, _) = NewContextWithResp(NewSanctionCheck());
+            AddSanctionEntry(context, 1, "osama bin laden");
+            context.EntityAnalysisModelInstanceEntryPayload.Payload.TryAdd("JoinedName", "Osama bin Laden");
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Replace", """
+                    [SanctionEvent]
+                    public Task<bool> Run(Context context, InlineScriptEvent<double?> e) { e.Value = e.Value + 3; return Task.FromResult(true); }
+                """));
+
+            await context.ExecuteSanctionsAsync();
+
+            context.EntityAnalysisModelInstanceEntryPayload.Sanction["SDN"].Should().Be(3);
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanSupplyTheDistanceSoThatTheSanctionsCheckIsNotRunAsync()
+        {
+            var (context, resp) = NewContextWithResp(NewSanctionCheck());
+            AddSanctionEntry(context, 1, "osama bin laden");
+            context.EntityAnalysisModelInstanceEntryPayload.Payload.TryAdd("JoinedName", "Osama bin Laden");
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Supply", """
+                    [SanctionEvent(Phase = EventPhase.Before)]
+                    public Task<bool> Run(Context context, InlineScriptEvent<double?> e) { e.Value = 2; e.Cancel = true; return Task.FromResult(true); }
+                """));
+
+            await context.ExecuteSanctionsAsync();
+
+            context.EntityAnalysisModelInstanceEntryPayload.Sanction["SDN"].Should().Be(2);
+            context.PendingWriteTasks.Should().BeEmpty();
         }
     }
 }

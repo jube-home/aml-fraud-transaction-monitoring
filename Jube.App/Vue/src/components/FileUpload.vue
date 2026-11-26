@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, useId} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {uploadProblem, type UploadProblem} from '../upload/file'
+import { computed, ref, useId } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { uploadProblem, type UploadProblem } from '../upload/file'
 
 const props = withDefaults(
   defineProps<{
@@ -23,12 +23,12 @@ const props = withDefaults(
     upload: (file: File) => Promise<unknown>
     disabled?: boolean
   }>(),
-  {extensions: () => [], disabled: false},
+  { extensions: () => [], disabled: false },
 )
 
 const emit = defineEmits<{ uploaded: [filename: string]; failed: [error: unknown] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const id = useId()
 
 const file = ref<File | null>(null)
@@ -43,7 +43,7 @@ const problemText = computed(() => {
     case 'none':
       return t('upload.problem.none')
     case 'type':
-      return t('upload.problem.type', {types: props.extensions.join(', ')})
+      return t('upload.problem.type', { types: props.extensions.join(', ') })
     case 'empty':
       return t('upload.problem.empty')
     default:

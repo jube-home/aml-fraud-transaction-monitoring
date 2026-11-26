@@ -25,6 +25,7 @@ using Xunit;
 
 namespace Jube.Test.NetworkGolden
 {
+    [Trait("Category", "Unit")]
     public class ExhaustiveGoldenTests
     {
         private const int InputCount = 26;

@@ -11,9 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {expect, type Page, type Request} from '@playwright/test'
-import {test} from './fixtures'
-import {me} from './hierarchyStub'
+import AxeBuilder from '@axe-core/playwright'
+import { expect, type Page, type Request } from '@playwright/test'
+import { test } from './fixtures'
+import { me } from './hierarchyStub'
+import { setTheme, settleAnimations } from './support'
 
 const workflow = '11111111-1111-1111-1111-111111111111'
 const iso = '2026-11-10T09:00:00Z'
@@ -70,25 +72,31 @@ function body(request: Request): Record<string, unknown> {
 async function stub(page: Page, permissions: number[]) {
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
-    (route) => route.fulfill({status: 404, json: {}}),
+    (route) => route.fulfill({ status: 404, json: {} }),
   )
   await page.route('**/api/Me', (route) =>
-    route.fulfill({json: {...me, userName: 'alex', permissions}}),
+    route.fulfill({ json: { ...me, userName: 'alex', permissions } }),
   )
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/CaseSearch/Workflows', (route) =>
-    route.fulfill({json: [{guid: workflow, name: 'AML structuring', modelName: 'Retail'}]}),
+    route.fulfill({ json: [{ guid: workflow, name: 'AML structuring', modelName: 'Retail' }] }),
   )
-  await page.route('**/api/GetCaseByIdQuery/*', (route) => route.fulfill({json: caseDetail}))
+  await page.route('**/api/GetCaseByIdQuery/*', (route) => route.fulfill({ json: caseDetail }))
+}
+
+async function openMore(page: Page) {
+  const more = page.getByTestId('case-decide-more')
+  await expect(more).toBeVisible()
+  if ((await more.getAttribute('open')) === null) await more.locator('summary').click()
 }
 
 test.describe('Case reports card', () => {
-  test.use({viewport: {width: 1440, height: 1000}})
+  test.use({ viewport: { width: 1440, height: 1000 } })
 
-  test('is absent for a user with no report permission', async ({page}) => {
+  test('is absent for a user with no report permission', async ({ page }) => {
     await stub(page, [1, 2])
     await page.goto('/cases/9041')
 
@@ -96,21 +104,22 @@ test.describe('Case reports card', () => {
     await expect(page.getByTestId('case-reports')).toHaveCount(0)
   })
 
-  test('shows a draft to the filer, who validates it and cannot approve it', async ({page}) => {
+  test('shows a draft to the filer, who validates it and cannot approve it', async ({ page }) => {
     await stub(page, [1, 2, 75])
     await page.route('**/api/CaseReport/ByCaseId/9041', (route) =>
-      route.fulfill({json: [report()]}),
+      route.fulfill({ json: [report()] }),
     )
     await page.route('**/api/CaseReportProfile', (route) =>
-      route.fulfill({json: [{name: 'Example FIU', version: 1, description: null}]}),
+      route.fulfill({ json: [{ name: 'Example FIU', version: 1, description: null }] }),
     )
     const validate = page.waitForRequest(
       '**/api/CaseReport/Validate/f0000000-0000-0000-0000-000000000001',
     )
     await page.route('**/api/CaseReport/Validate/*', (route) =>
-      route.fulfill({json: report({stateId: 2})}),
+      route.fulfill({ json: report({ stateId: 2 }) }),
     )
     await page.goto('/cases/9041')
+    await openMore(page)
 
     await expect(
       page.getByTestId('case-report-state-f0000000-0000-0000-0000-000000000001'),
@@ -122,13 +131,14 @@ test.describe('Case reports card', () => {
     ).toHaveCount(0)
   })
 
-  test('invalid JSON in the fields editor disables Save', async ({page}) => {
+  test('invalid JSON in the fields editor disables Save', async ({ page }) => {
     await stub(page, [1, 2, 75])
     await page.route('**/api/CaseReport/ByCaseId/9041', (route) =>
-      route.fulfill({json: [report()]}),
+      route.fulfill({ json: [report()] }),
     )
-    await page.route('**/api/CaseReportProfile', (route) => route.fulfill({json: []}))
+    await page.route('**/api/CaseReportProfile', (route) => route.fulfill({ json: [] }))
     await page.goto('/cases/9041')
+    await openMore(page)
 
     const fields = page.getByTestId('case-report-fields-f0000000-0000-0000-0000-000000000001')
     await fields.fill('{not json')
@@ -141,35 +151,37 @@ test.describe('Case reports card', () => {
     ).toBeEnabled()
   })
 
-  test('an approver approves a pending report and rejecting needs a note', async ({page}) => {
+  test('an approver approves a pending report and rejecting needs a note', async ({ page }) => {
     await stub(page, [1, 2, 76])
     await page.route('**/api/CaseReport/ByCaseId/9041', (route) =>
-      route.fulfill({json: [report({stateId: 3, createdUser: 'sam'})]}),
+      route.fulfill({ json: [report({ stateId: 3, createdUser: 'sam' })] }),
     )
     const approve = page.waitForRequest('**/api/CaseReport/Approve')
     await page.route('**/api/CaseReport/Approve', (route) =>
-      route.fulfill({json: report({stateId: 4})}),
+      route.fulfill({ json: report({ stateId: 4 }) }),
     )
     await page.goto('/cases/9041')
+    await openMore(page)
 
     await expect(
       page.getByTestId('case-report-reject-f0000000-0000-0000-0000-000000000001'),
     ).toBeDisabled()
     await page.getByTestId('case-report-approve-f0000000-0000-0000-0000-000000000001').click()
-    expect(body(await approve)).toMatchObject({guid: 'f0000000-0000-0000-0000-000000000001'})
+    expect(body(await approve)).toMatchObject({ guid: 'f0000000-0000-0000-0000-000000000001' })
   })
 
-  test('an approved report records the FIU reference only when one is typed', async ({page}) => {
+  test('an approved report records the FIU reference only when one is typed', async ({ page }) => {
     await stub(page, [1, 2, 75])
     await page.route('**/api/CaseReport/ByCaseId/9041', (route) =>
-      route.fulfill({json: [report({stateId: 4})]}),
+      route.fulfill({ json: [report({ stateId: 4 })] }),
     )
-    await page.route('**/api/CaseReportProfile', (route) => route.fulfill({json: []}))
+    await page.route('**/api/CaseReportProfile', (route) => route.fulfill({ json: [] }))
     const submit = page.waitForRequest('**/api/CaseReport/RecordSubmission')
     await page.route('**/api/CaseReport/RecordSubmission', (route) =>
-      route.fulfill({json: report({stateId: 5})}),
+      route.fulfill({ json: report({ stateId: 5 }) }),
     )
     await page.goto('/cases/9041')
+    await openMore(page)
 
     const button = page.getByTestId('case-report-submit-f0000000-0000-0000-0000-000000000001')
     await expect(button).toBeDisabled()
@@ -177,14 +189,14 @@ test.describe('Case reports card', () => {
       .getByTestId('case-report-reference-f0000000-0000-0000-0000-000000000001')
       .fill('FIU-2026-1')
     await button.click()
-    expect(body(await submit)).toMatchObject({fiuReference: 'FIU-2026-1'})
+    expect(body(await submit)).toMatchObject({ fiuReference: 'FIU-2026-1' })
   })
 })
 
 test.describe('Legal hold card', () => {
-  test.use({viewport: {width: 1440, height: 1000}})
+  test.use({ viewport: { width: 1440, height: 1000 } })
 
-  test('is absent without the supervision permission', async ({page}) => {
+  test('is absent without the supervision permission', async ({ page }) => {
     await stub(page, [1, 2])
     await page.goto('/cases/9041')
 
@@ -192,12 +204,12 @@ test.describe('Legal hold card', () => {
     await expect(page.getByTestId('case-legal-hold')).toHaveCount(0)
   })
 
-  test('places a hold only with a reason, then shows it and lifts it', async ({page}) => {
+  test('places a hold only with a reason, then shows it and lifts it', async ({ page }) => {
     await stub(page, [1, 2, 18])
     let held = false
     await page.route('**/api/CaseSupervision/LegalHold/9041', (route) =>
       route.fulfill({
-        json: {hold: held, reason: held ? 'Regulator request' : null, user: 'alex', date: iso},
+        json: { hold: held, reason: held ? 'Regulator request' : null, user: 'alex', date: iso },
       }),
     )
     const sent: Record<string, unknown>[] = []
@@ -205,7 +217,7 @@ test.describe('Legal hold card', () => {
       sent.push(body(route.request()))
       held = (sent.at(-1) as { hold: boolean }).hold
 
-      return route.fulfill({status: 204, body: ''})
+      return route.fulfill({ status: 204, body: '' })
     })
     await page.goto('/cases/9041')
 
@@ -213,10 +225,224 @@ test.describe('Legal hold card', () => {
     await page.getByTestId('case-legal-hold-reason').fill('Regulator request')
     await page.getByTestId('case-legal-hold-place').click()
     await expect(page.getByTestId('case-legal-hold-state')).toContainText('Regulator request')
-    expect(sent[0]).toEqual({caseId: 9041, hold: true, reason: 'Regulator request'})
+    expect(sent[0]).toEqual({ caseId: 9041, hold: true, reason: 'Regulator request' })
 
     await page.getByTestId('case-legal-hold-lift').click()
     await expect(page.getByTestId('case-legal-hold-state')).toContainText('Not under legal hold')
-    expect(sent[1]).toEqual({caseId: 9041, hold: false, reason: null})
+    expect(sent[1]).toEqual({ caseId: 9041, hold: false, reason: null })
   })
+})
+
+const agentRun = (patch: Record<string, unknown> = {}) => ({
+  guid: 'a0000000-0000-0000-0000-000000000001',
+  recommendedOutcomeId: 1,
+  rationale: 'Three deposits just under the limit in one day.',
+  evidence: ['Deposit of 9,900 at 09:01', 'Deposit of 9,800 at 09:14'],
+  stateId: 1,
+  overrideReason: null,
+  decidedUser: null,
+  decidedDate: null,
+  createdDate: iso,
+  modelName: 'triage-model',
+  ...patch,
+})
+
+test.describe('Case triage recommendation card', () => {
+  test.use({ viewport: { width: 1440, height: 1000 } })
+
+  async function withRuns(page: Page, runs: unknown, status = 200) {
+    await stub(page, [1, 2])
+    await page.route('**/api/CaseAgentRun/ByCaseId/*', (route) =>
+      route.fulfill({ status, json: runs as object }),
+    )
+  }
+
+  test('shows the recommendation, its rationale and evidence, and offers accept and override', async ({
+    page,
+  }) => {
+    await withRuns(page, [agentRun()])
+    await page.goto('/cases/9041')
+
+    await expect(page.getByTestId('case-agent-outcome')).toHaveText('Recommends: confirmed')
+    await expect(page.getByTestId('case-agent-rationale')).toContainText('Three deposits')
+    await expect(page.getByTestId('case-agent')).toContainText('Deposit of 9,800 at 09:14')
+    await expect(page.getByTestId('case-agent-accept')).toBeEnabled()
+    await expect(page.getByTestId('case-agent-override')).toBeEnabled()
+  })
+
+  test('accepting records the decision and carries the recommendation into the close note', async ({
+    page,
+  }) => {
+    await withRuns(page, [agentRun()])
+    const decide = page.waitForRequest('**/api/CaseAgentRun/Decide')
+    await page.route('**/api/CaseAgentRun/Decide', (route) =>
+      route.fulfill({ status: 200, body: '' }),
+    )
+    await page.goto('/cases/9041')
+
+    await page.getByTestId('case-agent-accept').click()
+
+    expect(body(await decide)).toEqual({
+      guid: 'a0000000-0000-0000-0000-000000000001',
+      accept: true,
+      reason: null,
+    })
+    await expect(page.getByTestId('case-close-note')).toHaveValue(
+      'Triage recommendation accepted (confirmed): Three deposits just under the limit in one day.',
+    )
+  })
+
+  test('overriding needs a reason and sends it with accept false', async ({ page }) => {
+    await withRuns(page, [agentRun({ recommendedOutcomeId: 2 })])
+    const decide = page.waitForRequest('**/api/CaseAgentRun/Decide')
+    await page.route('**/api/CaseAgentRun/Decide', (route) =>
+      route.fulfill({ status: 200, body: '' }),
+    )
+    await page.goto('/cases/9041')
+
+    await expect(page.getByTestId('case-agent-outcome')).toHaveText('Recommends: not confirmed')
+    await page.getByTestId('case-agent-override').click()
+    await expect(page.getByTestId('case-agent-confirm-override')).toBeDisabled()
+    await page.getByTestId('case-agent-reason').fill('   ')
+    await expect(page.getByTestId('case-agent-confirm-override')).toBeDisabled()
+    await page.getByTestId('case-agent-reason').fill('Customer is a known cash business')
+    await page.getByTestId('case-agent-confirm-override').click()
+
+    expect(body(await decide)).toEqual({
+      guid: 'a0000000-0000-0000-0000-000000000001',
+      accept: false,
+      reason: 'Customer is a known cash business',
+    })
+  })
+
+  test('says who accepted or overrode a decided recommendation and offers no buttons', async ({
+    page,
+  }) => {
+    await withRuns(page, [agentRun({ stateId: 2, decidedUser: 'sam' })])
+    await page.goto('/cases/9041')
+
+    await expect(page.getByTestId('case-agent-accepted')).toHaveText('Accepted by sam.')
+    await expect(page.getByTestId('case-agent-accept')).toHaveCount(0)
+
+    await page.unroute('**/api/CaseAgentRun/ByCaseId/*')
+    await page.route('**/api/CaseAgentRun/ByCaseId/*', (route) =>
+      route.fulfill({
+        json: [agentRun({ stateId: 3, decidedUser: 'kim', overrideReason: 'Known business' })],
+      }),
+    )
+    await page.reload()
+
+    await expect(page.getByTestId('case-agent-overridden')).toHaveText(
+      'Overridden by kim: Known business',
+    )
+    await expect(page.getByTestId('case-agent-override')).toHaveCount(0)
+  })
+
+  test('shows no card when there is no run, or only a superseded one', async ({ page }) => {
+    await withRuns(page, [agentRun({ stateId: 4 })])
+    await page.goto('/cases/9041')
+
+    await expect(page.getByTestId('case-decide-cards')).toBeVisible()
+    await expect(page.getByTestId('case-agent')).toHaveCount(0)
+  })
+
+  test('keeps the case usable and shows no card when the runs cannot be loaded', async ({
+    page,
+  }) => {
+    await withRuns(page, {}, 500)
+    await page.goto('/cases/9041')
+
+    await expect(page.getByTestId('case-decide-cards')).toBeVisible()
+    await expect(page.getByTestId('case-agent')).toHaveCount(0)
+  })
+
+  test('keeps the card and the buttons when the decision is refused', async ({ page }) => {
+    await withRuns(page, [agentRun()])
+    await page.route('**/api/CaseAgentRun/Decide', (route) =>
+      route.fulfill({ status: 409, json: 'Already decided.' }),
+    )
+    await page.goto('/cases/9041')
+
+    await page.getByTestId('case-agent-accept').click()
+
+    await expect(page.getByTestId('case-agent-accept')).toBeEnabled()
+    await expect(page.getByTestId('case-agent-outcome')).toBeVisible()
+  })
+
+  for (const mode of ['light', 'dark'] as const) {
+    test(`has no accessibility violations on the card in ${mode}`, async ({ page }) => {
+      await withRuns(page, [agentRun()])
+      await page.goto('/cases/9041')
+      await expect(page.getByTestId('case-agent')).toBeVisible()
+      await page.getByTestId('account-button').click()
+      await setTheme(page, mode)
+      await page.keyboard.press('Escape')
+      await page.getByTestId('case-agent-override').click()
+      await settleAnimations(page)
+
+      const scan = await new AxeBuilder({ page }).include('[data-testid="case-agent"]').analyze()
+
+      expect(scan.violations).toEqual([])
+    })
+  }
+})
+
+const decisionBpmn =
+  '<?xml version="1.0" encoding="UTF-8"?><definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" ' +
+  'xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" ' +
+  'id="d" targetNamespace="urn:t"><process id="p" isExecutable="true"><startEvent id="s"/></process>' +
+  '<bpmndi:BPMNDiagram id="g"><bpmndi:BPMNPlane id="pl" bpmnElement="p"><bpmndi:BPMNShape id="sh" bpmnElement="s">' +
+  '<dc:Bounds x="10" y="10" width="36" height="36"/></bpmndi:BPMNShape></bpmndi:BPMNPlane></bpmndi:BPMNDiagram></definitions>'
+
+test.describe('Case decision history legend', () => {
+  test.use({ viewport: { width: 1440, height: 1000 } })
+
+  const request = {
+    id: 7,
+    caseId: 9041,
+    kind: 1,
+    state: 2,
+    requester: 'ana',
+    createdDate: iso,
+    decisionReason: null,
+  }
+
+  for (const mode of ['light', 'dark'] as const) {
+    test(`has no accessibility violations on the decision history in ${mode}`, async ({ page }) => {
+      await stub(page, [1, 2])
+      await page.route('**/api/CaseDecisionRequest/Search', (route) =>
+        route.fulfill({ json: [request] }),
+      )
+      await page.route('**/api/CaseDecisionRequest/7/Detail', (route) =>
+        route.fulfill({
+          json: {
+            request: { ...request, decidedUser: 'ben', decidedDate: iso, errorCode: null },
+            definitionKey: 'close-review',
+            versionNumber: 1,
+            diagramXml: decisionBpmn,
+            activities: [],
+            engineReachable: true,
+            reviewers: [{ user: 'ben', date: iso }],
+          },
+        }),
+      )
+      await page.goto('/cases/9041')
+      await page.getByTestId('account-button').click()
+      await setTheme(page, mode)
+      await page.keyboard.press('Escape')
+
+      const messages = page.getByTestId('canvas-messages')
+      await expect(messages).toBeVisible()
+      await messages.locator('summary').click()
+      await page.getByTestId('decision-toggle-7').click()
+      await expect(page.getByTestId('decision-detail-7')).toContainText('Completed')
+      await settleAnimations(page)
+
+      const scan = await new AxeBuilder({ page })
+        .include('[data-testid="case-decisions"]')
+        .analyze()
+
+      expect(scan.violations).toEqual([])
+    })
+  }
 })

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export const toolPermission = 81
 export const triggerAddPermission = 85
@@ -29,19 +29,23 @@ export interface ProcessTool {
   group: string
   title: string
   description: string
-  kind: 'Read' | 'Write'
+  kindId: number
   requiredPermissions: number[]
   parameters: ToolParameter[]
   output: string
 }
 
+export const toolKind = { read: 1, write: 2 } as const
+
+export const triggerKindNames: Record<number, string> = { 1: 'hook', 2: 'binding' }
+
 export interface ProcessTrigger {
-  kind: 'hook' | 'binding'
+  kindId: number
   id: number
   name: string
   summary: string
-  eventKind: number
-  mode: number
+  eventKindId: number
+  modeId: number
   messageName: string | null
   scopeId: number | null
   enabled: boolean
@@ -49,9 +53,9 @@ export interface ProcessTrigger {
 
 export interface TriggerRequest {
   definitionKey: string
-  eventKind: number
+  eventKindId: number
   scopeId: number | null
-  mode: number
+  modeId: number
   messageName: string | null
 }
 
@@ -63,6 +67,10 @@ export const toolApi = {
 }
 
 export const triggerApi = {
-  list: (definitionKey: string) => useApi<ProcessTrigger[]>('/api/ProcessTrigger', {query: {definitionKey}}),
-  add: (request: TriggerRequest) => useApi<unknown>('/api/ProcessTrigger', {method: 'POST', body: request}),
+  list: (definitionKey: string) =>
+    useApi<ProcessTrigger[]>(
+      `/api/ProcessTrigger/ByDefinitionKey/${encodeURIComponent(definitionKey)}`,
+    ),
+  add: (request: TriggerRequest) =>
+    useApi<unknown>('/api/ProcessTrigger', { method: 'POST', body: request }),
 }

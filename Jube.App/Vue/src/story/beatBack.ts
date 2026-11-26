@@ -11,7 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {inject, onBeforeUnmount, provide, ref, watchEffect, type InjectionKey, type Ref} from 'vue'
+import {
+  inject,
+  onBeforeUnmount,
+  provide,
+  shallowRef,
+  watchEffect,
+  type InjectionKey,
+  type Ref,
+} from 'vue'
 
 export interface BeatBack {
   label: string
@@ -22,7 +30,7 @@ export interface BeatBack {
 const beatBackKey: InjectionKey<Ref<BeatBack | undefined>> = Symbol('beatBack')
 
 export function provideBeatBack(): Ref<BeatBack | undefined> {
-  const slot = ref<BeatBack>()
+  const slot = shallowRef<BeatBack>()
 
   provide(beatBackKey, slot)
 

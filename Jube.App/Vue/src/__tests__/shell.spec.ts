@@ -11,20 +11,20 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {nextTick} from 'vue'
-import {createPinia} from 'pinia'
-import {createMemoryHistory} from 'vue-router'
-import {VueQueryPlugin} from '@tanstack/vue-query'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+import { createPinia } from 'pinia'
+import { createMemoryHistory } from 'vue-router'
+import { VueQueryPlugin } from '@tanstack/vue-query'
 import App from '../App.vue'
-import {createAppRouter} from '../router'
-import {createI18nInstance, loadLocale} from '../i18n'
-import {createQueryClient} from '../api/queryClient'
-import {resetAntiforgeryToken, setApiHandlers} from '../api/useApi'
-import {forgetSessionExpiry, noteSessionExpiry} from '../auth/sessionExpiry'
-import {mountVapor, type MountedVapor} from '../test-support/mountVapor'
+import { createAppRouter } from '../router'
+import { createI18nInstance, loadLocale } from '../i18n'
+import { createQueryClient } from '../api/queryClient'
+import { resetAntiforgeryToken, setApiHandlers } from '../api/useApi'
+import { forgetSessionExpiry, noteSessionExpiry } from '../auth/sessionExpiry'
+import { mountVapor, type MountedVapor } from '../test-support/mountVapor'
 
-vi.setConfig({testTimeout: 90_000})
+vi.setConfig({ testTimeout: 90_000 })
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -47,7 +47,7 @@ async function settle(): Promise<void> {
 
 function reply(status: number, body?: unknown): void {
   fetchMock.mockResolvedValueOnce(
-    new Response(body === undefined ? null : JSON.stringify(body), {status}),
+    new Response(body === undefined ? null : JSON.stringify(body), { status }),
   )
 }
 
@@ -62,11 +62,11 @@ async function mountApp(path: string) {
   await router.isReady()
 
   mounted = mountVapor(App, {
-    plugins: [createPinia(), router, i18n, [VueQueryPlugin, {queryClient: client}]],
+    plugins: [createPinia(), router, i18n, [VueQueryPlugin, { queryClient: client }]],
   })
   await settle()
 
-  return {router, root: mounted.root}
+  return { router, root: mounted.root }
 }
 
 function menuLabels(root: HTMLElement): string[] {
@@ -98,7 +98,7 @@ afterEach(() => {
 describe('the signed-in shell', () => {
   it('renders the shell with a menu limited to the permissions held', async () => {
     reply(200, me)
-    const {root} = await mountApp('/sanctions')
+    const { root } = await mountApp('/sanctions')
 
     expect(root.querySelector('h1')?.textContent).toBe('Sanctions')
     expect(menuLabels(root)).toEqual([
@@ -114,7 +114,7 @@ describe('the signed-in shell', () => {
 
   it('sends an anonymous visitor to sign-in with the return address', async () => {
     reply(401)
-    const {router, root} = await mountApp('/sanctions')
+    const { router, root } = await mountApp('/sanctions')
 
     expect(router.currentRoute.value.name).toBe('login')
     expect(router.currentRoute.value.query.redirect).toBe('/sanctions')
@@ -123,7 +123,7 @@ describe('the signed-in shell', () => {
 
   it('links menu entries to their pages', async () => {
     reply(200, me)
-    const {root} = await mountApp('/sanctions')
+    const { root } = await mountApp('/sanctions')
 
     const hrefs = Array.from(root.querySelectorAll('nav[aria-label] a'), (a) =>
       a.getAttribute('href'),
@@ -134,7 +134,7 @@ describe('the signed-in shell', () => {
 
   it('signs out, clears the session and returns to sign-in', async () => {
     reply(200, me)
-    const {router, root} = await mountApp('/sanctions')
+    const { router, root } = await mountApp('/sanctions')
 
     reply(200)
     const signOut = Array.from(root.querySelectorAll('button')).find((b) =>
@@ -166,7 +166,7 @@ describe('the signed-in shell', () => {
     )
 
     reply(200, me)
-    const {router, root} = await mountApp('/sanctions')
+    const { router, root } = await mountApp('/sanctions')
 
     let finish: (response: Response) => void = () => undefined
     fetchMock.mockReturnValueOnce(new Promise<Response>((resolve) => (finish = resolve)))
@@ -177,7 +177,7 @@ describe('the signed-in shell', () => {
 
     listeners.get('revoked')!()
     await settle()
-    finish(new Response(null, {status: 200}))
+    finish(new Response(null, { status: 200 }))
 
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('login'))
     await settle()
@@ -191,7 +191,7 @@ describe('the signed-in shell', () => {
 
   it('stays put and says so when sign-out cannot be completed', async () => {
     reply(200, me)
-    const {router, root} = await mountApp('/sanctions')
+    const { router, root } = await mountApp('/sanctions')
 
     reply(500)
     Array.from(root.querySelectorAll('button'))
@@ -205,7 +205,7 @@ describe('the signed-in shell', () => {
 
   it('returns to sign-in with a notice when the session expires', async () => {
     reply(200, me)
-    const {router, root} = await mountApp('/sanctions')
+    const { router, root } = await mountApp('/sanctions')
 
     noteSessionExpiry(new Date(Date.now() + 40).toISOString())
 

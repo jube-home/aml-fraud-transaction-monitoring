@@ -188,8 +188,6 @@ Existing Force overrides are approved on upgrade by system approvers (the Admini
 
 A Force override created from a Case, by approving a Case suppression request, is created in the name of the maker of that request and is itself a Force override: it needs the approval described here as well as the Case approval. The same person can give both approvals, in that the checker of the Case request is by definition not the maker, so, holding Allow Approval as well as the Case approval permission, they may also approve the override that the request of the maker created.
 
-{% comment %}TODO(verify): owner to decide whether approving a Case suppression request that targets a Force should also count as the approval of the resulting Force override, and whether the same person may approve both. As built they may, and two approval steps are still needed.{% endcomment %}
-
 ## Which Activation Rules may be overridden
 
 The override surface is opt in at both ends, and neither end is implied by the other.

@@ -22,6 +22,15 @@ namespace Jube.Data.Helpers
 {
     public static class SummaryStatistics
     {
+        public const int StatementTimeoutSeconds = 10;
+
+        public const int MaximumRows = 100000;
+
+        public static int Cap(int requested)
+        {
+            return Math.Clamp(requested, 1, MaximumRows);
+        }
+
         public static ColumnStatistics Compute(double[] values)
         {
             if (values.Length == 0)
@@ -34,8 +43,11 @@ namespace Jube.Data.Helpers
 
             var standardDeviation = values.Length == 1 ? 0 : values.StandardDeviation();
 
+            var sorted = (double[])values.Clone();
+            Array.Sort(sorted);
+
             return new ColumnStatistics(
-                values.Min(), values.Max(), values.Mean(), values.Median(), standardDeviation,
+                values.Min(), values.Max(), values.Mean(), sorted.Median(true), standardDeviation,
                 [.. histogram.Bins.Select(b => new HistogramBucket(Math.Round(b.Range.Min, 2), b.Value))]);
         }
 

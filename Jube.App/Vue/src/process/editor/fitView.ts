@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 export interface Box {
   x: number
   y: number
@@ -43,12 +42,12 @@ export interface FitResult {
   scale: number
 }
 
-export const fitMargin: FitMargin = {left: 104, right: 120, top: 24, bottom: 56}
+export const fitMargin: FitMargin = { left: 104, right: 120, top: 24, bottom: 56 }
 
 export function fitWithMargins(canvas: FitCanvas, margin: FitMargin = fitMargin): FitResult | null {
   canvas.zoom('fit-viewport')
 
-  const {inner, outer} = canvas.viewbox()
+  const { inner, outer } = canvas.viewbox()
 
   if (inner.width <= 0 || inner.height <= 0 || outer.width <= 0 || outer.height <= 0) return null
 
@@ -63,9 +62,9 @@ export function fitWithMargins(canvas: FitCanvas, margin: FitMargin = fitMargin)
   const x = inner.x - margin.left / scale
   const y = inner.y - margin.top / scale
 
-  canvas.viewbox({x, y, width: outer.width / scale, height: outer.height / scale})
+  canvas.viewbox({ x, y, width: outer.width / scale, height: outer.height / scale })
 
-  return {x, y, scale}
+  return { x, y, scale }
 }
 
 export function isStillFitted(current: ViewboxLike, fitted: FitResult): boolean {

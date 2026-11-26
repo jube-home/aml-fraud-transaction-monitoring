@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Nie jesteś uwierzytelniony.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Nie masz uprawnień do wykonania tej czynności.</value>
+  </data>
+    <data name="DefinitionKeyLength" xml:space="preserve">
+    <value>DefinitionKey musi mieć od 1 do 64 znaków.</value>
+  </data>
+    <data name="BusinessKeyMaxLength" xml:space="preserve">
+    <value>BusinessKey może mieć najwyżej {0} znaków.</value>
+  </data>
+    <data name="CancelReasonRequired" xml:space="preserve">
+    <value>Do anulowania instancji potrzebny jest powód o długości od 1 do 2000 znaków.</value>
+  </data>
+    <data name="InstanceNotFound" xml:space="preserve">
+    <value>Nie ma takiej instancji procesu.</value>
+  </data>
+    <data name="InstanceNotRunning" xml:space="preserve">
+    <value>Instancja już nie działa, więc nie można jej anulować.</value>
+  </data>
+    <data name="InstanceNotConfirmed" xml:space="preserve">
+    <value>Silnik nie potwierdził tej instancji, więc nie ma ona incydentu.</value>
+  </data>
+    <data name="IncidentNotFound" xml:space="preserve">
+    <value>W tej instancji nie ma takiego incydentu.</value>
+  </data>
+    <data name="IncidentNotRetryable" xml:space="preserve">
+    <value>Ponowić można tylko otwarty incydent na kroku zakończonym błędem.</value>
+  </data>
+    <data name="CaseClosed" xml:space="preserve">
+    <value>Sprawa jest zamknięta, więc Ask Jooby nie uruchomi na niej procesu.</value>
+  </data>
+    <data name="CaseLockedToAnother" xml:space="preserve">
+    <value>Sprawa jest zablokowana przez użytkownika {0}, więc Ask Jooby nie uruchomi na niej procesu dla kogoś innego.</value>
+  </data>
+    <data name="AlreadyRunning" xml:space="preserve">
+    <value>„{0}” już działa dla tego klucza biznesowego i nie pozwala na równoczesne uruchomienie drugiego.</value>
+  </data>
+    <data name="StartLimitReached" xml:space="preserve">
+    <value>Ten proces osiągnął liczbę instancji, które można uruchomić ręcznie lub narzędziem, więc na razie nie można uruchomić kolejnych. Spróbuj ponownie za chwilę.</value>
+  </data>
+    <data name="StartFormNotTaken" xml:space="preserve">
+    <value>Ten proces nie przyjmuje formularza startowego.</value>
+  </data>
+    <data name="StartFormWrongCase" xml:space="preserve">
+    <value>Formularz startowy można przesłać tylko dla sprawy, na której uruchamiany jest proces.</value>
+  </data>
+    <data name="StartFormMismatch" xml:space="preserve">
+    <value>Przesłane dane nie dotyczą formularza startowego tego procesu.</value>
+  </data>
+    <data name="StartFormNotSubmittable" xml:space="preserve">
+    <value>Formularza startowego nie można przesłać w ten sposób.</value>
+  </data>
+    <data name="VariablesMaxCount" xml:space="preserve">
+    <value>Można podać najwyżej {0} zmiennych.</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>Nazwa zmiennej jest niedozwolona: użyj litery, a potem liter, cyfr lub podkreśleń, do 64 znaków, i nie nazwy zaczynającej się od „jube”.</value>
+  </data>
+    <data name="VariableValueMaxLength" xml:space="preserve">
+    <value>Zmienna „{0}” jest dłuższa niż {1} znaków.</value>
+  </data>
+</root>

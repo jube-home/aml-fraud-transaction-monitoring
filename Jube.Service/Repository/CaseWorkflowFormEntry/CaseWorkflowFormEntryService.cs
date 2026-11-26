@@ -11,7 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Process;
+using Jube.Data.Helpers;
+using Jube.Service.CaseDispatch.Exceptions;
+using Jube.Service.Charts.Datasource.Exceptions;
 using LinqToDB;
 using LinqToDB.Async;
 using Jube.Process.Abstractions.Models;
@@ -312,8 +314,9 @@ namespace Jube.Service.Repository.CaseWorkflowFormEntry
                     new Dictionary<string, object>
                     {
                         ["formId"] = (long)model.CaseWorkflowFormId,
-                        ["formGuid"] = (await dbContext.CaseWorkflowForm.Where(w => w.Id == model.CaseWorkflowFormId)
-                            .Select(s => s.Guid).FirstOrDefaultAsync(token).ConfigureAwait(false)).ToString(),
+                        ["formGuid"] = ((await new CaseWorkflowFormRepository(dbContext, tenantRegistryId)
+                            .GetByIdAsync(model.CaseWorkflowFormId, token).ConfigureAwait(false))?.Guid ?? Guid.Empty)
+                            .ToString(),
                         ["formEntryId"] = (long)saved.Id
                     }, userName, token).ConfigureAwait(false);
 
@@ -426,7 +429,7 @@ namespace Jube.Service.Repository.CaseWorkflowFormEntry
                 {
                     rows = await new CaseSqlRunner(
                         dynamicEnvironment.AppSettings("ReportConnectionString") ??
-                        dynamicEnvironment.AppSettings("ConnectionString"), userName, log).RunAsync(
+                        dynamicEnvironment.AppSettings("ConnectionString"), userName, log, "CaseForm").RunAsync(
                         caseWorkflowForm.Sql, existingCase.Id, existingCase.CaseKeyValue, token).ConfigureAwait(false);
                 }
                 catch (CaseSqlException e)
@@ -495,7 +498,7 @@ namespace Jube.Service.Repository.CaseWorkflowFormEntry
             }
 
             var rules = (await validatorRepository
-                .GetActiveByCaseWorkflowFormGuidAsync(caseWorkflowForm.Guid, token).ConfigureAwait(false))
+                .GetByCaseWorkflowFormGuidActiveOnlyAsync(caseWorkflowForm.Guid, token).ConfigureAwait(false))
                 .Select(r => new FormValidatorRule(r.Id, r.FieldName, (CaseWorkflowFormValidatorKind)r.KindId.GetValueOrDefault(),
                     r.Argument1, r.Argument2, r.Sql, r.Message)).ToList();
 

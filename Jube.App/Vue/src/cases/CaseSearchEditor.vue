@@ -12,23 +12,25 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, useTemplateRef, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery} from '@tanstack/vue-query'
-import {X} from 'lucide-vue-next'
-import {ApiError} from '../api/useApi'
-import {roleAllocationApi} from '../roleAllocation/api'
-import {useToasts} from '../stores/toasts'
-import CaseFilterBuilder, {type CaseFilterValue} from '../components/CaseFilterBuilder.vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery } from '@tanstack/vue-query'
+import { X } from 'lucide-vue-next'
+import { ApiError } from '../api/useApi'
+import { roleAllocationApi } from '../roleAllocation/api'
+import { useToasts } from '../stores/toasts'
+import CaseFilterBuilder from '../components/CaseFilterBuilder.vue'
+import type { CaseFilterValue } from '../components/caseFilterValue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
-import {isolate} from './isolate'
-import {searchApi, type CaseSavedSearch} from './searchApi'
+import { isolate } from './isolate'
+import { searchApi, type CaseSavedSearch } from './searchApi'
+import { queryKeys } from '../api/queryKeys'
 
 const props = defineProps<{ open: boolean; workflow: string; searchGuid: string | null }>()
 
 const emit = defineEmits<{ close: []; saved: [guid: string]; deleted: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
@@ -49,7 +51,7 @@ const existing = useQuery({
 })
 
 const roles = useQuery({
-  queryKey: ['service', 'Case', 'roles'] as const,
+  queryKey: [...queryKeys.service('Case'), 'roles'] as const,
   queryFn: roleAllocationApi.roles,
   enabled: computed(() => props.open),
   staleTime: 60_000,
@@ -72,7 +74,7 @@ watch(
       dialog.value?.showModal()
     } else dialog.value?.close?.()
   },
-  {flush: 'post'},
+  { flush: 'post' },
 )
 
 watch(
@@ -101,7 +103,7 @@ const save = useMutation({
     }
 
     return seeded.value
-      ? searchApi.update({...body, guid: seeded.value.guid, version: seeded.value.version})
+      ? searchApi.update({ ...body, guid: seeded.value.guid, version: seeded.value.version })
       : searchApi.create(body)
   },
   onSuccess: (saved) => {
@@ -130,9 +132,9 @@ const saving = computed(() => save.isPending.value)
 const initial = computed(() =>
   seeded.value
     ? {
-      filterJson: seeded.value.filterJson ?? undefined,
-      selectJson: seeded.value.selectJson ?? undefined,
-    }
+        filterJson: seeded.value.filterJson ?? undefined,
+        selectJson: seeded.value.selectJson ?? undefined,
+      }
     : undefined,
 )
 </script>
@@ -156,7 +158,7 @@ const initial = computed(() =>
           data-testid="cases-editor-close"
           @click="emit('close')"
         >
-          <X class="size-4" aria-hidden="true"/>
+          <X class="size-4" aria-hidden="true" />
         </button>
       </div>
 
@@ -201,13 +203,29 @@ const initial = computed(() =>
                 id="cases-editor-share"
                 v-model="sharedRole"
                 class="select select-sm w-full"
+                :disabled="roles.isError.value"
                 data-testid="cases-editor-share"
               >
                 <option value="">{{ t('cases.editor.private') }}</option>
+                <option
+                  v-if="roles.isError.value && sharedRole !== ''"
+                  key="kept"
+                  :value="sharedRole"
+                >
+                  {{ t('cases.editor.sharedKept') }}
+                </option>
                 <option v-for="role in roles.data.value ?? []" :key="role.guid" :value="role.guid">
                   {{ role.name }}
                 </option>
               </select>
+              <p
+                v-if="roles.isError.value"
+                key="roles-refused"
+                class="text-xs text-base-content/70"
+                data-testid="cases-editor-share-refused"
+              >
+                {{ t('cases.editor.shareRefused') }}
+              </p>
             </fieldset>
           </div>
 

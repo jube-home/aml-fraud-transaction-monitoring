@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Reactivity.Interfaces;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
@@ -52,12 +53,12 @@ namespace Jube.App.Endpoints.Query
 
         private static Task<IResult> LookupAsync(string ip, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
-            CancellationToken token)
+            IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return GuardAsync("GET", $"{Base}/Lookup", httpContext, log, dynamicEnvironment, async dbContext =>
             {
                 var service = await SvirfdService.CreateAsync(dbContext, httpContext.User.Identity?.Name, log, Lookup(httpContext),
-                    stringLocalizerFactory, token);
+                    stringLocalizerFactory, serviceChangeBus, token);
 
                 return TypedResults.Ok(await service.LookupAsync(ip, token));
             });
@@ -65,12 +66,12 @@ namespace Jube.App.Endpoints.Query
 
         private static Task<IResult> StatusAsync(HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
-            CancellationToken token)
+            IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return GuardAsync("GET", $"{Base}/Status", httpContext, log, dynamicEnvironment, async dbContext =>
             {
                 var service = await SvirfdService.CreateAsync(dbContext, httpContext.User.Identity?.Name, log, Lookup(httpContext),
-                    stringLocalizerFactory, token);
+                    stringLocalizerFactory, serviceChangeBus, token);
 
                 return TypedResults.Ok(service.Status());
             });

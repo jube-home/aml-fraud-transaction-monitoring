@@ -30,7 +30,10 @@ namespace Jube.App.Code.AskJooby
 
             if (chatClient is null)
             {
-                log.Warn("CaseTriageReplayAgent: AskJooby is not configured on this node; nothing was asked.");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("CaseTriageReplayAgent: AskJooby is not configured on this node; nothing was asked.");
+                }
 
                 return null;
             }

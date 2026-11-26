@@ -22,11 +22,9 @@ namespace Jube.Data.Query.GetApprovedEntityQuery
     using System.Reflection;
     using System.Threading;
     using System.Threading.Tasks;
-    using AutoMapper;
     using Context;
     using LinqToDB;
     using LinqToDB.Async;
-    using Microsoft.Extensions.Logging.Abstractions;
     using Repository;
 
     public class GetApprovedEntityQuery<TEntity, TVersion>(
@@ -40,10 +38,6 @@ namespace Jube.Data.Query.GetApprovedEntityQuery
         private const string IdPropertyName = "Id";
         private const string VersionPropertyName = "Version";
         private const string DeletedPropertyName = "Deleted";
-
-        private static readonly IMapper mapper = new Mapper(new MapperConfiguration(
-            cfg => { cfg.CreateMap<TVersion, TEntity>().ForMember(IdPropertyName, o => o.Ignore()); },
-            NullLoggerFactory.Instance));
 
         private readonly EntityApprovalRepository repository = tenantRegistryId.HasValue
             ? new EntityApprovalRepository(dbContext, tenantRegistryId.Value)
@@ -119,7 +113,7 @@ namespace Jube.Data.Query.GetApprovedEntityQuery
 
         public static TEntity MapVersionToEntity(TVersion version, int parentId)
         {
-            var entity = mapper.Map<TEntity>(version);
+            var entity = VersionMappers.ToEntity<TEntity, TVersion>(version);
             typeof(TEntity).GetProperty(IdPropertyName)?.SetValue(entity, parentId);
 
             return entity;

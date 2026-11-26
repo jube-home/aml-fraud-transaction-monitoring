@@ -11,6 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using Jube.Service.Exceptions.Repository.CaseQaReview;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -26,7 +30,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
+using System.Threading;
 
 namespace Jube.Test.Service.Repository.CaseQaReview
 {
@@ -34,6 +38,10 @@ namespace Jube.Test.Service.Repository.CaseQaReview
     [Collection("Database")]
     public sealed class CaseQaReviewServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         private readonly CaseRiskSeeder seeder = new(fx);
 
         private string User => fx.Seed.UserWithPermission;
@@ -49,7 +57,7 @@ namespace Jube.Test.Service.Repository.CaseQaReview
         }
 
         private static Task<CaseQaReviewService> BuildAsync(DbContext dbContext, string user) =>
-            CaseQaReviewService.CreateAsync(dbContext, user, TestLog.NoOp, new NullServiceChangeBus());
+            CaseQaReviewService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus());
 
         private async Task<int> SampledClosedCaseAsync(DbContext dbContext, byte closedStatus = 3, byte qa = 2,
             string closedBy = "someone.else")
@@ -90,7 +98,7 @@ namespace Jube.Test.Service.Repository.CaseQaReview
 
             await ((Func<Task>)(() => service.SubmitAsync(new CaseQaReviewDto
                     { CaseId = caseId, AnalystVerdictId = 1, AgentVerdictId = 2 })))
-                .Should().ThrowAsync<ArgumentException>();
+                .Should().ThrowAsync<DtoValidationException>();
 
             var run = Guid.NewGuid();
             await dbContext.InsertAsync(new Data.Poco.CaseAgentRun
@@ -117,9 +125,9 @@ namespace Jube.Test.Service.Repository.CaseQaReview
             var service = await BuildAsync(dbContext, User);
             var review = (int id) => new CaseQaReviewDto { CaseId = id, AnalystVerdictId = 1 };
 
-            await ((Func<Task>)(() => service.SubmitAsync(review(notPicked)))).Should().ThrowAsync<ArgumentException>();
-            await ((Func<Task>)(() => service.SubmitAsync(review(open)))).Should().ThrowAsync<ArgumentException>();
-            await ((Func<Task>)(() => service.SubmitAsync(review(ownClose)))).Should().ThrowAsync<CaseExceptions.ConflictException>();
+            await ((Func<Task>)(() => service.SubmitAsync(review(notPicked)))).Should().ThrowAsync<DtoValidationException>();
+            await ((Func<Task>)(() => service.SubmitAsync(review(open)))).Should().ThrowAsync<DtoValidationException>();
+            await ((Func<Task>)(() => service.SubmitAsync(review(ownClose)))).Should().ThrowAsync<ConflictException>();
             (await dbContext.CaseQaReview.CountAsync(w => seeder.CaseIds.Contains(w.CaseId))).Should().Be(0);
 
             (await service.ListAsync(notPicked)).Eligible.Should().BeFalse();
@@ -143,7 +151,7 @@ namespace Jube.Test.Service.Repository.CaseQaReview
                          new CaseQaReviewDto { CaseId = 0, AnalystVerdictId = 1 }
                      })
             {
-                await ((Func<Task>)(() => service.SubmitAsync(bad))).Should().ThrowAsync<ArgumentException>();
+                await ((Func<Task>)(() => service.SubmitAsync(bad))).Should().ThrowAsync<DtoValidationException>();
             }
         }
 
@@ -155,12 +163,23 @@ namespace Jube.Test.Service.Repository.CaseQaReview
             var review = new CaseQaReviewDto { CaseId = caseId, AnalystVerdictId = 1 };
 
             var without = await BuildAsync(dbContext, fx.Seed.UserWithoutPermission);
-            await ((Func<Task>)(() => without.SubmitAsync(review))).Should().ThrowAsync<CaseExceptions.ForbiddenException>();
-            await ((Func<Task>)(() => without.ListAsync(caseId))).Should().ThrowAsync<CaseExceptions.ForbiddenException>();
+            await ((Func<Task>)(() => without.SubmitAsync(review))).Should().ThrowAsync<ForbiddenException>();
+            await ((Func<Task>)(() => without.ListAsync(caseId))).Should().ThrowAsync<ForbiddenException>();
 
             var otherTenant = await BuildAsync(dbContext, fx.Seed.UserTenantB);
-            await ((Func<Task>)(() => otherTenant.SubmitAsync(review))).Should().ThrowAsync<CaseExceptions.NotFoundException>();
-            await ((Func<Task>)(() => otherTenant.ListAsync(caseId))).Should().ThrowAsync<CaseExceptions.NotFoundException>();
+            await ((Func<Task>)(() => otherTenant.SubmitAsync(review))).Should().ThrowAsync<NotFoundException>();
+            await ((Func<Task>)(() => otherTenant.ListAsync(caseId))).Should().ThrowAsync<NotFoundException>();
+        }
+
+        [Fact]
+        public async Task APreCancelledTokenStopsListWithOperationCancelledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildAsync(dbContext, fx.Seed.UserWithPermission);
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.ListAsync(int.MaxValue, cancellation.Token));
         }
     }
 }

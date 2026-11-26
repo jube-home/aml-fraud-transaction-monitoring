@@ -54,4 +54,7 @@
     <data name="NameAlreadyExists" xml:space="preserve">
     <value>ეს სახელი უკვე არსებობს.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

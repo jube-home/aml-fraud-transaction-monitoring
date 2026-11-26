@@ -40,5 +40,6 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(11)] public byte? Deleted { get; set; }
         [Column] [Nullable] [Key(12)] public int? TenantRegistryId { get; set; }
         [Column] [Nullable] [Key(13)] public int? Version { get; set; }
+        [Column] [Nullable] [Key(14)] public string Description { get; set; }
     }
 }

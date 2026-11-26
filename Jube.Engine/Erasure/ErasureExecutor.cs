@@ -11,21 +11,23 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Query.LockSubjectCasesQuery;
+using Jube.Engine.Erasure.Models;
+
 namespace Jube.Engine.Erasure
 {
     using System;
+    using System.Runtime.ExceptionServices;
     using System.Threading;
     using System.Threading.Tasks;
     using Data.Context;
-    using Data.Process;
+    using Data.Helpers;
     using Data.Query.EraseSubjectProcessDataQuery;
     using Data.Query.EraseSubjectQuery;
     using Data.Query.GetSubjectProcessScopeQuery;
     using Data.Query.GetErasureSubjectBlockersQuery;
     using Data.Repository;
     using Dto.Options;
-
-    public sealed record ErasureRunResult(int Executed, int Refused);
 
     public static class ErasureExecutor
     {
@@ -34,13 +36,15 @@ namespace Jube.Engine.Erasure
         {
             var executed = 0;
             var refused = 0;
+            var afterId = 0L;
+            Exception failure = null;
 
             while (!token.IsCancellationRequested)
             {
                 await using var transaction = await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
 
                 var repository = new ErasureRequestRepository(dbContext);
-                var request = await repository.ClaimNextApprovedAsync(token).ConfigureAwait(false);
+                var request = await repository.ClaimNextApprovedAsync(afterId, token).ConfigureAwait(false);
 
                 if (request is null)
                 {
@@ -49,36 +53,53 @@ namespace Jube.Engine.Erasure
                     break;
                 }
 
-                await new EraseSubjectQuery(dbContext).LockCasesAsync(request.TenantRegistryId, request.KeyName,
-                    request.KeyValue, token).ConfigureAwait(false);
+                afterId = request.Id;
 
-                var blockers = await new GetErasureSubjectBlockersQuery(dbContext).ExecuteAsync(
-                    request.TenantRegistryId, request.KeyName, request.KeyValue, retentionMinimumDays, now, token)
-                    .ConfigureAwait(false);
-
-                var refusal = blockers.Refusal();
-
-                if (refusal is not null)
+                try
                 {
-                    await repository.CompleteAsync(request.Id, ErasureState.Refused, refusal,
-                        (int)blockers.ArchiveRows, null, null, null, null, token).ConfigureAwait(false);
-                    refused++;
-                }
-                else
-                {
-                    await EraseProcessDataAsync(dbContext, request.TenantRegistryId, request.KeyName,
-                        request.KeyValue, token).ConfigureAwait(false);
-
-                    var result = await new EraseSubjectQuery(dbContext).ExecuteAsync(request.TenantRegistryId,
+                    await new LockSubjectCasesQuery(dbContext).ExecuteAsync(request.TenantRegistryId,
                         request.KeyName, request.KeyValue, token).ConfigureAwait(false);
 
-                    await repository.CompleteAsync(request.Id, ErasureState.Executed, null, (int)blockers.ArchiveRows,
-                        (int)result.ArchiveRowsRemoved, (int)result.GraphNodesRemoved, (int)result.GraphEdgesRemoved,
-                        (int)result.CasePayloadsNulled, token).ConfigureAwait(false);
-                    executed++;
-                }
+                    var blockers = await new GetErasureSubjectBlockersQuery(dbContext).ExecuteAsync(
+                        request.TenantRegistryId, request.KeyName, request.KeyValue, retentionMinimumDays, now,
+                        token).ConfigureAwait(false);
 
-                await transaction.CommitAsync(token).ConfigureAwait(false);
+                    var refusal = blockers.Refusal();
+
+                    if (refusal is not null)
+                    {
+                        await repository.CompleteAsync(request.Id, ErasureState.Refused, refusal,
+                            (int)blockers.ArchiveRows, null, null, null, null, token).ConfigureAwait(false);
+                        refused++;
+                    }
+                    else
+                    {
+                        await EraseProcessDataAsync(dbContext, request.TenantRegistryId, request.KeyName,
+                            request.KeyValue, token).ConfigureAwait(false);
+
+                        var result = await new EraseSubjectQuery(dbContext).ExecuteAsync(request.TenantRegistryId,
+                            request.KeyName, request.KeyValue, token).ConfigureAwait(false);
+
+                        await repository.CompleteAsync(request.Id, ErasureState.Executed, null,
+                            (int)blockers.ArchiveRows, (int)result.ArchiveRowsRemoved,
+                            (int)result.GraphNodesRemoved, (int)result.GraphEdgesRemoved,
+                            (int)result.CasePayloadsNulled, token).ConfigureAwait(false);
+                        executed++;
+                    }
+
+                    await transaction.CommitAsync(token).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    failure ??= ex;
+
+                    await transaction.RollbackAsync(CancellationToken.None).ConfigureAwait(false);
+                }
+            }
+
+            if (failure is not null)
+            {
+                ExceptionDispatchInfo.Capture(failure).Throw();
             }
 
             return new ErasureRunResult(executed, refused);

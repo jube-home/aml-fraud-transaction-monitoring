@@ -12,6 +12,7 @@
  */
 
 using System.ComponentModel;
+using Jube.Dto.Options;
 using MessagePack;
 
 // ReSharper disable ClassNeverInstantiated.Global
@@ -25,25 +26,31 @@ namespace Jube.Dto.Query.CaseKeyJournal
     [MessagePackObject]
     public class CaseKeyJournalTagJobDto
     {
+        [Description("Guid of the job. Server-assigned.")]
         [Key(0)]
         public Guid Guid { get; set; }
+        [Description("Guid of the Case Workflow the job runs under.")]
         [Key(1)]
         public Guid CaseWorkflowGuid { get; set; }
 
-        [Description("Tag, or Undo for a job that restores what an earlier job changed.")]
+        [Description("What the job does as an integer: 1 Tag, 2 Undo for a job that restores what an earlier job changed.")]
         [Key(2)]
-        public string Kind { get; set; } = "Tag";
+        public int KindId { get; set; } = (int)CaseKeyJournalTagJobKind.Tag;
 
-        [Description("Queued, Running, Done, Failed or Cancelled.")]
+        [Description("How far the job has got as an integer: 1 Queued, 2 Running, 3 Done, 4 Failed, 5 Cancelled.")]
         [Key(3)]
-        public string State { get; set; } = "Queued";
+        public int StateId { get; set; } = (int)CaseKeyJournalTagJobState.Queued;
 
+        [Description("The payload field whose transactions are tagged, such as AccountId.")]
         [Key(4)]
         public string Key { get; set; } = string.Empty;
+        [Description("The value of that field.")]
         [Key(5)]
         public string Value { get; set; } = string.Empty;
+        [Description("The tag names the job adds.")]
         [Key(6)]
         public string[] Add { get; set; } = [];
+        [Description("The tag names the job removes.")]
         [Key(7)]
         public string[] Remove { get; set; } = [];
 
@@ -55,6 +62,7 @@ namespace Jube.Dto.Query.CaseKeyJournal
         [Key(9)]
         public int Total { get; set; }
 
+        [Description("How many transactions the job has dealt with so far.")]
         [Key(10)]
         public int Processed { get; set; }
 
@@ -78,10 +86,13 @@ namespace Jube.Dto.Query.CaseKeyJournal
         [Key(15)]
         public bool CanUndo { get; set; }
 
+        [Description("When the job was asked for (UTC).")]
         [Key(16)]
         public DateTimeOffset CreatedDate { get; set; }
+        [Description("When the job began to run (UTC). Null while it is queued.")]
         [Key(17)]
         public DateTimeOffset? StartedDate { get; set; }
+        [Description("When the job ended (UTC). Null until it has.")]
         [Key(18)]
         public DateTimeOffset? FinishedDate { get; set; }
     }

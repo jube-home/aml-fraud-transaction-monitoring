@@ -60,5 +60,6 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(31)] public byte? Cache { get; set; }
         [Column] [Nullable] [Key(33)] public int? CacheIndexId { get; set; }
         [Column] [Nullable] [Key(34)] public byte? EncryptionId { get; set; }
+        [Column] [Nullable] [Key(35)] public string Description { get; set; }
     }
 }

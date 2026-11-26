@@ -60,4 +60,7 @@
     <data name="PriorityNegative" xml:space="preserve">
     <value>प्राथमिकता शून्य या उससे अधिक होनी चाहिए।</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
+  </data>
 </root>

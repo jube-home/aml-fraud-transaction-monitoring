@@ -101,5 +101,12 @@ namespace Jube.Data.Repository
                 .Select(s => (int?)s.TenantRegistryId)
                 .FirstOrDefaultAsync(token);
         }
+
+        public static Task<List<string>> ListUserByTenantRegistryIdAsync(DbContext dbContext, int tenantRegistryId,
+            CancellationToken token = default)
+        {
+            return dbContext.UserInTenant.Where(w => w.TenantRegistryId == tenantRegistryId).Select(s => s.User)
+                .ToListAsync(token);
+        }
     }
 }

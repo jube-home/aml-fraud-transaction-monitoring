@@ -43,5 +43,6 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(17)] public byte? ReportTable { get; set; }
         [Column] [Nullable] [Key(18)] public string FunctionScript { get; set; }
         [Column] [Nullable] [Key(19)] public Guid Guid { get; set; }
+        [Column] [Nullable] [Key(20)] public string Description { get; set; }
     }
 }

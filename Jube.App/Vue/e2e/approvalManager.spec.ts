@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {modelOf, stubFormModels} from './formModels'
-import {settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { identityModelOf, stubFormModels } from './formModels'
+import { settleAnimations } from './support'
 
 const me = {
   userName: 'alex',
@@ -47,7 +47,7 @@ const pendingStatus = {
   canApprove: true,
 }
 
-const rejectedStatus = {...pendingStatus, pending: false, rejected: true, canApprove: false}
+const rejectedStatus = { ...pendingStatus, pending: false, rejected: true, canApprove: false }
 
 const history = [
   {
@@ -75,80 +75,65 @@ const rejectedHistory = [
 ]
 
 const versions = [
-  {Id: 10, Version: 1, CreatedUser: 'maker', CreatedDate: '2026-10-19T08:00:00Z'},
-  {Id: 20, Version: 2, CreatedUser: 'maker', CreatedDate: '2026-10-20T08:00:00Z'},
+  { Id: 10, Version: 1, CreatedUser: 'maker', CreatedDate: '2026-10-19T08:00:00Z' },
+  { Id: 20, Version: 2, CreatedUser: 'maker', CreatedDate: '2026-10-20T08:00:00Z' },
 ]
-
-function withIdentity(model: ReturnType<typeof modelOf>): ReturnType<typeof modelOf> {
-  return {
-    ...model,
-    groups: [
-      {path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: 'default'},
-    ],
-    fields: model.fields.map((field) => ({...field, group: 'Identity'})),
-    listColumns: [
-      {field: 'name', title: 'Name', order: 10, sortable: true, filterable: true, hidden: false},
-    ],
-  } as unknown as ReturnType<typeof modelOf>
-}
 
 async function stub(page: Page, scenario: Scenario, posts: string[] = []) {
   await stubFormModels(page, [
-    withIdentity(
-      modelOf({
-        area: 'OpenTelemetryLogCounter',
-        approval: {kind: 1, historyRoute: '/api/OpenTelemetryLogCounterVersionHistory'},
-        fields: [{name: 'name', type: 'string'}],
-      }),
-    ),
+    identityModelOf({
+      area: 'OpenTelemetryLogCounter',
+      approval: { kind: 1, historyRoute: '/api/OpenTelemetryLogCounterVersionHistory' },
+      fields: [{ name: 'name', type: 'string' }],
+    }),
   ])
-  await page.route('**/api/Me', (route) => route.fulfill({json: me}))
+  await page.route('**/api/Me', (route) => route.fulfill({ json: me }))
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/TenantRegistry/ByFilter*', (route) =>
-    route.fulfill({json: [{id: 1, name: 'Tenant one'}]}),
+    route.fulfill({ json: [{ id: 1, name: 'Tenant one' }] }),
   )
   await page.route('**/api/TenantRegistry/1', (route) =>
-    route.fulfill({json: {id: 1, name: 'Tenant one'}}),
+    route.fulfill({ json: { id: 1, name: 'Tenant one' } }),
   )
   await page.route('**/api/OpenTelemetryLogCounter', (route) =>
-    route.fulfill({json: [{id: 5, name: 'counter', version: 2}]}),
+    route.fulfill({ json: [{ id: 5, name: 'counter', version: 2 }] }),
   )
   await page.route('**/api/OpenTelemetryLogCounter/5', (route) =>
-    route.fulfill({json: {id: 5, name: 'counter', version: 2}}),
+    route.fulfill({ json: { id: 5, name: 'counter', version: 2 } }),
   )
   await page.route('**/api/EntityApproval/Status**', (route) =>
-    route.fulfill({json: scenario.status}),
+    route.fulfill({ json: scenario.status }),
   )
   await page.route('**/api/EntityApproval/History**', (route) =>
-    route.fulfill({json: scenario.history}),
+    route.fulfill({ json: scenario.history }),
   )
   await page.route('**/api/OpenTelemetryLogCounterVersionHistory/ByParent/**', (route) =>
-    route.fulfill({json: versions}),
+    route.fulfill({ json: versions }),
   )
   await page.route('**/api/OpenTelemetryLogCounterVersionHistory/Compare**', (route) =>
-    route.fulfill({json: [{propertyName: 'Name', fromValue: 'Old', toValue: 'New'}]}),
+    route.fulfill({ json: [{ propertyName: 'Name', fromValue: 'Old', toValue: 'New' }] }),
   )
   await page.route('**/api/EntityApproval/Approve', (route) => {
     posts.push(`${route.request().method()} Approve ${route.request().postData() ?? ''}`)
 
-    const response = scenario.approveResponse ?? {status: 200, body: {}}
+    const response = scenario.approveResponse ?? { status: 200, body: {} }
 
-    return route.fulfill({status: response.status, json: response.body})
+    return route.fulfill({ status: response.status, json: response.body })
   })
   await page.route('**/api/EntityApproval/Reject', (route) => {
     posts.push(`${route.request().method()} Reject ${route.request().postData() ?? ''}`)
 
-    return route.fulfill({json: {}})
+    return route.fulfill({ json: {} })
   })
   await page.route('**/api/OpenTelemetryLogCounter/5/*', (route) => {
     posts.push(
       `${route.request().method()} ${new URL(route.request().url()).pathname} ${route.request().postData() ?? ''}`,
     )
 
-    return route.fulfill({json: {}})
+    return route.fulfill({ json: {} })
   })
 }
 
@@ -164,10 +149,10 @@ async function open(page: Page) {
 }
 
 test.describe('ApprovalManager', () => {
-  test.use({viewport: {width: 1440, height: 1100}})
+  test.use({ viewport: { width: 1440, height: 1100 } })
 
-  test('shows the status, the awaiting row and the history in grids', async ({page}) => {
-    await stub(page, {status: pendingStatus, history})
+  test('shows the status, the awaiting row and the history in grids', async ({ page }) => {
+    await stub(page, { status: pendingStatus, history })
     await open(page)
 
     await expect(page.getByTestId('approval-state')).toHaveText('Awaiting approval')
@@ -180,10 +165,10 @@ test.describe('ApprovalManager', () => {
     await expect(page.getByText('Looks fine')).toBeVisible()
   })
 
-  test('approves with the typed note against the current version', async ({page}) => {
+  test('approves with the typed note against the current version', async ({ page }) => {
     const posts: string[] = []
 
-    await stub(page, {status: pendingStatus, history}, posts)
+    await stub(page, { status: pendingStatus, history }, posts)
     await open(page)
 
     await page.getByTestId('grid-input-note').fill('Ship it')
@@ -195,13 +180,13 @@ test.describe('ApprovalManager', () => {
     expect(posts[0]).toContain('"kind":1')
   })
 
-  test('lists the server reasons when a decision is refused', async ({page}) => {
+  test('lists the server reasons when a decision is refused', async ({ page }) => {
     await stub(page, {
       status: pendingStatus,
       history,
       approveResponse: {
         status: 400,
-        body: {reasons: ['You made this change.', 'Second reason.']},
+        body: { reasons: ['You made this change.', 'Second reason.'] },
       },
     })
     await open(page)
@@ -212,10 +197,10 @@ test.describe('ApprovalManager', () => {
     await expect(page.getByTestId('approval-reasons')).toContainText('Second reason.')
   })
 
-  test('offers resubmit and retract on the rejected version', async ({page}) => {
+  test('offers resubmit and retract on the rejected version', async ({ page }) => {
     const posts: string[] = []
 
-    await stub(page, {status: rejectedStatus, history: rejectedHistory}, posts)
+    await stub(page, { status: rejectedStatus, history: rejectedHistory }, posts)
     await open(page)
 
     await expect(page.getByTestId('approval-state')).toHaveText('Rejected')
@@ -233,8 +218,8 @@ test.describe('ApprovalManager', () => {
     await expect(page.getByTestId('grid-action-retract')).toBeVisible()
   })
 
-  test('compares a version with the one before it, and says so for the first', async ({page}) => {
-    await stub(page, {status: pendingStatus, history})
+  test('compares a version with the one before it, and says so for the first', async ({ page }) => {
+    await stub(page, { status: pendingStatus, history })
     await open(page)
 
     const versionsGrid = page.getByLabel('Superseded versions')
@@ -250,23 +235,23 @@ test.describe('ApprovalManager', () => {
     await expect(page.getByTestId('approval-first')).toBeVisible()
   })
 
-  test('hides itself when the status is not available', async ({page}) => {
-    await stub(page, {status: pendingStatus, history})
+  test('hides itself when the status is not available', async ({ page }) => {
+    await stub(page, { status: pendingStatus, history })
     await page.route('**/api/EntityApproval/Status**', (route) =>
-      route.fulfill({status: 403, body: ''}),
+      route.fulfill({ status: 403, body: '' }),
     )
     await openRecord(page)
 
     await expect(page.getByTestId('approval-panel')).toHaveCount(0)
   })
 
-  test('has no accessibility violations', async ({page}) => {
-    await stub(page, {status: pendingStatus, history})
+  test('has no accessibility violations', async ({ page }) => {
+    await stub(page, { status: pendingStatus, history })
     await open(page)
     await expect(page.getByTestId('approval-panel').locator('.tabulator-row')).toHaveCount(4)
     await settleAnimations(page)
 
-    const results = await new AxeBuilder({page}).analyze()
+    const results = await new AxeBuilder({ page }).analyze()
 
     expect(results.violations).toEqual([])
   })

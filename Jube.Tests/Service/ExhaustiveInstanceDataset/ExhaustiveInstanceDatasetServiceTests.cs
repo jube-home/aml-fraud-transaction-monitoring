@@ -544,7 +544,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
         }
 
         [Fact]
-        public async Task Delete_HidesTheDatasetAndLeavesItsRowsUnderTheDeletedParentAsync()
+        public async Task DeleteHidesTheDatasetAndLeavesItsRowsUnderTheDeletedParentAsync()
         {
             await using var db = fx.GetDbContext();
             var uploaded = await UploadAsync(db, fx.Seed.UserWithPermission);

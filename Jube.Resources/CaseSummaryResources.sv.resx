@@ -45,4 +45,7 @@
     <data name="NotFound" xml:space="preserve">
     <value>Ärendet hittades inte eller så saknar du åtkomst till det.</value>
   </data>
+    <data name="RiskAssessmentRequired" xml:space="preserve">
+    <value>Ärendet har ingen riskbedömning att visa i diagram.</value>
+  </data>
 </root>

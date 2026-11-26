@@ -70,4 +70,7 @@
     <data name="RequestXPathNotIp" xml:space="preserve">
     <value>Fältet måste vara en begärans-XPath i den här modellen med datatypen IP.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Beskrivningen får vara högst {0} tecken.</value>
+  </data>
 </root>

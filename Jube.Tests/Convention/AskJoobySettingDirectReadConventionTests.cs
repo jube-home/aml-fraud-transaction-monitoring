@@ -25,10 +25,10 @@ namespace Jube.Test.Convention
     [Trait("Category", "Convention")]
     public sealed class AskJoobySettingDirectReadConventionTests
     {
-        private static readonly string[] ExcludedProjects =
+        private static readonly string[] excludedProjects =
             ["Jube.Tests", "Jube.Migrations", "Jube.LoadTest", "Jube.Cluster", "Jube.Helm", "Jube.DynamicEnvironment"];
 
-        private static readonly Regex DirectRead = new(
+        private static readonly Regex directRead = new(
             "AppSettings\\(\\s*\"(?:Enable)?AskJooby",
             RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
@@ -49,7 +49,7 @@ namespace Jube.Test.Convention
             var separator = Path.DirectorySeparatorChar;
 
             return Directory.EnumerateDirectories(SolutionRoot(), "Jube.*")
-                .Where(d => !ExcludedProjects.Contains(Path.GetFileName(d)))
+                .Where(d => !excludedProjects.Contains(Path.GetFileName(d)))
                 .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
                 .Where(p => !p.Contains($"{separator}obj{separator}") && !p.Contains($"{separator}bin{separator}"));
         }
@@ -58,7 +58,7 @@ namespace Jube.Test.Convention
         public void NoCodeReadsAnAskJoobySettingDirectlyFromTheEnvironmentOutsideTheResolver()
         {
             var offenders = Sources()
-                .Where(path => DirectRead.IsMatch(File.ReadAllText(path)))
+                .Where(path => directRead.IsMatch(File.ReadAllText(path)))
                 .Select(path => Path.GetRelativePath(SolutionRoot(), path).Replace('\\', '/'))
                 .ToList();
 

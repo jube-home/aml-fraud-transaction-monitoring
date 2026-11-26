@@ -118,155 +118,155 @@ Database.
 `Jube.Test.Service.Query.CaseChecklist.CaseChecklistReconcilerTests` — 13 tests. Category: Service. Collection:
 Database.
 
-| Test                                                                          | Kind | Verifies                                                                                      |
-|-------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------|
-| `OnlyTheItemsWhoseConditionsPassAreShownAndEachIsAuditedOnceOnTheTimeline`    | Fact | Only the items whose conditions pass are shown and each is audited once on the timeline.      |
-| `AnotherReconcileWithNothingChangedWritesNothing`                             | Fact | Another reconcile with nothing changed writes nothing.                                        |
-| `AHighValueCaseAlsoShowsTheCustomerContactItem`                               | Fact | A high value case also shows the customer contact item.                                       |
-| `TheRelatedCasesItemFollowsASecondCaseOnTheKeyAndKeepsItsClockWhenShownAgain` | Fact | The related cases item follows a second case on the key and keeps its clock when shown again. |
-| `ATickedItemStaysVisibleAndTickedWhenItsConditionStopsPassing`                | Fact | A ticked item stays visible and ticked when its condition stops passing.                      |
-| `AClosedCaseIsLeftAlone`                                                      | Fact | A closed case is left alone.                                                                  |
-| `AStatusWithNoChecklistsShowsNothing`                                         | Fact | A status with no checklists shows nothing.                                                    |
-| `AFailingShowConditionKeepsTheStateAndCreatesNothing`                         | Fact | A failing show condition keeps the state and creates nothing.                                 |
-| `TwoReconcilesAtOnceDoNotDuplicateItems`                                      | Fact | Two reconciles at once do not duplicate items.                                                |
-| `TheServiceReturnsTheChecklistWithSlaPositionAsTimePasses`                    | Fact | The service returns the checklist with sla position as time passes.                           |
-| `AnotherTenantCannotReadTheChecklistOfACase`                                  | Fact | Another tenant cannot read the checklist of a case.                                           |
-| `AnUnknownCaseIsNotFound`                                                     | Fact | An unknown case is not found.                                                                 |
-| `AnAnonymousCallerIsNotAuthenticated`                                         | Fact | An anonymous caller is not authenticated.                                                     |
+| Test                                                                               | Kind | Verifies                                                                                      |
+|------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------|
+| `OnlyTheItemsWhoseConditionsPassAreShownAndEachIsAuditedOnceOnTheTimelineAsync`    | Fact | Only the items whose conditions pass are shown and each is audited once on the timeline.      |
+| `AnotherReconcileWithNothingChangedWritesNothingAsync`                             | Fact | Another reconcile with nothing changed writes nothing.                                        |
+| `AHighValueCaseAlsoShowsTheCustomerContactItemAsync`                               | Fact | A high value case also shows the customer contact item.                                       |
+| `TheRelatedCasesItemFollowsASecondCaseOnTheKeyAndKeepsItsClockWhenShownAgainAsync` | Fact | The related cases item follows a second case on the key and keeps its clock when shown again. |
+| `ATickedItemStaysVisibleAndTickedWhenItsConditionStopsPassingAsync`                | Fact | A ticked item stays visible and ticked when its condition stops passing.                      |
+| `AClosedCaseIsLeftAloneAsync`                                                      | Fact | A closed case is left alone.                                                                  |
+| `AStatusWithNoChecklistsShowsNothingAsync`                                         | Fact | A status with no checklists shows nothing.                                                    |
+| `AFailingShowConditionKeepsTheStateAndCreatesNothingAsync`                         | Fact | A failing show condition keeps the state and creates nothing.                                 |
+| `TwoReconcilesAtOnceDoNotDuplicateItemsAsync`                                      | Fact | Two reconciles at once do not duplicate items.                                                |
+| `TheServiceReturnsTheChecklistWithSlaPositionAsTimePassesAsync`                    | Fact | The service returns the checklist with sla position as time passes.                           |
+| `AnotherTenantCannotReadTheChecklistOfACaseAsync`                                  | Fact | Another tenant cannot read the checklist of a case.                                           |
+| `AnUnknownCaseIsNotFoundAsync`                                                     | Fact | An unknown case is not found.                                                                 |
+| `AnAnonymousCallerIsNotAuthenticatedAsync`                                         | Fact | An anonymous caller is not authenticated.                                                     |
 
 ### CaseChecklistCheckTests
 
 `Jube.Test.Service.Query.CaseChecklist.CaseChecklistCheckTests` — 12 tests. Category: Service. Collection: Database.
 
-| Test                                                                          | Kind | Verifies                                                                                  |
-|-------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------|
-| `CheckingAnItemWithNoValidationTicksItAndWritesOneAuditAndOneTimelineEvent`   | Fact | Checking an item with no validation ticks it and writes one audit and one timeline event. |
-| `AFailingValidationReturnsItsMessageAuditsTheRefusalAndLeavesNoTimelineEvent` | Fact | A failing validation returns its message audits the refusal and leaves no timeline event. |
-| `APassingValidationTicksTheItemOnce`                                          | Fact | A passing validation ticks the item once.                                                 |
-| `AValidationConditionThatErrorsCountsAsARefusalNotAnError`                    | Fact | A validation condition that errors counts as a refusal not an error.                      |
-| `OnlyTheHolderOfTheCaseCanCheckOrUncheck`                                     | Fact | Only the holder of the case can check or uncheck.                                         |
-| `UncheckingPutsTheItemBackToShownWithItsClockUnchangedAndAuditsIt`            | Fact | Unchecking puts the item back to shown with its clock unchanged and audits it.            |
-| `CheckingATickedItemOrUncheckingAnUntickedOneIsAConflictAndWritesNothing`     | Fact | Checking a ticked item or unchecking an unticked one is a conflict and writes nothing.    |
-| `UncheckingAnItemWhoseShowConditionNoLongerPassesHidesIt`                     | Fact | Unchecking an item whose show condition no longer passes hides it.                        |
-| `AClosedCaseCannotBeChecked`                                                  | Fact | A closed case cannot be checked.                                                          |
-| `AnItemOfAnotherCaseIsNotFound`                                               | Fact | An item of another case is not found.                                                     |
-| `AnotherTenantCanNeitherCheckNorUncheckNorOverride`                           | Fact | Another tenant can neither check nor uncheck nor override.                                |
-| `AnAnonymousCallerCannotCheck`                                                | Fact | An anonymous caller cannot check.                                                         |
+| Test                                                                               | Kind | Verifies                                                                                  |
+|------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------|
+| `CheckingAnItemWithNoValidationTicksItAndWritesOneAuditAndOneTimelineEventAsync`   | Fact | Checking an item with no validation ticks it and writes one audit and one timeline event. |
+| `AFailingValidationReturnsItsMessageAuditsTheRefusalAndLeavesNoTimelineEventAsync` | Fact | A failing validation returns its message audits the refusal and leaves no timeline event. |
+| `APassingValidationTicksTheItemOnceAsync`                                          | Fact | A passing validation ticks the item once.                                                 |
+| `AValidationConditionThatErrorsCountsAsARefusalNotAnErrorAsync`                    | Fact | A validation condition that errors counts as a refusal not an error.                      |
+| `OnlyTheHolderOfTheCaseCanCheckOrUncheckAsync`                                     | Fact | Only the holder of the case can check or uncheck.                                         |
+| `UncheckingPutsTheItemBackToShownWithItsClockUnchangedAndAuditsItAsync`            | Fact | Unchecking puts the item back to shown with its clock unchanged and audits it.            |
+| `CheckingATickedItemOrUncheckingAnUntickedOneIsAConflictAndWritesNothingAsync`     | Fact | Checking a ticked item or unchecking an unticked one is a conflict and writes nothing.    |
+| `UncheckingAnItemWhoseShowConditionNoLongerPassesHidesItAsync`                     | Fact | Unchecking an item whose show condition no longer passes hides it.                        |
+| `AClosedCaseCannotBeCheckedAsync`                                                  | Fact | A closed case cannot be checked.                                                          |
+| `AnItemOfAnotherCaseIsNotFoundAsync`                                               | Fact | An item of another case is not found.                                                     |
+| `AnotherTenantCanNeitherCheckNorUncheckNorOverrideAsync`                           | Fact | Another tenant can neither check nor uncheck nor override.                                |
+| `AnAnonymousCallerCannotCheckAsync`                                                | Fact | An anonymous caller cannot check.                                                         |
 
 ### CaseChecklistEnableFlagTests
 
 `Jube.Test.Service.Query.CaseChecklist.CaseChecklistEnableFlagTests` — 5 tests. Category: Service. Collection: Database.
 
-| Test                                                                             | Kind | Verifies                                                                                        |
-|----------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------|
-| `ASwitchedOffShowConditionShowsTheItemWithoutRunningItsSql`                      | Fact | A switched off show condition shows the item without running its sql.                           |
-| `ASwitchedOnShowConditionRunsItsSqlAndKeepsAFailingItemOff`                      | Fact | A switched on show condition runs its sql and keeps a failing item off.                         |
-| `SwitchingTheShowConditionOffReShowsAHiddenItemAndSwitchingItOnEvaluatesItAgain` | Fact | Switching the show condition off re-shows a hidden item and switching it on evaluates it again. |
-| `ASwitchedOffValidationLetsTheItemBeTickedWithoutRunningItsSql`                  | Fact | A switched off validation lets the item be ticked without running its sql.                      |
-| `ASwitchedOnValidationRunsItsSqlAndRefusesTheTickWithTheMessage`                 | Fact | A switched on validation runs its sql and refuses the tick with the message.                    |
+| Test                                                                                  | Kind | Verifies                                                                                        |
+|---------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------|
+| `ASwitchedOffShowConditionShowsTheItemWithoutRunningItsSqlAsync`                      | Fact | A switched off show condition shows the item without running its sql.                           |
+| `ASwitchedOnShowConditionRunsItsSqlAndKeepsAFailingItemOffAsync`                      | Fact | A switched on show condition runs its sql and keeps a failing item off.                         |
+| `SwitchingTheShowConditionOffReShowsAHiddenItemAndSwitchingItOnEvaluatesItAgainAsync` | Fact | Switching the show condition off re-shows a hidden item and switching it on evaluates it again. |
+| `ASwitchedOffValidationLetsTheItemBeTickedWithoutRunningItsSqlAsync`                  | Fact | A switched off validation lets the item be ticked without running its sql.                      |
+| `ASwitchedOnValidationRunsItsSqlAndRefusesTheTickWithTheMessageAsync`                 | Fact | A switched on validation runs its sql and refuses the tick with the message.                    |
 
 ### CaseChecklistHistoryTests
 
 `Jube.Test.Service.Query.CaseChecklist.CaseChecklistHistoryTests` — 5 tests. Category: Service. Collection: Database.
 
-| Test                                                                 | Kind | Verifies                                                                         |
-|----------------------------------------------------------------------|------|----------------------------------------------------------------------------------|
-| `TheHistoryListsTheAuditNewestFirstWithItemNamesAndActors`           | Fact | The history lists the audit newest first with item names and actors.             |
-| `TheHistoryIncludesGateEntriesThatAreNotAboutOneItem`                | Fact | The history includes gate entries that are not about one item.                   |
-| `TheSnapshotCarriesTheOpenOverrideUntilTheStatusChanges`             | Fact | The snapshot carries the open override until the status changes.                 |
-| `TheHistoryIsCappedAtTwoHundredEntries`                              | Fact | The history is capped at two hundred entries.                                    |
-| `AnotherTenantAnUnknownCaseAndAnAnonymousCallerCannotReadTheHistory` | Fact | Another tenant, an unknown case and an anonymous caller cannot read the history. |
+| Test                                                                      | Kind | Verifies                                                                         |
+|---------------------------------------------------------------------------|------|----------------------------------------------------------------------------------|
+| `TheHistoryListsTheAuditNewestFirstWithItemNamesAndActorsAsync`           | Fact | The history lists the audit newest first with item names and actors.             |
+| `TheHistoryIncludesGateEntriesThatAreNotAboutOneItemAsync`                | Fact | The history includes gate entries that are not about one item.                   |
+| `TheSnapshotCarriesTheOpenOverrideUntilTheStatusChangesAsync`             | Fact | The snapshot carries the open override until the status changes.                 |
+| `TheHistoryIsCappedAtTwoHundredEntriesAsync`                              | Fact | The history is capped at two hundred entries.                                    |
+| `AnotherTenantAnUnknownCaseAndAnAnonymousCallerCannotReadTheHistoryAsync` | Fact | Another tenant, an unknown case and an anonymous caller cannot read the history. |
 
 ### CaseChecklistGateTests
 
 `Jube.Test.Service.Query.CaseChecklist.CaseChecklistGateTests` — 15 tests. Category: Service. Collection: Database.
 
-| Test                                                                                  | Kind | Verifies                                                                                              |
-|---------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------|
-| `AStatusMoveWithShownItemsOpenIsRefusedAndTheRefusalIsAuditedOutsideTheRefusedUpdate` | Fact | A status move with shown items open is refused and the refusal is audited outside the refused update. |
-| `ClosingWithShownItemsOpenIsRefused`                                                  | Fact | Closing with shown items open is refused.                                                             |
-| `TheMoveIsAllowedOnceEveryShownItemIsTickedAndHiddenOnesDoNotCount`                   | Fact | The move is allowed once every shown item is ticked and hidden ones do not count.                     |
-| `AStatusWithNoChecklistsIsNotGated`                                                   | Fact | A status with no checklists is not gated.                                                             |
-| `EditsThatDoNotMoveOrCloseTheCaseAreNotGated`                                         | Fact | Edits that do not move or close the case are not gated.                                               |
-| `ReopeningAClosedCaseIsNotGatedEvenWithOpenRows`                                      | Fact | Reopening a closed case is not gated even with open rows.                                             |
-| `TheHolderOfTheCaseCannotOverrideItsGateEvenWithThePermission`                        | Fact | The holder of the case cannot override its gate even with the permission.                             |
-| `AnOverrideNeedsAReasonOfSensibleLengthAndSomethingOpen`                              | Fact | An override needs a reason of sensible length and something open.                                     |
-| `AGrantIsConsumedByTheHoldersMoveAndTheNextMoveIsGatedAgain`                          | Fact | A grant is consumed by the holders move and the next move is gated again.                             |
-| `AGrantIsDeadOnceTheCaseHasEnteredAnotherStatusEvenIfItComesBack`                     | Fact | A grant is dead once the case has entered another status even if it comes back.                       |
-| `TheUserWhoGrantedAnOverrideCannotBeTheOneWhoUsesIt`                                  | Fact | The user who granted an override cannot be the one who uses it.                                       |
-| `AutomationMovesTheCaseWithItemsOpenAndRecordsTheBypass`                              | Fact | Automation moves the case with items open and records the bypass.                                     |
-| `AutomationMovingACaseWithNothingOpenRecordsNoBypass`                                 | Fact | Automation moving a case with nothing open records no bypass.                                         |
-| `AFailureRecordingTheBypassNeverStopsTheAutomatedMove`                                | Fact | A failure recording the bypass never stops the automated move.                                        |
-| `AutomationThatLostTheRaceMovesNothingAndRecordsNoBypass`                             | Fact | Automation that lost the race moves nothing and records no bypass.                                    |
+| Test                                                                                       | Kind | Verifies                                                                                              |
+|--------------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------|
+| `AStatusMoveWithShownItemsOpenIsRefusedAndTheRefusalIsAuditedOutsideTheRefusedUpdateAsync` | Fact | A status move with shown items open is refused and the refusal is audited outside the refused update. |
+| `ClosingWithShownItemsOpenIsRefusedAsync`                                                  | Fact | Closing with shown items open is refused.                                                             |
+| `TheMoveIsAllowedOnceEveryShownItemIsTickedAndHiddenOnesDoNotCountAsync`                   | Fact | The move is allowed once every shown item is ticked and hidden ones do not count.                     |
+| `AStatusWithNoChecklistsIsNotGatedAsync`                                                   | Fact | A status with no checklists is not gated.                                                             |
+| `EditsThatDoNotMoveOrCloseTheCaseAreNotGatedAsync`                                         | Fact | Edits that do not move or close the case are not gated.                                               |
+| `ReopeningAClosedCaseIsNotGatedEvenWithOpenRowsAsync`                                      | Fact | Reopening a closed case is not gated even with open rows.                                             |
+| `TheHolderOfTheCaseCannotOverrideItsGateEvenWithThePermissionAsync`                        | Fact | The holder of the case cannot override its gate even with the permission.                             |
+| `AnOverrideNeedsAReasonOfSensibleLengthAndSomethingOpenAsync`                              | Fact | An override needs a reason of sensible length and something open.                                     |
+| `AGrantIsConsumedByTheHoldersMoveAndTheNextMoveIsGatedAgainAsync`                          | Fact | A grant is consumed by the holders move and the next move is gated again.                             |
+| `AGrantIsDeadOnceTheCaseHasEnteredAnotherStatusEvenIfItComesBackAsync`                     | Fact | A grant is dead once the case has entered another status even if it comes back.                       |
+| `TheUserWhoGrantedAnOverrideCannotBeTheOneWhoUsesItAsync`                                  | Fact | The user who granted an override cannot be the one who uses it.                                       |
+| `AutomationMovesTheCaseWithItemsOpenAndRecordsTheBypassAsync`                              | Fact | Automation moves the case with items open and records the bypass.                                     |
+| `AutomationMovingACaseWithNothingOpenRecordsNoBypassAsync`                                 | Fact | Automation moving a case with nothing open records no bypass.                                         |
+| `AFailureRecordingTheBypassNeverStopsTheAutomatedMoveAsync`                                | Fact | A failure recording the bypass never stops the automated move.                                        |
+| `AutomationThatLostTheRaceMovesNothingAndRecordsNoBypassAsync`                             | Fact | Automation that lost the race moves nothing and records no bypass.                                    |
 
 ### CaseChecklistOverridePermissionTests
 
 `Jube.Test.Service.Query.CaseChecklist.CaseChecklistOverridePermissionTests` — 2 tests. Category: Service. Collection:
 Database.
 
-| Test                                                                       | Kind | Verifies                                                                              |
-|----------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------|
-| `AUserWithoutPermissionSeventyOneCannotOverrideTheGate`                    | Fact | A user without permission seventy one cannot override the gate.                       |
-| `ASupervisorWithPermissionSeventyOneRecordsTheOverrideAgainstTheirOwnName` | Fact | A supervisor with permission seventy one records the override against their own name. |
+| Test                                                                            | Kind | Verifies                                                                              |
+|---------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------|
+| `AUserWithoutPermissionSeventyOneCannotOverrideTheGateAsync`                    | Fact | A user without permission seventy one cannot override the gate.                       |
+| `ASupervisorWithPermissionSeventyOneRecordsTheOverrideAgainstTheirOwnNameAsync` | Fact | A supervisor with permission seventy one records the override against their own name. |
 
 ### CaseChecklistStaleFlagTests
 
 `Jube.Test.Service.Query.CaseChecklist.CaseChecklistStaleFlagTests` — 8 tests. Category: Service. Collection: Database.
 
-| Test                                                              | Kind | Verifies                                                                   |
-|-------------------------------------------------------------------|------|----------------------------------------------------------------------------|
-| `ADecideEventMarksTheCaseStale`                                   | Fact | A decide event marks the case stale.                                       |
-| `EveryChecklistEventTypeLeavesTheCaseNotStale`                    | Fact | Every checklist event type leaves the case not stale.                      |
-| `TheNeighbouringEventTypesStillMarkTheCaseStale`                  | Fact | The neighbouring event types still mark the case stale.                    |
-| `ABulkInsertAcrossTwoCasesMarksBothAndNoOtherCase`                | Fact | A bulk insert across two cases marks both and no other case.               |
-| `ABatchOfOnlyChecklistEventsMarksNothingEvenAcrossCases`          | Fact | A batch of only checklist events marks nothing even across cases.          |
-| `AnEventWithNoCaseIsStoredAndMarksNothing`                        | Fact | An event with no case is stored and marks nothing.                         |
-| `ReconcilingWritesItsOwnTimelineEventsWithoutLeavingTheCaseStale` | Fact | Reconciling writes its own timeline events without leaving the case stale. |
-| `ADecideActionThroughTheCaseServiceMarksTheCaseStale`             | Fact | A decide action through the case service marks the case stale.             |
+| Test                                                                   | Kind | Verifies                                                                   |
+|------------------------------------------------------------------------|------|----------------------------------------------------------------------------|
+| `ADecideEventMarksTheCaseStaleAsync`                                   | Fact | A decide event marks the case stale.                                       |
+| `EveryChecklistEventTypeLeavesTheCaseNotStaleAsync`                    | Fact | Every checklist event type leaves the case not stale.                      |
+| `TheNeighbouringEventTypesStillMarkTheCaseStaleAsync`                  | Fact | The neighbouring event types still mark the case stale.                    |
+| `ABulkInsertAcrossTwoCasesMarksBothAndNoOtherCaseAsync`                | Fact | A bulk insert across two cases marks both and no other case.               |
+| `ABatchOfOnlyChecklistEventsMarksNothingEvenAcrossCasesAsync`          | Fact | A batch of only checklist events marks nothing even across cases.          |
+| `AnEventWithNoCaseIsStoredAndMarksNothingAsync`                        | Fact | An event with no case is stored and marks nothing.                         |
+| `ReconcilingWritesItsOwnTimelineEventsWithoutLeavingTheCaseStaleAsync` | Fact | Reconciling writes its own timeline events without leaving the case stale. |
+| `ADecideActionThroughTheCaseServiceMarksTheCaseStaleAsync`             | Fact | A decide action through the case service marks the case stale.             |
 
 ### CaseChecklistReconcileTriggerTests
 
 `Jube.Test.Service.Query.CaseChecklist.CaseChecklistReconcileTriggerTests` — 15 tests. Category: Service. Collection:
 Database.
 
-| Test                                                               | Kind | Verifies                                                                     |
-|--------------------------------------------------------------------|------|------------------------------------------------------------------------------|
-| `ACaseThatHasNeverBeenReconciledIsReconciledOnTheFirstRead`        | Fact | A case that has never been reconciled is reconciled on the first read.       |
-| `AFreshCaseThatIsNotStaleRunsNoShowConditionAndWritesNothing`      | Fact | A fresh case that is not stale runs no show condition and writes nothing.    |
-| `AStaleCaseIsReconciledEvenWhenItWasReconciledAMomentAgo`          | Fact | A stale case is reconciled even when it was reconciled a moment ago.         |
-| `ACaseNotStaleIsReconciledOnceItIsOlderThanTheMaximumAge`          | Fact | A case not stale is reconciled once it is older than the maximum age.        |
-| `AMaximumAgeOfZeroReconcilesOnEveryRead`                           | Fact | A maximum age of zero reconciles on every read.                              |
-| `AnEventArrivingWhileTheShowConditionsRunLeavesTheCaseStale`       | Fact | An event arriving while the show conditions run leaves the case stale.       |
-| `ReadingAFreshCaseThroughTheServiceLeavesItsReconciledDateAlone`   | Fact | Reading a fresh case through the service leaves its reconciled date alone.   |
-| `ReadingAStaleCaseThroughTheServiceReconcilesIt`                   | Fact | Reading a stale case through the service reconciles it.                      |
-| `TheMaximumAgeSettingOfZeroMakesTheServiceReconcileOnEveryRead`    | Fact | The maximum age setting of zero makes the service reconcile on every read.   |
-| `TheMaximumAgeDefaultsToSixtySecondsAndIgnoresAnUnreadableSetting` | Fact | The maximum age defaults to sixty seconds and ignores an unreadable setting. |
-| `ClaimingACaseShowsItsItemsWithoutAnyoneReadingTheChecklist`       | Fact | Claiming a case shows its items without anyone reading the checklist.        |
-| `MovingTheStatusReconcilesAgainstTheNewStatus`                     | Fact | Moving the status reconciles against the new status.                         |
-| `AFailingReconcileAfterTheSaveDoesNotFailOrUndoTheUpdate`          | Fact | A failing reconcile after the save does not fail or undo the update.         |
-| `AnUpdateThatNeitherClaimsNorMovesTheCaseDoesNotReconcile`         | Fact | An update that neither claims nor moves the case does not reconcile.         |
-| `ChangeEventsArePublishedForReadsTicksUnticksAndTheClaimHook`      | Fact | Change events are published for reads ticks unticks and the claim hook.      |
+| Test                                                                  | Kind | Verifies                                                                     |
+|-----------------------------------------------------------------------|------|------------------------------------------------------------------------------|
+| `ACaseThatHasNeverBeenReconciledIsReconciledOnTheFirstReadAsync`      | Fact | A case that has never been reconciled is reconciled on the first read.       |
+| `AFreshCaseThatIsNotStaleRunsNoShowConditionAndWritesNothingAsync`    | Fact | A fresh case that is not stale runs no show condition and writes nothing.    |
+| `AStaleCaseIsReconciledEvenWhenItWasReconciledAMomentAgoAsync`        | Fact | A stale case is reconciled even when it was reconciled a moment ago.         |
+| `ACaseNotStaleIsReconciledOnceItIsOlderThanTheMaximumAgeAsync`        | Fact | A case not stale is reconciled once it is older than the maximum age.        |
+| `AMaximumAgeOfZeroReconcilesOnEveryReadAsync`                         | Fact | A maximum age of zero reconciles on every read.                              |
+| `AnEventArrivingWhileTheShowConditionsRunLeavesTheCaseStaleAsync`     | Fact | An event arriving while the show conditions run leaves the case stale.       |
+| `ReadingAFreshCaseThroughTheServiceLeavesItsReconciledDateAloneAsync` | Fact | Reading a fresh case through the service leaves its reconciled date alone.   |
+| `ReadingAStaleCaseThroughTheServiceReconcilesItAsync`                 | Fact | Reading a stale case through the service reconciles it.                      |
+| `TheMaximumAgeSettingOfZeroMakesTheServiceReconcileOnEveryReadAsync`  | Fact | The maximum age setting of zero makes the service reconcile on every read.   |
+| `TheMaximumAgeDefaultsToSixtySecondsAndIgnoresAnUnreadableSetting`    | Fact | The maximum age defaults to sixty seconds and ignores an unreadable setting. |
+| `ClaimingACaseShowsItsItemsWithoutAnyoneReadingTheChecklistAsync`     | Fact | Claiming a case shows its items without anyone reading the checklist.        |
+| `MovingTheStatusReconcilesAgainstTheNewStatusAsync`                   | Fact | Moving the status reconciles against the new status.                         |
+| `AFailingReconcileAfterTheSaveDoesNotFailOrUndoTheUpdateAsync`        | Fact | A failing reconcile after the save does not fail or undo the update.         |
+| `AnUpdateThatNeitherClaimsNorMovesTheCaseDoesNotReconcileAsync`       | Fact | An update that neither claims nor moves the case does not reconcile.         |
+| `ChangeEventsArePublishedForReadsTicksUnticksAndTheClaimHookAsync`    | Fact | Change events are published for reads ticks unticks and the claim hook.      |
 
 ### CaseChecklistSlaBreachTests
 
 `Jube.Test.Service.Query.CaseChecklist.CaseChecklistSlaBreachTests` — 14 tests. Category: Service. Collection: Database.
 
-| Test                                                                     | Kind | Verifies                                                                                |
-|--------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------|
-| `AnOpenItemPastItsDueTimeIsRecordedOnceWithAnAuditRowAndATimelineEvent`  | Fact | An open item past its due time is recorded once with an audit row and a timeline event. |
-| `ReadingAgainAfterTheBreachWritesNothingMore`                            | Fact | Reading again after the breach writes nothing more.                                     |
-| `NothingIsRecordedBeforeTheDueTime`                                      | Fact | Nothing is recorded before the due time.                                                |
-| `AnItemWithNoSlaIsNeverRecordedHoweverLongItStaysOpen`                   | Fact | An item with no sla is never recorded however long it stays open.                       |
-| `ADoneItemIsNeverRecordedAsBreachedLater`                                | Fact | A done item is never recorded as breached later.                                        |
-| `ACaseClosedUnderneathNeverHasABreachRecorded`                           | Fact | A case closed underneath never has a breach recorded.                                   |
-| `AHiddenItemIsNeverRecordedAsBreached`                                   | Fact | A hidden item is never recorded as breached.                                            |
-| `TickingAnItemAfterItFellDueRecordsTheBreachOnceAndTheItemCompletesLate` | Fact | Ticking an item after it fell due records the breach once and the item completes late.  |
-| `ACompletedLateItemWithNoBreachYetIsRecordedOnceByTheCompletionPath`     | Fact | A completed late item with no breach yet is recorded once by the completion path.       |
-| `ACompletionBeforeTheDueTimeIsNotABreach`                                | Fact | A completion before the due time is not a breach.                                       |
-| `ConcurrentCallersRecordTheBreachExactlyOnce`                            | Fact | Concurrent callers record the breach exactly once.                                      |
-| `ASweepPassRespectsTheBatchSizeAndEveryBreachIsRecordedOnceAcrossPasses` | Fact | A sweep pass respects the batch size and every breach is recorded once across passes.   |
-| `TheSweepIsEnabledByDefaultAndSwitchedOffByItsKey`                       | Fact | The sweep is enabled by default and switched off by its key.                            |
-| `AFailingOrMissingSweepNeverThrowsIntoTheEngine`                         | Fact | A failing or missing sweep never throws into the engine.                                |
+| Test                                                                          | Kind | Verifies                                                                                |
+|-------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------|
+| `AnOpenItemPastItsDueTimeIsRecordedOnceWithAnAuditRowAndATimelineEventAsync`  | Fact | An open item past its due time is recorded once with an audit row and a timeline event. |
+| `ReadingAgainAfterTheBreachWritesNothingMoreAsync`                            | Fact | Reading again after the breach writes nothing more.                                     |
+| `NothingIsRecordedBeforeTheDueTimeAsync`                                      | Fact | Nothing is recorded before the due time.                                                |
+| `AnItemWithNoSlaIsNeverRecordedHoweverLongItStaysOpenAsync`                   | Fact | An item with no sla is never recorded however long it stays open.                       |
+| `ADoneItemIsNeverRecordedAsBreachedLaterAsync`                                | Fact | A done item is never recorded as breached later.                                        |
+| `ACaseClosedUnderneathNeverHasABreachRecordedAsync`                           | Fact | A case closed underneath never has a breach recorded.                                   |
+| `AHiddenItemIsNeverRecordedAsBreachedAsync`                                   | Fact | A hidden item is never recorded as breached.                                            |
+| `TickingAnItemAfterItFellDueRecordsTheBreachOnceAndTheItemCompletesLateAsync` | Fact | Ticking an item after it fell due records the breach once and the item completes late.  |
+| `ACompletedLateItemWithNoBreachYetIsRecordedOnceByTheCompletionPathAsync`     | Fact | A completed late item with no breach yet is recorded once by the completion path.       |
+| `ACompletionBeforeTheDueTimeIsNotABreachAsync`                                | Fact | A completion before the due time is not a breach.                                       |
+| `ConcurrentCallersRecordTheBreachExactlyOnceAsync`                            | Fact | Concurrent callers record the breach exactly once.                                      |
+| `ASweepPassRespectsTheBatchSizeAndEveryBreachIsRecordedOnceAcrossPassesAsync` | Fact | A sweep pass respects the batch size and every breach is recorded once across passes.   |
+| `TheSweepIsEnabledByDefaultAndSwitchedOffByItsKey`                            | Fact | The sweep is enabled by default and switched off by its key.                            |
+| `AFailingOrMissingSweepNeverThrowsIntoTheEngineAsync`                         | Fact | A failing or missing sweep never throws into the engine.                                |
 
 ### CaseBySessionCaseSearchCompileServiceTests
 
@@ -472,7 +472,7 @@ Category: Service. Collection: Database.
 
 ### CaseSimilarityServiceTests
 
-`Jube.Test.Service.Query.CaseSimilarity.CaseSimilarityServiceTests` — 6 tests.
+`Jube.Test.Service.Query.CaseSimilarity.CaseSimilarityServiceTests` — 7 tests.
 Category: Service. Collection: Database.
 
 | Test                                                                               | Kind | Verifies                                                                                    |
@@ -483,6 +483,7 @@ Category: Service. Collection: Database.
 | `ACaseTheSweepHasNotReachedSaysSoAndListsNothingAsync`                             | Fact | A case the sweep has not reached says so and lists nothing.                                 |
 | `SimilarCasesInAStatusOrWorkflowTheCallerCannotSeeAreNeitherListedNorCountedAsync` | Fact | Similar cases in a status or workflow the caller cannot see are neither listed nor counted. |
 | `ReadingNeedsThePermissionAndTheCaseMustBeVisibleToTheCallerAsync`                 | Fact | Reading needs the permission and the case must be visible to the caller.                    |
+| `APreCancelledTokenStopsGetWithOperationCancelledAsync` | Fact | A pre cancelled token stops the Get read with operation cancelled. |
 
 ### CaseKeyJournalPeerJobTests
 
@@ -642,7 +643,7 @@ Category: Service. Collection: Database.
 | `TheTrackUsesTheSpeedAndDistanceLimitsItIsGivenAndRefusesSillyOnesAsync`           | Fact   | The track uses the speed and distance limits it is given and refuses silly ones.                                                                                                                                                        |
 | `TheFilterIsAppliedInTheArchiveBeforeTheLimitAndTheUnfilteredTotalIsReportedAsync` | Fact   | The filter is applied in the archive before the limit and the unfiltered total is reported.                                                                                                                                             |
 | `TheJournalOffersThePayloadFieldsSetAsDrillFieldsAsKeysAsync`                      | Fact   | The journal offers the payload fields set as drill fields as keys.                                                                                                                                                                      |
-| `APinnedTransactionIsHeldToTheFilterToo`                                           | Fact   | A pinned transaction is held to the filter too.                                                                                                                                                                                         |
+| `APinnedTransactionIsHeldToTheFilterTooAsync`                                      | Fact   | A pinned transaction is held to the filter too.                                                                                                                                                                                         |
 | `TheTrackCanReturnEveryTransactionWithTheFilteredOnesPickedOutAsync`               | Fact   | The track can return every transaction with the filtered ones picked out.                                                                                                                                                               |
 | `TheTrackAppliesTheFilterAndCanReturnOnlyTheSummaryAsync`                          | Fact   | The track applies the filter and can return only the summary.                                                                                                                                                                           |
 | `EachMergedKeyIsItsOwnTrailAndMovementIsOnlyCountedWithinATrailAsync`              | Fact   | Each merged key is its own trail and movement is only counted within a trail.                                                                                                                                                           |
@@ -654,7 +655,7 @@ Category: Service. Collection: Database.
 | `AConfiguredRoleIsReturnedAsConfiguredAsync`                                       | Fact   | A configured role is returned as configured.                                                                                                                                                                                            |
 | `EachLensReturnsItsOwnColumnsAndTheBaseColumnsAsync`                               | Theory | Each lens returns its own columns and the base columns.                                                                                                                                                                                 |
 | `HiddenActivationsAreNeverNamedAndTheLensCountsSayWhatHasContentAsync`             | Fact   | Hidden activations are never named and the lens counts say what has content.                                                                                                                                                            |
-| `ANumericKeyIsFoundWhenTheValueIsAskedForAsText`                                   | Fact   | A numeric key is found when the value is asked for as text.                                                                                                                                                                             |
+| `ANumericKeyIsFoundWhenTheValueIsAskedForAsTextAsync`                              | Fact   | A numeric key is found when the value is asked for as text.                                                                                                                                                                             |
 | `TheLimitTruncatesTheNewestFirstAndSaysSoAsync`                                    | Fact   | The limit truncates the newest first and says so.                                                                                                                                                                                       |
 | `TheWindowTheElevationAndActivationsOnlyAllNarrowTheRowsAsync`                     | Fact   | The window the elevation and activations only all narrow the rows.                                                                                                                                                                      |
 | `TagsComeBackAsAPlainListAsync`                                                    | Fact   | Tags come back as a plain list.                                                                                                                                                                                                         |
@@ -938,7 +939,7 @@ Service. Collection: Database.
 
 ### CaseHoldServiceTests
 
-`Jube.Test.Service.Query.CaseHold.CaseHoldServiceTests` — 25 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Query.CaseHold.CaseHoldServiceTests` — 27 tests. Category: Service. Collection: Database.
 
 | Test                                                                                         | Kind   | Verifies                                                                                               |
 |----------------------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------|
@@ -957,6 +958,7 @@ Service. Collection: Database.
 | `AHookWhoseAddressIsNotLiteralIsRefusedAndRecordedWithoutCallingAnythingAsync`               | Fact   | A hook whose address is not literal is refused and recorded without calling anything.                  |
 | `AHookWhoseCredentialVariableIsNotSetIsNotCalledAsync`                                       | Fact   | A hook whose credential variable is not set is not called.                                             |
 | `ACredentialVariableWithoutTheHookPrefixIsNeverReadAsync`                                    | Fact   | A credential variable without the hook prefix is never read.                                           |
+| `ACredentialVariableScopedToAnotherTenantIsNeverReadAsync` | Fact | A credential variable scoped to another tenant is never read. |
 | `RefuseCallsTheRefuseUrlWhenTheHookHasOneAndRecordsRefusedAsync`                             | Fact   | Refuse calls the refuse url when the hook has one and records refused.                                 |
 | `RefuseWithoutARefuseUrlOrAnyHookIsRecordedWithoutCallingAnythingAsync`                      | Fact   | Refuse without a refuse url or any hook is recorded without calling anything.                          |
 | `ADeclinedPaymentCanNeverBeReleasedOrRefusedAsync`                                           | Fact   | A declined payment can never be released or refused.                                                   |
@@ -967,6 +969,7 @@ Service. Collection: Database.
 | `AGetHookCallsTheUrlWithoutABodyAsync`                                                       | Fact   | A get hook calls the url without a body.                                                               |
 | `TheToolCatalogueDeclaresTheThreeOperationsWithTheirPermissions`                             | Fact   | The tool catalogue declares the three operations with their permissions.                               |
 | `ACaseLockedByAUserWhoseNameDiffersOnlyInCaseIsStillLockedAgainstTheCallerAsync`             | Fact   | A case locked by a user whose name differs only in case is still locked against the caller.            |
+| `APreCancelledTokenStopsListWithOperationCancelledAsync` | Fact | A pre cancelled token stops the List read with operation cancelled. |
 
 ## Completions
 
@@ -1187,7 +1190,7 @@ Category: Service. Collection: Database.
 
 ### EntityAnalysisModelSampleServiceTests
 
-`Jube.Test.Service.Query.EntityAnalysisModelSample.EntityAnalysisModelSampleServiceTests` — 32 tests. Category: Service.
+`Jube.Test.Service.Query.EntityAnalysisModelSample.EntityAnalysisModelSampleServiceTests` — 34 tests. Category: Service.
 Collection: Database.
 
 | Test                                                                                       | Kind   | Verifies                                                                                                |
@@ -1224,6 +1227,8 @@ Collection: Database.
 | `ExactlyOneAuditLogLineOnSuccessAsync`                                                     | Fact   | Exactly one audit log line on success.                                                                  |
 | `ReadPublishesNoChangeEventOnSuccessOrFailureAsync`                                        | Fact   | Read publishes no change event on success or failure.                                                   |
 | `ExecuteIsDeclaredAsAnIdempotentReadServiceOperationNamedEntityAnalysisModelSampleExecute` | Fact   | Execute is declared as an idempotent read service operation named entity analysis model sample execute. |
+| `ASampleOfMoreThanOneHundredThousandRowsIsRefusedAndNeverCutShortAsync` | Fact | A sample of more than one hundred thousand rows is refused and never cut short. |
+| `ASampleOfExactlyOneHundredThousandRowsIsServedWholeAsync` | Fact | A sample of exactly one hundred thousand rows is served whole. |
 
 ## Entity analysis model synchronisation node status entries
 
@@ -1275,7 +1280,7 @@ Service. Collection: Database.
 
 ### EntityAnalysisPotentialMultiPartStringNamesServiceTests
 
-`Jube.Test.Service.Query.EntityAnalysisPotentialMultiPartStringNames.EntityAnalysisPotentialMultiPartStringNamesServiceTests` — 17 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Query.EntityAnalysisPotentialMultiPartStringNames.EntityAnalysisPotentialMultiPartStringNamesServiceTests` — 20 tests. Category: Service. Collection: Database.
 
 | Test                                                                                | Kind   | Verifies                                                                                  |
 |-------------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------|
@@ -1296,6 +1301,23 @@ Service. Collection: Database.
 | `EachCallEmitsOneSpanWithOutcomeTagAndExactlyOneAuditLineAsync`                     | Fact   | Each call emits one span with outcome tag and exactly one audit line.                     |
 | `ReadsAndFailuresPublishNothingAsync`                                               | Fact   | Reads and failures publish nothing.                                                       |
 | `CatalogueRegistersBothUniqueToolNames`                                             | Fact   | Catalogue registers both unique tool names.                                               |
+| `TheStringPropertiesOfAnActiveInlineScriptAreListedForBothOverloadsAsync` | Fact | The string properties of an active inline script are listed for both overloads. |
+| `ThePropertiesOfAnInactiveInlineScriptAreNotListedAsync` | Fact | The properties of an inactive inline script are not listed. |
+| `TheStringPropertiesOfAVisualBasicInlineScriptAreListedAsync` | Fact | The string properties of a visual basic inline script are listed. |
+
+### ArchiveKeyFieldInlineScriptTests
+
+`Jube.Test.Service.Query.ArchiveKeyFields.ArchiveKeyFieldInlineScriptTests` — 7 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `APropertyOfAnInlineScriptDecoratedWithReportTableIsAnArchiveKeyAsync` | Fact | A property of an inline script decorated with report table is an archive key. |
+| `EachPropertyOfAnInlineScriptIsAFieldOfItsOwnAsync` | Fact | Each property of an inline script is a field of its own. |
+| `ACaseKeyOnAReportTablePropertyOfAnInlineScriptResolvesAsync` | Fact | A case key on a report table property of an inline script resolves. |
+| `ACaseKeyOnAPropertyWithoutReportTableIsNotAnArchiveKeyAsync` | Fact | A case key on a property without report table is not an archive key. |
+| `ARequestXPathOfTheSameNameIsTheFieldAndThePropertyIsNotListedTwiceAsync` | Fact | A request x path of the same name is the field and the property is not listed twice. |
+| `ACaseKeyOnAnInlineFunctionWithReportTableResolvesAsync` | Fact | A case key on an inline function with report table resolves. |
+| `AKeyIsResolvedAcrossTheTenantForAnInlineScriptPropertyAndAnInlineFunctionAsync` | Fact | A key is resolved across the tenant for an inline script property and an inline function. |
 
 ## Entity analysis request x path inline script names by string integer float data type
 
@@ -1362,7 +1384,7 @@ Database.
 
 ### CaseWorkflowReleaseHookVersionHistoryServiceTests
 
-`Jube.Test.Service.Query.CaseWorkflowReleaseHookVersionHistory.CaseWorkflowReleaseHookVersionHistoryServiceTests` — 5
+`Jube.Test.Service.Query.CaseWorkflowReleaseHookVersionHistory.CaseWorkflowReleaseHookVersionHistoryServiceTests` — 6
 tests. Category: Service. Collection: Database.
 
 | Test                                                                              | Kind | Verifies                                                                                    |
@@ -1372,6 +1394,7 @@ tests. Category: Service. Collection: Database.
 | `WithoutPermission69TheHistoryIsRefusedAsync`                                     | Fact | Without permission69 the history is refused.                                                |
 | `AnotherTenantSeesNoVersionsAndCannotFetchOneByIdOrCompareAsync`                  | Fact | Another tenant sees no versions and cannot fetch one by id or compare.                      |
 | `ABlankUserIsNotAuthenticatedAsync`                                               | Fact | A blank user is not authenticated.                                                          |
+| `APreCancelledTokenStopsGetByIdWithOperationCancelledAsync` | Fact | A pre cancelled token stops the GetById read with operation cancelled. |
 
 ## Exhaustive search instance promoted trial instance confusion
 
@@ -1720,12 +1743,16 @@ Category: Service. Collection: Database.
 
 ### FormModelChildTests
 
-`Jube.Test.Service.Query.FormModel.FormModelChildTests` — 6 tests. Category: Unit.
+`Jube.Test.Service.Query.FormModel.FormModelChildTests` — 9 tests. Category: Unit.
 
 | Test                                                                          | Kind   | Verifies                                                                                     |
 |-------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------|
 | `TheModelOffersItsChildrenInTheGroupsTheMenuUses`                             | Fact   | The model offers its children in the groups the menu uses.                                   |
+| `TheModelDrawsItsCardsInTheOrderTheEngineRunsThem`                            | Fact   | The model draws its cards in the order the engine runs them.                                 |
+| `EveryParentNumbersItsCardsInTensWithNoDuplicateAndKeepsProcessesLast`        | Theory | Every parent numbers its cards in tens with no duplicate and keeps Processes last.           |
+| `AReprocessingRuleOffersItsInstancesToListReadCreateAndDeleteButNeverUpdate`  | Fact   | A reprocessing rule offers its instances to list, read, create and delete but never update.  |
 | `ACaseWorkflowOffersTheKindsThatSitUnderIt`                                   | Fact   | A case workflow offers the kinds that sit under it.                                          |
+| `EveryRecordThatCanHaveAProcessOffersProcessBindingsKeyedToItsGuid`           | Theory | Every record that can have a process offers process bindings keyed to its guid.              |
 | `EveryChildIsAKnownAreaKeyedToItsParentAndListedByARouteThatExists`           | Theory | Every child is a known area keyed to its parent and listed by a route that exists.           |
 | `TheHierarchyHasNoCycleAndNoAreaHasTwoParents`                                | Fact   | The hierarchy has no cycle and no area has two parents.                                      |
 | `TheModelIsTheRootOfTheDeepestChainAndNoChainIsDeeperThanFiveLevels`          | Fact   | The model is the root of the deepest chain and no chain is deeper than five levels.          |
@@ -1782,7 +1809,7 @@ Category: Service. Collection: Database.
 
 ### FormModelLocalisationTests
 
-`Jube.Test.Service.Query.FormModel.FormModelLocalisationTests` — 14 tests. Category: Unit.
+`Jube.Test.Service.Query.FormModel.FormModelLocalisationTests` — 18 tests. Category: Unit.
 
 | Test                                                                        | Kind   | Verifies                                                                                 |
 |-----------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------|
@@ -1792,6 +1819,10 @@ Category: Service. Collection: Database.
 | `LocalisingNeverChangesTheSharedEnglishModel`                               | Fact   | Localising never changes the shared English model.                                       |
 | `TheLocalisedModelIsBuiltOncePerCultureAndKeptApartFromOtherCultures`       | Fact   | The localised model is built once per culture and kept apart from other cultures.        |
 | `AnUnknownAreaHasNoLocalisedModel`                                          | Fact   | An unknown area has no localised model.                                                  |
+| `TheWholeSetHoldsEveryAreaSortedOrdinallyIgnoringCase`                      | Fact   | The whole set holds every area sorted ordinally ignoring case.                           |
+| `TheWholeSetIsBuiltOncePerCultureAndTheSameInstanceIsReturned`              | Fact   | The whole set is built once per culture and the same instance is returned.               |
+| `TheWholeSetHasADifferentEntityTagForADifferentCulture`                     | Fact   | The whole set has a different entity tag for a different culture.                        |
+| `TheWholeSetEntityTagIsAQuotedString`                                       | Fact   | The whole set entity tag is a quoted string.                                             |
 | `EveryOptionKeyIsUniqueToItsSetAndMember`                                   | Fact   | Every option key names its enum set and member.                                          |
 | `EveryTranslationKeyInTheResourcesNamesALabelTheModelsReallyHave`           | Theory | Every translation key in the resources names a label the models really have.             |
 | `TheRealTranslationsReachTheTagModelThroughTheLocalizer`                    | Theory | The real translations reach the tag model through the localizer.                         |
@@ -1801,9 +1832,17 @@ Category: Service. Collection: Database.
 | `TheUntranslatedTextsAreExactlyThoseInTheBaseline`                          | Theory | The untranslated descriptions and placeholders are exactly those in the baseline.        |
 | `ATranslatedPlaceholderReplacesTheEnglishOneAndAFieldWithNoneStaysWithNone` | Fact   | A translated placeholder replaces the English one and a field with none stays with none. |
 
+### SignInGridLocalisationTests
+
+`Jube.Test.Service.Query.FormModel.SignInGridLocalisationTests` — 1 test. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheSignInGridsShowTheirTitleHeadingsAndSearchLabelInEveryLocale` | Theory | The sign-in and sign-out grids show their title, headings and search label in each of the eight translated locales. |
+
 ### FormModelOptionTests
 
-`Jube.Test.Service.Query.FormModel.FormModelOptionTests` — 11 tests. Category: Unit.
+`Jube.Test.Service.Query.FormModel.FormModelOptionTests` — 12 tests. Category: Unit.
 
 | Test                                                                                  | Kind   | Verifies                                                                                               |
 |---------------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------|
@@ -1816,6 +1855,7 @@ Category: Service. Collection: Database.
 | `TheRealOptionsKeepTheGapsAndTheStoredLettersTheOldPagesUsed`                         | Fact   | The real options keep the gaps and the stored letters the old pages used.                              |
 | `AMemberWithNoStoredTextOnATextPropertyAndAnUnknownAllowedMemberAreRecordedNotThrown` | Fact   | A member with no stored text on a text property and an unknown allowed member are recorded not thrown. |
 | `ATextPropertyTakesItsValuesFromEnumMemberAndItsLabelsFromDescription`                | Fact   | A text property takes its values from enum member and its labels from description.                     |
+| `TheStatusOfAReprocessingInstanceIsAChoiceSoItsListShowsTheNameAndNotTheNumber` | Fact | The status of a reprocessing instance is a choice, so its list shows the name and not the number. |
 | `AnAllowedSubsetKeepsOnlyTheNamedMembers`                                             | Fact   | An allowed subset keeps only the named members.                                                        |
 | `AnEnumGivesNumericChoicesInValueOrderLabelledByDescriptionOrTheHumanisedName`        | Fact   | An enum gives numeric choices in value order labelled by description or the humanised name.            |
 
@@ -1843,11 +1883,11 @@ Category: Service. Collection: Database.
 
 `Jube.Test.Service.Query.FormModel.RequestLocalisationTests` — 3 tests. Category: Unit.
 
-| Test                                                                                      | Kind   | Verifies                                                                                                  |
-|-------------------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------|
-| `TheLanguageTheClientAsksForPicksTheResourceCultureAndAnUnsupportedOneFallsBackToEnglish` | Theory | The language the client asks for picks the resource culture and an unsupported one falls back to English. |
-| `TheFormattingCultureStaysEnglishWhateverTheClientAsksFor`                                | Theory | The formatting culture stays English whatever the client asks for.                                        |
-| `NoLanguageHeaderGivesEnglish`                                                            | Fact   | No language header gives English.                                                                         |
+| Test                                                                                           | Kind   | Verifies                                                                                                  |
+|------------------------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------|
+| `TheLanguageTheClientAsksForPicksTheResourceCultureAndAnUnsupportedOneFallsBackToEnglishAsync` | Theory | The language the client asks for picks the resource culture and an unsupported one falls back to English. |
+| `TheFormattingCultureStaysEnglishWhateverTheClientAsksForAsync`                                | Theory | The formatting culture stays English whatever the client asks for.                                        |
+| `NoLanguageHeaderGivesEnglishAsync`                                                            | Fact   | No language header gives English.                                                                         |
 
 ### FormModelRuleTests
 
@@ -1902,7 +1942,7 @@ Category: Service. Collection: Database.
 | `NoRadioSetOffersMoreThanFourChoicesAndEverySpanIsOneOrTwo`                | Theory | No radio set offers more than four choices and every span is one or two.                    |
 | `ARadioSetWithMoreThanFourChoicesIsDrawnAsASelectAndFourOrFewerStayRadios` | Fact   | A radio set with more than four choices is drawn as a select and four or fewer stay radios. |
 | `AFieldAskingForTwoColumnsKeepsThemAndTheDefaultIsOne`                     | Fact   | A field asking for two columns keeps them and the default is one.                           |
-| `AProcessHookIsATenantLevelFormAreaLockedWhenABindingManagesIt` | Fact | A process hook is a tenant level form area locked when a binding manages it. |
+| `AProcessHookIsAFormAreaKeyedToItsCaseWorkflowScopeAndLockedWhenABindingManagesIt` | Fact | A process hook is a form area keyed to its Case Workflow scope and locked when a binding manages it. |
 | `AProcessHookOffersEveryEventTheCatalogueDeclaresUnderTheCatalogueName` | Fact | A process hook offers every event the catalogue declares under the catalogue name. |
 | `AProcessHookOffersTwoModesAndOnlyTheCompletionPoliciesAUserMayChoose` | Fact | A process hook offers two modes and only the completion policies a user may choose. |
 | `AProcessHookTakesItsRangesAndRequiredRulesFromItsValidator` | Fact | A process hook takes its ranges and required rules from its validator. |
@@ -1917,7 +1957,7 @@ Category: Service. Collection: Database.
 | Test                                                                           | Kind   | Verifies                                                                                          |
 |--------------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------------------|
 | `EveryEndpointMapperRegistersWithoutNeedingAnyService`                         | Fact   | Every endpoint mapper registers without needing any service.                                      |
-| `TheCatalogueSeesTheFormModelRoutesItself`                                     | Fact   | The catalogue sees the form model routes itself.                                                  |
+| `TheCatalogueSeesTheFormModelRoutesItself`                                     | Fact   | The catalogue sees the form model list route and no longer the per-area route.                    |
 | `EveryFormAreaHasTheRoutesForTheOperationsItDeclares`                          | Theory | Every form area has the routes for the operations it declares.                                    |
 | `EveryFormAreaDeclaresAtLeastOneOperation`                                     | Theory | Every form area declares at least one operation.                                                  |
 | `EveryLookupSourceIsARouteThatExists`                                          | Theory | Every lookup source is a route that exists.                                                       |
@@ -2159,7 +2199,7 @@ Database.
 
 | Test                                                                                                  | Kind | Verifies                                                                                                    |
 |-------------------------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------|
-| `EveryDatasourceOfTheSeededLibraryRendersWithoutErrorAsync`                                           | Fact | Every datasource of the seeded library renders without error.                                               |
+| `EveryDatasourceOfTheSeededLibraryRendersWithoutErrorAsync`                                           | Fact | Every datasource of the seeded library renders without error and within ten seconds.                        |
 | `EveryRegistryDatasourceAndParameterOfTheSeededLibraryIsGrantedToTheAdministratorRoleAsync`           | Fact | Every registry datasource and parameter of the seeded library is granted to the administrator role.         |
 | `NoDatasourceOfTheSeededLibraryReadsAColumnThatCarriesFileBytesAsync`                                 | Fact | No datasource of the seeded library reads a column that carries file bytes.                                 |
 
@@ -2245,27 +2285,88 @@ Service. Collection: Database.
 
 ## Case narrative
 
+### CaseNarrativeTextTests
+
+`Jube.Test.Service.Query.CaseNarrative.CaseNarrativeTextTests` — 15 tests. Category: Unit.
+
+| Test                                                                   | Kind   | Verifies                                                                                  |
+|------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------|
+| `CleanRemovesHeadingsRulesAndBoldAndKeepsTheWords`                     | Fact   | Clean removes headings, rules and bold and keeps the words.                               |
+| `CleanOfNothingIsEmpty`                                                | Fact   | Clean of nothing is empty.                                                                |
+| `CommentaryAndGreetingsAreRefused`                                     | Theory | Commentary and greetings are refused.                                                     |
+| `FirstPersonAndTalkOfTheToolsOrTheAnalystAgentAreRefused`              | Theory | First person text and talk of the tools or the analyst agent are refused.                 |
+| `TheWordIInsideAnotherWordAndAnAnalystWhoReviewedTheCaseAreAccepted`   | Fact   | The letter I inside another word and an analyst who reviewed the case are accepted.       |
+| `LegitimateTextWithInitialsNumeralsCodesAndCommonWordsIsAccepted` | Theory | Text with an initial, a numeral, the country code ME, a specialist firm or a plain mention of a tool is accepted. |
+| `FirstPersonAndAgentTalkInOtherFormsIsStillRefused` | Theory | First person verbs and pronouns, as an AI, a specialist agent and the tool returned are still refused. |
+| `BulletPointsAreRefused`                                               | Theory | Bullet points are refused.                                                                |
+| `ACodeBlockAndALongTextAreRefused`                                     | Fact   | A code block and a long text are refused.                                                 |
+| `ANarrativeOverTheLengthAskedForIsAcceptedWithinTheSlippageAndRefusedBeyondIt` | Fact | With a slippage of 0.2 a narrative of up to 420 words is accepted, and one of 421 is refused with its word count and the 350 asked for. |
+| `ASlippageOfNothingEnforcesTheLengthAskedForAndAnUnreasonableOneIsHeldInRange` | Fact | A slippage of nothing enforces 350 words exactly, and a slippage below nothing or above one is held in that range. |
+| `ThePromptAsksForTheLengthThatTheSlippageIsMeasuredFrom` | Fact | The prompt asks for the same number of words that the slippage is measured from. |
+| `PlainProseThatMentionsAnAnalystIsAccepted`                            | Fact   | Plain prose that mentions an analyst is accepted.                                         |
+| `EmptyTextIsRefused`                                                   | Fact   | Empty text is refused.                                                                    |
+| `TheRetryPromptRepeatsTheInstructionsAndNamesWhatWentWrong`            | Fact   | The retry prompt repeats the instructions and names what went wrong.                      |
+
 ### CaseNarrativeJobTests
 
-`Jube.Test.Service.Query.CaseNarrative.CaseNarrativeJobTests` — 15 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Query.CaseNarrative.CaseNarrativeJobTests` — 28 tests. Category: Service. Collection: Database.
 
 | Test                                                                   | Kind | Verifies                                                                                                                      |
 |------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------------------------|
+| `ACommentaryReplyIsRefusedAndAskedForAgainAndTheCleanAnswerIsSavedAsync` | Fact | A reply with a greeting or commentary is refused, asked for again with the reason, and the clean answer is saved.            |
+| `AReplyThatIsRefusedTwiceWritesNothingAsync`                           | Fact | A reply that is refused twice writes nothing.                                                                                 |
+| `ANarrativeOverTheLengthAskedForButWithinTheSlippageIsSavedWithoutASecondTurnAsync` | Fact | A narrative of 400 words, over the 350 asked for and within the default slippage, is saved from the first turn. |
+| `TheSlippageInForceForTheTenantDecidesWhetherTheSameNarrativeIsSentBackAsync` | Fact | With the tenant's slippage set to nothing the same 400 word narrative is sent back with its word count, and nothing is written when the second reply is as long. |
+| `FormattingIsStrippedFromAnAcceptableAnswerBeforeItIsSavedAsync`       | Fact | Headings, rules and bold are stripped from an acceptable answer before it is saved.                                           |
+| `TheCycleIsSteppedOverWhenAskJoobyIsNotAvailableAsync`                 | Fact | The cycle is stepped over when ask jooby is not available: nothing is asked and nothing is written.                           |
 | `AnOpenCaseInAWorkflowThatOptedInGetsANarrativeWrittenByAskJoobyAsync` | Fact | An open case in a workflow that opted in gets a narrative written by ask jooby.                                               |
 | `ANarrativeIsNotRewrittenWhileTheFactsAreUnchangedAsync`               | Fact | A narrative is not rewritten while the facts are unchanged.                                                                   |
 | `ANewAnalystNoteWritesTheNextVersionAndLeavesTheNoteAloneAsync`        | Fact | A new analyst note writes the next version and leaves the note alone.                                                         |
 | `AChangeOfStatusIsAChangeOfFactsAsync`                                 | Fact | A change of status is a change of facts.                                                                                      |
 | `AWorkflowThatHasNotOptedInIsLeftAloneAsync`                           | Fact | A workflow that has not opted in is left alone.                                                                               |
 | `AClosedCaseIsLeftAloneAsync`                                          | Fact | A closed case is left alone.                                                                                                  |
+| `ACaseTheJobUserHoldsNoRoleGrantForIsLeftAloneAsync` | Fact | A case whose workflow status is not granted to the job user's role is left alone. |
 | `ACaseOfAnotherTenantIsNotNarratedAsTheUserOfThisOneAsync`             | Fact | A case of another tenant is not narrated as the user of this one.                                                             |
 | `NotesOfAnotherTenantWithTheSameKeyValueAreNotCountedInTheFactsAsync`  | Fact | A note in another tenant that shares the key value is not counted in the narrative facts, so it cannot change the facts hash. |
 | `NothingIsWrittenWhenNoUserIsConfiguredAsync`                          | Fact | Nothing is written when no user is configured.                                                                                |
-| `ASilentAgentWritesNothingAndTheCaseIsTriedAgainNextCycleAsync`        | Fact | A silent agent writes nothing and the case is tried again next cycle.                                                         |
+| `ASilentAgentWritesNothingAndTheCaseIsNotAskedAgainUntilTheBackOffPassesAsync` | Fact | A silent agent writes nothing and the case is not asked again on the same facts until the twenty four hour back-off has passed. |
 | `ABlankAnswerWritesNothingAsync`                                       | Fact | A blank answer writes nothing.                                                                                                |
 | `ACaseKeyThatIsNotPlainTextNeverReachesTheAgentAsync`                  | Fact | A case key that is not plain text never reaches the agent.                                                                    |
 | `ACaseAnotherNodeIsWorkingOnIsSkippedAsync`                            | Fact | A case another node is working on is skipped.                                                                                 |
 | `OnlyTheConfiguredNumberOfCasesIsNarratedInACycleAsync`                | Fact | Only the configured number of cases is narrated in a cycle.                                                                   |
 | `TheNarrativePromptCarriesNoPayloadTextAndAsksForBehaviourOnlyAsync`   | Fact | The narrative prompt carries no payload text and asks for behaviour only.                                                     |
+| `ATurnCancelledByTheProviderIsSteppedOverAndTheCycleGoesOnToTheNextCaseAsync` | Fact | A turn that the model provider cancels writes nothing for that case, and the cycle goes on to narrate the next case instead of ending. |
+| `AStoppingHostStillEndsTheCycleAsync` | Fact | A stopping host still ends the cycle: a cancelled stopping token is thrown out of the cycle and nothing is written. |
+| `AnAnswerFromATurnInWhichARunFailedWritesNoNarrativeAndTheCaseIsTriedAgainAfterTheBackOffAsync` | Fact | An answer from a turn in which a run failed, as when the provider limits the rate, writes no narrative, and the case is narrated again only after the back-off has passed. |
+| `EveryAttemptCountsTowardTheCycleMaximumWhetherOrNotANarrativeIsWrittenAsync` | Fact | A refused or silent attempt uses up a place in the per-cycle maximum so a case the model keeps refusing cannot hold the cycle. |
+| `AChangeOfFactsIsAskedAgainAtOnceAndASuccessLeavesNoBackOffAsync` | Fact | A change of facts is asked again at once despite an earlier refusal, and a success leaves no back-off entry. |
+| `ARequestedRefreshIgnoresTheBackOffAsync` | Fact | A refresh the analyst asked for is not held back by the back-off. |
+
+### CaseNarrativeFixTests
+
+`Jube.Test.Service.Query.CaseNarrative.CaseNarrativeFixTests` — 9 tests. Category: Service. Collection: Database.
+
+| Test                                                                                   | Kind | Verifies                                                                                                                  |
+|----------------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------------------------------------|
+| `AnAnalystCanFixANarrativeAndUnfixItAndEachIsAuditedAsync`                              | Fact | An analyst can fix a narrative version and unfix it, and each is recorded as an event on the case.                         |
+| `OnlyOneVersionOfACaseIsFixedAtATimeAsync`                                              | Fact | Fixing a second version of a case unfixes the first, so only one is fixed at a time.                                       |
+| `TheJobStepsOverAFixedNarrativeEvenWhenTheFactsChangeAndResumesOnUnfixAsync`            | Fact | The job asks nothing and writes nothing for a fixed narrative even when the facts change, and writes the next version once it is unfixed. |
+| `TheReportUsesTheFixedNarrativeWhenThereIsOneAndTheLatestOtherwiseAsync`                | Fact | The narrative given to the report is the fixed version where there is one and the latest otherwise.                        |
+| `OnlyANarrativeCanBeFixedAndOnlyByAPersonWithTheCasePermissionAsync`                    | Fact | Only a narrative can be fixed, and only by a user holding the case permission.                                             |
+| `ACaseLockedToSomeoneElseCannotHaveItsNarrativeFixedAsync`                              | Fact | A case locked to someone else cannot have its narrative fixed.                                                             |
+| `RefreshingWritesANewVersionEvenWhenTheFactsAreUnchangedAsync`                          | Fact | Refreshing one case writes the next version even when the facts are unchanged.                                             |
+| `RefreshingIsRefusedForAFixedNarrativeAndWhenAskJoobyIsNotAvailableAsync`               | Fact | A refresh is refused for a fixed narrative and when Ask Jooby is not available.                                            |
+| `ARefreshRequestIsAuditedAndRefusedWhenItCannotBeQueuedAsync`                           | Fact | A refresh request is recorded as an event when it can be queued and is refused, without an event, when it cannot.          |
+
+### AttemptBackoffTests
+
+`Jube.Test.Service.Query.CaseNarrative.AttemptBackoffTests` — 3 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|---|---|---|
+| `AFailureBacksTheCaseOffForADayOnTheSameFactsOnly` | Fact | A failure backs the case off for twenty four hours on the same facts hash only, and the entry expires. |
+| `ASuccessRemovesTheEntry` | Fact | A success removes the back-off entry. |
+| `TheDictionaryIsBoundedAndEvictsExpiredThenOldestEntries` | Fact | The back-off dictionary is bounded and evicts expired then oldest entries. |
 
 ### CaseNarrativeUnitTests
 
@@ -2281,7 +2382,7 @@ Service. Collection: Database.
 
 ### GraphBuildJobTests
 
-`Jube.Test.Service.Query.Graph.GraphBuildJobTests` — 5 tests.
+`Jube.Test.Service.Query.Graph.GraphBuildJobTests` — 10 tests.
 Category: Service. Collection: Database.
 
 | Test                                                           | Kind | Verifies                                                           |
@@ -2291,10 +2392,15 @@ Category: Service. Collection: Database.
 | `FlagsAHubAboveTheDefinitionThresholdAndReweightsEdgesAsync`   | Fact | Flags ahub above the definition threshold and reweights edges.     |
 | `AnEdgeDefinitionAddedLaterIsBuiltFromTheTransactionsAlreadyTakenUpByAnotherAsync` | Fact | An edge definition added later is built from the transactions already taken up by another. |
 | `ABuildThatFindsNothingNewStillRecordsWhenItRanAsync`          | Fact | A build that finds nothing new still records when it ran.          |
+| `ABuildStopsAtTheHorizonAndTakesTheLaterRowsOnceItAdvancesAsync` | Fact | A build stops at the horizon and takes the later rows once it advances. |
+| `ACycleReadsOnlyWhatWasVisibleAtThePreviousCycleAsync` | Fact | A cycle reads only what was visible at the previous cycle. |
+| `TwoNodesApplyingTheSameTransactionAtOnceCountItOnceAsync` | Fact | Two nodes applying the same transaction at once count it once. |
+| `ATransactionWithAnOlderKeyIdThanTheOldestByDateSampleIsStillBuiltAsync` | Fact | A transaction whose key id is older than the oldest-by-date sample is still built. |
+| `ACycleThatRanOutOfBatchesBeforeCatchingUpIsNotCompleteAsync` | Fact | A build cycle that ran out of batches before catching up is not complete. |
 
 ### GraphServiceTests
 
-`Jube.Test.Service.Query.Graph.GraphServiceTests` — 16 tests.
+`Jube.Test.Service.Query.Graph.GraphServiceTests` — 18 tests.
 Category: Service. Collection: Database.
 
 | Test                                                                          | Kind | Verifies                                                                                                              |
@@ -2305,6 +2411,7 @@ Category: Service. Collection: Database.
 | `RendersDeterministicallyWithPositionsAndCapturesAHashedPairOfFilesAsync`     | Fact | Renders deterministically with positions and captures a hashed pair of files.                                         |
 | `SavesListsOverwritesAndRemovesTheCallersOwnExplorationsAsync`                | Fact | Saves lists overwrites and removes the callers own explorations.                                                      |
 | `CollapsesBeyondTheCapAndHidesRestrictedEdgesWithoutAGrantAsync`              | Fact | Collapses beyond the cap and hides restricted edges without agrant.                                                   |
+| `ANeighbourhoodTooLargeToDrawIsRefusedAsAValidationFailureNotAServerErrorAsync` | Fact | A neighbourhood that is over the cap once collapsed groups are drawn is refused as a validation failure on Query with the RenderTooLarge code, not a server error. |
 | `RefusesBadArgumentsUnknownRegistriesAndMissingPermissionAsync`               | Fact | Refuses bad arguments unknown registries and missing permission.                                                      |
 | `TheTraversalPlanUsesTheEdgeIndexesAndNeverScansTheEdgeTableAsync`            | Fact | The traversal plan uses the edge indexes and never scans the edge table.                                              |
 | `CaseNodesAreHiddenFromAViewerWithoutTheCaseWorkflowRolesAsync`               | Fact | Case nodes, their edges and node facts are absent for a viewer without the case workflow role, and present with it.   |
@@ -2315,6 +2422,7 @@ Category: Service. Collection: Database.
 | `RefusesMoreExpandedNodesThanTheCapAndIgnoresForeignNodeIdsAsync`             | Fact | Refuses more expanded node ids than the cap and ignores unknown or foreign ids.                                       |
 | `NodeFactsAndEdgeEvidenceHideRestrictedEdgesFromAViewerWithoutAGrantAsync`    | Fact | Node facts omit restricted definitions and edge evidence is not found for a viewer without a registry grant.          |
 | `RefusesAFlowWhoseFanOutAndDepthWouldExplodeAndAnOversizedPinnedPayloadAsync` | Fact | Refuses a flow whose fan-out raised to the depth exceeds the budget and an oversized pinned payload.                  |
+| `AWindowEndingWithinTheFirstDaysOfTheCalendarIsARefusalNotAServerErrorAsync` | Fact | A window ending within the first days of the calendar is a refusal not a server error. |
 
 ### GraphAnalyticsTests
 
@@ -2343,13 +2451,33 @@ Category: Service. Collection: Database.
 
 ### GraphJobsTests
 
-`Jube.Test.Service.Query.Graph.GraphJobsTests` — 2 tests.
+`Jube.Test.Service.Query.Graph.GraphJobsTests` — 9 tests.
 Category: Service. Collection: Database.
 
 | Test                                                                           | Kind | Verifies                                                                             |
 |--------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------|
 | `TheRetentionJobCreatesTheMonthlyPartitionsAheadAndNeverDropsCurrentOnesAsync` | Fact | The retention job creates the monthly partitions ahead and never drops current ones. |
 | `TheArchiveKeyIndexJobLeavesAValidIndexAndIsIdempotentAsync`                   | Fact | The archive key index job leaves a valid index and is idempotent.                    |
+| `ATimedOutIndexBuildDropsTheInvalidIndexAndReleasesTheAdvisoryLockAsync` | Fact | A timed out index build drops the invalid index and releases the advisory lock. |
+| `AnIndexBuildWithinItsTimeoutOnAScratchTableLeavesAValidIndexAsync` | Fact | An index build within its timeout on a scratch table leaves a valid index. |
+| `TheRetentionJobDeletesEventsOlderThanTheCutoffIncludingThoseInTheDefaultPartitionAsync` | Fact | The retention job deletes events older than the cutoff, including those in the default partition. |
+| `ThePartitionBoundsAreWrittenInTheInvariantCultureWhateverTheCultureOfTheHostAsync` | Fact | The partition bounds are written in the invariant culture whatever the culture of the host. |
+| `APartitionThatCannotBeCreatedDoesNotStopTheLaterMonthsAndIsReportedAsync` | Fact | A partition that cannot be created does not stop the later months and is reported. |
+| `ATenantWhoseCycleFailsDoesNotStopTheTenantsAfterItAndIsReportedAsync` | Fact | A tenant whose cycle fails does not stop the tenants after it and is reported. |
+| `ADistanceCycleThatFailsStillAttemptsEveryTenantAndReportsTheFailureAsync` | Fact | A failing distance cycle still attempts every tenant, logs each failure and reports it. |
+| `APatternCycleThatFailsStillAttemptsEveryTenantAndReportsTheFailureAsync` | Fact | A failing pattern cycle still attempts every tenant, logs each failure and reports it. |
+| `AHubCycleThatFailsStillAttemptsEveryTenantAndReportsTheFailureAsync` | Fact | A failing hubs cycle still attempts every tenant, each with an edge of its own, and reports the failure. |
+
+### GraphCommunityDensityTests
+
+`Jube.Test.Service.Query.Graph.GraphCommunityDensityTests` — 3 tests.
+Category: Unit.
+
+| Test                                                | Kind | Verifies                                                    |
+|-----------------------------------------------------|------|-------------------------------------------------------------|
+| `ACommunityOfFiftyThousandNodesHasAPositiveDensity` | Fact | A community of fifty thousand nodes has a positive density. |
+| `ACompleteCommunityHasADensityOfOne`                | Fact | A complete community has a density of one.                  |
+| `ACommunityOfOneNodeHasADensityOfZero`              | Fact | A community of one node has a density of zero.              |
 
 ### JournalBoundedJsonPathTests
 
@@ -2405,7 +2533,7 @@ Database.
 
 ### CaseTriageAnswerTests
 
-`Jube.Test.Service.Query.CaseTriage.CaseTriageAnswerTests` — 5 tests. Category: Unit.
+`Jube.Test.Service.Query.CaseTriage.CaseTriageAnswerTests` — 6 tests. Category: Unit.
 
 | Test                                     | Kind | Verifies                                                                                                                |
 |------------------------------------------|------|-------------------------------------------------------------------------------------------------------------------------|
@@ -2413,19 +2541,26 @@ Database.
 | `JsonWrappedInProseOrFencesIsFound`      | Unit | JSON inside prose or code fences is found and empty citations dropped.                                                  |
 | `UnusableAnswersAreRefused`              | Unit | Null, empty, non-JSON, unknown outcome, missing or blank reason, non-string outcome and broken JSON all give no answer. |
 | `LongTextIsClippedAndEvidenceIsCapped`   | Unit | The rationale is clipped to 4000 characters and evidence to 10 citations of 300.                                        |
+| `ThePromptNamesTheCasePairAndForbidsCaseSearch` | Unit | The prompt carries the case key, case key value and case id and tells the agent never to search for the case. |
 | `TheDefinitionHashIsStableAndFullLength` | Unit | The prompt hash is a stable 64 character SHA-256.                                                                       |
 
 ### CaseTriageJobTests
 
-`Jube.Test.Service.Query.CaseTriage.CaseTriageJobTests` — 5 tests. Category: Service.
+`Jube.Test.Service.Query.CaseTriage.CaseTriageJobTests` — 11 tests. Category: Service.
 
 | Test                                                                               | Kind    | Verifies                                                                                                    |
 |------------------------------------------------------------------------------------|---------|-------------------------------------------------------------------------------------------------------------|
+| `TheCycleIsSteppedOverWhenAskJoobyIsNotAvailableAsync`                             | Service | The cycle is stepped over when ask jooby is not available: nothing is asked and no run is stored.            |
 | `AnOpenCaseInAListedWorkflowGetsAPendingRecommendationWithGovernanceEvidenceAsync` | Service | A pending run is stored with outcome, rationale, evidence, conversation id, facts hash and definition hash. |
 | `AWorkflowThatIsNotListedIsNeverTriagedAsync`                                      | Service | Unlisted or no workflows are never asked about.                                                             |
+| `ACaseTheJobUserHoldsNoRoleGrantForIsNeverTriagedAsync`                            | Service | A case whose workflow status is not granted to the job user's role is never asked about, so its tools cannot come back empty. |
 | `ARecommendationIsNotRemadeWhileTheFactsAreUnchangedAsync`                         | Service | Unchanged facts mean one agent call.                                                                        |
 | `ANewNoteChangesTheFactsAndSupersedesThePendingRecommendationAsync`                | Service | New facts make a new run and the old pending one becomes superseded.                                        |
 | `AnUnusableOrSilentAgentWritesNothingAsync`                                        | Service | A reply that is not the JSON shape, or no reply, stores nothing.                                            |
+| `ATurnCancelledByTheProviderIsSteppedOverAndTheCycleGoesOnToTheNextCaseAsync`     | Service | A turn that the model provider cancels stores no run for that case, and the cycle goes on to recommend for the next case instead of ending. |
+| `AStoppingHostStillEndsTheCycleAsync`                                              | Service | A stopping host still ends the cycle: a cancelled stopping token is thrown out of the cycle and no run is stored. |
+| `AnAnswerFromATurnInWhichARunFailedStoresNothingHoweverWellFormedItIsAsync`       | Service | An answer from a turn in which a run failed stores no run and no event even when it is well formed JSON, and the case is recommended for on the next cycle. |
+| `AFailedTriageIsNotAskedAgainUntilTheBackOffPassesAndEveryAttemptCountsTowardTheMaximumAsync` | Service | A failed triage attempt counts toward the per-cycle maximum and is not asked again on the same facts until the back-off has passed. |
 
 ### QaDisagreementSamplingTests
 
@@ -2444,6 +2579,39 @@ Database.
 | `EveryKindOfDisagreementIsCountedOnItsOwn` | Unit | Agreed, missed risk, over-escalation, inconclusive and unusable are counted separately. |
 | `NothingScoredHasNoRate`                   | Unit | With nothing scored the agreement rate is empty.                                        |
 
+### ReplayVerdictTests
+
+`Jube.Test.Service.Query.CaseTriage.ReplayVerdictTests` — 2 tests. Category: Unit.
+
+| Test                                          | Kind   | Verifies                                                                                                                       |
+|-----------------------------------------------|--------|--------------------------------------------------------------------------------------------------------------------------------|
+| `EachPairOfOutcomesHasOneVerdict`             | Theory | Each pair of human and recommended outcome has exactly one verdict; an inconclusive answer on a confirmed case is missed risk. |
+| `TheVerdictsOfARunAddUpToTheMetricsOfThatRun` | Unit   | The per-case verdicts of a run add up to the agreed, missed risk, over-escalation and unusable counts of its metrics.          |
+
+### ReplayRecommendationTests
+
+`Jube.Test.Service.Query.CaseTriage.ReplayRecommendationTests` — 7 tests. Category: Unit.
+
+| Test                                                                 | Kind | Verifies                                                                                                                        |
+|----------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------------------------------------------|
+| `ARunInsideEveryThresholdSaysSoAndNothingElse`                       | Unit | A run inside every threshold yields only the within-thresholds recommendation.                                                  |
+| `TooFewScoredCasesIsReportedWithTheCountAndTheMinimum`               | Unit | Fewer scored cases than the minimum is reported with the count and the minimum.                                                 |
+| `ASingleMissedRiskIsReportedBecauseTheDefaultToleratesNone`          | Unit | One missed risk is reported under the default threshold of zero, with its rate.                                                 |
+| `EachRateIsHeldAgainstItsOwnThresholdAndAFigureOnTheThresholdPasses` | Unit | Over-escalation, inconclusive, agreement and unusable are each held against their own threshold; a figure exactly on it passes. |
+| `NothingScoredReportsTooFewAndUnusableWithoutDividingByZero`         | Unit | A run with nothing scored reports too few, and unusable answers where there were any, without dividing by zero.                 |
+| `TheAuditAddsItsOwnRecommendationsBesideTheFigures`                  | Unit | Disagreements awaiting audit and cases where the audit sided with the agent each add a recommendation.                          |
+| `TheThresholdsInForceAreTheOnesGiven`                                | Unit | Lenient thresholds turn a poor run into within-thresholds, so the thresholds given are the ones applied.                        |
+
+### ReplayThresholdsTests
+
+`Jube.Test.Service.Query.CaseTriage.ReplayThresholdsTests` — 3 tests. Category: Unit.
+
+| Test                                         | Kind   | Verifies                                                                                   |
+|----------------------------------------------|--------|--------------------------------------------------------------------------------------------|
+| `WithNothingSetTheDefaultsAreInForce`        | Unit   | With no Environment Variable set the thresholds are 30, 0.1, 0, 0.2, 0.25 and 0.8.         |
+| `EachEnvironmentVariableSetsItsOwnThreshold` | Unit   | Each of the six CaseTriageReplay Environment Variables sets its own threshold.             |
+| `AValueThatIsNotARateFallsBackToTheDefault`  | Theory | A blank, non-numeric, negative, above-one or NaN value is ignored and the default is used. |
+
 ### CaseTriageReplayBundleTests
 
 `Jube.Test.Service.Query.CaseTriage.CaseTriageReplayBundleTests` — 2 tests. Category: Unit.
@@ -2455,17 +2623,18 @@ Database.
 
 ### CaseTriageReplayJobTests
 
-`Jube.Test.Service.Query.CaseTriage.CaseTriageReplayJobTests` — 3 tests. Category: Service.
+`Jube.Test.Service.Query.CaseTriage.CaseTriageReplayJobTests` — 4 tests. Category: Service.
 
 | Test                                                                    | Kind    | Verifies                                                                                                                                                    |
 |-------------------------------------------------------------------------|---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `TheModelSeesOnlyTheFactsFromBeforeTheCutOffAndNeverTheOutcomeAsync`    | Service | Archive rows, notes and earlier closed cases after the cut-off, and AI notes, never reach the model; the human outcome is stored beside the recommendation. |
-| `AnUnusableAnswerIsRecordedAsUnscoredAndAReplayRunsOnlyOnceAsync`       | Service | An unparseable answer is stored as unscored, a custom prompt is used, and a finished replay is not run again.                                               |
+| `TheModelSeesOnlyTheFactsFromBeforeTheCutOffAndNeverTheOutcomeAsync`    | Service | Archive rows, notes and earlier closed cases after the cut-off, and AI notes, never reach the model; the human outcome, the reason and the evidence are stored beside the recommendation. |
+| `AnUnusableAnswerIsRecordedAsUnscoredAndAReplayRunsOnlyOnceAsync`       | Service | An unparseable answer is stored as unscored with no reason or evidence, a custom prompt is used, and a finished replay is not run again.                    |
 | `AReplayWithNoWorkflowCoversOnlyTheWorkflowsTheRequesterCanAccessAsync` | Service | A replay with no workflow chosen replays only the closed cases of workflows the requester can access, never a workflow they cannot.                         |
+| `AReplayInterruptedByACancellationIsSettledAsFailedNotLeftRunningAsync` | Fact | A replay interrupted by a cancellation is settled as failed not left running. |
 
 ### ReportBuilderTests
 
-`Jube.Test.RegulatoryReport.ReportBuilderTests` — 14 tests. Category: Unit.
+`Jube.Test.RegulatoryReport.ReportBuilderTests` — 15 tests. Category: Unit.
 
 | Test                                                        | Kind | Verifies                                                                                                    |
 |-------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------|
@@ -2483,6 +2652,7 @@ Database.
 | `ABrokenOrDoctypeTemplateIsRefusedBeforeAnythingIsRendered` | Unit | A malformed template or one with a DOCTYPE is refused.                                                      |
 | `NoDataIsReportedNotThrown`                                 | Unit | Null data is an issue, not an exception.                                                                    |
 | `TheSameDataAlwaysGivesTheSameBytesAndHash`                 | Unit | The output is deterministic.                                                                                |
+| `ASchemaDocumentWhoseRootIsNotASchemaIsReportedAsAnIssueNotAThrownException` | Fact | A schema document whose root is not a schema is reported as an issue not a thrown exception. |
 
 ### TemplateDirectiveTests
 
@@ -2525,7 +2695,7 @@ Database.
 
 ### GraphEntityComparisonTests
 
-`Jube.Test.Service.Query.GraphEntityResolution.GraphEntityComparisonTests` — 4 tests. Category: Unit.
+`Jube.Test.Service.Query.GraphEntityResolution.GraphEntityComparisonTests` — 8 tests. Category: Unit.
 
 | Test                                                                 | Kind | Verifies                                                                              |
 |----------------------------------------------------------------------|------|---------------------------------------------------------------------------------------|
@@ -2533,6 +2703,10 @@ Database.
 | `ValuesThatFoldTheSameAreAnExactAgreementWeightedByHowCommonTheyAre` | Unit | An exact agreement weighs more for a rarer value.                                     |
 | `NearValuesAreAClosenessAgreementAndFarOnesAreNotACandidate`         | Unit | Near and reordered values are close agreements; far or empty ones are not candidates. |
 | `AShareOfEvidenceFromOneNameAloneIsNeverCertain`                     | Unit | One name alone never reaches the certainty of a hard identifier.                      |
+| `ARareValueSharedByTwoNodesOnlyIsRankedAboveACloseAgreementOfTheSameKey` | Theory | A rare value shared by two nodes only is ranked above a close agreement of the same key. |
+| `TheTwoNodesBeingComparedAreNotCountedAsEvidenceThatTheValueIsCommon` | Fact | The two nodes being compared are not counted as evidence that the value is common. |
+| `ARareExactPairClearsTheDefaultMinimumPosteriorAndIsNoLongerCappedBelowHalf` | Fact | A rare exact pair clears the default minimum posterior and is no longer capped below half. |
+| `AValueSharedByManyNodesFallsBelowTheDefaultMinimumPosterior` | Fact | A value shared by many nodes falls below the default minimum posterior. |
 
 ### GraphEntityResolutionTests
 
@@ -2561,3 +2735,27 @@ Database.
 | `TheCardIsOneEscapedHtmlDocumentWithTheStatementAndDriftHistoryAsync` | Service | The card is one HTML document with the statement and drift history, with every value escaped.          |
 | `ReviewStatusIsWorkedOutFromTheNextReviewDate`                        | Unit    | The review status follows the next review date, with a 30 day due-soon window.                         |
 | `ACardWithNoStatementOrDriftSaysSoAndStillRenders`                    | Unit    | A card with no statement or drift says so and still renders.                                           |
+
+### ExecuteSeedQueryTests
+
+`Jube.Test.Service.Query.SeedQueries.ExecuteSeedQueryTests` — 1 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ExecuteAsyncRunsTheSeedWithThePreludeAndRecordsItsUnitRowOnceAsync` | Fact | Executing a boot-time seed through the query runs the prelude first, ends with the done call and records its unit row once. |
+
+### GetSeedAnchorsQueryTests
+
+`Jube.Test.Service.Query.SeedQueries.GetSeedAnchorsQueryTests` — 1 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ExecuteAsyncResolvesTheExampleModelItsWorkflowTheTenantAndTheAdministratorRoleByIdentityAsync` | Fact | The anchors query resolves the example model, its workflow, the tenant and the Administrator role by identity, never by position. |
+
+### GraphEntityMatchReadPermissionTests
+
+`Jube.Test.Service.Query.GraphEntityResolution.GraphEntityMatchReadPermissionTests` — 1 test. Category: Service.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryPermissionThatRevealsTheEntityResolutionCardCanReadTheMatches` | Fact | Every permission that reveals the entity resolution card can read the matches. |

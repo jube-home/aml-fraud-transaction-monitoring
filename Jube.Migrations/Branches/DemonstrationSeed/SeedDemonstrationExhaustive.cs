@@ -14,6 +14,7 @@
 namespace Jube.Migrations.Branches.DemonstrationSeed
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026111630000000)]
     public class SeedDemonstrationExhaustive : Migration
@@ -6750,10 +6751,12 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
 
         private void Seed()
         {
+            Execute.Sql(SeedAnchors.Sql);
+
             Execute.Sql("""
                         DO $seed$
                         DECLARE
-                            v_model_guid constant uuid := '90c425fd-101a-420b-91d1-cb7a24a969cc';
+                            v_model_guid constant uuid := pg_temp.seed_model_guid();
                             v_guid constant uuid := 'ac6d8875-b5fe-4e6e-8576-d4257cdc993d';
                             v_name constant text := 'FraudScore';
                             v_completed constant timestamp := '2026-11-16T18:55:51.574589';
@@ -6763,12 +6766,12 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                             v_e jsonb;
                             v_new integer;
                         BEGIN
-                            SELECT m."Id", m."TenantRegistryId" INTO v_model, v_tenant FROM "EntityAnalysisModel" m
-                            WHERE m."Id" = 1 AND m."Guid" = v_model_guid AND coalesce(m."Deleted", 0) = 0;
-
-                            IF v_model IS NULL THEN
+                            IF pg_temp.seed_skip('jube-seed:Seed:SeedDemonstrationExhaustive') THEN
                                 RETURN;
                             END IF;
+
+                            v_model := pg_temp.seed_model_id();
+                            v_tenant := pg_temp.seed_tenant();
 
                             IF EXISTS (SELECT 1 FROM "ExhaustiveSearchInstance" i
                                        WHERE i."Guid" = v_guid
@@ -6957,10 +6960,8 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                             FROM jsonb_array_elements(pg_temp.seed_exhaustive_rows('ExhaustiveSearchInstanceVariableMultiCollinearity')) WITH ORDINALITY AS t(e, n)
                             ORDER BY t.n;
 
-                            INSERT INTO "EntityApproval" ("TenantRegistryId", "EntityApprovalKindId", "EntityId", "EntityVersion", "StateId", "CreatedDate",
-                                "CreatedUser", "Guid")
-                            SELECT v_tenant, (t.e->>1)::integer, pg_temp.seed_exhaustive_new('ExhaustiveSearchInstance', (t.e->>2)::integer), (t.e->>3)::integer,
-                                (t.e->>4)::integer, (t.e->>5)::timestamp + v_shift, t.e->>6, gen_random_uuid()
+                            PERFORM pg_temp.seed_approval(v_tenant, (t.e->>1)::integer,
+                                pg_temp.seed_exhaustive_new('ExhaustiveSearchInstance', (t.e->>2)::integer))
                             FROM jsonb_array_elements(pg_temp.seed_exhaustive_rows('EntityApproval')) WITH ORDINALITY AS t(e, n)
                             ORDER BY t.n;
 
@@ -6987,6 +6988,8 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         DROP TABLE IF EXISTS pg_temp.seed_exhaustive_map;
                         DROP TABLE IF EXISTS pg_temp.seed_exhaustive_stage;
                         """);
+
+            Execute.Sql(SeedAnchors.Done(nameof(SeedDemonstrationExhaustive)));
         }
     }
 }

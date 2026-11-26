@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using MessagePack;
 using MessagePack.Formatters;
 
@@ -23,20 +22,7 @@ namespace Jube.App.Wire
 
         public IMessagePackFormatter<T> GetFormatter<T>()
         {
-            return Cache<T>.Formatter;
-        }
-
-        private static class Cache<T>
-        {
-            public static readonly IMessagePackFormatter<T> Formatter = Build();
-
-            private static IMessagePackFormatter<T> Build()
-            {
-                return ColumnarRows.TryGetValueType(typeof(T), out var valueType)
-                    ? (IMessagePackFormatter<T>)Activator.CreateInstance(
-                        typeof(ColumnarRowsFormatter<>).MakeGenericType(valueType))
-                    : null;
-            }
+            return ColumnarRowsFormatterCache<T>.Formatter;
         }
     }
 }

@@ -814,4 +814,615 @@
     <data name="option.ProcessHookCompletionPolicy.NoClose" xml:space="preserve">
         <value>Le dossier ne peut pas être clôturé</value>
     </data>
+    <data name="EntityAnalysisModelActivationRule.enableProcess.description" xml:space="preserve">
+        <value>Lorsque la valeur est vraie, un processus BPMN est démarré lorsque cette règle d'activation se déclenche. Le processus s'exécute sans dossier et est identifié par l'Entity Analysis Model Instance Entry Guid de la correspondance. Une règle en mode fantôme ne démarre jamais de processus.</value>
+        <comment>dbe34b64</comment>
+    </data>
+    <data name="EntityAnalysisModelActivationRule.processDefinitionKey.description" xml:space="preserve">
+        <value>Clé de définition du processus BPMN à démarrer. Obligatoire lorsque EnableProcess est vrai, 64 caractères au maximum ; le processus doit avoir une version approuvée.</value>
+        <comment>59294d28</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.id.description" xml:space="preserve">
+        <value>Identifiant de la ligne attribué par le serveur, les plus récentes d'abord dans la liste.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>Horodatage (UTC) d'écriture de l'échantillon d'une minute de cette ligne.</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.job.description" xml:space="preserve">
+        <value>Nom stable de la tâche de fond, p. ex. CachePruneTask, GraphJobs:Build ou Purge:OpenTelemetryMetric. Une ligne est écrite chaque minute même si la tâche n'a rien fait.</value>
+        <comment>14c6b9fa</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.instance.description" xml:space="preserve">
+        <value>Nom d'hôte du nœud qui a écrit cette ligne.</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.alive.description" xml:space="preserve">
+        <value>1 tant que la boucle ou le service de la tâche s'exécute, 0 une fois terminé ou en erreur. Un 0 sur une tâche censée tourner indéfiniment signifie une tâche morte : voir LastError et LastFailedDate pour la cause.</value>
+        <comment>253b5f46</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.workers.description" xml:space="preserve">
+        <value>Nombre de boucles ou de tâches portant ce nom de tâche qui s'exécutent encore au moment de l'échantillonnage.</value>
+        <comment>ecc67976</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runs.description" xml:space="preserve">
+        <value>Cycles ou éléments terminés durant cette minute, avec succès ou non.</value>
+        <comment>232a566e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.failures.description" xml:space="preserve">
+        <value>Exécutions de cette minute qui ont échoué.</value>
+        <comment>74182185</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.skipped.description" xml:space="preserve">
+        <value>Exécutions de cette minute qui n'avaient rien à faire ou qui ont différé leur travail.</value>
+        <comment>a2345640</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.items.description" xml:space="preserve">
+        <value>Éléments traités durant cette minute, p. ex. lignes purgées, événements vidés ou messages relayés.</value>
+        <comment>fd4cbecb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>Total des millisecondes passées dans les exécutions terminées durant cette minute ; diviser par Runs pour obtenir la moyenne.</value>
+        <comment>50579029</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>L'exécution unique la plus lente terminée durant cette minute, en millisecondes.</value>
+        <comment>f19e1a91</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runningMilliseconds.description" xml:space="preserve">
+        <value>Durée depuis laquelle l'exécution en cours la plus ancienne tournait au moment de l'échantillonnage, en millisecondes ; 0 si aucune n'est en cours. Une valeur très supérieure au maximum habituel de la tâche signifie que la tâche est bloquée.</value>
+        <comment>0039e5d8</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.consecutiveFailures.description" xml:space="preserve">
+        <value>Nombre d'exécutions consécutives ayant échoué jusqu'à l'échantillonnage ; remis à zéro au prochain succès. Une tâche à 3 ou plus fait l'objet d'un avertissement dans le journal.</value>
+        <comment>b38b236a</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastStartedDate.description" xml:space="preserve">
+        <value>Heure UTC de début de l'exécution la plus récente, le cas échéant depuis le démarrage du nœud.</value>
+        <comment>e06a696e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastCompletedDate.description" xml:space="preserve">
+        <value>Heure UTC de fin de l'exécution la plus récente, le cas échéant depuis le démarrage du nœud.</value>
+        <comment>42577da3</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastFailedDate.description" xml:space="preserve">
+        <value>Heure UTC du dernier échec ou de la dernière fin inattendue, le cas échéant depuis le démarrage du nœud.</value>
+        <comment>2fa9fcbb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastError.description" xml:space="preserve">
+        <value>Catégorie du dernier échec suivie d'une référence, par exemple DatabaseTimeout (ref 1a2b3c4d) ; jamais le texte de l'exception. Recherchez la référence dans le journal de l'application pour trouver l'erreur complète.</value>
+        <comment>7d90a0d0</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.id.description" xml:space="preserve">
+        <value>Identifiant de la ligne attribué par le serveur, les plus récentes d'abord dans la liste.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>Horodatage (UTC) d'écriture de l'intervalle d'une minute de cette ligne.</value>
+        <comment>7e891410</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.consumer.description" xml:space="preserve">
+        <value>Nom stable de l'appelant qui a exécuté les instructions, p. ex. AskJooby, DashboardCard, CaseForm ou Other. Des lignes n'existent que pour les intervalles durant lesquels le consommateur a exécuté quelque chose.</value>
+        <comment>e8d17a0d</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.instance.description" xml:space="preserve">
+        <value>Nom d'hôte du nœud qui a écrit cette ligne.</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.executions.description" xml:space="preserve">
+        <value>Instructions exécutées durant cet intervalle, quel que soit le résultat.</value>
+        <comment>d037f693</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.failures.description" xml:space="preserve">
+        <value>Instructions ayant échoué pour toute raison autre qu'un délai dépassé ou une annulation.</value>
+        <comment>bfac4b67</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.timeouts.description" xml:space="preserve">
+        <value>Instructions arrêtées par le délai d'expiration des instructions (SQLSTATE 57014) ou par le délai d'expiration des commandes du client.</value>
+        <comment>2a27a7bd</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.cancellations.description" xml:space="preserve">
+        <value>Instructions annulées par l'appelant, p. ex. un onglet de navigateur fermé ou un arrêt.</value>
+        <comment>d6848c30</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rowLimitHits.description" xml:space="preserve">
+        <value>Instructions dont le résultat a été tronqué ou rejeté par une limite de lignes.</value>
+        <comment>4e6f990f</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rows.description" xml:space="preserve">
+        <value>Lignes renvoyées par les instructions durant cet intervalle.</value>
+        <comment>05327ec6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>Total des millisecondes passées à exécuter les instructions ; diviser par Executions pour obtenir la moyenne.</value>
+        <comment>f2118a86</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>L'instruction unique la plus lente durant cet intervalle, en millisecondes.</value>
+        <comment>4aea7cb3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.id.description" xml:space="preserve">
+        <value>Identifiant de la ligne attribué par le serveur, les plus récentes d'abord dans la liste.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>Horodatage (UTC) d'écriture de l'échantillon d'une minute de cette ligne.</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.queue.description" xml:space="preserve">
+        <value>Nom stable de la file, du tampon, de l'arriéré ou de la jauge, p. ex. CaseNarrativeRefreshQueue, GraphBuildQueue, WafAttackCapture, ApplicationLogCapture, ProcessOutbox:Dead, AMQP:jubeProcesses ou ConnectionPool:Busy. Une ligne est écrite chaque minute même si la file est vide.</value>
+        <comment>472c40ca</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.instance.description" xml:space="preserve">
+        <value>Nom d'hôte du nœud qui a écrit cette ligne.</value>
+        <comment>2dcd087d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.depth.description" xml:space="preserve">
+        <value>Éléments en attente au moment de l'échantillonnage : des lignes pour les files ProcessOutbox, des messages pour les files AMQP. Pour les jauges AMQP :Consumers et ConnectionPool, il s'agit de la valeur de la jauge elle-même.</value>
+        <comment>dcbcd17d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.maximumDepth.description" xml:space="preserve">
+        <value>La profondeur la plus élevée observée durant la minute lorsque la file la suit à moindre coût ; sinon égale à Depth.</value>
+        <comment>94eb75da</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.enqueued.description" xml:space="preserve">
+        <value>Éléments ajoutés durant la minute, lorsque la file les compte déjà ; sinon 0.</value>
+        <comment>0769651c</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dequeued.description" xml:space="preserve">
+        <value>Éléments retirés durant la minute, lorsque la file les compte déjà ; sinon 0.</value>
+        <comment>9e1740b3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dropped.description" xml:space="preserve">
+        <value>Éléments refusés ou écartés durant la minute parce que la file était pleine, lorsque la file les compte déjà ; sinon 0. Toute valeur supérieure à 0 signifie que du travail a été perdu.</value>
+        <comment>9b899dc9</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.oldestMilliseconds.description" xml:space="preserve">
+        <value>Âge de l'élément en attente le plus ancien au moment de l'échantillonnage, en millisecondes, lorsqu'il est connu ; vide lorsque la file ne peut pas l'indiquer.</value>
+        <comment>9396f15a</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.id.description" xml:space="preserve">
+        <value>Identifiant de la ligne attribué par le serveur, les plus récentes d'abord dans la liste.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>Horodatage (UTC) du début de la passe d'élagage et d'écriture de sa ligne.</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.modelName.description" xml:space="preserve">
+        <value>Nom du Modèle d'analyse d'entité dont le cache de charges utiles a été élagué ; vide si le modèle n'existe plus.</value>
+        <comment>658f16ac</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>La date de référence que la passe d'élagage a utilisée comme « maintenant » pour décider quelles entrées avaient expiré.</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>Nombre d'entrées expirées d'ensembles triés que cette passe a supprimées du cache de charges utiles.</value>
+        <comment>8b5e56c0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>Date de référence de l'entrée la plus ancienne supprimée par la passe.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>Date de référence de l'entrée la plus récente supprimée par la passe.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>Heure UTC de fin de la passe ; vide tant qu'elle s'exécute ou si elle s'est arrêtée sans se terminer.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>Durée du lot, en millisecondes, entre la création de la ligne et la fin du lot ; vide tant que le lot n'est pas terminé ou s'il ne s'est jamais terminé.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>Identifiant du Modèle d'analyse d'entité dont le cache de charges utiles a été élagué.</value>
+        <comment>ba8ff3b7</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.id.description" xml:space="preserve">
+        <value>Identifiant de la ligne attribué par le serveur, les plus récentes d'abord dans la liste.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>Horodatage (UTC) du début de la passe d'élagage et d'écriture de sa ligne.</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.modelName.description" xml:space="preserve">
+        <value>Nom du Modèle d'analyse d'entité dont le cache des dernières charges utiles a été élagué ; vide si le modèle n'existe plus.</value>
+        <comment>7a5b97ee</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.key.description" xml:space="preserve">
+        <value>Nom du dernier comptage que la passe a élagué. Il s'agit du nom de compteur configuré, jamais d'une valeur issue d'une transaction.</value>
+        <comment>0c64175f</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>La date de référence que la passe d'élagage a utilisée comme « maintenant » pour décider quelles entrées avaient expiré.</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>Nombre d'entrées expirées d'ensembles triés que cette passe a supprimées du cache des dernières charges utiles.</value>
+        <comment>50937478</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>Date de référence de l'entrée la plus ancienne supprimée par la passe.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>Date de référence de l'entrée la plus récente supprimée par la passe.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>Heure UTC de fin de la passe ; vide tant qu'elle s'exécute ou si elle s'est arrêtée sans se terminer.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>Durée du lot, en millisecondes, entre la création de la ligne et la fin du lot ; vide tant que le lot n'est pas terminé ou s'il ne s'est jamais terminé.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>Identifiant du Modèle d'analyse d'entité dont le cache des dernières charges utiles a été élagué.</value>
+        <comment>6070271f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.id.description" xml:space="preserve">
+        <value>Identifiant de la ligne attribué par le serveur, les plus récentes d'abord dans la liste.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>Horodatage (UTC) du début de la passe de suppression et d'écriture de sa ligne.</value>
+        <comment>5d08a28d</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.counterName.description" xml:space="preserve">
+        <value>Nom du compteur TTL dont les entrées expirées ont été supprimées ; vide si le compteur n'existe plus.</value>
+        <comment>94cf0b2a</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.modelName.description" xml:space="preserve">
+        <value>Nom du Modèle d'analyse d'entité auquel appartient le compteur TTL ; vide s'il n'existe plus.</value>
+        <comment>03908da1</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>La date de référence que la passe de suppression a utilisée comme « maintenant » pour décider quelles entrées avaient expiré.</value>
+        <comment>19949268</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.expiredHashSetCount.description" xml:space="preserve">
+        <value>Nombre d'entrées expirées d'ensembles de hachage que cette passe a supprimées du cache.</value>
+        <comment>cef8990f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.firstExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>Date de référence de l'entrée la plus ancienne supprimée par la passe.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.lastExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>Date de référence de l'entrée la plus récente supprimée par la passe.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>Heure UTC de fin de la passe ; vide tant qu'elle s'exécute ou si elle s'est arrêtée sans se terminer.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>Durée du lot, en millisecondes, entre la création de la ligne et la fin du lot ; vide tant que le lot n'est pas terminé ou s'il ne s'est jamais terminé.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.entityAnalysisModelTtlCounterGuid.description" xml:space="preserve">
+        <value>Identifiant du compteur TTL dont les entrées expirées ont été supprimées.</value>
+        <comment>031d7efb</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.id.description" xml:space="preserve">
+        <value>Identifiant de la ligne attribué par le serveur, les plus récentes d'abord dans la liste.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.createdDate.description" xml:space="preserve">
+        <value>Horodatage (UTC) du vidage des compteurs de cette clé.</value>
+        <comment>1f0dd8c3</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.instance.description" xml:space="preserve">
+        <value>Nom d'hôte du nœud dont le cache local détient ces compteurs ; vide si la ligne de l'instance de cache a disparu.</value>
+        <comment>ed65e0ed</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.key.description" xml:space="preserve">
+        <value>Clé de cache structurelle à laquelle appartiennent les compteurs, p. ex. Payload:&lt;model id&gt;:&lt;identifier&gt;. Jamais une valeur de transaction.</value>
+        <comment>55e06f51</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.requests.description" xml:space="preserve">
+        <value>Requêtes pour cette clé depuis le vidage précédent.</value>
+        <comment>7211ca6c</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.misses.description" xml:space="preserve">
+        <value>Requêtes pour cette clé qui n'ont pas trouvé de résultat dans le cache local et sont passées au cache distant depuis le vidage précédent.</value>
+        <comment>25154f8e</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.unpackResponseTime.description" xml:space="preserve">
+        <value>Temps total passé à décompresser les valeurs en cache pour cette clé depuis le vidage précédent, en microsecondes.</value>
+        <comment>3e6db1b0</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashSetSubscriptions.description" xml:space="preserve">
+        <value>Événements d'abonnement aux ensembles de hachage appliqués au cache local de cette clé depuis le vidage précédent.</value>
+        <comment>f0fd5f57</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemove.description" xml:space="preserve">
+        <value>Suppressions de hachage appliquées à cette clé depuis le vidage précédent.</value>
+        <comment>c8165cc4</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveMiss.description" xml:space="preserve">
+        <value>Suppressions de hachage qui n'ont rien trouvé dans le cache local depuis le vidage précédent.</value>
+        <comment>e43b552d</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscription.description" xml:space="preserve">
+        <value>Suppressions de hachage reçues par un abonnement depuis le vidage précédent.</value>
+        <comment>6408bfd5</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscriptionMiss.description" xml:space="preserve">
+        <value>Suppressions de hachage par abonnement qui n'ont rien trouvé dans le cache local depuis le vidage précédent.</value>
+        <comment>f01348f7</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.dualMiss.description" xml:space="preserve">
+        <value>Requêtes qui n'ont trouvé de résultat ni dans le cache local ni dans le cache distant depuis le vidage précédent.</value>
+        <comment>6b887a71</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.id.description" xml:space="preserve">
+        <value>Identifiant de la ligne attribué par le serveur, les plus récentes d'abord dans la liste.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.createdDate.description" xml:space="preserve">
+        <value>Horodatage (UTC) du vidage de ces chiffres du cache local.</value>
+        <comment>8b8052cf</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.instance.description" xml:space="preserve">
+        <value>Nom d'hôte du nœud dont le cache local correspond à ces chiffres ; vide si la ligne de l'instance de cache a disparu.</value>
+        <comment>72a31444</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.bytes.description" xml:space="preserve">
+        <value>Taille du cache local au moment du vidage, en octets.</value>
+        <comment>ebd5b97b</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.count.description" xml:space="preserve">
+        <value>Nombre d'entrées du cache local au moment du vidage.</value>
+        <comment>d11ebb07</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestBytes.description" xml:space="preserve">
+        <value>Octets lus dans le cache local depuis le vidage précédent.</value>
+        <comment>950a44ed</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestCount.description" xml:space="preserve">
+        <value>Lectures du cache local depuis le vidage précédent.</value>
+        <comment>c5a39c84</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addBytes.description" xml:space="preserve">
+        <value>Octets ajoutés au cache local depuis le vidage précédent.</value>
+        <comment>c0638ff6</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addCount.description" xml:space="preserve">
+        <value>Entrées ajoutées au cache local depuis le vidage précédent.</value>
+        <comment>9f21e293</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeBytes.description" xml:space="preserve">
+        <value>Octets supprimés du cache local depuis le vidage précédent.</value>
+        <comment>9f7c4277</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeCount.description" xml:space="preserve">
+        <value>Entrées supprimées du cache local depuis le vidage précédent.</value>
+        <comment>590aa3b3</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionBytes.description" xml:space="preserve">
+        <value>Octets évincés par la politique LRU (le moins récemment utilisé) depuis le vidage précédent parce que le cache était plein.</value>
+        <comment>85aca5d4</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionCount.description" xml:space="preserve">
+        <value>Entrées évincées par la politique LRU (le moins récemment utilisé) depuis le vidage précédent parce que le cache était plein.</value>
+        <comment>2632cade</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateBytes.description" xml:space="preserve">
+        <value>Octets remplacés par des mises à jour depuis le vidage précédent.</value>
+        <comment>70d75f02</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateCount.description" xml:space="preserve">
+        <value>Entrées remplacées par des mises à jour depuis le vidage précédent.</value>
+        <comment>fd509844</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.id.description" xml:space="preserve">
+        <value>Identifiant de la ligne attribué par le serveur, les plus récentes d'abord dans la liste.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.createdDate.description" xml:space="preserve">
+        <value>Horodatage (UTC) d'écriture de cette observation.</value>
+        <comment>13832abb</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.instance.description" xml:space="preserve">
+        <value>Nom d'hôte du nœud dont ces chiffres décrivent les assemblages de cache de hachage ; vide si la ligne de l'instance a disparu.</value>
+        <comment>ebe61850</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.count.description" xml:space="preserve">
+        <value>Nombre d'assemblages de cache de hachage compilés que le nœud détenait lors de cette observation.</value>
+        <comment>d75eadaf</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.bytes.description" xml:space="preserve">
+        <value>Taille totale de ces assemblages en octets.</value>
+        <comment>f4c13288</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.id.description" xml:space="preserve">
+        <value>Identifiant de la ligne attribué par le serveur, les plus récentes d'abord dans la liste.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdDate.description" xml:space="preserve">
+        <value>Horodatage (UTC) d'enregistrement de l'exécution.</value>
+        <comment>42eb8241</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.datasourceName.description" xml:space="preserve">
+        <value>Nom de la source de données de tableau de bord qui a été exécutée ; vide si la source de données n'existe plus.</value>
+        <comment>db02e847</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.dashboardName.description" xml:space="preserve">
+        <value>Nom du tableau de bord auquel appartient la source de données ; vide s'il n'existe plus.</value>
+        <comment>8faccbff</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdUser.description" xml:space="preserve">
+        <value>Utilisateur pour le compte duquel la source de données a été exécutée.</value>
+        <comment>a6c4d88f</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.outcome.description" xml:space="preserve">
+        <value>Succeeded lorsqu'aucune erreur n'a été enregistrée, Timed out lorsque l'erreur est un délai d'expiration d'instruction ou de commande, sinon Failed.</value>
+        <comment>4bd8fc59</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.records.description" xml:space="preserve">
+        <value>Nombre d'enregistrements renvoyés par l'exécution, 0 en cas d'échec.</value>
+        <comment>a6a3972a</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.responseTime.description" xml:space="preserve">
+        <value>Durée de l'exécution, en millisecondes, y compris celle d'une exécution en échec ou ayant expiré.</value>
+        <comment>b06b02ac</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.error.description" xml:space="preserve">
+        <value>Catégorie d'une exécution en échec : Timeout lorsque le délai d'expiration d'instruction l'a arrêtée, RowLimit lorsque le résultat ou une valeur dépassait la limite de taille, sinon Failed ; vide en cas de succès. Le texte de l'erreur n'est jamais renvoyé ici et les valeurs des paramètres ne sont jamais enregistrées.</value>
+        <comment>c12cbd2c</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.id.description" xml:space="preserve">
+        <value>Identifiant de la ligne attribué par le serveur, les plus récentes d'abord dans la liste.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdDate.description" xml:space="preserve">
+        <value>Horodatage (UTC) de la fin de l'instruction et d'écriture de sa ligne.</value>
+        <comment>217b40eb</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdUser.description" xml:space="preserve">
+        <value>Utilisateur dont la conversation Ask Jooby a exécuté l'instruction.</value>
+        <comment>68ee7b5b</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.outcome.description" xml:space="preserve">
+        <value>Succeeded lorsque l'instruction s'est exécutée, Timed out lorsque la base de données ou le client a cessé d'attendre, sinon Failed. Le texte de l'erreur lui-même n'est pas affiché.</value>
+        <comment>5a764a25</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.rowCount.description" xml:space="preserve">
+        <value>Nombre de lignes renvoyées par l'instruction, 0 en cas d'échec.</value>
+        <comment>8c9c0aaa</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.durationMs.description" xml:space="preserve">
+        <value>Durée de l'instruction, en millisecondes, y compris celle d'une instruction en échec ou ayant expiré.</value>
+        <comment>3853ff20</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.asynchronousInvoke.description" xml:space="preserve">
+        <value>Nombre d'invocations asynchrones de modèle en attente dans la file d'invocation en mémoire au moment où cette ligne a été échantillonnée.</value>
+        <comment>73d75497</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.callback.description" xml:space="preserve">
+        <value>Nombre de rappels asynchrones attendant encore leur réponse au moment où cette ligne a été échantillonnée.</value>
+        <comment>5d23e80d</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.implicitAsyncOverdue.description" xml:space="preserve">
+        <value>Nombre d'invocations asynchrones implicites dont le rappel était en retard au moment où cette ligne a été échantillonnée.</value>
+        <comment>f383732e</comment>
+    </data>
+    <data name="UserLogin.title" xml:space="preserve">
+        <value>Connexion utilisateur</value>
+    </data>
+    <data name="UserLogin.column.id" xml:space="preserve">
+        <value>Id</value>
+    </data>
+    <data name="UserLogin.column.createdDate" xml:space="preserve">
+        <value>Date de création</value>
+    </data>
+    <data name="UserLogin.column.createdUser" xml:space="preserve">
+        <value>Utilisateur</value>
+    </data>
+    <data name="UserLogin.column.failed" xml:space="preserve">
+        <value>Échec</value>
+    </data>
+    <data name="UserLogin.column.authenticationTypeId" xml:space="preserve">
+        <value>Type d'authentification</value>
+    </data>
+    <data name="UserLogin.column.authenticationScheme" xml:space="preserve">
+        <value>Schéma</value>
+    </data>
+    <data name="UserLogin.column.failureTypeId" xml:space="preserve">
+        <value>Type d'échec</value>
+    </data>
+    <data name="UserLogin.column.failureReason" xml:space="preserve">
+        <value>Motif de l'échec</value>
+    </data>
+    <data name="UserLogin.column.failureMessage" xml:space="preserve">
+        <value>Message d'échec</value>
+    </data>
+    <data name="UserLogin.column.remoteIp" xml:space="preserve">
+        <value>IP distante</value>
+    </data>
+    <data name="UserLogin.column.localIp" xml:space="preserve">
+        <value>IP locale</value>
+    </data>
+    <data name="UserLogin.column.userAgent" xml:space="preserve">
+        <value>Agent utilisateur</value>
+    </data>
+    <data name="UserLogin.filter.search" xml:space="preserve">
+        <value>Utilisateur, IP, agent utilisateur, message d'échec contient</value>
+    </data>
+    <data name="UserLogout.title" xml:space="preserve">
+        <value>Déconnexion utilisateur</value>
+    </data>
+    <data name="UserLogout.column.id" xml:space="preserve">
+        <value>Id</value>
+    </data>
+    <data name="UserLogout.column.createdDate" xml:space="preserve">
+        <value>Déconnecté le</value>
+    </data>
+    <data name="UserLogout.column.createdUser" xml:space="preserve">
+        <value>Utilisateur</value>
+    </data>
+    <data name="UserLogout.column.tenantRegistryId" xml:space="preserve">
+        <value>Locataire</value>
+    </data>
+    <data name="UserLogout.column.reasonId" xml:space="preserve">
+        <value>Motif</value>
+    </data>
+    <data name="UserLogout.column.reason" xml:space="preserve">
+        <value>Motif</value>
+    </data>
+    <data name="UserLogout.column.outcomeId" xml:space="preserve">
+        <value>Résultat</value>
+    </data>
+    <data name="UserLogout.column.outcome" xml:space="preserve">
+        <value>Résultat</value>
+    </data>
+    <data name="UserLogout.column.remoteIp" xml:space="preserve">
+        <value>IP distante</value>
+    </data>
+    <data name="UserLogout.column.localIp" xml:space="preserve">
+        <value>IP locale</value>
+    </data>
+    <data name="UserLogout.column.userAgent" xml:space="preserve">
+        <value>Agent utilisateur</value>
+    </data>
+    <data name="UserLogout.column.sessionStartDate" xml:space="preserve">
+        <value>Session démarrée</value>
+    </data>
+    <data name="UserLogout.column.sessionSeconds" xml:space="preserve">
+        <value>Session</value>
+    </data>
+    <data name="UserLogout.column.cutByUser" xml:space="preserve">
+        <value>Interrompu par</value>
+    </data>
+    <data name="UserLogout.column.message" xml:space="preserve">
+        <value>Message</value>
+    </data>
+    <data name="UserLogout.filter.search" xml:space="preserve">
+        <value>Utilisateur, interrompu par, IP, agent utilisateur, message contient</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.NotAllocated" xml:space="preserve">
+        <value>Non attribué</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Allocated" xml:space="preserve">
+        <value>Attribué</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.InitialCount" xml:space="preserve">
+        <value>Comptage initial</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Processing" xml:space="preserve">
+        <value>En cours de traitement</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Completed" xml:space="preserve">
+        <value>Terminé</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Failed" xml:space="preserve">
+        <value>Échec</value>
+    </data>
 </root>

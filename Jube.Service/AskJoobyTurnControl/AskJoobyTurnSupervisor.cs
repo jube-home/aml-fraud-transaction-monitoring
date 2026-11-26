@@ -16,12 +16,15 @@ using Jube.AskJooby.Control;
 using Jube.AskJooby.Control.Interfaces;
 using Jube.Data.Context;
 using Jube.Data.Repository;
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.Interfaces;
 using log4net;
 
 namespace Jube.Service.AskJoobyTurnControl
 {
     public sealed class AskJoobyTurnSupervisor : IAsyncDisposable
     {
+        private readonly BackgroundJob job;
         private readonly int conversationId;
         private readonly string claimToken;
         private readonly string connectionString;
@@ -37,8 +40,9 @@ namespace Jube.Service.AskJoobyTurnControl
 
         private AskJoobyTurnSupervisor(int conversationId, string claimToken, string connectionString,
             ILiveTurnRegistry registry, ILog log, int tenantRegistryId, string userName, int pollSeconds,
-            TimeProvider clock)
+            TimeProvider clock, IBackgroundJobRegistry backgroundJobs)
         {
+            job = backgroundJobs.Register("AskJoobyTurnSupervisor");
             this.conversationId = conversationId;
             this.claimToken = claimToken;
             this.connectionString = connectionString;
@@ -52,7 +56,8 @@ namespace Jube.Service.AskJoobyTurnControl
 
         public static async Task<AskJoobyTurnSupervisor?> TryBeginAsync(string connectionString,
             ILiveTurnRegistry registry, ILog log, int conversationId, int tenantRegistryId, string userName,
-            int pollSeconds, TimeProvider? clock = null, CancellationToken token = default)
+            int pollSeconds, TimeProvider? clock = null, CancellationToken token = default,
+            IBackgroundJobRegistry? backgroundJobs = null)
         {
             await using var db = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString, log);
 
@@ -68,7 +73,8 @@ namespace Jube.Service.AskJoobyTurnControl
                 .ConfigureAwait(false);
 
             var supervisor = new AskJoobyTurnSupervisor(conversationId, claim, connectionString, registry, log,
-                tenantRegistryId, userName, pollSeconds, clock ?? TimeProvider.System);
+                tenantRegistryId, userName, pollSeconds, clock ?? TimeProvider.System,
+                backgroundJobs ?? new BackgroundJobRegistry());
 
             supervisor.loop = Task.Run(() => RunAsync(supervisor, supervisor.stop.Token), CancellationToken.None);
 
@@ -94,11 +100,13 @@ namespace Jube.Service.AskJoobyTurnControl
         {
             await stop.CancelAsync().ConfigureAwait(false);
 
-            if (loop is not null)
+            var running = loop;
+
+            if (running is not null)
             {
                 try
                 {
-                    await loop.ConfigureAwait(false);
+                    await running.ConfigureAwait(false);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -133,6 +141,28 @@ namespace Jube.Service.AskJoobyTurnControl
 
         private static async Task RunAsync(AskJoobyTurnSupervisor owner, CancellationToken token)
         {
+            owner.job.Started();
+
+            Exception? ended = null;
+
+            try
+            {
+                await RunLoopAsync(owner, token).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                ended = ex;
+
+                throw;
+            }
+            finally
+            {
+                owner.job.Ended(ended, true);
+            }
+        }
+
+        private static async Task RunLoopAsync(AskJoobyTurnSupervisor owner, CancellationToken token)
+        {
             await using var db = DataConnectionDbContext.GetResilientDbContextDataConnection(owner.connectionString,
                 owner.log);
 
@@ -148,6 +178,8 @@ namespace Jube.Service.AskJoobyTurnControl
 
             while (!token.IsCancellationRequested)
             {
+                using var run = owner.job.Start();
+
                 try
                 {
                     if (owner.clock.GetElapsedTime(lastBeat) >= TimeSpan.FromSeconds(TurnLiveness.HeartbeatSeconds))
@@ -165,21 +197,28 @@ namespace Jube.Service.AskJoobyTurnControl
 
                     if (Volatile.Read(ref owner.live) is { } turn)
                     {
-                        foreach (var command in await commands.ListPendingAsync(owner.conversationId, token)
+                        foreach (var command in await commands.GetByAskJoobyConversationIdOrderByIdPendingOnlyAsync(owner.conversationId, token)
                                      .ConfigureAwait(false))
                         {
                             await applier.ApplyAsync(command, turn, token).ConfigureAwait(false);
+                            run.Items(1);
                         }
                     }
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
+                    run.Failed(ex);
+
                     if (owner.log.IsWarnEnabled)
                     {
                         owner.log.Warn($"AskJoobyTurnSupervisor: poll failed, will retry id={owner.conversationId}",
                             ex);
                     }
                 }
+
+                run.Dispose();
+
+                await db.CloseAsync().ConfigureAwait(false);
 
                 await wake.WaitAsync(owner.poll, token).ConfigureAwait(false);
             }

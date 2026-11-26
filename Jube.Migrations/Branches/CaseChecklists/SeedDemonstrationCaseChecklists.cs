@@ -14,12 +14,15 @@
 namespace Jube.Migrations.Branches.CaseChecklists
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(20263108420000)]
     public class SeedDemonstrationCaseChecklists : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
+
             Execute.Sql("""
                         CREATE OR REPLACE FUNCTION pg_temp.seed_checklist_item(
                             p_status text, p_list text, p_list_priority integer, p_item text, p_item_priority integer,
@@ -30,16 +33,10 @@ namespace Jube.Migrations.Branches.CaseChecklists
                             v_list uuid;
                             v_now timestamp := now() at time zone 'utc';
                         BEGIN
-                            SELECT s."Guid" INTO v_status
-                            FROM "CaseWorkflowStatus" s
-                            JOIN "CaseWorkflow" w ON w."Id" = s."CaseWorkflowId"
-                            WHERE w."Name" = 'Detailed Account Financial Transactions Cases'
-                              AND s."Name" = p_status
-                              AND coalesce(s."Deleted", 0) = 0
-                              AND coalesce(w."Deleted", 0) = 0
-                            ORDER BY s."Id" LIMIT 1;
+                            v_status := pg_temp.seed_status_guid(p_status);
 
                             IF v_status IS NULL THEN
+                                PERFORM pg_temp.seed_not_applied('jube-seed:Seed:SeedDemonstrationCaseChecklists', 'v_status could not be resolved for the status ' || p_status || '.');
                                 RETURN;
                             END IF;
 
@@ -48,7 +45,7 @@ namespace Jube.Migrations.Branches.CaseChecklists
                             ORDER BY "Id" LIMIT 1;
 
                             IF v_list IS NULL THEN
-                                v_list := gen_random_uuid();
+                                v_list := pg_temp.seed_model_key('CaseWorkflowChecklist', p_list);
                                 INSERT INTO "CaseWorkflowChecklist" ("Guid", "CaseWorkflowStatusGuid", "Name", "Priority",
                                     "Active", "CreatedDate", "CreatedUser", "Deleted", "Version")
                                 VALUES (v_list, v_status, p_list, p_list_priority, 1, v_now, 'Administrator', 0, 1);
@@ -60,41 +57,51 @@ namespace Jube.Migrations.Branches.CaseChecklists
                                 INSERT INTO "CaseWorkflowChecklistItem" ("Guid", "CaseWorkflowChecklistGuid", "Name",
                                     "Priority", "ShowSql", "ValidateSql", "ValidateMessage", "SlaMinutes", "Active",
                                     "CreatedDate", "CreatedUser", "Deleted", "Version")
-                                VALUES (gen_random_uuid(), v_list, p_item, p_item_priority, p_show, p_validate,
+                                VALUES (pg_temp.seed_model_key('CaseWorkflowChecklistItem', p_list || '/' || p_item), v_list, p_item, p_item_priority, p_show, p_validate,
                                     p_message, p_sla, 1, v_now, 'Administrator', 0, 1);
                             END IF;
                         END
                         $f$;
 
-                        SELECT pg_temp.seed_checklist_item('First Line Review', 'Initial Triage', 1,
-                            'Review the triggering transactions', 1, NULL, NULL, NULL, NULL);
+                        DO $seed$
+                        BEGIN
+                            IF pg_temp.seed_skip('jube-seed:Seed:SeedDemonstrationCaseChecklists') THEN
+                                RETURN;
+                            END IF;
 
-                        SELECT pg_temp.seed_checklist_item('First Line Review', 'Initial Triage', 1,
-                            'Record an investigation note', 2, NULL,
-                            $q$select exists (select 1 from "CaseNote" n where n."CaseId" = @Id)$q$,
-                            'Add at least one note to the case before ticking this item.', 60);
+                            PERFORM pg_temp.seed_checklist_item('First Line Review', 'Initial Triage', 1,
+                                'Review the triggering transactions', 1, NULL, NULL, NULL, NULL);
 
-                        SELECT pg_temp.seed_checklist_item('First Line Review', 'Initial Triage', 1,
-                            'Contact the customer', 3,
-                            $q$select coalesce((select (c."Json" -> 'payload' ->> 'CurrencyAmount')::numeric >= 1000 from "Case" c where c."Id" = @Id), false)$q$,
-                            $q$select exists (select 1 from "CaseWorkflowFormEntry" e where e."CaseId" = @Id)$q$,
-                            'Submit a case form recording the customer contact before ticking this item.', 240);
+                            PERFORM pg_temp.seed_checklist_item('First Line Review', 'Initial Triage', 1,
+                                'Record an investigation note', 2, NULL,
+                                $q$select exists (select 1 from "CaseNote" n where n."CaseId" = @Id)$q$,
+                                'Add at least one note to the case before ticking this item.', 60);
 
-                        SELECT pg_temp.seed_checklist_item('First Line Review', 'Initial Triage', 1,
-                            'Check related cases on the case key', 4,
-                            $q$select (select count(*) from "Case" c where c."CaseKeyValue" = @CaseKeyValue) > 1$q$,
-                            NULL, NULL, 120);
+                            PERFORM pg_temp.seed_checklist_item('First Line Review', 'Initial Triage', 1,
+                                'Contact the customer', 3,
+                                $q$select coalesce((select (c."Json" -> 'payload' ->> 'CurrencyAmount')::numeric >= 1000 from "Case" c where c."Id" = @Id), false)$q$,
+                                $q$select exists (select 1 from "CaseWorkflowFormEntry" e where e."CaseId" = @Id)$q$,
+                                'Submit a case form recording the customer contact before ticking this item.', 240);
 
-                        SELECT pg_temp.seed_checklist_item('Supervisor Review', 'Supervisor Sign-off', 1,
-                            'Second-person review', 1, NULL,
-                            $q$select exists (select 1 from "CaseNote" n join "Case" c on c."Id" = n."CaseId" where c."Id" = @Id and n."CreatedUser" = c."LockedUser") and exists (select 1 from "CaseNote" n join "Case" c on c."Id" = n."CaseId" where c."Id" = @Id and n."CreatedUser" <> coalesce(c."LockedUser", chr(32)))$q$,
-                            'The reviewer must add their own note, and the first-line analyst must already have noted the case.', 120);
+                            PERFORM pg_temp.seed_checklist_item('First Line Review', 'Initial Triage', 1,
+                                'Check related cases on the case key', 4,
+                                $q$select (select count(*) from "Case" c where c."CaseKeyValue" = @CaseKeyValue) > 1$q$,
+                                NULL, NULL, 120);
 
-                        SELECT pg_temp.seed_checklist_item('Fraudulent', 'Fraud Confirmation', 1,
-                            'Record the finding', 1, NULL,
-                            $q$select exists (select 1 from "CaseNote" n where n."CaseId" = @Id and n."IsFinding" = true)$q$,
-                            'Add a note marked as a finding before ticking this item.', NULL);
+                            PERFORM pg_temp.seed_checklist_item('Supervisor Review', 'Supervisor Sign-off', 1,
+                                'Second-person review', 1, NULL,
+                                $q$select exists (select 1 from "CaseNote" n join "Case" c on c."Id" = n."CaseId" where c."Id" = @Id and n."CreatedUser" = c."LockedUser") and exists (select 1 from "CaseNote" n join "Case" c on c."Id" = n."CaseId" where c."Id" = @Id and n."CreatedUser" <> coalesce(c."LockedUser", chr(32)))$q$,
+                                'The reviewer must add their own note, and the first-line analyst must already have noted the case.', 120);
+
+                            PERFORM pg_temp.seed_checklist_item('Fraudulent', 'Fraud Confirmation', 1,
+                                'Record the finding', 1, NULL,
+                                $q$select exists (select 1 from "CaseNote" n where n."CaseId" = @Id and n."IsFinding" = true)$q$,
+                                'Add a note marked as a finding before ticking this item.', NULL);
+                        END
+                        $seed$;
                         """);
+
+            Execute.Sql(SeedAnchors.Done(nameof(SeedDemonstrationCaseChecklists)));
         }
 
         public override void Down()

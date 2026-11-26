@@ -52,7 +52,7 @@ namespace Jube.Data.Query.GetCaseKeyJournalPinnedRowsQuery
             var placeholders = string.Join(", ", Enumerable.Range(3, transactions.Count).Select(i => $"(@{i})"));
             var sql = $"{Select}({placeholders}) {GetCaseKeyJournalRowsQuery.FilterPredicate(filter, tokens)}order by a.\"Id\" desc";
 
-            using var postgres = new Postgres(connectionString, log);
+            using var postgres = new Postgres(connectionString, log, consumer: "CaseKeyJournal");
 
             await postgres.PrepareAsync(sql, tokens, token).ConfigureAwait(false);
 

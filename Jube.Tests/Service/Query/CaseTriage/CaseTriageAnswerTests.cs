@@ -70,6 +70,17 @@ namespace Jube.Test.Service.Query.CaseTriage
         }
 
         [Fact]
+        public void ThePromptNamesTheCasePairAndForbidsCaseSearch()
+        {
+            var prompt = CaseTriagePrompt.ForCase("account", "ACC-1", 12);
+
+            prompt.Should().StartWith(CaseTriagePrompt.Triage).And.Contain("caseKey \"account\"")
+                .And.Contain("caseKeyValue \"ACC-1\"").And.Contain("caseId 12");
+
+            CaseTriagePrompt.Triage.Should().Contain("Never search for the case").And.NotContain("Triage this");
+        }
+
+        [Fact]
         public void TheDefinitionHashIsStableAndFullLength()
         {
             CaseTriagePrompt.DefinitionHash().Should().HaveLength(64).And.Be(CaseTriagePrompt.DefinitionHash());

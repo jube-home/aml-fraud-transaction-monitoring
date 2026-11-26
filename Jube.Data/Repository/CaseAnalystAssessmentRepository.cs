@@ -22,9 +22,9 @@ namespace Jube.Data.Repository
     using LinqToDB.Async;
     using Poco;
 
-    public class CaseAnalystAssessmentRepository(DbContext dbContext)
+    public class CaseAnalystAssessmentRepository(DbContext dbContext, int tenantRegistryId, string userName)
     {
-        public Task<List<CaseAnalystAssessment>> ListForCaseAsync(int caseId, int tenantRegistryId, int take,
+        public Task<List<CaseAnalystAssessment>> GetByCaseIdOrderByIdDescAsync(int caseId, int take,
             CancellationToken token = default)
         {
             return dbContext.CaseAnalystAssessment
@@ -32,13 +32,12 @@ namespace Jube.Data.Repository
                 .OrderByDescending(o => o.Id).Take(take).ToListAsync(token);
         }
 
-        public async Task<short?> GetStandingLikelihoodAsync(int caseId, int tenantRegistryId,
+        public Task<short?> GetStandingLikelihoodByCaseIdAsync(int caseId,
             CancellationToken token = default)
         {
-            return await dbContext.CaseAnalystAssessment
+            return dbContext.CaseAnalystAssessment
                 .Where(w => w.CaseId == caseId && w.TenantRegistryId == tenantRegistryId && w.WithdrawnDate == null)
-                .OrderByDescending(o => o.Id).Select(s => (short?)s.LikelihoodId).FirstOrDefaultAsync(token)
-                .ConfigureAwait(false);
+                .OrderByDescending(o => o.Id).Select(s => (short?)s.LikelihoodId).FirstOrDefaultAsync(token);
         }
 
         public Task InsertAsync(CaseAnalystAssessment model, CancellationToken token = default)
@@ -46,7 +45,7 @@ namespace Jube.Data.Repository
             return dbContext.InsertAsync(model, token: token);
         }
 
-        public Task<int> WithdrawAsync(Guid guid, int tenantRegistryId, string userName, DateTime when,
+        public Task<int> WithdrawAsync(Guid guid, DateTime when,
             CancellationToken token = default)
         {
             return dbContext.CaseAnalystAssessment
@@ -55,6 +54,14 @@ namespace Jube.Data.Repository
                 .Set(s => s.WithdrawnUser, userName)
                 .Set(s => s.WithdrawnDate, when)
                 .UpdateAsync(token);
+        }
+
+        public Task<CaseAnalystAssessment> GetByGuidAsync(Guid guid,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseAnalystAssessment
+                .Where(w => w.Guid == guid && w.TenantRegistryId == tenantRegistryId)
+                .FirstOrDefaultAsync(token);
         }
     }
 }

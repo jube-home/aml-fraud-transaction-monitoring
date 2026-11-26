@@ -72,4 +72,7 @@
     <data name="InstanceIdInvalid" xml:space="preserve">
     <value>A valid instance is required.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>The description must be {0} characters or fewer.</value>
+  </data>
 </root>

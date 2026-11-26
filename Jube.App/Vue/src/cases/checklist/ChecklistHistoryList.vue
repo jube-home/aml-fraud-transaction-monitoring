@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import DataGrid from '../../components/DataGrid.vue'
-import type {GridColumn} from '../../components/dataGridTypes'
-import {useFormat} from '../../composables/useFormat'
-import {usePagerLabels} from '../../composables/usePagerLabels'
-import {historyActionKey} from './historyText'
-import type {ChecklistHistoryEntry} from './types'
+import type { GridColumn } from '../../components/dataGridTypes'
+import { useFormat } from '../../composables/useFormat'
+import { usePagerLabels } from '../../composables/usePagerLabels'
+import { historyActionKey } from './historyText'
+import type { ChecklistHistoryEntry } from './types'
 
 defineProps<{ entries: ChecklistHistoryEntry[]; loading: boolean; failed: boolean }>()
 
-const {t} = useI18n()
-const {dateTime} = useFormat()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 const pagerLabels = usePagerLabels()
 
 const columns = computed<GridColumn[]>(() => [
@@ -47,7 +47,7 @@ const columns = computed<GridColumn[]>(() => [
     minWidth: 140,
     format: (v) => (v ? String(v) : t('caseDetail.checklist.history.system')),
   },
-  {field: 'detail', title: t('caseDetail.checklist.history.columns.detail'), minWidth: 240},
+  { field: 'detail', title: t('caseDetail.checklist.history.columns.detail'), minWidth: 240 },
   {
     field: 'createdDate',
     title: t('caseDetail.checklist.history.columns.when'),

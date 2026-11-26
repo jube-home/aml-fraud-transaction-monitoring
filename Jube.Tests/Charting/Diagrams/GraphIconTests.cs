@@ -22,6 +22,7 @@ using Xunit;
 
 namespace Jube.Test.Charting.Diagrams
 {
+    [Trait("Category", "Unit")]
     public class GraphIconTests
     {
         private static string Render(string? icon)

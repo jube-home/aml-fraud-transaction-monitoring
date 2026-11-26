@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {onBeforeUnmount, onMounted, useTemplateRef} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {ScrollText} from 'lucide-vue-next'
-import {journalLive, journalTagsHost, journalViewsHost} from '../journal/decideHost'
+import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ScrollText } from 'lucide-vue-next'
+import { journalLive, journalTagsHost, journalViewsHost } from '../journal/decideHost'
 import DecideCard from './DecideCard.vue'
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const tags = useTemplateRef<HTMLElement>('tags')
 const views = useTemplateRef<HTMLElement>('views')
@@ -38,7 +38,7 @@ onBeforeUnmount(() => {
   <div v-show="journalLive" class="min-w-0" data-testid="case-decide-journal-shell">
     <DecideCard :title="t('caseDetail.section.journal')" testid="case-decide-journal">
       <template #icon>
-        <ScrollText class="size-5"/>
+        <ScrollText class="size-5" />
       </template>
       <div
         ref="tags"

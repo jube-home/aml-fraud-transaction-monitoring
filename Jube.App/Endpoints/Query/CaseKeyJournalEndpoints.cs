@@ -23,6 +23,7 @@ using Jube.Dto.Options;
 using Jube.Dto.Query.CaseKeyJournal;
 using Jube.Resources;
 using Jube.Service.Charts;
+using Jube.Service.Exceptions.Query.Charts;
 using Jube.Service.Exceptions.Query.CaseKeyJournal;
 using Jube.Service.Query.CaseKeyJournal;
 using Jube.Service.Reactivity.Interfaces;
@@ -103,6 +104,7 @@ namespace Jube.App.Endpoints.Query
             group.MapPost("Transaction/Chart/{kind}", TransactionChartAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<string>(contentType: "image/svg+xml")
+                .Produces<string>(contentType: "text/plain")
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -121,13 +123,14 @@ namespace Jube.App.Endpoints.Query
             group.MapPost("Chart/{kind}", ChartAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<string>(contentType: "image/svg+xml")
+                .Produces<string>(contentType: "text/plain")
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.InternalServerError)
                 .WithName("CaseKeyJournalChart");
 
-            group.MapGet("Tags", TagOptionsAsync)
+            group.MapGet("Tags/ByCaseWorkflowGuid/{caseWorkflowGuid:guid}", TagOptionsAsync)
                 .Produces<CaseKeyJournalTagOptionsDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -143,7 +146,7 @@ namespace Jube.App.Endpoints.Query
                 .Produces((int)HttpStatusCode.InternalServerError)
                 .WithName("CaseKeyJournalTagJobPreview");
 
-            group.MapGet("TagJobs", TagJobListAsync)
+            group.MapGet("TagJobs/ByCaseWorkflowGuid/{caseWorkflowGuid:guid}", TagJobListAsync)
                 .Produces<List<CaseKeyJournalTagJobDto>>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -192,7 +195,7 @@ namespace Jube.App.Endpoints.Query
                 .Produces((int)HttpStatusCode.InternalServerError)
                 .WithName("CaseKeyJournalTrackGet");
 
-            group.MapGet("Replays", ReplayListAsync)
+            group.MapGet("Replays/ByCaseId/{caseId:int}", ReplayListAsync)
                 .Produces<CaseKeyJournalReplaysDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -225,7 +228,7 @@ namespace Jube.App.Endpoints.Query
                 .Produces((int)HttpStatusCode.InternalServerError)
                 .WithName("CaseKeyJournalReplaySummaryGet");
 
-            group.MapGet("Pins", PinListAsync)
+            group.MapGet("Pins/ByCaseId/{caseId:int}", PinListAsync)
                 .Produces<CaseKeyJournalPinsDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -292,12 +295,12 @@ namespace Jube.App.Endpoints.Query
                 async service => TypedResults.Ok(await service.PreviewAsync(request, token)));
         }
 
-        private static Task<IResult> TagJobListAsync([FromQuery] Guid caseWorkflowGuid, HttpContext httpContext,
+        private static Task<IResult> TagJobListAsync(Guid caseWorkflowGuid, HttpContext httpContext,
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
-            return ExecuteTagJobAsync("GET", $"{Base}/TagJobs", httpContext, log, dynamicEnvironment,
+            return ExecuteTagJobAsync("GET", $"{Base}/TagJobs/ByCaseWorkflowGuid/{caseWorkflowGuid}", httpContext, log, dynamicEnvironment,
                 stringLocalizerFactory, serviceChangeBus,
                 async service => TypedResults.Ok(await service.ListAsync(caseWorkflowGuid, token)));
         }
@@ -342,12 +345,12 @@ namespace Jube.App.Endpoints.Query
                 async service => TypedResults.Ok(await service.UndoAsync(guid, token)));
         }
 
-        private static Task<IResult> ReplayListAsync([FromQuery] int caseId, HttpContext httpContext, ILog log,
+        private static Task<IResult> ReplayListAsync(int caseId, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
-            return ExecuteReplayAsync("GET", $"{Base}/Replays", httpContext, log, dynamicEnvironment,
+            return ExecuteReplayAsync("GET", $"{Base}/Replays/ByCaseId/{caseId}", httpContext, log, dynamicEnvironment,
                 stringLocalizerFactory, serviceChangeBus,
                 async service => TypedResults.Ok(await service.ListAsync(caseId, token)), token);
         }
@@ -402,12 +405,12 @@ namespace Jube.App.Endpoints.Query
             });
         }
 
-        private static Task<IResult> PinListAsync([FromQuery] int caseId, HttpContext httpContext, ILog log,
+        private static Task<IResult> PinListAsync(int caseId, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
-            return ExecutePinAsync("GET", $"{Base}/Pins", httpContext, log, dynamicEnvironment,
+            return ExecutePinAsync("GET", $"{Base}/Pins/ByCaseId/{caseId}", httpContext, log, dynamicEnvironment,
                 stringLocalizerFactory, serviceChangeBus,
                 async service => TypedResults.Ok(await service.ListAsync(caseId, token)));
         }
@@ -422,12 +425,12 @@ namespace Jube.App.Endpoints.Query
                 async service => TypedResults.Ok(await service.SetAsync(request, token)));
         }
 
-        private static Task<IResult> TagOptionsAsync([FromQuery] Guid caseWorkflowGuid, HttpContext httpContext,
+        private static Task<IResult> TagOptionsAsync(Guid caseWorkflowGuid, HttpContext httpContext,
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
-            return ExecuteTagAsync("GET", $"{Base}/Tags", httpContext, log, dynamicEnvironment,
+            return ExecuteTagAsync("GET", $"{Base}/Tags/ByCaseWorkflowGuid/{caseWorkflowGuid}", httpContext, log, dynamicEnvironment,
                 stringLocalizerFactory, serviceChangeBus,
                 async service => TypedResults.Ok(await service.GetOptionsAsync(caseWorkflowGuid, token)));
         }
@@ -520,17 +523,16 @@ namespace Jube.App.Endpoints.Query
         }
 
         private static Task<IResult> TransactionChartAsync(CaseKeyJournalTransactionChart kind,
-            [FromBody] CaseKeyJournalTransactionRequestDto request, [FromQuery] string adaptation,
-            [FromQuery] string source, [FromQuery] bool? dark, HttpContext httpContext, ILog log,
+            [FromBody] CaseKeyJournalTransactionChartRequestDto request, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return ExecuteAsync("POST", $"{Base}/Transaction/Chart/{kind}", httpContext, log, dynamicEnvironment,
                 stringLocalizerFactory, serviceChangeBus, async service =>
                 {
-                    var transaction = await service.GetTransactionAsync(request, token);
+                    var transaction = await service.GetTransactionAsync(request.Request, token);
                     var match = transaction.Adaptations.FirstOrDefault(item =>
-                        item.Name == adaptation && (source is null || item.Source == source));
+                        item.Name == request.Adaptation && (request.SourceId is null || item.SourceId == request.SourceId));
 
                     if (match is null)
                     {
@@ -538,7 +540,7 @@ namespace Jube.App.Endpoints.Query
                     }
 
                     return Results.Content(
-                        CaseKeyJournalTransactionChartRenderer.Render(kind, match, dark ?? false,
+                        CaseKeyJournalTransactionChartRenderer.Render(kind, match, request.Dark,
                             stringLocalizerFactory.Create(typeof(CaseKeyJournalChartResources))),
                         "image/svg+xml");
                 }, token);
@@ -565,23 +567,27 @@ namespace Jube.App.Endpoints.Query
         }
 
         private static Task<IResult> ChartAsync(CaseKeyJournalChart kind,
-            [FromBody] CaseKeyJournalAnalyticsRequestDto request, [FromQuery] string field,
-            [FromQuery] bool? dark, HttpContext httpContext, ILog log,
+            [FromBody] CaseKeyJournalChartRequestDto request, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return ExecuteAsync("POST", $"{Base}/Chart/{kind}", httpContext, log, dynamicEnvironment,
                 stringLocalizerFactory, serviceChangeBus, async service =>
                 {
-                    request.Sections = CaseKeyJournalChartSections.For(kind);
-                    request.Fields = kind is CaseKeyJournalChart.Progression or CaseKeyJournalChart.Distribution
-                        ? field
-                        : request.Fields;
+                    if (request.Request is null)
+                    {
+                        return TypedResults.BadRequest();
+                    }
 
-                    var report = await service.GetAnalyticsAsync(request, token);
+                    request.Request.Sections = CaseKeyJournalChartSections.For(kind);
+                    request.Request.Fields = kind is CaseKeyJournalChart.Progression or CaseKeyJournalChart.Distribution
+                        ? request.Field
+                        : request.Request.Fields;
+
+                    var report = await service.GetAnalyticsAsync(request.Request, token);
 
                     return Results.Content(
-                        CaseKeyJournalChartRenderer.Render(kind, report, field, dark ?? false,
+                        CaseKeyJournalChartRenderer.Render(kind, report, request.Field, request.Dark,
                             stringLocalizerFactory.Create(typeof(CaseKeyJournalChartResources))),
                         "image/svg+xml");
                 }, token);
@@ -679,6 +685,14 @@ namespace Jube.App.Endpoints.Query
             catch (ConflictException ex)
             {
                 return TypedResults.Conflict(ex.Message);
+            }
+            catch (ArgumentNullException)
+            {
+                return TypedResults.BadRequest();
+            }
+            catch (NothingToChartException ex)
+            {
+                return Results.Text(ex.Message, "text/plain");
             }
             catch (ArgumentException ex)
             {

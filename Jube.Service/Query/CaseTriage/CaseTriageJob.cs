@@ -11,16 +11,22 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Query.GetCaseTriageCandidatesQuery;
 using System.Text.Json;
+using Jube.AskJooby.Prompts;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Query.GetCaseNarrativeCandidatesQuery;
 using Jube.Data.Query.GetCaseNarrativeFactsQuery;
 using Jube.Data.Repository;
+using Jube.Data.Repository.Models;
 using Jube.Dto.Options;
+using Jube.Service.Query.CaseTriage.Models;
+using Jube.Service.Repository.AskJoobyPromptAddition;
 using Jube.Service.Query.ArchiveKeyFields;
 using Jube.Service.Query.CaseNarrative;
 using Jube.Service.Query.CaseNarrative.Interfaces;
+using Jube.Service.Query.CaseNarrative.Models;
 using log4net;
 
 namespace Jube.Service.Query.CaseTriage
@@ -29,8 +35,11 @@ namespace Jube.Service.Query.CaseTriage
         string connectionString,
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ICaseNarrativeAgent agent,
-        ILog log)
+        ILog log,
+        AttemptBackoff? backoff = null)
     {
+        private readonly AttemptBackoff failures = backoff ?? new AttemptBackoff();
+
         private const int MaximumCandidates = 5000;
 
         public async Task<int> RunAsync(CancellationToken token = default)
@@ -41,7 +50,7 @@ namespace Jube.Service.Query.CaseTriage
                 .Select(s => Guid.TryParse(s, out var guid) ? guid : (Guid?)null)
                 .Where(w => w.HasValue).Select(s => s!.Value).ToList();
 
-            if (workflows.Count == 0)
+            if (workflows.Count == 0 || !agent.Available)
             {
                 return 0;
             }
@@ -88,16 +97,18 @@ namespace Jube.Service.Query.CaseTriage
 
             var repository = new CaseAgentRunRepository(dbContext);
 
-            var candidates = await repository.ListCandidatesAsync(tenant.Value, workflows, MaximumCandidates, token)
+            var candidates = await new GetCaseTriageCandidatesQuery(dbContext, tenant.Value, user)
+                .ExecuteAsync(workflows, MaximumCandidates, token)
                 .ConfigureAwait(false);
 
             var written = 0;
+            var attempts = 0;
 
             foreach (var candidate in candidates)
             {
                 token.ThrowIfCancellationRequested();
 
-                if (written >= maximum)
+                if (attempts >= maximum)
                 {
                     break;
                 }
@@ -118,7 +129,28 @@ namespace Jube.Service.Query.CaseTriage
                     continue;
                 }
 
-                if (await TriageAsync(dbContext, repository, user, candidate, token).ConfigureAwait(false))
+                TriageOutcome result;
+
+                try
+                {
+                    result = await TriageAsync(dbContext, repository, user, candidate, token)
+                        .ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (!token.IsCancellationRequested)
+                {
+                    log.Warn($"CaseTriageJob: the turn for case {candidate.CaseId} was cancelled before it answered; the cycle goes on to the next case.");
+
+                    attempts++;
+
+                    continue;
+                }
+
+                if (result != TriageOutcome.Skipped)
+                {
+                    attempts++;
+                }
+
+                if (result == TriageOutcome.Recommended)
                 {
                     written++;
                 }
@@ -127,7 +159,7 @@ namespace Jube.Service.Query.CaseTriage
             return written;
         }
 
-        private async Task<bool> TriageAsync(DbContext dbContext, CaseAgentRunRepository repository, string user,
+        private async Task<TriageOutcome> TriageAsync(DbContext dbContext, CaseAgentRunRepository repository, string user,
             GetCaseNarrativeCandidatesQueryDto candidate, CancellationToken token)
         {
             var caseKey = await new ArchiveKeyFieldResolver(dbContext,
@@ -141,14 +173,53 @@ namespace Jube.Service.Query.CaseTriage
 
             var hash = CaseNarrativeFacts.Hash(candidate, facts);
 
-            if (await repository.LatestFactsHashAsync(candidate.CaseId, token).ConfigureAwait(false) == hash)
+            if (await repository.GetLastFactsHashByCaseIdAsync(candidate.CaseId, token).ConfigureAwait(false) == hash)
             {
-                return false;
+                return TriageOutcome.Skipped;
             }
 
-            var answer = await agent.AskAsync(user, CaseTriagePrompt.Triage,
-                CaseNarrativePrompt.PageContext("triage", candidate.CaseKey, candidate.CaseKeyValue,
-                    candidate.CaseId), token).ConfigureAwait(false);
+            if (failures.IsBackedOff(candidate.CaseId, hash))
+            {
+                if (log.IsDebugEnabled)
+                {
+                    log.Debug($"CaseTriageJob: case {candidate.CaseId} failed recently on these facts; stepped over until the back-off passes or the facts change.");
+                }
+
+                return TriageOutcome.Skipped;
+            }
+
+            var additions = await AskJoobyPromptAdditionLoader.LoadAsync(dbContext, candidate.TenantRegistryId, token)
+                .ConfigureAwait(false);
+
+            var prompt = PromptAdditionComposer.Append(
+                CaseTriagePrompt.ForCase(candidate.CaseKey, candidate.CaseKeyValue, candidate.CaseId),
+                additions.For(PromptAdditionScopes.Triage));
+
+            await dbContext.CloseAsync().ConfigureAwait(false);
+
+            CaseNarrativeAnswer? answer;
+
+            try
+            {
+                answer = await agent.AskAsync(user, prompt,
+                    CaseNarrativePrompt.PageContext("triage", candidate.CaseKey, candidate.CaseKeyValue,
+                        candidate.CaseId), AskJoobyConversationOrigin.CaseTriage, token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!token.IsCancellationRequested)
+            {
+                failures.RecordFailure(candidate.CaseId, hash);
+
+                throw;
+            }
+
+            if (answer is { Incomplete: true })
+            {
+                log.Warn($"CaseTriageJob: a run of the turn for case {candidate.CaseId} failed, so nothing is recommended from it; the case is not tried again on these facts for a day unless they change.");
+
+                failures.RecordFailure(candidate.CaseId, hash);
+
+                return TriageOutcome.Failed;
+            }
 
             var parsed = answer is null ? null : CaseTriageAnswer.TryParse(answer.Text);
 
@@ -156,7 +227,9 @@ namespace Jube.Service.Query.CaseTriage
             {
                 log.Warn($"CaseTriageJob: no usable recommendation for case {candidate.CaseId}.");
 
-                return false;
+                failures.RecordFailure(candidate.CaseId, hash);
+
+                return TriageOutcome.Failed;
             }
 
             await repository.InsertSupersedingAsync(new CaseAgentRun
@@ -170,7 +243,7 @@ namespace Jube.Service.Query.CaseTriage
                 FactsHash = hash,
                 AskJoobyConversationId = answer.ConversationId,
                 ModelName = answer.ModelName is { Length: > 200 } name ? name[..200] : answer.ModelName,
-                AgentDefinitionHash = CaseTriagePrompt.DefinitionHash(),
+                AgentDefinitionHash = CaseTriagePrompt.DefinitionHash(prompt),
                 StateId = (short)CaseAgentRunState.Pending,
                 CreatedDate = DateTime.UtcNow
             }, token).ConfigureAwait(false);
@@ -184,7 +257,9 @@ namespace Jube.Service.Query.CaseTriage
                 After = parsed.OutcomeId.ToString(System.Globalization.CultureInfo.InvariantCulture)
             }, token).ConfigureAwait(false);
 
-            return true;
+            failures.Clear(candidate.CaseId, hash);
+
+            return TriageOutcome.Recommended;
         }
 
         private static string[] Split(string? value)

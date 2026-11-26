@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 
 const props = defineProps<{ open: boolean; count: number; busy: boolean }>()
 
 const emit = defineEmits<{ confirm: [reasonId: number, note: string | null]; cancel: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const reasonIds = [1, 2, 3, 4, 5, 6, 7, 8]
 const reasonId = ref(0)

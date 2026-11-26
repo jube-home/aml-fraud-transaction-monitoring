@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {modelOf, stubFormModels} from './formModels'
-import {settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { identityModelOf, stubFormModels } from './formModels'
+import { settleAnimations } from './support'
 
 const me = {
   userName: 'alex',
@@ -27,10 +27,10 @@ const me = {
 }
 
 const listValues = [
-  {id: 1, listValue: 'alpha', deleteExpiryDate: null, deletedUser: null},
-  {id: 2, listValue: 'bravo', deleteExpiryDate: '2026-10-20T10:30:00+00:00', deletedUser: null},
-  {id: 3, listValue: 'gone', deleteExpiryDate: null, deletedUser: 'maker'},
-  {id: 4, listValue: 'leaving', deleteExpiryDate: null, deletedUser: 'maker'},
+  { id: 1, listValue: 'alpha', deleteExpiryDate: null, deletedUser: null },
+  { id: 2, listValue: 'bravo', deleteExpiryDate: '2026-10-20T10:30:00+00:00', deletedUser: null },
+  { id: 3, listValue: 'gone', deleteExpiryDate: null, deletedUser: 'maker' },
+  { id: 4, listValue: 'leaving', deleteExpiryDate: null, deletedUser: 'maker' },
 ]
 
 const status = (id: number, overrides: Record<string, unknown> = {}) => ({
@@ -51,9 +51,9 @@ const status = (id: number, overrides: Record<string, unknown> = {}) => ({
 
 const statuses = [
   status(1),
-  status(2, {pending: true, canApprove: true}),
+  status(2, { pending: true, canApprove: true }),
   status(3),
-  status(4, {pending: true}),
+  status(4, { pending: true }),
 ]
 
 interface Options {
@@ -64,76 +64,61 @@ interface Options {
   mutationBody?: unknown
 }
 
-function withIdentity(model: ReturnType<typeof modelOf>): ReturnType<typeof modelOf> {
-  return {
-    ...model,
-    groups: [
-      {path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: 'default'},
-    ],
-    fields: model.fields.map((field) => ({...field, group: 'Identity'})),
-    listColumns: [
-      {field: 'name', title: 'Name', order: 10, sortable: true, filterable: true, hidden: false},
-    ],
-  } as unknown as ReturnType<typeof modelOf>
-}
-
 async function stub(page: Page, calls: string[] = [], options: Options = {}) {
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
-    (route) => route.fulfill({status: 404, json: {}}),
+    (route) => route.fulfill({ status: 404, json: {} }),
   )
   await stubFormModels(page, [
-    withIdentity(
-      modelOf({
-        area: 'OpenTelemetryLogCounter',
-        fields: [{name: 'name', type: 'string'}],
-        values: {
-          area: 'EntityAnalysisModelListValue',
-          endpoint: '/api/EntityAnalysisModelListValue',
-          parentField: 'entityAnalysisModelListId',
-          parentKind: 2,
-          fields: [{field: 'listValue', title: 'Value', type: 'string'}],
-        },
-      }),
-    ),
+    identityModelOf({
+      area: 'OpenTelemetryLogCounter',
+      fields: [{ name: 'name', type: 'string' }],
+      values: {
+        area: 'EntityAnalysisModelListValue',
+        endpoint: '/api/EntityAnalysisModelListValue',
+        parentField: 'entityAnalysisModelListId',
+        parentKind: 2,
+        fields: [{ field: 'listValue', title: 'Value', type: 'string' }],
+      },
+    }),
   ])
   await page.route('**/api/TenantRegistry/ByFilter*', (route) =>
-    route.fulfill({json: [{id: 1, name: 'Tenant one'}]}),
+    route.fulfill({ json: [{ id: 1, name: 'Tenant one' }] }),
   )
   await page.route('**/api/TenantRegistry/1', (route) =>
-    route.fulfill({json: {id: 1, name: 'Tenant one'}}),
+    route.fulfill({ json: { id: 1, name: 'Tenant one' } }),
   )
   await page.route('**/api/OpenTelemetryLogCounter', (route) =>
-    route.fulfill({json: [{id: 9, name: 'counter'}]}),
+    route.fulfill({ json: [{ id: 9, name: 'counter' }] }),
   )
   await page.route('**/api/OpenTelemetryLogCounter/9', (route) =>
-    route.fulfill({json: {id: 9, name: 'counter'}}),
+    route.fulfill({ json: { id: 9, name: 'counter' } }),
   )
-  await page.route('**/api/Me', (route) => route.fulfill({json: me}))
+  await page.route('**/api/Me', (route) => route.fulfill({ json: me }))
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/EntityApproval/ValueStatus', (route) =>
     options.statusFails
-      ? route.fulfill({status: 500, body: ''})
-      : route.fulfill({json: options.statuses ?? statuses}),
+      ? route.fulfill({ status: 500, body: '' })
+      : route.fulfill({ json: options.statuses ?? statuses }),
   )
   await page.route('**/api/EntityApproval/Approve', (route) => {
     calls.push(`Approve ${route.request().postData() ?? ''}`)
 
-    return route.fulfill({json: {}})
+    return route.fulfill({ json: {} })
   })
   await page.route('**/api/EntityApproval/ApproveValues', (route) => {
     calls.push('ApproveValues')
 
-    return route.fulfill({json: {approved: 1, refusals: []}})
+    return route.fulfill({ json: { approved: 1, refusals: [] } })
   })
   await page.route('**/api/EntityAnalysisModelListValue**', (route) => {
     const request = route.request()
     const url = new URL(request.url())
 
-    if (request.method() === 'GET') return route.fulfill({json: options.values ?? listValues})
+    if (request.method() === 'GET') return route.fulfill({ json: options.values ?? listValues })
 
     calls.push(`${request.method()} ${url.pathname}${url.search} ${request.postData() ?? ''}`)
 
@@ -155,11 +140,11 @@ async function open(page: Page) {
 }
 
 test.describe('ValueGrid', () => {
-  test.use({viewport: {width: 2200, height: 1100}, timezoneId: 'UTC'})
+  test.use({ viewport: { width: 2200, height: 1100 }, timezoneId: 'UTC' })
 
   test('lists live values and pending deletions, and hides resolved deletions', async ({
-                                                                                         page,
-                                                                                       }) => {
+    page,
+  }) => {
     await stub(page)
     await open(page)
 
@@ -167,11 +152,41 @@ test.describe('ValueGrid', () => {
     await expect(grid(page).getByText('gone')).toHaveCount(0)
     await expect(grid(page).getByText('leaving')).toBeVisible()
     await expect(grid(page).getByText('Deletion awaiting approval')).toBeVisible()
-    await expect(grid(page).getByText('Awaiting approval', {exact: true})).toBeVisible()
+    await expect(grid(page).getByText('Awaiting approval', { exact: true })).toBeVisible()
     await expect(grid(page).getByText('20 Oct 2026, 10:30')).toBeVisible()
   })
 
-  test('adds a value', async ({page}) => {
+  test('uploads a CSV file of values to the list and offers the template', async ({ page }) => {
+    const uploads: string[] = []
+
+    await stub(page)
+    await page.route('**/api/EntityAnalysisModelListCsvFileUpload/9', (route) => {
+      uploads.push(route.request().postData() ?? '')
+
+      return route.fulfill({ status: 200, body: '' })
+    })
+    await open(page)
+
+    await expect(grid(page).getByTestId('value-csv-template')).toHaveAttribute(
+      'href',
+      '/templates/EntityAnalysisModelListValueTemplate.csv',
+    )
+
+    await grid(page)
+      .getByTestId('file-upload-input')
+      .setInputFiles({
+        name: 'values.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from('one\ntwo\n'),
+      })
+    await grid(page).getByTestId('file-upload-send').click()
+
+    await expect.poll(() => uploads.length).toBe(1)
+    expect(uploads[0]).toContain('filename="values.csv"')
+    expect(uploads[0]).toContain('one')
+  })
+
+  test('adds a value', async ({ page }) => {
     const calls: string[] = []
 
     await stub(page, calls)
@@ -187,7 +202,7 @@ test.describe('ValueGrid', () => {
     expect(calls[0]).toContain('"listValue":"charlie"')
   })
 
-  test('edits a value in place and can cancel', async ({page}) => {
+  test('edits a value in place and can cancel', async ({ page }) => {
     const calls: string[] = []
 
     await stub(page, calls)
@@ -211,7 +226,7 @@ test.describe('ValueGrid', () => {
     expect(calls[0]).toContain('"listValue":"alpha2"')
   })
 
-  test('asks before deleting', async ({page}) => {
+  test('asks before deleting', async ({ page }) => {
     const calls: string[] = []
 
     await stub(page, calls)
@@ -231,7 +246,7 @@ test.describe('ValueGrid', () => {
     expect(calls[0]).toMatch(/^DELETE \/api\/EntityAnalysisModelListValue\?id=1 /)
   })
 
-  test('approves a pending value with the typed note', async ({page}) => {
+  test('approves a pending value with the typed note', async ({ page }) => {
     const calls: string[] = []
 
     await stub(page, calls)
@@ -246,7 +261,7 @@ test.describe('ValueGrid', () => {
     expect(calls[0]).toContain('"note":"ok"')
   })
 
-  test('approves everything pending in one go', async ({page}) => {
+  test('approves everything pending in one go', async ({ page }) => {
     const calls: string[] = []
 
     await stub(page, calls)
@@ -257,10 +272,10 @@ test.describe('ValueGrid', () => {
     await expect.poll(() => calls).toContain('ApproveValues')
   })
 
-  test('offers resubmit and retract on a rejected value', async ({page}) => {
+  test('offers resubmit and retract on a rejected value', async ({ page }) => {
     await stub(page, [], {
       statuses: [
-        status(1, {rejected: true, returnedNote: 'Fix it'}),
+        status(1, { rejected: true, returnedNote: 'Fix it' }),
         status(2),
         status(3),
         status(4),
@@ -273,7 +288,7 @@ test.describe('ValueGrid', () => {
     await expect(grid(page).getByText('Fix it')).toBeVisible()
   })
 
-  test('finds values by text', async ({page}) => {
+  test('finds values by text', async ({ page }) => {
     await stub(page)
     await open(page)
 
@@ -282,16 +297,16 @@ test.describe('ValueGrid', () => {
     await expect(grid(page).locator('.tabulator-row')).toHaveCount(1)
   })
 
-  test('says so when the approval status is unavailable and keeps every row', async ({page}) => {
-    await stub(page, [], {statusFails: true})
+  test('says so when the approval status is unavailable and keeps every row', async ({ page }) => {
+    await stub(page, [], { statusFails: true })
     await open(page)
 
     await expect(grid(page).getByTestId('value-status-unavailable')).toBeVisible()
     await expect(grid(page).locator('.tabulator-row')).toHaveCount(4)
   })
 
-  test('lists the server reasons when a save is refused', async ({page}) => {
-    await stub(page, [], {mutationStatus: 400, mutationBody: {reasons: ['That value exists.']}})
+  test('lists the server reasons when a save is refused', async ({ page }) => {
+    await stub(page, [], { mutationStatus: 400, mutationBody: { reasons: ['That value exists.'] } })
     await open(page)
 
     await grid(page).getByTestId('value-add').click()
@@ -301,15 +316,15 @@ test.describe('ValueGrid', () => {
     await expect(grid(page).getByTestId('value-reasons')).toContainText('That value exists.')
   })
 
-  test('pages through many values with the pager', async ({page}) => {
-    const many = Array.from({length: 60}, (_, index) => ({
+  test('pages through many values with the pager', async ({ page }) => {
+    const many = Array.from({ length: 60 }, (_, index) => ({
       id: index + 1,
       listValue: `value-${String(index + 1).padStart(2, '0')}`,
       deleteExpiryDate: null,
       deletedUser: null,
     }))
 
-    await stub(page, [], {values: many, statuses: []})
+    await stub(page, [], { values: many, statuses: [] })
     await open(page)
 
     const summary = grid(page).getByTestId('grid-pager-summary')
@@ -335,7 +350,7 @@ test.describe('ValueGrid', () => {
     await expect(grid(page).getByTestId('grid-pager-page')).toHaveText('Page 1 of 2')
   })
 
-  test('the pager follows the search', async ({page}) => {
+  test('the pager follows the search', async ({ page }) => {
     await stub(page)
     await open(page)
 
@@ -344,12 +359,12 @@ test.describe('ValueGrid', () => {
     await expect(grid(page).getByTestId('grid-pager-summary')).toHaveText('1–1 of 1')
   })
 
-  test('has no accessibility violations', async ({page}) => {
+  test('has no accessibility violations', async ({ page }) => {
     await stub(page)
     await open(page)
     await settleAnimations(page)
 
-    const results = await new AxeBuilder({page}).analyze()
+    const results = await new AxeBuilder({ page }).analyze()
 
     expect(results.violations).toEqual([])
   })

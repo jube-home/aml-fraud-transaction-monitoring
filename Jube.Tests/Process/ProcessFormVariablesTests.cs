@@ -16,6 +16,7 @@ using System.Linq;
 using FluentAssertions;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Process;
+using Jube.Service.Process.Models;
 using Newtonsoft.Json.Linq;
 using Xunit;
 

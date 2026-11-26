@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.DynamicSql.Models;
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
@@ -22,13 +23,13 @@ namespace Jube.Service.DynamicSql
     {
         private static readonly TimeSpan lifetime = TimeSpan.FromHours(6);
         private static readonly Regex whitespace = new(@"\s+", RegexOptions.Compiled);
-        private static readonly ConcurrentDictionary<string, Entry> scopes = new(StringComparer.Ordinal);
+        private static readonly ConcurrentDictionary<string, SqlValidationLedgerEntry> scopes = new(StringComparer.Ordinal);
 
         public static void Record(string scope, string sql)
         {
             Prune();
 
-            var entry = scopes.GetOrAdd(scope, _ => new Entry());
+            var entry = scopes.GetOrAdd(scope, _ => new SqlValidationLedgerEntry());
 
             lock (entry.Fingerprints)
             {
@@ -67,12 +68,6 @@ namespace Jube.Service.DynamicSql
             {
                 scopes.TryRemove(stale, out _);
             }
-        }
-
-        private sealed class Entry
-        {
-            public HashSet<string> Fingerprints { get; } = [];
-            public DateTime Touched { get; set; } = DateTime.UtcNow;
         }
     }
 }

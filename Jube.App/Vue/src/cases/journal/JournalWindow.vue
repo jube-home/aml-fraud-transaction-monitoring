@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
+import { useI18n } from 'vue-i18n'
 import FieldHelp from '../../components/FieldHelp.vue'
-import {windowDays, type JournalState} from './state'
+import { windowDays, type JournalState } from './state'
 
 const props = defineProps<{ state: JournalState }>()
 
 const emit = defineEmits<{ change: [state: JournalState] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 function update(patch: Partial<JournalState>): void {
-  emit('change', {...props.state, transaction: null, ...patch})
+  emit('change', { ...props.state, transaction: null, ...patch })
 }
 </script>
 
@@ -39,11 +39,11 @@ function update(patch: Partial<JournalState>): void {
           @change="update({ days: Number(($event.target as HTMLSelectElement).value) })"
         >
           <option v-for="days in windowDays" :key="days" :value="days">
-            {{ t('journal.window.days', {n: days}) }}
+            {{ t('journal.window.days', { n: days }) }}
           </option>
         </select>
       </label>
-      <FieldHelp :label="t('journal.window.label')" :text="t('journal.help.window')"/>
+      <FieldHelp :label="t('journal.window.label')" :text="t('journal.help.window')" />
     </div>
 
     <div class="flex items-center gap-1">
@@ -57,7 +57,7 @@ function update(patch: Partial<JournalState>): void {
         />
         <span class="text-sm">{{ t('journal.activationsOnly') }}</span>
       </label>
-      <FieldHelp :label="t('journal.activationsOnly')" :text="t('journal.help.activationsOnly')"/>
+      <FieldHelp :label="t('journal.activationsOnly')" :text="t('journal.help.activationsOnly')" />
     </div>
   </div>
 </template>

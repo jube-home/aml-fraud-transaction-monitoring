@@ -19,6 +19,7 @@ using Jube.Charting.Diagrams.Exceptions;
 using Jube.Charting.Diagrams.Models;
 using Jube.Dto.Query.EntityAnalysisModelIntegrity;
 using Jube.Resources;
+using Jube.Service.Charts.Models;
 using Microsoft.Extensions.Localization;
 
 namespace Jube.Service.Charts

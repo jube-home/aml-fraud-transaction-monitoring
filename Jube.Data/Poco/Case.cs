@@ -66,8 +66,8 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(23)] public DateTime? RiskCheckedDate { get; set; }
         [Column] [Key(24)] public byte DiaryTypeId { get; set; } = 1;
         [Column] [Nullable] [Key(25)] public byte? RiskRecheckTriggerId { get; set; }
-        [Column] [Key(26)] public byte QaSampleStatusId { get; set; }
-        [Column] [Nullable] [Key(27)] public DateTime? QaSampleDate { get; set; }
+        [Column(SkipOnUpdate = true)] [Key(26)] public byte QaSampleStatusId { get; set; }
+        [Column(SkipOnUpdate = true)] [Nullable] [Key(27)] public DateTime? QaSampleDate { get; set; }
         [Column(SkipOnUpdate = true)] [Nullable] [Key(28)] public DateTime? ChecklistReconciledDate { get; set; }
         [Column(SkipOnUpdate = true)] [Nullable] [Key(29)] public DateTime? ChecklistStaleDate { get; set; }
         [Column(SkipOnUpdate = true)] [Nullable] [Key(30)] public byte? RiskLaneId { get; set; }
@@ -78,10 +78,10 @@ namespace Jube.Data.Poco
         [Column(SkipOnUpdate = true)] [Nullable] [Key(35)] public int? RiskSequence { get; set; }
         [Column] [Nullable] [Key(36)] public byte? ClosedReasonId { get; set; }
         [Column] [Nullable] [Key(37)] public string ClosedReasonNote { get; set; }
-        [Column] [Nullable] [Key(38)] public byte? LegalHold { get; set; }
-        [Column] [Nullable] [Key(39)] public string LegalHoldReason { get; set; }
-        [Column] [Nullable] [Key(40)] public string LegalHoldUser { get; set; }
-        [Column] [Nullable] [Key(41)] public DateTime? LegalHoldDate { get; set; }
+        [Column(SkipOnUpdate = true)] [Nullable] [Key(38)] public byte? LegalHold { get; set; }
+        [Column(SkipOnUpdate = true)] [Nullable] [Key(39)] public string LegalHoldReason { get; set; }
+        [Column(SkipOnUpdate = true)] [Nullable] [Key(40)] public string LegalHoldUser { get; set; }
+        [Column(SkipOnUpdate = true)] [Nullable] [Key(41)] public DateTime? LegalHoldDate { get; set; }
         [Column(SkipOnUpdate = true)] [Nullable] [Key(42)] public DateTime? SimilarityCheckedDate { get; set; }
     }
 }

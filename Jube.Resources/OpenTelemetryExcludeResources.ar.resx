@@ -54,4 +54,7 @@
     <data name="NameDuplicate" xml:space="preserve">
     <value>يوجد بالفعل صف نشط بهذا الاسم (تتم المقارنة دون مراعاة حالة الأحرف).</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
+  </data>
 </root>

@@ -26,6 +26,7 @@ using Jube.Dto.Repository.ProcessInstance;
 using Jube.Process;
 using Jube.Process.Abstractions.Models;
 using Jube.Process.Fluxnova;
+using Jube.Process.Fluxnova.Models;
 using Jube.Process.Guard;
 using Jube.Service.Reactivity;
 using Jube.Service.Repository.ProcessInstance;
@@ -33,6 +34,9 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace Jube.Test.Process
@@ -41,6 +45,10 @@ namespace Jube.Test.Process
     [Collection("Database")]
     public sealed class ProcessInstanceEngineTests(DatabaseFixture fx) : IAsyncLifetime
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         private const string Topic = "jube.step.contract";
 
         private readonly List<int> roleIds = [];
@@ -118,7 +126,7 @@ namespace Jube.Test.Process
             await SeedApprovedAsync(tenant, "contract", System.Text.Encoding.UTF8.GetString(inspected.Definition!.Content));
 
             var service = await ProcessInstanceService.CreateAsync(fx.GetDbContext(), starter, TestLog.NoOp,
-                new NullServiceChangeBus(), engine, mapper);
+                localizers, new NullServiceChangeBus(), engine, mapper);
 
             var started = await service.StartAsync(new ProcessStartRequestDto
             {

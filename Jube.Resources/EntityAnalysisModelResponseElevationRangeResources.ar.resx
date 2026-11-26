@@ -100,7 +100,7 @@
     <value>متغير بيانات الاعتماد مطلوب عند تحديد اسم ترويسة بيانات الاعتماد.</value>
   </data>
     <data name="HttpEndpointCredentialInvalid" xml:space="preserve">
-    <value>يجب أن يكون متغير بيانات الاعتماد اسم متغير بيئة يبدأ بـ ⁨JUBE_HOOK_⁩ متبوعًا بأحرف كبيرة أو أرقام أو شرطات سفلية.</value>
+    <value>يجب أن يكون متغير بيانات الاعتماد اسم متغير بيئة يبدأ بـ ⁨JUBE_HOOK_T⁩ يليه رقم المستأجر ثم شرطة سفلية، متبوعًا بأحرف كبيرة أو أرقام أو شرطات سفلية.</value>
   </data>
     <data name="NotificationTypeIdInvalid" xml:space="preserve">
     <value>يجب أن تكون قناة الإشعار بريدًا إلكترونيًا أو ⁨SMS⁩.</value>
@@ -116,5 +116,8 @@
   </data>
     <data name="NotificationBodyMaxLength" xml:space="preserve">
     <value>يجب ألا يتجاوز النص ⁨{0}⁩ حرفًا.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
   </data>
 </root>

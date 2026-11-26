@@ -23,6 +23,35 @@ validations and the web application firewall.
 | `ApplyDoesNotAddSecurityRequirementsForAControllerActionDecoratedWithAllowAnonymous`    | Fact | Apply does not add security requirements for a controller action decorated with allow anonymous.      |
 | `ApplyDoesNotAddSecurityRequirementsForTheUnauthenticatedLoginPathEvenWithNoMethodInfo` | Fact | Apply does not add security requirements for the unauthenticated login path even with no method info. |
 
+### WafAttackFlushServiceTests
+
+`Jube.Test.App.Code.WafAttackFlushServiceTests` — 1 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|---|---|---|
+| `AttacksCapturedBeforeTheHostStopsAreFlushedByTheFinalFlushAsync` | Fact | Attacks still queued when the host stops are written by the final flush, which runs in a finally because the timer wait throws on stop. |
+
+### GraphFirstBuildGateTests
+
+`Jube.Test.App.Code.GraphFirstBuildGateTests` — 4 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|---|---|---|
+| `TheGateIsClosedUntilABuildCycleSucceeds` | Fact | The gate stays closed for a skipped, a failed and an incomplete build cycle and opens on the first complete, successful one. |
+| `TheHubsCycleWaitsForTheFirstSuccessfulBuildAndThenRunsAtOnceAsync` | Fact | A hosted job with the gate does not start its first cycle until the gate opens, and starts at once when it does. |
+| `TheHubsCycleStopsWaitingAfterTheLongestWaitWhenNoBuildEverCompletesAsync` | Fact | Where no build cycle ever completes (here one that is skipped for want of the archive key index), a hosted job with the gate still starts its first cycle once the longest wait has passed on a stepped clock, not before, and the gate stays closed. |
+| `ACycleWithNoGateRunsAtOnceAsync` | Fact | A hosted job with no gate starts its first cycle at once. |
+
+### CaseNarrativeRefreshJobsTests
+
+`Jube.Test.App.Code.CaseNarrativeRefreshJobsTests` — 3 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|---|---|---|
+| `ACaseVisibleOnlyToALaterConfiguredUserIsStillRefreshedAsync` | Fact | A requested refresh tries each configured narrative user in order, so a case visible only to a later user is still refreshed. |
+| `ACaseNoConfiguredUserCanSeeLogsAWarningNamingTheCaseAsync` | Fact | When every configured user finds the case not eligible the refresh logs a warning naming the case id. |
+| `AnyOutcomeOtherThanNotEligibleStopsTheSearchAsync` | Fact | Any outcome other than not eligible ends the search over the configured users. |
+
 ### UtcDateTimeJsonConverterTests
 
 `Jube.Test.App.Code.UtcDateTimeJsonConverterTests` — 8 tests. Category: Unit.
@@ -39,6 +68,28 @@ validations and the web application firewall.
 | `AZuluStringDeserialisesUnchangedInUtc`                             | Fact | A zulu string deserialises unchanged in utc.                                    |
 
 ## Optimistic concurrency
+
+### ProcessTaskEndpointsMappingTests
+
+`Jube.Test.App.Code.ProcessTaskEndpointsMappingTests` — 3 tests.
+Category: Unit.
+
+| Test                                                                   | Kind | Verifies                                                                             |
+|------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------|
+| `ACaseAreaRefusalRaisedWhileTheTaskIsActedOnAnswers403NotAServerError` | Fact | A case area refusal raised while the task is acted on answers403 not a server error. |
+| `ACaseAreaConflictAnswers409`                                          | Fact | A case area conflict answers409.                                                     |
+| `AnUnexpectedFailureStillAnswers500`                                   | Fact | An unexpected failure still answers500.                                              |
+
+### ProcessMapEndpointsTests
+
+`Jube.Test.App.Code.ProcessMapEndpointsTests` — 3 tests.
+Category: Unit.
+
+| Test                                                                                      | Kind | Verifies                                                                                                  |
+|-------------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------------|
+| `AnEngineThatCannotBeReachedLeavesTheCaseStatesListedWithoutTheTasksInsteadOfFailingThem` | Fact | An engine that cannot be reached leaves the case states listed without the tasks instead of failing them. |
+| `AnInvalidOperationAndARefusalToListTasksAreAlsoLeftOut`                                  | Fact | An invalid operation and a refusal to list tasks are also left out.                                       |
+| `AnyOtherFailureStillFailsTheRequest`                                                     | Fact | Any other failure still fails the request.                                                                |
 
 ### WireCompressionTests
 
@@ -106,17 +157,6 @@ validations and the web application firewall.
 | `OnlyTheTwoWireFlagsTakeTheApplicationOutOfServingMode`                              | Theory | Only the two wire flags take the application out of serving mode.                                 |
 | `GeneratingWritesBothFilesThenReportsThemCurrentAndLeavesThemUntouchedTheSecondTime` | Fact   | Generating writes both files then reports them current and leaves them untouched the second time. |
 | `CheckingSucceedsOnCurrentFilesAndFailsWithTheStaleNamesWhenOneIsEdited`             | Fact   | Checking succeeds on current files and fails with the stale names when one is edited.             |
-
-### WireJitSchemaTests
-
-`Jube.Test.App.Wire.WireJitSchemaTests` — 4 tests. Category: Unit.
-
-| Test                                         | Kind | Verifies                                               |
-|----------------------------------------------|------|--------------------------------------------------------|
-| `HeadCarriesTheRoutesAndSettingsButNoTypes`  | Fact | The head carries the routes and settings but no types. |
-| `ShapesCarryOnlyTheClosureOfWhatWasAskedFor` | Fact | Shapes carry only the closure of what was asked for.   |
-| `UnknownAndPrimitiveShapesYieldNoTypes`      | Fact | Unknown and primitive shapes yield no types.           |
-| `EveryTypeIsReachableFromItsOwnShape`        | Fact | Every type is reachable from its own shape.            |
 
 ### WireGenericClosureTests
 
@@ -294,7 +334,7 @@ validations and the web application firewall.
 
 ### WirePipelineTests
 
-`Jube.Test.App.Wire.WirePipelineTests` — 8 tests. Category: Unit.
+`Jube.Test.App.Wire.WirePipelineTests` — 9 tests. Category: Unit.
 
 | Test                                                               | Kind   | Verifies                                                                |
 |--------------------------------------------------------------------|--------|-------------------------------------------------------------------------|
@@ -306,6 +346,7 @@ validations and the web application firewall.
 | `ADeeplyNestedBodyIsRejectedAs400Async`                            | Fact   | Adeeply nested body is rejected as400.                                  |
 | `AMessagePackBodyToAnEndpointThatTakesNoBodyIsRejectedAs415Async`  | Fact   | Amessage pack body to an endpoint that takes no body is rejected as415. |
 | `AJsonRequestPassesThroughUntouchedAsync`                          | Fact   | Ajson request passes through untouched.                                 |
+| `ANumberJsonCannotCarryIsRejectedAs400LikeTheJsonModeAsync` | Theory | A number json cannot carry is rejected as400 like the json mode. |
 
 ### WireResponseFilterTests
 
@@ -346,11 +387,11 @@ validations and the web application firewall.
 
 `Jube.Test.Middlewares.VersionConflictMiddlewareTests` — 3 tests. Category: Unit.
 
-| Test                                               | Kind | Verifies                                                  |
-|----------------------------------------------------|------|-----------------------------------------------------------|
-| `AVersionConflictBecomesA409WithTheTwoVersions`    | Fact | A version conflict becomes a 409 with the two versions.   |
-| `AnythingElseIsLeftToTheNextHandler`               | Fact | Anything else is left to the next handler.                |
-| `ARequestThatDoesNotConflictPassesStraightThrough` | Fact | A request that does not conflict passes straight through. |
+| Test                                                    | Kind | Verifies                                                  |
+|---------------------------------------------------------|------|-----------------------------------------------------------|
+| `AVersionConflictBecomesA409WithTheTwoVersionsAsync`    | Fact | A version conflict becomes a 409 with the two versions.   |
+| `AnythingElseIsLeftToTheNextHandlerAsync`               | Fact | Anything else is left to the next handler.                |
+| `ARequestThatDoesNotConflictPassesStraightThroughAsync` | Fact | A request that does not conflict passes straight through. |
 
 ### FormAreaVersionTests
 
@@ -362,15 +403,6 @@ validations and the web application firewall.
 | `MostFormAreasHaveAMapperThatTheGuardActuallyReaches`           | Fact   | Most form areas have a mapper that the guard actually reaches.               |
 
 ## Case
-
-### SendHttpEndpointTests
-
-`Jube.Test.Case.SendHttpEndpointTests` — 2 tests. Category: Unit.
-
-| Test                                           | Kind | Verifies                                      |
-|------------------------------------------------|------|-----------------------------------------------|
-| `PostAsync_OnFailure_NeverLogsThePayloadAsync` | Fact | Post async on failure never logs the payload. |
-| `GetAsync_OnFailure_NeverLogsTheFullUrlAsync`  | Fact | Get async on failure never logs the full url. |
 
 ### HookGuardTests
 
@@ -389,6 +421,14 @@ validations and the web application firewall.
 | `AReservedOrMalformedHeaderNameIsRefused`                          | Theory | A reserved or malformed header name is refused.                                   |
 | `TokensAreMatchedWithoutRegardToCaseAndUnknownOnesAreLeftAlone`    | Fact   | Tokens are matched without regard to case and unknown ones are left alone.        |
 | `ABodyValueIsEscapedForJsonSoItCanNeverBreakOutOfTheString`        | Fact   | A body value is escaped for json so it can never break out of the string.         |
+
+### HookCredentialMessageTests
+
+`Jube.Test.Case.HookCredentialMessageTests` — 1 test. Category: Unit.
+
+| Test                                                    | Kind   | Verifies                                                                                                  |
+|---------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------|
+| `TheCredentialMessageOfEveryLocaleNamesTheTenantPrefix` | Theory | The credential message of every locale names the tenant prefix, for release hooks and response elevation ranges. |
 
 ### IpClassifierTests
 
@@ -438,21 +478,21 @@ validations and the web application firewall.
 
 `Jube.Test.Case.GuardedHttpEndpointTests` — 13 tests. Category: Unit.
 
-| Test                                                                 | Kind   | Verifies                                                                        |
-|----------------------------------------------------------------------|--------|---------------------------------------------------------------------------------|
-| `ANamedHostIsConnectedToTheAddressTheResolverReturnedAndNoOther`     | Fact   | A named host is connected to the address the resolver returned and no other.    |
-| `ANameThatResolvesToAnInternalAddressIsRefusedAndNeverConnected`     | Fact   | A name that resolves to an internal address is refused and never connected.     |
-| `EveryInternalAnswerFromTheResolverIsRefused`                        | Theory | Every internal answer from the resolver is refused.                             |
-| `ANameThatResolvesToNothingIsRefused`                                | Fact   | A name that resolves to nothing is refused.                                     |
-| `ARebindingAnswerIsCheckedAtConnectTimeNotJustAtSaveTime`            | Fact   | A rebinding answer is checked at connect time not just at save time.            |
-| `AMixedAnswerIsPinnedToThePermittedAddressOnly`                      | Fact   | A mixed answer is pinned to the permitted address only.                         |
-| `ALiteralInternalOrDisallowedTargetIsRefusedBeforeAnySocketIsOpened` | Theory | A literal internal or disallowed target is refused before any socket is opened. |
-| `ARelativeAddressIsRefused`                                          | Fact   | A relative address is refused.                                                  |
-| `ARedirectIsRefusedAndTheLocationIsNeverFollowed`                    | Theory | A redirect is refused and the location is never followed.                       |
-| `ARedirectToTheMetadataAddressIsNotFollowedEither`                   | Fact   | A redirect to the metadata address is not followed either.                      |
-| `AnAllowListedCidrPermitsALoopbackReceiverAndASuccessIsReported`     | Fact   | An allow listed cidr permits a loopback receiver and a success is reported.     |
-| `ANon2xxFromAPermittedHostIsAFailureNotARefusal`                     | Fact   | A non2xx from a permitted host is a failure not a refusal.                      |
-| `TheSharedEndpointForAnEnvironmentWithNoAllowListRefusesLoopback`    | Fact   | The shared endpoint for an environment with no allow list refuses loopback.     |
+| Test                                                                   | Kind   | Verifies                                                                        |
+|------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------|
+| `ANamedHostIsConnectedToTheAddressTheResolverReturnedAndNoOtherAsync`  | Fact   | A named host is connected to the address the resolver returned and no other.    |
+| `ANameThatResolvesToAnInternalAddressIsRefusedAndNeverConnectedAsync`  | Fact   | A name that resolves to an internal address is refused and never connected.     |
+| `EveryInternalAnswerFromTheResolverIsRefusedAsync`                     | Theory | Every internal answer from the resolver is refused.                             |
+| `ANameThatResolvesToNothingIsRefusedAsync`                             | Fact   | A name that resolves to nothing is refused.                                     |
+| `ARebindingAnswerIsCheckedAtConnectTimeNotJustAtSaveTimeAsync`         | Fact   | A rebinding answer is checked at connect time not just at save time.            |
+| `AMixedAnswerIsPinnedToThePermittedAddressOnlyAsync`                   | Fact   | A mixed answer is pinned to the permitted address only.                         |
+| `ALiteralInternalOrDisallowedTargetIsRefusedBeforeAnySocketIsOpenedAsync`   | Theory | A literal internal or disallowed target is refused before any socket is opened. |
+| `ARelativeAddressIsRefusedAsync`                                       | Fact   | A relative address is refused.                                                  |
+| `ARedirectIsRefusedAndTheLocationIsNeverFollowedAsync`                 | Theory | A redirect is refused and the location is never followed.                       |
+| `ARedirectToTheMetadataAddressIsNotFollowedEitherAsync`                | Fact   | A redirect to the metadata address is not followed either.                      |
+| `AnAllowListedCidrPermitsALoopbackReceiverAndASuccessIsReportedAsync`  | Fact   | An allow listed cidr permits a loopback receiver and a success is reported.     |
+| `ANon2xxFromAPermittedHostIsAFailureNotARefusalAsync`                  | Fact   | A non2xx from a permitted host is a failure not a refusal.                      |
+| `TheSharedEndpointForAnEnvironmentWithNoAllowListRefusesLoopbackAsync` | Fact   | The shared endpoint for an environment with no allow list refuses loopback.     |
 
 ### PayloadEndpointCallTests
 
@@ -460,10 +500,10 @@ validations and the web application firewall.
 
 | Test                                                         | Kind   | Verifies                                                                                                                               |
 |--------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------------------------------------------|
-| `AnInternalLiteralTargetIsRefusedAndNeverCalled`             | Theory | Loopback, private, metadata, localhost and decimal-spelled targets in a payload-mode endpoint are refused by the outbound host policy. |
-| `AHostThatTheTransactionCouldChooseOrAnotherSchemeIsRefused` | Theory | A token in the host or authority, a non http scheme and userinfo are refused.                                                          |
-| `ATokenInThePathIsRenderedAndAnAllowedHostIsCalled`          | Fact   | A token in the path is rendered and an allow-listed host is called.                                                                    |
-| `ARepeatedlyFailingHostIsSuspendedAndNoLongerCalled`         | Fact   | The per-host breaker of Jube.ResilientHttp opens after repeated 5xx answers and stops further calls.                                   |
+| `AnInternalLiteralTargetIsRefusedAndNeverCalledAsync`        | Theory | Loopback, private, metadata, localhost and decimal-spelled targets in a payload-mode endpoint are refused by the outbound host policy. |
+| `AHostThatTheTransactionCouldChooseOrAnotherSchemeIsRefusedAsync` | Theory | A token in the host or authority, a non http scheme and userinfo are refused.                                                          |
+| `ATokenInThePathIsRenderedAndAnAllowedHostIsCalledAsync`     | Fact   | A token in the path is rendered and an allow-listed host is called.                                                                    |
+| `ARepeatedlyFailingHostIsSuspendedAndNoLongerCalledAsync`    | Fact   | The per-host breaker of Jube.ResilientHttp opens after repeated 5xx answers and stops further calls.                                   |
 
 ## Cluster
 
@@ -520,7 +560,7 @@ validations and the web application firewall.
 
 ### JempAesEncryptionTests
 
-`Jube.Test.Cryptography.JempAesEncryptionTests` — 19 tests. Category: Unit.
+`Jube.Test.Cryptography.JempAesEncryptionTests` — 26 tests. Category: Unit.
 
 | Test                                                                           | Kind   | Verifies                                                                              |
 |--------------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------|
@@ -539,10 +579,17 @@ validations and the web application firewall.
 | `DecryptOfATruncatedPackageThrowsInvalidDecryptionException`                   | Fact   | Decrypt of a truncated package throws invalid decryption exception.                   |
 | `DecryptOfTooShortDataThrowsInvalidDecryptionException`                        | Fact   | Decrypt of too short data throws invalid decryption exception.                        |
 | `DecryptOfNullDataThrowsInvalidDecryptionException`                            | Fact   | Decrypt of null data throws invalid decryption exception.                             |
-| `DecryptOfAnEarlierReleaseFormatThrowsInvalidDecryptionException`              | Fact   | Decrypt of an earlier release format throws invalid decryption exception.             |
+| `DecryptOfBytesThatAreNeitherTheCurrentNorAnEarlierFormatThrowsInvalidDecryptionException` | Fact   | Decrypt of bytes that are neither the current nor an earlier format throws invalid decryption exception. |
 | `DecryptRefusesAnIterationCountOutsideTheSupportedRange`                       | Fact   | Decrypt refuses an iteration count outside the supported range.                       |
 | `DecryptRefusesAnIterationCountJustOutsideTheSupportedRangeBeforeDerivingAKey` | Theory | Decrypt refuses an iteration count of 99,999 or 1,000,001 before deriving a key.      |
 | `DecryptOfAnIterationCountEditedWithinTheSupportedRangeFailsAuthentication`    | Fact   | Decrypt of an iteration count edited within the supported range fails authentication. |
+| `APackageWrittenByMasterWithTheRandomVectorLayoutIsStillReadWithItsSalt` | Fact | A package written by master with the random vector layout is still read with its salt. |
+| `APackageWrittenByMasterWithNoSaltConfiguredIsReadWithAnEmptySalt` | Fact | A package written by master with no salt configured is read with an empty salt. |
+| `APackageWrittenByAnEarlierReleaseWithAFixedVectorIsReadWhileTheFallbackIsOn` | Fact | A package written by an earlier release with a fixed vector is read while the fallback is on. |
+| `APackageWrittenByAnEarlierReleaseWithAFixedVectorIsRefusedWhileTheFallbackIsOff` | Fact | A package written by an earlier release with a fixed vector is refused while the fallback is off. |
+| `APackageWrittenByMasterIsRefusedWithAWrongPasswordOrSalt` | Theory | A package written by master is refused with a wrong password or salt. |
+| `ATamperedPackageWrittenByMasterIsRefused` | Fact | A tampered package written by master is refused. |
+| `ThePackageThisReleaseWritesIsNeverReadByTheMasterLayoutPath` | Fact | The package this release writes is read by its own format whatever salt is configured. |
 
 ### CiCategoryCoverageTests
 
@@ -562,6 +609,37 @@ validations and the web application firewall.
 | `NoRowDocumentsAMethodThatNoLongerExists`                                | Fact | No row documents a method that no longer exists.                                    |
 | `EveryPipelineTestHasARowWhoseTextAndArgumentsMatchTheStep`              | Fact | Every pipeline test has a row whose text and arguments match the step.              |
 | `EveryCalculationHasARowThatMatchesItsDescription`                       | Fact | Every calculation has a row that matches its description.                           |
+
+### InlineScriptEventDocumentationTests
+
+`Jube.Test.Documentation.InlineScriptEventDocumentationTests` — 3 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryExampleOfTheSandboxIsListedOnThePageAsItIsInTheFile` | Fact | Every example of the sandbox is listed on the page as it is in the file. |
+| `EveryEventHasASectionAndARowInTheTableOfEvents` | Fact | Every event has a section and a row in the table of events. |
+| `ThePhasesGivenForEachEventAreThePhasesTheEngineRaises` | Fact | The phases given for each event are the phases the engine raises. |
+
+### VueProtocolsDocumentationTests
+
+`Jube.Test.Documentation.VueProtocolsDocumentationTests` — 3 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryFileThePageNamesExists` | Fact | Every file the Vue Protocols page names exists in the repository. |
+| `EveryRouteThePageNamesIsServed` | Fact | Every route the page names is served. |
+| `TheRoutesThatWereRemovedAreNotServed` | Fact | The routes that were removed are not served. |
+
+### SandboxExampleTests
+
+`Jube.Test.Sandbox.SandboxExampleTests` — 4 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryExampleLoadsThroughTheCompilerOfTheEngine` | Fact | Every example loads through the compiler of the engine. |
+| `TheExamplesCoverEveryEvent` | Fact | The examples cover every event. |
+| `EveryExampleIsNamedAfterItsFileAndCarriesNoComments` | Fact | Every example is named after its file and carries no comments. |
+| `ThePropertiesOfTheExamplesAreNullableSoThatAnUnsetValueIsNotAddedToThePayload` | Fact | The properties of the examples are nullable so that an unset value is not added to the payload. |
 
 ### TestDocumentationTests
 
@@ -584,6 +662,39 @@ validations and the web application firewall.
 | `DrainAllReturnsEveryEnqueuedRecordInOrderAndEmptiesTheQueue`                | Fact | Drain all returns every enqueued record in order and empties the queue.                |
 | `EnqueueBeyondMaxQueueLengthIncrementsDroppedCountInsteadOfGrowingUnbounded` | Fact | Enqueue beyond max queue length increments dropped count instead of growing unbounded. |
 
+### LegacyRespSettingAliasesTests
+
+`Jube.Test.DynamicEnvironment.LegacyRespSettingAliasesTests` — 4 tests. Category: Unit. Collection: EvalExpressionRegistry.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ThereAreFourteenAliasesAndEveryReplacementIsARealSetting` | Fact | There are fourteen aliases and every replacement is a real setting. |
+| `AnOldRedisNameStillSetsTheRespSettingAndIsReportedAsDeprecated` | Theory | An old Redis name still sets the Resp setting and is reported as deprecated, for each of the fourteen names. |
+| `TheNewNameWinsWhenBothAreSetAndTheOldOneIsReportedAsIgnored` | Fact | The new name wins when both are set and the old one is reported as ignored. |
+| `NothingIsReportedWhenNoOldNameIsSet` | Fact | Nothing is reported when no old name is set. |
+
+### RetentionDocumentationTests
+
+`Jube.Test.DynamicEnvironment.RetentionDocumentationTests` — 3 tests. Category: Unit. Collection: EvalExpressionRegistry.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryRetentionSettingThePurgeReadsIsOnTheRetentionPageAndNothingElseIs` | Fact | Every retention setting the purge reads is on the Retention page and nothing else is. |
+| `TheDefaultOfEveryRetentionPeriodOnTheRetentionPageIsTheDefaultInCode` | Fact | The default of every retention period on the Retention page is the default in code. |
+| `ThePurgeIsOnByDefaultAndEvidenceIsKeptForSixYearsWhileOperationalLogsAreKeptForThirtyDays` | Fact | The purge is on by default, evidence is kept for six years and operational logs for thirty days. |
+
+### ApiKeyUserStateCacheTests
+
+`Jube.Test.App.Middlewares.ApiKeyUserStateCacheTests` — 5 tests. Category: Unit. Collection: EvalExpressionRegistry.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ASecondRequestOfTheSameUserWithinTheWindowDoesNotReadTheDatabaseAsync` | Fact | A second request of the same user within the window does not read the database. |
+| `TheStateIsReadAgainOnceTheWindowHasPassedSoABlockedUserIsRefusedAfterAtMostThatLongAsync` | Fact | The state is read again once the window has passed, so a blocked user is refused after at most that long. |
+| `AFailedReadIsNotCachedAndTheNextRequestReadsAgainAsync` | Fact | A failed read is not cached and the next request reads again. |
+| `AWindowOfZeroReadsTheDatabaseOnEveryRequestAsync` | Fact | A window of zero reads the database on every request. |
+| `TheWindowIsReadFromTheSettingAndKeptWithinItsBounds` | Theory | The window is read from the setting and kept within its bounds. |
+
 ### EnvironmentVariablesDocumentationTests
 
 `Jube.Test.DynamicEnvironment.EnvironmentVariablesDocumentationTests` — 6 tests. Category: Unit. Collection:
@@ -602,7 +713,7 @@ EvalExpressionRegistry.
 
 ### EntityAnalysisModelHttpAdaptationTests
 
-`Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.EntityAnalysisModelHttpAdaptationTests` — 11
+`Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.EntityAnalysisModelHttpAdaptationTests` — 12
 tests. Category: Unit. Each test serves a canned response from a loopback socket.
 
 | Test                                                                          | Kind   | Verifies                                                                            |
@@ -618,19 +729,20 @@ tests. Category: Unit. Each test serves a canned response from a loopback socket
 | `StrictModeRefusesALoopbackTargetAtConnectTimeAsync`                          | Fact   | Strict mode refuses aloopback target at connect time.                               |
 | `StrictModeRefusesAHostNameThatResolvesToLoopbackAsync`                       | Fact   | Strict mode refuses ahost name that resolves to loopback.                           |
 | `BreakerOpensAfterRepeatedFailuresAndIsKeyedPerBreakerKeyAsync`               | Fact   | Breaker opens after repeated failures and is keyed per breaker key.                 |
+| `ARetryAfterATransientFailurePostsAgainInsteadOfReusingADisposedBodyAsync` | Fact | A retry after a transient failure posts again instead of reusing a disposed body. |
 
 ### AdaptationHttpClientCacheTests
 
 `Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.AdaptationHttpClientCacheTests` — 5 tests.
 Category: Unit.
 
-| Test                                                       | Kind | Verifies                                                            |
-|------------------------------------------------------------|------|---------------------------------------------------------------------|
-| `SameSettingsForATenantReuseTheClient`                     | Fact | The same settings for a tenant reuse the client.                    |
-| `DifferentTenantsGetDifferentClients`                      | Fact | Different tenants get different clients.                            |
-| `ChangedSettingsRetireTheOldClientOnlyAfterTheGracePeriod` | Fact | Changed settings retire the old client only after the grace period. |
-| `RetiringAClientDoesNotCutShortAnInFlightRequest`          | Fact | Retiring a client does not cut short an in-flight request.          |
-| `DisposingTheCacheStopsPendingRetirementsImmediately`      | Fact | Disposing the cache stops pending retirements immediately.          |
+| Test                                                            | Kind | Verifies                                                            |
+|-----------------------------------------------------------------|------|---------------------------------------------------------------------|
+| `SameSettingsForATenantReuseTheClient`                          | Fact | The same settings for a tenant reuse the client.                    |
+| `DifferentTenantsGetDifferentClients`                           | Fact | Different tenants get different clients.                            |
+| `ChangedSettingsRetireTheOldClientOnlyAfterTheGracePeriodAsync` | Fact | Changed settings retire the old client only after the grace period. |
+| `RetiringAClientDoesNotCutShortAnInFlightRequestAsync`          | Fact | Retiring a client does not cut short an in-flight request.          |
+| `DisposingTheCacheStopsPendingRetirementsImmediatelyAsync`      | Fact | Disposing the cache stops pending retirements immediately.          |
 
 ### HttpAdaptationSettingsTests
 
@@ -885,6 +997,16 @@ Category: Unit.
 
 ## Mocks
 
+### NullBodyEndpointExtensionsTests
+
+`Jube.Test.Middlewares.NullBodyEndpointExtensionsTests` — 2 tests.
+Category: Unit.
+
+| Test                                                                          | Kind | Verifies                                                                               |
+|-------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------|
+| `ABodyThatBindsToNullNeverReachesTheHandlerEvenWhenItHidesBehindPaddingAsync` | Fact | A body that binds to null never reaches the handler even when it hides behind padding. |
+| `ARealBodyAndABodylessReadPassThroughTheFilterAsync`                          | Fact | A real body and a bodyless read pass through the filter.                               |
+
 ### MockEndpointsGoldenTests
 
 `Jube.Test.Mocks.MockEndpointsGoldenTests` — 5 tests. Category: Unit.
@@ -901,7 +1023,7 @@ Category: Unit.
 
 ### ExhaustiveGoldenTests
 
-`Jube.Test.NetworkGolden.ExhaustiveGoldenTests` — 6 tests.
+`Jube.Test.NetworkGolden.ExhaustiveGoldenTests` — 6 tests. Category: Unit.
 
 | Test                                          | Kind   | Verifies                                            |
 |-----------------------------------------------|--------|-----------------------------------------------------|
@@ -934,7 +1056,7 @@ Category: Unit.
 
 ### CaseDtoValidatorTests
 
-`Jube.Test.Validations.CaseDtoValidatorTests` — 9 tests. Category: Unit.
+`Jube.Test.Validations.CaseDtoValidatorTests` — 10 tests. Category: Unit.
 
 | Test                                                                      | Kind   | Verifies                                                                                |
 |---------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------|
@@ -947,6 +1069,22 @@ Category: Unit.
 | `ACloseReasonOutsideTheEnumerationIsInvalid`                              | Fact   | A close reason outside the enumeration is invalid.                                      |
 | `ACloseReasonNoteOverOneThousandCharactersIsInvalid`                      | Fact   | A close reason note over one thousand characters is invalid.                            |
 | `AStaleCloseReasonCarriedOnAReopenIsNotRejectedBecauseTheServiceClearsIt` | Fact   | A stale close reason carried on a reopen is not rejected because the service clears it. |
+| `TheCloseReasonAndStatusRefusalsCarryLocalisedMessages`                   | Fact   | The close reason and status refusals carry localised messages.                          |
+
+### CitationAddressTests
+
+`Jube.Test.Validations.CitationAddressTests` — 8 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AnAbsoluteWebAddressWithAHostIsAccepted` | Theory | An absolute http or https address with a host is accepted. |
+| `ANullEmptyOrBlankAddressIsRefused` | Theory | A null, empty or blank address is refused. |
+| `AnySchemeOtherThanHttpOrHttpsIsRefused` | Theory | Script, data, file, ftp and mail addresses are refused. |
+| `AnAddressThatIsNotAbsoluteIsRefused` | Theory | A host without a scheme, a relative path and a scheme-relative address are refused. |
+| `AnAddressCarryingCredentialsIsRefused` | Theory | An address with a user name or password in it is refused. |
+| `AnAddressWithWhitespaceControlOrMarkupCharactersIsRefused` | Theory | An address with whitespace, control characters, angle brackets, quotes, back ticks or back slashes is refused. |
+| `AnAddressOfExactlyTheMaximumLengthIsAcceptedAndOneCharacterMoreIsRefused` | Fact | An address of exactly the maximum length is accepted and one character more is refused. |
+| `TheLimitsAreTheDocumentedOnes` | Fact | The address, title and per-research limits are 2000, 300 and 10. |
 
 ### EntityAnalysisModelActivationRuleOverrideDtoValidatorTests
 
@@ -961,6 +1099,64 @@ Collection: Database.
 | `AnyKindIsRefusedWhereTheActivationRuleIsNotEnabledForOverrideAsync` | Fact | Any kind is refused where the activation rule is not enabled for override. |
 | `OverrideIsRefusedWhereTheActivationRuleIsBoundToAnotherKeyAsync`    | Fact | Override is refused where the activation rule is bound to another key.     |
 | `OverrideIsAdmittedFromAnyKeyWhereTheActivationRuleBindsNoKeyAsync`  | Fact | Override is admitted from any key where the activation rule binds no key.  |
+
+### EntityAnalysisModelDtoValidatorPayloadFormatTests
+
+`Jube.Test.Validations.EntityAnalysisModelDtoValidatorPayloadFormatTests` — 13 tests. Category: Unit.
+
+| Test                                                                               | Kind   | Verifies                                                                                            |
+|------------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------|
+| `BothKnownFormatsAndAnOmittedValueAreAccepted`                                     | Theory | Both known formats and an omitted value are accepted.                                               |
+| `AnyOtherFormatIsRefused`                                                          | Theory | Any other format is refused.                                                                        |
+| `ValidXPathExpressionsAreAcceptedForAnXmlModel`                                    | Theory | Valid x path expressions are accepted for an xml model.                                             |
+| `AnExpressionThatIsNotXPathIsRefusedForAnXmlModelOnBothPaths`                      | Theory | An expression that is not x path is refused for an xml model on both paths.                         |
+| `TheReferenceDatePathIsNotCheckedAsXPathWhenTheReferenceDateIsTheClock`            | Fact   | The reference date path is not checked as x path when the reference date is the clock.              |
+| `ValidJsonPathExpressionsAreAcceptedForAJsonModel`                                 | Theory | Valid json path expressions are accepted for a json model.                                          |
+| `AnExpressionThatIsNotJsonPathIsRefusedForAJsonModelOnBothPaths`                   | Theory | An expression that is not json path is refused for a json model on both paths.                      |
+| `AJsonModelAppliesNoXPathCodeAndAnXmlModelAppliesNoJsonPathCode`                   | Theory | A json model applies no x path code and an xml model applies no json path code.                     |
+| `TheJsonPathCheckIsNotAppliedToTheReferenceDatePathWhenTheReferenceDateIsTheClock` | Fact   | The json path check is not applied to the reference date path when the reference date is the clock. |
+| `ABlankPathIsReportedAsRequiredAndNotAsInvalidJsonPathToo`                         | Fact   | A blank path is reported as required and not as invalid json path too.                              |
+| `TheRegexOperatorIsStillRefusedForBothFormats`                                     | Fact   | The regex operator is still refused for both formats.                                               |
+| `ABlankPathIsStillRequiredForAnXmlModelAndNotReportedAsInvalidXPathToo`            | Fact   | A blank path is still required for an xml model and not reported as invalid x path too.             |
+| `AnOverlongPathIsStillRefusedForAnXmlModel`                                        | Fact   | An overlong path is still refused for an xml model.                                                 |
+
+### EntityAnalysisModelRequestXPathDtoValidatorPayloadFormatTests
+
+`Jube.Test.Validations.EntityAnalysisModelRequestXPathDtoValidatorPayloadFormatTests` — 7 tests. Category: Service. Collection: Database.
+
+| Test                                                                         | Kind   | Verifies                                                                                |
+|------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------|
+| `ValidXPathIsAcceptedForAnXmlModelAsync`                                     | Theory | Valid x path is accepted for an xml model.                                              |
+| `ANonXPathExpressionIsRefusedForAnXmlModelAsync`                             | Theory | A non x path expression is refused for an xml model.                                    |
+| `ValidJsonPathIsAcceptedForAJsonModelAsync`                                  | Theory | Valid json path is accepted for a json model.                                           |
+| `ANonJsonPathExpressionIsRefusedForAJsonModelAsync`                          | Theory | A non json path expression is refused for a json model.                                 |
+| `AModelWithNoStoredFormatIsTreatedAsJsonAndSoTheJsonPathCheckIsAppliedAsync` | Fact   | A model with no stored format is treated as json and so the json path check is applied. |
+| `TheRegexOperatorIsStillRefusedForAnXmlModelAsync`                           | Fact   | The regex operator is still refused for an xml model.                                   |
+| `ABlankPathIsReportedAsRequiredAndNotAsInvalidXPathAsync`                    | Fact   | A blank path is reported as required and not as invalid x path.                         |
+
+### EntityAnalysisModelPayloadFormatChangeTests
+
+`Jube.Test.Validations.EntityAnalysisModelPayloadFormatChangeTests` — 17 tests. Category: Service. Collection: Database.
+
+| Test                                                                                    | Kind   | Verifies                                                                                            |
+|-----------------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------|
+| `SwitchingAJsonModelToXmlIsRefusedWhileAnActiveRequestPathIsNotValidXPathAsync`         | Fact   | Switching a json model to xml is refused while an active request path is not valid x path.          |
+| `SwitchingAJsonModelToXmlIsAllowedWhenEveryActiveRequestPathIsAlreadyValidXPathAsync`   | Fact   | Switching a json model to xml is allowed when every active request path is already valid x path.    |
+| `AnInactiveRequestPathThatIsNotValidForTheNewFormatDoesNotBlockTheSwitchAsync`          | Fact   | An inactive request path that is not valid for the new format does not block the switch.            |
+| `ADeletedRequestPathThatIsNotValidForTheNewFormatDoesNotBlockTheSwitchAsync`            | Fact   | A deleted request path that is not valid for the new format does not block the switch.              |
+| `SwitchingAnXmlModelBackToJsonIsRefusedWhileAnActiveRequestPathIsNotValidJsonPathAsync` | Fact   | Switching an xml model back to json is refused while an active request path is not valid json path. |
+| `SwitchingAnXmlModelBackToJsonIsAllowedWhenEveryActivePathIsAlreadyValidJsonPathAsync`  | Fact   | Switching an xml model back to json is allowed when every active path is already valid json path.   |
+| `WhenTheFormatIsNotChangedTheRequestPathsAreNotExaminedAsync`                           | Theory | When the format is not changed the request paths are not examined.                                  |
+| `AModelWithNoStoredFormatIsTreatedAsJsonSoSendingXmlIsAChangeAsync`                     | Fact   | A model with no stored format is treated as json so sending xml is a change.                        |
+| `TheMessageNamesTheOffendersInOrderAndCountsThemAsync`                                  | Fact   | The message names the offenders in order and counts them.                                           |
+| `MoreThanTenOffendersAreCountedInFullAndOnlyTheFirstTenAreListedAsync`                  | Fact   | More than ten offenders are counted in full and only the first ten are listed.                      |
+| `OnlyTheOffendersAreListedWhenSomePathsAreAlreadyValidAsync`                            | Fact   | Only the offenders are listed when some paths are already valid.                                    |
+| `TheRequestPathsOfAnotherModelAreNeverExaminedAsync`                                    | Fact   | The request paths of another model are never examined.                                              |
+| `AModelThatDoesNotExistIsLeftToTheNotFoundOfTheUpdateAsync`                             | Fact   | A model that does not exist is left to the not found of the update.                                 |
+| `ANewModelWithNoIdHasNothingToCheckAsync`                                               | Fact   | A new model with no id has nothing to check.                                                        |
+| `WithoutARequestPathRepositoryTheCheckIsNotAppliedAsync`                                | Fact   | Without a request path repository the check is not applied.                                         |
+| `TheServiceRefusesTheUpdateAndLeavesTheStoredFormatAsync`                               | Fact   | The service refuses the update and leaves the stored format.                                        |
+| `TheServiceAcceptsTheUpdateOnceTheOffendingPathsAreDeactivatedAndPersistsXmlAsync`      | Fact   | The service accepts the update once the offending paths are deactivated and persists xml.           |
 
 ### JsonTextTests
 
@@ -1097,31 +1293,33 @@ Collection: Database.
 
 ### ClientAssetStoreTests
 
-`Jube.Test.Code.ClientAssetStoreTests` — 8 tests. Category: Unit.
+`Jube.Test.Code.ClientAssetStoreTests` — 10 tests. Category: Unit.
 
-| Test                                                                        | Kind   | Verifies                                                                                                                                                                         |
-|-----------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `EveryStaticFileOfABuildIsServedFromTheStoreByThatBuildsKey`                | Fact   | Every static file a replica publishes for its build can be read back by another replica from the shared cache under that build's identifier.                                     |
-| `TheIndexPageTheBuildIdFileAndTheServiceWorkerAreNotPublished`               | Fact   | The index page, the build identifier file and the service worker script are left out of the published set, so none can be fetched from the store and a worker update check always receives the current build's script. |
-| `AnUnhashedFileThatChangedBetweenBuildsIsServedAsEachBuildHadIt`            | Fact   | A file whose name carries no content hash and whose content changed between two builds is returned with each build's own content.                                                |
-| `AnUnchangedFileIsStoredOnceAcrossBuilds`                                   | Fact   | Publishing a second build adds a stored blob only for the file that changed, so identical content is held once across builds.                                                    |
-| `TheTargetIsOnlyAdvertisedOncePublishingFinishesAndTheLastBuildToStartWins` | Fact   | The target build is the caller's fallback until a publish completes, and when two builds publish in turn the one that published last is the advertised target.                   |
-| `ABadOrUnknownRequestIsNeverServed`                                         | Theory | A path with traversal or illegal characters, a malformed or empty build identifier, and a build that was never published all return nothing.                                     |
-| `AMissingBuildIdPublishesNothingAndDoesNotThrow`                            | Fact   | Publishing from a web root with no build identifier file writes nothing to the cache and raises no error.                                                                        |
-| `OnlyContentHashedNamesAreTreatedAsImmutable`                               | Theory | Only file names carrying a content hash are recognised as immutable; plain names such as an image or the favicon are not.                                                        |
+| Test                                                                             | Kind   | Verifies                                                                                                                                                                                                               |
+|----------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `EveryStaticFileOfABuildIsServedFromTheStoreByThatBuildsKeyAsync`                | Fact   | Every static file a replica publishes for its build can be read back by another replica from the shared cache under that build's identifier.                                                                           |
+| `TheIndexPageTheBuildIdFileAndTheServiceWorkerAreNotPublishedAsync`              | Fact   | The index page, the build identifier file and the service worker script are left out of the published set, so none can be fetched from the store and a worker update check always receives the current build's script. |
+| `AnUnhashedFileThatChangedBetweenBuildsIsServedAsEachBuildHadItAsync`            | Fact   | A file whose name carries no content hash and whose content changed between two builds is returned with each build's own content.                                                                                      |
+| `AnUnchangedFileIsStoredOnceAcrossBuildsAsync`                                   | Fact   | Publishing a second build adds a stored blob only for the file that changed, so identical content is held once across builds.                                                                                          |
+| `TheTargetIsOnlyAdvertisedOncePublishingFinishesAndTheLastBuildToStartWinsAsync` | Fact   | The target build is the caller's fallback until a publish completes, and when two builds publish in turn the one that published last is the advertised target.                                                         |
+| `ABadOrUnknownRequestIsNeverServedAsync`                                         | Theory | A path with traversal or illegal characters, a malformed or empty build identifier, and a build that was never published all return nothing.                                                                           |
+| `AMissingBuildIdPublishesNothingAndDoesNotThrowAsync`                            | Fact   | Publishing from a web root with no build identifier file writes nothing to the cache and raises no error.                                                                                                              |
+| `OnlyContentHashedNamesAreTreatedAsImmutable`                                    | Theory | Only file names carrying a content hash are recognised as immutable; plain names such as an image or the favicon are not.                                                                                              |
+| `OnlyTheNewestTwoBuildsAreKeptAndTheOldestOnesFilesGoWithItAsync` | Fact | Only the newest two builds are kept and the oldest ones files go with it. |
+| `BuildsPublishedBeforeTheIndexExistedAreFoundAndRetiredLikeAnyOtherAsync` | Fact | Builds that predate the index are found by a key scan on the first publish after the upgrade and retired, newest two kept. |
 
 ### ClientBuildAssetMiddlewareTests
 
 `Jube.Test.Code.ClientBuildAssetMiddlewareTests` — 6 tests. Category: Unit.
 
-| Test                                                     | Kind   | Verifies                                                                                                                                                                                      |
-|----------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `ATabOnAnOlderBuildGetsThatBuildsFileFromTheStore`       | Fact   | A request whose build cookie names an older build is answered from the store with that build's file, the right content type and a no-cache header, without reaching the rest of the pipeline. |
-| `ATabOnThisReplicasOwnBuildIsLeftToTheNormalStaticFiles` | Fact   | A request whose build cookie matches the replica's own build is passed on to the normal static file handling.                                                                                 |
-| `ARequestWithNoBuildCookieIsLeftToTheNormalStaticFiles`  | Fact   | A request carrying no build cookie is passed on to the normal static file handling.                                                                                                           |
-| `AFileTheOlderBuildNeverHadFallsThroughToThisReplica`    | Fact   | A request from an older build for a file that build never published is passed on to the replica rather than refused.                                                                          |
-| `ApiCallsAndWritesAreNeverServedFromTheStore`            | Theory | API paths and non-read methods are always passed on, even when the build cookie names an older build.                                                                                         |
-| `ABadCookieIsIgnored`                                    | Fact   | A build cookie that is not a valid build identifier is ignored and the request is passed on.                                                                                                  |
+| Test                                                          | Kind   | Verifies                                                                                                                                                                                      |
+|---------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `ATabOnAnOlderBuildGetsThatBuildsFileFromTheStoreAsync`       | Fact   | A request whose build cookie names an older build is answered from the store with that build's file, the right content type and a no-cache header, without reaching the rest of the pipeline. |
+| `ATabOnThisReplicasOwnBuildIsLeftToTheNormalStaticFilesAsync` | Fact   | A request whose build cookie matches the replica's own build is passed on to the normal static file handling.                                                                                 |
+| `ARequestWithNoBuildCookieIsLeftToTheNormalStaticFilesAsync`  | Fact   | A request carrying no build cookie is passed on to the normal static file handling.                                                                                                           |
+| `AFileTheOlderBuildNeverHadFallsThroughToThisReplicaAsync`    | Fact   | A request from an older build for a file that build never published is passed on to the replica rather than refused.                                                                          |
+| `ApiCallsAndWritesAreNeverServedFromTheStoreAsync`            | Theory | API paths and non-read methods are always passed on, even when the build cookie names an older build.                                                                                         |
+| `ABadCookieIsIgnoredAsync`                                    | Fact   | A build cookie that is not a valid build identifier is ignored and the request is passed on.                                                                                                  |
 
 ### ClientPrecompressedAssetMiddlewareTests
 
@@ -1147,7 +1345,7 @@ Collection: Database.
 
 ### FirstLoadConventionTests
 
-`Jube.Test.Code.FirstLoadConventionTests` — 5 tests. Category: Unit.
+`Jube.Test.Convention.FirstLoadConventionTests` — 5 tests. Category: Convention.
 
 | Test                                                                       | Kind | Verifies                                                                                                                                                         |
 |----------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -1173,17 +1371,17 @@ settings, cache, circuit and narrative.
 | `PathsFollowTheWireShape`                               | Fact | Paths Follow The Wire Shape.                                                  |
 | `MethodsAndTokensAreRecognised`                         | Fact | Methods And Tokens Are Recognised.                                            |
 | `SplitSeparatesEntityFromMember`                        | Fact | Split Separates Entity From Member.                                           |
-| `ReadsNumbersAndTextFromARecord`                        | Fact | Reads numbers and text from a record.                                         |
+| `ReadsNumbersAndTextFromARecordAsync`                   | Fact | Reads numbers and text from a record.                                         |
 
 ### SvirfdDirectoryHostTests
 
 `Jube.Test.Svirfd.SvirfdDirectoryHostTests` — 3 tests. Category: Unit.
 
-| Test                                          | Kind | Verifies                                            |
-|-----------------------------------------------|------|-----------------------------------------------------|
-| `LoadsTheFixtureSnapshotAndAnswersFromMemory` | Fact | Loads The Fixture Snapshot And Answers From Memory. |
-| `EveryExpectedAddressResolves`                | Fact | Every Expected Address Resolves.                    |
-| `DisabledSettingsNeverStartAClient`           | Fact | Disabled Settings Never Start AClient.              |
+| Test                                               | Kind | Verifies                                            |
+|----------------------------------------------------|------|-----------------------------------------------------|
+| `LoadsTheFixtureSnapshotAndAnswersFromMemoryAsync` | Fact | Loads The Fixture Snapshot And Answers From Memory. |
+| `EveryExpectedAddressResolvesAsync`                | Fact | Every Expected Address Resolves.                    |
+| `DisabledSettingsNeverStartAClientAsync`           | Fact | Disabled Settings Never Start AClient.              |
 
 ### SvirfdResilienceTests
 
@@ -1216,80 +1414,82 @@ settings, cache, circuit and narrative.
 
 `Jube.Test.Svirfd.SvirfdPrivacyTests` — 5 tests (33 cases). Category: Unit.
 
-| Test                                                        | Kind   | Verifies                                                                                 |
-|-------------------------------------------------------------|--------|------------------------------------------------------------------------------------------|
-| `OnlyAnHttpsServiceWithoutCredentialsIsTrustedWithTheKey`   | Theory | SvirfdBaseUrl must be https, no user info; http only for loopback.                       |
-| `AnInsecureBaseUrlTurnsLookupsOffAndSendsNothing`           | Fact   | An insecure base URL disables the client and sends no request.                           |
-| `NonPublicAddressesAreNotRoutable`                          | Theory | Private, loopback, link-local, CGNAT, multicast, unspecified addresses are never public. |
-| `PublicAddressesAreRoutable`                                | Theory | Public IPv4 and IPv6 addresses, including range boundaries, are routable.                |
-| `ARemoteLookupSendsOnlyThePublicAddressAndNeverAPrivateOne` | Fact   | One request, the address only in the path, no body; private addresses are not sent.      |
+| Test                                                             | Kind   | Verifies                                                                                 |
+|------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------|
+| `OnlyAnHttpsServiceWithoutCredentialsIsTrustedWithTheKey`        | Theory | SvirfdBaseUrl must be https, no user info; http only for loopback.                       |
+| `AnInsecureBaseUrlTurnsLookupsOffAndSendsNothingAsync`           | Fact   | An insecure base URL disables the client and sends no request.                           |
+| `NonPublicAddressesAreNotRoutable`                               | Theory | Private, loopback, link-local, CGNAT, multicast, unspecified addresses are never public. |
+| `PublicAddressesAreRoutable`                                     | Theory | Public IPv4 and IPv6 addresses, including range boundaries, are routable.                |
+| `ARemoteLookupSendsOnlyThePublicAddressAndNeverAPrivateOneAsync` | Fact   | One request, the address only in the path, no body; private addresses are not sent.      |
 
 ### SvirfdRemoteHostTests
 
-`Jube.Test.Svirfd.SvirfdRemoteHostTests` — 10 tests. Category: Unit.
+`Jube.Test.Svirfd.SvirfdRemoteHostTests` — 11 tests. Category: Unit.
 
-| Test                                                                    | Kind | Verifies                                                                                                                          |
-|-------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------------------------------------|
-| `RemoteLookupsAreCachedAndFreshLookupsBypassTheCache`                   | Fact | Remote Lookups Are Cached And Fresh Lookups Bypass The Cache.                                                                     |
-| `RateLimitOpensTheCircuitAndLookupsAnswerNullMeanwhile`                 | Fact | Rate Limit Opens The Circuit And Lookups Answer Null Meanwhile.                                                                   |
-| `RetryAfterFromTheServiceSetsTheExactPause`                             | Fact | A Retry-After on a 429 sets the exact circuit pause.                                                                              |
-| `EveryRequestNamesJubeInTheUserAgent`                                   | Fact | Every request carries a Svirfd-dotnet user agent ending in -Jube.                                                                 |
-| `AutoModeFallsBackToTheServiceWhenTheSnapshotIsRefusedAndKeepsRetrying` | Fact | In Auto mode a refused snapshot falls back to the API, reports FellBackToRemote with a scheduled retry, and lookups still answer. |
-| `RefusedKeyOpensTheCircuitUntilRestart`                                 | Fact | Refused Key Opens The Circuit Until Restart.                                                                                      |
-| `IndexLoadingPausesBriefly`                                             | Fact | Index Loading Pauses Briefly.                                                                                                     |
-| `SlowServiceIsCutOffByTheLookupTimeout`                                 | Fact | Slow Service Is Cut Off By The Lookup Timeout.                                                                                    |
-| `NonAddressesNeverReachTheService`                                      | Fact | Non Addresses Never Reach The Service.                                                                                            |
-| `TimeoutOpensTheCircuitSoTheNextLookupDoesNotWaitAgain`                 | Fact | Timeout opens the circuit so the next lookup does not wait again.                                                                 |
+| Test                                                                         | Kind | Verifies                                                                                                                          |
+|------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------------------------------------|
+| `RemoteLookupsAreCachedAndFreshLookupsBypassTheCacheAsync`                   | Fact | Remote Lookups Are Cached And Fresh Lookups Bypass The Cache.                                                                     |
+| `RateLimitOpensTheCircuitAndLookupsAnswerNullMeanwhileAsync`                 | Fact | Rate Limit Opens The Circuit And Lookups Answer Null Meanwhile.                                                                   |
+| `RetryAfterFromTheServiceSetsTheExactPauseAsync`                             | Fact | A Retry-After on a 429 sets the exact circuit pause.                                                                              |
+| `EveryRequestNamesJubeInTheUserAgentAsync`                                   | Fact | Every request carries a Svirfd-dotnet user agent ending in -Jube.                                                                 |
+| `AutoModeFallsBackToTheServiceWhenTheSnapshotIsRefusedAndKeepsRetryingAsync` | Fact | In Auto mode a refused snapshot falls back to the API, reports FellBackToRemote with a scheduled retry, and lookups still answer. |
+| `TheLastErrorIsACategoryAndAStableReferenceAndNeverTheRawExceptionTextAsync` | Fact | The last error reads as a category and an eight character reference, is stable across reads and carries no exception text.        |
+| `RefusedKeyOpensTheCircuitUntilRestartAsync`                                 | Fact | Refused Key Opens The Circuit Until Restart.                                                                                      |
+| `IndexLoadingPausesBrieflyAsync`                                             | Fact | Index Loading Pauses Briefly.                                                                                                     |
+| `SlowServiceIsCutOffByTheLookupTimeoutAsync`                                 | Fact | Slow Service Is Cut Off By The Lookup Timeout.                                                                                    |
+| `NonAddressesNeverReachTheServiceAsync`                                      | Fact | Non Addresses Never Reach The Service.                                                                                            |
+| `TimeoutOpensTheCircuitSoTheNextLookupDoesNotWaitAgainAsync`                 | Fact | Timeout opens the circuit so the next lookup does not wait again.                                                                 |
 
 ### SvirfdDriftTests
 
 `Jube.Test.Svirfd.SvirfdDriftTests` — 3 tests. Category: Unit.
 
-| Test                                                       | Kind | Verifies                                                           |
-|------------------------------------------------------------|------|--------------------------------------------------------------------|
-| `IdenticalRecordsHaveNoDrift`                              | Fact | Identical Records Have No Drift.                                   |
-| `ChangedScalarsAreReportedByPathWithVolatileFieldsIgnored` | Fact | Changed Scalars Are Reported By Path With Volatile Fields Ignored. |
-| `MissingRecordsCompareAsNoDrift`                           | Fact | Missing Records Compare As No Drift.                               |
+| Test                                                            | Kind | Verifies                                                           |
+|-----------------------------------------------------------------|------|--------------------------------------------------------------------|
+| `IdenticalRecordsHaveNoDriftAsync`                              | Fact | Identical Records Have No Drift.                                   |
+| `ChangedScalarsAreReportedByPathWithVolatileFieldsIgnoredAsync` | Fact | Changed Scalars Are Reported By Path With Volatile Fields Ignored. |
+| `MissingRecordsCompareAsNoDriftAsync`                           | Fact | Missing Records Compare As No Drift.                               |
 
 ### SvirfdGeoExtensionsTests
 
 `Jube.Test.Svirfd.SvirfdGeoExtensionsTests` — 3 tests. Category: Unit.
 
-| Test                                           | Kind | Verifies                                               |
-|------------------------------------------------|------|--------------------------------------------------------|
-| `DistanceUsesTheLocatedCoordinates`            | Fact | Distance Uses The Located Coordinates.                 |
-| `UnlocatedRecordsAnswerNull`                   | Fact | Unlocated Records Answer Null.                         |
-| `HubCoordinatesStandInWhenTheCityIsNotClaimed` | Fact | Hub Coordinates Stand In When The City Is Not Claimed. |
+| Test                                                | Kind | Verifies                                               |
+|-----------------------------------------------------|------|--------------------------------------------------------|
+| `DistanceUsesTheLocatedCoordinatesAsync`            | Fact | Distance Uses The Located Coordinates.                 |
+| `UnlocatedRecordsAnswerNullAsync`                   | Fact | Unlocated Records Answer Null.                         |
+| `HubCoordinatesStandInWhenTheCityIsNotClaimedAsync` | Fact | Hub Coordinates Stand In When The City Is Not Claimed. |
 
 ### SvirfdRttChartTests
 
 `Jube.Test.Svirfd.SvirfdRttChartTests` — 2 tests. Category: Unit.
 
-| Test                                                              | Kind | Verifies                                                                   |
-|-------------------------------------------------------------------|------|----------------------------------------------------------------------------|
-| `ARecordWithoutProbesHasNoChart`                                  | Fact | A record without probes has no chart.                                      |
-| `LocatedProbesAreChartedAgainstTheirDistanceWithThePhysicalBound` | Fact | Located probes are charted against their distance with the physical bound. |
+| Test                                                                   | Kind | Verifies                                                                   |
+|------------------------------------------------------------------------|------|----------------------------------------------------------------------------|
+| `ARecordWithoutProbesHasNoChartAsync`                                  | Fact | A record without probes has no chart.                                      |
+| `LocatedProbesAreChartedAgainstTheirDistanceWithThePhysicalBoundAsync` | Fact | Located probes are charted against their distance with the physical bound. |
 
 ### SvirfdSupportTests
 
 `Jube.Test.Svirfd.SvirfdSupportTests` — 6 tests. Category: Unit.
 
-| Test                                       | Kind | Verifies                                        |
-|--------------------------------------------|------|-------------------------------------------------|
-| `SettingsReadEveryKeyWithDefaults`         | Fact | Settings Read Every Key With Defaults.          |
-| `CacheExpiresAndEvictsWhenFull`            | Fact | Cache Expires And Evicts When Full.             |
-| `CircuitBacksOffOnRepeatedRateLimits`      | Fact | Circuit Backs Off On Repeated Rate Limits.      |
-| `NarrativeAdapterKeepsGroupOrderAndTitles` | Fact | Narrative Adapter Keeps Group Order And Titles. |
-| `JsonRoundTripsTheWireShape`               | Fact | Json Round Trips The Wire Shape.                |
-| `NullLookupIsInert`                        | Fact | Null Lookup Is Inert.                           |
+| Test                                            | Kind | Verifies                                        |
+|-------------------------------------------------|------|-------------------------------------------------|
+| `SettingsReadEveryKeyWithDefaults`              | Fact | Settings Read Every Key With Defaults.          |
+| `CacheExpiresAndEvictsWhenFull`                 | Fact | Cache Expires And Evicts When Full.             |
+| `CircuitBacksOffOnRepeatedRateLimits`           | Fact | Circuit Backs Off On Repeated Rate Limits.      |
+| `NarrativeAdapterKeepsGroupOrderAndTitlesAsync` | Fact | Narrative Adapter Keeps Group Order And Titles. |
+| `JsonRoundTripsTheWireShapeAsync`               | Fact | Json Round Trips The Wire Shape.                |
+| `NullLookupIsInert`                             | Fact | Null Lookup Is Inert.                           |
 
 ### SvirfdServiceTests
 
-`Jube.Test.Svirfd.SvirfdServiceTests` — 6 tests. Category: Service. Collection: Database.
+`Jube.Test.Svirfd.SvirfdServiceTests` — 7 tests. Category: Service. Collection: Database.
 
 | Test                                                                            | Kind | Verifies                                                                                                                |
 |---------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------------------|
 | `LooksUpAnAddressWithTheRecordNarrativeAndCreditAsync`                          | Fact | The lookup returns the record JSON, the narrative groups, the credit and the mode, and the status reports ready.        |
+| `EveryModeAndStateOfTheClientHasAnIdInTheDtoEnumerations`                       | Fact | Every mode and state name the Svirfd client can report has an id in the DTO enumerations.                               |
 | `RefusesWithoutThePermissionAndOnBadInputAsync`                                 | Fact | The lookup refuses a caller without permission 72, an unauthenticated caller and a value that is not an address.        |
 | `ADisabledInstallationAnswersNotFoundAsync`                                     | Fact | A disabled installation answers not found and reports Svirfd off.                                                       |
 | `RefusalMessagesComeFromTheLocaliserInTheCallersCultureAsync`                   | Fact | Refusal messages come from `SvirfdResources` in the caller's culture for all nine locales.                              |
@@ -1317,3 +1517,41 @@ settings, cache, circuit and narrative.
 | `DispatchToATenantWithNoConnectionsIsANoOpAndARemovedConnectionReceivesNothing` | Fact | Dispatch to a tenant with no connections is a no op and a removed connection receives nothing. |
 | `ASlowClientLosesTheOldestMessagesAndNeverBlocksTheDispatcher`                  | Fact | A slow client loses the oldest messages and never blocks the dispatcher.                       |
 | `AbortingAUserCancelsOnlyThatUsersStreamsAndMarksThemRevoked`                   | Fact | Aborting a user cancels only that user's streams and marks them revoked.                       |
+
+### HostedServiceFaultBehaviourTests
+
+`Jube.Test.App.HostedServiceFaultBehaviourTests` — 4 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheDefaultAndAnyUnrecognisedValueLetsAFaultedServiceLeaveTheHostRunning` | Theory | The default and any unrecognised value lets a faulted service leave the host running. |
+| `TrueRestoresTheFrameworkBehaviourOfStoppingTheHost` | Theory | True restores the framework behaviour of stopping the host. |
+| `AHostedServiceThatThrowsDoesNotStopTheHostByDefaultAndItsJobShowsDeadWithACategoryAsync` | Fact | A hosted service that throws does not stop the host by default and its job shows dead with a category. |
+| `WithHostedServiceFaultStopsHostTrueAFaultingServiceStopsTheHostAsync` | Fact | With HostedServiceFaultStopsHost true a faulting service stops the host. |
+
+### HostedServiceSettingsTests
+
+`Jube.Test.App.HostedServiceSettingsTests` — 2 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AValidNumberIsReadWithoutAWarn` | Fact | A valid number is read without a warn. |
+| `ABadNumberFallsBackToTheDefaultWithAWarnNamingTheSetting` | Theory | A bad number falls back to the default with a warn naming the setting. |
+
+### CaseNarrativeRefreshQueueTests
+
+`Jube.Test.App.CaseNarrativeRefreshQueueTests` — 1 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ARejectionBecauseTheQueueIsFullLeavesAWarnAndADuplicateDoesNot` | Fact | A rejection because the queue is full leaves a warn and a duplicate does not. |
+
+### RemovedEnableCallbackSettingTests
+
+`Jube.Test.DynamicEnvironment.RemovedEnableCallbackSettingTests` — 3 tests. Category: Convention.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheApplicationHasNoDefaultForEnableCallback` | Fact | The application has no default for enable callback. |
+| `NoDeploymentFileSetsEnableCallback` | Theory | No deployment file sets enable callback. |
+| `NoSourceFileReadsEnableCallback` | Fact | No source file reads enable callback. |

@@ -12,30 +12,30 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, type Component} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {LogIn, LogOut, ShieldAlert, ShieldCheck, UserRoundCog, Users} from 'lucide-vue-next'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import type {AreaRoot} from '../areaStory/types'
+import { computed, type Component } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { LogIn, LogOut, ShieldAlert, ShieldCheck, UserRoundCog, Users } from 'lucide-vue-next'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import type { AreaRoot } from '../areaStory/types'
 import AreaStory from '../components/AreaStory.vue'
-import {useStoryPath} from '../composables/useStoryPath'
+import { useStoryPath } from '../composables/useStoryPath'
 import PayloadGrid from '../components/PayloadGrid.vue'
-import PermissionsBeat from '../components/PermissionsBeat.vue'
-import RolePermissionsCard from '../components/RolePermissionsCard.vue'
-import UserAccessCard from '../components/UserAccessCard.vue'
-import UserApiKeysCard from '../components/UserApiKeysCard.vue'
-import UserRoleCard from '../components/UserRoleCard.vue'
-import ApiKeyPanel from '../components/ApiKeyPanel.vue'
+import PermissionsBeat from '../permissions/PermissionsBeat.vue'
+import RolePermissionsCard from '../permissions/RolePermissionsCard.vue'
+import UserAccessCard from '../userAccess/UserAccessCard.vue'
+import UserApiKeysCard from '../apiKeys/UserApiKeysCard.vue'
+import UserRoleCard from '../roleAllocation/UserRoleCard.vue'
+import ApiKeyPanel from '../apiKeys/ApiKeyPanel.vue'
 import {
   allowedRoots,
   securityPermissions,
   securityRoles,
   type SecurityRootId,
 } from '../security/roots'
-import {accessOf} from '../userAccess/model'
+import { accessOf } from '../userAccess/model'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const me = useQuery(meQueryOptions)
 
 const rootIcons: Record<SecurityRootId, Component> = {
@@ -46,7 +46,7 @@ const rootIcons: Record<SecurityRootId, Component> = {
   logouts: LogOut,
 }
 
-const {start, generation, remember} = useStoryPath()
+const { start, generation, remember } = useStoryPath()
 
 const texts = computed<Record<SecurityRootId, { title: string; singular: string; hint: string }>>(
   () => ({
@@ -120,7 +120,7 @@ const canRoles = computed(() => hasPermission(me.data.value, securityRoles))
       class="alert alert-error"
       data-testid="security-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true"/>
+      <ShieldAlert class="size-5" aria-hidden="true" />
       <span>{{ t('security.denied') }}</span>
     </div>
 
@@ -180,8 +180,8 @@ const canRoles = computed(() => hasPermission(me.data.value, securityRoles))
           :role-registry-id="record?.id"
           @dirty="setDirty"
         />
-        <PayloadGrid v-else-if="rootId === 'logins'" area="UserLogin"/>
-        <PayloadGrid v-else-if="rootId === 'logouts'" area="UserLogout"/>
+        <PayloadGrid v-else-if="rootId === 'logins'" area="UserLogin" />
+        <PayloadGrid v-else-if="rootId === 'logouts'" area="UserLogout" />
       </template>
     </AreaStory>
   </section>

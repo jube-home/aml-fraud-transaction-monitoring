@@ -38,7 +38,9 @@ namespace Jube.Service.Repository.CaseNote
                 SourceId = rulePoco.SourceId,
                 KindId = rulePoco.KindId,
                 Version = rulePoco.Version,
-                Payload = null
+                Payload = null,
+                FixedUser = rulePoco.FixedUser,
+                FixedDate = ToOffset(rulePoco.FixedDate)
             };
 
         public static List<CaseNoteDto> ToDto(IEnumerable<RulePoco> source) =>

@@ -23,6 +23,7 @@ using Jube.Dto.Forms;
 using Jube.Dto.Query.FormModel;
 using Jube.Resources;
 using Jube.Service.Query.FormModel;
+using Jube.Service.Query.GridModel;
 using Jube.Validations.EntityAnalysisModelTag;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -34,22 +35,46 @@ namespace Jube.Test.Service.Query.FormModel
     [Trait("Category", "Unit")]
     public sealed class FormModelLocalisationTests
     {
-        private static readonly FormModelRegistry Registry =
+        private static readonly FormModelRegistry registry =
             FormModelRegistry.Build(typeof(FormEndpointAttribute).Assembly,
                 typeof(EntityAnalysisModelTagDtoValidator).Assembly);
 
         private static FormModelDto Model(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             return model!;
         }
 
+        private static readonly GridModelRegistry gridRegistry =
+            GridModelRegistry.Build(typeof(GridEndpointAttribute).Assembly);
+
+        private static IEnumerable<string> GridKeys()
+        {
+            foreach (var area in gridRegistry.Areas)
+            {
+                gridRegistry.TryGet(area, out var model).Should().BeTrue();
+
+                yield return FormModelKeys.Title(area);
+
+                foreach (var column in model!.Columns)
+                {
+                    yield return FormModelKeys.Column(area, column.Field);
+                    yield return FormModelKeys.Description(area, column.Field);
+                }
+
+                foreach (var filter in model.Filters.Concat(model.Search == null ? [] : [model.Search]))
+                {
+                    yield return FormModelKeys.Filter(area, filter.Param);
+                }
+            }
+        }
+
         private static HashSet<string> ValidKeys()
         {
-            var keys = new HashSet<string>();
+            var keys = new HashSet<string>(GridKeys());
 
-            foreach (var area in Registry.Areas)
+            foreach (var area in registry.Areas)
             {
                 var model = Model(area);
 
@@ -129,7 +154,7 @@ namespace Jube.Test.Service.Query.FormModel
         [Fact]
         public void AnOptionHelpAndPlaceholderAreTranslatedByTheirOwnKeys()
         {
-            var model = Registry.Areas.Select(Model).First(candidate => candidate.Fields.Any(field => field.Options.Count > 0));
+            var model = registry.Areas.Select(Model).First(candidate => candidate.Fields.Any(field => field.Options.Count > 0));
             var field = model.Fields.First(candidate => candidate.Options.Count > 0);
             var option = field.Options[0];
             var strings = new DictionaryLocalizer(new Dictionary<string, string>
@@ -179,10 +204,10 @@ namespace Jube.Test.Service.Query.FormModel
                 [FormModelKeys.Field("EntityAnalysisModelTag", "name")] = "Nazwa"
             });
 
-            Registry.TryGetLocalised("EntityAnalysisModelTag", "pl-test", polish, out var first).Should().BeTrue();
-            Registry.TryGetLocalised("EntityAnalysisModelTag", "pl-test", new DictionaryLocalizer([]), out var again)
+            registry.TryGetLocalised("EntityAnalysisModelTag", "pl-test", polish, out var first).Should().BeTrue();
+            registry.TryGetLocalised("EntityAnalysisModelTag", "pl-test", new DictionaryLocalizer([]), out var again)
                 .Should().BeTrue();
-            Registry.TryGetLocalised("EntityAnalysisModelTag", "en-test", new DictionaryLocalizer([]), out var english)
+            registry.TryGetLocalised("EntityAnalysisModelTag", "en-test", new DictionaryLocalizer([]), out var english)
                 .Should().BeTrue();
 
             again.Should().BeSameAs(first);
@@ -193,15 +218,53 @@ namespace Jube.Test.Service.Query.FormModel
         [Fact]
         public void AnUnknownAreaHasNoLocalisedModel()
         {
-            Registry.TryGetLocalised("Nope", "pl", new DictionaryLocalizer([]), out var model).Should().BeFalse();
+            registry.TryGetLocalised("Nope", "pl", new DictionaryLocalizer([]), out var model).Should().BeFalse();
 
             model.Should().BeNull();
         }
 
         [Fact]
+        public void TheWholeSetHoldsEveryAreaSortedOrdinallyIgnoringCase()
+        {
+            var set = registry.GetAllLocalised("set-all", new DictionaryLocalizer([]));
+
+            set.Models.Select(model => model.Area).Should()
+                .Equal(registry.Areas.OrderBy(area => area, StringComparer.OrdinalIgnoreCase));
+        }
+
+        [Fact]
+        public void TheWholeSetIsBuiltOncePerCultureAndTheSameInstanceIsReturned()
+        {
+            var first = registry.GetAllLocalised("set-once", new DictionaryLocalizer([]));
+            var again = registry.GetAllLocalised("set-once", new DictionaryLocalizer([]));
+
+            again.Should().BeSameAs(first);
+        }
+
+        [Fact]
+        public void TheWholeSetHasADifferentEntityTagForADifferentCulture()
+        {
+            var english = registry.GetAllLocalised("set-en", new DictionaryLocalizer([]));
+            var polish = registry.GetAllLocalised("set-pl", new DictionaryLocalizer(new Dictionary<string, string>
+            {
+                [FormModelKeys.Field("EntityAnalysisModelTag", "name")] = "Nazwa"
+            }));
+
+            polish.EntityTag.Should().NotBe(english.EntityTag);
+        }
+
+        [Fact]
+        public void TheWholeSetEntityTagIsAQuotedString()
+        {
+            var set = registry.GetAllLocalised("set-quoted", new DictionaryLocalizer([]));
+
+            set.EntityTag.Should().MatchRegex("^\"[0-9A-F]+\"$");
+        }
+
+        [Fact]
         public void EveryOptionKeyIsUniqueToItsSetAndMember()
         {
-            var keys = Registry.Areas.Select(Model).SelectMany(model => model.Fields)
+            var keys = registry.Areas.Select(Model).SelectMany(model => model.Fields)
                 .SelectMany(field => field.Options)
                 .Select(option => option.Key)
                 .Distinct()
@@ -293,13 +356,13 @@ namespace Jube.Test.Service.Query.FormModel
             return Path.Combine(directory!.FullName, "Jube.Resources");
         }
 
-        private static readonly string[] TranslatedKinds = ["description", "placeholder"];
+        private static readonly string[] translatedKinds = ["description", "placeholder"];
 
         private static Dictionary<string, string> TextsInEnglish()
         {
             var english = new Dictionary<string, string>();
 
-            foreach (var area in Registry.Areas)
+            foreach (var area in registry.Areas)
             {
                 foreach (var field in Model(area).Fields)
                 {
@@ -322,7 +385,7 @@ namespace Jube.Test.Service.Query.FormModel
         {
             return XDocument.Load(Path.Combine(ResourcesDirectory(), $"FormModelResources.{culture}.resx"))
                 .Descendants("data")
-                .Where(data => TranslatedKinds.Any(kind =>
+                .Where(data => translatedKinds.Any(kind =>
                     ((string)data.Attribute("name")!).EndsWith("." + kind, StringComparison.Ordinal)))
                 .ToDictionary(data => (string)data.Attribute("name")!, data => (string?)data.Element("comment") ?? "");
         }

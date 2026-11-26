@@ -69,6 +69,9 @@
     <data name="TooMany" xml:space="preserve">
     <value>კვლევას შეუძლია მიუთითოს არაუმეტეს {0} წყარო.</value>
   </data>
+    <data name="SourceRequired" xml:space="preserve">
+    <value>წყარო არ შეიძლება იყოს ცარიელი.</value>
+  </data>
     <data name="CaseLocked" xml:space="preserve">
     <value>საქმე დაბლოკილია სხვა მომხმარებლის მიერ.</value>
   </data>

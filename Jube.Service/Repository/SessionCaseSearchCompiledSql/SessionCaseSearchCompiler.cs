@@ -169,7 +169,7 @@ internal static class SessionCaseSearchCompiler
                 var compiledSql = model.SelectSqlSearch + " " + model.WhereSql + " " + model.OrderSql;
 
                 var findings = await SqlPreflight.CheckAsync(compiledSql,
-                    reportConnectionString ?? dbContext.Connection.ConnectionString, null, null, token);
+                    reportConnectionString ?? dbContext.ConnectionString, null, null, token);
 
                 if (findings.Count > 0)
                 {
@@ -177,7 +177,7 @@ internal static class SessionCaseSearchCompiler
                                                         findings[0].English);
                 }
 
-                using var postgres = new Postgres(reportConnectionString ?? dbContext.Connection.ConnectionString, log);
+                using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log, consumer: "SessionCaseSearch");
 
                 await postgres.IntrospectAsync(model.SelectSqlSearch + " " + model.WhereSql + " " + model.OrderSql,
                     filterRule.Tokens, token).ConfigureAwait(false);

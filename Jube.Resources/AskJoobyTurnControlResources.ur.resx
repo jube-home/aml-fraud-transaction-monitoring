@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>آپ کی تصدیق نہیں ہوئی ہے۔</value>
+  </data>
+    <data name="ControlPermissionDenied" xml:space="preserve">
+    <value>Ask Jooby کے رنز کو کنٹرول کرنے کے لیے درکار اجازت حاصل نہیں ہے۔</value>
+  </data>
+    <data name="AccessPermissionDenied" xml:space="preserve">
+    <value>Ask Jooby استعمال کرنے کے لیے درکار اجازت حاصل نہیں ہے۔</value>
+  </data>
+    <data name="TextLength" xml:space="preserve">
+    <value>رہنمائی 1 سے {0} حروف کے درمیان ہونی چاہیے۔</value>
+  </data>
+    <data name="TextRefusedByGuard" xml:space="preserve">
+    <value>وہ رہنمائی Ask Jooby گارڈ نے مسترد کر دی۔</value>
+  </data>
+    <data name="ConversationNotFound" xml:space="preserve">
+    <value>وہ گفتگو موجود نہیں ہے۔</value>
+  </data>
+    <data name="TurnNotFound" xml:space="preserve">
+    <value>وہ ٹرن موجود نہیں ہے۔</value>
+  </data>
+</root>

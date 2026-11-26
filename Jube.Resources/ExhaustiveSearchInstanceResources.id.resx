@@ -117,4 +117,7 @@
     <data name="AnomalyParametersInvalid" xml:space="preserve">
     <value>Parameter anomali tidak valid. {0}</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
 </root>

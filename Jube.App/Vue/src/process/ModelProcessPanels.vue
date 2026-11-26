@@ -12,27 +12,29 @@
   see <https://www.gnu.org/licenses/>.
 -->
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import ProcessBindingPanels from './ProcessBindingPanels.vue'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { Map as MapIcon } from 'lucide-vue-next'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import PanelCard from '../components/PanelCard.vue'
 import ProcessMapTree from './ProcessMapTree.vue'
 import ProcessMapGraph from './ProcessMapGraph.vue'
-import {kindModel} from './bindingApi'
-import {mapApi, mapKey, mapPermission} from './mapApi'
+import { mapApi, mapKey, mapPermission } from './mapApi'
+import { useProcessEngine } from './useProcessEngine'
 
 const props = defineProps<{ guid: string }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const me = useQuery(meQueryOptions)
+const engine = useProcessEngine()
 const allowed = computed(() => hasPermission(me.data.value, mapPermission))
 const present = computed(() => props.guid !== '')
 
 const map = useQuery({
   queryKey: computed(() => [...mapKey, 'model', props.guid] as const),
   queryFn: () => mapApi.get(props.guid),
-  enabled: computed(() => allowed.value && present.value),
+  enabled: computed(() => allowed.value && present.value && engine.on.value),
   retry: false,
 })
 
@@ -40,14 +42,19 @@ const hosts = computed(() => map.data.value?.nodes ?? [])
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-6" data-testid="model-process-panels">
-    <section v-if="allowed && present && hosts.length > 0" class="flex min-w-0 flex-col gap-2"
-             data-testid="model-workflows">
-      <h3 class="text-sm font-semibold">{{ t('processMap.modelTitle') }}</h3>
-      <p class="text-base-content/70 text-sm">{{ t('processMap.modelHint') }}</p>
-      <ProcessMapGraph :map="map.data.value!"/>
-      <ProcessMapTree :map="map.data.value!"/>
-    </section>
-    <ProcessBindingPanels :kind="kindModel" :guid="guid"/>
+  <div class="flex min-w-0 flex-col gap-3" data-testid="model-process-panels">
+    <PanelCard
+      v-if="allowed && present && hosts.length > 0"
+      :title="t('processMap.modelTitle')"
+      :hint="t('processMap.modelHint')"
+      compact
+      data-testid="model-workflows"
+    >
+      <template #icon>
+        <MapIcon class="size-4" />
+      </template>
+      <ProcessMapGraph :map="map.data.value!" />
+      <ProcessMapTree :map="map.data.value!" />
+    </PanelCard>
   </div>
 </template>

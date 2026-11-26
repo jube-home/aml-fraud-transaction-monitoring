@@ -63,4 +63,7 @@
     <data name="SampleTooLarge" xml:space="preserve">
     <value>Urvalet är större än {0} MiB. Begränsa datumintervallet eller sänk urvalsfrekvensen.</value>
   </data>
+    <data name="SampleTooManyRows" xml:space="preserve">
+    <value>Urvalet innehåller fler än {0} rader. Begränsa datumintervallet eller sänk urvalsfrekvensen, så att urvalet blir fullständigt.</value>
+  </data>
 </root>

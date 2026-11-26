@@ -134,8 +134,8 @@
 }
 
 .rule-builder-island
-.rule-value-container
-input.form-control:not([type='radio']):not([type='checkbox']) {
+  .rule-value-container
+  input.form-control:not([type='radio']):not([type='checkbox']) {
   @apply input input-sm;
 }
 

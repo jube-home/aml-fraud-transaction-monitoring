@@ -23,6 +23,7 @@ using Fixture = Jube.Test.Infrastructure.DatabaseFixture.DatabaseFixture;
 
 namespace Jube.Test.Service.ModelScaffolding
 {
+    [Trait("Category", "Service")]
     [Collection("Database")]
     public sealed class ModelScaffoldTests
     {

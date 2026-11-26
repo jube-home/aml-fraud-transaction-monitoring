@@ -69,6 +69,9 @@
     <data name="TooMany" xml:space="preserve">
     <value>تحقیق زیادہ سے زیادہ {0} ماخذوں کا حوالہ دے سکتی ہے۔</value>
   </data>
+    <data name="SourceRequired" xml:space="preserve">
+    <value>ماخذ خالی نہیں ہو سکتا۔</value>
+  </data>
     <data name="CaseLocked" xml:space="preserve">
     <value>کیس کسی دوسرے صارف نے مقفل کر رکھا ہے۔</value>
   </data>

@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it, afterAll, beforeAll} from 'vitest'
-import {allow, fieldState, holds} from '../conditions'
-import {groupTree} from '../groups'
+import { describe, expect, it, afterAll, beforeAll } from 'vitest'
+import { allow, fieldState, holds } from '../conditions'
+import { groupTree } from '../groups'
 import {
   changedFields,
   comparable,
@@ -24,7 +24,7 @@ import {
   problemsOf,
   toInput,
 } from '../values'
-import type {FormCondition, FormField, FormModel} from '../types'
+import type { FormCondition, FormField, FormModel } from '../types'
 
 const field = (overrides: Partial<FormField> = {}): FormField => ({
   name: 'name',
@@ -69,7 +69,7 @@ const model: FormModel = {
   area: 'Thing',
   endpoint: '/api/Thing',
   operations: ['list', 'read', 'create', 'update', 'delete'],
-  keys: {id: 'id', parent: 'parentId', naturalKey: 'name'},
+  keys: { id: 'id', parent: 'parentId', naturalKey: 'name' },
   approval: null,
   roles: null,
   values: null,
@@ -77,12 +77,12 @@ const model: FormModel = {
   children: [],
   lockFields: ['locked'],
   groups: [
-    {path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: 'default'},
-    {path: 'Advanced', label: 'Advanced', order: 20, collapsed: true, widget: 'default'},
-    {path: 'Advanced/Limits', label: 'Limits', order: 21, collapsed: false, widget: 'default'},
+    { path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: 'default' },
+    { path: 'Advanced', label: 'Advanced', order: 20, collapsed: true, widget: 'default' },
+    { path: 'Advanced/Limits', label: 'Limits', order: 21, collapsed: false, widget: 'default' },
   ],
   fields: [
-    field({name: 'name', group: 'Identity'}),
+    field({ name: 'name', group: 'Identity' }),
     field({
       name: 'active',
       type: 'boolean',
@@ -90,27 +90,27 @@ const model: FormModel = {
       newDefault: true,
       group: 'Identity',
     }),
-    field({name: 'locked', type: 'boolean', widget: 'switch', group: 'Identity'}),
-    field({name: 'limit', type: 'integer', group: 'Advanced/Limits'}),
-    field({name: 'when', type: 'datetime', group: 'Advanced'}),
-    field({name: 'id', type: 'integer', readOnly: true, group: 'Advanced'}),
-    field({name: 'loose'}),
+    field({ name: 'locked', type: 'boolean', widget: 'switch', group: 'Identity' }),
+    field({ name: 'limit', type: 'integer', group: 'Advanced/Limits' }),
+    field({ name: 'when', type: 'datetime', group: 'Advanced' }),
+    field({ name: 'id', type: 'integer', readOnly: true, group: 'Advanced' }),
+    field({ name: 'loose' }),
   ],
   listColumns: [],
 }
 
 describe('holds', () => {
   it.each([
-    [condition({op: 'equals', values: ['A']}), {mode: 'a'}, true],
-    [condition({op: 'equals', values: [true]}), {mode: 'True'}, true],
-    [condition({op: 'notEquals', values: ['a']}), {mode: 'a'}, false],
-    [condition({op: 'in', values: ['a', 'b']}), {mode: 'b'}, true],
-    [condition({op: 'notIn', values: ['a', 'b']}), {mode: 'c'}, true],
-    [condition({op: 'greaterThan', values: [5]}), {mode: 6}, true],
-    [condition({op: 'greaterThan', values: [5]}), {mode: '5'}, false],
-    [condition({op: 'isEmpty', values: []}), {mode: ''}, true],
-    [condition({op: 'isEmpty', values: []}), {mode: null}, true],
-    [condition({op: 'isNotEmpty', values: []}), {mode: 0}, true],
+    [condition({ op: 'equals', values: ['A'] }), { mode: 'a' }, true],
+    [condition({ op: 'equals', values: [true] }), { mode: 'True' }, true],
+    [condition({ op: 'notEquals', values: ['a'] }), { mode: 'a' }, false],
+    [condition({ op: 'in', values: ['a', 'b'] }), { mode: 'b' }, true],
+    [condition({ op: 'notIn', values: ['a', 'b'] }), { mode: 'c' }, true],
+    [condition({ op: 'greaterThan', values: [5] }), { mode: 6 }, true],
+    [condition({ op: 'greaterThan', values: [5] }), { mode: '5' }, false],
+    [condition({ op: 'isEmpty', values: [] }), { mode: '' }, true],
+    [condition({ op: 'isEmpty', values: [] }), { mode: null }, true],
+    [condition({ op: 'isNotEmpty', values: [] }), { mode: 0 }, true],
   ])('%j against %j is %s', (cond, values, expected) => {
     expect(holds(cond, values)).toBe(expected)
   })
@@ -122,13 +122,13 @@ describe('allow and fieldState', () => {
   })
 
   it('needs every condition by default and any one when the match mode says so', () => {
-    const both = [condition({values: ['a']}), condition({property: 'other', values: ['x']})]
+    const both = [condition({ values: ['a'] }), condition({ property: 'other', values: ['x'] })]
 
-    expect(allow(both, {mode: 'a', other: 'y'})).toBe(false)
+    expect(allow(both, { mode: 'a', other: 'y' })).toBe(false)
     expect(
       allow(
-        both.map((c) => ({...c, matchMode: 'any' as const})),
-        {mode: 'a', other: 'y'},
+        both.map((c) => ({ ...c, matchMode: 'any' as const })),
+        { mode: 'a', other: 'y' },
       ),
     ).toBe(true)
   })
@@ -136,18 +136,18 @@ describe('allow and fieldState', () => {
   it('works out visible, required and enabled independently', () => {
     const state = fieldState(
       field({
-        visibleWhen: [condition({values: ['a']})],
-        requiredWhen: [condition({values: ['b']})],
-        enabledWhen: [condition({values: ['c']})],
+        visibleWhen: [condition({ values: ['a'] })],
+        requiredWhen: [condition({ values: ['b'] })],
+        enabledWhen: [condition({ values: ['c'] })],
       }),
-      {mode: 'a'},
+      { mode: 'a' },
     )
 
-    expect(state).toEqual({visible: true, required: false, enabled: false})
+    expect(state).toEqual({ visible: true, required: false, enabled: false })
   })
 
   it('is visible, optional and enabled with no conditions', () => {
-    expect(fieldState(field(), {})).toEqual({visible: true, required: false, enabled: true})
+    expect(fieldState(field(), {})).toEqual({ visible: true, required: false, enabled: true })
   })
 })
 
@@ -173,14 +173,14 @@ describe('values', () => {
   })
 
   it('is locked when any lock field is true', () => {
-    expect(isLocked(model, {locked: true})).toBe(true)
-    expect(isLocked(model, {locked: false})).toBe(false)
+    expect(isLocked(model, { locked: true })).toBe(true)
+    expect(isLocked(model, { locked: false })).toBe(false)
     expect(isLocked(model, {})).toBe(false)
   })
 
   it('converts between input text and typed values', () => {
-    const number = field({type: 'number'})
-    const date = field({type: 'datetime'})
+    const number = field({ type: 'number' })
+    const date = field({ type: 'datetime' })
 
     expect(fromInput(number, '')).toBeNull()
     expect(fromInput(number, '2.5')).toBe(2.5)
@@ -193,16 +193,16 @@ describe('values', () => {
   })
 
   it('reports a number field holding text', () => {
-    expect(problemsOf(model, {limit: 'x'})).toEqual([{field: 'limit', code: 'number'}])
-    expect(problemsOf(model, {limit: 4})).toEqual([])
-    expect(problemsOf(model, {limit: ''})).toEqual([])
+    expect(problemsOf(model, { limit: 'x' })).toEqual([{ field: 'limit', code: 'number' }])
+    expect(problemsOf(model, { limit: 4 })).toEqual([])
+    expect(problemsOf(model, { limit: '' })).toEqual([])
   })
 
   it('builds a payload from the stored record, the edits, the lock field and the parent', () => {
     const body = payloadOf(
       model,
-      {name: 'new', active: false, locked: true, id: 99},
-      {id: 7, version: 3, guid: 'g', name: 'old', locked: false},
+      { name: 'new', active: false, locked: true, id: 99 },
+      { id: 7, version: 3, guid: 'g', name: 'old', locked: false },
       12,
     )
 
@@ -218,12 +218,12 @@ describe('values', () => {
   })
 
   it('leaves the parent key alone when there is no parent', () => {
-    expect(payloadOf(model, {name: 'a'}, undefined, undefined)).not.toHaveProperty('parentId')
+    expect(payloadOf(model, { name: 'a' }, undefined, undefined)).not.toHaveProperty('parentId')
   })
 
   it('compares only editable fields', () => {
-    expect(comparable(model, {name: 'a', id: 1})).toBe(comparable(model, {name: 'a', id: 2}))
-    expect(comparable(model, {name: 'a'})).not.toBe(comparable(model, {name: 'b'}))
+    expect(comparable(model, { name: 'a', id: 1 })).toBe(comparable(model, { name: 'a', id: 2 }))
+    expect(comparable(model, { name: 'a' })).not.toBe(comparable(model, { name: 'b' }))
   })
 })
 
@@ -235,7 +235,7 @@ describe('groupTree and editors', () => {
         {
           kind: 'ruleBuilder',
           parseType: 2,
-          roles: {builder: 'when', coder: 'limit', builderJson: 'name'},
+          roles: { builder: 'when', coder: 'limit', builderJson: 'name' },
           reads: {},
         },
       ],
@@ -261,49 +261,49 @@ describe('groupTree', () => {
   })
 
   it('invents a group for a field that names one the model never declared', () => {
-    const tree = groupTree({...model, groups: [], fields: [field({name: 'a', group: 'Odd'})]})
+    const tree = groupTree({ ...model, groups: [], fields: [field({ name: 'a', group: 'Odd' })] })
 
     expect(tree.map((node) => node.label)).toEqual(['Odd'])
   })
 })
 
 describe('wire values', () => {
-  const guid = field({name: 'workflowGuid', type: 'guid', nullable: false})
+  const guid = field({ name: 'workflowGuid', type: 'guid', nullable: false })
 
   it('sends the empty guid, zero or empty text for a blank value the contract cannot take as null', async () => {
-    const {wireValue} = await import('../values')
+    const { wireValue } = await import('../values')
 
     expect(wireValue(guid, '')).toBe('00000000-0000-0000-0000-000000000000')
     expect(wireValue(guid, null)).toBe('00000000-0000-0000-0000-000000000000')
-    expect(wireValue(field({type: 'integer', nullable: false}), null)).toBe(0)
-    expect(wireValue(field({type: 'number', nullable: false}), '')).toBe(0)
-    expect(wireValue(field({type: 'string', nullable: false}), null)).toBe('')
+    expect(wireValue(field({ type: 'integer', nullable: false }), null)).toBe(0)
+    expect(wireValue(field({ type: 'number', nullable: false }), '')).toBe(0)
+    expect(wireValue(field({ type: 'string', nullable: false }), null)).toBe('')
   })
 
   it('keeps a real value and leaves a nullable field null', async () => {
-    const {wireValue} = await import('../values')
+    const { wireValue } = await import('../values')
 
     expect(wireValue(guid, 'aaaa')).toBe('aaaa')
-    expect(wireValue(field({type: 'integer', nullable: false}), 7)).toBe(7)
-    expect(wireValue(field({type: 'guid', nullable: true}), '')).toBeNull()
-    expect(wireValue(field({type: 'string', nullable: true}), '')).toBe('')
+    expect(wireValue(field({ type: 'integer', nullable: false }), 7)).toBe(7)
+    expect(wireValue(field({ type: 'guid', nullable: true }), '')).toBeNull()
+    expect(wireValue(field({ type: 'string', nullable: true }), '')).toBe('')
   })
 })
 
 describe('payload of a record with blank non-nullable values', () => {
   it('sends the empty guid and zero, not null, so the server can bind the body', () => {
     const subject = {
-      keys: {id: 'id', parent: null},
+      keys: { id: 'id', parent: null },
       lockFields: [],
       fields: [
-        field({name: 'workflowGuid', type: 'guid', nullable: false}),
-        field({name: 'priority', type: 'number', nullable: false}),
-        field({name: 'note', type: 'string', nullable: true}),
+        field({ name: 'workflowGuid', type: 'guid', nullable: false }),
+        field({ name: 'priority', type: 'number', nullable: false }),
+        field({ name: 'note', type: 'string', nullable: true }),
       ],
     } as unknown as FormModel
 
     expect(
-      payloadOf(subject, {workflowGuid: '', priority: null, note: null}, undefined, undefined),
+      payloadOf(subject, { workflowGuid: '', priority: null, note: null }, undefined, undefined),
     ).toEqual({
       workflowGuid: '00000000-0000-0000-0000-000000000000',
       priority: 0,
@@ -314,21 +314,21 @@ describe('payload of a record with blank non-nullable values', () => {
 
 describe('changed fields', () => {
   const subject = {
-    fields: [field({name: 'name'}), field({name: 'limit'}), field({name: 'note'})],
+    fields: [field({ name: 'name' }), field({ name: 'limit' }), field({ name: 'note' })],
   } as unknown as FormModel
 
   it('names the fields whose value differs, treating missing and null alike', () => {
     expect(
-      changedFields(subject, {name: 'a', limit: 1, note: null}, {name: 'b', limit: 1}),
+      changedFields(subject, { name: 'a', limit: 1, note: null }, { name: 'b', limit: 1 }),
     ).toEqual(['name'])
-    expect(changedFields(subject, {name: 'a'}, {name: 'a'})).toEqual([])
-    expect(changedFields(subject, {limit: 1}, {limit: 2, note: 'x'})).toEqual(['limit', 'note'])
+    expect(changedFields(subject, { name: 'a' }, { name: 'a' })).toEqual([])
+    expect(changedFields(subject, { limit: 1 }, { limit: 2, note: 'x' })).toEqual(['limit', 'note'])
   })
 })
 
 describe('datetime fields in a zone away from UTC', () => {
   const zone = process.env.TZ
-  const date = field({type: 'datetime'})
+  const date = field({ type: 'datetime' })
 
   beforeAll(() => {
     process.env.TZ = 'America/New_York'

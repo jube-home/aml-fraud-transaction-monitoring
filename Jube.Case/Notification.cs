@@ -18,12 +18,12 @@ namespace Jube.Case
 
     public class Notification(ILog log, DynamicEnvironment dynamicEnvironment)
     {
-        public async Task SendAsync(int notificationType, string notificationDestination, string notificationSubject,
+        public Task SendAsync(int notificationType, string notificationDestination, string notificationSubject,
             string notificationBody, CancellationToken token = default
         )
         {
-            await TrySendAsync(notificationType, notificationDestination, notificationSubject, notificationBody, true,
-                token).ConfigureAwait(false);
+            return TrySendAsync(notificationType, notificationDestination, notificationSubject, notificationBody, true,
+                token);
         }
 
         public async Task<DispatchResult> TrySendAsync(int notificationType, string notificationDestination,

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -41,7 +41,8 @@ namespace Jube.Service.EntityAnalysisModel
 
         private static readonly int[] listPermissions =
         [
-            6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40
+            6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40,
+            5, 45, 46, 47, 48, 60, 73, 74
         ];
 
         private static readonly int[] permissions = [6];
@@ -67,7 +68,8 @@ namespace Jube.Service.EntityAnalysisModel
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
             repository = new ModelRepository(dbContext, userName);
-            validator = new EntityAnalysisModelDtoValidator(repository, strings);
+            validator = new EntityAnalysisModelDtoValidator(repository, strings,
+                new EntityAnalysisModelRequestXpathRepository(dbContext, userName));
         }
 
         public static IReadOnlyList<int> ListPermissions => listPermissions;
@@ -729,7 +731,9 @@ namespace Jube.Service.EntityAnalysisModel
 
         [Description("Unlocks a locked Model in the caller's tenant by its Id so that it can be edited and " +
                      "deleted again. Fails as not found when the model is not locked. Recorded in the version " +
-                     "history like an update.")]
+                     "history like an update. Calling it again on a Model that is no longer locked is refused, so " +
+                     "it is not idempotent. The Model keeps whatever approval state it had.")]
+        [ServiceOperation("EntityAnalysisModelUnlock", OperationKind.Write, Idempotent = false)]
         public async Task<EntityAnalysisModelDto> UnlockAsync(
             [Description("Numeric identifier of the model to unlock.")]
             int id,

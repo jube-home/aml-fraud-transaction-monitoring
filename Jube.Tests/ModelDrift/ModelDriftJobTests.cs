@@ -17,6 +17,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
 using Jube.Service.Query.ModelDrift;
+using Jube.Service.Query.ModelDrift.Models;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
@@ -60,7 +61,7 @@ namespace Jube.Test.ModelDrift
         }
 
         [Fact]
-        public async Task StableScoreIsRecordedWithoutNotification()
+        public async Task StableScoreIsRecordedWithoutNotificationAsync()
         {
             await using var dbContext = fx.GetDbContext();
             await SeedAsync(dbContext, now.AddDays(-20), 100, 0, "exhaustiveAdaptation");
@@ -78,7 +79,7 @@ namespace Jube.Test.ModelDrift
         }
 
         [Fact]
-        public async Task SignificantDriftIsRecordedAndNotifiedOncePerDay()
+        public async Task SignificantDriftIsRecordedAndNotifiedOncePerDayAsync()
         {
             await using var dbContext = fx.GetDbContext();
             await SeedAsync(dbContext, now.AddDays(-20), 100, 0, "advancedAnalyticsAdaptation");
@@ -96,7 +97,7 @@ namespace Jube.Test.ModelDrift
         }
 
         [Fact]
-        public async Task ThinWindowsAreSkipped()
+        public async Task ThinWindowsAreSkippedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             await SeedAsync(dbContext, now.AddDays(-20), 100, 0, "exhaustiveAdaptation");

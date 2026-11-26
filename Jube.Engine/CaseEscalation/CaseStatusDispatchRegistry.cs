@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.CaseEscalation.Interfaces;
+
 namespace Jube.Engine.CaseEscalation
 {
     public static class CaseStatusDispatchRegistry

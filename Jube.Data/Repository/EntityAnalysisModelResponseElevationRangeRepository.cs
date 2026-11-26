@@ -10,8 +10,6 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-
-using Jube.Data.Concurrency;
 using Jube.Data.Query.GetApprovedEntityQuery;
 using Jube.Data.Repository.Models;
 using System;
@@ -19,14 +17,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Jube.Data.Context;
 using Jube.Data.Extensions;
 using Jube.Data.Helpers;
 using Jube.Data.Poco;
 using LinqToDB;
 using LinqToDB.Async;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Jube.Data.Repository
 {
@@ -184,7 +180,7 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public Task<bool> ParentModelVisibleAsync(int entityAnalysisModelId, CancellationToken token = default)
+        public Task<bool> ExistsEntityAnalysisModelAsync(int entityAnalysisModelId, CancellationToken token = default)
         {
             return EntityAnalysisModelParentGuard.IsVisibleAsync(dbContext, tenantRegistryId, entityAnalysisModelId,
                 token);
@@ -217,15 +213,7 @@ namespace Jube.Data.Repository
 
             await dbContext.UpdateAsync(model, token: token);
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg =>
-                {
-                    cfg.CreateMap<EntityAnalysisModelResponseElevationRange,
-                        EntityAnalysisModelResponseElevationRangeVersion>();
-                },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelResponseElevationRangeVersion>(existing);
+            var audit = EntityAnalysisModelResponseElevationRangeVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelResponseElevationRangeId = existing.Id;
 
             if (existing.Deleted != 1)
@@ -288,15 +276,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg =>
-                {
-                    cfg.CreateMap<EntityAnalysisModelResponseElevationRange,
-                        EntityAnalysisModelResponseElevationRangeVersion>();
-                },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelResponseElevationRangeVersion>(existing);
+            var audit = EntityAnalysisModelResponseElevationRangeVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelResponseElevationRangeId = existing.Id;
 
             await dbContext.InsertAsync(audit, token: token);
@@ -318,7 +298,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var deletedState = mapper.Map<EntityAnalysisModelResponseElevationRangeVersion>(existing);
+            var deletedState = EntityAnalysisModelResponseElevationRangeVersionMapper.ToVersion(existing);
             deletedState.EntityAnalysisModelResponseElevationRangeId = existing.Id;
             deletedState.Deleted = Convert.ToByte(1);
             deletedState.DeletedDate = DateTime.UtcNow;

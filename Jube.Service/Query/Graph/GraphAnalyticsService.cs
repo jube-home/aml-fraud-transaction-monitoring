@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using FluentValidation.Results;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Poco;
@@ -33,6 +34,7 @@ namespace Jube.Service.Query.Graph
     {
         public const int MaximumPatterns = 500;
         public const int DefaultPatterns = 100;
+        public const int MembersPerListedPattern = 25;
         public const int MaximumCommunityMembers = 50;
         public const int MaximumHubs = 500;
         private static readonly int[] permissions = [49, 1];
@@ -101,7 +103,9 @@ namespace Jube.Service.Query.Graph
 
         [Description("Lists the money-flow patterns the detectors found on the tenant graph (fan-in, fan-out, " +
                      "gather-scatter, scatter-gather, temporal cycle, pass-through, smurfing, structuring window, dense " +
-                     "block), newest first, with the anchor node, score, window and archive ids as evidence. Read-only.")]
+                     "block), newest first, with the anchor node, score, window and archive ids as evidence, and the " +
+                     "first 25 members of each with their roles (memberCount is the full number; GraphPatternGet " +
+                     "returns every member). Read-only.")]
         [ServiceOperation("GraphPatternList", OperationKind.Read, Idempotent = true)]
         public async Task<List<GraphPatternDto>> GetPatternsAsync(GraphPatternListRequestDto? request,
             CancellationToken token = default)
@@ -114,11 +118,27 @@ namespace Jube.Service.Query.Graph
                 ArgumentNullException.ThrowIfNull(request);
                 EnsurePermitted(permissions);
                 var limit = Math.Clamp(request.Limit ?? DefaultPatterns, 1, MaximumPatterns);
-                var patterns = await new GraphPatternRepository(dbContext).ListAsync(tenantRegistryId,
-                    request.StateId.HasValue ? (byte)request.StateId.Value : null,
+                var patterns = await new GraphPatternRepository(dbContext, tenantRegistryId).GetByStateIdKindIdOrderByLastDetectedDateDescAsync(request.StateId.HasValue ? (byte)request.StateId.Value : null,
                     request.KindId.HasValue ? (byte)request.KindId.Value : null, limit, token).ConfigureAwait(false);
-                var anchors = await NodesAsync(patterns.Select(p => p.AnchorNodeId).ToList(), token).ConfigureAwait(false);
-                var result = patterns.Select(p => GraphAnalyticsMapper.ToPattern(p, anchors.GetValueOrDefault(p.AnchorNodeId), strings))
+                var memberRows = patterns.Count == 0
+                    ? []
+                    : await new GraphPatternNodeRepository(dbContext)
+                        .GetByGraphPatternIdsAsync(patterns.Select(p => p.Id).ToList(), token).ConfigureAwait(false);
+                var membersByPattern = memberRows.GroupBy(m => m.GraphPatternId).ToDictionary(g => g.Key,
+                    g => g.OrderBy(m => m.Role).ThenBy(m => m.GraphNodeId).Take(MembersPerListedPattern).ToList());
+                var anchors = await NodesAsync(patterns.Select(p => p.AnchorNodeId)
+                    .Concat(membersByPattern.Values.SelectMany(m => m.Select(n => n.GraphNodeId))).Distinct().ToList(),
+                    token).ConfigureAwait(false);
+                var result = patterns.Select(p =>
+                    {
+                        var dto = GraphAnalyticsMapper.ToPattern(p, anchors.GetValueOrDefault(p.AnchorNodeId), strings);
+                        dto.Members = membersByPattern.GetValueOrDefault(p.Id, [])
+                            .Where(m => anchors.ContainsKey(m.GraphNodeId))
+                            .Select(m => new GraphPatternMemberDto { Node = anchors[m.GraphNodeId], Role = m.Role })
+                            .ToList();
+
+                        return dto;
+                    })
                     .ToList();
                 op.Rows(result.Count);
 
@@ -129,7 +149,7 @@ namespace Jube.Service.Query.Graph
                 op.Outcome("forbidden");
                 throw;
             }
-            catch (ArgumentException)
+            catch (DtoValidationException)
             {
                 op.Outcome("invalid");
                 throw;
@@ -158,10 +178,11 @@ namespace Jube.Service.Query.Graph
             try
             {
                 EnsurePermitted(permissions);
-                var repository = new GraphPatternRepository(dbContext);
-                var pattern = await repository.GetByIdAsync(tenantRegistryId, id, token).ConfigureAwait(false)
+                var repository = new GraphPatternRepository(dbContext, tenantRegistryId);
+                var pattern = await repository.GetByIdAsync(id, token).ConfigureAwait(false)
                               ?? throw new NotFoundException(strings[GraphResources.PatternNotFound]);
-                var members = await repository.GetMembersAsync(pattern.Id, token).ConfigureAwait(false);
+                var members = await new GraphPatternNodeRepository(dbContext)
+                    .GetByGraphPatternIdAsync(pattern.Id, token).ConfigureAwait(false);
                 var nodes = await NodesAsync(members.Select(m => m.GraphNodeId).Append(pattern.AnchorNodeId).ToList(), token)
                     .ConfigureAwait(false);
                 var result = GraphAnalyticsMapper.ToPattern(pattern, nodes.GetValueOrDefault(pattern.AnchorNodeId), strings);
@@ -211,7 +232,7 @@ namespace Jube.Service.Query.Graph
 
                 if (request.StateId is < 2 or > 4 || (request.StateId == 4 && !request.CaseId.HasValue))
                 {
-                    throw new ArgumentException(strings[GraphResources.PatternStateInvalid]);
+                    throw Invalid("StateId", GraphResources.PatternStateInvalid);
                 }
 
                 if (request.StateId == 4 && await new CaseRepository(dbContext, userName)
@@ -220,8 +241,8 @@ namespace Jube.Service.Query.Graph
                     throw new NotFoundException(strings[GraphResources.CaseNotFound]);
                 }
 
-                var repository = new GraphPatternRepository(dbContext);
-                var updated = await repository.DecideAsync(tenantRegistryId, request.Id, (byte)request.StateId, userName,
+                var repository = new GraphPatternRepository(dbContext, tenantRegistryId);
+                var updated = await repository.DecideAsync(request.Id, (byte)request.StateId, userName,
                     request.StateId == 4 ? request.CaseId : null, token).ConfigureAwait(false);
 
                 if (updated == 0)
@@ -244,7 +265,7 @@ namespace Jube.Service.Query.Graph
                 op.Outcome("not_found");
                 throw;
             }
-            catch (ArgumentException)
+            catch (DtoValidationException)
             {
                 op.Outcome("invalid");
                 throw;
@@ -274,8 +295,7 @@ namespace Jube.Service.Query.Graph
             try
             {
                 EnsurePermitted(permissions);
-                var rows = await new GraphCommunityRepository(dbContext).GetTopAsync(tenantRegistryId,
-                    Math.Clamp(limit ?? DefaultPatterns, 1, MaximumPatterns), token).ConfigureAwait(false);
+                var rows = await new GraphCommunityRepository(dbContext, tenantRegistryId).GetOrderByConfirmedCountDescAsync(Math.Clamp(limit ?? DefaultPatterns, 1, MaximumPatterns), token).ConfigureAwait(false);
                 var result = rows.Select(c => GraphAnalyticsMapper.ToCommunity(c, strings)).ToList();
                 op.Rows(result.Count);
 
@@ -309,13 +329,12 @@ namespace Jube.Service.Query.Graph
             try
             {
                 EnsurePermitted(permissions);
-                var community = await new GraphCommunityRepository(dbContext).GetByIdAsync(tenantRegistryId, id, token)
+                var community = await new GraphCommunityRepository(dbContext, tenantRegistryId).GetByIdAsync(id, token)
                                     .ConfigureAwait(false)
                                 ?? throw new NotFoundException(strings[GraphResources.CommunityNotFound]);
                 var result = GraphAnalyticsMapper.ToCommunity(community, strings);
-                var members = await dbContext.GraphNode
-                    .Where(n => n.TenantRegistryId == tenantRegistryId && n.CommunityId == id)
-                    .OrderByDescending(n => n.PageRank).ThenBy(n => n.Id).Take(MaximumCommunityMembers).ToListAsync(token)
+                var members = await new GraphNodeRepository(dbContext, tenantRegistryId)
+                    .GetByCommunityIdOrderByPageRankDescAsync(id, MaximumCommunityMembers, token)
                     .ConfigureAwait(false);
                 result.Members = await ToNodesAsync(members, token).ConfigureAwait(false);
                 op.Rows(result.Members.Count);
@@ -356,7 +375,7 @@ namespace Jube.Service.Query.Graph
             try
             {
                 EnsurePermitted(permissions);
-                var hubs = await new GraphNodeRepository(dbContext).GetHubsAsync(tenantRegistryId, MaximumHubs, token)
+                var hubs = await new GraphNodeRepository(dbContext, tenantRegistryId).GetHubsOrderByDegreeDescAsync(MaximumHubs, token)
                     .ConfigureAwait(false);
                 var result = await ToNodesAsync(hubs, token).ConfigureAwait(false);
                 op.Rows(result.Count);
@@ -398,11 +417,11 @@ namespace Jube.Service.Query.Graph
 
                 if (request.OverrideId is < 0 or > 2)
                 {
-                    throw new ArgumentException(strings[GraphResources.HubOverrideInvalid]);
+                    throw Invalid("OverrideId", GraphResources.HubOverrideInvalid);
                 }
 
-                var nodes = new GraphNodeRepository(dbContext);
-                var updated = await nodes.SetHubOverrideAsync(tenantRegistryId, request.NodeId, (byte)request.OverrideId,
+                var nodes = new GraphNodeRepository(dbContext, tenantRegistryId);
+                var updated = await nodes.SetHubOverrideAsync(request.NodeId, (byte)request.OverrideId,
                     token).ConfigureAwait(false);
 
                 if (updated == 0)
@@ -410,7 +429,7 @@ namespace Jube.Service.Query.Graph
                     throw new NotFoundException(strings[GraphResources.NodeNotFound]);
                 }
 
-                var node = await nodes.GetByIdAsync(tenantRegistryId, request.NodeId, token).ConfigureAwait(false);
+                var node = await nodes.GetByIdAsync(request.NodeId, token).ConfigureAwait(false);
                 op.Entity((int)request.NodeId);
                 op.Updated();
 
@@ -428,7 +447,7 @@ namespace Jube.Service.Query.Graph
                 op.Outcome("not_found");
                 throw;
             }
-            catch (ArgumentException)
+            catch (DtoValidationException)
             {
                 op.Outcome("invalid");
                 throw;
@@ -453,7 +472,7 @@ namespace Jube.Service.Query.Graph
                 return [];
             }
 
-            var rows = await new GraphNodeRepository(dbContext).GetByIdsAsync(tenantRegistryId, ids.Distinct().ToList(), token)
+            var rows = await new GraphNodeRepository(dbContext, tenantRegistryId).GetByIdsAsync(ids.Distinct().ToList(), token)
                 .ConfigureAwait(false);
 
             return (await ToNodesAsync(rows, token).ConfigureAwait(false)).ToDictionary(n => n.Id);
@@ -465,7 +484,7 @@ namespace Jube.Service.Query.Graph
                 .ConfigureAwait(false);
             var cases = await GraphService.CasesAsync(dbContext, tenantRegistryId, userName, visible, token).ConfigureAwait(false);
 
-            return visible.Select(n => GraphService.ToNode(n, 0, null, false, cases)).ToList();
+            return visible.Select(n => GraphMapper.ToDto(n, 0, null, false, cases)).ToList();
         }
 
         private void EnsurePermitted(int[] required)
@@ -481,6 +500,22 @@ namespace Jube.Service.Query.Graph
             }
 
             throw new ForbiddenException(strings[GraphResources.PermissionDenied], required);
+        }
+
+        private DtoValidationException Invalid(string propertyName, string resourceKey, params object[] arguments)
+        {
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"GraphAnalytics: validation failed user={userName} props=[{propertyName}] code={resourceKey}");
+            }
+
+            return new DtoValidationException(new ValidationResult(
+            [
+                new ValidationFailure(propertyName, string.Format(strings[resourceKey], arguments))
+                {
+                    ErrorCode = resourceKey
+                }
+            ]));
         }
     }
 }

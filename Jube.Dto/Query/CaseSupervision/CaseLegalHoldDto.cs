@@ -38,25 +38,4 @@ namespace Jube.Dto.Query.CaseSupervision
         [Key(2)]
         public string? Reason { get; set; }
     }
-
-    [Description("Whether a case is under legal hold, and who placed it and why.")]
-    [MessagePackObject]
-    public class CaseLegalHoldStateDto
-    {
-        [Description("True when the case is under legal hold.")]
-        [Key(0)]
-        public bool Hold { get; set; }
-
-        [Description("Why the case is under hold.")]
-        [Key(1)]
-        public string? Reason { get; set; }
-
-        [Description("Who last placed or lifted the hold.")]
-        [Key(2)]
-        public string? User { get; set; }
-
-        [Description("UTC. When the hold was last placed or lifted.")]
-        [Key(3)]
-        public DateTime? Date { get; set; }
-    }
 }

@@ -21,6 +21,7 @@ using Jube.Engine.AdvancedAnalytics.Classification.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class NaiveBayesClassifierExplainToAdaptationTests
     {
         private static NaiveBayesClassifierExplain Explain(bool calibrated = false)

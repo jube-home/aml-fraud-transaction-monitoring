@@ -12,36 +12,51 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {Webhook} from 'lucide-vue-next'
-import {hasPermission, meQueryOptions} from '../auth/me'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { ShieldAlert, Webhook } from 'lucide-vue-next'
+import { hasPermission, meQueryOptions } from '../auth/me'
 import CrudPanel from '../components/CrudPanel.vue'
 import FieldHelp from '../components/FieldHelp.vue'
-import HookDefinitionControl from './HookDefinitionControl.vue'
-import HookMappingControl from './HookMappingControl.vue'
-import {hookPermission} from './hookApi'
+import type { RecordValues } from '../formModel/types'
+import { hookPermission } from './hookApi'
+import ApiAlert from '../components/ApiAlert.vue'
 
-const controls = {definitionKey: HookDefinitionControl, variableMapping: HookMappingControl}
-
-const {t} = useI18n()
+const { t } = useI18n()
 const me = useQuery(meQueryOptions)
 const allowed = computed(() => hasPermission(me.data.value, hookPermission))
+
+function unscoped(row: RecordValues): boolean {
+  return row.scopeId === null || row.scopeId === undefined
+}
 </script>
 
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminProcessHooks-page">
-    <h1 class="flex items-center gap-2 text-lg font-semibold">
-      <Webhook class="size-4" aria-hidden="true"/>
+    <h1 class="sr-only">{{ t('processHooks.title') }}</h1>
+    <h2 class="flex items-center gap-2 text-lg font-semibold">
+      <Webhook class="size-4" aria-hidden="true" />
       {{ t('processHooks.title') }}
-      <FieldHelp :label="t('processHooks.title')" :text="t('processHooks.hint')"/>
-    </h1>
+      <FieldHelp :label="t('processHooks.title')" :text="t('processHooks.hint')" />
+    </h2>
 
-    <p v-if="me.isSuccess.value && !allowed" role="alert" class="text-sm" data-testid="hooks-denied">
-      {{ t('processHooks.denied') }}
-    </p>
+    <div
+      v-if="me.isSuccess.value && !allowed"
+      key="denied"
+      role="alert"
+      class="alert alert-error"
+      data-testid="hooks-denied"
+    >
+      <ShieldAlert class="size-5" aria-hidden="true" />
+      <span>{{ t('processHooks.denied') }}</span>
+    </div>
 
-    <CrudPanel v-else-if="allowed" area="ProcessHook" :field-controls="controls"/>
+    <template v-else-if="allowed">
+      <ApiAlert kind="info" data-testid="hooks-unscoped-note">{{
+        t('processHooks.unscoped')
+      }}</ApiAlert>
+      <CrudPanel area="ProcessHook" :row-filter="unscoped" />
+    </template>
   </section>
 </template>

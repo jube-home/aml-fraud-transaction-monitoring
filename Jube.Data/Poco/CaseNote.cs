@@ -42,6 +42,9 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(15)] public int? SupersedesNoteId { get; set; }
         [Column] [Nullable] [Key(16)] public string FactsHash { get; set; }
         [Column] [Nullable] [Key(19)] public int? AskJoobyConversationId { get; set; }
+        [Column] [Nullable] [Key(20)] public string FixedUser { get; set; }
+        [Column] [Nullable] [Key(21)] public DateTime? FixedDate { get; set; }
+        [Column] [Nullable] [Key(22)] public string PromptAdditionsHash { get; set; }
 
         [Association(ThisKey = "CaseId", OtherKey = "Id", CanBeNull = true)]
         [Key(9)]

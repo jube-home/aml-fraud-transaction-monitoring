@@ -31,9 +31,12 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Xunit;
-using ForbiddenException = Jube.Service.Exceptions.Repository.ProcessDefinition.ForbiddenException;
-using ValidationException = Jube.Service.Exceptions.Repository.ProcessDefinition.ValidationException;
+using ForbiddenException = Jube.Service.Exceptions.Repository.Process.ForbiddenException;
+using DtoValidationException = Jube.Service.Exceptions.Repository.Process.DtoValidationException;
 
 namespace Jube.Test.Process
 {
@@ -48,7 +51,7 @@ namespace Jube.Test.Process
 
         public override async Task DisposeAsync()
         {
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.CaseWorkflowForm.Where(w => formIds.Contains(w.Id)).DeleteAsync();
             }
@@ -116,7 +119,7 @@ namespace Jube.Test.Process
             var submissions = new List<CaseWorkflowFormEntryDto>();
             var requestId = Guid.NewGuid();
 
-            Task<CaseWorkflowFormEntryDto> Submit(CaseWorkflowFormEntryDto entry)
+            Task<CaseWorkflowFormEntryDto> SubmitAsync(CaseWorkflowFormEntryDto entry)
             {
                 submissions.Add(entry);
 
@@ -125,8 +128,8 @@ namespace Jube.Test.Process
 
             var request = Request(world, form, requestId, new Dictionary<string, object?> { ["to"] = "ops@example.invalid" });
 
-            var first = await instances.StartFromAsync(request, "ui", Submit);
-            var again = await instances.StartFromAsync(request, "ui", Submit);
+            var first = await instances.StartFromAsync(request, "ui", SubmitAsync);
+            var again = await instances.StartFromAsync(request, "ui", SubmitAsync);
 
             first.AlreadyStarted.Should().BeFalse();
             again.AlreadyStarted.Should().BeTrue();
@@ -156,7 +159,7 @@ namespace Jube.Test.Process
             refused.Should().BeOfType<InvalidOperationException>();
             engine.Starts.Should().BeEmpty();
 
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             (await dbContext.ProcessInstance.AnyAsync(w => w.TenantRegistryId == world.Tenant)).Should().BeFalse();
         }
@@ -173,32 +176,32 @@ namespace Jube.Test.Process
 
             var instances = await InstanceServiceAsync(world.Administrator);
 
-            Task<CaseWorkflowFormEntryDto> Never(CaseWorkflowFormEntryDto entry)
+            Task<CaseWorkflowFormEntryDto> NeverAsync(CaseWorkflowFormEntryDto entry)
             {
                 throw new InvalidOperationException("nothing may be submitted");
             }
 
             var wrongForm = Request(world, other, Guid.NewGuid(), []);
 
-            (await Record.ExceptionAsync(() => instances.StartFromAsync(wrongForm, "ui", Never)))
-                .Should().BeOfType<ValidationException>();
+            (await Record.ExceptionAsync(() => instances.StartFromAsync(wrongForm, "ui", NeverAsync)))
+                .Should().BeOfType<DtoValidationException>();
 
             var wrongCase = Request(world, form, Guid.NewGuid(), []);
 
             wrongCase.Entry!.CaseId = world.CaseId + 1;
 
-            (await Record.ExceptionAsync(() => instances.StartFromAsync(wrongCase, "ui", Never)))
-                .Should().BeOfType<ValidationException>();
+            (await Record.ExceptionAsync(() => instances.StartFromAsync(wrongCase, "ui", NeverAsync)))
+                .Should().BeOfType<DtoValidationException>();
 
             var noForm = Request(world, form, Guid.NewGuid(), []);
 
             noForm.DefinitionKey = PlainKey;
 
-            (await Record.ExceptionAsync(() => instances.StartFromAsync(noForm, "ui", Never)))
-                .Should().BeOfType<ValidationException>();
+            (await Record.ExceptionAsync(() => instances.StartFromAsync(noForm, "ui", NeverAsync)))
+                .Should().BeOfType<DtoValidationException>();
 
             (await Record.ExceptionAsync(() => instances.StartFromAsync(Request(world, form, Guid.NewGuid(), []), "ui", null)))
-                .Should().BeOfType<ValidationException>();
+                .Should().BeOfType<DtoValidationException>();
 
             engine.Starts.Should().BeEmpty();
         }
@@ -269,7 +272,7 @@ namespace Jube.Test.Process
         }
 
         private static ProcessStartRequestDto Request(
-            World world, (int Id, Guid Guid) form, Guid requestId, Dictionary<string, object?> payload)
+            GovernedDecisionWorld world, (int Id, Guid Guid) form, Guid requestId, Dictionary<string, object?> payload)
         {
             return new ProcessStartRequestDto
             {
@@ -286,9 +289,9 @@ namespace Jube.Test.Process
         }
 
         private async Task<(int Id, Guid Guid)> SeedFormAsync(
-            World world, string name = "Start request", string html = "<input type=\"text\" name=\"to\">")
+            GovernedDecisionWorld world, string name = "Start request", string html = "<input type=\"text\" name=\"to\">")
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var guid = Guid.NewGuid();
 
@@ -311,29 +314,29 @@ namespace Jube.Test.Process
             return (id, guid);
         }
 
-        private async Task<ProcessOfferService> OfferServiceAsync(string user)
+        private Task<ProcessOfferService> OfferServiceAsync(string user)
         {
-            return await ProcessOfferService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
-                CancellationToken.None, Environment());
+            return ProcessOfferService.CreateAsync(Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp,
+                localizers, new NullServiceChangeBus(), CancellationToken.None, Environment());
         }
 
-        private async Task<ProcessInstanceService> InstanceServiceAsync(string user)
+        private Task<ProcessInstanceService> InstanceServiceAsync(string user)
         {
-            return await ProcessInstanceService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
-                new NullServiceChangeBus(), engine, new ProcessTenantMapper(), CancellationToken.None, Environment());
+            return ProcessInstanceService.CreateAsync(Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp,
+                localizers, new NullServiceChangeBus(), engine, new ProcessTenantMapper(), CancellationToken.None, Environment());
         }
 
-        private async Task<ProcessDefinitionService> DefinitionServiceAsync(string user)
+        private Task<ProcessDefinitionService> DefinitionServiceAsync(string user)
         {
-            return await ProcessDefinitionService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
-                new NullServiceChangeBus(), new ProcessDefinitionGuard(), engine, new ProcessTenantMapper());
+            return ProcessDefinitionService.CreateAsync(Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp,
+                localizers, new NullServiceChangeBus(), new ProcessDefinitionGuard(), engine, new ProcessTenantMapper());
         }
 
         private Jube.DynamicEnvironment.DynamicEnvironment Environment()
         {
             return TestDynamicEnvironment.Create(new Dictionary<string, string>
             {
-                ["ConnectionString"] = fx.ConnectionString,
+                ["ConnectionString"] = Fixture.ConnectionString,
                 [ProcessOfferService.AnyWhenNoneSetting] = "True"
             });
         }

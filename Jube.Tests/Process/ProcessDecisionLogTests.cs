@@ -20,14 +20,18 @@ using Jube.Dto.Repository.ProcessDecisionLog;
 using Jube.Process;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Process;
+using Jube.Service.Reactivity;
 using Jube.Service.Repository.ProcessDecisionLog;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Xunit;
-using ForbiddenException = Jube.Service.Exceptions.Repository.ProcessDefinition.ForbiddenException;
-using NotFoundException = Jube.Service.Exceptions.Repository.ProcessDefinition.NotFoundException;
+using ForbiddenException = Jube.Service.Exceptions.Repository.Process.ForbiddenException;
+using NotFoundException = Jube.Service.Exceptions.Repository.Process.NotFoundException;
 
 namespace Jube.Test.Process
 {
@@ -39,10 +43,10 @@ namespace Jube.Test.Process
 
         private ProcessDecisionCollector Collector()
         {
-            return new ProcessDecisionCollector(Track(fx.GetApplicationDbContext()), engine, mapper, TestLog.NoOp);
+            return new ProcessDecisionCollector(Track(Fixture.GetApplicationDbContext()), engine, mapper, TestLog.NoOp);
         }
 
-        private DecisionEvaluation History(World world, string id, string? engineInstance, DateTimeOffset? at = null,
+        private DecisionEvaluation History(GovernedDecisionWorld world, string id, string? engineInstance, DateTimeOffset? at = null,
             string key = "review_routing")
         {
             var evaluation = new DecisionEvaluation(id, key, 3, mapper.ToEngineTenantId(world.Tenant), engineInstance,
@@ -55,9 +59,9 @@ namespace Jube.Test.Process
             return evaluation;
         }
 
-        private async Task<(long Id, string EngineInstance)> InstanceAsync(World world)
+        private async Task<(long Id, string EngineInstance)> InstanceAsync(GovernedDecisionWorld world)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var version = await (from v in dbContext.ProcessDefinitionVersion
                                  join d in dbContext.ProcessDefinition on v.ProcessDefinitionId equals d.Id
@@ -86,17 +90,18 @@ namespace Jube.Test.Process
             return (id, engineInstance);
         }
 
-        private async Task<ProcessDecisionLog[]> RowsAsync(World world)
+        private async Task<ProcessDecisionLog[]> RowsAsync(GovernedDecisionWorld world)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             return await dbContext.ProcessDecisionLog.Where(w => w.TenantRegistryId == world.Tenant)
                 .OrderBy(o => o.Id).ToArrayAsync();
         }
 
-        private async Task<ProcessDecisionLogService> ServiceAsync(string user)
+        private Task<ProcessDecisionLogService> ServiceAsync(string user)
         {
-            return await ProcessDecisionLogService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp);
+            return ProcessDecisionLogService.CreateAsync(Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp,
+                localizers, new NullServiceChangeBus());
         }
 
         [Fact]
@@ -155,7 +160,7 @@ namespace Jube.Test.Process
             (await Collector().SweepOnceAsync()).Should().Be(0, "the engine was asked a moment ago");
             engine.DeletedDecisionHistory.Should().HaveCount(1);
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.ProcessDecisionLog.Where(w => w.TenantRegistryId == world.Tenant)
                     .Set(s => s.EngineDeletedDate, DateTime.UtcNow.AddMinutes(-11)).UpdateAsync();
@@ -186,7 +191,7 @@ namespace Jube.Test.Process
 
             (await Collector().SweepOnceAsync()).Should().Be(0, "the back-off has not passed");
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.ProcessDecisionLog.Where(w => w.Id == row.Id)
                     .Set(s => s.EngineDeleteLastAttemptDate, DateTime.UtcNow.AddHours(-1)).UpdateAsync();
@@ -207,7 +212,7 @@ namespace Jube.Test.Process
             engine.DeleteDecisionHistoryFailures = 1;
             await Collector().SweepOnceAsync();
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.ProcessDecisionLog.Where(w => w.TenantRegistryId == world.Tenant)
                     .Set(s => s.EngineDeleteAttempts, ProcessDecisionRecorder.MaximumAttempts).UpdateAsync();
@@ -215,7 +220,7 @@ namespace Jube.Test.Process
 
             (await Collector().SweepOnceAsync()).Should().Be(0);
 
-            var repository = new Jube.Data.Repository.ProcessDecisionLogRepository(Track(fx.GetApplicationDbContext()), world.Tenant);
+            var repository = new Jube.Data.Repository.ProcessDecisionLogRepository(Track(Fixture.GetApplicationDbContext()), world.Tenant);
 
             (await repository.CountOutstandingAsync()).Should().Be(1);
             (await repository.CountExhaustedAsync(ProcessDecisionRecorder.MaximumAttempts)).Should().Be(1);
@@ -248,7 +253,7 @@ namespace Jube.Test.Process
             }];
             engine.StandaloneHistoryId = "dec-7";
 
-            var evaluator = new ProcessDecisionEvaluator(Track(fx.GetApplicationDbContext()), engine, mapper, TestLog.NoOp);
+            var evaluator = new ProcessDecisionEvaluator(Track(Fixture.GetApplicationDbContext()), engine, mapper, TestLog.NoOp);
 
             var result = await evaluator.EvaluateAsync(world.Tenant, "review_routing",
                 new System.Collections.Generic.Dictionary<string, ProcessVariable>
@@ -307,7 +312,7 @@ namespace Jube.Test.Process
             History(world, "dec-9", instance.EngineInstance);
             await Collector().SweepOnceAsync();
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.ProcessDecisionLog.Where(w => w.TenantRegistryId == world.Tenant)
                     .Set(s => s.Deleted, (byte)1).UpdateAsync();

@@ -22,7 +22,8 @@ namespace Jube.Data.Repository
     using LinqToDB;
     using LinqToDB.Async;
     using Poco;
-    using Jube.Data.Concurrency;
+    using Jube.Data.Helpers;
+    using Jube.Data.Repository.Models;
 
     public class CaseWorkflowChecklistItemRepository
     {
@@ -45,13 +46,7 @@ namespace Jube.Data.Repository
             this.tenantRegistryId = tenantRegistryId;
         }
 
-        private sealed class Visibility
-        {
-            public CaseWorkflowChecklistItem Row { get; init; }
-            public int WorkflowId { get; init; }
-        }
-
-        private IQueryable<Visibility> Visible()
+        private IQueryable<CaseWorkflowChecklistItemVisibility> Visible()
         {
             return from i in dbContext.CaseWorkflowChecklistItem
                 join c in dbContext.CaseWorkflowChecklist on i.CaseWorkflowChecklistGuid equals c.Guid
@@ -60,15 +55,15 @@ namespace Jube.Data.Repository
                       && (s.Deleted == 0 || s.Deleted == null)
                       && (c.Deleted == 0 || c.Deleted == null)
                       && (i.Deleted == 0 || i.Deleted == null)
-                select new Visibility { Row = i, WorkflowId = s.CaseWorkflowId.Value };
+                select new CaseWorkflowChecklistItemVisibility { Row = i, WorkflowId = s.CaseWorkflowId.Value };
         }
 
-        private static IOrderedQueryable<Visibility> Ordered(IQueryable<Visibility> source)
+        private static IOrderedQueryable<CaseWorkflowChecklistItemVisibility> Ordered(IQueryable<CaseWorkflowChecklistItemVisibility> source)
         {
             return source.OrderBy(o => o.Row.Priority ?? 0).ThenBy(o => o.Row.Name).ThenBy(o => o.Row.Id);
         }
 
-        private static List<CaseWorkflowChecklistItem> Stamp(IEnumerable<Visibility> rows)
+        private static List<CaseWorkflowChecklistItem> Stamp(IEnumerable<CaseWorkflowChecklistItemVisibility> rows)
         {
             return rows.Select(r =>
             {
@@ -94,10 +89,10 @@ namespace Jube.Data.Repository
             return VisibleChecklists().AnyAsync(w => w.Guid == caseWorkflowChecklistGuid, token);
         }
 
-        public async Task<int?> GetCaseWorkflowIdOfChecklistAsync(Guid caseWorkflowChecklistGuid,
+        public Task<int?> GetCaseWorkflowIdOfChecklistAsync(Guid caseWorkflowChecklistGuid,
             CancellationToken token = default)
         {
-            return await (from c in VisibleChecklists()
+            return (from c in VisibleChecklists()
                 join s in dbContext.CaseWorkflowStatus on c.CaseWorkflowStatusGuid equals s.Guid
                 where c.Guid == caseWorkflowChecklistGuid && (s.Deleted == 0 || s.Deleted == null)
                 select s.CaseWorkflowId).FirstOrDefaultAsync(token);
@@ -126,7 +121,7 @@ namespace Jube.Data.Repository
                                                             caseWorkflowChecklistGuid)).ToListAsync(token));
         }
 
-        public async Task<List<CaseWorkflowChecklistItem>> GetActiveByCaseWorkflowChecklistGuidAsync(
+        public async Task<List<CaseWorkflowChecklistItem>> GetByCaseWorkflowChecklistGuidActiveOnlyAsync(
             Guid caseWorkflowChecklistGuid, CancellationToken token = default)
         {
             return Stamp(await Ordered(Visible().Where(w =>
@@ -189,6 +184,7 @@ namespace Jube.Data.Repository
                 Guid = existing.Guid,
                 CaseWorkflowChecklistGuid = existing.CaseWorkflowChecklistGuid,
                 Name = existing.Name,
+                Description = existing.Description,
                 Priority = existing.Priority,
                 EnableShow = existing.EnableShow,
                 ShowSql = existing.ShowSql,

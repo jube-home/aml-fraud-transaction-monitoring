@@ -11,8 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {QueryClient} from '@tanstack/vue-query'
-import {ApiError} from './useApi'
+import { QueryClient } from '@tanstack/vue-query'
+import { ApiError } from './useApi'
+
+export const dataStaleTime = 30_000
 
 export function shouldRetryRead(failureCount: number, error: unknown): boolean {
   if (error instanceof ApiError && error.kind !== 'server' && error.kind !== 'network') return false
@@ -23,8 +25,8 @@ export function shouldRetryRead(failureCount: number, error: unknown): boolean {
 export function createQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
-      queries: {retry: shouldRetryRead, staleTime: 30_000, refetchOnWindowFocus: false},
-      mutations: {retry: false},
+      queries: { retry: shouldRetryRead, staleTime: dataStaleTime, refetchOnWindowFocus: false },
+      mutations: { retry: false },
     },
   })
 }

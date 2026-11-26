@@ -93,7 +93,9 @@ namespace Jube.Service.DynamicSql
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"AskJoobySqlQueryClient: validator gap, the database rejected a statement the checker passed user={userName} sqlstate={ex.SqlState}", ex);
+                    log.Warn(PostgresErrorDescriber.IsStatementTimeout(ex)
+                        ? $"AskJoobySqlQueryClient: statement timeout after {Postgres.StatementTimeoutSeconds} s while validating, this is not a validator gap user={userName} sqlstate={ex.SqlState}"
+                        : $"AskJoobySqlQueryClient: validator gap, the database rejected a statement the checker passed user={userName} sqlstate={ex.SqlState}", ex);
                 }
 
                 return new SqlValidation(false, DatabaseRejectedMessage, ex.SqlState);
@@ -191,7 +193,7 @@ namespace Jube.Service.DynamicSql
 
                 rewrittenSql = PostgresSqlValidator.RewriteTableReferences(sql, allowedTables);
 
-                using var postgres = new Postgres(executionConnectionString, log);
+                using var postgres = new Postgres(executionConnectionString, log, consumer: "AskJooby");
 
                 var rows = await postgres
                     .ExecuteAlreadyTokenSwitchedAsync(rewrittenSql, token)
@@ -207,18 +209,44 @@ namespace Jube.Service.DynamicSql
                         pair => pair.Key, pair => pair.Value))
                     .ToList();
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (OperationCanceledException)
             {
                 stopwatch.Stop();
 
-                await TryLogAsync(rewrittenSql ?? sql, false, null, stopwatch.ElapsedMilliseconds, ex.Message, token)
+                if (log.IsInfoEnabled)
+                {
+                    log.Info($"AskJoobySqlQueryClient: the caller cancelled the query after {stopwatch.ElapsedMilliseconds} ms user={userName}");
+                }
+
+                await TryLogAsync(rewrittenSql ?? sql, false, null, stopwatch.ElapsedMilliseconds,
+                        "Cancelled by the caller.", CancellationToken.None)
+                    .ConfigureAwait(false);
+
+                throw;
+            }
+            catch (Exception ex)
+            {
+                stopwatch.Stop();
+
+                var timedOut = ex is PostgresException && PostgresErrorDescriber.IsStatementTimeout(ex);
+
+                var detail = ex is PostgresException rejected
+                    ? $"{DatabaseRejectedMessage} [{rejected.SqlState}]"
+                    : ex.Message;
+
+                await TryLogAsync(rewrittenSql ?? sql, false, null, stopwatch.ElapsedMilliseconds,
+                        timedOut
+                            ? $"Statement timeout after {Postgres.StatementTimeoutSeconds} s. {detail}"
+                            : detail, token)
                     .ConfigureAwait(false);
 
                 if (ex is PostgresException postgresException)
                 {
                     if (log.IsWarnEnabled)
                     {
-                        log.Warn($"AskJoobySqlQueryClient: validator gap, the database rejected an executed statement user={userName} sqlstate={postgresException.SqlState}", ex);
+                        log.Warn(timedOut
+                            ? $"AskJoobySqlQueryClient: statement timeout after {Postgres.StatementTimeoutSeconds} s, this is not a validator gap user={userName} sqlstate={postgresException.SqlState}"
+                            : $"AskJoobySqlQueryClient: validator gap, the database rejected an executed statement user={userName} sqlstate={postgresException.SqlState}", ex);
                     }
 
                     throw new InvalidOperationException(
@@ -229,13 +257,12 @@ namespace Jube.Service.DynamicSql
             }
         }
 
-        private async Task<IReadOnlyList<SqlFinding>> PreflightAsync(string sql, CancellationToken token)
+        private Task<IReadOnlyList<SqlFinding>> PreflightAsync(string sql, CancellationToken token)
         {
             var allowedTables =
                 DynamicSqlTableAccess.BuildAllowedTables(userName, hasPermission, conversationId);
 
-            return await SqlPreflight.CheckAsync(sql, executionConnectionString, allowedTables, null, token)
-                .ConfigureAwait(false);
+            return SqlPreflight.CheckAsync(sql, executionConnectionString, allowedTables, null, token);
         }
 
         private async Task AssertPreflightAsync(string sql, CancellationToken token)
@@ -272,7 +299,7 @@ namespace Jube.Service.DynamicSql
             var allowedTables =
                 DynamicSqlTableAccess.BuildAllowedTables(userName, hasPermission, conversationId);
 
-            using var postgres = new Postgres(executionConnectionString, log);
+            using var postgres = new Postgres(executionConnectionString, log, consumer: "AskJoobyExplain");
 
             return await postgres.ExplainWithTableTokenSwitchAsync(sql, allowedTables, token).ConfigureAwait(false);
         }

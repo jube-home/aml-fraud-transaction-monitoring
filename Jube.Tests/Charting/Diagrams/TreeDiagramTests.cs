@@ -22,6 +22,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.Diagrams
 {
+    [Trait("Category", "Unit")]
     public class TreeDiagramTests
     {
         private static bool Overlaps(PlacedTreeNode a, PlacedTreeNode b)

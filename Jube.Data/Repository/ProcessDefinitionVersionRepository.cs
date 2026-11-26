@@ -40,7 +40,7 @@ namespace Jube.Data.Repository
             return dbContext.ProcessDefinitionVersion.Where(w => w.Id == id && w.Deleted == 0).FirstOrDefaultAsync(token);
         }
 
-        public Task<ProcessDefinitionVersion> GetLatestApprovedAsync(int definitionId,
+        public Task<ProcessDefinitionVersion> GetLastApprovedByProcessDefinitionIdAsync(int definitionId,
             CancellationToken token = default)
         {
             return dbContext.ProcessDefinitionVersion
@@ -50,33 +50,7 @@ namespace Jube.Data.Repository
                 .FirstOrDefaultAsync(token);
         }
 
-        public Task<List<(int TenantRegistryId, string TopicsJson)>> ListApprovedTopicsAcrossTenantsAsync(
-            CancellationToken token = default)
-        {
-            var approved = (byte)ProcessDefinitionVersionStatus.Approved;
-            var bpmn = (byte)1;
-
-            return (from v in dbContext.ProcessDefinitionVersion
-                    join d in dbContext.ProcessDefinition on v.ProcessDefinitionId equals d.Id
-                    where v.StatusId == approved && v.Deleted == 0 && d.Deleted == 0 && d.KindId == bpmn
-                    select new ValueTuple<int, string>(d.TenantRegistryId, v.TopicsJson))
-                .ToListAsync(token);
-        }
-
-        public Task<List<(ProcessDefinition Definition, ProcessDefinitionVersion Version)>>
-            ListApprovedAcrossTenantsAsync(CancellationToken token = default)
-        {
-            var approved = (byte)ProcessDefinitionVersionStatus.Approved;
-
-            return (from v in dbContext.ProcessDefinitionVersion
-                    join d in dbContext.ProcessDefinition on v.ProcessDefinitionId equals d.Id
-                    where v.StatusId == approved && v.Deleted == 0 && d.Deleted == 0
-                    orderby d.TenantRegistryId, d.Id
-                    select new ValueTuple<ProcessDefinition, ProcessDefinitionVersion>(d, v))
-                .ToListAsync(token);
-        }
-
-        public async Task<int> NextVersionNumberAsync(int definitionId, CancellationToken token = default)
+        public async Task<int> GetNextVersionNumberByProcessDefinitionIdAsync(int definitionId, CancellationToken token = default)
         {
             var latest = await dbContext.ProcessDefinitionVersion
                 .Where(w => w.ProcessDefinitionId == definitionId && w.Deleted == 0)

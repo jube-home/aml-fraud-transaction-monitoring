@@ -51,8 +51,10 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseResearchCreate");
 
-            group.MapGet("ByCaseKeyValue", GetByCaseKeyValueAsync)
+            group.MapPost("ByCaseKeyValue", GetByCaseKeyValueAsync)
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<CaseResearchDto>>()
+                .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseResearchListByCaseKeyValue");
         }
@@ -107,10 +109,10 @@ namespace Jube.App.Endpoints.Repository
             }
         }
 
-        private static async Task<IResult> GetByCaseKeyValueAsync(string key, string value, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
-            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
-            CancellationToken token)
+        private static async Task<IResult> GetByCaseKeyValueAsync(
+            [FromBody] CaseResearchByCaseKeyValueRequestDto request, HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
 
@@ -122,11 +124,15 @@ namespace Jube.App.Endpoints.Repository
                 var service = await CaseResearchService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
                     serviceChangeBus, token);
 
-                return TypedResults.Ok(await service.GetByCaseKeyValueAsync(key, value, token));
+                return TypedResults.Ok(await service.GetByCaseKeyValueAsync(request.Key!, request.Value!, token));
             }
             catch (Exception e) when (e is NotAuthenticatedException or ForbiddenException)
             {
                 return TypedResults.Forbid();
+            }
+            catch (ArgumentException)
+            {
+                return TypedResults.BadRequest();
             }
             catch (OperationCanceledException)
             {
@@ -134,7 +140,7 @@ namespace Jube.App.Endpoints.Repository
             }
             catch (Exception e)
             {
-                log.Error($"GET {Base}/ByCaseKeyValue: 500 user={user}", e);
+                log.Error($"POST {Base}/ByCaseKeyValue: 500 user={user}", e);
 
                 return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
             }

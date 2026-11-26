@@ -59,5 +59,49 @@ namespace Jube.Test.Service.Query.GraphEntityResolution
             posterior.Should().BeLessThan(0.99);
             GraphEntityResolutionJob.HardPosterior.Should().BeGreaterThan(posterior);
         }
+
+        [Theory]
+        [InlineData(100)]
+        [InlineData(1000)]
+        [InlineData(20000)]
+        public void ARareValueSharedByTwoNodesOnlyIsRankedAboveACloseAgreementOfTheSameKey(int nodes)
+        {
+            var frequency = GraphEntityResolutionJob.ExactValueFrequency(2, nodes);
+            var exact = GraphEntityResolutionJob.Compare("zbigniew kowalczyk", "zbigniew kowalczyk", frequency, 0.92)!
+                .Value;
+            var close = GraphEntityResolutionJob.Compare("zbigniew kowalczyk", "zbigniew kowalczyk x", 0, 0.5)!.Value;
+            var prior = 1d / nodes;
+
+            exact.Level.Should().Be("Exact");
+            close.Level.Should().Be("Close");
+            FellegiSunter.Posterior(prior, [exact.Weight]).Should()
+                .BeGreaterThan(FellegiSunter.Posterior(prior, [close.Weight]));
+        }
+
+        [Fact]
+        public void TheTwoNodesBeingComparedAreNotCountedAsEvidenceThatTheValueIsCommon()
+        {
+            GraphEntityResolutionJob.ExactValueFrequency(2, 100).Should().Be(GraphEntityResolutionJob.CloseAgreementU);
+            GraphEntityResolutionJob.ExactValueFrequency(3, 100).Should().BeApproximately(1d / 98, 1e-12);
+            GraphEntityResolutionJob.ExactValueFrequency(12, 102).Should().BeApproximately(10d / 100, 1e-12);
+        }
+
+        [Fact]
+        public void ARareExactPairClearsTheDefaultMinimumPosteriorAndIsNoLongerCappedBelowHalf()
+        {
+            var frequency = GraphEntityResolutionJob.ExactValueFrequency(2, 100);
+            var weight = GraphEntityResolutionJob.Compare("a b", "a b", frequency, 0.92)!.Value.Weight;
+
+            FellegiSunter.Posterior(1d / 100, [weight]).Should().BeGreaterThan(0.5);
+        }
+
+        [Fact]
+        public void AValueSharedByManyNodesFallsBelowTheDefaultMinimumPosterior()
+        {
+            var frequency = GraphEntityResolutionJob.ExactValueFrequency(30, 100);
+            var weight = GraphEntityResolutionJob.Compare("a b", "a b", frequency, 0.92)!.Value.Weight;
+
+            FellegiSunter.Posterior(1d / 100, [weight]).Should().BeLessThan(0.2);
+        }
     }
 }

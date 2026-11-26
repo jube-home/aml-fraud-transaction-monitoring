@@ -24,6 +24,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class TrainMetricsTests
     {
         private static double[][] Labels(params double[] labels)

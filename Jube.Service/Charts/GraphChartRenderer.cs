@@ -80,20 +80,30 @@ namespace Jube.Service.Charts
 
             foreach (var combo in graph.Combos)
             {
+                var via = combo.ViaNodeId.ToString(CultureInfo.InvariantCulture);
+
+                if (!nodeIds.Contains(via))
+                {
+                    continue;
+                }
+
                 var id = "c:" + combo.Id;
                 builder.Node(id, combo.Count.ToString(CultureInfo.InvariantCulture) + " " + combo.Key, GraphNodeShape.Stack,
                     null, combo.Key, [new GraphBadge(GraphBadgeKind.Cluster, combo.Count.ToString(CultureInfo.InvariantCulture))],
                     Text(strings, GraphResources.DetailCollapsed, "{0} nodes collapsed", combo.Count),
                     IconOf(combo.Key, nodeIcons));
-                builder.Edge(combo.ViaNodeId.ToString(CultureInfo.InvariantCulture), id, dashed: true);
+                builder.Edge(via, id, dashed: true);
             }
+
+            var parallel = LayoutOf(layoutId) == GraphLayoutKind.Flow;
+            var pairs = new HashSet<(string From, string To)>();
 
             foreach (var edge in graph.Edges.OrderBy(e => e.Id))
             {
                 var from = edge.FromNodeId.ToString(CultureInfo.InvariantCulture);
                 var to = edge.ToNodeId.ToString(CultureInfo.InvariantCulture);
 
-                if (!nodeIds.Contains(from) || !nodeIds.Contains(to))
+                if (!nodeIds.Contains(from) || !nodeIds.Contains(to) || (!parallel && !pairs.Add((from, to))))
                 {
                     continue;
                 }

@@ -49,7 +49,7 @@ namespace Jube.Test.Service.Repository.Erasure
         }
 
         [Fact]
-        public void EveryProcessAndCaseDecisionTableIsClassifiedAsErasedOrExcludedWithAReason()
+        public void EveryProcessCaseRescreenAndNotificationTableIsClassifiedAsErasedExcludedOrRetainedWithAReason()
         {
             var unclassified = FamilyTables()
                 .Where(w => !ErasureCoverage.Erased.ContainsKey(w) && !ErasureCoverage.Excluded.ContainsKey(w)
@@ -61,6 +61,22 @@ namespace Jube.Test.Service.Repository.Erasure
                 "erased by the erasure query nor listed in ErasureCoverage.Excluded with a reason. To erase one, " +
                 "extend EraseSubjectProcessDataQuery (and the jube_purge grants in Jube.Cluster/database.sh) and add it " +
                 "to ErasureCoverage.Erased; if it holds no subject data, add it to ErasureCoverage.Excluded with the reason");
+        }
+
+        [Fact]
+        public void TheCaseSideTablesThatHoldSubjectDataAreInTheFamilyAndEachIsClassifiedWithItsOwnReason()
+        {
+            var family = FamilyTables().Select(s => s.Name).ToHashSet();
+
+            family.Should().Contain(["Case", "CaseWorkflowDispatch", "CaseReport", "CaseReportVersion", "CaseResearch",
+                "CaseResearchCitation", "CaseSuppressionTransaction", "SanctionRescreenHit", "UserNotification"]);
+
+            ErasureCoverage.Erased.Keys.Select(k => k.Name).Should().Contain("Case");
+            ErasureCoverage.Excluded.Keys.Select(k => k.Name).Should().Contain(["CaseWorkflowDispatch", "CaseReport",
+                "CaseReportVersion", "CaseResearch", "CaseResearchCitation", "CaseSuppressionTransaction",
+                "SanctionRescreenHit", "UserNotification"]);
+
+            ErasureCoverage.Excluded.Single(s => s.Key.Name == "CaseReport").Value.Should().Contain("legal obligation");
         }
 
         [Fact]

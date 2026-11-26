@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>თქვენ არ ხართ ავთენტიფიცირებული.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>თქვენ არ გაქვთ ამის გაკეთების უფლება.</value>
+  </data>
+    <data name="TaskNotFoundToSee" xml:space="preserve">
+    <value>ასეთი ამოცანა, რომლის ნახვაც შეგიძლიათ, არ არსებობს.</value>
+  </data>
+    <data name="TaskNotFoundToClaim" xml:space="preserve">
+    <value>ასეთი ამოცანა, რომლის აღებაც შეგიძლიათ, არ არსებობს.</value>
+  </data>
+    <data name="TaskNotFoundToRelease" xml:space="preserve">
+    <value>ასეთი ამოცანა, რომლის გათავისუფლებაც შეგიძლიათ, არ არსებობს.</value>
+  </data>
+    <data name="TaskNotFoundToComplete" xml:space="preserve">
+    <value>ასეთი ამოცანა, რომლის დასრულებაც შეგიძლიათ, არ არსებობს.</value>
+  </data>
+    <data name="ReleaseNotAllowed" xml:space="preserve">
+    <value>ამოცანის გათავისუფლება შეუძლია მხოლოდ მას, ვინც იგი აიღო, ან პროცესის ინციდენტების ადმინისტრატორს.</value>
+  </data>
+    <data name="HandOverRequired" xml:space="preserve">
+    <value>საჭიროა პირი, რომელსაც ამოცანა გადაეცემა, და მიზეზი არაუმეტეს {0} სიმბოლოსი.</value>
+  </data>
+    <data name="PersonNotFound" xml:space="preserve">
+    <value>ამ მოიჯარეში ასეთი პირი არ არსებობს.</value>
+  </data>
+    <data name="PersonCannotComplete" xml:space="preserve">
+    <value>ამ პირს არ შეუძლია პროცესის ამოცანების დასრულება.</value>
+  </data>
+    <data name="TaskNotOfferedToRole" xml:space="preserve">
+    <value>ეს ამოცანა ამ პირის როლს არ სთავაზობენ.</value>
+  </data>
+    <data name="PersonLacksPermissions" xml:space="preserve">
+    <value>ამ პირს არ აქვს პროცესისთვის საჭირო უფლებები.</value>
+  </data>
+    <data name="DifferentPersonRequired" xml:space="preserve">
+    <value>პროცესი ამ ეტაპისთვის სხვა პირს მოითხოვს, ეს პირი კი უკვე მონაწილეობდა.</value>
+  </data>
+    <data name="TaskClaimedBy" xml:space="preserve">
+    <value>ამოცანა აიღო მომხმარებელმა {0}.</value>
+  </data>
+    <data name="TaskJustClaimed" xml:space="preserve">
+    <value>ამოცანა ახლახან სხვამ აიღო.</value>
+  </data>
+    <data name="OutcomeInvalid" xml:space="preserve">
+    <value>შედეგი უნდა იყოს მოკლე სიტყვა პატარა ასოებით, არაუმეტეს 32 ასოს, ციფრის ან დეფისისა.</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>მიზეზი უნდა იყოს არაუმეტეს {0} სიმბოლო.</value>
+  </data>
+    <data name="OutcomeRequired" xml:space="preserve">
+    <value>ამ ეტაპს სჭირდება შედეგი, არჩეული შემდეგთაგან: {0}.</value>
+  </data>
+    <data name="OutcomeNotOffered" xml:space="preserve">
+    <value>შედეგს '{0}' ეს ეტაპი არ გთავაზობთ. აირჩიეთ ერთ-ერთი: {1}.</value>
+  </data>
+    <data name="OutcomeNeedsReason" xml:space="preserve">
+    <value>შედეგს '{0}' სჭირდება მიზეზი.</value>
+  </data>
+    <data name="TaskBeingCompleted" xml:space="preserve">
+    <value>ამოცანას სხვა ასრულებს.</value>
+  </data>
+    <data name="CaseFormRequired" xml:space="preserve">
+    <value>ამ ამოცანის დასასრულებლად საჭიროა მისი საქმის ფორმის გაგზავნა.</value>
+  </data>
+    <data name="CaseFormMismatch" xml:space="preserve">
+    <value>გაგზავნილი მონაცემები არ ეკუთვნის ამ ამოცანის საქმესა და ფორმას.</value>
+  </data>
+</root>

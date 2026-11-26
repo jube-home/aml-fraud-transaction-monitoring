@@ -12,14 +12,21 @@
  */
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Text;
+using System.Threading;
+using Jube.Dto.Options;
+using Newtonsoft.Json.Linq;
 using System.Threading.Tasks;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models;
+using Jube.Engine.InlineScriptEvents;
 using Jube.TaskCancellation.TaskHelper.Models;
 using log4net;
+using Jube.Cache.Resp.Models;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context
 {
@@ -28,6 +35,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context
     public class Context
     {
         private readonly ModelSnapshot snapshot;
+        private ConcurrentDictionary<string, object> bag;
+        internal InlineScriptHookIndex HookIndex;
+        internal Dictionary<(string Key, string KeyValue), Jube.Cache.Resp.Models.LastLocation> ActivationWatcherPreviousLocations;
         public readonly List<Task<TimedTaskResult>> PendingReadTasks = [];
         public readonly List<Task<TimedTaskResult>> PendingWriteTasks = [];
         public long LastLogEntryElapsedMicroseconds;
@@ -44,14 +54,47 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context
         public IReadOnlyDictionary<int, ModelSnapshot> AvailableSnapshots { get; init; }
         public EntityAnalysisModelInstanceEntryPayload EntityAnalysisModelInstanceEntryPayload { get; init; }
         public Stopwatch Stopwatch { get; init; }
+        public TimeProvider TimeProvider { get; init; } = TimeProvider.System;
         public ILog Log { get; init; }
         public Random Random { get; init; }
         public DynamicEnvironment.DynamicEnvironment Environment { get; init; }
         public bool Async { get; set; }
         public bool ImplicitAsyncTimedOut { get; set; }
         public byte[] ImplicitAsyncTimeoutResponseJson { get; set; }
+        public byte[] ImplicitAsyncTimeoutResponseBody { get; set; }
         public long LastResponseTimeElapsedMicroseconds { get; set; }
         public long? LastResponseTimeAllocatedBytes { get; set; }
         public bool LogSampled { get; set; } = true;
+        public JObject ResponseJObject { get; set; }
+        public byte[] ScriptedResponseBody { get; private set; }
+        public string ScriptedResponseContentType { get; private set; }
+
+        public ConcurrentDictionary<string, object> Bag
+        {
+            get
+            {
+                if (bag != null)
+                {
+                    return bag;
+                }
+
+                Interlocked.CompareExchange(ref bag, new ConcurrentDictionary<string, object>(), null);
+
+                return bag;
+            }
+        }
+
+        public PayloadFormat ResponseFormat => EntityAnalysisModel?.Flags.PayloadFormat ?? PayloadFormat.Json;
+
+        public void SetResponse(string body, string contentType)
+        {
+            SetResponse(body == null ? null : Encoding.UTF8.GetBytes(body), contentType);
+        }
+
+        public void SetResponse(byte[] body, string contentType)
+        {
+            ScriptedResponseBody = body;
+            ScriptedResponseContentType = contentType;
+        }
     }
 }

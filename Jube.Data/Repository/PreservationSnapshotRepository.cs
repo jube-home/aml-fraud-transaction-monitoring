@@ -127,10 +127,8 @@ namespace Jube.Data.Repository
         {
             var inFlightSince = now.AddHours(-6);
 
-            if (await dbContext.Import.AnyAsync(i => i.TenantRegistryId == tenantRegistryId
-                                                     && i.CompletedDate == null
-                                                     && (i.InError == null || i.InError == 0)
-                                                     && i.CreatedDate > inFlightSince, token))
+            if (await new ImportRepository(dbContext, userName)
+                    .ExistsInFlightByCreatedDateAfterAsync(inFlightSince, token))
             {
                 return 0;
             }

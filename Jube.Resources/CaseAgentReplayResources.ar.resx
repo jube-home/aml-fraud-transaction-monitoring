@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>لم تتم مصادقتك.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>ليس لديك إذن لإعادة تشغيل الفرز على القضايا المغلقة.</value>
+  </data>
+    <data name="CaseWorkflowNotFound" xml:space="preserve">
+    <value>لم يتم العثور على سير العمل.</value>
+  </data>
+    <data name="ReplaysAlreadyActive" xml:space="preserve">
+    <value>توجد عمليات إعادة تشغيل قيد الانتظار أو التنفيذ بالفعل؛ ابدأ عملية أخرى عند انتهائها.</value>
+  </data>
+    <data name="DispositionIdInvalid" xml:space="preserve">
+    <value>يجب أن يكون التصرف 1 أو 2 أو 3.</value>
+  </data>
+    <data name="NoteRequired" xml:space="preserve">
+    <value>الملاحظة مطلوبة.</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>يجب ألا تتجاوز الملاحظة {0} حرفًا.</value>
+  </data>
+    <data name="ResultNotFound" xml:space="preserve">
+    <value>لم يتم العثور على النتيجة.</value>
+  </data>
+    <data name="ReplayNotFound" xml:space="preserve">
+    <value>لم يتم العثور على إعادة التشغيل.</value>
+  </data>
+    <data name="ToDateBeforeFromDate" xml:space="preserve">
+    <value>يجب أن تكون نهاية الفترة بعد بدايتها.</value>
+  </data>
+    <data name="WindowMaxDays" xml:space="preserve">
+    <value>يجب ألا تتجاوز الفترة {0} يومًا.</value>
+  </data>
+    <data name="MaximumCasesRange" xml:space="preserve">
+    <value>يجب أن يكون الحد الأقصى للقضايا بين {0} و{1}.</value>
+  </data>
+    <data name="AsOfMinutesRange" xml:space="preserve">
+    <value>يجب أن يكون حد القطع بين {0} و{1} دقيقة.</value>
+  </data>
+    <data name="PromptMaxLength" xml:space="preserve">
+    <value>يجب ألا يتجاوز الموجه {0} حرفًا.</value>
+  </data>
+</root>

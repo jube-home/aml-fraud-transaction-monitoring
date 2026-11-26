@@ -43,6 +43,7 @@ using Jube.AskJooby.Observability.Interfaces;
 using Jube.AskJooby.Observability.Models;
 using Jube.AskJooby.Delegation;
 using Jube.AskJooby.Planning;
+using Jube.AskJooby.Prompts;
 using Jube.AskJooby.Prompts.Models;
 using Jube.AskJooby.Rag;
 using Jube.AskJooby.Reasoning;
@@ -74,11 +75,13 @@ using Jube.AskJooby.Validation;
 using Jube.AskJooby.Validation.Models;
 using Jube.Data.Context;
 using Jube.Data.Poco;
+using Jube.Data.Query.GetAskJoobyRecentToolCallsQuery;
 using Jube.Data.Query.GetAskJoobyConversationRetrievedDocsQuery;
 using Jube.Data.Query.GetAskJoobyRagChunkByHashQuery;
 using Jube.Data.Query.GetAskJoobyRagChunkByParentHashQuery;
 using Jube.Data.Query.GetAskJoobyStartupStatsQuery;
 using Jube.Data.Query.GetAskJoobyWorkflowProgressQuery;
+using Jube.Data.Query.ListAskJoobyConversationsQuery;
 using Jube.Data.Query.SearchAskJoobyCompactionQuery;
 using Jube.Data.Query.SearchAskJoobyConversationHistoryQuery;
 using Jube.Data.Query.SearchAskJoobyMemoryQuery;
@@ -92,6 +95,7 @@ using Jube.Service.Agent.AdvancedAnalyticsTools;
 using Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation;
 using Jube.Service.Agent.Models;
 using Jube.Service.Agent.PageAgentToolBinder;
+using Jube.Service.Repository.AskJoobyPromptAddition;
 using Jube.Service.AskJoobyTurnControl;
 using Jube.Service.Agent.PageAgentToolBinder.Models;
 using Jube.Service.Agent.RuleExtensionTools;
@@ -114,6 +118,7 @@ using log4net;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
+using Jube.Data.Helpers;
 
 namespace Jube.Service.AskJoobyConversation
 {
@@ -137,6 +142,9 @@ namespace Jube.Service.AskJoobyConversation
         private const int SuggestionReplyCharacters = 1200;
         private const int CompactionTriggerMessageCount = 60;
         private const int CompactionTriggerCharacterCount = 80000;
+        public const int MaximumConversationPageSize = 100;
+        public const int MaximumConversationSearchCharacters = 200;
+
         private static readonly int[] permissions = [AskJoobyPermissions.Access];
 
         private static readonly string validatorLabel =
@@ -205,7 +213,7 @@ namespace Jube.Service.AskJoobyConversation
         private readonly IEmbeddingGenerator<string, Embedding<float>>? embeddingGenerator;
         private readonly bool enableSuggestions;
         private readonly bool enableValidation;
-        private readonly AskJoobyErrataRepository errataRepository;
+        private PromptAdditionSet promptAdditionSet = PromptAdditionSet.Empty;
         private readonly AskJoobyFileRepository fileRepository;
         private readonly IAgentGuidanceExchange? guidanceExchange;
         private readonly IAskJoobyTurnTracker? turnTracker;
@@ -354,7 +362,6 @@ namespace Jube.Service.AskJoobyConversation
             this.routingLedger = routingLedger;
             conversationRepository = new AskJoobyConversationRepository(dbContext, tenantRegistryId, userName, true);
             messageRepository = new AskJoobyMessageRepository(dbContext);
-            errataRepository = new AskJoobyErrataRepository(dbContext);
             fileRepository = new AskJoobyFileRepository(dbContext, tenantRegistryId, userName, true);
             runRepository = new AskJoobyRunRepository(dbContext);
             routingRepository = new AskJoobyRoutingRepository(dbContext);
@@ -634,16 +641,37 @@ namespace Jube.Service.AskJoobyConversation
             }
         }
 
-        [Description("Lists this tenant's AskJooby conversations, most recently active first.")]
+        [Description("Lists the caller's own AskJooby conversations, most recently active first.")]
         [ServiceOperation("AskJoobyConversationList", OperationKind.Read, Idempotent = true)]
         public async Task<List<AskJoobyConversationDto>> ListConversationsAsync(
-            [Description("Optional case-insensitive filter against the conversation title.")]
+            [Description("Optional words to look for in the conversation title or in what was said in it.")]
             string? search,
             [Description("Maximum rows to return.")]
             int take = 50,
-            [Description("Return only rows with Id less than this, for paging. 0 for the first page.")]
+            [Description("Return only conversations less recently active than the one with this Id, for paging. 0 for the first page.")]
             int afterId = 0,
             CancellationToken token = default)
+        {
+            string? cursor = null;
+
+            if (afterId > 0)
+            {
+                var after = await conversationRepository.GetByIdAsync(afterId, token).ConfigureAwait(false);
+
+                if (after is null)
+                {
+                    return [];
+                }
+
+                cursor = AskJoobyConversationCursor.Format(
+                    after.UpdatedDate ?? after.CreatedDate ?? DateTime.UnixEpoch, after.Id);
+            }
+
+            return (await ListConversationPageAsync(search, take, cursor, token).ConfigureAwait(false)).Rows;
+        }
+
+        public async Task<AskJoobyConversationPageDto> ListConversationPageAsync(string? search, int take = 50,
+            string? cursor = null, CancellationToken token = default)
         {
             using var op = OperationScope.Start("AskJoobyConversation", "List", userName, tenantRegistryId, auditLog,
                 log, serviceChangeBus);
@@ -656,18 +684,60 @@ namespace Jube.Service.AskJoobyConversation
             try
             {
                 EnsurePermitted("AskJoobyConversation.List");
-                var boundedTake = Math.Clamp(take, 1, 200);
 
-                var dtos = AskJoobyConversationMapper.ToDto(
-                    await conversationRepository.ListAsync(search ?? string.Empty, boundedTake, afterId, token)
-                        .ConfigureAwait(false));
-                op.Rows(dtos.Count);
+                var boundedTake = Math.Clamp(take, 1, MaximumConversationPageSize);
+                var text = search?.Trim() ?? string.Empty;
 
-                return dtos;
+                if (text.Length > MaximumConversationSearchCharacters)
+                {
+                    throw Invalid(nameof(search), "The text to search for is too long.");
+                }
+
+                DateTime? beforeDate = null;
+                int? beforeId = null;
+
+                if (!string.IsNullOrEmpty(cursor))
+                {
+                    if (!AskJoobyConversationCursor.TryParse(cursor, out var date, out var id))
+                    {
+                        throw Invalid(nameof(cursor), "The cursor is not one this list gave out.");
+                    }
+
+                    beforeDate = date;
+                    beforeId = id;
+                }
+
+                var textQuery = AskJoobyConversationSearchText.ToPrefixQuery(text);
+                var page = new AskJoobyConversationPageDto();
+
+                if (text.Length > 0 && textQuery.Length == 0)
+                {
+                    return page;
+                }
+
+                var found = await new ListAskJoobyConversationsQuery(dbContext)
+                    .ExecuteAsync(tenantRegistryId, userName, textQuery, beforeDate, beforeId, boundedTake + 1, token)
+                    .ConfigureAwait(false);
+
+                page.HasMore = found.Count > boundedTake;
+
+                var shown = found.Take(boundedTake).ToList();
+
+                page.Rows = [.. shown.Select(AskJoobyConversationMapper.ToDto)];
+                page.NextCursor = page.HasMore ? AskJoobyConversationCursor.Format(shown[^1].ActivityDate, shown[^1].Id) : null;
+
+                op.Rows(page.Rows.Count);
+
+                return page;
             }
             catch (ForbiddenException)
             {
                 op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
                 throw;
             }
             catch (OperationCanceledException)
@@ -683,9 +753,27 @@ namespace Jube.Service.AskJoobyConversation
             }
         }
 
+        private static DtoValidationException Invalid(string property, string message)
+        {
+            return new DtoValidationException(new FluentValidation.Results.ValidationResult(
+                [new FluentValidation.Results.ValidationFailure(property, message)]));
+        }
+
         [Description("Starts a new, empty, untitled AskJooby conversation. Not idempotent.")]
         [ServiceOperation("AskJoobyConversationCreate", OperationKind.Write, Idempotent = false)]
-        public async Task<AskJoobyConversationDto> CreateConversationAsync(CancellationToken token = default)
+        public Task<AskJoobyConversationDto> CreateConversationAsync(CancellationToken token = default)
+        {
+            return CreateConversationAsync(AskJoobyConversationOrigin.User, token);
+        }
+
+        public Task<AskJoobyConversationDto> CreateAutomatedConversationAsync(AskJoobyConversationOrigin origin,
+            CancellationToken token = default)
+        {
+            return CreateConversationAsync(origin, token);
+        }
+
+        private async Task<AskJoobyConversationDto> CreateConversationAsync(AskJoobyConversationOrigin origin,
+            CancellationToken token)
         {
             using var op = OperationScope.Start("AskJoobyConversation", "Create", userName, tenantRegistryId,
                 auditLog, log, serviceChangeBus);
@@ -700,14 +788,15 @@ namespace Jube.Service.AskJoobyConversation
                 EnsurePermitted("AskJoobyConversation.Create");
 
                 var saved = await conversationRepository
-                    .InsertAsync(new Data.Poco.AskJoobyConversation(), token).ConfigureAwait(false);
+                    .InsertAsync(new Data.Poco.AskJoobyConversation { OriginId = (byte)origin }, token)
+                    .ConfigureAwait(false);
 
                 op.Entity(saved.Id);
                 op.Created();
 
                 if (log.IsInfoEnabled)
                 {
-                    log.Info($"AskJoobyConversation.Create: created Id={saved.Id} user={userName}");
+                    log.Info($"AskJoobyConversation.Create: created Id={saved.Id} origin={origin} user={userName}");
                 }
 
                 return AskJoobyConversationMapper.ToDto(saved)!;
@@ -875,7 +964,7 @@ namespace Jube.Service.AskJoobyConversation
                     : await messageRepository.GetByIdAsync(messageId, conversationId, token).ConfigureAwait(false);
 
                 var root = message is { RoleId: (byte)AskJoobyMessageRole.Assistant, AskJoobyRunId: { } runId }
-                    ? await runRepository.GetRootAsync(runId, tenantRegistryId, token).ConfigureAwait(false)
+                    ? await runRepository.GetRootByIdAsync(runId, tenantRegistryId, token).ConfigureAwait(false)
                     : null;
 
                 if (root is null)
@@ -1198,7 +1287,7 @@ namespace Jube.Service.AskJoobyConversation
             {
                 supervisor = await AskJoobyTurnSupervisor.TryBeginAsync(connectionString!, liveTurnRegistry!, log,
                     conversationId, tenantRegistryId, userName, settings.Int32("AskJoobyStopPollSeconds"),
-                    token: token).ConfigureAwait(false);
+                    token: token, backgroundJobs: serviceChangeBus.BackgroundJobs).ConfigureAwait(false);
 
                 isBusy = supervisor is null;
             }
@@ -1265,6 +1354,7 @@ namespace Jube.Service.AskJoobyConversation
             AskJoobyRunRecorder? recorder = null;
             IIsolatedRunScope? topLevelScope = null;
             var delegationChannel = Channel.CreateUnbounded<AgentStreamItem>();
+            await LoadPromptAdditionsAsync(token).ConfigureAwait(false);
             var isolatedRunScopeFactory = BuildIsolatedRunScopeFactory(conversationId);
             var exportSink = new ExportSink();
             var retrievedBiteLedger = new RetrievedBiteLedger(maxSearchesPerTurn);
@@ -1276,8 +1366,8 @@ namespace Jube.Service.AskJoobyConversation
             {
                 recorder = new AskJoobyRunRecorder(runRepository, toolCallRepository, modelCallRepository,
                     embeddingCallRepository, rerankCallRepository, webSearchCallRepository,
-                    openCorporatesCallRepository, conversationId, tenantRegistryId, userName, settings.Stamp,
-                    new AskJoobyTurnEventRepository(dbContext));
+                    openCorporatesCallRepository, conversationId, tenantRegistryId, userName, RunStamp,
+                    new AskJoobyTurnEventRepository(dbContext), promptAdditionSet.Hash);
 
                 topLevelScope = isolatedRunScopeFactory is null
                     ? null
@@ -1319,7 +1409,7 @@ namespace Jube.Service.AskJoobyConversation
                     topLevelRecorder, conversationId.ToString(CultureInfo.InvariantCulture), null,
                     permissionValidation.Validate,
                     WorkerEnableThinking, ThinkingEffort: WorkerThinkingEffort,
-                    Errata: await LoadErrataAsync(token),
+                    PromptAdditions: promptAdditionSet.Items,
                     AgentGuardRules: agentGuardRules,
                     RagTopK: ragTopK, RagMinScore: ragMinScore, Temperature: temperature,
                     DelegationChannel: delegationChannel.Writer,
@@ -2180,6 +2270,64 @@ namespace Jube.Service.AskJoobyConversation
             }
         }
 
+        public async Task<List<AskJoobyPendingApprovalDto>> ListApprovalsAsync(
+            [Description("The conversation's Id.")]
+            int conversationId,
+            CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("AskJoobyConversation", "ListApprovals", userName,
+                tenantRegistryId, auditLog, log, serviceChangeBus);
+
+            try
+            {
+                EnsurePermitted("AskJoobyConversation.ListApprovals");
+
+                var conversation = await conversationRepository.GetByIdAsync(conversationId, token)
+                    .ConfigureAwait(false);
+
+                if (conversation is null)
+                {
+                    throw new NotFoundException(strings[AskJoobyConversationResources.NotFound]);
+                }
+
+                await RestoreApprovalsAsync(conversationId, token).ConfigureAwait(false);
+
+                var approvals = ToolApprovalLedger.Shared.Pending(
+                        conversationId.ToString(CultureInfo.InvariantCulture), userName ?? string.Empty,
+                        tenantRegistryId)
+                    .Select(approval => new AskJoobyPendingApprovalDto
+                    {
+                        Id = approval.Id,
+                        ToolName = approval.ToolName,
+                        ArgumentsJson = approval.ArgumentsJson,
+                        Summary = strings[AskJoobyConversationResources.ApprovalSummary, approval.ToolName]
+                    })
+                    .ToList();
+
+                op.Entity(conversationId);
+                op.Rows(approvals.Count);
+
+                return approvals;
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("notfound");
+                throw;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                op.Error(ex);
+                log.Error($"AskJoobyConversation.ListApprovals: unexpected failure id={conversationId} " +
+                          $"user={userName}", ex);
+                throw;
+            }
+        }
+
         public async Task DecideApprovalAsync(
             [Description("The conversation's Id.")]
             int conversationId,
@@ -2203,6 +2351,8 @@ namespace Jube.Service.AskJoobyConversation
                 {
                     throw new NotFoundException(strings[AskJoobyConversationResources.NotFound]);
                 }
+
+                await RestoreApprovalsAsync(conversationId, token).ConfigureAwait(false);
 
                 var result = ToolApprovalLedger.Shared.Decide(approvalId,
                     conversationId.ToString(CultureInfo.InvariantCulture), userName ?? string.Empty,
@@ -2451,6 +2601,7 @@ namespace Jube.Service.AskJoobyConversation
             IRunnableAgent? runnable = null;
             IIsolatedRunScope? topLevelScope = null;
             var delegationChannel = Channel.CreateUnbounded<AgentStreamItem>();
+            await LoadPromptAdditionsAsync(token).ConfigureAwait(false);
             var isolatedRunScopeFactory = BuildIsolatedRunScopeFactory(conversationId);
             var exportSink = new ExportSink();
             Exception? setupFailure = null;
@@ -2459,8 +2610,8 @@ namespace Jube.Service.AskJoobyConversation
             {
                 var recorder = new AskJoobyRunRecorder(runRepository, toolCallRepository, modelCallRepository,
                     embeddingCallRepository, rerankCallRepository, webSearchCallRepository,
-                    openCorporatesCallRepository, conversationId, tenantRegistryId, userName, settings.Stamp,
-                    new AskJoobyTurnEventRepository(dbContext));
+                    openCorporatesCallRepository, conversationId, tenantRegistryId, userName, RunStamp,
+                    new AskJoobyTurnEventRepository(dbContext), promptAdditionSet.Hash);
 
                 topLevelScope = isolatedRunScopeFactory is null
                     ? null
@@ -2488,7 +2639,7 @@ namespace Jube.Service.AskJoobyConversation
                 var runContext = new RunContext(
                     topLevelRecorder, conversationId.ToString(CultureInfo.InvariantCulture), null,
                     permissionValidation.Validate, RagTopK: ragTopK, RagMinScore: ragMinScore,
-                    Errata: await LoadErrataAsync(token),
+                    PromptAdditions: promptAdditionSet.Items,
                     AgentGuardRules: await LoadAgentGuardRulesAsync(token),
                     DelegationChannel: delegationChannel.Writer, MaxFanOut: maxFanOut,
                     IsolatedRunScopeFactory: isolatedRunScopeFactory, ExportSink: exportSink,
@@ -2840,7 +2991,6 @@ namespace Jube.Service.AskJoobyConversation
                     parentRunId, permissionValidation.Validate,
                     ValidationEnableThinking, RagTopK: ragTopK,
                     RagMinScore: validationRagMinScore, Temperature: validationTemperature,
-                    Errata: await LoadErrataAsync(token),
                     AgentGuardRules: await LoadAgentGuardRulesAsync(token),
                     ThinkingEffort: ValidationThinkingEffort,
                     IsLandlord: permissionValidation.Landlord,
@@ -2905,14 +3055,7 @@ namespace Jube.Service.AskJoobyConversation
             }
         }
 
-        private enum GovernedMove
-        {
-            Item,
-            Ended,
-            StoppedEarly
-        }
-
-        private static async Task<GovernedMove> MoveNextGovernedAsync(
+        private async Task<GovernedMove> MoveNextGovernedAsync(
             IAsyncEnumerator<AgentStreamItem> enumerator, ITurnGovernor governor,
             CancellationTokenSource runCancellation, CancellationToken userToken)
         {
@@ -2954,8 +3097,13 @@ namespace Jube.Service.AskJoobyConversation
             {
                 await move.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
             }
-            catch (Exception)
+            catch (OperationCanceledException)
             {
+            }
+            catch (Exception ex)
+            {
+                log.Warn($"AskJoobyConversation.SendMessage: the stopped stream did not end cleanly " +
+                         $"user={userName}", ex);
             }
 
             return GovernedMove.StoppedEarly;
@@ -3089,12 +3237,13 @@ namespace Jube.Service.AskJoobyConversation
             }
         }
 
-        private async Task<IReadOnlyList<AgentErratum>> LoadErrataAsync(CancellationToken token)
+        private async Task LoadPromptAdditionsAsync(CancellationToken token)
         {
-            var rows = await errataRepository.GetActiveOrderByIdAsync(token).ConfigureAwait(false);
-
-            return rows.Select(row => new AgentErratum(row.Affects, row.Body)).ToList();
+            promptAdditionSet = await AskJoobyPromptAdditionLoader.LoadAsync(dbContext, tenantRegistryId, token)
+                .ConfigureAwait(false);
         }
+
+        private string RunStamp => promptAdditionSet.FoldInto(settings.Stamp);
 
         private async Task<IReadOnlyList<AgentGuardRuleSetting>> LoadAgentGuardRulesAsync(CancellationToken token)
         {
@@ -3158,7 +3307,7 @@ namespace Jube.Service.AskJoobyConversation
                     RagRelevanceFloor: RagRelevanceFloor,
                     AllowDelegation: false,
                     Governor: reviseGovernor,
-                    Errata: await LoadErrataAsync(token),
+                    PromptAdditions: promptAdditionSet.Items,
                     AgentGuardRules: await LoadAgentGuardRulesAsync(token),
                     MaxFanOut: maxFanOut, IsolatedRunScopeFactory: isolatedRunScopeFactory,
                     ExportSink: exportSink, IsLandlord: permissionValidation.Landlord,
@@ -3758,13 +3907,15 @@ namespace Jube.Service.AskJoobyConversation
 
             _ = Task.Run(async () =>
             {
-                await CompactAsync(conversationId, rootRunId, plan, structured, timeoutSeconds)
+                using var run = serviceChangeBus.BackgroundJobs.Register("AskJoobyCompaction", oneShot: true).Start();
+
+                await CompactAsync(conversationId, rootRunId, plan, structured, timeoutSeconds, run)
                     .ConfigureAwait(false);
             }, CancellationToken.None);
         }
 
         private async Task CompactAsync(int conversationId, int rootRunId, CompactionPlan plan, bool structured,
-            int timeoutSeconds)
+            int timeoutSeconds, Jube.BackgroundJobs.BackgroundJobRun run)
         {
             var stopwatch = Stopwatch.StartNew();
             var failure = "Error";
@@ -3840,7 +3991,7 @@ namespace Jube.Service.AskJoobyConversation
                 }
                 catch
                 {
-                    await scopedDbContext.RollbackTransactionAsync(token).ConfigureAwait(false);
+                    await scopedDbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
 
                     throw;
                 }
@@ -3861,9 +4012,13 @@ namespace Jube.Service.AskJoobyConversation
                         afterCharacters = summary.Length,
                         structured
                     }).ConfigureAwait(false);
+
+                run.Items(plan.MessageCount);
             }
             catch (Exception ex)
             {
+                run.Failed(ex);
+
                 log.Error($"AskJoobyConversation.Compact: compaction failed reason={failure} "
                           + $"messages={plan.MessageCount} timeoutSeconds={timeoutSeconds} "
                           + $"id={conversationId} user={userName}", ex);
@@ -3950,6 +4105,21 @@ namespace Jube.Service.AskJoobyConversation
                 embeddingGenerator);
         }
 
+        private async Task RestoreApprovalsAsync(int conversationId, CancellationToken token)
+        {
+            var recorded = await new GetAskJoobyRecentToolCallsQuery(dbContext).ExecuteAsync(conversationId,
+                tenantRegistryId, userName ?? string.Empty, DateTime.UtcNow - ToolApprovalLedger.Shared.Lifetime,
+                token).ConfigureAwait(false);
+
+            foreach (var approval in ToolApprovalRebuilder.Rebuild(recorded.Select(call => new RecordedToolCall(
+                         call.Id, call.ToolName, call.Arguments, call.ResultStart, call.CreatedDate))))
+            {
+                ToolApprovalLedger.Shared.Restore(conversationId.ToString(CultureInfo.InvariantCulture),
+                    userName ?? string.Empty, tenantRegistryId, approval.ToolName, approval.ArgumentsJson,
+                    approval.CreatedUtc);
+            }
+        }
+
         private IToolApprovalGate? BuildApprovalGate(int conversationId)
         {
             if (!settings.Flag("AskJoobyRequireWriteApproval"))
@@ -3990,7 +4160,8 @@ namespace Jube.Service.AskJoobyConversation
                     userName, embeddingGenerator, permissionValidation.Validate,
                     memoryDecayHalfLifeDays, ragReranker, ragCandidateCount, rerankMinScore,
                     promotionBudgetCharacters, ragMaxCandidateCharacters, stringLocalizerFactory, serviceChangeBus,
-                    BuildRServerClient(), dynamicEnvironment?.AppSettings("ReportConnectionString"), settings.Stamp);
+                    BuildRServerClient(), dynamicEnvironment?.AppSettings("ReportConnectionString"), RunStamp,
+                    promptAdditionSet.Hash);
         }
 
         private static async IAsyncEnumerable<AgentStreamItem> MergeDelegatedStreamAsync(
@@ -4400,7 +4571,8 @@ namespace Jube.Service.AskJoobyConversation
             IServiceChangeBus? serviceChangeBus = null,
             RServerClient? rServer = null,
             string? reportConnectionString = null,
-            string? settingsStamp = null) : IIsolatedRunScopeFactory
+            string? settingsStamp = null,
+            string? promptAdditionsHash = null) : IIsolatedRunScopeFactory
         {
             public async Task<IIsolatedRunScope> CreateAsync(CancellationToken token = default)
             {
@@ -4445,7 +4617,7 @@ namespace Jube.Service.AskJoobyConversation
                     new AskJoobyRerankCallRepository(scopedDbContext),
                     new AskJoobyWebSearchCallRepository(scopedDbContext),
                     new AskJoobyOpenCorporatesCallRepository(scopedDbContext), conversationId, tenantRegistryId,
-                    userName, settingsStamp, new AskJoobyTurnEventRepository(scopedDbContext));
+                    userName, settingsStamp, new AskJoobyTurnEventRepository(scopedDbContext), promptAdditionsHash);
 
                 var sqlQueryClient = new AskJoobySqlQueryClient(
                     connectionString, scopedDbContext, log, userName, hasPermission, conversationId,

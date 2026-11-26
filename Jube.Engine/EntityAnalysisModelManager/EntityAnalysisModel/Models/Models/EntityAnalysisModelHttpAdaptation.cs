@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -21,6 +21,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
     using System.Threading.Tasks;
     using Jube.ResilientHttp;
     using Jube.ResilientHttp.Extensions;
+    using Jube.ResilientHttp.Models;
     using log4net;
     using Newtonsoft.Json;
     using EntityAnalysisModelInstanceEntryPayload =
@@ -88,15 +89,12 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
                 log.Info($"R Plumber Hook: Is about to send to {uri}.");
             }
 
-            var stringContent = new StringContent(
-                JsonConvert.SerializeObject(payload, jsonSerializerSettings),
-                Encoding.UTF8,
-                "application/json");
+            var body = JsonConvert.SerializeObject(payload, jsonSerializerSettings);
 
             var valueString = Resilience == null
-                ? await SendAsync(stringContent, log, CancellationToken.None).ConfigureAwait(false)
+                ? await SendAsync(body, log, CancellationToken.None).ConfigureAwait(false)
                 : await ResilientHttpExecutor.Shared.ExecuteAsync(BreakerKey ?? HttpEndpoint, Resilience,
-                    ct => SendAsync(stringContent, log, ct)).ConfigureAwait(false);
+                    ct => SendAsync(body, log, ct)).ConfigureAwait(false);
 
             if (log.IsInfoEnabled)
             {
@@ -107,13 +105,13 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
             return valueString;
         }
 
-        private async Task<string> SendAsync(StringContent stringContent, ILog log, CancellationToken token)
+        private async Task<string> SendAsync(string body, ILog log, CancellationToken token)
         {
             using var request = new HttpRequestMessage
             {
                 Method = HttpMethod.Post,
                 RequestUri = uri,
-                Content = stringContent
+                Content = new StringContent(body, Encoding.UTF8, "application/json")
             };
 
             using var task = await httpClient.SendAsync(request, HttpCompletionOption.ResponseContentRead, token)

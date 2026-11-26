@@ -12,10 +12,10 @@
  */
 
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {modelOf, stubFormModels} from './formModels'
-import {setLanguage, setTheme, settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { modelOf, stubFormModels } from './formModels'
+import { setLanguage, setTheme, settleAnimations } from './support'
 
 const me = {
   userName: 'alex',
@@ -28,8 +28,8 @@ const me = {
 }
 
 const roles = [
-  {id: 1, guid: 'r1', name: 'Analyst', active: true, locked: false},
-  {id: 2, guid: 'r2', name: 'Auditor', active: true, locked: false},
+  { id: 1, guid: 'r1', name: 'Analyst', active: true, locked: false },
+  { id: 2, guid: 'r2', name: 'Auditor', active: true, locked: false },
 ]
 
 const users = [
@@ -56,15 +56,15 @@ const users = [
 ]
 
 const specifications = [
-  {id: 1, name: 'Read Write Case'},
-  {id: 2, name: 'Read Write Suppression'},
-  {id: 34, name: 'Read Write Security Role'},
+  { id: 1, name: 'Read Write Case' },
+  { id: 2, name: 'Read Write Suppression' },
+  { id: 34, name: 'Read Write Security Role' },
 ]
 
 const grants = [
-  {id: 10, roleRegistryId: 1, permissionSpecificationId: 1, active: true, locked: false},
-  {id: 11, roleRegistryId: 1, permissionSpecificationId: 2, active: true, locked: false},
-  {id: 12, roleRegistryId: 2, permissionSpecificationId: 1, active: false, locked: false},
+  { id: 10, roleRegistryId: 1, permissionSpecificationId: 1, active: true, locked: false },
+  { id: 11, roleRegistryId: 1, permissionSpecificationId: 2, active: true, locked: false },
+  { id: 12, roleRegistryId: 2, permissionSpecificationId: 1, active: false, locked: false },
 ]
 
 const gridModel = (area: string, title: string) => ({
@@ -138,13 +138,13 @@ async function stub(page: Page, overrides: Partial<typeof me> = {}) {
 
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
-    (route) => route.fulfill({status: 404, json: {}}),
+    (route) => route.fulfill({ status: 404, json: {} }),
   )
   await stubFormModels(page, [
     modelOf({
       area: 'RoleRegistry',
-      keys: {id: 'id', parent: null, naturalKey: 'name'},
-      fields: [{name: 'active', type: 'boolean'}],
+      keys: { id: 'id', parent: null, naturalKey: 'name' },
+      fields: [{ name: 'active', type: 'boolean' }],
       children: [
         {
           area: 'UserRegistry',
@@ -159,49 +159,49 @@ async function stub(page: Page, overrides: Partial<typeof me> = {}) {
     }),
     modelOf({
       area: 'UserRegistry',
-      keys: {id: 'id', parent: 'roleRegistryGuid', naturalKey: 'name'},
-      fields: [{name: 'active', type: 'boolean'}],
+      keys: { id: 'id', parent: 'roleRegistryGuid', naturalKey: 'name' },
+      fields: [{ name: 'active', type: 'boolean' }],
     }),
     modelOf({
       area: 'TenantRegistry',
-      keys: {id: 'id', parent: null, naturalKey: 'name'},
+      keys: { id: 'id', parent: null, naturalKey: 'name' },
     }),
   ])
-  await page.route('**/api/Me', (route) => route.fulfill({json: {...me, ...overrides}}))
+  await page.route('**/api/Me', (route) => route.fulfill({ json: { ...me, ...overrides } }))
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/RoleRegistry', (route) =>
     route.request().method() === 'POST'
-      ? route.fulfill({json: {id: 9, guid: 'r9', name: 'Fresh', active: true}})
-      : route.fulfill({json: roles}),
+      ? route.fulfill({ json: { id: 9, guid: 'r9', name: 'Fresh', active: true } })
+      : route.fulfill({ json: roles }),
   )
   await page.route('**/api/RoleRegistry/*', (route) => {
     const id = Number(new URL(route.request().url()).pathname.split('/').pop())
 
     return route.fulfill({
-      json: roles.find((role) => role.id === id) ?? {id, guid: `r${id}`, name: 'Fresh'},
+      json: roles.find((role) => role.id === id) ?? { id, guid: `r${id}`, name: 'Fresh' },
     })
   })
-  await page.route('**/api/UserRegistry', (route) => route.fulfill({json: users}))
+  await page.route('**/api/UserRegistry', (route) => route.fulfill({ json: users }))
   await page.route('**/api/UserRegistry/ByRoleRegistryGuid/*', (route) => {
     const guid = new URL(route.request().url()).pathname.split('/').pop()
 
-    return route.fulfill({json: users.filter((user) => user.roleRegistryGuid === guid)})
+    return route.fulfill({ json: users.filter((user) => user.roleRegistryGuid === guid) })
   })
   await page.route('**/api/UserRegistry/*', (route) => {
     const id = Number(new URL(route.request().url()).pathname.split('/').pop())
 
-    return route.fulfill({json: users.find((user) => user.id === id) ?? users[0]!})
+    return route.fulfill({ json: users.find((user) => user.id === id) ?? users[0]! })
   })
   await page.route('**/api/UserRegistry/SetPassword', (route) =>
     route.fulfill({
-      json: {password: freshPassword, passwordExpiryDate: '2026-10-24T12:00:00Z'},
+      json: { password: freshPassword, passwordExpiryDate: '2026-10-24T12:00:00Z' },
     }),
   )
   await page.route('**/api/UserRegistry/RevokeTokens/*', (route) =>
-    route.fulfill({status: 204, body: ''}),
+    route.fulfill({ status: 204, body: '' }),
   )
   await page.route('**/api/UserRegistryApiKey', (route) => {
     const body = route.request().postDataJSON() as { name: string; description: string | null }
@@ -214,9 +214,9 @@ async function stub(page: Page, overrides: Partial<typeof me> = {}) {
       apiKeyDisplay: freshKey,
     }
 
-    apiKeys.unshift({...created, apiKeyDisplay: freshKey.slice(0, 8)})
+    apiKeys.unshift({ ...created, apiKeyDisplay: freshKey.slice(0, 8) })
 
-    return route.fulfill({json: created})
+    return route.fulfill({ json: created })
   })
   await page.route('**/api/UserRegistryApiKey/*', (route) => {
     const id = Number(new URL(route.request().url()).pathname.split('/').pop())
@@ -224,44 +224,44 @@ async function stub(page: Page, overrides: Partial<typeof me> = {}) {
 
     if (index >= 0) apiKeys.splice(index, 1)
 
-    return route.fulfill({status: 200, body: ''})
+    return route.fulfill({ status: 200, body: '' })
   })
   await page.route('**/api/UserRegistryApiKey/ByUserRegistryId/*', (route) => {
     const id = Number(new URL(route.request().url()).pathname.split('/').pop())
 
-    return route.fulfill({json: apiKeys.filter((key) => key.userRegistryId === id)})
+    return route.fulfill({ json: apiKeys.filter((key) => key.userRegistryId === id) })
   })
   await page.route('**/api/TenantRegistry', (route) =>
-    route.fulfill({json: [{id: 1, guid: 't1', name: 'Acme Bank'}]}),
+    route.fulfill({ json: [{ id: 1, name: 'Acme Bank' }] }),
   )
   await page.route('**/api/PermissionSpecification', (route) =>
-    route.fulfill({json: specifications}),
+    route.fulfill({ json: specifications }),
   )
-  await page.route('**/api/RoleRegistryPermission**', (route) => route.fulfill({json: grants}))
+  await page.route('**/api/RoleRegistryPermission**', (route) => route.fulfill({ json: grants }))
   await page.route('**/api/GridModel', (route) =>
-    route.fulfill({json: ['UserLogin', 'UserLogout']}),
+    route.fulfill({ json: ['UserLogin', 'UserLogout'] }),
   )
   await page.route('**/api/GridModel/UserLogin', (route) =>
-    route.fulfill({json: gridModel('UserLogin', 'User sign-ins')}),
+    route.fulfill({ json: gridModel('UserLogin', 'User sign-ins') }),
   )
   await page.route('**/api/GridModel/UserLogout', (route) =>
-    route.fulfill({json: gridModel('UserLogout', 'User sign-outs')}),
+    route.fulfill({ json: gridModel('UserLogout', 'User sign-outs') }),
   )
   await page.route('**/api/UserLogin**', (route) =>
     route.fulfill({
       json: {
-        rows: [{createdDate: '2026-10-21T09:00:00Z', createdUser: 'sam'}],
+        rows: [{ createdDate: '2026-10-21T09:00:00Z', createdUser: 'sam' }],
         total: 1,
-        statistics: {columns: {}},
+        statistics: { columns: {} },
       },
     }),
   )
   await page.route('**/api/UserLogout**', (route) =>
     route.fulfill({
       json: {
-        rows: [{createdDate: '2026-10-21T10:00:00Z', createdUser: 'kim'}],
+        rows: [{ createdDate: '2026-10-21T10:00:00Z', createdUser: 'kim' }],
         total: 1,
-        statistics: {columns: {}},
+        statistics: { columns: {} },
       },
     }),
   )
@@ -279,9 +279,9 @@ async function inMode(page: Page, name: string): Promise<void> {
 const modes = ['light', 'dark', 'arabic']
 
 test.describe('Security story', () => {
-  test.use({viewport: {width: 1400, height: 1000}})
+  test.use({ viewport: { width: 1400, height: 1000 } })
 
-  test('offers a card for each part the person may use, with counts', async ({page}) => {
+  test('offers a card for each part the person may use, with counts', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/security')
 
@@ -294,16 +294,16 @@ test.describe('Security story', () => {
     await expect(page.getByTestId('hub-total-roles')).toHaveText('2')
   })
 
-  test('leaves tenants to their own entry, even for the landlord', async ({page}) => {
-    await stub(page, {landlord: true})
+  test('leaves tenants to their own entry, even for the landlord', async ({ page }) => {
+    await stub(page, { landlord: true })
     await page.goto('/administration/security')
 
     await expect(page.getByTestId('hub-roles')).toBeVisible()
     await expect(page.getByTestId('hub-tenants')).toHaveCount(0)
   })
 
-  test('follows the permission of each card', async ({page}) => {
-    await stub(page, {permissions: [34]})
+  test('follows the permission of each card', async ({ page }) => {
+    await stub(page, { permissions: [34] })
     await page.goto('/administration/security')
 
     await expect(page.getByTestId('hub-roles')).toBeVisible()
@@ -312,14 +312,14 @@ test.describe('Security story', () => {
     await expect(page.getByTestId('hub-logins')).toHaveCount(0)
   })
 
-  test('says so when nothing is permitted', async ({page}) => {
-    await stub(page, {permissions: []})
+  test('says so when nothing is permitted', async ({ page }) => {
+    await stub(page, { permissions: [] })
     await page.goto('/administration/security')
 
     await expect(page.getByTestId('security-denied')).toBeVisible()
   })
 
-  test('a user leads to a Role card that opens the role record', async ({page}) => {
+  test('a user leads to a Role card that opens the role record', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/security')
     await page.getByTestId('hub-open-users').click()
@@ -339,7 +339,7 @@ test.describe('Security story', () => {
     await expect(page).toHaveURL(/path=roles:1$/)
   })
 
-  test('a user shows an API keys card that opens the key list', async ({page}) => {
+  test('a user shows an API keys card that opens the key list', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/security?path=users:7')
 
@@ -361,9 +361,9 @@ test.describe('Security story', () => {
   })
 
   test('generating a key needs a name, reveals the key once and copies it', async ({
-                                                                                     page,
-                                                                                     context,
-                                                                                   }) => {
+    page,
+    context,
+  }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await stub(page)
     await page.goto('/administration/security?path=users:7,~apiKeys')
@@ -414,7 +414,7 @@ test.describe('Security story', () => {
     await expect(page.getByTestId('hub-total-apiKeys')).toHaveCount(0)
   })
 
-  test('revoking a key asks first and then removes it', async ({page}) => {
+  test('revoking a key asks first and then removes it', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/security?path=users:7,~apiKeys')
 
@@ -446,8 +446,8 @@ test.describe('Security story', () => {
   })
 
   test('the API key list has no accessibility violations, with a key revealed', async ({
-                                                                                         page,
-                                                                                       }) => {
+    page,
+  }) => {
     await stub(page)
     await page.goto('/administration/security?path=users:7,~apiKeys')
     await page.getByTestId('api-key-generate').click()
@@ -456,15 +456,15 @@ test.describe('Security story', () => {
     await expect(page.getByTestId('api-key-reveal')).toBeVisible()
     await settleAnimations(page)
 
-    const results = await new AxeBuilder({page}).analyze()
+    const results = await new AxeBuilder({ page }).analyze()
 
     expect(results.violations).toEqual([])
   })
 
   test('a user shows a Sign-in card that issues a temporary password once', async ({
-                                                                                     page,
-                                                                                     context,
-                                                                                   }) => {
+    page,
+    context,
+  }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await stub(page)
     await page.goto('/administration/security?path=users:7')
@@ -485,7 +485,7 @@ test.describe('Security story', () => {
 
     await page.getByTestId('temporary-password-issue').click()
 
-    expect((await posted).postDataJSON()).toEqual({id: 7, wirePasswordHash: true})
+    expect((await posted).postDataJSON()).toEqual({ id: 7, wirePasswordHash: true })
 
     await expect(dialog).toContainText('Copy the password for sam now')
     await expect(page.getByTestId('temporary-password-value')).toHaveValue(freshPassword)
@@ -503,7 +503,7 @@ test.describe('Security story', () => {
     await expect(page.getByTestId('record-beat')).not.toContainText(freshPassword)
   })
 
-  test('revoking the sessions of a user asks first', async ({page}) => {
+  test('revoking the sessions of a user asks first', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/security?path=users:8')
 
@@ -535,7 +535,7 @@ test.describe('Security story', () => {
     ])
   })
 
-  test('the temporary password dialog has no accessibility violations', async ({page}) => {
+  test('the temporary password dialog has no accessibility violations', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/security?path=users:7')
     await page.getByTestId('hub-access-password').click()
@@ -544,15 +544,15 @@ test.describe('Security story', () => {
     await page
       .getByTestId('temporary-password-dialog')
       .evaluate((dialog) =>
-        Promise.all(dialog.getAnimations({subtree: true}).map((animation) => animation.finished)),
+        Promise.all(dialog.getAnimations({ subtree: true }).map((animation) => animation.finished)),
       )
 
-    const results = await new AxeBuilder({page}).analyze()
+    const results = await new AxeBuilder({ page }).analyze()
 
     expect(results.violations).toEqual([])
   })
 
-  test('a role leads to its users and to its permissions', async ({page}) => {
+  test('a role leads to its users and to its permissions', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/security?path=roles:1')
 
@@ -568,7 +568,7 @@ test.describe('Security story', () => {
     await expect(page).toHaveURL(/path=roles:1,~permissions$/)
   })
 
-  test('the users of a role open as a record under it', async ({page}) => {
+  test('the users of a role open as a record under it', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/security?path=roles:1')
     await page.getByTestId('hub-open-UserRegistry').click()
@@ -579,7 +579,7 @@ test.describe('Security story', () => {
     await expect(page).toHaveURL(/path=roles:1,UserRegistry:7$/)
   })
 
-  test('the permissions card asks for a role first', async ({page}) => {
+  test('the permissions card asks for a role first', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/security')
     await page.getByTestId('hub-open-permissions').click()
@@ -587,12 +587,12 @@ test.describe('Security story', () => {
     await expect(page.getByTestId('permission-empty')).toBeVisible()
     await expect(page.getByTestId('permission-role')).toBeEnabled()
 
-    await page.getByTestId('permission-role').selectOption({label: 'Auditor'})
+    await page.getByTestId('permission-role').selectOption({ label: 'Auditor' })
 
     await expect(page.getByTestId('permission-count')).toHaveText('0 granted')
   })
 
-  test('sign-ins and sign-outs are single grid beats', async ({page}) => {
+  test('sign-ins and sign-outs are single grid beats', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/security')
     await page.getByTestId('hub-open-logins').click()
@@ -607,7 +607,7 @@ test.describe('Security story', () => {
     await expect(page.locator('.tabulator-row').first()).toContainText('kim')
   })
 
-  test('New folds the list into a receipt and saving opens the record', async ({page}) => {
+  test('New folds the list into a receipt and saving opens the record', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/security?path=roles')
     await page.getByTestId('crud-new').click()
@@ -622,7 +622,7 @@ test.describe('Security story', () => {
 
     await page.getByTestId('crud-new').click()
     await page
-      .getByRole('checkbox', {name: /active/i})
+      .getByRole('checkbox', { name: /active/i })
       .first()
       .check()
     await page.getByTestId('crud-save').click()
@@ -632,11 +632,11 @@ test.describe('Security story', () => {
     await expect(page.getByTestId('beat-create')).toHaveCount(0)
   })
 
-  test('asks before a receipt discards unsaved edits', async ({page}) => {
+  test('asks before a receipt discards unsaved edits', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/security?path=roles:1')
     await page
-      .getByRole('checkbox', {name: /active/i})
+      .getByRole('checkbox', { name: /active/i })
       .first()
       .uncheck()
 
@@ -656,7 +656,7 @@ test.describe('Security story', () => {
     await expect(page.getByTestId('beat-entry')).toHaveAttribute('data-state', 'working')
   })
 
-  test('a deep link rebuilds the role, the view and the receipts', async ({page}) => {
+  test('a deep link rebuilds the role, the view and the receipts', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/security?path=roles:2,~permissions')
 
@@ -666,14 +666,14 @@ test.describe('Security story', () => {
   })
 
   for (const name of modes) {
-    test(`has no accessibility violations in ${name}`, async ({page}) => {
+    test(`has no accessibility violations in ${name}`, async ({ page }) => {
       await stub(page)
       await page.goto('/administration/security')
       await inMode(page, name)
       await expect(page.getByTestId('hub-roles')).toBeVisible()
       await settleAnimations(page)
 
-      const entry = await new AxeBuilder({page}).analyze()
+      const entry = await new AxeBuilder({ page }).analyze()
 
       expect(entry.violations).toEqual([])
 
@@ -682,14 +682,14 @@ test.describe('Security story', () => {
       await expect(page.getByTestId('hub-permissions')).toBeVisible()
       await settleAnimations(page)
 
-      const record = await new AxeBuilder({page}).analyze()
+      const record = await new AxeBuilder({ page }).analyze()
 
       expect(record.violations).toEqual([])
     })
   }
 
-  test('does not scroll sideways at phone width', async ({page}) => {
-    await page.setViewportSize({width: 390, height: 800})
+  test('does not scroll sideways at phone width', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 })
     await stub(page)
     await page.goto('/administration/security?path=roles:1')
     await expect(page.getByTestId('hub-permissions')).toBeVisible()

@@ -13,7 +13,7 @@
 
 using System.ComponentModel;
 using Jube.Data.Context;
-using Jube.Data.Process;
+using Jube.Data.Helpers;
 using Jube.Process.Abstractions.Models;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
@@ -82,6 +82,11 @@ namespace Jube.Service.Repository.CaseResearch
 
             if (string.IsNullOrWhiteSpace(userName))
             {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("CaseResearch.Create: no authenticated user; refusing.");
+                }
+
                 throw new NotAuthenticatedException(strings[CaseResearchResources.NotAuthenticated]);
             }
 
@@ -90,6 +95,11 @@ namespace Jube.Service.Repository.CaseResearch
 
             if (resolvedTenantRegistryId is null)
             {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"CaseResearch.Create: user '{userName}' resolves to no tenant; refusing.");
+                }
+
                 throw new NotAuthenticatedException(strings[CaseResearchResources.NotAuthenticated]);
             }
 
@@ -157,7 +167,8 @@ namespace Jube.Service.Repository.CaseResearch
                 }, (model.Sources ?? []).Select(s => CaseResearchMapper.ToPoco(s, now)).ToList(), token)
                     .ConfigureAwait(false);
 
-                var sources = await repository.GetCitationsAsync([saved.Id], token).ConfigureAwait(false);
+                var sources = await new CaseResearchCitationRepository(dbContext)
+                    .GetByCaseResearchIdsOrderByIdAsync([saved.Id], token).ConfigureAwait(false);
 
                 op.Entity(saved.Id);
                 op.Created();
@@ -216,9 +227,13 @@ namespace Jube.Service.Repository.CaseResearch
             {
                 EnsurePermitted("CaseResearch.GetByCaseKeyValue");
 
+                ArgumentException.ThrowIfNullOrWhiteSpace(key);
+                ArgumentException.ThrowIfNullOrWhiteSpace(value);
+
                 var research = await repository.GetByCaseKeyValueAsync(key, value, token).ConfigureAwait(false);
 
-                var sources = await repository.GetCitationsAsync([.. research.Select(r => r.Id)], token)
+                var sources = await new CaseResearchCitationRepository(dbContext)
+                    .GetByCaseResearchIdsOrderByIdAsync([.. research.Select(r => r.Id)], token)
                     .ConfigureAwait(false);
 
                 var files = Repository.CaseFile.CaseFileMapper.ToDto(
@@ -233,6 +248,11 @@ namespace Jube.Service.Repository.CaseResearch
             catch (ForbiddenException)
             {
                 op.Outcome("forbidden");
+                throw;
+            }
+            catch (ArgumentException)
+            {
+                op.Outcome("invalid");
                 throw;
             }
             catch (OperationCanceledException)

@@ -11,21 +11,21 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {durationText, slaView} from '../slaText'
-import {slaState} from '../types'
-import {item} from './support'
+import { describe, expect, it } from 'vitest'
+import { durationText, slaView } from '../slaText'
+import { slaState } from '../types'
+import { item } from './support'
 
 const t = (key: string, values?: Record<string, unknown>) =>
   `${key.split('.').pop()}:${values ? JSON.stringify(values) : ''}`
 
 describe('slaView', () => {
   it('has nothing to show without an SLA', () => {
-    expect(slaView(item({slaStateId: slaState.none}))).toBeNull()
+    expect(slaView(item({ slaStateId: slaState.none }))).toBeNull()
   })
 
   it('shows the time left on track', () => {
-    expect(slaView(item({slaStateId: slaState.onTrack, minutesRemaining: 95}))).toEqual({
+    expect(slaView(item({ slaStateId: slaState.onTrack, minutesRemaining: 95 }))).toEqual({
       key: 'caseDetail.checklist.sla.dueIn',
       minutes: 95,
       tone: 'neutral',
@@ -33,7 +33,7 @@ describe('slaView', () => {
   })
 
   it('shows how long overdue in the error tone', () => {
-    expect(slaView(item({slaStateId: slaState.breached, minutesRemaining: -70}))).toEqual({
+    expect(slaView(item({ slaStateId: slaState.breached, minutesRemaining: -70 }))).toEqual({
       key: 'caseDetail.checklist.sla.overdue',
       minutes: 70,
       tone: 'error',
@@ -41,8 +41,8 @@ describe('slaView', () => {
   })
 
   it('shows completed on time as neutral and completed late as neutral too', () => {
-    expect(slaView(item({slaStateId: slaState.completedOnTime}))?.tone).toBe('neutral')
-    expect(slaView(item({slaStateId: slaState.completedLate}))).toEqual({
+    expect(slaView(item({ slaStateId: slaState.completedOnTime }))?.tone).toBe('neutral')
+    expect(slaView(item({ slaStateId: slaState.completedLate }))).toEqual({
       key: 'caseDetail.checklist.sla.late',
       minutes: null,
       tone: 'neutral',

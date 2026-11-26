@@ -62,5 +62,6 @@ namespace Jube.Data.Poco
         public CaseWorkflowFormRole CaseWorkflowFormRole { get; set; }
 
         [Column] [Nullable] [Key(27)] public string Sql { get; set; }
+        [Column] [Nullable] [Key(28)] public string Description { get; set; }
     }
 }

@@ -42,31 +42,34 @@ namespace Jube.App.Endpoints.Query
                 .RequireAuthorization()
                 .WithTags("CaseSuppressionCandidates");
 
-            group.MapGet("Keys", KeysAsync)
+            group.MapGet("Keys/ByCaseId/{caseId:int}", KeysAsync)
                 .Produces<List<CaseSuppressionKeyDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
-                .WithName("CaseSuppressionCandidateKeys");
+                .WithName("CaseSuppressionCandidatesListKeys");
 
-            group.MapGet("Values", ValuesAsync)
+            group.MapPost("Values", ValuesAsync)
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<CaseSuppressionValueDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Conflict)
-                .WithName("CaseSuppressionCandidateValues");
+                .WithName("CaseSuppressionCandidatesListValues");
 
-            group.MapGet("Transactions", TransactionsAsync)
+            group.MapPost("Transactions", TransactionsAsync)
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<CaseSuppressionCandidateTransactionDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Conflict)
-                .WithName("CaseSuppressionCandidateTransactions");
+                .WithName("CaseSuppressionCandidatesListTransactions");
 
-            group.MapGet("InForce", InForceAsync)
+            group.MapPost("InForce", InForceAsync)
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<CaseSuppressionInForceDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
-                .WithName("CaseSuppressionInForce");
+                .WithName("CaseSuppressionCandidatesListInForce");
 
             group.MapPost("ReasonDraft", ReasonDraftAsync)
                 .ValidateAntiforgeryForCookieSessions()
@@ -74,7 +77,7 @@ namespace Jube.App.Endpoints.Query
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Conflict)
-                .WithName("CaseSuppressionReasonDraft");
+                .WithName("CaseSuppressionCandidatesGetReasonDraft");
         }
 
         private static Task<IResult> KeysAsync(int caseId, HttpContext httpContext, ILog log,
@@ -85,31 +88,33 @@ namespace Jube.App.Endpoints.Query
                 async service => await service.KeysAsync(caseId, token), token);
         }
 
-        private static Task<IResult> ValuesAsync(int caseId, string key, string merge, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+        private static Task<IResult> ValuesAsync([FromBody] CaseSuppressionCandidatesRequestDto request,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
             return RunAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, "Values",
-                async service => await service.ValuesAsync(caseId, key, merge, token), token);
+                async service => await service.ValuesAsync(request.CaseId, request.Key, request.Merge, token), token);
         }
 
-        private static Task<IResult> TransactionsAsync(int caseId, string key, string value, string merge,
+        private static Task<IResult> TransactionsAsync([FromBody] CaseSuppressionCandidatesRequestDto request,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
             return RunAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus,
-                "Transactions", async service => await service.TransactionsAsync(caseId, key, value, merge, token),
-                token);
+                "Transactions",
+                async service => await service.TransactionsAsync(request.CaseId, request.Key, request.Value,
+                    request.Merge, token), token);
         }
 
-        private static Task<IResult> InForceAsync(int caseId, string merge, HttpContext httpContext, ILog log,
+        private static Task<IResult> InForceAsync([FromBody] CaseSuppressionCandidatesRequestDto request,
+            HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return RunAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus,
-                "InForce", async service => await service.InForceAsync(caseId, merge, token), token);
+                "InForce", async service => await service.InForceAsync(request.CaseId, request.Merge, token), token);
         }
 
         private static Task<IResult> ReasonDraftAsync([FromBody] CaseSuppressionRequestDto model,

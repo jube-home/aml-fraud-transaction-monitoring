@@ -23,6 +23,7 @@ using Jube.Data.Poco;
 using Jube.Dictionary;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.AbstractionRulesWithSearchKeys;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
+using Jube.Engine.InlineScriptEvents;
 using Jube.TaskCancellation.TaskHelper;
 using Jube.TaskCancellation.TaskHelper.Models;
 using StackExchange.Redis;
@@ -177,7 +178,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                             if (!context.EntityAnalysisModelInstanceEntryPayload
                                     .EntityAnalysisModelReprocessingRuleInstanceId.HasValue)
                             {
-                                context.PendingWriteTasks.Add(TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(
+                                var write = TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(
                                     TaskType.CachePayloadInsertAsync, async () => await context.EntityAnalysisModel
                                         .Services
                                         .CacheService.CachePayloadRepository
@@ -189,7 +190,12 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                                             context.EntityAnalysisModelInstanceEntryPayload.ReferenceDate,
                                             context.EntityAnalysisModelInstanceEntryPayload
                                                 .EntityAnalysisModelInstanceEntryGuid).ConfigureAwait(false),
-                                    context.Log));
+                                    context.Log);
+
+                                lock (context.PendingWriteTasks)
+                                {
+                                    context.PendingWriteTasks.Add(write);
+                                }
                             }
 
                             sortedSetFetchTasks.Add(FetchSortedSetKeysAsync(key, limit));
@@ -285,6 +291,16 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 {
                     context.TraceLog($"is evaluating abstraction rule {abstractionRule.Id}.");
 
+                    var before = await context.RaiseBeforeAsync<double>(InlineScriptEventKind.AbstractionRule,
+                        abstractionRule.Id, null, abstractionRule.Name).ConfigureAwait(false);
+
+                    if (before.Cancel)
+                    {
+                        AddComputedValuesToAbstractionRulePayload(context, abstractionRule, before.Value);
+
+                        continue;
+                    }
+
                     var isCacheBacked = context.Snapshot.DistinctSearchKeys.FirstOrDefault(x =>
                         x.Key == abstractionRule.SearchKey && x.Value.SearchKeyCache).Value != null;
 
@@ -294,7 +310,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
                         if (cachedAbstractionValues.TryGetValue(abstractionRule.Name, out var cachedValue))
                         {
-                            AddComputedValuesToAbstractionRulePayload(context, abstractionRule, cachedValue);
+                            AddComputedValuesToAbstractionRulePayload(context, abstractionRule,
+                                (await context.RaiseAfterAsync(InlineScriptEventKind.AbstractionRule,
+                                    abstractionRule.Id, null, abstractionRule.Name, cachedValue)
+                                    .ConfigureAwait(false)).Value);
                         }
                     }
                     else
@@ -306,7 +325,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                             context.EntityAnalysisModelInstanceEntryPayload, abstractionRuleMatches, abstractionRule,
                             context.Log);
 
-                        AddComputedValuesToAbstractionRulePayload(context, abstractionRule, aggregatedValue);
+                        AddComputedValuesToAbstractionRulePayload(context, abstractionRule,
+                            (await context.RaiseAfterAsync(InlineScriptEventKind.AbstractionRule, abstractionRule.Id,
+                                null, abstractionRule.Name, aggregatedValue).ConfigureAwait(false)).Value);
                     }
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
@@ -397,14 +418,17 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
             if (abstractionRule.ReportTable)
             {
-                context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
+                lock (context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys)
                 {
-                    ProcessingTypeId = 5,
-                    Key = abstractionRule.Name,
-                    KeyValueFloat = value,
-                    EntityAnalysisModelInstanceEntryGuid = context.EntityAnalysisModelInstanceEntryPayload
-                        .EntityAnalysisModelInstanceEntryGuid
-                });
+                    context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
+                    {
+                        ProcessingTypeId = 5,
+                        Key = abstractionRule.Name,
+                        KeyValueFloat = value,
+                        EntityAnalysisModelInstanceEntryGuid = context.EntityAnalysisModelInstanceEntryPayload
+                            .EntityAnalysisModelInstanceEntryGuid
+                    });
+                }
 
                 context.TraceLog(
                     $"is aggregating abstraction rule {abstractionRule.Id} added value {value} to report payload with a column name of {abstractionRule.Name}.");

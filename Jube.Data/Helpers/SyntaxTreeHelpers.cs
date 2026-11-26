@@ -62,7 +62,10 @@ namespace Jube.Data.Helpers
                             },
                             SearchKey = prop.AttributeLists
                                 .SelectMany(a => a.Attributes)
-                                .Any(attr => attr?.Name.ToString() == "SearchKey")
+                                .Any(attr => attr?.Name.ToString() == "SearchKey"),
+                            ReportTable = prop.AttributeLists
+                                .SelectMany(a => a.Attributes)
+                                .Any(attr => attr?.Name.ToString() == "ReportTable")
                         };
                     }
                 }
@@ -105,7 +108,10 @@ namespace Jube.Data.Helpers
                             },
                             SearchKey = prop.AttributeLists
                                 .SelectMany(a => a.Attributes)
-                                .Any(attr => attr?.Name.ToString() == "SearchKey")
+                                .Any(attr => attr?.Name.ToString() == "SearchKey"),
+                            ReportTable = prop.AttributeLists
+                                .SelectMany(a => a.Attributes)
+                                .Any(attr => attr?.Name.ToString() == "ReportTable")
                         };
                     }
                 }

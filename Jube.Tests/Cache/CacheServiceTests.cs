@@ -11,11 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Repository.Models;
 using System;
 using System.Net;
+using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Cache;
+using Jube.Data.Repository.Models;
 using Jube.Test.Infrastructure;
 using StackExchange.Redis;
 using Xunit;
@@ -157,6 +158,39 @@ namespace Jube.Test.Cache
 
             log.Entries.Should()
                 .ContainSingle(e => e.Level == "WARN" && e.Message.Contains("configuration change broadcast"));
+        }
+
+        [RespFact]
+        public async Task TheRateLimitCounterStaysInTheRespServerAndExpiresEvenWhenHashesAreOffloadedToPostgresAsync()
+        {
+            var cache = new CacheService(Environment.GetEnvironmentVariable(RespFactAttribute.Variable)!,
+                Environment.GetEnvironmentVariable("JubeTestConnectionString") ?? "unused",
+                new System.Collections.Concurrent.ConcurrentDictionary<Guid,
+                    System.Threading.Tasks.TaskCompletionSource<Jube.Cache.Resp.Callback.Callback>>(), 3000, false,
+                false, 50_000_000, false, false, false, true, TimeSpan.FromDays(1), false, TestLog.NoOp);
+
+            var source = $"ZzTest{Guid.NewGuid():N}";
+            var key = $"RateLimit:ZzOffload:{source}";
+
+            try
+            {
+                var count = await cache.CacheRateLimitRepository.IncrementRateLimitCacheAsync("ZzOffload", source,
+                    TimeSpan.FromDays(1));
+
+                count.Should().Be(1);
+
+                var live = cache.ConnectionMultiplexer.GetDatabase();
+
+                (await live.HashGetAsync(key, "Count")).HasValue.Should().BeTrue(
+                    "the counter belongs to the RESP server whatever the hash offload setting says");
+                (await live.KeyTimeToLiveAsync(key)).Should().NotBeNull(
+                    "a counter without an expiry blocks the caller for ever");
+            }
+            finally
+            {
+                await cache.ConnectionMultiplexer.GetDatabase().KeyDeleteAsync(key);
+                await cache.ConnectionMultiplexer.DisposeAsync();
+            }
         }
     }
 }

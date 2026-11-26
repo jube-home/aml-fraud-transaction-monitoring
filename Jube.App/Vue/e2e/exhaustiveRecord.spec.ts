@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {instance, stubExhaustive} from './exhaustiveStubs'
-import {modelOf} from './formModels'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { instance, stubExhaustive } from './exhaustiveStubs'
+import { modelOf } from './formModels'
 
 const field = (overrides: Record<string, unknown>) => ({
   name: 'name',
@@ -50,23 +50,23 @@ const model = {
   area: 'ExhaustiveSearchInstance',
   endpoint: '/api/ExhaustiveSearchInstance',
   operations: ['list', 'read', 'create', 'update', 'delete'],
-  keys: {id: 'id', parent: 'entityAnalysisModelId', naturalKey: 'name'},
+  keys: { id: 'id', parent: 'entityAnalysisModelId', naturalKey: 'name' },
   approval: null,
   roles: null,
   values: null,
   editors: [],
   children: [],
   lockFields: ['locked'],
-  groups: [{path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: 'default'}],
-  fields: [field({name: 'name', label: 'Name', required: true})],
+  groups: [{ path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: 'default' }],
+  fields: [field({ name: 'name', label: 'Name', required: true })],
   listColumns: [
-    {field: 'name', title: 'Name', order: 10, sortable: true, filterable: true, hidden: false},
+    { field: 'name', title: 'Name', order: 10, sortable: true, filterable: true, hidden: false },
   ],
 }
 
 const modelForm = modelOf({
   area: 'EntityAnalysisModel',
-  keys: {id: 'id', parent: null, naturalKey: 'name'},
+  keys: { id: 'id', parent: null, naturalKey: 'name' },
   children: [
     {
       area: 'ExhaustiveSearchInstance',
@@ -81,27 +81,19 @@ const modelForm = modelOf({
 })
 
 async function stubStory(page: Page, form: unknown) {
-  await page.route('**/api/FormModel', (route) =>
-    route.fulfill({json: ['EntityAnalysisModel', 'ExhaustiveSearchInstance']}),
-  )
-  await page.route('**/api/FormModel/EntityAnalysisModel', (route) =>
-    route.fulfill({json: modelForm}),
-  )
-  await page.route('**/api/FormModel/ExhaustiveSearchInstance', (route) =>
-    route.fulfill({json: form}),
-  )
+  await page.route('**/api/FormModel', (route) => route.fulfill({ json: [modelForm, form] }))
   await page.route('**/api/EntityAnalysisModel', (route) =>
-    route.fulfill({json: [{id: 1, guid: 'g1', name: 'Fraud model'}]}),
+    route.fulfill({ json: [{ id: 1, guid: 'g1', name: 'Fraud model' }] }),
   )
   await page.route('**/api/EntityAnalysisModel/1', (route) =>
-    route.fulfill({json: {id: 1, guid: 'g1', name: 'Fraud model'}}),
+    route.fulfill({ json: { id: 1, guid: 'g1', name: 'Fraud model' } }),
   )
 }
 
 async function openInstances(page: Page) {
   await page.goto('/models')
   await page
-    .locator('.tabulator-row', {hasText: 'Fraud model'})
+    .locator('.tabulator-row', { hasText: 'Fraud model' })
     .getByTestId('grid-action-open')
     .click()
   await page.getByTestId('hub-open-ExhaustiveSearchInstance').click()
@@ -111,12 +103,12 @@ async function openInstances(page: Page) {
 async function stub(page: Page, statusId: number) {
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
-    (route) => route.fulfill({status: 404, json: {}}),
+    (route) => route.fulfill({ status: 404, json: {} }),
   )
-  await stubExhaustive(page, {instanceStatus: statusId})
+  await stubExhaustive(page, { instanceStatus: statusId })
   await stubStory(page, model)
   await page.route('**/api/ExhaustiveSearchInstance/ByEntityAnalysisModelId/1', (route) =>
-    route.fulfill({json: [instance({statusId})]}),
+    route.fulfill({ json: [instance({ statusId })] }),
   )
 }
 
@@ -127,11 +119,11 @@ async function openRecord(page: Page) {
 }
 
 test.describe('Exhaustive adaptation record', () => {
-  test.use({viewport: {width: 1500, height: 1200}})
+  test.use({ viewport: { width: 1500, height: 1200 } })
 
   test('shows the results below the form and folds a trained configuration to a summary', async ({
-                                                                                                   page,
-                                                                                                 }) => {
+    page,
+  }) => {
     await stub(page, 16)
     await openRecord(page)
 
@@ -146,7 +138,7 @@ test.describe('Exhaustive adaptation record', () => {
     await expect(page.getByTestId('field-name')).toBeVisible()
   })
 
-  test('leaves the configuration open while the training is still early', async ({page}) => {
+  test('leaves the configuration open while the training is still early', async ({ page }) => {
     await stub(page, 9)
     await openRecord(page)
 
@@ -155,7 +147,7 @@ test.describe('Exhaustive adaptation record', () => {
     await expect(page.getByTestId('exhaustive-waiting')).toBeVisible()
   })
 
-  test('draws no results for a record that has not been created', async ({page}) => {
+  test('draws no results for a record that has not been created', async ({ page }) => {
     await stub(page, 16)
     await openInstances(page)
     await page.getByTestId('crud-new').click()
@@ -175,7 +167,7 @@ const condition = (property: string, value: unknown) => ({
 const richModel = {
   ...model,
   groups: [
-    {path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: 'default'},
+    { path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: 'default' },
     {
       path: 'Training Data',
       label: 'Training Data',
@@ -195,13 +187,13 @@ const richModel = {
     {
       kind: 'exhaustiveDataset',
       parseType: null,
-      roles: {csv: 'exhaustiveInstanceCsvId', json: 'exhaustiveInstanceJsonId'},
-      reads: {source: 'dataSourceId', status: 'statusId'},
+      roles: { csv: 'exhaustiveInstanceCsvId', json: 'exhaustiveInstanceJsonId' },
+      reads: { source: 'dataSourceId', status: 'statusId' },
     },
     {
       kind: 'exhaustiveFilter',
       parseType: null,
-      roles: {filterJson: 'filterJson', filterSql: 'filterSql', filterTokens: 'filterTokens'},
+      roles: { filterJson: 'filterJson', filterSql: 'filterSql', filterTokens: 'filterTokens' },
       reads: {
         source: 'dataSourceId',
         csv: 'exhaustiveInstanceCsvId',
@@ -210,7 +202,7 @@ const richModel = {
     },
   ],
   fields: [
-    field({name: 'name', label: 'Name', required: true}),
+    field({ name: 'name', label: 'Name', required: true }),
     field({
       name: 'dataSourceId',
       label: 'Data source',
@@ -219,8 +211,8 @@ const richModel = {
       order: 10,
       widget: 'select',
       options: [
-        {value: 0, label: 'Archive'},
-        {value: 2, label: 'Uploaded dataset'},
+        { value: 0, label: 'Archive' },
+        { value: 2, label: 'Uploaded dataset' },
       ],
     }),
     field({
@@ -285,36 +277,36 @@ interface EditorSeen {
 }
 
 async function stubEditors(page: Page, values: Record<string, unknown>): Promise<EditorSeen> {
-  const seen: EditorSeen = {puts: [], completions: []}
+  const seen: EditorSeen = { puts: [], completions: [] }
 
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
-    (route) => route.fulfill({status: 404, json: {}}),
+    (route) => route.fulfill({ status: 404, json: {} }),
   )
-  await stubExhaustive(page, {instanceStatus: Number(values.statusId ?? 0)})
+  await stubExhaustive(page, { instanceStatus: Number(values.statusId ?? 0) })
   await stubStory(page, richModel)
   await page.route('**/api/ExhaustiveSearchInstance/ByEntityAnalysisModelId/1', (route) =>
-    route.fulfill({json: [instance(values)]}),
+    route.fulfill({ json: [instance(values)] }),
   )
   await page.route('**/api/ExhaustiveSearchInstance/1', (route) =>
-    route.fulfill({json: {...instance(values), ...values}}),
+    route.fulfill({ json: { ...instance(values), ...values } }),
   )
   await page.route('**/api/ExhaustiveSearchInstance', (route) => {
     if (route.request().method() !== 'PUT') return route.fallback()
 
     seen.puts.push(route.request().postDataJSON())
 
-    return route.fulfill({json: route.request().postDataJSON()})
+    return route.fulfill({ json: route.request().postDataJSON() })
   })
   await page.route('**/api/Completions/**', (route) => {
     const url = new URL(route.request().url())
 
     seen.completions.push(url.pathname + url.search)
 
-    return route.fulfill({json: [completion]})
+    return route.fulfill({ json: [completion] })
   })
   await page.route('**/api/ExhaustiveInstanceDataset', (route) =>
-    route.fulfill({json: [{id: 3, name: 'Labelled sample', kind: 'Csv', statusId: 1}]}),
+    route.fulfill({ json: [{ id: 3, name: 'Labelled sample', kind: 'Csv', statusId: 1 }] }),
   )
   await page.route('**/api/ExhaustiveInstanceCsv/3', (route) =>
     route.fulfill({
@@ -338,12 +330,12 @@ async function stubEditors(page: Page, values: Record<string, unknown>): Promise
 }
 
 test.describe('Exhaustive adaptation editors in the form', () => {
-  test.use({viewport: {width: 1500, height: 1400}})
+  test.use({ viewport: { width: 1500, height: 1400 } })
 
   test('offers the dataset picker only for the uploaded data source, in place of the two id fields', async ({
-                                                                                                              page,
-                                                                                                            }) => {
-    await stubEditors(page, {statusId: 0, dataSourceId: 0, filter: false})
+    page,
+  }) => {
+    await stubEditors(page, { statusId: 0, dataSourceId: 0, filter: false })
     await openRecord(page)
 
     await expect(page.getByTestId('editor-exhaustiveDataset')).toHaveCount(0)
@@ -351,8 +343,8 @@ test.describe('Exhaustive adaptation editors in the form', () => {
     await expect(page.getByTestId('field-exhaustiveInstanceJsonId')).toHaveCount(0)
   })
 
-  test('writes the chosen dataset and the uploaded source back to the record', async ({page}) => {
-    const seen = await stubEditors(page, {statusId: 0, dataSourceId: 2, filter: false})
+  test('writes the chosen dataset and the uploaded source back to the record', async ({ page }) => {
+    const seen = await stubEditors(page, { statusId: 0, dataSourceId: 2, filter: false })
     await openRecord(page)
 
     await expect(page.getByTestId('editor-exhaustiveDataset')).toBeVisible()
@@ -363,11 +355,11 @@ test.describe('Exhaustive adaptation editors in the form', () => {
     await page.getByTestId('crud-save').click()
 
     await expect.poll(() => seen.puts.length).toBe(1)
-    expect(seen.puts[0]).toMatchObject({exhaustiveInstanceCsvId: 3, dataSourceId: 2})
+    expect(seen.puts[0]).toMatchObject({ exhaustiveInstanceCsvId: 3, dataSourceId: 2 })
     expect(seen.puts[0]!.exhaustiveInstanceJsonId ?? null).toBeNull()
   })
 
-  test('freezes the dataset picker once training has begun', async ({page}) => {
+  test('freezes the dataset picker once training has begun', async ({ page }) => {
     await stubEditors(page, {
       statusId: 9,
       dataSourceId: 2,
@@ -381,9 +373,9 @@ test.describe('Exhaustive adaptation editors in the form', () => {
   })
 
   test('draws the class definition builder from the model fields without marking the record changed', async ({
-                                                                                                               page,
-                                                                                                             }) => {
-    const seen = await stubEditors(page, {statusId: 0, dataSourceId: 0, filter: true})
+    page,
+  }) => {
+    const seen = await stubEditors(page, { statusId: 0, dataSourceId: 0, filter: true })
     await openRecord(page)
 
     await expect(page.getByTestId('exhaustive-filter-builder')).toBeVisible()
@@ -396,8 +388,8 @@ test.describe('Exhaustive adaptation editors in the form', () => {
   })
 
   test('draws the class definition builder from the uploaded dataset when one is chosen', async ({
-                                                                                                   page,
-                                                                                                 }) => {
+    page,
+  }) => {
     const seen = await stubEditors(page, {
       statusId: 0,
       dataSourceId: 2,

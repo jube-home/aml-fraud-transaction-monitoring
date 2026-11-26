@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 import type {
   BacktestExplanation,
   BacktestFields,
@@ -32,26 +32,26 @@ export const ruleToolsApi = {
   fields: (modelId: number) => useApi<BacktestFields>(`${backtest}/Fields/${modelId}`),
   instances: (modelId: number, ruleType: string, ruleId: number | null) =>
     useApi<BacktestInstance[]>(`${backtest}/ByEntityAnalysisModelId/${modelId}`, {
-      query: {ruleType, ruleId: ruleId ?? undefined},
+      query: { ruleType, ruleId: ruleId ?? undefined },
     }),
   submit: (body: BacktestSubmit) =>
-    useApi<BacktestSubmitResult>(backtest, {method: 'POST', body}),
+    useApi<BacktestSubmitResult>(backtest, { method: 'POST', body }),
   tune: (request: BacktestRequest, placeholder: string, candidates: string[]) =>
     useApi<TuneResult>(`${backtest}/Tune`, {
       method: 'POST',
-      body: {request, placeholder, candidates},
+      body: { request, placeholder, candidates },
     }),
   saveShadow: (baseRuleId: number, ruleText: string, placeholder: string, value: string) =>
     useApi<ShadowVariantResult>('/api/EntityAnalysisModelActivationRule/SaveShadowVariant', {
       method: 'POST',
-      body: {baseRuleId, ruleText, placeholder, value},
+      body: { baseRuleId, ruleText, placeholder, value },
     }),
-  stop: (id: number) => useApi(`${backtest}/${id}/Stop`, {method: 'POST', body: {}}),
+  stop: (id: number) => useApi(`${backtest}/${id}/Stop`, { method: 'POST', body: {} }),
   result: (id: number) => useApi<BacktestResult>(`${backtest}/${id}/Result`),
   explain: (request: BacktestRequest, guid: string) =>
     useApi<BacktestExplanation>(`${backtest}/Explain`, {
       method: 'POST',
-      body: {request, entityAnalysisModelInstanceEntryGuid: guid},
+      body: { request, entityAnalysisModelInstanceEntryGuid: guid },
     }),
   dependencies: (modelId: number, ruleType: string, ruleId: number) =>
     useApi<DependencyList>(

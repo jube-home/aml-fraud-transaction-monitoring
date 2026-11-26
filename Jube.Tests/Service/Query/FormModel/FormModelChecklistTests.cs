@@ -24,13 +24,13 @@ namespace Jube.Test.Service.Query.FormModel
     [Trait("Category", "Unit")]
     public sealed class FormModelChecklistTests
     {
-        private static readonly FormModelRegistry Registry =
+        private static readonly FormModelRegistry registry =
             FormModelRegistry.Build(typeof(FormEndpointAttribute).Assembly,
                 typeof(EntityAnalysisModelTagDtoValidator).Assembly);
 
         private static FormModelDto Model(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             return model!;
         }

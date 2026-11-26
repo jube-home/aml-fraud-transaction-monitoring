@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {dependentsOf, isBlank, lookupChoices, lookupSelected, lookupUrl} from '../lookups'
-import type {FormLookup, FormModel} from '../types'
+import { describe, expect, it } from 'vitest'
+import { dependentsOf, isBlank, lookupChoices, lookupSelected, lookupUrl } from '../lookups'
+import type { FormLookup, FormModel } from '../types'
 
 const lookup = (overrides: Partial<FormLookup> = {}): FormLookup => ({
   source: '/api/CaseWorkflowStatus/ByCaseWorkflowGuid',
@@ -28,14 +28,14 @@ const guid = '11111111-1111-1111-1111-111111111111'
 describe('lookup url', () => {
   it('is the source itself when the lookup has no parent', () => {
     expect(
-      lookupUrl(lookup({parentField: null, source: '/api/EntityAnalysisModel'}), undefined),
+      lookupUrl(lookup({ parentField: null, source: '/api/EntityAnalysisModel' }), undefined),
     ).toBe('/api/EntityAnalysisModel')
   })
 
   it('adds the parent value as the last path segment', () => {
     expect(lookupUrl(lookup(), guid)).toBe(`/api/CaseWorkflowStatus/ByCaseWorkflowGuid/${guid}`)
     expect(
-      lookupUrl(lookup({source: '/api/Names', parentField: 'entityAnalysisModelId'}), 7),
+      lookupUrl(lookup({ source: '/api/Names', parentField: 'entityAnalysisModelId' }), 7),
     ).toBe('/api/Names/7')
   })
 
@@ -51,39 +51,39 @@ describe('lookup url', () => {
 
 describe('lookup choices', () => {
   it('reads value and text from the named fields', () => {
-    expect(lookupChoices([{guid, name: 'Fraud'}], lookup())).toEqual([
-      {value: guid, text: 'Fraud'},
+    expect(lookupChoices([{ guid, name: 'Fraud' }], lookup())).toEqual([
+      { value: guid, text: 'Fraud' },
     ])
   })
 
   it('accepts a plain list of strings as value and text alike', () => {
     expect(
-      lookupChoices(['AccountId', 'CardId'], lookup({textField: 'value', valueField: 'value'})),
+      lookupChoices(['AccountId', 'CardId'], lookup({ textField: 'value', valueField: 'value' })),
     ).toEqual([
-      {value: 'AccountId', text: 'AccountId'},
-      {value: 'CardId', text: 'CardId'},
+      { value: 'AccountId', text: 'AccountId' },
+      { value: 'CardId', text: 'CardId' },
     ])
   })
 
   it('skips rows with no value and survives a body that is not a list', () => {
-    expect(lookupChoices([{name: 'No guid'}, null], lookup())).toEqual([])
+    expect(lookupChoices([{ name: 'No guid' }, null], lookup())).toEqual([])
     expect(lookupChoices(undefined, lookup())).toEqual([])
-    expect(lookupChoices({error: true}, lookup())).toEqual([])
+    expect(lookupChoices({ error: true }, lookup())).toEqual([])
   })
 
   it('falls back to the value when the text is missing', () => {
-    expect(lookupChoices([{guid}], lookup())).toEqual([{value: guid, text: guid}])
+    expect(lookupChoices([{ guid }], lookup())).toEqual([{ value: guid, text: guid }])
   })
 })
 
 describe('dependent lookups', () => {
   const model = {
     fields: [
-      {name: 'workflow', lookup: lookup({parentField: 'entityAnalysisModelId'})},
-      {name: 'status', lookup: lookup({parentField: 'workflow'})},
-      {name: 'step', lookup: lookup({parentField: 'status'})},
-      {name: 'other', lookup: lookup({parentField: null})},
-      {name: 'plain', lookup: null},
+      { name: 'workflow', lookup: lookup({ parentField: 'entityAnalysisModelId' }) },
+      { name: 'status', lookup: lookup({ parentField: 'workflow' }) },
+      { name: 'step', lookup: lookup({ parentField: 'status' }) },
+      { name: 'other', lookup: lookup({ parentField: null }) },
+      { name: 'plain', lookup: null },
     ],
   } as unknown as FormModel
 
@@ -105,16 +105,16 @@ describe('lookup of ranges', () => {
 
   const choices = lookupChoices(
     [
-      {label: 'Review (100-199)', minimum: 100, maximum: 199},
-      {label: 'Decline (500)', minimum: 500, maximum: 500},
+      { label: 'Review (100-199)', minimum: 100, maximum: 199 },
+      { label: 'Decline (500)', minimum: 500, maximum: 500 },
     ],
     ranges,
   )
 
   it('carries the highest value of each range', () => {
     expect(choices).toEqual([
-      {value: 100, text: 'Review (100-199)', upper: 199},
-      {value: 500, text: 'Decline (500)', upper: 500},
+      { value: 100, text: 'Review (100-199)', upper: 199 },
+      { value: 500, text: 'Decline (500)', upper: 500 },
     ])
   })
 

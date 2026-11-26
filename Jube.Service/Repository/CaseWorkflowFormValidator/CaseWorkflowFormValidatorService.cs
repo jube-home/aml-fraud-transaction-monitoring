@@ -11,9 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Charts.Datasource.Exceptions;
 using System.ComponentModel;
 using FluentValidation.Results;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
@@ -535,7 +536,7 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
 
                 var outcome = await FormValidatorEngine.TestAsync(schema, rule, values, caseKeyValue, model.CaseId,
                     FormValidatorRuntime.Lookups(dbContext, tenantRegistryId, modelGuid.Value, dynamicEnvironment),
-                    FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log), token).ConfigureAwait(false);
+                    FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log, "FormValidatorAuthoring"), token).ConfigureAwait(false);
 
                 return new CaseWorkflowFormValidatorTestResultDto
                 {

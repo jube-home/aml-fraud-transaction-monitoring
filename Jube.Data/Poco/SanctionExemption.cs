@@ -36,5 +36,7 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(12)] public string DecidedUser { get; set; }
         [Column] [Nullable] [Key(13)] public DateTime? DecidedDate { get; set; }
         [Column] [Nullable] [Key(14)] public string DecisionNote { get; set; }
+        [Column] [Nullable] [Key(15)] public string RetractedUser { get; set; }
+        [Column] [Nullable] [Key(16)] public DateTime? RetractedDate { get; set; }
     }
 }

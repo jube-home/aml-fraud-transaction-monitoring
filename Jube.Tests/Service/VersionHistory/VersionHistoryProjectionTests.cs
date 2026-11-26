@@ -171,5 +171,21 @@ namespace Jube.Test.Service.VersionHistory
             kept[0].FromValue.Should().Be(new string('x', 200) + "...");
             kept[0].ToValue.Should().Be("short");
         }
+
+        [Fact]
+        public void TheVersionsAreCappedAtTheNewestTwoHundredAndCarryOnlyTheFieldsGiven()
+        {
+            var rows = Enumerable.Range(0, VersionHistoryProjection.ToolVersionLimit + 50).Reverse()
+                .Select(i => new UserRegistryVersion { Id = i, Name = "n", Password = "secret", Version = i })
+                .ToList();
+
+            var fields = new HashSet<string> { "Id", "Name", "Version" };
+
+            var projected = VersionHistoryProjection.ProjectNewest(rows, fields);
+
+            projected.Should().HaveCount(VersionHistoryProjection.ToolVersionLimit);
+            projected[0]["Id"].Should().Be(VersionHistoryProjection.ToolVersionLimit + 49);
+            projected.Should().OnlyContain(p => !p.ContainsKey("Password") && p.Count == 3);
+        }
     }
 }

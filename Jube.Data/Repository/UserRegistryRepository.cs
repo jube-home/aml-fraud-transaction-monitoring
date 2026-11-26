@@ -11,20 +11,18 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Security;
 using LinqToDB;
 using LinqToDB.Async;
 using LinqToDB.Data;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Jube.Data.Repository
 {
@@ -109,6 +107,14 @@ namespace Jube.Data.Repository
                 .Where(w => w.RoleRegistry.TenantRegistryId == tenantRegistryId
                             && w.RoleRegistryGuid == roleRegistryGuid && (w.Deleted == 0 || w.Deleted == null)
                             && (w.RoleRegistry.Deleted == 0 || w.RoleRegistry.Deleted == null))
+                .ToListAsync(token);
+        }
+
+        public Task<List<UserRegistry>> GetByNamesAsync(IReadOnlyCollection<string> names,
+            CancellationToken token = default)
+        {
+            return dbContext.UserRegistry
+                .Where(w => names.Contains(w.Name) && (w.Deleted == 0 || w.Deleted == null))
                 .ToListAsync(token);
         }
 
@@ -198,11 +204,7 @@ namespace Jube.Data.Repository
                     .UpdateAsync(token);
             }
 
-            var mapper =
-                new Mapper(new MapperConfiguration(cfg => { cfg.CreateMap<UserRegistry, UserRegistryVersion>(); },
-                    NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<UserRegistryVersion>(existing);
+            var audit = UserRegistryVersionMapper.ToVersion(existing);
             audit.UserRegistryId = existing.Id;
 
             await dbContext.InsertAsync(audit, token: token);

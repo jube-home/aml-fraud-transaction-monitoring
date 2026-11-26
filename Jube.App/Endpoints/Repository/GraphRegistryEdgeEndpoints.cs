@@ -18,7 +18,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentValidation.Results;
 using Jube.App.Code;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
 using Jube.Dto.Repository.GraphRegistryEdge;
 using Jube.Service.Exceptions.Repository.GraphRegistryEdge;
@@ -205,9 +205,9 @@ namespace Jube.App.Endpoints.Repository
             {
                 return TypedResults.Conflict(ex.Message);
             }
-            catch (ArgumentException ex)
+            catch (ArgumentNullException)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest();
             }
             catch (OperationCanceledException)
             {

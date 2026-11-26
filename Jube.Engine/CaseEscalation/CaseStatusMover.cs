@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -11,29 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.CaseEscalation.Models;
+
 namespace Jube.Engine.CaseEscalation
 {
     using System;
-    using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
     using Data.Context;
     using Data.Poco;
     using Data.Repository;
     using Dto.Options;
-    using LinqToDB;
-    using LinqToDB.Async;
-
-    public sealed record CaseMove(
-        int CaseId,
-        Guid CaseWorkflowGuid,
-        string CaseKey,
-        string CaseKeyValue,
-        Guid FromStatusGuid,
-        string FromStatusName,
-        Guid ToStatusGuid,
-        string ToStatusName,
-        bool ReleaseLock);
 
     public static class CaseStatusMover
     {
@@ -43,9 +31,10 @@ namespace Jube.Engine.CaseEscalation
         public static async Task<bool> MoveAsync(DbContext dbContext, CaseMove move, DateTime now,
             CancellationToken token = default)
         {
-            var eligible = await dbContext.Case.AnyAsync(c => c.Id == move.CaseId
-                                                              && c.CaseWorkflowStatusGuid == move.FromStatusGuid
-                                                              && c.ClosedStatusId == 0, token);
+            var repository = new CaseRepository(dbContext);
+
+            var eligible = await repository.ExistsByIdCaseWorkflowStatusGuidClosedStatusIdAsync(move.CaseId,
+                move.FromStatusGuid, 0, token);
 
             if (!eligible)
             {
@@ -55,11 +44,8 @@ namespace Jube.Engine.CaseEscalation
             await CaseChecklistBypassSignal.RecordAsync(dbContext, move.CaseId,
                 CaseChecklistBypassSignal.EscalationActor, token);
 
-            var moved = await dbContext.Case
-                .Where(c => c.Id == move.CaseId && c.CaseWorkflowStatusGuid == move.FromStatusGuid
-                                                && c.ClosedStatusId == 0)
-                .Set(s => s.CaseWorkflowStatusGuid, move.ToStatusGuid)
-                .UpdateAsync(token);
+            var moved = await repository.UpdateCaseWorkflowStatusGuidAsync(move.CaseId, move.FromStatusGuid, 0,
+                move.ToStatusGuid, token);
 
             if (moved == 0)
             {
@@ -68,11 +54,7 @@ namespace Jube.Engine.CaseEscalation
 
             if (move.ReleaseLock)
             {
-                await dbContext.Case.Where(c => c.Id == move.CaseId)
-                    .Set(s => s.Locked, (byte?)0)
-                    .Set(s => s.LockedUser, (string)null)
-                    .Set(s => s.LockedDate, (DateTime?)null)
-                    .UpdateAsync(token);
+                await repository.UpdateLockClearedAsync(move.CaseId, token);
             }
 
             await new CaseStatusTransitionRepository(dbContext).EnterAsync(move.CaseId, move.CaseWorkflowGuid,

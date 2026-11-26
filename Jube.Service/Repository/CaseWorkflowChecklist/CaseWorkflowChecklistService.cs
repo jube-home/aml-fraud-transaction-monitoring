@@ -13,7 +13,7 @@
 
 using System.ComponentModel;
 using FluentValidation.Results;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.CaseWorkflowChecklist;

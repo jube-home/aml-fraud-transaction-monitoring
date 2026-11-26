@@ -161,16 +161,15 @@ namespace Jube.Migrations.Branches.AskJooby
             {
                 Insert.IntoTable("PermissionSpecification").Row(new { Id = id, Name = name });
 
-                Insert.IntoTable("RoleRegistryPermission").Row(new
-                {
-                    RoleRegistryId = 1,
-                    PermissionSpecificationId = id,
-                    Active = 1,
-                    CreatedDate = DateTime.UtcNow,
-                    CreatedUser = "Administrator",
-                    Version = 1,
-                    Guid = Guid.NewGuid()
-                });
+                Execute.Sql($"""
+                            INSERT INTO public."RoleRegistryPermission" ("RoleRegistryId", "PermissionSpecificationId", "Active", "CreatedDate", "CreatedUser", "Version", "Guid")
+                            SELECT r."Id", {id}, 1, now() at time zone 'utc', 'Administrator', 1,
+                                   md5('jube-seed:RoleRegistryPermission:' || coalesce((SELECT t."Name" FROM public."TenantRegistry" t WHERE t."Id" = r."TenantRegistryId"), '') || '/' || r."Name" || '/' || {id})::uuid
+                            FROM public."RoleRegistry" r
+                            WHERE r."Name" = 'Administrator' AND (r."Deleted" = 0 OR r."Deleted" IS NULL)
+                              AND NOT EXISTS (SELECT 1 FROM public."RoleRegistryPermission" x WHERE x."RoleRegistryId" = r."Id"
+                                  AND x."PermissionSpecificationId" = {id} AND (x."Deleted" = 0 OR x."Deleted" IS NULL));
+                            """);
             }
         }
 

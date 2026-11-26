@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   draftProblems,
   emptyDraft,
@@ -37,25 +37,25 @@ function key(overrides: Partial<ApiKey>): ApiKey {
 describe('draftProblems', () => {
   it('needs a name', () => {
     expect(draftProblems(emptyDraft())).toEqual(['nameRequired'])
-    expect(draftProblems({name: '   ', description: ''})).toEqual(['nameRequired'])
+    expect(draftProblems({ name: '   ', description: '' })).toEqual(['nameRequired'])
   })
 
   it('accepts a trimmed name within the limit and no description', () => {
-    expect(draftProblems({name: ' Reporting ', description: ''})).toEqual([])
+    expect(draftProblems({ name: ' Reporting ', description: '' })).toEqual([])
   })
 
   it('refuses a name or description over the server limit', () => {
-    expect(draftProblems({name: 'a'.repeat(maxNameLength + 1), description: ''})).toEqual([
+    expect(draftProblems({ name: 'a'.repeat(maxNameLength + 1), description: '' })).toEqual([
       'nameTooLong',
     ])
     expect(
-      draftProblems({name: 'ok', description: 'b'.repeat(maxDescriptionLength + 1)}),
+      draftProblems({ name: 'ok', description: 'b'.repeat(maxDescriptionLength + 1) }),
     ).toEqual(['descriptionTooLong'])
-    expect(draftProblems({name: 'a'.repeat(maxNameLength), description: ''})).toEqual([])
+    expect(draftProblems({ name: 'a'.repeat(maxNameLength), description: '' })).toEqual([])
   })
 
   it('reports both problems together', () => {
-    expect(draftProblems({name: '', description: 'b'.repeat(maxDescriptionLength + 1)})).toEqual([
+    expect(draftProblems({ name: '', description: 'b'.repeat(maxDescriptionLength + 1) })).toEqual([
       'nameRequired',
       'descriptionTooLong',
     ])
@@ -64,12 +64,12 @@ describe('draftProblems', () => {
 
 describe('payloadOf', () => {
   it('trims and sends a blank description as null', () => {
-    expect(payloadOf(7, {name: ' Reporting ', description: '  '})).toEqual({
+    expect(payloadOf(7, { name: ' Reporting ', description: '  ' })).toEqual({
       userRegistryId: 7,
       name: 'Reporting',
       description: null,
     })
-    expect(payloadOf(7, {name: 'x', description: ' nightly job '}).description).toBe(
+    expect(payloadOf(7, { name: 'x', description: ' nightly job ' }).description).toBe(
       'nightly job',
     )
   })
@@ -86,18 +86,18 @@ describe('prefixOf', () => {
 describe('newestFirst', () => {
   it('orders by creation date, newest first, and by id when dates tie or are missing', () => {
     const rows = newestFirst([
-      key({id: 1, createdDate: '2026-10-01T00:00:00Z'}),
-      key({id: 3, createdDate: '2026-10-03T00:00:00Z'}),
-      key({id: 2, createdDate: '2026-10-03T00:00:00Z'}),
-      key({id: 5, createdDate: null}),
-      key({id: 4, createdDate: null}),
+      key({ id: 1, createdDate: '2026-10-01T00:00:00Z' }),
+      key({ id: 3, createdDate: '2026-10-03T00:00:00Z' }),
+      key({ id: 2, createdDate: '2026-10-03T00:00:00Z' }),
+      key({ id: 5, createdDate: null }),
+      key({ id: 4, createdDate: null }),
     ])
 
     expect(rows.map((row) => row.id)).toEqual([3, 2, 1, 5, 4])
   })
 
   it('does not mutate the input', () => {
-    const input = [key({id: 1}), key({id: 2})]
+    const input = [key({ id: 1 }), key({ id: 2 })]
 
     newestFirst(input)
 

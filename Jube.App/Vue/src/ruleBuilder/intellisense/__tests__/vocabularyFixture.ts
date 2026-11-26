@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type {Completion, RuleWord} from '../../types'
+import type { Completion, RuleWord } from '../../types'
 
 function keyword(name: string): RuleWord {
-  return {name, kind: 'Keyword', overloads: []}
+  return { name, kind: 'Keyword', overloads: [] }
 }
 
 function cursorProperty(name: string, returnType: string, description: string): RuleWord {
@@ -67,7 +67,7 @@ export const baseWords: RuleWord[] = [
         signature: '<String>.Contains(value As String) As Boolean',
         receiverType: 'String',
         returnType: 'Boolean',
-        parameters: [{name: 'value', type: 'String', optional: false, defaultValue: null}],
+        parameters: [{ name: 'value', type: 'String', optional: false, defaultValue: null }],
       },
     ],
   },
@@ -79,7 +79,7 @@ export const baseWords: RuleWord[] = [
         signature: '<Double>.Round(places As Integer) As Double',
         receiverType: 'Double',
         returnType: 'Double',
-        parameters: [{name: 'places', type: 'Integer', optional: false, defaultValue: null}],
+        parameters: [{ name: 'places', type: 'Integer', optional: false, defaultValue: null }],
       },
     ],
   },
@@ -103,8 +103,8 @@ export const cursorWords: RuleWord[] = [
   cursorProperty('Matches', 'Integer', 'How many accepted so far.'),
   cursorProperty('IsCurrent', 'Boolean', 'True for the transaction being processed.'),
   cursorProperty('Result', 'Double', 'A number the rule can set.'),
-  {name: 'Exit For', kind: 'Keyword', overloads: [], description: 'Ends the walk.'},
-  {name: 'Continue For', kind: 'Keyword', overloads: [], description: 'Moves to the next.'},
+  { name: 'Exit For', kind: 'Keyword', overloads: [], description: 'Ends the walk.' },
+  { name: 'Continue For', kind: 'Keyword', overloads: [], description: 'Moves to the next.' },
   ...['Dim', 'Static', 'As', 'Boolean'].map(keyword),
 ]
 

@@ -119,7 +119,7 @@ A deployment that wants a street-level base map can opt in, knowing the privacy 
 1. Build the single page application with `VITE_JUBE_MAP_STYLE_LIGHT` and `VITE_JUBE_MAP_STYLE_DARK` set to https style URLs (a value that is not https is ignored).
 2. Add the tile host to `img-src` and `connect-src` of the `Content-Security-Policy` row in the `HttpResponseHeader` table. The stock policy names no remote host, so without this the browser blocks the request and the page falls back to the bundled outline.
 
-{% comment %}TODO(verify): owner to decide how deployers are to set the build-time variables VITE_JUBE_MAP_STYLE_LIGHT and VITE_JUBE_MAP_STYLE_DARK for the container image, and whether a runtime setting is preferred.{% endcomment %}
+The two variables are read when the front end is built and are compiled into it, so there is no runtime setting for them. The container image of the repository builds the front end inside `dotnet build` and its Dockerfile sets neither variable, hence an image built from it draws the bundled outline. To opt in, the two variables are made available to the build, in the environment of the build stage or in a `.env.production` file beside `Jube.App/Vue/package.json`, and the image is built again.
 
 ## The feed and the summary
 
@@ -143,6 +143,17 @@ Activations by rule summarises the activations received by Activation Rule, and 
 The counts beneath the map are read as follows. Received is the number of activations that have reached the page, by stream or by replay. Pending is the number received yet not drawn, activations being drawn in batches so that a burst does not make the page unresponsive, and it returns to 0 as the page catches up. Plotted is the number drawn upon the map, which under Latest per entity is the number of distinct entities and not the number of activations. Without a location is the number that could not be placed. Where Received is far greater than Plotted with Map shows as Every activation, the difference is ordinarily to be found in Without a location, which points to the Latitude and Longitude fields of the model not being supplied.
 
 The demonstration transactions of the account ACC-441 illustrate the impossible travel leg: a purchase in London forty minutes after one in Cairo, the two being some 3,500 kilometres apart, would require travel at over 5,000 km/h, which is far beyond the 900 km/h allowed, and the leg between the two would be drawn as Impossible travel were both to activate a rule sending to the Watcher with AccountId as its Response elevation key.
+
+## Seeing movement in the demonstration data
+
+Most of the activations in the demonstration data were entered with it and carry a single location. Eight came from transactions put through the engine on a copy of the demonstration data, two for each of two accounts and from two places a little apart in time, and were captured (see [Demonstration Data Captured from Real Use](../../../Testing/ExecutedSeedData.html)). Those of the later transaction of each account carry the previous location of the key as well as the present one, which is what lets the map show where an account was last seen:
+
+| Account   | First seen | Then seen | Rules that matched                                |
+|-----------|------------|-----------|---------------------------------------------------|
+| ACC-S0088 | Paris      | Lyon      | AllIPDenyList and VolumeThresholdByAccountId      |
+| ACC-S0057 | London     | Berlin    | AllIPDenyList and VolumeThresholdByAccountId      |
+
+Use Replay over the hour before the installation, with the key AccountId and one of the two accounts as the value, to see them on their own. Where two rules match one transaction each raises an activation, and both carry the same previous location, being where the key was before that transaction. The first run for this data showed the second of them taking the first as its previous location, and so showing no movement; that was corrected, and the data captured again. The transactions themselves are not part of the demonstration data, only the activations they raised.
 
 ## Replay
 
@@ -182,4 +193,4 @@ Viewing the Watcher, the stream and the replay requires permission 30, View Watc
 
 What is streamed is the whole activation row: the key and key value (for example an account or card number from the transaction), the latitude and longitude taken from the transaction, the rule name, the response elevation and its content and colours. Permission 30 should therefore be treated as access to those values.
 
-{% comment %}TODO(verify): owner to decide whether key values should be masked in the Watcher for users without a case permission.{% endcomment %}
+Key values are shown as they are in the Watcher. They are not masked for a user who holds permission 30 and no case permission.

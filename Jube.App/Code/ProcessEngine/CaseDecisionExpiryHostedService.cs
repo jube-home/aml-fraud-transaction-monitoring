@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
+
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -18,6 +20,7 @@ using Jube.Data.Context;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Service.Process;
 using Jube.Service.Reactivity.Interfaces;
+using Jube.BackgroundJobs;
 using log4net;
 using Microsoft.Extensions.Hosting;
 
@@ -27,33 +30,59 @@ namespace Jube.App.Code.ProcessEngine
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ILog log,
         IProcessEngine engine,
-        IServiceChangeBus serviceChangeBus) : BackgroundService
+        IServiceChangeBus serviceChangeBus,
+        IBackgroundJobRegistry backgroundJobs) : BackgroundService
     {
         private static readonly TimeSpan interval = TimeSpan.FromSeconds(60);
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            using var timer = new PeriodicTimer(interval);
+            var job = backgroundJobs.Register("CaseDecisionExpiry:Sweep");
+            job.Started();
 
-            while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
+            Exception ended = null;
+
+            try
             {
-                try
-                {
-                    await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                        dynamicEnvironment.AppSettings("ConnectionString"), log);
+                using var timer = new PeriodicTimer(interval);
 
-                    await new CaseDecisionExpirySweeper(dbContext, engine, log,
-                        ProcessChangeAnnouncer.For(serviceChangeBus)).SweepOnceAsync(stoppingToken)
-                        .ConfigureAwait(false);
-                }
-                catch (OperationCanceledException)
+                while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
                 {
-                    throw;
+                    using var run = job.Start();
+
+                    try
+                    {
+                        await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                            dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+                        var expired = await new CaseDecisionExpirySweeper(dbContext, engine, log,
+                            ProcessChangeAnnouncer.For(serviceChangeBus)).SweepOnceAsync(stoppingToken)
+                            .ConfigureAwait(false);
+
+                        run.Items(expired);
+
+                        if (expired == 0)
+                        {
+                            run.Skipped();
+                        }
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException ||
+                                               !stoppingToken.IsCancellationRequested)
+                    {
+                        run.Failed(ex);
+                        log.Error("CaseDecisionExpirySweeper: a sweep failed.", ex);
+                    }
                 }
-                catch (Exception ex)
-                {
-                    log.Error("CaseDecisionExpirySweeper: a sweep failed.", ex);
-                }
+            }
+            catch (Exception ex)
+            {
+                ended = ex;
+
+                throw;
+            }
+            finally
+            {
+                job.Ended(ended, stoppingToken.IsCancellationRequested);
             }
         }
     }

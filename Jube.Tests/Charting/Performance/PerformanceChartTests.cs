@@ -28,6 +28,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.Performance
 {
+    [Trait("Category", "Unit")]
     public class PerformanceChartTests
     {
         public static IEnumerable<object[]> Names()

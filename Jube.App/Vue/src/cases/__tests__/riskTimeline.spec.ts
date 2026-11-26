@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   plottedHistory,
   assignLanes,
@@ -29,7 +29,7 @@ import {
 const base = new Date(2026, 9, 5, 0, 0).getTime()
 
 describe('plottedHistory', () => {
-  const at = (trigger: number, lane: number) => ({trigger, lane})
+  const at = (trigger: number, lane: number) => ({ trigger, lane })
 
   it('plots every event-driven recalculation, including the first', () => {
     const items = [at(7, 2), at(5, 3), at(1, 3)]
@@ -141,7 +141,7 @@ describe('layout scale', () => {
 
   it('handles one event and none', () => {
     expect(layoutTimeline([base]).markers).toHaveLength(1)
-    expect(layoutTimeline([])).toMatchObject({markers: [], lanes: 0})
+    expect(layoutTimeline([])).toMatchObject({ markers: [], lanes: 0 })
   })
 
   it('handles identical timestamps', () => {

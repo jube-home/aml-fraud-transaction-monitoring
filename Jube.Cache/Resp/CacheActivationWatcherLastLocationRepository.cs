@@ -16,11 +16,10 @@ using Jube.Cache.Observability;
 using Jube.Extensions;
 using Jube.ResilientRespConnection.Interfaces;
 using log4net;
+using Jube.Cache.Resp.Models;
 
 namespace Jube.Cache.Resp
 {
-    public record LastLocation(double Latitude, double Longitude, DateTime SeenAt);
-
     public class CacheActivationWatcherLastLocationRepository(
         IHybridResilientRespDatabase resilientRespResilientRespDatabase,
         ILog log)
@@ -38,13 +37,13 @@ namespace Jube.Cache.Resp
                     {
                         var respKey = RespKeyOf(tenantRegistryId, key, keyValue);
 
-                        var previous = await resilientRespResilientRespDatabase.StringGetAsync(respKey)
+                        var previous = await resilientRespResilientRespDatabase.StringGetSetAsync(respKey,
+                            string.Create(CultureInfo.InvariantCulture,
+                                $"{latitude:R}|{longitude:R}|{seenAt.ToUnixTimeMilliSeconds()}"))
                             .ConfigureAwait(false);
 
-                        await resilientRespResilientRespDatabase.StringSetAsync(respKey,
-                            string.Create(CultureInfo.InvariantCulture,
-                                $"{latitude:R}|{longitude:R}|{seenAt.ToUnixTimeMilliSeconds()}"),
-                            Retention).ConfigureAwait(false);
+                        await resilientRespResilientRespDatabase.KeyExpireAsync(respKey, Retention)
+                            .ConfigureAwait(false);
 
                         return previous.HasValue ? Parse(previous.ToString()) : null;
                     }

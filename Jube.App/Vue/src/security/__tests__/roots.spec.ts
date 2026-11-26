@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import type {Me} from '../../auth/me'
-import {allowedRoots} from '../roots'
+import { describe, expect, it } from 'vitest'
+import type { Me } from '../../auth/me'
+import { allowedRoots } from '../roots'
 
 function me(permissions: number[], landlord = false): Me {
   return {
@@ -24,6 +24,7 @@ function me(permissions: number[], landlord = false): Me {
     canChangePassword: true,
     askJoobyInference: true,
     svirfd: false,
+    processEngine: true,
     sessionExpiry: null,
   }
 }

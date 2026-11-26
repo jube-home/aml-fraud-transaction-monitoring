@@ -12,28 +12,33 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, onBeforeUnmount, onMounted, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {keepPreviousData, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {useRouter} from 'vue-router'
-import {casesApi} from './api'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useEscapeLayer } from '../hotkeys/useHotkey'
+import { useI18n } from 'vue-i18n'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useRouter } from 'vue-router'
+import { casesApi } from './api'
 import CaseSearchEditor from './CaseSearchEditor.vue'
+import CasesFindBox from './CasesFindBox.vue'
 import CasePeek from './CasePeek.vue'
 import CasesPulse from './CasesPulse.vue'
 import CasesList from './CasesList.vue'
 import CasesRail from './CasesRail.vue'
-import {defaultView, requestFor, sourceKey, type CaseSource} from './pageState'
-import {exportCap} from './exportRows'
-import {useCasesExport} from './useCasesExport'
-import {useCasesState} from './useCasesState'
-import type {CasePage, CaseRow} from './types'
+import { defaultView, requestFor, sortOnChoosing, sourceKey, type CaseSource } from './pageState'
+import { exportCap } from './exportRows'
+import { canonicalise } from './findText'
+import { useFindFields } from './useFindFields'
+import { useCasesExport } from './useCasesExport'
+import { useCasesState } from './useCasesState'
+import { caseCountKind, type CasePage, type CaseRow } from './types'
+import { queryKeys } from '../api/queryKeys'
 
 const props = defineProps<{ workflow: string }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const client = useQueryClient()
 const router = useRouter()
-const {state, go} = useCasesState()
+const { state, go } = useCasesState()
 const exporter = useCasesExport()
 
 const editing = ref<{ guid: string | null } | null>(null)
@@ -41,6 +46,7 @@ const findDraft = ref('')
 const find = ref('')
 const more = ref<CaseRow[]>([])
 const loadingMore = ref(false)
+const fieldNames = useFindFields(() => props.workflow)
 let findTimer: ReturnType<typeof setTimeout> | undefined
 const enabled = computed(() => props.workflow !== '')
 
@@ -80,7 +86,7 @@ const analytics = useQuery({
 watch(findDraft, (draft) => {
   clearTimeout(findTimer)
   findTimer = setTimeout(() => {
-    find.value = draft.trim()
+    find.value = canonicalise(draft.trim(), fieldNames.value)
   }, 300)
 })
 
@@ -93,7 +99,7 @@ watch(
 
 const shown = computed<CasePage | undefined>(() =>
   page.data.value
-    ? {...page.data.value, rows: [...page.data.value.rows, ...more.value]}
+    ? { ...page.data.value, rows: [...page.data.value.rows, ...more.value] }
     : undefined,
 )
 
@@ -106,83 +112,74 @@ async function loadMore(): Promise<void> {
 
   try {
     const next = await casesApi.page(requestFor(state.value, current.rows.length, find.value))
+
+    if (shown.value !== current) return
+
     const known = new Set(current.rows.map((row) => (row as CaseRow).caseId))
 
-    more.value = [...more.value, ...next.rows.filter((row) => !known.has((row as CaseRow).caseId))] as CaseRow[]
+    more.value = [
+      ...more.value,
+      ...next.rows.filter((row) => !known.has((row as CaseRow).caseId)),
+    ] as CaseRow[]
   } finally {
     loadingMore.value = false
   }
 }
 
 function chooseSource(source: CaseSource): void {
-  go({...state.value, source, caseId: null})
+  go({ ...state.value, source, caseId: null, sort: sortOnChoosing(state.value.sort, source) })
 }
 
 function chooseSort(sort: number): void {
-  go({...state.value, sort}, true)
+  go({ ...state.value, sort }, true)
 }
 
 const ownSource = computed(() => {
-  const {source} = state.value
+  const { source } = state.value
 
   return source.kind === 'own' &&
-  counts.data.value?.some(
-    (count) => count.kind === 'Own' && count.key === source.guid && count.mine,
-  )
+    counts.data.value?.some(
+      (count) => count.kindId === caseCountKind.own && count.key === source.guid && count.mine,
+    )
     ? source.guid
     : null
 })
 
 function startNew(): void {
-  editing.value = {guid: null}
+  editing.value = { guid: null }
 }
 
 function startEdit(): void {
-  if (ownSource.value) editing.value = {guid: ownSource.value}
+  if (ownSource.value) editing.value = { guid: ownSource.value }
 }
 
 function saved(guid: string): void {
   editing.value = null
-  void client.invalidateQueries({queryKey: ['service', 'Case']})
-  chooseSource({kind: 'own', guid})
+  void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
+  chooseSource({ kind: 'own', guid })
 }
 
 function deleted(): void {
   editing.value = null
-  void client.invalidateQueries({queryKey: ['service', 'Case']})
-  chooseSource({kind: 'view', view: defaultView})
+  void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
+  chooseSource({ kind: 'view', view: defaultView })
 }
 
 function peek(caseId: number): void {
-  go({...state.value, caseId}, true)
+  go({ ...state.value, caseId }, true)
 }
 
 function closePeek(): void {
-  go({...state.value, caseId: null}, true)
+  go({ ...state.value, caseId: null }, true)
 }
 
 function open(caseId: number): void {
-  void router.push({name: 'caseDetail', params: {caseId}})
+  void router.push({ name: 'caseDetail', params: { caseId } })
 }
 
-function typing(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLElement &&
-    (['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName) || target.isContentEditable)
-  )
-}
+useEscapeLayer(closePeek, () => state.value.caseId !== null)
 
-function keys(event: KeyboardEvent): void {
-  if (event.ctrlKey || event.metaKey || event.altKey || typing(event.target)) return
-
-  if (event.key === 'Escape' && state.value.caseId !== null) closePeek()
-}
-
-onMounted(() => window.addEventListener('keydown', keys))
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', keys)
-  clearTimeout(findTimer)
-})
+onBeforeUnmount(() => clearTimeout(findTimer))
 </script>
 
 <template>
@@ -197,19 +194,9 @@ onBeforeUnmount(() => {
     />
 
     <div class="flex min-w-0 grow flex-col gap-3">
-      <CasesPulse v-if="analytics.data.value" key="headline" :summary="analytics.data.value"/>
+      <CasesPulse v-if="analytics.data.value" key="headline" :summary="analytics.data.value" />
 
-      <label class="input input-sm flex w-full items-center gap-2 sm:max-w-sm">
-        <span class="sr-only">{{ t('cases.find.label') }}</span>
-        <input
-          v-model="findDraft"
-          type="search"
-          maxlength="200"
-          autocomplete="off"
-          :placeholder="t('cases.find.placeholder')"
-          data-testid="case-find"
-        />
-      </label>
+      <CasesFindBox v-model="findDraft" :workflow="workflow" />
 
       <div
         v-if="page.isPending.value"
@@ -258,7 +245,7 @@ onBeforeUnmount(() => {
         role="status"
         data-testid="cases-export-capped"
       >
-        {{ t('cases.export.capped', {n: exportCap}) }}
+        {{ t('cases.export.capped', { n: exportCap }) }}
       </p>
       <p
         v-if="exporter.failed.value"

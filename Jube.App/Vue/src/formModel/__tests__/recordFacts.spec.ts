@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {optionLabel, recordFactGroups} from '../recordFacts'
-import type {FormField, FormModel, RecordValues} from '../types'
+import { describe, expect, it } from 'vitest'
+import { optionLabel, recordFactGroups } from '../recordFacts'
+import type { FormField, FormModel, RecordValues } from '../types'
 
-const format = {yes: 'Yes', no: 'No', dateTime: (value: string) => `at ${value}`}
+const format = { yes: 'Yes', no: 'No', dateTime: (value: string) => `at ${value}` }
 
 function recordFacts(form: FormModel, row: RecordValues, shape: typeof format, shown?: string[]) {
   return recordFactGroups(form, row, shape, shown).flatMap((group) =>
@@ -42,10 +42,10 @@ function model(fields: FormField[], listed: string[] = []): FormModel {
   return {
     fields,
     groups: [
-      {path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: ''},
-      {path: 'Audit', label: 'Audit', order: 90, collapsed: true, widget: ''},
+      { path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: '' },
+      { path: 'Audit', label: 'Audit', order: 90, collapsed: true, widget: '' },
     ],
-    listColumns: listed.map((name, index) => ({field: name, title: name, order: index})),
+    listColumns: listed.map((name, index) => ({ field: name, title: name, order: index })),
   } as unknown as FormModel
 }
 
@@ -53,22 +53,22 @@ describe('recordFacts', () => {
   it('leaves out the fields the list already shows as columns', () => {
     const facts = recordFacts(
       model([field('name'), field('note')], ['name']),
-      {name: 'alpha', note: 'hello'},
+      { name: 'alpha', note: 'hello' },
       format,
     )
 
-    expect(facts).toEqual([{label: 'NOTE', value: 'hello', mono: false}])
+    expect(facts).toEqual([{ label: 'NOTE', value: 'hello', mono: false }])
   })
 
   it('leaves out the fields the caller says its grid already shows', () => {
     const facts = recordFacts(
       model([field('name'), field('note')], ['note']),
-      {name: 'alpha', note: 'hello'},
+      { name: 'alpha', note: 'hello' },
       format,
       ['name'],
     )
 
-    expect(facts).toEqual([{label: 'NOTE', value: 'hello', mono: false}])
+    expect(facts).toEqual([{ label: 'NOTE', value: 'hello', mono: false }])
   })
 
   it('leaves out empty values, json fields and values that are not scalar', () => {
@@ -77,10 +77,10 @@ describe('recordFacts', () => {
         field('blank'),
         field('missing'),
         field('none'),
-        field('payload', {type: 'json'}),
+        field('payload', { type: 'json' }),
         field('list'),
       ]),
-      {blank: '', none: null, payload: '{}', list: [1, 2]},
+      { blank: '', none: null, payload: '{}', list: [1, 2] },
       format,
     )
 
@@ -90,29 +90,29 @@ describe('recordFacts', () => {
   it('formats switches, dates, numbers and identifiers', () => {
     const facts = recordFacts(
       model([
-        field('active', {type: 'boolean', order: 10}),
-        field('locked', {type: 'boolean', order: 20}),
-        field('created', {type: 'datetime', order: 30}),
-        field('version', {type: 'integer', order: 40}),
-        field('guid', {type: 'guid', order: 50}),
+        field('active', { type: 'boolean', order: 10 }),
+        field('locked', { type: 'boolean', order: 20 }),
+        field('created', { type: 'datetime', order: 30 }),
+        field('version', { type: 'integer', order: 40 }),
+        field('guid', { type: 'guid', order: 50 }),
       ]),
-      {active: true, locked: false, created: '2026-11-12', version: 3, guid: 'abc'},
+      { active: true, locked: false, created: '2026-11-12', version: 3, guid: 'abc' },
       format,
     )
 
     expect(facts).toEqual([
-      {label: 'ACTIVE', value: 'Yes', mono: false, state: 'on'},
-      {label: 'LOCKED', value: 'No', mono: false, state: 'off'},
-      {label: 'CREATED', value: 'at 2026-11-12', mono: false},
-      {label: 'VERSION', value: '3', mono: true},
-      {label: 'GUID', value: 'abc', mono: true},
+      { label: 'ACTIVE', value: 'Yes', mono: false, state: 'on' },
+      { label: 'LOCKED', value: 'No', mono: false, state: 'off' },
+      { label: 'CREATED', value: 'at 2026-11-12', mono: false },
+      { label: 'VERSION', value: '3', mono: true },
+      { label: 'GUID', value: 'abc', mono: true },
     ])
   })
 
   it('shows the label of a chosen option rather than its stored value', () => {
     const facts = recordFacts(
-      model([field('kind', {type: 'integer', options: [{value: 2, label: 'Monthly'}]})]),
-      {kind: 2},
+      model([field('kind', { type: 'integer', options: [{ value: 2, label: 'Monthly' }] })]),
+      { kind: 2 },
       format,
     )
 
@@ -122,11 +122,11 @@ describe('recordFacts', () => {
   it('orders by group then by field order', () => {
     const facts = recordFacts(
       model([
-        field('createdUser', {group: 'Audit', order: 10}),
-        field('second', {order: 20}),
-        field('first', {order: 10}),
+        field('createdUser', { group: 'Audit', order: 10 }),
+        field('second', { order: 20 }),
+        field('first', { order: 10 }),
       ]),
-      {createdUser: 'maker', second: 'b', first: 'a'},
+      { createdUser: 'maker', second: 'b', first: 'a' },
       format,
     )
 
@@ -134,13 +134,13 @@ describe('recordFacts', () => {
   })
 
   it('leaves out a value that is nothing but control characters', () => {
-    const facts = recordFacts(model([field('interval')]), {interval: '\u0000'}, format)
+    const facts = recordFacts(model([field('interval')]), { interval: '\u0000' }, format)
 
     expect(facts).toEqual([])
   })
 
   it('shortens a long text', () => {
-    const facts = recordFacts(model([field('note')]), {note: 'x'.repeat(300)}, format)
+    const facts = recordFacts(model([field('note')]), { note: 'x'.repeat(300) }, format)
 
     expect(facts[0]?.value).toHaveLength(241)
     expect(facts[0]?.value.endsWith('…')).toBe(true)
@@ -149,12 +149,12 @@ describe('recordFacts', () => {
   it('groups the facts under the groups the form declares, ungrouped first', () => {
     const groups = recordFactGroups(
       model([
-        field('createdUser', {group: 'Audit'}),
+        field('createdUser', { group: 'Audit' }),
         field('name'),
-        field('loose', {group: ''}),
-        field('hidden', {group: 'Audit'}),
+        field('loose', { group: '' }),
+        field('hidden', { group: 'Audit' }),
       ]),
-      {createdUser: 'maker', name: 'alpha', loose: 'x'},
+      { createdUser: 'maker', name: 'alpha', loose: 'x' },
       format,
     )
 
@@ -167,8 +167,8 @@ describe('recordFacts', () => {
 
   it('keeps a nested group as a labelled section of its top group', () => {
     const form = model([
-      field('retries', {group: 'Identity/Retry/Backoff'}),
-      field('name', {order: 20}),
+      field('retries', { group: 'Identity/Retry/Backoff' }),
+      field('name', { order: 20 }),
     ])
 
     form.groups.push({
@@ -179,7 +179,7 @@ describe('recordFacts', () => {
       widget: '',
     })
 
-    const groups = recordFactGroups(form, {retries: 3, name: 'alpha'}, format)
+    const groups = recordFactGroups(form, { retries: 3, name: 'alpha' }, format)
 
     expect(groups).toHaveLength(1)
     expect(groups[0]?.sections.map((section) => [section.label, section.facts[0]?.label])).toEqual([
@@ -192,35 +192,35 @@ describe('recordFacts', () => {
     field(name, {
       group: 'Cache',
       order: 20,
-      visibleWhen: [{property: by, op: 'equals', values: [true], matchMode: 'all'}],
+      visibleWhen: [{ property: by, op: 'equals', values: [true], matchMode: 'all' }],
     })
 
   const cache = () =>
     model([
-      field('enableCache', {type: 'boolean', group: 'Cache'}),
+      field('enableCache', { type: 'boolean', group: 'Cache' }),
       gated('cacheLimit', 'enableCache'),
     ])
 
   it('lifts the switch of a switched group out of its facts when it is on', () => {
-    const groups = recordFactGroups(cache(), {enableCache: true, cacheLimit: 100}, format)
+    const groups = recordFactGroups(cache(), { enableCache: true, cacheLimit: 100 }, format)
 
     expect(groups[0]?.feature).toBe('on')
     expect(groups[0]?.sections[0]?.facts.map((fact) => fact.label)).toEqual(['CACHELIMIT'])
   })
 
   it('keeps a switched-off group with nothing under it', () => {
-    const groups = recordFactGroups(cache(), {enableCache: false, cacheLimit: 100}, format)
+    const groups = recordFactGroups(cache(), { enableCache: false, cacheLimit: 100 }, format)
 
-    expect(groups).toEqual([{path: 'Cache', label: 'Cache', feature: 'off', sections: []}])
+    expect(groups).toEqual([{ path: 'Cache', label: 'Cache', feature: 'off', sections: [] }])
   })
 
   it('does not treat a group with ungated fields as switched', () => {
     const groups = recordFactGroups(
       model([
-        field('enableCache', {type: 'boolean', group: 'Cache'}),
-        field('note', {group: 'Cache'}),
+        field('enableCache', { type: 'boolean', group: 'Cache' }),
+        field('note', { group: 'Cache' }),
       ]),
-      {enableCache: false, note: 'x'},
+      { enableCache: false, note: 'x' },
       format,
     )
 
@@ -230,7 +230,12 @@ describe('recordFacts', () => {
 })
 
 describe('optionLabel', () => {
-  const kind = {options: [{value: 1, label: ' Identity link '}, {value: 2, label: 'Money flow'}]}
+  const kind = {
+    options: [
+      { value: 1, label: ' Identity link ' },
+      { value: 2, label: 'Money flow' },
+    ],
+  }
 
   it('names the option a stored value stands for', () => {
     expect(optionLabel(kind as never, 1)).toBe('Identity link')

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>آپ کی تصدیق نہیں ہوئی ہے۔</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>آپ کو ادارے کی رسک ریٹنگز کا انتظام کرنے کی اجازت نہیں ہے۔</value>
+  </data>
+    <data name="KeyNameRequired" xml:space="preserve">
+    <value>کلید کا نام درکار ہے۔</value>
+  </data>
+    <data name="KeyNameMaxLength" xml:space="preserve">
+    <value>کلید کا نام {0} حروف یا اس سے کم ہونا چاہیے۔</value>
+  </data>
+    <data name="KeyValueRequired" xml:space="preserve">
+    <value>کلید کی قدر درکار ہے۔</value>
+  </data>
+    <data name="KeyValueMaxLength" xml:space="preserve">
+    <value>کلید کی قدر {0} حروف یا اس سے کم ہونی چاہیے۔</value>
+  </data>
+    <data name="TierIdInvalid" xml:space="preserve">
+    <value>درجہ 1 (کم)، 2 (درمیانہ) یا 3 (زیادہ) ہونا چاہیے۔</value>
+  </data>
+    <data name="ScoreInvalid" xml:space="preserve">
+    <value>اسکور ایک محدود عدد ہونا چاہیے۔</value>
+  </data>
+    <data name="ReasonRequired" xml:space="preserve">
+    <value>جب ریٹنگ ہاتھ سے مقرر کی جائے تو وجہ درکار ہے۔</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>وجہ {0} حروف یا اس سے کم ہونی چاہیے۔</value>
+  </data>
+    <data name="NoteRequired" xml:space="preserve">
+    <value>تبدیلی مسترد کرنے کے لیے وجہ درکار ہے۔</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>نوٹ {0} حروف یا اس سے کم ہونا چاہیے۔</value>
+  </data>
+    <data name="RatingsMaxCount" xml:space="preserve">
+    <value>ایک وقت میں زیادہ سے زیادہ {0} ریٹنگز درآمد کی جا سکتی ہیں۔</value>
+  </data>
+    <data name="RequestAlreadyPending" xml:space="preserve">
+    <value>اس ریٹنگ میں ایک تبدیلی پہلے سے منظوری کی منتظر ہے۔</value>
+  </data>
+    <data name="RequestNotFound" xml:space="preserve">
+    <value>درخواست نہیں ملی۔</value>
+  </data>
+    <data name="RequestNotPending" xml:space="preserve">
+    <value>صرف زیر التوا درخواست پر ہی فیصلہ کیا جا سکتا ہے۔</value>
+  </data>
+    <data name="RetractByAnotherUser" xml:space="preserve">
+    <value>صرف تبدیلی تجویز کرنے والا شخص ہی اسے واپس لے سکتا ہے۔</value>
+  </data>
+    <data name="DecideOwnRequest" xml:space="preserve">
+    <value>تبدیلی پر وہ شخص فیصلہ نہیں کر سکتا جس نے اسے تجویز کیا تھا۔</value>
+  </data>
+    <data name="RatingChangedSinceProposed" xml:space="preserve">
+    <value>اس تجویز کے بعد ریٹنگ بدل چکی ہے؛ اسے دوبارہ تجویز کریں۔</value>
+  </data>
+    <data name="RatingChangedByAnotherUser" xml:space="preserve">
+    <value>ریٹنگ کسی اور نے تبدیل کر دی تھی؛ اسے دوبارہ بھیجیں۔</value>
+  </data>
+</root>

@@ -15,7 +15,7 @@ using Jube.Data.Query.ArchiveKeyLookup;
 
 using Jube.Data.Query.GetArchiveKeyFieldsByEntityAnalysisModelIdQuery;
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -69,7 +69,7 @@ namespace Jube.Data.Repository
                     && f.Name.ToLower() == name.ToLower(), token);
         }
 
-        public async Task<ArchiveKeyField> FindSourceAsync(int caseWorkflowId, Guid? sourceGuid,
+        public async Task<ArchiveKeyField> GetSourceByCaseWorkflowIdSourceGuidAsync(int caseWorkflowId, Guid? sourceGuid,
             CancellationToken token = default)
         {
             if (sourceGuid is null || sourceGuid == Guid.Empty)
@@ -77,10 +77,10 @@ namespace Jube.Data.Repository
                 return null;
             }
 
-            return (await GetSourcesAsync(caseWorkflowId, token)).FirstOrDefault(f => f.Guid == sourceGuid.Value);
+            return (await GetSourcesByCaseWorkflowIdAsync(caseWorkflowId, token)).FirstOrDefault(f => f.Guid == sourceGuid.Value);
         }
 
-        public async Task<List<ArchiveKeyField>> GetSourcesAsync(int caseWorkflowId, CancellationToken token = default)
+        public async Task<List<ArchiveKeyField>> GetSourcesByCaseWorkflowIdAsync(int caseWorkflowId, CancellationToken token = default)
         {
             var modelId = await dbContext.CaseWorkflow
                 .Where(w => w.Id == caseWorkflowId && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
@@ -288,6 +288,7 @@ namespace Jube.Data.Repository
                 CaseWorkflowXPathId = existing.Id,
                 CaseWorkflowId = existing.CaseWorkflowId,
                 Name = existing.Name,
+                Description = existing.Description,
                 XPath = existing.XPath,
                 SourceKindId = existing.SourceKindId,
                 SourceGuid = existing.SourceGuid,
@@ -350,6 +351,14 @@ namespace Jube.Data.Repository
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
+        }
+
+        public Task<List<CaseWorkflowXPath>> GetByCaseWorkflowIdAllTenantsAsync(int caseWorkflowId,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseWorkflowXPath
+                .Where(w => w.CaseWorkflowId == caseWorkflowId && (w.Deleted == null || w.Deleted == 0))
+                .ToListAsync(token);
         }
     }
 }

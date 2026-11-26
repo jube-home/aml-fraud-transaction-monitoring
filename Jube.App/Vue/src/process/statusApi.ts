@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export const monitoringPermission = 86
 export const requeuePermission = 84
@@ -132,9 +132,10 @@ export const emissionsKey = [...statusKey, 'emissions'] as const
 
 export const statusApi = {
   status: () => useApi<ProcessStatus>(`${base}/Status`),
-  dead: () => useApi<OutboxRow[]>(`${base}/Outbox?status=${deadStatus}`),
-  emissionProblems: () => useApi<Emission[]>(`${base}/Emissions?problems=true`),
-  requeue: (id: number) => useApi<void>(`${base}/Outbox/${id}/Requeue`, {method: 'POST'}),
+  dead: () => useApi<OutboxRow[]>(`${base}/Outbox/ByStatusId/${deadStatus}`),
+  emissionProblems: () =>
+    useApi<Emission[]>(`${base}/Emissions/Search`, { method: 'POST', body: { problems: true } }),
+  requeue: (id: number) => useApi<void>(`${base}/Outbox/${id}/Requeue`, { method: 'POST' }),
 }
 
 export interface Duration {
@@ -143,11 +144,11 @@ export interface Duration {
 }
 
 export function duration(seconds: number): Duration {
-  if (seconds < 120) return {unit: 'seconds', value: Math.max(Math.round(seconds), 0)}
-  if (seconds < 7200) return {unit: 'minutes', value: Math.round(seconds / 60)}
-  if (seconds < 172800) return {unit: 'hours', value: Math.round(seconds / 3600)}
+  if (seconds < 120) return { unit: 'seconds', value: Math.max(Math.round(seconds), 0) }
+  if (seconds < 7200) return { unit: 'minutes', value: Math.round(seconds / 60) }
+  if (seconds < 172800) return { unit: 'hours', value: Math.round(seconds / 3600) }
 
-  return {unit: 'days', value: Math.round(seconds / 86400)}
+  return { unit: 'days', value: Math.round(seconds / 86400) }
 }
 
 export function engineHealthy(engine: EngineStatus): boolean {
@@ -155,5 +156,7 @@ export function engineHealthy(engine: EngineStatus): boolean {
 }
 
 export function keepingUp(backlog: Backlog[], thresholdSeconds: number): boolean {
-  return backlog.every((b) => b.oldestWaitingSeconds === null || b.oldestWaitingSeconds < thresholdSeconds)
+  return backlog.every(
+    (b) => b.oldestWaitingSeconds === null || b.oldestWaitingSeconds < thresholdSeconds,
+  )
 }

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {acceptedNote, maximumNote} from '../agentNote'
+import { describe, expect, it } from 'vitest'
+import { acceptedNote, maximumNote } from '../agentNote'
 
 describe('acceptedNote', () => {
   it('names the outcome and carries the rationale', () => {

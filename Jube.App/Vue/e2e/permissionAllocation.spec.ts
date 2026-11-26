@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {modelOf, stubFormModels} from './formModels'
-import {settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { modelOf, stubFormModels } from './formModels'
+import { settleAnimations } from './support'
 
 const me = {
   userName: 'alex',
@@ -27,15 +27,15 @@ const me = {
 }
 
 const roles = [
-  {id: 1, guid: 'r1', name: 'Analyst', active: true, locked: false},
-  {id: 2, guid: 'r2', name: 'Auditor', active: true, locked: false},
+  { id: 1, guid: 'r1', name: 'Analyst', active: true, locked: false },
+  { id: 2, guid: 'r2', name: 'Auditor', active: true, locked: false },
 ]
 
 const specifications = [
-  {id: 1, name: 'Read Write Case'},
-  {id: 2, name: 'Read Write Suppression'},
-  {id: 34, name: 'Read Write Security Role'},
-  {id: 999, name: 'Brand New Permission'},
+  { id: 1, name: 'Read Write Case' },
+  { id: 2, name: 'Read Write Suppression' },
+  { id: 34, name: 'Read Write Security Role' },
+  { id: 999, name: 'Brand New Permission' },
 ]
 
 const grant = (id: number, role: number, permission: number, active = true, locked = false) => ({
@@ -56,37 +56,37 @@ async function stub(page: Page, calls: string[] = []) {
 
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
-    (route) => route.fulfill({status: 404, json: {}}),
+    (route) => route.fulfill({ status: 404, json: {} }),
   )
   await stubFormModels(page, [
     modelOf({
       area: 'RoleRegistry',
-      keys: {id: 'id', parent: null, naturalKey: 'name'},
-      fields: [{name: 'active', type: 'boolean'}],
+      keys: { id: 'id', parent: null, naturalKey: 'name' },
+      fields: [{ name: 'active', type: 'boolean' }],
     }),
     modelOf({
       area: 'TenantRegistry',
-      keys: {id: 'id', parent: null, naturalKey: 'name'},
+      keys: { id: 'id', parent: null, naturalKey: 'name' },
     }),
   ])
-  await page.route('**/api/Me', (route) => route.fulfill({json: me}))
+  await page.route('**/api/Me', (route) => route.fulfill({ json: me }))
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
-  await page.route('**/api/RoleRegistry', (route) => route.fulfill({json: roles}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
+  await page.route('**/api/RoleRegistry', (route) => route.fulfill({ json: roles }))
   await page.route('**/api/PermissionSpecification', (route) =>
-    route.fulfill({json: specifications}),
+    route.fulfill({ json: specifications }),
   )
   await page.route('**/api/RoleRegistryPermission**', (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname
 
-    if (request.method() === 'GET') return route.fulfill({json: grants})
+    if (request.method() === 'GET') return route.fulfill({ json: grants })
 
     calls.push(`${request.method()} ${path} ${request.postData() ?? ''}`)
 
-    return route.fulfill({json: {}})
+    return route.fulfill({ json: {} })
   })
 }
 
@@ -96,15 +96,15 @@ async function open(page: Page) {
 }
 
 test.describe('PermissionAllocation', () => {
-  test.use({viewport: {width: 1440, height: 1000}})
+  test.use({ viewport: { width: 1440, height: 1000 } })
 
-  test('asks for a role first, then groups the role permissions by area', async ({page}) => {
+  test('asks for a role first, then groups the role permissions by area', async ({ page }) => {
     await stub(page)
     await open(page)
 
     await expect(page.getByTestId('permission-empty')).toBeVisible()
 
-    await page.getByTestId('permission-role').selectOption({label: 'Analyst'})
+    await page.getByTestId('permission-role').selectOption({ label: 'Analyst' })
 
     await expect(page.getByTestId('permission-groups')).toBeVisible()
     await expect(page.getByTestId('permission-1')).toBeChecked()
@@ -115,12 +115,12 @@ test.describe('PermissionAllocation', () => {
     await expect(page.getByTestId('permission-save')).toBeDisabled()
   })
 
-  test('sends only the differences when saved and clears the unsaved state', async ({page}) => {
+  test('sends only the differences when saved and clears the unsaved state', async ({ page }) => {
     const calls: string[] = []
 
     await stub(page, calls)
     await open(page)
-    await page.getByTestId('permission-role').selectOption({label: 'Analyst'})
+    await page.getByTestId('permission-role').selectOption({ label: 'Analyst' })
 
     await page.getByTestId('permission-1').uncheck()
     await page.getByTestId('permission-2').check()
@@ -142,10 +142,10 @@ test.describe('PermissionAllocation', () => {
     ).toBe(true)
   })
 
-  test('discards back to the stored grants', async ({page}) => {
+  test('discards back to the stored grants', async ({ page }) => {
     await stub(page)
     await open(page)
-    await page.getByTestId('permission-role').selectOption({label: 'Analyst'})
+    await page.getByTestId('permission-role').selectOption({ label: 'Analyst' })
 
     await page.getByTestId('permission-1').uncheck()
     await page.getByTestId('permission-discard').click()
@@ -154,10 +154,10 @@ test.describe('PermissionAllocation', () => {
     await expect(page.getByTestId('permission-save')).toBeDisabled()
   })
 
-  test('filters by name', async ({page}) => {
+  test('filters by name', async ({ page }) => {
     await stub(page)
     await open(page)
-    await page.getByTestId('permission-role').selectOption({label: 'Analyst'})
+    await page.getByTestId('permission-role').selectOption({ label: 'Analyst' })
 
     await page.getByTestId('permission-search').fill('suppression')
 
@@ -165,14 +165,14 @@ test.describe('PermissionAllocation', () => {
     await expect(page.getByTestId('permission-1')).toHaveCount(0)
   })
 
-  test('has no accessibility violations', async ({page}) => {
+  test('has no accessibility violations', async ({ page }) => {
     await stub(page)
     await open(page)
-    await page.getByTestId('permission-role').selectOption({label: 'Analyst'})
+    await page.getByTestId('permission-role').selectOption({ label: 'Analyst' })
     await expect(page.getByTestId('permission-groups')).toBeVisible()
     await settleAnimations(page)
 
-    const results = await new AxeBuilder({page}).analyze()
+    const results = await new AxeBuilder({ page }).analyze()
 
     expect(results.violations).toEqual([])
   })

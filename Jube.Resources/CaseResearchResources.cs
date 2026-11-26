@@ -26,6 +26,7 @@ namespace Jube.Resources
         public const string UrlInvalid = nameof(UrlInvalid);
         public const string TitleMaxLength = nameof(TitleMaxLength);
         public const string TooMany = nameof(TooMany);
+        public const string SourceRequired = nameof(SourceRequired);
         public const string CaseLocked = nameof(CaseLocked);
     }
 }

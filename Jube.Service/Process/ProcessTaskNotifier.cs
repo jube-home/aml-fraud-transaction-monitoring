@@ -12,8 +12,9 @@
  */
 
 using Jube.Data.Context;
-using Jube.Data.Process;
+using Jube.Data.Helpers;
 using Jube.Data.Poco;
+using Jube.Data.Query.GetRolesWithUsersByPermissionSpecificationIdQuery;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Dto.Options;
@@ -33,7 +34,8 @@ namespace Jube.Service.Process
     public sealed class ProcessTaskNotifier(
         DbContext dbContext, IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog log,
         TimeSpan? idleRelease = null, Func<string, int, Task>? releaseCaseLock = null,
-        ProcessTaskEmailOptions? email = null, ProcessChangeAnnouncer? announcer = null)
+        ProcessTaskEmailOptions? email = null, ProcessChangeAnnouncer? announcer = null,
+        ProcessUnconfirmedSweepCursor? unconfirmedCursor = null)
     {
         public const string DedupePrefix = "ptask:";
         public const string OverduePrefix = "ptaskdue:";
@@ -42,8 +44,8 @@ namespace Jube.Service.Process
 
         public async Task<ProcessNotifySweepResult> SweepOnceAsync(CancellationToken token = default)
         {
-            var tenants = await dbContext.ProcessDefinition.Where(w => w.Deleted == 0).Select(s => s.TenantRegistryId).Distinct()
-                .ToListAsync(token).ConfigureAwait(false);
+            var tenants = await new ProcessDefinitionRepository(dbContext, 0, "process-notifier")
+                .ListTenantRegistryIdAllTenantsAsync(token).ConfigureAwait(false);
 
             int notified = 0, resolved = 0, failed = 0;
 
@@ -77,7 +79,7 @@ namespace Jube.Service.Process
             Jube.Data.Poco.ProcessDefinitionVersion version, int? caseId, IReadOnlyCollection<string> recipients,
             UserNotificationRepository notifications, IReadOnlyDictionary<string, string> names,
             ProcessDueCalculator dueCalculator, ProcessTaskEmailer? emailer,
-            ProcessTaskPolicies.TaskPolicy? policy, CancellationToken token)
+            TaskPolicy? policy, CancellationToken token)
         {
             var dueAt = await dueCalculator.DueAsync(policy, task.Created?.UtcDateTime).ConfigureAwait(false);
 
@@ -90,8 +92,7 @@ namespace Jube.Service.Process
 
             var prefix = $"{OverduePrefix}{task.Id}:";
 
-            var first = !await dbContext.UserNotification
-                .AnyAsync(w => w.TenantRegistryId == tenant && w.DedupeKey.StartsWith(prefix), token)
+            var first = !await notifications.ExistsByDedupeKeyPrefixAsync(prefix, token)
                 .ConfigureAwait(false);
 
             foreach (var user in recipients.Where(u => !string.IsNullOrWhiteSpace(u)))
@@ -193,9 +194,8 @@ namespace Jube.Service.Process
                 return null;
             }
 
-            var settings = await dbContext.TenantRegistry.Where(w => w.Id == tenant)
-                .Select(s => new { s.ProcessTaskEmailModeId, s.ProcessTaskEmailLanguageId })
-                .FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var settings = await new TenantRegistryRepository(dbContext, "process-notifier")
+                .GetByIdAsync(tenant, token).ConfigureAwait(false);
 
             return ProcessTaskEmailSettings.IsEnabled(settings?.ProcessTaskEmailModeId, email.Enabled)
                 ? new ProcessTaskEmailer(dbContext, tenant, email, log,
@@ -228,15 +228,10 @@ namespace Jube.Service.Process
 
         private async Task<(int Notified, int Resolved)> SweepTenantAsync(int tenant, CancellationToken token)
         {
-            var roles = await (from role in dbContext.RoleRegistry
-                               join grant in dbContext.RoleRegistryPermission on role.Id equals grant.RoleRegistryId
-                               where role.TenantRegistryId == tenant && (role.Deleted == 0 || role.Deleted == null)
-                                     && role.Active == 1 && grant.PermissionSpecificationId == ProcessTaskService.CompletePermission
-                                     && (grant.Deleted == 0 || grant.Deleted == null) && grant.Active == 1
-                               select new { role.Id, role.Guid, role.Name })
-                .Distinct().ToListAsync(token).ConfigureAwait(false);
+            var roles = await new GetRolesWithUsersByPermissionSpecificationIdQuery(dbContext)
+                .ExecuteAsync(tenant, ProcessTaskService.CompletePermission, token).ConfigureAwait(false);
 
-            var notifications = new UserNotificationRepository(dbContext);
+            var notifications = new UserNotificationRepository(dbContext, tenant);
             var instances = new ProcessInstanceRepository(dbContext, tenant);
             var versions = new ProcessDefinitionVersionRepository(dbContext, "process-notifier");
             var engineTenant = tenantMapper.ToEngineTenantId(tenant);
@@ -248,11 +243,10 @@ namespace Jube.Service.Process
 
             var emailer = await CreateEmailerAsync(tenant, token).ConfigureAwait(false);
 
-            var names = await dbContext.ProcessDefinition
-                .Where(w => w.TenantRegistryId == tenant && w.Deleted == 0 && w.KindId == (byte)ProcessDefinitionKind.Bpmn)
-                .Select(s => new { s.DefinitionKey, s.Name }).ToListAsync(token).ConfigureAwait(false);
-
-            var processNames = names.ToDictionary(n => n.DefinitionKey, n => n.Name, StringComparer.Ordinal);
+            var processNames = (await new ProcessDefinitionRepository(dbContext, tenant, "process-notifier")
+                    .ListAsync(token).ConfigureAwait(false))
+                .Where(w => w.KindId == (byte)ProcessDefinitionKind.Bpmn)
+                .ToDictionary(n => n.DefinitionKey, n => n.Name, StringComparer.Ordinal);
 
             foreach (var role in roles)
             {
@@ -261,18 +255,11 @@ namespace Jube.Service.Process
                     continue;
                 }
 
-                var granted = (await dbContext.RoleRegistryPermission
-                    .Where(w => w.RoleRegistryId == role.Id && (w.Deleted == 0 || w.Deleted == null) && w.Active == 1)
-                    .Select(s => s.PermissionSpecificationId).ToListAsync(token).ConfigureAwait(false))
-                    .ToHashSet();
-
-                var users = await dbContext.UserRegistry
-                    .Where(w => w.RoleRegistryGuid == role.Guid && (w.Deleted == 0 || w.Deleted == null) && w.Active == 1)
-                    .Select(s => s.Name).ToListAsync(token).ConfigureAwait(false);
+                var users = role.UserNames;
 
                 foreach (var user in users.Where(u => !string.IsNullOrWhiteSpace(u)))
                 {
-                    grantedByUser[user] = granted;
+                    grantedByUser[user] = role.PermissionSpecificationIds;
                 }
 
                 var tasks = await engine.ListTasksAsync(engineTenant, [role.Name], null,
@@ -292,7 +279,7 @@ namespace Jube.Service.Process
 
                     if (row is null || version is null
                                     || !ProcessDefinitionMapper.ToIntList(version.RequiredPermissionsJson)
-                                        .All(p => granted.Contains(p)))
+                                        .All(p => role.PermissionSpecificationIds.Contains(p)))
                     {
                         continue;
                     }
@@ -375,7 +362,7 @@ namespace Jube.Service.Process
                 }
             }
 
-            var active = await notifications.ListActiveByDedupePrefixAsync(tenant, DedupePrefix, token)
+            var active = await notifications.GetByDedupeKeyPrefixActiveOnlyAsync(DedupePrefix, token)
                 .ConfigureAwait(false);
 
             var stale = active.Where(n =>
@@ -388,7 +375,7 @@ namespace Jube.Service.Process
                 })
                 .Select(n => n.Id).ToList();
 
-            var overdue = await notifications.ListActiveByDedupePrefixAsync(tenant, OverduePrefix, token)
+            var overdue = await notifications.GetByDedupeKeyPrefixActiveOnlyAsync(OverduePrefix, token)
                 .ConfigureAwait(false);
 
             stale.AddRange(overdue
@@ -408,6 +395,11 @@ namespace Jube.Service.Process
 
             try
             {
+                var position = unconfirmedCursor?.After(tenant) ?? 0;
+                var swept = await new ProcessUnconfirmedInstanceSweeper(dbContext, engine, tenantMapper, tenant, log)
+                    .SweepAsync(position, token).ConfigureAwait(false);
+
+                unconfirmedCursor?.Record(tenant, swept);
                 await new ProcessInstanceMirror(dbContext, engine, tenant, log, announcer).MirrorAsync(open, groups, token)
                     .ConfigureAwait(false);
             }

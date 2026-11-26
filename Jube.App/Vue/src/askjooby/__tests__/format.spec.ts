@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {escapeHtml, formatStats, joinWithAnd, relativeTime} from '../format'
-import {pickOfflineWelcome} from '../offlineWelcome'
+import { describe, expect, it } from 'vitest'
+import { escapeHtml, formatStats, joinWithAnd, relativeTime } from '../format'
+import { pickOfflineWelcome } from '../offlineWelcome'
 
 describe('escapeHtml', () => {
   it('escapes every character that can open markup or an attribute', () => {
@@ -63,7 +63,7 @@ describe('formatStats', () => {
   })
 
   it('uses milliseconds under a second and says when the cost is unknown', () => {
-    expect(formatStats({durationMs: 240, joobrikCount: 1})).toBe(
+    expect(formatStats({ durationMs: 240, joobrikCount: 1 })).toBe(
       '240ms · 1 Joobrik · cost unknown',
     )
   })
@@ -87,7 +87,7 @@ describe('joinWithAnd', () => {
 describe('pickOfflineWelcome', () => {
   it('weaves the startup counts into a chosen opener and ends with the call to action', () => {
     const text = pickOfflineWelcome(
-      {bites: 1234, trails: 2, saltlicks: 3, joobriks: 4, yokes: 5},
+      { bites: 1234, trails: 2, saltlicks: 3, joobriks: 4, yokes: 5 },
       () => 0,
     )
 

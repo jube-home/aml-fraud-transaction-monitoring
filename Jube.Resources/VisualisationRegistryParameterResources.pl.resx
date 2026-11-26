@@ -66,4 +66,7 @@
     <data name="DefaultValueFormatInvalid" xml:space="preserve">
     <value>Wartość domyślna nie jest prawidłowa dla wybranego typu danych.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Opis może mieć co najwyżej {0} znaków.</value>
+  </data>
 </root>

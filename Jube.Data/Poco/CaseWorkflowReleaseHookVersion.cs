@@ -51,5 +51,6 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(22)] public int? Version { get; set; }
         [Column] [Nullable] [Key(23)] public int? InheritedId { get; set; }
         [Column] [Nullable] [Key(24)] public int? ImportId { get; set; }
+        [Column] [Nullable] [Key(25)] public string Description { get; set; }
     }
 }

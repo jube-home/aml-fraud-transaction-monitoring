@@ -95,17 +95,12 @@ namespace Jube.Test.Migrations
 
         private async Task<bool> ExampleModelAsync()
         {
-            if (protectedData)
-            {
-                return false;
-            }
-
             return await Db.ExecuteAsync<int>(
                        "select count(*)::int from \"EntityAnalysisModel\" m where m.\"Guid\" = '90c425fd-101a-420b-91d1-cb7a24a969cc' and coalesce(m.\"Deleted\", 0) = 0") > 0
                    && await Db.ExecuteAsync<int>(
                        "select count(*)::int from \"EntityAnalysisModelActivationRule\" r join \"EntityAnalysisModel\" m on m.\"Id\" = r.\"EntityAnalysisModelId\" " +
                        "where m.\"Guid\" = '90c425fd-101a-420b-91d1-cb7a24a969cc' and r.\"EnableCaseWorkflow\" = 1 and coalesce(r.\"Deleted\", 0) = 0") > 0
-                   && await Db.ExecuteAsync<int>("select count(*)::int from \"RoleRegistry\" where \"Id\" = 1") > 0;
+                   && await Db.ExecuteAsync<int>("select count(*)::int from \"RoleRegistry\" where \"Name\" = 'Administrator' and coalesce(\"Deleted\", 0) = 0") > 0;
         }
 
         private async Task RunSeedAsync()
@@ -156,10 +151,13 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task TheScriptBuildsTheRequestedVolumesLinksEveryCaseToATransactionAndStopsOnASecondRunAsync()
         {
-            if (!await ExampleModelAsync())
+            if (protectedData)
             {
                 return;
             }
+
+            (await ExampleModelAsync()).Should().BeTrue(
+                "the migration seeds the example model, its case activation rule and the Administrator role on every database; one is missing, so the seed was not applied");
 
             await RunSeedAsync();
 
@@ -200,10 +198,13 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task EveryStatementOfTheBenchmarkFileIsValidAgainstTheSchemaAsync()
         {
-            if (!await ExampleModelAsync())
+            if (protectedData)
             {
                 return;
             }
+
+            (await ExampleModelAsync()).Should().BeTrue(
+                "the migration seeds the example model, its case activation rule and the Administrator role on every database; one is missing, so the seed was not applied");
 
             await RunSeedAsync();
 

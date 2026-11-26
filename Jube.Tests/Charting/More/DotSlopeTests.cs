@@ -23,6 +23,7 @@ using Xunit;
 
 namespace Jube.Test.Charting.More
 {
+    [Trait("Category", "Unit")]
     public class DotSlopeTests
     {
         [Fact]

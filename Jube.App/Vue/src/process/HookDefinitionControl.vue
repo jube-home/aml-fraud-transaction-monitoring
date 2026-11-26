@@ -11,9 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  -->
 
-
 <script setup vapor lang="ts">
-import type {FormField, RecordValues} from '../formModel/types'
+import type { FormField, RecordValues } from '../formModel/types'
 import ProcessPicker from './ProcessPicker.vue'
 
 const props = defineProps<{ field: FormField; values: RecordValues; disabled?: boolean }>()

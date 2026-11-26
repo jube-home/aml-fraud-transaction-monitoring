@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -319,7 +319,7 @@ namespace Jube.Parser
             }
         }
 
-        private static readonly Regex StringLiteral = new("\"(?:[^\"]|\"\")*\"", RegexOptions.None,
+        private static readonly Regex stringLiteral = new("\"(?:[^\"]|\"\")*\"", RegexOptions.None,
             TimeSpan.FromSeconds(5));
 
         private static readonly TokenIndex cursorTokenIndex = TokenIndex.Build(
@@ -443,7 +443,7 @@ namespace Jube.Parser
                         string[] separator =
                             [",", " ", "(", ")", "=", ">", "<", ">=", "<=", "<>", ".", "_", "+", "-", "/", "*", "&"];
 
-                        var tokens = StringLiteral.Replace(line, "")
+                        var tokens = stringLiteral.Replace(line, "")
                             .Split(separator, StringSplitOptions.RemoveEmptyEntries);
 
                         var masked = MaskLiterals(line);

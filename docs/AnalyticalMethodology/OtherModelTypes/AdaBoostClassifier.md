@@ -73,7 +73,7 @@ of zero drives its exponential weights towards infinity, a known instability the
 ## Code audit
 
 `SubmitTrainingAsync`
-(`Jube.Service/Repository/AnalyticsTrainingRun/AdvancedAnalyticsAdaBoostClassifierTrainingService.cs`)
+(`Jube.Service/Repository/AdvancedAnalyticsTrainingRun/AdvancedAnalyticsAdaBoostClassifierTrainingService.cs`)
 only validates and queues a run; the actual training runs when `AdvancedAnalyticsTrainingWorker` calls
 `AdvancedAnalyticsAdaBoostClassifierTrainingExecutor.ExecuteAsync`
 (`Jube.Engine/AdvancedAnalytics/Training/AdvancedAnalyticsTrainingWorker.cs:880-882`), whose `Trainer`

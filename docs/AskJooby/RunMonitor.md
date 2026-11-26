@@ -13,7 +13,7 @@ Reading never changes a turn, a conversation or a setting. A person who holds th
 
 ## Where it is and who may use it
 
-Navigate to Administration, then Governance, then the card named Ask Jooby runs, which sits beside Agent replay. The list is at `/administration/ask-jooby/runs` and a turn is at `/administration/ask-jooby/runs/` followed by its number.
+Navigate to Administration, then Ask Jooby, then the card named Ask Jooby runs, which sits beside Ask Jooby conversations. The list is at `/administration/ask-jooby/runs` and a turn is at `/administration/ask-jooby/runs/` followed by its number.
 
 Two permissions govern it, both granted to the Administrator role by the migration that created them.
 
@@ -84,15 +84,23 @@ The filter row narrows the list, and the Apply button sends them. Every filter i
 
 | Filter | Narrows to |
 |---|---|
-| State | Turns in one state. |
-| Stop reason | Turns that ended for one reason. |
-| Health badge | Turns that raised one badge. Because a badge is worked out from the tool calls and runs of a turn, the server reads turns in groups until a page is filled, up to a thousand turns, and the Older button carries on from where it stopped. |
+| State | Turns in one state, sent as `stateId`. |
+| Stop reason | Turns that ended for one reason, sent as `stopReasonId`. |
+| Health badge | Turns that raised one badge, sent as `healthFlagId`. Because a badge is worked out from the tool calls and runs of a turn, the server reads turns in groups until a page is filled, up to a thousand turns, and the Older button carries on from where it stopped. |
 | Agent | Turns whose first agent was this agent. |
 | User | Turns asked by this user. |
 | Tenant number | A landlord only: turns of one tenant. |
 | From, To | Turns that started within a time range. |
 | Seconds at least | Turns that took at least this long. |
 | Tokens at least | Turns whose input and output tokens together reach this number. |
+
+The three filters that choose from a list travel as identifiers, as every other category does, and an identifier that is not on the list below is refused with a 400 naming the member, never ignored. The page sends them when a choice is made, and the running turns that it polls are the state with identifier 1.
+
+| Member | Identifiers |
+|---|---|
+| `stateId` | 1 Live, 2 Completed, 3 WrappedUp, 4 Stopped, 5 Failed, 6 Abandoned |
+| `stopReasonId` | 1 Completed, 2 SoftSteer, 3 IterationCap, 4 WallClock, 5 Idle, 6 Budget, 7 SpawnCap, 8 ToolCap, 9 Depth, 10 LoopDetected, 11 HandBackCap, 12 GuardBlock, 13 Error, 14 Cancelled, 15 UserStopped, 16 Drift, 17 Abandoned |
+| `healthFlagId` | 1 RetryLoop, 2 FanOut, 4 Bounce, 8 OffPlan, 16 Drift, 32 WrapUp, 64 GuardBlock, 128 EffortNoOutput, 256 Steered, 512 UserStopped, 1024 AnomalousFinish, 2048 RoutingFallback, 4096 OffAsk, 8192 NotWhatIAsked; one badge at a time |
 
 The list is read a page at a time with the newest first, and a turn that arrives while you are reading never shifts the page you are on: the Older button asks for the turns older than the last one shown.
 
@@ -231,7 +239,7 @@ Useful comparisons:
 |---|---|
 | Page | `/administration/ask-jooby/runs`, and `/administration/ask-jooby/runs/{turn}` for one turn |
 | Permissions | 89 Read Ask Jooby Runs, 90 Control Ask Jooby Runs, both granted to Administrator |
-| API | `GET /api/AskJoobyRunMonitor` for the list, `GET /api/AskJoobyRunMonitor/Live` for the running turns, `GET /api/AskJoobyRunMonitor/{turn}` for one turn, `GET /api/AskJoobyRunMonitor/{turn}/ToolCalls/{call}` for the full payload of one tool call, which needs permission 90, `POST /api/AskJoobyRunMonitor/{turn}/Stop` and `POST /api/AskJoobyRunMonitor/{turn}/Steer` (body `{"text": "..."}`) to control a running turn, and `POST /api/AskJoobyConversation/{id}/Stop` for the owner of a conversation |
+| API | `POST /api/AskJoobyRunMonitor` for the list, with the filters and the cursor in the body, `GET /api/AskJoobyRunMonitor/Live` for the running turns, `GET /api/AskJoobyRunMonitor/{turn}` for one turn, `GET /api/AskJoobyRunMonitor/{turn}/ToolCalls/{call}` for the full payload of one tool call, which needs permission 90, `POST /api/AskJoobyRunMonitor/{turn}/Stop` and `POST /api/AskJoobyRunMonitor/{turn}/Steer` (body `{"text": "..."}`) to control a running turn, and `POST /api/AskJoobyConversation/{id}/Stop` for the owner of a conversation |
 | Question excerpt | 200 characters |
 | Task and result excerpt without permission 90 | 200 characters |
 | Tool payload excerpt without permission 90 | 500 characters |

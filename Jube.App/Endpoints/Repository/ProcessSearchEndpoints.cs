@@ -19,13 +19,15 @@ using System.Threading.Tasks;
 using Jube.App.Code;
 using Jube.Data.Context;
 using Jube.Dto.Repository.ProcessSearch;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
+using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessSearch;
 using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Endpoints.Repository
 {
@@ -39,7 +41,8 @@ namespace Jube.App.Endpoints.Repository
                 .RequireAuthorization()
                 .WithTags("ProcessSearch");
 
-            group.MapGet("", SearchAsync)
+            group.MapPost("", SearchAsync)
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessSearchResultDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -51,14 +54,10 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessSearchStatistics");
         }
 
-        private static async Task<IResult> SearchAsync(
-            [FromQuery] string? state, [FromQuery] string? definitionKey, [FromQuery] string? businessKey,
-            [FromQuery] string? caseKeyValue, [FromQuery] string? startedUser, [FromQuery] string? waitingOn,
-            [FromQuery] string? stepKey, [FromQuery] bool? overdue, [FromQuery] bool? hasIncident,
-            [FromQuery] DateTime? startedFrom, [FromQuery] DateTime? startedTo, [FromQuery] DateTime? endedFrom,
-            [FromQuery] DateTime? endedTo, [FromQuery] string? sort, [FromQuery] bool? desc,
-            [FromQuery] string? cursor, [FromQuery] int? limit, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, CancellationToken token)
+        private static async Task<IResult> SearchAsync([FromBody] ProcessSearchRequestDto request,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
 
@@ -67,37 +66,20 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await ProcessSearchService.CreateAsync(dbContext, user, log, token);
+                var service = await ProcessSearchService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, token);
 
-                return TypedResults.Ok(await service.SearchAsync(new ProcessSearchQuery
-                {
-                    State = state,
-                    DefinitionKey = definitionKey,
-                    BusinessKey = businessKey,
-                    CaseKeyValue = caseKeyValue,
-                    StartedUser = startedUser,
-                    WaitingOn = waitingOn,
-                    StepKey = stepKey,
-                    Overdue = overdue,
-                    HasIncident = hasIncident,
-                    StartedFrom = startedFrom,
-                    StartedTo = startedTo,
-                    EndedFrom = endedFrom,
-                    EndedTo = endedTo,
-                    Sort = sort,
-                    Descending = desc,
-                    Cursor = cursor,
-                    Limit = limit
-                }, token));
+                return TypedResults.Ok(await service.SearchAsync(request, token));
             }
             catch (Exception e) when (e is not OperationCanceledException)
             {
-                return Map(e, "GET", Base, user, log);
+                return Map(e, "POST", Base, user, log);
             }
         }
 
         private static async Task<IResult> StatisticsAsync(HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
 
@@ -106,7 +88,8 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await ProcessSearchService.CreateAsync(dbContext, user, log, token);
+                var service = await ProcessSearchService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, token);
 
                 return TypedResults.Ok(await service.StatisticsAsync(token));
             }
@@ -116,7 +99,7 @@ namespace Jube.App.Endpoints.Repository
             }
         }
 
-        private static IResult Map(Exception e, string verb, string path, string? user, ILog log)
+        private static IResult Map(Exception e, string verb, string path, string user, ILog log)
         {
             switch (e)
             {
@@ -128,8 +111,8 @@ namespace Jube.App.Endpoints.Repository
                     }
 
                     return TypedResults.Forbid();
-                case ValidationException v:
-                    return TypedResults.BadRequest(v.Message);
+                case DtoValidationException v:
+                    return TypedResults.BadRequest(v.Result);
                 default:
                     log.Error($"{verb} {path}: 500 user={user}", e);
 

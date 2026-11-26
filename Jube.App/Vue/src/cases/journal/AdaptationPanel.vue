@@ -12,24 +12,26 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ServerChart from '../../components/ServerChart.vue'
-import {useFormat} from '../../composables/useFormat'
-import {useUiStore} from '../../stores/ui'
-import {transactionChartBody, transactionChartUrl} from './api'
-import type {Adaptation} from './types'
+import { useFormat } from '../../composables/useFormat'
+import { useUiStore } from '../../stores/ui'
+import { transactionChartBody, transactionChartUrl, type TransactionChartBody } from './api'
+import { adaptationSource, type Adaptation } from './types'
 
 const props = defineProps<{ adaptation: Adaptation; workflow: string; id: number }>()
 
-const {t} = useI18n()
-const {fixed, number} = useFormat()
+const { t } = useI18n()
+const { fixed, number } = useFormat()
 const ui = useUiStore()
 const dark = computed(() => ui.resolvedTheme === 'jube-dark')
 
 const sourceLabel = computed(() => {
-  if (props.adaptation.source === 'exhaustive') return t('journal.drawer.source.exhaustive')
-  if (props.adaptation.source === 'advanced') return t('journal.drawer.source.advanced')
+  if (props.adaptation.sourceId === adaptationSource.exhaustive)
+    return t('journal.drawer.source.exhaustive')
+  if (props.adaptation.sourceId === adaptationSource.advanced)
+    return t('journal.drawer.source.advanced')
 
   return t('journal.drawer.source.http')
 })
@@ -45,8 +47,14 @@ const hasBands = computed(
     ).length > 0,
 )
 
-function contributionUrl(kind: 'Contribution' | 'Calibration'): string {
-  return transactionChartUrl(kind, props.adaptation.name, props.adaptation.source, dark.value)
+function chartBody(): TransactionChartBody {
+  return transactionChartBody(
+    props.workflow,
+    props.id,
+    props.adaptation.name,
+    props.adaptation.sourceId,
+    dark.value,
+  )
 }
 
 function nodeText(index: number): string {
@@ -94,12 +102,12 @@ function nodeText(index: number): string {
         key="threshold"
         class="font-mono text-xs text-base-content/70"
       >
-        {{ t('journal.drawer.threshold', {n: fixed(adaptation.result.threshold, 2)}) }}
+        {{ t('journal.drawer.threshold', { n: fixed(adaptation.result.threshold, 2) }) }}
       </span>
     </p>
 
     <p v-if="adaptation.error" key="error" class="text-sm" role="alert">
-      {{ t('journal.drawer.error', {text: adaptation.error}) }}
+      {{ t('journal.drawer.error', { text: adaptation.error }) }}
     </p>
     <p v-if="adaptation.narrative" key="narrative" dir="auto" class="text-sm">
       {{ adaptation.narrative }}
@@ -151,8 +159,8 @@ function nodeText(index: number): string {
     >
       <h5 class="text-xs text-base-content/70">{{ t('journal.drawer.contribution') }}</h5>
       <ServerChart
-        :url="contributionUrl('Contribution')"
-        :body="transactionChartBody(workflow, id)"
+        :url="transactionChartUrl('Contribution')"
+        :body="chartBody()"
         :label="t('journal.drawer.contribution')"
         empty-on-refusal
       />
@@ -161,7 +169,7 @@ function nodeText(index: number): string {
         key="hidden"
         class="text-xs text-base-content/70"
       >
-        {{ t('journal.drawer.hiddenInputs', {n: adaptation.contribution?.hiddenItems}) }}
+        {{ t('journal.drawer.hiddenInputs', { n: adaptation.contribution?.hiddenItems }) }}
       </p>
     </div>
 
@@ -173,8 +181,8 @@ function nodeText(index: number): string {
       <summary class="collapse-title text-xs">{{ t('journal.drawer.calibration') }}</summary>
       <div class="collapse-content">
         <ServerChart
-          :url="contributionUrl('Calibration')"
-          :body="transactionChartBody(workflow, id)"
+          :url="transactionChartUrl('Calibration')"
+          :body="chartBody()"
           :label="t('journal.drawer.calibration')"
           empty-on-refusal
         />

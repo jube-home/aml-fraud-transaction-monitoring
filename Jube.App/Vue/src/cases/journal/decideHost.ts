@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ref, shallowRef} from 'vue'
+import { ref, shallowRef } from 'vue'
 
 export const journalTagsHost = shallowRef<HTMLElement | null>(null)
 export const journalViewsHost = shallowRef<HTMLElement | null>(null)

@@ -191,7 +191,7 @@ namespace Jube.Service.Query.EntityAnalysisModelSample
                     byte[] content;
                     int rowCount;
 
-                    using (var postgres = new Postgres(connectionString, log))
+                    using (var postgres = new Postgres(connectionString, log, consumer: "ModelSample"))
                     {
                         (content, rowCount) = await BuildCsvAsync(completions,
                                 postgres.StreamJsonFromArchiveSampleAsync(entityAnalysisModel.Id, model.Sample,
@@ -295,6 +295,19 @@ namespace Jube.Service.Query.EntityAnalysisModelSample
                 await writer.WriteLineAsync(string.Join(",", staticFields.Concat(payloadFields)));
                 await writer.FlushAsync(token).ConfigureAwait(false);
                 rowCount++;
+
+                if (rowCount > Postgres.ArchiveSampleMaximumRows)
+                {
+                    throw new DtoValidationException(new ValidationResult([
+                        new ValidationFailure(nameof(EntityAnalysisModelSampleOptionsDto.Sample),
+                            string.Format(CultureInfo.CurrentCulture,
+                                strings[EntityAnalysisModelSampleResources.SampleTooManyRows],
+                                Postgres.ArchiveSampleMaximumRows.ToString("N0", CultureInfo.CurrentCulture)))
+                        {
+                            ErrorCode = "SampleTooManyRows"
+                        }
+                    ]));
+                }
 
                 if (stream.Length <= maximumBytes)
                 {

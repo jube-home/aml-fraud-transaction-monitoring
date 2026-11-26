@@ -20,6 +20,7 @@ namespace Jube.Data.Query.GetCaseRiskMatrixQuery
     using log4net;
     using Models;
     using Reporting;
+    using Jube.Data.Helpers;
 
     public class GetCaseRiskMatrixQuery(string connectionString, ILog log)
     {
@@ -28,7 +29,7 @@ namespace Jube.Data.Query.GetCaseRiskMatrixQuery
         {
             var parameters = new List<object>(tokens) { userName };
 
-            using var postgres = new Postgres(connectionString, log);
+            using var postgres = new Postgres(connectionString, log, consumer: "CaseRisk");
 
             var rows = await postgres.ExecuteByOrderedParametersAsync(CaseTriageSql.Matrix(whereSql,
                 CaseTriageSql.Resolve(extraCondition, parameters.Count)), parameters, token).ConfigureAwait(false);
@@ -37,7 +38,7 @@ namespace Jube.Data.Query.GetCaseRiskMatrixQuery
 
             foreach (var r in rows)
             {
-                dto.Cells.Add(new GetCaseRiskMatrixQueryDto.Cell
+                dto.Cells.Add(new GetCaseRiskMatrixQueryCellDto
                 {
                     LikelihoodBandId = RowReader.Int(r, "LikelihoodBandId"),
                     ImpactId = RowReader.Int(r, "ImpactId"),

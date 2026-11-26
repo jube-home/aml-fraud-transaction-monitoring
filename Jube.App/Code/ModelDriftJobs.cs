@@ -11,66 +11,58 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
+
 using System;
 using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Service.Query.ModelDrift;
+using Jube.Service.Query.ModelDrift.Models;
 using log4net;
 using Microsoft.Extensions.Hosting;
 
 namespace Jube.App.Code
 {
-    public sealed class ModelDriftJobs(DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log)
-        : BackgroundService
+    public sealed class ModelDriftJobs(DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log, IBackgroundJobRegistry backgroundJobs)
+        : HostedJobService(dynamicEnvironment, log, "ModelDriftJobs", backgroundJobs)
     {
-        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        protected override Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            if (!"True".Equals(dynamicEnvironment.AppSettings("EnableModelDriftMonitoring"),
+            if (!"True".Equals(JobEnvironment.AppSettings("EnableModelDriftMonitoring"),
                     StringComparison.OrdinalIgnoreCase))
             {
-                return;
+                return Task.CompletedTask;
             }
-
-            var wait = long.Parse(dynamicEnvironment.AppSettings("WaitModelDrift"), NumberStyles.Integer,
-                CultureInfo.InvariantCulture);
 
             var options = new ModelDriftOptions(
-                int.Parse(dynamicEnvironment.AppSettings("ModelDriftRecentDays")),
-                int.Parse(dynamicEnvironment.AppSettings("ModelDriftBaselineDays")),
-                int.Parse(dynamicEnvironment.AppSettings("ModelDriftMinimumSamples")),
-                int.Parse(dynamicEnvironment.AppSettings("ModelDriftMaximumSamples")));
+                (int)HostedServiceSettings.Number(JobEnvironment, JobLog, "ModelDriftRecentDays", 7),
+                (int)HostedServiceSettings.Number(JobEnvironment, JobLog, "ModelDriftBaselineDays", 28),
+                (int)HostedServiceSettings.Number(JobEnvironment, JobLog, "ModelDriftMinimumSamples", 200),
+                (int)HostedServiceSettings.Number(JobEnvironment, JobLog, "ModelDriftMaximumSamples", 50000));
 
-            try
+            return RunAsync("Check", null, "WaitModelDrift", 86400000, async (run, token) =>
             {
-                await Task.Delay(TimeSpan.FromMinutes(5), stoppingToken).ConfigureAwait(false);
+                await using var writer = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                    JobEnvironment.AppSettings("ConnectionString"), JobLog);
 
-                while (!stoppingToken.IsCancellationRequested)
+                var result = await ModelDriftJob.RunOnceAsync(writer, DateTime.UtcNow, options, token)
+                    .ConfigureAwait(false);
+
+                run.Items(result.Checked);
+
+                if (result.Checked == 0)
                 {
-                    try
-                    {
-                        await using var writer = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                            dynamicEnvironment.AppSettings("ConnectionString"), log);
-
-                        var result = await ModelDriftJob.RunOnceAsync(writer, DateTime.UtcNow, options, stoppingToken)
-                            .ConfigureAwait(false);
-
-                        log.Info(
-                            $"ModelDriftJobs: checked {result.Checked} scores, {result.Significant} significant, {result.Notified} notified.");
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        log.Error("ModelDriftJobs: the cycle failed.", ex);
-                    }
-
-                    await Task.Delay(TimeSpan.FromMilliseconds(wait), stoppingToken).ConfigureAwait(false);
+                    run.Skipped();
                 }
-            }
-            catch (OperationCanceledException)
-            {
-                log.Info("Graceful Cancellation ModelDriftJobs.");
-            }
+
+                if (JobLog.IsInfoEnabled)
+                {
+                    JobLog.Info(
+                        $"ModelDriftJobs: checked {result.Checked} scores, {result.Significant} significant, {result.Notified} notified.");
+                }
+            }, stoppingToken, TimeSpan.FromMinutes(5));
         }
     }
 }

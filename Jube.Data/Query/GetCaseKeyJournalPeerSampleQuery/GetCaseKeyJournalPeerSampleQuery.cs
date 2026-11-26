@@ -40,7 +40,7 @@ namespace Jube.Data.Query.GetCaseKeyJournalPeerSampleQuery
         {
             var tokens = new List<object> { entityAnalysisModelId, from, key, beforeId, pageSize };
 
-            using var postgres = new Postgres(connectionString, log);
+            using var postgres = new Postgres(connectionString, log, consumer: "CaseKeyJournal");
 
             await postgres.PrepareAsync(Sql, tokens, token).ConfigureAwait(false);
 

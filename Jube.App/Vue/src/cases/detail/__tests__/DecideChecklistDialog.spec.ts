@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {ApiError} from '../../../api/useApi'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../../../api/useApi'
 import {
   installDialogStubs,
   item,
@@ -21,9 +21,9 @@ import {
   view,
   type Harness,
 } from '../../checklist/__tests__/support'
-import {itemState, slaState} from '../../checklist/types'
+import { itemState, slaState } from '../../checklist/types'
 import DecideChecklistDialog from '../DecideChecklistDialog.vue'
-import type {CaseDetail} from '../types'
+import type { CaseDetail } from '../types'
 
 const get = vi.fn()
 const check = vi.fn()
@@ -50,7 +50,7 @@ const detail = (patch: Partial<CaseDetail> = {}): CaseDetail =>
   }) as CaseDetail
 
 const items = [
-  item({id: 1, name: 'Review the transactions', priority: 1}),
+  item({ id: 1, name: 'Review the transactions', priority: 1 }),
   item({
     id: 2,
     name: 'Record an investigation note',
@@ -78,7 +78,7 @@ const items = [
 ]
 
 async function mount(patch: Partial<CaseDetail> = {}, userName = 'alex'): Promise<Harness> {
-  return mountWith(DecideChecklistDialog, {open: true, detail: detail(patch), userName}, [
+  return mountWith(DecideChecklistDialog, { open: true, detail: detail(patch), userName }, [
     'close',
   ])
 }
@@ -100,7 +100,7 @@ function click(id: number): void {
   const element = box(id)
 
   element.checked = !element.checked
-  element.dispatchEvent(new Event('change', {bubbles: true}))
+  element.dispatchEvent(new Event('change', { bubbles: true }))
 }
 
 describe('DecideChecklistDialog items', () => {
@@ -142,7 +142,7 @@ describe('DecideChecklistDialog items', () => {
     check.mockResolvedValue(
       view(
         items.map((current) =>
-          current.id === 1 ? {...current, stateId: itemState.done} : current,
+          current.id === 1 ? { ...current, stateId: itemState.done } : current,
         ),
       ),
     )
@@ -158,7 +158,7 @@ describe('DecideChecklistDialog items', () => {
 
   it('lets the holder untick a ticked item', async () => {
     uncheck.mockResolvedValue(
-      view(items.map((current) => ({...current, stateId: itemState.shown}))),
+      view(items.map((current) => ({ ...current, stateId: itemState.shown }))),
     )
     harness = await mount()
 
@@ -172,7 +172,7 @@ describe('DecideChecklistDialog items', () => {
   it('shows the validation message under an item whose tick is refused and leaves it unticked', async () => {
     check.mockRejectedValue(
       new ApiError(400, {
-        errors: [{propertyName: 'Item', errorMessage: 'Add at least one note first.'}],
+        errors: [{ propertyName: 'Item', errorMessage: 'Add at least one note first.' }],
       }),
     )
     harness = await mount()
@@ -188,7 +188,7 @@ describe('DecideChecklistDialog items', () => {
 
   it('clears the refusal when the item is tried again', async () => {
     check.mockRejectedValueOnce(
-      new ApiError(400, {errors: [{propertyName: 'Item', errorMessage: 'Not yet.'}]}),
+      new ApiError(400, { errors: [{ propertyName: 'Item', errorMessage: 'Not yet.' }] }),
     )
     check.mockResolvedValueOnce(view(items))
     harness = await mount()
@@ -206,33 +206,33 @@ describe('DecideChecklistDialog items', () => {
 
 describe('DecideChecklistDialog read-only', () => {
   it('cannot be changed by someone who does not hold the case', async () => {
-    harness = await mount({lockedUser: 'sam'})
+    harness = await mount({ lockedUser: 'sam' })
 
     expect(box(1).disabled).toBe(true)
     expect(harness.byTestId('checklist-readonly')!.textContent).toContain('Held by sam')
   })
 
   it('cannot be changed on a free case, and says to take it', async () => {
-    harness = await mount({locked: false, lockedUser: null})
+    harness = await mount({ locked: false, lockedUser: null })
 
     expect(box(1).disabled).toBe(true)
     expect(harness.byTestId('checklist-readonly')!.textContent).toContain('Take the case')
   })
 
   it('offers to take a free case right where the items are', async () => {
-    harness = await mount({locked: false, lockedUser: null})
+    harness = await mount({ locked: false, lockedUser: null })
 
     expect(harness.byTestId('checklist-take')).not.toBeNull()
   })
 
   it('does not offer to take a case someone else holds', async () => {
-    harness = await mount({lockedUser: 'sam'})
+    harness = await mount({ lockedUser: 'sam' })
 
     expect(harness.byTestId('checklist-take')).toBeNull()
   })
 
   it('cannot be changed on a closed case', async () => {
-    harness = await mount({closedStatusId: 3})
+    harness = await mount({ closedStatusId: 3 })
 
     expect(box(1).disabled).toBe(true)
     expect(harness.byTestId('checklist-readonly')!.textContent).toContain('closed')

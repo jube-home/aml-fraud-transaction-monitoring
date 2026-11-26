@@ -25,6 +25,8 @@ using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.TtlCounterAdministration;
 using Jube.Extensions;
+using Jube.BackgroundJobs;
+using Jube.TaskCancellation;
 using Jube.TaskCancellation.TaskHelper;
 using Jube.TaskCancellation.TaskHelper.Models;
 
@@ -37,10 +39,14 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     {
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("TtlCounterAdministrationTask");
+
             try
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    using var run = job.Start();
+
                     try
                     {
                         var activeModelsForLoopWithoutEnumError =
@@ -59,7 +65,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                                     $"Entity TTL Counter Administration: Entity Model {key} is being started.");
                             }
 
-                            await ProcessAsync(context, value).ConfigureAwait(false);
+                            await ProcessAsync(context, value, run).ConfigureAwait(false);
+                            run.Items(1);
 
                             if (context.Services.Log.IsDebugEnabled)
                             {
@@ -70,10 +77,18 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
+                        run.Failed(ex);
                         context.Services.Log.Error(ex.ToString());
                     }
                     finally
                     {
+                        if (run.ItemCount == 0)
+                        {
+                            run.Skipped();
+                        }
+
+                        run.Dispose();
+
                         await Task.Delay(
                             int.Parse(context.Services.DynamicEnvironment.AppSettings("WaitTtlCounterDecrement")),
                             context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
@@ -91,7 +106,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             }
         }
 
-        internal static async Task ProcessAsync(Context.Context context, EntityAnalysisModel entityAnalysisModel)
+        internal static async Task ProcessAsync(Context.Context context, EntityAnalysisModel entityAnalysisModel,
+            BackgroundJobRun run = null)
         {
             try
             {
@@ -224,6 +240,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                             }
                             catch (Exception ex)
                             {
+                                run?.Failed(ex);
                                 entityAnalysisModel.Services.Log.Error(
                                     $"TTL Counter Administration: has started for {entityAnalysisModel.Instance.Id}.  Has created an error {ex}.");
                             }
@@ -250,6 +267,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
+                        run?.Failed(ex);
                         entityAnalysisModel.Services.Log.Error(
                             $"TTL Counter Administration: has produced an error for {ttlCounterWithinLoop.Name} and Data Name {ttlCounterWithinLoop.TtlCounterDataName} as {ex}.");
                     }
@@ -257,6 +275,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
+                run?.Failed(ex);
                 entityAnalysisModel.Services.Log.Error($"TTL Counter Administration: has produced an error as {ex}");
             }
             finally

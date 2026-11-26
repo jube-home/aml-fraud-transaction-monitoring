@@ -19,6 +19,7 @@ using Xunit;
 
 namespace Jube.Test.Analytics
 {
+    [Trait("Category", "Unit")]
     public class DVineCopulaTests
     {
         private static double Correlation(double[] a, double[] b)

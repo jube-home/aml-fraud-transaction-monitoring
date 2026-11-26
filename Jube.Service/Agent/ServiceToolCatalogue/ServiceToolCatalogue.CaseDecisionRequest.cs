@@ -29,6 +29,21 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 new ServiceToolDescriptor(
                     "CaseDecisionRequestGet", OperationKind.Read, true, false,
                     "Returns one decision request with exactly what it would apply, who asked, its state and the process instance driving it.",
+                    CaseDecisionRequestService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "CaseDecisionRequestGetDetail", OperationKind.Read, true, false,
+                    "Returns one case decision request with the process deciding it: its diagram, the steps it " +
+                    "has been through, the people who completed its tasks and the step it is waiting at.",
+                    CaseDecisionRequestService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "CaseDecisionRequestListWaiting", OperationKind.Read, true, false,
+                    "Lists the decision requests still waiting for a process to decide them (a case close, a " +
+                    "status move, a payment hold release and so on), with who asked and when they expire.",
+                    CaseDecisionRequestService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "CaseDecisionRequestWithdraw", OperationKind.Write, false, false,
+                    "Withdraws a decision request the caller made while it is still waiting, with a reason, so " +
+                    "the process stops deciding it.",
                     CaseDecisionRequestService.RequiredPermissions)
             ]);
         }

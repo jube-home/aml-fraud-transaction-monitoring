@@ -127,4 +127,19 @@
     <data name="XPathRegexNotPermitted" xml:space="preserve">
     <value>⁦XPath⁩ میں ریگولر ایکسپریشن آپریٹر (⁦=~⁩) استعمال نہیں ہونا چاہیے۔</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
+  </data>
+  <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
+    <value>پے لوڈ کا فارمیٹ JSON یا XML ہونا چاہیے۔</value>
+  </data>
+  <data name="XPathInvalid" xml:space="preserve">
+    <value>راستہ درست XPath اظہار نہیں ہے۔</value>
+  </data>
+  <data name="JsonPathInvalid" xml:space="preserve">
+    <value>راستہ درست JSONPath اظہار نہیں ہے۔</value>
+  </data>
+  <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
+    <value>جب تک {0} فعال درخواستی راستے نئے فارمیٹ کے لیے درست نہیں، پے لوڈ کا فارمیٹ تبدیل نہیں کیا جا سکتا: {1}۔ پہلے انہیں غیر فعال کریں یا دوبارہ لکھیں۔</value>
+  </data>
 </root>

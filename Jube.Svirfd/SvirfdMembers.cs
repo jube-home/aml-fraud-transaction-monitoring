@@ -37,20 +37,20 @@ namespace Jube.Svirfd
         private const string BooleanCast = "::boolean";
         private const string DateCast = "::timestamp";
 
-        private static readonly HashSet<string> Excluded = new(StringComparer.Ordinal)
+        private static readonly HashSet<string> excluded = new(StringComparer.Ordinal)
         {
             nameof(IpResponse.Narrative), nameof(IpResponse.RequestId), nameof(IpResponse.ServedFrom),
             nameof(IpResponse.Attribution)
         };
 
-        private static readonly HashSet<string> VolatilePaths = new(StringComparer.Ordinal)
+        private static readonly HashSet<string> volatilePaths = new(StringComparer.Ordinal)
         {
             $"{nameof(IpResponse.AsOf)}.{nameof(AsOfBlock.IndexLoaded)}",
             $"{nameof(IpResponse.AsOf)}.{nameof(AsOfBlock.Routing)}",
             $"{nameof(IpResponse.AsOf)}.{nameof(AsOfBlock.Registry)}"
         };
 
-        private static readonly Dictionary<string, string> FirstElementAliases = new(StringComparer.Ordinal)
+        private static readonly Dictionary<string, string> firstElementAliases = new(StringComparer.Ordinal)
         {
             [$"{nameof(IpResponse.Routing)}.{nameof(RoutingBlock.Origins)}"] = "Origin"
         };
@@ -66,14 +66,14 @@ namespace Jube.Svirfd
                 .SelectMany(t => new[] { t, t + "?" }).Distinct(StringComparer.Ordinal)
         ];
 
-        private static readonly Dictionary<string, SvirfdMember> ByName =
+        private static readonly Dictionary<string, SvirfdMember> byName =
             Scalars.ToDictionary(s => s.Name, s => s, StringComparer.OrdinalIgnoreCase);
 
         public static bool TryGet(string? name, out SvirfdMember? member)
         {
             member = null;
 
-            return name != null && ByName.TryGetValue(name, out member);
+            return name != null && byName.TryGetValue(name, out member);
         }
 
         public static bool IsMethod(string? name)
@@ -239,7 +239,7 @@ namespace Jube.Svirfd
                          .Where(p => p.GetIndexParameters().Length == 0 && p.GetMethod != null)
                          .OrderBy(p => p.MetadataToken))
             {
-                if (depth == 0 && Excluded.Contains(property.Name))
+                if (depth == 0 && excluded.Contains(property.Name))
                 {
                     continue;
                 }
@@ -254,7 +254,7 @@ namespace Jube.Svirfd
                     var name = string.Join(".", propertyNames);
 
                     members.Add(new SvirfdMember(name, dataTypeId, cast, propertyJson, false,
-                        VolatilePaths.Contains(name), Compile(root, access, current, propertyType)));
+                        volatilePaths.Contains(name), Compile(root, access, current, propertyType)));
 
                     continue;
                 }
@@ -266,7 +266,7 @@ namespace Jube.Svirfd
                     members.Add(new SvirfdMember($"{name}.Count", IntegerType, IntegerCast, propertyJson, true,
                         false, CompileCount(root, access)));
 
-                    if (FirstElementAliases.TryGetValue(name, out var alias) && IsBlock(propertyType.GetElementType()!))
+                    if (firstElementAliases.TryGetValue(name, out var alias) && IsBlock(propertyType.GetElementType()!))
                     {
                         var element = Expression.ArrayIndex(access, Expression.Constant(0));
                         var aliasNames = names.Append(alias).ToList();

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>आप प्रमाणित नहीं हैं।</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>आपके पास ऐसा करने की अनुमति नहीं है।</value>
+  </data>
+    <data name="BindingNotFound" xml:space="preserve">
+    <value>ऐसी कोई बाइंडिंग नहीं है।</value>
+  </data>
+    <data name="BindingIdentityFixed" xml:space="preserve">
+    <value>बाइंडिंग किसी अन्य इकाई पर नहीं जा सकती और न ही अपना निर्णय बदल सकती है: इसे हटाएँ और दूसरी जोड़ें।</value>
+  </data>
+    <data name="EntityNotFound" xml:space="preserve">
+    <value>इस टेनेंट में उस guid वाला कोई फ़ॉर्म, मैक्रो, स्थिति, केस वर्कफ़्लो, कार्रवाई या मॉडल नहीं है।</value>
+  </data>
+    <data name="CompletionPolicyDeciding" xml:space="preserve">
+    <value>निर्णय करने वाली प्रक्रिया केस को रोक भी नहीं सकती: CompletionPolicy 0 होना चाहिए।</value>
+  </data>
+    <data name="RequiredApproversRange" xml:space="preserve">
+    <value>RequiredApprovers 1 से 10 तक होना चाहिए।</value>
+  </data>
+    <data name="ApprovalDoesNotExpire" xml:space="preserve">
+    <value>अनुमोदन की समय-सीमा समाप्त नहीं होती: ExpireAfterHours रिक्त होना चाहिए।</value>
+  </data>
+    <data name="RefuseButtonsModelOnly" xml:space="preserve">
+    <value>केवल मॉडल के परिवर्तनों का अनुमोदन ही सामान्य Approve और Reject बटनों को अस्वीकार कर सकता है।</value>
+  </data>
+    <data name="ExpireAfterHoursRange" xml:space="preserve">
+    <value>ExpireAfterHours 1 से 8760 (एक वर्ष) तक, या रिक्त होना चाहिए।</value>
+  </data>
+    <data name="RequiredApproversDecidingOnly" xml:space="preserve">
+    <value>केवल निर्णय करने वाली प्रक्रिया को अनुमोदकों की आवश्यकता होती है: RequiredApprovers 1 होना चाहिए।</value>
+  </data>
+    <data name="ExpireDecidingOnly" xml:space="preserve">
+    <value>केवल निर्णय करने वाली प्रक्रिया की समय-सीमा समाप्त हो सकती है: ExpireAfterHours रिक्त होना चाहिए।</value>
+  </data>
+    <data name="CompletionPolicyInvalid" xml:space="preserve">
+    <value>CompletionPolicy 0 (कुछ नहीं) या 1 (प्रक्रिया चलते समय केस बंद नहीं किया जा सकता) होना चाहिए; स्थिति बाइंडिंग 2 (केस स्थिति नहीं छोड़ सकता) भी उपयोग कर सकती है।</value>
+  </data>
+    <data name="DefinitionKeyLength" xml:space="preserve">
+    <value>DefinitionKey 1 से 64 वर्णों का होना चाहिए।</value>
+  </data>
+    <data name="EntityOfKindNotFound" xml:space="preserve">
+    <value>इस टेनेंट में ऐसा कोई {0} नहीं है।</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>मैप किए गए चर का नाम '{0}' अनुमत नहीं है।</value>
+  </data>
+    <data name="VariableSourceNotExposed" xml:space="preserve">
+    <value>घटना '{0}' उपलब्ध नहीं कराती। यह उपलब्ध कराती है: {1}।</value>
+  </data>
+    <data name="DefinitionKeyNotFound" xml:space="preserve">
+    <value>'{0}' कुंजी वाली कोई प्रक्रिया नहीं है।</value>
+  </data>
+    <data name="DefinitionNotApproved" xml:space="preserve">
+    <value>प्रक्रिया '{0}' का कोई स्वीकृत संस्करण नहीं है, इसलिए इसे जोड़ा नहीं जा सकता।</value>
+  </data>
+    <data name="ClosingStepMissing" xml:space="preserve">
+    <value>प्रक्रिया '{0}' कभी {1} चरण तक नहीं पहुँचती, इसलिए इसे भेजा गया अनुरोध कभी पूरा नहीं हो सकता।</value>
+  </data>
+    <data name="BindingAlreadyExists" xml:space="preserve">
+    <value>इस इकाई में उस निर्णय के लिए पहले से बाइंडिंग है: इसे बदलने के लिए खोलें।</value>
+  </data>
+    <data name="EntityKindInvalid" xml:space="preserve">
+    <value>EntityKind 1 (फ़ॉर्म), 2 (मैक्रो), 3 (स्थिति), 4 (केस वर्कफ़्लो), 5 (कार्रवाई) या 6 (मॉडल) होना चाहिए।</value>
+  </data>
+    <data name="DecisionNotAvailable" xml:space="preserve">
+    <value>Decision {0} इस प्रकार की इकाई के लिए उपलब्ध नहीं है। वर्कफ़्लो 1, 3, 4 या 5 लेता है; स्थिति 0 या 2; फ़ॉर्म 0 या 6; मैक्रो 0 या 7।</value>
+  </data>
+    <data name="ModeDeciding" xml:space="preserve">
+    <value>निर्णय करने वाली प्रक्रिया के लिए Mode 2 ही एकमात्र मोड है: Decision को उस कार्रवाई पर सेट करें जिसका वह निर्णय करती है।</value>
+  </data>
+    <data name="ModeStarting" xml:space="preserve">
+    <value>इकाई के उपयोग पर शुरू होने वाली प्रक्रिया के लिए Mode 1 ही एकमात्र मोड है।</value>
+  </data>
+</root>

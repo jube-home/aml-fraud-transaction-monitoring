@@ -25,13 +25,18 @@ using Jube.Dto.Options;
 using Jube.Test.Infrastructure.ModelScaffolding;
 using Npgsql;
 using Xunit;
+using Jube.Data.Helpers;
 
 namespace Jube.Test.Service.ModelScaffolding
 {
+    [Trait("Category", "Service")]
     [Collection("Database")]
     public sealed class ResponseHoldInvokeTests(ModelScaffoldFixture fixture) : IClassFixture<ModelScaffoldFixture>
     {
-        private const string Secret = "JUBE_HOOK_ENGINETEST";
+        private static string SecretFor(ModelScaffold scaffold)
+        {
+            return $"JUBE_HOOK_T{scaffold.TenantRegistryId}_ENGINETEST";
+        }
 
         private static async Task ExecuteAsync(string sql, int modelId, params (string Name, object Value)[] values)
         {
@@ -134,10 +139,10 @@ namespace Jube.Test.Service.ModelScaffolding
                                SET "Hold" = @hold, "Decline" = @decline, "Active" = 1, "Name" = 'Review hold',
                                    "EnableHttpEndpoint" = 1,
                                    "HttpEndpoint" = @url, "HttpEndpointTypeId" = 1,
-                                   "HttpEndpointHeaderName" = 'X-Test', "HttpEndpointCredentialVariable" = 'JUBE_HOOK_ENGINETEST'
+                                   "HttpEndpointHeaderName" = 'X-Test', "HttpEndpointCredentialVariable" = @secret
                                WHERE "EntityAnalysisModelId" = @model AND coalesce("Deleted",0) = 0;
                                """, scaffold.ModelId, ("hold", (short)(hold ? 1 : 0)),
-                ("decline", (short)(decline ? 1 : 0)),
+                ("decline", (short)(decline ? 1 : 0)), ("secret", SecretFor(scaffold)),
                 ("url", $"http://127.0.0.1:{port}/hook/[@Payload.AccountId@]?name=[@Hold.Name@]"));
 
             await ModelSync.SyncAsync(fixture.Engine, scaffold);
@@ -146,13 +151,15 @@ namespace Jube.Test.Service.ModelScaffolding
         [Fact]
         public async Task AHoldRangeStampsTheHoldNamesTheElevationAndSendsTheWebHookWithItsCredentialAsync()
         {
-            Environment.SetEnvironmentVariable(Secret, "token-123");
             var port = FreePort();
             var (listener, received) = Receiver(port, 200);
+            string? secret = null;
 
             try
             {
                 await using var scaffold = await fixture.CreateIsolatedAsync();
+                secret = SecretFor(scaffold);
+                Environment.SetEnvironmentVariable(secret, "token-123");
                 await ConfigureRangesAsync(scaffold, true, false, port);
 
                 var accountId = "ZzTestHold" + Guid.NewGuid().ToString("N");
@@ -188,7 +195,11 @@ namespace Jube.Test.Service.ModelScaffolding
             finally
             {
                 listener.Stop();
-                Environment.SetEnvironmentVariable(Secret, null);
+
+                if (secret != null)
+                {
+                    Environment.SetEnvironmentVariable(secret, null);
+                }
             }
         }
 

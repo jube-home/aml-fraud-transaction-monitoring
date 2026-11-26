@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import type {BuilderGroup} from '../../../ruleBuilder/types'
-import {describeFilter, parseFilter, ruleCount, serialiseFilter} from '../filter'
+import { describe, expect, it } from 'vitest'
+import type { BuilderGroup } from '../../../ruleBuilder/types'
+import { describeFilter, parseFilter, ruleCount, serialiseFilter } from '../filter'
 
-const rule = (id: string, operator: string, value?: unknown) => ({id, operator, value})
+const rule = (id: string, operator: string, value?: unknown) => ({ id, operator, value })
 
 const group = (condition: 'AND' | 'OR', ...rules: BuilderGroup['rules']): BuilderGroup => ({
   condition,
@@ -37,7 +37,7 @@ describe('the archive filter', () => {
       condition: 'AND',
       not: true,
       rules: [
-        {id: 'Payload.A', operator: 'equal', value: 'x', field: 'sql', type: 'string'} as never,
+        { id: 'Payload.A', operator: 'equal', value: 'x', field: 'sql', type: 'string' } as never,
         group('OR'),
       ],
     })
@@ -91,7 +91,7 @@ describe('the archive filter', () => {
         group('OR', rule('Payload.Name', 'like', 'A%')),
       ),
       (operator) => operator,
-      {and: 'AND', or: 'OR'},
+      { and: 'AND', or: 'OR' },
     )
 
     expect(text).toBe('Payload.Amount greater "1" AND (Payload.Name like "A%")')

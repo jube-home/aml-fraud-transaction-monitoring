@@ -11,14 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Process;
+using Jube.Data.Helpers;
 using Jube.Process.Abstractions.Models;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using System.Globalization;
 using FluentValidation.Results;
 using Jube.Data.Context;
 using Jube.Data.Poco;
+using Jube.Data.Query.GetCaseEligibleAnalystsQuery;
 using Jube.Data.Query.MarkCaseRiskRecheckQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
@@ -36,7 +37,6 @@ using Jube.Service.Query.CaseChecklist;
 using Jube.Service.Query.CaseChecklist.Interfaces;
 using Jube.Service.Query.CaseChecklist.Models;
 using Jube.Service.Process;
-using Jube.Service.Query.CaseSupervision;
 using Jube.Service.Repository.CaseDecisionRequest;
 using Jube.Service.Repository.CaseWorkflowFormValidator;
 using Jube.Service.Reactivity.Interfaces;
@@ -53,6 +53,7 @@ using EngineCreateCase = Jube.Engine.EntityAnalysisModelInvoke.Models.CaseManage
 using EngineJsonSerializationHelper = Jube.Engine.Helpers.JsonSerializationHelper;
 using RulePoco = Jube.Data.Poco.Case;
 using RuleRepository = Jube.Data.Repository.CaseRepository;
+using Jube.Data.Query.MarkCaseRiskRecheckByCaseKeyQuery;
 
 namespace Jube.Service.Repository.Case
 {
@@ -757,6 +758,18 @@ namespace Jube.Service.Repository.Case
                     throw new NotFoundException(strings[CaseResources.NotFound]);
                 }
 
+                if (!gated)
+                {
+                    var decided = model;
+
+                    model = CaseMapper.ToDto(existing);
+                    model.ClosedStatusId = decided.ClosedStatusId;
+                    model.ClosedReasonId = decided.ClosedReasonId;
+                    model.ClosedReasonNote = decided.ClosedReasonNote;
+                    model.CaseWorkflowStatusGuid = decided.CaseWorkflowStatusGuid;
+                    model.Payload = decided.Payload;
+                }
+
                 if (existing.Locked == 1 && !string.IsNullOrEmpty(existing.LockedUser) &&
                     !string.Equals(existing.LockedUser, userName, StringComparison.Ordinal))
                 {
@@ -771,8 +784,8 @@ namespace Jube.Service.Repository.Case
                 if (!string.IsNullOrEmpty(model.LockedUser) &&
                     !string.Equals(model.LockedUser, existing.LockedUser, StringComparison.Ordinal) &&
                     !string.Equals(model.LockedUser, userName, StringComparison.Ordinal) &&
-                    !(await CaseEligibleAnalysts.ListAsync(dbContext, tenantRegistryId, existing.CaseWorkflowGuid,
-                            model.CaseWorkflowStatusGuid, token).ConfigureAwait(false))
+                    !(await new GetCaseEligibleAnalystsQuery(dbContext).ExecuteAsync(tenantRegistryId,
+                            existing.CaseWorkflowGuid, model.CaseWorkflowStatusGuid, token).ConfigureAwait(false))
                     .Contains(model.LockedUser, StringComparer.Ordinal))
                 {
                     throw new DtoValidationException(new ValidationResult(
@@ -1119,12 +1132,8 @@ namespace Jube.Service.Repository.Case
 
                 existing.Rating = model.Rating;
 
-                var lockHeld = await dbContext.Case.Where(c => c.Id == existing.Id && c.Locked == readLocked
-                                                               && c.LockedUser == readLockedUser)
-                    .Set(s => s.Locked, existing.Locked)
-                    .Set(s => s.LockedUser, existing.LockedUser)
-                    .Set(s => s.LockedDate, existing.LockedDate)
-                    .UpdateAsync(token).ConfigureAwait(false);
+                var lockHeld = await repository.UpdateLockAsync(existing.Id, readLocked, readLockedUser,
+                    existing.Locked, existing.LockedUser, existing.LockedDate, token).ConfigureAwait(false);
 
                 if (lockHeld == 0)
                 {
@@ -1311,7 +1320,7 @@ namespace Jube.Service.Repository.Case
             try
             {
                 var reconciler = checklistReconcilerFactory?.Invoke(dbContext) ?? new CaseChecklistReconciler(dbContext,
-                    FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log), TimeProvider.System, log);
+                    FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log, "ChecklistShow"), TimeProvider.System, log);
 
                 var changes = await reconciler.ReconcileAsync(caseId, userName, trigger, token).ConfigureAwait(false);
 
@@ -1328,7 +1337,7 @@ namespace Jube.Service.Repository.Case
 
         private async Task EnsureNoReportAwaitingAsync(int caseId, CancellationToken token)
         {
-            var open = await new CaseReportRepository(dbContext).CountOpenForCaseAsync(tenantRegistryId, caseId, token)
+            var open = await new CaseReportRepository(dbContext, tenantRegistryId).CountByCaseIdOpenOnlyAsync(caseId, token)
                 .ConfigureAwait(false);
 
             if (open == 0 || permissionValidation.Validate([76]))
@@ -1344,7 +1353,7 @@ namespace Jube.Service.Repository.Case
         private ICaseChecklistGate BuildChecklistGate()
         {
             var reconciler = new CaseChecklistReconciler(dbContext,
-                FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log), TimeProvider.System, log);
+                FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log, "ChecklistShow"), TimeProvider.System, log);
 
             return new CaseChecklistGate(dbContext, reconciler,
                 () => DataConnectionDbContext.GetResilientDbContextDataConnection(
@@ -1369,7 +1378,7 @@ namespace Jube.Service.Repository.Case
         {
             try
             {
-                await new MarkCaseRiskRecheckQuery(dbContext).ForOtherOpenCasesOnKeyAsync(closed.CaseWorkflowGuid,
+                await new MarkCaseRiskRecheckByCaseKeyQuery(dbContext).ExecuteAsync(closed.CaseWorkflowGuid,
                     closed.CaseKey, closed.CaseKeyValue, closed.Id, CaseRiskTrigger.LinkedKeyChanged, token)
                     .ConfigureAwait(false);
             }

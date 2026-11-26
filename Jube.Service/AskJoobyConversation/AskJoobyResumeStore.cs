@@ -86,9 +86,9 @@ namespace Jube.Service.AskJoobyConversation
             var repository = new AskJoobyRunRepository(dbContext);
 
             var source = resumeFromRunId is { } explicitId
-                ? await repository.GetRootAsync(explicitId, tenantRegistryId, token).ConfigureAwait(false)
+                ? await repository.GetRootByIdAsync(explicitId, tenantRegistryId, token).ConfigureAwait(false)
                 : ContinuationPhrase.IsContinuation(text)
-                    ? await repository.GetLatestRootByConversationAsync(conversationId, tenantRegistryId, token)
+                    ? await repository.GetLastRootByAskJoobyConversationIdAsync(conversationId, tenantRegistryId, token)
                         .ConfigureAwait(false)
                     : null;
 
@@ -97,7 +97,7 @@ namespace Jube.Service.AskJoobyConversation
                 || source.StopReasonId is null
                 || source.StopReasonId == (byte)TurnStopReason.Completed
                 || (string.IsNullOrWhiteSpace(source.ResumeDigest) && string.IsNullOrWhiteSpace(source.ResumePlanJson))
-                || await repository.HasBeenResumedAsync(source.Id, token).ConfigureAwait(false))
+                || await repository.ExistsByResumeFromRunIdAsync(source.Id, token).ConfigureAwait(false))
             {
                 return null;
             }
@@ -107,7 +107,7 @@ namespace Jube.Service.AskJoobyConversation
 
             for (var hop = 0; hop < MaximumChain && cursor.ResumeFromRunId is { } earlier; hop++)
             {
-                cursor = await repository.GetRootAsync(earlier, tenantRegistryId, token).ConfigureAwait(false);
+                cursor = await repository.GetRootByIdAsync(earlier, tenantRegistryId, token).ConfigureAwait(false);
 
                 if (cursor is null)
                 {

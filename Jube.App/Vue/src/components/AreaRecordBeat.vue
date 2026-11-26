@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import {useSlots} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {ArrowLeft} from 'lucide-vue-next'
-import {useBeatBack} from '../story/beatBack'
-import type {OpenedRecord} from '../formModel/hierarchy'
-import type {FormChild, FormModel} from '../formModel/types'
+import { useSlots } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ArrowLeft } from 'lucide-vue-next'
+import { useBeatBack } from '../story/beatBack'
+import type { OpenedRecord } from '../formModel/hierarchy'
+import type { FormChild, FormModel } from '../formModel/types'
 import ChildHubs from './ChildHubs.vue'
 import CrudPanel from './CrudPanel.vue'
 
@@ -40,16 +40,26 @@ const emit = defineEmits<{
 defineSlots<{ operate?(): unknown; extra?(): unknown }>()
 
 const slots = useSlots()
-const {t} = useI18n()
-const hosted = useBeatBack(() => ({label: props.backLabel, testid: 'record-back', run: () => emit('back')}))
+const { t } = useI18n()
+const hosted = useBeatBack(() => ({
+  label: props.backLabel,
+  testid: 'record-back',
+  run: () => emit('back'),
+}))
 </script>
 
 <template>
   <div class="flex flex-col gap-3" data-testid="record-beat">
     <div>
-      <button v-if="!hosted" type="button" class="btn btn-sm" data-testid="record-back" @click="emit('back')">
-        <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true"/>
-        {{ t('story.backTo', {label: backLabel}) }}
+      <button
+        v-if="!hosted"
+        type="button"
+        class="btn btn-sm"
+        data-testid="record-back"
+        @click="emit('back')"
+      >
+        <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true" />
+        {{ t('story.backTo', { label: backLabel }) }}
       </button>
     </div>
 
@@ -61,10 +71,10 @@ const hosted = useBeatBack(() => ({label: props.backLabel, testid: 'record-back'
       @add="(child) => emit('child', child, true)"
     >
       <template v-if="slots.operate" #operate>
-        <slot name="operate"/>
+        <slot name="operate" />
       </template>
       <template v-if="slots.extra" #extra>
-        <slot name="extra"/>
+        <slot name="extra" />
       </template>
     </ChildHubs>
 

@@ -14,28 +14,35 @@
 namespace Jube.Migrations.Branches.ExecutiveDashboards
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026111792000011)]
     public class SeedScreeningSanctionsLists : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
             Execute.Sql("""
                         DO $seed$
                         DECLARE
                             v_tenant integer;
                             v_role uuid;
                             v_registry_id integer;
-                            v_registry_guid uuid := gen_random_uuid();
+                            v_registry_guid uuid := pg_temp.seed_guid('VisualisationRegistry', 'Screening: Sanctions Lists');
                             v_datasource_id integer;
                             v_datasource_guid uuid;
                             v_parameter_guid uuid;
                             v_now timestamp := now() at time zone 'utc';
                         BEGIN
-                            SELECT "Id" INTO v_tenant FROM "TenantRegistry" WHERE "Id" = 1 AND coalesce("Deleted", 0) = 0;
-                            SELECT "Guid" INTO v_role FROM "RoleRegistry" WHERE "Id" = 1 AND coalesce("Deleted", 0) = 0;
+                            IF pg_temp.seed_skip('jube-seed:Seed:SeedScreeningSanctionsLists') THEN
+                                RETURN;
+                            END IF;
+
+                            v_tenant := pg_temp.seed_tenant();
+                            v_role := pg_temp.seed_role_guid();
 
                             IF v_tenant IS NULL OR v_role IS NULL THEN
+                                PERFORM pg_temp.seed_not_applied('jube-seed:Seed:SeedScreeningSanctionsLists', 'v_tenant or v_role could not be resolved.');
                                 RETURN;
                             END IF;
 
@@ -48,21 +55,21 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                             RETURNING "Id" INTO v_registry_id;
 
                             INSERT INTO "VisualisationRegistryRole" ("Guid", "VisualisationRegistryGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_registry_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryRole', v_registry_guid::text || '/Administrator'), v_registry_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_parameter_guid := gen_random_uuid();
+                            v_parameter_guid := pg_temp.seed_guid('VisualisationRegistryParameter', 'Screening: Sanctions Lists/From');
                             INSERT INTO "VisualisationRegistryParameter" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "DataTypeId", "DefaultValue", "Required", "Guid")
                             VALUES (v_registry_id, 'From', 1, 0, v_now, 'Administrator', 0, 1, 4, '90', 0, v_parameter_guid);
                             INSERT INTO "VisualisationRegistryParameterRole" ("Guid", "VisualisationRegistryParameterGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_parameter_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryParameterRole', v_parameter_guid::text || '/Administrator'), v_parameter_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_parameter_guid := gen_random_uuid();
+                            v_parameter_guid := pg_temp.seed_guid('VisualisationRegistryParameter', 'Screening: Sanctions Lists/To');
                             INSERT INTO "VisualisationRegistryParameter" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "DataTypeId", "DefaultValue", "Required", "Guid")
                             VALUES (v_registry_id, 'To', 1, 0, v_now, 'Administrator', 0, 1, 4, '0', 0, v_parameter_guid);
                             INSERT INTO "VisualisationRegistryParameterRole" ("Guid", "VisualisationRegistryParameterGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_parameter_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryParameterRole', v_parameter_guid::text || '/Administrator'), v_parameter_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Screening: Sanctions Lists/Listed entries by source');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Listed entries by source', 1, 0, v_now, 'Administrator', 0, 1, $cmd$SELECT coalesce(s."Name", 'Unknown') AS "Source", count(*) AS "Entries" FROM "SanctionEntry" e LEFT JOIN "SanctionEntrySource" s ON s."Id" = e."SanctionEntrySourceId" WHERE (e."Deleted" = 0 OR e."Deleted" IS NULL) GROUP BY 1 ORDER BY 2 DESC$cmd$, 10, 0, 4, 3, v_datasource_guid, 2, NULL)
                             RETURNING "Id" INTO v_datasource_id;
@@ -71,9 +78,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Source', 1, 1, 1, 1),
                                 (v_datasource_id, 'Entries', 2, 2, 2, 1);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Screening: Sanctions Lists/Entries added and removed by import');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Entries added and removed by import', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w)
@@ -87,9 +94,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Removed', 2, 3, 2, 2),
                                 (v_datasource_id, 'Rejected', 2, 4, 27, 1);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Screening: Sanctions Lists/Import runs');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Import runs', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w)
@@ -111,9 +118,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Outcome', 1, 10, NULL, NULL),
                                 (v_datasource_id, 'Error', 1, 11, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Screening: Sanctions Lists/Rejected rows by reason');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Rejected rows by reason', 1, 0, v_now, 'Administrator', 0, 1, $cmd$SELECT CASE r."ReasonId" WHEN 1 THEN 'Too few fields' WHEN 2 THEN 'No reference column' WHEN 3 THEN 'Could not be parsed' ELSE 'Other' END AS "Reason", count(*) AS "Rows" FROM "SanctionEntryRejection" r GROUP BY 1 ORDER BY 2 DESC$cmd$, 40, 0, 4, 3, v_datasource_guid, 12, NULL)
                             RETURNING "Id" INTO v_datasource_id;
@@ -122,9 +129,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Reason', 1, 1, 1, 1),
                                 (v_datasource_id, 'Rows', 2, 2, 2, 1);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Screening: Sanctions Lists/Rejected rows');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Rejected rows', 1, 0, v_now, 'Administrator', 0, 1, $cmd$SELECT r."CreatedDate" AS "When", s."Name" AS "Source", r."RowNumber" AS "Row", CASE r."ReasonId" WHEN 1 THEN 'Too few fields' WHEN 2 THEN 'No reference column' WHEN 3 THEN 'Could not be parsed' ELSE 'Other' END AS "Reason", left(r."RawData", 80) AS "Start of the row"
                         FROM "SanctionEntryRejection" r LEFT JOIN "SanctionEntrySource" s ON s."Id" = r."SanctionEntrySourceId" ORDER BY r."CreatedDate" DESC LIMIT 500$cmd$, 50, 1, 8, 3, v_datasource_guid, NULL, NULL)
@@ -137,9 +144,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Reason', 1, 4, NULL, NULL),
                                 (v_datasource_id, 'Start of the row', 1, 5, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Screening: Sanctions Lists/Stop tokens');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Stop tokens', 1, 0, v_now, 'Administrator', 0, 1, $cmd$SELECT t."Token" AS "Token", t."CategoryId" AS "Category" FROM "SanctionStopToken" t ORDER BY t."CategoryId", t."Token" LIMIT 500$cmd$, 60, 1, 4, 3, v_datasource_guid, NULL, NULL)
                             RETURNING "Id" INTO v_datasource_id;
@@ -148,9 +155,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Token', 1, 1, NULL, NULL),
                                 (v_datasource_id, 'Category', 2, 2, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Screening: Sanctions Lists/Hits by match distance');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Hits by match distance', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w)
@@ -162,9 +169,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Distance', 1, 1, 1, 1),
                                 (v_datasource_id, 'Hits', 2, 2, 2, 1);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Screening: Sanctions Lists/Hits by month');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Hits by month', 1, 0, v_now, 'Administrator', 0, 1, $cmd$SELECT to_char(date_trunc('month', a."CreatedDate"), 'YYYY-MM') AS "Month", count(*) FILTER (WHERE a."Json"->'sanction' IS NOT NULL AND a."Json"->'sanction' <> '{}'::jsonb) AS "Hits"
                         FROM "Archive" a WHERE a."CreatedDate" >= date_trunc('month', (now() at time zone 'utc') - interval '11 months') GROUP BY date_trunc('month', a."CreatedDate") ORDER BY date_trunc('month', a."CreatedDate")$cmd$, 80, 0, 8, 3, v_datasource_guid, 7, NULL)
@@ -174,9 +181,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Month', 1, 1, 1, 1),
                                 (v_datasource_id, 'Hits', 2, 2, 2, 1);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Screening: Sanctions Lists/Screening configuration');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Screening configuration', 1, 0, v_now, 'Administrator', 0, 1, $cmd$SELECT s."Name" AS "Screening", s."MultipartStringDataName" AS "Field screened", s."Distance" AS "Distance", s."MatchAlgorithmId" AS "Algorithm", s."MinimumSimilarity" AS "Minimum similarity", s."CacheValue" AS "Cache", s."CacheInterval" AS "Cache interval",
                                CASE WHEN s."Active" = 1 THEN 'Yes' ELSE 'No' END AS "Active", s."Version" AS "Version" FROM "EntityAnalysisModelSanction" s WHERE (s."Deleted" = 0 OR s."Deleted" IS NULL) ORDER BY s."Name"$cmd$, 90, 1, 12, 2, v_datasource_guid, NULL, NULL)
@@ -193,10 +200,11 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Active', 1, 8, NULL, NULL),
                                 (v_datasource_id, 'Version', 2, 9, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
                         END
                         $seed$;
                         """);
+            Execute.Sql(SeedAnchors.Done(nameof(SeedScreeningSanctionsLists)));
         }
 
         public override void Down()

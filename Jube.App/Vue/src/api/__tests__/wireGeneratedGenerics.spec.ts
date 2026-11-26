@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {encode} from '@msgpack/msgpack'
-import {beforeEach, describe, expect, it} from 'vitest'
-import {decoders, typesHash} from '../../generated/wire.generated'
+import { encode } from '@msgpack/msgpack'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { decoders, typesHash } from '../../generated/wire.generated'
 import typesFile from '../../generated/wireTypes.generated.json'
 import {
-  adoptGeneratedDecoders,
   decodeWire,
+  generatedDecodersInUse,
   resetWire,
   setWireSchema,
   type WireSchema,
@@ -41,13 +41,13 @@ const primitives = new Set([
   'any',
   'bytes',
 ])
-const runtimeSchema: WireSchema = {hash: 'g', types, routes: []}
+const runtimeSchema: WireSchema = { hash: 'g', types, routes: [] }
 const generics = Object.keys(types).filter((name) => name.includes('`'))
 
 function baseOf(shape: string): string {
   let base = shape
 
-  for (; ;) {
+  for (;;) {
     if (base.endsWith('{}#')) base = base.slice(0, -3)
     else if (base.endsWith('[]') || base.endsWith('{}')) base = base.slice(0, -2)
     else if (base.endsWith('?')) base = base.slice(0, -1)
@@ -69,7 +69,7 @@ function sample(shape: string, seed: number): unknown {
 
   if (shape.endsWith('{}#')) return [1, ['a'], [[seed]], null, null]
   if (shape.endsWith('[]')) return [sample(shape.slice(0, -2), seed), null]
-  if (shape.endsWith('{}')) return {k: sample(shape.slice(0, -2), seed)}
+  if (shape.endsWith('{}')) return { k: sample(shape.slice(0, -2), seed) }
 
   const described = types[base]
 
@@ -136,9 +136,9 @@ describe('generated decoders for closed generic response types', () => {
     setWireSchema(runtimeSchema)
     const viaRuntime = samples.map(([shape, buffer]) => decodeWire(buffer, shape))
 
-    const generated: WireSchema = {...runtimeSchema, typesHash}
+    const generated: WireSchema = { ...runtimeSchema, typesHash }
     setWireSchema(generated)
-    await expect(adoptGeneratedDecoders(generated)).resolves.toBe(true)
+    expect(generatedDecodersInUse()).toBe(true)
 
     const viaGenerated = samples.map(([shape, buffer]) => decodeWire(buffer, shape))
 

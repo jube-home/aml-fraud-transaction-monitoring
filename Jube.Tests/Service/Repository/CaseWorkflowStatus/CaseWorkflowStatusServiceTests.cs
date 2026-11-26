@@ -922,7 +922,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
             var saved = await service.InsertAsync(dto);
             createdStatusIds.Add(saved.Id);
 
-            var read = await service.GetByIdAsync(saved.Id);
+            var read = await service.GetByIdAsync(saved.Id)
+                       ?? throw new InvalidOperationException("The saved status could not be read back.");
             read.EscalationTriggerId.Should().Be((int)CaseEscalationTrigger.TimeInStatus);
             read.EscalationThreshold.Should().Be(240);
             read.EscalationTargetCaseWorkflowStatusGuid.Should().Be(strong.Guid);
@@ -1038,7 +1039,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
             var elsewhere = await service.InsertAsync(foreign);
             createdStatusIds.AddRange([sameRank.Id, weak.Id, off.Id, elsewhere.Id]);
 
-            async Task<string> CodeFor(Guid? target, int priority = 3)
+            async Task<string> CodeForAsync(Guid? target, int priority = 3)
             {
                 var dto = ValidDto(workflowId);
                 dto.Priority = priority;
@@ -1050,13 +1051,14 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
                 return string.Join(",", ex.Result.Errors.Select(e => e.ErrorCode).Distinct());
             }
 
-            (await CodeFor(sameRank.Guid)).Should().Contain("EscalationTargetNotStronger");
-            (await CodeFor(weak.Guid)).Should().Contain("EscalationTargetNotStronger");
-            (await CodeFor(off.Guid)).Should().Contain("EscalationTargetNotFound");
-            (await CodeFor(elsewhere.Guid)).Should().Contain("EscalationTargetNotFound");
-            (await CodeFor(Guid.NewGuid())).Should().Contain("EscalationTargetNotFound");
+            (await CodeForAsync(sameRank.Guid)).Should().Contain("EscalationTargetNotStronger");
+            (await CodeForAsync(weak.Guid)).Should().Contain("EscalationTargetNotStronger");
+            (await CodeForAsync(off.Guid)).Should().Contain("EscalationTargetNotFound");
+            (await CodeForAsync(elsewhere.Guid)).Should().Contain("EscalationTargetNotFound");
+            (await CodeForAsync(Guid.NewGuid())).Should().Contain("EscalationTargetNotFound");
 
-            var self = await service.GetByIdAsync(sameRank.Id);
+            var self = await service.GetByIdAsync(sameRank.Id)
+                       ?? throw new InvalidOperationException("The status could not be read back.");
             self.EscalationTriggerId = (int)CaseEscalationTrigger.TimeInStatus;
             self.EscalationThreshold = 60;
             self.EscalationTargetCaseWorkflowStatusGuid = self.Guid;

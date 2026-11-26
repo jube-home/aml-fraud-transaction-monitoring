@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Scale Seeding
-nav_order: 28
+nav_order: 30
 parent: Testing
 ---
 
@@ -11,7 +11,7 @@ The demonstration data is sized for a person to read, not for a database to swea
 
 ## Why it is a script and not a migration
 
-A migration runs on every installation that has the demonstration model. Adding a million archive rows and over three million archive keys to every one of them would turn a minute of migration into several, and add about four gigabytes of storage to a demonstration. So the volume seed lives beside the migrations as plain SQL, takes its sizes as arguments, and refuses to run twice. The smoke test seed, by contrast, is small and is a migration (see Smoke Test Seed Data).
+A migration runs on every installation; where the example model is missing it is recreated, and where it has been changed the seeds use the demonstration copy. Adding a million archive rows and over three million archive keys to every one of them, whether or not it holds the demonstration model, would turn a minute of migration into several, and add about four gigabytes of storage to a demonstration. So the volume seed lives beside the migrations as plain SQL, takes its sizes as arguments, and refuses to run twice. The smoke test seed, by contrast, is small and is a migration (see Smoke Test Seed Data).
 
 ## Running it
 

@@ -26,6 +26,11 @@ public static class ObservabilityAreas
         new("ApplicationLogEntry", monitoring, false, [], true),
         new("ArchiverStagePerformanceCounter", monitoring, true, ["stageId"], false),
         new("ArchiverWarning", monitoring, true, ["stageId"], false),
+        new("BackgroundJobPerformanceCounter", monitoring, false, [], true),
+        new("BackgroundQueuePerformanceCounter", monitoring, false, [], true),
+        new("CachePayloadLatestRemovalBatch", monitoring, false, [], true),
+        new("CachePayloadRemovalBatch", monitoring, false, [], true),
+        new("CacheTtlCounterEntryRemovalBatch", monitoring, false, [], true),
         new("CaptureQueueHealth", monitoring, false, ["queueId"], false),
         new("CaseCreationStagePerformanceCounter", monitoring, false, ["stageId"], false),
         new("CaseCreationWarning", monitoring, true, ["stageId"], true),
@@ -34,6 +39,8 @@ public static class ObservabilityAreas
         new("DockerEvent", monitoring, false, [], true),
         new("DockerHostMetric", monitoring, false, [], true),
         new("DotNetRuntimeMetric", monitoring, false, [], true),
+        new("DynamicSqlPerformanceCounter", monitoring, false, [], true),
+        new("DynamicSqlQueryLog", monitoring, false, [], true),
         new("EntityAnalysisAsynchronousQueueBalance", monitoring, false, [], false),
         new("EntityAnalysisModelAsynchronousQueueBalance", monitoring, true, [], true),
         new("EntityAnalysisModelProcessingCounter", monitoring, true, [], true),
@@ -44,8 +51,12 @@ public static class ObservabilityAreas
         new("EtcdMemberStatus", monitoring, false, [], true),
         new("HAProxyReachabilityProbe", monitoring, false, [], true),
         new("HAProxyServerStatus", monitoring, false, [], true),
+        new("HashCacheAssemblyInstanceJournal", monitoring, false, [], true),
         new("HttpProcessingCounter", [5, 9], false, [], false),
+        new("LocalCacheInstanceKey", monitoring, false, [], true),
+        new("LocalCacheInstanceLru", monitoring, false, [], true),
         new("ModelInvokeWarning", monitoring, false, [], true, "entityAnalysisModelGuid"),
+        new("VisualisationRegistryDatasourceExecutionLog", monitoring, false, [], true),
         new("WafAttack", monitoring, false, [], true)
     ];
 

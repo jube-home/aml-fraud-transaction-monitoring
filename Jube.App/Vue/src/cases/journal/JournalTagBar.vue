@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, useTemplateRef, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Tag, Undo2} from 'lucide-vue-next'
+import { computed, ref, useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Tag, Undo2 } from 'lucide-vue-next'
 import FieldHelp from '../../components/FieldHelp.vue'
-import type {PresentTag} from './tags'
+import type { PresentTag } from './tags'
 
 const props = defineProps<{
   count: number
@@ -36,7 +36,7 @@ const emit = defineEmits<{
   dismiss: []
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const add = ref<string[]>([])
@@ -73,14 +73,14 @@ function toggle(list: 'add' | 'remove', name: string, on: boolean): void {
 }
 
 function apply(): void {
-  emit('apply', {add: [...add.value], remove: [...remove.value]})
+  emit('apply', { add: [...add.value], remove: [...remove.value] })
 }
 </script>
 
 <template>
   <div class="contents" data-testid="journal-tag-bar">
     <span v-if="count > 0" key="selected" class="text-sm" data-testid="journal-selected">
-      {{ t('journal.tags.selected', {n: count}) }}
+      {{ t('journal.tags.selected', { n: count }) }}
     </span>
     <button
       v-if="count > 0"
@@ -91,7 +91,7 @@ function apply(): void {
       :disabled="busy"
       @click="show"
     >
-      <Tag class="size-4" aria-hidden="true"/>
+      <Tag class="size-4" aria-hidden="true" />
       {{ t('journal.tags.tag') }}
     </button>
     <button
@@ -112,10 +112,10 @@ function apply(): void {
       data-testid="journal-select-all"
       @click="emit('selectAll')"
     >
-      {{ t('journal.tags.selectAll', {n: total}) }}
+      {{ t('journal.tags.selectAll', { n: total }) }}
     </button>
-    <slot/>
-    <FieldHelp :label="t('journal.tags.tag')" :text="t('journal.help.tags')"/>
+    <slot />
+    <FieldHelp :label="t('journal.tags.tag')" :text="t('journal.help.tags')" />
 
     <div
       v-if="undoText !== null"
@@ -133,7 +133,7 @@ function apply(): void {
           :disabled="busy"
           @click="emit('undo')"
         >
-          <Undo2 class="size-4" aria-hidden="true"/>
+          <Undo2 class="size-4" aria-hidden="true" />
           {{ t('journal.tags.undo') }}
         </button>
         <button type="button" class="btn btn-sm btn-ghost" @click="emit('dismiss')">
@@ -144,7 +144,7 @@ function apply(): void {
 
     <dialog ref="dialog" class="modal" data-testid="journal-tag-dialog" @cancel.prevent="hide">
       <div class="modal-box">
-        <h3 class="text-lg font-bold">{{ t('journal.tags.title', {n: count}) }}</h3>
+        <h3 class="text-lg font-bold">{{ t('journal.tags.title', { n: count }) }}</h3>
 
         <fieldset class="fieldset mt-3">
           <legend class="fieldset-legend">{{ t('journal.tags.add') }}</legend>
@@ -181,7 +181,7 @@ function apply(): void {
             />
             {{ item.name }}
             <span>
-              {{ t('journal.tags.of', {n: item.rows, total: count}) }}
+              {{ t('journal.tags.of', { n: item.rows, total: count }) }}
             </span>
           </label>
         </fieldset>

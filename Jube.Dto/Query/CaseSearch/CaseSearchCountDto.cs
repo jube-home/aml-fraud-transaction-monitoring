@@ -25,10 +25,10 @@ namespace Jube.Dto.Query.CaseSearch
     [MessagePackObject]
     public class CaseSearchCountDto
     {
-        [Description("Kind of entry: View for a built-in view, Workflow for a Case Workflow Filter an administrator " +
-                     "defined, Own for a search the caller saved or one shared with their role.")]
+        [Description("Kind of entry as an integer: 1 View for a built-in view, 2 Workflow for a Case Workflow Filter an " +
+                     "administrator defined, 3 Own for a search the caller saved or one shared with their role.")]
         [Key(0)]
-        public string Kind { get; set; } = string.Empty;
+        public int KindId { get; set; }
 
         [Description("Key to run it: the view number for a View, the Guid for the others.")]
         [Key(1)]

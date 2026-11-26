@@ -28,13 +28,13 @@ namespace Jube.Test.Convention
         private const int SqlWindow = 900;
         private const int StatementLimit = 1500;
 
-        private static readonly string[] Roots =
+        private static readonly string[] roots =
         [
             "Jube.Data", "Jube.Service", "Jube.App", "Jube.Engine", "Jube.Preservation", "Jube.Process",
             "Jube.Process.Abstractions", "Jube.Process.Fluxnova", "Jube.Process.Guard"
         ];
 
-        private static readonly string[] Tables =
+        private static readonly string[] tables =
         [
             "ProcessDefinitionVersion", "ProcessDefinition", "ProcessOffer", "ProcessBinding", "ProcessHook",
             "WorkingCalendarDay", "WorkingCalendarHoliday", "WorkingCalendar", "ProcessTaskClaim",
@@ -43,13 +43,13 @@ namespace Jube.Test.Convention
             "EntityAnalysisModelEngineSnapshot", "EntityAnalysisModelSynchronisationNodeStatusEntry"
         ];
 
-        private static readonly Dictionary<string, string> ByDesign = new()
+        private static readonly Dictionary<string, string> byDesign = new()
         {
             ["Jube.Service/DynamicSql/DynamicSqlTableAccess.cs"] =
                 "the user facing SQL templates scope a table to the caller's tenant and roles and, like every soft deleted table in them, leave the Deleted column visible to the query",
             ["Jube.Data/Query/EraseSubjectQuery/EraseSubjectQuery.cs"] =
                 "erasure of a data subject, run on the purge connection (jube_purge), removes rows whether or not they were logically deleted",
-            ["Jube.Data/Repository/RetentionPurgeRepository.cs"] =
+            ["Jube.Data/Query/PurgeRetentionEligibleArchiveQuery/PurgeRetentionEligibleArchiveQuery.cs"] =
                 "the retention purge, run on the purge connection (jube_purge), removes rows whether or not they were logically deleted",
             ["Jube.Data/Repository/EntityAnalysisModelSynchronisationNodeStatusEntryRepository.cs"] =
                 "the upserts find a node's row whatever its Deleted state, so an instance that restarts revives its own row",
@@ -59,17 +59,17 @@ namespace Jube.Test.Convention
                 "the lookup embeds ArchiveKeyPredicate.Condition, which opens with the alias Deleted filter, so no ArchiveKey lookup can omit it",
             ["Jube.Data/Reporting/PostgresSqlValidator.cs"] =
                 "the list names tables a user's SQL may not touch, it does not read them",
-            ["Jube.Data/Repository/ProcessInstanceRepository.cs"] =
+            ["Jube.Data/Query/GetRunningProcessInstancePoliciesByBusinessKeyQuery/GetRunningProcessInstancePoliciesByBusinessKeyQuery.cs"] =
                 "a running instance keeps the policy of the hook that started it, so the join follows the instance rather than the configuration"
         };
 
-        private static readonly string TableNames = string.Join("|", Tables);
+        private static readonly string tableNames = string.Join("|", tables);
 
-        private static readonly Regex LinqRead = new("dbContext\\.(?:" + TableNames + ")\\b", RegexOptions.Compiled);
+        private static readonly Regex linqRead = new("dbContext\\.(?:" + tableNames + ")\\b", RegexOptions.Compiled);
 
-        private static readonly Regex RawTable = new("(?:FROM|JOIN|UPDATE)\\s+\"(?:" + TableNames + ")\"", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex rawTable = new("(?:FROM|JOIN|UPDATE)\\s+\"(?:" + tableNames + ")\"", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        private static readonly Regex RawDelete = new("DELETE\\s+FROM\\s+\"(?:" + TableNames + ")\"",
+        private static readonly Regex rawDelete = new("DELETE\\s+FROM\\s+\"(?:" + tableNames + ")\"",
             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         private static string SolutionRoot()
@@ -88,7 +88,7 @@ namespace Jube.Test.Convention
         {
             var separator = Path.DirectorySeparatorChar;
 
-            return Roots.Select(root => Path.Combine(SolutionRoot(), root)).Where(Directory.Exists)
+            return roots.Select(root => Path.Combine(SolutionRoot(), root)).Where(Directory.Exists)
                 .SelectMany(root => Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
                 .Where(p => !p.Contains($"{separator}obj{separator}") && !p.Contains($"{separator}bin{separator}")
                                                                       && !p.Contains($"{separator}Poco{separator}"));
@@ -119,12 +119,12 @@ namespace Jube.Test.Convention
                 var text = Normalise(File.ReadAllText(path));
                 var name = Path.GetRelativePath(SolutionRoot(), path).Replace('\\', '/');
 
-                if (ByDesign.ContainsKey(name))
+                if (byDesign.ContainsKey(name))
                 {
                     continue;
                 }
 
-                foreach (Match match in LinqRead.Matches(text))
+                foreach (Match match in linqRead.Matches(text))
                 {
                     var statement = Statement(text, match.Index);
 
@@ -139,12 +139,12 @@ namespace Jube.Test.Convention
                     }
                 }
 
-                foreach (Match match in RawDelete.Matches(text))
+                foreach (Match match in rawDelete.Matches(text))
                 {
                     offenders.Add($"{name}:{LineOf(text, match.Index)} {match.Value.Trim()} is a physical delete");
                 }
 
-                foreach (Match match in RawTable.Matches(text))
+                foreach (Match match in rawTable.Matches(text))
                 {
                     var window = text.Substring(match.Index, Math.Min(SqlWindow, text.Length - match.Index));
 
@@ -161,7 +161,7 @@ namespace Jube.Test.Convention
         [Fact]
         public void EveryByDesignExemptionPointsAtARealFileAndStatesItsReason()
         {
-            foreach (var (name, reason) in ByDesign)
+            foreach (var (name, reason) in byDesign)
             {
                 File.Exists(Path.Combine(SolutionRoot(), name)).Should().BeTrue("{0} must still exist", name);
                 reason.Should().NotBeNullOrWhiteSpace();
@@ -171,7 +171,7 @@ namespace Jube.Test.Convention
         [Fact]
         public void EveryTableTheConventionNamesCarriesTheSoftDeleteColumns()
         {
-            foreach (var table in Tables)
+            foreach (var table in tables)
             {
                 var text = File.ReadAllText(Path.Combine(SolutionRoot(), "Jube.Data", "Poco", table + ".cs"));
 

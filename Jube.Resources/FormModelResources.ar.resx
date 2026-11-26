@@ -814,4 +814,615 @@
     <data name="option.ProcessHookCompletionPolicy.NoClose" xml:space="preserve">
         <value>لا يمكن إغلاق الحالة</value>
     </data>
+    <data name="EntityAnalysisModelActivationRule.enableProcess.description" xml:space="preserve">
+        <value>عند التفعيل تبدأ عملية BPMN نتيجةً لتطابق قاعدة التفعيل هذه. تعمل العملية دون حالة وتُعرَّف بقيمة Entity Analysis Model Instance Entry Guid الخاصة بالتطابق. لا تبدأ قاعدة في وضع الظل أي عملية أبدًا.</value>
+        <comment>dbe34b64</comment>
+    </data>
+    <data name="EntityAnalysisModelActivationRule.processDefinitionKey.description" xml:space="preserve">
+        <value>مفتاح تعريف عملية BPMN المراد بدؤها. مطلوب عندما تكون قيمة EnableProcess صحيحة، بحد أقصى 64 حرفًا، ويجب أن يكون للعملية إصدار معتمد.</value>
+        <comment>59294d28</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لكتابة عيّنة الدقيقة الواحدة لهذا الصف.</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.job.description" xml:space="preserve">
+        <value>اسم ثابت للمهمة الخلفية، مثل CachePruneTask أو GraphJobs:Build أو Purge:OpenTelemetryMetric. يُكتب صف كل دقيقة حتى لو لم تفعل المهمة شيئًا.</value>
+        <comment>14c6b9fa</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.instance.description" xml:space="preserve">
+        <value>اسم المضيف للعقدة التي كتبت هذا الصف.</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.alive.description" xml:space="preserve">
+        <value>1 ما دامت حلقة المهمة أو خدمتها قيد التشغيل، و0 بعد انتهائها أو تعطلها. القيمة 0 لمهمة يُفترض أن تعمل دائمًا تعني أن المهمة متوقفة: راجع LastError وLastFailedDate لمعرفة السبب.</value>
+        <comment>253b5f46</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.workers.description" xml:space="preserve">
+        <value>عدد الحلقات أو المهام التي تحمل اسم المهمة نفسه وما زالت قيد التشغيل وقت أخذ العيّنة.</value>
+        <comment>ecc67976</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runs.description" xml:space="preserve">
+        <value>الدورات أو العناصر المكتملة خلال هذه الدقيقة، سواء نجحت أم لا.</value>
+        <comment>232a566e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.failures.description" xml:space="preserve">
+        <value>عمليات التشغيل خلال هذه الدقيقة التي فشلت.</value>
+        <comment>74182185</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.skipped.description" xml:space="preserve">
+        <value>عمليات التشغيل خلال هذه الدقيقة التي لم يكن لديها ما تنفذه أو أجّلت عملها.</value>
+        <comment>a2345640</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.items.description" xml:space="preserve">
+        <value>ما جرت معالجته خلال هذه الدقيقة، مثل الصفوف المحذوفة أو الأحداث المفرغة أو الرسائل المُمرَّرة.</value>
+        <comment>fd4cbecb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>إجمالي المللي ثانية المستغرقة في عمليات التشغيل المكتملة خلال هذه الدقيقة؛ اقسمه على Runs للحصول على المتوسط.</value>
+        <comment>50579029</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>أبطأ عملية تشغيل مفردة اكتملت خلال هذه الدقيقة، بالمللي ثانية.</value>
+        <comment>f19e1a91</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runningMilliseconds.description" xml:space="preserve">
+        <value>المدة التي كانت فيها أقدم عملية تشغيل لا تزال جارية قد استغرقتها وقت أخذ العيّنة، بالمللي ثانية؛ 0 إذا لم تكن هناك عملية جارية. القيمة الأعلى بكثير من الحد الأقصى المعتاد للمهمة تعني أن المهمة عالقة.</value>
+        <comment>0039e5d8</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.consecutiveFailures.description" xml:space="preserve">
+        <value>عدد عمليات التشغيل المتتالية التي فشلت حتى وقت أخذ العيّنة؛ يُعاد تعيينه عند أول نجاح تالٍ. المهمة التي تبلغ 3 أو أكثر يُحذَّر منها في السجل.</value>
+        <comment>b38b236a</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastStartedDate.description" xml:space="preserve">
+        <value>وقت UTC لبدء أحدث عملية تشغيل، إن وُجدت منذ بدء العقدة.</value>
+        <comment>e06a696e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastCompletedDate.description" xml:space="preserve">
+        <value>وقت UTC لانتهاء أحدث عملية تشغيل، إن وُجدت منذ بدء العقدة.</value>
+        <comment>42577da3</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastFailedDate.description" xml:space="preserve">
+        <value>وقت UTC لأحدث فشل أو إنهاء غير متوقع، إن وُجد منذ بدء العقدة.</value>
+        <comment>2fa9fcbb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastError.description" xml:space="preserve">
+        <value>فئة آخر إخفاق متبوعة بمرجع، مثل DatabaseTimeout (ref 1a2b3c4d)؛ ولا يُعرض نص الاستثناء أبدًا. ابحث عن المرجع في سجل التطبيق للعثور على الخطأ الكامل.</value>
+        <comment>7d90a0d0</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لكتابة فترة الدقيقة الواحدة لهذا الصف.</value>
+        <comment>7e891410</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.consumer.description" xml:space="preserve">
+        <value>اسم ثابت للمستدعي الذي نفّذ العبارات، مثل AskJooby أو DashboardCard أو CaseForm أو Other. لا توجد صفوف إلا للفترات التي نفّذ فيها المستهلك شيئًا.</value>
+        <comment>e8d17a0d</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.instance.description" xml:space="preserve">
+        <value>اسم المضيف للعقدة التي كتبت هذا الصف.</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.executions.description" xml:space="preserve">
+        <value>العبارات المنفّذة في هذه الفترة، مهما كانت النتيجة.</value>
+        <comment>d037f693</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.failures.description" xml:space="preserve">
+        <value>العبارات التي فشلت لأي سبب غير انتهاء المهلة أو الإلغاء.</value>
+        <comment>bfac4b67</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.timeouts.description" xml:space="preserve">
+        <value>العبارات التي أوقفتها مهلة العبارة (SQLSTATE 57014) أو مهلة أمر العميل.</value>
+        <comment>2a27a7bd</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.cancellations.description" xml:space="preserve">
+        <value>العبارات التي ألغاها المستدعي، مثل إغلاق تبويب المتصفح أو إيقاف التشغيل.</value>
+        <comment>d6848c30</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rowLimitHits.description" xml:space="preserve">
+        <value>العبارات التي اقتُطعت نتيجتها أو رُفضت بسبب حد أقصى للصفوف.</value>
+        <comment>4e6f990f</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rows.description" xml:space="preserve">
+        <value>الصفوف المُعادة عبر العبارات في هذه الفترة.</value>
+        <comment>05327ec6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>إجمالي المللي ثانية المستغرقة في تنفيذ العبارات؛ اقسمه على Executions للحصول على المتوسط.</value>
+        <comment>f2118a86</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>أبطأ عبارة مفردة في هذه الفترة، بالمللي ثانية.</value>
+        <comment>4aea7cb3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لكتابة عيّنة الدقيقة الواحدة لهذا الصف.</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.queue.description" xml:space="preserve">
+        <value>اسم ثابت للطابور أو المخزن المؤقت أو المهام المتراكمة أو المقياس، مثل CaseNarrativeRefreshQueue أو GraphBuildQueue أو WafAttackCapture أو ApplicationLogCapture أو ProcessOutbox:Dead أو AMQP:jubeProcesses أو ConnectionPool:Busy. يُكتب صف كل دقيقة حتى لو كان الطابور فارغًا.</value>
+        <comment>472c40ca</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.instance.description" xml:space="preserve">
+        <value>اسم المضيف للعقدة التي كتبت هذا الصف.</value>
+        <comment>2dcd087d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.depth.description" xml:space="preserve">
+        <value>العناصر المنتظرة وقت أخذ العيّنة: صفوف في طوابير ProcessOutbox ورسائل في طوابير AMQP. أما في مقاييس AMQP :Consumers وConnectionPool فهي قيمة المقياس نفسها.</value>
+        <comment>dcbcd17d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.maximumDepth.description" xml:space="preserve">
+        <value>أعلى عمق لوحظ خلال الدقيقة حيث يتتبعه الطابور بتكلفة زهيدة؛ وإلا فيساوي Depth.</value>
+        <comment>94eb75da</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.enqueued.description" xml:space="preserve">
+        <value>العناصر المضافة خلال الدقيقة حيث يحتسبها الطابور أصلًا؛ وإلا 0.</value>
+        <comment>0769651c</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dequeued.description" xml:space="preserve">
+        <value>العناصر المسحوبة خلال الدقيقة حيث يحتسبها الطابور أصلًا؛ وإلا 0.</value>
+        <comment>9e1740b3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dropped.description" xml:space="preserve">
+        <value>العناصر المرفوضة أو المهملة خلال الدقيقة لأن الطابور كان ممتلئًا، حيث يحتسبها الطابور أصلًا؛ وإلا 0. أي قيمة أكبر من 0 تعني فقدان عمل.</value>
+        <comment>9b899dc9</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.oldestMilliseconds.description" xml:space="preserve">
+        <value>عمر أقدم عنصر منتظر وقت أخذ العيّنة بالمللي ثانية حيثما كان معروفًا؛ وفارغ حيث لا يستطيع الطابور تحديده.</value>
+        <comment>9396f15a</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لبدء عملية التقليم وكتابة صفها.</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.modelName.description" xml:space="preserve">
+        <value>اسم نموذج تحليل الكيان الذي جرى تقليم ذاكرة الحمولة المؤقتة الخاصة به؛ فارغ إذا لم يعد النموذج موجودًا.</value>
+        <comment>658f16ac</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>تاريخ المرجع الذي اعتمدته عملية التقليم بوصفه «الآن» عند تحديد الإدخالات المنتهية الصلاحية.</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>عدد إدخالات المجموعة المرتبة المنتهية الصلاحية التي أزالتها هذه العملية من ذاكرة الحمولة المؤقتة.</value>
+        <comment>8b5e56c0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>تاريخ المرجع لأقدم إدخال أزالته العملية.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>تاريخ المرجع لأحدث إدخال أزالته العملية.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>وقت UTC لانتهاء العملية؛ فارغ أثناء تشغيلها أو إذا انتهت دون إكمال.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>المدة التي استغرقتها الدفعة بالمللي ثانية، من إنشاء الصف حتى انتهاء الدفعة؛ فارغ ما دامت الدفعة غير منتهية أو إذا لم تنتهِ أبدًا.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>معرّف نموذج تحليل الكيان الذي جرى تقليم ذاكرة الحمولة المؤقتة الخاصة به.</value>
+        <comment>ba8ff3b7</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لبدء عملية التقليم وكتابة صفها.</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.modelName.description" xml:space="preserve">
+        <value>اسم نموذج تحليل الكيان الذي جرى تقليم ذاكرة أحدث حمولة المؤقتة الخاصة به؛ فارغ إذا لم يعد النموذج موجودًا.</value>
+        <comment>7a5b97ee</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.key.description" xml:space="preserve">
+        <value>اسم العدّ الأحدث الذي قلّمته العملية. وهو اسم العدّاد المهيّأ، وليس قيمة مأخوذة من معاملة.</value>
+        <comment>0c64175f</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>تاريخ المرجع الذي اعتمدته عملية التقليم بوصفه «الآن» عند تحديد الإدخالات المنتهية الصلاحية.</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>عدد إدخالات المجموعة المرتبة المنتهية الصلاحية التي أزالتها هذه العملية من ذاكرة أحدث حمولة المؤقتة.</value>
+        <comment>50937478</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>تاريخ المرجع لأقدم إدخال أزالته العملية.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>تاريخ المرجع لأحدث إدخال أزالته العملية.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>وقت UTC لانتهاء العملية؛ فارغ أثناء تشغيلها أو إذا انتهت دون إكمال.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>المدة التي استغرقتها الدفعة بالمللي ثانية، من إنشاء الصف حتى انتهاء الدفعة؛ فارغ ما دامت الدفعة غير منتهية أو إذا لم تنتهِ أبدًا.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>معرّف نموذج تحليل الكيان الذي جرى تقليم ذاكرة أحدث حمولة المؤقتة الخاصة به.</value>
+        <comment>6070271f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لبدء عملية الإزالة وكتابة صفها.</value>
+        <comment>5d08a28d</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.counterName.description" xml:space="preserve">
+        <value>اسم عدّاد TTL الذي أُزيلت إدخالاته المنتهية الصلاحية؛ فارغ إذا لم يعد العدّاد موجودًا.</value>
+        <comment>94cf0b2a</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.modelName.description" xml:space="preserve">
+        <value>اسم نموذج تحليل الكيان الذي ينتمي إليه عدّاد TTL؛ فارغ إذا لم يعد موجودًا.</value>
+        <comment>03908da1</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>تاريخ المرجع الذي اعتمدته عملية الإزالة بوصفه «الآن» عند تحديد الإدخالات المنتهية الصلاحية.</value>
+        <comment>19949268</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.expiredHashSetCount.description" xml:space="preserve">
+        <value>عدد إدخالات مجموعة التجزئة المنتهية الصلاحية التي أزالتها هذه العملية من الذاكرة المؤقتة.</value>
+        <comment>cef8990f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.firstExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>تاريخ المرجع لأقدم إدخال أزالته العملية.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.lastExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>تاريخ المرجع لأحدث إدخال أزالته العملية.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>وقت UTC لانتهاء العملية؛ فارغ أثناء تشغيلها أو إذا انتهت دون إكمال.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>المدة التي استغرقتها الدفعة بالمللي ثانية، من إنشاء الصف حتى انتهاء الدفعة؛ فارغ ما دامت الدفعة غير منتهية أو إذا لم تنتهِ أبدًا.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.entityAnalysisModelTtlCounterGuid.description" xml:space="preserve">
+        <value>معرّف عدّاد TTL الذي أُزيلت إدخالاته المنتهية الصلاحية.</value>
+        <comment>031d7efb</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لتفريغ عدّادات هذا المفتاح.</value>
+        <comment>1f0dd8c3</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.instance.description" xml:space="preserve">
+        <value>اسم المضيف للعقدة التي تنتمي هذه العدّادات إلى ذاكرتها المؤقتة المحلية؛ فارغ إذا لم يعد صف مثيل الذاكرة المؤقتة موجودًا.</value>
+        <comment>ed65e0ed</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.key.description" xml:space="preserve">
+        <value>مفتاح الذاكرة المؤقتة البنيوي الذي تنتمي إليه العدّادات، مثل Payload:&lt;model id&gt;:&lt;identifier&gt;. وليس قيمة معاملة أبدًا.</value>
+        <comment>55e06f51</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.requests.description" xml:space="preserve">
+        <value>الطلبات على هذا المفتاح منذ التفريغ السابق.</value>
+        <comment>7211ca6c</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.misses.description" xml:space="preserve">
+        <value>الطلبات على هذا المفتاح التي أخطأت الذاكرة المؤقتة المحلية وانتقلت إلى الذاكرة المؤقتة البعيدة منذ التفريغ السابق.</value>
+        <comment>25154f8e</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.unpackResponseTime.description" xml:space="preserve">
+        <value>إجمالي الوقت المستغرق في فك حزم القيم المخزنة مؤقتًا لهذا المفتاح منذ التفريغ السابق، بالميكروثانية.</value>
+        <comment>3e6db1b0</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashSetSubscriptions.description" xml:space="preserve">
+        <value>أحداث اشتراك مجموعة التجزئة المطبّقة على الذاكرة المؤقتة المحلية لهذا المفتاح منذ التفريغ السابق.</value>
+        <comment>f0fd5f57</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemove.description" xml:space="preserve">
+        <value>عمليات إزالة التجزئة المطبّقة على هذا المفتاح منذ التفريغ السابق.</value>
+        <comment>c8165cc4</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveMiss.description" xml:space="preserve">
+        <value>عمليات إزالة التجزئة التي لم تجد شيئًا في الذاكرة المؤقتة المحلية منذ التفريغ السابق.</value>
+        <comment>e43b552d</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscription.description" xml:space="preserve">
+        <value>عمليات إزالة التجزئة المستلمة عبر اشتراك منذ التفريغ السابق.</value>
+        <comment>6408bfd5</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscriptionMiss.description" xml:space="preserve">
+        <value>عمليات إزالة التجزئة عبر الاشتراك التي لم تجد شيئًا في الذاكرة المؤقتة المحلية منذ التفريغ السابق.</value>
+        <comment>f01348f7</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.dualMiss.description" xml:space="preserve">
+        <value>الطلبات التي أخطأت الذاكرة المؤقتة المحلية والبعيدة معًا منذ التفريغ السابق.</value>
+        <comment>6b887a71</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لتفريغ أرقام الذاكرة المؤقتة المحلية هذه.</value>
+        <comment>8b8052cf</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.instance.description" xml:space="preserve">
+        <value>اسم المضيف للعقدة التي تنتمي هذه الأرقام إلى ذاكرتها المؤقتة المحلية؛ فارغ إذا لم يعد صف مثيل الذاكرة المؤقتة موجودًا.</value>
+        <comment>72a31444</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.bytes.description" xml:space="preserve">
+        <value>حجم الذاكرة المؤقتة المحلية وقت التفريغ، بالبايت.</value>
+        <comment>ebd5b97b</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.count.description" xml:space="preserve">
+        <value>عدد الإدخالات في الذاكرة المؤقتة المحلية وقت التفريغ.</value>
+        <comment>d11ebb07</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestBytes.description" xml:space="preserve">
+        <value>البايتات المقروءة من الذاكرة المؤقتة المحلية منذ التفريغ السابق.</value>
+        <comment>950a44ed</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestCount.description" xml:space="preserve">
+        <value>عمليات القراءة من الذاكرة المؤقتة المحلية منذ التفريغ السابق.</value>
+        <comment>c5a39c84</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addBytes.description" xml:space="preserve">
+        <value>البايتات المضافة إلى الذاكرة المؤقتة المحلية منذ التفريغ السابق.</value>
+        <comment>c0638ff6</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addCount.description" xml:space="preserve">
+        <value>الإدخالات المضافة إلى الذاكرة المؤقتة المحلية منذ التفريغ السابق.</value>
+        <comment>9f21e293</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeBytes.description" xml:space="preserve">
+        <value>البايتات المُزالة من الذاكرة المؤقتة المحلية منذ التفريغ السابق.</value>
+        <comment>9f7c4277</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeCount.description" xml:space="preserve">
+        <value>الإدخالات المُزالة من الذاكرة المؤقتة المحلية منذ التفريغ السابق.</value>
+        <comment>590aa3b3</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionBytes.description" xml:space="preserve">
+        <value>البايتات المطرودة بسياسة الأقل استخدامًا مؤخرًا منذ التفريغ السابق لأن الذاكرة المؤقتة كانت ممتلئة.</value>
+        <comment>85aca5d4</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionCount.description" xml:space="preserve">
+        <value>الإدخالات المطرودة بسياسة الأقل استخدامًا مؤخرًا منذ التفريغ السابق لأن الذاكرة المؤقتة كانت ممتلئة.</value>
+        <comment>2632cade</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateBytes.description" xml:space="preserve">
+        <value>البايتات المستبدلة بالتحديثات منذ التفريغ السابق.</value>
+        <comment>70d75f02</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateCount.description" xml:space="preserve">
+        <value>الإدخالات المستبدلة بالتحديثات منذ التفريغ السابق.</value>
+        <comment>fd509844</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لكتابة هذه الملاحظة.</value>
+        <comment>13832abb</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.instance.description" xml:space="preserve">
+        <value>اسم المضيف للعقدة التي تصفها هذه الأرقام لمجمّعات ذاكرة التجزئة المؤقتة لديها؛ فارغ إذا لم يعد صف المثيل موجودًا.</value>
+        <comment>ebe61850</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.count.description" xml:space="preserve">
+        <value>عدد مجمّعات ذاكرة التجزئة المؤقتة المترجمة التي احتفظت بها العقدة وقت هذه الملاحظة.</value>
+        <comment>d75eadaf</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.bytes.description" xml:space="preserve">
+        <value>الحجم الإجمالي لتلك المجمّعات بالبايت.</value>
+        <comment>f4c13288</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لتسجيل التنفيذ.</value>
+        <comment>42eb8241</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.datasourceName.description" xml:space="preserve">
+        <value>اسم مصدر بيانات لوحة المعلومات الذي جرى تنفيذه؛ فارغ إذا لم يعد مصدر البيانات موجودًا.</value>
+        <comment>db02e847</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.dashboardName.description" xml:space="preserve">
+        <value>اسم لوحة المعلومات التي ينتمي إليها مصدر البيانات؛ فارغ إذا لم تعد موجودة.</value>
+        <comment>8faccbff</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdUser.description" xml:space="preserve">
+        <value>المستخدم الذي نُفّذ مصدر البيانات نيابةً عنه.</value>
+        <comment>a6c4d88f</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.outcome.description" xml:space="preserve">
+        <value>ناجح عند عدم تسجيل أي خطأ، وانتهت المهلة عندما يكون الخطأ مهلة عبارة أو أمر، وإلا فاشل.</value>
+        <comment>4bd8fc59</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.records.description" xml:space="preserve">
+        <value>عدد السجلات التي أعادها التنفيذ، و0 في حالة الفشل.</value>
+        <comment>a6a3972a</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.responseTime.description" xml:space="preserve">
+        <value>المدة التي استغرقها التنفيذ بالمللي ثانية، بما في ذلك التنفيذ الفاشل أو الذي انتهت مهلته.</value>
+        <comment>b06b02ac</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.error.description" xml:space="preserve">
+        <value>فئة التنفيذ الفاشل: Timeout عندما أوقفته مهلة العبارة، وRowLimit عندما تجاوزت النتيجة أو إحدى القيم حد الحجم، وإلا Failed؛ فارغ عند النجاح. لا يُعاد نص الخطأ هنا أبدًا، ولا تُسجَّل قيم المعاملات أبدًا.</value>
+        <comment>c12cbd2c</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.id.description" xml:space="preserve">
+        <value>معرّف الصف الذي يعيّنه الخادم، الأحدث أولًا عند العرض.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdDate.description" xml:space="preserve">
+        <value>الطابع الزمني (UTC) لانتهاء العبارة وكتابة صفها.</value>
+        <comment>217b40eb</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdUser.description" xml:space="preserve">
+        <value>المستخدم الذي نفّذت محادثته مع Ask Jooby العبارة.</value>
+        <comment>68ee7b5b</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.outcome.description" xml:space="preserve">
+        <value>ناجح عند تنفيذ العبارة، وانتهت المهلة عندما كفّت قاعدة البيانات أو العميل عن الانتظار، وإلا فاشل. نص الخطأ نفسه لا يُعرض.</value>
+        <comment>5a764a25</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.rowCount.description" xml:space="preserve">
+        <value>عدد الصفوف التي أعادتها العبارة، و0 في حالة الفشل.</value>
+        <comment>8c9c0aaa</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.durationMs.description" xml:space="preserve">
+        <value>المدة التي استغرقتها العبارة بالمللي ثانية، بما في ذلك العبارة الفاشلة أو التي انتهت مهلتها.</value>
+        <comment>3853ff20</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.asynchronousInvoke.description" xml:space="preserve">
+        <value>عدد استدعاءات النموذج غير المتزامنة المنتظرة في قائمة الاستدعاء في الذاكرة وقت أخذ عيّنة هذا الصف.</value>
+        <comment>73d75497</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.callback.description" xml:space="preserve">
+        <value>عدد الاستدعاءات الراجعة غير المتزامنة التي ما زالت تنتظر ردها وقت أخذ عيّنة هذا الصف.</value>
+        <comment>5d23e80d</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.implicitAsyncOverdue.description" xml:space="preserve">
+        <value>عدد الاستدعاءات غير المتزامنة الضمنية التي تأخر استرجاعها وقت أخذ عيّنة هذا الصف.</value>
+        <comment>f383732e</comment>
+    </data>
+    <data name="UserLogin.title" xml:space="preserve">
+        <value>تسجيل دخول المستخدم</value>
+    </data>
+    <data name="UserLogin.column.id" xml:space="preserve">
+        <value>المعرّف</value>
+    </data>
+    <data name="UserLogin.column.createdDate" xml:space="preserve">
+        <value>تاريخ الإنشاء</value>
+    </data>
+    <data name="UserLogin.column.createdUser" xml:space="preserve">
+        <value>المستخدم</value>
+    </data>
+    <data name="UserLogin.column.failed" xml:space="preserve">
+        <value>فشل</value>
+    </data>
+    <data name="UserLogin.column.authenticationTypeId" xml:space="preserve">
+        <value>نوع المصادقة</value>
+    </data>
+    <data name="UserLogin.column.authenticationScheme" xml:space="preserve">
+        <value>المخطط</value>
+    </data>
+    <data name="UserLogin.column.failureTypeId" xml:space="preserve">
+        <value>نوع الفشل</value>
+    </data>
+    <data name="UserLogin.column.failureReason" xml:space="preserve">
+        <value>سبب الفشل</value>
+    </data>
+    <data name="UserLogin.column.failureMessage" xml:space="preserve">
+        <value>رسالة الفشل</value>
+    </data>
+    <data name="UserLogin.column.remoteIp" xml:space="preserve">
+        <value>عنوان IP البعيد</value>
+    </data>
+    <data name="UserLogin.column.localIp" xml:space="preserve">
+        <value>عنوان IP المحلي</value>
+    </data>
+    <data name="UserLogin.column.userAgent" xml:space="preserve">
+        <value>وكيل المستخدم</value>
+    </data>
+    <data name="UserLogin.filter.search" xml:space="preserve">
+        <value>المستخدم، عنوان IP، وكيل المستخدم، رسالة الفشل تحتوي على</value>
+    </data>
+    <data name="UserLogout.title" xml:space="preserve">
+        <value>تسجيل خروج المستخدم</value>
+    </data>
+    <data name="UserLogout.column.id" xml:space="preserve">
+        <value>المعرّف</value>
+    </data>
+    <data name="UserLogout.column.createdDate" xml:space="preserve">
+        <value>تاريخ الخروج</value>
+    </data>
+    <data name="UserLogout.column.createdUser" xml:space="preserve">
+        <value>المستخدم</value>
+    </data>
+    <data name="UserLogout.column.tenantRegistryId" xml:space="preserve">
+        <value>المستأجر</value>
+    </data>
+    <data name="UserLogout.column.reasonId" xml:space="preserve">
+        <value>السبب</value>
+    </data>
+    <data name="UserLogout.column.reason" xml:space="preserve">
+        <value>السبب</value>
+    </data>
+    <data name="UserLogout.column.outcomeId" xml:space="preserve">
+        <value>النتيجة</value>
+    </data>
+    <data name="UserLogout.column.outcome" xml:space="preserve">
+        <value>النتيجة</value>
+    </data>
+    <data name="UserLogout.column.remoteIp" xml:space="preserve">
+        <value>عنوان IP البعيد</value>
+    </data>
+    <data name="UserLogout.column.localIp" xml:space="preserve">
+        <value>عنوان IP المحلي</value>
+    </data>
+    <data name="UserLogout.column.userAgent" xml:space="preserve">
+        <value>وكيل المستخدم</value>
+    </data>
+    <data name="UserLogout.column.sessionStartDate" xml:space="preserve">
+        <value>بدء الجلسة</value>
+    </data>
+    <data name="UserLogout.column.sessionSeconds" xml:space="preserve">
+        <value>الجلسة</value>
+    </data>
+    <data name="UserLogout.column.cutByUser" xml:space="preserve">
+        <value>أُنهي بواسطة</value>
+    </data>
+    <data name="UserLogout.column.message" xml:space="preserve">
+        <value>الرسالة</value>
+    </data>
+    <data name="UserLogout.filter.search" xml:space="preserve">
+        <value>المستخدم، أُنهي بواسطة، عنوان IP، وكيل المستخدم، الرسالة تحتوي على</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.NotAllocated" xml:space="preserve">
+        <value>غير مخصص</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Allocated" xml:space="preserve">
+        <value>مخصص</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.InitialCount" xml:space="preserve">
+        <value>العد الأولي</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Processing" xml:space="preserve">
+        <value>قيد المعالجة</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Completed" xml:space="preserve">
+        <value>مكتمل</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Failed" xml:space="preserve">
+        <value>فشل</value>
+    </data>
 </root>

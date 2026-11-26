@@ -45,4 +45,7 @@
     <data name="NotFound" xml:space="preserve">
     <value>The case was not found or you do not have access to it.</value>
   </data>
+    <data name="RiskAssessmentRequired" xml:space="preserve">
+    <value>The case has no risk assessment to chart.</value>
+  </data>
 </root>

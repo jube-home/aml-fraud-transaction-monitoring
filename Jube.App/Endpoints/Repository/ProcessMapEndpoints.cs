@@ -21,7 +21,7 @@ using Jube.App.Code;
 using Jube.Data.Context;
 using Jube.Dto.Repository.ProcessMap;
 using Jube.Process.Abstractions.Interfaces;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessMap;
 using Jube.Service.Repository.ProcessTask;
@@ -31,6 +31,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Endpoints.Repository
 {
@@ -49,6 +50,11 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("ProcessMap");
 
+            group.MapGet("ByModelGuid/{modelGuid:guid}", MapByModelGuidAsync)
+                .Produces<ProcessMapDto>()
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("ProcessMapByModelGuid");
+
             group.MapPost("CaseStates", CaseStatesAsync)
                 .Produces<List<ProcessCaseStateDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -56,8 +62,25 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessMapCaseStates");
         }
 
-        private static async Task<IResult> MapAsync([FromQuery] Guid? modelGuid, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, CancellationToken token)
+        private static Task<IResult> MapAsync(HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            return GetMapAsync(null, Base, httpContext, log, dynamicEnvironment, stringLocalizerFactory,
+                serviceChangeBus, token);
+        }
+
+        private static Task<IResult> MapByModelGuidAsync(Guid modelGuid, HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            return GetMapAsync(modelGuid, $"{Base}/ByModelGuid/{modelGuid}", httpContext, log, dynamicEnvironment,
+                stringLocalizerFactory, serviceChangeBus, token);
+        }
+
+        private static async Task<IResult> GetMapAsync(Guid? modelGuid, string route, HttpContext httpContext,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
 
@@ -66,19 +89,20 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await ProcessMapService.CreateAsync(dbContext, user, log, token);
+                var service = await ProcessMapService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, token);
 
                 return TypedResults.Ok(await service.GetAsync(modelGuid, token));
             }
             catch (Exception e) when (e is not OperationCanceledException)
             {
-                return Map(e, "GET", Base, user, log);
+                return Map(e, "GET", route, user, log);
             }
         }
 
-        private static async Task<IResult> CaseStatesAsync([FromBody] List<int>? caseIds, HttpContext httpContext,
+        private static async Task<IResult> CaseStatesAsync([FromBody] List<int> caseIds, HttpContext httpContext,
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus serviceChangeBus,
-            CancellationToken token)
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
             if (caseIds is null)
             {
@@ -92,7 +116,8 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await ProcessMapService.CreateAsync(dbContext, user, log, token);
+                var service = await ProcessMapService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, token);
                 var mine = new HashSet<int>();
                 var engine = httpContext.RequestServices.GetService<IProcessEngine>();
                 var tenants = httpContext.RequestServices.GetService<IProcessTenantMapper>();
@@ -102,12 +127,11 @@ namespace Jube.App.Endpoints.Repository
                     try
                     {
                         var tasks = await (await ProcessTaskService.CreateAsync(dbContext, user, log,
-                            serviceChangeBus, engine, tenants, token)).ListAsync(token);
+                            stringLocalizerFactory, serviceChangeBus, engine, tenants, token)).ListAsync(token);
 
                         mine = tasks.Where(t => t.CaseId is not null).Select(t => t.CaseId!.Value).ToHashSet();
                     }
-                    catch (Exception e) when (e is ForbiddenException or InvalidOperationException
-                                                  or System.Net.Http.HttpRequestException)
+                    catch (Exception e) when (IsTaskListUnavailable(e))
                     {
                         log.Warn($"POST {Base}/CaseStates: tasks not available ({e.GetType().Name}).");
                     }
@@ -121,7 +145,13 @@ namespace Jube.App.Endpoints.Repository
             }
         }
 
-        private static IResult Map(Exception e, string verb, string path, string? user, ILog log)
+        public static bool IsTaskListUnavailable(Exception e)
+        {
+            return e is ForbiddenException or InvalidOperationException
+                or Jube.Process.Abstractions.Exceptions.ProcessEngineException;
+        }
+
+        private static IResult Map(Exception e, string verb, string path, string user, ILog log)
         {
             switch (e)
             {
@@ -133,8 +163,8 @@ namespace Jube.App.Endpoints.Repository
                     }
 
                     return TypedResults.Forbid();
-                case ValidationException v:
-                    return TypedResults.BadRequest(v.Message);
+                case DtoValidationException v:
+                    return TypedResults.BadRequest(v.Result);
                 default:
                     log.Error($"{verb} {path}: 500 user={user}", e);
 

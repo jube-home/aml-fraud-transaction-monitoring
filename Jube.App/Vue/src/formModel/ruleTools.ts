@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {hasPermission, type Me} from '../auth/me'
-import type {FormModel, RecordValues} from './types'
+import { hasPermission, type Me } from '../auth/me'
+import type { FormModel, RecordValues } from './types'
 
 export const backtestPermission = 61
 export const integrityPermission = 60
 export const dependencyPermissions = [8, 10, 13, 14, 16, 17, 25, 26] as const
 
-const ruleTypes: Record<number, string> = {1: 'ActivationRule'}
+const ruleTypes: Record<number, string> = { 1: 'ActivationRule' }
 
 const backtestRuleTypes = new Set(['ActivationRule', 'GatewayRule', 'ReprocessingRule'])
 
@@ -40,7 +40,7 @@ export function ruleTextOf(model: FormModel, values: RecordValues): string {
 
   if (!editor) return ''
 
-  const {roles} = editor
+  const { roles } = editor
   const builder = Number(values[roles.scriptType ?? '']) === 1
 
   return builder && roles.builder ? text(values[roles.builder]) : text(values[roles.coder ?? ''])

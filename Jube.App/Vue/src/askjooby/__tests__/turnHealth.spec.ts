@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   effortClass,
   isQuiet,
@@ -45,7 +45,7 @@ describe('turn health helpers', () => {
     ['OnTrack', 'Heavy', false],
     ['OnTrack', 'Extreme', false],
   ] as const)('is quiet only when %s and %s: %s', (level, effort, quiet) => {
-    expect(isQuiet(health({level, effort}))).toBe(quiet)
+    expect(isQuiet(health({ level, effort }))).toBe(quiet)
   })
 
   it('colours each level and effort grade', () => {
@@ -72,9 +72,9 @@ describe('turn health helpers', () => {
     const shown = visibleMeters(
       health({
         meters: [
-          {key: 'ModelCalls', used: 4, limit: 150, percent: 2},
-          {key: 'Tokens', used: 900, limit: 0, percent: 0},
-          {key: 'Depth', used: 0, limit: 4, percent: 0},
+          { key: 'ModelCalls', used: 4, limit: 150, percent: 2 },
+          { key: 'Tokens', used: 900, limit: 0, percent: 0 },
+          { key: 'Depth', used: 0, limit: 4, percent: 0 },
         ],
       }),
     )
@@ -83,16 +83,37 @@ describe('turn health helpers', () => {
   })
 
   it('writes seconds with a unit and counts with separators', () => {
-    expect(meterValue({key: 'Elapsed', used: 45, limit: 600, percent: 7})).toBe('45s / 600s')
-    expect(meterValue({key: 'Tokens', used: 12500, limit: 200000, percent: 6})).toBe('12,500 / 200,000')
+    expect(meterValue({ key: 'Elapsed', used: 45, limit: 600, percent: 7 })).toBe('45s / 600s')
+    expect(meterValue({ key: 'Tokens', used: 12500, limit: 200000, percent: 6 })).toBe(
+      '12,500 / 200,000',
+    )
   })
 
   it('names the meter in a budget reason and the numbers in an effort reason', () => {
-    const t = (key: string, params?: Record<string, unknown>) => `${key}:${JSON.stringify(params ?? {})}`
+    const t = (key: string, params?: Record<string, unknown>) =>
+      `${key}:${JSON.stringify(params ?? {})}`
 
-    expect(reasonText(t, {code: 'BudgetNearLimit', severity: 'Watching', value: 70, limit: 100, text: '', subject: 'ToolCalls'})).toBe(
+    expect(
+      reasonText(t, {
+        code: 'BudgetNearLimit',
+        severity: 'Watching',
+        value: 70,
+        limit: 100,
+        text: '',
+        subject: 'ToolCalls',
+      }),
+    ).toBe(
       'turnHealth.reasons.BudgetNearLimit:{"value":"70","limit":"100","meter":"turnHealth.meters.ToolCalls:{}","percent":70}',
     )
-    expect(reasonText(t, {code: 'EffortRagSearches', severity: 'Watching', value: 9, limit: 6, text: '', subject: ''})).toContain('"value":"9"')
+    expect(
+      reasonText(t, {
+        code: 'EffortRagSearches',
+        severity: 'Watching',
+        value: 9,
+        limit: 6,
+        text: '',
+        subject: '',
+      }),
+    ).toContain('"value":"9"')
   })
 })

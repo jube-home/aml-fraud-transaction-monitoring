@@ -246,12 +246,6 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Contex
 
             yield return
             [
-                "EnablePayloadJObject", (Action<PocoModel, byte?>)((r, v) => r.EnablePayloadJObject = v),
-                (Func<EngineModel, bool>)(m => m.Flags.EnablePayloadJObject), true
-            ];
-
-            yield return
-            [
                 "EnableTrace", (Action<PocoModel, byte?>)((r, v) => r.EnableTrace = v),
                 (Func<EngineModel, bool>)(m => m.Flags.EnableTrace), false
             ];
@@ -739,6 +733,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Contex
             model.ConcurrentQueues.PendingTagging.Should().BeSameAs(context.ConcurrentQueues.PendingTagging);
             model.ConcurrentQueues.PendingNotifications.Should()
                 .BeSameAs(context.ConcurrentQueues.PendingNotifications);
+            model.ConcurrentQueues.PendingProcesses.Should().BeSameAs(context.ConcurrentQueues.PendingProcesses);
             model.ConcurrentQueues.Callbacks.Should().BeSameAs(context.ConcurrentQueues.Callbacks);
             model.ConcurrentQueues.PendingEntityInvoke.Should()
                 .BeSameAs(context.ConcurrentQueues.PendingEntityInvoke);

@@ -11,23 +11,41 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.ComponentModel;
+using MessagePack;
+
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
-
-using MessagePack;
 
 namespace Jube.Dto.Hold
 {
     [MessagePackObject]
     public class ResponseHoldLeg
     {
-        [Key(0)] public int KindId { get; set; }
-        [Key(1)] public int OutcomeId { get; set; }
-        [Key(2)] public DateTime Date { get; set; }
-        [Key(3)] public string? Destination { get; set; }
-        [Key(4)] public int? HttpStatus { get; set; }
-        [Key(5)] public string? Detail { get; set; }
+        [Description("What was sent: 1 Email, 2 SMS, 3 Web hook, 4 Release hook, 5 Refuse hook.")]
+        [Key(0)]
+        public int KindId { get; set; }
+
+        [Description("What became of it: 1 Queued, 2 Sent, 3 Failed, 4 Refused.")]
+        [Key(1)]
+        public int OutcomeId { get; set; }
+
+        [Description("When the leg was recorded (UTC).")]
+        [Key(2)]
+        public DateTime Date { get; set; }
+
+        [Description("Where it was sent: the address, number or URL.")]
+        [Key(3)]
+        public string? Destination { get; set; }
+
+        [Description("The HTTP status answered, for a hook. Null otherwise or when there was no answer.")]
+        [Key(4)]
+        public int? HttpStatus { get; set; }
+
+        [Description("A short account of the outcome, when there is one.")]
+        [Key(5)]
+        public string? Detail { get; set; }
     }
 }

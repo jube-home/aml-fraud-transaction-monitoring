@@ -103,5 +103,3 @@ This is deliberately minimal, in the hope it is helpful, but being no substitute
 ## Permissions and security
 
 No permission of the user interface governs Curated Dynamic Expressions, as the table is written only by an administrator having direct access to the database. A rule making use of a curated name is subject to the permission of the rule in question.
-
-{% comment %}TODO(verify): the examples in this page have not been run against the current compiler. Confirm on a running system, with EnableDynamicEval set to True, that Payload.Email.IsGmailEmail compiles in an Activation Rule.{% endcomment %}

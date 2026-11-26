@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import DurationField from './DurationField.vue'
-import {fromIsoDuration, type DurationUnit} from './durations'
+import { fromIsoDuration, type DurationUnit } from './durations'
 import FormPicker from './FormPicker.vue'
 import FormVariablesEditor from './FormVariablesEditor.vue'
-import type {ProcessCaseForm} from '../processApi'
+import type { ProcessCaseForm } from '../processApi'
 import {
   formGuidOf,
   formKeyOf,
@@ -52,7 +52,7 @@ const props = defineProps<{
   forms?: ProcessCaseForm[]
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const groupPattern = /^[A-Za-z0-9 _.,-]{1,200}$/
 
@@ -65,7 +65,9 @@ const properties = computed(() => {
 const instruction = ref(readDocumentation(props.element))
 const who = ref(readAttr(props.element.businessObject, 'candidateGroups'))
 const guid = ref(formGuidOf(readAttr(props.element.businessObject, 'formKey')))
-const outcomes = ref<Outcome[]>(parseOutcomes(properties.value['jube.outcomes'], properties.value['jube.outcomeNeedsReason']))
+const outcomes = ref<Outcome[]>(
+  parseOutcomes(properties.value['jube.outcomes'], properties.value['jube.outcomeNeedsReason']),
+)
 const variables = ref<FormVariable[]>(parseFormVariables(properties.value['jube.formVariables']))
 
 watch(
@@ -81,10 +83,15 @@ watch(
       stored.outcomes !== (properties.value['jube.outcomes'] ?? null) ||
       stored.needsReason !== (properties.value['jube.outcomeNeedsReason'] ?? null)
     ) {
-      outcomes.value = parseOutcomes(properties.value['jube.outcomes'], properties.value['jube.outcomeNeedsReason'])
+      outcomes.value = parseOutcomes(
+        properties.value['jube.outcomes'],
+        properties.value['jube.outcomeNeedsReason'],
+      )
     }
 
-    if (serialiseFormVariables(validVariables()) !== (properties.value['jube.formVariables'] ?? null)) {
+    if (
+      serialiseFormVariables(validVariables()) !== (properties.value['jube.formVariables'] ?? null)
+    ) {
       variables.value = parseFormVariables(properties.value['jube.formVariables'])
     }
   },
@@ -103,7 +110,10 @@ const whoInvalid = computed(() => who.value.trim() !== '' && !groupPattern.test(
 const formChoices = computed(() => props.forms ?? [])
 
 const formFields = computed(
-  () => formChoices.value.find((form) => form.formGuid.toLowerCase() === guid.value.trim().toLowerCase())?.fields ?? [],
+  () =>
+    formChoices.value.find(
+      (form) => form.formGuid.toLowerCase() === guid.value.trim().toLowerCase(),
+    )?.fields ?? [],
 )
 
 function commitInstruction(): void {
@@ -113,12 +123,16 @@ function commitInstruction(): void {
 function commitWho(): void {
   if (whoInvalid.value) return
 
-  writeAttrs(props.services, props.element, {candidateGroups: who.value.trim() === '' ? null : who.value.trim()})
+  writeAttrs(props.services, props.element, {
+    candidateGroups: who.value.trim() === '' ? null : who.value.trim(),
+  })
 }
 
 const workingHours = ref(properties.value['jube.dueBusiness'] !== undefined)
 
-const dueIso = computed(() => properties.value['jube.dueBusiness'] ?? properties.value['jube.due'] ?? '')
+const dueIso = computed(
+  () => properties.value['jube.dueBusiness'] ?? properties.value['jube.due'] ?? '',
+)
 const workingUnits: DurationUnit[] = ['minutes', 'hours']
 
 function writeDue(iso: string | null, working: boolean): void {
@@ -136,7 +150,8 @@ function commitWorkingHours(event: Event): void {
   workingHours.value = (event.target as HTMLInputElement).checked
 
   const current = fromIsoDuration(dueIso.value)
-  const keep = current !== null && (!workingHours.value || (current.unit !== 'days' && current.amount <= 8760))
+  const keep =
+    current !== null && (!workingHours.value || (current.unit !== 'days' && current.amount <= 8760))
 
   writeDue(keep ? dueIso.value : null, workingHours.value)
 }
@@ -157,7 +172,7 @@ function commitOutcomes(): void {
 }
 
 function addOutcome(): void {
-  outcomes.value = [...outcomes.value, {key: '', label: '', needsReason: false}]
+  outcomes.value = [...outcomes.value, { key: '', label: '', needsReason: false }]
 }
 
 function removeOutcome(index: number): void {
@@ -197,7 +212,7 @@ function changeReason(index: number, needsReason: boolean): void {
 function commitGuid(next: string): void {
   guid.value = next.trim()
 
-  writeAttrs(props.services, props.element, {formKey: formKeyOf(guid.value)})
+  writeAttrs(props.services, props.element, { formKey: formKeyOf(guid.value) })
 }
 
 function commitVariables(): void {
@@ -228,8 +243,14 @@ function changeVariables(next: FormVariable[]): void {
       ></textarea>
       <span class="text-base-content/70 text-xs">{{ t('editor.instructionHint') }}</span>
     </label>
-    <p v-if="missingInstruction" role="status" class="alert alert-warning alert-soft text-sm"
-       data-testid="editor-instruction-warning">{{ t('editor.instructionMissing') }}</p>
+    <p
+      v-if="missingInstruction"
+      role="status"
+      class="alert alert-warning alert-soft text-sm"
+      data-testid="editor-instruction-warning"
+    >
+      {{ t('editor.instructionMissing') }}
+    </p>
 
     <label class="flex flex-col gap-1 text-sm">
       <span class="font-semibold">{{ t('editor.who') }}</span>
@@ -247,30 +268,53 @@ function changeVariables(next: FormVariable[]): void {
         <option v-for="role in roles" :key="role" :value="role"></option>
       </datalist>
       <span class="text-base-content/70 text-xs">{{ t('editor.whoHint') }}</span>
-      <span v-if="whoInvalid" role="alert" class="text-error text-xs">{{ t('editor.whoInvalid') }}</span>
+      <span v-if="whoInvalid" role="alert" class="text-error text-xs">{{
+        t('editor.whoInvalid')
+      }}</span>
     </label>
 
-    <DurationField :iso="dueIso" :label="t('editor.dueAfter')" testid="editor-due"
-                   :units="workingHours ? workingUnits : undefined" :max="workingHours ? 8760 : undefined"
-                   @change="commitDue"/>
+    <DurationField
+      :iso="dueIso"
+      :label="t('editor.dueAfter')"
+      testid="editor-due"
+      :units="workingHours ? workingUnits : undefined"
+      :max="workingHours ? 8760 : undefined"
+      @change="commitDue"
+    />
 
     <label class="flex items-center gap-2 text-sm">
-      <input type="checkbox" class="toggle toggle-sm" :checked="workingHours" data-testid="editor-due-working"
-             @change="commitWorkingHours"/>
+      <input
+        type="checkbox"
+        class="toggle toggle-sm"
+        :checked="workingHours"
+        data-testid="editor-due-working"
+        @change="commitWorkingHours"
+      />
       {{ t('editor.workingHours') }}
     </label>
-    <span v-if="workingHours" class="text-base-content/70 -mt-2 text-xs">{{ t('editor.workingHoursHint') }}</span>
+    <span v-if="workingHours" class="text-base-content/70 -mt-2 text-xs">{{
+      t('editor.workingHoursHint')
+    }}</span>
 
     <label class="flex items-center gap-2 text-sm">
-      <input type="checkbox" class="toggle toggle-sm" :checked="properties['jube.differentPerson'] === 'true'"
-             data-testid="editor-different" @change="commitDifferent"/>
+      <input
+        type="checkbox"
+        class="toggle toggle-sm"
+        :checked="properties['jube.differentPerson'] === 'true'"
+        data-testid="editor-different"
+        @change="commitDifferent"
+      />
       {{ t('editor.differentPerson') }}
     </label>
 
     <fieldset class="fieldset" data-testid="editor-outcomes">
       <legend class="fieldset-legend">{{ t('editor.choices') }}</legend>
       <p class="text-base-content/70 text-xs">{{ t('editor.choicesHint') }}</p>
-      <div v-for="(outcome, index) in outcomes" :key="index" class="flex flex-col gap-1 rounded border p-2">
+      <div
+        v-for="(outcome, index) in outcomes"
+        :key="index"
+        class="flex flex-col gap-1 rounded border p-2"
+      >
         <div class="flex flex-wrap items-center gap-1">
           <input
             :value="outcome.label"
@@ -293,13 +337,22 @@ function changeVariables(next: FormVariable[]): void {
             @change="changeKey(index, ($event.target as HTMLInputElement).value)"
           />
           <label class="flex items-center gap-1 text-xs">
-            <input type="checkbox" class="checkbox checkbox-xs" :checked="outcome.needsReason"
-                   :data-testid="`editor-outcome-reason-${index}`"
-                   @change="changeReason(index, ($event.target as HTMLInputElement).checked)"/>
+            <input
+              type="checkbox"
+              class="checkbox checkbox-xs"
+              :checked="outcome.needsReason"
+              :data-testid="`editor-outcome-reason-${index}`"
+              @change="changeReason(index, ($event.target as HTMLInputElement).checked)"
+            />
             {{ t('editor.choiceNeedsReason') }}
           </label>
-          <button type="button" class="btn btn-ghost btn-xs" :aria-label="t('editor.remove')"
-                  :data-testid="`editor-outcome-remove-${index}`" @click="removeOutcome(index)">
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs"
+            :aria-label="t('editor.remove')"
+            :data-testid="`editor-outcome-remove-${index}`"
+            @click="removeOutcome(index)"
+          >
             {{ t('editor.remove') }}
           </button>
         </div>
@@ -308,18 +361,34 @@ function changeVariables(next: FormVariable[]): void {
         </p>
       </div>
       <div>
-        <button type="button" class="btn btn-xs" :disabled="outcomes.length >= maximumOutcomes"
-                data-testid="editor-outcome-add" @click="addOutcome">{{ t('editor.addChoice') }}
+        <button
+          type="button"
+          class="btn btn-xs"
+          :disabled="outcomes.length >= maximumOutcomes"
+          data-testid="editor-outcome-add"
+          @click="addOutcome"
+        >
+          {{ t('editor.addChoice') }}
         </button>
       </div>
     </fieldset>
 
     <fieldset class="fieldset" data-testid="editor-form">
       <legend class="fieldset-legend">{{ t('editor.form') }}</legend>
-      <FormPicker :forms="formChoices" :guid="guid" testid="editor-form-select" @change="commitGuid"/>
+      <FormPicker
+        :forms="formChoices"
+        :guid="guid"
+        testid="editor-form-select"
+        @change="commitGuid"
+      />
       <p class="text-base-content/70 text-xs">{{ t('editor.formHint') }}</p>
-      <FormVariablesEditor :variables="variables" :fields="formFields" prefix="editor-variable"
-                           list-id="editor-form-fields" @change="changeVariables"/>
+      <FormVariablesEditor
+        :variables="variables"
+        :fields="formFields"
+        prefix="editor-variable"
+        list-id="editor-form-fields"
+        @change="changeVariables"
+      />
     </fieldset>
   </div>
 </template>

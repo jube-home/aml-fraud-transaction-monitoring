@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {ApiError, useApi} from '../api/useApi'
+import { computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { ApiError, useApi } from '../api/useApi'
 import JubeChart from './JubeChart.vue'
 
 const props = withDefaults(
@@ -27,19 +27,19 @@ const props = withDefaults(
     version?: string
     emptyOnRefusal?: boolean
   }>(),
-  {staleSeconds: 30, emptyOnRefusal: false},
+  { staleSeconds: 30, emptyOnRefusal: false },
 )
 
 const emit = defineEmits<{ empty: [empty: boolean] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const chart = useQuery({
   queryKey: computed(
     () => ['serverChart', props.url, props.body ?? null, props.version ?? ''] as const,
   ),
   queryFn: () =>
-    useApi<string>(props.url, props.body ? {method: 'POST', body: props.body} : undefined),
+    useApi<string>(props.url, props.body ? { method: 'POST', body: props.body } : undefined),
   staleTime: computed(() => props.staleSeconds * 1000),
   retry: false,
 })
@@ -51,6 +51,10 @@ const svg = computed(() => {
 })
 
 const nothingToChart = computed(() => {
+  const text = chart.data.value
+
+  if (typeof text === 'string' && text !== '' && !text.trimStart().startsWith('<svg')) return text
+
   const error = chart.error.value
 
   if (!props.emptyOnRefusal || !(error instanceof ApiError) || error.kind !== 'validation')
@@ -58,7 +62,7 @@ const nothingToChart = computed(() => {
 
   return typeof error.body === 'string' && error.body !== '' ? error.body : t('chart.empty')
 })
-watch(nothingToChart, (value) => emit('empty', value !== null), {immediate: true})
+watch(nothingToChart, (value) => emit('empty', value !== null), { immediate: true })
 </script>
 
 <template>
@@ -90,6 +94,6 @@ watch(nothingToChart, (value) => emit('empty', value !== null), {immediate: true
         {{ t('chart.retry') }}
       </button>
     </div>
-    <JubeChart v-else key="chart" :svg="svg" :label="label"/>
+    <JubeChart v-else key="chart" :svg="svg" :label="label" />
   </div>
 </template>

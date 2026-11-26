@@ -13,6 +13,7 @@
 
 using Jube.Data.Context;
 using Jube.Data.Repository;
+using Jube.Service.Process.Calendar.Models;
 
 namespace Jube.Service.Process.Calendar
 {

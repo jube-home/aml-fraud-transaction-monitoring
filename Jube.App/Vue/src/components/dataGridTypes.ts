@@ -25,7 +25,6 @@ export type GridActionTone = 'neutral' | 'primary' | 'success' | 'error'
 export interface GridAction {
   id: string
   label: string
-  tone?: GridActionTone
   disabled?: boolean
 }
 
@@ -71,6 +70,7 @@ export interface GridColumn {
   format?: (value: unknown) => string
   badge?: (value: unknown) => GridBadge
   actions?: (row: object) => GridAction[]
+  buttons?: boolean
   draw?: (row: object) => Element
   input?: (row: object) => GridInput | null
   paint?: (row: object) => GridPaint | null

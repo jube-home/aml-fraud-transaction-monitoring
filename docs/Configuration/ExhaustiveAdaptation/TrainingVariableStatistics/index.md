@@ -36,13 +36,12 @@ The grid has a row for each variable, 25 to a page, with a Search variables box 
 | Distinct values    | The number of distinct values, where a value of 2 suggests a binary variable.                                                                            |
 | Normalisation      | The type of normalisation applied to the variable. Continuous variables are normalised by Z Score, and binary variables are not.                         |
 
-The figures are shown to three decimal places, save for Distinct values, which is a whole number. The grid presents 25 variables to a page, with a pager beneath it for moving between the pages, and a variable may also be reached by typing part of its name in Search variables, the search being made across every variable and not only those of the page shown.
+The figures are shown to three decimal places, save for Distinct values, which is a whole number. The grid presents 25 variables to a page, with a pager beneath it for moving between the pages, and a variable may also be reached by typing part of its name in Search variables, the search being made across every variable and not only those of the page shown. The variables are listed in the order in which training recorded them and not in the order of their correlation with the class, and clicking the heading of a column, Correlation among them, sorts the grid by that column.
 
 Where no variable was recorded the grid states No variables were recorded., where the search matches nothing the grid is empty, and where the variables cannot be read the page states The variables could not be loaded.
 
 The Correlation is read by its sign and its size. A positive figure means the variable tends to be higher for the positive class, a negative figure that it tends to be lower, and a figure near zero that the variable, taken alone, says little. The size runs from 0 to 1 either side of zero. In the example of FraudScore, the Correlation of 0.352 for Abstraction.CountTransactionsDeclined1Day says that declined transactions are moderately more frequent among the records tagged as fraud, which accords with intuition, whereas a figure above 0.9, shown in red, ought to prompt the question of whether the variable is in effect the class itself under another name, and would henceforth not be available at the moment a real transaction is scored.
 
-{% comment %}TODO(verify): the page formerly stated that the variables are presented in the order of their correlation with the class descending (strongest first), whereas GetExhaustiveSearchInstanceVariableQuery orders by Id. Confirm on a running system the order in which the grid presents the variables, and whether clicking the Correlation heading sorts, then state it here.{% endcomment %}
 
 {% comment %}SHOT id=exhaustive-variable-statistics-grid
      route=/models
@@ -51,6 +50,8 @@ The Correlation is read by its sign and its size. A positive figure means the va
      state=the Variable statistics grid of a trained demonstration adaptation, showing the Search variables box, the Counts instead of share of class switch and a page of variables with the Correlation column carrying red, orange and green badges
      conveys=each variable carries a full set of summary statistics, and the strength of its association with the class is visible at a glance
      alt=A grid of training variables listing for each its correlation with the class as a coloured badge, mean, standard deviation, minimum, maximum, kurtosis, skewness, interquartile range, distinct values and normalisation{% endcomment %}
+
+![A grid of training variables listing for each its correlation with the class as a coloured badge, mean, standard deviation, minimum, maximum, kurtosis, skewness, interquartile range, distinct values and normalisation](exhaustive-variable-statistics-grid.png)
 
 ## The detail of a variable
 
@@ -76,6 +77,8 @@ The Monte Carlo charts are empty for an Exhaustive Adaptation having no promoted
      state=a variable of the demonstration adaptation expanded, showing the Histogram, Share of each class, Monte Carlo and Monte Carlo summary charts, the positive and negative classes visibly apart, and the first rows of Most correlated with beneath
      conveys=one expansion shows how a variable is distributed, how it differs by class and what the model made of it
      alt=Four charts for one training variable: a histogram of its values, the share of the positive and negative class by bin, the model profile against the classes, and summary statistics in standard deviations, above a list of the variables most correlated with it{% endcomment %}
+
+![Four charts for one training variable: a histogram of its values, the share of the positive and negative class by bin, the model profile against the classes, and summary statistics in standard deviations, above a list of the variables most correlated with it](exhaustive-variable-statistics-detail.png)
 
 ### Multi-collinearity
 

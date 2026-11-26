@@ -27,6 +27,8 @@ using Jube.Data.Repository;
 using Jube.Engine.BackgroundTasks.TaskStarters.Metrics;
 using Jube.Engine.BackgroundTasks.TaskStarters.Metrics.OpenTelemetry;
 using Jube.Engine.Observability;
+using Jube.BackgroundJobs;
+using Jube.TaskCancellation;
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters
 {
@@ -51,6 +53,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("InfrastructureHealthMetricsTask");
+
             try
             {
                 postgresMetricSampler =
@@ -82,16 +86,23 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    using var run = job.Start();
+
                     try
                     {
                         await SampleAndFlushAsync(context.Services.TaskCoordinator.CancellationToken)
                             .ConfigureAwait(false);
+
+                        run.Dispose();
 
                         await Task.Delay(SampleIntervalMilliseconds, context.Services.TaskCoordinator.CancellationToken)
                             .ConfigureAwait(false);
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
+                        run.Failed(ex);
+                        run.Dispose();
+
                         context.Services.Log.Error(
                             $"InfrastructureHealthMetricsStarter: An error in infrastructure health metrics sampling has been observed as {ex}.");
                     }
@@ -189,6 +200,12 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 RunGroupAsync((dbContext, groupToken) =>
                         FlushCaseCreationStagePerformanceCountersAsync(dbContext, instance, createdDate, groupToken),
                     token),
+                RunGroupAsync((dbContext, groupToken) =>
+                    FlushBackgroundJobPerformanceCountersAsync(dbContext, instance, createdDate, groupToken), token),
+                RunGroupAsync((dbContext, groupToken) =>
+                    FlushBackgroundQueuePerformanceCountersAsync(dbContext, instance, createdDate, groupToken), token),
+                RunGroupAsync((dbContext, groupToken) =>
+                    FlushDynamicSqlPerformanceCountersAsync(dbContext, instance, createdDate, groupToken), token),
                 RunGroupAsync((dbContext, groupToken) =>
                     FlushCaseCreationWarningsAsync(dbContext, instance, createdDate, groupToken), token),
                 RunGroupAsync((dbContext, groupToken) =>
@@ -314,6 +331,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     Tagging = context.ConcurrentQueues.PendingTagging.Count,
                     Notification = context.ConcurrentQueues.PendingNotifications.Count,
                     Webhook = context.ConcurrentQueues.PendingWebhooks.Count,
+                    Process = context.ConcurrentQueues.PendingProcesses.Count,
                     CreatedDate = createdDate,
                     Instance = instance,
                     AsynchronousImplicitAsyncOverdue = context.Services.ImplicitAsyncInvocationTracker.PendingCount
@@ -780,6 +798,93 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                 context.Services.Log.Error(
                     $"InfrastructureHealthMetricsStarter: An error flushing case creation stage performance counters has been observed as {ex}.");
+            }
+        }
+
+        private async Task FlushBackgroundJobPerformanceCountersAsync(DbContext dbContext, string instance,
+            DateTime createdDate, CancellationToken token)
+        {
+            using var scope = SamplerScope.Start("BackgroundJobPerformanceCounter", instance);
+
+            try
+            {
+                var rows = await JobAndSqlCounterFlush.FlushBackgroundJobsAsync(dbContext, instance, createdDate,
+                    context.Services.Log, context.Services.BackgroundJobs, token).ConfigureAwait(false);
+
+                if (rows == 0)
+                {
+                    scope.Skipped();
+
+                    return;
+                }
+
+                scope.Rows(rows);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                scope.Error(ex);
+
+                context.Services.Log.Error(
+                    $"InfrastructureHealthMetricsStarter: An error flushing background job performance counters has been observed as {ex}.");
+            }
+        }
+
+        private async Task FlushBackgroundQueuePerformanceCountersAsync(DbContext dbContext, string instance,
+            DateTime createdDate, CancellationToken token)
+        {
+            using var scope = SamplerScope.Start("BackgroundQueuePerformanceCounter", instance);
+
+            try
+            {
+                var rows = await BackgroundQueueFlush.FlushAsync(dbContext, instance, createdDate, context.Services.Log,
+                    context.Services.RabbitMqConnection, context.Services.BackgroundJobs.Queues,
+                    BackgroundQueueFlush.ParseDepthWarnThreshold(
+                        context.Services.DynamicEnvironment.AppSettings("BackgroundQueueDepthWarnThreshold")),
+                    token).ConfigureAwait(false);
+
+                if (rows == 0)
+                {
+                    scope.Skipped();
+
+                    return;
+                }
+
+                scope.Rows(rows);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                scope.Error(ex);
+
+                context.Services.Log.Error(
+                    $"InfrastructureHealthMetricsStarter: An error flushing background queue performance counters has been observed as {ex}.");
+            }
+        }
+
+        private async Task FlushDynamicSqlPerformanceCountersAsync(DbContext dbContext, string instance,
+            DateTime createdDate, CancellationToken token)
+        {
+            using var scope = SamplerScope.Start("DynamicSqlPerformanceCounter", instance);
+
+            try
+            {
+                var rows = await JobAndSqlCounterFlush.FlushDynamicSqlAsync(dbContext, instance, createdDate, token)
+                    .ConfigureAwait(false);
+
+                if (rows == 0)
+                {
+                    scope.Skipped();
+
+                    return;
+                }
+
+                scope.Rows(rows);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                scope.Error(ex);
+
+                context.Services.Log.Error(
+                    $"InfrastructureHealthMetricsStarter: An error flushing dynamic SQL performance counters has been observed as {ex}.");
             }
         }
 

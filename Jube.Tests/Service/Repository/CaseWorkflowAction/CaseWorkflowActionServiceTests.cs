@@ -594,7 +594,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowAction
         }
 
         [Fact]
-        public async Task InsertIgnoresDescriptionFieldAsync()
+        public async Task InsertPersistsDescriptionFieldAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
@@ -606,7 +606,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowAction
             var saved = await service.InsertAsync(dto);
             createdActionIds.Add(saved.Id);
 
-            saved.Description.Should().BeNull();
+            saved.Description.Should().Be(dto.Description);
         }
 
         [Fact]

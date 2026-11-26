@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>لم تتم مصادقتك.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>ليس لديك إذن للقيام بذلك.</value>
+  </data>
+    <data name="VariablesMaxCount" xml:space="preserve">
+    <value>لا يُسمح بأكثر من {0} من متغيرات البدء.</value>
+  </data>
+    <data name="VariableNameInvalid" xml:space="preserve">
+    <value>يبدأ اسم المتغير بحرف أو شرطة سفلية ويستخدم الحروف والأرقام والشرطات السفلية فقط، حتى 64 حرفًا.</value>
+  </data>
+    <data name="VariableValueMaxLength" xml:space="preserve">
+    <value>قيمة المتغير محدودة بـ {0} حرفًا.</value>
+  </data>
+    <data name="ChoicesMaxCount" xml:space="preserve">
+    <value>لا يُسمح بأكثر من {0} من الاختيارات.</value>
+  </data>
+    <data name="ChoiceInvalid" xml:space="preserve">
+    <value>يسمّي الاختيار عنصرًا وقيمة لا تتجاوز {0} حرفًا.</value>
+  </data>
+    <data name="ResultsMaxCount" xml:space="preserve">
+    <value>لا يُسمح بأكثر من {0} من النتائج المحاكاة.</value>
+  </data>
+    <data name="ResultInvalid" xml:space="preserve">
+    <value>تسمّي النتيجة المحاكاة خطوة وتحتوي على ما لا يزيد على {0} حرفًا من JSON.</value>
+  </data>
+    <data name="ResultJsonInvalid" xml:space="preserve">
+    <value>النتيجة المحاكاة لـ '{0}' ليست JSON صالحًا.</value>
+  </data>
+    <data name="FailingStepsInvalid" xml:space="preserve">
+    <value>عدد الخطوات الفاشلة كبير جدًا، أو اسم خطوة طويل جدًا.</value>
+  </data>
+</root>

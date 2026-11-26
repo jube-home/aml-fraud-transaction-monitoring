@@ -11,43 +11,80 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {elementIdFromMessage, lintElements, mapFindings, orderFindings} from '../findings'
-import {writeDocumentation, writeProperties, writeStep} from '../moddleAccess'
-import {load} from './support'
+import { describe, expect, it } from 'vitest'
+import { elementIdFromMessage, lintElements, mapFindings, orderFindings } from '../findings'
+import { writeDocumentation, writeProperties, writeStep } from '../moddleAccess'
+import { load } from './support'
 
 describe('findings', () => {
   it('finds the element a guard finding is about from the id in its message', () => {
     expect(
-      elementIdFromMessage('UserTaskNeedsInstruction', "The user task 'review' (Review) does not say what the person must do."),
+      elementIdFromMessage(
+        'UserTaskNeedsInstruction',
+        "The user task 'review' (Review) does not say what the person must do.",
+      ),
     ).toBe('review')
-    expect(elementIdFromMessage('ErrorBoundaryRequired', "The service task 'close' (jube.case.close) can raise")).toBe(
-      'close',
-    )
-    expect(elementIdFromMessage('ExpressionNotAllowed', "The attribute 'x' holds an expression")).toBeNull()
+    expect(
+      elementIdFromMessage(
+        'ErrorBoundaryRequired',
+        "The service task 'close' (jube.case.close) can raise",
+      ),
+    ).toBe('close')
+    expect(
+      elementIdFromMessage('ExpressionNotAllowed', "The attribute 'x' holds an expression"),
+    ).toBeNull()
   })
 
   it('maps guard findings to elements that exist and keeps the warning flag', () => {
     const mapped = mapFindings(
       [
-        {code: 'UserTaskNeedsInstruction', message: "The user task 'review' x", line: 3, column: 4, isWarning: true},
-        {code: 'ErrorBoundaryRequired', message: "The service task 'gone' x", line: null, column: null},
-        {code: 'Malformed', message: 'Not XML.', line: 1, column: 1},
+        {
+          code: 'UserTaskNeedsInstruction',
+          message: "The user task 'review' x",
+          line: 3,
+          column: 4,
+          isWarning: true,
+        },
+        {
+          code: 'ErrorBoundaryRequired',
+          message: "The service task 'gone' x",
+          line: null,
+          column: null,
+        },
+        { code: 'Malformed', message: 'Not XML.', line: 1, column: 1 },
       ],
       (id) => id === 'review',
     )
 
-    expect(mapped.map((finding) => [finding.elementId, finding.isWarning, finding.source])).toEqual([
-      ['review', true, 'guard'],
-      [null, false, 'guard'],
-      [null, false, 'guard'],
-    ])
+    expect(mapped.map((finding) => [finding.elementId, finding.isWarning, finding.source])).toEqual(
+      [
+        ['review', true, 'guard'],
+        [null, false, 'guard'],
+        [null, false, 'guard'],
+      ],
+    )
   })
 
   it('puts errors before warnings', () => {
     const ordered = orderFindings([
-      {id: 'a', source: 'local', code: 'a', isWarning: true, elementId: null, message: null, params: {}},
-      {id: 'b', source: 'local', code: 'b', isWarning: false, elementId: null, message: null, params: {}},
+      {
+        id: 'a',
+        source: 'local',
+        code: 'a',
+        isWarning: true,
+        elementId: null,
+        message: null,
+        params: {},
+      },
+      {
+        id: 'b',
+        source: 'local',
+        code: 'b',
+        isWarning: false,
+        elementId: null,
+        message: null,
+        params: {},
+      },
     ])
 
     expect(ordered.map((finding) => finding.id)).toEqual(['b', 'a'])
@@ -55,7 +92,9 @@ describe('findings', () => {
 
   it('lints the drawing before it is saved, naming the element', async () => {
     const loaded = await load()
-    const everything = ['start', 'review', 'route', 'close', 'end', 'timer', 'reply'].map((id) => loaded.element(id))
+    const everything = ['start', 'review', 'route', 'close', 'end', 'timer', 'reply'].map((id) =>
+      loaded.element(id),
+    )
     const codes = lintElements(everything).map((finding) => [finding.code, finding.elementId])
 
     expect(codes).toEqual(
@@ -76,8 +115,8 @@ describe('findings', () => {
     const close = loaded.element('close')
 
     writeDocumentation(loaded.services, review, 'Decide.')
-    writeProperties(loaded.services, review, {'jube.due': 'PT1H'})
-    loaded.services.modeling.updateProperties(review, {'camunda:candidateGroups': 'Reviewer'})
+    writeProperties(loaded.services, review, { 'jube.due': 'PT1H' })
+    loaded.services.modeling.updateProperties(review, { 'camunda:candidateGroups': 'Reviewer' })
     writeStep(loaded.services, close, 'jube.notify.email')
     writeDocumentation(loaded.services, close, 'Emails the team.')
 
@@ -100,7 +139,7 @@ describe('findings', () => {
 
   it('checks the history time to live of the whole process', async () => {
     const loaded = await load()
-    const process = {id: 'review-alert', businessObject: loaded.process}
+    const process = { id: 'review-alert', businessObject: loaded.process }
 
     writeDocumentation(loaded.services, process, 'Purpose: Review an alert.')
 
@@ -108,16 +147,22 @@ describe('findings', () => {
 
     loaded.process.set!('camunda:historyTimeToLive', '0')
 
-    expect(lintElements([process]).map((finding) => finding.code)).toEqual(['HistoryTimeToLiveRequired'])
+    expect(lintElements([process]).map((finding) => finding.code)).toEqual([
+      'HistoryTimeToLiveRequired',
+    ])
   })
 
   it('warns about every undocumented element the guard would warn about', async () => {
     const loaded = await load()
-    const everything = ['start', 'review', 'route', 'close', 'end', 'timer', 'reply'].map((id) => loaded.element(id))
-    const process = {id: 'review-alert', businessObject: loaded.process}
+    const everything = ['start', 'review', 'route', 'close', 'end', 'timer', 'reply'].map((id) =>
+      loaded.element(id),
+    )
+    const process = { id: 'review-alert', businessObject: loaded.process }
     const flows = loaded.element('route').outgoing!
 
-    const found = lintElements([process, ...everything, ...flows]).filter((finding) => finding.isWarning)
+    const found = lintElements([process, ...everything, ...flows]).filter(
+      (finding) => finding.isWarning,
+    )
     const codes = found.map((finding) => finding.code)
 
     expect(codes).toEqual(

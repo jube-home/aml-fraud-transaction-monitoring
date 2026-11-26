@@ -10,46 +10,47 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+using Jube.Data.Context;
+using Jube.Data.Query.ReleaseAdvisoryLockQuery;
+using Jube.Data.Query.TryAcquireAdvisoryLockQuery;
+using log4net;
 using Npgsql;
 
 namespace Jube.Service.Query.CaseNarrative
 {
     public sealed class CaseNarrativeAdvisoryLock : IAsyncDisposable
     {
-        private readonly NpgsqlConnection connection;
+        private static readonly ILog log = LogManager.GetLogger(typeof(CaseNarrativeAdvisoryLock));
+
+        private readonly DbContext dbContext;
         private readonly string key;
 
-        private CaseNarrativeAdvisoryLock(NpgsqlConnection connection, string key)
+        private CaseNarrativeAdvisoryLock(DbContext dbContext, string key)
         {
-            this.connection = connection;
+            this.dbContext = dbContext;
             this.key = key;
         }
 
         public static async Task<CaseNarrativeAdvisoryLock?> TryAcquireAsync(string connectionString, string key,
             CancellationToken token = default)
         {
-            var connection = new NpgsqlConnection(connectionString);
+            var dbContext = DataConnectionDbContext.GetNgpsqlDbContextDataConnection(connectionString);
 
             try
             {
-                await connection.OpenAsync(token).ConfigureAwait(false);
-
-                await using var attempt = new NpgsqlCommand("select pg_try_advisory_lock(hashtext(@key))", connection);
-                attempt.Parameters.AddWithValue("key", key);
-
-                if (await attempt.ExecuteScalarAsync(token).ConfigureAwait(false) is true)
+                if (await new TryAcquireAdvisoryLockQuery(dbContext).ExecuteAsync(key, token).ConfigureAwait(false))
                 {
-                    return new CaseNarrativeAdvisoryLock(connection, key);
+                    return new CaseNarrativeAdvisoryLock(dbContext, key);
                 }
             }
             catch
             {
-                await connection.DisposeAsync().ConfigureAwait(false);
+                await dbContext.DisposeAsync().ConfigureAwait(false);
 
                 throw;
             }
 
-            await connection.DisposeAsync().ConfigureAwait(false);
+            await dbContext.DisposeAsync().ConfigureAwait(false);
 
             return null;
         }
@@ -58,13 +59,26 @@ namespace Jube.Service.Query.CaseNarrative
         {
             try
             {
-                await using var release = new NpgsqlCommand("select pg_advisory_unlock(hashtext(@key))", connection);
-                release.Parameters.AddWithValue("key", key);
-                await release.ExecuteNonQueryAsync().ConfigureAwait(false);
+                await new ReleaseAdvisoryLockQuery(dbContext).ExecuteAsync(key, CancellationToken.None)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"CaseNarrativeAdvisoryLock: releasing the advisory lock for key {key} failed, the connection is being discarded from the pool so the lock does not outlive it.", ex);
+                }
+
+                if (dbContext.TryGetDbConnection() is NpgsqlConnection connection)
+                {
+                    NpgsqlConnection.ClearPool(connection);
+                }
+
+                throw;
             }
             finally
             {
-                await connection.DisposeAsync().ConfigureAwait(false);
+                await dbContext.DisposeAsync().ConfigureAwait(false);
             }
         }
     }

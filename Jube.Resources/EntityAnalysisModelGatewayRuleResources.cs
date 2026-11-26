@@ -31,5 +31,6 @@ namespace Jube.Resources
         public const string MaxResponseElevationRange = nameof(MaxResponseElevationRange);
         public const string PriorityRange = nameof(PriorityRange);
         public const string JsonInvalid = nameof(JsonInvalid);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

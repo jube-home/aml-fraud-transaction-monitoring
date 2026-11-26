@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight} from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
 
-export interface TransferItem {
+interface TransferItem {
   key: string
   label: string
 }
@@ -31,7 +31,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'update:modelValue': [value: Set<string>] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const availableSelection = ref<string[]>([])
 const assignedSelection = ref<string[]>([])
@@ -106,7 +106,7 @@ function unassign(keys: string[]): void {
         data-testid="transfer-assign"
         @click="assign(availableSelection)"
       >
-        <ChevronRight aria-hidden="true" class="size-4 rtl:rotate-180"/>
+        <ChevronRight aria-hidden="true" class="size-4 rtl:rotate-180" />
       </button>
       <button
         type="button"
@@ -116,7 +116,7 @@ function unassign(keys: string[]): void {
         data-testid="transfer-assign-all"
         @click="assign(available.map((item) => item.key))"
       >
-        <ChevronsRight aria-hidden="true" class="size-4 rtl:rotate-180"/>
+        <ChevronsRight aria-hidden="true" class="size-4 rtl:rotate-180" />
       </button>
       <button
         type="button"
@@ -126,7 +126,7 @@ function unassign(keys: string[]): void {
         data-testid="transfer-unassign"
         @click="unassign(assignedSelection)"
       >
-        <ChevronLeft aria-hidden="true" class="size-4 rtl:rotate-180"/>
+        <ChevronLeft aria-hidden="true" class="size-4 rtl:rotate-180" />
       </button>
       <button
         type="button"
@@ -136,7 +136,7 @@ function unassign(keys: string[]): void {
         data-testid="transfer-unassign-all"
         @click="unassign(assigned.map((item) => item.key))"
       >
-        <ChevronsLeft aria-hidden="true" class="size-4 rtl:rotate-180"/>
+        <ChevronsLeft aria-hidden="true" class="size-4 rtl:rotate-180" />
       </button>
     </div>
 

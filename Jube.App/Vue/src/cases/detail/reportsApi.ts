@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../../api/useApi'
+import { useApi } from '../../api/useApi'
 
 export interface ReportIssue {
   stage: number
@@ -83,7 +83,7 @@ export const reportState = {
   withdrawn: 8,
 } as const
 
-export const reportPermission = {file: 75, approve: 76, view: 77} as const
+export const reportPermission = { file: 75, approve: 76, view: 77 } as const
 
 export const reportsKey = (caseId: number) => ['service', 'CaseReport', 'byCase', caseId] as const
 
@@ -94,29 +94,29 @@ export const maximumMessage = 2000
 const base = '/api/CaseReport'
 
 function post<T>(path: string, body?: unknown) {
-  return useApi<T>(`${base}/${path}`, {method: 'POST', body})
+  return useApi<T>(`${base}/${path}`, { method: 'POST', body })
 }
 
 export const reportsApi = {
   list: (caseId: number) => useApi<CaseReport[]>(`${base}/ByCaseId/${caseId}`),
   profiles: () => useApi<ReportProfile[]>('/api/CaseReportProfile'),
   start: (caseId: number, profileName: string, reportCode: string) =>
-    post<CaseReport>('Start', {caseId, profileName, reportCode}),
-  save: (guid: string, fieldsJson: string) => post<CaseReport>('Save', {guid, fieldsJson}),
+    post<CaseReport>('Start', { caseId, profileName, reportCode }),
+  save: (guid: string, fieldsJson: string) => post<CaseReport>('Save', { guid, fieldsJson }),
   validate: (guid: string) => post<CaseReport>(`Validate/${guid}`),
   requestApproval: (guid: string) => post<CaseReport>(`RequestApproval/${guid}`),
-  approve: (guid: string, note: string | null) => post<CaseReport>('Approve', {guid, note}),
-  reject: (guid: string, note: string) => post<CaseReport>('Reject', {guid, note}),
+  approve: (guid: string, note: string | null) => post<CaseReport>('Approve', { guid, note }),
+  reject: (guid: string, note: string) => post<CaseReport>('Reject', { guid, note }),
   withdraw: (guid: string) => post<CaseReport>(`Withdraw/${guid}`),
   newVersion: (guid: string) => post<CaseReport>(`NewVersion/${guid}`),
   recordSubmission: (guid: string, fiuReference: string) =>
-    post<CaseReport>('RecordSubmission', {guid, fiuReference}),
+    post<CaseReport>('RecordSubmission', { guid, fiuReference }),
   recordFeedback: (
     guid: string,
     kindId: number,
     message: string | null,
     fieldPath: string | null,
-  ) => post<CaseReport>('RecordFeedback', {guid, kindId, message, fieldPath}),
+  ) => post<CaseReport>('RecordFeedback', { guid, kindId, message, fieldPath }),
   downloadUrl: (guid: string) => `${base}/Download/${guid}`,
 }
 
@@ -144,8 +144,7 @@ export function mayWithdraw(
   held: readonly number[],
   userName: string | undefined,
 ): boolean {
-  const own =
-    userName !== undefined && report.createdUser.toLowerCase() === userName.toLowerCase()
+  const own = userName !== undefined && report.createdUser.toLowerCase() === userName.toLowerCase()
 
   return canWithdraw(report) && (own || held.includes(reportPermission.approve))
 }

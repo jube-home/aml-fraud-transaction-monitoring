@@ -13,6 +13,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Jube.Charting.Diagrams.Icons.Models;
 
 namespace Jube.Charting.Diagrams.Icons
 {
@@ -20,24 +21,24 @@ namespace Jube.Charting.Diagrams.Icons
     {
         public const string Fallback = "circle-dot";
 
-        private static readonly (string[] Words, string Icon)[] keyWords =
+        private static readonly IconKeyWords[] keyWords =
         [
-            (["case"], "briefcase"),
-            (["account", "iban", "ledger"], "landmark"),
-            (["payee", "beneficiary", "counterparty", "payer", "recipient"], "hand-coins"),
-            (["device", "handset", "imei", "fingerprint"], "smartphone"),
-            (["ip", "network", "subnet", "asn", "wifi", "hotspot"], "globe"),
-            (["email", "mail"], "mail"),
-            (["phone", "msisdn", "mobile", "telephone"], "phone"),
-            (["card", "pan", "bin"], "credit-card"),
-            (["merchant", "shop", "store", "terminal"], "store"),
-            (["customer", "person", "user", "holder", "individual"], "user"),
-            (["company", "business", "organisation", "organization", "entity", "corporate"], "building-2"),
-            (["address", "location", "country", "city", "geo"], "map-pin"),
-            (["wallet", "crypto", "bitcoin"], "wallet"),
-            (["document", "passport", "licence", "license", "identity", "kyc"], "id-card"),
-            (["session", "browser", "cookie"], "monitor"),
-            (["tag"], "tag")
+            new(["case"], "briefcase"),
+            new(["account", "iban", "ledger"], "landmark"),
+            new(["payee", "beneficiary", "counterparty", "payer", "recipient"], "hand-coins"),
+            new(["device", "handset", "imei", "fingerprint"], "smartphone"),
+            new(["ip", "network", "subnet", "asn", "wifi", "hotspot"], "globe"),
+            new(["email", "mail"], "mail"),
+            new(["phone", "msisdn", "mobile", "telephone"], "phone"),
+            new(["card", "pan", "bin"], "credit-card"),
+            new(["merchant", "shop", "store", "terminal"], "store"),
+            new(["customer", "person", "user", "holder", "individual"], "user"),
+            new(["company", "business", "organisation", "organization", "entity", "corporate"], "building-2"),
+            new(["address", "location", "country", "city", "geo"], "map-pin"),
+            new(["wallet", "crypto", "bitcoin"], "wallet"),
+            new(["document", "passport", "licence", "license", "identity", "kyc"], "id-card"),
+            new(["session", "browser", "cookie"], "monitor"),
+            new(["tag"], "tag")
         ];
 
         public static IReadOnlyList<string> Names { get; } =

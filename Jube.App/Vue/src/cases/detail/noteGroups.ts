@@ -11,15 +11,20 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {CaseNoteEntry} from './types'
+import type { CaseNoteEntry } from './types'
 
-export const noteSource = {user: 1, system: 2, askJooby: 3} as const
-export const noteKind = {note: 1, narrative: 2, document: 4} as const
+export const noteSource = { user: 1, system: 2, askJooby: 3 } as const
+export const noteKind = { note: 1, narrative: 2, document: 4 } as const
 
 export interface NarrativeChain {
   caseId: number
   latest: CaseNoteEntry
+  shown: CaseNoteEntry
   earlier: CaseNoteEntry[]
+}
+
+export function isFixed(note: CaseNoteEntry): boolean {
+  return Boolean(note.fixedDate)
 }
 
 export function sourceOf(note: CaseNoteEntry): number {
@@ -50,7 +55,14 @@ export function narrativeChains(notes: CaseNoteEntry[]): NarrativeChain[] {
     .map(([caseId, chain]) => {
       const ordered = [...chain].sort((a, b) => (b.version ?? 1) - (a.version ?? 1))
 
-      return {caseId, latest: ordered[0]!, earlier: ordered.slice(1)}
+      const shown = ordered.find(isFixed) ?? ordered[0]!
+
+      return {
+        caseId,
+        latest: ordered[0]!,
+        shown,
+        earlier: ordered.filter((note) => note.id !== shown.id),
+      }
     })
     .sort((a, b) => b.latest.createdDate.localeCompare(a.latest.createdDate))
 }

@@ -12,9 +12,11 @@
  */
 
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Cache.Resp;
+using Jube.Cache.Resp.Models;
 using Jube.Test.Infrastructure;
 using Xunit;
 
@@ -94,6 +96,20 @@ namespace Jube.Test.Cache.Resp
 
             (await fake.StringGetAsync($"ActivationWatcherLastLocation:7:AccountId:{new string('x', 256)}"))
                 .HasValue.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task ConcurrentSightingsOfOneEntityEachFindADifferentPreviousSoNoLegIsLostAsync()
+        {
+            var repository = new CacheActivationWatcherLastLocationRepository(new FakeHybridResilientRespDatabase(),
+                TestLog.NoOp);
+
+            var results = await Task.WhenAll(Enumerable.Range(1, 64).Select(i => Task.Run(() =>
+                repository.ExchangeAsync(7, "AccountId", "ACC-1", i, i, first.AddSeconds(i)))));
+
+            results.Count(r => r is null).Should().Be(1);
+            results.Where(r => r is not null).Select(r => r!.Latitude).Distinct().Should().HaveCount(63,
+                "each sighting is the previous of exactly one other, so the legs chain without a gap");
         }
     }
 }

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {sanctionDefaults, sanctionLimits, type SanctionParams} from './types'
+import { sanctionDefaults, sanctionLimits, type SanctionParams } from './types'
 
 export type SanctionLocationQuery = Record<string, unknown>
 
@@ -57,7 +57,7 @@ export function locationFromParams(params: SanctionParams): Record<string, strin
 
   if (text === '') return {}
 
-  const out: Record<string, string> = {q: text}
+  const out: Record<string, string> = { q: text }
 
   if (params.distance !== sanctionDefaults.distance) out.d = String(params.distance)
 

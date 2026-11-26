@@ -12,21 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, useId, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQueryClient} from '@tanstack/vue-query'
-import {ApiError} from '../api/useApi'
-import {useToasts} from '../stores/toasts'
+import { computed, ref, useId, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQueryClient } from '@tanstack/vue-query'
+import { ApiError } from '../api/useApi'
+import { useToasts } from '../stores/toasts'
 import PreservationPreview from './PreservationPreview.vue'
-import {preservationApi} from './api'
-import {canImport, refusalOf} from './state'
-import type {ImportPreview, Refusal, SkippedDefinition} from './types'
+import { preservationApi } from './api'
+import { canImport, refusalOf } from './state'
+import type { ImportPreview, Refusal, SkippedDefinition } from './types'
 
 const props = defineProps<{ password: string; acceptable: boolean }>()
 
 const emit = defineEmits<{ imported: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const queryClient = useQueryClient()
 const confirmId = useId()
@@ -116,7 +116,11 @@ async function runImport(): Promise<void> {
   refusal.value = null
 
   try {
-    const result = await preservationApi.importPackage(file.value, props.password, skipInvalid.value)
+    const result = await preservationApi.importPackage(
+      file.value,
+      props.password,
+      skipInvalid.value,
+    )
     skipped.value = result?.skippedProcessDefinitions ?? []
     phase.value = 'done'
     preview.value = undefined
@@ -125,7 +129,7 @@ async function runImport(): Promise<void> {
 
     if (input.value) input.value.value = ''
 
-    await queryClient.invalidateQueries({queryKey: ['preservation']})
+    await queryClient.invalidateQueries({ queryKey: ['preservation'] })
     toasts.success(t('preservation.import.done'))
     emit('imported')
   } catch (error) {
@@ -194,22 +198,22 @@ async function runImport(): Promise<void> {
     >
       <template v-if="problem === 'refused' && refusal">
         <span data-testid="import-refused">{{
-            refusal.message ||
-            t('preservation.import.refused', {key: refusal.definitionKey, codes: refusal.codes.join(', ')})
-          }}</span>
+          refusal.message ||
+          t('preservation.import.refused', {
+            key: refusal.definitionKey,
+            codes: refusal.codes.join(', '),
+          })
+        }}</span>
       </template>
       <template v-else-if="problem === 'invalid'">{{ t('preservation.import.invalid') }}</template>
-      <template v-else-if="problem === 'forbidden'">{{
-          t('preservation.import.forbidden')
-        }}
+      <template v-else-if="problem === 'forbidden'"
+        >{{ t('preservation.import.forbidden') }}
       </template>
-      <template v-else-if="problem === 'too-large'">{{
-          t('preservation.import.tooLarge')
-        }}
+      <template v-else-if="problem === 'too-large'"
+        >{{ t('preservation.import.tooLarge') }}
       </template>
-      <template v-else-if="problem === 'none-chosen'">{{
-          t('preservation.import.noneChosen')
-        }}
+      <template v-else-if="problem === 'none-chosen'"
+        >{{ t('preservation.import.noneChosen') }}
       </template>
       <template v-else>{{ t('preservation.import.failed') }}</template>
     </p>
@@ -231,7 +235,9 @@ async function runImport(): Promise<void> {
       class="alert alert-warning flex flex-col items-start gap-1 text-sm"
       data-testid="import-skipped"
     >
-      <p class="font-medium">{{ t('preservation.import.skippedTitle', {count: skipped.length}) }}</p>
+      <p class="font-medium">
+        {{ t('preservation.import.skippedTitle', { count: skipped.length }) }}
+      </p>
       <ul class="list-disc ps-5">
         <li v-for="item in skipped" :key="item.definitionKey" data-testid="import-skipped-item">
           {{
@@ -246,7 +252,7 @@ async function runImport(): Promise<void> {
     </div>
 
     <template v-if="preview">
-      <PreservationPreview :preview="preview"/>
+      <PreservationPreview :preview="preview" />
 
       <div class="flex flex-col gap-3 rounded-box border border-base-300 p-4">
         <p class="text-sm font-medium" data-testid="import-replaces">

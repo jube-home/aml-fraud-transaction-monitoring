@@ -45,28 +45,28 @@ export const canvasLayouts: Record<CanvasName, CanvasLayout> = {
         id: 'ageing',
         titleKey: 'cases.analytics.section.ageing',
         hintKey: 'cases.analytics.hint.ageing',
-        charts: [{kind: 'Aging', labelKey: 'cases.analytics.chart.aging'}],
+        charts: [{ kind: 'Aging', labelKey: 'cases.analytics.chart.aging' }],
       },
       {
         id: 'flow',
         titleKey: 'cases.analytics.section.flow',
         hintKey: 'cases.analytics.hint.flow',
-        charts: [{kind: 'Flow', labelKey: 'cases.analytics.chart.flow'}],
+        charts: [{ kind: 'Flow', labelKey: 'cases.analytics.chart.flow' }],
       },
       {
         id: 'bottlenecks',
         titleKey: 'cases.analytics.section.bottlenecks',
         hintKey: 'cases.analytics.hint.bottlenecks',
-        charts: [{kind: 'StatusDwell', labelKey: 'cases.analytics.chart.statusDwell'}],
+        charts: [{ kind: 'StatusDwell', labelKey: 'cases.analytics.chart.statusDwell' }],
       },
       {
         id: 'service',
         titleKey: 'cases.analytics.section.service',
         hintKey: 'cases.analytics.hint.service',
         charts: [
-          {kind: 'FirstView', labelKey: 'cases.analytics.chart.firstView'},
-          {kind: 'Resolution', labelKey: 'cases.analytics.chart.resolution'},
-          {kind: 'ServiceLevelWeekly', labelKey: 'cases.analytics.chart.serviceLevelWeekly'},
+          { kind: 'FirstView', labelKey: 'cases.analytics.chart.firstView' },
+          { kind: 'Resolution', labelKey: 'cases.analytics.chart.resolution' },
+          { kind: 'ServiceLevelWeekly', labelKey: 'cases.analytics.chart.serviceLevelWeekly' },
         ],
       },
       {
@@ -74,9 +74,9 @@ export const canvasLayouts: Record<CanvasName, CanvasLayout> = {
         titleKey: 'cases.analytics.section.rhythm',
         hintKey: 'cases.analytics.hint.rhythm',
         charts: [
-          {kind: 'Arrivals', labelKey: 'cases.analytics.chart.arrivals'},
-          {kind: 'FirstViewByHour', labelKey: 'cases.analytics.chart.firstViewByHour'},
-          {kind: 'Handoffs', labelKey: 'cases.analytics.chart.handoffs'},
+          { kind: 'Arrivals', labelKey: 'cases.analytics.chart.arrivals' },
+          { kind: 'FirstViewByHour', labelKey: 'cases.analytics.chart.firstViewByHour' },
+          { kind: 'Handoffs', labelKey: 'cases.analytics.chart.handoffs' },
         ],
       },
     ],
@@ -90,15 +90,15 @@ export const canvasLayouts: Record<CanvasName, CanvasLayout> = {
         titleKey: 'cases.analytics.section.rules',
         hintKey: 'cases.analytics.hint.rules',
         charts: [
-          {kind: 'RuleEffort', labelKey: 'cases.analytics.chart.ruleEffort'},
-          {kind: 'RulePrecision', labelKey: 'cases.analytics.chart.rulePrecision'},
+          { kind: 'RuleEffort', labelKey: 'cases.analytics.chart.ruleEffort' },
+          { kind: 'RulePrecision', labelKey: 'cases.analytics.chart.rulePrecision' },
         ],
       },
       {
         id: 'ranking',
         titleKey: 'cases.analytics.section.ranking',
         hintKey: 'cases.analytics.hint.ranking',
-        charts: [{kind: 'Gains', labelKey: 'cases.analytics.chart.gains'}],
+        charts: [{ kind: 'Gains', labelKey: 'cases.analytics.chart.gains' }],
       },
       {
         id: 'sample',
@@ -111,7 +111,7 @@ export const canvasLayouts: Record<CanvasName, CanvasLayout> = {
         id: 'calibration',
         titleKey: 'cases.analytics.section.calibration',
         hintKey: 'cases.analytics.hint.calibration',
-        charts: [{kind: 'Calibration', labelKey: 'cases.analytics.chart.calibration'}],
+        charts: [{ kind: 'Calibration', labelKey: 'cases.analytics.chart.calibration' }],
       },
     ],
   },
@@ -132,8 +132,9 @@ export function chartBody(
   workflow: string,
   days: number,
   now: Date,
-): { caseWorkflowGuid: string; from: string } {
-  return {caseWorkflowGuid: workflow, from: periodFrom(days, now)}
+  dark: boolean,
+): { request: { caseWorkflowGuid: string; from: string }; dark: boolean } {
+  return { request: { caseWorkflowGuid: workflow, from: periodFrom(days, now) }, dark }
 }
 
 export function periodOf(value: unknown): number {

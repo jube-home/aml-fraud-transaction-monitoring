@@ -25,6 +25,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class MockCategoricalDatasetTests
     {
         private const string GenerateEnvironmentVariable = "MOCK_CATEGORICAL_GENERATE";

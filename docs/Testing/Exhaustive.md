@@ -14,7 +14,7 @@ promotion and model recall in the engine.
 
 ### Accuracy
 
-`Jube.Test.Exhaustive.Accuracy` — 4 tests.
+`Jube.Test.Exhaustive.Accuracy` — 4 tests. Category: Unit.
 
 | Test                                   | Kind   | Verifies                                |
 |----------------------------------------|--------|-----------------------------------------|
@@ -25,7 +25,7 @@ promotion and model recall in the engine.
 
 ### AnomalyRunnerTests
 
-`Jube.Test.Exhaustive.AnomalyRunnerTests` — 12 tests.
+`Jube.Test.Exhaustive.AnomalyRunnerTests` — 12 tests. Category: Unit.
 
 | Test                                                                 | Kind | Verifies                                                                      |
 |----------------------------------------------------------------------|------|-------------------------------------------------------------------------------|
@@ -64,9 +64,9 @@ promotion and model recall in the engine.
 | `Score_AppliesTheNetworkToTheIndicators`                                         | Fact   | Score applies the network to the indicators.                                                |
 | `Score_ANormalisedIndicatorIsStandardisedLikeTraining`                           | Fact   | Score a normalised indicator is standardised like training.                                 |
 | `EliminatedIndicatorsFoldTheLevelIntoTheReference`                               | Fact   | Eliminated indicators fold the level into the reference.                                    |
-| `PipelineAndHttpRecallComputeIdenticalInputsForTheSameString`                    | Theory | Pipeline and http recall compute identical inputs for the same string.                      |
-| `Pipeline_AbsentPayloadValueIsMissing`                                           | Fact   | Pipeline absent payload value is missing.                                                   |
-| `Pipeline_NumericPayloadValueBecomesItsInvariantString`                          | Fact   | Pipeline numeric payload value becomes its invariant string.                                |
+| `PipelineAndHttpRecallComputeIdenticalInputsForTheSameStringAsync`               | Theory | Pipeline and http recall compute identical inputs for the same string.                      |
+| `Pipeline_AbsentPayloadValueIsMissingAsync`                                      | Fact   | Pipeline absent payload value is missing.                                                   |
+| `Pipeline_NumericPayloadValueBecomesItsInvariantStringAsync`                     | Fact   | Pipeline numeric payload value becomes its invariant string.                                |
 | `TypeGate_AcceptsStringsForACategoricalSourceAndStillRejectsWrongTypesElsewhere` | Fact   | Type gate accepts strings for a categorical source and still rejects wrong types elsewhere. |
 | `TypeGate_TheIndicatorNameIsNotARequestKey`                                      | Fact   | Type gate the indicator name is not a request key.                                          |
 | `TypeGate_ModelsWithoutCategoricalMetadataRejectStringsAsBefore`                 | Fact   | Type gate models without categorical metadata reject strings as before.                     |
@@ -91,16 +91,16 @@ promotion and model recall in the engine.
 | Test                                                                         | Kind   | Verifies                                                                               |
 |------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------|
 | `Sync_AChallengerKindBuildsChallengerRecallNotATopologyNetwork`              | Fact   | Sync a challenger kind builds challenger recall not a topology network.                |
-| `PipelineAndExternalRecallComputeIdenticalScoresForAChallengerModel`         | Theory | Pipeline and external recall compute identical scores for a challenger model.          |
+| `PipelineAndExternalRecallComputeIdenticalScoresForAChallengerModelAsync`    | Theory | Pipeline and external recall compute identical scores for a challenger model.          |
 | `ChallengerCategoricalIndicatorIsNeverZScored`                               | Fact   | Challenger categorical indicator is never z scored.                                    |
 | `ChallengerContinuousVariableIsNotStandardisedEither`                        | Fact   | Challenger continuous variable is not standardised either.                             |
-| `Pipeline_AbsentPayloadValueFallsBackToTheReferenceIndicatorAndTrainingMean` | Fact   | Pipeline absent payload value falls back to the reference indicator and training mean. |
-| `Pipeline_NumericPayloadValueBecomesItsInvariantStringForAChallengerModel`   | Fact   | Pipeline numeric payload value becomes its invariant string for a challenger model.    |
-| `HostileStringsNeverThrowOrProduceNonFiniteInputsForAChallengerModel`        | Fact   | Hostile strings never throw or produce non finite inputs for a challenger model.       |
+| `Pipeline_AbsentPayloadValueFallsBackToTheReferenceIndicatorAndTrainingMeanAsync` | Fact   | Pipeline absent payload value falls back to the reference indicator and training mean. |
+| `Pipeline_NumericPayloadValueBecomesItsInvariantStringForAChallengerModelAsync`   | Fact   | Pipeline numeric payload value becomes its invariant string for a challenger model.    |
+| `HostileStringsNeverThrowOrProduceNonFiniteInputsForAChallengerModelAsync`   | Fact   | Hostile strings never throw or produce non finite inputs for a challenger model.       |
 
 ### ChallengerModelTests
 
-`Jube.Test.Exhaustive.ChallengerModelTests` — 7 tests.
+`Jube.Test.Exhaustive.ChallengerModelTests` — 7 tests. Category: Unit.
 
 | Test                                                                  | Kind   | Verifies                                                                     |
 |-----------------------------------------------------------------------|--------|------------------------------------------------------------------------------|
@@ -114,7 +114,7 @@ promotion and model recall in the engine.
 
 ### DemoDataSourceTests
 
-`Jube.Test.Exhaustive.DemoDataSourceTests` — 3 tests. Collection: Database.
+`Jube.Test.Exhaustive.DemoDataSourceTests` — 3 tests. Collection: Database. Category: Service.
 
 | Test                                                               | Kind | Verifies                                                               |
 |--------------------------------------------------------------------|------|------------------------------------------------------------------------|
@@ -163,8 +163,8 @@ promotion and model recall in the engine.
 | `Fit_BeforeAndAfterQuality_MatchesTheIndependentReference`                                | Fact   | Fit before and after quality matches the independent reference.                                      |
 | `Fit_QualityRoundTripsThroughItsJson`                                                     | Fact   | Fit quality round trips through its json.                                                            |
 | `Fit_AnUnusableBaseRate_LeavesTheProbabilityAtTheSamplePrior`                             | Fact   | Fit an unusable base rate leaves the probability at the sample prior.                                |
-| `Fit_BernoulliOutput_IsTheLogisticCurveAndUsesTheLogitInputAsSigmoidDoes`                 | Fact   | Fit bernoulli output is the logistic curve and uses the logit input as sigmoid does.                 |
-| `Fit_ANetworkWhoseOutputActivationIsBernoulli_GetsACalibrationFitted`                     | Fact   | Fit a network whose output activation is bernoulli gets a calibration fitted.                        |
+| `FitBernoulliOutputIsTheLogisticCurveAndUsesTheLogitInputAsSigmoidDoes`                   | Fact   | Fit bernoulli output is the logistic curve and uses the logit input as sigmoid does.                 |
+| `FitANetworkWhoseOutputActivationIsBernoulliGetsACalibrationFitted`                       | Fact   | Fit a network whose output activation is bernoulli gets a calibration fitted.                        |
 | `Fit_HardOutputFamilies_AreSkippedWithARecordedReason`                                    | Theory | Fit hard output families are skipped with a recorded reason.                                         |
 | `Fit_SingleClassValidation_IsSkipped`                                                     | Fact   | Fit single class validation is skipped.                                                              |
 | `Fit_ConstantScores_AreSkipped`                                                           | Fact   | Fit constant scores are skipped.                                                                     |
@@ -191,9 +191,9 @@ promotion and model recall in the engine.
 
 | Test                                                                   | Kind   | Verifies                                                                         |
 |------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------|
-| `ScoreRecallAndTheInPipelineStage_ReturnTheSameCalibratedValue`        | Theory | Score recall and the in pipeline stage return the same calibrated value.         |
-| `AModelWithoutACalibrator_BehavesByteForByteAsBefore`                  | Theory | A model without a calibrator behaves byte for byte as before.                    |
-| `AnInvalidCalibrator_DoesNotServeRawScoresOnAnyPath`                   | Fact   | An invalid calibrator does not serve raw scores on any path.                     |
+| `ScoreRecallAndTheInPipelineStage_ReturnTheSameCalibratedValueAsync`   | Theory | Score recall and the in pipeline stage return the same calibrated value.         |
+| `AModelWithoutACalibrator_BehavesByteForByteAsBeforeAsync`             | Theory | A model without a calibrator behaves byte for byte as before.                    |
+| `AnInvalidCalibrator_DoesNotServeRawScoresOnAnyPathAsync`              | Fact   | An invalid calibrator does not serve raw scores on any path.                     |
 | `Sync_BuildsTheCalibrationFromThePromotedTrialRow`                     | Fact   | Sync builds the calibration from the promoted trial row.                         |
 | `Sync_ForAModelPromotedBeforeCalibration_LoadsTheIdentity`             | Fact   | Sync for a model promoted before calibration loads the identity.                 |
 | `Sync_ForASkippedCalibration_LoadsTheIdentityAndKeepsScoringRaw`       | Fact   | Sync for a skipped calibration loads the identity and keeps scoring raw.         |
@@ -216,23 +216,23 @@ promotion and model recall in the engine.
 
 ### ExhaustiveZScoreClipBoundResolverTests
 
-`Jube.Test.Exhaustive.ExhaustiveZScoreClipBoundResolverTests` — 9 tests.
+`Jube.Test.Exhaustive.ExhaustiveZScoreClipBoundResolverTests` — 9 tests. Category: Unit.
 
 | Test                                                                 | Kind   | Verifies                                          |
 |----------------------------------------------------------------------|--------|---------------------------------------------------|
-| `Resolve_NullEnvironment_FallsBackToTheDefaultBound`                 | Fact   | A null environment gives the default bound of 5.  |
-| `Resolve_UsesTheCodeDefaultFromANewlyConstructedEnvironment`         | Fact   | A new environment has the code default.           |
-| `Resolve_HonoursAConfiguredOverride`                                 | Fact   | A configured override is used.                    |
-| `Resolve_UnparsableOverride_FallsBackToTheDefaultBound`              | Fact   | An unparsable override falls back.                |
-| `Resolve_ANonPositiveOrNonFiniteOverride_FallsBackToTheDefaultBound` | Theory | Zero, negative, NaN and Infinity fall back.       |
-| `ZScore_AnIndicatorWithinTheBoundIsNotMovedByTheClamp`               | Fact   | A 0 and 1 indicator is not moved by the clamp.    |
-| `Clamp_BoundsToTheSymmetricRange`                                    | Theory | Clamp is symmetric.                               |
-| `StaticZScore_AppliesTheClampOnlyWhenStandardised`                   | Theory | The static z-score clamps only when standardised. |
-| `StaticZScore_HonoursAnExplicitClipBound`                            | Fact   | An explicit bound is honoured.                    |
+| `ResolveNullEnvironmentFallsBackToTheDefaultBound`                   | Fact   | A null environment gives the default bound of 5.  |
+| `ResolveUsesTheCodeDefaultFromANewlyConstructedEnvironment`          | Fact   | A new environment has the code default.           |
+| `ResolveHonoursAConfiguredOverride`                                  | Fact   | A configured override is used.                    |
+| `ResolveUnparsableOverrideFallsBackToTheDefaultBound`                | Fact   | An unparsable override falls back.                |
+| `ResolveANonPositiveOrNonFiniteOverrideFallsBackToTheDefaultBound`   | Theory | Zero, negative, NaN and Infinity fall back.       |
+| `ZScoreAnIndicatorWithinTheBoundIsNotMovedByTheClamp`                | Fact   | A 0 and 1 indicator is not moved by the clamp.    |
+| `ClampBoundsToTheSymmetricRange`                                     | Theory | Clamp is symmetric.                               |
+| `StaticZScoreAppliesTheClampOnlyWhenStandardised`                    | Theory | The static z-score clamps only when standardised. |
+| `StaticZScoreHonoursAnExplicitClipBound`                             | Fact   | An explicit bound is honoured.                    |
 
 ### ExhaustiveRecallTests
 
-`Jube.Test.Exhaustive.ExhaustiveRecallTests` — 12 tests.
+`Jube.Test.Exhaustive.ExhaustiveRecallTests` — 12 tests. Category: Unit.
 
 | Test                                                                                  | Kind   | Verifies                                                                      |
 |---------------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------|
@@ -241,13 +241,13 @@ promotion and model recall in the engine.
 | `BuildScoreInputs_MissingMatchesInPipelineFallback`                                   | Fact   | Build score inputs missing matches in pipeline fallback.                      |
 | `BuildScoreInputs_JsonNullAndUnconvertibleValues_AreTreatedAsMissing`                 | Fact   | Build score inputs json null and unconvertible values are treated as missing. |
 | `BuildScoreInputs_MatchIsCaseSensitiveAndExact`                                       | Fact   | Build score inputs match is case sensitive and exact.                         |
-| `BuildScoreInputs_ExtremeContinuousValue_IsClampedToTheConfiguredBoundBothDirections` | Fact   | An extreme continuous value is clamped to the bound.                          |
-| `BuildScoreInputs_ExtremeNegativeContinuousValue_IsClampedToTheConfiguredBound`       | Fact   | An extreme negative value is clamped to the negative bound.                   |
-| `ZScore_ExtremeValue_IsClampedToTheConfiguredBoundInBothDirections`                   | Fact   | A promoted variable clamps an extreme z-score both ways.                      |
-| `ZScore_ValueExactlyAtTheBound_IsUnaffected`                                          | Fact   | A value exactly at the bound is unaffected.                                   |
-| `ZScore_ValueWithinTheBound_IsByteIdenticalToTheUnclampedZScore`                      | Fact   | A value within the bound equals the unclamped z-score.                        |
-| `ZScore_NonStandardisedVariable_IsNeverClampedEvenWhenLarge`                          | Theory | A non standardised variable is never clamped.                                 |
-| `ZScore_UsesTheVariablesConfiguredClipBoundNotAHardcodedFive`                         | Fact   | The variable uses its configured clip bound.                                  |
+| `BuildScoreInputsExtremeContinuousValueIsClampedToTheConfiguredBoundBothDirections`   | Fact   | An extreme continuous value is clamped to the bound.                          |
+| `BuildScoreInputsExtremeNegativeContinuousValueIsClampedToTheConfiguredBound`         | Fact   | An extreme negative value is clamped to the negative bound.                   |
+| `ZScoreExtremeValueIsClampedToTheConfiguredBoundInBothDirections`                     | Fact   | A promoted variable clamps an extreme z-score both ways.                      |
+| `ZScoreValueExactlyAtTheBoundIsUnaffected`                                            | Fact   | A value exactly at the bound is unaffected.                                   |
+| `ZScoreValueWithinTheBoundIsByteIdenticalToTheUnclampedZScore`                        | Fact   | A value within the bound equals the unclamped z-score.                        |
+| `ZScoreNonStandardisedVariableIsNeverClampedEvenWhenLarge`                            | Theory | A non standardised variable is never clamped.                                 |
+| `ZScoreUsesTheVariablesConfiguredClipBoundNotAHardcodedFive`                          | Fact   | The variable uses its configured clip bound.                                  |
 
 ### InactiveModelRecallHttpTests
 
@@ -292,7 +292,7 @@ promotion and model recall in the engine.
 
 ### LoadJsonExtractionTests
 
-`Jube.Test.Exhaustive.LoadJsonExtractionTests` — 14 tests.
+`Jube.Test.Exhaustive.LoadJsonExtractionTests` — 14 tests. Category: Unit.
 
 | Test                                                                   | Kind   | Verifies                                                                           |
 |------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------|
@@ -313,7 +313,7 @@ promotion and model recall in the engine.
 
 ### LoadSampleSqlTests
 
-`Jube.Test.Exhaustive.LoadSampleSqlTests` — 6 tests.
+`Jube.Test.Exhaustive.LoadSampleSqlTests` — 6 tests. Category: Unit.
 
 | Test                                                                                              | Kind   | Verifies                                                                                                           |
 |---------------------------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------------------|
@@ -326,11 +326,11 @@ promotion and model recall in the engine.
 
 ### LoadVariableSelectionTests
 
-`Jube.Test.Exhaustive.LoadVariableSelectionTests` — 8 tests.
+`Jube.Test.Exhaustive.LoadVariableSelectionTests` — 8 tests. Category: Unit.
 
 | Test                                                                             | Kind   | Verifies                                                                                    |
 |----------------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------------|
-| `BuildVariablesFromFields_KeepsOnlyProcessingTypesThreeFiveSevenAndEight`        | Theory | Build variables from fields keeps only processing types three five seven and eight.         |
+| `BuildVariablesFromFieldsKeepsOnlyProcessingTypesThreeFiveSevenAndEight`         | Theory | Build variables from fields keeps only processing types three five seven and eight.         |
 | `BuildVariablesFromFields_PreservesQueryOrderAndNumbersKeysFromZeroWithoutGaps`  | Fact   | Build variables from fields preserves query order and numbers keys from zero without gaps.  |
 | `BuildVariablesFromFields_CarriesNameProcessingTypeAndJsonPath`                  | Fact   | Build variables from fields carries name processing type and json path.                     |
 | `BuildVariablesFromFields_NoFieldsOrNoEligibleFieldsGivesNoVariables`            | Fact   | Build variables from fields no fields or no eligible fields gives no variables.             |
@@ -341,7 +341,7 @@ promotion and model recall in the engine.
 
 ### MockCategoricalDatasetTests
 
-`Jube.Test.Exhaustive.MockCategoricalDatasetTests` — 3 tests.
+`Jube.Test.Exhaustive.MockCategoricalDatasetTests` — 3 tests. Category: Unit.
 
 | Test                                                                   | Kind | Verifies                                                                             |
 |------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------|
@@ -351,7 +351,7 @@ promotion and model recall in the engine.
 
 ### MockVariableListTests
 
-`Jube.Test.Exhaustive.MockVariableListTests` — 1 test.
+`Jube.Test.Exhaustive.MockVariableListTests` — 1 test. Category: Unit.
 
 | Test                                                    | Kind | Verifies                                                |
 |---------------------------------------------------------|------|---------------------------------------------------------|
@@ -404,7 +404,7 @@ promotion and model recall in the engine.
 
 ### RecallExplainabilityTests
 
-`Jube.Test.Exhaustive.RecallExplainabilityTests` — 11 tests.
+`Jube.Test.Exhaustive.RecallExplainabilityTests` — 11 tests. Category: Unit.
 
 | Test                                                                                           | Kind   | Verifies                                                                                                   |
 |------------------------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------------|
@@ -446,27 +446,27 @@ promotion and model recall in the engine.
 
 | Test                                                                             | Kind   | Verifies                                                                                         |
 |----------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------|
-| `AbsentValue_WithoutStandardisation_FallsBackToTheRawMeanForEveryProcessingType` | Theory | Absent value without standardisation falls back to the raw mean for every processing type.       |
-| `AbsentValue_WithStandardisation_ImputesTheMeanAndStandardisesToExactlyZero`     | Theory | Absent value with standardisation imputes the mean and standardises to exactly zero.             |
-| `AValueHeldInADifferentSourceThanTheProcessingTypeIsNotSeenAndTheMeanIsImputed`  | Theory | A value held in a different source than the processing type is not seen and the mean is imputed. |
-| `APresentZeroIsUsedAsZeroAndNotTreatedAsAbsent`                                  | Theory | A present zero is used as zero and not treated as absent.                                        |
-| `PresentValue_WithStandardisation_IsStandardisedAgainstTheStoredMeanAndSd`       | Theory | Present value with standardisation is standardised against the stored mean and sd.               |
-| `PresentValue_WithConstantColumnSd_StandardisesToZeroRatherThanNonFinite`        | Fact   | Present value with constant column sd standardises to zero rather than non finite.               |
-| `InputVectorFollowsTheStoredVariableOrderAndNotTheNameOrder`                     | Fact   | Input vector follows the stored variable order and not the name order.                           |
-| `EachVariableIsResolvedFromItsOwnProcessingTypeInOneVector`                      | Fact   | Each variable is resolved from its own processing type in one vector.                            |
-| `OnlyTheSecondDotSegmentIsUsedAsTheLookupKey`                                    | Theory | Only the second dot segment is used as the lookup key.                                           |
-| `ADottedNameIsNotFoundUnderItsFullPrefixedKey`                                   | Fact   | A dotted name is not found under its full prefixed key.                                          |
-| `LookupIsCaseSensitive`                                                          | Fact   | Lookup is case sensitive.                                                                        |
-| `ANetworkThatThrowsOmitsTheEntryAndDoesNotRaise`                                 | Fact   | A network that throws omits the entry and does not raise.                                        |
-| `AModelWithoutANetworkOmitsTheEntryButStillRecordsTiming`                        | Fact   | A model without a network omits the entry but still records timing.                              |
-| `AFailingModelDoesNotStopTheNextOneFromBeingRecalled`                            | Fact   | A failing model does not stop the next one from being recalled.                                  |
-| `ANonFiniteScoreIsStoredUnchangedWithoutAnyFinitenessCheck`                      | Fact   | A non finite score is stored unchanged without any finiteness check.                             |
-| `TheScoreIsNotRoundedInThePipeline`                                              | Fact   | The score is not rounded in the pipeline.                                                        |
-| `ThePayloadValueIsReadAsADoubleWhenTheStoredValueIsAnInteger`                    | Fact   | The payload value is read as a double when the stored value is an integer.                       |
-| `ModelsAreKeyedByNameAndEachScoredIndependently`                                 | Fact   | Models are keyed by name and each scored independently.                                          |
-| `ExhaustedBudget_SkipsEveryModelAndLeavesNoScore`                                | Fact   | Exhausted budget skips every model and leaves no score.                                          |
-| `GenerousBudget_ScoresEveryModel`                                                | Fact   | Generous budget scores every model.                                                              |
-| `ExhaustedBudget_DoesNotRecordTimingForSkippedModels`                            | Fact   | Exhausted budget does not record timing for skipped models.                                      |
+| `AbsentValue_WithoutStandardisation_FallsBackToTheRawMeanForEveryProcessingTypeAsync` | Theory | Absent value without standardisation falls back to the raw mean for every processing type.       |
+| `AbsentValue_WithStandardisation_ImputesTheMeanAndStandardisesToExactlyZeroAsync`| Theory | Absent value with standardisation imputes the mean and standardises to exactly zero.             |
+| `AValueHeldInADifferentSourceThanTheProcessingTypeIsNotSeenAndTheMeanIsImputedAsync`  | Theory | A value held in a different source than the processing type is not seen and the mean is imputed. |
+| `APresentZeroIsUsedAsZeroAndNotTreatedAsAbsentAsync`                             | Theory | A present zero is used as zero and not treated as absent.                                        |
+| `PresentValue_WithStandardisation_IsStandardisedAgainstTheStoredMeanAndSdAsync`  | Theory | Present value with standardisation is standardised against the stored mean and sd.               |
+| `PresentValue_WithConstantColumnSd_StandardisesToZeroRatherThanNonFiniteAsync`   | Fact   | Present value with constant column sd standardises to zero rather than non finite.               |
+| `InputVectorFollowsTheStoredVariableOrderAndNotTheNameOrderAsync`                | Fact   | Input vector follows the stored variable order and not the name order.                           |
+| `EachVariableIsResolvedFromItsOwnProcessingTypeInOneVectorAsync`                 | Fact   | Each variable is resolved from its own processing type in one vector.                            |
+| `OnlyTheSecondDotSegmentIsUsedAsTheLookupKeyAsync`                               | Theory | Only the second dot segment is used as the lookup key.                                           |
+| `ADottedNameIsNotFoundUnderItsFullPrefixedKeyAsync`                              | Fact   | A dotted name is not found under its full prefixed key.                                          |
+| `LookupIsCaseSensitiveAsync`                                                     | Fact   | Lookup is case sensitive.                                                                        |
+| `ANetworkThatThrowsOmitsTheEntryAndDoesNotRaiseAsync`                            | Fact   | A network that throws omits the entry and does not raise.                                        |
+| `AModelWithoutANetworkOmitsTheEntryButStillRecordsTimingAsync`                   | Fact   | A model without a network omits the entry but still records timing.                              |
+| `AFailingModelDoesNotStopTheNextOneFromBeingRecalledAsync`                       | Fact   | A failing model does not stop the next one from being recalled.                                  |
+| `ANonFiniteScoreIsStoredUnchangedWithoutAnyFinitenessCheckAsync`                 | Fact   | A non finite score is stored unchanged without any finiteness check.                             |
+| `TheScoreIsNotRoundedInThePipelineAsync`                                         | Fact   | The score is not rounded in the pipeline.                                                        |
+| `ThePayloadValueIsReadAsADoubleWhenTheStoredValueIsAnIntegerAsync`               | Fact   | The payload value is read as a double when the stored value is an integer.                       |
+| `ModelsAreKeyedByNameAndEachScoredIndependentlyAsync`                            | Fact   | Models are keyed by name and each scored independently.                                          |
+| `ExhaustedBudget_SkipsEveryModelAndLeavesNoScoreAsync`                           | Fact   | Exhausted budget skips every model and leaves no score.                                          |
+| `GenerousBudget_ScoresEveryModelAsync`                                           | Fact   | Generous budget scores every model.                                                              |
+| `ExhaustedBudget_DoesNotRecordTimingForSkippedModelsAsync`                       | Fact   | Exhausted budget does not record timing for skipped models.                                      |
 | `WithoutEnvironment_TheBudgetIsTheDefault`                                       | Fact   | Without environment the budget is the default.                                                   |
 
 ### RecallPermissionTests
@@ -516,7 +516,7 @@ promotion and model recall in the engine.
 
 ### SupervisedRepairTests
 
-`Jube.Test.Exhaustive.SupervisedRepairTests` — 9 tests.
+`Jube.Test.Exhaustive.SupervisedRepairTests` — 9 tests. Category: Unit.
 
 | Test                                                                                       | Kind   | Verifies                                                                                                |
 |--------------------------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------------------------|
@@ -582,7 +582,7 @@ promotion and model recall in the engine.
 
 ### TrainClassHistogramEndToEndTests
 
-`Jube.Test.Exhaustive.TrainClassHistogramEndToEndTests` — 2 tests. Collection: Database.
+`Jube.Test.Exhaustive.TrainClassHistogramEndToEndTests` — 2 tests. Collection: Database. Category: Service.
 
 | Test                                                                       | Kind | Verifies                                                                        |
 |----------------------------------------------------------------------------|------|---------------------------------------------------------------------------------|
@@ -591,7 +591,7 @@ promotion and model recall in the engine.
 
 ### TrainClassHistogramTests
 
-`Jube.Test.Exhaustive.TrainClassHistogramTests` — 10 tests.
+`Jube.Test.Exhaustive.TrainClassHistogramTests` — 10 tests. Category: Unit.
 
 | Test                                                                              | Kind | Verifies                                                                                       |
 |-----------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------|
@@ -608,7 +608,7 @@ promotion and model recall in the engine.
 
 ### TrainDbRecorderTests
 
-`Jube.Test.Exhaustive.TrainDbRecorderTests` — 9 tests. Collection: Database.
+`Jube.Test.Exhaustive.TrainDbRecorderTests` — 9 tests. Collection: Database. Category: Service.
 
 | Test                                                                                                  | Kind   | Verifies                                                                                                       |
 |-------------------------------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------------------|
@@ -618,13 +618,13 @@ promotion and model recall in the engine.
 | `TrialVariables_InsertThenMarkRemovedAsync`                                                           | Fact   | Trial variables insert then mark removed.                                                                      |
 | `MarkTrialVariableRemoved_ForAnUnknownPair_ThrowsAsync`                                               | Fact   | Mark trial variable removed for an unknown pair throws.                                                        |
 | `DeleteTrialVariables_SoftDeletesTheRowsOfThatTrialOnlyAsync`                                         | Fact   | Delete trial variables soft deletes the rows of that trial only.                                               |
-| `ReselectingTrialVariables_NeverLeavesTheSoftDeletedRowsInThePromotedVariableListTheEngineLoadsAsync` | Fact   | Reselecting trial variables never leaves the soft deleted rows in the promoted variable list the engine loads. |
+| `ReselectingTrialVariablesNeverLeavesTheSoftDeletedRowsInThePromotedVariableListTheEngineLoadsAsync`  | Fact   | Reselecting trial variables never leaves the soft deleted rows in the promoted variable list the engine loads. |
 | `PromotedVariableHistogram_IsInsertedAgainstThePromotedVariableAsync`                                 | Fact   | Promoted variable histogram is inserted against the promoted variable.                                         |
 | `PromotedVariableHistogram_ForAnUnknownPromotedVariable_ViolatesTheForeignKeyAsync`                   | Fact   | Promoted variable histogram for an unknown promoted variable violates the foreign key.                         |
 
 ### TrainInstanceRunTests
 
-`Jube.Test.Exhaustive.TrainInstanceRunTests` — 13 tests. Collection: Database.
+`Jube.Test.Exhaustive.TrainInstanceRunTests` — 18 tests. Collection: Database. Category: Service.
 
 | Test                                                                                              | Kind | Verifies                                                                                                |
 |---------------------------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------------------|
@@ -641,15 +641,20 @@ promotion and model recall in the engine.
 | `StartAsync_ARunThatThrows_IsSurvivedAndPollingContinuesAsync`                                    | Fact | Start async a run that throws is survived and polling continues.                                        |
 | `StartAsync_CancelledBeforeStart_ReturnsImmediatelyWithoutPollingAsync`                           | Fact | Start async cancelled before start returns immediately without polling.                                 |
 | `StartAsync_AnAnomalyInstanceThatFlagsNothing_CompletesAtStatusSeventeenAndPollingContinuesAsync` | Fact | Start async an anomaly instance that flags nothing completes at status seventeen and polling continues. |
+| `RunOneInstanceWithinLimitATinyLimitStopsTheRunMarksItStoppedAndFailsTheJobRunAsync`  | Fact | Run one instance within limit a tiny limit stops the run, marks it stopped and fails the job run. |
+| `RunOneInstanceWithinLimitAHostCancellationStillPropagatesAndIsNotATimeLimitAsync`  | Fact | Run one instance within limit a host cancellation still propagates and is not a time limit. |
+| `RunOneInstanceWithinLimitZeroDisablesTheLimitAndAStoppedInstanceStillEndsNormallyAsync`  | Fact | Run one instance within limit zero disables the limit and a stopped instance still ends normally. |
+| `MaxRunDefaultsToSixHoursAndZeroDisablesTheLimit`  | Fact | Max run defaults to six hours and zero disables the limit. |
+| `StartAsyncARunOverTheTimeLimitIsRecordedAsStoppedAndFailedAndPollingContinuesAsync`  | Fact | Start async a run over the time limit is recorded as stopped and failed and polling continues. |
 
 ### TrainLoopTests
 
-`Jube.Test.Exhaustive.TrainLoopTests` — 28 tests.
+`Jube.Test.Exhaustive.TrainLoopTests` — 28 tests. Category: Unit.
 
 | Test                                                                                            | Kind | Verifies                                                                                                 |
 |-------------------------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------------|
 | `TrainAsync_RunsTrialsLimitMinusOneTrials_AndReturnsTrueAsync`                                  | Fact | Train async runs trials limit minus one trials and returns true.                                         |
-| `TrainAsync_EveryTrialSensitivity_NamesTheTrialItWasMeasuredForAsync`                           | Fact | Train async every trial sensitivity names the trial it was measured for.                                 |
+| `TrainAsyncEveryTrialSensitivityNamesTheTrialItWasMeasuredForAsync`                             | Fact | Train async every trial sensitivity names the trial it was measured for.                                 |
 | `TrainAsync_TrialsLimitOfOne_RunsNoTrialsAtAllAsync`                                            | Fact | Train async trials limit of one runs no trials at all.                                                   |
 | `TrainAsync_RecordsEveryTrialInStageOrderAsync`                                                 | Fact | Train async records every trial in stage order.                                                          |
 | `TrainAsync_ActivationSearch_RecordsTenCandidatesPerVariableEliminationIterationAsync`          | Fact | Train async activation search records ten candidates per variable elimination iteration.                 |
@@ -679,7 +684,7 @@ promotion and model recall in the engine.
 
 ### TrainMetricsTests
 
-`Jube.Test.Exhaustive.TrainMetricsTests` — 34 tests.
+`Jube.Test.Exhaustive.TrainMetricsTests` — 34 tests. Category: Unit.
 
 | Test                                                                                             | Kind   | Verifies                                                                                                  |
 |--------------------------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------|
@@ -720,7 +725,7 @@ promotion and model recall in the engine.
 
 ### TrainRecallExhaustiveTests
 
-`Jube.Test.Exhaustive.TrainRecallExhaustiveTests` — 10 tests.
+`Jube.Test.Exhaustive.TrainRecallExhaustiveTests` — 10 tests. Category: Unit.
 
 | Test                                                                                          | Kind | Verifies                                                                                                  |
 |-----------------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------------|
@@ -737,7 +742,7 @@ promotion and model recall in the engine.
 
 ### TrainShuffleSymmetryTests
 
-`Jube.Test.Exhaustive.TrainShuffleSymmetryTests` — 20 tests.
+`Jube.Test.Exhaustive.TrainShuffleSymmetryTests` — 20 tests. Category: Unit.
 
 | Test                                                                                                  | Kind   | Verifies                                                                                                          |
 |-------------------------------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------------------------|
@@ -764,7 +769,7 @@ promotion and model recall in the engine.
 
 ### TrainStatisticsTests
 
-`Jube.Test.Exhaustive.TrainStatisticsTests` — 19 tests.
+`Jube.Test.Exhaustive.TrainStatisticsTests` — 19 tests. Category: Unit.
 
 | Test                                                                                                                  | Kind   | Verifies                                                                                                                       |
 |-----------------------------------------------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------------------------------|
@@ -788,9 +793,21 @@ promotion and model recall in the engine.
 | `Population_ColumnWithMaximumZeroAndNegativeValues_IsTypedAsNoNormalisationLikeAnAllZeroColumn_CharacterisationAsync` | Fact   | Population column with maximum zero and negative values is typed as no normalisation like an all zero column characterisation. |
 | `Population_ConstantNonZeroColumn_IsZScoreTypeWithZeroSd_AndTheStatisticsRowIsStillWrittenAsync`                      | Fact   | Population constant non zero column is z score type with zero sd and the statistics row is still written.                      |
 
+### TrainedExhaustiveInstanceTests
+
+`Jube.Test.Exhaustive.TrainedExhaustiveInstanceTests` — 3 tests. Category: Service. Collection: Database.
+
+| Test                                                                          | Kind | Verifies                                                                                                                            |
+|-------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------------------------------|
+| `AnInstanceInsertedInMemoryIsDroppedByTheNextSynchronisationAsync`            | Fact | An instance added to the snapshot in memory is dropped by the next synchronisation, which is why the recall tests do not do it.     |
+| `ATrainedInstanceIsHeldByTheEngineAndSurvivesFurtherSynchronisationsAsync`    | Fact | A trained instance stored in the database stays in the engine through three further synchronisations and answers 200 each time.     |
+| `ATrainedInstanceIsDroppedFromTheEngineOnceItsRowsAreRemovedAsync`            | Fact | A trained instance leaves the engine at the next synchronisation once its rows are removed.                                         |
+
+The four HTTP recall classes (`RecallHttpTests`, `RecallBatchHttpTests`, `CategoricalRecallHttpTests`, `InvokeEndpointTests`) create their instance through `TrainedExhaustiveInstance`: a real approved instance with a promoted trial, its variables, optional calibration and categorical fields, synchronised into the engine, so a rebuild of the snapshot no longer removes it.
+
 ### TrainingRepairTests
 
-`Jube.Test.Exhaustive.TrainingRepairTests` — 12 tests.
+`Jube.Test.Exhaustive.TrainingRepairTests` — 12 tests. Category: Unit.
 
 | Test                                                                          | Kind | Verifies                                                                        |
 |-------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------|
@@ -800,18 +817,18 @@ promotion and model recall in the engine.
 | `DatasetSymmetry_Balanced_ReturnsEveryRow`                                    | Fact | Dataset symmetry balanced returns every row.                                    |
 | `OnlyOutputWithClassificationForData_KeepsAPositiveFinalRow`                  | Fact | Only output with classification for data keeps a positive final row.            |
 | `CalculateStatistics_ProducesStatisticsForEveryVariableIncludingTheLastAsync` | Fact | Calculate statistics produces statistics for every variable including the last. |
-| `NormaliseData_ExtremeOutlier_IsClampedToTheConfiguredBoundInBothDirections`  | Fact | Normalisation clamps an outlier both ways.                                      |
-| `NormaliseData_ValueExactlyAtTheBoundIsUnaffected`                            | Fact | A value at the bound is unaffected.                                             |
-| `NormaliseData_ValueWithinTheBoundIsByteIdenticalToTheUnclampedZScore`        | Fact | A value within the bound equals the unclamped z-score.                          |
-| `NormaliseData_NonStandardisedVariable_IsNeverClampedEvenWhenLarge`           | Fact | A non standardised variable is never clamped.                                   |
-| `NormaliseData_UsesTheConfiguredClipBoundNotAHardcodedFive`                   | Fact | Normalisation uses the configured bound.                                        |
-| `NormaliseData_AndThePromotedRecallVariable_ClampToTheSameConfiguredBound`    | Fact | Training and recall clamp to the same bound.                                    |
+| `NormaliseDataExtremeOutlierIsClampedToTheConfiguredBoundInBothDirections`    | Fact | Normalisation clamps an outlier both ways.                                      |
+| `NormaliseDataValueExactlyAtTheBoundIsUnaffected`                             | Fact | A value at the bound is unaffected.                                             |
+| `NormaliseDataValueWithinTheBoundIsByteIdenticalToTheUnclampedZScore`         | Fact | A value within the bound equals the unclamped z-score.                          |
+| `NormaliseDataNonStandardisedVariableIsNeverClampedEvenWhenLarge`             | Fact | A non standardised variable is never clamped.                                   |
+| `NormaliseDataUsesTheConfiguredClipBoundNotAHardcodedFive`                    | Fact | Normalisation uses the configured bound.                                        |
+| `NormaliseDataAndThePromotedRecallVariableClampToTheSameConfiguredBound`      | Fact | Training and recall clamp to the same bound.                                    |
 
 ## Datasets
 
 ### DatasetCategoricalSupportTests
 
-`Jube.Test.Exhaustive.Datasets.DatasetCategoricalSupportTests` — 4 tests.
+`Jube.Test.Exhaustive.Datasets.DatasetCategoricalSupportTests` — 4 tests. Category: Unit.
 
 | Test                                                                         | Kind | Verifies                                                                                |
 |------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------|
@@ -822,7 +839,7 @@ promotion and model recall in the engine.
 
 ### DatasetCsvParserTests
 
-`Jube.Test.Exhaustive.Datasets.DatasetCsvParserTests` — 33 tests.
+`Jube.Test.Exhaustive.Datasets.DatasetCsvParserTests` — 33 tests. Category: Unit.
 
 | Test                                                               | Kind   | Verifies                                                               |
 |--------------------------------------------------------------------|--------|------------------------------------------------------------------------|
@@ -862,7 +879,7 @@ promotion and model recall in the engine.
 
 ### DatasetJsonParserTests
 
-`Jube.Test.Exhaustive.Datasets.DatasetJsonParserTests` — 57 tests.
+`Jube.Test.Exhaustive.Datasets.DatasetJsonParserTests` — 57 tests. Category: Unit.
 
 | Test                                                                  | Kind   | Verifies                                                                |
 |-----------------------------------------------------------------------|--------|-------------------------------------------------------------------------|
@@ -926,7 +943,7 @@ promotion and model recall in the engine.
 
 ### DatasetMappingRulesTests
 
-`Jube.Test.Exhaustive.Datasets.DatasetMappingRulesTests` — 12 tests.
+`Jube.Test.Exhaustive.Datasets.DatasetMappingRulesTests` — 12 tests. Category: Unit.
 
 | Test                                                        | Kind   | Verifies                                                          |
 |-------------------------------------------------------------|--------|-------------------------------------------------------------------|

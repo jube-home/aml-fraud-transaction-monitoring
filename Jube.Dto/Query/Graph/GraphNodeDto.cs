@@ -13,6 +13,7 @@
 
 using System.ComponentModel;
 using MessagePack;
+
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global
@@ -39,6 +40,7 @@ namespace Jube.Dto.Query.Graph
         [Key(3)]
         public bool Hub { get; set; }
 
+        [Description("The tenant's override of hub detection for the node: 0 none, 1 never a hub, 2 always a hub.")]
         [Key(4)]
         public int HubOverrideId { get; set; }
 
@@ -102,27 +104,35 @@ namespace Jube.Dto.Query.Graph
         [Key(19)]
         public double? PropagationScore { get; set; }
 
+        [Description("HITS hub score from the last nightly run. Null until computed.")]
         [Key(20)]
         public double? HubScore { get; set; }
 
+        [Description("HITS authority score from the last nightly run. Null until computed.")]
         [Key(21)]
         public double? AuthorityScore { get; set; }
 
+        [Description("Hops to the nearest case key whose case closed as Not confirmed. Null when none is within the distance cap.")]
         [Key(22)]
         public int? DistanceToNotConfirmed { get; set; }
 
+        [Description("Interest propagated from the seed when the neighbourhood was ranked by relevance; higher is more relevant. Null otherwise.")]
         [Key(23)]
         public double? Interest { get; set; }
 
+        [Description("When the cached features of the node were last computed (UTC). Null until the first nightly run.")]
         [Key(24)]
         public DateTimeOffset? ComputedDate { get; set; }
 
+        [Description("The tag carried nearest to the node. Null when no tag is within the distance cap.")]
         [Key(25)]
         public string? NearestTag { get; set; }
 
+        [Description("Hops to the nearest node carrying NearestTag; 0 when the node itself carries it.")]
         [Key(26)]
         public int? NearestTagDistance { get; set; }
 
+        [Description("Per tag name, the distance to the nearest node carrying it and the counts within one, two and three hops.")]
         [Key(27)]
         public List<GraphNodeTagDto> Tags { get; set; } = [];
 

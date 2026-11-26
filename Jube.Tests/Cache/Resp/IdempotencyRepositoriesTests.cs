@@ -20,6 +20,7 @@ using Jube.Cache.Resp;
 using Jube.ResilientRespConnection.Interfaces;
 using Jube.Test.Infrastructure;
 using Xunit;
+using Jube.Test.Cache.Resp.Models;
 
 namespace Jube.Test.Cache.Resp
 {
@@ -35,19 +36,19 @@ namespace Jube.Test.Cache.Resp
             yield return
             [
                 "ActivationCaseIdempotency",
-                (Func<FakeHybridResilientRespDatabase, LogAdapter, CheckAndClaim>)((fake, log) =>
+                (Func<FakeHybridResilientRespDatabase, IdempotencyRepositoriesLogAdapter, CheckAndClaim>)((fake, log) =>
                     new CacheActivationCaseIdempotencyRepository(fake, log.Log).CheckAndClaimIdempotencyAsync)
             ];
             yield return
             [
                 "ActivationNotificationIdempotency",
-                (Func<FakeHybridResilientRespDatabase, LogAdapter, CheckAndClaim>)((fake, log) =>
+                (Func<FakeHybridResilientRespDatabase, IdempotencyRepositoriesLogAdapter, CheckAndClaim>)((fake, log) =>
                     new CacheActivationNotificationIdempotencyRepository(fake, log.Log).CheckAndClaimIdempotencyAsync)
             ];
             yield return
             [
                 "TtlCounterIdempotency",
-                (Func<FakeHybridResilientRespDatabase, LogAdapter, CheckAndClaim>)((fake, log) =>
+                (Func<FakeHybridResilientRespDatabase, IdempotencyRepositoriesLogAdapter, CheckAndClaim>)((fake, log) =>
                     new CacheTtlCounterIdempotencyRepository(fake, log.Log).CheckAndClaimIdempotencyAsync)
             ];
         }
@@ -55,11 +56,11 @@ namespace Jube.Test.Cache.Resp
         [Theory]
         [MemberData(nameof(Repositories))]
         public async Task FirstClaimSucceedsAndSecondClaimForSameTransactionIsReportedAsDuplicateAsync(
-            string keyPrefix, Func<FakeHybridResilientRespDatabase, LogAdapter, CheckAndClaim> factory)
+            string keyPrefix, Func<FakeHybridResilientRespDatabase, IdempotencyRepositoriesLogAdapter, CheckAndClaim> factory)
         {
             _ = keyPrefix;
             var fake = new FakeHybridResilientRespDatabase();
-            var checkAndClaim = factory(fake, new LogAdapter(TestLog.NoOp));
+            var checkAndClaim = factory(fake, new IdempotencyRepositoriesLogAdapter(TestLog.NoOp));
             var modelGuid = Guid.NewGuid();
             var ruleGuid = Guid.NewGuid();
             var entryGuid = Guid.NewGuid();
@@ -74,11 +75,11 @@ namespace Jube.Test.Cache.Resp
         [Theory]
         [MemberData(nameof(Repositories))]
         public async Task DifferentTransactionEntryGuidsDoNotCollideAsync(string keyPrefix,
-            Func<FakeHybridResilientRespDatabase, LogAdapter, CheckAndClaim> factory)
+            Func<FakeHybridResilientRespDatabase, IdempotencyRepositoriesLogAdapter, CheckAndClaim> factory)
         {
             _ = keyPrefix;
             var fake = new FakeHybridResilientRespDatabase();
-            var checkAndClaim = factory(fake, new LogAdapter(TestLog.NoOp));
+            var checkAndClaim = factory(fake, new IdempotencyRepositoriesLogAdapter(TestLog.NoOp));
             var modelGuid = Guid.NewGuid();
             var ruleGuid = Guid.NewGuid();
 
@@ -92,10 +93,10 @@ namespace Jube.Test.Cache.Resp
         [Theory]
         [MemberData(nameof(Repositories))]
         public async Task ClaimRecordsTheKeyInTheSharedIdempotencyJournalForCleanupAsync(string keyPrefix,
-            Func<FakeHybridResilientRespDatabase, LogAdapter, CheckAndClaim> factory)
+            Func<FakeHybridResilientRespDatabase, IdempotencyRepositoriesLogAdapter, CheckAndClaim> factory)
         {
             var fake = new FakeHybridResilientRespDatabase();
-            var checkAndClaim = factory(fake, new LogAdapter(TestLog.NoOp));
+            var checkAndClaim = factory(fake, new IdempotencyRepositoriesLogAdapter(TestLog.NoOp));
             var modelGuid = Guid.NewGuid();
             var ruleGuid = Guid.NewGuid();
 
@@ -110,7 +111,7 @@ namespace Jube.Test.Cache.Resp
         [Theory]
         [MemberData(nameof(Repositories))]
         public async Task OnUnderlyingFailureMidClaimReturnsFalseSinceTheClaimMayNotHaveBeenRecordedAsync(
-            string keyPrefix, Func<FakeHybridResilientRespDatabase, LogAdapter, CheckAndClaim> factory)
+            string keyPrefix, Func<FakeHybridResilientRespDatabase, IdempotencyRepositoriesLogAdapter, CheckAndClaim> factory)
         {
             _ = keyPrefix;
             var log = new TestLog();
@@ -120,7 +121,7 @@ namespace Jube.Test.Cache.Resp
                 ThrowOnMethod = nameof(IHybridResilientRespDatabase.SetAddAsync)
             };
 
-            var checkAndClaim = factory(fake, new LogAdapter(log));
+            var checkAndClaim = factory(fake, new IdempotencyRepositoriesLogAdapter(log));
 
             var result = await checkAndClaim(1, Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
 
@@ -131,11 +132,11 @@ namespace Jube.Test.Cache.Resp
         [Theory]
         [MemberData(nameof(Repositories))]
         public async Task ConcurrentClaimsForTheSameTransactionAdmitExactlyOneAsync(string keyPrefix,
-            Func<FakeHybridResilientRespDatabase, LogAdapter, CheckAndClaim> factory)
+            Func<FakeHybridResilientRespDatabase, IdempotencyRepositoriesLogAdapter, CheckAndClaim> factory)
         {
             _ = keyPrefix;
             var fake = new FakeHybridResilientRespDatabase();
-            var checkAndClaim = factory(fake, new LogAdapter(TestLog.NoOp));
+            var checkAndClaim = factory(fake, new IdempotencyRepositoriesLogAdapter(TestLog.NoOp));
             var modelGuid = Guid.NewGuid();
             var ruleGuid = Guid.NewGuid();
             var entryGuid = Guid.NewGuid();
@@ -144,11 +145,6 @@ namespace Jube.Test.Cache.Resp
                 .Select(_ => Task.Run(() => checkAndClaim(1, modelGuid, ruleGuid, entryGuid))));
 
             results.Count(r => r).Should().Be(1, "the claim is a single atomic set add");
-        }
-
-        public sealed class LogAdapter(TestLog log)
-        {
-            public TestLog Log { get; } = log;
         }
     }
 }

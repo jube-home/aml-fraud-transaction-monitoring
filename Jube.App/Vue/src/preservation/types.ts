@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-export const diffEntryKind = {added: 1, removed: 2, changed: 3} as const
+export const diffEntryKind = { added: 1, removed: 2, changed: 3 } as const
 
 export const diffKind = {
   twoSnapshots: 1,

@@ -127,4 +127,19 @@
     <data name="XPathRegexNotPermitted" xml:space="preserve">
     <value>XPath में रेगुलर एक्सप्रेशन ऑपरेटर (=~) का उपयोग नहीं होना चाहिए।</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
+  </data>
+  <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
+    <value>पेलोड प्रारूप JSON या XML होना चाहिए।</value>
+  </data>
+  <data name="XPathInvalid" xml:space="preserve">
+    <value>पथ मान्य XPath अभिव्यक्ति नहीं है।</value>
+  </data>
+  <data name="JsonPathInvalid" xml:space="preserve">
+    <value>पथ मान्य JSONPath अभिव्यक्ति नहीं है।</value>
+  </data>
+  <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
+    <value>जब तक {0} सक्रिय अनुरोध पथ नए प्रारूप के लिए मान्य नहीं हैं, पेलोड प्रारूप नहीं बदला जा सकता: {1}। पहले उन्हें निष्क्रिय करें या दोबारा लिखें।</value>
+  </data>
 </root>

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using FluentValidation;
 using Jube.Data.Context;
@@ -19,6 +19,7 @@ using Jube.Data.Repository;
 using Jube.Dto.EntityAnalysisModelActivationRule;
 using Jube.Dto.Filter;
 using Jube.Dto.Query.EntityAnalysisModelInvocationContext;
+using Jube.Dto.Repository.ProcessBinding;
 using Jube.Dto.RuleExecution;
 using Jube.Dto.Validation;
 using Jube.Parser;
@@ -40,6 +41,7 @@ using Microsoft.Extensions.Localization;
 namespace Jube.Service.EntityAnalysisModelActivationRule
 {
     using ActivationRulePoco = Data.Poco.EntityAnalysisModelActivationRule;
+    using Jube.Data.Query.GetApprovedBpmnProcessDefinitionNamesQuery;
 
     public sealed class EntityAnalysisModelActivationRuleService
     {
@@ -75,7 +77,10 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
 
             validator = new EntityAnalysisModelActivationRuleDtoValidator(repository, strings,
                 new RuleScriptParser(dbContext, tenantRegistryId),
-                new EntityAnalysisModelResponseElevationRangeRepository(dbContext, userName));
+                new EntityAnalysisModelResponseElevationRangeRepository(dbContext, userName),
+                async (key, cancellation) => (await new GetApprovedBpmnProcessDefinitionNamesQuery(dbContext, tenantRegistryId)
+                    .ExecuteAsync(cancellation).ConfigureAwait(false))
+                    .Any(a => string.Equals(a.DefinitionKey, key, StringComparison.Ordinal)));
 
             deleteValidator = new ModelEntityDeleteValidator(dbContext, tenantRegistryId, userName,
                 dependencyStrings);
@@ -247,6 +252,23 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
 
                 throw;
             }
+        }
+
+        [Description("Lists the approved BPMN process definitions of the calling user's tenant, by definition key and " +
+                     "name, that an Activation Rule can start when it fires.")]
+        [ServiceOperation("EntityAnalysisModelActivationRuleProcesses", OperationKind.Read, Idempotent = true)]
+        public async Task<List<ProcessBindingProcessDto>> ProcessesAsync(CancellationToken token = default)
+        {
+            EnsurePermitted(readPermissions, "EntityAnalysisModelActivationRule.Processes");
+
+            var approved = await new GetApprovedBpmnProcessDefinitionNamesQuery(dbContext, tenantRegistryId)
+                .ExecuteAsync(token).ConfigureAwait(false);
+
+            return approved.Select(item => new ProcessBindingProcessDto
+            {
+                DefinitionKey = item.DefinitionKey,
+                Name = string.IsNullOrWhiteSpace(item.Name) ? item.DefinitionKey : item.Name
+            }).ToList();
         }
 
         [Description("Returns one Activation Rule by its numeric identifier, scoped to the calling user's " +
@@ -675,7 +697,19 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
             }
         }
 
-        public async Task<ShadowVariantResultDto> SaveShadowVariantAsync(ShadowVariantRequestDto? request,
+        [Description("Saves one chosen threshold variant of an Activation Rule as a new Shadow rule. The new rule " +
+                     "copies the settings of the base rule, takes the tuned coder rule text with the placeholder " +
+                     "replaced by the chosen value, is named after the base rule with ' shadow <value>' added, " +
+                     "is Active and Shadow (it records what it would have done without changing the response), " +
+                     "and is created through the same path as any new Activation Rule, so it goes through " +
+                     "approval before it runs. Calling it twice with the same value creates a second rule, so " +
+                     "it is not idempotent. Refused when the rule text does not contain the placeholder, when " +
+                     "the value is not a plain number, or when the base rule is not found.")]
+        [ServiceOperation("EntityAnalysisModelActivationRuleSaveShadowVariant", OperationKind.Write,
+            Idempotent = false)]
+        public async Task<ShadowVariantResultDto> SaveShadowVariantAsync(
+            [Description("The base rule, the tuned rule text, the placeholder in it and the chosen value.")]
+            ShadowVariantRequestDto? request,
             CancellationToken token = default)
         {
             ArgumentNullException.ThrowIfNull(request);

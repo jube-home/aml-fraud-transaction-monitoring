@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Anda belum diautentikasi.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Anda tidak memiliki izin untuk melakukan ini.</value>
+  </data>
+    <data name="DefinitionKeyLength" xml:space="preserve">
+    <value>DefinitionKey harus 1 hingga 64 karakter.</value>
+  </data>
+    <data name="BusinessKeyMaxLength" xml:space="preserve">
+    <value>BusinessKey harus paling banyak {0} karakter.</value>
+  </data>
+    <data name="CancelReasonRequired" xml:space="preserve">
+    <value>Diperlukan alasan 1 hingga 2000 karakter untuk membatalkan instans.</value>
+  </data>
+    <data name="InstanceNotFound" xml:space="preserve">
+    <value>Tidak ada instans proses seperti itu.</value>
+  </data>
+    <data name="InstanceNotRunning" xml:space="preserve">
+    <value>Instans tidak lagi berjalan, sehingga tidak dapat dibatalkan.</value>
+  </data>
+    <data name="InstanceNotConfirmed" xml:space="preserve">
+    <value>Mesin belum mengonfirmasi instans ini, sehingga tidak ada insidennya.</value>
+  </data>
+    <data name="IncidentNotFound" xml:space="preserve">
+    <value>Tidak ada insiden seperti itu pada instans ini.</value>
+  </data>
+    <data name="IncidentNotRetryable" xml:space="preserve">
+    <value>Hanya insiden terbuka pada langkah yang gagal yang dapat dicoba ulang.</value>
+  </data>
+    <data name="CaseClosed" xml:space="preserve">
+    <value>Kasus ditutup, sehingga Ask Jooby tidak akan memulai proses padanya.</value>
+  </data>
+    <data name="CaseLockedToAnother" xml:space="preserve">
+    <value>Kasus dikunci untuk {0}, sehingga Ask Jooby tidak akan memulai proses padanya untuk orang lain.</value>
+  </data>
+    <data name="AlreadyRunning" xml:space="preserve">
+    <value>'{0}' sudah berjalan untuk kunci bisnis ini, dan tidak mengizinkan yang kedua berjalan pada saat yang sama.</value>
+  </data>
+    <data name="StartLimitReached" xml:space="preserve">
+    <value>Proses ini telah mencapai jumlah instans yang dapat dimulai secara manual atau oleh alat, sehingga untuk saat ini tidak ada lagi yang dapat dimulai. Coba lagi sebentar lagi.</value>
+  </data>
+    <data name="StartFormNotTaken" xml:space="preserve">
+    <value>Proses ini tidak menerima formulir awal.</value>
+  </data>
+    <data name="StartFormWrongCase" xml:space="preserve">
+    <value>Formulir awal hanya dapat dikirim untuk kasus tempat proses dimulai.</value>
+  </data>
+    <data name="StartFormMismatch" xml:space="preserve">
+    <value>Kiriman ini bukan untuk formulir awal proses ini.</value>
+  </data>
+    <data name="StartFormNotSubmittable" xml:space="preserve">
+    <value>Formulir awal tidak dapat dikirim dengan cara ini.</value>
+  </data>
+    <data name="VariablesMaxCount" xml:space="preserve">
+    <value>Paling banyak {0} variabel dapat diberikan.</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>Nama variabel tidak diizinkan: gunakan huruf lalu huruf, angka, atau garis bawah, hingga 64 karakter, dan bukan nama yang diawali 'jube'.</value>
+  </data>
+    <data name="VariableValueMaxLength" xml:space="preserve">
+    <value>Variabel '{0}' lebih panjang dari {1} karakter.</value>
+  </data>
+</root>

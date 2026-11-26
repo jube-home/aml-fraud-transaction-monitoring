@@ -14,6 +14,7 @@
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
+using Jube.Data.Seeding;
 using LinqToDB;
 using LinqToDB.Async;
 
@@ -31,22 +32,21 @@ namespace Jube.Service.Query.Graph.Jobs
         public static async Task<List<GraphRegistryEdge>> EnsureAsync(DbContext dbContext, int tenant,
             CancellationToken token = default)
         {
-            var registries = await dbContext.GraphRegistry
-                .Where(r => r.TenantRegistryId == tenant && r.Active == 1 && (r.Deleted == null || r.Deleted == 0))
-                .OrderBy(r => r.Id).ToListAsync(token).ConfigureAwait(false);
+            var registries = (await new GraphRegistryRepository(dbContext, tenant).GetOrderByIdActiveOnlyAsync(token)
+                .ConfigureAwait(false)).ToList();
             var repository = new GraphRegistryEdgeRepository(dbContext, ProvisioningUser);
             var definitions = new List<GraphRegistryEdge>();
 
             foreach (var registry in registries)
             {
-                var existing = await dbContext.GraphRegistryEdge
-                    .Where(d => d.GraphRegistryId == registry.Id && d.KindId == KindId && (d.Deleted == null || d.Deleted == 0))
-                    .OrderBy(d => d.Id).FirstOrDefaultAsync(token).ConfigureAwait(false);
+                var existing = await new GraphRegistryEdgeRepository(dbContext, tenant)
+                    .GetFirstByGraphRegistryIdKindIdOrderByIdAsync(registry.Id, KindId, token).ConfigureAwait(false);
 
                 if (existing == null)
                 {
                     existing = await repository.InsertAsync(new GraphRegistryEdge
                     {
+                        Guid = SeedGuid.For(nameof(GraphRegistryEdge), $"{registry.Guid}/{Name}"),
                         GraphRegistryId = registry.Id, Name = Name, KindId = KindId, FromKey = FromKey, ToKey = NodeKey,
                         FromNodeKey = null, ToNodeKey = null, IconName = "briefcase", ToNodeIcon = "briefcase",
                         HalfLifeDays = HalfLifeDays, KindPrior = 1, MinimumAmount = 0,

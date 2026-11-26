@@ -176,7 +176,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void Fit_BernoulliOutput_IsTheLogisticCurveAndUsesTheLogitInputAsSigmoidDoes()
+        public void FitBernoulliOutputIsTheLogisticCurveAndUsesTheLogitInputAsSigmoidDoes()
         {
             var bernoulli = FitReference(new BernoulliFunction());
             var sigmoid = FitReference(new SigmoidFunction(1));
@@ -190,7 +190,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void Fit_ANetworkWhoseOutputActivationIsBernoulli_GetsACalibrationFitted()
+        public void FitANetworkWhoseOutputActivationIsBernoulliGetsACalibrationFitted()
         {
             var network = new ActivationNetwork(new BernoulliFunction(), 1, null, 1);
             var neuron = (ActivationNeuron)network.Layers[0].Neurons[0];

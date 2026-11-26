@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {useFormat} from '../../composables/useFormat'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { useFormat } from '../../composables/useFormat'
 import TemplateForm from '../../datasource/TemplateForm.vue'
-import {operationsApi} from './operationsApi'
+import { operationsApi } from './operationsApi'
 
 const props = defineProps<{ caseId: number }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const format = useFormat()
 
 const entries = useQuery({
@@ -73,9 +73,9 @@ const list = computed(() => entries.data.value ?? [])
           class="alert alert-warning text-sm"
           data-testid="case-form-entry-error"
         >
-          <span>{{ t('caseDetail.forms.cannotDraw', {reason: entry.error}) }}</span>
+          <span>{{ t('caseDetail.forms.cannotDraw', { reason: entry.error }) }}</span>
         </div>
-        <TemplateForm v-else :html="entry.html" :label="entry.formName"/>
+        <TemplateForm v-else :html="entry.html" :label="entry.formName" />
         <section
           v-if="entry.otherValues.length > 0"
           key="other"

@@ -14,7 +14,7 @@ and machine-learning work.
 
 ### AdaBoostClassifierExplainToAdaptationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.AdaBoostClassifierExplainToAdaptationTests` — 6 tests.
+`Jube.Test.AdvancedAnalytics.Slice.AdaBoostClassifierExplainToAdaptationTests` — 6 tests. Category: Unit.
 
 | Test                                                                                    | Kind | Verifies                                                                                            |
 |-----------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------|
@@ -27,7 +27,7 @@ and machine-learning work.
 
 ### AdaBoostClassifierRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.AdaBoostClassifierRecallTests` — 12 tests.
+`Jube.Test.AdvancedAnalytics.Slice.AdaBoostClassifierRecallTests` — 12 tests. Category: Unit.
 
 | Test                                                                     | Kind | Verifies                                                                          |
 |--------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------|
@@ -58,7 +58,7 @@ and machine-learning work.
 
 ### BaggingClassifierExplainToAdaptationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.BaggingClassifierExplainToAdaptationTests` — 7 tests.
+`Jube.Test.AdvancedAnalytics.Slice.BaggingClassifierExplainToAdaptationTests` — 7 tests. Category: Unit.
 
 | Test                                                                                        | Kind | Verifies                                                                                                 |
 |---------------------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------------|
@@ -72,7 +72,7 @@ and machine-learning work.
 
 ### BaggingClassifierRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.BaggingClassifierRecallTests` — 12 tests.
+`Jube.Test.AdvancedAnalytics.Slice.BaggingClassifierRecallTests` — 12 tests. Category: Unit.
 
 | Test                                                                   | Kind | Verifies                                                                        |
 |------------------------------------------------------------------------|------|---------------------------------------------------------------------------------|
@@ -91,7 +91,7 @@ and machine-learning work.
 
 ### BalancedKMeansClustererRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.BalancedKMeansClustererRecallTests` — 12 tests.
+`Jube.Test.AdvancedAnalytics.Slice.BalancedKMeansClustererRecallTests` — 12 tests. Category: Unit.
 
 | Test                                                                             | Kind | Verifies                                                                                      |
 |----------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------|
@@ -110,7 +110,7 @@ and machine-learning work.
 
 ### BinarySplitClustererRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.BinarySplitClustererRecallTests` — 12 tests.
+`Jube.Test.AdvancedAnalytics.Slice.BinarySplitClustererRecallTests` — 12 tests. Category: Unit.
 
 | Test                                                                             | Kind | Verifies                                                                                      |
 |----------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------|
@@ -129,7 +129,7 @@ and machine-learning work.
 
 ### DecisionTreeClassifierExplainToAdaptationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.DecisionTreeClassifierExplainToAdaptationTests` — 6 tests.
+`Jube.Test.AdvancedAnalytics.Slice.DecisionTreeClassifierExplainToAdaptationTests` — 6 tests. Category: Unit.
 
 | Test                                                                               | Kind | Verifies                                                                                      |
 |------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------|
@@ -142,7 +142,7 @@ and machine-learning work.
 
 ### DecisionTreeClassifierRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.DecisionTreeClassifierRecallTests` — 13 tests.
+`Jube.Test.AdvancedAnalytics.Slice.DecisionTreeClassifierRecallTests` — 13 tests. Category: Unit.
 
 | Test                                                                               | Kind | Verifies                                                                                          |
 |------------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------------|
@@ -162,7 +162,7 @@ and machine-learning work.
 
 ### DecisionTreeRegressorExplainToAdaptationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.DecisionTreeRegressorExplainToAdaptationTests` — 6 tests.
+`Jube.Test.AdvancedAnalytics.Slice.DecisionTreeRegressorExplainToAdaptationTests` — 6 tests. Category: Unit.
 
 | Test                                                                         | Kind | Verifies                                                                                |
 |------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------|
@@ -175,7 +175,7 @@ and machine-learning work.
 
 ### DecisionTreeRegressorRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.DecisionTreeRegressorRecallTests` — 11 tests.
+`Jube.Test.AdvancedAnalytics.Slice.DecisionTreeRegressorRecallTests` — 11 tests. Category: Unit.
 
 | Test                                                                         | Kind | Verifies                                                                                    |
 |------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------|
@@ -193,7 +193,7 @@ and machine-learning work.
 
 ### GaussianMixtureClustererRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.GaussianMixtureClustererRecallTests` — 11 tests.
+`Jube.Test.AdvancedAnalytics.Slice.GaussianMixtureClustererRecallTests` — 11 tests. Category: Unit.
 
 | Test                                                                                 | Kind | Verifies                                                                                          |
 |--------------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------------|
@@ -211,7 +211,7 @@ and machine-learning work.
 
 ### GaussianMixtureDensityExplainToAdaptationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.GaussianMixtureDensityExplainToAdaptationTests` — 6 tests.
+`Jube.Test.AdvancedAnalytics.Slice.GaussianMixtureDensityExplainToAdaptationTests` — 6 tests. Category: Unit.
 
 | Test                                                                                       | Kind | Verifies                                                                                                |
 |--------------------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------------------|
@@ -224,7 +224,7 @@ and machine-learning work.
 
 ### GaussianMixtureDensityRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.GaussianMixtureDensityRecallTests` — 9 tests.
+`Jube.Test.AdvancedAnalytics.Slice.GaussianMixtureDensityRecallTests` — 9 tests. Category: Unit.
 
 | Test                                                                           | Kind | Verifies                                                                                       |
 |--------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------|
@@ -240,7 +240,7 @@ and machine-learning work.
 
 ### GradientBoostingClassifierExplainToAdaptationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.GradientBoostingClassifierExplainToAdaptationTests` — 7 tests.
+`Jube.Test.AdvancedAnalytics.Slice.GradientBoostingClassifierExplainToAdaptationTests` — 7 tests. Category: Unit.
 
 | Test                                                                                   | Kind | Verifies                                                                                           |
 |----------------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------|
@@ -254,7 +254,7 @@ and machine-learning work.
 
 ### GradientBoostingClassifierRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.GradientBoostingClassifierRecallTests` — 14 tests.
+`Jube.Test.AdvancedAnalytics.Slice.GradientBoostingClassifierRecallTests` — 14 tests. Category: Unit.
 
 | Test                                                                 | Kind | Verifies                                                                      |
 |----------------------------------------------------------------------|------|-------------------------------------------------------------------------------|
@@ -275,7 +275,7 @@ and machine-learning work.
 
 ### GradientBoostingRegressorExplainToAdaptationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.GradientBoostingRegressorExplainToAdaptationTests` — 7 tests.
+`Jube.Test.AdvancedAnalytics.Slice.GradientBoostingRegressorExplainToAdaptationTests` — 7 tests. Category: Unit.
 
 | Test                                                                                   | Kind | Verifies                                                                                           |
 |----------------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------|
@@ -289,7 +289,7 @@ and machine-learning work.
 
 ### GradientBoostingRegressorRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.GradientBoostingRegressorRecallTests` — 15 tests.
+`Jube.Test.AdvancedAnalytics.Slice.GradientBoostingRegressorRecallTests` — 15 tests. Category: Unit.
 
 | Test                                                                                 | Kind | Verifies                                                                                        |
 |--------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------|
@@ -311,7 +311,7 @@ and machine-learning work.
 
 ### IsolationForestAnomalyExplainToAdaptationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.IsolationForestAnomalyExplainToAdaptationTests` — 6 tests.
+`Jube.Test.AdvancedAnalytics.Slice.IsolationForestAnomalyExplainToAdaptationTests` — 6 tests. Category: Unit.
 
 | Test                                                                                    | Kind | Verifies                                                                                             |
 |-----------------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------|
@@ -324,7 +324,7 @@ and machine-learning work.
 
 ### IsolationForestAnomalyRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.IsolationForestAnomalyRecallTests` — 10 tests.
+`Jube.Test.AdvancedAnalytics.Slice.IsolationForestAnomalyRecallTests` — 10 tests. Category: Unit.
 
 | Test                                                                               | Kind | Verifies                                                                                         |
 |------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------|
@@ -341,7 +341,7 @@ and machine-learning work.
 
 ### KMeansClustererRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.KMeansClustererRecallTests` — 11 tests.
+`Jube.Test.AdvancedAnalytics.Slice.KMeansClustererRecallTests` — 11 tests. Category: Unit.
 
 | Test                                                                             | Kind | Verifies                                                                                      |
 |----------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------|
@@ -359,7 +359,7 @@ and machine-learning work.
 
 ### KMedoidsClustererRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.KMedoidsClustererRecallTests` — 12 tests.
+`Jube.Test.AdvancedAnalytics.Slice.KMedoidsClustererRecallTests` — 12 tests. Category: Unit.
 
 | Test                                                                           | Kind | Verifies                                                                                    |
 |--------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------|
@@ -378,7 +378,7 @@ and machine-learning work.
 
 ### KModesClustererRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.KModesClustererRecallTests` — 13 tests.
+`Jube.Test.AdvancedAnalytics.Slice.KModesClustererRecallTests` — 13 tests. Category: Unit.
 
 | Test                                                                              | Kind | Verifies                                                                                        |
 |-----------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------|
@@ -398,7 +398,7 @@ and machine-learning work.
 
 ### KNearestNeighboursClassifierRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.KNearestNeighboursClassifierRecallTests` — 11 tests.
+`Jube.Test.AdvancedAnalytics.Slice.KNearestNeighboursClassifierRecallTests` — 11 tests. Category: Unit.
 
 | Test                                                                      | Kind | Verifies                                                                             |
 |---------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------|
@@ -416,7 +416,7 @@ and machine-learning work.
 
 ### KNearestNeighboursRegressorExplainToAdaptationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.KNearestNeighboursRegressorExplainToAdaptationTests` — 8 tests.
+`Jube.Test.AdvancedAnalytics.Slice.KNearestNeighboursRegressorExplainToAdaptationTests` — 8 tests. Category: Unit.
 
 | Test                                                                  | Kind | Verifies                                                                        |
 |-----------------------------------------------------------------------|------|---------------------------------------------------------------------------------|
@@ -431,7 +431,7 @@ and machine-learning work.
 
 ### KNearestNeighboursRegressorRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.KNearestNeighboursRegressorRecallTests` — 12 tests.
+`Jube.Test.AdvancedAnalytics.Slice.KNearestNeighboursRegressorRecallTests` — 12 tests. Category: Unit.
 
 | Test                                                                      | Kind | Verifies                                                                             |
 |---------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------|
@@ -450,7 +450,7 @@ and machine-learning work.
 
 ### KernelRidgeRegressorRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.KernelRidgeRegressorRecallTests` — 11 tests.
+`Jube.Test.AdvancedAnalytics.Slice.KernelRidgeRegressorRecallTests` — 11 tests. Category: Unit.
 
 | Test                                                                              | Kind | Verifies                                                                                         |
 |-----------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------|
@@ -468,7 +468,7 @@ and machine-learning work.
 
 ### KernelSupportVectorClassifierRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.KernelSupportVectorClassifierRecallTests` — 12 tests.
+`Jube.Test.AdvancedAnalytics.Slice.KernelSupportVectorClassifierRecallTests` — 12 tests. Category: Unit.
 
 | Test                                                                | Kind | Verifies                                                                      |
 |---------------------------------------------------------------------|------|-------------------------------------------------------------------------------|
@@ -487,7 +487,7 @@ and machine-learning work.
 
 ### LinearSupportVectorClassifierExplainToAdaptationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.LinearSupportVectorClassifierExplainToAdaptationTests` — 6 tests.
+`Jube.Test.AdvancedAnalytics.Slice.LinearSupportVectorClassifierExplainToAdaptationTests` — 6 tests. Category: Unit.
 
 | Test                                                                                  | Kind | Verifies                                                                                        |
 |---------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------|
@@ -500,7 +500,7 @@ and machine-learning work.
 
 ### LinearSupportVectorClassifierRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.LinearSupportVectorClassifierRecallTests` — 11 tests.
+`Jube.Test.AdvancedAnalytics.Slice.LinearSupportVectorClassifierRecallTests` — 11 tests. Category: Unit.
 
 | Test                                                                     | Kind   | Verifies                                                                             |
 |--------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------|
@@ -518,7 +518,7 @@ and machine-learning work.
 
 ### LogisticRegressionCalibrationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.LogisticRegressionCalibrationTests` — 7 tests.
+`Jube.Test.AdvancedAnalytics.Slice.LogisticRegressionCalibrationTests` — 7 tests. Category: Unit.
 
 | Test                                                                        | Kind   | Verifies                                                                                |
 |-----------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------|
@@ -532,7 +532,7 @@ and machine-learning work.
 
 ### LogisticRegressionExplainTests
 
-`Jube.Test.AdvancedAnalytics.Slice.LogisticRegressionExplainTests` — 5 tests.
+`Jube.Test.AdvancedAnalytics.Slice.LogisticRegressionExplainTests` — 5 tests. Category: Unit.
 
 | Test                                                                        | Kind | Verifies                                                                              |
 |-----------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------|
@@ -544,7 +544,7 @@ and machine-learning work.
 
 ### LogisticRegressionExplainToAdaptationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.LogisticRegressionExplainToAdaptationTests` — 7 tests.
+`Jube.Test.AdvancedAnalytics.Slice.LogisticRegressionExplainToAdaptationTests` — 7 tests. Category: Unit.
 
 | Test                                                                                | Kind | Verifies                                                                                      |
 |-------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------|
@@ -558,7 +558,7 @@ and machine-learning work.
 
 ### LogisticRegressionLeakageAndDeterminismTests
 
-`Jube.Test.AdvancedAnalytics.Slice.LogisticRegressionLeakageAndDeterminismTests` — 6 tests.
+`Jube.Test.AdvancedAnalytics.Slice.LogisticRegressionLeakageAndDeterminismTests` — 6 tests. Category: Unit.
 
 | Test                                                             | Kind | Verifies                                                                   |
 |------------------------------------------------------------------|------|----------------------------------------------------------------------------|
@@ -571,7 +571,7 @@ and machine-learning work.
 
 ### LogisticRegressionRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.LogisticRegressionRecallTests` — 12 tests.
+`Jube.Test.AdvancedAnalytics.Slice.LogisticRegressionRecallTests` — 12 tests. Category: Unit.
 
 | Test                                                                               | Kind | Verifies                                                                                     |
 |------------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------|
@@ -590,7 +590,7 @@ and machine-learning work.
 
 ### LogisticRegressionRecoveryTests
 
-`Jube.Test.AdvancedAnalytics.Slice.LogisticRegressionRecoveryTests` — 5 tests.
+`Jube.Test.AdvancedAnalytics.Slice.LogisticRegressionRecoveryTests` — 5 tests. Category: Unit.
 
 | Test                                                                                   | Kind | Verifies                                                                                         |
 |----------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------|
@@ -602,7 +602,7 @@ and machine-learning work.
 
 ### LogisticRegressionValidationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.LogisticRegressionValidationTests` — 11 tests.
+`Jube.Test.AdvancedAnalytics.Slice.LogisticRegressionValidationTests` — 11 tests. Category: Unit.
 
 | Test                                                              | Kind | Verifies                                                                   |
 |-------------------------------------------------------------------|------|----------------------------------------------------------------------------|
@@ -620,7 +620,7 @@ and machine-learning work.
 
 ### LogisticRegressionWarningTests
 
-`Jube.Test.AdvancedAnalytics.Slice.LogisticRegressionWarningTests` — 14 tests.
+`Jube.Test.AdvancedAnalytics.Slice.LogisticRegressionWarningTests` — 14 tests. Category: Unit.
 
 | Test                                                                               | Kind | Verifies                                                                                       |
 |------------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------|
@@ -641,7 +641,7 @@ and machine-learning work.
 
 ### MahalanobisAnomalyExplainToAdaptationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.MahalanobisAnomalyExplainToAdaptationTests` — 6 tests.
+`Jube.Test.AdvancedAnalytics.Slice.MahalanobisAnomalyExplainToAdaptationTests` — 6 tests. Category: Unit.
 
 | Test                                                                                  | Kind | Verifies                                                                                          |
 |---------------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------------|
@@ -654,7 +654,7 @@ and machine-learning work.
 
 ### MahalanobisAnomalyRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.MahalanobisAnomalyRecallTests` — 12 tests.
+`Jube.Test.AdvancedAnalytics.Slice.MahalanobisAnomalyRecallTests` — 12 tests. Category: Unit.
 
 | Test                                                                                      | Kind | Verifies                                                                                              |
 |-------------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------|
@@ -673,7 +673,7 @@ and machine-learning work.
 
 ### MeanShiftClustererRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.MeanShiftClustererRecallTests` — 9 tests.
+`Jube.Test.AdvancedAnalytics.Slice.MeanShiftClustererRecallTests` — 9 tests. Category: Unit.
 
 | Test                                                                      | Kind | Verifies                                                                               |
 |---------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------|
@@ -689,7 +689,7 @@ and machine-learning work.
 
 ### MiniBatchKMeansClustererRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.MiniBatchKMeansClustererRecallTests` — 13 tests.
+`Jube.Test.AdvancedAnalytics.Slice.MiniBatchKMeansClustererRecallTests` — 13 tests. Category: Unit.
 
 | Test                                                                             | Kind | Verifies                                                                                      |
 |----------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------|
@@ -709,7 +709,7 @@ and machine-learning work.
 
 ### MultipleLinearRegressionExplainToAdaptationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.MultipleLinearRegressionExplainToAdaptationTests` — 7 tests.
+`Jube.Test.AdvancedAnalytics.Slice.MultipleLinearRegressionExplainToAdaptationTests` — 7 tests. Category: Unit.
 
 | Test                                                               | Kind | Verifies                                                                  |
 |--------------------------------------------------------------------|------|---------------------------------------------------------------------------|
@@ -723,7 +723,7 @@ and machine-learning work.
 
 ### MultipleLinearRegressionRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.MultipleLinearRegressionRecallTests` — 13 tests.
+`Jube.Test.AdvancedAnalytics.Slice.MultipleLinearRegressionRecallTests` — 13 tests. Category: Unit.
 
 | Test                                                                              | Kind | Verifies                                                                                       |
 |-----------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------|
@@ -743,7 +743,7 @@ and machine-learning work.
 
 ### NaiveBayesClassifierExplainToAdaptationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.NaiveBayesClassifierExplainToAdaptationTests` — 6 tests.
+`Jube.Test.AdvancedAnalytics.Slice.NaiveBayesClassifierExplainToAdaptationTests` — 6 tests. Category: Unit.
 
 | Test                                                                                  | Kind | Verifies                                                                                        |
 |---------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------|
@@ -756,7 +756,7 @@ and machine-learning work.
 
 ### NaiveBayesClassifierRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.NaiveBayesClassifierRecallTests` — 11 tests.
+`Jube.Test.AdvancedAnalytics.Slice.NaiveBayesClassifierRecallTests` — 11 tests. Category: Unit.
 
 | Test                                                                     | Kind | Verifies                                                                             |
 |--------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------|
@@ -774,7 +774,7 @@ and machine-learning work.
 
 ### NeuralNetworkClassifierExplainToAdaptationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.NeuralNetworkClassifierExplainToAdaptationTests` — 6 tests.
+`Jube.Test.AdvancedAnalytics.Slice.NeuralNetworkClassifierExplainToAdaptationTests` — 6 tests. Category: Unit.
 
 | Test                                                                          | Kind | Verifies                                                                                  |
 |-------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------|
@@ -787,7 +787,7 @@ and machine-learning work.
 
 ### NeuralNetworkClassifierRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.NeuralNetworkClassifierRecallTests` — 10 tests.
+`Jube.Test.AdvancedAnalytics.Slice.NeuralNetworkClassifierRecallTests` — 10 tests. Category: Unit.
 
 | Test                                                      | Kind | Verifies                                                             |
 |-----------------------------------------------------------|------|----------------------------------------------------------------------|
@@ -804,7 +804,7 @@ and machine-learning work.
 
 ### NeuralNetworkRegressorExplainToAdaptationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.NeuralNetworkRegressorExplainToAdaptationTests` — 6 tests.
+`Jube.Test.AdvancedAnalytics.Slice.NeuralNetworkRegressorExplainToAdaptationTests` — 6 tests. Category: Unit.
 
 | Test                                                                        | Kind | Verifies                                                                               |
 |-----------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------|
@@ -817,7 +817,7 @@ and machine-learning work.
 
 ### NeuralNetworkRegressorRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.NeuralNetworkRegressorRecallTests` — 10 tests.
+`Jube.Test.AdvancedAnalytics.Slice.NeuralNetworkRegressorRecallTests` — 10 tests. Category: Unit.
 
 | Test                                                                         | Kind | Verifies                                                                               |
 |------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------|
@@ -834,7 +834,7 @@ and machine-learning work.
 
 ### OneClassSupportVectorAnomalyRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.OneClassSupportVectorAnomalyRecallTests` — 11 tests.
+`Jube.Test.AdvancedAnalytics.Slice.OneClassSupportVectorAnomalyRecallTests` — 11 tests. Category: Unit.
 
 | Test                                                               | Kind | Verifies                                                                   |
 |--------------------------------------------------------------------|------|----------------------------------------------------------------------------|
@@ -852,7 +852,7 @@ and machine-learning work.
 
 ### PredictorSignificanceTests
 
-`Jube.Test.AdvancedAnalytics.Slice.PredictorSignificanceTests` — 6 tests.
+`Jube.Test.AdvancedAnalytics.Slice.PredictorSignificanceTests` — 6 tests. Category: Unit.
 
 | Test                                                               | Kind | Verifies                                                                    |
 |--------------------------------------------------------------------|------|-----------------------------------------------------------------------------|
@@ -865,7 +865,7 @@ and machine-learning work.
 
 ### PrincipalComponentRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.PrincipalComponentRecallTests` — 10 tests.
+`Jube.Test.AdvancedAnalytics.Slice.PrincipalComponentRecallTests` — 10 tests. Category: Unit.
 
 | Test                                                             | Kind | Verifies                                                                  |
 |------------------------------------------------------------------|------|---------------------------------------------------------------------------|
@@ -882,7 +882,7 @@ and machine-learning work.
 
 ### RandomForestClassifierExplainToAdaptationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.RandomForestClassifierExplainToAdaptationTests` — 6 tests.
+`Jube.Test.AdvancedAnalytics.Slice.RandomForestClassifierExplainToAdaptationTests` — 6 tests. Category: Unit.
 
 | Test                                                                                        | Kind | Verifies                                                                                                 |
 |---------------------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------------|
@@ -895,7 +895,7 @@ and machine-learning work.
 
 ### RandomForestClassifierRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.RandomForestClassifierRecallTests` — 11 tests.
+`Jube.Test.AdvancedAnalytics.Slice.RandomForestClassifierRecallTests` — 11 tests. Category: Unit.
 
 | Test                                                                 | Kind | Verifies                                                                      |
 |----------------------------------------------------------------------|------|-------------------------------------------------------------------------------|
@@ -913,7 +913,7 @@ and machine-learning work.
 
 ### RandomForestRegressorExplainToAdaptationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.RandomForestRegressorExplainToAdaptationTests` — 7 tests.
+`Jube.Test.AdvancedAnalytics.Slice.RandomForestRegressorExplainToAdaptationTests` — 7 tests. Category: Unit.
 
 | Test                                                                              | Kind | Verifies                                                                                     |
 |-----------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------|
@@ -927,7 +927,7 @@ and machine-learning work.
 
 ### RandomForestRegressorRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.RandomForestRegressorRecallTests` — 13 tests.
+`Jube.Test.AdvancedAnalytics.Slice.RandomForestRegressorRecallTests` — 13 tests. Category: Unit.
 
 | Test                                                                     | Kind   | Verifies                                                                          |
 |--------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------|
@@ -947,7 +947,7 @@ and machine-learning work.
 
 ### TreeAugmentedNaiveBayesClassifierExplainToAdaptationTests
 
-`Jube.Test.AdvancedAnalytics.Slice.TreeAugmentedNaiveBayesClassifierExplainToAdaptationTests` — 6 tests.
+`Jube.Test.AdvancedAnalytics.Slice.TreeAugmentedNaiveBayesClassifierExplainToAdaptationTests` — 6 tests. Category: Unit.
 
 | Test                                                                                  | Kind | Verifies                                                                                        |
 |---------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------|
@@ -960,7 +960,7 @@ and machine-learning work.
 
 ### TreeAugmentedNaiveBayesClassifierRecallTests
 
-`Jube.Test.AdvancedAnalytics.Slice.TreeAugmentedNaiveBayesClassifierRecallTests` — 12 tests.
+`Jube.Test.AdvancedAnalytics.Slice.TreeAugmentedNaiveBayesClassifierRecallTests` — 12 tests. Category: Unit.
 
 | Test                                                                          | Kind | Verifies                                                                                   |
 |-------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------|

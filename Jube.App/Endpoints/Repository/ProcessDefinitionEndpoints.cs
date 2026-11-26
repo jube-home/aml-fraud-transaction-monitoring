@@ -21,7 +21,7 @@ using Jube.Data.Context;
 using Jube.Dto.Repository.ProcessDefinition;
 using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Interfaces;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessDefinition;
 using log4net;
@@ -30,6 +30,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Endpoints.Repository
 {
@@ -43,57 +44,37 @@ namespace Jube.App.Endpoints.Repository
                 .RequireAuthorization()
                 .WithTags("ProcessDefinition");
 
-            group.MapGet("", (HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment,
-                    IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("GET", Base, context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.ListAsync(token)), token))
+            group.MapGet("", ListAsync)
                 .Produces<List<ProcessDefinitionDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessDefinitionList");
 
-            group.MapGet("{definitionId:int}/Versions", (int definitionId, HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("GET", $"{Base}/{definitionId}/Versions", context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.ListVersionsAsync(definitionId, token)), token))
+            group.MapGet("{definitionId:int}/Versions", ListVersionsAsync)
                 .Produces<List<ProcessDefinitionVersionDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessDefinitionListVersions");
 
-            group.MapGet("Version/{versionId:int}", (int versionId, HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("GET", $"{Base}/Version/{versionId}", context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.GetVersionAsync(versionId, token)), token))
+            group.MapGet("Version/{versionId:int}", GetVersionAsync)
                 .Produces<ProcessDefinitionVersionDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessDefinitionGetVersion");
 
-            group.MapGet("CaseForms", (HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment,
-                    IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("GET", $"{Base}/CaseForms", context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.ListCaseFormsAsync(token)), token))
+            group.MapGet("CaseForms", CaseFormsAsync)
                 .Produces<List<ProcessCaseFormDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessDefinitionCaseForms");
 
-            group.MapGet("ElementTemplates", (HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("GET", $"{Base}/ElementTemplates", context, log, environment, bus,
-                        async service => TypedResults.Content(await service.GetElementTemplatesAsync(token),
-                            "application/json"), token))
+            group.MapGet("ElementTemplates", ElementTemplatesAsync)
                 .Produces<string>(contentType: "application/json")
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessDefinitionElementTemplates");
 
-            group.MapPost("Upload", ([FromBody] ProcessDefinitionUploadRequestDto request, HttpContext context,
-                    ILog log, DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
-                    CancellationToken token) =>
-                    ExecuteAsync("POST", $"{Base}/Upload", context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.UploadAsync(request, token)), token))
+            group.MapPost("Upload", UploadAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessDefinitionUploadResultDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -102,11 +83,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessDefinitionUpload");
 
-            group.MapPost("Version/{versionId:int}/Submit", (int versionId,
-                    [FromBody] ProcessDefinitionSubmitRequestDto request, HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("POST", $"{Base}/Version/{versionId}/Submit", context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.SubmitAsync(versionId, request, token)), token))
+            group.MapPost("Version/{versionId:int}/Submit", SubmitAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessDefinitionVersionDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -115,10 +92,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessDefinitionSubmit");
 
-            group.MapPost("Version/{versionId:int}/Retract", (int versionId, HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("POST", $"{Base}/Version/{versionId}/Retract", context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.RetractAsync(versionId, token)), token))
+            group.MapPost("Version/{versionId:int}/Retract", RetractAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessDefinitionVersionDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -126,10 +100,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessDefinitionRetract");
 
-            group.MapPost("Version/{versionId:int}/Approve", (int versionId, HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("POST", $"{Base}/Version/{versionId}/Approve", context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.ApproveAsync(versionId, token)), token))
+            group.MapPost("Version/{versionId:int}/Approve", ApproveAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessDefinitionVersionDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -138,11 +109,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.BadGateway)
                 .WithName("ProcessDefinitionApprove");
 
-            group.MapPost("Version/{versionId:int}/Reject", (int versionId,
-                    [FromBody] ProcessDefinitionDecisionRequestDto request, HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("POST", $"{Base}/Version/{versionId}/Reject", context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.RejectAsync(versionId, request, token)), token))
+            group.MapPost("Version/{versionId:int}/Reject", RejectAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessDefinitionVersionDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -151,10 +118,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessDefinitionReject");
 
-            group.MapPost("{definitionId:int}/Retire", (int definitionId, HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("POST", $"{Base}/{definitionId}/Retire", context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.RetireAsync(definitionId, token)), token))
+            group.MapPost("{definitionId:int}/Retire", RetireAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessDefinitionDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -164,8 +128,99 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessDefinitionRetire");
         }
 
+        private static Task<IResult> ListAsync(HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("GET", Base, context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.ListAsync(token)), token);
+        }
+
+        private static Task<IResult> ListVersionsAsync(int definitionId, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/{definitionId}/Versions", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.ListVersionsAsync(definitionId, token)), token);
+        }
+
+        private static Task<IResult> GetVersionAsync(int versionId, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/Version/{versionId}", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.GetVersionAsync(versionId, token)), token);
+        }
+
+        private static Task<IResult> CaseFormsAsync(HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/CaseForms", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.ListCaseFormsAsync(token)), token);
+        }
+
+        private static Task<IResult> ElementTemplatesAsync(HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/ElementTemplates", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Content(await service.GetElementTemplatesAsync(token),
+                    "application/json"), token);
+        }
+
+        private static Task<IResult> UploadAsync([FromBody] ProcessDefinitionUploadRequestDto request,
+            HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("POST", $"{Base}/Upload", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.UploadAsync(request, token)), token);
+        }
+
+        private static Task<IResult> SubmitAsync(int versionId, [FromBody] ProcessDefinitionSubmitRequestDto request,
+            HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("POST", $"{Base}/Version/{versionId}/Submit", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.SubmitAsync(versionId, request, token)), token);
+        }
+
+        private static Task<IResult> RetractAsync(int versionId, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("POST", $"{Base}/Version/{versionId}/Retract", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.RetractAsync(versionId, token)), token);
+        }
+
+        private static Task<IResult> ApproveAsync(int versionId, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("POST", $"{Base}/Version/{versionId}/Approve", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.ApproveAsync(versionId, token)), token);
+        }
+
+        private static Task<IResult> RejectAsync(int versionId,
+            [FromBody] ProcessDefinitionDecisionRequestDto request, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("POST", $"{Base}/Version/{versionId}/Reject", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.RejectAsync(versionId, request, token)), token);
+        }
+
+        private static Task<IResult> RetireAsync(int definitionId, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("POST", $"{Base}/{definitionId}/Retire", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.RetireAsync(definitionId, token)), token);
+        }
+
         private static async Task<IResult> ExecuteAsync(string method, string route, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus serviceChangeBus,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             Func<ProcessDefinitionService, Task<IResult>> action, CancellationToken token)
         {
             var guard = httpContext.RequestServices.GetService<IProcessDefinitionGuard>();
@@ -184,8 +239,8 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await ProcessDefinitionService.CreateAsync(dbContext, user, log, serviceChangeBus, guard,
-                    engine, tenants, token);
+                var service = await ProcessDefinitionService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, guard, engine, tenants, token);
 
                 return await action(service);
             }
@@ -210,9 +265,9 @@ namespace Jube.App.Endpoints.Repository
             {
                 return TypedResults.Conflict(ex.Message);
             }
-            catch (ValidationException ex)
+            catch (DtoValidationException ex)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest(ex.Result);
             }
             catch (ProcessEngineException ex)
             {

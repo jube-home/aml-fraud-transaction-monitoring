@@ -23,7 +23,7 @@ namespace Jube.Test.Convention
     [Trait("Category", "Convention")]
     public sealed class DecisionEvaluationConventionTests
     {
-        private static readonly string[] Roots =
+        private static readonly string[] roots =
             ["Jube.Service", "Jube.App", "Jube.Data", "Jube.Engine", "Jube.Process", "Jube.AskJooby"];
 
         private static string SolutionRoot()
@@ -43,7 +43,7 @@ namespace Jube.Test.Convention
         {
             var separator = Path.DirectorySeparatorChar;
 
-            var callers = Roots
+            var callers = roots
                 .SelectMany(root => Directory.EnumerateFiles(Path.Combine(SolutionRoot(), root), "*.cs",
                     SearchOption.AllDirectories))
                 .Where(p => !p.Contains($"{separator}obj{separator}") && !p.Contains($"{separator}bin{separator}"))

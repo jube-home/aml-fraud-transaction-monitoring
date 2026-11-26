@@ -18,12 +18,10 @@ namespace Jube.Data.Query.CreateOrUpdateVisualisationRegistryDatasourceWithValid
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using AutoMapper;
     using Context;
     using LinqToDB;
     using LinqToDB.Async;
     using log4net;
-    using Microsoft.Extensions.Logging.Abstractions;
     using Poco;
     using Repository;
     using IntrospectQuery =
@@ -121,11 +119,7 @@ namespace Jube.Data.Query.CreateOrUpdateVisualisationRegistryDatasourceWithValid
             model.UpdatedDate = DateTime.UtcNow;
             model.ImportId = existing.ImportId;
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<VisualisationRegistryDatasource, VisualisationRegistryDatasourceVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<VisualisationRegistryDatasourceVersion>(existing);
+            var audit = VisualisationRegistryDatasourceVersionMapper.ToVersion(existing);
             audit.VisualisationRegistryDatasourceId = existing.Id;
 
             await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);

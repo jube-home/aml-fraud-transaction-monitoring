@@ -46,6 +46,11 @@ namespace Jube.Dto.Repository.VisualisationRegistry
         [Key(0)]
         public string? Name { get; set; }
 
+        [Description("Optional free-text description of what this Visualisation Registry is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(16)]
+        public string? Description { get; set; }
+
         [Description("When true, the Visualisation Registry participates in recall: it can be embedded in a " +
                      "Case or listed in the Visualisation Directory, according to where it is shown.")]
         [FormField(Group = "Identity", Order = 20, Widget = "switch")]

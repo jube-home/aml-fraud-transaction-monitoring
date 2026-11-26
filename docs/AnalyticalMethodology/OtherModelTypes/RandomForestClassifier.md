@@ -68,7 +68,7 @@ Platt-calibrated on the validation split (`Calibrate`, default true) rather than
 ## Code audit
 
 `SubmitTrainingAsync`
-(`Jube.Service/Repository/AnalyticsTrainingRun/AdvancedAnalyticsRandomForestClassifierTrainingService.cs:74-123`)
+(`Jube.Service/Repository/AdvancedAnalyticsTrainingRun/AdvancedAnalyticsRandomForestClassifierTrainingService.cs:74-123`)
 only validates the request and inserts a queued `AdvancedAnalyticsTrainingRun` row; it does no training itself.
 `AdvancedAnalyticsTrainingWorker` picks the run up and calls
 `AdvancedAnalyticsRandomForestClassifierTrainingExecutor.ExecuteAsync`

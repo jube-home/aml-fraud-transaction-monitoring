@@ -14,7 +14,12 @@
 const precachedExtensions = ['.js', '.css']
 const eagerFont = /\/assets\/(bpmn-|[a-z-]+-latin(-ext)?-\d+-normal-)[^/]*\.woff2$/
 const precachedRoots = ['/assets/', '/vendor/', '/css/']
-const extraFiles = ['/favicon.ico', '/favicon-32.png', '/apple-touch-icon.png', '/jube-wordmark.png']
+const extraFiles = [
+  '/favicon.ico',
+  '/favicon-32.png',
+  '/apple-touch-icon.png',
+  '/jube-wordmark.png',
+]
 
 export const shellPath = '/'
 

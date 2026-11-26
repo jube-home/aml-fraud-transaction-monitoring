@@ -22,6 +22,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using Context;
     using EntityAnalysisModelInvoke;
     using InboundQueue;
+    using Jube.Engine.InboundQueue.Models;
 
     public class AmqpTaskStarter(Context context)
     {
@@ -41,7 +42,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     ushort.Parse(environment.AppSettings("AmqpPrefetch"), CultureInfo.InvariantCulture),
                     () => context.Tasks.EntityAnalysisModelManager.Context.EntityAnalysisModels
                         .EntityModelsHasLoadedForStartup,
-                    StateOf, InvokeAsync, context.Services.TaskCoordinator.CancellationToken);
+                    StateOf, InvokeAsync, context.Services.TaskCoordinator.CancellationToken,
+                    backgroundJobs: context.Services.BackgroundJobs);
 
                 consumer.Start();
 

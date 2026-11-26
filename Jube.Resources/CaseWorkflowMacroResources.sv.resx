@@ -63,9 +63,6 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Beskrivningen får inte överstiga {0} tecken.</value>
   </data>
-    <data name="JavascriptRequired" xml:space="preserve">
-    <value>JavaScript krävs.</value>
-  </data>
     <data name="HttpEndpointRequired" xml:space="preserve">
     <value>En webhook-URL krävs när HTTP-slutpunkten är aktiverad.</value>
   </data>

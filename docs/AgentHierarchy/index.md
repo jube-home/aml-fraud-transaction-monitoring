@@ -12,6 +12,9 @@ Generated from the catalogue, not hand-listed: every agent below owns tools that
 change appears exactly once in the whole tree, and no agent holds more than fifteen. A read may appear more than once,
 because an agent that can change an object holds the reads of that object as well -- the alternative was an author whose
 only way to look anything up was free-form SQL against a schema it had to guess.
+The one read an Author does not repeat is the saved-versions read of its slice (`<Area>ListVersions`): most Authors are
+already at the fifteen tool cap, so that read is held by the slice's Inspector, which is where a question about what
+something used to say is routed.
 
 Every operation is also listed flat, one entry each, in [tool-inventory.md](tool-inventory.md). That inventory is the
 backstop for this tree: when routing by meaning fails, an exact operation name, a service name or a permission number
@@ -21,15 +24,15 @@ resolves there instead.
 
 |                                      |                                                                                                     |
 |--------------------------------------|-----------------------------------------------------------------------------------------------------|
-| tools assigned                       | 1048, over 720 distinct operations                                                                  |
-| leaf agents                          | 166                                                                                                 |
-| supervisors                          | 33                                                                                                  |
-| leaves attached straight to a domain | 10                                                                                                  |
+| tools assigned                       | 1516, over 1146 distinct operations                                                                  |
+| leaf agents                          | 207                                                                                                 |
+| supervisors                          | 35                                                                                                  |
+| leaves attached straight to a domain | 16                                                                                                  |
 | domains                              | 9                                                                                                   |
 | delegation hops                      | root → domain → supervisor → leaf is three hops and the web researcher a fourth, so the default `AskJoobyMaxSpawnDepth` (`RunContext.MaxDepth`) is 4; a collapsed slice is two |
 | widest fan-out                       | 9, counting cross-domain reach; `RunContext.MaxFanOut` caps one spawn call at 8, not the roster     |
 | largest toolbox                      | 15                                                                                                  |
-| shared reads                         | 328 assignments, all idempotent and non-destructive; no change is shared                            |
+| shared reads                         | 370 assignments, all idempotent and non-destructive; no change is shared                            |
 
 ### Cross-domain reach
 
@@ -83,8 +86,8 @@ it holds no change at all.
   functional domain so that the agent which grants access is never the agent that uses it.
 - **Semantic Routing Keywords:** user, role, permission, tenant, API key, login, logout, entitlement, segregation of
   duties, access
-- **Toolbox (Max 15):** none — routes to 3 supervisors covering 45 tools
-- **Downstream Dependencies:** `access-admin.entitlement`, `access-admin.identity`, `access-admin.tenancy`
+- **Toolbox (Max 15):** none — routes to 3 supervisors and 2 leaf agents covering 54 tools
+- **Downstream Dependencies:** `access-admin.entitlement`, `access-admin.identity`, `access-admin.tenancy`, `erasure-requests`, `preservation-summary`
 
 #### Entitlement Supervisor
 
@@ -92,7 +95,7 @@ it holds no change at all.
 - **Semantic Persona:** Routes within the entitlement slice of access control and tenancy. Holds no tools; it exists so
   the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** entitlement, role, registry, permission, specification
-- **Toolbox (Max 15):** none — routes to 7 leaf agents covering 19 tools
+- **Toolbox (Max 15):** none — routes to 7 leaf agents covering 21 tools
 - **Downstream Dependencies:** `role-registry-inspector`, `role-registry-test-bench`, `role-registry-author`,
   `role-registry-permission-inspector`, `role-registry-permission-test-bench`, `role-registry-permission-author`,
   `permission-specification`
@@ -115,6 +118,8 @@ it holds no change at all.
     * `RoleRegistryGet`: Returns a single Role by Id. _(permissions from `RoleRegistryService.RequiredPermissions`)_
     * `RoleRegistryGetByGuid`: Returns a single Role by Id. _(permissions from
       `RoleRegistryService.RequiredPermissions`)_
+    * `RoleRegistryListVersions`: Lists the saved versions of one Role, newest first and capped at the newest 200.
+      _(permissions from `RoleRegistryVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Role Registry Test Bench (`role-registry-test-bench`)
@@ -175,6 +180,8 @@ it holds no change at all.
       `RoleRegistryPermissionService.RequiredPermissions`)_
     * `RoleRegistryPermissionGetByGuid`: Returns a single Role Registry Permission grant by Id. _(permissions from
       `RoleRegistryPermissionService.RequiredPermissions`)_
+    * `RoleRegistryPermissionListVersions`: Lists the saved versions of one Role Permission, newest first and capped at
+      the newest 200. _(permissions from `RoleRegistryPermissionVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Role Registry Permission Test Bench (`role-registry-permission-test-bench`)
@@ -234,7 +241,7 @@ it holds no change at all.
 - **Semantic Persona:** Routes within the identity slice of access control and tenancy. Holds no tools; it exists so the
   domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** identity, user, registry, in, tenant, api, key, login, logout
-- **Toolbox (Max 15):** none — routes to 4 leaf agents covering 17 tools
+- **Toolbox (Max 15):** none — routes to 4 leaf agents covering 18 tools
 - **Downstream Dependencies:** `user-registry-inspector`, `user-registry-test-bench`, `user-registry-author`,
   `user-observability`
 
@@ -259,6 +266,8 @@ it holds no change at all.
       `UserRegistryService.RequiredPermissions`)_
     * `UserRegistryListByRoleRegistryGuid`: Lists the user accounts assigned to a given Role Registry, scoped to the
       caller's tenant. _(permissions from `UserRegistryService.RequiredPermissions`)_
+    * `UserRegistryListVersions`: Lists the saved versions of one User, newest first and capped at the newest 200.
+      _(permissions from `UserRegistryVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### User Registry Test Bench (`user-registry-test-bench`)
@@ -329,13 +338,47 @@ it holds no change at all.
       capped at 100000, with optional date-range… _(permissions from `UserLogoutService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
+#### Erasure Requests (`erasure-requests`)
+
+- **Hierarchy Placement:** Level 3, child of Access Control and Tenancy
+- **Semantic Persona:** Owns the erasure slice: the erasure requests of the tenant, a preview of what erasing one
+  subject would meet, and asking for or withdrawing an erasure. Approving or rejecting an erasure is a human act it
+  cannot perform. It holds 2 mutating tools, so a confirmation is required before any of them runs.
+- **Semantic Routing Keywords:** erasure, GDPR, right to be forgotten, data subject, subject, preview, retention, legal
+  hold
+- **Toolbox (Max 15):**
+    * `ErasureList`: Lists the erasure requests of the caller's tenant with their state, the subject and who asked.
+      _(permissions from `ErasureService.RequiredPermissions`)_
+    * `ErasurePreview`: Counts what an erasure of one subject would meet, without erasing or recording anything, and
+      says whether it would be refused: under legal hold, an open case, inside the retention minimum, or nothing found.
+      _(permissions from `ErasureService.RequiredPermissions`)_
+    * `ErasureRequest`: Asks for the archived data of one subject to be erased, with the reason (for example a data
+      subject request reference). **Write — confirmation required** _(permissions from
+      `ErasureService.RequiredPermissions`)_
+    * `ErasureRetract`: Withdraws the caller's own pending erasure request before it is decided. **Write — confirmation
+      required** _(permissions from `ErasureService.RequiredPermissions`)_
+- **Downstream Dependencies:** none (leaf)
+
+#### Preservation Summary (`preservation-summary`)
+
+- **Hierarchy Placement:** Level 3, child of Access Control and Tenancy
+- **Semantic Persona:** Owns the preservation slice of access control and tenancy and reads only: what an export of the
+  tenant's own configuration would carry, section by section, with how many entities and bytes each include switch adds
+  and the fewest characters an export password may have. It never exports, imports or changes anything; those take a
+  password or a file and are done on the Preservation page.
+- **Semantic Routing Keywords:** preservation, export, package, jemp, size, summary, backup
+- **Toolbox (Max 15):**
+    * `PreservationSummary`: Describes what an export of the caller's tenant would carry, section by section, with
+      sizes. Nothing is exported. _(permissions from `PreservationService.RequiredPermissions`)_
+- **Downstream Dependencies:** none (leaf)
+
 #### Tenancy Supervisor
 
 - **Hierarchy Placement:** Level 3, child of Access Control and Tenancy
 - **Semantic Persona:** Routes within the tenancy slice of access control and tenancy. Holds no tools; it exists so the
   domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** tenancy, tenant, registry
-- **Toolbox (Max 15):** none — routes to 3 leaf agents covering 9 tools
+- **Toolbox (Max 15):** none — routes to 3 leaf agents covering 10 tools
 - **Downstream Dependencies:** `tenant-registry-inspector`, `tenant-registry-test-bench`, `tenant-registry-author`
 
 #### Tenant Registry Inspector (`tenant-registry-inspector`)
@@ -355,6 +398,8 @@ it holds no change at all.
       permissions from `TenantRegistryService.RequiredPermissions`)_
     * `TenantRegistryGet`: Returns a single Tenant by Id. Landlord-only. _(permissions from
       `TenantRegistryService.RequiredPermissions`)_
+    * `TenantRegistryListVersions`: Lists the saved versions of one Tenant, newest first and capped at the newest 200.
+      _(permissions from `TenantRegistryVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Tenant Registry Test Bench (`tenant-registry-test-bench`)
@@ -425,6 +470,9 @@ it holds no change at all.
       exchange. **Write — confirmation required** _(permissions from `AskJoobyConversationService.RequiredPermissions`)_
     * `AskJoobyRagChunkSearch`: Searches the Pasture and returns the most relevant Bites, ranked by reciprocal-rank
       fusion of full-text and vector search. _(permissions from `AskJoobyRagChunkService.RequiredPermissions`)_
+    * `DynamicSqlQueryLogList`: Lists Ask Jooby SQL query log rows -- one row per statement Ask Jooby ran against the
+      read-only SQL executor -- most recent first, with the user, the outcome (Succeeded, Failed or Timed… _(permissions
+      from `DynamicSqlQueryLogService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 ---
@@ -439,9 +487,9 @@ it holds no change at all.
   how the platform detects anything, only what is recorded about a case under investigation.
 - **Semantic Routing Keywords:** case, alert, investigate, SAR, escalate, note, attachment, journal, watcher, sanctions
   screening, disposition
-- **Toolbox (Max 15):** none — routes to 1 supervisor and 6 leaf agents covering 54 tools
+- **Toolbox (Max 15):** none — routes to 2 supervisors and 6 leaf agents covering 111 tools
 - **Downstream Dependencies:** `case-analyst.investigation`, `activation-watcher-and-archive`, `sanctions-entry-source`,
-  `session-case-observability`, `case-supervision`, `case-holds`, `case-checklists`
+  `session-case-observability`, `case-supervision`, `case-holds`, `case-checklists`, `case-analyst.review`
 - **Cross-Domain Reach:** `form-entries-and-macro-executions`
 
 #### Investigation Supervisor
@@ -459,9 +507,11 @@ it holds no change at all.
 
 - **Hierarchy Placement:** Level 4, child of Investigation Supervisor
 - **Semantic Persona:** Owns the case record and files slice end to end, which is small enough that reads and writes
-  stay with one agent. It holds 8 mutating tools, so a confirmation is required before any of them runs.
+  stay with one agent. It holds 6 mutating tools, so a confirmation is required before any of them runs.
 - **Semantic Routing Keywords:** case, file
 - **Toolbox (Max 15):**
+    * `CaseSearchWorkflows`: Lists the Case Workflows the caller may search cases in, each with its guid and name.
+      _(permissions from `CaseSearchService.RequiredPermissions`)_
     * `CaseList`: Lists active cases for the caller's tenant, keyset-paged and capped. _(permissions from
       `CaseService.RequiredPermissions`)_
     * `CaseGet`: Returns a single active case by Id, scoped to the caller's tenant and role. _(permissions from
@@ -488,20 +538,10 @@ it holds no change at all.
     * `CaseResearchListByCaseKeyValue`: Lists the research captured on a Case Key/Value pair, newest first, with its
       sources, scoped to the caller's tenant and Case Workflow roles. _(permissions from
       `CaseResearchService.RequiredPermissions`)_
-    * `CaseSuppressionListByCase`: Lists the suppression requests made from one case, newest first, with their targets,
-      evidence transactions, decisions, the counts when requested and what each is now: pending, approved, rejected,
-      retracted, expired or removed. _(permissions from `CaseSuppressionService.RequiredPermissions`)_
-    * `CaseSuppressionRequest`: Requests that an override key and value be suppressed or forced on models and
-      activation rules, from a case. Nothing changes until different people with the approval permission approve it. The
-      value must be one the case journal carries, proved by archive ids from CaseSuppressionCandidateTransactions; a
-      reason and a future expiry are required. Flagged as written by AskJooby. **Write — confirmation required**
-      _(permissions from `CaseSuppressionService.RequiredPermissions`)_
-    * `CaseSuppressionCandidateValues`: Lists the distinct values of one override key across the journal of a case, with
-      how many transactions on the case carry each and, where indexed, how widely each is carried. _(permissions from
-      `CaseSuppressionCandidatesService.RequiredPermissions`)_
-    * `CaseSuppressionCandidateTransactions`: Lists the transactions in the journal of a case that carry one value of an
-      override key, with the archive ids to send back as evidence. _(permissions from
-      `CaseSuppressionCandidatesService.RequiredPermissions`)_
+    * `CaseCreationStagePerformanceCounterList`: Lists background case creation stage performance rows --
+      ExistingCasePriorityLookup, WorkflowStatusLookupAndPersist, Notification, HttpEndpoint -- most recent first,
+      capped at 100000, with optional date-range and exact-match (StageId, e.g. _(permissions from
+      `CaseCreationStagePerformanceCounterService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Case Lookup and Notes (`case-lookup-and-notes`)
@@ -509,9 +549,8 @@ it holds no change at all.
 - **Hierarchy Placement:** Level 4, child of Investigation Supervisor
 - **Semantic Persona:** Owns the case lookup and notes slice end to end, which is small enough that reads and writes
   stay with one agent. It holds 7 mutating tools, so a confirmation is required before any of them runs.
-- **Semantic Routing Keywords:** case, note, diary, by, key, value, id, session, search, compile, creation, stage,
-  performance,
-  counter, journal, tag, similar, alike
+- **Semantic Routing Keywords:** case, note, action, priority, diary, by, key, value, id, session, search, compile,
+  journal, tag
 - **Toolbox (Max 15):**
     * `CaseNoteInsert`: Adds a note to a case, filed against a CaseWorkflowAction; dispatches that action's
       notification/webhook if enabled. **Write — confirmation required** _(permissions from
@@ -527,10 +566,6 @@ it holds no change at all.
     * `CaseBySessionCaseSearchCompileGet`: Retrieves the next case for a compiled Session Case Search, recording a
       case-opened event and locking the case to the calling user. **Write — confirmation required** _(permissions from
       `CaseBySessionCaseSearchCompileService.RequiredPermissions`)_
-    * `CaseCreationStagePerformanceCounterList`: Lists background case creation stage performance rows --
-      ExistingCasePriorityLookup, WorkflowStatusLookupAndPersist, Notification, HttpEndpoint -- most recent first,
-      capped at 100000, with optional date-range and exact-match (StageId, e.g. _(permissions from
-      `CaseCreationStagePerformanceCounterService.RequiredPermissions`)_
     * `CaseDiarySet`: Places a diary on an open case, or changes it, saying what it is for (review, customer response,
       regulatory deadline or payment hold) and when it falls due; a regulatory deadline or payment hold ranks the case
       ahead
@@ -551,8 +586,11 @@ it holds no change at all.
     * `CaseKeyJournalPinSet`: Pins or unpins journal transactions on a case so they stay at the top of the journal for
       everyone working it. **Write — confirmation required** _(permissions from
       `CaseKeyJournalPinService.RequiredPermissions`)_
-    * `CaseSimilarityGet`: Finds the cases of the same workflow that resemble a case and how the closed ones were
-      decided; informational only. _(permissions from `CaseSimilarityService.RequiredPermissions`)_
+    * `CaseWorkflowActionListByWorkflowGuidActiveOnly`: Lists active Case Workflow Actions for a parent Case Workflow
+      (by Guid) that the caller holds a role grant on. _(permissions from
+      `CaseWorkflowActionService.ActiveOnlyPermissions`)_
+    * `CaseWorkflowPriorityList`: Lists the fixed Case priority levels (High, Medium, Low) -- the same for every Case
+      Workflow and every tenant. _(permissions from `CaseWorkflowPriorityService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Case Journal and Events (`case-journal-and-events`)
@@ -621,16 +659,16 @@ it holds no change at all.
       permissions from `CaseKeyJournalService.RequiredPermissions`)_
     * `CaseKeyJournalReplayList`: Lists the replays saved on a case: the settings that draw the movement of the case key
       on a map again. _(permissions from `CaseKeyJournalReplayService.RequiredPermissions`)_
-    * `CaseKeyJournalReplaySave`: Saves a replay on a case: a name, the window in days, merged keys and a filter on the
-      Archive. **Write — confirmation required** _(permissions from `CaseKeyJournalReplayService.RequiredPermissions`)_
-    * `CaseKeyJournalReplayDelete`: Removes a saved replay from a case so that it is no longer offered. **Write —
-      confirmation required** _(permissions from `CaseKeyJournalReplayService.RequiredPermissions`)_
     * `CaseKeyJournalReplaySummaryGet`: Works out a saved replay again from the archive and returns the movement it
       comes to, with the fastest legs that could not have been travelled. _(permissions from
       `CaseKeyJournalReplayService.RequiredPermissions`)_
     * `CaseKeyJournalSvirfdGet`: Compares the IP intelligence record archived with one transaction against a fresh
       lookup of the same address and lists the members that changed since. _(permissions from
       `CaseKeyJournalService.RequiredPermissions`)_
+    * `CaseKeyJournalReplaySave`: Saves a replay on a case: a name, the window in days, merged keys and a filter on the
+      Archive. **Write — confirmation required** _(permissions from `CaseKeyJournalReplayService.RequiredPermissions`)_
+    * `CaseKeyJournalReplayDelete`: Removes a saved replay from a case so that it is no longer offered. **Write —
+      confirmation required** _(permissions from `CaseKeyJournalReplayService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Case Network (`case-network`)
@@ -655,48 +693,56 @@ it holds no change at all.
       positions for the next render. _(permissions from `GraphService.RequiredPermissions`)_
     * `GraphTimeStripSvg`: Draws the histogram of the transactions behind a neighbourhood's edges within the window. _(
       permissions from `GraphService.RequiredPermissions`)_
-    * `GraphCaptureCreate`: Freezes the current network view into a case as two hashed case files under one note.
-      **Write — confirmation required** _(permissions from `GraphService.RequiredPermissions`)_
     * `GraphExplorationList`: Lists the caller's saved Graph page explorations, newest first. _(permissions from
       `GraphService.RequiredPermissions`)_
-    * `GraphExplorationSave`: Saves or overwrites one of the caller's Graph page explorations by name. **Write —
-      confirmation required** _(permissions from `GraphService.RequiredPermissions`)_
-    * `GraphExplorationDelete`: Removes one of the caller's saved explorations; reversible only by direct database
-      action. **Write — confirmation required** _(permissions from `GraphService.RequiredPermissions`)_
     * `GraphPathsGet`: Finds up to K shortest paths between two nodes with the nodes and edges touched and a sentence
       per path. _(permissions from `GraphService.RequiredPermissions`)_
     * `GraphFlowGet`: Follows the money forward from or back to a node through time-ordered, amount-matched hops and
       returns the tranches, pass-through nodes and archive ids. _(permissions from `GraphService.RequiredPermissions`)_
+    * `GraphCaptureCreate`: Freezes the current network view into a case as two hashed case files under one note.
+      **Write — confirmation required** _(permissions from `GraphService.RequiredPermissions`)_
+    * `GraphExplorationSave`: Saves or overwrites one of the caller's Graph page explorations by name. **Write —
+      confirmation required** _(permissions from `GraphService.RequiredPermissions`)_
+    * `GraphExplorationDelete`: Removes one of the caller's saved explorations; reversible only by direct database
+      action. **Write — confirmation required** _(permissions from `GraphService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Graph Patterns (`graph-patterns`)
 
 - **Hierarchy Placement:** Level 4, child of Investigation Supervisor
 - **Semantic Persona:** Owns the patterns slice: the money-flow motifs the perpetual detector cycle finds on the tenant
-  graph, the communities with their confirmed-case rates, and the hubs. It holds 3 mutating tools (deciding a pattern,
+  graph, the communities with their confirmed-case rates, and the hubs. It holds 4 mutating tools (deciding a pattern,
   overriding a hub, merging case tags), so a confirmation is required before any of them runs.
 - **Semantic Routing Keywords:** pattern, motif, fan-in, fan-out, cycle, smurfing, structuring, pass-through, community,
   hub, dense
 - **Toolbox (Max 15):**
     * `GraphPatternList`: Lists detected money-flow patterns (fan-in, fan-out, cycles, pass-through, smurfing,
-      structuring, dense blocks) with anchor, score, window and evidence. _(permissions from
-      `GraphAnalyticsService.RequiredPermissions`)_
+      structuring, dense blocks) with anchor, score, window, evidence and the first 25 members of each with their roles.
+      _(permissions from `GraphAnalyticsService.RequiredPermissions`)_
     * `GraphPatternGet`: Returns one detected pattern with its members, roles and archive ids. _(permissions from
       `GraphAnalyticsService.RequiredPermissions`)_
-    * `GraphPatternDecide`: Marks a detected pattern Seen, Dismissed or Cased with a case id. **Write — confirmation
-      required** _(permissions from `GraphAnalyticsService.ResolvePermissions`)_
     * `GraphCommunityList`: Lists the graph communities with size, density, confirmed and closed counts and the ratio to
       the tenant rate. _(permissions from `GraphAnalyticsService.RequiredPermissions`)_
     * `GraphCommunityGet`: Returns one community with its most central members. _(permissions from
       `GraphAnalyticsService.RequiredPermissions`)_
     * `GraphHubList`: Lists the nodes marked as hubs with degrees and overrides. _(permissions from
       `GraphAnalyticsService.RequiredPermissions`)_
-    * `GraphHubOverride`: Overrides whether a node is a hub: never, always, or back to the cycle's decision. **Write —
-      confirmation required** _(permissions from `GraphAnalyticsService.ResolvePermissions`)_
+    * `GraphEntityMatchList`: Lists candidate matches between graph entities that the platform has suggested may be the
+      same real-world entity, optionally filtered to one decision state and capped. _(permissions from
+      `GraphEntityMatchService.RequiredPermissions`)_
+    * `GraphEntityMatchListByNodeId`: Lists the candidate entity matches that involve one graph node, whatever their
+      decision state. _(permissions from `GraphEntityMatchService.RequiredPermissions`)_
     * `CaseTagListByCaseId`: Lists the tags applied to a case; case-level tags seed the graph's proximity-to-tag
       distances. _(permissions from `CaseTagService.RequiredPermissions`)_
     * `CaseTagChoices`: Lists the tag names a case may carry, from its model's tag vocabulary. _(permissions from
       `CaseTagService.RequiredPermissions`)_
+    * `GraphPatternDecide`: Marks a detected pattern Seen, Dismissed or Cased with a case id. **Write — confirmation
+      required** _(permissions from `GraphAnalyticsService.ResolvePermissions`)_
+    * `GraphHubOverride`: Overrides whether a node is a hub: never, always, or back to the cycle's decision. **Write —
+      confirmation required** _(permissions from `GraphAnalyticsService.ResolvePermissions`)_
+    * `GraphEntityMatchDecide`: Records the decision on a candidate entity match: confirm it as the same entity, reject
+      it, or undo an earlier decision back to pending. **Write — confirmation required** _(permissions from
+      `GraphEntityMatchService.RequiredPermissions`)_
     * `CaseTagMerge`: Replaces the tags on a case with the given list; every name must be in the model's vocabulary.
       **Write — confirmation required** _(permissions from `CaseTagService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
@@ -769,7 +815,9 @@ it holds no change at all.
       confirmation required** _(permissions from `CaseSearchFilterService.RequiredPermissions`)_
     * `CaseSearchRun`: Lists the cases of a Case Workflow for triage, with each case's risk, why it needs the caller
       again
-      and its service level position, in lane and Priority order with returned cases lifted. _(permissions from
+      and its service level position, in lane and Priority order with returned cases lifted. The columns and the
+      sort a Case Workflow Filter or saved search stores are honoured: its columns come back with each case and Sort 7
+      applies its sort. _(permissions from
       `CaseSearchService.RequiredPermissions`)_
     * `CaseSearchCounts`: Counts the cases behind every entry of the Cases page rail: the built-in views, the Case
       Workflow
@@ -794,23 +842,36 @@ it holds no change at all.
 
 - **Hierarchy Placement:** Level 3, child of Case Investigation Desk
 - **Semantic Persona:** Owns the case supervision slice end to end, which is small enough that reads and writes stay
-  with one agent. It holds 2 mutating tools, so a confirmation is required before any of them runs.
+  with one agent. It holds 6 mutating tools, so a confirmation is required before any of them runs.
 - **Semantic Routing Keywords:** case, supervision, workload, analyst, lock, stuck, reassign
 - **Toolbox (Max 15):**
-    * `CaseSupervisionBreakLock`: Releases the lock held on an open case so that anyone may take it, recording who broke
-      it
-      and why in the case journal. **Write — confirmation required** _(permissions from
-      `CaseSupervisionService.RequiredPermissions`)_
-    * `CaseSupervisionReassign`: Locks an open case to another analyst who can see it, recording the handover in the
-      case
-      journal. **Write — confirmation required** _(permissions from `CaseSupervisionService.RequiredPermissions`)_
-    * `CaseSupervisionStuckLocks`: Lists open cases that have stayed locked to someone with no activity for a given
-      number
-      of minutes, longest idle first. _(permissions from `CaseSupervisionService.RequiredPermissions`)_
     * `CaseSupervisionWorkload`: Shows a supervisor what every analyst who can work a Case Workflow is holding and has
       done
       over a period, plus how many open cases nobody holds. _(permissions from
       `CaseSupervisionService.RequiredPermissions`)_
+    * `CaseSupervisionStuckLocks`: Lists open cases that have stayed locked to someone with no activity for a given
+      number
+      of minutes, longest idle first. _(permissions from `CaseSupervisionService.RequiredPermissions`)_
+    * `CaseSupervisionGetLegalHold`: Says whether a case is under legal hold, since when, and for what reason.
+      _(permissions from `CaseSupervisionService.RequiredPermissions`)_
+    * `CaseSupervisionBreakLock`: Releases the lock held on an open case so that anyone may take it, recording who broke
+      it
+      and why in the case journal. **Write — confirmation required** _(permissions from
+      `CaseSupervisionService.RequiredPermissions`)_
+    * `CaseSupervisionTakeOver`: Takes an open case from whoever holds it and locks it to the caller, recording the
+      reason in the case journal. **Write — confirmation required** _(permissions from
+      `CaseSupervisionService.RequiredPermissions`)_
+    * `CaseSupervisionReassign`: Locks an open case to another analyst who can see it, recording the handover in the
+      case
+      journal. **Write — confirmation required** _(permissions from `CaseSupervisionService.RequiredPermissions`)_
+    * `CaseBulkReassign`: Locks up to 500 open cases to one analyst at once, and reports for each case whether it was
+      reassigned or skipped (not found, conflict or invalid). **Write — confirmation required** _(permissions from
+      `CaseBulkService.RequiredPermissions`)_
+    * `CaseBulkClose`: Closes up to 500 cases at once with one closing reason, and reports for each case whether it was
+      closed or skipped (not found, already closed, still has open checklist items or steps, or not permitted). **Write
+      — confirmation required** _(permissions from `CaseBulkService.RequiredPermissions`)_
+    * `CaseSupervisionSetLegalHold`: Places a case under legal hold, or lifts the hold, recording the reason in the case
+      journal. **Write — confirmation required** _(permissions from `CaseSupervisionService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Case Holds (`case-holds`)
@@ -844,16 +905,232 @@ it holds no change at all.
   that is a supervisor's decision made outside the agents.
 - **Semantic Routing Keywords:** case, checklist, item, required, tick, untick, SLA, breach, status gate
 - **Toolbox (Max 15):**
+    * `CaseChecklistGet`: Gets the checklists of the status a case is in, after bringing them up to date: which items
+      are shown or done, each item's SLA position and minutes left, and whether everything required is done. May record
+      items shown or hidden on the case timeline. _(permissions from `CaseChecklistService.RequiredPermissions`)_
+    * `CaseChecklistGetHistory`: Gets the audit of the checklist of a case, newest first and at most 200 entries: items
+      shown and hidden, ticks and unticks, refused ticks, and the gate blocked, overridden or bypassed, each with who
+      did it and when. _(permissions from `CaseChecklistService.RequiredPermissions`)_
     * `CaseChecklistCheck`: Ticks one shown item of the checklist of the status a case is in. Only the user who holds
       the case can tick, and the item's validation condition, if it has one, must pass first; a refusal is recorded
       and the item stays unticked. Records the tick on the case timeline. **Write — confirmation required**
       _(permissions from `CaseChecklistService.RequiredPermissions`)_
-    * `CaseChecklistGet`: Gets the checklists of the status a case is in, after bringing them up to date: which items
-      are shown or done, each item's SLA position and minutes left, and whether everything required is done. May record
-      items shown or hidden on the case timeline. _(permissions from `CaseChecklistService.RequiredPermissions`)_
     * `CaseChecklistUncheck`: Unticks one ticked item of the checklist of the status a case is in, putting it back to
       shown without restarting its SLA clock. Only the user who holds the case can untick. Records the untick on the
       case timeline. **Write — confirmation required** _(permissions from `CaseChecklistService.RequiredPermissions`)_
+    * `CaseChecklistOverride`: Lets a supervisor release a case from its checklist gate: records that the case may leave
+      its status, or be closed, with checklist items or process steps still open, and why. **Write — confirmation
+      required** _(permissions from `CaseChecklistService.RequiredPermissions`)_
+- **Downstream Dependencies:** none (leaf)
+
+#### Review and Reporting Supervisor
+
+- **Hierarchy Placement:** Level 3, child of Case Investigation Desk
+- **Semantic Persona:** Routes within the review and reporting slice of case investigation desk. Holds no tools; it
+  exists so the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
+- **Semantic Routing Keywords:** review, report, replay, suppression, risk rating, sanction exemption, assessment, link,
+  quality
+- **Toolbox (Max 15):** none — routes to 5 leaf agents covering 50 tools
+- **Downstream Dependencies:** `case-assessments-and-links`, `case-agent-replay`, `case-reporting`,
+  `case-suppression-requests`, `entity-risk-and-sanction-exemptions`
+
+#### Case Assessments and Links (`case-assessments-and-links`)
+
+- **Hierarchy Placement:** Level 4, child of Review and Reporting Supervisor
+- **Semantic Persona:** Owns the case assessments and links slice: the cases an analyst has linked as related, the
+  analyst's own view of how likely a case is to be confirmed (kept beside, never replacing, the computed likelihood),
+  the quality review of closed cases picked for sampling, the cases of the same workflow that resemble a case, and the
+  triage agent's recommendations on a case, which it only reads because accepting or overriding one is a human act. It holds 5 mutating tools, so a confirmation is
+  required before any of them runs.
+- **Semantic Routing Keywords:** case, link, related, assessment, likelihood, analyst view, quality review, QA, triage,
+  recommendation, similar, alike
+- **Toolbox (Max 15):**
+    * `CaseLinkListByCaseId`: Lists the cases an analyst has linked to a case as related, with the reason given for each
+      link. _(permissions from `CaseLinkService.RequiredPermissions`)_
+    * `CaseAnalystAssessmentList`: Shows the analyst's own view of how likely a case is to be confirmed: the view that
+      stands now and every view recorded before it, withdrawn ones included, with the computed likelihood in force at
+      the time of each. _(permissions from `CaseAnalystAssessmentService.RequiredPermissions`)_
+    * `CaseQaReviewList`: Says whether the caller may quality-review a closed case (it was picked for sampling, is
+      closed, and was not closed by the caller) and lists the reviews already made of it. _(permissions from
+      `CaseQaReviewService.RequiredPermissions`)_
+    * `CaseAgentRunListByCaseId`: Lists the recommendations the case triage agent has made about an open case, each with
+      its recommended outcome, its rationale and evidence, and whether an analyst accepted or overrode it. _(permissions
+      from `CaseAgentRunService.RequiredPermissions`)_
+    * `CaseLinkLink`: Links two cases as related, with an optional reason. **Write — confirmation required**
+      _(permissions from `CaseLinkService.RequiredPermissions`)_
+    * `CaseLinkUnlink`: Removes the link between two cases. **Write — confirmation required** _(permissions from
+      `CaseLinkService.RequiredPermissions`)_
+    * `CaseAnalystAssessmentRecord`: Records the caller's own view of a case's likelihood (low, medium or high) with a
+      mandatory reason, beside the computed likelihood. **Write — confirmation required** _(permissions from
+      `CaseAnalystAssessmentService.RequiredPermissions`)_
+    * `CaseAnalystAssessmentWithdraw`: Withdraws an assessment the caller recorded, so that it no longer stands; it
+      stays in the history marked withdrawn. **Write — confirmation required** _(permissions from
+      `CaseAnalystAssessmentService.RequiredPermissions`)_
+    * `CaseQaReviewSubmit`: Records the caller's quality review of a closed case that was picked for sampling: a pass or
+      fail verdict on how the analyst handled it, a verdict on the triage agent's recommendation where there was one,
+      and an optional comment. **Write — confirmation required** _(permissions from
+      `CaseQaReviewService.RequiredPermissions`)_
+    * `CaseSimilarityGet`: Finds the cases of the same workflow that resemble a case and how the closed ones were
+      decided; informational only. _(permissions from `CaseSimilarityService.RequiredPermissions`)_
+- **Downstream Dependencies:** none (leaf)
+
+#### Case Agent Replay (`case-agent-replay`)
+
+- **Hierarchy Placement:** Level 4, child of Review and Reporting Supervisor
+- **Semantic Persona:** Owns the case triage replay slice: replaying the triage prompt over cases already closed,
+  comparing replays with each other and with what people decided, and recording the auditor's finding and notes on each
+  result. It holds 3 mutating tools, so a confirmation is required before any of them runs.
+- **Semantic Routing Keywords:** replay, triage, prompt, agreement, missed risk, over-escalation, audit, disposition,
+  compare
+- **Toolbox (Max 15):**
+    * `CaseAgentReplayList`: Lists the replays of the case triage prompt the caller can see, each with its status, the
+      window it covered and its agreement figures. _(permissions from `CaseAgentReplayService.RequiredPermissions`)_
+    * `CaseAgentReplayGet`: Returns one replay: its status, the exact prompt used, the window, how many cases were
+      selected, scored, agreed, missed or over-escalated, its agreement rate, and what the figures suggest should be
+      done once it has completed. _(permissions from `CaseAgentReplayService.RequiredPermissions`)_
+    * `CaseAgentReplayCompare`: Compares two replays over the cases both replayed and scored: how many each answered the
+      same, how many each matched the human outcome on, and the cases they answered differently. _(permissions from
+      `CaseAgentReplayService.RequiredPermissions`)_
+    * `CaseAgentReplayListResults`: Lists the result of every case in one replay: what the model recommended against
+      what people decided, whether the two agreed, and any audit disposition recorded. _(permissions from
+      `CaseAgentReplayService.RequiredPermissions`)_
+    * `CaseAgentReplayListNotes`: Lists the audit notes added to one result of a replay, with who wrote each. _(permissions from
+      `CaseAgentReplayService.RequiredPermissions`)_
+    * `CaseAgentReplayStart`: Queues a replay of the case triage prompt over cases already closed in a date window, to
+      compare what the model would have recommended with what people decided. **Write — confirmation required**
+      _(permissions from `CaseAgentReplayService.RequiredPermissions`)_
+    * `CaseAgentReplaySetDisposition`: Records the auditor's finding on one result of a replay: that the agent was
+      right, that the analyst was right, or that it is unclear. **Write — confirmation required** _(permissions from
+      `CaseAgentReplayService.RequiredPermissions`)_
+    * `CaseAgentReplayAddNote`: Adds an audit note to one result of a replay. **Write — confirmation required**
+      _(permissions from `CaseAgentReplayService.RequiredPermissions`)_
+- **Downstream Dependencies:** none (leaf)
+
+#### Case Reporting (`case-reporting`)
+
+- **Hierarchy Placement:** Level 4, child of Review and Reporting Supervisor
+- **Semantic Persona:** Owns the regulatory reporting slice: report profiles, and the life of a report on a case from
+  draft through validation and approval request to submission and the FIU's feedback. Approving or rejecting a report is
+  a human act it cannot perform. It holds 9 mutating tools, so a confirmation is required before any of them runs.
+- **Semantic Routing Keywords:** report, SAR, STR, FIU, regulatory, profile, draft, validate, approval, submission,
+  feedback, withdraw
+- **Toolbox (Max 15):**
+    * `CaseReportProfileList`: Lists the report profiles a regulatory report can be started from, each with its name,
+      current version and description. _(permissions from `CaseReportProfileService.RequiredPermissions`)_
+    * `CaseReportProfileGet`: Returns one report profile's template, schema documents and code lists at its current
+      version. _(permissions from `CaseReportProfileService.RequiredPermissions`)_
+    * `CaseReportListByCaseId`: Lists the regulatory reports (such as a suspicious activity report) started on a case,
+      each with its state, profile, version and FIU reference once submitted. _(permissions from
+      `CaseReportService.RequiredPermissions`)_
+    * `CaseReportListAwaitingApproval`: Lists the regulatory reports waiting for an approver's decision across the
+      caller's cases. _(permissions from `CaseReportService.RequiredPermissions`)_
+    * `CaseReportGet`: Returns one regulatory report with its state, the fields entered, the validation issues found and
+      its history of versions, approvals and FIU feedback. _(permissions from `CaseReportService.RequiredPermissions`)_
+    * `CaseReportStart`: Starts a new regulatory report on a case from an imported report profile, in the Draft state.
+      **Write — confirmation required** _(permissions from `CaseReportService.RequiredPermissions`)_
+    * `CaseReportSave`: Saves the fields an analyst entered for the current version of a Draft report, replacing the
+      fields saved before. **Write — confirmation required** _(permissions from
+      `CaseReportService.RequiredPermissions`)_
+    * `CaseReportBuildXml`: Checks a Draft report against its profile's schemas and builds the FIU XML from the case,
+      the narrative and the fields saved. **Write — confirmation required** _(permissions from
+      `CaseReportService.RequiredPermissions`)_
+    * `CaseReportRequestApproval`: Sends a Validated report for approval, moving it to Pending approval. **Write —
+      confirmation required** _(permissions from `CaseReportService.RequiredPermissions`)_
+    * `CaseReportWithdraw`: Withdraws a report that has not been submitted, so that it is not filed. **Write —
+      confirmation required** _(permissions from `CaseReportService.RequiredPermissions`)_
+    * `CaseReportNewVersion`: Starts the next version of a report the FIU rejected, copying the fields of the version
+      rejected into a new Draft so they can be corrected and sent again. **Write — confirmation required** _(permissions
+      from `CaseReportService.RequiredPermissions`)_
+    * `CaseReportRecordSubmission`: Records that an approved report was filed with the FIU, with the reference the FIU
+      gave, and places the case under legal hold. **Write — confirmation required** _(permissions from
+      `CaseReportService.RequiredPermissions`)_
+    * `CaseReportRecordFeedback`: Records what the FIU said about a submitted report: acknowledged, rejected or asking
+      for information, with the message and the field it pointed at. **Write — confirmation required** _(permissions
+      from `CaseReportService.RequiredPermissions`)_
+    * `CaseReportProfileImport`: Imports a report profile (the FIU template, its XSD schemas and code lists) as a new
+      version of the profile of that name; earlier versions stay in use by reports already started on them. **Write —
+      confirmation required** _(permissions from `CaseReportProfileService.RequiredPermissions`)_
+- **Downstream Dependencies:** none (leaf)
+
+#### Case Suppression Requests (`case-suppression-requests`)
+
+- **Hierarchy Placement:** Level 4, child of Review and Reporting Supervisor
+- **Semantic Persona:** Owns the case suppression slice: the keys and values a case offers for suppression, the evidence
+  behind them, the suppression requests made from a case and what becomes of them. Approving or rejecting a request is a
+  human act it cannot perform, while retracting or resubmitting the caller's own request it can. It holds 3 mutating
+  tools, so a confirmation is required before any of them runs.
+- **Semantic Routing Keywords:** suppression, suppress, override, candidate, key, value, in force, reason, expiry,
+  retract, resubmit
+- **Toolbox (Max 15):**
+    * `CaseSuppressionListByCase`: Lists the suppression requests made from one case, newest first, with their targets,
+      evidence transactions, decisions, the counts when requested and what each is now: pending, approved, rejected,
+      retracted, expired or removed. _(permissions from `CaseSuppressionService.RequiredPermissions`)_
+    * `CaseSuppressionGet`: Returns one suppression request: what it asks to suppress or force, the reason, expiry, who
+      made it, every approval recorded, and the case counts when it was made and now. _(permissions from
+      `CaseSuppressionService.RequiredPermissions`)_
+    * `CaseSuppressionListAwaiting`: Lists the suppression requests still waiting for approval. _(permissions from
+      `CaseSuppressionService.RequiredPermissions`)_
+    * `CaseSuppressionGetVersions`: Lists every version of one suppression request, each resubmission being a new
+      version, with the decisions recorded on each. _(permissions from `CaseSuppressionService.RequiredPermissions`)_
+    * `CaseSuppressionCandidatesListKeys`: Lists the keys a suppression can be made on from a case: the case key of the
+      case, with whether it is flagged Enable Override and so can be suppressed, then every other request XPath of the
+      case workflow model that is. _(permissions from `CaseSuppressionCandidatesService.RequiredPermissions`)_
+    * `CaseSuppressionCandidatesListValues`: Lists the distinct values of one override key across the journal of a case, with
+      how many transactions on the case carry each and, where indexed, how widely each is carried. _(permissions from
+      `CaseSuppressionCandidatesService.RequiredPermissions`)_
+    * `CaseSuppressionCandidatesListTransactions`: Lists the transactions in the journal of a case that carry one value of an
+      override key, with the archive ids to send back as evidence. _(permissions from
+      `CaseSuppressionCandidatesService.RequiredPermissions`)_
+    * `CaseSuppressionCandidatesListInForce`: Lists the overrides already in force, set from any case or on the Override
+      page, for the values that appear in the journal of the case key of a case, for every override key. _(permissions
+      from `CaseSuppressionCandidatesService.RequiredPermissions`)_
+    * `CaseSuppressionCandidatesGetReasonDraft`: Builds the reason a suppression request starts with, from facts only:
+      what is suppressed, for which key and value, how many transactions on this case carry it, when, how widely it is
+      carried, and the expiry. _(permissions from `CaseSuppressionCandidatesService.RequiredPermissions`)_
+    * `CaseSuppressionRequest`: Requests that an override key and value be suppressed or forced on models and
+      activation rules, from a case. Nothing changes until different people with the approval permission approve it. The
+      value must be one the case journal carries, proved by archive ids from CaseSuppressionCandidatesListTransactions; a
+      reason and a future expiry are required. Flagged as written by AskJooby. **Write — confirmation required**
+      _(permissions from `CaseSuppressionService.RequiredPermissions`)_
+    * `CaseSuppressionRetract`: Withdraws a suppression request that is still pending, by the person who made it. The
+      request moves to retracted with the note recorded, and it can be resubmitted after. Only the maker may do this, and
+      never once a request has been decided. **Write — confirmation required** _(permissions from
+      `CaseSuppressionService.RequiredPermissions`)_
+    * `CaseSuppressionResubmit`: Resubmits a suppression request that was rejected or retracted, by the person who made
+      it, as a new version awaiting approval again. A new expiry in the future may be given, within the maximum, and the
+      values forced are checked again. **Write — confirmation required** _(permissions from
+      `CaseSuppressionService.RequiredPermissions`)_
+- **Downstream Dependencies:** none (leaf)
+
+#### Entity Risk and Sanction Exemptions (`entity-risk-and-sanction-exemptions`)
+
+- **Hierarchy Placement:** Level 4, child of Review and Reporting Supervisor
+- **Semantic Persona:** Owns the entity risk rating and sanction exemption slice: the risk rating of an entity key and
+  its history, the ratings due for review, and requests to treat a sanction list entry as not matching a screened name.
+  A proposal waits for a second person to decide it, which is a human act it cannot perform. It holds 5 mutating tools,
+  so a confirmation is required before any of them runs.
+- **Semantic Routing Keywords:** risk rating, tier, due, review, import, sanction, exemption, screened name, false
+  positive
+- **Toolbox (Max 15):**
+    * `EntityRiskRatingGet`: Returns the current risk rating of an entity key (for example an Account value) and its
+      version history. _(permissions from `EntityRiskRatingService.RequiredPermissions`)_
+    * `EntityRiskRatingListDue`: Lists the current ratings whose review date has passed or is due, so that they can be
+      reviewed. _(permissions from `EntityRiskRatingService.RequiredPermissions`)_
+    * `EntityRiskRatingListPending`: Lists the proposed ratings waiting for approval. _(permissions from
+      `EntityRiskRatingService.RequiredPermissions`)_
+    * `SanctionExemptionList`: Lists the sanction exemptions (a screened name judged not to match a list entry),
+      optionally only those in one state. _(permissions from `SanctionExemptionService.RequiredPermissions`)_
+    * `EntityRiskRatingSet`: Proposes a new risk rating (low, medium or high) for an entity key, with a mandatory
+      reason. **Write — confirmation required** _(permissions from `EntityRiskRatingService.RequiredPermissions`)_
+    * `EntityRiskRatingRetract`: Withdraws the caller's own pending rating proposal before it is decided. **Write —
+      confirmation required** _(permissions from `EntityRiskRatingService.RequiredPermissions`)_
+    * `EntityRiskRatingImport`: Imports up to 500 institution-supplied ratings at once, recorded as Imported and taking
+      effect at once rather than waiting for approval; it needs both the write and the approval permission. **Write —
+      confirmation required** _(permissions from `EntityRiskRatingService.RequiredPermissions`)_
+    * `SanctionExemptionRequest`: Requests that one sanction list entry be treated as not matching one screened name.
+      **Write — confirmation required** _(permissions from `SanctionExemptionService.RequiredPermissions`)_
+    * `SanctionExemptionRetract`: Withdraws the caller's own pending exemption request before it is decided. **Write —
+      confirmation required** _(permissions from `SanctionExemptionService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 ---
@@ -870,8 +1147,8 @@ it holds no change at all.
   engine's health, which reach `process-operations` and `process-observer` below.
 - **Semantic Routing Keywords:** case workflow, status, queue, routing, form, macro, action, display, XPath extraction,
   workflow role, process, process instance, process task, BPMN, DMN
-- **Toolbox (Max 15):** none — routes to 7 supervisors covering 164 tools
-- **Downstream Dependencies:** `case-workflow-admin.definition`, `case-workflow-admin.entitlement`,
+- **Toolbox (Max 15):** none — routes to 8 supervisors covering 186 tools
+- **Downstream Dependencies:** `case-workflow-admin.definition`, `case-workflow-admin.process`, `case-workflow-admin.entitlement`,
   `case-workflow-admin.interaction.actions`, `case-workflow-admin.interaction.forms`,
   `case-workflow-admin.interaction.macros`, `case-workflow-admin.routing.extraction`,
   `case-workflow-admin.routing.status`
@@ -883,9 +1160,8 @@ it holds no change at all.
 - **Semantic Persona:** Routes within the definition slice of case workflow governance. Holds no tools; it exists so the
   domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** definition, case, workflow
-- **Toolbox (Max 15):** none — routes to 7 leaf agents covering 53 tools
-- **Downstream Dependencies:** `case-workflow-inspector`, `case-workflow-test-bench`, `case-workflow-author`,
-  `graph-registry-author`, `graph-edge-author`, `process-operations`, `process-observer`
+- **Toolbox (Max 15):** none — routes to 3 leaf agents covering 11 tools
+- **Downstream Dependencies:** `case-workflow-inspector`, `case-workflow-test-bench`, `case-workflow-author`
 
 #### Case Workflow Inspector (`case-workflow-inspector`)
 
@@ -908,6 +1184,9 @@ it holds no change at all.
       `CaseWorkflowService.RequiredPermissions`)_
     * `CaseWorkflowGetByGuid`: Returns a single Case Workflow by Id. _(permissions from
       `CaseWorkflowService.RequiredPermissions`)_
+    * `CaseWorkflowListVersions`: Lists the saved versions of one Case Workflow, newest first and capped at the newest
+      200. Use it for any question about a Case Workflow's versions, never a SQL query over the version tables.
+      _(permissions from `CaseWorkflowVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Case Workflow Test Bench (`case-workflow-test-bench`)
@@ -952,81 +1231,9 @@ it holds no change at all.
       confirmation required** _(permissions from `CaseWorkflowService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
-#### Graph Registry Author (`graph-registry-author`)
-
-- **Hierarchy Placement:** Level 4, child of Definition Supervisor
-- **Semantic Persona:** Owns the graph registry slice end to end: the named graph configurations of a tenant, where they
-  are shown and which roles may see them. It holds mutating tools, so a confirmation is required before any of them
-  runs.
-- **Semantic Routing Keywords:** graph, registry, network, directory, role, grant, layout, hops, window, hub
-- **Toolbox (Max 15):**
-    * `GraphRegistryList`: Lists Graph Registries visible to the caller's tenant, keyset-paged and capped. _(permissions
-      from `GraphRegistryService.ListPermissions`)_
-    * `GraphRegistryFilterFields`: Lists the fields a query builder JSON filter over Graph Registries may use. _(
-      permissions from `GraphRegistryService.ListPermissions`)_
-    * `GraphRegistryFilter`: Returns the Graph Registries matching query builder JSON, keyset-paged and capped. _(
-      permissions from `GraphRegistryService.ListPermissions`)_
-    * `GraphRegistryCount`: Counts the Graph Registries matching query builder JSON, optionally grouped by a field. _(
-      permissions from `GraphRegistryService.ListPermissions`)_
-    * `GraphRegistryGet`: Returns a single Graph Registry by Id. _(permissions from
-      `GraphRegistryService.ReadPermissions`)_
-    * `GraphRegistryGetByGuid`: Returns a single Graph Registry by Guid. _(permissions from
-      `GraphRegistryService.ReadPermissions`)_
-    * `GraphRegistryGetByGuidActiveOnly`: Returns a single active Graph Registry by Guid provided the caller holds a
-      role grant on it. _(permissions from `GraphRegistryService.ReadPermissions`)_
-    * `GraphRegistryListByShowInDirectory`: Lists active Graph Registries shown in the Directory that the caller holds a
-      role grant on. _(permissions from `GraphRegistryService.DirectoryPermissions`)_
-    * `GraphRegistryValidate`: Validates a Graph Registry without saving it and returns every failure. _(permissions
-      from `GraphRegistryService.WritePermissions`)_
-    * `GraphRegistryCreate`: Creates a Graph Registry; calling twice creates two. **Write — confirmation required** _(
-      permissions from `GraphRegistryService.WritePermissions`)_
-    * `GraphRegistryUpdate`: Updates a Graph Registry; overwrites, writes a version-audit row. **Write — confirmation
-      required** _(permissions from `GraphRegistryService.WritePermissions`)_
-    * `GraphRegistryDelete`: Soft-deletes a Graph Registry; reversible only by direct database action. **Write —
-      confirmation required** _(permissions from `GraphRegistryService.WritePermissions`)_
-    * `GraphRegistryRoleListByGraphRegistryGuid`: Lists the Role grants for a Graph Registry. _(permissions from
-      `GraphRegistryRoleService.RequiredPermissions`)_
-    * `GraphRegistryRoleCreate`: Grants a Role access to a Graph Registry; calling twice creates two grants. **Write —
-      confirmation required** _(permissions from `GraphRegistryRoleService.RequiredPermissions`)_
-    * `GraphRegistryRoleDelete`: Removes a Role's grant on a Graph Registry; reversible only by direct database action.
-      **Write — confirmation required** _(permissions from `GraphRegistryRoleService.RequiredPermissions`)_
-- **Downstream Dependencies:** none (leaf)
-
-#### Graph Edge Author (`graph-edge-author`)
-
-- **Hierarchy Placement:** Level 4, child of Definition Supervisor
-- **Semantic Persona:** Owns the graph edge slice end to end: the edge definitions of a graph registry, each pairing two
-  report keys that occur on the same archived transaction. It holds mutating tools, so a confirmation is required before
-  any of them runs.
-- **Semantic Routing Keywords:** graph, edge, key, report, device, pays, half-life, prior, hub, threshold, restricted
-- **Toolbox (Max 15):**
-    * `GraphRegistryEdgeList`: Lists Graph Registry Edges visible to the caller's tenant, keyset-paged and capped. _(
-      permissions from `GraphRegistryEdgeService.ListPermissions`)_
-    * `GraphRegistryEdgeFilterFields`: Lists the fields a query builder JSON filter over Graph Registry Edges may use.
-      _(permissions from `GraphRegistryEdgeService.ListPermissions`)_
-    * `GraphRegistryEdgeFilter`: Returns the Graph Registry Edges matching query builder JSON, keyset-paged and capped.
-      _(permissions from `GraphRegistryEdgeService.ListPermissions`)_
-    * `GraphRegistryEdgeCount`: Counts the Graph Registry Edges matching query builder JSON, optionally grouped by a
-      field. _(permissions from `GraphRegistryEdgeService.ListPermissions`)_
-    * `GraphRegistryEdgeListByGraphRegistryId`: Lists the edge definitions of one Graph Registry. _(permissions from
-      `GraphRegistryEdgeService.ListPermissions`)_
-    * `GraphRegistryEdgeGet`: Returns a single Graph Registry Edge by Id. _(permissions from
-      `GraphRegistryEdgeService.ReadPermissions`)_
-    * `GraphRegistryEdgeKeys`: Lists the report keys an edge definition may name, with the models each is flagged
-      Archive Key on. _(permissions from `GraphRegistryEdgeService.WritePermissions`)_
-    * `GraphRegistryEdgeValidate`: Validates a Graph Registry Edge without saving it and returns every failure. _(
-      permissions from `GraphRegistryEdgeService.WritePermissions`)_
-    * `GraphRegistryEdgeCreate`: Creates a Graph Registry Edge; calling twice creates two. **Write — confirmation
-      required** _(permissions from `GraphRegistryEdgeService.WritePermissions`)_
-    * `GraphRegistryEdgeUpdate`: Updates a Graph Registry Edge; overwrites, writes a version-audit row. **Write —
-      confirmation required** _(permissions from `GraphRegistryEdgeService.WritePermissions`)_
-    * `GraphRegistryEdgeDelete`: Soft-deletes a Graph Registry Edge; reversible only by direct database action.
-      **Write — confirmation required** _(permissions from `GraphRegistryEdgeService.WritePermissions`)_
-- **Downstream Dependencies:** none (leaf)
-
 #### Process Operations (`process-operations`)
 
-- **Hierarchy Placement:** Level 4, child of Definition Supervisor
+- **Hierarchy Placement:** Level 4, child of Process Supervisor
 - **Semantic Persona:** Owns the process slice end to end: the BPMN processes and DMN decision tables in the catalogue
   with their versions and approval state, the hooks that start a process when a platform event happens, and the
   instances that have been started. It holds one mutating tool, starting an instance, so a confirmation is required
@@ -1040,27 +1247,167 @@ it holds no change at all.
     * `ProcessBindingList`: Lists the processes attached to case workflow forms, macros, statuses, workflows and actions: which entity, which process, whether it is enabled and how its variables are mapped. _(permissions from `ProcessBindingService.RequiredPermissions`)_
     * `ProcessBindingGet`: Returns the process attached to one case workflow form, macro, status, workflow or action, or nothing when none is. _(permissions from `ProcessBindingService.RequiredPermissions`)_
     * `ProcessInstanceList`: Lists the process instances the caller may see, newest first, optionally for one business key such as a case id, with the engine's state for each. _(permissions from `ProcessInstanceService.RequiredPermissions`)_
-    * `ProcessInstanceStart`: Starts one instance of an approved BPMN process on the process engine, for the caller, who must hold every permission the process requires. **Write — confirmation required** _(permissions from `ProcessInstanceService.RequiredPermissions`)_
     * `CaseDecisionRequestList`: Lists the decisions on cases that were asked for and are being driven to a final state by a process rather than taking effect at once, optionally for one case, state or kind, with what was asked, by whom and whether each is pending, applied, rejected, expired, failed or withdrawn. _(permissions from `CaseDecisionRequestService.RequiredPermissions`)_
+    * `CaseDecisionRequestListWaiting`: Lists the decision requests still waiting for a process to decide them (a case
+      close, a status move, a payment hold release and so on), with who asked and when they expire. _(permissions from
+      `CaseDecisionRequestService.RequiredPermissions`)_
     * `CaseDecisionRequestGet`: Returns one decision request with exactly what it would apply, who asked, its state and the process instance driving it. _(permissions from `CaseDecisionRequestService.RequiredPermissions`)_
+    * `CaseDecisionRequestGetDetail`: Returns one case decision request with the process deciding it: its diagram, the
+      steps it has been through, the people who completed its tasks and the step it is waiting at. _(permissions from
+      `CaseDecisionRequestService.RequiredPermissions`)_
+    * `ProcessInstanceStart`: Starts one instance of an approved BPMN process on the process engine, for the caller, who must hold every permission the process requires. **Write — confirmation required** _(permissions from `ProcessInstanceService.RequiredPermissions`)_
+    * `CaseDecisionRequestWithdraw`: Withdraws a decision request the caller made while it is still waiting, with a
+      reason, so the process stops deciding it. **Write — confirmation required** _(permissions from
+      `CaseDecisionRequestService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Process Observer (`process-observer`)
 
-- **Hierarchy Placement:** Level 4, child of Definition Supervisor
+- **Hierarchy Placement:** Level 4, child of Process Supervisor
 - **Semantic Persona:** Reads the process engine on the platform's behalf: whether it answers, how much work it holds,
   the external task backlog and the oldest wait, the event queue and its dead letters, the steps Jube ran, and the trace
   of one process instance. Everything it holds is read-only, so no confirmation is ever needed. It never retries,
   requeues, starts or approves anything.
 - **Semantic Routing Keywords:** process, stuck, engine, backlog, incident, dead letter, outbox, trace, instance, step
 - **Toolbox (Max 15):**
-    * `ProcessEngineStatusGet`: Reports the process engine's health and load, the external task backlog, the event queue and dead letters, step outcomes, hooks and per-process counts in one view. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
-    * `ProcessBacklogGet`: Lists the external task backlog per topic with tasks waiting, tasks held by a worker and the oldest wait in seconds. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
-    * `ProcessOutboxList`: Lists the events waiting to be matched to process hooks, optionally by status, with attempts, reason codes and hooks fired; dead rows need a person. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
-    * `ProcessEmissionList`: Lists the attempts to hand platform events to the process machinery, optionally only failures or one business key, each with the event as it was. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
-    * `ProcessMetricsGet`: Returns this node's process counters since it started: instances started, steps by outcome and events handled, held back, retried or dead. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
+    * `ProcessMonitoringGetEngineStatus`: Reports the process engine's health and load, the external task backlog, the event queue and dead letters, step outcomes, hooks and per-process counts in one view. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
+    * `ProcessMonitoringGetBacklog`: Lists the external task backlog per topic with tasks waiting, tasks held by a worker and the oldest wait in seconds. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
+    * `ProcessMonitoringListOutbox`: Lists the events waiting to be matched to process hooks, optionally by status, with attempts, reason codes and hooks fired; dead rows need a person. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
+    * `ProcessMonitoringListEmission`: Lists the attempts to hand platform events to the process machinery, optionally only failures or one business key, each with the event as it was. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
+    * `ProcessMonitoringGetMetrics`: Returns this node's process counters since it started: instances started, steps by outcome and events handled, held back, retried or dead. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
     * `ProcessInstanceList`: Lists the process instances the caller may see, newest first, optionally for one business key such as a case id, with the engine's state for each. _(permissions from `ProcessInstanceService.RequiredPermissions`)_
     * `ProcessInstanceGet`: Traces one process instance: engine state, activities, incidents, the steps Jube ran with outcome codes, and variables. _(permissions from `ProcessInstanceService.RequiredPermissions`)_
+    * `ProcessSearchList`: Searches process instances by state (running, completed or all), process, business key, case,
+      starter, who they wait on, step, overdue and incident, and returns the matches, capped by the optional limit.
+      _(permissions from `ProcessSearchService.RequiredPermissions`)_
+    * `ProcessSearchGetStatistics`: Counts, for every process and each of its steps, the instances running, overdue and
+      with an incident, instances finished in the last 24 hours and the average minutes a step takes. _(permissions from
+      `ProcessSearchService.RequiredPermissions`)_
+    * `ProcessDecisionLogList`: Lists the decision table evaluations recorded for a case: the inputs, the outputs and
+      the rules that matched. _(permissions from `ProcessDecisionLogService.RequiredPermissions`)_
+    * `ProcessTaskList`: Lists the process tasks open to the caller (assigned to them or to a role they hold), each with
+      the case it is about and when it was created. _(permissions from `ProcessTaskService.RequiredPermissions`)_
+    * `ProcessTaskGetDiagram`: Returns the BPMN diagram of the version of the process a task belongs to, and the
+      activity that is waiting for it. _(permissions from `ProcessTaskService.RequiredPermissions`)_
+- **Downstream Dependencies:** none (leaf)
+
+#### Process Supervisor
+
+- **Hierarchy Placement:** Level 3, child of Case Workflow Governance
+- **Semantic Persona:** Routes within the process slice of case workflow governance: starting and watching processes,
+  designing definitions, hooks and bindings, offers and calendars, and recovering instances. Holds no tools; it exists
+  so the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
+- **Semantic Routing Keywords:** process, instance, definition, hook, binding, offer, calendar, recovery, incident,
+  outbox
+- **Toolbox (Max 15):** none — routes to 5 leaf agents covering 54 tools
+- **Downstream Dependencies:** `process-operations`, `process-observer`, `process-design`, `process-configuration`,
+  `process-recovery`
+
+#### Process Design (`process-design`)
+
+- **Hierarchy Placement:** Level 4, child of Process Supervisor
+- **Semantic Persona:** Owns the process design slice: submitting, retracting and retiring process and decision
+  definitions, and the hooks and bindings that start a process from a platform event or from a case workflow entity.
+  Approving or rejecting a definition is a human act it cannot perform. It holds 7 mutating tools, so a confirmation is
+  required before any of them runs.
+- **Semantic Routing Keywords:** process, BPMN, DMN, definition, version, submit, retire, hook, binding, form, macro,
+  status, event
+- **Toolbox (Max 15):**
+    * `ProcessDefinitionGetVersion`: Returns one version of a process or decision table: its kind, status (draft,
+      pending approval, approved, rejected, deleted or superseded), hash and the document itself. _(permissions from
+      `ProcessDefinitionService.RequiredPermissions`)_
+    * `ProcessDefinitionListCaseForms`: Lists the case forms a process can collect from a person, with the case workflow
+      that owns each and the field names a process can map to variables. _(permissions from
+      `ProcessDefinitionService.RequiredPermissions`)_
+    * `ProcessDefinitionGetElementTemplates`: Returns the element templates (JSON) the process designer offers for
+      service tasks and events, which say what each Jube step needs configured. _(permissions from
+      `ProcessDefinitionService.RequiredPermissions`)_
+    * `ProcessHookGet`: Returns one process hook: the platform event it listens to, its scope, whether it starts a new
+      instance or correlates a message into a waiting one, and the variable mapping. _(permissions from
+      `ProcessHookService.RequiredPermissions`)_
+    * `ProcessBindingListByEntityGuid`: Lists the process bindings attached to one case workflow form, macro, status,
+      action or case workflow, with their mode, process, variable mapping and whether each is enabled. _(permissions
+      from `ProcessBindingService.RequiredPermissions`)_
+    * `ProcessBindingGetById`: Returns one process binding by its numeric identifier. _(permissions from
+      `ProcessBindingService.RequiredPermissions`)_
+    * `ProcessBindingListDecisions`: Lists the decisions a binding on one entity can take (for example approve or reject
+      on a form), with the numeric id each is saved under. _(permissions from
+      `ProcessBindingService.RequiredPermissions`)_
+    * `ProcessBindingListProcesses`: Lists the approved processes a binding may start, by definition key and name.
+      _(permissions from `ProcessBindingService.RequiredPermissions`)_
+    * `ProcessDefinitionSubmit`: Submits a draft version of a process or decision table for approval, naming the Jube
+      user its service tasks will run as and the permissions needed to start it. **Write — confirmation required**
+      _(permissions from `ProcessDefinitionService.RequiredPermissions`)_
+    * `ProcessDefinitionRetract`: Withdraws a version pending approval back to draft, so it can be edited and submitted
+      again. **Write — confirmation required** _(permissions from `ProcessDefinitionService.RequiredPermissions`)_
+    * `ProcessDefinitionRetire`: Retires a whole BPMN process definition: its approved versions are marked retired and
+      the engine suspends the definition, so no new instance of it starts. **Write — confirmation required**
+      _(permissions from `ProcessDefinitionService.RequiredPermissions`)_
+    * `ProcessHookSave`: Creates a process hook, or updates the one whose id is given, so that a platform event (a case
+      created, a status changed and so on) starts a process or correlates a message into one that is waiting. **Write —
+      confirmation required** _(permissions from `ProcessHookService.RequiredPermissions`)_
+    * `ProcessHookDelete`: Permanently deletes a process hook, so the event no longer starts or correlates a process.
+      **Write — confirmation required** _(permissions from `ProcessHookService.RequiredPermissions`)_
+    * `ProcessBindingSave`: Creates a process binding, or updates the one whose id is given, so that using a case
+      workflow entity (submitting a form, running a macro, moving into a status) starts a process or waits for its
+      decision. **Write — confirmation required** _(permissions from `ProcessBindingService.RequiredPermissions`)_
+    * `ProcessBindingDeleteById`: Permanently deletes one process binding, so the entity no longer starts or waits for a
+      process. **Write — confirmation required** _(permissions from `ProcessBindingService.RequiredPermissions`)_
+- **Downstream Dependencies:** none (leaf)
+
+#### Process Configuration (`process-configuration`)
+
+- **Hierarchy Placement:** Level 4, child of Process Supervisor
+- **Semantic Persona:** Owns the process configuration slice: which processes are offered on a case workflow entity, the
+  working calendar deadlines are counted in, what starts a process, the tools a process may call, and the dry run and
+  backtest that rehearse a process document without starting anything. It holds 3 mutating tools, so a confirmation is
+  required before any of them runs.
+- **Semantic Routing Keywords:** process, offer, calendar, working hours, holiday, trigger, tool, dry run, backtest,
+  simulate
+- **Toolbox (Max 15):**
+    * `ProcessToolList`: Lists the tools a process service task may call, each classed as a read or a write, with its
+      parameters. _(permissions from `ProcessToolService.RequiredPermissions`)_
+    * `ProcessTriggerListByDefinitionKey`: Lists what starts a process: the hooks and the bindings that name it, with
+      the event or entity each listens to. _(permissions from `ProcessTriggerService.RequiredPermissions`)_
+    * `ProcessOfferListByEntity`: Lists the processes offered to people on one case workflow entity, in the order they
+      are shown. _(permissions from `ProcessOfferService.RequiredPermissions`)_
+    * `ProcessOfferForCase`: Lists the processes an analyst may start on one case, with the case form each collects when
+      started, as the case page offers them. _(permissions from `ProcessOfferService.RequiredPermissions`)_
+    * `WorkingCalendarGet`: Returns the working calendar the tenant's process deadlines are counted in: its time zone,
+      working periods for each weekday and holidays. _(permissions from `WorkingCalendarService.RequiredPermissions`)_
+    * `ProcessDryRunRun`: Runs a process document in simulation, with the variables, choices and results given, and
+      reports the path it takes and the guard findings, without starting an instance, calling a tool or changing
+      anything. _(permissions from `ProcessDryRunService.RequiredPermissions`)_
+    * `ProcessBacktestListScopes`: Lists the case workflows a process backtest may sample cases from. _(permissions from
+      `ProcessBacktestService.RequiredPermissions`)_
+    * `ProcessBacktestRun`: Replays a process document over a sample of existing cases and reports the paths it would
+      have taken and how often, without starting an instance or changing a case. _(permissions from
+      `ProcessBacktestService.RequiredPermissions`)_
+    * `ProcessTriggerAddHook`: Adds a hook that starts a process when a platform event happens, from the process's own
+      page. **Write — confirmation required** _(permissions from `ProcessTriggerService.RequiredPermissions`)_
+    * `ProcessOfferReplace`: Replaces the whole list of processes offered on one case workflow entity with the keys
+      given, in that order. **Write — confirmation required** _(permissions from
+      `ProcessOfferService.RequiredPermissions`)_
+    * `WorkingCalendarReplace`: Replaces the tenant's working calendar with the time zone, working periods and holidays
+      given. **Write — confirmation required** _(permissions from `WorkingCalendarService.RequiredPermissions`)_
+- **Downstream Dependencies:** none (leaf)
+
+#### Process Recovery (`process-recovery`)
+
+- **Hierarchy Placement:** Level 4, child of Process Supervisor
+- **Semantic Persona:** Owns the process recovery slice: cancelling a running instance, retrying the failed step of an
+  instance with an incident, and putting a dead outbox event back to be sent. It holds 3 mutating tools, so a
+  confirmation is required before any of them runs.
+- **Semantic Routing Keywords:** process, instance, cancel, incident, retry, outbox, dead, requeue, stuck
+- **Toolbox (Max 15):**
+    * `ProcessInstanceCancel`: Cancels a running process instance, asking the engine to stop it and recording the
+      reason. **Write — confirmation required** _(permissions from `ProcessInstanceService.RequiredPermissions`)_
+    * `ProcessInstanceRetryIncident`: Retries the failed step of a process instance that has an incident, so the engine
+      tries it again. **Write — confirmation required** _(permissions from
+      `ProcessInstanceService.RequiredPermissions`)_
+    * `ProcessMonitoringRequeueOutbox`: Puts one dead process outbox row (an event that gave up after its attempts) back
+      to be sent again. **Write — confirmation required** _(permissions from
+      `ProcessMonitoringService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entitlement Supervisor
@@ -1168,7 +1515,7 @@ it holds no change at all.
 - **Semantic Persona:** Routes within the interaction actions slice of case workflow governance. Holds no tools; it
   exists so the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** interaction actions, case, workflow, action, display
-- **Toolbox (Max 15):** none — routes to 6 leaf agents covering 22 tools
+- **Toolbox (Max 15):** none — routes to 6 leaf agents covering 24 tools
 - **Downstream Dependencies:** `case-workflow-action-inspector`, `case-workflow-action-test-bench`,
   `case-workflow-action-author`, `case-workflow-display-inspector`, `case-workflow-display-test-bench`,
   `case-workflow-display-author`
@@ -1197,6 +1544,8 @@ it holds no change at all.
       `CaseWorkflowActionService.RequiredPermissions`)_
     * `CaseWorkflowActionGetByGuid`: Returns a single Case Workflow Action by Id. _(permissions from
       `CaseWorkflowActionService.RequiredPermissions`)_
+    * `CaseWorkflowActionListVersions`: Lists the saved versions of one Case Workflow Action, newest first and capped at
+      the newest 200. _(permissions from `CaseWorkflowActionVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Case Workflow Action Test Bench (`case-workflow-action-test-bench`)
@@ -1268,6 +1617,8 @@ it holds no change at all.
       `CaseWorkflowDisplayService.RequiredPermissions`)_
     * `CaseWorkflowDisplayGetByGuid`: Returns a single Case Workflow Display by Id. _(permissions from
       `CaseWorkflowDisplayService.RequiredPermissions`)_
+    * `CaseWorkflowDisplayListVersions`: Lists the saved versions of one Case Workflow Display, newest first and capped
+      at the newest 200. _(permissions from `CaseWorkflowDisplayVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Case Workflow Display Test Bench (`case-workflow-display-test-bench`)
@@ -1322,7 +1673,7 @@ it holds no change at all.
   so the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** interaction forms, case, workflow, form, entry, display, execution, by, key, value,
   macro
-- **Toolbox (Max 15):** none — routes to 5 leaf agents covering 30 tools
+- **Toolbox (Max 15):** none — routes to 5 leaf agents covering 31 tools
 - **Downstream Dependencies:** `case-workflow-form-inspector`, `case-workflow-form-test-bench`,
   `case-workflow-form-author`, `case-workflow-form-validator-author`, `form-entries-and-macro-executions`
 
@@ -1349,6 +1700,8 @@ it holds no change at all.
       `CaseWorkflowFormService.RequiredPermissions`)_
     * `CaseWorkflowFormGetByGuid`: Returns a single Case Workflow Form by Id. _(permissions from
       `CaseWorkflowFormService.RequiredPermissions`)_
+    * `CaseWorkflowFormListVersions`: Lists the saved versions of one Case Workflow Form, newest first and capped at the
+      newest 200. _(permissions from `CaseWorkflowFormVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Case Workflow Form Test Bench (`case-workflow-form-test-bench`)
@@ -1413,6 +1766,12 @@ it holds no change at all.
       `CaseWorkflowFormValidatorService.RequiredPermissions`)_
     * `CaseWorkflowFormValidatorValidate`: Runs every check a create or update of a Case Workflow Form validator would
       run, storing nothing. _(permissions from `CaseWorkflowFormValidatorService.RequiredPermissions`)_
+    * `CaseWorkflowFormValidatorTest`: Tries a saved Case Workflow Form validator against given values without
+      submitting the form, and reports whether it passed, why not and how long it took. _(permissions from
+      `CaseWorkflowFormValidatorService.RequiredPermissions`)_
+    * `CaseWorkflowDisplayExecutionTestSql`: Tries the SQL of a Form, Display, Macro, Action or Status against a case
+      without saving it, returning the columns and first rows or why it was refused. Needs the case workflow SQL
+      authoring permission. _(permissions from `CaseSqlGuard.RequiredPermissions`)_
     * `CaseWorkflowFormValidatorCreate`: Creates a server-side validator for one field of a Case Workflow Form:
       required, required when, range, length, pattern, compare, in a model list, in a model dictionary or SQL. A SQL
       validator also needs the SQL authoring permission. **Write — confirmation required** _(permissions from
@@ -1423,12 +1782,6 @@ it holds no change at all.
     * `CaseWorkflowFormValidatorDelete`: Soft-deletes a Case Workflow Form validator; reversible only by direct
       database action. **Write — confirmation required** _(permissions from
       `CaseWorkflowFormValidatorService.RequiredPermissions`)_
-    * `CaseWorkflowFormValidatorTest`: Tries a saved Case Workflow Form validator against given values without
-      submitting the form, and reports whether it passed, why not and how long it took. _(permissions from
-      `CaseWorkflowFormValidatorService.RequiredPermissions`)_
-    * `CaseWorkflowDisplayExecutionTestSql`: Tries the SQL of a Form, Display, Macro, Action or Status against a case
-      without saving it, returning the columns and first rows or why it was refused. Needs the case workflow SQL
-      authoring permission. _(permissions from `CaseSqlGuard.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Form Entries and Macro Executions (`form-entries-and-macro-executions`)
@@ -1472,7 +1825,7 @@ it holds no change at all.
 - **Semantic Persona:** Routes within the interaction macros slice of case workflow governance. Holds no tools; it
   exists so the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** interaction macros, case, workflow, macro
-- **Toolbox (Max 15):** none — routes to 4 leaf agents covering 18 tools
+- **Toolbox (Max 15):** none — routes to 4 leaf agents covering 20 tools
 - **Downstream Dependencies:** `case-workflow-macro-inspector`, `case-workflow-macro-test-bench`,
   `case-workflow-macro-author`, `case-workflow-release-hook-author`
 
@@ -1499,6 +1852,8 @@ it holds no change at all.
       `CaseWorkflowMacroService.RequiredPermissions`)_
     * `CaseWorkflowMacroGetByGuid`: Returns a single Case Workflow Macro by Id. _(permissions from
       `CaseWorkflowMacroService.RequiredPermissions`)_
+    * `CaseWorkflowMacroListVersions`: Lists the saved versions of one Case Workflow Macro, newest first and capped at
+      the newest 200. _(permissions from `CaseWorkflowMacroVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Case Workflow Macro Test Bench (`case-workflow-macro-test-bench`)
@@ -1552,7 +1907,7 @@ it holds no change at all.
   held on a case, each chosen by a field of the held transaction's payload, and is the only agent that mutates this
   slice; every call needs explicit confirmation and, where the slice is preservation-managed, a pre-change snapshot. The
   scheme, host and port of a hook are written out literally and the credential is never stored, only the name of an
-  environment variable that starts with JUBE_HOOK_.
+  environment variable that starts with JUBE_HOOK_T and the number of the tenant.
 - **Semantic Routing Keywords:** case, workflow, release, hook, payment, hold, author
 - **Toolbox (Max 15):**
     * `CaseWorkflowReleaseHookList`: Lists every Case Workflow release hook visible to the caller's tenant. _(
@@ -1565,6 +1920,9 @@ it holds no change at all.
       `CaseWorkflowReleaseHookService.RequiredPermissions`)_
     * `CaseWorkflowReleaseHookValidate`: Runs every check a create or update of a Case Workflow release hook would run,
       storing nothing. _(permissions from `CaseWorkflowReleaseHookService.RequiredPermissions`)_
+    * `CaseWorkflowReleaseHookListVersions`: Lists the saved versions of one Case Workflow Release Hook, newest first
+      and capped at the newest 200. _(permissions from
+      `CaseWorkflowReleaseHookVersionHistoryService.RequiredPermissions`)_
     * `CaseWorkflowReleaseHookCreate`: Creates the web hook called to release or refuse a payment held on a case, with
       literal host and tokens only in the path and query; the credential is the name of an environment variable.
       **Write — confirmation required** _(permissions from `CaseWorkflowReleaseHookService.RequiredPermissions`)_
@@ -1581,7 +1939,7 @@ it holds no change at all.
 - **Semantic Persona:** Routes within the routing extraction slice of case workflow governance. Holds no tools; it
   exists so the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** routing extraction, case, workflow, filter, path
-- **Toolbox (Max 15):** none — routes to 7 leaf agents covering 23 tools
+- **Toolbox (Max 15):** none — routes to 7 leaf agents covering 25 tools
 - **Downstream Dependencies:** `case-workflow-filter-inspector-1`, `case-workflow-filter-inspector-2`,
   `case-workflow-filter-test-bench`, `case-workflow-filter-author`, `case-workflow-x-path-inspector`,
   `case-workflow-x-path-test-bench`, `case-workflow-x-path-author`
@@ -1609,6 +1967,8 @@ it holds no change at all.
       `CaseWorkflowFilterService.ActiveOnlyPermissions`)_
     * `CaseWorkflowFilterGet`: Returns a single Case Workflow Filter by Id. _(permissions from
       `CaseWorkflowFilterService.ActiveOnlyPermissions`)_
+    * `CaseWorkflowFilterListVersions`: Lists the saved versions of one Case Workflow Filter, newest first and capped at
+      the newest 200. _(permissions from `CaseWorkflowFilterVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Case Workflow Filter Inspector 2 (`case-workflow-filter-inspector-2`)
@@ -1694,6 +2054,8 @@ it holds no change at all.
       `CaseWorkflowXPathService.RequiredPermissions`)_
     * `CaseWorkflowXPathGetByGuid`: Returns a single Case Workflow XPath extraction by Id. _(permissions from
       `CaseWorkflowXPathService.RequiredPermissions`)_
+    * `CaseWorkflowXPathListVersions`: Lists the saved versions of one Case Workflow XPath, newest first and capped at
+      the newest 200. _(permissions from `CaseWorkflowXPathVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Case Workflow X Path Test Bench (`case-workflow-x-path-test-bench`)
@@ -1748,7 +2110,7 @@ it holds no change at all.
 - **Semantic Persona:** Routes within the routing status slice of case workflow governance. Holds no tools; it exists so
   the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** routing status, case, workflow, status, priority
-- **Toolbox (Max 15):** none — routes to 7 leaf agents covering 29 tools
+- **Toolbox (Max 15):** none — routes to 7 leaf agents covering 32 tools
 - **Downstream Dependencies:** `case-workflow-status-inspector-1`, `case-workflow-status-inspector-2`,
   `case-workflow-status-test-bench`, `case-workflow-status-author`, `case-workflow-priority`,
   `case-workflow-checklist-author`, `case-workflow-checklist-item-author`
@@ -1775,6 +2137,8 @@ it holds no change at all.
     * `CaseWorkflowStatusListByWorkflowGuidActiveOnly`: Lists active Case Workflow Statuses for a parent Case Workflow
       (by Guid) that the caller holds a role grant on. _(permissions from
       `CaseWorkflowStatusService.ActiveOnlyPermissions`)_
+    * `CaseWorkflowStatusListVersions`: Lists the saved versions of one Case Workflow Status, newest first and capped at
+      the newest 200. _(permissions from `CaseWorkflowStatusVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Case Workflow Status Inspector 2 (`case-workflow-status-inspector-2`)
@@ -1854,6 +2218,8 @@ it holds no change at all.
       `CaseWorkflowChecklistService.RequiredPermissions`)_
     * `CaseWorkflowChecklistValidate`: Runs every check a create or update of a Case Workflow checklist would run,
       storing nothing. _(permissions from `CaseWorkflowChecklistService.RequiredPermissions`)_
+    * `CaseWorkflowChecklistListVersions`: Lists the saved versions of one Case Workflow Checklist, newest first and
+      capped at the newest 200. _(permissions from `CaseWorkflowChecklistVersionHistoryService.RequiredPermissions`)_
     * `CaseWorkflowChecklistCreate`: Creates a Case Workflow checklist carried by one Case Workflow Status. Every item
       shown on a case in the status must be ticked before the case can leave the status or be closed. **Write —
       confirmation required** _(permissions from `CaseWorkflowChecklistService.RequiredPermissions`)_
@@ -1883,6 +2249,12 @@ it holds no change at all.
       `CaseWorkflowChecklistItemService.RequiredPermissions`)_
     * `CaseWorkflowChecklistItemValidate`: Runs every check a create or update of a Case Workflow checklist item would
       run, storing nothing. _(permissions from `CaseWorkflowChecklistItemService.RequiredPermissions`)_
+    * `CaseWorkflowChecklistItemTest`: Tries the show or validate SQL of a saved Case Workflow checklist item against a
+      case without ticking anything, and reports whether it passed, why not and how long it took. _(permissions from
+      `CaseWorkflowChecklistItemService.RequiredPermissions`)_
+    * `CaseWorkflowChecklistItemListVersions`: Lists the saved versions of one Case Workflow Checklist Item, newest
+      first and capped at the newest 200. _(permissions from
+      `CaseWorkflowChecklistItemVersionHistoryService.RequiredPermissions`)_
     * `CaseWorkflowChecklistItemCreate`: Creates a Case Workflow checklist item: a name and priority with an optional
       show SQL, validate SQL and SLA in minutes. Any SQL also needs the SQL authoring permission. **Write — confirmation
       required** _(permissions from `CaseWorkflowChecklistItemService.RequiredPermissions`)_
@@ -1891,9 +2263,6 @@ it holds no change at all.
       `CaseWorkflowChecklistItemService.RequiredPermissions`)_
     * `CaseWorkflowChecklistItemDelete`: Soft-deletes a Case Workflow checklist item; reversible only by direct database
       action. **Write — confirmation required** _(permissions from
-      `CaseWorkflowChecklistItemService.RequiredPermissions`)_
-    * `CaseWorkflowChecklistItemTest`: Tries the show or validate SQL of a saved Case Workflow checklist item against a
-      case without ticking anything, and reports whether it passed, why not and how long it took. _(permissions from
       `CaseWorkflowChecklistItemService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
@@ -1915,12 +2284,12 @@ it holds no change at all.
 #### Analytics Reporting
 
 - **Hierarchy Placement:** Level 2, child of Jooby
-- **Semantic Persona:** Owns the visualisation registry, its datasources, parameters and the role grants over them.
-  Produces and governs the reporting surface, and reads detection output without ever altering it.
+- **Semantic Persona:** Owns the visualisation registry, its datasources, parameters and the role grants over them, and
+  the graph registry with its edges. Produces and governs the reporting surface, and reads detection output without ever altering it.
 - **Semantic Routing Keywords:** visualisation, dashboard, chart, report, datasource, parameter, series, directory
-- **Toolbox (Max 15):** none — routes to 3 supervisors covering 44 tools
+- **Toolbox (Max 15):** none — routes to 3 supervisors and 2 leaf agents covering 74 tools
 - **Downstream Dependencies:** `data-analyst.visualisation.definition`, `data-analyst.visualisation.parameters`,
-  `data-analyst.visualisation.registry`
+  `data-analyst.visualisation.registry`, `graph-registry-author`, `graph-edge-author`
 
 #### Visualisation Definition Supervisor
 
@@ -1929,7 +2298,7 @@ it holds no change at all.
   exists so the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** visualisation definition, visualisation, registry, role, datasource, command,
   execution, series
-- **Toolbox (Max 15):** none — routes to 4 leaf agents covering 16 tools
+- **Toolbox (Max 15):** none — routes to 4 leaf agents covering 17 tools
 - **Downstream Dependencies:** `visualisation-registry-inspector`, `visualisation-registry-test-bench`,
   `visualisation-registry-author`, `visualisation-role-grants-and-execution`
 
@@ -1958,6 +2327,12 @@ it holds no change at all.
     * `VisualisationRegistryListByShowInDirectory`: Lists active Visualisation Registries shown in the Directory that
       the
       caller holds a role grant on. _(permissions from `VisualisationRegistryService.DirectoryPermissions`)_
+    * `VisualisationRegistryGetDirectorySummary`: Summarises each active Visualisation Registry shown in the Directory
+      that the caller holds a role grant on: how many datasources and parameters it has, the display kinds it uses, and
+      how often it ran, failed and was slow in the recent window, with the last run and who ran it. _(permissions from
+      `VisualisationRegistryService.ReadPermissions`)_
+    * `VisualisationRegistryListVersions`: Lists the saved versions of one Visualisation Registry, newest first and
+      capped at the newest 200. _(permissions from `VisualisationRegistryVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Visualisation Registry Test Bench (`visualisation-registry-test-bench`)
@@ -2040,7 +2415,7 @@ it holds no change at all.
 - **Semantic Persona:** Routes within the visualisation parameters slice of analytics reporting. Holds no tools; it
   exists so the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** visualisation parameters, visualisation, registry, parameter
-- **Toolbox (Max 15):** none — routes to 3 leaf agents covering 11 tools
+- **Toolbox (Max 15):** none — routes to 3 leaf agents covering 12 tools
 - **Downstream Dependencies:** `visualisation-registry-parameter-inspector`,
   `visualisation-registry-parameter-test-bench`, `visualisation-registry-parameter-author`
 
@@ -2069,6 +2444,9 @@ it holds no change at all.
     * `VisualisationRegistryParameterGetByVisualisationRegistryIdActiveOnly`: Lists the active Parameters belonging to a
       given Visualisation Registry that the caller holds a role grant on, scoped to the caller's tenant. _(permissions
       from `VisualisationRegistryParameterService.ActiveOnlyPermissions`)_
+    * `VisualisationRegistryParameterListVersions`: Lists the saved versions of one Visualisation Registry Parameter,
+      newest first and capped at the newest 200. _(permissions from
+      `VisualisationRegistryParameterVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Visualisation Registry Parameter Test Bench (`visualisation-registry-parameter-test-bench`)
@@ -2124,7 +2502,7 @@ it holds no change at all.
 - **Semantic Persona:** Routes within the visualisation registry slice of analytics reporting. Holds no tools; it exists
   so the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** visualisation registry, visualisation, registry, datasource, role, parameter
-- **Toolbox (Max 15):** none — routes to 4 leaf agents covering 17 tools
+- **Toolbox (Max 15):** none — routes to 4 leaf agents covering 19 tools
 - **Downstream Dependencies:** `visualisation-registry-datasource-inspector`,
   `visualisation-registry-datasource-test-bench`, `visualisation-registry-datasource-author`,
   `datasource-and-parameter-role-grants`
@@ -2156,6 +2534,9 @@ it holds no change at all.
     * `VisualisationRegistryDatasourceGetByVisualisationRegistryIdActiveOnly`: Lists active, role-visible Datasources
       belonging to a given Visualisation Registry for the caller. _(permissions from
       `VisualisationRegistryDatasourceService.ReadByParentPermissions`)_
+    * `VisualisationRegistryDatasourceListVersions`: Lists the saved versions of one Visualisation Registry Datasource,
+      newest first and capped at the newest 200. _(permissions from
+      `VisualisationRegistryDatasourceVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Visualisation Registry Datasource Test Bench (`visualisation-registry-datasource-test-bench`)
@@ -2175,6 +2556,9 @@ it holds no change at all.
       permissions from `VisualisationRegistryDatasourceService.WritePermissions`)_
     * `VisualisationRegistryDatasourceChartKinds`: Lists the chart kinds a Datasource can be drawn as and the column
       roles each one reads. _(permissions from `VisualisationRegistryDatasourceService.ListPermissions`)_
+    * `VisualisationRegistryDatasourceCheckSql`: Checks a Datasource's SQL Command against the permitted tables and
+      columns without running or saving it and returns every finding. _(permissions from
+      `VisualisationRegistryDatasourceService.WritePermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Visualisation Registry Datasource Author (`visualisation-registry-datasource-author`)
@@ -2249,6 +2633,79 @@ it holds no change at all.
       `VisualisationRegistryParameterRoleService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
+#### Graph Registry Author (`graph-registry-author`)
+
+- **Hierarchy Placement:** Level 3, child of Analytics Reporting
+- **Semantic Persona:** Owns the graph registry slice end to end: the named graph configurations of a tenant, where they
+  are shown and which roles may see them. It holds mutating tools, so a confirmation is required before any of them
+  runs.
+- **Semantic Routing Keywords:** graph, registry, network, directory, role, grant, layout, hops, window, hub
+- **Toolbox (Max 15):**
+    * `GraphRegistryList`: Lists Graph Registries visible to the caller's tenant, keyset-paged and capped. _(permissions
+      from `GraphRegistryService.ListPermissions`)_
+    * `GraphRegistryFilterFields`: Lists the fields a query builder JSON filter over Graph Registries may use. _(
+      permissions from `GraphRegistryService.ListPermissions`)_
+    * `GraphRegistryFilter`: Returns the Graph Registries matching query builder JSON, keyset-paged and capped. _(
+      permissions from `GraphRegistryService.ListPermissions`)_
+    * `GraphRegistryCount`: Counts the Graph Registries matching query builder JSON, optionally grouped by a field. _(
+      permissions from `GraphRegistryService.ListPermissions`)_
+    * `GraphRegistryGet`: Returns a single Graph Registry by Id. _(permissions from
+      `GraphRegistryService.ReadPermissions`)_
+    * `GraphRegistryGetByGuid`: Returns a single Graph Registry by Guid. _(permissions from
+      `GraphRegistryService.ReadPermissions`)_
+    * `GraphRegistryGetByGuidActiveOnly`: Returns a single active Graph Registry by Guid provided the caller holds a
+      role grant on it. _(permissions from `GraphRegistryService.ReadPermissions`)_
+    * `GraphRegistryListByShowInDirectory`: Lists active Graph Registries shown in the Directory that the caller holds a
+      role grant on. _(permissions from `GraphRegistryService.DirectoryPermissions`)_
+    * `GraphRegistryValidate`: Validates a Graph Registry without saving it and returns every failure. _(permissions
+      from `GraphRegistryService.WritePermissions`)_
+    * `GraphRegistryRoleListByGraphRegistryGuid`: Lists the Role grants for a Graph Registry. _(permissions from
+      `GraphRegistryRoleService.RequiredPermissions`)_
+    * `GraphRegistryCreate`: Creates a Graph Registry; calling twice creates two. **Write — confirmation required** _(
+      permissions from `GraphRegistryService.WritePermissions`)_
+    * `GraphRegistryUpdate`: Updates a Graph Registry; overwrites, writes a version-audit row. **Write — confirmation
+      required** _(permissions from `GraphRegistryService.WritePermissions`)_
+    * `GraphRegistryDelete`: Soft-deletes a Graph Registry; reversible only by direct database action. **Write —
+      confirmation required** _(permissions from `GraphRegistryService.WritePermissions`)_
+    * `GraphRegistryRoleCreate`: Grants a Role access to a Graph Registry; calling twice creates two grants. **Write —
+      confirmation required** _(permissions from `GraphRegistryRoleService.RequiredPermissions`)_
+    * `GraphRegistryRoleDelete`: Removes a Role's grant on a Graph Registry; reversible only by direct database action.
+      **Write — confirmation required** _(permissions from `GraphRegistryRoleService.RequiredPermissions`)_
+- **Downstream Dependencies:** none (leaf)
+
+
+#### Graph Edge Author (`graph-edge-author`)
+
+- **Hierarchy Placement:** Level 3, child of Analytics Reporting
+- **Semantic Persona:** Owns the graph edge slice end to end: the edge definitions of a graph registry, each pairing two
+  report keys that occur on the same archived transaction. It holds mutating tools, so a confirmation is required before
+  any of them runs.
+- **Semantic Routing Keywords:** graph, edge, key, report, device, pays, half-life, prior, hub, threshold, restricted
+- **Toolbox (Max 15):**
+    * `GraphRegistryEdgeList`: Lists Graph Registry Edges visible to the caller's tenant, keyset-paged and capped. _(
+      permissions from `GraphRegistryEdgeService.ListPermissions`)_
+    * `GraphRegistryEdgeFilterFields`: Lists the fields a query builder JSON filter over Graph Registry Edges may use.
+      _(permissions from `GraphRegistryEdgeService.ListPermissions`)_
+    * `GraphRegistryEdgeFilter`: Returns the Graph Registry Edges matching query builder JSON, keyset-paged and capped.
+      _(permissions from `GraphRegistryEdgeService.ListPermissions`)_
+    * `GraphRegistryEdgeCount`: Counts the Graph Registry Edges matching query builder JSON, optionally grouped by a
+      field. _(permissions from `GraphRegistryEdgeService.ListPermissions`)_
+    * `GraphRegistryEdgeListByGraphRegistryId`: Lists the edge definitions of one Graph Registry. _(permissions from
+      `GraphRegistryEdgeService.ListPermissions`)_
+    * `GraphRegistryEdgeGet`: Returns a single Graph Registry Edge by Id. _(permissions from
+      `GraphRegistryEdgeService.ReadPermissions`)_
+    * `GraphRegistryEdgeKeys`: Lists the report keys an edge definition may name, with the models each is flagged
+      Archive Key on. _(permissions from `GraphRegistryEdgeService.WritePermissions`)_
+    * `GraphRegistryEdgeValidate`: Validates a Graph Registry Edge without saving it and returns every failure. _(
+      permissions from `GraphRegistryEdgeService.WritePermissions`)_
+    * `GraphRegistryEdgeCreate`: Creates a Graph Registry Edge; calling twice creates two. **Write — confirmation
+      required** _(permissions from `GraphRegistryEdgeService.WritePermissions`)_
+    * `GraphRegistryEdgeUpdate`: Updates a Graph Registry Edge; overwrites, writes a version-audit row. **Write —
+      confirmation required** _(permissions from `GraphRegistryEdgeService.WritePermissions`)_
+    * `GraphRegistryEdgeDelete`: Soft-deletes a Graph Registry Edge; reversible only by direct database action.
+      **Write — confirmation required** _(permissions from `GraphRegistryEdgeService.WritePermissions`)_
+- **Downstream Dependencies:** none (leaf)
+
 ---
 
 ## Detection Model Authoring (`model-admin`)
@@ -2261,7 +2718,7 @@ it holds no change at all.
   and AML typologies become executable rules.
 - **Semantic Routing Keywords:** model, rule, activation, gateway, abstraction, TTL counter, request XPath, inline
   function, inline script, tag, sanction list, threshold
-- **Toolbox (Max 15):** none — routes to 8 supervisors covering 153 tools
+- **Toolbox (Max 15):** none — routes to 8 supervisors covering 169 tools
 - **Downstream Dependencies:** `model-admin.abstraction.calculations`, `model-admin.abstraction.counters`,
   `model-admin.activation`, `model-admin.core`, `model-admin.references.derivation`, `model-admin.references.gateway`,
   `model-admin.references.payload-contract`, `model-admin.references.watchlists`
@@ -2273,7 +2730,7 @@ it holds no change at all.
 - **Semantic Persona:** Routes within the abstraction calculations slice of detection model authoring. Holds no tools;
   it exists so the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** abstraction calculations, entity, analysis, model, abstraction, calculation, rule
-- **Toolbox (Max 15):** none — routes to 6 leaf agents covering 25 tools
+- **Toolbox (Max 15):** none — routes to 6 leaf agents covering 27 tools
 - **Downstream Dependencies:** `entity-analysis-model-abstraction-calculation-inspector`,
   `entity-analysis-model-abstraction-calculation-test-bench`, `entity-analysis-model-abstraction-calculation-author`,
   `entity-analysis-model-abstraction-rule-inspector`, `entity-analysis-model-abstraction-rule-test-bench`,
@@ -2305,6 +2762,9 @@ it holds no change at all.
     * `EntityAnalysisModelAbstractionCalculationGetByEntityAnalysisModelId`: Lists Abstraction Calculations belonging to
       a given Model, scoped to the caller's tenant. _(permissions from
       `EntityAnalysisModelAbstractionCalculationService.ReadPermissions`)_
+    * `EntityAnalysisModelAbstractionCalculationListVersions`: Lists the saved versions of one Abstraction Calculation,
+      newest first and capped at the newest 200. _(permissions from
+      `EntityAnalysisModelAbstractionCalculationVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Abstraction Calculation Test Bench (`entity-analysis-model-abstraction-calculation-test-bench`)
@@ -2397,6 +2857,9 @@ it holds no change at all.
     * `EntityAnalysisModelAbstractionRuleGetByEntityAnalysisModelId`: Lists Abstraction Rules belonging to a given
       Model, scoped to the caller's tenant. _(permissions from
       `EntityAnalysisModelAbstractionRuleService.ReadPermissions`)_
+    * `EntityAnalysisModelAbstractionRuleListVersions`: Lists the saved versions of one Abstraction Rule, newest first
+      and capped at the newest 200. _(permissions from
+      `EntityAnalysisModelAbstractionRuleVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Abstraction Rule Test Bench (`entity-analysis-model-abstraction-rule-test-bench`)
@@ -2482,7 +2945,7 @@ it holds no change at all.
 - **Semantic Persona:** Routes within the abstraction counters slice of detection model authoring. Holds no tools; it
   exists so the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** abstraction counters, entity, analysis, model, ttl, counter, time, window
-- **Toolbox (Max 15):** none — routes to 4 leaf agents covering 15 tools
+- **Toolbox (Max 15):** none — routes to 4 leaf agents covering 16 tools
 - **Downstream Dependencies:** `entity-analysis-model-ttl-counter-inspector`,
   `entity-analysis-model-ttl-counter-test-bench`, `entity-analysis-model-ttl-counter-author`,
   `entity-analysis-model-time-window`
@@ -2512,6 +2975,8 @@ it holds no change at all.
     * `EntityAnalysisModelTtlCounterGetByEntityAnalysisModelGuid`: Lists TTL Counters belonging to the Model with the
       given Guid, scoped to the caller's tenant. _(permissions from
       `EntityAnalysisModelTtlCounterService.ReadByModelPermissions`)_
+    * `EntityAnalysisModelTtlCounterListVersions`: Lists the saved versions of one TTL Counter, newest first and capped
+      at the newest 200. _(permissions from `EntityAnalysisModelTtlCounterVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Ttl Counter Test Bench (`entity-analysis-model-ttl-counter-test-bench`)
@@ -2589,7 +3054,7 @@ it holds no change at all.
 - **Semantic Persona:** Routes within the activation slice of detection model authoring. Holds no tools; it exists so
   the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** activation, entity, analysis, model, rule, override, query
-- **Toolbox (Max 15):** none — routes to 8 leaf agents covering 38 tools
+- **Toolbox (Max 15):** none — routes to 8 leaf agents covering 40 tools
 - **Downstream Dependencies:** `entity-analysis-model-activation-rule-inspector`,
   `entity-analysis-model-activation-rule-test-bench`, `entity-analysis-model-activation-rule-author`,
   `entity-analysis-model-activation-rule-override-inspector`,
@@ -2618,6 +3083,12 @@ it holds no change at all.
       _(permissions from `EntityAnalysisModelActivationRuleService.ReadPermissions`)_
     * `EntityAnalysisModelActivationRuleGetByEntityAnalysisModelId`: Lists Activation Rules belonging to a given Model,
       scoped to the caller's tenant. _(permissions from `EntityAnalysisModelActivationRuleService.ReadPermissions`)_
+    * `EntityAnalysisModelActivationRuleProcesses`: Lists the approved BPMN process definitions of the calling user's
+      tenant, by definition key and name, that an Activation Rule can start when it fires. _(permissions from
+      `EntityAnalysisModelActivationRuleService.ReadPermissions`)_
+    * `EntityAnalysisModelActivationRuleListVersions`: Lists the saved versions of one Activation Rule, newest first and
+      capped at the newest 200. _(permissions from
+      `EntityAnalysisModelActivationRuleVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Activation Rule Test Bench (`entity-analysis-model-activation-rule-test-bench`)
@@ -2682,6 +3153,23 @@ it holds no change at all.
       `EntityAnalysisModelActivationRuleService.WritePermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
+#### Entity Analysis Model Activation Rule Shadow Variant (`entity-analysis-model-activation-rule-shadow-variant`)
+
+- **Hierarchy Placement:** Level 4, child of Core Supervisor (the Activation Supervisor's own fan-out was already at
+  budget)
+- **Semantic Persona:** Owns the shadow variant slice of detection model authoring: saving a tuned threshold of an
+  activation rule as a new Shadow rule that records what it would have done without changing the response. It reads the
+  base rule first and is the only agent that mutates this slice; every call needs explicit confirmation and, where the
+  slice is preservation-managed, a pre-change snapshot.
+- **Semantic Routing Keywords:** shadow, variant, threshold, tuning, activation, rule
+- **Toolbox (Max 15):**
+    * `EntityAnalysisModelActivationRuleGet`: Returns one Activation Rule by id, scoped to the caller's tenant. _(
+      permissions from `EntityAnalysisModelActivationRuleService.ReadPermissions`)_
+    * `EntityAnalysisModelActivationRuleSaveShadowVariant`: Saves a chosen threshold variant of an Activation Rule as a
+      new Shadow rule that goes through approval; calling twice creates two. **Write — confirmation required**
+      _(permissions from `EntityAnalysisModelActivationRuleService.WritePermissions`)_
+- **Downstream Dependencies:** none (leaf)
+
 #### Entity Analysis Model Activation Rule Approvals (`entity-analysis-model-activation-rule-approvals`)
 
 - **Hierarchy Placement:** Level 4, child of Core Supervisor (the Activation Supervisor's own fan-out was already at
@@ -2723,6 +3211,9 @@ it holds no change at all.
     * `EntityAnalysisModelActivationRuleOverrideGetByEntityAnalysisModelGuid`: Lists Activation-Rule-scoped Overrides
       belonging to a given Model, scoped to the caller's tenant. _(permissions from
       `EntityAnalysisModelActivationRuleOverrideService.RequiredPermissions`)_
+    * `EntityAnalysisModelActivationRuleOverrideListVersions`: Lists the saved versions of one Activation Rule Override,
+      newest first and capped at the newest 200. _(permissions from
+      `EntityAnalysisModelActivationRuleOverrideVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Activation Rule Override Test Bench (`entity-analysis-model-activation-rule-override-test-bench`)
@@ -2778,6 +3269,13 @@ it holds no change at all.
     * `EntityAnalysisModelActivationRuleOverrideUpdateOverrideKind`: Updates the Override Kind of an active Activation
       Rule Override in the caller's tenant. **Write — confirmation required** _(permissions from
       `EntityAnalysisModelActivationRuleOverrideService.RequiredPermissions`)_
+    * `EntityAnalysisModelActivationRuleOverrideResubmit`: Resubmits a rejected Force Activation Rule Override for
+      approval again, unchanged, opening a fresh approval cycle without requiring an edit. **Write — confirmation
+      required** _(permissions from `EntityAnalysisModelActivationRuleOverrideService.RequiredPermissions`)_
+    * `EntityAnalysisModelActivationRuleOverrideRetract`: Retracts a rejected Force Activation Rule Override, restoring
+      it to its last approved version (including bringing it back, if the rejected change was a removal) without opening
+      a new approval cycle. **Write — confirmation required** _(permissions from
+      `EntityAnalysisModelActivationRuleOverrideService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Activation Rule Override Query (`entity-analysis-model-activation-rule-override-query`)
@@ -2798,7 +3296,7 @@ it holds no change at all.
 - **Semantic Persona:** Routes within the core slice of detection model authoring. Holds no tools; it exists so the
   domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** core, entity, analysis, model
-- **Toolbox (Max 15):** none — routes to 3 leaf agents covering 9 tools
+- **Toolbox (Max 15):** none — routes to 3 leaf agents covering 11 tools
 - **Downstream Dependencies:** `entity-analysis-model-inspector`, `entity-analysis-model-test-bench`,
   `entity-analysis-model-author`
 - **Cross-Domain Reach:** `entity-analysis-model-synchronisation-schedule`
@@ -2820,6 +3318,8 @@ it holds no change at all.
       field. _(permissions from `EntityAnalysisModelService.ListPermissions`)_
     * `EntityAnalysisModelGet`: Returns one Model by id, scoped to the caller's tenant. _(permissions from
       `EntityAnalysisModelService.RequiredPermissions`)_
+    * `EntityAnalysisModelListVersions`: Lists the saved versions of one Model, newest first and capped at the newest
+      200. _(permissions from `EntityAnalysisModelVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Test Bench (`entity-analysis-model-test-bench`)
@@ -2863,6 +3363,9 @@ it holds no change at all.
     * `EntityAnalysisModelRetract`: Retracts a rejected Model, restoring it to its last approved version without a new
       approval cycle. **Write — confirmation required** _(permissions from
       `EntityAnalysisModelService.RequiredPermissions`)_
+    * `EntityAnalysisModelUnlock`: Unlocks a locked Model in the caller's tenant so it can be edited and deleted again;
+      refused when it is not locked. **Write — confirmation required** _(permissions from
+      `EntityAnalysisModelService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### References Derivation Supervisor
@@ -2871,7 +3374,7 @@ it holds no change at all.
 - **Semantic Persona:** Routes within the references derivation slice of detection model authoring. Holds no tools; it
   exists so the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** references derivation, entity, analysis, model, inline, function, script
-- **Toolbox (Max 15):** none — routes to 6 leaf agents covering 23 tools
+- **Toolbox (Max 15):** none — routes to 6 leaf agents covering 25 tools
 - **Downstream Dependencies:** `entity-analysis-model-inline-function-inspector`,
   `entity-analysis-model-inline-function-test-bench`, `entity-analysis-model-inline-function-author`,
   `entity-analysis-model-inline-script-inspector`, `entity-analysis-model-inline-script-test-bench`,
@@ -2899,6 +3402,9 @@ it holds no change at all.
       _(permissions from `EntityAnalysisModelInlineFunctionService.ReadPermissions`)_
     * `EntityAnalysisModelInlineFunctionGetByEntityAnalysisModelId`: Lists Inline Functions belonging to a given Model,
       scoped to the caller's tenant. _(permissions from `EntityAnalysisModelInlineFunctionService.ReadPermissions`)_
+    * `EntityAnalysisModelInlineFunctionListVersions`: Lists the saved versions of one Inline Function, newest first and
+      capped at the newest 200. _(permissions from
+      `EntityAnalysisModelInlineFunctionVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Inline Function Test Bench (`entity-analysis-model-inline-function-test-bench`)
@@ -2982,6 +3488,9 @@ it holds no change at all.
     * `EntityAnalysisModelInlineScriptGetByEntityAnalysisModelId`: Lists Inline Script registrations belonging to a
       given Model, scoped to the caller's tenant. _(permissions from
       `EntityAnalysisModelInlineScriptService.ReadPermissions`)_
+    * `EntityAnalysisModelInlineScriptListVersions`: Lists the saved versions of one Inline Script, newest first and
+      capped at the newest 200. _(permissions from
+      `EntityAnalysisModelInlineScriptVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Inline Script Test Bench (`entity-analysis-model-inline-script-test-bench`)
@@ -3044,7 +3553,7 @@ it holds no change at all.
 - **Semantic Persona:** Routes within the references gateway slice of detection model authoring. Holds no tools; it
   exists so the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** references gateway, entity, analysis, model, gateway, rule, response, elevation, range
-- **Toolbox (Max 15):** none — routes to 6 leaf agents covering 27 tools
+- **Toolbox (Max 15):** none — routes to 6 leaf agents covering 29 tools
 - **Downstream Dependencies:** `entity-analysis-model-gateway-rule-inspector`,
   `entity-analysis-model-gateway-rule-test-bench`, `entity-analysis-model-gateway-rule-author`,
   `entity-analysis-model-response-elevation-range-inspector`,
@@ -3073,6 +3582,9 @@ it holds no change at all.
       permissions from `EntityAnalysisModelGatewayRuleService.ReadPermissions`)_
     * `EntityAnalysisModelGatewayRuleGetByEntityAnalysisModelId`: Lists Gateway Rules belonging to a given Model, scoped
       to the caller's tenant. _(permissions from `EntityAnalysisModelGatewayRuleService.ReadPermissions`)_
+    * `EntityAnalysisModelGatewayRuleListVersions`: Lists the saved versions of one Gateway Rule, newest first and
+      capped at the newest 200. _(permissions from
+      `EntityAnalysisModelGatewayRuleVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Gateway Rule Test Bench (`entity-analysis-model-gateway-rule-test-bench`)
@@ -3159,7 +3671,7 @@ it holds no change at all.
   leaves.
 - **Semantic Routing Keywords:** references payload contract, entity, analysis, model, request, path, inline, script,
   potential, multi, part, string, names, by, integer, float, data, type
-- **Toolbox (Max 15):** none — routes to 5 leaf agents covering 20 tools
+- **Toolbox (Max 15):** none — routes to 5 leaf agents covering 21 tools
 - **Downstream Dependencies:** `entity-analysis-model-request-x-path-inspector-1`,
   `entity-analysis-model-request-x-path-inspector-2`, `entity-analysis-model-request-x-path-test-bench`,
   `entity-analysis-model-request-x-path-author`, `entity-analysis-observability`
@@ -3187,6 +3699,9 @@ it holds no change at all.
     * `EntityAnalysisModelRequestXPathGetByCasesWorkflowId`: Lists Request XPaths reachable from a given Case Workflow's
       Model, scoped to the caller's tenant. _(permissions from
       `EntityAnalysisModelRequestXPathService.ReadPermissions`)_
+    * `EntityAnalysisModelRequestXPathListVersions`: Lists the saved versions of one Request XPath, newest first and
+      capped at the newest 200. _(permissions from
+      `EntityAnalysisModelRequestXpathVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Request X Path Inspector 2 (`entity-analysis-model-request-x-path-inspector-2`)
@@ -3292,7 +3807,7 @@ it holds no change at all.
 - **Semantic Persona:** Routes within the references watchlists slice of detection model authoring. Holds no tools; it
   exists so the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** references watchlists, entity, analysis, model, sanction, tag
-- **Toolbox (Max 15):** none — routes to 6 leaf agents covering 20 tools
+- **Toolbox (Max 15):** none — routes to 6 leaf agents covering 22 tools
 - **Downstream Dependencies:** `entity-analysis-model-sanction-inspector`, `entity-analysis-model-sanction-test-bench`,
   `entity-analysis-model-sanction-author`, `entity-analysis-model-tag-inspector`,
   `entity-analysis-model-tag-test-bench`, `entity-analysis-model-tag-author`
@@ -3319,6 +3834,8 @@ it holds no change at all.
       permissions from `EntityAnalysisModelSanctionService.ReadPermissions`)_
     * `EntityAnalysisModelSanctionGetByEntityAnalysisModelId`: Lists Sanction checks belonging to a given Model, scoped
       to the caller's tenant. _(permissions from `EntityAnalysisModelSanctionService.ReadPermissions`)_
+    * `EntityAnalysisModelSanctionListVersions`: Lists the saved versions of one Sanction, newest first and capped at
+      the newest 200. _(permissions from `EntityAnalysisModelSanctionVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Sanction Test Bench (`entity-analysis-model-sanction-test-bench`)
@@ -3391,6 +3908,8 @@ it holds no change at all.
       `EntityAnalysisModelTagService.RequiredPermissions`)_
     * `EntityAnalysisModelTagGetByEntityAnalysisModelId`: Lists the Active Tags belonging to a given Model, ordered by
       Name, scoped to the caller's tenant. _(permissions from `EntityAnalysisModelTagService.RequiredPermissions`)_
+    * `EntityAnalysisModelTagListVersions`: Lists the saved versions of one Tag, newest first and capped at the newest
+      200. _(permissions from `EntityAnalysisModelTagVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Tag Test Bench (`entity-analysis-model-tag-test-bench`)
@@ -3471,6 +3990,9 @@ it holds no change at all.
       belonging to a given Model, ordered by
       Name, scoped to the caller's tenant. _(permissions from
       `EntityAnalysisModelResponseElevationRangeService.RequiredPermissions`)_
+    * `EntityAnalysisModelResponseElevationRangeListVersions`: Lists the saved versions of one Response Elevation Range,
+      newest first and capped at the newest 200. _(permissions from
+      `EntityAnalysisModelResponseElevationRangeVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Response Elevation Range Test Bench (`entity-analysis-model-response-elevation-range-test-bench`)
@@ -3550,9 +4072,9 @@ it holds no change at all.
   only place a model's predictive behaviour changes.
 - **Semantic Routing Keywords:** train, training run, promote, rollback, backtest, calibration, anomaly, classifier,
   regressor, clusterer, model integrity, drift, explainability
-- **Toolbox (Max 15):** none — routes to 4 supervisors and 2 leaf agents covering 150 tools
+- **Toolbox (Max 15):** none — routes to 4 supervisors and 3 leaf agents covering 165 tools
 - **Downstream Dependencies:** `model-risk.advanced-analytics`, `model-risk.advanced-analytics-training`,
-  `model-risk.exhaustive`, `model-risk.validation`, `advanced-analytics-training-data`, `svirfd-author`
+  `model-risk.exhaustive`, `model-risk.validation`, `advanced-analytics-training-data`, `svirfd-author`, `model-governance`
 - **Cross-Domain Reach:** `completions`
 
 #### Advanced Analytics Training Data (`advanced-analytics-training-data`)
@@ -3653,6 +4175,9 @@ it holds no change at all.
     * `AskJoobyAnalyticsInstanceRetract`: Retracts a rejected change to an instance, restoring its last approved state;
       needs the Promote Model permission. **Write — confirmation required** _(permissions from
       `AdvancedAnalyticsPermissionSpecifications.PromoteModelOnly`)_
+    * `AskJoobyAnalyticsInstanceSetActive`: Switches an allocated AskJooby Analytics instance on or off in the live
+      pipeline without deleting anything. **Write — confirmation required** _(permissions from
+      `AdvancedAnalyticsPermissionSpecifications.promoteModelOnly`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Advanced Analytics Model Inspector (`advanced-analytics-model-inspector`)
@@ -3967,10 +4492,10 @@ it holds no change at all.
   domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** exhaustive, search, instance, trial, list, query, variable, promoted, confusion, error,
   histogram, learning, curve, predicted, actual, roc, prescription, promotion, history, variance, statistics
-- **Toolbox (Max 15):** none — routes to 6 leaf agents covering 28 tools
+- **Toolbox (Max 15):** none — routes to 7 leaf agents covering 37 tools
 - **Downstream Dependencies:** `exhaustive-search-instance-inspector`, `exhaustive-search-instance-test-bench`,
   `exhaustive-search-instance-author`, `exhaustive-trials-and-confusion`, `exhaustive-promotion-curves-and-history`,
-  `exhaustive-variable-statistics`
+  `exhaustive-variable-statistics`, `svirfd-inspector`
 - **Cross-Domain Reach:** `completions`
 
 #### Exhaustive Search Instance Inspector (`exhaustive-search-instance-inspector`)
@@ -3994,6 +4519,9 @@ it holds no change at all.
       permissions from `ExhaustiveSearchInstanceService.ReadPermissions`)_
     * `ExhaustiveSearchInstanceGetByEntityAnalysisModelId`: Lists Exhaustive Adaptations belonging to a given Model,
       scoped to the caller's tenant. _(permissions from `ExhaustiveSearchInstanceService.ReadPermissions`)_
+    * `ExhaustiveSearchInstanceListVersions`: Lists the saved versions of one Exhaustive Search Instance, newest first
+      and capped at the newest 200. _(permissions from
+      `ExhaustiveSearchInstanceVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Exhaustive Search Instance Test Bench (`exhaustive-search-instance-test-bench`)
@@ -4133,7 +4661,7 @@ it holds no change at all.
   domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** validation, entity, analysis, model, backtest, http, adaptation, integrity, history,
   simulation, sample
-- **Toolbox (Max 15):** none — routes to 8 leaf agents covering 40 tools
+- **Toolbox (Max 15):** none — routes to 8 leaf agents covering 42 tools
 - **Downstream Dependencies:** `entity-analysis-model-backtest-inspector`, `entity-analysis-model-backtest-test-bench`,
   `entity-analysis-model-backtest-author`, `entity-analysis-model-http-adaptation-inspector`,
   `entity-analysis-model-http-adaptation-test-bench`, `entity-analysis-model-http-adaptation-author`,
@@ -4223,6 +4751,9 @@ it holds no change at all.
       _(permissions from `EntityAnalysisModelHttpAdaptationService.ReadPermissions`)_
     * `EntityAnalysisModelHttpAdaptationGetByEntityAnalysisModelId`: Lists HTTP Adaptations belonging to a given Model,
       scoped to the caller's tenant. _(permissions from `EntityAnalysisModelHttpAdaptationService.ReadPermissions`)_
+    * `EntityAnalysisModelHttpAdaptationListVersions`: Lists the saved versions of one HTTP Adaptation, newest first and
+      capped at the newest 200. _(permissions from
+      `EntityAnalysisModelHttpAdaptationVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Http Adaptation Test Bench (`entity-analysis-model-http-adaptation-test-bench`)
@@ -4274,6 +4805,32 @@ it holds no change at all.
       `EntityAnalysisModelHttpAdaptationService.WritePermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
+#### Svirfd Inspector (`svirfd-inspector`)
+
+- **Hierarchy Placement:** Level 4, child of Exhaustive Supervisor
+- **Semantic Persona:** Owns the Svirfd slice and reads only: the IP address fields a model looks up for IP intelligence
+  from svirfd.com, and the saved versions each entry has had. It never changes anything and is the safe default for any
+  question about what is configured now or what it used to say.
+- **Semantic Routing Keywords:** svirfd, ip, address, versions, history, inspector
+- **Toolbox (Max 15):**
+    * `EntityAnalysisModelSvirfdList`: Lists Svirfd entities visible to the caller's tenant, keyset-paged and capped. _(
+      permissions from `EntityAnalysisModelSvirfdService.ListPermissions`)_
+    * `EntityAnalysisModelSvirfdFilterFields`: Lists the fields a query builder JSON filter over Svirfd entities may
+      use. _(permissions from `EntityAnalysisModelSvirfdService.ListPermissions`)_
+    * `EntityAnalysisModelSvirfdFilter`: Returns the Svirfd entities matching query builder JSON, keyset-paged and
+      capped. _(permissions from `EntityAnalysisModelSvirfdService.ListPermissions`)_
+    * `EntityAnalysisModelSvirfdCount`: Counts the Svirfd entities matching query builder JSON, optionally grouped by a
+      field. _(permissions from `EntityAnalysisModelSvirfdService.ListPermissions`)_
+    * `EntityAnalysisModelSvirfdListByEntityAnalysisModelId`: Lists the Svirfd entities of one model. _(permissions from
+      `EntityAnalysisModelSvirfdService.ListPermissions`)_
+    * `EntityAnalysisModelSvirfdGet`: Returns a single Svirfd entry by Id. _(permissions from
+      `EntityAnalysisModelSvirfdService.ReadPermissions`)_
+    * `EntityAnalysisModelSvirfdFields`: Lists the request fields of one model a Svirfd entry may name, with whether
+      each has data type IP. _(permissions from `EntityAnalysisModelSvirfdService.WritePermissions`)_
+    * `EntityAnalysisModelSvirfdListVersions`: Lists the saved versions of one Svirfd entry, newest first and capped at
+      the newest 200. _(permissions from `EntityAnalysisModelSvirfdVersionHistoryService.RequiredPermissions`)_
+- **Downstream Dependencies:** none (leaf)
+
 #### Svirfd Author (`svirfd-author`)
 
 - **Hierarchy Placement:** Level 3, child of Model Risk and Analytics
@@ -4298,11 +4855,16 @@ it holds no change at all.
       `EntityAnalysisModelSvirfdService.ReadPermissions`)_
     * `EntityAnalysisModelSvirfdFields`: Lists the request fields of one model a Svirfd entry may name, with whether
       each has data type IP. _(permissions from `EntityAnalysisModelSvirfdService.WritePermissions`)_
+    * `EntityAnalysisModelSvirfdValidate`: Validates a Svirfd entry without saving it and returns every failure. _(
+      permissions from `EntityAnalysisModelSvirfdService.WritePermissions`)_
+    * `SvirfdLookup`: Looks up one IP address for IP intelligence from svirfd.com: location with evidence and
+      confidence, ASN and routing, VPN, Tor and relay lists, cloud and a narrative. _(permissions from
+      `SvirfdService.ReadPermissions`)_
+    * `SvirfdStatus`: Returns whether Svirfd IP intelligence is enabled and ready, the mode in use and the credit to
+      show with its data. _(permissions from `SvirfdService.ReadPermissions`)_
     * `EntityAnalysisModelSvirfdCreate`: Creates a Svirfd entry (a model IP field looked up and read as
       Svirfd.{Name}.{Member} in rules); calling twice creates two. **Write — confirmation required** _(permissions from
       `EntityAnalysisModelSvirfdService.WritePermissions`)_
-    * `EntityAnalysisModelSvirfdValidate`: Validates a Svirfd entry without saving it and returns every failure. _(
-      permissions from `EntityAnalysisModelSvirfdService.WritePermissions`)_
     * `EntityAnalysisModelSvirfdUpdate`: Updates a Svirfd entry; overwrites, writes a version-audit row. **Write —
       confirmation required** _(permissions from `EntityAnalysisModelSvirfdService.WritePermissions`)_
     * `EntityAnalysisModelSvirfdDelete`: Soft-deletes a Svirfd entry; reversible only by direct database action.
@@ -4313,11 +4875,26 @@ it holds no change at all.
     * `EntityAnalysisModelSvirfdRetract`: Retracts a rejected Svirfd entry, restoring it to its last approved version
       without a new approval cycle. **Write — confirmation required** _(permissions from
       `EntityAnalysisModelSvirfdService.WritePermissions`)_
-    * `SvirfdLookup`: Looks up one IP address for IP intelligence from svirfd.com: location with evidence and
-      confidence, ASN and routing, VPN, Tor and relay lists, cloud and a narrative. _(permissions from
-      `SvirfdService.ReadPermissions`)_
-    * `SvirfdStatus`: Returns whether Svirfd IP intelligence is enabled and ready, the mode in use and the credit to
-      show with its data. _(permissions from `SvirfdService.ReadPermissions`)_
+- **Downstream Dependencies:** none (leaf)
+
+#### Model Governance (`model-governance`)
+
+- **Hierarchy Placement:** Level 3, child of Model Risk and Analytics
+- **Semantic Persona:** Owns the model governance slice: where each model's governance statement stands across the
+  tenant, and the statement itself, its risk tier and its human oversight. It holds 1 mutating tools, so a confirmation
+  is required before any of them runs.
+- **Semantic Routing Keywords:** model, governance, owner, purpose, risk tier, oversight, review, inventory
+- **Toolbox (Max 15):**
+    * `ModelGovernanceList`: Lists every model of the caller's tenant (entity analysis models and Exhaustive
+      adaptations) with where its governance statement stands: whether one is recorded, the accountable person, the risk
+      tier and whether its review is current, due within 30 days or overdue. _(permissions from
+      `ModelGovernanceService.RequiredPermissions`)_
+    * `ModelGovernanceGet`: Returns one model's current governance statement (owner, intended purpose, risk tier, human
+      oversight, next review date) and its earlier versions, newest first. _(permissions from
+      `ModelGovernanceService.RequiredPermissions`)_
+    * `ModelGovernanceSet`: Records a new version of a model's governance statement: the accountable person, what the
+      model is for, its risk tier and how a person oversees it. **Write — confirmation required** _(permissions from
+      `ModelGovernanceService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Graph Recall Author (`graph-recall-author`)
@@ -4344,6 +4921,9 @@ it holds no change at all.
       their Archive Key flag. _(permissions from `EntityAnalysisModelGraphRecallService.WritePermissions`)_
     * `EntityAnalysisModelGraphRecallValidate`: Validates a graph recall entity without saving it and returns every
       failure. _(permissions from `EntityAnalysisModelGraphRecallService.WritePermissions`)_
+    * `EntityAnalysisModelGraphRecallListVersions`: Lists the saved versions of one Graph Recall, newest first and
+      capped at the newest 200. _(permissions from
+      `EntityAnalysisModelGraphRecallVersionHistoryService.RequiredPermissions`)_
     * `EntityAnalysisModelGraphRecallCreate`: Creates a graph recall entity (a model field read from the graph as
       Graph.{Name} in rules); calling twice creates two. **Write — confirmation required** _(permissions from
       `EntityAnalysisModelGraphRecallService.WritePermissions`)_
@@ -4397,7 +4977,7 @@ it holds no change at all.
   because these are shared structures with their own lifecycles.
 - **Semantic Routing Keywords:** list, dictionary, lookup, override, suppression, reprocessing, replay, tree,
   completion, parser, rule vocabulary
-- **Toolbox (Max 15):** none — routes to 6 supervisors covering 128 tools
+- **Toolbox (Max 15):** none — routes to 6 supervisors covering 133 tools
 - **Downstream Dependencies:** `model-support.authoring-support`, `model-support.data-structures.dictionaries`,
   `model-support.data-structures.lists`, `model-support.navigation`, `model-support.overrides`,
   `model-support.reprocessing`
@@ -4499,7 +5079,7 @@ it holds no change at all.
   tools; it exists so the domain above it chooses between a handful of coherent specialists rather than dozens of
   leaves.
 - **Semantic Routing Keywords:** data structures dictionaries, entity, analysis, model, dictionary, kvp
-- **Toolbox (Max 15):** none — routes to 6 leaf agents covering 21 tools
+- **Toolbox (Max 15):** none — routes to 6 leaf agents covering 23 tools
 - **Downstream Dependencies:** `entity-analysis-model-dictionary-inspector`,
   `entity-analysis-model-dictionary-test-bench`, `entity-analysis-model-dictionary-author`,
   `entity-analysis-model-dictionary-kvp-inspector`, `entity-analysis-model-dictionary-kvp-test-bench`,
@@ -4527,6 +5107,8 @@ it holds no change at all.
     * `EntityAnalysisModelDictionaryGetByEntityAnalysisModelId`: Lists the Dictionaries belonging to a given Model,
       ordered by Id, scoped to the caller's tenant. _(permissions from
       `EntityAnalysisModelDictionaryService.RequiredPermissions`)_
+    * `EntityAnalysisModelDictionaryListVersions`: Lists the saved versions of one Dictionary, newest first and capped
+      at the newest 200. _(permissions from `EntityAnalysisModelDictionaryVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Dictionary Test Bench (`entity-analysis-model-dictionary-test-bench`)
@@ -4601,6 +5183,9 @@ it holds no change at all.
     * `EntityAnalysisModelDictionaryKvpGetByEntityAnalysisModelDictionaryId`: Lists the Key Value Pairs belonging to a
       given Dictionary, ordered by Id, scoped to the caller's tenant. _(permissions from
       `EntityAnalysisModelDictionaryKvpService.RequiredPermissions`)_
+    * `EntityAnalysisModelDictionaryKvpListVersions`: Lists the saved versions of one Dictionary Entry, newest first and
+      capped at the newest 200. _(permissions from
+      `EntityAnalysisModelDictionaryKvpVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Dictionary Kvp Test Bench (`entity-analysis-model-dictionary-kvp-test-bench`)
@@ -4663,7 +5248,7 @@ it holds no change at all.
 - **Semantic Persona:** Routes within the data structures lists slice of model supporting structures. Holds no tools; it
   exists so the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** data structures lists, entity, analysis, model, list, value
-- **Toolbox (Max 15):** none — routes to 6 leaf agents covering 21 tools
+- **Toolbox (Max 15):** none — routes to 6 leaf agents covering 23 tools
 - **Downstream Dependencies:** `entity-analysis-model-list-inspector`, `entity-analysis-model-list-test-bench`,
   `entity-analysis-model-list-author`, `entity-analysis-model-list-value-inspector`,
   `entity-analysis-model-list-value-test-bench`, `entity-analysis-model-list-value-author`
@@ -4689,6 +5274,8 @@ it holds no change at all.
       `EntityAnalysisModelListService.RequiredPermissions`)_
     * `EntityAnalysisModelListGetByEntityAnalysisModelId`: Lists the Lists belonging to a given Model, ordered by Id,
       scoped to the caller's tenant. _(permissions from `EntityAnalysisModelListService.RequiredPermissions`)_
+    * `EntityAnalysisModelListListVersions`: Lists the saved versions of one List, newest first and capped at the newest
+      200. _(permissions from `EntityAnalysisModelListVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model List Test Bench (`entity-analysis-model-list-test-bench`)
@@ -4761,6 +5348,8 @@ it holds no change at all.
     * `EntityAnalysisModelListValueGetByEntityAnalysisModelListId`: Lists the values belonging to a given List, ordered
       by Id, scoped to the caller's tenant. _(permissions from
       `EntityAnalysisModelListValueService.RequiredPermissions`)_
+    * `EntityAnalysisModelListValueListVersions`: Lists the saved versions of one List Value, newest first and capped at
+      the newest 200. _(permissions from `EntityAnalysisModelListValueVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model List Value Test Bench (`entity-analysis-model-list-value-test-bench`)
@@ -4922,7 +5511,7 @@ it holds no change at all.
 - **Semantic Persona:** Routes within the overrides slice of model supporting structures. Holds no tools; it exists so
   the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** overrides, entity, analysis, model, override, query
-- **Toolbox (Max 15):** none — routes to 4 leaf agents covering 14 tools
+- **Toolbox (Max 15):** none — routes to 4 leaf agents covering 15 tools
 - **Downstream Dependencies:** `entity-analysis-model-override-inspector`, `entity-analysis-model-override-test-bench`,
   `entity-analysis-model-override-author`, `entity-analysis-model-override-query`
 
@@ -4945,6 +5534,8 @@ it holds no change at all.
       `EntityAnalysisModelOverrideService.RequiredPermissions`)_
     * `EntityAnalysisModelOverrideGetByEntityAnalysisModelId`: Lists Overrides belonging to a given Model, scoped to the
       caller's tenant. _(permissions from `EntityAnalysisModelOverrideService.RequiredPermissions`)_
+    * `EntityAnalysisModelOverrideListVersions`: Lists the saved versions of one Override, newest first and capped at
+      the newest 200. _(permissions from `EntityAnalysisModelOverrideVersionHistoryService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Override Test Bench (`entity-analysis-model-override-test-bench`)
@@ -4990,6 +5581,12 @@ it holds no change at all.
       `EntityAnalysisModelOverrideService.RequiredPermissions`)_
     * `EntityAnalysisModelOverrideDelete`: Soft-deletes a Override in the caller's tenant by id. **Write — confirmation
       required** _(permissions from `EntityAnalysisModelOverrideService.RequiredPermissions`)_
+    * `EntityAnalysisModelOverrideResubmit`: Resubmits a rejected Force Override for approval again, unchanged, opening
+      a fresh approval cycle without requiring an edit. **Write — confirmation required** _(permissions from
+      `EntityAnalysisModelOverrideService.RequiredPermissions`)_
+    * `EntityAnalysisModelOverrideRetract`: Retracts a rejected Force Override, restoring it to its last approved
+      version (including bringing it back, if the rejected change was a removal) without opening a new approval cycle.
+      **Write — confirmation required** _(permissions from `EntityAnalysisModelOverrideService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entity Analysis Model Override Query (`entity-analysis-model-override-query`)
@@ -5198,7 +5795,7 @@ it holds no change at all.
   processes, instances and tasks route to `case-workflow-admin`.
 - **Semantic Routing Keywords:** postgres, redis, etcd, patroni, docker, haproxy, overlay network, telemetry, OTLP, log,
   queue balance, latency, throughput, replication lag, WAF
-- **Toolbox (Max 15):** none — routes to 2 supervisors and 5 leaf agents covering 59 tools
+- **Toolbox (Max 15):** none — routes to 2 supervisors and 5 leaf agents covering 63 tools
 - **Downstream Dependencies:** `platform-ops.engine-health`, `platform-ops.telemetry`, `application-and-container-logs`,
   `containers-load-balancer-and-overlay-network`, `etcd-and-patroni-cluster-state`, `postgres-observability`,
   `resp-observability`
@@ -5211,9 +5808,9 @@ it holds no change at all.
 - **Semantic Routing Keywords:** engine health, entity, analysis, model, synchronisation, schedule, capture, queue,
   health, asynchronous, balance, processing, counter, response, time, pipeline, stage, performance, node, status,
   entries, task, http, invoke, warning
-- **Toolbox (Max 15):** none — routes to 3 leaf agents covering 17 tools
+- **Toolbox (Max 15):** none — routes to 4 leaf agents covering 21 tools
 - **Downstream Dependencies:** `entity-analysis-model-synchronisation-schedule`, `engine-queue-and-throughput-counters`,
-  `invoke-path-performance-and-warnings`
+  `invoke-path-performance-and-warnings`, `inbound-queue-admin`
 
 #### Entity Analysis Model Synchronisation Schedule (`entity-analysis-model-synchronisation-schedule`)
 
@@ -5254,6 +5851,12 @@ it holds no change at all.
 - **Semantic Routing Keywords:** capture, queue, health, entity, analysis, asynchronous, balance, model, processing,
   counter, response, time, pipeline, stage, performance, synchronisation, node, status, entries
 - **Toolbox (Max 15):**
+    * `BackgroundJobPerformanceCounterList`: Lists per-minute background job performance rows -- one row per registered
+      background job per node per minute, written even when the job did nothing so a dead or stuck job is visible
+      instead of… _(permissions from `BackgroundJobPerformanceCounterService.RequiredPermissions`)_
+    * `DynamicSqlPerformanceCounterList`: Lists per-minute dynamic SQL performance rows -- one row per consumer
+      (AskJooby, DashboardCard, CaseForm, FormValidator and so on) per node per minute, written only when the consumer
+      ran a statement… _(permissions from `DynamicSqlPerformanceCounterService.RequiredPermissions`)_
     * `CaptureQueueHealthList`: Lists per-cycle depth and dropped-count snapshots for every bounded in-memory capture
       queue in the observability suite (ModelInvokeWarning, CaseCreationWarning, ArchiverWarning, RespSentinelEvent,
       RespConnectionEvent, OpenTelemetryMetric)… _(permissions from `CaptureQueueHealthService.RequiredPermissions`)_
@@ -5276,6 +5879,24 @@ it holds no change at all.
     * `EntityAnalysisModelSynchronisationNodeStatusEntriesGet`: Lists the tenant's model-synchronisation node statuses
       seen in the last hour, with pending and availability flags. _(permissions from
       `EntityAnalysisModelSynchronisationNodeStatusEntriesService.RequiredPermissions`)_
+    * `BackgroundQueuePerformanceCounterList`: Lists per-minute background queue rows -- one row per registered
+      in-memory queue, buffer, backlog or gauge per node per minute, written even when the queue was empty so a growing
+      or… _(permissions from `BackgroundQueuePerformanceCounterService.RequiredPermissions`)_
+    * `CacheTtlCounterEntryRemovalBatchList`: Lists TTL counter entry removal batches -- each row is one pass of the TTL
+      counter administration that removed expired hash-set entries of a TTL counter from the cache -- most recent
+      first,… _(permissions from `CacheTtlCounterEntryRemovalBatchService.RequiredPermissions`)_
+    * `LocalCacheInstanceKeyList`: Lists per-key local (in-process) cache counters -- one row per cache key per node per
+      flush with the requests and misses the node's local cache saw for that key, the time spent unpacking…
+      _(permissions from `LocalCacheInstanceKeyService.RequiredPermissions`)_
+    * `LocalCacheInstanceLruList`: Lists local (in-process) cache LRU counters -- one row per node per flush with the
+      size and entry count of the node's local cache and the reads, adds, removals, least-recently-used… _(permissions
+      from `LocalCacheInstanceLruService.RequiredPermissions`)_
+    * `HashCacheAssemblyInstanceJournalList`: Lists hash cache assembly journal rows -- one row per node per observation
+      of how many compiled hash-cache assemblies (script hashes) the node holds and how many bytes they occupy -- most
+      recent first. _(permissions from `HashCacheAssemblyInstanceJournalService.RequiredPermissions`)_
+    * `VisualisationRegistryDatasourceExecutionLogList`: Lists dashboard datasource executions -- one row per execution
+      of a dashboard datasource or card query -- most recent first, with the datasource, the dashboard, the user, the
+      outcome… _(permissions from `VisualisationRegistryDatasourceExecutionLogService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Invoke Path Performance and Warnings (`invoke-path-performance-and-warnings`)
@@ -5294,6 +5915,26 @@ it holds no change at all.
     * `ModelInvokeWarningList`: Lists captured invocation warn-threshold breaches -- the trace point message and timing
       gap that exceeded a model's Warn Threshold Milliseconds, most recent first, capped at 100000, with optional
       model/date-range/substring filters. _(permissions from `ModelInvokeWarningService.RequiredPermissions`)_
+- **Downstream Dependencies:** none (leaf)
+
+#### Inbound Queue Admin (`inbound-queue-admin`)
+
+- **Hierarchy Placement:** Level 3, child of Platform Ops engine Health
+- **Semantic Persona:** Owns the inbound queue slice: how many transactions wait, are being processed or are dead, which
+  died and why, and putting a dead one back or discarding it. Discarding is permanent. It holds 2 mutating tools, so a
+  confirmation is required before any of them runs.
+- **Semantic Routing Keywords:** inbound queue, depth, dead, requeue, discard, retry, backlog
+- **Toolbox (Max 15):**
+    * `InboundQueueAdminGetDepth`: Counts the transactions in the inbound queue by state: waiting (including those
+      delayed for a retry), being processed by an engine node, and dead. _(permissions from
+      `InboundQueueAdminService.RequiredPermissions`)_
+    * `InboundQueueAdminListDead`: Lists the queued transactions that gave up after the maximum attempts and wait for an
+      operator, with the model, the attempts made and a short reason. _(permissions from
+      `InboundQueueAdminService.RequiredPermissions`)_
+    * `InboundQueueAdminRequeue`: Puts one dead queued transaction back in the queue to be tried again. **Write —
+      confirmation required** _(permissions from `InboundQueueAdminService.RequiredPermissions`)_
+    * `InboundQueueAdminDelete`: Permanently discards one dead queued transaction, which is then never processed.
+      **Write — confirmation required** _(permissions from `InboundQueueAdminService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Telemetry Supervisor
@@ -5516,6 +6157,12 @@ it holds no change at all.
 - **Semantic Routing Keywords:** redis, call, counter, connection, event, multiplexer, metric, sentinel, status, slow,
   operation
 - **Toolbox (Max 15):**
+    * `CachePayloadLatestRemovalBatchList`: Lists Redis latest-payload cache removal batches -- each row is one pruning
+      pass that removed expired entries from a model's latest-count sorted set -- most recent first, with the model,…
+      _(permissions from `CachePayloadLatestRemovalBatchService.RequiredPermissions`)_
+    * `CachePayloadRemovalBatchList`: Lists Redis payload cache removal batches -- each row is one pruning pass that
+      removed expired entries from a model's payload sorted set -- most recent first, with the model, the reference…
+      _(permissions from `CachePayloadRemovalBatchService.RequiredPermissions`)_
     * `RespCallCounterList`: Lists per-minute Redis call counters -- one row per distinct "call" label (a Jube.Cache
       repository method, e.g. _(permissions from `RespCallCounterService.RequiredPermissions`)_
     * `RespConnectionEventList`: Lists captured CacheService ConnectionMultiplexer events (ConnectionFailed,
@@ -5542,20 +6189,20 @@ it holds no change at all.
       +sdown, -sdown, +odown, +switch-master, +failover-state, +slave, +sentinel, and more), most recent first, capped
       at 100000, with optional date-range and subst… _(permissions from
       `RespSentinelEventService.RequiredPermissions`)_
-    * `RespSentinelFailover`: Forces a manual failover of the given master right now -- the action Sentinel's own
-      design exists to let an operator trigger under a real incident. **Write — confirmation required** _(permissions
-      from `RespSentinelAdministratorService.RequiredPermissions`)_
     * `RespSentinelGetMasterAddress`: Reads Sentinel's own current, authoritative address for the given master, as
       "host:port". Read-only. _(permissions from `RespSentinelAdministratorService.RequiredPermissions`)_
-    * `RespSentinelReset`: Forgets Sentinel's current state of every master matching the given glob pattern, forcing
-      Sentinel to rediscover it from scratch; self-healing and non-destructive to data but still a real mutating call.
-      **Write — confirmation required** _(permissions from `RespSentinelAdministratorService.RequiredPermissions`)_
     * `RespSentinelStatusList`: Lists per-minute Redis Sentinel topology snapshots (SENTINEL MASTERS/SLAVES/SENTINELS),
       one row per master/slave/sentinel entity, most recent first, capped at 100000. _(permissions from
       `RespSentinelStatusService.RequiredPermissions`)_
     * `RespSlowOperationList`: Lists Redis SLOWLOG entries across every node, most recent first, capped at 100000, with
       optional date-range and substring search (Command/CommandName/KeyName/ClientAddress/ClientName) filters, not
       scoped to any tenant. _(permissions from `RespSlowOperationService.RequiredPermissions`)_
+    * `RespSentinelFailover`: Forces a manual failover of the given master right now -- the action Sentinel's own
+      design exists to let an operator trigger under a real incident. **Write — confirmation required** _(permissions
+      from `RespSentinelAdministratorService.RequiredPermissions`)_
+    * `RespSentinelReset`: Forgets Sentinel's current state of every master matching the given glob pattern, forcing
+      Sentinel to rediscover it from scratch; self-healing and non-destructive to data but still a real mutating call.
+      **Write — confirmation required** _(permissions from `RespSentinelAdministratorService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 ---

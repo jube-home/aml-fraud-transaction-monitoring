@@ -69,4 +69,7 @@
     <data name="HttpEndpointInvalidPath" xml:space="preserve">
     <value>HTTP-slutpunkten måste vara en vanlig sökväg utan styrtecken, blanksteg eller punktsegment.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Beskrivningen får vara högst {0} tecken.</value>
+  </data>
 </root>

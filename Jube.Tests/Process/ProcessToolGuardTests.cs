@@ -24,7 +24,7 @@ namespace Jube.Test.Process
     [Trait("Category", "Unit")]
     public sealed class ProcessToolGuardTests
     {
-        private static readonly ProcessDefinitionGuard guard = new(tools: new FakeCatalogue());
+        private static readonly ProcessDefinitionGuard guard = new(tools: new ProcessToolGuardFakeCatalogue());
 
         private static string ToolProcess(string inputs, string topic = "jube.tool.CaseNoteInsert", bool boundary = true)
         {
@@ -161,21 +161,6 @@ namespace Jube.Test.Process
             warnings.Single(f => f.Code == "EndEventNeedsOutcome").Message.Should().Contain("'e'");
             warnings.Single(f => f.Code == "GatewayFlowNeedsName").Message.Should().Contain("'f3'");
             warnings.Single(f => f.Code == "ProcessNeedsPurpose").Message.Should().Contain("'quiet'");
-        }
-
-        private sealed class FakeCatalogue : IProcessToolCatalogue
-        {
-            public ProcessToolSpec? Find(string toolName)
-            {
-                return toolName switch
-                {
-                    "CaseNoteInsert" => new ProcessToolSpec(toolName, true,
-                    [
-                        new ProcessToolParameterSpec("caseId", true), new ProcessToolParameterSpec("text", false)
-                    ]),
-                    _ => null
-                };
-            }
         }
     }
 }

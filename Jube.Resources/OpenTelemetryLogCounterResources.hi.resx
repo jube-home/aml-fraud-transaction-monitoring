@@ -63,4 +63,7 @@
     <data name="NameDuplicate" xml:space="preserve">
     <value>इस नाम वाली एक सक्रिय पंक्ति पहले से मौजूद है (नामों की तुलना अक्षर-भेद के बिना की जाती है)।</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
+  </data>
 </root>

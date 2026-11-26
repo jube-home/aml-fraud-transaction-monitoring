@@ -15,6 +15,7 @@ using FluentValidation.Results;
 using Jube.Data.Reporting;
 using Jube.Data.Reporting.Check;
 using Jube.Service.DynamicSql;
+using Jube.Data.Reporting.Check.Models;
 
 namespace Jube.Service.Repository.ExhaustiveSearchInstance
 {
@@ -23,14 +24,15 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
         private const string Prefix = "select count(*) from \"Archive\" where (";
         private const string Suffix = ")";
 
-        public static void Append(ValidationResult results, string? filterSql, SqlSchemaSnapshot? known = null)
+        public static async Task AppendAsync(ValidationResult results, string? filterSql,
+            SqlSchemaSnapshot? known = null, CancellationToken token = default)
         {
             if (string.IsNullOrWhiteSpace(filterSql) || results.Errors.Any(e => e.PropertyName == "FilterSql"))
             {
                 return;
             }
 
-            var snapshot = known ?? SqlSchemaSnapshotCache.GetDefault();
+            var snapshot = known ?? await SqlSchemaSnapshotCache.GetDefaultAsync(token).ConfigureAwait(false);
 
             if (snapshot == null)
             {

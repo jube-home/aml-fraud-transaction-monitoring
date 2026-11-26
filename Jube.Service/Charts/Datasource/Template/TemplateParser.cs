@@ -12,6 +12,7 @@
  */
 
 
+using Jube.Service.Charts.Datasource.Exceptions;
 using System.Net;
 using System.Text.RegularExpressions;
 using Jube.Data.Reporting;
@@ -23,7 +24,7 @@ namespace Jube.Service.Charts.Datasource.Template
     {
         private readonly TemplateDialect dialect;
         private readonly string source;
-        private readonly Stack<Frame> stack = new();
+        private readonly Stack<TemplateFrame> stack = new();
 
         private int position;
 
@@ -50,7 +51,7 @@ namespace Jube.Service.Charts.Datasource.Template
             return new TemplateParser(text, dialect).Run();
         }
 
-        private static readonly Regex LoopPattern = new(
+        private static readonly Regex loopPattern = new(
             @"^\s*(?:\(\s*(?<item>[A-Za-z_]\w*)\s*,\s*(?<index>[A-Za-z_]\w*)\s*\)|(?<item2>[A-Za-z_]\w*))\s+in\s+(?<source>.+?)\s*$",
             RegexOptions.Singleline | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
@@ -75,7 +76,7 @@ namespace Jube.Service.Charts.Datasource.Template
 
         private IReadOnlyList<TemplateNode> Run()
         {
-            var root = new Frame(null, [], TemplateVocabulary.RootsFor(dialect), 0);
+            var root = new TemplateFrame(null, [], TemplateVocabulary.RootsFor(dialect), 0);
 
             stack.Push(root);
 
@@ -212,7 +213,7 @@ namespace Jube.Service.Charts.Datasource.Template
             Finish(stack.Pop());
         }
 
-        private void Finish(Frame frame)
+        private void Finish(TemplateFrame frame)
         {
             var (line, column) = Where(frame.Start);
 
@@ -348,7 +349,7 @@ namespace Jube.Service.Charts.Datasource.Template
             return (name, source[valueStart..position], at);
         }
 
-        private Frame Build(Frame parent, string tag, List<(string Name, string? Value, int At)> raw, int start,
+        private TemplateFrame Build(TemplateFrame parent, string tag, List<(string Name, string? Value, int At)> raw, int start,
             int line, int column)
         {
             TemplateLoop? loop = null;
@@ -363,7 +364,7 @@ namespace Jube.Service.Charts.Datasource.Template
                 switch (name)
                 {
                     case "v-for":
-                        var match = LoopPattern.Match(value ?? string.Empty);
+                        var match = loopPattern.Match(value ?? string.Empty);
 
                         if (!match.Success)
                         {
@@ -435,7 +436,7 @@ namespace Jube.Service.Charts.Datasource.Template
                 attributes.Add(Attribute(name, value ?? string.Empty, line, column, names));
             }
 
-            return new Frame(tag, attributes, names, start) { Branch = branch, Condition = condition, Loop = loop };
+            return new TemplateFrame(tag, attributes, names, start) { Branch = branch, Condition = condition, Loop = loop };
         }
 
         private static TemplateAttribute Attribute(string name, string value, int line, int column,
@@ -481,19 +482,6 @@ namespace Jube.Service.Charts.Datasource.Template
             return parts is [{ Expression: not null } only]
                 ? new TemplateAttribute(name, null, only.Expression)
                 : new TemplateAttribute(name, null, null, parts);
-        }
-
-        private sealed class Frame(string? tag, List<TemplateAttribute> attributes, IReadOnlySet<string> names,
-            int start)
-        {
-            public string? Tag { get; } = tag;
-            public List<TemplateAttribute> Attributes { get; } = attributes;
-            public IReadOnlySet<string> Names { get; } = names;
-            public int Start { get; } = start;
-            public List<TemplateNode> Children { get; } = [];
-            public TemplateBranch Branch { get; init; }
-            public TemplateExpression? Condition { get; init; }
-            public TemplateLoop? Loop { get; init; }
         }
     }
 }

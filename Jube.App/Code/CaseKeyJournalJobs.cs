@@ -12,6 +12,9 @@
  */
 
 
+using Jube.BackgroundJobs.Interfaces;
+
+
 using System;
 using System.Globalization;
 using System.Threading;
@@ -19,7 +22,7 @@ using System.Threading.Tasks;
 using Jube.Service.Query.CaseKeyJournal;
 using Jube.Service.Reactivity.Interfaces;
 using log4net;
-using Microsoft.Extensions.Hosting;
+using Jube.BackgroundJobs;
 using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Code
@@ -28,79 +31,55 @@ namespace Jube.App.Code
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ILog log,
         IStringLocalizerFactory localizers,
-        IServiceChangeBus serviceChangeBus) : BackgroundService
+        IServiceChangeBus serviceChangeBus,
+        IBackgroundJobRegistry backgroundJobs) : HostedJobService(dynamicEnvironment, log, "CaseKeyJournalJobs", backgroundJobs)
     {
         protected override Task ExecuteAsync(CancellationToken stoppingToken)
         {
             return Task.WhenAll(
-                RunAsync("Peers", "EnableCaseKeyJournalPeers", "WaitCaseKeyJournalPeers", PeersAsync, stoppingToken),
-                RunAsync("TagJobs", "EnableCaseKeyJournalTagJobs", "WaitCaseKeyJournalTagJobs", TagJobsAsync,
+                RunAsync("Peers", "EnableCaseKeyJournalPeers", "WaitCaseKeyJournalPeers", 86400000, PeersAsync,
+                    stoppingToken),
+                RunAsync("TagJobs", "EnableCaseKeyJournalTagJobs", "WaitCaseKeyJournalTagJobs", 2000, TagJobsAsync,
                     stoppingToken, TimeSpan.FromSeconds(5)));
         }
 
-        private async Task RunAsync(string name, string enable, string wait,
-            Func<CancellationToken, Task> cycle, CancellationToken token, TimeSpan? delay = null)
-        {
-            if (!"True".Equals(dynamicEnvironment.AppSettings(enable), StringComparison.OrdinalIgnoreCase))
-            {
-                return;
-            }
-
-            var milliseconds = Setting(wait);
-
-            try
-            {
-                await Task.Delay(delay ?? TimeSpan.FromSeconds(30), token).ConfigureAwait(false);
-
-                while (!token.IsCancellationRequested)
-                {
-                    try
-                    {
-                        await cycle(token).ConfigureAwait(false);
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        log.Error($"CaseKeyJournalJobs: the {name} cycle failed.", ex);
-                    }
-
-                    await Task.Delay(TimeSpan.FromMilliseconds(milliseconds), token).ConfigureAwait(false);
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                log.Info($"Graceful Cancellation CaseKeyJournalJobs: {name}.");
-            }
-        }
-
-        private async Task PeersAsync(CancellationToken token)
+        private async Task PeersAsync(BackgroundJobRun run, CancellationToken token)
         {
             var wait = TimeSpan.FromMilliseconds(Setting("WaitCaseKeyJournalPeers"));
-            var job = new CaseKeyJournalPeerJob(dynamicEnvironment.AppSettings("ConnectionString"), log,
+            var job = new CaseKeyJournalPeerJob(JobEnvironment.AppSettings("ConnectionString"), JobLog,
                 (int)Setting("CaseKeyJournalPeerWindowDays"), (int)Setting("CaseKeyJournalPeerMaximumRows"),
                 wait / 2);
 
             var result = await job.RunOnceAsync(token).ConfigureAwait(false);
 
-            if (log.IsInfoEnabled)
+            run.Items(result.Rebuilt);
+
+            if (JobLog.IsInfoEnabled)
             {
-                log.Info($"CaseKeyJournalJobs: peers rebuilt {result.Rebuilt}, fresh {result.Fresh}, " +
+                JobLog.Info($"CaseKeyJournalJobs: peers rebuilt {result.Rebuilt}, fresh {result.Fresh}, " +
                          $"distributions {result.Distributions}.");
             }
         }
 
-        private async Task TagJobsAsync(CancellationToken token)
+        private async Task TagJobsAsync(BackgroundJobRun run, CancellationToken token)
         {
-            var runner = new CaseKeyJournalTagJobRunner(dynamicEnvironment, log, localizers, serviceChangeBus);
+            var runner = new CaseKeyJournalTagJobRunner(JobEnvironment, JobLog, localizers, serviceChangeBus);
 
             while (await runner.RunNextAsync(token).ConfigureAwait(false))
             {
+                run.Items(1);
                 token.ThrowIfCancellationRequested();
+            }
+
+            if (run.ItemCount == 0)
+            {
+                run.Skipped();
             }
         }
 
         private long Setting(string name)
         {
-            return long.Parse(dynamicEnvironment.AppSettings(name), NumberStyles.Integer,
+            return long.Parse(JobEnvironment.AppSettings(name), NumberStyles.Integer,
                 CultureInfo.InvariantCulture);
         }
     }

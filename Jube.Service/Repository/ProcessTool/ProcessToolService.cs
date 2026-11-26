@@ -11,14 +11,20 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Agent.Models;
+using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.ProcessTool;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Resources;
+using Jube.Service.Exceptions.Repository.Process;
+using Jube.Service.Observability;
 using Jube.Service.Process.Tools;
+using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessDefinition;
 using Jube.Service.Security;
 using log4net;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.Service.Repository.ProcessTool
 {
@@ -26,45 +32,123 @@ namespace Jube.Service.Repository.ProcessTool
     {
         private static readonly int[] permissions = [ProcessDefinitionService.AuthorPermission];
 
+        private readonly ILog auditLog;
+        private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
+        private readonly IServiceChangeBus serviceChangeBus;
+        private readonly IStringLocalizer strings;
+        private readonly int tenantRegistryId;
+        private readonly string userName;
 
-        private ProcessToolService(PermissionValidation permissionValidation)
+        private ProcessToolService(string userName, int tenantRegistryId, PermissionValidation permissionValidation,
+            ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus, IStringLocalizer strings)
         {
+            this.userName = userName;
+            this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
+            this.log = log;
+            this.auditLog = auditLog;
+            this.serviceChangeBus = serviceChangeBus;
+            this.strings = strings;
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
 
-        public static async Task<ProcessToolService> CreateAsync(
-            DbContext dbContext, string? userName, ILog log, CancellationToken token = default)
+        public static Task<ProcessToolService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token = default)
         {
-            if (string.IsNullOrWhiteSpace(userName))
-            {
-                throw new NotAuthenticatedException("The request is not authenticated.");
-            }
-
-            _ = await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, userName, token)
-                .ConfigureAwait(false) ?? throw new NotAuthenticatedException("The request is not authenticated.");
-
-            return new ProcessToolService(
-                await PermissionValidation.CreateAsync(dbContext, userName, log, token).ConfigureAwait(false));
+            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
+                LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        public Task<List<ProcessToolDto>> ListAsync(CancellationToken token = default)
+        internal static async Task<ProcessToolService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
+            CancellationToken token = default)
         {
-            token.ThrowIfCancellationRequested();
+            var strings = stringLocalizerFactory.Create(typeof(ProcessToolResources));
 
-            if (!permissionValidation.ActiveUser || !permissionValidation.Validate(permissions))
+            if (string.IsNullOrWhiteSpace(userName))
             {
-                throw new ForbiddenException("The permission needed for this is not held.", permissions);
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("ProcessTool.Create: no authenticated user; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[ProcessToolResources.NotAuthenticated]);
             }
 
-            return Task.FromResult(ProcessToolRegistry.Default.Entries.Select(entry => new ProcessToolDto(
-                entry.Name, entry.Group, entry.Title, entry.Description, entry.IsWrite ? "Write" : "Read",
-                entry.RequiredPermissions,
-                [.. entry.Parameters.Select(p => new ProcessToolParameterDto(p.Name, p.Description, p.JsonType,
-                    p.Required, p.Values))],
-                entry.Output)).ToList());
+            var resolvedTenantRegistryId = await UserInTenantRepository
+                .GetTenantRegistryIdAsync(dbContext, userName, token).ConfigureAwait(false);
+
+            if (resolvedTenantRegistryId is null)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"ProcessTool.Create: user '{userName}' resolves to no tenant; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[ProcessToolResources.NotAuthenticated]);
+            }
+
+            var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
+                .ConfigureAwait(false);
+
+            return new ProcessToolService(userName, resolvedTenantRegistryId.Value, permissionValidation, log, auditLog,
+                serviceChangeBus, strings);
+        }
+
+        [Description("Lists the tools a process service task may call, each classed as a read or a write, with " +
+                     "its parameters.")]
+        [ServiceOperation("ProcessToolList", OperationKind.Read, Idempotent = true)]
+        public Task<List<ProcessToolDto>> ListAsync(CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("ProcessTool", "List", userName, tenantRegistryId, auditLog, log,
+                serviceChangeBus);
+
+            try
+            {
+                EnsurePermitted("ProcessTool.List");
+
+                token.ThrowIfCancellationRequested();
+
+                var tools = ProcessToolMapper.ToDto(ProcessToolRegistry.Default.Entries);
+
+                op.Rows(tools.Count);
+
+                return Task.FromResult(tools);
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"ProcessTool.List: unexpected failure user={userName}", ex);
+                throw;
+            }
+        }
+
+        private void EnsurePermitted(string op)
+        {
+            if (permissionValidation.ActiveUser && permissionValidation.Validate(permissions))
+            {
+                return;
+            }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: permission denied user={userName} specs=[{string.Join(",", permissions)}]");
+            }
+
+            throw new ForbiddenException(strings[ProcessToolResources.PermissionDenied], permissions);
         }
     }
 }

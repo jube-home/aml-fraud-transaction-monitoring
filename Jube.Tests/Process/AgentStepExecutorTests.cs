@@ -32,7 +32,7 @@ namespace Jube.Test.Process
         [Fact]
         public void OnlyAgentTopicsAreHandledAndTheyRunAsTheInitiator()
         {
-            var executor = new AgentStepExecutor(new ScriptedRunner(_ => Result(AgentTurnStatus.Completed)));
+            var executor = new AgentStepExecutor(new AgentStepExecutorScriptedRunner(_ => Result(AgentTurnStatus.Completed)));
 
             executor.Handles(Topic).Should().BeTrue();
             executor.Handles("jube.agent.").Should().BeFalse();
@@ -49,7 +49,7 @@ namespace Jube.Test.Process
         public async Task EveryTurnStatusBecomesAnOutcomeADiagramCanBranchOnAsync(
             AgentTurnStatus status, StepOutcomeKind kind, string? code)
         {
-            var executor = new AgentStepExecutor(new ScriptedRunner(_ => new AgentTurnResult(status, "the answer",
+            var executor = new AgentStepExecutor(new AgentStepExecutorScriptedRunner(_ => new AgentTurnResult(status, "the answer",
                 new Dictionary<string, object?> { ["risk"] = "high" })));
 
             var outcome = await executor.ExecuteAsync(Context(Holding(82), "Summarise the case."), CancellationToken.None);
@@ -65,7 +65,7 @@ namespace Jube.Test.Process
         public async Task TheRunnerGetsTheInitiatorThePromptAndTheInputsAndNothingElseAsync()
         {
             AgentTurnRequest? seen = null;
-            var executor = new AgentStepExecutor(new ScriptedRunner(request =>
+            var executor = new AgentStepExecutor(new AgentStepExecutorScriptedRunner(request =>
             {
                 seen = request;
 
@@ -92,7 +92,7 @@ namespace Jube.Test.Process
         [Fact]
         public async Task AnAgentTheInitiatorMayNotUseIsRefusedWithoutRunningAsync()
         {
-            var runner = new ScriptedRunner(_ => Result(AgentTurnStatus.Completed));
+            var runner = new AgentStepExecutorScriptedRunner(_ => Result(AgentTurnStatus.Completed));
 
             var outcome = await new AgentStepExecutor(runner)
                 .ExecuteAsync(Context(Holding(3), "Hello"), CancellationToken.None);
@@ -106,7 +106,7 @@ namespace Jube.Test.Process
         [InlineData("   ")]
         public async Task AMissingOrBlankPromptIsRefusedWithoutRunningAsync(string? prompt)
         {
-            var runner = new ScriptedRunner(_ => Result(AgentTurnStatus.Completed));
+            var runner = new AgentStepExecutorScriptedRunner(_ => Result(AgentTurnStatus.Completed));
 
             var outcome = await new AgentStepExecutor(runner)
                 .ExecuteAsync(Context(Holding(82), prompt), CancellationToken.None);
@@ -118,7 +118,7 @@ namespace Jube.Test.Process
         [Fact]
         public async Task APromptThatCouldNotFitATextVariableIsRefusedAsync()
         {
-            var runner = new ScriptedRunner(_ => Result(AgentTurnStatus.Completed));
+            var runner = new AgentStepExecutorScriptedRunner(_ => Result(AgentTurnStatus.Completed));
 
             var outcome = await new AgentStepExecutor(runner).ExecuteAsync(
                 Context(Holding(82), null, new Dictionary<string, ProcessVariable>
@@ -136,7 +136,7 @@ namespace Jube.Test.Process
         [InlineData("Verdict:   Degraded", "DEGRADED")]
         public async Task AReplyThatStartsWithAVerdictSetsTheVerdictVariableInUpperCaseAsync(string answer, string verdict)
         {
-            var executor = new AgentStepExecutor(new ScriptedRunner(_ =>
+            var executor = new AgentStepExecutor(new AgentStepExecutorScriptedRunner(_ =>
                 new AgentTurnResult(AgentTurnStatus.Completed, answer, new Dictionary<string, object?>())));
 
             var outcome = await executor.ExecuteAsync(Context(Holding(82), "Check."), CancellationToken.None);
@@ -152,7 +152,7 @@ namespace Jube.Test.Process
         [InlineData("")]
         public async Task AReplyWithoutAVerdictOnItsFirstLineFallsBackToDegradedAndSaysSoAsync(string answer)
         {
-            var executor = new AgentStepExecutor(new ScriptedRunner(_ =>
+            var executor = new AgentStepExecutor(new AgentStepExecutorScriptedRunner(_ =>
                 new AgentTurnResult(AgentTurnStatus.Completed, answer, new Dictionary<string, object?>())));
 
             var outcome = await executor.ExecuteAsync(Context(Holding(82), "Check."), CancellationToken.None);
@@ -191,20 +191,6 @@ namespace Jube.Test.Process
                 variables);
 
             return new StepContext(1, task, identity, "initiator", "svc");
-        }
-
-        private sealed class ScriptedRunner(Func<AgentTurnRequest, AgentTurnResult> body) : IAgentTurnRunner
-        {
-            private int runs;
-
-            public int Runs => Volatile.Read(ref runs);
-
-            public Task<AgentTurnResult> RunAsync(AgentTurnRequest request, CancellationToken token)
-            {
-                Interlocked.Increment(ref runs);
-
-                return Task.FromResult(body(request));
-            }
         }
     }
 }

@@ -19,6 +19,7 @@ namespace Jube.Data.Repository
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
+    using Helpers;
     using LinqToDB;
     using LinqToDB.Async;
     using Poco;
@@ -46,23 +47,8 @@ namespace Jube.Data.Repository
                    && w.Case.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                    && (w.Case.CaseWorkflow.EntityAnalysisModel.Deleted == 0 ||
                        w.Case.CaseWorkflow.EntityAnalysisModel.Deleted == null)
-                   && (w.Case.CaseWorkflow.Deleted == 0 || w.Case.CaseWorkflow.Deleted == null)
-                   && (w.Case.CaseWorkflowStatus.Deleted == 0 || w.Case.CaseWorkflowStatus.Deleted == null)
                    && w.CaseKey == key && w.CaseKeyValue == value
-                   && dbContext.CaseWorkflowRole
-                       .Where(r => r.CaseWorkflowGuid == w.Case.CaseWorkflow.Guid
-                                   && (r.Deleted == 0 || r.Deleted == null))
-                       .Any(r => dbContext.RoleRegistry
-                           .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
-                           .Any(rr => dbContext.UserRegistry
-                               .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
-                   && dbContext.CaseWorkflowStatusRole
-                       .Where(r => r.CaseWorkflowStatusGuid == w.Case.CaseWorkflowStatus.Guid
-                                   && (r.Deleted == 0 || r.Deleted == null))
-                       .Any(r => dbContext.RoleRegistry
-                           .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
-                           .Any(rr => dbContext.UserRegistry
-                               .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
+                   && dbContext.Case.VisibleInLiveWorkflowTo(dbContext, userName).Any(c => c.Id == w.CaseId)
             ).OrderByDescending(o => o.Id).ToListAsync(token);
         }
 
@@ -71,13 +57,6 @@ namespace Jube.Data.Repository
             return dbContext.CaseResearch.FirstOrDefaultAsync(w => tenantRegistryId.HasValue
                                                           && w.Case.CaseWorkflow.EntityAnalysisModel.TenantRegistryId ==
                                                           tenantRegistryId && w.Id == id, token);
-        }
-
-        public Task<List<CaseResearchCitation>> GetCitationsAsync(IReadOnlyCollection<int> researchIds,
-            CancellationToken token = default)
-        {
-            return dbContext.CaseResearchCitation.Where(w => researchIds.Contains(w.CaseResearchId))
-                .OrderBy(o => o.Id).ToListAsync(token);
         }
 
         public async Task<CaseResearch> InsertAsync(CaseResearch model, IReadOnlyCollection<CaseResearchCitation> citations,
@@ -100,6 +79,13 @@ namespace Jube.Data.Repository
             await transaction.CommitAsync(token).ConfigureAwait(false);
 
             return model;
+        }
+
+        public Task<List<CaseResearch>> GetByCaseIdOrderByIdDescAsync(int caseId, int take,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseResearch.Where(w => w.CaseId == caseId).OrderByDescending(o => o.Id).Take(take)
+                .ToListAsync(token);
         }
     }
 }

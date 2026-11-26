@@ -18,11 +18,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code;
 using Jube.Data.Context;
+using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.CaseWorkflowFormEntry;
 using Jube.Dto.Repository.ProcessTask;
 using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Interfaces;
+using Jube.Service.Process;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.Case;
 using Jube.Service.Repository.CaseWorkflowFormEntry;
@@ -37,7 +39,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using FormExceptions = Jube.Service.Exceptions.Repository.CaseWorkflowFormEntry;
-using TaskExceptions = Jube.Service.Exceptions.Repository.ProcessDefinition;
+using TaskExceptions = Jube.Service.Exceptions.Repository.Process;
 
 namespace Jube.App.Endpoints.Repository
 {
@@ -106,7 +108,7 @@ namespace Jube.App.Endpoints.Repository
 
         private static async Task<IResult> ListAsync(HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus serviceChangeBus,
-            CancellationToken token)
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
             var engine = httpContext.RequestServices.GetService<IProcessEngine>();
             var tenants = httpContext.RequestServices.GetService<IProcessTenantMapper>();
@@ -123,8 +125,8 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await ProcessTaskService.CreateAsync(dbContext, user, log, serviceChangeBus, engine,
-                    tenants, token);
+                var service = await ProcessTaskService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, engine, tenants, token);
 
                 return TypedResults.Ok(await service.ListAsync(token));
             }
@@ -136,7 +138,7 @@ namespace Jube.App.Endpoints.Repository
 
         private static async Task<IResult> DiagramAsync(string taskId, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus serviceChangeBus,
-            CancellationToken token)
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
             var engine = httpContext.RequestServices.GetService<IProcessEngine>();
             var tenants = httpContext.RequestServices.GetService<IProcessTenantMapper>();
@@ -153,8 +155,8 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await ProcessTaskService.CreateAsync(dbContext, user, log, serviceChangeBus, engine,
-                    tenants, token);
+                var service = await ProcessTaskService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, engine, tenants, token);
 
                 return TypedResults.Ok(await service.GetDiagramAsync(taskId, token));
             }
@@ -162,52 +164,6 @@ namespace Jube.App.Endpoints.Repository
             {
                 return Map(e, "GET", $"{Base}/Diagram", user, log);
             }
-        }
-
-        private static Func<int, string?, Task> CaseLock(
-            DbContext dbContext, string? user, ILog log, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
-            Engine.Helpers.JsonSerializationHelper jsonSerializationHelper, CancellationToken token)
-        {
-            return async (caseId, lockTo) =>
-            {
-                var cases = await CaseService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
-                    serviceChangeBus, dynamicEnvironment, jsonSerializationHelper, token);
-
-                var found = await cases.GetByIdAsync(caseId, token)
-                            ?? throw new TaskExceptions.NotFoundException("The case of this task no longer exists.");
-
-                var pending = (short)CaseDecisionState.Pending;
-
-                if (await dbContext.CaseDecisionRequest.AnyAsync(w => w.CaseId == caseId && w.StateId == pending,
-                        token))
-                {
-                    return;
-                }
-
-                if (lockTo is not null)
-                {
-                    if (found.Locked && string.Equals(found.LockedUser, lockTo, StringComparison.Ordinal))
-                    {
-                        return;
-                    }
-
-                    found.Locked = true;
-                    found.LockedUser = lockTo;
-                }
-                else
-                {
-                    if (!found.Locked)
-                    {
-                        return;
-                    }
-
-                    found.Locked = false;
-                    found.LockedUser = null;
-                }
-
-                await cases.UpdateAsync(found, token);
-            };
         }
 
         private static Task<IResult> ClaimAsync(string taskId, HttpContext httpContext, ILog log,
@@ -248,10 +204,10 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await ProcessTaskService.CreateAsync(dbContext, user, log, serviceChangeBus, engine,
-                    tenants, token);
+                var service = await ProcessTaskService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, engine, tenants, token);
 
-                var setLock = CaseLock(dbContext, user, log, stringLocalizerFactory, serviceChangeBus,
+                var setLock = ProcessTaskCaseLock.Create(dbContext, user, log, stringLocalizerFactory, serviceChangeBus,
                     dynamicEnvironment, jsonSerializationHelper, token);
 
                 return TypedResults.Ok(claim
@@ -264,7 +220,7 @@ namespace Jube.App.Endpoints.Repository
             }
         }
 
-        private static async Task<IResult> ReassignAsync(string taskId, [FromBody] ProcessTaskReassignDto? model,
+        private static async Task<IResult> ReassignAsync(string taskId, [FromBody] ProcessTaskReassignDto model,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             Engine.Helpers.JsonSerializationHelper jsonSerializationHelper, CancellationToken token)
@@ -284,11 +240,11 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await ProcessTaskService.CreateAsync(dbContext, user, log, serviceChangeBus, engine,
-                    tenants, token);
+                var service = await ProcessTaskService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, engine, tenants, token);
 
                 return TypedResults.Ok(await service.ReassignAsync(taskId, model?.User, model?.Reason,
-                    CaseLock(dbContext, user, log, stringLocalizerFactory, serviceChangeBus, dynamicEnvironment,
+                    ProcessTaskCaseLock.Create(dbContext, user, log, stringLocalizerFactory, serviceChangeBus, dynamicEnvironment,
                         jsonSerializationHelper, token), token));
             }
             catch (Exception e) when (e is not OperationCanceledException)
@@ -297,7 +253,7 @@ namespace Jube.App.Endpoints.Repository
             }
         }
 
-        private static async Task<IResult> CompleteAsync(string taskId, [FromBody] ProcessTaskCompleteDto? model,
+        private static async Task<IResult> CompleteAsync(string taskId, [FromBody] ProcessTaskCompleteDto model,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             Engine.Helpers.JsonSerializationHelper jsonSerializationHelper, CancellationToken token)
@@ -317,8 +273,8 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await ProcessTaskService.CreateAsync(dbContext, user, log, serviceChangeBus, engine,
-                    tenants, token);
+                var service = await ProcessTaskService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, engine, tenants, token);
 
                 var result = await service.CompleteAsync(taskId, model?.Entry, async entry =>
                 {
@@ -326,7 +282,7 @@ namespace Jube.App.Endpoints.Repository
                         stringLocalizerFactory, serviceChangeBus, dynamicEnvironment, jsonSerializationHelper, token);
 
                     return await forms.InsertAsync(entry, token);
-                }, CaseLock(dbContext, user, log, stringLocalizerFactory, serviceChangeBus, dynamicEnvironment,
+                }, ProcessTaskCaseLock.Create(dbContext, user, log, stringLocalizerFactory, serviceChangeBus, dynamicEnvironment,
                     jsonSerializationHelper, token), token, model?.Outcome, model?.Reason);
 
                 return TypedResults.Ok(result);
@@ -337,7 +293,7 @@ namespace Jube.App.Endpoints.Repository
             }
         }
 
-        private static IResult Map(Exception exception, string method, string route, string? user, ILog log)
+        private static IResult Map(Exception exception, string method, string route, string user, ILog log)
         {
             switch (exception)
             {
@@ -351,6 +307,8 @@ namespace Jube.App.Endpoints.Repository
                 case FormExceptions.NotAuthenticatedException:
                 case TaskExceptions.ForbiddenException:
                 case TaskExceptions.NotAuthenticatedException:
+                case Jube.Service.Exceptions.Repository.Case.ForbiddenException:
+                case Jube.Service.Exceptions.Repository.Case.NotAuthenticatedException:
                     if (log.IsWarnEnabled)
                     {
                         log.Warn($"{method} {route}: 403 user={user}");
@@ -363,8 +321,10 @@ namespace Jube.App.Endpoints.Repository
                     return TypedResults.Conflict(ex.Message);
                 case Jube.Service.Exceptions.Repository.Case.ConflictException ex:
                     return TypedResults.Conflict(ex.Message);
-                case TaskExceptions.ValidationException ex:
-                    return TypedResults.BadRequest(ex.Message);
+                case Jube.Service.Exceptions.Repository.Case.DtoValidationException ex:
+                    return TypedResults.BadRequest(ex.Result);
+                case TaskExceptions.DtoValidationException ex:
+                    return TypedResults.BadRequest(ex.Result);
                 case ProcessEngineException ex:
                     log.Error($"{method} {route}: engine failure ({ex.GetType().Name}) user={user}");
 

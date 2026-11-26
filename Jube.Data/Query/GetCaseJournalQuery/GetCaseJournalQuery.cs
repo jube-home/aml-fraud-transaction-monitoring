@@ -65,7 +65,7 @@ namespace Jube.Data.Query.GetCaseJournalQuery
             tokens.Add(limit);
             sql += $"order by a.\"Id\" desc limit (@{tokens.Count})";
 
-            using var postgres = new Postgres(reportConnectionString ?? dbContext.Connection.ConnectionString, log);
+            using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log, consumer: "CaseJournal");
 
             if (key is not null)
             {

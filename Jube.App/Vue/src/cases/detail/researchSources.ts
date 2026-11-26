@@ -11,7 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {safeAddress} from './noteGroups'
+import { toLocalInput } from '../../composables/localDateTime'
+import { safeAddress } from './noteGroups'
 
 export const maximumSources = 10
 export const maximumTitleLength = 300
@@ -33,13 +34,13 @@ export interface Citation {
 let counter = 0
 
 export function today(now: Date = new Date()): string {
-  return now.toISOString().slice(0, 10)
+  return toLocalInput(now).slice(0, 10)
 }
 
 export function emptySource(retrieved: string = today()): SourceRow {
   counter += 1
 
-  return {key: counter, title: '', url: '', retrieved}
+  return { key: counter, title: '', url: '', retrieved }
 }
 
 export function isBlank(row: SourceRow): boolean {

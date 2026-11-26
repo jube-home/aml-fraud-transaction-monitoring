@@ -12,6 +12,7 @@
  */
 
 
+using Jube.Service.Charts.Datasource.Exceptions;
 using System.Text.RegularExpressions;
 using Jube.Data.Reporting;
 using Jube.Service.Charts.Datasource.Template.Models;
@@ -20,7 +21,7 @@ namespace Jube.Service.Charts.Datasource.Template
 {
     public sealed class FormCompiler
     {
-        private static readonly Regex NamePattern = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.CultureInvariant,
+        private static readonly Regex namePattern = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.CultureInvariant,
             TimeSpan.FromSeconds(1));
 
         private readonly Dictionary<string, FormField> fields = new(StringComparer.OrdinalIgnoreCase);
@@ -111,7 +112,7 @@ namespace Jube.Service.Charts.Datasource.Template
                     element.Column, element.Tag);
             }
 
-            if (!NamePattern.IsMatch(name))
+            if (!namePattern.IsMatch(name))
             {
                 throw new DatasourceChartException(DatasourceMessages.FormFieldNameInvalid, element.Line,
                     element.Column, name);

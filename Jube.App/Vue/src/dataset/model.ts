@@ -70,12 +70,12 @@ export type MappingProblem =
 export const datasetConfirmed = 1
 
 export const processingTypes = [
-  {id: 1, key: 'payload'},
-  {id: 2, key: 'dictionary'},
-  {id: 3, key: 'ttlCounter'},
-  {id: 4, key: 'sanction'},
-  {id: 5, key: 'abstraction'},
-  {id: 6, key: 'abstractionCalculation'},
+  { id: 1, key: 'payload' },
+  { id: 2, key: 'dictionary' },
+  { id: 3, key: 'ttlCounter' },
+  { id: 4, key: 'sanction' },
+  { id: 5, key: 'abstraction' },
+  { id: 6, key: 'abstractionCalculation' },
 ] as const
 
 const variableName = /^[A-Za-z][A-Za-z0-9_]*$/
@@ -89,7 +89,7 @@ export function parseReference(value: string): { kind: DatasetKind; id: number }
   const number = Number(id)
 
   return (kind === 'Csv' || kind === 'Json') && Number.isInteger(number) && number > 0
-    ? {kind, id: number}
+    ? { kind, id: number }
     : null
 }
 
@@ -116,19 +116,19 @@ export function mappingProblems(mapping: ColumnMapping[]): MappingProblem[] {
   const included = mapping.filter((column) => column.include)
   const problems: MappingProblem[] = []
 
-  if (included.length === 0) problems.push({code: 'none'})
+  if (included.length === 0) problems.push({ code: 'none' })
 
   const seen = new Set<string>()
 
   for (const column of included) {
     if (!variableName.test(column.name)) {
-      problems.push({code: 'name', index: column.index})
+      problems.push({ code: 'name', index: column.index })
       continue
     }
 
     const key = column.name.toLowerCase()
 
-    if (seen.has(key)) problems.push({code: 'duplicate', index: column.index})
+    if (seen.has(key)) problems.push({ code: 'duplicate', index: column.index })
 
     seen.add(key)
   }

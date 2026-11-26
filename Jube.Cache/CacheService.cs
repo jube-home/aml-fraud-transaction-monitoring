@@ -113,7 +113,9 @@ namespace Jube.Cache
             CacheTtlCounterEntryRepository =
                 new CacheTtlCounterEntryRepository(ResilientRespResilientRespDatabase, Log);
             CacheTtlCounterRepository = new CacheTtlCounterRepository(ResilientRespResilientRespDatabase, Log);
-            CacheRateLimitRepository = new CacheRateLimitRepository(ResilientRespResilientRespDatabase, Log);
+            CacheRateLimitRepository = new CacheRateLimitRepository(
+                new ResilientRespConnection.ResilientRespConnection(ConnectionMultiplexer, postgresConnectionString,
+                    false, log).GetDatabase(), Log);
             CacheWalRepository = new CacheWalRepository(ResilientRespResilientRespDatabase, Log);
             CacheWireReplayRepository = new CacheWireReplayRepository(ResilientRespResilientRespDatabase, Log);
 
@@ -163,12 +165,14 @@ namespace Jube.Cache
 
         public async Task StartAsync(TaskCoordinator taskCoordinator, Action<int, string> onActivationWatcherMessage)
         {
+            using var run = taskCoordinator.BackgroundJobs.Register("InstantiateRepositoriesAsync", oneShot: true).Start();
+
             CachePayloadRepository = await CachePayloadRepository.CreateAsync(ConnectionMultiplexer,
                 ResilientRespResilientRespDatabase,
                 postgresConnectionString, Log,
                 localCache, localCacheFill, localCacheBytes, messagePackCompression,
                 storePayloadCountsAndBytes, publishSubscribe, maxLruAge, activationRuleIdempotency,
-                taskCoordinator.CancellationToken).ConfigureAwait(false);
+                taskCoordinator.CancellationToken, taskCoordinator.BackgroundJobs).ConfigureAwait(false);
 
             CacheCallbackPublishSubscribe = new CacheCallbackPublishSubscribe(ConnectionMultiplexer,
                 ResilientRespResilientRespDatabase, callbacks, callbackTimeout, Log, taskCoordinator);
@@ -177,6 +181,7 @@ namespace Jube.Cache
                 ResilientRespResilientRespDatabase, Log, taskCoordinator, onActivationWatcherMessage);
 
             Ready = true;
+            run.Items(1);
         }
 
         public async ValueTask DisposeAsync()

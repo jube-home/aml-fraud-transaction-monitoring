@@ -20,6 +20,7 @@ namespace Jube.Data.Query.GetCaseAnalyticsStaysQuery
     using log4net;
     using Models;
     using Reporting;
+    using Jube.Data.Helpers;
 
     public class GetCaseAnalyticsStaysQuery(string connectionString, ILog log)
     {
@@ -39,7 +40,7 @@ namespace Jube.Data.Query.GetCaseAnalyticsStaysQuery
                       "or t.\"ExitedDate\" >= " + fromParameter + ") order by t.\"EnteredDate\" desc " +
                       "limit " + (MaximumRows + 1);
 
-            using var postgres = new Postgres(connectionString, log);
+            using var postgres = new Postgres(connectionString, log, consumer: "CaseAnalytics");
 
             var rows = await postgres.ExecuteByOrderedParametersAsync(sql, parameters, token).ConfigureAwait(false);
 
@@ -52,7 +53,7 @@ namespace Jube.Data.Query.GetCaseAnalyticsStaysQuery
                     break;
                 }
 
-                dto.Rows.Add(new GetCaseAnalyticsStaysQueryDto.Row
+                dto.Rows.Add(new GetCaseAnalyticsStaysQueryRowDto
                 {
                     CaseId = RowReader.Int(r, "CaseId"),
                     CaseWorkflowStatusGuid = RowReader.Guid(r, "CaseWorkflowStatusGuid"),

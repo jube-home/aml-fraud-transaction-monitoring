@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {toLocalInput} from '../composables/localDateTime'
-import type {GridModel, GridModelColumn, GridState} from './types'
+import { toLocalInput } from '../composables/localDateTime'
+import type { GridModel, GridModelColumn, GridState } from './types'
 
 export function defaultState(model: GridModel, now: Date = new Date()): GridState {
   return {
@@ -20,7 +20,7 @@ export function defaultState(model: GridModel, now: Date = new Date()): GridStat
     to: toLocalInput(now),
     filters: {},
     search: '',
-    sort: model.sortField ? {field: model.sortField, dir: model.sortDirection} : undefined,
+    sort: model.sortField ? { field: model.sortField, dir: model.sortDirection } : undefined,
   }
 }
 
@@ -71,7 +71,7 @@ export function withRatios(
   if (ratios.length === 0) return rows
 
   return rows.map((row) => {
-    const next = {...row}
+    const next = { ...row }
 
     for (const column of ratios) next[column.field] = ratioOf(row, column)
 

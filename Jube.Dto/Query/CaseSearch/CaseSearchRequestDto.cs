@@ -50,7 +50,8 @@ namespace Jube.Dto.Query.CaseSearch
 
         [Description("Order of the list: 0 Triage (live money and mandatory first, then returned cases, then by " +
                      "lane and Priority), 1 Priority, 2 Oldest first, 3 Next deadline, 4 Value, 5 Likelihood, " +
-                     "6 Newest first.")]
+                     "6 Newest first, 7 As the filter (the sort the Case Workflow Filter or saved search stores in " +
+                     "its select, rule by rule, with Triage when it stores none).")]
         [Key(5)]
         public CaseSearchSort Sort { get; set; } = CaseSearchSort.Triage;
 

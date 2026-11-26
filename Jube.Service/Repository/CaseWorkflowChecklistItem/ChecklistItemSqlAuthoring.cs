@@ -28,19 +28,21 @@ namespace Jube.Service.Repository.CaseWorkflowChecklistItem
 
         private static readonly string[] builtInParameters = ["Id", "CaseKeyValue"];
 
-        public List<ValidationFailure> Check(CaseWorkflowChecklistItemDto model,
-            IReadOnlyDictionary<string, string> authorTables)
+        public async Task<List<ValidationFailure>> CheckAsync(CaseWorkflowChecklistItemDto model,
+            IReadOnlyDictionary<string, string> authorTables, CancellationToken token = default)
         {
             var failures = new List<ValidationFailure>();
 
-            Sql(model.ShowSql, nameof(CaseWorkflowChecklistItemDto.ShowSql), authorTables, failures);
-            Sql(model.ValidateSql, nameof(CaseWorkflowChecklistItemDto.ValidateSql), authorTables, failures);
+            await SqlAsync(model.ShowSql, nameof(CaseWorkflowChecklistItemDto.ShowSql), authorTables, failures, token)
+                .ConfigureAwait(false);
+            await SqlAsync(model.ValidateSql, nameof(CaseWorkflowChecklistItemDto.ValidateSql), authorTables, failures,
+                token).ConfigureAwait(false);
 
             return failures;
         }
 
-        private void Sql(string? sql, string property, IReadOnlyDictionary<string, string> tables,
-            List<ValidationFailure> failures)
+        private async Task SqlAsync(string? sql, string property, IReadOnlyDictionary<string, string> tables,
+            List<ValidationFailure> failures, CancellationToken token)
         {
             if (string.IsNullOrWhiteSpace(sql))
             {
@@ -67,7 +69,7 @@ namespace Jube.Service.Repository.CaseWorkflowChecklistItem
                 return;
             }
 
-            var finding = SqlAuthoringCheck.Describe(sql, tables);
+            var finding = await SqlAuthoringCheck.DescribeAsync(sql, tables, token: token).ConfigureAwait(false);
 
             if (finding != null)
             {

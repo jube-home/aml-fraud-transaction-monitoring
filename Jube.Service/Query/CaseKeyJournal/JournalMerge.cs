@@ -24,7 +24,7 @@ namespace Jube.Service.Query.CaseKeyJournal
         public const int MaximumKeyLength = 256;
         public const int MaximumValueLength = 1024;
 
-        private static readonly Dictionary<string, ArchiveKeyLookupOperator> Operators = typeof(ArchiveKeyLookupOperator)
+        private static readonly Dictionary<string, ArchiveKeyLookupOperator> operators = typeof(ArchiveKeyLookupOperator)
             .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
             .ToDictionary(
                 f => f.GetCustomAttributes(typeof(EnumMemberAttribute), false).Cast<EnumMemberAttribute>().First()
@@ -58,7 +58,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                     var op = ArchiveKeyLookupOperator.Equal;
 
                     if (item["op"] is { Type: JTokenType.String } opToken
-                        && !Operators.TryGetValue(opToken.Value<string>()!, out op))
+                        && !operators.TryGetValue(opToken.Value<string>()!, out op))
                     {
                         return null;
                     }
@@ -96,7 +96,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
                 if (lane.Operator != ArchiveKeyLookupOperator.Equal)
                 {
-                    item["op"] = Operators.First(pair => pair.Value == lane.Operator).Key;
+                    item["op"] = operators.First(pair => pair.Value == lane.Operator).Key;
                 }
 
                 if (lane.Upper is not null)

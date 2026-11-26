@@ -20,6 +20,7 @@ using FluentAssertions;
 using Jube.Data.Context;
 using Jube.Data.Query.ArchiveKeyLookup;
 using Jube.Data.Repository;
+using Jube.Dto.Options;
 using Jube.Dto.Query.CaseKeyJournal;
 using Jube.Service.Exceptions.Query.CaseKeyJournal;
 using Jube.Service.Query.CaseKeyJournal;
@@ -166,10 +167,10 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             return guid;
         }
 
-        private async Task CreateTagAsync(DbContext dbContext, int modelId, string name, bool active = true,
+        private Task CreateTagAsync(DbContext dbContext, int modelId, string name, bool active = true,
             bool deleted = false)
         {
-            await dbContext.InsertAsync(new Data.Poco.EntityAnalysisModelTag
+            return dbContext.InsertAsync(new Data.Poco.EntityAnalysisModelTag
             {
                 EntityAnalysisModelId = modelId,
                 Name = name,
@@ -287,8 +288,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             var queued = await service.SubmitAsync(Request(workflow, key, ["Alpha"]));
 
-            queued.State.Should().Be("Queued");
-            queued.Kind.Should().Be("Tag");
+            queued.StateId.Should().Be((int)CaseKeyJournalTagJobState.Queued);
+            queued.KindId.Should().Be((int)CaseKeyJournalTagJobKind.Tag);
             queued.Total.Should().Be(1200);
             queued.Add.Should().Equal("Alpha");
             queued.CanUndo.Should().BeFalse();
@@ -297,7 +298,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             var done = await service.GetAsync(queued.Guid);
 
-            done.State.Should().Be("Done");
+            done.StateId.Should().Be((int)CaseKeyJournalTagJobState.Done);
             done.Total.Should().Be(1200);
             done.Processed.Should().Be(1200);
             done.Changed.Should().Be(1200);
@@ -332,7 +333,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             var done = await service.GetAsync(queued.Guid);
 
-            done.State.Should().Be("Done");
+            done.StateId.Should().Be((int)CaseKeyJournalTagJobState.Done);
             done.Changed.Should().Be(4);
             (await StoredTagsAsync(dbContext, rows[0])).Should().Equal("Alpha");
 
@@ -361,7 +362,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             var undo = await service.UndoAsync(queued.Guid);
 
-            undo.Kind.Should().Be("Undo");
+            undo.KindId.Should().Be((int)CaseKeyJournalTagJobKind.Undo);
             undo.UndoOf.Should().Be(queued.Guid);
             undo.Total.Should().Be(700);
 
@@ -373,7 +374,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             var done = await service.GetAsync(undo.Guid);
 
-            done.State.Should().Be("Done");
+            done.StateId.Should().Be((int)CaseKeyJournalTagJobState.Done);
             done.Changed.Should().Be(700);
             done.CanUndo.Should().BeFalse();
             (await StoredTagsAsync(dbContext, rows[10])).Should().Equal("Beta");
@@ -426,7 +427,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             var cancelled = await service.CancelAsync(queued.Guid);
 
-            cancelled.State.Should().Be("Cancelled");
+            cancelled.StateId.Should().Be((int)CaseKeyJournalTagJobState.Cancelled);
             cancelled.FinishedDate.Should().NotBeNull();
 
             await RunAllAsync();
@@ -448,7 +449,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 .Set(j => j.CancelRequested, (byte)1).UpdateAsync();
 
             (await Runner().RunNextAsync()).Should().BeFalse();
-            (await service.GetAsync(queued.Guid)).State.Should().Be("Queued");
+            (await service.GetAsync(queued.Guid)).StateId.Should().Be((int)CaseKeyJournalTagJobState.Queued);
 
             await dbContext.CaseKeyJournalTagJob.Where(j => j.Guid == queued.Guid)
                 .Set(j => j.CancelRequested, (byte)0).UpdateAsync();
@@ -466,7 +467,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             var stopped = await service.GetAsync(queued.Guid);
 
-            stopped.State.Should().Be("Cancelled");
+            stopped.StateId.Should().Be((int)CaseKeyJournalTagJobState.Cancelled);
             stopped.Changed.Should().Be(0);
             (await StoredTagsAsync(dbContext, rows[0])).Should().BeEmpty();
         }
@@ -487,7 +488,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             var failed = await service.GetAsync(queued.Guid);
 
-            failed.State.Should().Be("Failed");
+            failed.StateId.Should().Be((int)CaseKeyJournalTagJobState.Failed);
             failed.Error.Should().NotBeNullOrEmpty();
             failed.FinishedDate.Should().NotBeNull();
             (await StoredTagsAsync(dbContext, rows[0])).Should().BeEmpty();
@@ -511,7 +512,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             await RunAllAsync();
 
-            (await service.GetAsync(queued.Guid)).State.Should().Be("Done");
+            (await service.GetAsync(queued.Guid)).StateId.Should().Be((int)CaseKeyJournalTagJobState.Done);
             (await StoredTagsAsync(dbContext, rows[0])).Should().Equal("Alpha");
         }
 
@@ -697,13 +698,13 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             var asked = await service.CancelAsync(queued.Guid);
 
-            asked.State.Should().Be("Running");
+            asked.StateId.Should().Be((int)CaseKeyJournalTagJobState.Running);
 
             await dbContext.CaseKeyJournalTagJob.Where(j => j.Guid == queued.Guid)
                 .Set(j => j.HeartbeatDate, DateTime.UtcNow.AddHours(-1)).UpdateAsync();
             await RunAllAsync();
 
-            (await service.GetAsync(queued.Guid)).State.Should().Be("Cancelled");
+            (await service.GetAsync(queued.Guid)).StateId.Should().Be((int)CaseKeyJournalTagJobState.Cancelled);
             (await StoredTagsAsync(dbContext, rows[0])).Should().BeEmpty();
         }
 

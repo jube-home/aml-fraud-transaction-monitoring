@@ -34,11 +34,11 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
         }
 
         public static IFormSqlRunner SqlRunner(DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
-            string userName, ILog log)
+            string userName, ILog log, string consumer = "FormValidator")
         {
             return new FormSqlRunner(
                 dynamicEnvironment.AppSettings("ReportConnectionString") ??
-                dynamicEnvironment.AppSettings("ConnectionString"), userName, log);
+                dynamicEnvironment.AppSettings("ConnectionString"), userName, log, consumer);
         }
     }
 }

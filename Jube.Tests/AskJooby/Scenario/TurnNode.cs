@@ -58,24 +58,25 @@ namespace Jube.Test.AskJooby.Scenario
             return new TurnNode(fx, bus ?? new NullServiceChangeBus(), client);
         }
 
-        public async Task<AskJoobyConversationService> ServiceAsync(string userName,
+        public Task<AskJoobyConversationService> ServiceAsync(string userName,
             IReadOnlyDictionary<string, string> environment)
         {
             var dbContext = fx.GetApplicationDbContext();
             contexts.Add(dbContext);
 
-            return await AskJoobyConversationService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers, Bus,
+            return AskJoobyConversationService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers, Bus,
                 Client, null, connectionString: fx.ApplicationConnectionString,
                 dynamicEnvironment: TestDynamicEnvironment.Create(environment), guidanceExchange: Exchange,
                 turnTracker: Tracker, liveTurnRegistry: Registry);
         }
 
-        public async Task<AskJoobyTurnControlService> ControlAsync(string userName)
+        public Task<AskJoobyTurnControlService> ControlAsync(string userName)
         {
             var dbContext = fx.GetApplicationDbContext();
             contexts.Add(dbContext);
 
-            return await AskJoobyTurnControlService.CreateAsync(dbContext, userName, TestLog.NoOp, Registry, Bus);
+            return AskJoobyTurnControlService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers, Registry,
+                Bus);
         }
 
         public async ValueTask DisposeAsync()

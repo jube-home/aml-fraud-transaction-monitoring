@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -13,6 +13,7 @@
 
 using System.Security.Cryptography;
 using System.Text;
+using Jube.CaseRisk.Models;
 using Jube.Dto.Options;
 
 namespace Jube.CaseRisk

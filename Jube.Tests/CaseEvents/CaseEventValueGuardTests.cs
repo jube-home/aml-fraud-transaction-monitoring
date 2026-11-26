@@ -15,13 +15,14 @@ using FluentAssertions;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Xunit;
+using Jube.Data.Helpers;
 
 namespace Jube.Test.CaseEvents
 {
     [Trait("Category", "Unit")]
     public sealed class CaseEventValueGuardTests
     {
-        private static CaseEvent Event(int type, string before, string after) =>
+        private static CaseEvent Event(int type, string? before, string? after) =>
             new() { CaseEventTypeId = type, Before = before, After = after };
 
         [Theory]

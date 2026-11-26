@@ -11,13 +11,35 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export const mapPermission = 82
 
+export const mapKind = {
+  model: 1,
+  workflow: 2,
+  status: 3,
+  form: 4,
+  macro: 5,
+  action: 6,
+  hook: 7,
+  process: 8,
+} as const
+
+export const mapKindNames: Record<number, string> = {
+  1: 'model',
+  2: 'workflow',
+  3: 'status',
+  4: 'form',
+  5: 'macro',
+  6: 'action',
+  7: 'hook',
+  8: 'process',
+}
+
 export interface MapNode {
   id: string
-  kind: string
+  kindId: number
   name: string
   detail: string | null
   enabled: boolean
@@ -32,7 +54,7 @@ export interface MapEdge {
 }
 
 export interface MapHost {
-  hostKind: string
+  hostKindId: number
   hostName: string
   workflowName: string | null
   starts: string
@@ -58,20 +80,20 @@ export const mapKey = ['service', 'ProcessMap'] as const
 
 export const mapApi = {
   get: (modelGuid?: string) =>
-    useApi<ProcessMap>('/api/ProcessMap', {query: modelGuid ? {modelGuid} : undefined}),
+    useApi<ProcessMap>(modelGuid ? `/api/ProcessMap/ByModelGuid/${modelGuid}` : '/api/ProcessMap'),
   caseStates: (caseIds: number[]) =>
-    useApi<CaseState[]>('/api/ProcessMap/CaseStates', {method: 'POST', body: caseIds}),
+    useApi<CaseState[]>('/api/ProcessMap/CaseStates', { method: 'POST', body: caseIds }),
 }
 
-const tiers: Record<string, number> = {
-  model: 0,
-  workflow: 1,
-  status: 2,
-  form: 2,
-  macro: 2,
-  action: 2,
-  hook: 2,
-  process: 3,
+const tiers: Record<number, number> = {
+  [mapKind.model]: 0,
+  [mapKind.workflow]: 1,
+  [mapKind.status]: 2,
+  [mapKind.form]: 2,
+  [mapKind.macro]: 2,
+  [mapKind.action]: 2,
+  [mapKind.hook]: 2,
+  [mapKind.process]: 3,
 }
 
 export interface Placed extends MapNode {
@@ -81,7 +103,7 @@ export interface Placed extends MapNode {
 
 export interface Layout {
   nodes: Placed[]
-  edges: {from: Placed; to: Placed; label: string | null}[]
+  edges: { from: Placed; to: Placed; label: string | null }[]
   width: number
   height: number
 }
@@ -96,7 +118,7 @@ export function connectedNodes(map: ProcessMap): MapNode[] {
   const keep = new Set<string>()
 
   for (const edge of map.edges) {
-    if (byId.get(edge.to)?.kind === 'process' && byId.has(edge.from)) {
+    if (byId.get(edge.to)?.kindId === mapKind.process && byId.has(edge.from)) {
       keep.add(edge.from)
       keep.add(edge.to)
     }
@@ -121,12 +143,13 @@ export function connectedNodes(map: ProcessMap): MapNode[] {
 export function layoutMap(map: ProcessMap, connectedOnly = true): Layout {
   const columns: MapNode[][] = [[], [], [], []]
 
-  for (const node of connectedOnly ? connectedNodes(map) : map.nodes) columns[tiers[node.kind] ?? 2]!.push(node)
+  for (const node of connectedOnly ? connectedNodes(map) : map.nodes)
+    columns[tiers[node.kindId] ?? 2]!.push(node)
 
   const placed = new Map<string, Placed>()
 
   columns.forEach((column, tier) => {
-    column.sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name))
+    column.sort((a, b) => a.kindId - b.kindId || a.name.localeCompare(b.name))
     column.forEach((node, row) => {
       placed.set(node.id, {
         ...node,
@@ -140,7 +163,7 @@ export function layoutMap(map: ProcessMap, connectedOnly = true): Layout {
     const from = placed.get(edge.from)
     const to = placed.get(edge.to)
 
-    return from && to ? [{from, to, label: edge.label}] : []
+    return from && to ? [{ from, to, label: edge.label }] : []
   })
 
   const rows = Math.max(1, ...columns.map((column) => column.length))
@@ -166,7 +189,7 @@ export interface TreeItem {
 }
 
 export interface TreeGroup {
-  kind: string
+  kindId: number
   items: TreeItem[]
 }
 
@@ -184,45 +207,53 @@ export interface TreeModel {
   workflows: TreeWorkflow[]
 }
 
-const groupOrder = ['status', 'form', 'macro', 'action', 'hook']
+const groupOrder: number[] = [
+  mapKind.status,
+  mapKind.form,
+  mapKind.macro,
+  mapKind.action,
+  mapKind.hook,
+]
 
 function linkOf(label: string | null, process: MapNode): TreeLink {
   const off = (label ?? '').endsWith(' (off)')
 
-  return {label: (label ?? '').replace(/ \(off\)$/, ''), process: process.name, enabled: !off}
+  return { label: (label ?? '').replace(/ \(off\)$/, ''), process: process.name, enabled: !off }
 }
 
 export function treeOf(map: ProcessMap, attachedOnly: boolean): TreeModel[] {
   const byId = new Map(map.nodes.map((node) => [node.id, node]))
-  const out = new Map<string, {to: MapNode; label: string | null}[]>()
+  const out = new Map<string, { to: MapNode; label: string | null }[]>()
 
   for (const edge of map.edges) {
     const to = byId.get(edge.to)
 
     if (!to || !byId.has(edge.from)) continue
     if (!out.has(edge.from)) out.set(edge.from, [])
-    out.get(edge.from)!.push({to, label: edge.label})
+    out.get(edge.from)!.push({ to, label: edge.label })
   }
 
   const linksOf = (id: string) =>
-    (out.get(id) ?? []).filter((e) => e.to.kind === 'process').map((e) => linkOf(e.label, e.to))
+    (out.get(id) ?? [])
+      .filter((e) => e.to.kindId === mapKind.process)
+      .map((e) => linkOf(e.label, e.to))
 
   return map.nodes
-    .filter((node) => node.kind === 'model')
+    .filter((node) => node.kindId === mapKind.model)
     .map((model) => ({
       id: model.id,
       name: model.name,
       links: linksOf(model.id),
       workflows: (out.get(model.id) ?? [])
-        .filter((e) => e.to.kind === 'workflow')
+        .filter((e) => e.to.kindId === mapKind.workflow)
         .map((e) => {
-          const children = (out.get(e.to.id) ?? []).filter((c) => groupOrder.includes(c.to.kind))
+          const children = (out.get(e.to.id) ?? []).filter((c) => groupOrder.includes(c.to.kindId))
           const groups = groupOrder
-            .map((kind) => ({
-              kind,
+            .map((kindId) => ({
+              kindId,
               items: children
-                .filter((c) => c.to.kind === kind)
-                .map((c) => ({id: c.to.id, name: c.to.name, links: linksOf(c.to.id)}))
+                .filter((c) => c.to.kindId === kindId)
+                .map((c) => ({ id: c.to.id, name: c.to.name, links: linksOf(c.to.id) }))
                 .filter((item) => !attachedOnly || item.links.length > 0)
                 .sort((a, b) => a.name.localeCompare(b.name)),
             }))
@@ -231,7 +262,10 @@ export function treeOf(map: ProcessMap, attachedOnly: boolean): TreeModel[] {
           return {
             id: e.to.id,
             name: e.to.name,
-            attached: groups.reduce((n, g) => n + g.items.filter((i) => i.links.length > 0).length, 0),
+            attached: groups.reduce(
+              (n, g) => n + g.items.filter((i) => i.links.length > 0).length,
+              0,
+            ),
             groups,
           }
         })

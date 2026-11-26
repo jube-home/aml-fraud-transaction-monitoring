@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {topicKeys} from '../../diagramExplain'
+import { describe, expect, it } from 'vitest'
+import { topicKeys } from '../../diagramExplain'
 import {
   conditionFor,
   decodeChoice,
@@ -21,7 +21,13 @@ import {
   safeVariable,
   verdictCondition,
 } from '../conditions'
-import {agentTopic, needsErrorBoundary, stepChoices, stepInputSuggestions, stepSelection} from '../jubeSteps'
+import {
+  agentTopic,
+  needsErrorBoundary,
+  stepChoices,
+  stepInputSuggestions,
+  stepSelection,
+} from '../jubeSteps'
 
 describe('jube steps', () => {
   it('offers exactly the topics the diagram explainer knows, without a second table', () => {
@@ -31,7 +37,11 @@ describe('jube steps', () => {
 
   it('classifies a topic', () => {
     expect(stepSelection('jube.case.close').kind).toBe('known')
-    expect(stepSelection('jube.agent.Triage')).toEqual({kind: 'agent', topic: 'jube.agent.Triage', agentName: 'Triage'})
+    expect(stepSelection('jube.agent.Triage')).toEqual({
+      kind: 'agent',
+      topic: 'jube.agent.Triage',
+      agentName: 'Triage',
+    })
     expect(stepSelection('jube.step.sql').kind).toBe('other')
     expect(stepSelection('').kind).toBe('none')
     expect(stepSelection(null).kind).toBe('none')
@@ -60,7 +70,9 @@ describe('jube steps', () => {
 
 describe('gateway conditions', () => {
   it('writes the outcome condition the guide documents', () => {
-    expect(outcomeCondition('review', 'reject')).toBe("${!empty review_outcome && review_outcome == 'reject'}")
+    expect(outcomeCondition('review', 'reject')).toBe(
+      "${!empty review_outcome && review_outcome == 'reject'}",
+    )
   })
 
   it('makes a task id safe to use as a variable name', () => {
@@ -69,13 +81,15 @@ describe('gateway conditions', () => {
   })
 
   it('writes the verdict condition the platform library uses, prefixed with the agent step id', () => {
-    expect(verdictCondition('assess', 'CRITICAL')).toBe("${!empty assess_verdict && assess_verdict == 'CRITICAL'}")
+    expect(verdictCondition('assess', 'CRITICAL')).toBe(
+      "${!empty assess_verdict && assess_verdict == 'CRITICAL'}",
+    )
     expect(verdictCondition('Activity-1', 'OK')).toContain('Activity_1_verdict')
   })
 
   it('carries a choice through a select value and back', () => {
-    const outcome = {kind: 'outcome', taskId: 'review', key: 'approve'} as const
-    const verdict = {kind: 'verdict', stepId: 'assess', verdict: 'OK'} as const
+    const outcome = { kind: 'outcome', taskId: 'review', key: 'approve' } as const
+    const verdict = { kind: 'verdict', stepId: 'assess', verdict: 'OK' } as const
 
     expect(decodeChoice(encodeChoice(outcome))).toEqual(outcome)
     expect(decodeChoice(encodeChoice(verdict))).toEqual(verdict)

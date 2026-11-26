@@ -22,5 +22,6 @@ namespace Jube.Resources
         public const string NameRequired = nameof(NameRequired);
         public const string NameMaxLength = nameof(NameMaxLength);
         public const string NameAlreadyExists = nameof(NameAlreadyExists);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

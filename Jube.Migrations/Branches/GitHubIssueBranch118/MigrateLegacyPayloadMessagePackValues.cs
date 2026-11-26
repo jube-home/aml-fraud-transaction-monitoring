@@ -123,7 +123,7 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch118
                 return;
             }
 
-            var useCompression = dynamicEnvironment.AppSettings("RespMessagePackCompression")
+            var useCompression = dynamicEnvironment.AppSettings("RedisMessagePackCompression")
                 .Equals("True", StringComparison.OrdinalIgnoreCase);
 
             var compression = useCompression ? MessagePackCompression.Lz4BlockArray : MessagePackCompression.None;

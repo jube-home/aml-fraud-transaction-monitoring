@@ -11,8 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness, type StubRoute} from '../../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  mountWith,
+  stubApi,
+  type Harness,
+  type StubRoute,
+} from '../../../cases/checklist/__tests__/support'
 import TriggersPanel from '../TriggersPanel.vue'
 
 let harness: Harness | undefined
@@ -27,25 +32,78 @@ afterEach(() => {
 })
 
 const triggers = [
-  {kind: 'hook', id: 4, name: 'h', summary: 'Starts a new instance when: Case created.', eventKind: 1, mode: 1, messageName: null, scopeId: null, enabled: true},
-  {kind: 'binding', id: 2, name: 'Binding', summary: 'Decides what happens when a case moves into a status.', eventKind: 0, mode: 1, messageName: null, scopeId: null, enabled: false},
+  {
+    kindId: 1,
+    id: 4,
+    name: 'h',
+    summary: 'Starts a new instance when: Case created.',
+    eventKindId: 1,
+    modeId: 1,
+    messageName: null,
+    scopeId: null,
+    enabled: true,
+  },
+  {
+    kindId: 2,
+    id: 2,
+    name: 'Binding',
+    summary: 'Decides what happens when a case moves into a status.',
+    eventKindId: 0,
+    modeId: 1,
+    messageName: null,
+    scopeId: null,
+    enabled: false,
+  },
 ]
 
-async function mount(props: {saved: boolean; canAdd: boolean}, listed: object[] = triggers): Promise<void> {
+async function mount(
+  props: { saved: boolean; canAdd: boolean },
+  listed: object[] = triggers,
+): Promise<void> {
   const routes = [
-    ['GET', /^\/api\/ProcessTrigger\?/, () => ({status: 200, body: listed})],
-    ['GET', /^\/api\/ProcessHook\/Events$/, () => ({status: 200, body: [
-      {kind: 1, name: 'Case created', variables: ['caseId', 'status']},
-      {kind: 4, name: 'Case note added', variables: ['caseId', 'noteId']},
-    ]})],
-    ['GET', /^\/api\/ProcessHook$/, () => ({status: 200, body: [
-      {id: 1, name: 'x', eventKind: 4, scopeId: null, mode: 2, definitionKey: 'other', messageName: 'info-in', variableMapping: {}, reEntrant: false, enabled: true, dedupePerBusinessKey: true, maxStartsPerMinute: 1, maxConcurrentInstances: 1, managedByBinding: false, completionPolicy: 0},
-    ]})],
-    ['POST', /^\/api\/ProcessTrigger$/, () => ({status: 200, body: {id: 9}})],
+    ['GET', /^\/api\/ProcessTrigger\/ByDefinitionKey\//, () => ({ status: 200, body: listed })],
+    [
+      'GET',
+      /^\/api\/ProcessHook\/Events$/,
+      () => ({
+        status: 200,
+        body: [
+          { kind: 1, name: 'Case created', variables: ['caseId', 'status'] },
+          { kind: 4, name: 'Case note added', variables: ['caseId', 'noteId'] },
+        ],
+      }),
+    ],
+    [
+      'GET',
+      /^\/api\/ProcessHook$/,
+      () => ({
+        status: 200,
+        body: [
+          {
+            id: 1,
+            name: 'x',
+            eventKind: 4,
+            scopeId: null,
+            mode: 2,
+            definitionKey: 'other',
+            messageName: 'info-in',
+            variableMapping: {},
+            reEntrant: false,
+            enabled: true,
+            dedupePerBusinessKey: true,
+            maxStartsPerMinute: 1,
+            maxConcurrentInstances: 1,
+            managedByBinding: false,
+            completionPolicy: 0,
+          },
+        ],
+      }),
+    ],
+    ['POST', /^\/api\/ProcessTrigger$/, () => ({ status: 200, body: { id: 9 } })],
   ] satisfies StubRoute[]
 
   api = stubApi(routes)
-  harness = await mountWith(TriggersPanel, {definitionKey: 'review-alert', ...props})
+  harness = await mountWith(TriggersPanel, { definitionKey: 'review-alert', ...props })
 }
 
 async function set(testId: string, value: string): Promise<void> {
@@ -53,22 +111,26 @@ async function set(testId: string, value: string): Promise<void> {
 
   expect(field, testId).not.toBeNull()
   field.value = value
-  field.dispatchEvent(new Event('input', {bubbles: true}))
-  field.dispatchEvent(new Event('change', {bubbles: true}))
+  field.dispatchEvent(new Event('input', { bubbles: true }))
+  field.dispatchEvent(new Event('change', { bubbles: true }))
   await harness!.settle()
 }
 
 describe('TriggersPanel', () => {
   it('asks for the triggers of the process and lists hooks and bindings in plain words', async () => {
-    await mount({saved: true, canAdd: true})
+    await mount({ saved: true, canAdd: true })
 
-    expect(api!.calls.some((call) => call.path === '/api/ProcessTrigger?definitionKey=review-alert')).toBe(true)
-    expect(harness!.byTestId('editor-trigger-hook-4')?.textContent).toContain('Starts a new instance when: Case created.')
+    expect(
+      api!.calls.some((call) => call.path === '/api/ProcessTrigger/ByDefinitionKey/review-alert'),
+    ).toBe(true)
+    expect(harness!.byTestId('editor-trigger-hook-4')?.textContent).toContain(
+      'Starts a new instance when: Case created.',
+    )
     expect(harness!.byTestId('editor-trigger-binding-2')?.textContent).toContain('off')
   })
 
   it('says nothing starts the process yet, and does not ask before the process is saved', async () => {
-    await mount({saved: true, canAdd: false}, [])
+    await mount({ saved: true, canAdd: false }, [])
 
     expect(harness!.byTestId('editor-triggers-none')).not.toBeNull()
     expect(harness!.byTestId('editor-triggers-denied')).not.toBeNull()
@@ -77,14 +139,14 @@ describe('TriggersPanel', () => {
     harness!.unmount()
     api!.restore()
 
-    await mount({saved: false, canAdd: true})
+    await mount({ saved: false, canAdd: true })
 
     expect(harness!.byTestId('editor-triggers-unsaved')).not.toBeNull()
     expect(api!.calls.some((call) => call.path.startsWith('/api/ProcessTrigger'))).toBe(false)
   })
 
   it('adds a hook that starts the process on an event, with the variables the event exposes explained', async () => {
-    await mount({saved: true, canAdd: true})
+    await mount({ saved: true, canAdd: true })
 
     expect(harness!.root.textContent).toContain('The process receives: caseId, status.')
 
@@ -92,18 +154,28 @@ describe('TriggersPanel', () => {
     await harness!.byTestId('editor-trigger-add')!.click()
     await harness!.settle()
 
-    const post = api!.calls.find((call) => call.method === 'POST' && call.path === '/api/ProcessTrigger')!
+    const post = api!.calls.find(
+      (call) => call.method === 'POST' && call.path === '/api/ProcessTrigger',
+    )!
 
-    expect(post.body).toEqual({definitionKey: 'review-alert', eventKind: 1, scopeId: null, mode: 1, messageName: null})
+    expect(post.body).toEqual({
+      definitionKey: 'review-alert',
+      eventKindId: 1,
+      scopeId: null,
+      modeId: 1,
+      messageName: null,
+    })
   })
 
   it('adds a message hook with a name offered from the existing hooks and an optional case workflow', async () => {
-    await mount({saved: true, canAdd: true})
+    await mount({ saved: true, canAdd: true })
 
     await set('editor-trigger-event', '4')
     await set('editor-trigger-mode', '2')
 
-    const offered = [...harness!.root.querySelectorAll('#editor-trigger-messages option')].map((o) => (o as HTMLOptionElement).value)
+    const offered = [...harness!.root.querySelectorAll('#editor-trigger-messages option')].map(
+      (o) => (o as HTMLOptionElement).value,
+    )
 
     expect(offered).toEqual(['info-in'])
     expect((harness!.byTestId('editor-trigger-add') as HTMLButtonElement).disabled).toBe(true)
@@ -115,6 +187,12 @@ describe('TriggersPanel', () => {
 
     const post = api!.calls.find((call) => call.method === 'POST')!
 
-    expect(post.body).toEqual({definitionKey: 'review-alert', eventKind: 4, scopeId: 7, mode: 2, messageName: 'info-in'})
+    expect(post.body).toEqual({
+      definitionKey: 'review-alert',
+      eventKindId: 4,
+      scopeId: 7,
+      modeId: 2,
+      messageName: 'info-in',
+    })
   })
 })

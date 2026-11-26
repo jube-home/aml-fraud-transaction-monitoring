@@ -24,7 +24,7 @@ namespace Jube.Test.Service.CaseDispatch
     [Trait("Category", "Unit")]
     public sealed class DispatchGuardTests
     {
-        private static readonly Dictionary<string, object?> Roots = new(StringComparer.OrdinalIgnoreCase)
+        private static readonly Dictionary<string, object?> roots = new(StringComparer.OrdinalIgnoreCase)
         {
             ["rows"] = new List<object?>
             {
@@ -74,7 +74,7 @@ namespace Jube.Test.Service.CaseDispatch
         [Fact]
         public void FillsOnlyThePathAndQueryOfAFixedHost()
         {
-            var (url, refusal) = HttpTarget.Resolve("https://hooks.example.com/case/[@ rows[0].id @]?n=[@ rows[0].name @]", Roots);
+            var (url, refusal) = HttpTarget.Resolve("https://hooks.example.com/case/[@ rows[0].id @]?n=[@ rows[0].name @]", roots);
 
             refusal.Should().BeNull();
             url.Should().Be("https://hooks.example.com/case/x%20y%2Fz?n=A%20%3Cb%3E%26%3C%2Fb%3E%20B");
@@ -83,9 +83,9 @@ namespace Jube.Test.Service.CaseDispatch
         [Fact]
         public void RefusesATokenInTheHostOrSchemeOfTheEndpoint()
         {
-            HttpTarget.Resolve("https://[@ rows[0].id @].example.com/x", Roots).Refusal.Should().Be(HttpTarget.AuthorityNotLiteral);
-            HttpTarget.Resolve("[@ rows[0].id @]://example.com/x", Roots).Refusal.Should().Be(HttpTarget.AuthorityNotLiteral);
-            HttpTarget.Resolve("https://example.com[@ rows[0].id @]", Roots).Refusal.Should().Be(HttpTarget.AuthorityNotLiteral);
+            HttpTarget.Resolve("https://[@ rows[0].id @].example.com/x", roots).Refusal.Should().Be(HttpTarget.AuthorityNotLiteral);
+            HttpTarget.Resolve("[@ rows[0].id @]://example.com/x", roots).Refusal.Should().Be(HttpTarget.AuthorityNotLiteral);
+            HttpTarget.Resolve("https://example.com[@ rows[0].id @]", roots).Refusal.Should().Be(HttpTarget.AuthorityNotLiteral);
         }
 
         [Fact]
@@ -105,16 +105,16 @@ namespace Jube.Test.Service.CaseDispatch
         [Fact]
         public void RefusesEndpointsThatAreEmptyRelativeOrNotHttp()
         {
-            HttpTarget.Resolve(null, Roots).Refusal.Should().Be(HttpTarget.Empty);
-            HttpTarget.Resolve("/relative/path", Roots).Refusal.Should().Be(HttpTarget.NotAbsolute);
-            HttpTarget.Resolve("ftp://example.com/x", Roots).Refusal.Should().Be(HttpTarget.SchemeNotAllowed);
-            HttpTarget.Resolve("https://user:pw@example.com/x", Roots).Refusal.Should().Be(HttpTarget.HostChanged);
+            HttpTarget.Resolve(null, roots).Refusal.Should().Be(HttpTarget.Empty);
+            HttpTarget.Resolve("/relative/path", roots).Refusal.Should().Be(HttpTarget.NotAbsolute);
+            HttpTarget.Resolve("ftp://example.com/x", roots).Refusal.Should().Be(HttpTarget.SchemeNotAllowed);
+            HttpTarget.Resolve("https://user:pw@example.com/x", roots).Refusal.Should().Be(HttpTarget.HostChanged);
         }
 
         [Fact]
         public void AcceptsAFixedEndpointWithNoTokens()
         {
-            HttpTarget.Resolve("https://example.com:8443/hook", Roots).Url.Should().Be("https://example.com:8443/hook");
+            HttpTarget.Resolve("https://example.com:8443/hook", roots).Url.Should().Be("https://example.com:8443/hook");
         }
 
         [Fact]

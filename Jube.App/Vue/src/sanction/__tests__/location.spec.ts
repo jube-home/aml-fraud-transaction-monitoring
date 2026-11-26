@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {locationFromParams, locationKey, paramsFromLocation} from '../location'
-import {paramsOf} from '../state'
+import { describe, expect, it } from 'vitest'
+import { locationFromParams, locationKey, paramsFromLocation } from '../location'
+import { paramsOf } from '../state'
 
 describe('paramsFromLocation', () => {
   it('uses the defaults for an empty address', () => {
@@ -21,7 +21,7 @@ describe('paramsFromLocation', () => {
   })
 
   it('reads every setting, including a zero', () => {
-    expect(paramsFromLocation({q: 'Ivan', d: '0', r: '0.5', c: '4'})).toEqual({
+    expect(paramsFromLocation({ q: 'Ivan', d: '0', r: '0.5', c: '4' })).toEqual({
       multiPartString: 'Ivan',
       distance: 0,
       maxDistanceRatio: 0.5,
@@ -30,7 +30,7 @@ describe('paramsFromLocation', () => {
   })
 
   it('clamps out-of-range values and ignores rubbish', () => {
-    expect(paramsFromLocation({d: '99', r: '-3', c: 'abc'})).toMatchObject({
+    expect(paramsFromLocation({ d: '99', r: '-3', c: 'abc' })).toMatchObject({
       distance: 5,
       maxDistanceRatio: 0,
       maxCoverageRatio: 2,
@@ -38,17 +38,17 @@ describe('paramsFromLocation', () => {
   })
 
   it('takes the first of a repeated parameter', () => {
-    expect(paramsFromLocation({q: ['a', 'b']}).multiPartString).toBe('a')
+    expect(paramsFromLocation({ q: ['a', 'b'] }).multiPartString).toBe('a')
   })
 })
 
 describe('locationFromParams', () => {
   it('writes nothing when there is no text', () => {
-    expect(locationFromParams(paramsOf({multiPartString: '  ', distance: 4}))).toEqual({})
+    expect(locationFromParams(paramsOf({ multiPartString: '  ', distance: 4 }))).toEqual({})
   })
 
   it('omits settings left at their defaults and trims the text', () => {
-    expect(locationFromParams(paramsOf({multiPartString: ' Ivan '}))).toEqual({q: 'Ivan'})
+    expect(locationFromParams(paramsOf({ multiPartString: ' Ivan ' }))).toEqual({ q: 'Ivan' })
   })
 
   it('round trips non-default settings', () => {
@@ -63,8 +63,8 @@ describe('locationFromParams', () => {
   })
 
   it('gives equal keys for equal searches', () => {
-    expect(locationKey(paramsOf({multiPartString: 'a '}))).toBe(
-      locationKey(paramsOf({multiPartString: 'a'})),
+    expect(locationKey(paramsOf({ multiPartString: 'a ' }))).toBe(
+      locationKey(paramsOf({ multiPartString: 'a' })),
     )
   })
 })

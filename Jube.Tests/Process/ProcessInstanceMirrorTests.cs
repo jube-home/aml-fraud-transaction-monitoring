@@ -43,9 +43,9 @@ namespace Jube.Test.Process
             + "<camunda:property name=\"jube.due\" value=\"PT2H\"/></camunda:properties>"
             + "</bpmn:extensionElements></bpmn:userTask></bpmn:process>";
 
-        private async Task<long> InsertAsync(World world, string engineInstance = "engine-1")
+        private async Task<long> InsertAsync(GovernedDecisionWorld world, string engineInstance = "engine-1")
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var version = await dbContext.ProcessDefinitionVersion
                 .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
@@ -67,9 +67,9 @@ namespace Jube.Test.Process
             });
         }
 
-        private async Task WriteDueAsync(World world, string content)
+        private async Task WriteDueAsync(GovernedDecisionWorld world, string content)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             await dbContext.ProcessDefinitionVersion
                 .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
@@ -77,9 +77,9 @@ namespace Jube.Test.Process
                 .Set(s => s.Content, content).UpdateAsync();
         }
 
-        private async Task WriteDueAsync(World world)
+        private async Task WriteDueAsync(GovernedDecisionWorld world)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             await dbContext.ProcessDefinitionVersion
                 .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
@@ -89,7 +89,7 @@ namespace Jube.Test.Process
 
         private async Task<string> RoleOfAsync(string user)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             return await (from u in dbContext.UserRegistry
                           join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
@@ -97,7 +97,7 @@ namespace Jube.Test.Process
                           select r.Name).FirstAsync();
         }
 
-        private void AddTask(World world, string role, string? assignee, DateTimeOffset created)
+        private void AddTask(GovernedDecisionWorld world, string role, string? assignee, DateTimeOffset created)
         {
             engine.Tasks.Add((new ProcessTask("t1", "Review the request", assignee, "review", "engine-1",
                 new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null, created), role));
@@ -105,14 +105,14 @@ namespace Jube.Test.Process
 
         private async Task SweepAsync()
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             await new ProcessTaskNotifier(dbContext, engine, new ProcessTenantMapper(), TestLog.NoOp).SweepOnceAsync();
         }
 
         private async Task SweepAnnouncingAsync(ProcessChangeAnnouncer announcer)
         {
-            await using var dbContext = fx.GetApplicationDbContext();
+            await using var dbContext = Fixture.GetApplicationDbContext();
 
             await new ProcessTaskNotifier(dbContext, engine, new ProcessTenantMapper(), TestLog.NoOp,
                 announcer: announcer).SweepOnceAsync();
@@ -177,7 +177,7 @@ namespace Jube.Test.Process
 
         private async Task<ProcessInstance> ReadAsync(long id)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             return await dbContext.ProcessInstance.FirstAsync(w => w.Id == id);
         }
@@ -371,7 +371,7 @@ namespace Jube.Test.Process
             var world = await SeedAsync();
             var id = await InsertAsync(world);
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.InsertAsync(new ProcessStepLedger
                 {
@@ -399,7 +399,7 @@ namespace Jube.Test.Process
         {
             var world = await SeedAsync();
 
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var started = await new ProcessStarter(dbContext, world.Tenant, engine, new ProcessTenantMapper())
                 .StartAsync(new StartProcessCommand(ProcessKey, world.CaseId.ToString(), $"mirror:{Guid.NewGuid():N}",

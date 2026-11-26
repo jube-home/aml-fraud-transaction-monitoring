@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Du är inte autentiserad.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Du har inte behörighet att göra detta.</value>
+  </data>
+    <data name="BindingNotFound" xml:space="preserve">
+    <value>Det finns ingen sådan bindning.</value>
+  </data>
+    <data name="BindingIdentityFixed" xml:space="preserve">
+    <value>En bindning kan inte flyttas till en annan entitet eller ändra vad den avgör: ta bort den och lägg till en ny.</value>
+  </data>
+    <data name="EntityNotFound" xml:space="preserve">
+    <value>Det finns inget formulär, makro, status, ärendearbetsflöde, åtgärd eller modell med det guid-värdet hos den här hyresgästen.</value>
+  </data>
+    <data name="CompletionPolicyDeciding" xml:space="preserve">
+    <value>En process som avgör kan inte också hålla kvar ärendet: CompletionPolicy måste vara 0.</value>
+  </data>
+    <data name="RequiredApproversRange" xml:space="preserve">
+    <value>RequiredApprovers måste vara från 1 till 10.</value>
+  </data>
+    <data name="ApprovalDoesNotExpire" xml:space="preserve">
+    <value>Ett godkännande går inte ut: ExpireAfterHours måste vara tomt.</value>
+  </data>
+    <data name="RefuseButtonsModelOnly" xml:space="preserve">
+    <value>Bara godkännandet av en modells ändringar kan avvisa de vanliga knapparna Approve och Reject.</value>
+  </data>
+    <data name="ExpireAfterHoursRange" xml:space="preserve">
+    <value>ExpireAfterHours måste vara från 1 till 8760 (ett år), eller tomt.</value>
+  </data>
+    <data name="RequiredApproversDecidingOnly" xml:space="preserve">
+    <value>Bara en process som avgör behöver godkännare: RequiredApprovers måste vara 1.</value>
+  </data>
+    <data name="ExpireDecidingOnly" xml:space="preserve">
+    <value>Bara en process som avgör kan gå ut: ExpireAfterHours måste vara tomt.</value>
+  </data>
+    <data name="CompletionPolicyInvalid" xml:space="preserve">
+    <value>CompletionPolicy måste vara 0 (inget) eller 1 (ärendet får inte stängas medan processen körs); en statusbindning får även använda 2 (ärendet får inte lämna statusen).</value>
+  </data>
+    <data name="DefinitionKeyLength" xml:space="preserve">
+    <value>DefinitionKey måste vara 1 till 64 tecken.</value>
+  </data>
+    <data name="EntityOfKindNotFound" xml:space="preserve">
+    <value>Det finns ingen sådan {0} hos den här hyresgästen.</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>Det mappade variabelnamnet '{0}' är inte tillåtet.</value>
+  </data>
+    <data name="VariableSourceNotExposed" xml:space="preserve">
+    <value>Händelsen exponerar inte '{0}'. Den exponerar: {1}.</value>
+  </data>
+    <data name="DefinitionKeyNotFound" xml:space="preserve">
+    <value>Det finns ingen process med nyckeln '{0}'.</value>
+  </data>
+    <data name="DefinitionNotApproved" xml:space="preserve">
+    <value>Processen '{0}' har ingen godkänd version, så den kan inte kopplas.</value>
+  </data>
+    <data name="ClosingStepMissing" xml:space="preserve">
+    <value>Processen '{0}' når aldrig ett {1}-steg, så en begäran som skickas till den skulle aldrig kunna utföras.</value>
+  </data>
+    <data name="BindingAlreadyExists" xml:space="preserve">
+    <value>Den här entiteten har redan en bindning för det beslutet: öppna den för att ändra den.</value>
+  </data>
+    <data name="EntityKindInvalid" xml:space="preserve">
+    <value>EntityKind måste vara 1 (formulär), 2 (makro), 3 (status), 4 (ärendearbetsflöde), 5 (åtgärd) eller 6 (modell).</value>
+  </data>
+    <data name="DecisionNotAvailable" xml:space="preserve">
+    <value>Decision {0} är inte tillgängligt för den här typen av entitet. Ett arbetsflöde tar 1, 3, 4 eller 5; en status 0 eller 2; ett formulär 0 eller 6; ett makro 0 eller 7.</value>
+  </data>
+    <data name="ModeDeciding" xml:space="preserve">
+    <value>Mode 2 är det enda läget för en process som avgör: sätt Decision till den åtgärd den avgör.</value>
+  </data>
+    <data name="ModeStarting" xml:space="preserve">
+    <value>Mode 1 är det enda läget för en process som startar när entiteten används.</value>
+  </data>
+</root>

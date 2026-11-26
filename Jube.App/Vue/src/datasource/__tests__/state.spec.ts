@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   acceptsColumn,
   assignRole,
@@ -23,7 +23,7 @@ import {
   sameMapping,
   sqlState,
 } from '../state'
-import {cardState, dataType, roleAccepts, templateKindId, type Introspection} from '../types'
+import { cardState, dataType, roleAccepts, templateKindId, type Introspection } from '../types'
 
 const introspection = (valid: boolean, mappingError: string | null = null): Introspection => ({
   valid,
@@ -61,20 +61,20 @@ describe('acceptsColumn', () => {
 
 describe('assignRole', () => {
   it('moves a column out of its previous role', () => {
-    const next = assignRole([{roleId: 1, columns: ['a', 'b']}], 2, ['a'])
+    const next = assignRole([{ roleId: 1, columns: ['a', 'b'] }], 2, ['a'])
 
     expect(next).toEqual([
-      {roleId: 1, columns: ['b']},
-      {roleId: 2, columns: ['a']},
+      { roleId: 1, columns: ['b'] },
+      { roleId: 2, columns: ['a'] },
     ])
   })
 
   it('removes a role emptied of columns', () => {
-    expect(assignRole([{roleId: 1, columns: ['a']}], 1, [])).toEqual([])
+    expect(assignRole([{ roleId: 1, columns: ['a'] }], 1, [])).toEqual([])
   })
 
   it('orders roles by id', () => {
-    const next = assignRole([{roleId: 5, columns: ['x']}], 2, ['y'])
+    const next = assignRole([{ roleId: 5, columns: ['x'] }], 2, ['y'])
 
     expect(next.map((entry) => entry.roleId)).toEqual([2, 5])
   })
@@ -84,13 +84,13 @@ describe('dropMissingColumns', () => {
   it('drops columns the query no longer returns', () => {
     const next = dropMissingColumns(
       [
-        {roleId: 1, columns: ['a', 'gone']},
-        {roleId: 2, columns: ['gone']},
+        { roleId: 1, columns: ['a', 'gone'] },
+        { roleId: 2, columns: ['gone'] },
       ],
       ['a'],
     )
 
-    expect(next).toEqual([{roleId: 1, columns: ['a']}])
+    expect(next).toEqual([{ roleId: 1, columns: ['a'] }])
   })
 })
 
@@ -99,13 +99,13 @@ describe('sameMapping', () => {
     expect(
       sameMapping(
         [
-          {roleId: 2, columns: ['b']},
-          {roleId: 1, columns: ['a']},
-          {roleId: 3, columns: []},
+          { roleId: 2, columns: ['b'] },
+          { roleId: 1, columns: ['a'] },
+          { roleId: 3, columns: [] },
         ],
         [
-          {roleId: 1, columns: ['a']},
-          {roleId: 2, columns: ['b']},
+          { roleId: 1, columns: ['a'] },
+          { roleId: 2, columns: ['b'] },
         ],
       ),
     ).toBe(true)
@@ -113,25 +113,25 @@ describe('sameMapping', () => {
 })
 
 describe('sqlState', () => {
-  const base = {command: 'select 1', settled: 'select 1', fetching: false, failed: false}
+  const base = { command: 'select 1', settled: 'select 1', fetching: false, failed: false }
 
   it('is incomplete when empty', () => {
-    expect(sqlState({...base, command: ' ', introspection: undefined})).toBe('incomplete')
+    expect(sqlState({ ...base, command: ' ', introspection: undefined })).toBe('incomplete')
   })
 
   it('is checking while the debounce has not settled', () => {
-    expect(sqlState({...base, settled: 'select', introspection: introspection(true)})).toBe(
+    expect(sqlState({ ...base, settled: 'select', introspection: introspection(true) })).toBe(
       'checking',
     )
   })
 
   it('is disconnected when the call failed', () => {
-    expect(sqlState({...base, failed: true, introspection: undefined})).toBe('disconnected')
+    expect(sqlState({ ...base, failed: true, introspection: undefined })).toBe('disconnected')
   })
 
   it('is valid or errors by the response', () => {
-    expect(sqlState({...base, introspection: introspection(true)})).toBe('valid')
-    expect(sqlState({...base, introspection: introspection(false)})).toBe('errors')
+    expect(sqlState({ ...base, introspection: introspection(true) })).toBe('valid')
+    expect(sqlState({ ...base, introspection: introspection(false) })).toBe('errors')
   })
 })
 
@@ -145,8 +145,8 @@ describe('isValid', () => {
     }
 
     expect(isValid(input)).toBe(false)
-    expect(isValid({...input, includeGrid: true})).toBe(true)
-    expect(isValid({...input, displayKindId: 3})).toBe(true)
+    expect(isValid({ ...input, includeGrid: true })).toBe(true)
+    expect(isValid({ ...input, displayKindId: 3 })).toBe(true)
   })
 
   it('fails on a mapping error', () => {
@@ -170,8 +170,8 @@ describe('isValid for the template kind', () => {
   }
 
   it('needs template text', () => {
-    expect(isValid({...ready, templateText: '  '})).toBe(false)
-    expect(isValid({...ready, templateText: '<p>x</p>'})).toBe(true)
+    expect(isValid({ ...ready, templateText: '  ' })).toBe(false)
+    expect(isValid({ ...ready, templateText: '<p>x</p>' })).toBe(true)
   })
 
   it('fails on a template error', () => {
@@ -179,7 +179,7 @@ describe('isValid for the template kind', () => {
       isValid({
         ...ready,
         templateText: '<p>x</p>',
-        introspection: {...introspection(true), templateError: 'line 1'},
+        introspection: { ...introspection(true), templateError: 'line 1' },
       }),
     ).toBe(false)
   })
@@ -202,9 +202,9 @@ describe('columnRoles', () => {
         },
       ],
     }
-    const roles = columnRoles(kind, [{roleId: 1, columns: ['region'], explicit: true}])
+    const roles = columnRoles(kind, [{ roleId: 1, columns: ['region'], explicit: true }])
 
-    expect(roles.get('region')).toEqual({name: 'Category', explicit: true})
+    expect(roles.get('region')).toEqual({ name: 'Category', explicit: true })
     expect(roles.get('other')).toBeUndefined()
   })
 })
@@ -218,16 +218,16 @@ describe('grid helpers', () => {
   }
   const grid = {
     columns: [
-      {name: 'amount', ordinal: 1, dataTypeId: dataType.decimal},
-      {name: 'flag', ordinal: 2, dataTypeId: dataType.flag},
+      { name: 'amount', ordinal: 1, dataTypeId: dataType.decimal },
+      { name: 'flag', ordinal: 2, dataTypeId: dataType.flag },
     ],
     rows: [[10, true], [20]],
   }
 
   it('keys rows by column name and pads missing cells', () => {
     expect(gridRows(grid)).toEqual([
-      {amount: 10, flag: true},
-      {amount: 20, flag: null},
+      { amount: 10, flag: true },
+      { amount: 20, flag: null },
     ])
   })
 
@@ -236,8 +236,8 @@ describe('grid helpers', () => {
 
     expect(amount!.format!(10)).toBe('#10')
     expect(amount!.align).toBe('end')
-    expect(flag!.badge!(true)).toEqual({label: 'Yes', tone: 'success'})
-    expect(flag!.badge!(0)).toEqual({label: 'No', tone: 'neutral'})
+    expect(flag!.badge!(true)).toEqual({ label: 'Yes', tone: 'success' })
+    expect(flag!.badge!(0)).toEqual({ label: 'No', tone: 'neutral' })
   })
 
   it('exposes the card states', () => {

@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using Jube.Analytics.Aggregation;
+using Jube.Analytics.Aggregation.Models;
 using Jube.Dto.Options;
 using Xunit;
 

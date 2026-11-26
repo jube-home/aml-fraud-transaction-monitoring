@@ -13,6 +13,7 @@
 
 using Jube.Data.Context;
 using Jube.Engine.CaseEscalation;
+using Jube.Engine.CaseEscalation.Interfaces;
 using Jube.Service.Query.CaseChecklist.Interfaces;
 using Jube.Service.Repository.CaseWorkflowFormValidator;
 using log4net;
@@ -25,7 +26,7 @@ namespace Jube.Service.Query.CaseChecklist
         public Task RecordAsync(DbContext dbContext, int caseId, string actor, CancellationToken token = default)
         {
             var reconciler = new CaseChecklistReconciler(dbContext,
-                FormValidatorRuntime.SqlRunner(dynamicEnvironment, actor, log), TimeProvider.System, log);
+                FormValidatorRuntime.SqlRunner(dynamicEnvironment, actor, log, "ChecklistShow"), TimeProvider.System, log);
 
             ICaseChecklistGate gate = new CaseChecklistGate(dbContext, reconciler, () => dbContext, TimeProvider.System,
                 log);

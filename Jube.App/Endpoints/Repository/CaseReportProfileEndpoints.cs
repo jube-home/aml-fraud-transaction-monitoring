@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -26,7 +27,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
+using CaseExceptions = Jube.Service.Exceptions.Repository.CaseReport;
 
 namespace Jube.App.Endpoints.Repository
 {
@@ -64,29 +65,33 @@ namespace Jube.App.Endpoints.Repository
         }
 
         private static Task<IResult> ListAsync(HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.ListAsync(token)), token);
         }
 
         private static Task<IResult> GetAsync(string name, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.GetAsync(name, token)), token);
         }
 
         private static Task<IResult> ImportAsync([FromBody] CaseReportProfileDto model, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.ImportAsync(model, token)), token);
         }
 
 
         private static async Task<IResult> ExecuteAsync(HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus,
             Func<CaseReportProfileService, Task<IResult>> action, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
@@ -96,7 +101,8 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                return await action(await CaseReportProfileService.CreateAsync(dbContext, user, log, bus, token));
+                return await action(await CaseReportProfileService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, bus, token));
             }
             catch (Exception ex) when (ex is CaseExceptions.NotAuthenticatedException
                                            or CaseExceptions.ForbiddenException)
@@ -111,9 +117,13 @@ namespace Jube.App.Endpoints.Repository
             {
                 return TypedResults.Conflict(ex.Message);
             }
-            catch (ArgumentException ex)
+            catch (CaseExceptions.DtoValidationException ex)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (ArgumentNullException)
+            {
+                return TypedResults.BadRequest();
             }
         }
     }

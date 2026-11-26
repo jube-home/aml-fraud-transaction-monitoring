@@ -71,13 +71,13 @@ namespace Jube.Test.Repository
         public async Task AResolvedNotificationFreesItsDedupeKeyAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            var repository = new UserNotificationRepository(dbContext);
+            var repository = new UserNotificationRepository(dbContext, 1);
             var caseId = 987654;
 
             (await repository.InsertIfNewAsync(Row(1, "alice", "r", caseId))).Should().BeTrue();
             await repository.ResolveForCaseAsync(caseId);
 
-            (await repository.ListActiveAsync(1, "alice", 50)).Where(n => n.CaseId == caseId).Should().BeEmpty();
+            (await repository.GetByRecipientUserOrderByCreatedDateDescActiveOnlyAsync("alice", 50)).Where(n => n.CaseId == caseId).Should().BeEmpty();
             (await repository.InsertIfNewAsync(Row(1, "alice", "r", caseId))).Should().BeTrue();
         }
 
@@ -85,14 +85,14 @@ namespace Jube.Test.Repository
         public async Task ListActiveReturnsOnlyTheCallersRowsInTheirTenantNewestFirstAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            var repository = new UserNotificationRepository(dbContext);
+            var repository = new UserNotificationRepository(dbContext, 1);
 
             await repository.InsertIfNewAsync(Row(1, "alice", "old", at: DateTime.UtcNow.AddMinutes(-10)));
             await repository.InsertIfNewAsync(Row(1, "alice", "new", at: DateTime.UtcNow));
             await repository.InsertIfNewAsync(Row(1, "bob", "other"));
             await repository.InsertIfNewAsync(Row(2, "alice", "othertenant"));
 
-            var listed = (await repository.ListActiveAsync(1, "alice", 50))
+            var listed = (await repository.GetByRecipientUserOrderByCreatedDateDescActiveOnlyAsync("alice", 50))
                 .Where(n => n.DedupeKey.StartsWith(marker)).ToList();
 
             listed.Select(n => n.DedupeKey).Should().Equal($"{marker}:new", $"{marker}:old");
@@ -108,9 +108,9 @@ namespace Jube.Test.Repository
             await repository.InsertIfNewAsync(mine);
             await repository.InsertIfNewAsync(theirs);
 
-            (await repository.MarkReadAsync(1, "alice", theirs.Guid)).Should().Be(0, "another user's row is untouchable");
-            (await repository.MarkReadAsync(2, "alice", mine.Guid)).Should().Be(0, "another tenant's row is untouchable");
-            (await repository.MarkReadAsync(1, "alice", mine.Guid)).Should().Be(1);
+            (await new UserNotificationRepository(dbContext, 1).MarkReadAsync("alice", theirs.Guid)).Should().Be(0, "another user's row is untouchable");
+            (await new UserNotificationRepository(dbContext, 2).MarkReadAsync("alice", mine.Guid)).Should().Be(0, "another tenant's row is untouchable");
+            (await new UserNotificationRepository(dbContext, 1).MarkReadAsync("alice", mine.Guid)).Should().Be(1);
 
             (await dbContext.UserNotification.SingleAsync(w => w.Guid == mine.Guid)).ReadDate.Should().NotBeNull();
             (await dbContext.UserNotification.SingleAsync(w => w.Guid == theirs.Guid)).ReadDate.Should().BeNull();
@@ -120,13 +120,13 @@ namespace Jube.Test.Repository
         public async Task MarkAllReadMarksOnlyTheCallersUnreadRowsAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            var repository = new UserNotificationRepository(dbContext);
+            var repository = new UserNotificationRepository(dbContext, 1);
             await repository.InsertIfNewAsync(Row(1, "alice", "1"));
             await repository.InsertIfNewAsync(Row(1, "alice", "2"));
             var bobs = Row(1, "bob", "3");
             await repository.InsertIfNewAsync(bobs);
 
-            await repository.MarkAllReadAsync(1, "alice");
+            await repository.MarkAllReadAsync("alice");
 
             (await dbContext.UserNotification.Where(w => w.RecipientUser == "alice" && w.DedupeKey.StartsWith(marker))
                 .AllAsync(w => w.ReadDate != null)).Should().BeTrue();

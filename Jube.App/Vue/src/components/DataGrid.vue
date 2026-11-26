@@ -12,18 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, onBeforeUnmount, onMounted, ref, useSlots, useTemplateRef, watch} from 'vue'
-import {ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight} from 'lucide-vue-next'
+import { computed, onBeforeUnmount, onMounted, ref, useSlots, useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
 import {
   TabulatorFull as Tabulator,
   type ColumnDefinition,
   type Options,
   type RowComponent,
 } from 'tabulator-tables'
-import {toTabulatorColumns} from './dataGridColumns'
-import {useExpandHosts} from '../composables/useExpandHosts'
-import {viewStateFor} from '../story/viewState'
-import {buildWorkbook, exportableColumns, saveBuffer} from '../export/xlsx'
+import { toTabulatorColumns, type GridLabels } from './dataGridColumns'
+import { useExpandHosts } from '../composables/useExpandHosts'
+import { viewStateFor } from '../story/viewState'
+import { buildWorkbook, exportableColumns, saveBuffer } from '../export/xlsx'
 import type {
   GridActionEvent,
   GridColumn,
@@ -46,6 +47,7 @@ const themeClasses = [
   '[&_.tabulator-row.tabulator-row-even]:bg-base-200',
   '[&_.tabulator-row.tabulator-selectable:hover]:bg-base-300',
   '[&_.tabulator-cell]:border-base-300',
+  '[&_.tabulator-cell]:[unicode-bidi:plaintext]',
   '[&_.tabulator-placeholder_span]:text-base-content/70',
   '[&_.tabulator-placeholder-contents]:text-base-content/70',
   '[&_.tabulator-placeholder-contents]:text-sm',
@@ -99,7 +101,7 @@ const sizes = computed(() => props.pageSizes ?? defaultPageSizes)
 
 const slots = useSlots()
 
-const {hosts, onExpand: trackHost} = useExpandHosts()
+const { hosts, onExpand: trackHost } = useExpandHosts()
 
 const canExpand = computed(() => props.expandable || !!slots.summary)
 
@@ -112,6 +114,12 @@ function rowOf(id: unknown): object | undefined {
   const key = props.rowKey ?? 'id'
 
   return props.rows.find((row) => (row as Record<string, unknown>)[key] === id)
+}
+
+const { t } = useI18n()
+
+function labels(): GridLabels {
+  return { actions: t('crud.actions') }
 }
 
 const handlers = {
@@ -200,7 +208,7 @@ function scheduleRegrow(): void {
 function showDetail(row: RowComponent): void {
   const host = hostOf(row)
 
-  announce({id: keyOf(row), row: row.getData(), host})
+  announce({ id: keyOf(row), row: row.getData(), host })
   fit(row, true)
 }
 
@@ -213,7 +221,7 @@ function hideDetail(row: RowComponent): void {
     detail.remove()
   }
 
-  announce({id: keyOf(row), row: row.getData(), host: undefined})
+  announce({ id: keyOf(row), row: row.getData(), host: undefined })
   fit(row, false)
 }
 
@@ -398,7 +406,7 @@ function resetExpansion(): void {
 }
 
 function downloadCsv(filename: string): void {
-  table?.download('csv', filename, {bom: true})
+  table?.download('csv', filename, { bom: true })
 }
 
 function pagination(): Partial<Options> {
@@ -476,7 +484,7 @@ async function showMarked(): Promise<void> {
 
   if (props.pageSize) await table.setPageToRow(first)
 
-  first.getElement().scrollIntoView?.({block: 'nearest'})
+  first.getElement().scrollIntoView?.({ block: 'nearest' })
 }
 
 function build(): void {
@@ -488,10 +496,12 @@ function build(): void {
   seededColumns = props.columns
   table = new Tabulator(host.value, {
     data: props.rows,
-    columns: withExpander(toTabulatorColumns(props.columns, props.direction ?? 'ltr', handlers)),
+    columns: withExpander(
+      toTabulatorColumns(props.columns, props.direction ?? 'ltr', handlers, labels()),
+    ),
     layout: 'fitColumns',
-    ...(props.movable ? {movableColumns: true} : {}),
-    ...(props.fill ? {height: '100%'} : {}),
+    ...(props.movable ? { movableColumns: true } : {}),
+    ...(props.fill ? { height: '100%' } : {}),
     rowFormatter: (row) => {
       paintRow(row)
       if (canExpand.value && expanded.has(keyOf(row))) showDetail(row)
@@ -501,16 +511,16 @@ function build(): void {
     ...pagination(),
     ...(props.tree
       ? {
-        dataTree: true,
-        dataTreeStartExpanded: true,
-        dataTreeChildIndent: 18,
-        dataTreeBranchElement: false,
-      }
+          dataTree: true,
+          dataTreeStartExpanded: true,
+          dataTreeChildIndent: 18,
+          dataTreeBranchElement: false,
+        }
       : {}),
-    initialSort: props.sort ? [{column: props.sort.field, dir: props.sort.dir}] : undefined,
+    initialSort: props.sort ? [{ column: props.sort.field, dir: props.sort.dir }] : undefined,
     initialFilter:
       props.filterField && props.filterText
-        ? [{field: props.filterField, type: 'like', value: props.filterText}]
+        ? [{ field: props.filterField, type: 'like', value: props.filterText }]
         : undefined,
   })
 
@@ -519,7 +529,9 @@ function build(): void {
 
     if (props.columns !== seededColumns) {
       void table?.setColumns(
-        withExpander(toTabulatorColumns(props.columns, props.direction ?? 'ltr', handlers)),
+        withExpander(
+          toTabulatorColumns(props.columns, props.direction ?? 'ltr', handlers, labels()),
+        ),
       )
     }
 
@@ -527,10 +539,12 @@ function build(): void {
     syncPager()
 
     if (saved && restoring) {
-      void Promise.resolve(table?.setPage(Math.min(saved.page, table.getPageMax() || 1))).finally(() => {
-        restoring = false
-        syncPager()
-      })
+      void Promise.resolve(table?.setPage(Math.min(saved.page, table.getPageMax() || 1))).finally(
+        () => {
+          restoring = false
+          syncPager()
+        },
+      )
     }
 
     repairAccessibilityTree()
@@ -549,7 +563,7 @@ function build(): void {
     table.on('columnResized', (column) => {
       const field = column.getField()
 
-      if (field) emit('columnResized', {field, width: column.getWidth()})
+      if (field) emit('columnResized', { field, width: column.getWidth() })
     })
   }
 
@@ -563,7 +577,7 @@ function build(): void {
 
     emit(
       'sort',
-      first ? {field: first.field, dir: first.dir === 'desc' ? 'desc' : 'asc'} : undefined,
+      first ? { field: first.field, dir: first.dir === 'desc' ? 'desc' : 'asc' } : undefined,
     )
   })
 }
@@ -605,7 +619,7 @@ watch(
   (columns) => {
     if (built)
       void table?.setColumns(
-        withExpander(toTabulatorColumns(columns, props.direction ?? 'ltr', handlers)),
+        withExpander(toTabulatorColumns(columns, props.direction ?? 'ltr', handlers, labels())),
       )
   },
 )
@@ -632,7 +646,7 @@ watch(
   () => {
     void showMarked()
   },
-  {deep: true},
+  { deep: true },
 )
 
 watch(() => [props.filterField, props.filterText], applyFilter)
@@ -703,7 +717,7 @@ defineExpose({
             data-testid="grid-pager-first"
             @click="goTo(1)"
           >
-            <ChevronsLeft aria-hidden="true" class="size-4 rtl:rotate-180"/>
+            <ChevronsLeft aria-hidden="true" class="size-4 rtl:rotate-180" />
           </button>
           <button
             type="button"
@@ -713,7 +727,7 @@ defineExpose({
             data-testid="grid-pager-previous"
             @click="goTo(page - 1)"
           >
-            <ChevronLeft aria-hidden="true" class="size-4 rtl:rotate-180"/>
+            <ChevronLeft aria-hidden="true" class="size-4 rtl:rotate-180" />
           </button>
           <span
             class="join-item flex items-center border border-base-300 bg-base-100 px-3 font-mono text-xs tabular-nums"
@@ -729,7 +743,7 @@ defineExpose({
             data-testid="grid-pager-next"
             @click="goTo(page + 1)"
           >
-            <ChevronRight aria-hidden="true" class="size-4 rtl:rotate-180"/>
+            <ChevronRight aria-hidden="true" class="size-4 rtl:rotate-180" />
           </button>
           <button
             type="button"
@@ -739,7 +753,7 @@ defineExpose({
             data-testid="grid-pager-last"
             @click="goTo(pages)"
           >
-            <ChevronsRight aria-hidden="true" class="size-4 rtl:rotate-180"/>
+            <ChevronsRight aria-hidden="true" class="size-4 rtl:rotate-180" />
           </button>
         </div>
       </div>

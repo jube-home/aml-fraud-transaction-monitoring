@@ -63,5 +63,6 @@ namespace Jube.Data.Poco
         [Association(ThisKey = "Guid", OtherKey = "VisualisationRegistryGuid", CanBeNull = false)]
         [Key(25)]
         public VisualisationRegistryRole VisualisationRegistryRole { get; set; }
+        [Column] [Nullable] [Key(26)] public string Description { get; set; }
     }
 }

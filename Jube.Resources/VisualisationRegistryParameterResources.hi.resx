@@ -66,4 +66,7 @@
     <data name="DefaultValueFormatInvalid" xml:space="preserve">
     <value>डिफ़ॉल्ट मान चुने गए डेटा प्रकार के लिए मान्य नहीं है।</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
+  </data>
 </root>

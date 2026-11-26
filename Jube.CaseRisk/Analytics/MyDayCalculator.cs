@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+
+using Jube.CaseRisk.Analytics.Models;
 
 namespace Jube.CaseRisk.Analytics
 {

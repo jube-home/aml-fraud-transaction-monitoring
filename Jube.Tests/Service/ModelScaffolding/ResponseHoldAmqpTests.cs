@@ -27,6 +27,7 @@ using Jube.Test.Infrastructure.ModelScaffolding;
 using Npgsql;
 using RabbitMQ.Client;
 using Xunit;
+using Jube.Data.Helpers;
 
 namespace Jube.Test.Service.ModelScaffolding
 {
@@ -35,7 +36,10 @@ namespace Jube.Test.Service.ModelScaffolding
     public sealed class ResponseHoldAmqpTests(AmqpModelScaffoldFixture fixture)
         : IClassFixture<AmqpModelScaffoldFixture>
     {
-        private const string Credential = "JUBE_HOOK_AMQPTEST";
+        private static string CredentialFor(ModelScaffold scaffold)
+        {
+            return $"JUBE_HOOK_T{scaffold.TenantRegistryId}_AMQPTEST";
+        }
 
         private static async Task ExecuteAsync(string sql, int modelId)
         {
@@ -114,12 +118,14 @@ namespace Jube.Test.Service.ModelScaffolding
         [BrokerFact]
         public async Task TheWebHookAndTheNotificationOfARangeTravelThroughTheBrokerAndTheirOutcomesAreRecordedAsync()
         {
-            Environment.SetEnvironmentVariable(Credential, "amqp-token-1");
             var (listener, received) = Receiver(out var port);
+            string? credential = null;
 
             try
             {
                 await using var scaffold = await fixture.CreateIsolatedAsync();
+                credential = CredentialFor(scaffold);
+                Environment.SetEnvironmentVariable(credential, "amqp-token-1");
 
                 await ExecuteAsync($"""
                                     UPDATE "EntityAnalysisModelResponseElevationRange"
@@ -127,7 +133,7 @@ namespace Jube.Test.Service.ModelScaffolding
                                         "EnableHttpEndpoint" = 1,
                                         "HttpEndpoint" = 'http://127.0.0.1:{port}/hook/[@Payload.AccountId@]',
                                         "HttpEndpointTypeId" = 1, "HttpEndpointHeaderName" = 'X-Test',
-                                        "HttpEndpointCredentialVariable" = '{Credential}',
+                                        "HttpEndpointCredentialVariable" = '{credential}',
                                         "EnableNotification" = 1, "NotificationTypeId" = 1,
                                         "NotificationDestination" = 'analyst@example.invalid',
                                         "NotificationSubject" = 'Held', "NotificationBody" = 'A payment is held'
@@ -175,7 +181,11 @@ namespace Jube.Test.Service.ModelScaffolding
             finally
             {
                 listener.Stop();
-                Environment.SetEnvironmentVariable(Credential, null);
+
+                if (credential != null)
+                {
+                    Environment.SetEnvironmentVariable(credential, null);
+                }
             }
         }
     }

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Threading.Tasks;
 using System;
 using System.Diagnostics;
 using FluentAssertions;
@@ -20,6 +21,7 @@ using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelIn
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 using Jube.Test.Infrastructure;
+using Jube.Test.Engine.InlineScriptEvents;
 using Xunit;
 using Context = Jube.Engine.EntityAnalysisModelInvoke.Context.Context;
 using EntityAnalysisModel = Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel;
@@ -65,84 +67,84 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void AStringResultIsAddedToThePayload()
+        public async Task AStringResultIsAddedToThePayloadAsync()
         {
             var function = NewFunction("Greeting", 1, (_, _, _, _, _) => "Hello");
             var context = NewContext(function);
 
-            context.ExecuteInlineFunctions();
+            await context.ExecuteInlineFunctionsAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.Payload["Greeting"].AsString().Should().Be("Hello");
         }
 
         [Fact]
-        public void AnIntegerResultIsAddedToThePayload()
+        public async Task AnIntegerResultIsAddedToThePayloadAsync()
         {
             var function = NewFunction("Count", 2, (_, _, _, _, _) => 5);
             var context = NewContext(function);
 
-            context.ExecuteInlineFunctions();
+            await context.ExecuteInlineFunctionsAsync();
 
             ((int)context.EntityAnalysisModelInstanceEntryPayload.Payload["Count"]).Should().Be(5);
         }
 
         [Fact]
-        public void ADoubleResultIsAddedToThePayload()
+        public async Task ADoubleResultIsAddedToThePayloadAsync()
         {
             var function = NewFunction("Ratio", 3, (_, _, _, _, _) => 3.5);
             var context = NewContext(function);
 
-            context.ExecuteInlineFunctions();
+            await context.ExecuteInlineFunctionsAsync();
 
             ((double)context.EntityAnalysisModelInstanceEntryPayload.Payload["Ratio"]).Should().Be(3.5);
         }
 
         [Fact]
-        public void ABooleanResultIsAddedToThePayload()
+        public async Task ABooleanResultIsAddedToThePayloadAsync()
         {
             var function = NewFunction("Flag", 5, (_, _, _, _, _) => true);
             var context = NewContext(function);
 
-            context.ExecuteInlineFunctions();
+            await context.ExecuteInlineFunctionsAsync();
 
             ((bool)context.EntityAnalysisModelInstanceEntryPayload.Payload["Flag"]).Should().BeTrue();
         }
 
         [Fact]
-        public void ANullStringResultIsAddedToThePayloadAsNullRatherThanThrowing()
+        public async Task ANullStringResultIsAddedToThePayloadAsNullRatherThanThrowingAsync()
         {
             var function = NewFunction("Missing", 1, (_, _, _, _, _) => null);
             var context = NewContext(function);
 
-            var act = () => context.ExecuteInlineFunctions();
+            var act = async () => await context.ExecuteInlineFunctionsAsync();
 
-            act.Should().NotThrow();
+            await act.Should().NotThrowAsync();
             context.EntityAnalysisModelInstanceEntryPayload.Payload.ContainsKey("Missing").Should().BeTrue();
             context.EntityAnalysisModelInstanceEntryPayload.Payload["Missing"].AsString().Should().BeEmpty();
         }
 
         [Fact]
-        public void DoesNotOverwriteAnExistingPayloadValueWithTheSameName()
+        public async Task DoesNotOverwriteAnExistingPayloadValueWithTheSameNameAsync()
         {
             var function = NewFunction("Existing", 1, (_, _, _, _, _) => "NewValue");
             var context = NewContext(function);
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Existing", "OriginalValue");
 
-            context.ExecuteInlineFunctions();
+            await context.ExecuteInlineFunctionsAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.Payload["Existing"].AsString().Should()
                 .Be("OriginalValue");
         }
 
         [Fact]
-        public void ReportTableAddsAStringArchiveKeyWithProcessingTypeThree()
+        public async Task ReportTableAddsAStringArchiveKeyWithProcessingTypeThreeAsync()
         {
             var function = NewFunction("Greeting", 1, (_, _, _, _, _) => "Hello",
                 true);
 
             var context = NewContext(function);
 
-            context.ExecuteInlineFunctions();
+            await context.ExecuteInlineFunctionsAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Should().ContainSingle();
             var archiveKey = context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys[0];
@@ -152,12 +154,12 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void ReportTableAddsADoubleArchiveKeyWithTheNumericValue()
+        public async Task ReportTableAddsADoubleArchiveKeyWithTheNumericValueAsync()
         {
             var function = NewFunction("Ratio", 3, (_, _, _, _, _) => 3.5, true);
             var context = NewContext(function);
 
-            context.ExecuteInlineFunctions();
+            await context.ExecuteInlineFunctionsAsync();
 
             var archiveKey = context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Should().ContainSingle()
                 .Subject;
@@ -165,18 +167,18 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void WithoutReportTableNoArchiveKeyIsAdded()
+        public async Task WithoutReportTableNoArchiveKeyIsAddedAsync()
         {
             var function = NewFunction("Greeting", 1, (_, _, _, _, _) => "Hello");
             var context = NewContext(function);
 
-            context.ExecuteInlineFunctions();
+            await context.ExecuteInlineFunctionsAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Should().BeEmpty();
         }
 
         [Fact]
-        public void AnExceptionThrownByTheRuleDelegateIsCaughtAndSubsequentFunctionsStillRun()
+        public async Task AnExceptionThrownByTheRuleDelegateIsCaughtAndSubsequentFunctionsStillRunAsync()
         {
             var secondEvaluated = false;
 
@@ -192,21 +194,21 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             var context = NewContext(throwing, second);
 
-            var act = context.ExecuteInlineFunctions;
+            var act = async () => await context.ExecuteInlineFunctionsAsync();
 
-            act.Should().NotThrow();
+            await act.Should().NotThrowAsync();
             secondEvaluated.Should().BeTrue();
             context.EntityAnalysisModelInstanceEntryPayload.Payload.ContainsKey("Throws").Should().BeFalse();
             context.EntityAnalysisModelInstanceEntryPayload.Payload["Second"].AsString().Should().Be("Value");
         }
 
         [Fact]
-        public void WhenSampledTheStageTimingRecordsOneItemPerFunction()
+        public async Task WhenSampledTheStageTimingRecordsOneItemPerFunctionAsync()
         {
             var function = NewFunction("Greeting", 1, (_, _, _, _, _) => "Hello");
             var context = NewContext(function);
 
-            context.ExecuteInlineFunctions();
+            await context.ExecuteInlineFunctionsAsync();
 
             var stages = context.EntityAnalysisModelInstanceEntryPayload.InvokeTaskPerformance.Stages;
             stages.Should().NotBeNull();
@@ -215,26 +217,65 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void WhenNotSampledNoStageTimingIsBuiltButBusinessLogicStillRuns()
+        public async Task WhenNotSampledNoStageTimingIsBuiltButBusinessLogicStillRunsAsync()
         {
             var function = NewFunction("Greeting", 1, (_, _, _, _, _) => "Hello");
             var context = NewContext(function);
             context.LogSampled = false;
 
-            context.ExecuteInlineFunctions();
+            await context.ExecuteInlineFunctionsAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.InvokeTaskPerformance.Stages.Should().BeNull();
             context.EntityAnalysisModelInstanceEntryPayload.Payload["Greeting"].AsString().Should().Be("Hello");
         }
 
         [Fact]
-        public void WithNoFunctionsConfiguredNothingThrowsAndThePayloadStaysUntouched()
+        public Task WithNoFunctionsConfiguredNothingThrowsAndThePayloadStaysUntouchedAsync()
         {
             var context = NewContext();
 
-            var act = context.ExecuteInlineFunctions;
+            var act = async () => await context.ExecuteInlineFunctionsAsync();
 
-            act.Should().NotThrow();
+            return act.Should().NotThrowAsync();
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanReplaceTheResultOfAnInlineFunctionAsync()
+        {
+            var context = NewContext(NewFunction("Greeting", 1, (_, _, _, _, _) => "Hello"));
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Replace", """
+                    [InlineFunctionEvent(Name = "Greeting")]
+                    public Task<bool> Run(Context context, InlineScriptEvent<object> e) { e.Value = $"{e.Value}, {e.Name} {e.Id}"; return Task.FromResult(true); }
+                """));
+
+            await context.ExecuteInlineFunctionsAsync();
+
+            context.EntityAnalysisModelInstanceEntryPayload.Payload["Greeting"].AsString().Should()
+                .Be("Hello, Greeting 1");
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanSupplyTheResultSoThatTheInlineFunctionIsNotRunAsync()
+        {
+            var runs = 0;
+
+            var context = NewContext(NewFunction("Greeting", 1, (_, _, _, _, _) =>
+            {
+                runs++;
+
+                return "Hello";
+            }));
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Supply", """
+                    [InlineFunctionEvent(Phase = EventPhase.Before)]
+                    public Task<bool> Run(Context context, InlineScriptEvent<object> e) { e.Value = "Supplied"; e.Cancel = true; return Task.FromResult(true); }
+                """));
+
+            await context.ExecuteInlineFunctionsAsync();
+
+            runs.Should().Be(0);
+            context.EntityAnalysisModelInstanceEntryPayload.Payload["Greeting"].AsString().Should().Be("Supplied");
         }
     }
 }

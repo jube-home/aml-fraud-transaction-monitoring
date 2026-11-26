@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {durationText, relativeText, type Translate} from '../duration'
+import { describe, expect, it } from 'vitest'
+import { durationText, relativeText, type Translate } from '../duration'
 
 const t: Translate = (key, params) => `${key}:${JSON.stringify(params ?? {})}`
 const number = (value: number) => String(value)

@@ -13,7 +13,7 @@
 
 using Jube.AskJooby.Agents.Basic;
 using Jube.Data.Context;
-using Jube.Data.Process;
+using Jube.Data.Helpers;
 using Jube.Data.Repository;
 using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Interfaces;
@@ -21,6 +21,7 @@ using Jube.Process.Abstractions.Models;
 using Jube.Service.Agent.PageAgentToolBinder;
 using Jube.Service.Agent.PageAgentToolBinder.Models;
 using Jube.Service.Exceptions;
+using Jube.Service.Process.Tools.Models;
 using log4net;
 using Microsoft.Extensions.AI;
 using Newtonsoft.Json;

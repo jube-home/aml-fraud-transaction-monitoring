@@ -209,8 +209,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             deleted.Id.Should().Be(original.Id);
             deleted.Deleted.Should().Be(1);
             deleted.DeletedDate.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(5));
-            (await repository.GetAsync(workflow, CaseKey, null!)).Should().BeEmpty();
-            (await repository.NewestAsync(workflow, CaseKey)).Should().BeNull();
+            (await repository.GetByCaseWorkflowGuidCaseKeySegmentAsync(workflow, CaseKey, null!)).Should().BeEmpty();
+            (await repository.GetLastComputedDateByCaseWorkflowGuidCaseKeyAsync(workflow, CaseKey)).Should().BeNull();
 
             await Job().RebuildAsync(dbContext, workflowId, workflow, model, CaseKey);
 
@@ -219,7 +219,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             revived.Id.Should().Be(original.Id);
             revived.Deleted.Should().Be(0);
             revived.DeletedDate.Should().BeNull();
-            (await repository.GetAsync(workflow, CaseKey, null!)).Should().ContainSingle();
+            (await repository.GetByCaseWorkflowGuidCaseKeySegmentAsync(workflow, CaseKey, null!)).Should().ContainSingle();
         }
 
         [Fact]

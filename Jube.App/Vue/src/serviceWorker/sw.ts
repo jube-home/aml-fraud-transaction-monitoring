@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {installWorker, type WorkerScope} from './worker'
+import { installWorker, type WorkerScope } from './worker'
 
 declare const __JUBE_BUILD_ID__: string
 declare const __JUBE_PRECACHE__: string[]

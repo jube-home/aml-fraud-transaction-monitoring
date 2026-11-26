@@ -11,9 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Globalization;
 using Jube.Dto.Query.FormModel;
 using Jube.Resources;
@@ -22,6 +20,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Localization;
+using Microsoft.Net.Http.Headers;
 
 namespace Jube.App.Endpoints.Query
 {
@@ -35,29 +34,25 @@ namespace Jube.App.Endpoints.Query
                 .RequireAuthorization()
                 .WithTags("FormModel");
 
-            group.MapGet("", GetAreas)
-                .Produces<List<string>>()
-                .WithName("FormModelGetAreas");
-
-            group.MapGet("{area}", GetByArea)
-                .Produces<FormModelDto>()
-                .Produces(StatusCodes.Status404NotFound)
-                .WithName("FormModelGetByArea");
+            group.MapGet("", GetAll)
+                .Produces<List<FormModelDto>>()
+                .Produces(StatusCodes.Status304NotModified)
+                .WithName("FormModelGetAll");
         }
 
-        private static IResult GetAreas(FormModelRegistry registry)
+        private static IResult GetAll(HttpContext httpContext, FormModelRegistry registry,
+            IStringLocalizerFactory localizers)
         {
-            return TypedResults.Ok(registry.Areas.Order(StringComparer.OrdinalIgnoreCase).ToList());
-        }
+            var set = registry.GetAllLocalised(CultureInfo.CurrentUICulture.Name,
+                localizers.Create(typeof(FormModelResources)));
 
-        private static IResult GetByArea(string area, FormModelRegistry registry, IStringLocalizerFactory localizers)
-        {
-            var strings = localizers.Create(typeof(FormModelResources));
+            httpContext.Response.Headers.CacheControl = "private, no-cache";
+            httpContext.Response.Headers.ETag = set.EntityTag;
+            httpContext.Response.Headers.Append(HeaderNames.Vary, "Accept, Accept-Language");
 
-            return registry.TryGetLocalised(area, CultureInfo.CurrentUICulture.Name, strings, out var model) &&
-                   model != null
-                ? TypedResults.Ok(model)
-                : TypedResults.NotFound();
+            return httpContext.Request.Headers.IfNoneMatch == set.EntityTag
+                ? TypedResults.StatusCode(StatusCodes.Status304NotModified)
+                : TypedResults.Ok(set.Models);
         }
     }
 }

@@ -69,4 +69,7 @@
     <data name="HttpEndpointInvalidPath" xml:space="preserve">
     <value>HTTP ბოლო წერტილი უნდა იყოს ჩვეულებრივი გზა მართვის სიმბოლოების, ცარიელი ადგილების და წერტილოვანი სეგმენტების გარეშე.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

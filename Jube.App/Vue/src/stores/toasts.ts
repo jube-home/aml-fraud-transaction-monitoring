@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ref} from 'vue'
-import {defineStore} from 'pinia'
-import {useI18n} from 'vue-i18n'
-import {ApiError} from '../api/useApi'
+import { ref } from 'vue'
+import { defineStore } from 'pinia'
+import { useI18n } from 'vue-i18n'
+import { ApiError } from '../api/useApi'
 
 export type ToastKind = 'info' | 'success' | 'error'
 
@@ -24,7 +24,7 @@ export interface Toast {
   text: string
 }
 
-const lifetime: Record<ToastKind, number> = {info: 6000, success: 6000, error: 10000}
+const lifetime: Record<ToastKind, number> = { info: 6000, success: 6000, error: 10000 }
 const visibleLimit = 4
 const longestRefusal = 300
 
@@ -35,7 +35,7 @@ function reasonOf(body: unknown): string | undefined {
 
   if (typeof body !== 'object' || body === null) return undefined
 
-  const {code, message} = body as { code?: unknown; message?: unknown }
+  const { code, message } = body as { code?: unknown; message?: unknown }
 
   return code !== versionConflict && typeof message === 'string' ? message : undefined
 }
@@ -71,25 +71,28 @@ export const useToastStore = defineStore('toasts', () => {
 
     const id = nextId++
 
-    items.value = [...items.value, {id, kind, text}].slice(-visibleLimit)
+    items.value = [...items.value, { id, kind, text }].slice(-visibleLimit)
     setTimeout(() => dismiss(id), lifetime[kind])
 
     return id
   }
 
-  return {items, push, dismiss}
+  return { items, push, dismiss }
 })
 
 export function useToasts() {
   const store = useToastStore()
-  const {t} = useI18n()
+  const { t } = useI18n()
 
   function apiError(error: unknown): number {
     if (!(error instanceof ApiError)) return store.push('error', t('errors.unexpected'))
 
     switch (error.kind) {
       case 'forbidden':
-        return store.push('error', isFirewallRefusal(error) ? t('errors.firewall') : t('errors.forbidden'))
+        return store.push(
+          'error',
+          isFirewallRefusal(error) ? t('errors.firewall') : t('errors.forbidden'),
+        )
       case 'conflict':
         return store.push('error', refusalMessage(error) ?? t('errors.conflict'))
       case 'network':

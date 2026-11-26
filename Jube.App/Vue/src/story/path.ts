@@ -45,7 +45,7 @@ export function encodeAddress(address: StoryAddress): string {
 }
 
 export function decodeAddress(text: string | undefined): StoryAddress {
-  const empty: StoryAddress = {modelId: undefined, operate: undefined, steps: []}
+  const empty: StoryAddress = { modelId: undefined, operate: undefined, steps: [] }
 
   if (!text) return empty
 
@@ -65,7 +65,7 @@ export function decodeAddress(text: string | undefined): StoryAddress {
       const [stepArea, stepId] = part.split(':')
       const number = identifierOf(stepId)
 
-      return stepArea && number !== undefined ? [{area: stepArea, id: number}] : []
+      return stepArea && number !== undefined ? [{ area: stepArea, id: number }] : []
     }),
   }
 }

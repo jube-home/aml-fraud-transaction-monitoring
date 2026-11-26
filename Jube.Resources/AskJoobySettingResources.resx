@@ -306,6 +306,12 @@
     <data name="AskJoobyShowPromptCacheShare.Description" xml:space="preserve">
         <value>When True the cost banner states how much of the input was served from the prompt cache.</value>
     </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Label" xml:space="preserve">
+        <value>Slippage allowed on the length of a narrative</value>
+    </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Description" xml:space="preserve">
+        <value>A case narrative is asked for in under 350 words. This is the share over that length which is still accepted, so 0.2 accepts up to 420 words. A narrative beyond it is sent back once with the reason and, if it is still too long, is not written. At 0 the length asked for is enforced exactly, which costs a second model turn for every near miss.</value>
+    </data>
     <data name="EnableAskJoobyCostBanner.Label" xml:space="preserve">
         <value>Show a cost banner under each answer</value>
     </data>
@@ -563,6 +569,24 @@
     </data>
     <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
         <value>The address of the company registry service.</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Label" xml:space="preserve">
+        <value>Run record retention</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Description" xml:space="preserve">
+        <value>Subject to EnableInfrastructureHealthMetricsPurge being True, the number of days of Ask Jooby run records kept, with their routing decisions and guard rejections, where the conversation is not evidence of a case. 365 by default; 0 keeps them for ever. Runs of a conversation that a case narrative or triage recommendation recorded follow AskJoobyEvidentialRunRetentionDays instead.</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Label" xml:space="preserve">
+        <value>Evidential run retention</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Description" xml:space="preserve">
+        <value>Subject to EnableInfrastructureHealthMetricsPurge being True, the number of days of Ask Jooby run records kept, with their routing decisions and guard rejections, where the conversation is evidence of a case because a case narrative or triage recommendation recorded it. 2190, six years, by default; 0 keeps them for ever. Never removed while the case is under legal hold. Set to the period the jurisdiction requires.</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Label" xml:space="preserve">
+        <value>Conversation message retention</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Description" xml:space="preserve">
+        <value>Subject to EnableInfrastructureHealthMetricsPurge being True, the number of days of Ask Jooby conversation messages kept. 2190, six years, by default; 0 keeps them for ever. Messages of a conversation tied to a case under legal hold are never removed. Only messages are removed; the conversation rows remain.</value>
     </data>
     <data name="AskJoobyPlanMode.Label" xml:space="preserve">
         <value>Whether a turn must write a plan first</value>

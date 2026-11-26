@@ -13,6 +13,7 @@
 
 using System;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Cache.Resp;
@@ -73,7 +74,7 @@ namespace Jube.Test.Cache.Resp
             using var repository = await CachePayloadRepository.CreateAsync(inertMultiplexer, db, ConnectionString,
                 TestLog.NoOp, true, true, 10_000_000, false, false, false, TimeSpan.FromHours(1), false);
 
-            await repository.FillTask;
+            await repository.FillTask.WaitAsync(CancellationToken.None);
 
             var entry = repository.GetLocalCacheEntry(keyPayload);
 

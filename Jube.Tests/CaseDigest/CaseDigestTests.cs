@@ -27,6 +27,7 @@ using LinqToDB.Async;
 using Newtonsoft.Json.Linq;
 using Xunit;
 using Digest = Jube.Engine.CaseDigest.CaseDigest;
+using Jube.Test.CaseRisk.Models;
 
 namespace Jube.Test.CaseDigest
 {
@@ -51,7 +52,7 @@ namespace Jube.Test.CaseDigest
             await seeder.CleanAsync(dbContext);
         }
 
-        private async Task<CaseRiskSeeder.Seeded> WorkflowWithFiguresAsync(DbContext dbContext)
+        private async Task<CaseRiskSeeded> WorkflowWithFiguresAsync(DbContext dbContext)
         {
             var workflow = await seeder.SeedWorkflowAsync(dbContext);
             await seeder.GrantAsync(dbContext, workflow, User);

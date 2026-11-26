@@ -17,6 +17,7 @@ using FluentAssertions;
 using Jube.Graph.Algorithms;
 using Jube.Graph.Model;
 using Jube.Graph.Motifs;
+using Jube.Graph.Motifs.Models;
 using Jube.Graph.Relevance;
 using Xunit;
 

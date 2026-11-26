@@ -67,7 +67,7 @@ Returning the SQL of the Datasource alongside the response time of each executio
 
 The table should be inspected for excessive response times and errors. In the case of long response times, it is advisable to manually test the explain plan of the SQL composed and seek optimisation.
 
-Keep in mind that the Error column holds the same plain message that the user was shown, never the error text of the database nor a stack trace, since the table can itself be read by a Datasource; the detail of a failure is written to the server log alone, against the Datasource Id and the user.
+Keep in mind that the Error column holds the same plain message that the user was shown, never the error text of the database nor a stack trace, since the table can itself be read by a Datasource; the detail of a failure is written to the server log alone, against the Datasource Id and the user. The Dashboard datasource execution log grid on the Performance page does not return that message either: its Error column is one word, `Timeout` when the statement timeout stopped the execution, `RowLimit` when the result or a value was over the size limit, otherwise `Failed`, and empty on success. The stored text is unchanged, so a Datasource can still read it.
 
 ## Parameters
 

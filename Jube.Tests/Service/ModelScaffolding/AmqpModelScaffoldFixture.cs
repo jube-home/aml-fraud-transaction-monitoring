@@ -25,7 +25,6 @@ namespace Jube.Test.Service.ModelScaffolding
             new Dictionary<string, string>
             {
                 ["AMQP"] = BrokerAvailable ? "True" : "False",
-                ["EnableCallback"] = "True",
                 ["EnableNotification"] = "True"
             };
 

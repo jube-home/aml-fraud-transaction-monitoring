@@ -22,6 +22,7 @@ namespace Jube.Validations.EntityAnalysisModelSanction
 {
     public sealed class EntityAnalysisModelSanctionDtoValidator : AbstractValidator<EntityAnalysisModelSanctionDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
         private const int MaxMultipartStringDataNameLength = 256;
         private static readonly char[] allowedCacheIntervals = ['s', 'n', 'h', 'd'];
@@ -31,6 +32,12 @@ namespace Jube.Validations.EntityAnalysisModelSanction
             IStringLocalizer localiser,
             EntityAnalysisModelRepository entityAnalysisModelRepository)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelSanctionResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.EntityAnalysisModelId)
                 .Cascade(CascadeMode.Stop)
                 .GreaterThan(0)

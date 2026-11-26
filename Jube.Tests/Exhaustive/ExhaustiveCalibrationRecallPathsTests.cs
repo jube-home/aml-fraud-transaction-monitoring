@@ -14,6 +14,7 @@
 using System;
 using System.Diagnostics;
 using System.Globalization;
+using System.Threading.Tasks;
 using Accord.Neuro;
 using FluentAssertions;
 using Jube.Dictionary;
@@ -98,7 +99,7 @@ namespace Jube.Test.Exhaustive
             return context;
         }
 
-        private static double? Stage(ExhaustiveSearchInstance model, double x)
+        private static async Task<double?> StageAsync(ExhaustiveSearchInstance model, double x)
         {
             var entityModel = new EntityAnalysisModel();
             entityModel.Snapshot.ExhaustiveModels.Add(model);
@@ -125,7 +126,7 @@ namespace Jube.Test.Exhaustive
 
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("X", x);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             return context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation.TryGetValue("M", out var value)
                 ? value
@@ -137,7 +138,7 @@ namespace Jube.Test.Exhaustive
         [InlineData(0.0)]
         [InlineData(0.37)]
         [InlineData(3.0)]
-        public void ScoreRecallAndTheInPipelineStage_ReturnTheSameCalibratedValue(double x)
+        public async Task ScoreRecallAndTheInPipelineStage_ReturnTheSameCalibratedValueAsync(double x)
         {
             var model = Model(Calibration());
 
@@ -149,7 +150,7 @@ namespace Jube.Test.Exhaustive
 
             var score = ExhaustiveExtensions.Score(model, body);
             var recall = RecallContext(model).RecallExhaustive(model.Guid, body);
-            var stage = Stage(model, x);
+            var stage = await StageAsync(model, x);
 
             score.Should().Be(expected);
             recall.Should().Be(expected);
@@ -161,7 +162,7 @@ namespace Jube.Test.Exhaustive
         [InlineData(-2.0)]
         [InlineData(0.37)]
         [InlineData(3.0)]
-        public void AModelWithoutACalibrator_BehavesByteForByteAsBefore(double x)
+        public async Task AModelWithoutACalibrator_BehavesByteForByteAsBeforeAsync(double x)
         {
             var model = Model(null);
 
@@ -176,14 +177,14 @@ namespace Jube.Test.Exhaustive
             BitConverter.DoubleToInt64Bits(RecallContext(model).RecallExhaustive(model.Guid, body)).Should()
                 .Be(BitConverter.DoubleToInt64Bits(raw));
 
-            BitConverter.DoubleToInt64Bits(Stage(model, x)!.Value).Should().Be(BitConverter.DoubleToInt64Bits(raw));
+            BitConverter.DoubleToInt64Bits((await StageAsync(model, x))!.Value).Should().Be(BitConverter.DoubleToInt64Bits(raw));
 
             BitConverter.DoubleToInt64Bits(ExhaustiveExtensions.Score(model.TopologyNetwork,
                 model.NetworkVariablesInOrder, body)).Should().Be(BitConverter.DoubleToInt64Bits(raw));
         }
 
         [Fact]
-        public void AnInvalidCalibrator_DoesNotServeRawScoresOnAnyPath()
+        public async Task AnInvalidCalibrator_DoesNotServeRawScoresOnAnyPathAsync()
         {
             var model = Model(ExhaustiveCalibration.Invalid("corrupt"));
             var body = JObject.Parse("{\"X\": 0.5}");
@@ -195,7 +196,7 @@ namespace Jube.Test.Exhaustive
             act.Should().Throw<InvalidOperationException>();
             context.RecallExhaustive(model.Guid, body).Should().Be(0);
             log.Entries.Should().Contain(e => e.Level == "ERROR" && e.Message.Contains("invalid"));
-            Stage(model, 0.5).Should().BeNull();
+            (await StageAsync(model, 0.5)).Should().BeNull();
         }
 
         private static Poco.ExhaustiveSearchInstance Record()

@@ -11,11 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {ColumnDefinition} from 'tabulator-tables'
+import type { ColumnDefinition } from 'tabulator-tables'
 import type {
   GridAction,
   GridActionEvent,
-  GridActionTone,
   GridBadge,
   GridColumn,
   GridDirection,
@@ -23,17 +22,15 @@ import type {
   GridInputEvent,
   GridTone,
 } from './dataGridTypes'
+import { actionButtonClass, actionRank } from './gridActionTones'
+
+export interface GridLabels {
+  actions: string
+}
 
 export interface GridHandlers {
   onAction?: (event: GridActionEvent) => void
   onInput?: (event: GridInputEvent) => void
-}
-
-const actionClass: Record<GridActionTone, string> = {
-  neutral: 'btn btn-xs',
-  primary: 'btn btn-xs btn-primary',
-  success: 'btn btn-xs btn-success',
-  error: 'btn btn-xs btn-error',
 }
 
 const badgeClass: Record<GridTone, string> = {
@@ -74,12 +71,19 @@ function textElement(text: string): HTMLElement {
   return element
 }
 
-function badgeElement({label, tone}: GridBadge): HTMLElement {
+function badgeElement({ label, tone }: GridBadge): HTMLElement {
   const element = document.createElement('span')
   element.className = badgeClass[tone]
   element.textContent = label
 
   return element
+}
+
+function actionsInOrder(actions: GridAction[]): GridAction[] {
+  return actions
+    .map((action, index) => ({ action, index, rank: actionRank(action.id) }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map((entry) => entry.action)
 }
 
 function actionsElement(
@@ -90,14 +94,14 @@ function actionsElement(
   const element = document.createElement('span')
   element.className = 'flex flex-wrap gap-1'
 
-  for (const action of actions) {
+  for (const action of actionsInOrder(actions)) {
     const button = document.createElement('button')
     button.type = 'button'
-    button.className = actionClass[action.tone ?? 'neutral']
+    button.className = actionButtonClass(action.id)
     button.textContent = action.label
     button.disabled = action.disabled === true
     button.dataset.testid = `grid-action-${action.id}`
-    button.addEventListener('click', () => onAction?.({id: action.id, row}))
+    button.addEventListener('click', () => onAction?.({ id: action.id, row }))
     element.append(button)
   }
 
@@ -124,21 +128,45 @@ function inputElement(
   element.value = input.value ?? ''
   element.setAttribute('aria-label', input.label)
   element.dataset.testid = `grid-input-${field}`
-  element.addEventListener('input', () => onInput?.({field, value: element.value, row}))
+  element.addEventListener('input', () => onInput?.({ field, value: element.value, row }))
   wrapper.append(element)
 
   return wrapper
+}
+
+function carriesButtons(column: GridColumn): boolean {
+  return column.actions !== undefined || column.buttons === true
 }
 
 export function toTabulatorColumns(
   columns: GridColumn[],
   direction: GridDirection,
   handlers: GridHandlers = {},
+  labels: GridLabels = { actions: 'Actions' },
 ): ColumnDefinition[] {
-  return columns.map((column) => {
-    const definition: ColumnDefinition = {title: column.title, field: column.field}
+  const ordered = [
+    ...columns.filter((column) => !carriesButtons(column)),
+    ...columns.filter(carriesButtons),
+  ]
 
-    if (column.title === '' && column.hiddenTitle) {
+  return ordered.map((column) => {
+    const definition: ColumnDefinition = { title: column.title, field: column.field }
+    const buttons = carriesButtons(column)
+
+    if (buttons && column.title === '') {
+      definition.title = labels.actions
+
+      if (column.hiddenTitle) {
+        definition.titleFormatter = () => {
+          const visible = document.createElement('span')
+
+          visible.textContent = labels.actions
+          visible.title = column.hiddenTitle ?? ''
+
+          return visible
+        }
+      }
+    } else if (column.title === '' && column.hiddenTitle) {
       definition.title = column.hiddenTitle
       definition.titleFormatter = () => {
         const hidden = document.createElement('span')
@@ -150,7 +178,7 @@ export function toTabulatorColumns(
       }
     }
     const align = resolveAlign(column.align, direction)
-    const {actions, badge, draw, format, input} = column
+    const { actions, badge, draw, format, input } = column
 
     if (align) {
       definition.hozAlign = align
@@ -160,7 +188,7 @@ export function toTabulatorColumns(
     if (column.mono) definition.cssClass = 'font-mono tabular-nums'
     if (column.width) definition.width = column.width
     if (column.minWidth) definition.minWidth = column.minWidth
-    if (column.pinned) definition.frozen = true
+    if (column.pinned || buttons) definition.frozen = true
 
     definition.accessorDownload = csvSafe
 

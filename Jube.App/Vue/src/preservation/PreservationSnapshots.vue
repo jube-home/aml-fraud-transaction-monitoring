@@ -12,25 +12,25 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQueryClient} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQueryClient } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridActionEvent} from '../components/dataGridTypes'
-import {useFormat, intlTag} from '../composables/useFormat'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {filenameFromDisposition, saveBlob} from '../download/file'
-import {useToasts} from '../stores/toasts'
-import {snapshotApi} from './api'
-import {formatBytes, snapshotColumns, snapshotRows} from './state'
-import type {Snapshot} from './types'
+import type { GridActionEvent } from '../components/dataGridTypes'
+import { useFormat, intlTag } from '../composables/useFormat'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { filenameFromDisposition, saveBlob } from '../download/file'
+import { useToasts } from '../stores/toasts'
+import { snapshotApi } from './api'
+import { formatBytes, snapshotColumns, snapshotRows } from './state'
+import type { Snapshot } from './types'
 
 const props = defineProps<{ snapshots: Snapshot[] }>()
 
 const emit = defineEmits<{ compare: [id: number]; restore: [id: number] }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const format = useFormat()
 const toasts = useToasts()
 const queryClient = useQueryClient()
@@ -87,7 +87,7 @@ const removingName = computed(() => rows.value.find((row) => row.id === removing
 
 async function download(id: number): Promise<void> {
   try {
-    const {blob, disposition} = await snapshotApi.body(id)
+    const { blob, disposition } = await snapshotApi.body(id)
 
     saveBlob(blob, filenameFromDisposition(disposition, `snapshot-${id}.json`))
   } catch {
@@ -104,7 +104,7 @@ async function confirmRemove(): Promise<void> {
 
   try {
     await snapshotApi.remove(id)
-    await queryClient.invalidateQueries({queryKey: queryKeys.preservationSnapshots()})
+    await queryClient.invalidateQueries({ queryKey: queryKeys.preservationSnapshots() })
     toasts.success(t('preservation.snapshots.removed'))
   } catch (error) {
     toasts.apiError(error)

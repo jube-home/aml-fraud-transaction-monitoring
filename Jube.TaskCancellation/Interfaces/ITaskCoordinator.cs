@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
 using Jube.TaskCancellation.Models;
 
 namespace Jube.TaskCancellation.Interfaces
@@ -18,6 +19,7 @@ namespace Jube.TaskCancellation.Interfaces
     public interface ITaskCoordinator : IEnumerable<NamedTask>
     {
         CancellationToken CancellationToken { get; }
+        IBackgroundJobRegistry BackgroundJobs { get; }
         Task RunAsync(string name, Func<CancellationToken, Task> work, CancellationToken? token = null);
     }
 }

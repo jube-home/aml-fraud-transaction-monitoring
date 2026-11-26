@@ -22,6 +22,7 @@ using Jube.Dictionary;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions;
 using Jube.Engine.EntityAnalysisModelInvoke.Extraction.Extensions.YourNamespace.Extensions;
 using Jube.Engine.EntityAnalysisModelInvoke.Extraction.Helpers;
+using Jube.Engine.EntityAnalysisModelInvoke.Extraction.Interfaces;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 using System.Linq;
@@ -64,7 +65,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             var requestJson = ParseJson(inputStream, entityAnalysisModel,
                 entityAnalysisModelInstanceEntryPayload);
 
-            entityAnalysisModelInstanceEntryPayload.DeferJObject(() => requestJson.JObject);
+            requestJson.AttachDocument(entityAnalysisModelInstanceEntryPayload);
 
             var (entryId, referenceDate) = ExtractEntryAndReferenceDate(requestJson,
                 entityAnalysisModel, entityAnalysisModelInstanceEntryPayload.Payload);
@@ -92,7 +93,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             };
         }
 
-        private RequestJsonAccessor ParseJson(MemoryStream inputStream, EntityAnalysisModel model,
+        private IRequestFieldAccessor ParseJson(MemoryStream inputStream, EntityAnalysisModel model,
             EntityAnalysisModelInstanceEntryPayload payload)
         {
             if (inputStream.Length == 0)
@@ -100,20 +101,20 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                 log.Info(
                     $"Json to Context Extractor: GUID payload {payload.EntityAnalysisModelInstanceEntryGuid} model id is {model.Instance.Id} has zero content length.");
 
-                return RequestJsonAccessor.Create(inputStream);
+                return RequestAccessorFactory.Create(model, snapshot, inputStream);
             }
 
             inputStream.Position = 0;
-            var json = RequestJsonAccessor.Create(inputStream, FastPathEligibility.PlanFor(snapshot, model));
+            var json = RequestAccessorFactory.Create(model, snapshot, inputStream);
 
             log.Info(
-                $"Json to Context Extractor: GUID payload {payload.EntityAnalysisModelInstanceEntryGuid} model id is {model.Instance.Id} JSON parsed successfully.");
+                $"Json to Context Extractor: GUID payload {payload.EntityAnalysisModelInstanceEntryGuid} model id is {model.Instance.Id} {model.Flags.PayloadFormat.ToString().ToUpperInvariant()} parsed successfully.");
 
             return json;
         }
 
         private (string entryId, DateTime referenceDate) ExtractEntryAndReferenceDate(
-            RequestJsonAccessor json,
+            IRequestFieldAccessor json,
             EntityAnalysisModel model,
             DictionaryNoBoxing<string> payload)
         {
@@ -159,7 +160,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
         }
 
         private void ProcessRequestXPaths(
-            RequestJsonAccessor json,
+            IRequestFieldAccessor json,
             EntityAnalysisModelInstanceEntryPayload entityInstanceEntryPayloadStore,
             DictionaryNoBoxing<string> payload,
             List<ArchiveKey> reportDatabaseValues)
@@ -240,7 +241,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
         }
 
         private bool TryProcessDirectTypedInsertion(
-            RequestJsonAccessor json,
+            IRequestFieldAccessor json,
             EntityAnalysisModelInstanceEntryPayload entityAnalysisModelInstanceEntryPayload,
             EntityAnalysisModelRequestXPath xPath,
             DictionaryNoBoxing<string> payload,

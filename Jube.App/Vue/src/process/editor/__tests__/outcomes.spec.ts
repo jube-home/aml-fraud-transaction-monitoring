@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   formGuidOf,
   formKeyOf,
@@ -27,9 +27,9 @@ import {
 describe('outcomes', () => {
   it('writes choices as key:Label joined by bars and the keys that need a reason separately', () => {
     const written = serialiseOutcomes([
-      {key: 'acknowledged', label: 'Acknowledged', needsReason: false},
-      {key: 'escalate', label: 'Escalate to engineering', needsReason: true},
-      {key: 'falsealarm', label: 'False alarm', needsReason: true},
+      { key: 'acknowledged', label: 'Acknowledged', needsReason: false },
+      { key: 'escalate', label: 'Escalate to engineering', needsReason: true },
+      { key: 'falsealarm', label: 'False alarm', needsReason: true },
     ])
 
     expect(written).toEqual({
@@ -42,25 +42,31 @@ describe('outcomes', () => {
     const outcomes = parseOutcomes('a:Alpha|b:Beta: with colon', 'b')
 
     expect(outcomes).toEqual([
-      {key: 'a', label: 'Alpha', needsReason: false},
-      {key: 'b', label: 'Beta: with colon', needsReason: true},
+      { key: 'a', label: 'Alpha', needsReason: false },
+      { key: 'b', label: 'Beta: with colon', needsReason: true },
     ])
-    expect(serialiseOutcomes(outcomes)).toEqual({outcomes: 'a:Alpha|b:Beta: with colon', needsReason: 'b'})
+    expect(serialiseOutcomes(outcomes)).toEqual({
+      outcomes: 'a:Alpha|b:Beta: with colon',
+      needsReason: 'b',
+    })
   })
 
   it('writes nothing when there are no usable choices, so the properties are removed', () => {
-    expect(serialiseOutcomes([])).toEqual({outcomes: null, needsReason: null})
-    expect(serialiseOutcomes([{key: '', label: '', needsReason: true}])).toEqual({outcomes: null, needsReason: null})
+    expect(serialiseOutcomes([])).toEqual({ outcomes: null, needsReason: null })
+    expect(serialiseOutcomes([{ key: '', label: '', needsReason: true }])).toEqual({
+      outcomes: null,
+      needsReason: null,
+    })
   })
 
   it('names the problem with a row using the platform rules', () => {
     const rows = [
-      {key: 'Approve', label: 'Yes', needsReason: false},
-      {key: 'ok', label: 'Fine', needsReason: false},
-      {key: 'ok', label: 'Again', needsReason: false},
-      {key: 'bad', label: 'a|b', needsReason: false},
-      {key: 'dollar', label: 'x${y}', needsReason: false},
-      {key: 'long', label: '', needsReason: false},
+      { key: 'Approve', label: 'Yes', needsReason: false },
+      { key: 'ok', label: 'Fine', needsReason: false },
+      { key: 'ok', label: 'Again', needsReason: false },
+      { key: 'bad', label: 'a|b', needsReason: false },
+      { key: 'dollar', label: 'x${y}', needsReason: false },
+      { key: 'long', label: '', needsReason: false },
     ]
 
     expect(rows.map((_row, index) => outcomeIssue(rows, index))).toEqual([
@@ -83,8 +89,8 @@ describe('outcomes', () => {
 
   it('writes and reads form variables as variable=Field joined by bars', () => {
     const rows = [
-      {variable: 'amount', field: 'Amount'},
-      {variable: 'reason', field: 'Reason for refusal'},
+      { variable: 'amount', field: 'Amount' },
+      { variable: 'reason', field: 'Reason for refusal' },
     ]
 
     expect(serialiseFormVariables(rows)).toBe('amount=Amount|reason=Reason for refusal')
@@ -94,11 +100,11 @@ describe('outcomes', () => {
 
   it('refuses variable names the platform would drop', () => {
     const rows = [
-      {variable: 'jubeThing', field: 'A'},
-      {variable: '1x', field: 'A'},
-      {variable: 'ok', field: 'A'},
-      {variable: 'ok', field: 'B'},
-      {variable: 'fine', field: ''},
+      { variable: 'jubeThing', field: 'A' },
+      { variable: '1x', field: 'A' },
+      { variable: 'ok', field: 'A' },
+      { variable: 'ok', field: 'B' },
+      { variable: 'fine', field: '' },
     ]
 
     expect(rows.map((_row, index) => formVariableIssue(rows, index))).toEqual([

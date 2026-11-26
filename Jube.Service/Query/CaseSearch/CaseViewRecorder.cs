@@ -23,11 +23,11 @@ namespace Jube.Service.Query.CaseSearch
         public static async Task RecordAsync(DbContext dbContext, string userName, int caseId,
             CancellationToken token = default)
         {
-            var lastEventId = await dbContext.CaseEvent.Where(w => w.CaseId == caseId)
-                .MaxAsync(m => (int?)m.Id, token).ConfigureAwait(false);
+            var lastEventId = await new CaseEventRepository(dbContext).GetLastIdByCaseIdAsync(caseId, token)
+                .ConfigureAwait(false);
 
-            var riskSequence = await dbContext.CaseRiskAssessment.Where(w => w.CaseId == caseId)
-                .MaxAsync(m => (int?)m.Sequence, token).ConfigureAwait(false);
+            var riskSequence = await new CaseRiskAssessmentRepository(dbContext).GetLastSequenceByCaseIdAsync(caseId, token)
+                .ConfigureAwait(false);
 
             await new CaseViewRepository(dbContext, userName).UpsertAsync(caseId, lastEventId, riskSequence, token)
                 .ConfigureAwait(false);

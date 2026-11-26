@@ -15,6 +15,7 @@ using System.Collections.Concurrent;
 using System.Net;
 using Jube.Cache.Observability;
 using Jube.ResilientRespConnection.Interfaces;
+using Jube.BackgroundJobs;
 using Jube.TaskCancellation;
 using log4net;
 using StackExchange.Redis;
@@ -23,10 +24,15 @@ namespace Jube.Cache.Resp
 {
     public class CacheCallbackPublishSubscribe
     {
+        public const string DefaultContentType = "application/json";
+
         public readonly Task CallbackRemoveSubscriptionTask;
         public readonly Task CallbackSetSubscriptionTask;
         public readonly Task CallbackTimeoutTask;
         public readonly ConcurrentDictionary<Guid, TaskCompletionSource<Callback.Callback>> Callbacks;
+        private readonly BackgroundJob addJob;
+        private readonly BackgroundJob removeJob;
+        private readonly BackgroundJob timeoutJob;
         private readonly int callbackTimeout;
         private readonly ConnectionMultiplexer connectionMultiplexer;
         private readonly string localCacheInstanceGuidString;
@@ -48,11 +54,14 @@ namespace Jube.Cache.Resp
             this.callbackTimeout = callbackTimeout;
             localCacheInstanceGuidString = Guid.NewGuid().ToString("N");
 
+            addJob = taskCoordinator.BackgroundJobs.Register("CallbackListenAddAsync");
+            removeJob = taskCoordinator.BackgroundJobs.Register("CallbackListenRemoveAsync");
+            timeoutJob = taskCoordinator.BackgroundJobs.Register("CallbackTimeoutAsync");
             CallbackSetSubscriptionTask = taskCoordinator.RunAsync("CallbackListenAddAsync",
                 _ => StartCallbackSubscriptionAddAsync(taskCoordinator.CancellationToken));
             CallbackRemoveSubscriptionTask = taskCoordinator.RunAsync("CallbackListenRemoveAsync",
                 _ => StartCallbackSubscriptionRemoveAsync(taskCoordinator.CancellationToken));
-            CallbackTimeoutTask = taskCoordinator.RunAsync("CallbackListenRemoveAsync",
+            CallbackTimeoutTask = taskCoordinator.RunAsync("CallbackTimeoutAsync",
                 _ => StartCallbackTimeoutAsync(taskCoordinator.CancellationToken));
         }
 
@@ -66,6 +75,10 @@ namespace Jube.Cache.Resp
             this.log = log;
             this.localCacheInstanceGuidString = localCacheInstanceGuidString;
             this.resilientRespResilientRespDatabase = resilientRespResilientRespDatabase;
+            var registry = new BackgroundJobRegistry();
+            addJob = registry.Register("CallbackListenAddAsync");
+            removeJob = registry.Register("CallbackListenRemoveAsync");
+            timeoutJob = registry.Register("CallbackTimeoutAsync");
         }
 
         private async Task<Task> StartCallbackTimeoutAsync(CancellationToken token)
@@ -74,6 +87,8 @@ namespace Jube.Cache.Resp
 
             while (!token.IsCancellationRequested)
             {
+                using var run = timeoutJob.Start();
+
                 try
                 {
                     if (log.IsDebugEnabled)
@@ -93,9 +108,13 @@ namespace Jube.Cache.Resp
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
+                    run.Failed(ex);
+
                     log.Error(
                         $"Callback Timeout Management: Has created an error trying to timeout callbacks {ex}.");
                 }
+
+                run.Dispose();
 
                 await Task.Delay(pollDelay, token);
             }
@@ -172,31 +191,42 @@ namespace Jube.Cache.Resp
 
         internal void AddToDictionaryFromSubscription(string channel, byte[] value)
         {
+            using var run = addJob.Start();
+
             try
             {
                 var splits = channel.Split(":");
 
                 if (splits[1] == Dns.GetHostName() && splits[2] == localCacheInstanceGuidString)
                 {
+                    run.Skipped();
+
                     return;
                 }
 
                 var guid = Guid.Parse(splits[3]);
                 var tenantRegistryId = int.Parse(splits[4]);
-                AddToDictionary(value, guid, tenantRegistryId);
+                var contentType = splits.Length > 5 && splits[5].Length > 0
+                    ? Uri.UnescapeDataString(splits[5])
+                    : DefaultContentType;
+                AddToDictionary(value, guid, tenantRegistryId, contentType);
+                run.Items(1);
             }
             catch (Exception ex)
             {
+                run.Failed(ex);
                 log.Info($"Failed to parse message from channel {channel} with error {ex}.");
             }
         }
 
-        internal void AddToDictionary(byte[] value, Guid guid, int tenantRegistryId)
+        internal void AddToDictionary(byte[] value, Guid guid, int tenantRegistryId,
+            string contentType = DefaultContentType)
         {
             var callback = new Callback.Callback
             {
                 CreatedDate = DateTime.UtcNow,
                 Payload = value,
+                ContentType = contentType,
                 TenantRegistryId = tenantRegistryId
             };
 
@@ -207,20 +237,26 @@ namespace Jube.Cache.Resp
 
         internal void RemoveFromDictionaryFromSubscription(string channel, RedisValue value)
         {
+            using var run = removeJob.Start();
+
             try
             {
                 var splits = channel.Split(":");
 
                 if (splits[1] == Dns.GetHostName() && splits[2] == localCacheInstanceGuidString)
                 {
+                    run.Skipped();
+
                     return;
                 }
 
                 var guid = Guid.Parse(value.ToString());
                 Callbacks.TryRemove(guid, out _);
+                run.Items(1);
             }
             catch (Exception ex)
             {
+                run.Failed(ex);
                 log.Info($"Failed to parse resp value to guid {value} with error {ex}.");
             }
         }
@@ -286,17 +322,17 @@ namespace Jube.Cache.Resp
         }
 
         public Task PublishAsync(byte[] json, Guid entityAnalysisModelInstanceEntryGuid,
-            int tenantRegistryId, CancellationToken token = default)
+            int tenantRegistryId, CancellationToken token = default, string contentType = DefaultContentType)
         {
             return CacheDiagnostics.RecordAsync("CacheCallbackPublishSubscribe.PublishAsync", async () =>
             {
                 try
                 {
-                    AddToDictionary(json, entityAnalysisModelInstanceEntryGuid, tenantRegistryId);
+                    AddToDictionary(json, entityAnalysisModelInstanceEntryGuid, tenantRegistryId, contentType);
 
                     await resilientRespResilientRespDatabase.PublishAsync(
                         RedisChannel.Pattern(
-                            $"CallbackSet:{Dns.GetHostName()}:{localCacheInstanceGuidString}:{entityAnalysisModelInstanceEntryGuid:N}:{tenantRegistryId}"),
+                            $"CallbackSet:{Dns.GetHostName()}:{localCacheInstanceGuidString}:{entityAnalysisModelInstanceEntryGuid:N}:{tenantRegistryId}{ContentTypeSegment(contentType)}"),
                         json);
                 }
                 catch (Exception ex)
@@ -304,6 +340,13 @@ namespace Jube.Cache.Resp
                     log.Error($"Cache SQL: Has created an exception as {ex}.");
                 }
             });
+        }
+
+        private static string ContentTypeSegment(string contentType)
+        {
+            return string.IsNullOrEmpty(contentType) || contentType == DefaultContentType
+                ? string.Empty
+                : ":" + Uri.EscapeDataString(contentType);
         }
 
         public Task DeleteAsync(Guid entityAnalysisModelInstanceEntryGuid, CancellationToken token = default)

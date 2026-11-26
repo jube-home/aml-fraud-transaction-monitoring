@@ -10,12 +10,11 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type {Component} from 'vue'
-import ExhaustiveResults from '../components/ExhaustiveResults.vue'
-import ProcessBindingPanels from '../process/ProcessBindingPanels.vue'
-import {kindAction, kindForm, kindMacro, kindStatus, kindWorkflow} from '../process/bindingApi'
-import ModelProcessPanels from '../process/ModelProcessPanels.vue'
-import {resultsFromStatus} from '../exhaustive/model'
+import type { Component } from 'vue'
+import ChecklistItemTest from '../cases/workflowTest/ChecklistItemTest.vue'
+import FormValidatorTest from '../cases/workflowTest/FormValidatorTest.vue'
+import ExhaustiveResults from '../exhaustive/ExhaustiveResults.vue'
+import { resultsFromStatus } from '../exhaustive/model'
 
 export type FormValues = Record<string, unknown>
 
@@ -39,26 +38,21 @@ function sourceLabel(id: unknown, t: Translate): string {
   }
 }
 
-function bindingExtra(kind: number): RecordExtra {
-  return {
-    component: ProcessBindingPanels,
-    propsOf: (values) => ({kind, guid: String(values.guid ?? '')}),
-  }
-}
-
 export const recordExtras: Record<string, RecordExtra> = {
-  CaseWorkflowForm: bindingExtra(kindForm),
-  CaseWorkflowMacro: bindingExtra(kindMacro),
-  CaseWorkflowStatus: bindingExtra(kindStatus),
-  CaseWorkflow: bindingExtra(kindWorkflow),
-  CaseWorkflowAction: bindingExtra(kindAction),
-  EntityAnalysisModel: {
-    component: ModelProcessPanels,
-    propsOf: (values) => ({guid: String(values.guid ?? '')}),
+  CaseWorkflowFormValidator: {
+    component: FormValidatorTest,
+    propsOf: (values) => ({
+      validatorId: Number(values.id),
+      fieldName: String(values.fieldName ?? ''),
+    }),
+  },
+  CaseWorkflowChecklistItem: {
+    component: ChecklistItemTest,
+    propsOf: (values) => ({ itemId: Number(values.id) }),
   },
   ExhaustiveSearchInstance: {
     component: ExhaustiveResults,
-    propsOf: (values) => ({instanceId: Number(values.id)}),
+    propsOf: (values) => ({ instanceId: Number(values.id) }),
     folds: (values) => Number(values.statusId) >= resultsFromStatus,
     summary: (values, t) => {
       const state = (flag: unknown) => (flag ? t('exhaustive.fold.on') : t('exhaustive.fold.off'))

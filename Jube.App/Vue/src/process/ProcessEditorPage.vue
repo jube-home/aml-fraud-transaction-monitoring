@@ -12,27 +12,52 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, nextTick, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {RouterLink, useRoute, useRouter} from 'vue-router'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {ArrowLeft, ChevronDown, Workflow} from 'lucide-vue-next'
-import {queryKeys} from '../api/queryKeys'
-import {hasPermission, meQueryOptions} from '../auth/me'
+import { computed, nextTick, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import {
+  Download,
+  FilePenLine,
+  FilePlus,
+  FlaskConical,
+  Maximize,
+  Redo2,
+  Save,
+  ShieldAlert,
+  StickyNote,
+  Undo2,
+  X,
+} from 'lucide-vue-next'
+import { queryKeys } from '../api/queryKeys'
+import { hasPermission, meQueryOptions } from '../auth/me'
 import FieldHelp from '../components/FieldHelp.vue'
-import {permissionApi} from '../permissions/api'
-import {useToasts} from '../stores/toasts'
-import {definitionLabel} from './definitionName'
-import {downloadText} from './download'
+import PanelCard from '../components/PanelCard.vue'
+import { permissionApi } from '../permissions/api'
+import { useToasts } from '../stores/toasts'
+import { definitionLabel } from './definitionName'
+import { downloadText } from './download'
 import ElementPropertiesPanel from './editor/ElementPropertiesPanel.vue'
 import TryItPanel from './editor/TryItPanel.vue'
-import {blankDiagram, guardKeyPattern, keyFromName, keyPattern, namePattern, placeholderKey} from './editor/blankDiagram'
-import {lintElements, mapFindings, orderFindings, processElementOf, type EditorFinding} from './editor/findings'
-import {paletteTitleKeys} from './editor/paletteModule'
-import {writeProcessProps, readName, processBoOf} from './editor/moddleAccess'
-import {useBpmnModeler} from './editor/useBpmnModeler'
-import {useNotesOverlay} from './editor/useNotesOverlay'
-import {toolApi, toolsKey, triggerAddPermission} from './toolApi'
+import {
+  blankDiagram,
+  guardKeyPattern,
+  keyFromName,
+  keyPattern,
+  namePattern,
+  placeholderKey,
+} from './editor/blankDiagram'
+import {
+  lintElements,
+  mapFindings,
+  orderFindings,
+  processElementOf,
+  type EditorFinding,
+} from './editor/findings'
+import { paletteTitleKeys } from './editor/paletteModule'
+import { writeProcessProps, readName, processBoOf } from './editor/moddleAccess'
+import { useBpmnModeler } from './editor/useBpmnModeler'
+import { useNotesOverlay } from './editor/useNotesOverlay'
+import { toolApi, toolsKey, triggerAddPermission } from './toolApi'
 import {
   authorPermission,
   processApi,
@@ -44,21 +69,20 @@ import {
   statusClass,
 } from './processApi'
 
-const {t} = useI18n()
-const route = useRoute()
-const router = useRouter()
+const props = defineProps<{ hostedVersionId?: number }>()
+
+const emit = defineEmits<{ saved: [definitionId: number, versionId: number]; close: [] }>()
+
+defineSlots<{ footer?(): unknown; after?(): unknown }>()
+
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
 
 const allowed = computed(() => hasPermission(me.data.value, authorPermission))
 
-const versionId = computed(() => {
-  const raw = route.params.versionId
-  const value = Number(Array.isArray(raw) ? raw[0] : raw)
-
-  return Number.isInteger(value) && value > 0 ? value : null
-})
+const versionId = computed(() => props.hostedVersionId ?? null)
 
 const editing = computed(() => versionId.value !== null)
 
@@ -112,18 +136,26 @@ const roles = computed(() =>
     .map((role) => role.name),
 )
 
-const catalogue = computed(() => (Array.isArray(definitions.data.value) ? definitions.data.value : []))
+const catalogue = computed(() =>
+  Array.isArray(definitions.data.value) ? definitions.data.value : [],
+)
 
 const processes = computed(() =>
   catalogue.value
     .filter((definition) => definition.kind === 1 && definition.approvedVersionNumber !== null)
-    .map((definition) => ({key: definition.definitionKey, name: definitionLabel(definition.name, definition.definitionKey)})),
+    .map((definition) => ({
+      key: definition.definitionKey,
+      name: definitionLabel(definition.name, definition.definitionKey),
+    })),
 )
 
 const decisions = computed(() =>
   catalogue.value
     .filter((definition) => definition.kind === 2 && definition.approvedVersionNumber !== null)
-    .map((definition) => ({key: definition.definitionKey, name: definitionLabel(definition.name, definition.definitionKey)})),
+    .map((definition) => ({
+      key: definition.definitionKey,
+      name: definitionLabel(definition.name, definition.definitionKey),
+    })),
 )
 
 const container = ref<HTMLElement | null>(null)
@@ -144,11 +176,17 @@ const keyTouched = ref(false)
 const guardFindings = ref<EditorFinding[]>([])
 const started = ref(false)
 
-const notBpmn = computed(() => editing.value && version.data.value !== undefined && version.data.value.kind !== 1)
-const sourceReady = computed(() => !editing.value || (version.data.value !== undefined && !notBpmn.value))
+const notBpmn = computed(
+  () => editing.value && version.data.value !== undefined && version.data.value.kind !== 1,
+)
+const sourceReady = computed(
+  () => !editing.value || (version.data.value !== undefined && !notBpmn.value),
+)
 
 async function start(): Promise<void> {
-  const loaded = await handle.load(editing.value ? (version.data.value?.content ?? '') : blankDiagram(placeholderKey, ''))
+  const loaded = await handle.load(
+    editing.value ? (version.data.value?.content ?? '') : blankDiagram(placeholderKey, ''),
+  )
 
   if (!loaded || !editing.value) return
 
@@ -161,8 +199,8 @@ async function start(): Promise<void> {
   const process = root === null ? undefined : processBoOf(root)
 
   name.value =
-    catalogue.value.find((definition) => definition.definitionKey === loadedVersion.definitionKey)?.name ??
-    (typeof process?.name === 'string' ? process.name : loadedVersion.definitionKey)
+    catalogue.value.find((definition) => definition.definitionKey === loadedVersion.definitionKey)
+      ?.name ?? (typeof process?.name === 'string' ? process.name : loadedVersion.definitionKey)
 }
 
 watch(
@@ -173,7 +211,7 @@ watch(
       void nextTick(start)
     }
   },
-  {immediate: true, flush: 'post'},
+  { immediate: true, flush: 'post' },
 )
 
 watch(
@@ -181,7 +219,9 @@ watch(
   (list) => {
     if (!editing.value || version.data.value === undefined || !started.value) return
 
-    const match = list.find((definition) => definition.definitionKey === version.data.value!.definitionKey)
+    const match = list.find(
+      (definition) => definition.definitionKey === version.data.value!.definitionKey,
+    )
 
     if (match !== undefined && name.value === match.definitionKey) name.value = match.name
   },
@@ -194,14 +234,16 @@ const keyTaken = computed(
   () =>
     !editing.value &&
     key.value !== '' &&
-    catalogue.value.some((definition) => definition.kind === 1 && definition.definitionKey === key.value),
+    catalogue.value.some(
+      (definition) => definition.kind === 1 && definition.definitionKey === key.value,
+    ),
 )
 
-const ready = computed(() => handle.modeler.value !== null && !handle.loading.value && !handle.failed.value)
-
-const canSave = computed(
-  () => ready.value && nameValid.value && keyValid.value && !keyTaken.value,
+const ready = computed(
+  () => handle.modeler.value !== null && !handle.loading.value && !handle.failed.value,
 )
+
+const canSave = computed(() => ready.value && nameValid.value && keyValid.value && !keyTaken.value)
 
 function commitName(): void {
   const services = handle.services()
@@ -214,7 +256,7 @@ function commitName(): void {
     commitKey()
   }
 
-  if (nameValid.value) writeProcessProps(services, root, {name: name.value.trim()})
+  if (nameValid.value) writeProcessProps(services, root, { name: name.value.trim() })
 }
 
 function commitKey(): void {
@@ -223,7 +265,7 @@ function commitKey(): void {
 
   if (services === null || root === null || !keyValid.value) return
 
-  writeProcessProps(services, root, {id: key.value})
+  writeProcessProps(services, root, { id: key.value })
 }
 
 const current = computed(() => handle.selected.value ?? handle.root.value)
@@ -237,7 +279,9 @@ const localFindings = computed(() => {
   if (root === null) return []
 
   const process = processElementOf(root)
-  const rest = handle.elements.value.filter((element) => element.businessObject.$type !== 'bpmn:Process')
+  const rest = handle.elements.value.filter(
+    (element) => element.businessObject.$type !== 'bpmn:Process',
+  )
 
   return orderFindings(lintElements(process === null ? rest : [process, ...rest]))
 })
@@ -261,20 +305,17 @@ const save = useMutation({
 
     if (!result.accepted || result.version === null) return
 
-    void client.invalidateQueries({queryKey: processKey})
+    void client.invalidateQueries({ queryKey: processKey })
 
     const warnings = result.findings.filter((finding) => finding.isWarning === true).length
 
     toasts.success(
       warnings === 0
-        ? t('editor.saved', {version: result.version.versionNumber})
-        : t('editor.savedWithWarnings', {version: result.version.versionNumber, count: warnings}),
+        ? t('editor.saved', { version: result.version.versionNumber })
+        : t('editor.savedWithWarnings', { version: result.version.versionNumber, count: warnings }),
     )
 
-    void router.push({
-      name: 'adminProcesses',
-      query: {definition: String(result.version.processDefinitionId), version: String(result.version.id)},
-    })
+    emit('saved', result.version.processDefinitionId, result.version.id)
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -313,7 +354,9 @@ async function chooseStart(): Promise<void> {
     if (startFrom.value !== '') {
       const definition = catalogue.value.find((item) => item.definitionKey === startFrom.value)
       const versions = definition === undefined ? [] : await processApi.versions(definition.id)
-      const approved = versions.filter((item) => item.status === statusApproved).sort((a, b) => b.versionNumber - a.versionNumber)[0]
+      const approved = versions
+        .filter((item) => item.status === statusApproved)
+        .sort((a, b) => b.versionNumber - a.versionNumber)[0]
       const full = approved === undefined ? undefined : await processApi.version(approved.id)
 
       if (full?.content === null || full?.content === undefined) {
@@ -333,7 +376,10 @@ async function chooseStart(): Promise<void> {
 
     if (services === null || root === null) return
 
-    writeProcessProps(services, root, {id: keyValid.value ? key.value : placeholderKey, name: name.value.trim() === '' ? '' : name.value.trim()})
+    writeProcessProps(services, root, {
+      id: keyValid.value ? key.value : placeholderKey,
+      name: name.value.trim() === '' ? '' : name.value.trim(),
+    })
   } catch {
     toasts.info(t('editor.startFromFailed'))
     startFrom.value = ''
@@ -343,7 +389,9 @@ async function chooseStart(): Promise<void> {
 }
 
 const versionLabel = computed(() =>
-  version.data.value === undefined ? '' : t('editor.stateVersion', {version: version.data.value.versionNumber}),
+  version.data.value === undefined
+    ? ''
+    : t('editor.stateVersion', { version: version.data.value.versionNumber }),
 )
 
 const heading = computed(() => (editing.value ? t('editor.titleEdit') : t('editor.titleNew')))
@@ -351,203 +399,451 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
 </script>
 
 <template>
-  <section class="flex min-w-0 flex-col gap-3" data-testid="adminProcessEditor-page">
-    <h1 class="flex flex-wrap items-center gap-2 text-lg font-semibold">
-      <Workflow class="size-4" aria-hidden="true"/>
-      {{ heading }}
-      <FieldHelp :label="heading" :text="t('editor.hint')"/>
-      <template v-if="allowed">
-        <span v-if="editing && version.data.value !== undefined" class="badge badge-sm whitespace-nowrap"
-              :class="statusClass(version.data.value.status)" data-testid="editor-state">
-          {{ t(`process.statuses.${version.data.value.status}`) }}
-        </span>
-        <span v-if="editing && version.data.value !== undefined" class="text-base-content/70 text-sm font-normal">{{ versionLabel }}</span>
-        <span v-else-if="!editing" class="badge badge-sm badge-ghost whitespace-nowrap" data-testid="editor-state">
-          {{ t('editor.stateNew') }}
-        </span>
-      </template>
-    </h1>
+  <section
+    class="card card-border min-w-0 border-base-300 bg-base-100"
+    data-testid="adminProcessEditor-page"
+  >
+    <header
+      key="record-header"
+      class="flex flex-wrap items-center gap-3 rounded-t-box border-b-2 border-b-accent bg-primary px-5 py-3 text-primary-content"
+    >
+      <FilePenLine v-if="editing" key="edit" class="size-5" aria-hidden="true" />
+      <FilePlus v-else key="new" class="size-5" aria-hidden="true" />
+      <h3 class="text-base font-semibold">{{ editing ? rootName : heading }}</h3>
+      <span v-if="editing && version.data.value !== undefined" class="badge badge-sm font-mono">{{
+        versionLabel
+      }}</span>
+      <span
+        v-if="editing && version.data.value !== undefined"
+        class="badge badge-sm whitespace-nowrap"
+        :class="statusClass(version.data.value.status)"
+        data-testid="editor-state"
+      >
+        {{ t(`process.statuses.${version.data.value.status}`) }}
+      </span>
+      <span
+        v-else-if="!editing"
+        class="badge badge-accent badge-sm whitespace-nowrap"
+        data-testid="editor-state"
+      >
+        {{ t('editor.stateNew') }}
+      </span>
+      <FieldHelp :label="heading" :text="t('editor.hint')" />
+    </header>
 
-    <p v-if="me.isSuccess.value && !allowed" role="alert" class="text-sm" data-testid="editor-denied">
-      {{ t('editor.denied') }}
-    </p>
-
-    <template v-else-if="allowed">
-      <p v-if="notBpmn" role="alert" class="alert alert-warning text-sm" data-testid="editor-not-bpmn">{{ t('editor.notBpmn') }}</p>
-      <p v-if="version.isError.value" role="alert" class="alert alert-error text-sm" data-testid="editor-load-failed">
-        {{ t('editor.loadFailed') }}
-      </p>
-      <p v-if="handle.failed.value" role="alert" class="alert alert-error text-sm" data-testid="editor-draw-failed">
-        {{ t('editor.drawFailed') }}
-      </p>
-
-      <div class="flex flex-wrap items-end gap-3">
-        <label class="flex flex-col gap-1 text-sm">
-          <span class="font-semibold">{{ t('editor.processName') }}</span>
-          <input v-model="name" type="text" maxlength="100" class="input input-sm w-64"
-                 :readonly="editing" :aria-invalid="name !== '' && !nameValid" data-testid="editor-name"
-                 @change="commitName"/>
-        </label>
-        <label class="flex flex-col gap-1 text-sm">
-          <span class="font-semibold">{{ t('editor.processKey') }}</span>
-          <input v-model="key" type="text" maxlength="64" class="input input-sm w-56 font-mono"
-                 :readonly="editing" :aria-invalid="key !== '' && (!keyValid || keyTaken)" data-testid="editor-key"
-                 @input="keyTouched = true" @change="commitKey"/>
-        </label>
-        <label v-if="!editing" class="flex flex-col gap-1 text-sm">
-          <span class="font-semibold">{{ t('editor.startFrom') }}</span>
-          <select v-model="startFrom" class="select select-sm w-56" :disabled="!ready || starting"
-                  data-testid="editor-start-from" @change="chooseStart">
-            <option value="">{{ t('editor.startBlank') }}</option>
-            <option v-for="process in processes" :key="process.key" :value="process.key">{{ process.name }}</option>
-          </select>
-        </label>
-        <div role="toolbar" :aria-label="t('editor.toolbar')" class="ms-auto flex flex-wrap items-center gap-2">
-          <div class="join">
-            <button type="button" class="btn btn-sm join-item" :disabled="!handle.canUndo.value" data-testid="editor-undo"
-                    @click="handle.undo()">{{ t('editor.undo') }}
-            </button>
-            <button type="button" class="btn btn-sm join-item" :disabled="!handle.canRedo.value" data-testid="editor-redo"
-                    @click="handle.redo()">{{ t('editor.redo') }}
-            </button>
-            <button type="button" class="btn btn-sm join-item" :disabled="!ready" data-testid="editor-fit"
-                    @click="handle.fit()">{{ t('editor.fit') }}
-            </button>
-            <button type="button" class="btn btn-sm join-item" :class="{'btn-active': showNotes}" :disabled="!ready"
-                    :aria-pressed="showNotes" data-testid="editor-notes" @click="showNotes = !showNotes">
-              {{ showNotes ? t('editor.docs.hideNotes') : t('editor.docs.showNotes') }}
-            </button>
-          </div>
-          <button type="button" class="btn btn-sm btn-outline" :class="{'btn-active': tryOpen}" :disabled="!ready"
-                  :aria-pressed="tryOpen" data-testid="editor-try-it-open" @click="tryOpen = !tryOpen">
-            {{ t('editor.tryIt.button') }}
-          </button>
-          <button type="button" class="btn btn-sm btn-primary" :disabled="!canSave || save.isPending.value"
-                  data-testid="editor-save" @click="save.mutate()">{{ t('editor.save') }}
-          </button>
-          <button type="button" class="btn btn-sm" popovertarget="editor-more-menu" style="anchor-name:--editor-more"
-                  data-testid="editor-more">
-            {{ t('editor.more') }}
-            <ChevronDown class="size-4" aria-hidden="true"/>
-          </button>
-          <ul id="editor-more-menu" class="dropdown dropdown-end menu bg-base-100 rounded-box z-10 w-60 p-2 shadow-sm" popover
-              style="position-anchor:--editor-more">
-            <li>
-              <button type="button" :disabled="!ready" data-testid="editor-download" @click="download">
-                {{ t('editor.download') }}
-              </button>
-            </li>
-            <li>
-              <RouterLink :to="{name: 'adminProcesses'}" data-testid="editor-back">
-                <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true"/>
-                {{ t('editor.back') }}
-              </RouterLink>
-            </li>
-          </ul>
-        </div>
+    <div class="flex min-w-0 flex-col gap-3 p-5">
+      <div
+        v-if="me.isSuccess.value && !allowed"
+        key="denied"
+        role="alert"
+        class="alert alert-error"
+        data-testid="editor-denied"
+      >
+        <ShieldAlert class="size-5" aria-hidden="true" />
+        <span>{{ t('editor.denied') }}</span>
       </div>
 
-      <p v-if="editing" class="text-base-content/70 text-xs" data-testid="editor-locked">
-        {{ t('editor.lockedNote', {key}) }}
-      </p>
-      <p v-else-if="keyTaken" role="alert" class="text-error text-xs" data-testid="editor-key-taken">
-        {{ t('editor.keyTaken') }}
-      </p>
-      <p v-else-if="key !== '' && !keyValid" role="alert" class="text-error text-xs" data-testid="editor-key-invalid">
-        {{ t('editor.keyInvalid') }}
-      </p>
-      <p v-if="name !== '' && !nameValid" role="alert" class="text-error text-xs" data-testid="editor-name-invalid">
-        {{ t('editor.nameInvalid') }}
-      </p>
+      <div
+        v-else-if="me.isPending.value"
+        key="checking"
+        class="flex flex-col gap-3"
+        role="status"
+        data-testid="editor-checking"
+      >
+        <span class="sr-only">{{ t('crud.loading') }}</span>
+        <div class="skeleton h-10 w-full"></div>
+        <div class="skeleton h-80 w-full"></div>
+      </div>
 
-      <div class="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div class="flex min-w-0 flex-col gap-3">
-          <div class="flex min-w-0 flex-col gap-1">
-            <p v-if="handle.loading.value" class="text-base-content/70 text-sm" role="status">{{ t('editor.loading') }}</p>
-            <div
-              ref="container"
-              class="border-base-300 bg-base-100 h-[min(34rem,65vh)] min-h-80 min-w-0 overflow-hidden rounded border"
-              role="application"
-              :aria-label="t('editor.canvas', {name: rootName})"
-              data-testid="editor-canvas"
-            ></div>
-            <p class="text-base-content/60 text-xs">{{ t('editor.canvasHint') }}</p>
+      <template v-else-if="allowed">
+        <p
+          v-if="notBpmn"
+          role="alert"
+          class="alert alert-warning text-sm"
+          data-testid="editor-not-bpmn"
+        >
+          {{ t('editor.notBpmn') }}
+        </p>
+        <p
+          v-if="version.isError.value"
+          role="alert"
+          class="alert alert-error text-sm"
+          data-testid="editor-load-failed"
+        >
+          {{ t('editor.loadFailed') }}
+        </p>
+        <p
+          v-if="handle.failed.value"
+          role="alert"
+          class="alert alert-error text-sm"
+          data-testid="editor-draw-failed"
+        >
+          {{ t('editor.drawFailed') }}
+        </p>
+
+        <PanelCard :step="1" :title="t('editor.processName')" compact data-testid="editor-identity">
+          <div class="flex flex-wrap items-end gap-3">
+            <label class="flex flex-col gap-1">
+              <span class="label text-xs">{{ t('editor.processName') }}</span>
+              <input
+                v-model="name"
+                type="text"
+                maxlength="100"
+                class="input input-sm w-72"
+                :readonly="editing"
+                :aria-invalid="name !== '' && !nameValid"
+                data-testid="editor-name"
+                @change="commitName"
+              />
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="label text-xs">{{ t('editor.processKey') }}</span>
+              <input
+                v-model="key"
+                type="text"
+                maxlength="64"
+                class="input input-sm w-64 font-mono"
+                :readonly="editing"
+                :aria-invalid="key !== '' && (!keyValid || keyTaken)"
+                data-testid="editor-key"
+                @input="keyTouched = true"
+                @change="commitKey"
+              />
+            </label>
+            <label v-if="!editing" class="flex flex-col gap-1">
+              <span class="label text-xs">{{ t('editor.startFrom') }}</span>
+              <select
+                v-model="startFrom"
+                class="select select-sm w-64"
+                :disabled="!ready || starting"
+                data-testid="editor-start-from"
+                @change="chooseStart"
+              >
+                <option value="">{{ t('editor.startBlank') }}</option>
+                <option v-for="process in processes" :key="process.key" :value="process.key">
+                  {{ process.name }}
+                </option>
+              </select>
+            </label>
           </div>
 
-          <section class="flex min-w-0 flex-col gap-2" :aria-label="t('editor.findings')" data-testid="editor-findings">
-            <div role="tablist" class="tabs tabs-border">
-              <button type="button" role="tab" class="tab" :class="{'tab-active': !tryOpen}" :aria-selected="!tryOpen"
-                      data-testid="editor-tab-checks" @click="tryOpen = false">
-                {{ t('editor.findings') }}
-                <span v-if="localFindings.length + guardFindings.length > 0" class="badge badge-sm badge-warning ms-2">
-                  {{ localFindings.length + guardFindings.length }}
-                </span>
-              </button>
-              <button type="button" role="tab" class="tab" :class="{'tab-active': tryOpen}" :aria-selected="tryOpen"
-                      :disabled="!ready" data-testid="editor-tab-try" @click="tryOpen = true">
+          <p
+            v-if="!editing && keyTaken"
+            key="taken"
+            role="alert"
+            class="text-xs text-error"
+            data-testid="editor-key-taken"
+          >
+            {{ t('editor.keyTaken') }}
+          </p>
+          <p
+            v-else-if="!editing && key !== '' && !keyValid"
+            key="invalid"
+            role="alert"
+            class="text-xs text-error"
+            data-testid="editor-key-invalid"
+          >
+            {{ t('editor.keyInvalid') }}
+          </p>
+          <p
+            v-if="name !== '' && !nameValid"
+            role="alert"
+            class="text-xs text-error"
+            data-testid="editor-name-invalid"
+          >
+            {{ t('editor.nameInvalid') }}
+          </p>
+        </PanelCard>
+
+        <PanelCard
+          :step="2"
+          :title="t('processInstances.diagram')"
+          compact
+          data-testid="editor-diagram"
+        >
+          <template #actions>
+            <div
+              role="toolbar"
+              :aria-label="t('editor.toolbar')"
+              class="ms-auto flex flex-wrap items-center gap-2"
+            >
+              <div class="join">
+                <button
+                  type="button"
+                  class="btn btn-sm join-item"
+                  :disabled="!handle.canUndo.value"
+                  data-testid="editor-undo"
+                  @click="handle.undo()"
+                >
+                  <Undo2 class="size-4" aria-hidden="true" />
+                  {{ t('editor.undo') }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm join-item"
+                  :disabled="!handle.canRedo.value"
+                  data-testid="editor-redo"
+                  @click="handle.redo()"
+                >
+                  <Redo2 class="size-4" aria-hidden="true" />
+                  {{ t('editor.redo') }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm join-item"
+                  :disabled="!ready"
+                  data-testid="editor-fit"
+                  @click="handle.fit()"
+                >
+                  <Maximize class="size-4" aria-hidden="true" />
+                  {{ t('editor.fit') }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm join-item"
+                  :class="{ 'btn-active': showNotes }"
+                  :disabled="!ready"
+                  :aria-pressed="showNotes"
+                  data-testid="editor-notes"
+                  @click="showNotes = !showNotes"
+                >
+                  <StickyNote class="size-4" aria-hidden="true" />
+                  {{ showNotes ? t('editor.docs.hideNotes') : t('editor.docs.showNotes') }}
+                </button>
+              </div>
+              <button
+                type="button"
+                class="btn btn-sm"
+                :class="{ 'btn-active': tryOpen }"
+                :disabled="!ready"
+                :aria-pressed="tryOpen"
+                data-testid="editor-try-it-open"
+                @click="tryOpen = !tryOpen"
+              >
+                <FlaskConical class="size-4" aria-hidden="true" />
                 {{ t('editor.tryIt.button') }}
               </button>
+              <button
+                type="button"
+                class="btn btn-sm"
+                :disabled="!ready"
+                data-testid="editor-download"
+                @click="download"
+              >
+                <Download class="size-4" aria-hidden="true" />
+                {{ t('editor.download') }}
+              </button>
+            </div>
+          </template>
+
+          <div class="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
+            <div class="flex min-w-0 flex-col gap-1">
+              <div
+                v-if="handle.loading.value"
+                class="flex items-center gap-2 text-sm text-secondary"
+                role="status"
+              >
+                <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
+                {{ t('editor.loading') }}
+              </div>
+              <div
+                ref="container"
+                class="h-[min(36rem,65vh)] min-h-80 min-w-0 overflow-hidden rounded-box border border-base-300 bg-base-100"
+                role="application"
+                :aria-label="t('editor.canvas', { name: rootName })"
+                data-testid="editor-canvas"
+              ></div>
+              <p class="text-xs text-secondary">{{ t('editor.canvasHint') }}</p>
             </div>
 
-            <TryItPanel v-if="tryOpen && ready" :handle="handle" @close="tryOpen = false"/>
+            <aside
+              class="min-w-0 self-start overflow-auto rounded-box border border-base-300 bg-base-200/40 p-4 xl:max-h-[min(38rem,70vh)]"
+              data-testid="editor-aside"
+            >
+              <ElementPropertiesPanel
+                v-if="panelServices !== null && current !== null"
+                :key="current.id"
+                :services="panelServices"
+                :element="current"
+                :revision="handle.revision.value"
+                :roles="roles"
+                :processes="processes.filter((process) => process.key !== key)"
+                :decisions="decisions"
+                :elements="handle.elements.value"
+                :forms="caseForms"
+                :tools="tools"
+                :tools-loading="toolQuery.isLoading.value"
+                :tools-failed="toolQuery.isError.value"
+                :definition-key="key"
+                :saved="editing"
+                :can-add-triggers="canAddTriggers"
+              />
+            </aside>
+          </div>
+        </PanelCard>
 
-            <template v-else>
-              <p v-if="localFindings.length === 0" class="text-base-content/70 text-sm" data-testid="editor-findings-none">
-                {{ t('editor.findingsNone') }}
-              </p>
-              <ul v-else class="flex flex-col gap-1 text-sm" data-testid="editor-local-findings">
-                <li v-for="finding in localFindings" :key="finding.id" class="flex items-start gap-2">
-                  <span class="badge badge-sm whitespace-nowrap" :class="finding.isWarning ? 'badge-warning' : 'badge-error'">
+        <PanelCard
+          :step="3"
+          :title="t('editor.findings')"
+          compact
+          :aria-label="t('editor.findings')"
+          data-testid="editor-findings"
+        >
+          <template #actions>
+            <span
+              v-if="localFindings.length + guardFindings.length > 0"
+              key="count"
+              class="badge badge-sm badge-warning font-mono tabular-nums"
+            >
+              {{ localFindings.length + guardFindings.length }}
+            </span>
+            <span v-else key="clear" class="badge badge-sm badge-success">{{
+              t('editor.findingsNone')
+            }}</span>
+          </template>
+          <div role="tablist" class="tabs tabs-border">
+            <button
+              type="button"
+              role="tab"
+              class="tab"
+              :class="{ 'tab-active': !tryOpen }"
+              :aria-selected="!tryOpen"
+              data-testid="editor-tab-checks"
+              @click="tryOpen = false"
+            >
+              {{ t('editor.findings') }}
+              <span
+                v-if="localFindings.length + guardFindings.length > 0"
+                class="badge badge-sm badge-warning ms-2"
+              >
+                {{ localFindings.length + guardFindings.length }}
+              </span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="tab"
+              :class="{ 'tab-active': tryOpen }"
+              :aria-selected="tryOpen"
+              :disabled="!ready"
+              data-testid="editor-tab-try"
+              @click="tryOpen = true"
+            >
+              {{ t('editor.tryIt.button') }}
+            </button>
+          </div>
+
+          <TryItPanel v-if="tryOpen && ready" :handle="handle" @close="tryOpen = false" />
+
+          <template v-else>
+            <p
+              v-if="localFindings.length === 0"
+              class="text-sm text-secondary"
+              data-testid="editor-findings-none"
+            >
+              {{ t('editor.findingsNone') }}
+            </p>
+            <ul v-else class="flex flex-col gap-1 text-sm" data-testid="editor-local-findings">
+              <li v-for="finding in localFindings" :key="finding.id" class="flex items-start gap-2">
+                <span
+                  class="badge badge-sm whitespace-nowrap"
+                  :class="finding.isWarning ? 'badge-warning' : 'badge-error'"
+                >
+                  {{ finding.isWarning ? t('editor.warning') : t('editor.error') }}
+                </span>
+                <button
+                  v-if="finding.elementId !== null"
+                  type="button"
+                  class="link text-start"
+                  :data-testid="`editor-finding-${finding.id}`"
+                  @click="show(finding)"
+                >
+                  {{ findingText(finding) }}
+                </button>
+                <span v-else>{{ findingText(finding) }}</span>
+              </li>
+            </ul>
+
+            <div
+              v-if="guardFindings.length > 0"
+              role="alert"
+              class="alert alert-error alert-soft flex-col items-start text-sm"
+              data-testid="editor-guard-findings"
+            >
+              <p class="font-semibold">{{ t('editor.guardSaid') }}</p>
+              <ul class="flex flex-col gap-1">
+                <li
+                  v-for="finding in guardFindings"
+                  :key="finding.id"
+                  class="flex items-start gap-2"
+                >
+                  <span
+                    class="badge badge-sm whitespace-nowrap"
+                    :class="finding.isWarning ? 'badge-warning' : 'badge-error'"
+                  >
                     {{ finding.isWarning ? t('editor.warning') : t('editor.error') }}
                   </span>
-                  <button v-if="finding.elementId !== null" type="button" class="link text-start"
-                          :data-testid="`editor-finding-${finding.id}`" @click="show(finding)">{{ findingText(finding) }}
+                  <button
+                    v-if="finding.elementId !== null"
+                    type="button"
+                    class="link text-start"
+                    :data-testid="`editor-finding-${finding.id}`"
+                    @click="show(finding)"
+                  >
+                    <code>{{ finding.code }}</code> {{ findingText(finding) }}
                   </button>
-                  <span v-else>{{ findingText(finding) }}</span>
+                  <span v-else
+                    ><code>{{ finding.code }}</code> {{ findingText(finding) }}</span
+                  >
                 </li>
               </ul>
+            </div>
+          </template>
+        </PanelCard>
+        <slot name="after" />
+      </template>
+    </div>
 
-              <div v-if="guardFindings.length > 0" role="alert" class="alert alert-error alert-soft flex-col items-start text-sm"
-                   data-testid="editor-guard-findings">
-                <p class="font-semibold">{{ t('editor.guardSaid') }}</p>
-                <ul class="flex flex-col gap-1">
-                  <li v-for="finding in guardFindings" :key="finding.id" class="flex items-start gap-2">
-                    <span class="badge badge-sm whitespace-nowrap" :class="finding.isWarning ? 'badge-warning' : 'badge-error'">
-                      {{ finding.isWarning ? t('editor.warning') : t('editor.error') }}
-                    </span>
-                    <button v-if="finding.elementId !== null" type="button" class="link text-start"
-                            :data-testid="`editor-finding-${finding.id}`" @click="show(finding)">
-                      <code>{{ finding.code }}</code> {{ findingText(finding) }}
-                    </button>
-                    <span v-else><code>{{ finding.code }}</code> {{ findingText(finding) }}</span>
-                  </li>
-                </ul>
-              </div>
-            </template>
-          </section>
-        </div>
-
-        <aside class="border-base-300 min-w-0 self-start overflow-auto rounded border p-3 lg:max-h-[calc(100vh-12rem)]" data-testid="editor-aside">
-          <ElementPropertiesPanel
-            v-if="panelServices !== null && current !== null"
-            :key="current.id"
-            :services="panelServices"
-            :element="current"
-            :revision="handle.revision.value"
-            :roles="roles"
-            :processes="processes.filter((process) => process.key !== key)"
-            :decisions="decisions"
-            :elements="handle.elements.value"
-            :forms="caseForms"
-            :tools="tools"
-            :tools-loading="toolQuery.isLoading.value"
-            :tools-failed="toolQuery.isError.value"
-            :definition-key="key"
-            :saved="editing"
-            :can-add-triggers="canAddTriggers"
-          />
-        </aside>
+    <footer
+      key="record-footer"
+      class="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 rounded-b-box border-t border-base-300 bg-base-100 px-5 py-3"
+    >
+      <span
+        v-if="handle.canUndo.value"
+        key="dirty"
+        class="flex items-center gap-2 text-sm font-medium"
+        data-testid="editor-dirty"
+      >
+        <span class="status status-warning" aria-hidden="true"></span>
+        {{ t('crud.unsaved') }}
+      </span>
+      <span v-else-if="editing" key="clean" class="flex items-center gap-2 text-sm text-secondary">
+        <span class="status status-success" aria-hidden="true"></span>
+        {{ t('crud.upToDate') }}
+      </span>
+      <div class="ms-auto flex flex-wrap items-center gap-2">
+        <slot name="footer" />
+        <button
+          type="button"
+          class="btn btn-sm btn-ghost"
+          data-testid="editor-close"
+          @click="emit('close')"
+        >
+          <X class="size-4" aria-hidden="true" />
+          {{ t('crud.close') }}
+        </button>
+        <button
+          v-if="allowed"
+          type="button"
+          class="btn btn-sm btn-primary"
+          :disabled="!canSave || save.isPending.value"
+          data-testid="editor-save"
+          @click="save.mutate()"
+        >
+          <Save class="size-4" aria-hidden="true" />
+          {{ editing ? t('crud.save') : t('crud.create') }}
+        </button>
       </div>
-    </template>
+    </footer>
   </section>
 </template>

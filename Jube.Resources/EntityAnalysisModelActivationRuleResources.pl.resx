@@ -141,4 +141,16 @@
     <data name="ResponseElevationRangeNotFound" xml:space="preserve">
     <value>Eskalacja odpowiedzi musi mieścić się w aktywnym zakresie eskalacji odpowiedzi modelu.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Opis może mieć co najwyżej {0} znaków.</value>
+  </data>
+    <data name="ProcessDefinitionKeyRequired" xml:space="preserve">
+    <value>Po włączeniu uruchamiania procesu należy wybrać proces.</value>
+  </data>
+    <data name="ProcessDefinitionKeyMaxLength" xml:space="preserve">
+    <value>Klucz procesu może mieć co najwyżej {0} znaków.</value>
+  </data>
+    <data name="ProcessDefinitionKeyNotApproved" xml:space="preserve">
+    <value>Proces musi być procesem BPMN z zatwierdzoną wersją w tym najemcy.</value>
+  </data>
 </root>

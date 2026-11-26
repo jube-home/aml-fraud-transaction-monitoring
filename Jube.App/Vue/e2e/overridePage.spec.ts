@@ -12,9 +12,9 @@
  */
 
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {setLanguage, setTheme, settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { setLanguage, setTheme, settleAnimations } from './support'
 
 const guid = '11111111-1111-1111-1111-111111111111'
 
@@ -67,38 +67,38 @@ async function stub(page: Page, options: Options = {}) {
 
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
-    (route) => route.fulfill({status: 404, json: {}}),
+    (route) => route.fulfill({ status: 404, json: {} }),
   )
   await page.route('**/api/Me', (route) =>
-    route.fulfill({json: {...baseMe, permissions: options.permissions ?? [2]}}),
+    route.fulfill({ json: { ...baseMe, permissions: options.permissions ?? [2] } }),
   )
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/EntityAnalysisModelRequestXPath/ByOverrideKey', (route) =>
-    route.fulfill({json: [{name: 'AccountId'}]}),
+    route.fulfill({ json: [{ name: 'AccountId' }] }),
   )
   await page.route('**/api/GetEntityAnalysisModelOverrideQuery/Keys', (route) =>
     options.keysStatus
-      ? route.fulfill({status: options.keysStatus, json: {}})
+      ? route.fulfill({ status: options.keysStatus, json: {} })
       : route.fulfill({
-        json: options.emptyKeys
-          ? []
-          : [
-            {
-              overrideKey: 'AccountId',
-              enabledOnModels: 1,
-              values: 2,
-              overrides: 3,
-              forced: 1,
-              activationRules: 2,
-              allActivationRules: 4,
-              nextExpiryDate: null,
-              lastCreatedDate: '2026-10-20T10:00:00Z',
-            },
-          ],
-      }),
+          json: options.emptyKeys
+            ? []
+            : [
+                {
+                  overrideKey: 'AccountId',
+                  enabledOnModels: 1,
+                  values: 2,
+                  overrides: 3,
+                  forced: 1,
+                  activationRules: 2,
+                  allActivationRules: 4,
+                  nextExpiryDate: null,
+                  lastCreatedDate: '2026-10-20T10:00:00Z',
+                },
+              ],
+        }),
   )
   await page.route('**/api/GetEntityAnalysisModelOverrideQuery/Values**', (route) =>
     route.fulfill({
@@ -116,24 +116,24 @@ async function stub(page: Page, options: Options = {}) {
     }),
   )
   await page.route('**/api/GetEntityAnalysisModelOverrideQuery?**', (route) =>
-    route.fulfill({json: models}),
+    route.fulfill({ json: models }),
   )
   await page.route('**/api/GetEntityAnalysisModelActivationRuleOverrideQuery**', (route) =>
-    route.fulfill({json: rules}),
+    route.fulfill({ json: rules }),
   )
   await page.route('**/api/EntityAnalysisModelOverride**', (route) => {
     if (route.request().method() !== 'PUT') return route.fallback()
 
     const body = route.request().postDataJSON() as Record<string, unknown>
 
-    puts.push({path: new URL(route.request().url()).pathname, body})
+    puts.push({ path: new URL(route.request().url()).pathname, body })
 
     return route.fulfill({
       status: putStatus,
       json:
         putStatus === 200
           ? {}
-          : {errors: [{propertyName: 'x', errorMessage: 'Not allowed by the server.'}]},
+          : { errors: [{ propertyName: 'x', errorMessage: 'Not allowed by the server.' }] },
     })
   })
   await page.route('**/api/EntityAnalysisModelActivationRuleOverride**', (route) => {
@@ -144,7 +144,7 @@ async function stub(page: Page, options: Options = {}) {
       body: route.request().postDataJSON() as Record<string, unknown>,
     })
 
-    return route.fulfill({status: putStatus, json: {}})
+    return route.fulfill({ status: putStatus, json: {} })
   })
 }
 
@@ -155,15 +155,15 @@ const modes = {
 }
 
 test.describe('Override page', () => {
-  test.use({viewport: {width: 1400, height: 1000}})
+  test.use({ viewport: { width: 1400, height: 1000 } })
 
-  test('is the Override entry in the menu and opens the keys', async ({page}) => {
+  test('is the Override entry in the menu and opens the keys', async ({ page }) => {
     await stub(page)
     await page.goto('/ask-jooby')
 
     await page
-      .getByRole('navigation', {name: 'Main navigation'})
-      .getByRole('link', {name: 'Override'})
+      .getByRole('navigation', { name: 'Main navigation' })
+      .getByRole('link', { name: 'Override' })
       .click()
 
     await expect(page).toHaveURL(/\/override$/)
@@ -172,7 +172,7 @@ test.describe('Override page', () => {
     await expect(page.getByTestId('override-page')).toContainText('AccountId')
   })
 
-  test('drills by clicking and the address follows each step', async ({page}) => {
+  test('drills by clicking and the address follows each step', async ({ page }) => {
     await stub(page)
     await page.goto('/override')
 
@@ -192,7 +192,7 @@ test.describe('Override page', () => {
     await expect(page.locator('[aria-label="Models"] .tabulator-row')).toHaveCount(1)
   })
 
-  test('a deep link rebuilds the drill and expands the named model', async ({page}) => {
+  test('a deep link rebuilds the drill and expands the named model', async ({ page }) => {
     await stub(page)
     await page.goto(`/override?key=AccountId&value=ACC-1&model=${guid}`)
 
@@ -204,7 +204,7 @@ test.describe('Override page', () => {
     )
   })
 
-  test('expanding a model is written to the address without a history entry', async ({page}) => {
+  test('expanding a model is written to the address without a history entry', async ({ page }) => {
     await stub(page)
     await page.goto('/override')
     await page.getByTestId('grid-action-open').click()
@@ -218,7 +218,7 @@ test.describe('Override page', () => {
     await expect(page).toHaveURL(/key=AccountId$/)
   })
 
-  test('the browser Back and Forward buttons climb and descend the trail', async ({page}) => {
+  test('the browser Back and Forward buttons climb and descend the trail', async ({ page }) => {
     await stub(page)
     await page.goto('/override')
     await page.getByTestId('grid-action-open').click()
@@ -243,8 +243,8 @@ test.describe('Override page', () => {
   })
 
   test('a receipt and the trail reopen an earlier beat and drop what is below', async ({
-                                                                                         page,
-                                                                                       }) => {
+    page,
+  }) => {
     await stub(page)
     await page.goto('/override?key=AccountId&value=ACC-1')
 
@@ -253,13 +253,13 @@ test.describe('Override page', () => {
     await expect(page).toHaveURL(/key=AccountId$/)
     await expect(page.getByTestId('beat-value:ACC-1')).toHaveCount(0)
 
-    await page.getByTestId('crumb-keys').click()
+    await page.getByTestId('receipt-keys').click()
 
     await expect(page).toHaveURL(/\/override$/)
     await expect(page.getByTestId('beat-keys')).toHaveAttribute('data-state', 'working')
   })
 
-  test('the selector looks a value up exactly', async ({page}) => {
+  test('the selector looks a value up exactly', async ({ page }) => {
     await stub(page)
     await page.goto('/override')
     await page.getByTestId('override-key').selectOption('AccountId')
@@ -271,11 +271,11 @@ test.describe('Override page', () => {
   })
 
   test('a change is sent and a refusal reverts the switch with the server reason', async ({
-                                                                                            page,
-                                                                                          }) => {
+    page,
+  }) => {
     const puts: Put[] = []
 
-    await stub(page, {puts, putStatus: 400})
+    await stub(page, { puts, putStatus: 400 })
     await page.goto('/override?key=AccountId&value=ACC-1')
 
     const toggle = page.locator('[aria-label="Models"] .tabulator-row input[type=checkbox]').first()
@@ -283,15 +283,15 @@ test.describe('Override page', () => {
     await toggle.check()
 
     await expect.poll(() => puts.length).toBe(1)
-    expect(puts[0]!.body).toMatchObject({overrideKey: 'AccountId', overrideKeyValue: 'ACC-1'})
+    expect(puts[0]!.body).toMatchObject({ overrideKey: 'AccountId', overrideKeyValue: 'ACC-1' })
     await expect(page.getByTestId('override-problems')).toContainText('Not allowed by the server.')
     await expect(toggle).not.toBeChecked()
   })
 
   test('without the Force permission Force is not offered and the page says why', async ({
-                                                                                           page,
-                                                                                         }) => {
-    await stub(page, {permissions: [2]})
+    page,
+  }) => {
+    await stub(page, { permissions: [2] })
     await page.goto(`/override?key=AccountId&value=ACC-1&model=${guid}`)
 
     await expect(page.getByTestId('override-no-force')).toBeVisible()
@@ -300,8 +300,8 @@ test.describe('Override page', () => {
     ).toHaveText(['Suppress'])
   })
 
-  test('with the Force permission Force is offered where the rule allows it', async ({page}) => {
-    await stub(page, {permissions: [2, 62]})
+  test('with the Force permission Force is offered where the rule allows it', async ({ page }) => {
+    await stub(page, { permissions: [2, 62] })
     await page.goto(`/override?key=AccountId&value=ACC-1&model=${guid}`)
 
     await expect(page.getByTestId('override-no-force')).toHaveCount(0)
@@ -310,30 +310,98 @@ test.describe('Override page', () => {
     ).toHaveText(['Suppress', 'Force'])
   })
 
-  test('says so when the person may not manage overrides', async ({page}) => {
-    await stub(page, {permissions: []})
+  test('says so when the person may not manage overrides', async ({ page }) => {
+    await stub(page, { permissions: [] })
     await page.goto('/override')
 
     await expect(page.getByTestId('override-denied')).toContainText('do not have permission')
     await expect(page.getByTestId('override-manager')).toHaveCount(0)
   })
 
-  test('shows the empty state when no key offers overrides', async ({page}) => {
-    await stub(page, {emptyKeys: true})
+  test('shows the empty state when no key offers overrides', async ({ page }) => {
+    await stub(page, { emptyKeys: true })
     await page.goto('/override')
 
     await expect(page.getByTestId('override-page')).toContainText('No Request XPath')
   })
 
-  test('shows the error state when the keys cannot be loaded', async ({page}) => {
-    await stub(page, {keysStatus: 500})
+  test('shows the error state when the keys cannot be loaded', async ({ page }) => {
+    await stub(page, { keysStatus: 500 })
     await page.goto('/override')
 
     await expect(page.getByRole('alert').first()).toContainText('could not be loaded')
   })
 
-  test('has no page-level horizontal scroll on a phone', async ({page}) => {
-    await page.setViewportSize({width: 390, height: 800})
+  test('titles the button column Actions and keeps its buttons in view when the grid scrolls sideways', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 })
+    await stub(page)
+    await page.goto('/override')
+
+    const header = page.getByRole('columnheader', { name: 'Actions' })
+
+    await expect(header).toBeVisible()
+    await expect(page.getByTestId('grid-action-open')).toBeVisible()
+
+    await page
+      .locator('.tabulator-tableholder')
+      .first()
+      .evaluate((holder) => {
+        holder.scrollLeft = holder.scrollWidth
+      })
+
+    await expect(header).toBeVisible()
+    await expect(page.getByTestId('grid-action-open')).toBeVisible()
+  })
+
+  for (const [language, title, direction] of [
+    ['pl', 'Akcje', 'ltr'],
+    ['ar', 'الإجراءات', 'rtl'],
+  ] as const) {
+    test(`titles the button column in the language of the interface and fixes it at the trailing edge in ${language}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 800 })
+      await stub(page)
+      await page.goto('/override')
+      await page.getByTestId('account-button').click()
+      await setLanguage(page, language)
+      await page.keyboard.press('Escape')
+
+      const header = page.getByRole('columnheader', { name: title })
+
+      await expect(header).toBeVisible()
+
+      const gap = async (): Promise<number> => {
+        const grid = await page.locator('.tabulator').first().boundingBox()
+        const box = await header.boundingBox()
+
+        return Math.abs(
+          direction === 'rtl' ? box!.x - grid!.x : box!.x + box!.width - (grid!.x + grid!.width),
+        )
+      }
+
+      expect(await gap()).toBeLessThan(2)
+
+      for (const position of [1, 0.5]) {
+        await page
+          .locator('.tabulator-tableholder')
+          .first()
+          .evaluate(
+            (holder, [share, rtl]) => {
+              holder.scrollLeft = holder.scrollWidth * (share as number) * (rtl ? -1 : 1)
+            },
+            [position, direction === 'rtl'],
+          )
+
+        expect(await gap()).toBeLessThan(2)
+      }
+    })
+  }
+
+  test('has no page-level horizontal scroll on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 })
     await stub(page)
     await page.goto(`/override?key=AccountId&value=ACC-1&model=${guid}`)
     await expect(page.getByTestId('beat-value:ACC-1')).toBeVisible()
@@ -347,8 +415,8 @@ test.describe('Override page', () => {
   })
 
   for (const mode of ['light', 'dark', 'arabic'] as const) {
-    test(`has no accessibility violations in ${mode}`, async ({page}) => {
-      await stub(page, {permissions: [2, 62]})
+    test(`has no accessibility violations in ${mode}`, async ({ page }) => {
+      await stub(page, { permissions: [2, 62] })
       await page.goto(`/override?key=AccountId&value=ACC-1&model=${guid}`)
       await expect(page.getByTestId(`override-rules-${guid}`)).toBeVisible()
       await page.getByTestId('account-button').click()
@@ -358,7 +426,7 @@ test.describe('Override page', () => {
       await page.keyboard.press('Escape')
       await settleAnimations(page)
 
-      const results = await new AxeBuilder({page})
+      const results = await new AxeBuilder({ page })
         .include('[data-testid="override-page"]')
         .analyze()
 

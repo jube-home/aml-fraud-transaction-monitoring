@@ -267,4 +267,7 @@
     <data name="ChangesOfOwner" xml:space="preserve">
         <value>მფლობელის ცვლილებები</value>
     </data>
+    <data name="NothingToChart" xml:space="preserve">
+        <value>ამ ხედისთვის დიაგრამაზე გამოსაჩენი არაფერია.</value>
+    </data>
 </root>

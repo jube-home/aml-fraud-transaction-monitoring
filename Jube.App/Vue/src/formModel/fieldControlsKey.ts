@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {Component, InjectionKey} from 'vue'
+import type { Component, InjectionKey } from 'vue'
 
 export type FieldControls = Record<string, Component>
 

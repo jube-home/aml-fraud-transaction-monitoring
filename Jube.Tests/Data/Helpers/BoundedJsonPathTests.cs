@@ -22,19 +22,19 @@ namespace Jube.Test.DataHelpers
     [Trait("Category", "Unit")]
     public sealed class BoundedJsonPathTests
     {
-        private static readonly JObject Document = JObject.Parse(
+        private static readonly JObject document = JObject.Parse(
             "{\"a\":[{\"s\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaX\"}],\"b\":{\"c\":\"v\"}}");
 
         [Fact]
         public void APlainPathStillSelectsTheValue()
         {
-            BoundedJsonPath.Select(Document, "$.b.c")!.ToString().Should().Be("v");
+            BoundedJsonPath.Select(document, "$.b.c")!.ToString().Should().Be("v");
         }
 
         [Fact]
         public void ACatastrophicRegexFilterIsCutShortAndSelectsNothingInsteadOfHangingOrThrowing()
         {
-            BoundedJsonPath.Select(Document, "$.a[?(@.s =~ /^(a+)+$/)]").Should().BeNull();
+            BoundedJsonPath.Select(document, "$.a[?(@.s =~ /^(a+)+$/)]").Should().BeNull();
         }
 
         [Fact]

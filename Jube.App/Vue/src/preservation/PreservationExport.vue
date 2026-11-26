@@ -12,22 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
 import DownloadButton from '../components/DownloadButton.vue'
-import {useFormat, intlTag} from '../composables/useFormat'
-import {useToasts} from '../stores/toasts'
-import {preservationApi} from './api'
-import {formatBytes, sectionOf, selectedBytes} from './state'
-import type {MoveOptions, OptionKey} from './types'
+import { useFormat, intlTag } from '../composables/useFormat'
+import { useToasts } from '../stores/toasts'
+import { preservationApi } from './api'
+import { formatBytes, sectionOf, selectedBytes } from './state'
+import type { MoveOptions, OptionKey } from './types'
 
-const options = defineModel<MoveOptions>({required: true})
+const options = defineModel<MoveOptions>({ required: true })
 
 defineProps<{ acceptable: boolean }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const format = useFormat()
 const toasts = useToasts()
 
@@ -45,8 +45,8 @@ const flags = computed<{ key: OptionKey; label: string; hint: string }[]>(() => 
     label: t('preservation.flag.visualisations'),
     hint: t('preservation.flag.visualisationsHint'),
   },
-  {key: 'roles', label: t('preservation.flag.roles'), hint: t('preservation.flag.rolesHint')},
-  {key: 'lists', label: t('preservation.flag.lists'), hint: t('preservation.flag.listsHint')},
+  { key: 'roles', label: t('preservation.flag.roles'), hint: t('preservation.flag.rolesHint') },
+  { key: 'lists', label: t('preservation.flag.lists'), hint: t('preservation.flag.listsHint') },
   {
     key: 'dictionaries',
     label: t('preservation.flag.dictionaries'),
@@ -65,10 +65,10 @@ const flags = computed<{ key: OptionKey; label: string; hint: string }[]>(() => 
 ])
 
 const always = computed(() => [
-  {key: 'models', label: t('preservation.flag.models')},
-  {key: 'approvals', label: t('preservation.flag.approvals')},
-  {key: 'processes', label: t('preservation.flag.processes')},
-  {key: 'graphs', label: t('preservation.flag.graphs')},
+  { key: 'models', label: t('preservation.flag.models') },
+  { key: 'approvals', label: t('preservation.flag.approvals') },
+  { key: 'processes', label: t('preservation.flag.processes') },
+  { key: 'graphs', label: t('preservation.flag.graphs') },
 ])
 
 const total = computed(() =>
@@ -80,9 +80,9 @@ function describe(key: string): string {
 
   return section
     ? t('preservation.summary.line', {
-      count: format.number(section.count),
-      rows: format.number(section.rows),
-    })
+        count: format.number(section.count),
+        rows: format.number(section.rows),
+      })
     : ''
 }
 
@@ -93,7 +93,7 @@ function size(key: string): string {
 }
 
 function setFlag(key: OptionKey, event: Event): void {
-  options.value = {...options.value, [key]: (event.target as HTMLInputElement).checked}
+  options.value = { ...options.value, [key]: (event.target as HTMLInputElement).checked }
 }
 
 function download() {
@@ -162,11 +162,11 @@ function failed(): void {
           </span>
         </label>
         <span class="text-xs text-secondary" :data-testid="`flag-${flag.key}-count`">{{
-            describe(flag.key)
-          }}</span>
+          describe(flag.key)
+        }}</span>
         <span class="badge badge-sm font-mono" :data-testid="`flag-${flag.key}-size`">{{
-            size(flag.key)
-          }}</span>
+          size(flag.key)
+        }}</span>
       </li>
     </ul>
 
@@ -179,7 +179,7 @@ function failed(): void {
         @failed="failed"
       />
       <span class="text-sm text-secondary" data-testid="export-total">
-        {{ t('preservation.export.total', {size: total}) }}
+        {{ t('preservation.export.total', { size: total }) }}
       </span>
     </div>
   </div>

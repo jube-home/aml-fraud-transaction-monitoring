@@ -54,9 +54,9 @@ namespace Jube.Service.Charts
                     .Theme(request.Dark ? ThemeMode.Dark : ThemeMode.Light)
                     .Categories(names)
                     .Columns(ChartText.Of(strings, WatcherSummaryChartResources.Activations, "Activations"), request.Rules.Select(r => (double)r.Frequency),
-                        string.IsNullOrWhiteSpace(request.ColumnColor) ? null : request.ColumnColor)
+                        string.IsNullOrWhiteSpace(request.ColumnColour) ? null : request.ColumnColour)
                     .Line(ChartText.Of(strings, WatcherSummaryChartResources.AggregateElevation, "Aggregate response elevation"), request.Rules.Select(r => r.Aggregate),
-                        string.IsNullOrWhiteSpace(request.LineColor) ? null : request.LineColor, true)
+                        string.IsNullOrWhiteSpace(request.LineColour) ? null : request.LineColour, true)
                     .Render();
             }
             catch (ChartSpecificationException e)

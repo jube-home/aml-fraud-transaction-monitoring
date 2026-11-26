@@ -63,4 +63,7 @@
     <data name="SampleTooLarge" xml:space="preserve">
     <value>Sampel lebih besar dari {0} MiB. Persempit rentang tanggal atau turunkan laju sampel.</value>
   </data>
+    <data name="SampleTooManyRows" xml:space="preserve">
+    <value>Sampel berisi lebih dari {0} baris. Persempit rentang tanggal atau turunkan laju sampel agar sampel lengkap.</value>
+  </data>
 </root>

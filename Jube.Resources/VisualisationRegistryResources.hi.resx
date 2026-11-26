@@ -63,4 +63,7 @@
     <data name="RowHeightInvalid" xml:space="preserve">
     <value>पंक्ति की ऊँचाई 0 से अधिक होनी चाहिए।</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
+  </data>
 </root>

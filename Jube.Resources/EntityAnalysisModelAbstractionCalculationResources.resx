@@ -60,4 +60,7 @@
     <data name="FunctionScriptMaxLength" xml:space="preserve">
     <value>The function script must be {0} characters or fewer.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>The description must be {0} characters or fewer.</value>
+  </data>
 </root>

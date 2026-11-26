@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {me} from './hierarchyStub'
-import {settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { me } from './hierarchyStub'
+import { settleAnimations } from './support'
 
 const activation = (overrides: Record<string, unknown> = {}) => ({
   id: 1,
@@ -50,7 +50,7 @@ const other = activation({
 const style = {
   version: 8,
   sources: {},
-  layers: [{id: 'background', type: 'background', paint: {'background-color': '#dde3e8'}}],
+  layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#dde3e8' } }],
 }
 
 interface Seen {
@@ -63,14 +63,14 @@ async function stub(
   streamed: unknown[] = [london, sydney, other],
   replayed: unknown[] = [],
 ) {
-  const seen: Seen = {replays: [], summaries: []}
+  const seen: Seen = { replays: [], summaries: [] }
 
-  await page.route('**/api/Me', (route) => route.fulfill({json: {...me, permissions: [30]}}))
+  await page.route('**/api/Me', (route) => route.fulfill({ json: { ...me, permissions: [30] } }))
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
-  await page.route('https://tiles.openfreemap.org/**', (route) => route.fulfill({json: style}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
+  await page.route('https://tiles.openfreemap.org/**', (route) => route.fulfill({ json: style }))
   await page.route('**/api/Watcher/Stream', (route) =>
     route.fulfill({
       contentType: 'text/event-stream',
@@ -82,7 +82,7 @@ async function stub(
   await page.route('**/api/ActivationWatcher/Replay**', (route) => {
     seen.replays.push(new URL(route.request().url()).searchParams)
 
-    return route.fulfill({json: replayed})
+    return route.fulfill({ json: replayed })
   })
   await page.route('**/api/Chart/Watcher/ActivationSummary', (route) => {
     seen.summaries.push(route.request().postDataJSON() as Record<string, unknown>)
@@ -99,11 +99,11 @@ async function stub(
 const map = (page: Page) => page.getByTestId('activation-map')
 
 test.describe('Watcher', () => {
-  test.use({viewport: {width: 1500, height: 1300}})
+  test.use({ viewport: { width: 1500, height: 1300 } })
 
   test('plots the streamed activations, one pin per entity, with the feed and counts to match', async ({
-                                                                                                         page,
-                                                                                                       }) => {
+    page,
+  }) => {
     await stub(page)
     await page.goto('/watcher')
 
@@ -118,8 +118,8 @@ test.describe('Watcher', () => {
   })
 
   test('draws the map without asking any other host for tiles, fonts or styles', async ({
-                                                                                          page,
-                                                                                        }) => {
+    page,
+  }) => {
     const foreign: string[] = []
 
     page.on('request', (request) => {
@@ -138,11 +138,11 @@ test.describe('Watcher', () => {
   })
 
   test('an activation with no location stays in the feed but is not pinned or joined', async ({
-                                                                                                page,
-                                                                                              }) => {
+    page,
+  }) => {
     await stub(page, [
       london,
-      activation({id: 9, latitude: 0, longitude: 0, createdDate: '2026-10-21T10:05:00Z'}),
+      activation({ id: 9, latitude: 0, longitude: 0, createdDate: '2026-10-21T10:05:00Z' }),
       other,
     ])
     await page.goto('/watcher')
@@ -156,8 +156,8 @@ test.describe('Watcher', () => {
   })
 
   test('flags a journey no aeroplane could make, and every activation can be shown instead of the latest', async ({
-                                                                                                                    page,
-                                                                                                                  }) => {
+    page,
+  }) => {
     await stub(page)
     await page.goto('/watcher')
 
@@ -176,8 +176,8 @@ test.describe('Watcher', () => {
   })
 
   test('locating a row selects it, and following the entity narrows the map to its journey', async ({
-                                                                                                      page,
-                                                                                                    }) => {
+    page,
+  }) => {
     await stub(page)
     await page.goto('/watcher')
     await expect(map(page)).toHaveAttribute('data-points', '2')
@@ -202,7 +202,7 @@ test.describe('Watcher', () => {
     await expect(map(page)).toHaveAttribute('data-points', '2')
   })
 
-  test('replays a window from history and asks for exactly that window', async ({page}) => {
+  test('replays a window from history and asks for exactly that window', async ({ page }) => {
     const seen = await stub(page, [], [other])
 
     await page.goto('/watcher')
@@ -216,7 +216,7 @@ test.describe('Watcher', () => {
     expect(seen.replays[0]!.get('dateTo')).toBe(new Date('2026-10-21T11:00').toISOString())
   })
 
-  test('switching realtime off stops listening, and clearing empties the map', async ({page}) => {
+  test('switching realtime off stops listening, and clearing empties the map', async ({ page }) => {
     await stub(page)
     await page.goto('/watcher')
     await expect(map(page)).toHaveAttribute('data-points', '2')
@@ -231,14 +231,14 @@ test.describe('Watcher', () => {
     await expect(page.getByTestId('watcher-counts')).toContainText('Plotted 0')
   })
 
-  test('sends the rule summary for the chart', async ({page}) => {
+  test('sends the rule summary for the chart', async ({ page }) => {
     const seen = await stub(page)
 
     await page.goto('/watcher')
 
-    await expect.poll(() => seen.summaries.length, {timeout: 8000}).toBeGreaterThan(0)
+    await expect.poll(() => seen.summaries.length, { timeout: 8000 }).toBeGreaterThan(0)
     expect(seen.summaries.at(-1)).toMatchObject({
-      columnColor: expect.stringMatching(/^#[0-9a-f]{6}$/),
+      columnColour: expect.stringMatching(/^#[0-9a-f]{6}$/),
     })
     expect(
       (seen.summaries.at(-1)!.rules as { name: string }[]).map((rule) => rule.name).sort(),
@@ -246,14 +246,14 @@ test.describe('Watcher', () => {
   })
 
   test('replaying a selected entity journey asks for exactly that key and value and follows it', async ({
-                                                                                                          page,
-                                                                                                        }) => {
+    page,
+  }) => {
     const seen = await stub(page, [london, other], [london, sydney])
 
     await page.goto('/watcher')
     await expect(map(page)).toHaveAttribute('data-points', '2')
     await page
-      .locator('[aria-label="Latest activations"] .tabulator-row', {hasText: 'ACC-1'})
+      .locator('[aria-label="Latest activations"] .tabulator-row', { hasText: 'ACC-1' })
       .getByTestId('grid-action-locate')
       .click()
     await page.getByTestId('watcher-journey').click()
@@ -266,8 +266,8 @@ test.describe('Watcher', () => {
   })
 
   test('older pins and arcs fade, and the fade can be switched off or lengthened', async ({
-                                                                                            page,
-                                                                                          }) => {
+    page,
+  }) => {
     await stub(page)
     await page.goto('/watcher')
     await expect(map(page)).toHaveAttribute('data-points', '2')
@@ -281,8 +281,8 @@ test.describe('Watcher', () => {
   })
 
   test('draws the journey the engine recorded even when the earlier activation is not on the map', async ({
-                                                                                                            page,
-                                                                                                          }) => {
+    page,
+  }) => {
     await stub(page, [
       activation({
         id: 20,
@@ -301,13 +301,13 @@ test.describe('Watcher', () => {
     await expect(page.getByTestId('watcher-impossible')).toHaveText('1 impossible journey')
   })
 
-  test('has no accessibility violations with activations showing', async ({page}) => {
+  test('has no accessibility violations with activations showing', async ({ page }) => {
     await stub(page)
     await page.goto('/watcher')
     await expect(map(page)).toHaveAttribute('data-points', '2')
     await settleAnimations(page)
 
-    const results = await new AxeBuilder({page}).exclude('.maplibregl-map').analyze()
+    const results = await new AxeBuilder({ page }).exclude('.maplibregl-map').analyze()
 
     console.log(
       'AXE',

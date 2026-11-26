@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Jube.Test.Analytics
 {
+    [Trait("Category", "Unit")]
     public class BinaryMetricsTests
     {
         private static readonly double[] s = FoundationFixtures.D1Scores;

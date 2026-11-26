@@ -10,14 +10,14 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {bodyReasons} from '../api/problems'
+import { bodyReasons } from '../api/problems'
 
 export interface ApprovalKind {
   kind: number
   historyRoute: string
 }
 
-export const returnKind = {retracted: 1, resubmitted: 2} as const
+export const returnKind = { retracted: 1, resubmitted: 2 } as const
 
 export interface ApprovalStatus {
   kind: number
@@ -32,6 +32,7 @@ export interface ApprovalStatus {
   approvalsRecorded: number
   approvalsRequired: number
   canApprove: boolean
+  draft?: boolean
 }
 
 export interface ApprovalRecord {
@@ -67,9 +68,16 @@ export function field(row: VersionRow, name: string): unknown {
 }
 
 export type ApprovalState =
-  'approved' | 'awaiting' | 'rejected' | 'deleted' | 'deletionAwaiting' | 'deletionRejected'
+  | 'approved'
+  | 'awaiting'
+  | 'rejected'
+  | 'deleted'
+  | 'deletionAwaiting'
+  | 'deletionRejected'
+  | 'draft'
 
 export function stateOf(status: ApprovalStatus): ApprovalState {
+  if (status.draft) return 'draft'
   if (status.rejected) return status.deleted ? 'deletionRejected' : 'rejected'
   if (status.pending) return status.deleted ? 'deletionAwaiting' : 'awaiting'
 
@@ -108,18 +116,18 @@ export function buildHistoryRows(
 
   const pending: HistoryRow[] = status.canApprove
     ? [
-      {
-        version: status.currentVersion,
-        change: changeOf(status.currentVersion, true),
-        decision: '',
-        by: status.makerUser ?? '',
-        when: '',
-        note: '',
-        returnNote: '',
-        pending: true,
-        currentRejected: false,
-      },
-    ]
+        {
+          version: status.currentVersion,
+          change: changeOf(status.currentVersion, true),
+          decision: '',
+          by: status.makerUser ?? '',
+          when: '',
+          note: '',
+          returnNote: '',
+          pending: true,
+          currentRejected: false,
+        },
+      ]
     : []
 
   return [

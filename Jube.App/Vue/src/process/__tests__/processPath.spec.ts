@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {buildPath} from '../processPath'
-import type {ProcessActivity, ProcessInstanceDetail} from '../instanceApi'
+import { describe, expect, it } from 'vitest'
+import { buildPath } from '../processPath'
+import type { ProcessActivity, ProcessInstanceDetail } from '../instanceApi'
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" id="d" targetNamespace="x">
@@ -36,13 +36,28 @@ const xml = `<?xml version="1.0" encoding="UTF-8"?>
 </bpmn:process>
 </bpmn:definitions>`
 
-function activity(id: string, type: string, start: string, end: string | null, canceled = false): ProcessActivity {
-  return {activityId: id, name: id, type, canceled, startTime: start, endTime: end}
+function activity(
+  id: string,
+  type: string,
+  start: string,
+  end: string | null,
+  cancelled = false,
+): ProcessActivity {
+  return { activityId: id, name: id, type, cancelled, startTime: start, endTime: end }
 }
 
 function detail(activities: ProcessActivity[]): ProcessInstanceDetail {
   return {
-    instance: {instanceId: 1, definitionKey: 'p', businessKey: '1', startedUser: 'a', hookId: null, createdDate: '', state: 'ACTIVE', endTime: null},
+    instance: {
+      instanceId: 1,
+      definitionKey: 'p',
+      businessKey: '1',
+      startedUser: 'a',
+      hookId: null,
+      createdDate: '',
+      state: 'ACTIVE',
+      endTime: null,
+    },
     diagramXml: xml,
     versionNumber: 1,
     activities,
@@ -55,17 +70,30 @@ function detail(activities: ProcessActivity[]): ProcessInstanceDetail {
 
 describe('buildPath', () => {
   it('lists done steps, the current step and at most three steps to come, leaving out starts and boundary events', () => {
-    const path = buildPath(xml, detail([
-      activity('start', 'startEvent', '2026-11-17T09:00:00Z', '2026-11-17T09:00:00Z'),
-      activity('ask', 'userTask', '2026-11-17T09:00:01Z', null),
-      activity('late', 'boundaryTimer', '2026-11-17T09:00:01Z', null),
-    ]), 'en')
+    const path = buildPath(
+      xml,
+      detail([
+        activity('start', 'startEvent', '2026-11-17T09:00:00Z', '2026-11-17T09:00:00Z'),
+        activity('ask', 'userTask', '2026-11-17T09:00:01Z', null),
+        activity('late', 'boundaryTimer', '2026-11-17T09:00:01Z', null),
+      ]),
+      'en',
+    )
 
-    expect(path.map((step) => `${step.state}:${step.id}`)).toEqual(['current:ask', 'next:tell', 'next:wait', 'next:check'])
+    expect(path.map((step) => `${step.state}:${step.id}`)).toEqual([
+      'current:ask',
+      'next:tell',
+      'next:wait',
+      'next:check',
+    ])
   })
 
   it('carries the documentation the author wrote and leaves it null when there is none', () => {
-    const path = buildPath(xml, detail([activity('ask', 'userTask', '2026-11-17T09:00:01Z', null)]), 'en')
+    const path = buildPath(
+      xml,
+      detail([activity('ask', 'userTask', '2026-11-17T09:00:01Z', null)]),
+      'en',
+    )
 
     expect(path.find((step) => step.id === 'ask')?.documentation).toBe('Ask the customer.')
     expect(path.find((step) => step.id === 'tell')?.documentation).toBeNull()
@@ -74,29 +102,47 @@ describe('buildPath', () => {
   })
 
   it('works out who and when from the step itself', () => {
-    const path = buildPath(xml, detail([activity('ask', 'userTask', '2026-11-17T09:00:01Z', null)]), 'en')
+    const path = buildPath(
+      xml,
+      detail([activity('ask', 'userTask', '2026-11-17T09:00:01Z', null)]),
+      'en',
+    )
     const ask = path.find((step) => step.id === 'ask')
 
-    expect(ask?.explanation.who?.params).toEqual({name: 'Administrator'})
+    expect(ask?.explanation.who?.params).toEqual({ name: 'Administrator' })
     expect(ask?.explanation.due?.key).toBe('processDiagram.due')
   })
 
   it('orders done steps by when they started and does not repeat a step that is current', () => {
-    const path = buildPath(xml, detail([
-      activity('tell', 'serviceTask', '2026-11-17T09:10:00Z', '2026-11-17T09:11:00Z'),
-      activity('ask', 'userTask', '2026-11-17T09:00:01Z', '2026-11-17T09:10:00Z'),
-      activity('wait', 'intermediateMessageCatch', '2026-11-17T09:11:00Z', null),
-    ]), 'en')
+    const path = buildPath(
+      xml,
+      detail([
+        activity('tell', 'serviceTask', '2026-11-17T09:10:00Z', '2026-11-17T09:11:00Z'),
+        activity('ask', 'userTask', '2026-11-17T09:00:01Z', '2026-11-17T09:10:00Z'),
+        activity('wait', 'intermediateMessageCatch', '2026-11-17T09:11:00Z', null),
+      ]),
+      'en',
+    )
 
-    expect(path.map((step) => `${step.state}:${step.id}`)).toEqual(['done:ask', 'done:tell', 'current:wait', 'next:check', 'next:done'])
+    expect(path.map((step) => `${step.state}:${step.id}`)).toEqual([
+      'done:ask',
+      'done:tell',
+      'current:wait',
+      'next:check',
+      'next:done',
+    ])
   })
 
   it('shows how a finished process ended and leaves out cancelled activities', () => {
-    const path = buildPath(xml, detail([
-      activity('ask', 'userTask', '2026-11-17T09:00:01Z', '2026-11-17T09:10:00Z'),
-      activity('check', 'userTask', '2026-11-17T09:20:00Z', '2026-11-17T09:30:00Z', true),
-      activity('done', 'noneEndEvent', '2026-11-17T09:40:00Z', '2026-11-17T09:40:00Z'),
-    ]), 'en')
+    const path = buildPath(
+      xml,
+      detail([
+        activity('ask', 'userTask', '2026-11-17T09:00:01Z', '2026-11-17T09:10:00Z'),
+        activity('check', 'userTask', '2026-11-17T09:20:00Z', '2026-11-17T09:30:00Z', true),
+        activity('done', 'noneEndEvent', '2026-11-17T09:40:00Z', '2026-11-17T09:40:00Z'),
+      ]),
+      'en',
+    )
 
     expect(path.map((step) => `${step.state}:${step.id}`)).toEqual(['done:ask', 'done:done'])
     expect(path[1]?.kind).toBe('end')
@@ -104,13 +150,19 @@ describe('buildPath', () => {
   })
 
   it('names the message a wait step is for', () => {
-    const path = buildPath(xml, detail([activity('wait', 'intermediateMessageCatch', '2026-11-17T09:00:01Z', null)]), 'en')
+    const path = buildPath(
+      xml,
+      detail([activity('wait', 'intermediateMessageCatch', '2026-11-17T09:00:01Z', null)]),
+      'en',
+    )
 
-    expect(path[0]?.explanation.kind.params).toEqual({name: 'information-received'})
+    expect(path[0]?.explanation.kind.params).toEqual({ name: 'information-received' })
   })
 
   it('returns nothing for a missing or unreadable diagram', () => {
     expect(buildPath(null, detail([]), 'en')).toEqual([])
-    expect(buildPath('<not xml', detail([activity('ask', 'userTask', 'a', null)]), 'en')).toEqual([])
+    expect(buildPath('<not xml', detail([activity('ask', 'userTask', 'a', null)]), 'en')).toEqual(
+      [],
+    )
   })
 })

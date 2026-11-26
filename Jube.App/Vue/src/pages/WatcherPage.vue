@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useQuery} from '@tanstack/vue-query'
-import {useI18n} from 'vue-i18n'
-import {useRoute, useRouter} from 'vue-router'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import ActivationWatcher from '../components/ActivationWatcher.vue'
+import { computed, ref, watch } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import ActivationWatcher from '../watcher/ActivationWatcher.vue'
 import {
   parsePageState,
   sameState,
@@ -25,11 +25,13 @@ import {
   type WatcherPageState,
   type WatcherView,
 } from '../watcher/pageState'
-import {useJoobyPageContext} from '../composables/useJoobyPageContext'
+import { useJoobyPageContext } from '../composables/useJoobyPageContext'
+import ApiAlert from '../components/ApiAlert.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
 
 const watcherPermission = 30
 
-const {t} = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
@@ -49,14 +51,14 @@ const filterLabel = computed(() =>
 function write(next: WatcherPageState, push: boolean): void {
   state.value = next
 
-  const location = {query: serialisePageState(next)}
+  const location = { query: serialisePageState(next) }
 
   if (push) void router.push(location)
   else void router.replace(location)
 }
 
 function view(next: WatcherView): void {
-  const merged = {...state.value, ...next}
+  const merged = { ...state.value, ...next }
 
   if (!sameState(merged, state.value)) write(merged, false)
 }
@@ -96,43 +98,27 @@ watch(
   },
 )
 
-useJoobyPageContext(() => ({pageName: 'Watcher', state: 'readonly', record: undefined}))
+useJoobyPageContext(() => ({ pageName: 'Watcher', state: 'readonly', record: undefined }))
 </script>
 
 <template>
-  <section class="flex flex-col gap-3" data-testid="watcher-page">
+  <section class="flex min-w-0 flex-col gap-4" data-testid="watcher-page">
     <h1 class="sr-only">{{ t('nav.watcher') }}</h1>
 
-    <p
+    <LoadingBlock
       v-if="me.isPending.value"
       key="loading"
-      role="status"
-      class="flex items-center gap-2 text-sm"
+      :label="t('watcher.page.loading')"
       data-testid="watcher-page-loading"
-    >
-      <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
-      {{ t('watcher.page.loading') }}
-    </p>
+    />
 
-    <p
-      v-else-if="me.isError.value"
-      key="failed"
-      role="alert"
-      class="alert alert-error"
-      data-testid="watcher-page-failed"
-    >
+    <ApiAlert v-else-if="me.isError.value" key="failed" data-testid="watcher-page-failed">
       {{ t('watcher.page.loadFailed') }}
-    </p>
+    </ApiAlert>
 
-    <p
-      v-else-if="!allowed"
-      key="refused"
-      role="alert"
-      class="alert alert-warning"
-      data-testid="watcher-page-refused"
-    >
+    <ApiAlert v-else-if="!allowed" key="refused" kind="denied" data-testid="watcher-page-refused">
       {{ t('watcher.page.refused') }}
-    </p>
+    </ApiAlert>
 
     <template v-else>
       <form
@@ -181,7 +167,7 @@ useJoobyPageContext(() => ({pageName: 'Watcher', state: 'readonly', record: unde
             key="badge"
             class="badge badge-soft font-mono"
             data-testid="watcher-page-filtered"
-          >{{ filterLabel }}</span
+            >{{ filterLabel }}</span
           >
         </div>
       </form>

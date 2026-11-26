@@ -87,4 +87,7 @@
     <data name="ReprocessingIntervalInvalid" xml:space="preserve">
     <value>पुनः प्रसंस्करण अंतराल मिनट, घंटे, दिन या महीने होना चाहिए।</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
+  </data>
 </root>

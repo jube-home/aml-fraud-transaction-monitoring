@@ -12,13 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {Eraser} from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { Eraser, Info, ShieldAlert, TriangleAlert } from 'lucide-vue-next'
 import FieldHelp from '../components/FieldHelp.vue'
-import {meQueryOptions} from '../auth/me'
-import {useToasts} from '../stores/toasts'
+import PanelCard from '../components/PanelCard.vue'
+import { meQueryOptions } from '../auth/me'
+import { useToasts } from '../stores/toasts'
 import {
   canDecide,
   canRetract,
@@ -31,8 +32,9 @@ import {
   subjectReady,
   type ErasurePreview,
 } from './erasureApi'
+import { queryKeys } from '../api/queryKeys'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
@@ -52,6 +54,15 @@ const requests = useQuery({
   retry: false,
 })
 
+const stateClass = (id: number) =>
+  id === 3
+    ? 'badge-success'
+    : id === 4 || id === 6
+      ? 'badge-error'
+      : id === 5
+        ? 'badge-ghost'
+        : 'badge-warning'
+
 const keyName = ref('')
 const keyValue = ref('')
 const reason = ref('')
@@ -60,7 +71,7 @@ const notes = ref<Record<string, string>>({})
 const ready = computed(() => subjectReady(keyName.value, keyValue.value))
 
 function refresh(): void {
-  void client.invalidateQueries({queryKey: ['service', 'Erasure']})
+  void client.invalidateQueries({ queryKey: queryKeys.service('Erasure') })
 }
 
 const previewing = useMutation({
@@ -86,7 +97,7 @@ const requesting = useMutation({
 const exporting = useMutation({
   mutationFn: () => erasureApi.export(keyName.value.trim(), keyValue.value.trim()),
   onSuccess: (bundle) => {
-    const blob = new Blob([JSON.stringify(bundle, null, 2)], {type: 'application/json'})
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' })
     const link = document.createElement('a')
     link.href = URL.createObjectURL(blob)
     link.download = `subject-export-${Date.now()}.json`
@@ -122,161 +133,211 @@ function retract(guid: string): void {
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminErasure-page">
     <h1 class="flex items-center gap-2 text-lg font-semibold">
-      <Eraser class="size-4" aria-hidden="true"/>
+      <Eraser class="size-4" aria-hidden="true" />
       {{ t('erasure.title') }}
-      <FieldHelp :label="t('erasure.title')" :text="t('erasure.hint')"/>
+      <FieldHelp :label="t('erasure.title')" :text="t('erasure.hint')" />
     </h1>
 
-    <fieldset v-if="canRequest" class="fieldset" data-testid="erasure-subject">
-      <div class="flex flex-wrap gap-2">
-        <input
-          v-model="keyName"
-          type="text"
-          class="input input-sm"
-          :maxlength="maximumKeyName"
-          :placeholder="t('erasure.keyName')"
-          :aria-label="t('erasure.keyName')"
-          data-testid="erasure-key-name"
-        />
-        <input
-          v-model="keyValue"
-          type="text"
-          class="input input-sm"
-          :maxlength="maximumKeyValue"
-          :placeholder="t('erasure.keyValue')"
-          :aria-label="t('erasure.keyValue')"
-          data-testid="erasure-key-value"
-        />
-        <input
-          v-model="reason"
-          type="text"
-          class="input input-sm grow"
-          :maxlength="maximumReason"
-          :placeholder="t('erasure.reason')"
-          :aria-label="t('erasure.reason')"
-          data-testid="erasure-reason"
-        />
+    <PanelCard v-if="canRequest" :title="t('erasure.request')" :level="2">
+      <template #icon>
+        <Eraser class="size-4" />
+      </template>
+      <fieldset class="fieldset" data-testid="erasure-subject">
+        <div class="flex flex-wrap items-end gap-3">
+          <label class="flex flex-col gap-1">
+            <span class="label text-xs">{{ t('erasure.keyName') }}</span>
+            <input
+              v-model="keyName"
+              type="text"
+              class="input input-sm"
+              :maxlength="maximumKeyName"
+              :placeholder="t('erasure.keyName')"
+              :aria-label="t('erasure.keyName')"
+              data-testid="erasure-key-name"
+            />
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="label text-xs">{{ t('erasure.keyValue') }}</span>
+            <input
+              v-model="keyValue"
+              type="text"
+              class="input input-sm"
+              :maxlength="maximumKeyValue"
+              :placeholder="t('erasure.keyValue')"
+              :aria-label="t('erasure.keyValue')"
+              data-testid="erasure-key-value"
+            />
+          </label>
+          <label class="flex min-w-48 grow flex-col gap-1">
+            <span class="label text-xs">{{ t('erasure.reason') }}</span>
+            <input
+              v-model="reason"
+              type="text"
+              class="input input-sm w-full"
+              :maxlength="maximumReason"
+              :placeholder="t('erasure.reason')"
+              :aria-label="t('erasure.reason')"
+              data-testid="erasure-reason"
+            />
+          </label>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="btn btn-sm"
+            :disabled="!ready || previewing.isPending.value"
+            data-testid="erasure-preview"
+            @click="previewing.mutate()"
+          >
+            {{ t('erasure.preview') }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            :disabled="!ready || exporting.isPending.value"
+            data-testid="erasure-export"
+            @click="exporting.mutate()"
+          >
+            {{ t('erasure.export') }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm btn-primary ms-auto"
+            :disabled="!ready || !reason.trim() || requesting.isPending.value"
+            data-testid="erasure-request"
+            @click="requesting.mutate()"
+          >
+            {{ t('erasure.request') }}
+          </button>
+        </div>
+        <div
+          v-if="preview"
+          role="note"
+          class="alert alert-soft"
+          :class="preview.refusalReasonId ? 'alert-error' : 'alert-info'"
+          data-testid="erasure-preview-result"
+        >
+          <Info class="size-5" aria-hidden="true" />
+          <span>
+            {{
+              preview.archiveRows > 0
+                ? t('erasure.rows', { count: preview.archiveRows })
+                : t('erasure.noRows')
+            }}
+            <span v-if="preview.refusalReasonId" class="font-semibold">
+              {{ t(`erasure.refusals.${preview.refusalReasonId}`) }}
+            </span>
+          </span>
+        </div>
+      </fieldset>
+    </PanelCard>
+
+    <PanelCard :title="t('erasure.requests')" :level="2">
+      <template #icon>
+        <ShieldAlert class="size-4" />
+      </template>
+      <template #actions>
+        <span class="badge badge-primary badge-sm font-mono tabular-nums">{{
+          (requests.data.value ?? []).length
+        }}</span>
+      </template>
+
+      <div v-if="requests.isError.value" role="alert" class="alert alert-error">
+        <TriangleAlert class="size-5" aria-hidden="true" />
+        <span>{{ t('erasure.failed') }}</span>
       </div>
-      <div class="flex flex-wrap gap-2">
-        <button
-          type="button"
-          class="btn btn-sm"
-          :disabled="!ready || previewing.isPending.value"
-          data-testid="erasure-preview"
-          @click="previewing.mutate()"
-        >
-          {{ t('erasure.preview') }}
-        </button>
-        <button
-          type="button"
-          class="btn btn-sm btn-primary"
-          :disabled="!ready || !reason.trim() || requesting.isPending.value"
-          data-testid="erasure-request"
-          @click="requesting.mutate()"
-        >
-          {{ t('erasure.request') }}
-        </button>
-        <button
-          type="button"
-          class="btn btn-sm"
-          :disabled="!ready || exporting.isPending.value"
-          data-testid="erasure-export"
-          @click="exporting.mutate()"
-        >
-          {{ t('erasure.export') }}
-        </button>
+      <div
+        v-else-if="requests.isPending.value && (canRequest || canApprove)"
+        class="flex flex-col gap-3"
+        role="status"
+      >
+        <span class="sr-only">{{ t('crud.loading') }}</span>
+        <div class="skeleton h-16 w-full"></div>
+        <div class="skeleton h-16 w-full"></div>
       </div>
-      <p v-if="preview" class="text-sm" data-testid="erasure-preview-result">
-        {{
-          preview.archiveRows > 0
-            ? t('erasure.rows', {count: preview.archiveRows})
-            : t('erasure.noRows')
-        }}
-        <span v-if="preview.refusalReasonId" class="text-error">
-          {{ t(`erasure.refusals.${preview.refusalReasonId}`) }}
-        </span>
+      <p
+        v-else-if="(requests.data.value ?? []).length === 0"
+        class="text-base-content/70 py-6 text-center text-sm"
+        data-testid="erasure-empty"
+      >
+        {{ t('erasure.none') }}
       </p>
-    </fieldset>
 
-    <h2 class="text-sm font-semibold">{{ t('erasure.requests') }}</h2>
-    <p v-if="requests.isError.value" role="alert" class="text-sm">{{ t('erasure.failed') }}</p>
-    <p
-      v-else-if="(requests.data.value ?? []).length === 0"
-      class="text-base-content/70 text-sm"
-      data-testid="erasure-empty"
-    >
-      {{ t('erasure.none') }}
-    </p>
+      <ul v-else class="flex flex-col gap-3">
+        <li
+          v-for="item in requests.data.value ?? []"
+          :key="item.guid"
+          class="rounded-box border-base-300 bg-base-200 flex min-w-0 flex-col gap-2 border p-3 text-sm"
+          :data-testid="`erasure-${item.guid}`"
+        >
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-semibold">{{ item.keyName }}</span>
+            <span class="font-mono">{{ item.keyValue }}</span>
+            <span
+              class="badge badge-sm"
+              :class="stateClass(item.stateId)"
+              :data-testid="`erasure-state-${item.guid}`"
+              >{{ t(`erasure.states.${item.stateId}`) }}</span
+            >
+            <span v-if="item.refusalReasonId" class="text-error">{{
+              t(`erasure.refusals.${item.refusalReasonId}`)
+            }}</span>
+            <span class="text-base-content/70 ms-auto text-xs">{{
+              t('erasure.by', { user: item.requestedUser })
+            }}</span>
+          </div>
+          <p class="text-base-content/70">{{ item.reason }}</p>
+          <p v-if="item.stateId === 3" class="text-base-content/70 font-mono text-xs">
+            {{
+              t('erasure.removed', {
+                archive: item.archiveRowsRemoved ?? 0,
+                nodes: item.graphNodesRemoved ?? 0,
+                edges: item.graphEdgesRemoved ?? 0,
+                cases: item.casePayloadsNulled ?? 0,
+              })
+            }}
+          </p>
 
-    <div
-      v-for="item in requests.data.value ?? []"
-      :key="item.guid"
-      class="border-base-300 flex flex-col gap-1 border-b py-2 text-sm"
-      :data-testid="`erasure-${item.guid}`"
-    >
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="font-semibold">{{ item.keyName }}</span>
-        <span class="font-mono">{{ item.keyValue }}</span>
-        <span class="badge badge-sm" :data-testid="`erasure-state-${item.guid}`">{{
-            t(`erasure.states.${item.stateId}`)
-          }}</span>
-        <span v-if="item.refusalReasonId" class="text-error">{{
-            t(`erasure.refusals.${item.refusalReasonId}`)
-          }}</span>
-        <span class="text-base-content/70">{{
-            t('erasure.by', {user: item.requestedUser})
-          }}</span>
-      </div>
-      <p class="text-base-content/70">{{ item.reason }}</p>
-      <p v-if="item.stateId === 3" class="text-base-content/70">
-        {{
-          t('erasure.removed', {
-            archive: item.archiveRowsRemoved ?? 0,
-            nodes: item.graphNodesRemoved ?? 0,
-            edges: item.graphEdgesRemoved ?? 0,
-            cases: item.casePayloadsNulled ?? 0,
-          })
-        }}
-      </p>
-
-      <div v-if="canApprove && canDecide(item, user)" class="join w-full">
-        <input
-          v-model="notes[item.guid]"
-          type="text"
-          class="input input-sm join-item grow"
-          :maxlength="maximumReason"
-          :placeholder="t('erasure.decision')"
-          :aria-label="t('erasure.decision')"
-          :data-testid="`erasure-note-${item.guid}`"
-        />
-        <button
-          type="button"
-          class="btn btn-sm btn-primary join-item"
-          :data-testid="`erasure-approve-${item.guid}`"
-          @click="approve(item.guid)"
-        >
-          {{ t('erasure.approve') }}
-        </button>
-        <button
-          type="button"
-          class="btn btn-sm join-item"
-          :disabled="!(notes[item.guid] ?? '').trim()"
-          :data-testid="`erasure-reject-${item.guid}`"
-          @click="reject(item.guid)"
-        >
-          {{ t('erasure.reject') }}
-        </button>
-      </div>
-      <div v-if="canRequest && canRetract(item, user)">
-        <button
-          type="button"
-          class="btn btn-sm"
-          :data-testid="`erasure-retract-${item.guid}`"
-          @click="retract(item.guid)"
-        >
-          {{ t('erasure.retract') }}
-        </button>
-      </div>
-    </div>
+          <div v-if="canApprove && canDecide(item, user)" class="join w-full">
+            <input
+              v-model="notes[item.guid]"
+              type="text"
+              class="input input-sm join-item grow"
+              :maxlength="maximumReason"
+              :placeholder="t('erasure.decision')"
+              :aria-label="t('erasure.decision')"
+              :data-testid="`erasure-note-${item.guid}`"
+            />
+            <button
+              type="button"
+              class="btn btn-sm btn-primary join-item"
+              :data-testid="`erasure-approve-${item.guid}`"
+              @click="approve(item.guid)"
+            >
+              {{ t('erasure.approve') }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm join-item"
+              :disabled="!(notes[item.guid] ?? '').trim()"
+              :data-testid="`erasure-reject-${item.guid}`"
+              @click="reject(item.guid)"
+            >
+              {{ t('erasure.reject') }}
+            </button>
+          </div>
+          <div v-if="canRequest && canRetract(item, user)">
+            <button
+              type="button"
+              class="btn btn-sm"
+              :data-testid="`erasure-retract-${item.guid}`"
+              @click="retract(item.guid)"
+            >
+              {{ t('erasure.retract') }}
+            </button>
+          </div>
+        </li>
+      </ul>
+    </PanelCard>
   </section>
 </template>

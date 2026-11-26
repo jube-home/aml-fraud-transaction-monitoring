@@ -26,7 +26,7 @@ export function sparkPaths(
 ): SparkPaths {
   const floor = height - pad
 
-  if (values.length === 0) return {line: `M0 ${floor}H${width}`, area: ''}
+  if (values.length === 0) return { line: `M0 ${floor}H${width}`, area: '' }
 
   const top = Math.max(...values)
   const bottom = Math.min(...values)
@@ -44,7 +44,7 @@ export function sparkPaths(
   const last = values.length > 1 ? width : width / 2
   const first = values.length > 1 ? 0 : width / 2
 
-  return {line, area: `${line}L${round(last)} ${floor}L${round(first)} ${floor}Z`}
+  return { line, area: `${line}L${round(last)} ${floor}L${round(first)} ${floor}Z` }
 }
 
 function round(value: number): number {

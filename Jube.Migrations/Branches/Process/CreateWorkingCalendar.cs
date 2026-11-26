@@ -108,7 +108,7 @@ namespace Jube.Migrations.Branches.Process
         {
             Execute.Sql("""
                         INSERT INTO "WorkingCalendar" ("Guid", "TenantRegistryId", "TimeZoneId", "CreatedDate")
-                        SELECT gen_random_uuid(), t."Id", 'UTC', now() at time zone 'utc'
+                        SELECT md5('jube-seed:WorkingCalendar:' || t."Id" || '/Default')::uuid, t."Id", 'UTC', now() at time zone 'utc'
                         FROM "TenantRegistry" t
                         WHERE NOT EXISTS (SELECT 1 FROM "WorkingCalendar" c WHERE c."TenantRegistryId" = t."Id");
 

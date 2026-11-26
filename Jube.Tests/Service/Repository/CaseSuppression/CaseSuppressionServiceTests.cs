@@ -248,6 +248,21 @@ namespace Jube.Test.Service.Repository.CaseSuppression
         }
 
         [Fact]
+        public async Task AMergeNamingAFieldThatIsNotAnArchiveKeyIsAValidationFailureNotAServerErrorAsync()
+        {
+            await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
+            var (maker, _) = await UsersAsync(seed);
+            var request = Transaction(seed);
+            request.Merge = "[{\"key\":\"NoSuchField\",\"value\":\"1\"}]";
+
+            await ((Func<Task>)(() => RequestAsync(seed, maker, request)))
+                .Should().ThrowAsync<DtoValidationException>();
+
+            await using var db = fx.GetDbContext();
+            (await db.CaseSuppression.CountAsync(w => w.CaseId == seed.Case.CaseId)).Should().Be(0);
+        }
+
+        [Fact]
         public async Task AKeyThatIsNotFlaggedForOverrideCannotBeSuppressedAsync()
         {
             await using var ipOff = await CaseSuppressionSeed.CreateAsync(fx, ipEnabled: false);
@@ -1054,11 +1069,11 @@ namespace Jube.Test.Service.Repository.CaseSuppression
                 CancellationToken.None, false, fx.ConnectionString);
 
             var tools = PageAgentToolBinder.Bind(context,
-                ["CaseSuppressionRequest", "CaseSuppressionListByCase", "CaseSuppressionCandidateValues",
-                    "CaseSuppressionCandidateTransactions"], TestLog.NoOp).ToList();
+                ["CaseSuppressionRequest", "CaseSuppressionListByCase", "CaseSuppressionCandidatesListValues",
+                    "CaseSuppressionCandidatesListTransactions"], TestLog.NoOp).ToList();
 
             tools.Select(t => t.Function.Name).Should().BeEquivalentTo("CaseSuppressionRequest",
-                "CaseSuppressionListByCase", "CaseSuppressionCandidateValues", "CaseSuppressionCandidateTransactions");
+                "CaseSuppressionListByCase", "CaseSuppressionCandidatesListValues", "CaseSuppressionCandidatesListTransactions");
 
             var json = JsonSerializer.Serialize(Transaction(seed));
 
@@ -1077,6 +1092,58 @@ namespace Jube.Test.Service.Repository.CaseSuppression
         }
 
         [Fact]
+        public async Task TheMakersOwnRetractAndResubmitAreAgentToolsAndOnlyTheMakerCanUseThemAsync()
+        {
+            await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
+            var (maker, approver) = await UsersAsync(seed);
+            var saved = await RequestAsync(seed, maker);
+            await using var db = fx.GetDbContext();
+
+            var services = new ServiceCollection();
+            services.AddSingleton<ILog>(TestLog.NoOp);
+            services.AddSingleton(localizers);
+            services.AddSingleton<Jube.Service.Reactivity.Interfaces.IServiceChangeBus>(new NullServiceChangeBus());
+            services.AddSingleton(Environment());
+            services.AddSingleton(new EngineJsonSerializationHelper());
+
+            var provider = services.BuildServiceProvider();
+
+            var makerTools = PageAgentToolBinder.Bind(
+                new ServiceAgentBindingContext(db, maker, provider, CancellationToken.None, false, fx.ConnectionString),
+                ["CaseSuppressionRetract", "CaseSuppressionResubmit"], TestLog.NoOp).ToList();
+
+            makerTools.Select(t => t.Function.Name).Should()
+                .BeEquivalentTo("CaseSuppressionRetract", "CaseSuppressionResubmit");
+
+            var approverTools = PageAgentToolBinder.Bind(
+                new ServiceAgentBindingContext(db, approver, provider, CancellationToken.None, false, fx.ConnectionString),
+                ["CaseSuppressionRetract"], TestLog.NoOp).ToList();
+
+            var decision = JsonSerializer.Deserialize<JsonElement>(JsonSerializer.Serialize(new { id = saved.Id, note = "withdrawn" }));
+
+            var refused = async () => await approverTools.Single().Function.InvokeAsync(
+                new AIFunctionArguments { ["model"] = decision }, CancellationToken.None);
+
+            await refused.Should().ThrowAsync<Exception>();
+            (await db.CaseSuppression.SingleAsync(w => w.Id == saved.Id)).StateId.Should()
+                .Be((int)CaseSuppressionState.Pending);
+
+            await makerTools.Single(t => t.Function.Name == "CaseSuppressionRetract").Function.InvokeAsync(
+                new AIFunctionArguments { ["model"] = decision }, CancellationToken.None);
+
+            (await db.CaseSuppression.SingleAsync(w => w.Id == saved.Id)).StateId.Should()
+                .Be((int)CaseSuppressionState.Retracted);
+
+            await makerTools.Single(t => t.Function.Name == "CaseSuppressionResubmit").Function.InvokeAsync(
+                new AIFunctionArguments { ["model"] = decision }, CancellationToken.None);
+
+            var again = await db.CaseSuppression.SingleAsync(w => w.Id == saved.Id);
+
+            again.StateId.Should().Be((int)CaseSuppressionState.Pending);
+            again.Version.Should().Be(2);
+        }
+
+        [Fact]
         public async Task TheApprovalAndRejectionOperationsAreNotAgentToolsAsync()
         {
             await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
@@ -1092,8 +1159,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var context = new ServiceAgentBindingContext(db, approver, services.BuildServiceProvider(),
                 CancellationToken.None, false, fx.ConnectionString);
 
-            foreach (var name in new[]
-                     { "CaseSuppressionApprove", "CaseSuppressionReject", "CaseSuppressionRetract", "CaseSuppressionResubmit" })
+            foreach (var name in new[] { "CaseSuppressionApprove", "CaseSuppressionReject" })
             {
                 var act = () => PageAgentToolBinder.Bind(context, [name], TestLog.NoOp).ToList();
 

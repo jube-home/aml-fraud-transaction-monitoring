@@ -16,7 +16,7 @@ An exemption names three things: the screened name, the sanction list and the re
 
 Sanction exemptions are administered through the API only. There is no page for them in the user interface, nor an action on the matches shown in a case, and the operations are as described in Programming interface below.
 
-{% comment %}TODO(verify): owner to decide whether an Exemptions tab is to be added to the Sanctions page, with an action on the matches shown in the case journal, and whether the holders of the approval permission are to be notified of a pending request, as at present they are not.{% endcomment %}
+The Sanctions page has no Exemptions tab. Upon a request being made, every other holder of the approval permission, 44, in the tenant receives a notification in the bell, reading that the requester asked for a sanction exemption for the name, which awaits the decision. The notification carries no link, since there is no page to open: the approver reads the list of exemptions, in the state Pending approval, through the API, and decides there. The requester is not notified of their own request, and a request is notified once to each approver.
 
 ## Four eyes
 
@@ -31,13 +31,13 @@ An exemption weakens a control, henceforth it needs two people. Someone holding 
 
 To carry the example through: an analyst holding permission 29 requests an exemption for the screened name Ivan Petrov against reference 12345 of source 1, and the exemption is created as Pending approval, during which Ivan Petrov continues to match as before. A second person holding permission 44 approves it, whereupon it is Approved, and within a minute a transaction in the name of Ivan Petrov no longer counts entry 12345 among its matches; where that was the only match, the sanction check has no value for the transaction at all. Should the same analyst attempt the approval, it is refused. Upon the ExpiryDate passing, or the exemption being retracted, the match returns.
 
-An exemption is a single row with its decision, and has no version history beyond that. Exemptions are not carried by Preservation between environments, and stay per environment pending a uniform environment policy (owner, 2026-11-19). They are not available to the AI agent tools.
+An exemption is a single row with its decision, and has no version history beyond that. A retraction never overwrites the decision: an approved exemption that is later retracted still says who approved it, when and with what note, and who retracted it and when is recorded beside it (RetractedUser and RetractedDate). Exemptions are not carried by Preservation between environments, and so are kept per environment. The Ask Jooby tools can list exemptions (SanctionExemptionList), request one (SanctionExemptionRequest) and retract the caller's own pending request (SanctionExemptionRetract), each subject to the permissions of the user; there is no tool to approve or reject, which stays with a second person.
 
 ## How it takes effect
 
 The engine reloads the approved exemptions on every sanctions load cycle, and on every tick of the change poll when EnableSanctionLoaderChangePoll is True (once a minute by default). It follows that an approval takes effect within a minute with the poll on, and within SanctionLoaderWait (an hour by default) with it off.
 
-Sanction results are cached for each check. The key of the cache entry includes a fingerprint of the approved exemptions of the tenant, so approving or retracting an exemption makes every earlier cached result unusable at once, and the next screening is computed again. The one thing the fingerprint cannot see is an exemption lapsing by the clock: a result computed while an exemption was in force may be served from the cache until its own cache interval ends.
+Sanction results are cached for each check. The key of the cache entry includes a fingerprint of the approved exemptions of the tenant, so approving or retracting an exemption makes every earlier cached result unusable at once, and the next screening is computed again. An exemption lapsing by the clock leaves the fingerprint at the next reload of the exemptions, because only exemptions still in force are loaded, so a result computed while an exemption was in force may be served from the cache until that reload, within a minute with the change poll on and within SanctionLoaderWait with it off.
 
 The matches that remain, and the aggregate computed from them, are what rules, the response and the archive see, so an exempted entry is absent from the match detail of the transaction.
 
@@ -59,7 +59,8 @@ An approval or a rejection carries the Id of the exemption and, optionally, a No
 
 | Operation                                  | Needs                                       |
 |--------------------------------------------|---------------------------------------------|
-| `GET /api/SanctionExemption?stateId=`      | Sanctions or approval permission            |
+| `GET /api/SanctionExemption`               | Sanctions or approval permission            |
+| `GET /api/SanctionExemption/ByStateId/{stateId}` | Sanctions or approval permission      |
 | `POST /api/SanctionExemption/Request`      | Sanctions permission (29)                   |
 | `POST /api/SanctionExemption/Approve`      | Approval permission (44), not the requester |
 | `POST /api/SanctionExemption/Reject`       | Approval permission (44), not the requester |

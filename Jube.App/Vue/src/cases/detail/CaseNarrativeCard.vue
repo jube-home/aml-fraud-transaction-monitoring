@@ -12,17 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {useFormat} from '../../composables/useFormat'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useFormat } from '../../composables/useFormat'
 import CaseNoteFiles from './CaseNoteFiles.vue'
 import NoteAvatar from './NoteAvatar.vue'
-import type {NarrativeChain} from './noteGroups'
-import {plainText} from './text'
+import NarrativeFixControl from './NarrativeFixControl.vue'
+import NarrativeRefreshButton from './NarrativeRefreshButton.vue'
+import { noteSource, sourceOf, type NarrativeChain } from './noteGroups'
+import { plainText } from './text'
 
-defineProps<{ chain: NarrativeChain }>()
+const props = defineProps<{ chain: NarrativeChain; closed?: boolean }>()
 
-const {t} = useI18n()
-const {dateTime} = useFormat()
+const { t } = useI18n()
+const byAskJooby = computed(() => sourceOf(props.chain.shown) === noteSource.askJooby)
+const { dateTime } = useFormat()
 </script>
 
 <template>
@@ -31,29 +35,49 @@ const {dateTime} = useFormat()
     data-testid="case-narrative"
   >
     <header class="flex flex-wrap items-center gap-2">
-      <NoteAvatar :note="chain.latest"/>
-      <h4 class="text-sm font-semibold">{{ t('caseDetail.notes.narrative.title') }}</h4>
-      <span class="badge badge-ghost badge-sm" data-testid="case-narrative-version">{{
-          t('caseDetail.notes.narrative.version', {n: chain.latest.version ?? 1})
-        }}</span>
-      <span class="font-mono text-xs text-base-content/70">{{
-          t('caseDetail.notes.narrative.written', {date: dateTime(chain.latest.createdDate)})
-        }}</span>
+      <NoteAvatar :note="chain.shown" />
+      <h3 class="text-sm font-semibold">{{ t('caseDetail.notes.narrative.title') }}</h3>
       <span
-        v-if="chain.latest.askJoobyConversationId"
+        class="badge badge-sm"
+        :class="byAskJooby ? 'badge-primary badge-soft' : 'badge-ghost'"
+        data-testid="case-narrative-source"
+        >{{
+          byAskJooby
+            ? t('caseDetail.notes.narrative.source.askJooby')
+            : t('caseDetail.notes.narrative.source.demonstration')
+        }}</span
+      >
+      <span class="badge badge-ghost badge-sm" data-testid="case-narrative-version">{{
+        t('caseDetail.notes.narrative.version', { n: chain.shown.version ?? 1 })
+      }}</span>
+      <span class="font-mono text-xs text-base-content/70">{{
+        t('caseDetail.notes.narrative.written', { date: dateTime(chain.shown.createdDate) })
+      }}</span>
+      <span
+        v-if="chain.shown.askJoobyConversationId"
         class="font-mono text-xs text-base-content/70"
         data-testid="case-narrative-run"
-      >{{ t('caseDetail.notes.narrative.run', {n: chain.latest.askJoobyConversationId}) }}</span
+        >{{ t('caseDetail.notes.narrative.run', { n: chain.shown.askJoobyConversationId }) }}</span
       >
+      <span class="ms-auto flex flex-wrap items-center gap-1">
+        <NarrativeRefreshButton :case-id="chain.caseId" :closed="closed" />
+        <NarrativeFixControl :note="chain.shown" />
+      </span>
     </header>
     <p class="whitespace-pre-line text-sm" data-testid="case-narrative-text">
-      {{ plainText(chain.latest.note) }}
+      {{ plainText(chain.shown.note) }}
     </p>
-    <CaseNoteFiles v-if="(chain.latest.files ?? []).length > 0" :files="chain.latest.files ?? []"/>
-    <p class="text-xs text-base-content/70">{{ t('caseDetail.notes.narrative.readOnly') }}</p>
+    <CaseNoteFiles v-if="(chain.shown.files ?? []).length > 0" :files="chain.shown.files ?? []" />
+    <p class="text-xs text-base-content/70" data-testid="case-narrative-readonly">
+      {{
+        byAskJooby
+          ? t('caseDetail.notes.narrative.readOnly')
+          : t('caseDetail.notes.narrative.readOnlyDemonstration')
+      }}
+    </p>
     <details v-if="chain.earlier.length > 0" class="collapse border border-base-300 bg-base-100">
       <summary class="collapse-title min-h-0 py-2 text-sm font-medium">
-        {{ t('caseDetail.notes.narrative.earlier', {n: chain.earlier.length}) }}
+        {{ t('caseDetail.notes.narrative.earlier', { n: chain.earlier.length }) }}
       </summary>
       <div class="collapse-content flex flex-col gap-3">
         <section
@@ -62,9 +86,10 @@ const {dateTime} = useFormat()
           class="flex flex-col gap-1 border-t border-base-300 pt-2"
           data-testid="case-narrative-earlier"
         >
-          <span class="flex gap-3 font-mono text-xs text-base-content/70">
-            <span>{{ t('caseDetail.notes.narrative.version', {n: note.version ?? 1}) }}</span>
+          <span class="flex flex-wrap items-center gap-3 font-mono text-xs text-base-content/70">
+            <span>{{ t('caseDetail.notes.narrative.version', { n: note.version ?? 1 }) }}</span>
             <span>{{ dateTime(note.createdDate) }}</span>
+            <NarrativeFixControl :note="note" earlier />
           </span>
           <p class="whitespace-pre-line text-sm">{{ plainText(note.note) }}</p>
         </section>

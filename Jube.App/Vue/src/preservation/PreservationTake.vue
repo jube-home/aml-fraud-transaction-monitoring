@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQueryClient} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {useToasts} from '../stores/toasts'
-import {snapshotApi} from './api'
+import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQueryClient } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { useToasts } from '../stores/toasts'
+import { snapshotApi } from './api'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const queryClient = useQueryClient()
 
@@ -34,7 +34,7 @@ async function take(): Promise<void> {
       name: name.value.trim() === '' ? null : name.value.trim(),
     })
     name.value = ''
-    await queryClient.invalidateQueries({queryKey: queryKeys.preservationSnapshots()})
+    await queryClient.invalidateQueries({ queryKey: queryKeys.preservationSnapshots() })
     toasts.success(t('preservation.take.done'))
   } catch (error) {
     toasts.apiError(error)

@@ -1,0 +1,136 @@
+/* Copyright (C) 2022-present Jube Holdings Limited.
+ *
+ * This file is part of Jube™ software.
+ *
+ * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
+ * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+ * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
+ * see <https://www.gnu.org/licenses/>.
+ */
+
+namespace Jube.Engine.BackgroundTasks.TaskStarters
+{
+    using System;
+    using System.Text;
+    using System.Threading.Tasks;
+    using Context;
+    using EntityAnalysisModelInvoke.Models;
+    using Helpers;
+    using Jube.BackgroundJobs;
+    using Jube.TaskCancellation;
+    using Newtonsoft.Json;
+    using RabbitMQ.Client;
+    using RabbitMQ.Client.Events;
+
+    public class ProcessesViaAmqpStarter(Context context)
+    {
+        private readonly IModel channel = context.Services.RabbitMqConnection.CreateModel();
+        private readonly AmqpConcurrencyLimiter limiter =
+            AmqpConcurrencyLimiter.FromSetting(context.Services.DynamicEnvironment.AppSettings("AmqpPrefetch"),
+                context.Services.Log);
+        private readonly BackgroundJob job = context.Services.BackgroundJobs.Register("ProcessesViaAmqpTask", oneShot: true);
+        private EventingBasicConsumer consumer;
+
+        public Task StartAsync()
+        {
+            try
+            {
+                channel.QueueDeclare("jubeProcesses", false, false, false, null);
+
+                if (!context.Services.DynamicEnvironment.AppSettings("EnableProcess")
+                        .Equals("True", StringComparison.OrdinalIgnoreCase))
+                {
+                    return Task.CompletedTask;
+                }
+
+                if (context.Services.Log.IsDebugEnabled)
+                {
+                    context.Services.Log.Debug("Process Dispatch: Starting the Process Dispatch Routine.");
+                }
+
+                consumer = new EventingBasicConsumer(channel);
+
+                job.Started();
+
+                consumer.Shutdown += (_, e) =>
+                {
+                    if (e.Initiator == ShutdownInitiator.Application)
+                    {
+                        job.Ended(null, true);
+                    }
+                    else
+                    {
+                        job.Ended(new InvalidOperationException($"The AMQP channel shut down: {e.ReplyText}"));
+                    }
+                };
+
+                consumer.Received += (o, ea) =>
+                {
+                    if (context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
+                    {
+                        return;
+                    }
+
+                    _ = Task.Run(() => limiter.RunAsync(async () =>
+                    {
+                        using var run = job.Start();
+
+                        try
+                        {
+                            var bodyString = Encoding.UTF8.GetString(ea.Body.ToArray());
+                            var process = JsonConvert.DeserializeObject<ActivationProcess>(bodyString);
+
+                            await DispatchProcessHelpers.DispatchProcessAsync(
+                                context,
+                                process,
+                                context.Services.TaskCoordinator.CancellationToken,
+                                run.Failed
+                            ).ConfigureAwait(false);
+
+                            run.Items(1);
+                        }
+                        catch (Exception ex)
+                        {
+                            run.Failed(ex);
+                            context.Services.Log.Error(
+                                $"Process Dispatch: Exception during async processing: {ex}");
+                        }
+                    }, context.Services.TaskCoordinator.CancellationToken));
+                };
+
+                var basicConsume = channel.BasicConsume("jubeProcesses", true, consumer);
+
+                context.Services.TaskCoordinator.CancellationToken.Register(() =>
+                {
+                    try
+                    {
+                        context.Services.Log.Info("Cancellation StartProcessesViaAmqp.");
+
+                        channel.BasicCancel(basicConsume);
+                        channel.Close();
+
+                        context.Services.Log.Info("Graceful Cancellation StartProcessesViaAmqp.");
+                    }
+                    catch (Exception ex)
+                    {
+                        context.Services.Log.Error("Error during RabbitMQ teardown: " + ex);
+                    }
+                });
+            }
+            catch (OperationCanceledException ex)
+            {
+                context.Services.Log.Info(
+                    $"Graceful Cancellation StartProcessesViaAmqp: has produced an error {ex}");
+            }
+            catch (Exception ex)
+            {
+                context.Services.Log.Error($"StartProcessesViaAmqp: has produced an error {ex}");
+            }
+
+            return Task.CompletedTask;
+        }
+    }
+}

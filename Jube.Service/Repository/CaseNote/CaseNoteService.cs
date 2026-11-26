@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Process;
+using Jube.Data.Helpers;
 using Jube.Process.Abstractions.Models;
 using System.ComponentModel;
 using Jube.Data.Context;
@@ -33,6 +33,7 @@ using Jube.Service.Observability;
 using Jube.Service.Repository.CaseDecisionRequest;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
+using LinqToDB;
 using Jube.Validations.Repository.CaseNote;
 using log4net;
 using Microsoft.Extensions.Localization;
@@ -529,6 +530,190 @@ namespace Jube.Service.Repository.CaseNote
                 log.Error($"CaseNote.SetFinding: unexpected failure user={userName}", ex);
                 throw;
             }
+        }
+
+        [Description("Approves and fixes one Narrative version of a case, or unfixes it. A fixed Narrative is " +
+                     "stepped over by the narrative job, so no new version is written while it is fixed, and it is " +
+                     "the Narrative the regulatory report uses. Fixing a version replaces any other fixed version " +
+                     "of the case. Only a person can do this.")]
+        public async Task<CaseNoteDto> FixNarrativeAsync(CaseNoteNarrativeFixRequestDto? model,
+            CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("CaseNote", "FixNarrative", userName, tenantRegistryId, auditLog, log,
+                serviceChangeBus);
+
+            try
+            {
+                ArgumentNullException.ThrowIfNull(model);
+                EnsurePermitted("CaseNote.FixNarrative");
+                EnsureHuman("CaseNote.FixNarrative");
+
+                var existing = await repository.GetByIdAsync(model.Id, token).ConfigureAwait(false);
+
+                var narrativeCase = existing?.CaseId is null
+                    ? null
+                    : await caseRepository.GetByIdActiveOnlyAsync(existing.CaseId.Value, token).ConfigureAwait(false);
+
+                if (existing is null || narrativeCase is null || existing.KindId != (int)CaseNoteKind.Narrative)
+                {
+                    throw NoteMissing("CaseNote.FixNarrative", model.Id);
+                }
+
+                EnsureNotLockedByAnother(narrativeCase, "CaseNote.FixNarrative");
+
+                var saved = model.Fixed
+                    ? await repository.FixNarrativeAsync(model.Id, token).ConfigureAwait(false)
+                    : await repository.UnfixNarrativeAsync(model.Id, token).ConfigureAwait(false);
+
+                if (saved is null)
+                {
+                    throw NoteMissing("CaseNote.FixNarrative", model.Id);
+                }
+
+                if (model.Fixed != existing.FixedDate.HasValue)
+                {
+                    await WriteNarrativeEventAsync(narrativeCase,
+                        model.Fixed
+                            ? CaseEventRepository.NarrativeFixedEventTypeId
+                            : CaseEventRepository.NarrativeUnfixedEventTypeId, saved, token).ConfigureAwait(false);
+                }
+
+                op.Entity(model.Id);
+                op.Updated();
+
+                var dto = CaseNoteMapper.ToDto(saved);
+                dto.Files = [];
+
+                return dto;
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (CaseLockedException)
+            {
+                op.Outcome("locked");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"CaseNote.FixNarrative: unexpected failure user={userName}", ex);
+                throw;
+            }
+        }
+
+        public void AuthoriseNarrativeRefreshAvailability()
+        {
+            EnsurePermitted("CaseNote.NarrativeRefreshAvailable");
+        }
+
+        public async Task<string> AuthoriseNarrativeRefreshAsync(int caseId, bool queueable,
+            CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("CaseNote", "RefreshNarrative", userName, tenantRegistryId, auditLog,
+                log, serviceChangeBus);
+
+            try
+            {
+                EnsurePermitted("CaseNote.RefreshNarrative");
+                EnsureHuman("CaseNote.RefreshNarrative");
+
+                var refreshCase = await caseRepository.GetByIdActiveOnlyAsync(caseId, token).ConfigureAwait(false);
+
+                if (refreshCase is null)
+                {
+                    throw NoteMissing("CaseNote.RefreshNarrative", caseId);
+                }
+
+                EnsureNotLockedByAnother(refreshCase, "CaseNote.RefreshNarrative");
+
+                if (!queueable)
+                {
+                    return "unavailable";
+                }
+
+                if (await repository.ExistsFixedNarrativeByCaseIdAsync(caseId, token).ConfigureAwait(false))
+                {
+                    return "fixed";
+                }
+
+                await WriteNarrativeEventAsync(refreshCase, CaseEventRepository.NarrativeRefreshRequestedEventTypeId,
+                    null, token).ConfigureAwait(false);
+
+                op.Entity(caseId);
+                op.Updated();
+
+                return string.Empty;
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (CaseLockedException)
+            {
+                op.Outcome("locked");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"CaseNote.RefreshNarrative: unexpected failure user={userName}", ex);
+                throw;
+            }
+        }
+
+        private Task<int> WriteNarrativeEventAsync(Data.Poco.Case existingCase, int eventTypeId, RulePoco? note,
+            CancellationToken token)
+        {
+            return dbContext.InsertWithInt32IdentityAsync(new Data.Poco.CaseEvent
+            {
+                CaseId = existingCase.Id,
+                CaseEventTypeId = eventTypeId,
+                CaseKey = existingCase.CaseKey,
+                CaseKeyValue = existingCase.CaseKeyValue,
+                Before = note?.Version.ToString(),
+                After = note?.Id.ToString(),
+                CreatedUser = userName,
+                CreatedDate = DateTime.UtcNow
+            }, token: token);
+        }
+
+        private void EnsureHuman(string operation)
+        {
+            if (!AgentInvocationScope.Active)
+            {
+                return;
+            }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{operation}: refused, an agent cannot approve a narrative user={userName}");
+            }
+
+            throw new ForbiddenException(strings[CaseNoteResources.PermissionDenied], permissions);
         }
 
         private void EnsureNotLockedByAnother(Data.Poco.Case existingCase, string operation)

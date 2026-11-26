@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {me} from './hierarchyStub'
-import {settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { me } from './hierarchyStub'
+import { settleAnimations } from './support'
 
 const model = {
   area: 'HttpProcessingCounter',
@@ -54,16 +54,16 @@ const statistics = {
       median: 60,
       standardDeviation: 88.12,
       histogram: [
-        {bin: 0, frequency: 120},
-        {bin: 41.2, frequency: 80},
-        {bin: 82.4, frequency: 54},
-        {bin: 123.6, frequency: 31},
-        {bin: 164.8, frequency: 18},
-        {bin: 206, frequency: 9},
-        {bin: 247.2, frequency: 5},
-        {bin: 288.4, frequency: 3},
-        {bin: 329.6, frequency: 1},
-        {bin: 370.8, frequency: 1},
+        { bin: 0, frequency: 120 },
+        { bin: 41.2, frequency: 80 },
+        { bin: 82.4, frequency: 54 },
+        { bin: 123.6, frequency: 31 },
+        { bin: 164.8, frequency: 18 },
+        { bin: 206, frequency: 9 },
+        { bin: 247.2, frequency: 5 },
+        { bin: 288.4, frequency: 3 },
+        { bin: 329.6, frequency: 1 },
+        { bin: 370.8, frequency: 1 },
       ],
     },
     droppedCount: {
@@ -78,27 +78,27 @@ const statistics = {
 }
 
 async function open(page: Page) {
-  await page.route('**/api/Me', (route) => route.fulfill({json: {...me, landlord: true}}))
+  await page.route('**/api/Me', (route) => route.fulfill({ json: { ...me, landlord: true } }))
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
   await page.route('**/api/TenantRegistry/1', (route) =>
-    route.fulfill({json: {id: 1, name: 'Tenant one'}}),
+    route.fulfill({ json: { id: 1, name: 'Tenant one' } }),
   )
   await page.route('**/api/TenantRegistry/ByFilter*', (route) =>
-    route.fulfill({json: [{id: 1, name: 'Tenant one'}]}),
+    route.fulfill({ json: [{ id: 1, name: 'Tenant one' }] }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/GridModel', (route) =>
-    route.fulfill({json: ['HttpProcessingCounter']}),
+    route.fulfill({ json: ['HttpProcessingCounter'] }),
   )
   await page.route('**/api/GridModel/HttpProcessingCounter', (route) =>
-    route.fulfill({json: model}),
+    route.fulfill({ json: model }),
   )
   await page.route('**/api/HttpProcessingCounter**', (route) =>
     route.fulfill({
       json: {
-        rows: [{queueDepth: 5}],
+        rows: [{ queueDepth: 5 }],
         total: 1,
         statistics,
       },
@@ -113,11 +113,11 @@ const statisticRows = (page: Page) =>
   page.getByTestId('payload-statistics').locator('.tabulator-row')
 
 test.describe('GridStatistics', () => {
-  test.use({viewport: {width: 1600, height: 1000}})
+  test.use({ viewport: { width: 1600, height: 1000 } })
 
   test('shows a histogram and figures per column, and says when a column has no values', async ({
-                                                                                                  page,
-                                                                                                }) => {
+    page,
+  }) => {
     await open(page)
 
     const rows = statisticRows(page)
@@ -133,8 +133,8 @@ test.describe('GridStatistics', () => {
   })
 
   test('describes each histogram to assistive technology and gives each bar a title', async ({
-                                                                                               page,
-                                                                                             }) => {
+    page,
+  }) => {
     await open(page)
 
     const svg = statisticRows(page).nth(1).locator('svg')
@@ -144,7 +144,7 @@ test.describe('GridStatistics', () => {
     await expect(svg.locator('rect title').first()).toHaveText('0.00: 120')
   })
 
-  test('shows the display name, and the column name when there is none', async ({page}) => {
+  test('shows the display name, and the column name when there is none', async ({ page }) => {
     await open(page)
 
     const rows = statisticRows(page)
@@ -154,22 +154,22 @@ test.describe('GridStatistics', () => {
     await expect(rows.nth(0)).toContainText('droppedCount')
   })
 
-  test('sorts by a figure from the column header', async ({page}) => {
+  test('sorts by a figure from the column header', async ({ page }) => {
     await open(page)
 
     const panel = page.getByTestId('payload-statistics')
 
-    await panel.locator('.tabulator-col', {hasText: 'Mean'}).click()
-    await panel.locator('.tabulator-col', {hasText: 'Mean'}).click()
+    await panel.locator('.tabulator-col', { hasText: 'Mean' }).click()
+    await panel.locator('.tabulator-col', { hasText: 'Mean' }).click()
 
     await expect(statisticRows(page).first()).toContainText('Queue depth')
   })
 
-  test('has no accessibility violations', async ({page}) => {
+  test('has no accessibility violations', async ({ page }) => {
     await open(page)
     await settleAnimations(page)
 
-    const results = await new AxeBuilder({page}).analyze()
+    const results = await new AxeBuilder({ page }).analyze()
 
     expect(results.violations).toEqual([])
   })

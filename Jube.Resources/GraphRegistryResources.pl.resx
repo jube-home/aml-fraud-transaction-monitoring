@@ -73,4 +73,7 @@
     <data name="HubPolicyInvalid" xml:space="preserve">
     <value>Polityka węzłów centralnych nie została rozpoznana.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Opis może mieć co najwyżej {0} znaków.</value>
+  </data>
 </root>

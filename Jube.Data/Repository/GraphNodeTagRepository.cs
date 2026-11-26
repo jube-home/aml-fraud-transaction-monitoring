@@ -24,7 +24,7 @@ namespace Jube.Data.Repository
     using LinqToDB.Data;
     using Poco;
 
-    public class GraphNodeTagRepository(DbContext dbContext)
+    public class GraphNodeTagRepository(DbContext dbContext, int tenantRegistryId)
     {
         private const string RetireSql = """
             UPDATE "GraphNodeTag"
@@ -48,7 +48,7 @@ namespace Jube.Data.Repository
                 "DeletedUser" = NULL
             """;
 
-        public async Task ReplaceTagAsync(int tenantRegistryId, string tag, IReadOnlyList<GraphNodeTag> rows,
+        public async Task ReplaceTagAsync(string tag, IReadOnlyList<GraphNodeTag> rows,
             CancellationToken token = default)
         {
             var tenant = new DataParameter("tenant", tenantRegistryId, DataType.Int32);
@@ -72,7 +72,7 @@ namespace Jube.Data.Repository
                 new DataParameter("user", "GraphDistanceJob", DataType.Text)).ConfigureAwait(false);
         }
 
-        public Task<int> DeleteTagsNotInAsync(int tenantRegistryId, IReadOnlyCollection<string> tags,
+        public Task<int> DeleteTagsNotInAsync(IReadOnlyCollection<string> tags,
             CancellationToken token = default)
         {
             return dbContext.GraphNodeTag
@@ -83,7 +83,7 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public Task<List<GraphNodeTag>> GetByNodeIdsAsync(int tenantRegistryId, IReadOnlyCollection<long> nodeIds,
+        public Task<List<GraphNodeTag>> GetByNodeIdsAsync(IReadOnlyCollection<long> nodeIds,
             CancellationToken token = default)
         {
             return dbContext.GraphNodeTag.Where(t => t.TenantRegistryId == tenantRegistryId && t.Deleted == 0

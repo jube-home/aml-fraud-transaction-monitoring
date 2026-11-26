@@ -27,6 +27,7 @@ using FluentAssertions;
 using Jube.App.Code.Waf;
 using Jube.App.Middlewares;
 using Jube.App.Wire;
+using Jube.App.Wire.Models;
 using Jube.Cache.Resp;
 using Jube.Cache.Resp.Interfaces;
 using Jube.Dto.Query.WireSchema;
@@ -43,21 +44,22 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Xunit;
+using Jube.Test.App.Wire.Models;
 
 namespace Jube.Test.App.Wire
 {
     [Trait("Category", "Unit")]
     public sealed class WireEncryptionEndToEndTests : IAsyncLifetime
     {
-        private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
+        private static readonly JsonSerializerOptions web = new(JsonSerializerDefaults.Web);
 
         private readonly RSA serverKey = RSA.Create(2048);
-        private readonly FakeTime time = new();
+        private readonly WireEncryptionEndToEndFakeTime time = new();
         private readonly FakeHybridResilientRespDatabase resp = new();
 
-        private WebApplication app;
-        private HttpClient client;
-        private WireCipher cipher;
+        private WebApplication app = null!;
+        private HttpClient client = null!;
+        private WireCipher cipher = null!;
 
         public async Task InitializeAsync()
         {
@@ -80,7 +82,7 @@ namespace Jube.Test.App.Wire
             builder.Services.AddSingleton<ICacheWireReplayRepository>(new CacheWireReplayRepository(resp, TestLog.NoOp));
             builder.Services.AddSingleton<TimeProvider>(time);
             builder.Services.AddAuthentication("Test")
-                .AddScheme<AuthenticationSchemeOptions, AllowEveryone>("Test", _ => { });
+                .AddScheme<AuthenticationSchemeOptions, WireEncryptionEndToEndAllowEveryone>("Test", _ => { });
             builder.Services.AddAuthorization();
 
             app = builder.Build();
@@ -91,27 +93,24 @@ namespace Jube.Test.App.Wire
             app.UseMiddleware<MessagePackRequestMiddleware>();
             app.Use((context, next) =>
                 new WafMiddleware(_ => next(), inspector, environment, TestLog.NoOp).InvokeAsync(context));
-            app.UseEndpoints(endpoints =>
-            {
-                var wire = endpoints.MapGroup(string.Empty)
-                    .AddEndpointFilter<MessagePackResponseFilter>()
-                    .AllowMessagePack(true);
+            var wire = app.MapGroup(string.Empty)
+                .AddEndpointFilter<MessagePackResponseFilter>()
+                .AllowMessagePack(true);
 
-                var group = wire.MapGroup("/api/Rows").RequireAuthorization();
+            var group = wire.MapGroup("/api/Rows").RequireAuthorization();
 
-                group.MapGet("", () => TypedResults.Ok(new List<WireRouteDto>
-                    {
-                        new() { Method = "GET", Template = "secret-template", Shape = "s" }
-                    }))
-                    .Produces<List<WireRouteDto>>();
-                group.MapGet("Large", () => TypedResults.Ok(Enumerable.Range(0, 80).Select(i =>
-                        new WireRouteDto { Method = "GET", Template = "large-" + i % 4, Shape = "s" }).ToList()))
-                    .Produces<List<WireRouteDto>>();
-                group.MapPost("", (WireRouteDto body) => TypedResults.Ok(body)).Produces<WireRouteDto>();
-                group.MapPost("Reject", (WireRouteDto _) => TypedResults.BadRequest(new { error = "nope-secret" }));
+            group.MapGet("", () => TypedResults.Ok(new List<WireRouteDto>
+                {
+                    new() { Method = "GET", Template = "secret-template", Shape = "s" }
+                }))
+                .Produces<List<WireRouteDto>>();
+            group.MapGet("Large", () => TypedResults.Ok(Enumerable.Range(0, 80).Select(i =>
+                    new WireRouteDto { Method = "GET", Template = "large-" + i % 4, Shape = "s" }).ToList()))
+                .Produces<List<WireRouteDto>>();
+            group.MapPost("", (WireRouteDto body) => TypedResults.Ok(body)).Produces<WireRouteDto>();
+            group.MapPost("Reject", (WireRouteDto _) => TypedResults.BadRequest(new { error = "nope-secret" }));
 
-                app.Services.GetRequiredService<WireTypeRegistry>().Attach(endpoints.DataSources);
-            });
+            app.Services.GetRequiredService<WireTypeRegistry>().Attach(((IEndpointRouteBuilder)app).DataSources);
 
             await app.StartAsync();
 
@@ -132,27 +131,15 @@ namespace Jube.Test.App.Wire
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(pem));
         }
 
-        private sealed class FakeTime : TimeProvider
-        {
-            public DateTimeOffset Now { get; set; } = DateTimeOffset.UtcNow;
-
-            public override DateTimeOffset GetUtcNow()
-            {
-                return Now;
-            }
-        }
-
-        private sealed record Envelope(byte[] Key, string Time, string Inner);
-
-        private async Task<(HttpResponseMessage Response, Envelope Envelope)> SendAsync(
+        private async Task<(HttpResponseMessage Response, WireEncryptionEndToEndEnvelope Envelope)> SendAsync(
             HttpMethod method,
             string path,
             string inner = WireMediaType.Json,
-            byte[] plaintext = null,
-            RSA wrapWith = null,
+            byte[]? plaintext = null,
+            RSA? wrapWith = null,
             long? sentAt = null,
-            Action<HttpRequestMessage> tamper = null,
-            string signedPath = null)
+            Func<HttpRequestMessage, Task>? tamper = null,
+            string? signedPath = null)
         {
             var key = RandomNumberGenerator.GetBytes(WireCipher.KeySize);
             var stamp = (sentAt ?? time.Now.ToUnixTimeMilliseconds()).ToString();
@@ -174,12 +161,15 @@ namespace Jube.Test.App.Wire
                 request.Content.Headers.ContentType = new MediaTypeHeaderValue(WireMediaType.Encrypted);
             }
 
-            tamper?.Invoke(request);
+            if (tamper != null)
+            {
+                await tamper(request);
+            }
 
-            return (await client.SendAsync(request), new Envelope(key, stamp, inner));
+            return (await client.SendAsync(request), new WireEncryptionEndToEndEnvelope(key, stamp, inner));
         }
 
-        private static async Task<byte[]> OpenAsync(HttpResponseMessage response, Envelope envelope)
+        private static async Task<byte[]> OpenAsync(HttpResponseMessage response, WireEncryptionEndToEndEnvelope envelope)
         {
             response.Content.Headers.ContentType!.MediaType.Should().Be(WireMediaType.Encrypted);
 
@@ -191,7 +181,7 @@ namespace Jube.Test.App.Wire
 
         private static byte[] Json(object value)
         {
-            return JsonSerializer.SerializeToUtf8Bytes(value, Web);
+            return JsonSerializer.SerializeToUtf8Bytes(value, web);
         }
 
         [Fact]
@@ -277,9 +267,9 @@ namespace Jube.Test.App.Wire
         {
             var (response, _) = await SendAsync(HttpMethod.Post, "/api/Rows",
                 plaintext: Json(new WireRouteDto { Method = "a", Template = "b", Shape = "c" }),
-                tamper: request =>
+                tamper: async request =>
                 {
-                    var bytes = request.Content!.ReadAsByteArrayAsync().Result;
+                    var bytes = await request.Content!.ReadAsByteArrayAsync();
                     bytes[^1] ^= 0x01;
                     var flipped = new ByteArrayContent(bytes);
                     flipped.Headers.ContentType = request.Content.Headers.ContentType;
@@ -326,7 +316,7 @@ namespace Jube.Test.App.Wire
             var wrapped = serverKey.Encrypt(key, RSAEncryptionPadding.OaepSHA256);
             var stamp = time.Now.ToUnixTimeMilliseconds().ToString();
 
-            async Task<int> Through(ICacheWireReplayRepository repository)
+            async Task<int> ThroughAsync(ICacheWireReplayRepository repository)
             {
                 var context = new DefaultHttpContext
                 {
@@ -345,8 +335,8 @@ namespace Jube.Test.App.Wire
             var nodeA = new CacheWireReplayRepository(resp, TestLog.NoOp);
             var nodeB = new CacheWireReplayRepository(resp, TestLog.NoOp);
 
-            (await Through(nodeA)).Should().Be(StatusCodes.Status200OK);
-            (await Through(nodeB)).Should().Be(StatusCodes.Status400BadRequest);
+            (await ThroughAsync(nodeA)).Should().Be(StatusCodes.Status200OK);
+            (await ThroughAsync(nodeB)).Should().Be(StatusCodes.Status400BadRequest);
         }
 
         [Fact]
@@ -356,7 +346,7 @@ namespace Jube.Test.App.Wire
 
             var (response, _) = await SendAsync(HttpMethod.Get, "/api/Rows");
 
-            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
         }
 
         [Theory]
@@ -471,20 +461,6 @@ namespace Jube.Test.App.Wire
                 Pem(weak.ExportSubjectPublicKeyInfoPem()));
 
             act.Should().Throw<InvalidOperationException>();
-        }
-
-        private sealed class AllowEveryone(
-            IOptionsMonitor<AuthenticationSchemeOptions> options,
-            ILoggerFactory logger,
-            UrlEncoder encoder) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
-        {
-            protected override Task<AuthenticateResult> HandleAuthenticateAsync()
-            {
-                var identity = new ClaimsIdentity([new Claim(ClaimTypes.Name, "t")], "Test");
-
-                return Task.FromResult(AuthenticateResult.Success(
-                    new AuthenticationTicket(new ClaimsPrincipal(identity), "Test")));
-            }
         }
     }
 }

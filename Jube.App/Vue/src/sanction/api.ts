@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
-import {sanctionQuery} from './state'
-import type {SanctionParams, SanctionResult} from './types'
+import { useApi } from '../api/useApi'
+import { sanctionQuery } from './state'
+import type { SanctionParams, SanctionResult } from './types'
 
 interface SanctionResponse {
   entries?: SanctionResult['entries'] | null

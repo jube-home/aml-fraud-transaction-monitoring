@@ -30,9 +30,9 @@ namespace Jube.Data.Reporting.Check
 
         public static string DefaultConnectionString { get; set; }
 
-        public static SqlSchemaSnapshot GetDefault()
+        public static Task<SqlSchemaSnapshot> GetDefaultAsync(CancellationToken token = default)
         {
-            return Get(DefaultConnectionString);
+            return GetAsync(DefaultConnectionString, token);
         }
 
         public static void Invalidate()
@@ -70,11 +70,6 @@ namespace Jube.Data.Reporting.Check
 
                 return null;
             }
-        }
-
-        public static SqlSchemaSnapshot Get(string connectionString)
-        {
-            return GetAsync(connectionString).ConfigureAwait(false).GetAwaiter().GetResult();
         }
 
         private static string KeyOf(string connectionString)

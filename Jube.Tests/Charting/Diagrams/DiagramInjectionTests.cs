@@ -21,6 +21,7 @@ using Xunit;
 
 namespace Jube.Test.Charting.Diagrams
 {
+    [Trait("Category", "Unit")]
     public class DiagramInjectionTests
     {
         public static IEnumerable<object[]> Hostile()

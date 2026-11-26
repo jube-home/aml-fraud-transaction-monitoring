@@ -12,22 +12,23 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useRouter} from 'vue-router'
-import {useQuery} from '@tanstack/vue-query'
-import {RefreshCw, Search} from 'lucide-vue-next'
-import {queryKeys} from '../api/queryKeys'
-import {ApiError} from '../api/useApi'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import { useQuery } from '@tanstack/vue-query'
+import { RefreshCw, Search } from 'lucide-vue-next'
+import { queryKeys } from '../api/queryKeys'
+import { ApiError } from '../api/useApi'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridActionEvent, GridColumn} from '../components/dataGridTypes'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {graphApi} from '../graph/api'
-import type {GraphRegistry} from '../graph/types'
-import {directionFor} from '../i18n'
-import {useJoobyPageContext} from '../composables/useJoobyPageContext'
+import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { graphApi } from '../graph/api'
+import type { GraphRegistry } from '../graph/types'
+import { directionFor } from '../i18n'
+import { useJoobyPageContext } from '../composables/useJoobyPageContext'
+import LoadingBlock from '../components/LoadingBlock.vue'
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const router = useRouter()
 const pagerLabels = usePagerLabels()
 
@@ -68,12 +69,12 @@ function layoutName(id: unknown): string {
 }
 
 const columns = computed<GridColumn[]>(() => [
-  {field: 'name', title: t('graph.directory.col.name'), minWidth: 220},
+  { field: 'name', title: t('graph.directory.col.name'), minWidth: 220 },
   {
     field: 'defaultLayoutId',
     title: t('graph.directory.col.layout'),
     width: 130,
-    badge: (value) => ({label: layoutName(value), tone: 'neutral'}),
+    badge: (value) => ({ label: layoutName(value), tone: 'neutral' }),
   },
   {
     field: 'defaultHops',
@@ -90,7 +91,7 @@ const columns = computed<GridColumn[]>(() => [
     align: 'end',
     width: 120,
     format: (value) =>
-      typeof value === 'number' ? t('graph.directory.days', {count: value}, value) : '',
+      typeof value === 'number' ? t('graph.directory.days', { count: value }, value) : '',
   },
   {
     field: 'renderCap',
@@ -105,26 +106,26 @@ const columns = computed<GridColumn[]>(() => [
     title: t('crud.actions'),
     width: 110,
     pinned: true,
-    actions: () => [{id: 'open', label: t('graph.directory.open')}],
+    actions: () => [{ id: 'open', label: t('graph.directory.open') }],
   },
 ])
 
 function onAction(event: GridActionEvent): void {
   if (event.id === 'open')
-    void router.push({name: 'graphView', params: {guid: (event.row as GraphRegistry).guid}})
+    void router.push({ name: 'graphView', params: { guid: (event.row as GraphRegistry).guid } })
 }
 
-useJoobyPageContext(() => ({pageName: 'GraphDirectory', state: 'readonly', record: undefined}))
+useJoobyPageContext(() => ({ pageName: 'GraphDirectory', state: 'readonly', record: undefined }))
 </script>
 
 <template>
-  <section class="flex flex-col gap-4" data-testid="graph-directory-page">
+  <section class="flex min-w-0 flex-col gap-4" data-testid="graph-directory-page">
     <h1 class="sr-only">{{ t('nav.graph') }}</h1>
 
     <div class="flex flex-wrap items-center gap-3">
       <h2 class="text-lg font-semibold">{{ t('graph.directory.title') }}</h2>
       <label class="input input-sm w-full max-w-xs">
-        <Search class="size-4 opacity-60" aria-hidden="true"/>
+        <Search class="size-4 opacity-60" aria-hidden="true" />
         <input
           v-model="search"
           type="search"
@@ -134,8 +135,8 @@ useJoobyPageContext(() => ({pageName: 'GraphDirectory', state: 'readonly', recor
         />
       </label>
       <span class="badge badge-sm badge-neutral font-mono" data-testid="graph-directory-count">{{
-          t('graph.directory.count', {count: shown}, shown)
-        }}</span>
+        t('graph.directory.count', { count: shown }, shown)
+      }}</span>
       <button
         type="button"
         class="btn btn-sm ms-auto"
@@ -143,12 +144,12 @@ useJoobyPageContext(() => ({pageName: 'GraphDirectory', state: 'readonly', recor
         data-testid="graph-directory-refresh"
         @click="directory.refetch()"
       >
-        <RefreshCw aria-hidden="true" class="size-4"/>
+        <RefreshCw aria-hidden="true" class="size-4" />
         {{ t('graph.directory.refresh') }}
       </button>
     </div>
 
-    <div v-if="directory.isPending.value" key="loading" class="skeleton h-40 w-full"></div>
+    <LoadingBlock v-if="directory.isPending.value" key="loading" :blocks="['h-40']" />
 
     <div
       v-else-if="directory.isError.value"
@@ -158,8 +159,8 @@ useJoobyPageContext(() => ({pageName: 'GraphDirectory', state: 'readonly', recor
       data-testid="graph-directory-failed"
     >
       <span>{{
-          forbidden ? t('graph.directory.forbidden') : t('graph.directory.loadFailed')
-        }}</span>
+        forbidden ? t('graph.directory.forbidden') : t('graph.directory.loadFailed')
+      }}</span>
       <button
         v-if="!forbidden"
         key="retry"

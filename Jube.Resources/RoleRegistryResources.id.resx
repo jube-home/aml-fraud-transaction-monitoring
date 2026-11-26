@@ -57,4 +57,7 @@
     <data name="InsufficientPrivilege" xml:space="preserve">
     <value>Hak istimewa Anda tidak mencukupi untuk melakukan tindakan ini.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
 </root>

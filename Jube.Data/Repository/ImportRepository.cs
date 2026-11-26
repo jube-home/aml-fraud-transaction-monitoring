@@ -19,6 +19,7 @@ namespace Jube.Data.Repository
     using System.Threading.Tasks;
     using Context;
     using LinqToDB;
+    using LinqToDB.Async;
     using Poco;
 
     public class ImportRepository
@@ -34,6 +35,15 @@ namespace Jube.Data.Repository
 
             tenantRegistryId = this.dbContext.UserInTenant.Where(w => w.User == this.userName)
                 .Select(s => s.TenantRegistryId).FirstOrDefault();
+        }
+
+        public Task<bool> ExistsInFlightByCreatedDateAfterAsync(DateTime createdDate,
+            CancellationToken token = default)
+        {
+            return dbContext.Import.AnyAsync(i => i.TenantRegistryId == tenantRegistryId
+                                                  && i.CompletedDate == null
+                                                  && (i.InError == null || i.InError == 0)
+                                                  && i.CreatedDate > createdDate, token);
         }
 
         public async Task<Import> InsertAsync(Import model, CancellationToken token = default)

@@ -14,26 +14,35 @@
 namespace Jube.Migrations.Branches.SmokeTesting
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026111794000002)]
     public class SeedSmokeTestCaseDetail : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
+
             Execute.Sql("""
                         DO $seed$
                         DECLARE
-                            v_model_guid uuid := '90c425fd-101a-420b-91d1-cb7a24a969cc';
+                            v_model_guid uuid := pg_temp.seed_model_guid();
                             v_tenant integer;
                             v_flr uuid;
                             v_sup uuid;
                             v_now timestamp := date_trunc('minute', now() at time zone 'utc');
                         BEGIN
-                            SELECT "Id" INTO v_tenant FROM "TenantRegistry" WHERE "Id" = 1 AND coalesce("Deleted", 0) = 0;
-                            SELECT s."Guid" INTO v_flr FROM "CaseWorkflowStatus" s JOIN "CaseWorkflow" w ON w."Id" = s."CaseWorkflowId" WHERE s."Name" = 'First Line Review' AND w."Name" NOT LIKE 'Smoke:%' AND coalesce(s."Deleted", 0) = 0 ORDER BY s."Id" LIMIT 1;
-                            SELECT s."Guid" INTO v_sup FROM "CaseWorkflowStatus" s JOIN "CaseWorkflow" w ON w."Id" = s."CaseWorkflowId" WHERE s."Name" = 'Supervisor Review' AND w."Name" NOT LIKE 'Smoke:%' AND coalesce(s."Deleted", 0) = 0 ORDER BY s."Id" LIMIT 1;
+                            IF pg_temp.seed_skip('jube-seed:Seed:SeedSmokeTestCaseDetail') THEN
+                                RETURN;
+                            END IF;
 
-                            IF v_tenant IS NULL OR v_flr IS NULL OR v_sup IS NULL OR NOT EXISTS (SELECT 1 FROM "Case" WHERE "CaseKeyValue" LIKE 'SMK-%') THEN
+                            v_tenant := pg_temp.seed_tenant();
+                            v_flr := pg_temp.seed_status_guid('First Line Review');
+                            v_sup := pg_temp.seed_status_guid('Supervisor Review');
+
+                            IF v_tenant IS NULL OR v_flr IS NULL OR v_sup IS NULL OR NOT EXISTS (SELECT 1 FROM "Case" c WHERE c."CaseKeyValue" LIKE 'SMK-%'
+                                   AND c."CaseWorkflowGuid" IN (SELECT w."Guid" FROM "CaseWorkflow" w WHERE w."EntityAnalysisModelId" = pg_temp.seed_model_id())) THEN
+                                PERFORM pg_temp.seed_not_applied('jube-seed:Seed:SeedSmokeTestCaseDetail', 'v_tenant, v_flr, v_sup or the smoke cases could not be resolved.');
                                 RETURN;
                             END IF;
 
@@ -46,7 +55,8 @@ namespace Jube.Migrations.Branches.SmokeTesting
                                    c."CaseWorkflowStatusGuid" AS status_guid, c."LockedUser" AS luser, c."CaseKey" AS case_key, c."CaseWorkflowGuid" AS wf_guid,
                                    row_number() OVER (PARTITION BY substring(c."CaseKeyValue" from '^SMK-(.*?)(-[0-9][0-9])?$') ORDER BY c."Id") AS seq,
                                    (SELECT r."Name" FROM "EntityAnalysisModelActivationRule" r WHERE r."Guid" = c."EntityAnalysisModelActivationRuleGuid") AS rule_name
-                            FROM "Case" c WHERE c."CaseKeyValue" LIKE 'SMK-%';
+                            FROM "Case" c WHERE c."CaseKeyValue" LIKE 'SMK-%'
+                              AND c."CaseWorkflowGuid" IN (SELECT w."Guid" FROM "CaseWorkflow" w WHERE w."EntityAnalysisModelId" = pg_temp.seed_model_id());
 
                             CREATE TEMP TABLE smk_item ON COMMIT DROP AS
                             SELECT x.case_id, x.code, x.created, i."Guid" AS item_guid, cl."Guid" AS list_guid, cl."Name" AS list_name, cl."CaseWorkflowStatusGuid" AS status_guid, i."Name" AS item_name, i."Priority" AS prio, i."SlaMinutes" AS sla,
@@ -73,7 +83,7 @@ namespace Jube.Migrations.Branches.SmokeTesting
                             FROM smk_item2 s;
 
                             INSERT INTO "CaseChecklistItem" ("CaseId", "CaseWorkflowChecklistItemGuid", "CaseWorkflowChecklistGuid", "CaseWorkflowStatusGuid", "ChecklistName", "ItemName", "Priority", "StateId", "FirstShownDate", "ShownDate", "DueDate", "LastEvaluatedDate", "CreatedDate")
-                            SELECT x.case_id, gen_random_uuid(), gen_random_uuid(), CASE WHEN x.code = 'CL-WRONG-STATUS-ITEM' THEN v_sup ELSE x.status_guid END, 'Initial Triage', 'An item with no definition', 99, 1,
+                            SELECT x.case_id, pg_temp.seed_guid('CaseWorkflowChecklistItem', 'orphan/' || x.code || '/' || x.seq), pg_temp.seed_guid('CaseWorkflowChecklist', 'orphan/' || x.code || '/' || x.seq), CASE WHEN x.code = 'CL-WRONG-STATUS-ITEM' THEN v_sup ELSE x.status_guid END, 'Initial Triage', 'An item with no definition', 99, 1,
                                    x.created + interval '5 minutes', x.created + interval '5 minutes', x.created + interval '2 hours', v_now, x.created + interval '5 minutes'
                             FROM smk_x x WHERE x.code IN ('CL-ORPHAN-ITEM', 'CL-WRONG-STATUS-ITEM');
 
@@ -105,7 +115,7 @@ namespace Jube.Migrations.Branches.SmokeTesting
                             WHERE x.code IN ('RT-REOPENED', 'RT-ESCALATED', 'RT-MOVED-BY-OTHER', 'RT-NEW-EVENT', 'RT-DIARY-DUE', 'RK-RISING');
 
                             INSERT INTO "CaseAgentRun" ("Guid", "TenantRegistryId", "CaseId", "RecommendedOutcomeId", "Rationale", "Evidence", "FactsHash", "ModelName", "AgentDefinitionHash", "StateId", "OverrideReason", "DecidedUser", "DecidedDate", "CreatedDate")
-                            SELECT gen_random_uuid(), v_tenant, x.case_id, t.outcome,
+                            SELECT pg_temp.seed_guid('CaseAgentRun', x.code || '/' || x.seq), v_tenant, x.case_id, t.outcome,
                                    CASE WHEN x.code = 'TR-LONG-EVIDENCE' THEN repeat('The activity pattern is consistent with structuring across several accounts and merchants. ', 20) ELSE 'Recommendation seeded for smoke testing: ' || t.label END,
                                    CASE WHEN x.code = 'TR-LONG-EVIDENCE' THEN (SELECT jsonb_agg('Evidence item ' || n || ' ' || repeat('e', 280))::text FROM generate_series(1, 10) n) ELSE '["Amount is above the account median", "Counterparty seen once before"]' END,
                                    'smoke-' || x.case_id, 'smoke-seed', 'smoke-definition', t.state, CASE WHEN t.state = 3 THEN 'The customer provided documentary evidence.' END,
@@ -115,7 +125,7 @@ namespace Jube.Migrations.Branches.SmokeTesting
                                 ('QA-REVIEWED-AGENT', 2, 2, 'accepted for review')) AS t(code, outcome, state, label) ON t.code = x.code;
 
                             INSERT INTO "CaseQaReview" ("Guid", "TenantRegistryId", "CaseId", "ReviewerUser", "AnalystVerdictId", "AgentVerdictId", "CaseAgentRunGuid", "Comment", "CreatedDate")
-                            SELECT gen_random_uuid(), v_tenant, x.case_id, r.reviewer, r.verdict, CASE WHEN x.code = 'QA-REVIEWED-AGENT' THEN 1 END,
+                            SELECT pg_temp.seed_guid('CaseQaReview', x.code || '/' || x.seq || '/' || r.reviewer), v_tenant, x.case_id, r.reviewer, r.verdict, CASE WHEN x.code = 'QA-REVIEWED-AGENT' THEN 1 END,
                                    CASE WHEN x.code = 'QA-REVIEWED-AGENT' THEN (SELECT ar."Guid" FROM "CaseAgentRun" ar WHERE ar."CaseId" = x.case_id ORDER BY ar."Id" LIMIT 1) END, r.comment, v_now - r.hours * interval '1 hour'
                             FROM smk_x x CROSS JOIN (VALUES ('Tomasz Kowalski', 1, 'Decision was sound.', 20), ('Priya Raman', 2, 'Closure note is thin; evidence not referenced.', 10)) AS r(reviewer, verdict, comment, hours)
                             WHERE x.code = 'QA-REVIEWED' OR (x.code = 'QA-REVIEWED-AGENT' AND r.reviewer = 'Tomasz Kowalski');
@@ -144,7 +154,7 @@ namespace Jube.Migrations.Branches.SmokeTesting
                             FROM smk_sup p;
 
                             INSERT INTO "CaseSuppressionTarget" ("CaseSuppressionId", "EntityAnalysisModelGuid", "EntityAnalysisModelName", "RuleName", "OverrideKindId", "AppliedOverrideId", "AppliedDate")
-                            SELECT s."Id", v_model_guid, 'Detailed Account Financial Transactions', p.rule_name, CASE WHEN p.kind = 1 THEN 1 ELSE 0 END, CASE WHEN p.code = 'SU-APPROVED-REMOVED' THEN 999999999 END, CASE WHEN p.code = 'SU-APPROVED-REMOVED' THEN v_now - interval '2 days' END
+                            SELECT s."Id", v_model_guid, pg_temp.seed_model_name(), p.rule_name, CASE WHEN p.kind = 1 THEN 1 ELSE 0 END, CASE WHEN p.code = 'SU-APPROVED-REMOVED' THEN 999999999 END, CASE WHEN p.code = 'SU-APPROVED-REMOVED' THEN v_now - interval '2 days' END
                             FROM smk_sup p JOIN "CaseSuppression" s ON s."CaseId" = p.case_id AND s."CreatedDate" = v_now - p.created_h * interval '1 hour' WHERE p.kind >= 0;
 
                             INSERT INTO "CaseSuppressionApproval" ("CaseSuppressionId", "SuppressionVersion", "DecisionId", "Note", "CreatedDate", "CreatedUser")
@@ -198,7 +208,7 @@ namespace Jube.Migrations.Branches.SmokeTesting
                             SELECT x.case_id, x.case_id, 'A case linked to itself.', 'Amara Okafor', v_now - interval '4 hours' FROM smk_x x WHERE x.code = 'LK-SELF';
 
                             INSERT INTO "CaseAnalystAssessment" ("Guid", "TenantRegistryId", "CaseId", "LikelihoodId", "Reason", "ComputedSequence", "ComputedLikelihoodProbability", "CreatedUser", "CreatedDate", "WithdrawnUser", "WithdrawnDate")
-                            SELECT gen_random_uuid(), v_tenant, x.case_id, g.lik, 'Assessment ' || g.n || ': pattern reviewed against the key history.', 1, 0.3, 'Administrator', v_now - (30 - g.n) * interval '1 hour', CASE WHEN g.withdrawn THEN 'Administrator' END, CASE WHEN g.withdrawn THEN v_now - (29 - g.n) * interval '1 hour' END
+                            SELECT pg_temp.seed_guid('CaseAnalystAssessment', x.code || '/' || x.seq || '/' || g.n), v_tenant, x.case_id, g.lik, 'Assessment ' || g.n || ': pattern reviewed against the key history.', 1, 0.3, 'Administrator', v_now - (30 - g.n) * interval '1 hour', CASE WHEN g.withdrawn THEN 'Administrator' END, CASE WHEN g.withdrawn THEN v_now - (29 - g.n) * interval '1 hour' END
                             FROM smk_x x JOIN LATERAL (
                                 SELECT 1 AS n, 3 AS lik, false AS withdrawn WHERE x.code = 'AS-LOW-MEDIUM-HIGH'
                                 UNION ALL SELECT 1, 2, true WHERE x.code = 'AS-WITHDRAWN'
@@ -209,7 +219,7 @@ namespace Jube.Migrations.Branches.SmokeTesting
                             SELECT v_tenant, 'Smoke SAR', 1, 'Minimal profile so the seeded reports resolve a profile name.', '<report/>', '[]', '{}', 'Administrator', v_now
                             WHERE NOT EXISTS (SELECT 1 FROM "CaseReportProfile" WHERE "Name" = 'Smoke SAR');
                             INSERT INTO "CaseReport" ("Guid", "TenantRegistryId", "CaseId", "CaseKey", "CaseKeyValue", "ProfileName", "ProfileVersion", "ReportCode", "StateId", "CurrentVersion", "FiuReference", "CreatedUser", "CreatedDate", "UpdatedUser", "UpdatedDate", "SubmittedUser", "SubmittedDate")
-                            SELECT gen_random_uuid(), v_tenant, x.case_id, x.case_key, x.kv, 'Smoke SAR', 1, 'SAR', r.state, 1, CASE WHEN r.state = 6 THEN 'FIU-SMOKE-0001' END, 'Amara Okafor', v_now - interval '10 hours', 'Amara Okafor', v_now - interval '8 hours',
+                            SELECT pg_temp.seed_guid('CaseReport', x.code || '/' || x.seq), v_tenant, x.case_id, x.case_key, x.kv, 'Smoke SAR', 1, 'SAR', r.state, 1, CASE WHEN r.state = 6 THEN 'FIU-SMOKE-0001' END, 'Amara Okafor', v_now - interval '10 hours', 'Amara Okafor', v_now - interval '8 hours',
                                    CASE WHEN r.state >= 5 AND r.state <> 7 AND r.state <> 8 THEN 'Lena Fischer' END, CASE WHEN r.state >= 5 AND r.state <> 7 AND r.state <> 8 THEN v_now - interval '6 hours' END
                             FROM smk_x x JOIN (VALUES ('RP-DRAFT', 1), ('RP-VALIDATED', 2), ('RP-PENDING-APPROVAL', 3), ('RP-APPROVED', 4), ('RP-SUBMITTED', 5), ('RP-ACKNOWLEDGED', 6), ('RP-REJECTED', 7), ('RP-WITHDRAWN', 8)) AS r(code, state) ON r.code = x.code;
                             INSERT INTO "CaseReportVersion" ("CaseReportId", "Version", "DataJson", "CreatedUser", "CreatedDate")
@@ -223,12 +233,12 @@ namespace Jube.Migrations.Branches.SmokeTesting
                             CROSS JOIN (VALUES ('Reason', 'Customer contacted'), ('Outcome', 'Satisfied'), ('Notes', 'Smoke seeded value')) AS v(name, value);
 
                             INSERT INTO "ErasureRequest" ("Guid", "TenantRegistryId", "KeyName", "KeyValue", "Reason", "StateId", "RefusalReasonId", "ArchiveRowsFound", "ArchiveRowsRemoved", "GraphNodesRemoved", "GraphEdgesRemoved", "CasePayloadsNulled", "RequestedUser", "RequestedDate", "DecidedUser", "DecidedDate", "DecisionNote", "ExecutedDate")
-                            SELECT gen_random_uuid(), v_tenant, 'AccountId', r.kv, 'Data subject request received ' || r.label, r.state, r.refusal, r.found, CASE WHEN r.state = 3 THEN r.found END, CASE WHEN r.state = 3 THEN 1 END, CASE WHEN r.state = 3 THEN 2 END, CASE WHEN r.state = 3 THEN 1 END,
+                            SELECT pg_temp.seed_guid('ErasureRequest', r.kv), v_tenant, 'AccountId', r.kv, 'Data subject request received ' || r.label, r.state, r.refusal, r.found, CASE WHEN r.state = 3 THEN r.found END, CASE WHEN r.state = 3 THEN 1 END, CASE WHEN r.state = 3 THEN 2 END, CASE WHEN r.state = 3 THEN 1 END,
                                    'Amara Okafor', v_now - r.days * interval '1 day', CASE WHEN r.state IN (2, 3, 4) THEN 'Daniel Brooks' END, CASE WHEN r.state IN (2, 3, 4) THEN v_now - (r.days - 1) * interval '1 day' END, CASE WHEN r.state = 4 THEN 'Retention obligation applies.' END, CASE WHEN r.state = 3 THEN v_now - (r.days - 2) * interval '1 day' END
                             FROM (VALUES ('SMK-ER-OLD', 'pending', 1, NULL::integer, 1, 6), ('SMK-ER-OLD-A', 'approved', 2, NULL, 1, 5), ('SMK-ER-OLD-B', 'executed', 3, NULL, 1, 20), ('SMK-ER-OLD-C', 'rejected', 4, NULL, 1, 9), ('SMK-ER-OLD-D', 'retracted', 5, NULL, 0, 8),
                                 ('SMK-ER-HELD', 'refused for legal hold', 6, 1, 1, 4), ('SMK-ER-OPEN', 'refused for an open case', 6, 2, 1, 4), ('SMK-ER-RETAINED', 'refused inside retention', 6, 3, 1, 4), ('SMK-ER-UNKNOWN', 'refused nothing found', 6, 4, 0, 4)) AS r(kv, label, state, refusal, found, days);
                             INSERT INTO "PreservationSnapshot" ("Guid", "TenantRegistryId", "SnapshotSourceId", "Name", "Json", "ExportVersion", "ExportGuid", "EntityAnalysisModelCount", "Bytes", "InError", "ErrorStack", "CreatedUser", "CreatedDate", "Deleted")
-                            SELECT gen_random_uuid(), v_tenant, 1, 'Smoke: failed snapshot', '{}', 1, gen_random_uuid(), 0, 0, 1, 'System.InvalidOperationException: seeded failure for smoke testing of the error display.', 'Administrator', v_now - interval '2 days', 0
+                            SELECT pg_temp.seed_guid('PreservationSnapshot', 'Smoke: failed snapshot'), v_tenant, 1, 'Smoke: failed snapshot', '{}', 1, pg_temp.seed_guid('PreservationSnapshot', 'Smoke: failed snapshot/export'), 0, 0, 1, 'System.InvalidOperationException: seeded failure for smoke testing of the error display.', 'Administrator', v_now - interval '2 days', 0
                             WHERE NOT EXISTS (SELECT 1 FROM "PreservationSnapshot" WHERE "Name" = 'Smoke: failed snapshot');
 
                             INSERT INTO "CaseEvent" ("CaseEventTypeId", "Before", "After", "CreatedUser", "CreatedDate", "CaseKey", "CaseKeyValue", "CaseId")
@@ -237,6 +247,8 @@ namespace Jube.Migrations.Branches.SmokeTesting
                         END
                         $seed$;
                         """);
+
+            Execute.Sql(SeedAnchors.Done(nameof(SeedSmokeTestCaseDetail)));
         }
 
         public override void Down()

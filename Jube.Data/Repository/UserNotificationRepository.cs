@@ -24,7 +24,7 @@ namespace Jube.Data.Repository
     using Npgsql;
     using Poco;
 
-    public class UserNotificationRepository(DbContext dbContext)
+    public class UserNotificationRepository(DbContext dbContext, int? tenantRegistryId = null)
     {
         public async Task<bool> InsertIfNewAsync(UserNotification model, CancellationToken token = default)
         {
@@ -52,7 +52,7 @@ namespace Jube.Data.Repository
             }
         }
 
-        public Task<List<UserNotification>> ListActiveAsync(int tenantRegistryId, string recipientUser, int take,
+        public Task<List<UserNotification>> GetByRecipientUserOrderByCreatedDateDescActiveOnlyAsync(string recipientUser, int take,
             CancellationToken token = default)
         {
             return dbContext.UserNotification
@@ -66,7 +66,7 @@ namespace Jube.Data.Repository
                 .ToListAsync(token);
         }
 
-        public Task<int> MarkReadAsync(int tenantRegistryId, string recipientUser, Guid guid,
+        public Task<int> MarkReadAsync(string recipientUser, Guid guid,
             CancellationToken token = default)
         {
             return dbContext.UserNotification
@@ -78,7 +78,7 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public Task<int> MarkAllReadAsync(int tenantRegistryId, string recipientUser,
+        public Task<int> MarkAllReadAsync(string recipientUser,
             CancellationToken token = default)
         {
             return dbContext.UserNotification
@@ -89,7 +89,7 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public Task<List<UserNotification>> ListActiveByDedupePrefixAsync(int tenantRegistryId, string prefix,
+        public Task<List<UserNotification>> GetByDedupeKeyPrefixActiveOnlyAsync(string prefix,
             CancellationToken token = default)
         {
             return dbContext.UserNotification
@@ -103,7 +103,8 @@ namespace Jube.Data.Repository
         public Task<int> ResolveAsync(IReadOnlyCollection<long> ids, CancellationToken token = default)
         {
             return dbContext.UserNotification
-                .Where(w => ids.Contains(w.Id) && w.ResolvedDate == null)
+                .Where(w => w.TenantRegistryId == tenantRegistryId
+                    && ids.Contains(w.Id) && w.ResolvedDate == null)
                 .Set(s => s.ResolvedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
         }
@@ -111,9 +112,17 @@ namespace Jube.Data.Repository
         public Task<int> ResolveForCaseAsync(int caseId, CancellationToken token = default)
         {
             return dbContext.UserNotification
-                .Where(w => w.CaseId == caseId && w.ResolvedDate == null)
+                .Where(w => w.TenantRegistryId == tenantRegistryId
+                    && w.CaseId == caseId && w.ResolvedDate == null)
                 .Set(s => s.ResolvedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
+        }
+
+        public Task<bool> ExistsByDedupeKeyPrefixAsync(string dedupeKeyPrefix,
+            CancellationToken token = default)
+        {
+            return dbContext.UserNotification.AnyAsync(w => w.TenantRegistryId == tenantRegistryId
+                                                            && w.DedupeKey.StartsWith(dedupeKeyPrefix), token);
         }
     }
 }

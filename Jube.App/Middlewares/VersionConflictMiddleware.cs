@@ -14,14 +14,14 @@
 using System.Net.Mime;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using Microsoft.AspNetCore.Http;
 
 namespace Jube.App.Middlewares
 {
     public class VersionConflictMiddleware(RequestDelegate next)
     {
-        private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web);
+        private static readonly JsonSerializerOptions options = new(JsonSerializerDefaults.Web);
 
         public async Task InvokeAsync(HttpContext context)
         {
@@ -41,7 +41,7 @@ namespace Jube.App.Middlewares
                     message = ex.Message,
                     suppliedVersion = ex.SuppliedVersion,
                     currentVersion = ex.CurrentVersion
-                }, Options));
+                }, options));
             }
         }
     }

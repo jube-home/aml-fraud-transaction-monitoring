@@ -11,12 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
+
 using System;
 using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Repository;
+using Jube.BackgroundJobs;
 using log4net;
 using Microsoft.Extensions.Hosting;
 
@@ -25,7 +28,8 @@ namespace Jube.App.Code.Waf
     public sealed class WafRegistryRefreshService(
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ILog log,
-        WafRegistry registry) : BackgroundService
+        WafRegistry registry,
+        IBackgroundJobRegistry backgroundJobs) : BackgroundService
     {
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
@@ -34,29 +38,63 @@ namespace Jube.App.Code.Waf
                 return;
             }
 
-            await RefreshAsync(stoppingToken).ConfigureAwait(false);
+            var job = backgroundJobs.Register("WafRegistryRefresh:Refresh");
+            job.Started();
 
-            using var timer = new PeriodicTimer(ComputeWindow(
-                dynamicEnvironment.AppSettings("WafRefreshInterval"), Setting("WafRefreshIntervalValue", 30)));
+            Exception ended = null;
 
-            while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
+            try
             {
-                try
+                await ObservedRefreshAsync(job, stoppingToken).ConfigureAwait(false);
+
+                using var timer = new PeriodicTimer(ComputeWindow(
+                    dynamicEnvironment.AppSettings("WafRefreshInterval"), Setting("WafRefreshIntervalValue", 30)));
+
+                while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
                 {
-                    await RefreshAsync(stoppingToken).ConfigureAwait(false);
+                    try
+                    {
+                        await ObservedRefreshAsync(job, stoppingToken).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        throw;
+                    }
+                    catch (Exception ex)
+                    {
+                        log.Error($"Waf: A refresh of the signature and exception registry has failed as {ex}.");
+                    }
                 }
-                catch (OperationCanceledException)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    log.Error($"Waf: A refresh of the signature and exception registry has failed as {ex}.");
-                }
+            }
+            catch (Exception ex)
+            {
+                ended = ex;
+
+                throw;
+            }
+            finally
+            {
+                job.Ended(ended, stoppingToken.IsCancellationRequested);
             }
         }
 
-        private async Task RefreshAsync(CancellationToken token)
+        private async Task ObservedRefreshAsync(BackgroundJob job, CancellationToken token)
+        {
+            using var run = job.Start();
+
+            try
+            {
+                run.Items(await RefreshAsync(token).ConfigureAwait(false));
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                run.Failed(ex);
+
+                throw;
+            }
+        }
+
+        private async Task<int> RefreshAsync(CancellationToken token)
         {
             var maxTimeout = Setting("WafMaxRegexTimeoutMilliseconds", 100);
 
@@ -74,6 +112,8 @@ namespace Jube.App.Code.Waf
                 log.Debug(
                     $"Waf: Registry refreshed with {ruleSet.Signatures.Count} signatures and {ruleSet.Exceptions.Count} exceptions.");
             }
+
+            return ruleSet.Signatures.Count + ruleSet.Exceptions.Count;
         }
 
         private bool IsEnabled()

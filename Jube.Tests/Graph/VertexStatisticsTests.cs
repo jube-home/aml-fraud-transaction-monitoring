@@ -22,18 +22,18 @@ namespace Jube.Test.Graph
     [Trait("Category", "Unit")]
     public sealed class VertexStatisticsTests
     {
-        private static readonly DateTimeOffset T0 = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        private static readonly DateTimeOffset t0 = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
         [Fact]
         public void TinyLedgerGivesTheExpectedFigures()
         {
             var statistics = VertexStatistics.Compute(
             [
-                (7L, T0, 100d, false),
-                (7L, T0.AddHours(1), 100d, true),
-                (7L, T0.AddHours(2), 250d, false),
-                (7L, T0.AddHours(5), 200d, true),
-                (3L, T0, 50d, false)
+                (7L, t0, 100d, false),
+                (7L, t0.AddHours(1), 100d, true),
+                (7L, t0.AddHours(2), 250d, false),
+                (7L, t0.AddHours(5), 200d, true),
+                (3L, t0, 50d, false)
             ]);
 
             statistics.Select(s => s.NodeId).Should().Equal(3L, 7L);

@@ -12,32 +12,11 @@
  */
 
 
+using Jube.Dto.Query.CaseKeyJournal;
 using MessagePack;
 
 namespace Jube.CaseRisk.Journal
 {
-    [MessagePackObject]
-    public sealed record DistributionBin([property: Key(0)] double From, [property: Key(1)] double To, [property: Key(2)] int Count);
-
-    [MessagePackObject]
-    public sealed record BoxSummary([property: Key(0)] double Q1, [property: Key(1)] double Median, [property: Key(2)] double Q3, [property: Key(3)] double LowerFence, [property: Key(4)] double UpperFence,
-        [property: Key(5)] int Outliers);
-
-    [MessagePackObject]
-    public sealed record DistributionReport(
-        [property: Key(0)] string Field,
-        [property: Key(1)] int Count,
-        [property: Key(2)] double Min,
-        [property: Key(3)] double Max,
-        [property: Key(4)] double Mean,
-        [property: Key(5)] double Median,
-        [property: Key(6)] double P5,
-        [property: Key(7)] double P95,
-        [property: Key(8)] IReadOnlyList<DistributionBin> Bins,
-        [property: Key(9)] BoxSummary Box,
-        [property: Key(10)] double Latest,
-        [property: Key(11)] double LatestPercentile);
-
     public static class DistributionCalculator
     {
         public const int MinimumBins = 5;

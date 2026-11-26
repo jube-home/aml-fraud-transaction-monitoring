@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {inject, onBeforeUnmount, onMounted, type Ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {onBeforeRouteLeave, onBeforeRouteUpdate} from 'vue-router'
-import {useConfirmStore} from '../stores/confirm'
-import {storyPathOwnerKey} from './storyPathOwnerKey'
+import { inject, onBeforeUnmount, onMounted, type Ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
+import { useConfirmStore } from '../stores/confirm'
+import { storyPathOwnerKey } from './storyPathOwnerKey'
 
 export function useDirtyGuard(dirty: Ref<boolean>, message: () => string): void {
   const confirm = useConfirmStore()
-  const {t} = useI18n()
+  const { t } = useI18n()
   const ownsPath = inject(storyPathOwnerKey, undefined)
 
   const beforeUnload = (event: BeforeUnloadEvent): void => {

@@ -11,6 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Process.Guard.Exceptions;
+using Jube.Process.Guard.Models;
+
 namespace Jube.Process.Guard
 {
     public static class ProcessExpressionEvaluator

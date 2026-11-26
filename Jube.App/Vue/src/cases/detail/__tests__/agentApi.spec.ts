@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {currentRun, type CaseAgentRun} from '../agentApi'
+import { describe, expect, it } from 'vitest'
+import { currentRun, type CaseAgentRun } from '../agentApi'
 
 function run(guid: string, stateId: number): CaseAgentRun {
   return {

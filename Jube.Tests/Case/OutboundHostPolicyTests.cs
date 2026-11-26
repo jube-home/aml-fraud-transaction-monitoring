@@ -25,7 +25,7 @@ namespace Jube.Test.Case
     [Trait("Category", "Unit")]
     public sealed class OutboundHostPolicyTests
     {
-        private static readonly OutboundHostPolicy Strict = OutboundHostPolicy.Default;
+        private static readonly OutboundHostPolicy strict = OutboundHostPolicy.Default;
 
         [Theory]
         [InlineData("http://localhost/hook")]
@@ -55,7 +55,7 @@ namespace Jube.Test.Case
         [InlineData("http://[::]/hook")]
         public void AnInternalLiteralHostIsBlockedByDefault(string url)
         {
-            Strict.CheckUri(new Uri(url)).Should().Be(PolicyCode.HostBlocked);
+            strict.CheckUri(new Uri(url)).Should().Be(PolicyCode.HostBlocked);
         }
 
         [Theory]
@@ -68,7 +68,7 @@ namespace Jube.Test.Case
         [InlineData("https://payments.example.com@169.254.169.254/hook", PolicyCode.UserInfoNotAllowed)]
         public void ANonHttpSchemeOrUserInfoIsRefused(string url, string code)
         {
-            Strict.CheckUri(new Uri(url)).Should().Be(code);
+            strict.CheckUri(new Uri(url)).Should().Be(code);
         }
 
         [Theory]
@@ -78,15 +78,15 @@ namespace Jube.Test.Case
         [InlineData("https://[2606:4700:4700::1111]/release")]
         public void APublicHostIsAcceptedAtSaveTime(string url)
         {
-            Strict.CheckUri(new Uri(url)).Should().BeNull();
+            strict.CheckUri(new Uri(url)).Should().BeNull();
         }
 
         [Fact]
         public void ATokenInThePathIsNeutralisedBeforeTheHostIsChecked()
         {
-            Strict.CheckTemplate("https://payments.example.com/release/[@Payload.PaymentId@]").Should().BeNull();
-            Strict.CheckTemplate("http://10.0.0.5/release/[@Payload.PaymentId@]").Should().Be(PolicyCode.HostBlocked);
-            Strict.CheckTemplate("http://169.254.169.254/[@Payload.PaymentId@]").Should().Be(PolicyCode.HostBlocked);
+            strict.CheckTemplate("https://payments.example.com/release/[@Payload.PaymentId@]").Should().BeNull();
+            strict.CheckTemplate("http://10.0.0.5/release/[@Payload.PaymentId@]").Should().Be(PolicyCode.HostBlocked);
+            strict.CheckTemplate("http://169.254.169.254/[@Payload.PaymentId@]").Should().Be(PolicyCode.HostBlocked);
         }
 
         [Theory]
@@ -95,13 +95,13 @@ namespace Jube.Test.Case
         [InlineData("   ")]
         public void AnEmptyTemplateIsNotAnAbsoluteAddress(string? template)
         {
-            Strict.CheckTemplate(template).Should().Be(PolicyCode.NotAbsolute);
+            strict.CheckTemplate(template).Should().Be(PolicyCode.NotAbsolute);
         }
 
         [Fact]
         public void ATokenCannotSupplyTheHostSoTheTemplateIsRefusedBeforeTheHostPolicyRuns()
         {
-            Strict.CheckTemplate("https://[@Payload.Host@]/release").Should().NotBeNull();
+            strict.CheckTemplate("https://[@Payload.Host@]/release").Should().NotBeNull();
         }
 
         [Fact]
@@ -161,7 +161,7 @@ namespace Jube.Test.Case
         [Fact]
         public void ResolutionToOnlyBlockedAddressesIsRefused()
         {
-            var code = Strict.CheckResolved("payments.example.com",
+            var code = strict.CheckResolved("payments.example.com",
                 [IPAddress.Parse("10.0.0.5"), IPAddress.Parse("169.254.169.254")], out var permitted);
 
             code.Should().Be(PolicyCode.ResolvesToBlockedAddress);
@@ -171,13 +171,13 @@ namespace Jube.Test.Case
         [Fact]
         public void ResolutionToNothingIsRefused()
         {
-            Strict.CheckResolved("payments.example.com", [], out _).Should().Be(PolicyCode.HostNotResolved);
+            strict.CheckResolved("payments.example.com", [], out _).Should().Be(PolicyCode.HostNotResolved);
         }
 
         [Fact]
         public void AMixedAnswerKeepsOnlyThePublicAddresses()
         {
-            var code = Strict.CheckResolved("payments.example.com",
+            var code = strict.CheckResolved("payments.example.com",
                 [IPAddress.Parse("10.0.0.5"), IPAddress.Parse("93.184.216.34"), IPAddress.Parse("::1")],
                 out var permitted);
 
@@ -220,13 +220,13 @@ namespace Jube.Test.Case
         [InlineData("JUBE_HOOK_ALLOWED_ANYTHING")]
         public void TheAllowListVariablesCanNeverBeNamedAsACredential(string name)
         {
-            HookCredentials.IsAllowedSecretName(name).Should().BeFalse();
+            HookCredentials.IsAllowedSecretName(name, 1).Should().BeFalse();
         }
 
         [Fact]
         public void AnOrdinaryHookCredentialNameIsStillAccepted()
         {
-            HookCredentials.IsAllowedSecretName("JUBE_HOOK_PAYMENTS_TOKEN").Should().BeTrue();
+            HookCredentials.IsAllowedSecretName("JUBE_HOOK_T1_PAYMENTS_TOKEN", 1).Should().BeTrue();
         }
 
         [Fact]

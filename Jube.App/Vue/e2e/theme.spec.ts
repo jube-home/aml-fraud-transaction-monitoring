@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {expect} from '@playwright/test'
-import {test} from './fixtures'
-import {settleAnimations, setTheme, setLanguage} from './support'
+import { expect } from '@playwright/test'
+import { test } from './fixtures'
+import { settleAnimations, setTheme, setLanguage } from './support'
 
 test.describe('theme preference', () => {
-  test('sets the daisyUI theme and survives a reload', async ({page}) => {
+  test('sets the daisyUI theme and survives a reload', async ({ page }) => {
     await page.goto('/')
     await setTheme(page, 'dark')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'jube-dark')
@@ -27,7 +27,7 @@ test.describe('theme preference', () => {
 })
 
 test.describe('right-to-left layout', () => {
-  test('Arabic sets direction and language on the document', async ({page}) => {
+  test('Arabic sets direction and language on the document', async ({ page }) => {
     await page.goto('/')
     await setLanguage(page, 'ar')
 
@@ -35,7 +35,7 @@ test.describe('right-to-left layout', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar')
   })
 
-  test('switching back to English restores left-to-right', async ({page}) => {
+  test('switching back to English restores left-to-right', async ({ page }) => {
     await page.goto('/')
     await setLanguage(page, 'ar')
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
@@ -47,24 +47,24 @@ test.describe('right-to-left layout', () => {
   })
 
   for (const theme of ['light', 'dark'] as const) {
-    test(`no axe violations on the sign-in page in Arabic ${theme}`, async ({page}) => {
-      const {default: AxeBuilder} = await import('@axe-core/playwright')
+    test(`no axe violations on the sign-in page in Arabic ${theme}`, async ({ page }) => {
+      const { default: AxeBuilder } = await import('@axe-core/playwright')
 
       await page.goto('/')
       await setTheme(page, theme)
       await setLanguage(page, 'ar')
       await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-      await expect(page.getByRole('heading', {level: 1})).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
       await settleAnimations(page)
 
-      const results = await new AxeBuilder({page}).analyze()
+      const results = await new AxeBuilder({ page }).analyze()
 
       expect(results.violations).toEqual([])
     })
   }
 
-  test('long Polish and Arabic strings do not overflow the page horizontally', async ({page}) => {
+  test('long Polish and Arabic strings do not overflow the page horizontally', async ({ page }) => {
     for (const language of ['pl', 'ar']) {
       await page.goto('/')
       await setLanguage(page, language as 'pl' | 'ar')
@@ -80,17 +80,17 @@ test.describe('right-to-left layout', () => {
 })
 
 test.describe('wordmark', () => {
-  const expected = {light: 'rgb(0, 95, 127)', dark: 'rgb(255, 255, 255)'} as const
+  const expected = { light: 'rgb(0, 95, 127)', dark: 'rgb(255, 255, 255)' } as const
 
   for (const theme of ['light', 'dark'] as const) {
     test(`the wordmark is ${theme === 'light' ? 'Navy' : 'white'} in the ${theme} theme`, async ({
-                                                                                                   page,
-                                                                                                 }) => {
+      page,
+    }) => {
       await page.goto('/')
       await setTheme(page, theme)
       await settleAnimations(page)
 
-      const logo = page.getByRole('img', {name: 'Jube'})
+      const logo = page.getByRole('img', { name: 'Jube' })
 
       await expect(logo).toBeVisible()
       await expect(logo).toHaveCSS('background-color', expected[theme])

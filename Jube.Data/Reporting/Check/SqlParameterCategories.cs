@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Jube.Data.Reporting.Check.Models;
 
 namespace Jube.Data.Reporting.Check
 {

@@ -22,6 +22,7 @@ using Jube.Data.Context;
 using Jube.Dto.Query.CaseSearch;
 using Jube.Resources;
 using Jube.Service.Charts;
+using Jube.Service.Exceptions.Query.Charts;
 using Jube.Service.Exceptions.Query.CaseSearch;
 using Jube.Service.Query.CaseSearch;
 using Jube.Service.Reactivity.Interfaces;
@@ -78,6 +79,7 @@ namespace Jube.App.Endpoints.Query
             group.MapPost("RiskMatrixChart", RiskMatrixChartAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<string>(contentType: "image/svg+xml")
+                .Produces<string>(contentType: "text/plain")
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -131,18 +133,18 @@ namespace Jube.App.Endpoints.Query
                 async service => TypedResults.Ok(await service.RiskMatrixAsync(request, token)), token);
         }
 
-        private static Task<IResult> RiskMatrixChartAsync([FromBody] CaseSearchRequestDto request,
-            [FromQuery] bool? dark, HttpContext httpContext, ILog log,
+        private static Task<IResult> RiskMatrixChartAsync([FromBody] CaseSearchRiskMatrixChartRequestDto request,
+            HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return ExecuteAsync("POST", $"{Base}/RiskMatrixChart", httpContext, log, dynamicEnvironment,
                 stringLocalizerFactory, serviceChangeBus, async service =>
                 {
-                    var matrix = await service.RiskMatrixAsync(request, token);
+                    var matrix = await service.RiskMatrixAsync(request.Request, token);
 
                     return Results.Content(
-                        CaseAnalyticsChartRenderer.RiskMatrix(matrix, dark ?? false,
+                        CaseAnalyticsChartRenderer.RiskMatrix(matrix, request.Dark,
                             stringLocalizerFactory.Create(typeof(CaseAnalyticsChartResources))),
                         "image/svg+xml");
                 }, token);
@@ -208,6 +210,14 @@ namespace Jube.App.Endpoints.Query
             catch (NotFoundException)
             {
                 return TypedResults.NotFound();
+            }
+            catch (ArgumentNullException)
+            {
+                return TypedResults.BadRequest();
+            }
+            catch (NothingToChartException ex)
+            {
+                return Results.Text(ex.Message, "text/plain");
             }
             catch (ArgumentException ex)
             {

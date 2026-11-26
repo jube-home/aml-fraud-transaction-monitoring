@@ -12,6 +12,7 @@
  */
 
 using System.Collections.Generic;
+using Newtonsoft.Json;
 
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
@@ -43,6 +44,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisMod
         public StageDuration JoinWriteTasks { get; set; }
         public StageDuration WriteResponse { get; set; }
         public StageDuration BuildArchivePayload { get; set; }
+
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public Dictionary<string, TaskPerformance> InlineScriptEvents { get; set; }
 
         public IEnumerable<(string Name, StageDuration Stage)> EnumerateStages()
         {

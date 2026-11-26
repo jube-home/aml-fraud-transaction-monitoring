@@ -14,6 +14,7 @@
 using System;
 using System.Net;
 using System.Threading.Tasks;
+using Jube.App.Endpoints.AskJoobyAnalytics.Models;
 using Jube.Data.Context;
 using Jube.Service.Exceptions.AdvancedAnalytics;
 using log4net;
@@ -94,7 +95,5 @@ namespace Jube.App.Endpoints.AskJoobyAnalytics
                 log.Warn(message);
             }
         }
-
-        public sealed record ConflictBody(string Reason, string Message);
     }
 }

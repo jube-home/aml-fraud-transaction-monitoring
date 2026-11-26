@@ -60,4 +60,7 @@
     <data name="DataNameMaxLength" xml:space="preserve">
     <value>डेटा नाम {0} वर्णों से अधिक नहीं होना चाहिए।</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
+  </data>
 </root>

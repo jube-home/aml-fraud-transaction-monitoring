@@ -14,9 +14,11 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Threading.Tasks;
 using Jube.Data.Poco;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHelpers;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
+using Jube.Engine.InlineScriptEvents;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 {
@@ -25,7 +27,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
     public static class AbstractionCalculationsExtensions
     {
-        public static Context ExecuteAbstractionCalculations(this Context context)
+        public static async ValueTask<Context> ExecuteAbstractionCalculationsAsync(this Context context)
         {
             context.TraceLog(
                 $"will now perform entity analysis abstractions calculations and will loop through each.");
@@ -33,7 +35,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             var stopwatch = Stopwatch.StartNew();
             var items = new Dictionary<string, TaskPerformance>();
 
-            IterateAndProcess(context, items);
+            await IterateAndProcessAsync(context, items).ConfigureAwait(false);
 
             stopwatch.Stop();
 
@@ -54,7 +56,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             return context;
         }
 
-        private static void IterateAndProcess(Context context, Dictionary<string, TaskPerformance> items)
+        private static async ValueTask IterateAndProcessAsync(Context context,
+            Dictionary<string, TaskPerformance> items)
         {
             foreach (var entityAnalysisModelAbstractionCalculation in context.Snapshot
                          .EntityAnalysisModelAbstractionCalculations)
@@ -67,7 +70,18 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
                 try
                 {
-                    var calculationDouble = CalculationFromRule(context, entityAnalysisModelAbstractionCalculation);
+                    var before = await context.RaiseBeforeAsync<double>(
+                        InlineScriptEventKind.AbstractionCalculation, entityAnalysisModelAbstractionCalculation.Id,
+                        null, entityAnalysisModelAbstractionCalculation.Name).ConfigureAwait(false);
+
+                    var calculationDouble = before.Cancel
+                        ? before.Value
+                        : CalculationFromRule(context, entityAnalysisModelAbstractionCalculation);
+
+                    calculationDouble = (await context.RaiseAfterAsync(InlineScriptEventKind.AbstractionCalculation,
+                        entityAnalysisModelAbstractionCalculation.Id, null,
+                        entityAnalysisModelAbstractionCalculation.Name, calculationDouble)
+                        .ConfigureAwait(false)).Value;
 
                     context.EntityAnalysisModelInstanceEntryPayload.AbstractionCalculation.Add(
                         entityAnalysisModelAbstractionCalculation.Name, calculationDouble);

@@ -12,6 +12,7 @@
  */
 
 
+using Jube.Service.Charts.Datasource.Exceptions;
 using System.Collections;
 using System.Net;
 using System.Text;

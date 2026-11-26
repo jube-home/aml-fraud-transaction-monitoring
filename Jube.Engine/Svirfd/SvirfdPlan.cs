@@ -14,6 +14,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Jube.Data.Poco;
+using Jube.Engine.Svirfd.Models;
 
 namespace Jube.Engine.Svirfd
 {

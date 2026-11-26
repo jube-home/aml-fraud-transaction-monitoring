@@ -70,4 +70,7 @@
     <data name="RequestXPathNotIp" xml:space="preserve">
     <value>फ़ील्ड इस मॉडल का अनुरोध XPath होना चाहिए जिसका डेटा प्रकार IP हो।</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
+  </data>
 </root>

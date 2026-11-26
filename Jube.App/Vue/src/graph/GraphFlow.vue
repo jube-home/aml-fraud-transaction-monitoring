@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Banknote, Rows3, X} from 'lucide-vue-next'
-import {useFormat} from '../composables/useFormat'
-import type {GraphFlow} from './types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Banknote, Rows3, X } from 'lucide-vue-next'
+import { useFormat } from '../composables/useFormat'
+import type { GraphFlow } from './types'
 
 const props = withDefaults(
   defineProps<{
@@ -26,7 +26,7 @@ const props = withDefaults(
     selectedDepth: number | null
     journal?: boolean
   }>(),
-  {pending: false, failed: false, journal: false},
+  { pending: false, failed: false, journal: false },
 )
 
 const emit = defineEmits<{
@@ -35,8 +35,8 @@ const emit = defineEmits<{
   leave: []
 }>()
 
-const {t} = useI18n()
-const {fixed, dateTime, number} = useFormat()
+const { t } = useI18n()
+const { fixed, dateTime, number } = useFormat()
 
 const nodes = computed(
   () => new Map((props.data?.graph.nodes ?? []).map((node) => [node.id, node])),
@@ -55,7 +55,7 @@ function valueOf(nodeId: number): string {
     data-testid="graph-flow"
   >
     <div class="flex flex-wrap items-center gap-2">
-      <Banknote class="size-4" aria-hidden="true"/>
+      <Banknote class="size-4" aria-hidden="true" />
       <h3 class="font-semibold">
         {{ data?.forward === false ? t('graph.flow.backward') : t('graph.flow.forward') }}
       </h3>
@@ -65,7 +65,7 @@ function valueOf(nodeId: number): string {
         class="badge badge-ghost badge-sm font-mono tabular-nums"
         data-testid="graph-flow-count"
       >
-        {{ t('graph.flow.tranches', {count: data.tranches.length}, data.tranches.length) }}
+        {{ t('graph.flow.tranches', { count: data.tranches.length }, data.tranches.length) }}
       </span>
       <button
         type="button"
@@ -73,7 +73,7 @@ function valueOf(nodeId: number): string {
         data-testid="graph-flow-leave"
         @click="emit('leave')"
       >
-        <X class="size-4" aria-hidden="true"/>
+        <X class="size-4" aria-hidden="true" />
         {{ t('graph.flow.leave') }}
       </button>
     </div>
@@ -110,12 +110,12 @@ function valueOf(nodeId: number): string {
             @click="emit('tranche', selectedDepth === tranche.depth ? null : tranche.depth)"
           >
             <span class="badge badge-ghost badge-xs font-mono tabular-nums">
-              {{ t('graph.flow.hop', {depth: tranche.depth}) }}
+              {{ t('graph.flow.hop', { depth: tranche.depth }) }}
             </span>
           </button>
           <span class="font-mono" data-testid="graph-tranche-node">{{
-              valueOf(tranche.nodeId)
-            }}</span>
+            valueOf(tranche.nodeId)
+          }}</span>
           <span
             v-if="passThrough.has(tranche.nodeId)"
             key="pass"
@@ -127,7 +127,7 @@ function valueOf(nodeId: number): string {
           <span class="font-mono tabular-nums">{{ fixed(tranche.amount) }}</span>
           <span class="font-mono text-xs text-secondary">{{ dateTime(tranche.at) }}</span>
           <span class="badge badge-ghost badge-xs font-mono tabular-nums">
-            {{ t('graph.flow.transactions', {count: number(tranche.archiveIds.length)}) }}
+            {{ t('graph.flow.transactions', { count: number(tranche.archiveIds.length) }) }}
           </span>
           <button
             v-if="journal"
@@ -137,7 +137,7 @@ function valueOf(nodeId: number): string {
             :data-testid="`graph-tranche-filter-${index}`"
             @click="emit('filterJournal', tranche.archiveIds)"
           >
-            <Rows3 class="size-3" aria-hidden="true"/>
+            <Rows3 class="size-3" aria-hidden="true" />
             {{ t('graph.flow.filter') }}
           </button>
         </li>

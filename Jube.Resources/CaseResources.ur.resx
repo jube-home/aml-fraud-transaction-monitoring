@@ -111,4 +111,16 @@
     <data name="ProcessStepsUnavailable" xml:space="preserve">
     <value>Jube عمل کے انجن تک نہیں پہنچ سکا، اس لیے وہ نہیں بتا سکتا کہ اس کیس کے اگلے مراحل ابھی کھلے ہیں یا نہیں۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔</value>
   </data>
+    <data name="ClosedStatusIdMinimum" xml:space="preserve">
+    <value>بندش کی حالت صفر یا اس سے بڑا مکمل عدد ہونی چاہیے۔</value>
+  </data>
+    <data name="ClosedStatusIdRange" xml:space="preserve">
+    <value>بندش کی حالت 0 سے 4 کے درمیان مکمل عدد ہونی چاہیے۔</value>
+  </data>
+    <data name="ClosedReasonIdRange" xml:space="preserve">
+    <value>بندش کی وجہ 0 سے 8 کے درمیان مکمل عدد ہونی چاہیے۔</value>
+  </data>
+    <data name="ClosedReasonNoteLength" xml:space="preserve">
+    <value>بندش کی وجہ کا نوٹ 1000 حروف سے زیادہ نہیں ہونا چاہیے۔</value>
+  </data>
 </root>

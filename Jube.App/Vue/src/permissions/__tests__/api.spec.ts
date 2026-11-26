@@ -10,13 +10,13 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {beforeEach, describe, expect, it, vi} from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const useApi = vi.hoisted(() => vi.fn())
 
-vi.mock('../../api/useApi', () => ({useApi}))
+vi.mock('../../api/useApi', () => ({ useApi }))
 
-import {applyChanges, permissionApi} from '../api'
+import { applyChanges, permissionApi } from '../api'
 
 const stored = {
   id: 3,
@@ -35,8 +35,8 @@ beforeEach(() => {
 describe('permissionApi.grants', () => {
   it('keeps only the grants of the requested role from the tenant wide list', async () => {
     useApi.mockResolvedValue([
-      {...stored, id: 1, roleRegistryId: 9},
-      {...stored, id: 2, roleRegistryId: 10},
+      { ...stored, id: 1, roleRegistryId: 9 },
+      { ...stored, id: 2, roleRegistryId: 10 },
     ])
 
     const grants = await permissionApi.grants(9)
@@ -48,27 +48,27 @@ describe('permissionApi.grants', () => {
 
 describe('applyChanges', () => {
   it('creates an active unlocked grant on the role it was given and nothing else', async () => {
-    await applyChanges(9, [], [{kind: 'create', permissionSpecificationId: 12}])
+    await applyChanges(9, [], [{ kind: 'create', permissionSpecificationId: 12 }])
 
     expect(useApi).toHaveBeenCalledTimes(1)
     expect(useApi).toHaveBeenCalledWith('/api/RoleRegistryPermission', {
       method: 'POST',
-      body: {roleRegistryId: 9, permissionSpecificationId: 12, active: true, locked: false},
+      body: { roleRegistryId: 9, permissionSpecificationId: 12, active: true, locked: false },
     })
   })
 
   it('removes by grant id', async () => {
-    await applyChanges(9, [stored], [{kind: 'remove', grantId: 3}])
+    await applyChanges(9, [stored], [{ kind: 'remove', grantId: 3 }])
 
-    expect(useApi).toHaveBeenCalledWith('/api/RoleRegistryPermission/3', {method: 'DELETE'})
+    expect(useApi).toHaveBeenCalledWith('/api/RoleRegistryPermission/3', { method: 'DELETE' })
   })
 
   it('activates by sending the stored grant back, version included, with active set', async () => {
-    await applyChanges(9, [stored], [{kind: 'activate', grantId: 3}])
+    await applyChanges(9, [stored], [{ kind: 'activate', grantId: 3 }])
 
     expect(useApi).toHaveBeenCalledWith('/api/RoleRegistryPermission', {
       method: 'PUT',
-      body: {...stored, active: true},
+      body: { ...stored, active: true },
     })
   })
 
@@ -82,8 +82,8 @@ describe('applyChanges', () => {
         9,
         [stored],
         [
-          {kind: 'create', permissionSpecificationId: 12},
-          {kind: 'remove', grantId: 3},
+          { kind: 'create', permissionSpecificationId: 12 },
+          { kind: 'remove', grantId: 3 },
         ],
       ),
     ).rejects.toBe(refused)

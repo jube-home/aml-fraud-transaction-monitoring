@@ -63,4 +63,7 @@
     <data name="NameDuplicate" xml:space="preserve">
     <value>Baris aktif dengan Nama ini sudah ada (nama dibandingkan tanpa membedakan huruf besar/kecil).</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
 </root>

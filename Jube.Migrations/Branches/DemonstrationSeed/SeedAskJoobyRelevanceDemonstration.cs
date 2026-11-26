@@ -14,17 +14,20 @@
 namespace Jube.Migrations.Branches.DemonstrationSeed
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026112004100000)]
     public class SeedAskJoobyRelevanceDemonstration : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
+
             Execute.Sql("""
                         DO $seed$
                         DECLARE
                             v_now timestamp := date_trunc('second', now() at time zone 'utc');
-                            v_tenant integer := 1;
+                            v_tenant integer := pg_temp.seed_tenant();
                             v_start timestamp := date_trunc('second', now() at time zone 'utc') - interval '5400 seconds';
                             v_conversation integer;
                             v_message integer;
@@ -32,7 +35,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                             v_b integer;
                             v_c integer;
                         BEGIN
-                            IF NOT EXISTS (SELECT 1 FROM "TenantRegistry" WHERE "Id" = v_tenant) THEN
+                            IF pg_temp.seed_skip('jube-seed:Seed:SeedAskJoobyRelevanceDemonstration') THEN
                                 RETURN;
                             END IF;
 
@@ -41,7 +44,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                             END IF;
 
                             INSERT INTO "AskJoobyConversation" ("TenantRegistryId","Guid","Title","CreatedDate","CreatedUser","UpdatedDate","UpdatedUser","Deleted","Version")
-                            VALUES (v_tenant, gen_random_uuid(), 'Highest model risk this quarter', v_start, 'Administrator', v_start + interval '70 seconds', 'Administrator', 0, 1)
+                            VALUES (v_tenant, pg_temp.seed_guid('AskJoobyConversation', 'Highest model risk this quarter'), 'Highest model risk this quarter', v_start, 'Administrator', v_start + interval '70 seconds', 'Administrator', 0, 1)
                             RETURNING "Id" INTO v_conversation;
 
                             INSERT INTO "AskJoobyRun" ("AskJoobyConversationId","TenantRegistryId","ParentAskJoobyRunId","AgentType","Depth","Task","Result","StatusId","DurationMs","CreatedDate","CreatedUser","StopReasonId","SettingsStamp","LastActivityDate","HealthFlags")
@@ -86,6 +89,8 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         """.Replace("PLANA", PlanA).Replace("PLANB", PlanB).Replace("DIGESTB", DigestB)
                 .Replace("RESUMEC", ResumeC).Replace("ASKA", AskA).Replace("RESULTA", ResultA)
                 .Replace("ASKB", AskB).Replace("MSG", "' || v_message || '").Replace("RUNB", "' || v_b || '"));
+
+            Execute.Sql(SeedAnchors.Done(nameof(SeedAskJoobyRelevanceDemonstration)));
         }
 
         public override void Down()

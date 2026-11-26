@@ -29,24 +29,24 @@ namespace Jube.Test.Service.Query.FormModel
     [Trait("Category", "Unit")]
     public sealed class FormModelEditorTests
     {
-        private static readonly string[] BuilderRoles = ["scriptType", "builder", "builderJson", "coder"];
+        private static readonly string[] builderRoles = ["scriptType", "builder", "builderJson", "coder"];
 
-        private static readonly string[] KnownFieldEditors = ["ruleBuilder", "caseFilter", "exhaustiveDataset", "exhaustiveFilter", "datasource", "caseSql", "aggregationParameters"];
+        private static readonly string[] knownFieldEditors = ["ruleBuilder", "caseFilter", "exhaustiveDataset", "exhaustiveFilter", "datasource", "caseSql", "aggregationParameters"];
 
-        private static readonly FormModelRegistry Registry =
+        private static readonly FormModelRegistry registry =
             FormModelRegistry.Build(typeof(FormEndpointAttribute).Assembly,
                 typeof(EntityAnalysisModelTagDtoValidator).Assembly);
 
         public static IEnumerable<object[]> Areas()
         {
-            return Registry.Areas.Order().Select(area => new object[] { area });
+            return registry.Areas.Order().Select(area => new object[] { area });
         }
 
         public static IEnumerable<object[]> WithEditors()
         {
-            return Registry.Areas.Order().Where(area =>
+            return registry.Areas.Order().Where(area =>
             {
-                Registry.TryGet(area, out var model);
+                registry.TryGet(area, out var model);
 
                 return model!.Editors.Count > 0;
             }).Select(area => new object[] { area });
@@ -54,7 +54,7 @@ namespace Jube.Test.Service.Query.FormModel
 
         private static FormModelDto Model(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             return model!;
         }
@@ -134,7 +134,7 @@ namespace Jube.Test.Service.Query.FormModel
         [Fact]
         public void OnlyTheActivationRuleCarriesTheRuleToolsEditor()
         {
-            Registry.Areas.Where(area => Model(area).Editors.Any(editor => editor.Kind == "ruleTools"))
+            registry.Areas.Where(area => Model(area).Editors.Any(editor => editor.Kind == "ruleTools"))
                 .Should().Equal("EntityAnalysisModelActivationRule");
         }
 
@@ -228,7 +228,7 @@ namespace Jube.Test.Service.Query.FormModel
         [Fact]
         public void EveryEditorRegistersWithoutAFailure()
         {
-            Registry.Failures.Should().BeEmpty();
+            registry.Failures.Should().BeEmpty();
         }
 
         [Theory]
@@ -260,7 +260,7 @@ namespace Jube.Test.Service.Query.FormModel
 
                 editor.Roles.Keys.Should().Contain("coder");
                 editor.Roles.Keys.OrderBy(role => role).Should().Equal(
-                    (builderCapable ? BuilderRoles : ["coder"]).OrderBy(role => role));
+                    (builderCapable ? builderRoles : ["coder"]).OrderBy(role => role));
             }
         }
 
@@ -318,7 +318,7 @@ namespace Jube.Test.Service.Query.FormModel
         [Fact]
         public void OnlyTheAggregationParametersEditorCarriesParameterSets()
         {
-            Registry.Areas.SelectMany(area => Model(area).Editors)
+            registry.Areas.SelectMany(area => Model(area).Editors)
                 .Where(editor => editor.Kind != "aggregationParameters")
                 .Should().OnlyContain(editor => editor.ParameterSets.Count == 0);
         }
@@ -345,7 +345,7 @@ namespace Jube.Test.Service.Query.FormModel
         {
             Model(area).Fields.Where(field => field.Editor != null)
                 .Select(field => field.Editor!)
-                .Where(editor => !KnownFieldEditors.Contains(editor))
+                .Where(editor => !knownFieldEditors.Contains(editor))
                 .Should().BeEmpty($"{area} must not name an editor nobody renders");
         }
     }

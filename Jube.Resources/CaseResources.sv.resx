@@ -111,4 +111,16 @@
     <data name="ProcessStepsUnavailable" xml:space="preserve">
     <value>Jube kunde inte nå processmotorn och kan därför inte avgöra om ärendet fortfarande har öppna nästa steg. Försök igen om en stund.</value>
   </data>
+    <data name="ClosedStatusIdMinimum" xml:space="preserve">
+    <value>Stängningsstatusen måste vara ett heltal som är noll eller större.</value>
+  </data>
+    <data name="ClosedStatusIdRange" xml:space="preserve">
+    <value>Stängningsstatusen måste vara ett heltal från 0 till 4.</value>
+  </data>
+    <data name="ClosedReasonIdRange" xml:space="preserve">
+    <value>Stängningsorsaken måste vara ett heltal från 0 till 8.</value>
+  </data>
+    <data name="ClosedReasonNoteLength" xml:space="preserve">
+    <value>Anteckningen om stängningsorsak får vara högst 1000 tecken.</value>
+  </data>
 </root>

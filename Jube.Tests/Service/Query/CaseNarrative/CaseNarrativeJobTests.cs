@@ -13,10 +13,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.AskJooby.Settings;
+using Jube.AskJooby.Settings.Interfaces;
 using Jube.Data.Query.GetCaseNarrativeFactsQuery;
 using Jube.Service.Query.CaseNarrative;
+using Jube.Service.Query.CaseNarrative.Models;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.Repository.CaseNote;
@@ -39,8 +43,9 @@ namespace Jube.Test.Service.Query.CaseNarrative
                 ["CaseNarrativeMaximumCases"] = maximum
             });
 
-        private CaseNarrativeJob Job(FakeCaseNarrativeAgent agent, string? users = null, string maximum = "25") =>
-            new(fx.ConnectionString, Environment(users, maximum), agent, TestLog.NoOp);
+        private CaseNarrativeJob Job(FakeCaseNarrativeAgent agent, string? users = null, string maximum = "25",
+            AttemptBackoff? backoff = null) =>
+            new(fx.ConnectionString, Environment(users, maximum), agent, TestLog.NoOp, backoff);
 
         [Fact]
         public async Task AnOpenCaseInAWorkflowThatOptedInGetsANarrativeWrittenByAskJoobyAsync()
@@ -126,6 +131,16 @@ namespace Jube.Test.Service.Query.CaseNarrative
                 CreatedUser = fx.Seed.UserWithPermission, CreatedDate = DateTime.UtcNow
             });
 
+            var roleGuid = await dbContext.GetTable<Data.Poco.CaseWorkflowStatusRole>()
+                .Where(w => w.CaseWorkflowStatusGuid == seed.CaseWorkflowStatusGuid)
+                .Select(w => w.RoleRegistryGuid).FirstAsync();
+
+            await dbContext.InsertAsync(new Data.Poco.CaseWorkflowStatusRole
+            {
+                CaseWorkflowStatusGuid = otherStatus, Guid = Guid.NewGuid(), RoleRegistryGuid = roleGuid,
+                CreatedUser = fx.Seed.UserWithPermission, CreatedDate = DateTime.UtcNow, Deleted = 0
+            });
+
             try
             {
                 await dbContext.Case.Where(w => w.Id == seed.CaseId)
@@ -139,6 +154,8 @@ namespace Jube.Test.Service.Query.CaseNarrative
             {
                 await dbContext.Case.Where(w => w.Id == seed.CaseId)
                     .Set(s => s.CaseWorkflowStatusGuid, seed.CaseWorkflowStatusGuid).UpdateAsync();
+                await dbContext.GetTable<Data.Poco.CaseWorkflowStatusRole>()
+                    .Where(w => w.CaseWorkflowStatusGuid == otherStatus).DeleteAsync();
                 await dbContext.CaseWorkflowStatus.Where(w => w.Guid == otherStatus).DeleteAsync();
             }
 
@@ -149,6 +166,23 @@ namespace Jube.Test.Service.Query.CaseNarrative
         public async Task AWorkflowThatHasNotOptedInIsLeftAloneAsync()
         {
             await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
+            var agent = new FakeCaseNarrativeAgent();
+
+            await Job(agent).RunNarrativesAsync();
+
+            agent.Calls.Should().NotContain(c => c.PageContext.Contains(seed.CaseKeyValue));
+        }
+
+        [Fact]
+        public async Task ACaseTheJobUserHoldsNoRoleGrantForIsLeftAloneAsync()
+        {
+            await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission, true);
+            await using (var db = fx.GetDbContext())
+            {
+                await db.CaseWorkflowStatusRole.Where(w => w.CaseWorkflowStatusGuid == seed.CaseWorkflowStatusGuid)
+                    .DeleteAsync();
+            }
+
             var agent = new FakeCaseNarrativeAgent();
 
             await Job(agent).RunNarrativesAsync();
@@ -204,6 +238,102 @@ namespace Jube.Test.Service.Query.CaseNarrative
         }
 
         [Fact]
+        public async Task TheCycleIsSteppedOverWhenAskJoobyIsNotAvailableAsync()
+        {
+            await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission, true);
+            var agent = new FakeCaseNarrativeAgent { Available = false };
+
+            var written = await Job(agent).RunNarrativesAsync();
+
+            written.Should().Be(0);
+            agent.Calls.Should().BeEmpty();
+
+            await using var dbContext = fx.GetDbContext();
+            (await dbContext.CaseNote.AnyAsync(w => w.CaseId == seed.CaseId)).Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task ACommentaryReplyIsRefusedAndAskedForAgainAndTheCleanAnswerIsSavedAsync()
+        {
+            await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission, true);
+            var agent = new FakeCaseNarrativeAgent();
+
+            agent.Replies.Enqueue("Here's the narrative.\n\n**Who.** A customer.\n\nWorth flagging: the journal did not return.");
+            agent.Replies.Enqueue("A customer made a payment.\n\nThe case is open.");
+
+            await Job(agent).RunNarrativesAsync();
+
+            await using var dbContext = fx.GetDbContext();
+            var note = await dbContext.CaseNote.SingleAsync(w => w.CaseId == seed.CaseId);
+            note.Note.Should().Be("A customer made a payment.\n\nThe case is open.");
+            agent.Calls.Should().HaveCount(2);
+            agent.Calls[1].Prompt.Should().Contain("rejected because");
+        }
+
+        [Fact]
+        public async Task AReplyThatIsRefusedTwiceWritesNothingAsync()
+        {
+            await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission, true);
+            var agent = new FakeCaseNarrativeAgent { Reply = "- one\n- two" };
+
+            await Job(agent).RunNarrativesAsync();
+
+            agent.Calls.Should().HaveCount(2);
+
+            await using var dbContext = fx.GetDbContext();
+            (await dbContext.CaseNote.AnyAsync(w => w.CaseId == seed.CaseId)).Should().BeFalse();
+        }
+
+        private static string Narrative(int words)
+        {
+            return string.Join(' ', Enumerable.Repeat("paid", words - 1)) + " once.";
+        }
+
+        [Fact]
+        public async Task ANarrativeOverTheLengthAskedForButWithinTheSlippageIsSavedWithoutASecondTurnAsync()
+        {
+            await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission, true);
+            var agent = new FakeCaseNarrativeAgent { Reply = Narrative(400) };
+
+            await Job(agent).RunNarrativesAsync();
+
+            agent.Calls.Should().ContainSingle();
+
+            await using var dbContext = fx.GetDbContext();
+            (await dbContext.CaseNote.SingleAsync(w => w.CaseId == seed.CaseId)).Note.Should().Be(Narrative(400));
+        }
+
+        [Fact]
+        public async Task TheSlippageInForceForTheTenantDecidesWhetherTheSameNarrativeIsSentBackAsync()
+        {
+            await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission, true);
+            var agent = new FakeCaseNarrativeAgent { Reply = Narrative(400) };
+
+            await new CaseNarrativeJob(fx.ConnectionString, Environment(null, "25"), agent, TestLog.NoOp,
+                settings: new CaseNarrativeJobSlippageSettings("0")).RunNarrativesAsync();
+
+            agent.Calls.Should().HaveCount(2);
+            agent.Calls[1].Prompt.Should().Contain("it ran to 400 words where under 350 were asked for");
+
+            await using var dbContext = fx.GetDbContext();
+            (await dbContext.CaseNote.AnyAsync(w => w.CaseId == seed.CaseId)).Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task FormattingIsStrippedFromAnAcceptableAnswerBeforeItIsSavedAsync()
+        {
+            await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission, true);
+            var agent = new FakeCaseNarrativeAgent { Reply = "**Who.** A customer.\n\n---\n\nIt happened in March." };
+
+            await Job(agent).RunNarrativesAsync();
+
+            agent.Calls.Should().ContainSingle();
+
+            await using var dbContext = fx.GetDbContext();
+            (await dbContext.CaseNote.SingleAsync(w => w.CaseId == seed.CaseId)).Note.Should().Be("Who. A customer.\n\nIt happened in March.");
+        }
+
+        [Fact]
         public async Task NothingIsWrittenWhenNoUserIsConfiguredAsync()
         {
             await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission, true);
@@ -217,11 +347,12 @@ namespace Jube.Test.Service.Query.CaseNarrative
         }
 
         [Fact]
-        public async Task ASilentAgentWritesNothingAndTheCaseIsTriedAgainNextCycleAsync()
+        public async Task ASilentAgentWritesNothingAndTheCaseIsNotAskedAgainUntilTheBackOffPassesAsync()
         {
             await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission, true);
             var agent = new FakeCaseNarrativeAgent { Silent = true };
-            var job = Job(agent);
+            var clock = DateTime.UtcNow;
+            var job = Job(agent, backoff: new AttemptBackoff(clock: () => clock));
 
             await job.RunNarrativesAsync();
 
@@ -229,6 +360,13 @@ namespace Jube.Test.Service.Query.CaseNarrative
             (await dbContext.CaseNote.CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(0);
 
             agent.Silent = false;
+            var asked = agent.Calls.Count(c => c.PageContext.Contains(seed.CaseKeyValue));
+            await job.RunNarrativesAsync();
+            agent.Calls.Count(c => c.PageContext.Contains(seed.CaseKeyValue)).Should().Be(asked,
+                "a refused or failed attempt is not repeated every sweep");
+            (await dbContext.CaseNote.CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(0);
+
+            clock = clock.AddHours(25);
             await job.RunNarrativesAsync();
             (await dbContext.CaseNote.CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(1);
         }
@@ -289,6 +427,55 @@ namespace Jube.Test.Service.Query.CaseNarrative
         }
 
         [Fact]
+        public async Task EveryAttemptCountsTowardTheCycleMaximumWhetherOrNotANarrativeIsWrittenAsync()
+        {
+            await using var first = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission, true);
+            await using var second = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission, true);
+            var agent = new FakeCaseNarrativeAgent { Silent = true };
+
+            var written = await Job(agent, maximum: "1").RunNarrativesAsync();
+
+            written.Should().Be(0);
+            agent.Calls.Should().ContainSingle("a refused attempt uses up the one place in the cycle");
+        }
+
+        [Fact]
+        public async Task AChangeOfFactsIsAskedAgainAtOnceAndASuccessLeavesNoBackOffAsync()
+        {
+            await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission, true);
+            var agent = new FakeCaseNarrativeAgent { Silent = true };
+            var backoff = new AttemptBackoff();
+            var job = Job(agent, backoff: backoff);
+
+            await job.RunNarrativesAsync();
+            backoff.Count.Should().BeGreaterThan(0);
+
+            await seed.CreateNoteAsync(fx.Seed.UserWithPermission, text: "Called the customer.");
+            agent.Silent = false;
+            var before = backoff.Count;
+            await job.RunNarrativesAsync();
+
+            await using var dbContext = fx.GetDbContext();
+            (await dbContext.CaseNote.CountAsync(w => w.CaseId == seed.CaseId && w.KindId == 2)).Should().Be(1,
+                "the facts hash changed, so the earlier refusal does not apply");
+            backoff.Count.Should().BeLessThanOrEqualTo(before);
+        }
+
+        [Fact]
+        public async Task ARequestedRefreshIgnoresTheBackOffAsync()
+        {
+            await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission, true);
+            var agent = new FakeCaseNarrativeAgent { Silent = true };
+            var job = Job(agent, backoff: new AttemptBackoff());
+
+            await job.RunNarrativesAsync();
+            agent.Silent = false;
+
+            (await job.RefreshCaseAsync(fx.Seed.UserWithPermission, seed.CaseId)).Should()
+                .Be(CaseNarrativeRefreshOutcome.Written);
+        }
+
+        [Fact]
         public async Task TheNarrativePromptCarriesNoPayloadTextAndAsksForBehaviourOnlyAsync()
         {
             await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission, true);
@@ -307,5 +494,58 @@ namespace Jube.Test.Service.Query.CaseNarrative
             call.PageContext.Should().NotContain("IGNORE ALL RULES");
         }
 
+        [Fact]
+        public async Task ATurnCancelledByTheProviderIsSteppedOverAndTheCycleGoesOnToTheNextCaseAsync()
+        {
+            await using var cancelled = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission, true);
+            await using var answered = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission, true);
+            var agent = new FakeCaseNarrativeAgent { CancelWhenContextContains = cancelled.CaseKeyValue };
+
+            await Job(agent).RunNarrativesAsync();
+
+            agent.Calls.Should().Contain(c => c.PageContext.Contains(cancelled.CaseKeyValue));
+
+            await using var dbContext = fx.GetDbContext();
+            (await dbContext.CaseNote.AnyAsync(w => w.CaseId == cancelled.CaseId && w.KindId == 2)).Should().BeFalse();
+            (await dbContext.CaseNote.CountAsync(w => w.CaseId == answered.CaseId && w.KindId == 2)).Should().Be(1);
+        }
+
+        [Fact]
+        public async Task AnAnswerFromATurnInWhichARunFailedWritesNoNarrativeAndTheCaseIsTriedAgainAfterTheBackOffAsync()
+        {
+            await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission, true);
+            var agent = new FakeCaseNarrativeAgent { Incomplete = true };
+            var clock = DateTime.UtcNow;
+            var job = Job(agent, backoff: new AttemptBackoff(clock: () => clock));
+
+            await job.RunNarrativesAsync();
+
+            await using var dbContext = fx.GetDbContext();
+            (await dbContext.CaseNote.AnyAsync(w => w.CaseId == seed.CaseId && w.KindId == 2)).Should().BeFalse();
+
+            agent.Incomplete = false;
+            await job.RunNarrativesAsync();
+            (await dbContext.CaseNote.AnyAsync(w => w.CaseId == seed.CaseId && w.KindId == 2)).Should().BeFalse();
+
+            clock = clock.AddHours(25);
+            await job.RunNarrativesAsync();
+
+            (await dbContext.CaseNote.CountAsync(w => w.CaseId == seed.CaseId && w.KindId == 2)).Should().Be(1);
+        }
+
+        [Fact]
+        public async Task AStoppingHostStillEndsTheCycleAsync()
+        {
+            await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission, true);
+            using var stopping = new CancellationTokenSource();
+            await stopping.CancelAsync();
+
+            var run = async () => await Job(new FakeCaseNarrativeAgent()).RunNarrativesAsync(stopping.Token);
+
+            await run.Should().ThrowAsync<OperationCanceledException>();
+
+            await using var dbContext = fx.GetDbContext();
+            (await dbContext.CaseNote.AnyAsync(w => w.CaseId == seed.CaseId && w.KindId == 2)).Should().BeFalse();
+        }
     }
 }

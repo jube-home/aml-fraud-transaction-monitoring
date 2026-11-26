@@ -84,4 +84,7 @@
     <data name="JsonInvalid" xml:space="preserve">
     <value>Regelbyggarens definition måste vara giltig JSON på högst 1 MB.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Beskrivningen får vara högst {0} tecken.</value>
+  </data>
 </root>

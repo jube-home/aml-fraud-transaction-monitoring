@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>آپ کی تصدیق نہیں ہوئی ہے۔</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>آپ کو یہ کرنے کی اجازت نہیں ہے۔</value>
+  </data>
+    <data name="DefinitionKeyLength" xml:space="preserve">
+    <value>زیادہ سے زیادہ {0} حروف کی عمل کی کلید درکار ہے۔</value>
+  </data>
+    <data name="EventKindInvalid" xml:space="preserve">
+    <value>EventKind کوئی اعلان شدہ واقعہ نہیں ہے۔</value>
+  </data>
+    <data name="HookSummaryCorrelate" xml:space="preserve">
+    <value>منتظر انسٹینس کو پیغام '{0}' سے جگاتا ہے جب: {1}۔</value>
+  </data>
+    <data name="HookSummaryStart" xml:space="preserve">
+    <value>نیا انسٹینس شروع کرتا ہے جب: {0}۔</value>
+  </data>
+    <data name="BindingName" xml:space="preserve">
+    <value>بائنڈنگ</value>
+  </data>
+    <data name="BindingSummaryStart" xml:space="preserve">
+    <value>نیا انسٹینس شروع کرتا ہے جب {0}۔</value>
+  </data>
+    <data name="BindingSummaryDecide" xml:space="preserve">
+    <value>فیصلہ کرتا ہے کہ کیا ہوگا جب {0}۔</value>
+  </data>
+    <data name="BindingWhenForm" xml:space="preserve">
+    <value>کیس فارم جمع کرایا جاتا ہے</value>
+  </data>
+    <data name="BindingWhenMacro" xml:space="preserve">
+    <value>کیس میکرو چلایا جاتا ہے</value>
+  </data>
+    <data name="BindingWhenStatus" xml:space="preserve">
+    <value>کیس کسی حالت میں جاتا ہے</value>
+  </data>
+    <data name="BindingWhenWorkflow" xml:space="preserve">
+    <value>کیس ورک فلو کچھ کرتا ہے</value>
+  </data>
+    <data name="BindingWhenAction" xml:space="preserve">
+    <value>کسی کارروائی کے ساتھ نوٹ شامل کیا جاتا ہے</value>
+  </data>
+    <data name="BindingWhenModel" xml:space="preserve">
+    <value>ماڈل کی تبدیلی منظوری کے لیے بھیجی جاتی ہے</value>
+  </data>
+    <data name="BindingWhenOther" xml:space="preserve">
+    <value>اس کی ہستی استعمال ہوتی ہے</value>
+  </data>
+</root>

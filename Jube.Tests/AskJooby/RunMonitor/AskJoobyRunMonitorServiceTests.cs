@@ -11,6 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,13 +21,17 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.AskJooby.Governance.Models;
 using Jube.Data.Repository.Models;
-using Jube.Service.AskJoobyRunMonitor;
-using Jube.Service.AskJoobyRunMonitor.Models;
-using Jube.Service.Exceptions.AskJoobyRunMonitor;
+using Jube.Service.AskJoobyConversation.Models;
+using Jube.Service.Query.AskJoobyRunMonitor;
+using Jube.Service.Query.AskJoobyRunMonitor.Models;
+using Jube.Service.Exceptions.Query.AskJoobyRunMonitor;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Xunit;
+using Jube.Data.Query.GetAskJoobyRunMonitorListQuery.Models;
+using Jube.Dto.Options;
 
 namespace Jube.Test.AskJooby.RunMonitor
 {
@@ -32,6 +39,10 @@ namespace Jube.Test.AskJooby.RunMonitor
     [Collection("Database")]
     public sealed class AskJoobyRunMonitorServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         private const int Read = 89;
         private const int Control = 90;
 
@@ -53,12 +64,12 @@ namespace Jube.Test.AskJooby.RunMonitor
             await seed.DisposeAsync();
         }
 
-        private async Task<AskJoobyRunMonitorService> ServiceAsync(string user)
+        private Task<AskJoobyRunMonitorService> ServiceAsync(string user)
         {
             var context = fx.GetApplicationDbContext();
             opened.Add(context);
 
-            return await AskJoobyRunMonitorService.CreateAsync(context, user, TestLog.NoOp, audit: TestLog.NoOp);
+            return AskJoobyRunMonitorService.CreateAsync(context, user, TestLog.NoOp, localizers, audit: TestLog.NoOp);
         }
 
         private static string Marker(int length, string seedText = "x")
@@ -105,7 +116,7 @@ namespace Jube.Test.AskJooby.RunMonitor
         }
 
         [Fact]
-        public async Task WithoutThePermissionEveryOperationIsForbiddenAndControlImpliesRead()
+        public async Task WithoutThePermissionEveryOperationIsForbiddenAndControlImpliesReadAsync()
         {
             var tenant = await seed.TenantAsync();
             var none = await seed.UserAsync(tenant, 65);
@@ -126,15 +137,15 @@ namespace Jube.Test.AskJooby.RunMonitor
         }
 
         [Fact]
-        public async Task AnAnonymousCallerIsNotAuthenticatedAsync()
+        public Task AnAnonymousCallerIsNotAuthenticatedAsync()
         {
             var act = async () => await ServiceAsync("");
 
-            await act.Should().ThrowAsync<NotAuthenticatedException>();
+            return act.Should().ThrowAsync<NotAuthenticatedException>();
         }
 
         [Fact]
-        public async Task EachStateFilterNarrowsToItsOwnRunsAndTheRowCarriesTheState()
+        public async Task EachStateFilterNarrowsToItsOwnRunsAndTheRowCarriesTheStateAsync()
         {
             var tenant = await seed.TenantAsync();
             var user = await seed.UserAsync(tenant, Read);
@@ -151,33 +162,33 @@ namespace Jube.Test.AskJooby.RunMonitor
 
             var service = await ServiceAsync(user);
 
-            async Task<int[]> Ids(string state)
+            async Task<int[]> IdsAsync(AskJoobyRunMonitorState state)
             {
-                return (await service.ListAsync(new AskJoobyRunMonitorFilter(State: state))).Rows
+                return (await service.ListAsync(new AskJoobyRunMonitorFilter(StateId: (int)state))).Rows
                     .Select(s => s.RootRunId).ToArray();
             }
 
-            (await Ids("Live")).Should().Equal(live);
-            (await Ids("Abandoned")).Should().Equal(abandoned);
-            (await Ids("Completed")).Should().Equal(completed);
-            (await Ids("WrappedUp")).Should().Equal(wrapped);
-            (await Ids("Stopped")).Should().Equal(stopped);
-            (await Ids("Failed")).Should().Equal(failed);
+            (await IdsAsync(AskJoobyRunMonitorState.Live)).Should().Equal(live);
+            (await IdsAsync(AskJoobyRunMonitorState.Abandoned)).Should().Equal(abandoned);
+            (await IdsAsync(AskJoobyRunMonitorState.Completed)).Should().Equal(completed);
+            (await IdsAsync(AskJoobyRunMonitorState.WrappedUp)).Should().Equal(wrapped);
+            (await IdsAsync(AskJoobyRunMonitorState.Stopped)).Should().Equal(stopped);
+            (await IdsAsync(AskJoobyRunMonitorState.Failed)).Should().Equal(failed);
 
-            var all = (await service.ListAsync(null)).Rows.ToDictionary(k => k.RootRunId, v => v.State);
+            var all = (await service.ListAsync(null)).Rows.ToDictionary(k => k.RootRunId, v => v.StateId);
 
-            all[live].Should().Be("Live");
-            all[abandoned].Should().Be("Abandoned");
-            all[completed].Should().Be("Completed");
-            all[wrapped].Should().Be("WrappedUp");
-            all[stopped].Should().Be("Stopped");
-            all[failed].Should().Be("Failed");
+            all[live].Should().Be((int)AskJoobyRunMonitorState.Live);
+            all[abandoned].Should().Be((int)AskJoobyRunMonitorState.Abandoned);
+            all[completed].Should().Be((int)AskJoobyRunMonitorState.Completed);
+            all[wrapped].Should().Be((int)AskJoobyRunMonitorState.WrappedUp);
+            all[stopped].Should().Be((int)AskJoobyRunMonitorState.Stopped);
+            all[failed].Should().Be((int)AskJoobyRunMonitorState.Failed);
 
             (await service.ListAsync(null)).LiveCount.Should().Be(1);
         }
 
         [Fact]
-        public async Task StopReasonAgentUserDurationAndTimeFiltersEachNarrowTheList()
+        public async Task StopReasonAgentUserDurationAndTimeFiltersEachNarrowTheListAsync()
         {
             var tenant = await seed.TenantAsync();
             var user = await seed.UserAsync(tenant, Read);
@@ -191,23 +202,23 @@ namespace Jube.Test.AskJooby.RunMonitor
 
             var service = await ServiceAsync(user);
 
-            async Task<int[]> Ids(AskJoobyRunMonitorFilter filter)
+            async Task<int[]> IdsAsync(AskJoobyRunMonitorFilter filter)
             {
                 return (await service.ListAsync(filter)).Rows.Select(s => s.RootRunId).ToArray();
             }
 
-            (await Ids(new AskJoobyRunMonitorFilter(StopReason: "WallClock"))).Should().Equal(wall);
-            (await Ids(new AskJoobyRunMonitorFilter(StopReason: "IterationCap"))).Should().Equal(cap);
-            (await Ids(new AskJoobyRunMonitorFilter(Agent: "case-analyst-trend"))).Should().Equal(wall);
-            (await Ids(new AskJoobyRunMonitorFilter(User: other))).Should().Equal(cap);
-            (await Ids(new AskJoobyRunMonitorFilter(MinDurationSeconds: 60))).Should().Equal(wall);
-            (await Ids(new AskJoobyRunMonitorFilter(From: now.AddDays(-2)))).Should().Equal(cap);
-            (await Ids(new AskJoobyRunMonitorFilter(To: now.AddDays(-2)))).Should().Equal(wall);
-            (await Ids(new AskJoobyRunMonitorFilter())).Should().Equal(cap, wall);
+            (await IdsAsync(new AskJoobyRunMonitorFilter(StopReasonId: (int)TurnStopReason.WallClock))).Should().Equal(wall);
+            (await IdsAsync(new AskJoobyRunMonitorFilter(StopReasonId: (int)TurnStopReason.IterationCap))).Should().Equal(cap);
+            (await IdsAsync(new AskJoobyRunMonitorFilter(Agent: "case-analyst-trend"))).Should().Equal(wall);
+            (await IdsAsync(new AskJoobyRunMonitorFilter(User: other))).Should().Equal(cap);
+            (await IdsAsync(new AskJoobyRunMonitorFilter(MinDurationSeconds: 60))).Should().Equal(wall);
+            (await IdsAsync(new AskJoobyRunMonitorFilter(From: now.AddDays(-2)))).Should().Equal(cap);
+            (await IdsAsync(new AskJoobyRunMonitorFilter(To: now.AddDays(-2)))).Should().Equal(wall);
+            (await IdsAsync(new AskJoobyRunMonitorFilter())).Should().Equal(cap, wall);
         }
 
         [Fact]
-        public async Task UnrecognisedFilterValuesAreRejectedWithoutDatabaseText()
+        public async Task UnrecognisedFilterValuesAreRejectedWithoutDatabaseTextAsync()
         {
             var tenant = await seed.TenantAsync();
             var user = await seed.UserAsync(tenant, Read);
@@ -215,20 +226,22 @@ namespace Jube.Test.AskJooby.RunMonitor
 
             foreach (var filter in new[]
                      {
-                         new AskJoobyRunMonitorFilter(State: "Sideways"),
-                         new AskJoobyRunMonitorFilter(StopReason: "Boredom"),
-                         new AskJoobyRunMonitorFilter(Health: "Cheerful"),
-                         new AskJoobyRunMonitorFilter(State: "99")
+                         new AskJoobyRunMonitorFilter(StateId: 0),
+                         new AskJoobyRunMonitorFilter(StateId: 99),
+                         new AskJoobyRunMonitorFilter(StopReasonId: 0),
+                         new AskJoobyRunMonitorFilter(StopReasonId: 99),
+                         new AskJoobyRunMonitorFilter(HealthFlagId: 0),
+                         new AskJoobyRunMonitorFilter(HealthFlagId: 3)
                      })
             {
                 var act = async () => await service.ListAsync(filter);
 
-                (await act.Should().ThrowAsync<ValidationException>()).Which.Message.Should().NotContainAny("SQL", "Npgsql", "relation");
+                (await act.Should().ThrowAsync<DtoValidationException>()).Which.Message.Should().NotContainAny("SQL", "Npgsql", "relation");
             }
         }
 
         [Fact]
-        public async Task KeysetPagingIsStableWhenNewerTurnsArriveBetweenPages()
+        public async Task KeysetPagingIsStableWhenNewerTurnsArriveBetweenPagesAsync()
         {
             var tenant = await seed.TenantAsync();
             var user = await seed.UserAsync(tenant, Read);
@@ -264,7 +277,7 @@ namespace Jube.Test.AskJooby.RunMonitor
         }
 
         [Fact]
-        public async Task TheListCarriesAnExcerptOfTheAskAndNeverTheAnswerOrAnyPayload()
+        public async Task TheListCarriesAnExcerptOfTheAskAndNeverTheAnswerOrAnyPayloadAsync()
         {
             var tenant = await seed.TenantAsync();
             var user = await seed.UserAsync(tenant, Read);
@@ -285,7 +298,7 @@ namespace Jube.Test.AskJooby.RunMonitor
         }
 
         [Fact]
-        public async Task TokensCostAndCountsAreSummedAcrossTheWholeTreeAndMatchTheRecordedTurnCost()
+        public async Task TokensCostAndCountsAreSummedAcrossTheWholeTreeAndMatchTheRecordedTurnCostAsync()
         {
             var tenant = await seed.TenantAsync();
             var user = await seed.UserAsync(tenant, Read);
@@ -324,7 +337,7 @@ namespace Jube.Test.AskJooby.RunMonitor
         }
 
         [Fact]
-        public async Task TheHealthFilterFindsOnlyTurnsWithThatBadgeAndPagesThroughQuietOnes()
+        public async Task TheHealthFilterFindsOnlyTurnsWithThatBadgeAndPagesThroughQuietOnesAsync()
         {
             var tenant = await seed.TenantAsync();
             var user = await seed.UserAsync(tenant, Read);
@@ -345,7 +358,7 @@ namespace Jube.Test.AskJooby.RunMonitor
             }
 
             var service = await ServiceAsync(user);
-            var list = await service.ListAsync(new AskJoobyRunMonitorFilter(Health: "RetryLoop", PageSize: 3));
+            var list = await service.ListAsync(new AskJoobyRunMonitorFilter(HealthFlagId: (int)AskJoobyRunHealthFlag.RetryLoop, PageSize: 3));
 
             list.Rows.Select(s => s.RootRunId).Should().Equal(looping);
             list.Rows.Single().Health.Should().Equal("RetryLoop");
@@ -353,7 +366,7 @@ namespace Jube.Test.AskJooby.RunMonitor
         }
 
         [Fact]
-        public async Task AStoppedWithAReasonTurnRaisesTheWrapUpBadgeAndTheRoutingStageIsNamed()
+        public async Task AStoppedWithAReasonTurnRaisesTheWrapUpBadgeAndTheRoutingStageIsNamedAsync()
         {
             var tenant = await seed.TenantAsync();
             var user = await seed.UserAsync(tenant, Read);
@@ -371,7 +384,7 @@ namespace Jube.Test.AskJooby.RunMonitor
         }
 
         [Fact]
-        public async Task TheDetailReturnsTheTreeInOrderWithDepthPerNodeTokensAndStatus()
+        public async Task TheDetailReturnsTheTreeInOrderWithDepthPerNodeTokensAndStatusAsync()
         {
             var tenant = await seed.TenantAsync();
             var user = await seed.UserAsync(tenant, Read);
@@ -391,7 +404,7 @@ namespace Jube.Test.AskJooby.RunMonitor
 
             detail.Nodes.Select(s => s.RunId).Should().Equal(root, first, second, deep);
             detail.Nodes.Select(s => s.Depth).Should().Equal(0, 1, 1, 2);
-            detail.Nodes.Select(s => s.State).Should().Equal("Completed", "Completed", "Failed", "Cancelled");
+            detail.Nodes.Select(s => s.StateId).Should().Equal((int)AskJoobyRunStatus.Completed, (int)AskJoobyRunStatus.Completed, (int)AskJoobyRunStatus.Failed, (int)AskJoobyRunStatus.Cancelled);
             detail.Nodes.Single(s => s.RunId == first).InputTokens.Should().Be(11);
             detail.Nodes.Single(s => s.RunId == deep).ParentRunId.Should().Be(first);
             detail.ModelCalls.Should().ContainSingle().Which.FinishReason.Should().Be("Stop");
@@ -399,7 +412,7 @@ namespace Jube.Test.AskJooby.RunMonitor
         }
 
         [Fact]
-        public async Task WithoutControlTasksResultsAndToolPayloadsAreCutAndWithControlTheyAreFull()
+        public async Task WithoutControlTasksResultsAndToolPayloadsAreCutAndWithControlTheyAreFullAsync()
         {
             var tenant = await seed.TenantAsync();
             var reader = await seed.UserAsync(tenant, Read);
@@ -430,7 +443,7 @@ namespace Jube.Test.AskJooby.RunMonitor
         }
 
         [Fact]
-        public async Task TheFullToolCallNeedsControlAndIsNotFoundForAnotherTenantOrAnotherTurn()
+        public async Task TheFullToolCallNeedsControlAndIsNotFoundForAnotherTenantOrAnotherTurnAsync()
         {
             var a = await seed.TenantAsync();
             var b = await seed.TenantAsync();
@@ -461,7 +474,7 @@ namespace Jube.Test.AskJooby.RunMonitor
         }
 
         [Fact]
-        public async Task AnotherTenantsTurnAndAChildRunAreBothNotFoundWhileALandlordMayOpenAny()
+        public async Task AnotherTenantsTurnAndAChildRunAreBothNotFoundWhileALandlordMayOpenAnyAsync()
         {
             var a = await seed.TenantAsync();
             var b = await seed.TenantAsync();
@@ -487,7 +500,7 @@ namespace Jube.Test.AskJooby.RunMonitor
         }
 
         [Fact]
-        public async Task ThePathOfARecordedTurnShowsThePlanTheDelegationsUnderTheirStepsAndWhereItLeftThePlan()
+        public async Task ThePathOfARecordedTurnShowsThePlanTheDelegationsUnderTheirStepsAndWhereItLeftThePlanAsync()
         {
             var tenant = await seed.TenantAsync();
             var user = await seed.UserAsync(tenant, Read);
@@ -511,7 +524,7 @@ namespace Jube.Test.AskJooby.RunMonitor
             var detail = await (await ServiceAsync(user)).GetAsync(root);
 
             detail.Path.HasPlan.Should().BeTrue();
-            detail.Path.Steps.Select(s => s.Status).Should().Equal("Delegated", "Delegated", "NoEvidence");
+            detail.Path.Steps.Select(s => s.StatusId).Should().Equal((int)AskJoobyRunMonitorPathStepStatus.Delegated, (int)AskJoobyRunMonitorPathStepStatus.Delegated, (int)AskJoobyRunMonitorPathStepStatus.NoEvidence);
             detail.Path.Marker!.Reason.Should().Be("UnplannedSpecialist");
             detail.Path.Marker.Subject.Should().Be("stray-specialist");
             detail.Path.Marker.Outcome.Should().Be("WallClock");
@@ -525,7 +538,7 @@ namespace Jube.Test.AskJooby.RunMonitor
         }
 
         [Fact]
-        public async Task GuardRejectionsOnTheConversationDuringTheTurnRaiseTheGuardBlockBadge()
+        public async Task GuardRejectionsOnTheConversationDuringTheTurnRaiseTheGuardBlockBadgeAsync()
         {
             var tenant = await seed.TenantAsync();
             var user = await seed.UserAsync(tenant, Read);
@@ -549,7 +562,7 @@ namespace Jube.Test.AskJooby.RunMonitor
         }
 
         [Fact]
-        public async Task ATurnWithNoPlanAndNoDelegationsHasAnEmptyPathAndNoBadges()
+        public async Task ATurnWithNoPlanAndNoDelegationsHasAnEmptyPathAndNoBadgesAsync()
         {
             var tenant = await seed.TenantAsync();
             var user = await seed.UserAsync(tenant, Read);
@@ -579,16 +592,16 @@ namespace Jube.Test.AskJooby.RunMonitor
 
             var service = await ServiceAsync(user);
 
-            async Task<int[]> Ids(string state)
+            async Task<int[]> IdsAsync(AskJoobyRunMonitorState state)
             {
-                return (await service.ListAsync(new AskJoobyRunMonitorFilter(State: state))).Rows
+                return (await service.ListAsync(new AskJoobyRunMonitorFilter(StateId: (int)state))).Rows
                     .Select(s => s.RootRunId).ToArray();
             }
 
-            (await Ids("Stopped")).Should().Equal(userStopped);
-            (await Ids("Abandoned")).Should().Equal(abandoned);
-            (await Ids("Failed")).Should().BeEmpty();
-            (await Ids("WrappedUp")).Should().BeEmpty();
+            (await IdsAsync(AskJoobyRunMonitorState.Stopped)).Should().Equal(userStopped);
+            (await IdsAsync(AskJoobyRunMonitorState.Abandoned)).Should().Equal(abandoned);
+            (await IdsAsync(AskJoobyRunMonitorState.Failed)).Should().BeEmpty();
+            (await IdsAsync(AskJoobyRunMonitorState.WrappedUp)).Should().BeEmpty();
 
             var rows = (await service.ListAsync(null)).Rows.ToDictionary(k => k.RootRunId);
 
@@ -615,7 +628,7 @@ namespace Jube.Test.AskJooby.RunMonitor
             var detail = await (await ServiceAsync(user)).GetAsync(root);
 
             detail.Summary.Health.Should().Contain("Steered").And.Contain("UserStopped");
-            detail.Events.Select(s => s.Kind).Should().Equal("UserSteer", "UserStop");
+            detail.Events.Select(s => s.KindId).Should().Equal((int)AskJoobyTurnEventKind.UserSteer, (int)AskJoobyTurnEventKind.UserStop);
             detail.Events.Select(s => s.CreatedUser).Should().OnlyContain(c => c == "admin");
             detail.Events[0].Detail.Should().NotContain("restrict");
         }
@@ -634,10 +647,10 @@ namespace Jube.Test.AskJooby.RunMonitor
                 now.AddSeconds(-90));
 
             var service = await ServiceAsync(user);
-            var rows = (await service.ListAsync(null)).Rows.ToDictionary(k => k.RootRunId, v => v.State);
+            var rows = (await service.ListAsync(null)).Rows.ToDictionary(k => k.RootRunId, v => v.StateId);
 
-            rows[longRunning].Should().Be("Live", "a turn that has run for a day is live while it heartbeats");
-            rows[lapsed].Should().Be("Abandoned", "with no heartbeat the creation date stands in and it is stale");
+            rows[longRunning].Should().Be((int)AskJoobyRunMonitorState.Live, "a turn that has run for a day is live while it heartbeats");
+            rows[lapsed].Should().Be((int)AskJoobyRunMonitorState.Abandoned, "with no heartbeat the creation date stands in and it is stale");
             (await service.ListAsync(null)).LiveCount.Should().Be(1);
         }
     }

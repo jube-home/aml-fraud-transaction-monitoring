@@ -22,14 +22,21 @@ namespace Jube.App.Wire
         public void Serialize(ref MessagePackWriter writer, T? value, MessagePackSerializerOptions options)
         {
             if (value.HasValue)
+            {
                 inner.Serialize(ref writer, value.Value, options);
+            }
             else
+            {
                 writer.WriteNil();
+            }
         }
 
         public T? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
         {
-            if (reader.TryReadNil()) return null;
+            if (reader.TryReadNil())
+            {
+                return null;
+            }
 
             return inner.Deserialize(ref reader, options);
         }

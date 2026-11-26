@@ -12,21 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {useRoute} from 'vue-router'
-import ModelsWaitingPanel from '../components/ModelsWaitingPanel.vue'
-import ModelStory from '../components/ModelStory.vue'
-import {useStoryPath} from '../composables/useStoryPath'
+import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
+import ModelsWaitingPanel from '../models/ModelsWaitingPanel.vue'
+import ModelStory from '../models/ModelStory.vue'
+import { useStoryPath } from '../composables/useStoryPath'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const route = useRoute()
-const {start, generation, remember} = useStoryPath()
+const { start, generation, remember } = useStoryPath()
 </script>
 
 <template>
-  <section class="flex flex-col gap-4" data-testid="models-page">
+  <section class="flex min-w-0 flex-col gap-4" data-testid="models-page">
     <h1 class="sr-only">{{ t('nav.models') }}</h1>
-    <ModelsWaitingPanel v-if="typeof route.query.path !== 'string' || route.query.path === ''"/>
-    <ModelStory :key="generation" :path="start" @path="remember"/>
+    <ModelsWaitingPanel v-if="typeof route.query.path !== 'string' || route.query.path === ''" />
+    <ModelStory :key="generation" :path="start" @path="remember" />
   </section>
 </template>

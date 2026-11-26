@@ -49,5 +49,6 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(23)] public Guid Guid { get; set; }
         [Column] [Nullable] [Key(24)] public int? DisplayKindId { get; set; }
         [Column] [Nullable] [Key(25)] public string TemplateText { get; set; }
+        [Column] [Nullable] [Key(26)] public string Description { get; set; }
     }
 }

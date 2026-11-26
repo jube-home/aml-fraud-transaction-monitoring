@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {journalFrom, lookupFrom, parseRecord} from '../convert'
-import {changedPaths, isChanged} from '../drift'
-import {claimKey, confidenceTone, kmBound, rpkiTone} from '../format'
-import {locationFromParams, locationKey, paramsFromLocation} from '../location'
-import {legendOf, recordPoints, recordRings} from '../points'
-import {facts, sectionIds, valueAt} from '../sections'
-import type {IpRecord, SvirfdStatus} from '../types'
-import {remoteBlocked, tenantRemoteOff} from '../status'
-import {canLookup, isIpLiteral} from '../validate'
-import {ringPolygon, ringsGeoJson} from '../../watcher/rings'
+import { describe, expect, it } from 'vitest'
+import { journalFrom, lookupFrom, parseRecord } from '../convert'
+import { changedPaths, isChanged } from '../drift'
+import { claimKey, confidenceTone, kmBound, rpkiTone } from '../format'
+import { locationFromParams, locationKey, paramsFromLocation } from '../location'
+import { legendOf, recordPoints, recordRings } from '../points'
+import { facts, sectionIds, valueAt } from '../sections'
+import type { IpRecord, SvirfdStatus } from '../types'
+import { remoteBlocked, tenantRemoteOff } from '../status'
+import { canLookup, isIpLiteral } from '../validate'
+import { ringPolygon, ringsGeoJson } from '../../watcher/rings'
 
 const record = {
   ip: '8.8.8.8',
@@ -79,7 +79,7 @@ const record = {
     ptrInference: false,
     prior: null,
     corroboration: null,
-    evidence: [{source: 'registry', detail: 'arin lists 8.8.8.0/24'}],
+    evidence: [{ source: 'registry', detail: 'arin lists 8.8.8.0/24' }],
     snap: null,
   },
   org: 'AS15169 Google LLC',
@@ -135,17 +135,17 @@ const record = {
   observed: null,
   bogon: false,
   special: null,
-  asOf: {routing: null, registry: null, indexLoaded: '2026-11-06T05:30:14Z'},
+  asOf: { routing: null, registry: null, indexLoaded: '2026-11-06T05:30:14Z' },
   density: null,
 } as unknown as IpRecord
 
 describe('svirfd module', () => {
   it('reads the address from the location and writes it back', () => {
-    expect(paramsFromLocation({ip: ' 8.8.8.8 '})).toEqual({ip: '8.8.8.8'})
-    expect(paramsFromLocation({})).toEqual({ip: ''})
-    expect(locationFromParams({ip: '8.8.8.8'})).toEqual({ip: '8.8.8.8'})
-    expect(locationFromParams({ip: '  '})).toEqual({})
-    expect(locationKey({ip: ' 1.1.1.1 '})).toBe('1.1.1.1')
+    expect(paramsFromLocation({ ip: ' 8.8.8.8 ' })).toEqual({ ip: '8.8.8.8' })
+    expect(paramsFromLocation({})).toEqual({ ip: '' })
+    expect(locationFromParams({ ip: '8.8.8.8' })).toEqual({ ip: '8.8.8.8' })
+    expect(locationFromParams({ ip: '  ' })).toEqual({})
+    expect(locationKey({ ip: ' 1.1.1.1 ' })).toBe('1.1.1.1')
   })
 
   it('accepts addresses and refuses everything else', () => {
@@ -183,18 +183,18 @@ describe('svirfd module', () => {
     const rows = recordPoints(record)
 
     expect(rows.map((row) => row.id)).toEqual(['location:0', 'probe:0'])
-    expect(rows[1]).toMatchObject({previousLatitude: 39.04, previousLongitude: -77.49})
+    expect(rows[1]).toMatchObject({ previousLatitude: 39.04, previousLongitude: -77.49 })
     expect(legendOf(rows).map((entry) => entry.kind)).toEqual(['location', 'probe'])
   })
 
   it('marks an archived location that differs as a trail', () => {
     const stored = {
       ...record,
-      location: {...record.location, lat: 52.23, lon: 21.01, city: 'Warsaw'},
+      location: { ...record.location, lat: 52.23, lon: 21.01, city: 'Warsaw' },
     } as IpRecord
     const rows = recordPoints(record, stored)
 
-    expect(rows.at(-1)).toMatchObject({id: 'storedLocation:0', previousLatitude: 39.04})
+    expect(rows.at(-1)).toMatchObject({ id: 'storedLocation:0', previousLatitude: 39.04 })
   })
 
   it('bounds every probe with its round trip and adds the accuracy radius', () => {
@@ -218,7 +218,7 @@ describe('svirfd module', () => {
     expect(polygon[0]).toEqual(polygon.at(-1))
     expect(Math.max(...polygon.map(([, lat]) => lat))).toBeCloseTo(1, 1)
     expect(
-      ringsGeoJson([{id: 'x', latitude: 0, longitude: 0, radiusKm: 0, colour: '', label: ''}])
+      ringsGeoJson([{ id: 'x', latitude: 0, longitude: 0, radiusKm: 0, colour: '', label: '' }])
         .features,
     ).toEqual([])
   })
@@ -238,12 +238,12 @@ describe('svirfd module', () => {
       narrativeVersion: 4,
       attribution: 'credit',
       licenceUrl: 'u',
-      mode: 'Remote',
+      modeId: 2,
       seq: -1,
     })
 
     expect(lookup.record.ip).toBe('8.8.8.8')
-    expect(() => lookupFrom({...lookup, recordJson: 'nope'} as never)).toThrow()
+    expect(() => lookupFrom({ ...lookup, recordJson: 'nope' } as never)).toThrow()
 
     const journal = journalFrom({
       field: 'IP',
@@ -251,7 +251,7 @@ describe('svirfd module', () => {
       storedJson: json,
       storedAt: null,
       fresh: null,
-      drift: [{path: 'Privacy.Vpn', stored: 'false', fresh: 'true'}],
+      drift: [{ path: 'Privacy.Vpn', stored: 'false', fresh: 'true' }],
     })
 
     expect(journal.stored?.ip).toBe('8.8.8.8')
@@ -263,13 +263,13 @@ describe('svirfd module', () => {
     const status: SvirfdStatus = {
       enabled: true,
       ready: true,
-      mode: 'Remote',
+      modeId: 2,
       seq: -1,
       remoteEngineLookup: true,
       tenantRemoteLookupsEnabled: false,
       attribution: '',
       licenceUrl: '',
-      state: 'Remote',
+      stateId: 2,
       lastError: '',
       nextRetryAt: null,
       stalenessSeconds: null,
@@ -277,9 +277,9 @@ describe('svirfd module', () => {
 
     expect(tenantRemoteOff(status)).toBe(true)
     expect(remoteBlocked(status)).toBe(true)
-    expect(remoteBlocked({...status, mode: 'Directory'})).toBe(false)
-    expect(tenantRemoteOff({...status, mode: 'Directory'})).toBe(true)
-    expect(tenantRemoteOff({...status, tenantRemoteLookupsEnabled: true})).toBe(false)
+    expect(remoteBlocked({ ...status, modeId: 4 })).toBe(false)
+    expect(tenantRemoteOff({ ...status, modeId: 4 })).toBe(true)
+    expect(tenantRemoteOff({ ...status, tenantRemoteLookupsEnabled: true })).toBe(false)
     expect(remoteBlocked(undefined)).toBe(false)
     expect(tenantRemoteOff(undefined)).toBe(false)
   })

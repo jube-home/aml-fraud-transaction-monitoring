@@ -32,7 +32,10 @@ export const variableNamePattern = /^[A-Za-z][A-Za-z0-9_]{0,63}$/
 
 const expressionStart = /[$#]\{/
 
-export function parseOutcomes(outcomes: string | null | undefined, needsReason: string | null | undefined): Outcome[] {
+export function parseOutcomes(
+  outcomes: string | null | undefined,
+  needsReason: string | null | undefined,
+): Outcome[] {
   const reasons = new Set(
     (needsReason ?? '')
       .split(',')
@@ -51,16 +54,21 @@ export function parseOutcomes(outcomes: string | null | undefined, needsReason: 
 
       const key = part.slice(0, colon).trim()
 
-      return [{key, label: part.slice(colon + 1).trim(), needsReason: reasons.has(key)}]
+      return [{ key, label: part.slice(colon + 1).trim(), needsReason: reasons.has(key) }]
     })
 }
 
-export function serialiseOutcomes(list: Outcome[]): { outcomes: string | null; needsReason: string | null } {
+export function serialiseOutcomes(list: Outcome[]): {
+  outcomes: string | null
+  needsReason: string | null
+} {
   const usable = list.filter((outcome) => outcome.key.trim() !== '' && outcome.label.trim() !== '')
 
-  if (usable.length === 0) return {outcomes: null, needsReason: null}
+  if (usable.length === 0) return { outcomes: null, needsReason: null }
 
-  const reasons = usable.filter((outcome) => outcome.needsReason).map((outcome) => outcome.key.trim())
+  const reasons = usable
+    .filter((outcome) => outcome.needsReason)
+    .map((outcome) => outcome.key.trim())
 
   return {
     outcomes: usable.map((outcome) => `${outcome.key.trim()}:${outcome.label.trim()}`).join('|'),
@@ -82,7 +90,12 @@ export function outcomeIssue(list: Outcome[], index: number): OutcomeIssue | nul
 
   if (list.findIndex((other) => other.key.trim() === key) !== index) return 'duplicate'
 
-  if (label === '' || label.length > maximumLabel || label.includes('|') || expressionStart.test(label)) {
+  if (
+    label === '' ||
+    label.length > maximumLabel ||
+    label.includes('|') ||
+    expressionStart.test(label)
+  ) {
     return 'label'
   }
 
@@ -111,14 +124,18 @@ export function parseFormVariables(declared: string | null | undefined): FormVar
     .flatMap((part) => {
       const equals = part.indexOf('=')
 
-      return equals <= 0 ? [] : [{variable: part.slice(0, equals).trim(), field: part.slice(equals + 1).trim()}]
+      return equals <= 0
+        ? []
+        : [{ variable: part.slice(0, equals).trim(), field: part.slice(equals + 1).trim() }]
     })
 }
 
 export function serialiseFormVariables(list: FormVariable[]): string | null {
   const usable = list.filter((row) => row.variable.trim() !== '' && row.field.trim() !== '')
 
-  return usable.length === 0 ? null : usable.map((row) => `${row.variable.trim()}=${row.field.trim()}`).join('|')
+  return usable.length === 0
+    ? null
+    : usable.map((row) => `${row.variable.trim()}=${row.field.trim()}`).join('|')
 }
 
 export type FormVariableIssue = 'variable' | 'duplicate' | 'field'
@@ -131,18 +148,25 @@ export function formVariableIssue(list: FormVariable[], index: number): FormVari
   const variable = row.variable.trim()
   const field = row.field.trim()
 
-  if (!variableNamePattern.test(variable) || variable.toLowerCase().startsWith('jube')) return 'variable'
+  if (!variableNamePattern.test(variable) || variable.toLowerCase().startsWith('jube'))
+    return 'variable'
 
   if (list.findIndex((other) => other.variable.trim() === variable) !== index) return 'duplicate'
 
-  if (field === '' || field.length > maximumFieldName || field.includes('|') || expressionStart.test(field)) {
+  if (
+    field === '' ||
+    field.length > maximumFieldName ||
+    field.includes('|') ||
+    expressionStart.test(field)
+  ) {
     return 'field'
   }
 
   return null
 }
 
-export const formGuidPattern = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/
+export const formGuidPattern =
+  /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/
 export const formKeyPrefix = 'jube-case-form:'
 
 export function formGuidOf(formKey: string | null | undefined): string {

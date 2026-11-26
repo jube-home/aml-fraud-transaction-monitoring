@@ -10,16 +10,15 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {ApiError, useApi} from '../api/useApi'
-import type {FormModel, RecordValues} from './types'
+import { useApi } from '../api/useApi'
+import type { FormModel, RecordValues } from './types'
 
 function capitalise(name: string): string {
   return `${name.charAt(0).toUpperCase()}${name.slice(1)}`
 }
 
 export const formModelApi = {
-  areas: () => useApi<string[]>('/api/FormModel'),
-  model: (area: string) => useApi<FormModel>(`/api/FormModel/${encodeURIComponent(area)}`),
+  models: () => useApi<FormModel[]>('/api/FormModel'),
   records: async (
     model: FormModel,
     parentId: number | string | undefined,
@@ -33,20 +32,14 @@ export const formModelApi = {
 
     if (!parent || parentId === undefined) return useApi<RecordValues[]>(model.endpoint)
 
-    try {
-      return await useApi<RecordValues[]>(`${model.endpoint}/By${capitalise(parent)}/${parentId}`)
-    } catch (error) {
-      if (!(error instanceof ApiError) || error.kind !== 'notFound') throw error
-
-      const all = await useApi<RecordValues[]>(model.endpoint)
-
-      return all.filter((record) => record[parent] === parentId)
-    }
+    return useApi<RecordValues[]>(
+      `${model.endpoint}/By${capitalise(parent)}/${encodeURIComponent(String(parentId))}`,
+    )
   },
   record: (model: FormModel, id: number) => useApi<RecordValues>(`${model.endpoint}/${id}`),
   create: (model: FormModel, body: RecordValues) =>
-    useApi<RecordValues>(model.endpoint, {method: 'POST', body}),
+    useApi<RecordValues>(model.endpoint, { method: 'POST', body }),
   update: (model: FormModel, body: RecordValues) =>
-    useApi<RecordValues>(model.endpoint, {method: 'PUT', body}),
-  remove: (model: FormModel, id: number) => useApi(`${model.endpoint}/${id}`, {method: 'DELETE'}),
+    useApi<RecordValues>(model.endpoint, { method: 'PUT', body }),
+  remove: (model: FormModel, id: number) => useApi(`${model.endpoint}/${id}`, { method: 'DELETE' }),
 }

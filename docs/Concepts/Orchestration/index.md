@@ -61,4 +61,6 @@ HEALTHCHECK --interval=10s --timeout=5s --retries=3 --start-period=30s \
 | retries      | Three consecutive failures are required before the container is reported as unhealthy.                              |
 | start-period | Failures in the first thirty seconds are not counted, giving the application time to start and the Engine to load. |
 
+The root `docker-compose.yml` overrides these for the `jube` service with the same interval, timeout and retries and a `start_period` of 30 minutes, because the first migration of an empty database can take that long, and the `fluxnova` service waits for `jube` to report healthy before it starts.
+
 In the case of Kubernetes, the Helm chart in Jube.Helm points its probes at the same `/api/ready` path, hence the behaviour described for Docker holds there also.

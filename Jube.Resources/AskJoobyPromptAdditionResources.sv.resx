@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Du är inte autentiserad.</value>
+  </data>
+    <data name="ReadPermissionDenied" xml:space="preserve">
+    <value>Behörigheten som krävs för att se prompttillägg saknas.</value>
+  </data>
+    <data name="WritePermissionDenied" xml:space="preserve">
+    <value>Behörigheten som krävs för att ändra prompttillägg saknas.</value>
+  </data>
+    <data name="VersionRequired" xml:space="preserve">
+    <value>En version att återgå till krävs.</value>
+  </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>Den versionen finns inte.</value>
+  </data>
+    <data name="VersionWasDeletion" xml:space="preserve">
+    <value>Den versionen var en borttagning och har inget innehåll att återställa.</value>
+  </data>
+    <data name="AdditionNotFound" xml:space="preserve">
+    <value>Det tillägget finns inte.</value>
+  </data>
+    <data name="ChangeNoteMaxLength" xml:space="preserve">
+    <value>Anteckningen får vara högst {0} tecken.</value>
+  </data>
+    <data name="ChangedBySomeoneElse" xml:space="preserve">
+    <value>Tillägget ändrades av någon annan. Läs in det igen och försök på nytt.</value>
+  </data>
+    <data name="TenantNotFound" xml:space="preserve">
+    <value>Den hyresgästen finns inte.</value>
+  </data>
+    <data name="AdditionRequired" xml:space="preserve">
+    <value>Ett tillägg krävs.</value>
+  </data>
+    <data name="ScopeInvalid" xml:space="preserve">
+    <value>Omfånget måste vara All, Narrative, Triage eller systemnamnet på en agent.</value>
+  </data>
+    <data name="BodyRequired" xml:space="preserve">
+    <value>Vägledningen får inte vara tom.</value>
+  </data>
+    <data name="BodyMaxLength" xml:space="preserve">
+    <value>Vägledningen får vara högst {0} tecken.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Beskrivningen får vara högst {0} tecken.</value>
+  </data>
+    <data name="BodyRefusedByScreening" xml:space="preserve">
+    <value>Vägledningen avvisades eftersom den ser ut som ett försök att åsidosätta plattformens instruktioner eller innehåller en hemlighet. Skriv vad agenten ska veta eller göra, inte att dess instruktioner ska ignoreras.</value>
+  </data>
+    <data name="ActiveMaximumCount" xml:space="preserve">
+    <value>En hyresgäst kan ha högst {0} aktiva tillägg. Dra tillbaka eller ta bort ett först.</value>
+  </data>
+    <data name="ActiveMaximumCharacters" xml:space="preserve">
+    <value>En hyresgästs aktiva tillägg får innehålla högst {0} tecken sammanlagt. Korta eller dra tillbaka ett först.</value>
+  </data>
+</root>

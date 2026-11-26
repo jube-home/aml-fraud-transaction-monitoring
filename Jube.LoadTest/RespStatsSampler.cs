@@ -18,7 +18,7 @@ namespace Jube.LoadTest
 
     public sealed class RespStatsSampler(string connectionString) : IDisposable
     {
-        private static readonly TimeSpan SampleTimeout = TimeSpan.FromSeconds(1);
+        private static readonly TimeSpan sampleTimeout = TimeSpan.FromSeconds(1);
         private Task<IConnectionMultiplexer>? connecting;
         private (long Hits, long Misses)? lastSample;
         private IConnectionMultiplexer? multiplexer;
@@ -107,7 +107,7 @@ namespace Jube.LoadTest
 
             connecting ??= ConnectAsync();
 
-            var completed = await Task.WhenAny(connecting, Task.Delay(SampleTimeout)).ConfigureAwait(false);
+            var completed = await Task.WhenAny(connecting, Task.Delay(sampleTimeout)).ConfigureAwait(false);
 
             if (completed != connecting)
             {

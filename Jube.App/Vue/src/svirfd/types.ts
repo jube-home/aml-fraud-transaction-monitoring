@@ -179,15 +179,15 @@ export interface IpRecord {
     registryContradiction: boolean
     asnHubs:
       | {
-      city: string
-      country: string | null
-      lat: number
-      lon: number
-      routers: number
-      minRtt: number
-      weight: number
-      named: boolean
-    }[]
+          city: string
+          country: string | null
+          lat: number
+          lon: number
+          routers: number
+          minRtt: number
+          weight: number
+          named: boolean
+        }[]
       | null
   } | null
   bogon: boolean
@@ -225,7 +225,7 @@ export interface SvirfdLookupDto {
   narrativeVersion: number
   attribution: string
   licenceUrl: string
-  mode: string
+  modeId: number
   seq: number
   rttChartSvg?: string | null
 }
@@ -237,13 +237,13 @@ export interface SvirfdLookup extends Omit<SvirfdLookupDto, 'recordJson'> {
 export interface SvirfdStatus {
   enabled: boolean
   ready: boolean
-  mode: string
+  modeId: number
   seq: number
   remoteEngineLookup: boolean
   tenantRemoteLookupsEnabled: boolean
   attribution: string
   licenceUrl: string
-  state: string
+  stateId: number
   lastError: string
   nextRetryAt: string | null
   stalenessSeconds: number | null

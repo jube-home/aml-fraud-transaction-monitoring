@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {LogOut} from 'lucide-vue-next'
-import type {Me} from '../auth/me'
-import {useSessionActions} from '../auth/session'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { LogOut } from 'lucide-vue-next'
+import type { Me } from '../auth/me'
+import { useSessionActions } from '../auth/session'
 import ThemeSwitcher from './ThemeSwitcher.vue'
 import LocaleSwitcher from './LocaleSwitcher.vue'
 
 const props = defineProps<{ me: Me }>()
-const {t} = useI18n()
-const {signOut} = useSessionActions()
+const { t } = useI18n()
+const { signOut } = useSessionActions()
 
 const initials = computed(() => props.me.userName.slice(0, 2).toUpperCase())
 </script>
@@ -55,11 +55,11 @@ const initials = computed(() => props.me.userName.slice(0, 2).toUpperCase())
         <strong class="block truncate font-mono">{{ props.me.userName }}</strong>
       </p>
       <div class="flex items-center justify-between gap-3 border-y border-base-300 py-3">
-        <ThemeSwitcher/>
-        <LocaleSwitcher/>
+        <ThemeSwitcher />
+        <LocaleSwitcher />
       </div>
       <button type="button" class="btn btn-sm justify-start" @click="signOut">
-        <LogOut aria-hidden="true" class="size-4"/>
+        <LogOut aria-hidden="true" class="size-4" />
         {{ t('shell.signOut') }}
       </button>
     </div>

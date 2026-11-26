@@ -60,4 +60,7 @@
     <data name="DataNameMaxLength" xml:space="preserve">
     <value>მონაცემთა სახელი არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

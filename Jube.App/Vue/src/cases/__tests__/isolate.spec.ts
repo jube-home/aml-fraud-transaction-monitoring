@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {isolate, joinIsolated} from '../isolate'
+import { describe, expect, it } from 'vitest'
+import { isolate, joinIsolated } from '../isolate'
 
 describe('bidi isolation', () => {
   it('wraps a value so it cannot reorder the sentence it sits in', () => {

@@ -28,12 +28,12 @@ export interface EvidenceRow {
 }
 
 export function formatLeaf(value: unknown, text: LeafText): { value: string; kind: EvidenceKind } {
-  if (value === null || value === undefined) return {value: text.none, kind: 'null'}
-  if (typeof value === 'boolean') return {value: value ? text.yes : text.no, kind: 'leaf'}
-  if (typeof value === 'number') return {value: text.number(value), kind: 'leaf'}
-  if (value === '') return {value: text.empty, kind: 'empty'}
+  if (value === null || value === undefined) return { value: text.none, kind: 'null' }
+  if (typeof value === 'boolean') return { value: value ? text.yes : text.no, kind: 'leaf' }
+  if (typeof value === 'number') return { value: text.number(value), kind: 'leaf' }
+  if (value === '') return { value: text.empty, kind: 'empty' }
 
-  return {value: String(value), kind: 'leaf'}
+  return { value: String(value), kind: 'leaf' }
 }
 
 export const maxEvidenceDepth = 32
@@ -45,14 +45,14 @@ export function evidenceRow(
   depth: number = 0,
 ): EvidenceRow {
   if (value !== null && typeof value === 'object') {
-    if (depth >= maxEvidenceDepth) return {key, value: '…', kind: 'leaf'}
+    if (depth >= maxEvidenceDepth) return { key, value: '…', kind: 'leaf' }
 
     const entries: [string, unknown][] = Array.isArray(value)
       ? value.map((item, index) => [`[${index}]`, item])
       : Object.entries(value)
 
     if (entries.length === 0) {
-      return {key, value: Array.isArray(value) ? '[]' : '{}', kind: 'empty'}
+      return { key, value: Array.isArray(value) ? '[]' : '{}', kind: 'empty' }
     }
 
     return {
@@ -63,7 +63,7 @@ export function evidenceRow(
     }
   }
 
-  return {key, ...formatLeaf(value, text)}
+  return { key, ...formatLeaf(value, text) }
 }
 
 export function evidenceRows(evidence: unknown, text: LeafText): EvidenceRow[] {

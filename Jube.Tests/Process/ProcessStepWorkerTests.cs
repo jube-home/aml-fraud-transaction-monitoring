@@ -352,6 +352,30 @@ namespace Jube.Test.Process
         }
 
         [Fact]
+        public async Task AFailedLockExtensionIsTriedAgainSoALongStepKeepsItsLockAsync()
+        {
+            var tenant = await SeedTenantAsync();
+            var runAs = await SeedUserAsync(tenant);
+            await SeedProcessAsync(tenant, "a", [Topic]);
+            var options = new ProcessWorkerOptions { LockDuration = TimeSpan.FromMilliseconds(400) };
+
+            var source = new FakeExternalTaskSource { ExtendFailuresRemaining = 1 };
+            var slow = Executor(async (_, _) =>
+            {
+                await Task.Delay(700);
+
+                return StepOutcome.Completed();
+            });
+
+            source.Pending.Enqueue(FakeExternalTaskSource.NewTask("t1", Topic, Engine(tenant), "A",
+                FakeExternalTaskSource.Identities(null, runAs)));
+            await Worker(source, slow, options).RunOnceAsync();
+
+            source.Extensions.Should().BeGreaterThan(1, "one failed extension must not end the extending for good");
+            source.Completions.Should().ContainSingle();
+        }
+
+        [Fact]
         public async Task ALongStepKeepsItsLockAndALostLockStopsTheStepAsync()
         {
             var tenant = await SeedTenantAsync();
@@ -399,6 +423,41 @@ namespace Jube.Test.Process
 
             cancelled.Should().BeTrue("another worker may now own the task, so this one must stop");
             losing.Failures.Should().ContainSingle().Which.Message.Should().Contain("lock");
+        }
+
+        [Fact]
+        public async Task AStepStopsWhenTheEngineNoLongerHasTheTaskItWasRunningAsync()
+        {
+            var tenant = await SeedTenantAsync();
+            var runAs = await SeedUserAsync(tenant);
+            await SeedProcessAsync(tenant, "a", [Topic]);
+            var options = new ProcessWorkerOptions { LockDuration = TimeSpan.FromMilliseconds(200) };
+
+            var gone = new FakeExternalTaskSource { ExtendResult = ExternalTaskCompletion.AlreadyCompleted };
+            var cancelled = false;
+
+            var watching = Executor(async (_, token) =>
+            {
+                try
+                {
+                    await Task.Delay(2000, token);
+                }
+                catch (OperationCanceledException)
+                {
+                    cancelled = true;
+
+                    throw;
+                }
+
+                return StepOutcome.Completed();
+            });
+
+            gone.Pending.Enqueue(FakeExternalTaskSource.NewTask("t3", Topic, Engine(tenant), "A",
+                FakeExternalTaskSource.Identities(null, runAs), 3));
+            await Worker(gone, watching, options).RunOnceAsync();
+
+            cancelled.Should().BeTrue("the instance was cancelled, so the step must not run on to its end");
+            gone.Completions.Should().BeEmpty();
         }
 
         private static string Engine(int tenant)

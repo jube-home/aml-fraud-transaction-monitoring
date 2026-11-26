@@ -31,18 +31,42 @@ A Cases Workflow Filter cannot be moved to another Case Workflow by an update.
 | Value  | Description                                                                                                                                                       | Example                                                           |
 |--------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|
 | Name   | The name of the filter, as it is listed in the Cases page. Required, limited to 256 characters, and unique within the Case Workflow without regard to case.      | All Open                                                          |
+| Description | Optional free text on what the filter is for, limited to 500 characters. | Cases the team has not yet taken |
 | Active | Whether the filter is offered in the Cases page.                                                                                                                  | True                                                              |
 | Locked | Whether the filter is protected from change.                                                                                                                      | False                                                             |
-| Filter | A query builder that allows both filtering and sorting of created cases, in the Filter group.                                                                     | Sort: Created Date, Ascending. Rule: Closed Status is equal to Open |
+| Filter | A query builder that allows both filtering and sorting of created cases, in the Filter group.                                                                     | Sort: CreatedDate, Ascending. Rule: ClosedStatus is equal to Open  |
 
 The query builder is in two parts, and what is built in each is stored with the filter as JSON, rather than being typed by hand:
 
 | Part              | Description                                                                                                                                                                                        |
 |-------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Columns and order | The columns returned to the grid of the Cases page, added using Add column, each of which may be sorted, Ascending or Descending.                                                                 |
+| Columns and order | The columns, added using Add column, each of which is sorted Ascending or Descending. They are stored with the filter and shape the list of the Cases page, as described under What the Cases page shows. A column with neither direction chosen is not kept. |
 | Filter            | The conditions a case must satisfy, each taking a field, an operator (is equal to, is not equal to, is less than, is less than or equal to, is greater than, is greater than or equal to, is like, is not like) and a value, combined in groups. |
 
 The fields offered are those of the case itself, such as the Closed Status, the status of the Case Workflow, the priority and the diary, alongside the fields of the payload extracted by [Case Workflow XPath](../CreatingCaseWorkflowXPath/index.html). For a field of fixed values, such as the Closed Status, the value is chosen from those values rather than typed.
+
+## What the Cases page shows
+
+The list of the Cases page always begins with its own columns: the selection box, the risk, the case with its key and value, why it needs attention, the value, when it is due, the status with who holds the lock, the process where the user may see processes, and the Peek and Open actions. These are present for every filter and every queue, and they are what skimming, locking and taking the next case work from.
+
+When the selected filter stores columns, each follows the list's own columns, in the order stored, one column for each, before the Peek and Open actions. The title of a column is the name the builder shows for the field, such as CreatedDate, ClosedStatus or Payload.Amount, and the values are shown in the language and the formats of the user: numbers and dates as the user's locale writes them, and Yes or No, the Closed Status, the Priority and the Diary Type as words. A case with nothing for a field leaves that cell empty.
+
+A column that repeats what the list already shows is not shown a second time, though it still sorts. The list's own columns cover the following fields:
+
+| Stored column                                  | Already shown by                                 |
+|------------------------------------------------|--------------------------------------------------|
+| CaseKey, CaseKeyValue                          | The Case column, which shows the key and its value |
+| Id                                             | The Case column, which shows the case number     |
+| CaseWorkflowStatus                             | The Status column                                |
+| Locked, LockedUser                             | The Status column, which shows who holds the lock |
+
+The other fields of the builder are shown: CreatedDate, LockedDate, ClosedStatus, ClosedDate, ClosedUser, Diary, DiaryDate, DiaryType, Priority (of the status), Rating and any field of the payload. At most the first 20 columns that can be shown are kept. A stored column naming a field the builder no longer offers, such as a payload field since removed, or whose direction is neither Ascending nor Descending, is skipped, and the filter works as it did before the field went. Filters stored by earlier releases need no change.
+
+### How the list is sorted
+
+Where the filter stores columns, the Order control of the list shows As filter, selected, whenever the filter is chosen. The list is then sorted by the stored columns in the order stored, the first column deciding the order, the next breaking ties of the first, and so on, each Ascending or Descending as chosen, including a column that is not shown for the reason above. Cases that tie on every column are ordered by their case number, so a case is never repeated or missed when more of the list is loaded with Load more.
+
+Choosing another order with the Order control sorts the list by that order instead, for as long as the filter stays selected: the columns remain. Choosing the filter again, or another filter, returns the list to As filter. As filter is offered only for a filter that stores columns, and a filter that stores none lists as it always has, in the order its Order control gives, Triage being the first. The same applies to a search of the user's own saved in the Cases page, which has the same columns and order.
 
 {% comment %}SHOT id=case-workflow-filter-record
      route=/models
@@ -59,6 +83,7 @@ The fields offered are those of the case itself, such as the Closed Status, the 
 Validation takes place in the server. A Cases Workflow Filter is refused where:
 
 * The Name is empty, longer than 256 characters, or already in use within the Case Workflow, without regard to case.
+* The Description is longer than 500 characters.
 * Nothing is stored for either part of the query builder.
 * What is stored for either part is not valid JSON, or is longer than 1,000,000 characters.
 * The parent Case Workflow does not exist within the tenant.
@@ -70,6 +95,7 @@ The messages returned by the server are as follows:
 | Name empty                                         | The name is required.                                 |
 | Name longer than 256 characters                    | The name cannot exceed 256 characters.                |
 | Name already in use in the Case Workflow           | This name already exists.                             |
+| The Description is longer than 500 characters | The description cannot exceed 500 characters. |
 | Nothing stored for Columns and order               | The selected columns configuration is required.       |
 | Nothing stored for Filter                          | The filter configuration is required.                 |
 | Either part not valid JSON                         | The value must be valid JSON.                         |
@@ -91,15 +117,17 @@ While the query builder is being prepared it states Loading the filter builder, 
 
 ## Example
 
-Create a Cases Workflow Filter named All Open with Active switched on. In Columns and order, add the Created Date column sorted Ascending, such that the oldest case is first, alongside any other columns wanted in the grid. In Filter, add the condition Closed Status is equal to Open.
+Create a Cases Workflow Filter named All Open with Active switched on. In Columns and order, select Add column, choose CreatedDate and leave it Ascending, which is stored with the filter and shows after the list's own columns, sorting the list oldest first. In Filter, add the condition ClosedStatus is equal to Open, which is the part that decides the cases the filter returns.
 
-Navigate through the menu to Cases. The Cases page has a rail of case queues, in which the Workflow is chosen and its Filters are listed. Upon navigation to the Cases page the new Cases Workflow Filter can be seen immediately to afford access to the cases. Selecting the entry for the Cases Workflow Filter will return cases if available, in the columns and order of the filter, and also make the filter available for peeking by the end user.
+Navigate through the menu to Cases. The Cases page has a rail of case queues, in which the Workflow is chosen and its Filters are listed. Upon navigation to the Cases page the new Cases Workflow Filter can be seen immediately to afford access to the cases. Selecting the entry for the Cases Workflow Filter will return the open cases if available, in the columns of the list followed by the CreatedDate column, sorted as the filter says and shown as As filter in the Order control, and also make the filter available for peeking by the end user.
+
+The columns of a filter are appended to the right of the list's own columns, before the Actions column (Peek and Open case), and the grid is wider than the page can show at once, so the filter's columns are reached by scrolling the grid sideways, with Actions staying in view at the right. A fresh installation carries a filter of this kind, OpenCasesNotLockedByCreatedDate, which stores the payload fields CurrencyAmount, BusinessModel, IP, Email, BillingAddress and BillingCountry and CreatedDate sorted newest first; the image below shows it chosen, scrolled across to its payload columns. A column the list already shows is not repeated: the case key, its value and the case id are covered by the Case column, and the workflow status and the lock by the Status column, so choosing those in Columns and order sorts the list but adds no column.
 
 {% comment %}SHOT id=case-workflow-filter-cases-rail
      route=/cases
-     steps=click:OpenCasesNotLockedByCreatedDate
+     steps=click:OpenCasesNotLockedByCreatedDate, scroll-grid-to:Payload.CurrencyAmount
      frame=page
-     state=the Cases page with the rail of case queues showing the Workflow selection and the Filters of the workflow, the All Open filter selected and the Results grid listing open cases, oldest first
+     state=the Cases page with the rail of case queues showing the Workflow selection and the Filters of the workflow, the seeded OpenCasesNotLockedByCreatedDate filter selected, the Order control showing As filter and the Results grid scrolled sideways past the list's own columns to the columns the filter stores (the payload fields), ending at the Actions column
      conveys=each Cases Workflow Filter is a queue in the rail of the Cases page, deciding the cases returned and their columns
      alt=The Cases page with a rail listing the filters of a workflow, one selected, and a grid of the open cases it returns{% endcomment %}
 

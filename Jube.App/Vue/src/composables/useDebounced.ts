@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {onBeforeUnmount, ref, watch, type Ref} from 'vue'
+import { onBeforeUnmount, ref, watch, type Ref } from 'vue'
 
 export function useDebounced<T>(source: Ref<T>, milliseconds: number): Ref<T> {
   const settled = ref(source.value) as Ref<T>

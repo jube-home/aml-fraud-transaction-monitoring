@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.CaseRisk.Analytics.Models;
+using Jube.CaseRisk.Models;
 using Jube.Charting;
 using Jube.Charting.Core.Models;
 using Jube.CaseRisk;
@@ -18,6 +20,7 @@ using Jube.CaseRisk.Analytics;
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseSearch;
 using Jube.Resources;
+using Jube.Service.Exceptions.Query.Charts;
 using Jube.Service.Query.CaseAnalytics;
 using Microsoft.Extensions.Localization;
 
@@ -75,7 +78,8 @@ namespace Jube.Service.Charts
 
             if (matrix.Total == 0)
             {
-                throw new ArgumentException("There are no cases to chart.");
+                throw new NothingToChartException(T(strings, CaseAnalyticsChartResources.NothingToChart,
+                    "There is nothing to chart for this view."));
             }
 
             string[] impacts =
@@ -116,17 +120,18 @@ namespace Jube.Service.Charts
                 .Render();
         }
 
-        private static void Require(bool any, string what)
+        private static void Require(bool any, IStringLocalizer? strings)
         {
             if (!any)
             {
-                throw new ArgumentException("There is no " + what + " to chart.");
+                throw new NothingToChartException(T(strings, CaseAnalyticsChartResources.NothingToChart,
+                    "There is nothing to chart for this view."));
             }
         }
 
         private static string Flow(CaseAnalyticsDto report, ThemeMode theme, IStringLocalizer? strings)
         {
-            Require(report.Flow.Count > 0, "flow");
+            Require(report.Flow.Count > 0, strings);
 
             return Chart.Combo()
                 .Title(T(strings, CaseAnalyticsChartResources.FlowTitle, "Opened, closed and backlog"))
@@ -143,7 +148,7 @@ namespace Jube.Service.Charts
         private static string Histogram(string title, string subtitle, List<HistogramBucket> buckets, ThemeMode theme,
             IStringLocalizer? strings)
         {
-            Require(buckets.Sum(b => b.Count) > 0, "timing");
+            Require(buckets.Sum(b => b.Count) > 0, strings);
 
             return Chart.Column()
                 .Title(title)
@@ -160,7 +165,7 @@ namespace Jube.Service.Charts
 
         private static string Aging(CaseAnalyticsDto report, ThemeMode theme, IStringLocalizer? strings)
         {
-            Require(report.Aging.Open > 0, "open case");
+            Require(report.Aging.Open > 0, strings);
 
             string[] lanes =
             [
@@ -191,7 +196,7 @@ namespace Jube.Service.Charts
         private static string StatusDwell(CaseAnalyticsDto report, ThemeMode theme, IStringLocalizer? strings)
         {
             var rows = report.StatusDwell.Where(d => d.Completed.Count + d.Current.Count > 0).Take(15).ToList();
-            Require(rows.Count > 0, "status stay");
+            Require(rows.Count > 0, strings);
 
             string Name(Guid guid) => report.StatusNames.GetValueOrDefault(guid, T(strings, CaseAnalyticsChartResources.Unknown, "Unknown"));
 
@@ -212,7 +217,7 @@ namespace Jube.Service.Charts
         private static string RuleEffort(CaseAnalyticsDto report, ThemeMode theme, IStringLocalizer? strings)
         {
             var rows = report.Rules.Where(r => r.WastedMinutes > 0).Take(12).ToList();
-            Require(rows.Count > 0, "false positive effort");
+            Require(rows.Count > 0, strings);
 
             return Chart.Bar()
                 .Title(T(strings, CaseAnalyticsChartResources.RuleEffortTitle, "Analyst time lost to false positives"))
@@ -231,7 +236,7 @@ namespace Jube.Service.Charts
         private static string RulePrecision(CaseAnalyticsDto report, ThemeMode theme, IStringLocalizer? strings)
         {
             var rows = report.Rules.Where(r => r.Precision.HasValue).Take(12).ToList();
-            Require(rows.Count > 0, "decided rule");
+            Require(rows.Count > 0, strings);
 
             return Chart.Bar()
                 .Title(T(strings, CaseAnalyticsChartResources.RulePrecisionTitle, "Rule precision"))
@@ -250,7 +255,7 @@ namespace Jube.Service.Charts
         private static string Gains(CaseAnalyticsDto report, ThemeMode theme, IStringLocalizer? strings)
         {
             var ranking = report.Ranking;
-            Require(ranking.Outcomes > 0 && ranking.PriorityGains.Count > 0, "decided case");
+            Require(ranking.Outcomes > 0 && ranking.PriorityGains.Count > 0, strings);
 
             double[] Xs(List<GainsPoint> points) => points.Select(p => p.Worked * 100).ToArray();
             double[] Ys(List<GainsPoint> points) => points.Select(p => p.Found * 100).ToArray();
@@ -282,7 +287,7 @@ namespace Jube.Service.Charts
         private static string Calibration(CaseAnalyticsDto report, ThemeMode theme, IStringLocalizer? strings)
         {
             var bins = report.Ranking.Calibration;
-            Require(bins.Count > 0, "likelihood");
+            Require(bins.Count > 0, strings);
 
             return Chart.Calibration()
                 .Title(T(strings, CaseAnalyticsChartResources.CalibrationTitle, "Predicted likelihood against what happened"))
@@ -298,7 +303,7 @@ namespace Jube.Service.Charts
 
         private static string Arrivals(CaseAnalyticsDto report, ThemeMode theme, IStringLocalizer? strings)
         {
-            Require(report.Rhythm.ArrivalsByWeekdayAndHour.Sum(d => d.Sum()) > 0, "arrival");
+            Require(report.Rhythm.ArrivalsByWeekdayAndHour.Sum(d => d.Sum()) > 0, strings);
 
             return Chart.Heatmap()
                 .Title(T(strings, CaseAnalyticsChartResources.ArrivalsTitle, "When cases arrive"))
@@ -317,7 +322,7 @@ namespace Jube.Service.Charts
 
         private static string FirstViewByHour(CaseAnalyticsDto report, ThemeMode theme, IStringLocalizer? strings)
         {
-            Require(report.Rhythm.MedianFirstViewMinutesByHour.Any(m => m.HasValue), "first look");
+            Require(report.Rhythm.MedianFirstViewMinutesByHour.Any(m => m.HasValue), strings);
 
             return Chart.Column()
                 .Title(T(strings, CaseAnalyticsChartResources.FirstViewByHourTitle, "Median time to first look by hour of arrival"))
@@ -334,7 +339,7 @@ namespace Jube.Service.Charts
         private static string ServiceLevelWeekly(CaseAnalyticsDto report, ThemeMode theme, IStringLocalizer? strings)
         {
             var weeks = report.ServiceLevels.Weekly;
-            Require(weeks.Count > 0, "service level result");
+            Require(weeks.Count > 0, strings);
 
             var starts = weeks.Select(w => w.WeekStart).Distinct().OrderBy(w => w).ToList();
 
@@ -370,7 +375,7 @@ namespace Jube.Service.Charts
 
         private static string Handoffs(CaseAnalyticsDto report, ThemeMode theme, IStringLocalizer? strings)
         {
-            Require(report.Handoffs.Distribution.Sum(d => d.Cases) > 0, "case");
+            Require(report.Handoffs.Distribution.Sum(d => d.Cases) > 0, strings);
 
             return Chart.Column()
                 .Title(T(strings, CaseAnalyticsChartResources.HandoffsTitle, "How often cases change hands"))

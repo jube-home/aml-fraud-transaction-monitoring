@@ -11,22 +11,26 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-// ReSharper disable NotAccessedPositionalProperty.Global
+using System.ComponentModel;
+using MessagePack;
 
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
 
-using MessagePack;
-
 namespace Jube.Dto.Payload
 {
     [MessagePackObject]
     public sealed record StatisticsHistogramChartRequest(
-        [property: Key(0)] string Title,
-        [property: Key(1)] string? Unit,
-        [property: Key(2)] bool Dark,
-        [property: Key(3)] string? Color,
-        [property: Key(4)] ColumnStatistics Statistics);
+        [property: Key(0)] [property: Description("Title drawn above the histogram.")]
+        string Title,
+        [property: Key(1)] [property: Description("Unit of the values, for the axis. None when omitted.")]
+        string? Unit,
+        [property: Key(2)] [property: Description("True to draw for a dark theme.")]
+        bool Dark,
+        [property: Key(3)] [property: Description("Colour of the bars as a CSS colour. The default colour when omitted.")]
+        string? Colour,
+        [property: Key(4)] [property: Description("The column statistics, with the histogram buckets to draw.")]
+        ColumnStatistics Statistics);
 }

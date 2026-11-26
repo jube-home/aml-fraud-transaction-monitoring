@@ -57,6 +57,12 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "Lists active Visualisation Registries shown in the Directory that the caller holds a role grant on.",
                     VisualisationRegistryService.DirectoryPermissions),
                 new ServiceToolDescriptor(
+                    "VisualisationRegistryGetDirectorySummary", OperationKind.Read, true, false,
+                    "Summarises each active Visualisation Registry shown in the Directory that the caller holds a " +
+                    "role grant on: how many datasources and parameters it has, the display kinds it uses, and how " +
+                    "often it ran, failed and was slow in the recent window, with the last run and who ran it.",
+                    VisualisationRegistryService.ReadPermissions),
+                new ServiceToolDescriptor(
                     "VisualisationRegistryCreate", OperationKind.Write, false, false,
                     "Creates a Visualisation Registry; calling twice creates two.",
                     VisualisationRegistryService.WritePermissions),

@@ -23,21 +23,16 @@ namespace Jube.Test.Infrastructure
 {
     internal sealed class QueryPlan
     {
-        private QueryPlan(List<Node> nodes, double executionMilliseconds, long sharedBuffers)
+        private QueryPlan(List<QueryPlanNode> nodes, double executionMilliseconds, long sharedBuffers)
         {
             Nodes = nodes;
             ExecutionMilliseconds = executionMilliseconds;
             SharedBuffers = sharedBuffers;
         }
 
-        public IReadOnlyList<Node> Nodes { get; }
+        public IReadOnlyList<QueryPlanNode> Nodes { get; }
         public double ExecutionMilliseconds { get; }
         public long SharedBuffers { get; }
-
-        public sealed record Node(string NodeType, string? Relation, string? Index, long Rows, long Loops)
-        {
-            public long RowsTouched => Rows * Loops;
-        }
 
         public static Task<QueryPlan> ExplainAsync(string connectionString, string sql,
             IReadOnlyList<object> parameters)
@@ -61,7 +56,7 @@ namespace Jube.Test.Infrastructure
             var json = (string)(await command.ExecuteScalarAsync())!;
             using var document = JsonDocument.Parse(json);
             var root = document.RootElement[0];
-            var nodes = new List<Node>();
+            var nodes = new List<QueryPlanNode>();
             long buffers = 0;
 
             Walk(root.GetProperty("Plan"), nodes, ref buffers, true);
@@ -69,14 +64,14 @@ namespace Jube.Test.Infrastructure
             return new QueryPlan(nodes, root.GetProperty("Execution Time").GetDouble(), buffers);
         }
 
-        private static void Walk(JsonElement plan, List<Node> nodes, ref long buffers, bool top)
+        private static void Walk(JsonElement plan, List<QueryPlanNode> nodes, ref long buffers, bool top)
         {
             if (top)
             {
                 buffers = Long(plan, "Shared Hit Blocks") + Long(plan, "Shared Read Blocks");
             }
 
-            nodes.Add(new Node(plan.GetProperty("Node Type").GetString()!, Text(plan, "Relation Name"),
+            nodes.Add(new QueryPlanNode(plan.GetProperty("Node Type").GetString()!, Text(plan, "Relation Name"),
                 Text(plan, "Index Name"), Long(plan, "Actual Rows"), Long(plan, "Actual Loops")));
 
             if (!plan.TryGetProperty("Plans", out var children))
@@ -96,7 +91,7 @@ namespace Jube.Test.Infrastructure
         private static long Long(JsonElement element, string name) =>
             element.TryGetProperty(name, out var value) ? (long)Math.Round(value.GetDouble()) : 0;
 
-        public IEnumerable<Node> SeqScans(string relation) =>
+        public IEnumerable<QueryPlanNode> SeqScans(string relation) =>
             Nodes.Where(n => n.NodeType == "Seq Scan" && n.Relation == relation);
 
         public bool Uses(string index) => Nodes.Any(n => n.Index == index);

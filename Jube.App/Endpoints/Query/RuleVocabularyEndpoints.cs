@@ -40,9 +40,27 @@ namespace Jube.App.Endpoints.Query
             group.MapGet("", GetAllAsync)
                 .Produces<System.Collections.Generic.List<RuleWordDto>>()
                 .WithName("RuleVocabularyGetAll");
+
+            group.MapGet("ByRuleParseTypeId/{ruleParseTypeId:int}", GetByRuleParseTypeIdAsync)
+                .Produces<System.Collections.Generic.List<RuleWordDto>>()
+                .WithName("RuleVocabularyGetByRuleParseTypeId");
         }
 
-        private static async Task<IResult> GetAllAsync(HttpContext httpContext, int? ruleParseTypeId, ILog log,
+        private static Task<IResult> GetAllAsync(HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
+            IServiceChangeBus bus, CancellationToken token)
+        {
+            return GetAsync(null, httpContext, log, dynamicEnvironment, localizers, bus, token);
+        }
+
+        private static Task<IResult> GetByRuleParseTypeIdAsync(int ruleParseTypeId, HttpContext httpContext,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
+            IServiceChangeBus bus, CancellationToken token)
+        {
+            return GetAsync(ruleParseTypeId, httpContext, log, dynamicEnvironment, localizers, bus, token);
+        }
+
+        private static async Task<IResult> GetAsync(int? ruleParseTypeId, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
             IServiceChangeBus bus, CancellationToken token)
         {

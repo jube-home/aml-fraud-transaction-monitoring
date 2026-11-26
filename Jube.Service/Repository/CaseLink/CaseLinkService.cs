@@ -11,40 +11,40 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
+using Jube.Service.Agent.Models;
+using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.CaseLink;
+using Jube.Resources;
+using Jube.Service.Exceptions.Repository.CaseLink;
 using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
+using Jube.Validations.Repository.CaseLink;
 using log4net;
-using LinqToDB;
-using LinqToDB.Async;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.Service.Repository.CaseLink
 {
     public sealed class CaseLinkService
     {
         public const int CasePermission = 1;
-        public const int MaximumReason = 500;
+        public const int MaximumReason = CaseLinkRequestDtoValidator.MaxReasonLength;
         private static readonly int[] permissions = [CasePermission];
-
-        private readonly DbContext dbContext;
-        private readonly string userName;
-        private readonly int tenantRegistryId;
-        private readonly PermissionValidation permissionValidation;
-        private readonly ILog log;
         private readonly ILog auditLog;
+        private readonly DbContext dbContext;
+        private readonly ILog log;
+        private readonly PermissionValidation permissionValidation;
         private readonly IServiceChangeBus serviceChangeBus;
+        private readonly IStringLocalizer strings;
+        private readonly int tenantRegistryId;
+        private readonly string userName;
+        private readonly CaseLinkRequestDtoValidator validator;
 
         private CaseLinkService(DbContext dbContext, string userName, int tenantRegistryId,
-            PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus)
+            PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
+            IStringLocalizer strings)
         {
             this.dbContext = dbContext;
             this.userName = userName;
@@ -53,56 +53,309 @@ namespace Jube.Service.Repository.CaseLink
             this.log = log;
             this.auditLog = auditLog;
             this.serviceChangeBus = serviceChangeBus;
+            this.strings = strings;
+            validator = new CaseLinkRequestDtoValidator(strings);
         }
 
-        public static async Task<CaseLinkService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IServiceChangeBus serviceChangeBus, CancellationToken token = default)
+        public static IReadOnlyList<int> RequiredPermissions => permissions;
+
+        public static Task<CaseLinkService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token = default)
         {
+            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
+                LogManager.GetLogger("Jube.Audit"), token);
+        }
+
+        internal static async Task<CaseLinkService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
+            CancellationToken token = default)
+        {
+            var strings = stringLocalizerFactory.Create(typeof(CaseLinkResources));
+
             if (string.IsNullOrWhiteSpace(userName))
             {
-                throw new CaseExceptions.NotAuthenticatedException("Not authenticated.");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("CaseLink.Create: no authenticated user; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[CaseLinkResources.NotAuthenticated]);
             }
 
-            var tenant = await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, userName, token)
-                .ConfigureAwait(false);
+            var resolvedTenantRegistryId = await UserInTenantRepository
+                .GetTenantRegistryIdAsync(dbContext, userName, token).ConfigureAwait(false);
 
-            if (tenant is null)
+            if (resolvedTenantRegistryId is null)
             {
-                throw new CaseExceptions.NotAuthenticatedException("Not authenticated.");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"CaseLink.Create: user '{userName}' resolves to no tenant; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[CaseLinkResources.NotAuthenticated]);
             }
 
-            var validation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
+            var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new CaseLinkService(dbContext, userName, tenant.Value, validation, log,
-                LogManager.GetLogger("Jube.Audit"), serviceChangeBus);
+            return new CaseLinkService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log,
+                auditLog, serviceChangeBus, strings);
         }
 
-        private void Ensure()
+        [Description("Lists the cases an analyst has linked to a case as related, with the reason given for " +
+                     "each link. Returns an empty list when none are linked. A link is made by a person, " +
+                     "unlike a similarity, which the platform computes (use CaseSimilarityGet for that).")]
+        [ServiceOperation("CaseLinkListByCaseId", OperationKind.Read, Idempotent = true)]
+        public async Task<List<CaseLinkDto>> ListAsync(
+            [Description("Numeric identifier of the case whose links are listed.")]
+            int caseId,
+            CancellationToken token = default)
         {
-            if (!permissionValidation.Validate(permissions))
+            using var op = OperationScope.Start("CaseLink", "List", userName, tenantRegistryId, auditLog, log,
+                serviceChangeBus);
+
+            try
             {
-                throw new CaseExceptions.ForbiddenException("Permission denied.", permissions);
+                EnsurePermitted("CaseLink.List");
+                await EnsureVisibleAsync("CaseLink.List", caseId, token).ConfigureAwait(false);
+
+                var links = await new CaseLinkRepository(dbContext).GetByCaseIdOrderByIdDescAsync(caseId, token)
+                    .ConfigureAwait(false);
+
+                var otherIds = links.Select(s => s.CaseIdLow == caseId ? s.CaseIdHigh : s.CaseIdLow).Distinct()
+                    .ToList();
+
+                var caseRepository = new CaseRepository(dbContext, userName);
+
+                var visible = await caseRepository.GetVisibleIdsActiveOnlyAsync(otherIds, token)
+                    .ConfigureAwait(false);
+
+                var cases = await caseRepository.GetByIdsAsync(visible, token).ConfigureAwait(false);
+                var dtos = CaseLinkMapper.ToDto(links, cases, caseId);
+                op.Entity(caseId);
+                op.Rows(dtos.Count);
+
+                return dtos;
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"CaseLink.List: unexpected failure caseId={caseId} user={userName}", ex);
+                throw;
             }
         }
 
-        private async Task EnsureVisibleAsync(int caseId, CancellationToken token)
+        [Description("Links two cases as related, with an optional reason. A link joins the pair in both " +
+                     "directions and is refused when the pair is already linked, when either case is not " +
+                     "visible to the caller, or when both are the same case.")]
+        [ServiceOperation("CaseLinkLink", OperationKind.Write)]
+        public async Task LinkAsync(
+            [Description("The link request: the numeric id of the case being viewed, the numeric id of the other case, and an optional reason of at most 500 characters.")]
+            CaseLinkRequestDto? model,
+            CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("CaseLink", "Link", userName, tenantRegistryId, auditLog, log,
+                serviceChangeBus);
+
+            try
+            {
+                ArgumentNullException.ThrowIfNull(model);
+                EnsurePermitted("CaseLink.Link");
+                await EnsureValidAsync("CaseLink.Link", model, token).ConfigureAwait(false);
+
+                var reason = string.IsNullOrWhiteSpace(model.Reason) ? null : model.Reason.Trim();
+
+                await EnsureVisibleAsync("CaseLink.Link", model.CaseId, token).ConfigureAwait(false);
+                await EnsureVisibleAsync("CaseLink.Link", model.OtherCaseId, token).ConfigureAwait(false);
+
+                if (!await new CaseLinkRepository(dbContext)
+                        .InsertAsync(model.CaseId, model.OtherCaseId, reason, userName, token).ConfigureAwait(false))
+                {
+                    if (log.IsWarnEnabled)
+                    {
+                        log.Warn($"CaseLink.Link: already linked caseId={model.CaseId} " +
+                                 $"otherCaseId={model.OtherCaseId} user={userName}");
+                    }
+
+                    throw new ConflictException(strings[CaseLinkResources.LinkAlreadyExists]);
+                }
+
+                await WriteEventsAsync(model.CaseId, model.OtherCaseId, CaseEventRepository.CaseLinkedEventTypeId,
+                    reason, token).ConfigureAwait(false);
+
+                op.Entity(model.CaseId);
+                op.Created();
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"CaseLink.Link: unexpected failure user={userName}", ex);
+                throw;
+            }
+        }
+
+        [Description("Removes the link between two cases. The cases themselves are untouched and can be linked " +
+                     "again; refused when the pair is not linked.")]
+        [ServiceOperation("CaseLinkUnlink", OperationKind.Write)]
+        public async Task UnlinkAsync(
+            [Description("The unlink request: the numeric ids of the two linked cases. The reason is ignored.")]
+            CaseLinkRequestDto? model,
+            CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("CaseLink", "Unlink", userName, tenantRegistryId, auditLog, log,
+                serviceChangeBus);
+
+            try
+            {
+                ArgumentNullException.ThrowIfNull(model);
+                EnsurePermitted("CaseLink.Unlink");
+                await EnsureValidAsync("CaseLink.Unlink", model, token).ConfigureAwait(false);
+                await EnsureVisibleAsync("CaseLink.Unlink", model.CaseId, token).ConfigureAwait(false);
+                await EnsureVisibleAsync("CaseLink.Unlink", model.OtherCaseId, token).ConfigureAwait(false);
+
+                if (await new CaseLinkRepository(dbContext)
+                        .DeleteAsync(model.CaseId, model.OtherCaseId, userName, token).ConfigureAwait(false) == 0)
+                {
+                    if (log.IsWarnEnabled)
+                    {
+                        log.Warn($"CaseLink.Unlink: no link caseId={model.CaseId} " +
+                                 $"otherCaseId={model.OtherCaseId} user={userName}");
+                    }
+
+                    throw new NotFoundException(strings[CaseLinkResources.LinkNotFound]);
+                }
+
+                await WriteEventsAsync(model.CaseId, model.OtherCaseId, CaseEventRepository.CaseUnlinkedEventTypeId,
+                    null, token).ConfigureAwait(false);
+
+                op.Entity(model.CaseId);
+                op.Updated();
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"CaseLink.Unlink: unexpected failure user={userName}", ex);
+                throw;
+            }
+        }
+
+        private void EnsurePermitted(string op)
+        {
+            if (permissionValidation.Validate(permissions))
+            {
+                return;
+            }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: permission denied user={userName} specs=[{string.Join(",", permissions)}]");
+            }
+
+            throw new ForbiddenException(strings[CaseLinkResources.PermissionDenied], permissions);
+        }
+
+        private async Task EnsureValidAsync(string op, CaseLinkRequestDto model, CancellationToken token)
+        {
+            var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
+
+            if (results.IsValid)
+            {
+                return;
+            }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: validation failed user={userName} " +
+                         $"props=[{string.Join(",", results.Errors.Select(e => e.PropertyName).Distinct())}]");
+            }
+
+            throw new DtoValidationException(results);
+        }
+
+        private async Task EnsureVisibleAsync(string op, int caseId, CancellationToken token)
         {
             var visible = await new CaseRepository(dbContext, userName)
                 .GetVisibleIdsActiveOnlyAsync([caseId], token).ConfigureAwait(false);
 
-            if (visible.Count == 0)
+            if (visible.Count != 0)
             {
-                throw new CaseExceptions.NotFoundException("The case was not found.");
+                return;
             }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: caseId={caseId} not found or not visible user={userName}");
+            }
+
+            throw new NotFoundException(strings[CaseLinkResources.CaseNotFound]);
         }
 
         private async Task WriteEventsAsync(int caseId, int otherCaseId, int caseEventTypeId, string? reason,
             CancellationToken token)
         {
-            var cases = await dbContext.Case.Where(c => c.Id == caseId || c.Id == otherCaseId)
-                .Select(c => new { c.Id, c.CaseKey, c.CaseKeyValue })
-                .ToListAsync(token).ConfigureAwait(false);
+            var cases = await new CaseRepository(dbContext, tenantRegistryId)
+                .GetByIdsAsync([caseId, otherCaseId], token).ConfigureAwait(false);
 
             var events = new CaseEventRepository(dbContext, userName);
 
@@ -120,128 +373,6 @@ namespace Jube.Service.Repository.CaseLink
                     Before = caseEventTypeId == CaseEventRepository.CaseUnlinkedEventTypeId ? detail : null,
                     After = caseEventTypeId == CaseEventRepository.CaseLinkedEventTypeId ? detail : null
                 }, token).ConfigureAwait(false);
-            }
-        }
-
-        public async Task<List<CaseLinkDto>> ListAsync(int caseId, CancellationToken token = default)
-        {
-            Ensure();
-            await EnsureVisibleAsync(caseId, token).ConfigureAwait(false);
-
-            var links = await new CaseLinkRepository(dbContext).ListForCaseAsync(caseId, token)
-                .ConfigureAwait(false);
-
-            var otherIds = links.Select(l => l.CaseIdLow == caseId ? l.CaseIdHigh : l.CaseIdLow).Distinct().ToList();
-
-            var visible = (await new CaseRepository(dbContext, userName)
-                .GetVisibleIdsActiveOnlyAsync(otherIds, token).ConfigureAwait(false)).ToHashSet();
-
-            var cases = await dbContext.Case.Where(c => visible.Contains(c.Id))
-                .Select(c => new { c.Id, c.CaseKey, c.CaseKeyValue, c.ClosedStatusId })
-                .ToListAsync(token).ConfigureAwait(false);
-
-            return
-            [
-                .. from link in links
-                let otherId = link.CaseIdLow == caseId ? link.CaseIdHigh : link.CaseIdLow
-                join other in cases on otherId equals other.Id
-                select new CaseLinkDto
-                {
-                    OtherCaseId = otherId,
-                    CaseKey = other.CaseKey,
-                    CaseKeyValue = other.CaseKeyValue,
-                    ClosedStatusId = other.ClosedStatusId.GetValueOrDefault(),
-                    Reason = link.Reason,
-                    CreatedUser = link.CreatedUser,
-                    CreatedDate = new DateTimeOffset(DateTime.SpecifyKind(link.CreatedDate, DateTimeKind.Utc))
-                }
-            ];
-        }
-
-        public async Task LinkAsync(CaseLinkRequestDto? model, CancellationToken token = default)
-        {
-            using var op = OperationScope.Start("CaseLink", "Link", userName, tenantRegistryId, auditLog, log,
-                serviceChangeBus);
-
-            try
-            {
-                ArgumentNullException.ThrowIfNull(model);
-                Ensure();
-                Check(model);
-
-                var reason = string.IsNullOrWhiteSpace(model.Reason) ? null : model.Reason.Trim();
-
-                if (reason is { Length: > MaximumReason })
-                {
-                    throw new ArgumentException($"The reason must be at most {MaximumReason} characters.");
-                }
-
-                await EnsureVisibleAsync(model.CaseId, token).ConfigureAwait(false);
-                await EnsureVisibleAsync(model.OtherCaseId, token).ConfigureAwait(false);
-
-                if (!await new CaseLinkRepository(dbContext)
-                        .InsertAsync(model.CaseId, model.OtherCaseId, reason, userName, token).ConfigureAwait(false))
-                {
-                    throw new CaseExceptions.ConflictException("The cases are already linked.");
-                }
-
-                await WriteEventsAsync(model.CaseId, model.OtherCaseId, CaseEventRepository.CaseLinkedEventTypeId,
-                    reason, token).ConfigureAwait(false);
-
-                op.Entity(model.CaseId);
-                op.Created();
-            }
-            catch (Exception ex)
-            {
-                op.Error(ex);
-
-                throw;
-            }
-        }
-
-        public async Task UnlinkAsync(CaseLinkRequestDto? model, CancellationToken token = default)
-        {
-            using var op = OperationScope.Start("CaseLink", "Unlink", userName, tenantRegistryId, auditLog, log,
-                serviceChangeBus);
-
-            try
-            {
-                ArgumentNullException.ThrowIfNull(model);
-                Ensure();
-                Check(model);
-                await EnsureVisibleAsync(model.CaseId, token).ConfigureAwait(false);
-                await EnsureVisibleAsync(model.OtherCaseId, token).ConfigureAwait(false);
-
-                if (await new CaseLinkRepository(dbContext)
-                        .DeleteAsync(model.CaseId, model.OtherCaseId, userName, token).ConfigureAwait(false) == 0)
-                {
-                    throw new CaseExceptions.NotFoundException("The link was not found.");
-                }
-
-                await WriteEventsAsync(model.CaseId, model.OtherCaseId, CaseEventRepository.CaseUnlinkedEventTypeId,
-                    null, token).ConfigureAwait(false);
-
-                op.Entity(model.CaseId);
-                op.Updated();
-            }
-            catch (Exception ex)
-            {
-                op.Error(ex);
-
-                throw;
-            }
-        }
-
-        private static void Check(CaseLinkRequestDto model)
-        {
-            if (model.CaseId <= 0 || model.OtherCaseId <= 0)
-            {
-                throw new ArgumentException("Both cases are required.");
-            }
-
-            if (model.CaseId == model.OtherCaseId)
-            {
-                throw new ArgumentException("A case cannot be linked to itself.");
             }
         }
     }

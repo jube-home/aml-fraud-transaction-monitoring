@@ -61,5 +61,6 @@ namespace Jube.Data.Poco
         [Association(ThisKey = "GraphRegistryId", OtherKey = "Id", CanBeNull = true)]
         [Key(26)]
         public GraphRegistry GraphRegistry { get; set; }
+        [Column] [Nullable] [Key(32)] public string Description { get; set; }
     }
 }

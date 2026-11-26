@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {CaseFieldEntry} from './types'
+import type { CaseFieldEntry } from './types'
 
 export function plainText(html: string | null): string {
   if (!html) return ''

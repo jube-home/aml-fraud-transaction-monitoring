@@ -39,5 +39,6 @@ namespace Jube.Resources
         public const string BodyTooLong = nameof(BodyTooLong);
         public const string BodyOnlyForPost = nameof(BodyOnlyForPost);
         public const string TokenUnknown = nameof(TokenUnknown);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

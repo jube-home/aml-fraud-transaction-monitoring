@@ -102,4 +102,13 @@
     <data name="SearchKeyCacheTtlValueRange" xml:space="preserve">
     <value>Nilai interval TTL cache kunci pencarian harus nol atau lebih dan dalam batas untuk interval yang dipilih.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
+  <data name="XPathInvalid" xml:space="preserve">
+    <value>Jalur bukan ekspresi XPath yang valid.</value>
+  </data>
+  <data name="JsonPathInvalid" xml:space="preserve">
+    <value>Jalur bukan ekspresi JSONPath yang valid.</value>
+  </data>
 </root>

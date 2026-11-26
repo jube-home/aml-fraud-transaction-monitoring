@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {Component} from 'vue'
+import type { Component } from 'vue'
 import {
   BarChart3,
   BookA,

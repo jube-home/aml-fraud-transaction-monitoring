@@ -11,6 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Agent.Models;
+using System.ComponentModel;
+using Jube.Service.Exceptions.Query.Graph;
+using FluentValidation.Results;
+using Jube.Resources;
+using Microsoft.Extensions.Localization;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
@@ -21,7 +27,7 @@ using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using log4net;
 using LinqToDB;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
+using Jube.Data.Query.RecomputeGraphEntityResolutionQuery;
 
 namespace Jube.Service.Query.Graph
 {
@@ -39,10 +45,13 @@ namespace Jube.Service.Query.Graph
         private readonly ILog log;
         private readonly ILog auditLog;
         private readonly IServiceChangeBus serviceChangeBus;
+        private readonly IStringLocalizer strings;
 
         private GraphEntityMatchService(DbContext dbContext, string userName, int tenantRegistryId,
-            PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus)
+            PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
+            IStringLocalizer strings)
         {
+            this.strings = strings;
             this.dbContext = dbContext;
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
@@ -52,65 +61,151 @@ namespace Jube.Service.Query.Graph
             this.serviceChangeBus = serviceChangeBus;
         }
 
-        public static async Task<GraphEntityMatchService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IServiceChangeBus serviceChangeBus, CancellationToken token = default)
-        {
-            if (string.IsNullOrWhiteSpace(userName))
-            {
-                throw new CaseExceptions.NotAuthenticatedException("Not authenticated.");
-            }
+        public static IReadOnlyList<int> RequiredPermissions => readPermissions;
 
-            var tenant = await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, userName, token)
-                .ConfigureAwait(false);
-
-            if (tenant is null)
-            {
-                throw new CaseExceptions.NotAuthenticatedException("Not authenticated.");
-            }
-
-            var validation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
-                .ConfigureAwait(false);
-
-            return new GraphEntityMatchService(dbContext, userName, tenant.Value, validation, log,
-                LogManager.GetLogger("Jube.Audit"), serviceChangeBus);
-        }
-
-        private void Ensure(int[] required)
-        {
-            if (!permissionValidation.Validate(required))
-            {
-                throw new CaseExceptions.ForbiddenException("Permission denied.", required);
-            }
-        }
-
-        public async Task<List<GraphEntityMatchDto>> ListAsync(int? decisionId, int? limit,
+        public static Task<GraphEntityMatchService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token = default)
         {
-            Ensure(readPermissions);
+            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
+                LogManager.GetLogger("Jube.Audit"), token);
+        }
 
-            if (decisionId is { } d && !Enum.IsDefined((GraphEntityMatchDecision)d))
+        internal static async Task<GraphEntityMatchService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
+            CancellationToken token = default)
+        {
+            var strings = stringLocalizerFactory.Create(typeof(GraphResources));
+
+            if (string.IsNullOrWhiteSpace(userName))
             {
-                throw new ArgumentException("The decision must be 1, 2 or 3.");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("GraphEntityMatch.Create: no authenticated user; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[GraphResources.NotAuthenticated]);
             }
 
-            var rows = await new GraphEntityMatchRepository(dbContext).ListAsync(tenantRegistryId,
-                decisionId is null ? null : (short)decisionId.Value, Math.Clamp(limit ?? 100, 1, MaximumList), token)
+            var resolvedTenantRegistryId = await UserInTenantRepository
+                .GetTenantRegistryIdAsync(dbContext, userName, token).ConfigureAwait(false);
+
+            if (resolvedTenantRegistryId is null)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"GraphEntityMatch.Create: user '{userName}' resolves to no tenant; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[GraphResources.NotAuthenticated]);
+            }
+
+            var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return await MapAsync(rows, token).ConfigureAwait(false);
+            return new GraphEntityMatchService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log,
+                auditLog, serviceChangeBus, strings);
         }
 
-        public async Task<List<GraphEntityMatchDto>> ListForNodeAsync(long nodeId, CancellationToken token = default)
+        [Description("Lists candidate matches between graph entities that the platform has suggested may be " +
+                     "the same real-world entity, optionally filtered to one decision state and capped. Use " +
+                     "GraphEntityMatchListByNodeId for the matches around one node.")]
+        [ServiceOperation("GraphEntityMatchList", OperationKind.Read, Idempotent = true)]
+        public async Task<List<GraphEntityMatchDto>> ListAsync(
+            [Description("Optional decision state to filter by: 1 Pending, 2 Confirmed, 3 Rejected. Omit for all.")]
+            int? decisionId,
+            [Description("Optional maximum number of rows to return. Omit for the service default.")]
+            int? limit,
+            CancellationToken token = default)
         {
-            Ensure(readPermissions);
+            using var op = OperationScope.Start("GraphEntityMatch", "List", userName, tenantRegistryId, auditLog,
+                log, serviceChangeBus);
 
-            var rows = await new GraphEntityMatchRepository(dbContext)
-                .ListForNodeAsync(tenantRegistryId, nodeId, token).ConfigureAwait(false);
+            try
+            {
+                EnsurePermitted("GraphEntityMatch.List", readPermissions);
 
-            return await MapAsync(rows, token).ConfigureAwait(false);
+                if (decisionId is { } d && !Enum.IsDefined((GraphEntityMatchDecision)d))
+                {
+                    throw Invalid("GraphEntityMatch.List", nameof(decisionId), GraphResources.MatchDecisionInvalid,
+                        "DecisionIdInvalid");
+                }
+
+                var rows = await new GraphEntityMatchRepository(dbContext, tenantRegistryId)
+                    .GetByDecisionIdOrderByPosteriorDescAsync(decisionId is null ? null : (short)decisionId.Value,
+                        Math.Clamp(limit ?? 100, 1, MaximumList), token)
+                    .ConfigureAwait(false);
+
+                return await MapAsync(rows, token).ConfigureAwait(false);
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"GraphEntityMatch.List: unexpected failure user={userName}", ex);
+                throw;
+            }
         }
 
-        public async Task<GraphEntityMatchDto> DecideAsync(GraphEntityMatchDecideDto? model,
+        [Description("Lists the candidate entity matches that involve one graph node, whatever their decision " +
+                     "state. Returns an empty list when the node has none.")]
+        [ServiceOperation("GraphEntityMatchListByNodeId", OperationKind.Read, Idempotent = true)]
+        public async Task<List<GraphEntityMatchDto>> ListForNodeAsync(
+            [Description("Numeric identifier of the graph node.")]
+            long nodeId,
+            CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("GraphEntityMatch", "ListForNode", userName, tenantRegistryId,
+                auditLog, log, serviceChangeBus);
+
+            try
+            {
+                EnsurePermitted("GraphEntityMatch.ListForNode", readPermissions);
+
+                var rows = await new GraphEntityMatchRepository(dbContext, tenantRegistryId)
+                    .GetByNodeIdOrderByPosteriorDescAsync(nodeId, token).ConfigureAwait(false);
+
+                return await MapAsync(rows, token).ConfigureAwait(false);
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"GraphEntityMatch.ListForNode: unexpected failure nodeId={nodeId} user={userName}", ex);
+                throw;
+            }
+        }
+
+        [Description("Records the decision on a candidate entity match: confirm it as the same entity, reject " +
+                     "it, or undo an earlier decision back to pending. Deciding the state already recorded " +
+                     "changes nothing more. Confirmed matches merge the entities in graph views.")]
+        [ServiceOperation("GraphEntityMatchDecide", OperationKind.Write, Idempotent = true)]
+        public async Task<GraphEntityMatchDto> DecideAsync(
+            [Description("The decision: the numeric candidate id, the decision (2 Confirmed, 3 Rejected, 1 Pending to undo) and an optional note.")]
+            GraphEntityMatchDecideDto? model,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("GraphEntityMatch", "Decide", userName, tenantRegistryId, auditLog,
@@ -119,71 +214,98 @@ namespace Jube.Service.Query.Graph
             try
             {
                 ArgumentNullException.ThrowIfNull(model);
-                Ensure(decidePermissions);
+                EnsurePermitted("GraphEntityMatch.Decide", decidePermissions);
 
                 if (!Enum.IsDefined((GraphEntityMatchDecision)model.DecisionId))
                 {
-                    throw new ArgumentException("The decision must be 1, 2 or 3.");
+                    throw Invalid("GraphEntityMatch.Decide", nameof(model.DecisionId),
+                        GraphResources.MatchDecisionInvalid, "DecisionIdInvalid");
                 }
 
                 var note = string.IsNullOrWhiteSpace(model.Note) ? null : model.Note.Trim();
 
                 if (note is { Length: > MaximumNote })
                 {
-                    throw new ArgumentException($"The note must be at most {MaximumNote} characters.");
+                    throw Invalid("GraphEntityMatch.Decide", nameof(model.Note), GraphResources.MatchNoteMaxLength,
+                        "NoteMaximumLength", MaximumNote);
                 }
 
-                var repository = new GraphEntityMatchRepository(dbContext);
-                var current = await repository.GetAsync(tenantRegistryId, model.Id, token).ConfigureAwait(false);
+                var repository = new GraphEntityMatchRepository(dbContext, tenantRegistryId);
+                var current = await repository.GetByIdAsync(model.Id, token).ConfigureAwait(false);
 
                 if (current is null)
                 {
-                    throw new CaseExceptions.NotFoundException("The candidate was not found.");
+                    throw new NotFoundException(strings[GraphResources.MatchNotFound]);
                 }
 
                 if (current.DecisionId == model.DecisionId)
                 {
-                    throw new CaseExceptions.ConflictException("The candidate already has that decision.");
+                    throw new ConflictException(strings[GraphResources.MatchAlreadyDecided]);
                 }
 
                 var visible = await VisibleNodeIdsAsync([current.NodeIdA, current.NodeIdB], token).ConfigureAwait(false);
 
                 if (visible.Count != 2)
                 {
-                    throw new CaseExceptions.NotFoundException("The candidate was not found.");
+                    throw new NotFoundException(strings[GraphResources.MatchNotFound]);
                 }
 
-                await repository.DecideAsync(tenantRegistryId, model.Id, (short)model.DecisionId,
+                await repository.DecideAsync(model.Id, (short)model.DecisionId,
                     model.DecisionId == (int)GraphEntityMatchDecision.Pending ? null : userName,
                     model.DecisionId == (int)GraphEntityMatchDecision.Pending ? null : note, token)
                     .ConfigureAwait(false);
 
                 if (model.DecisionId == (int)GraphEntityMatchDecision.Pending)
                 {
-                    await dbContext.GraphEntityMatch.Where(w => w.Id == model.Id)
-                        .Set(s => s.DecidedDate, (DateTime?)null).UpdateAsync(token).ConfigureAwait(false);
+                    await new GraphEntityMatchRepository(dbContext, tenantRegistryId).UpdateDecidedDateClearedAsync(model.Id, token)
+                        .ConfigureAwait(false);
                 }
 
-                await repository.RecomputeResolutionAsync(tenantRegistryId, token).ConfigureAwait(false);
+                await new RecomputeGraphEntityResolutionQuery(dbContext, tenantRegistryId).ExecuteAsync(token).ConfigureAwait(false);
 
                 op.Entity((int)model.Id);
                 op.Updated();
 
-                var updated = await repository.GetAsync(tenantRegistryId, model.Id, token).ConfigureAwait(false);
+                var updated = await repository.GetByIdAsync(model.Id, token).ConfigureAwait(false);
 
                 return (await MapAsync([updated], token).ConfigureAwait(false)).Single();
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
             }
             catch (Exception ex)
             {
                 op.Error(ex);
-
+                log.Error($"GraphEntityMatch.Decide: unexpected failure user={userName}", ex);
                 throw;
             }
         }
 
         private async Task<List<long>> VisibleNodeIdsAsync(IReadOnlyCollection<long> ids, CancellationToken token)
         {
-            var nodes = await new GraphNodeRepository(dbContext).GetByIdsAsync(tenantRegistryId, ids, token)
+            var nodes = await new GraphNodeRepository(dbContext, tenantRegistryId).GetByIdsAsync(ids, token)
                 .ConfigureAwait(false);
 
             return (await GraphViewerNodes.VisibleAsync(dbContext, tenantRegistryId, userName, nodes, token)
@@ -198,7 +320,7 @@ namespace Jube.Service.Query.Graph
             }
 
             var ids = rows.SelectMany(r => new[] { r.NodeIdA, r.NodeIdB }).Distinct().ToList();
-            var nodes = await new GraphNodeRepository(dbContext).GetByIdsAsync(tenantRegistryId, ids, token)
+            var nodes = await new GraphNodeRepository(dbContext, tenantRegistryId).GetByIdsAsync(ids, token)
                 .ConfigureAwait(false);
 
             var visible = (await GraphViewerNodes.VisibleAsync(dbContext, tenantRegistryId, userName, nodes, token)
@@ -230,6 +352,38 @@ namespace Jube.Service.Query.Graph
                     CreatedDate = new DateTimeOffset(DateTime.SpecifyKind(r.CreatedDate, DateTimeKind.Utc))
                 }
             ];
+        }
+
+        private void EnsurePermitted(string op, int[] required)
+        {
+            if (permissionValidation.Validate(required))
+            {
+                return;
+            }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: permission denied user={userName} specs=[{string.Join(",", required)}]");
+            }
+
+            throw new ForbiddenException(strings[GraphResources.PermissionDenied], required);
+        }
+
+        private DtoValidationException Invalid(string op, string propertyName, string resourceKey, string errorCode,
+            params object[] arguments)
+        {
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: validation failed user={userName} props=[{propertyName}] code={errorCode}");
+            }
+
+            return new DtoValidationException(new ValidationResult(
+            [
+                new ValidationFailure(propertyName, string.Format(strings[resourceKey], arguments))
+                {
+                    ErrorCode = errorCode
+                }
+            ]));
         }
     }
 }

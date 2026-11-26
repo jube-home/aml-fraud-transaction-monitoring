@@ -59,5 +59,6 @@ namespace Jube.Data.Poco
         [Column] [Key(30)] public byte EscalationReleaseLock { get; set; }
 
         [Column] [Nullable] [Key(31)] public string Sql { get; set; }
+        [Column] [Nullable] [Key(32)] public string Description { get; set; }
     }
 }

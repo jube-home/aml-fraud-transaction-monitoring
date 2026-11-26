@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>آپ کی تصدیق نہیں ہوئی ہے۔</value>
+  </data>
+    <data name="ReadPermissionDenied" xml:space="preserve">
+    <value>پرامپٹ اضافے دیکھنے کے لیے درکار اجازت حاصل نہیں ہے۔</value>
+  </data>
+    <data name="WritePermissionDenied" xml:space="preserve">
+    <value>پرامپٹ اضافے تبدیل کرنے کے لیے درکار اجازت حاصل نہیں ہے۔</value>
+  </data>
+    <data name="VersionRequired" xml:space="preserve">
+    <value>واپس جانے کے لیے ایک ورژن درکار ہے۔</value>
+  </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>وہ ورژن موجود نہیں ہے۔</value>
+  </data>
+    <data name="VersionWasDeletion" xml:space="preserve">
+    <value>وہ ورژن ایک حذف تھا اور اس میں بحال کرنے کے لیے کوئی مواد نہیں ہے۔</value>
+  </data>
+    <data name="AdditionNotFound" xml:space="preserve">
+    <value>وہ اضافہ موجود نہیں ہے۔</value>
+  </data>
+    <data name="ChangeNoteMaxLength" xml:space="preserve">
+    <value>نوٹ زیادہ سے زیادہ {0} حروف کا ہو سکتا ہے۔</value>
+  </data>
+    <data name="ChangedBySomeoneElse" xml:space="preserve">
+    <value>اضافہ کسی اور نے تبدیل کر دیا تھا۔ اسے دوبارہ لوڈ کریں اور پھر کوشش کریں۔</value>
+  </data>
+    <data name="TenantNotFound" xml:space="preserve">
+    <value>وہ ٹیننٹ موجود نہیں ہے۔</value>
+  </data>
+    <data name="AdditionRequired" xml:space="preserve">
+    <value>ایک اضافہ درکار ہے۔</value>
+  </data>
+    <data name="ScopeInvalid" xml:space="preserve">
+    <value>دائرہ کار All، Narrative، Triage یا کسی ایجنٹ کا سسٹم نام ہونا چاہیے۔</value>
+  </data>
+    <data name="BodyRequired" xml:space="preserve">
+    <value>رہنمائی خالی نہیں ہو سکتی۔</value>
+  </data>
+    <data name="BodyMaxLength" xml:space="preserve">
+    <value>رہنمائی زیادہ سے زیادہ {0} حروف کی ہو سکتی ہے۔</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>تفصیل زیادہ سے زیادہ {0} حروف کی ہو سکتی ہے۔</value>
+  </data>
+    <data name="BodyRefusedByScreening" xml:space="preserve">
+    <value>رہنمائی مسترد کر دی گئی کیونکہ یہ پلیٹ فارم کی ہدایات کو نظر انداز کرانے کی کوشش معلوم ہوتی ہے یا اس میں کوئی راز ہے۔ بتائیں کہ ایجنٹ کو کیا جاننا یا کرنا چاہیے، یہ نہیں کہ اس کی ہدایات کو نظر انداز کیا جائے۔</value>
+  </data>
+    <data name="ActiveMaximumCount" xml:space="preserve">
+    <value>ایک ٹیننٹ کے زیادہ سے زیادہ {0} فعال اضافے ہو سکتے ہیں۔ پہلے کسی ایک کو غیر فعال کریں یا حذف کریں۔</value>
+  </data>
+    <data name="ActiveMaximumCharacters" xml:space="preserve">
+    <value>ایک ٹیننٹ کے فعال اضافوں میں مجموعی طور پر زیادہ سے زیادہ {0} حروف ہو سکتے ہیں۔ پہلے کسی ایک کو مختصر کریں یا غیر فعال کریں۔</value>
+  </data>
+</root>

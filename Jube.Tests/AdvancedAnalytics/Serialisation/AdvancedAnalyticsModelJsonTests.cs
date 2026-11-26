@@ -26,6 +26,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Serialisation
 {
+    [Trait("Category", "Unit")]
     public class AdvancedAnalyticsModelJsonTests
     {
         private static readonly string[] variables = ["amount", "velocity", "age"];

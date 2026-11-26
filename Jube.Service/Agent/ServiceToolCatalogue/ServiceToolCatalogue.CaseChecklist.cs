@@ -39,6 +39,17 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "Unticks one ticked item of the checklist of the status a case is in, putting it back to shown " +
                     "without restarting its SLA clock. Only the user who holds the case can untick. Records the " +
                     "untick on the case timeline.",
+                    CaseChecklistService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "CaseChecklistGetHistory", OperationKind.Read, true, false,
+                    "Gets the audit of the checklist of a case, newest first and at most 200 entries: items " +
+                    "shown and hidden, ticks and unticks, refused ticks, and the gate blocked, overridden or " +
+                    "bypassed, each with who did it and when.",
+                    CaseChecklistService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "CaseChecklistOverride", OperationKind.Write, false, false,
+                    "Lets a supervisor release a case from its checklist gate: records that the case may leave " +
+                    "its status, or be closed, with checklist items or process steps still open, and why.",
                     CaseChecklistService.RequiredPermissions)
             ]);
         }

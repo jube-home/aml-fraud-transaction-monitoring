@@ -173,11 +173,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
         {
             var counter = new Counter();
 
+            using var timeLimitSource = new CancellationTokenSource(timeLimit);
             var solver = new BroydenFletcherGoldfarbShanno(start.Length, Counted(f, counter), g)
             {
                 MaxIterations = maxIterations,
                 Epsilon = tolerance,
-                Token = new CancellationTokenSource(timeLimit).Token
+                Token = timeLimitSource.Token
             };
 
             var converged = solver.Minimize((double[])start.Clone());
@@ -191,6 +192,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
         {
             var counter = new Counter();
 
+            using var timeLimitSource = new CancellationTokenSource(timeLimit);
             var solver = new ConjugateGradient(start.Length, Counted(f, counter), g)
             {
                 MaxIterations = maxIterations,
@@ -201,7 +203,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                     NumericsConjugateGradientVariant.PolakRibiere => ConjugateGradientMethod.PolakRibiere,
                     _ => ConjugateGradientMethod.PositivePolakRibiere
                 },
-                Token = new CancellationTokenSource(timeLimit).Token
+                Token = timeLimitSource.Token
             };
 
             var converged = solver.Minimize((double[])start.Clone());
@@ -215,6 +217,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
         {
             var counter = new Counter();
 
+            using var timeLimitSource = new CancellationTokenSource(timeLimit);
             var solver = new GradientDescent
             {
                 Function = Counted(f, counter),
@@ -223,7 +226,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                 LearningRate = learningRate,
                 Iterations = maxIterations,
                 Tolerance = tolerance,
-                Token = new CancellationTokenSource(timeLimit).Token
+                Token = timeLimitSource.Token
             };
 
             var converged = solver.Minimize((double[])start.Clone());
@@ -883,12 +886,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             var counter = new Counter();
 
+            using var timeLimitSource = new CancellationTokenSource(timeLimit);
             var solver = new Cobyla(new NonlinearObjectiveFunction(n, Counted(f, counter)), constraints.ToArray())
             {
                 MaxIterations = maxIterations,
                 RhoEnd = precision,
                 RhoBeg = initialStep,
-                Token = new CancellationTokenSource(timeLimit).Token
+                Token = timeLimitSource.Token
             };
 
             var converged = solver.Minimize((double[])start.Clone());

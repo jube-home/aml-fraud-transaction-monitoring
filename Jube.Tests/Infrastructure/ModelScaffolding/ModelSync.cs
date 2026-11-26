@@ -92,6 +92,50 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             }
         }
 
+        public static async Task SettleAsync(int tenantRegistryId, TimeSpan? timeout = null,
+            CancellationToken cancellationToken = default)
+        {
+            var limit = timeout ?? TimeSpan.FromSeconds(60);
+            var started = DateTime.UtcNow;
+            var before = await HeartbeatDateAsync(tenantRegistryId).ConfigureAwait(false);
+
+            while (true)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                var current = await HeartbeatDateAsync(tenantRegistryId).ConfigureAwait(false);
+
+                if (current != null && (before == null || current > before))
+                {
+                    return;
+                }
+
+                if (DateTime.UtcNow - started > limit)
+                {
+                    throw new ModelSyncTimeoutException(
+                        $"The engine did not report a heartbeat for tenant {tenantRegistryId} within " +
+                        $"{limit.TotalSeconds:0}s of the synchronisation, so the end of the pass cannot be confirmed.");
+                }
+
+                await Task.Delay(100, cancellationToken).ConfigureAwait(false);
+            }
+        }
+
+        public static async Task<DateTime?> HeartbeatDateAsync(int tenantRegistryId)
+        {
+            await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
+            await connection.OpenAsync().ConfigureAwait(false);
+
+            await using var command = new NpgsqlCommand(
+                "SELECT \"HeartbeatDate\" FROM \"EntityAnalysisModelSynchronisationNodeStatusEntry\" " +
+                "WHERE \"TenantRegistryId\" = @tenant AND \"Instance\" = @instance", connection);
+            command.Parameters.AddWithValue("tenant", tenantRegistryId);
+            command.Parameters.AddWithValue("instance", Dns.GetHostName());
+            var value = await command.ExecuteScalarAsync().ConfigureAwait(false);
+
+            return value is DateTime date ? date : null;
+        }
+
         public static async Task<DateTime?> SynchronisedDateAsync(int tenantRegistryId)
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);

@@ -19,6 +19,10 @@ using Jube.Data.Repository;
 using Jube.Resources;
 using Jube.Service.Exceptions.Query.EntityVersionHistory;
 using Jube.Service.Query.Interfaces;
+using System.ComponentModel;
+using Jube.Dto.Repository.VisualisationRegistryParameter;
+using Jube.Service.Agent.Models;
+using Jube.Service.Query.VersionHistory;
 using Jube.Service.Security;
 using log4net;
 using Microsoft.Extensions.Localization;
@@ -29,12 +33,17 @@ namespace Jube.Service.Query.VisualisationRegistryParameterVersionHistory
         VisualisationRegistryParameterVersionHistoryService, VisualisationRegistryParameterVersion>
     {
         private static readonly int[] permissions = [32];
+        private static readonly IReadOnlySet<string> exposedFields =
+            VersionHistoryProjection.ExposedFields(typeof(VisualisationRegistryParameterDto), typeof(VisualisationRegistryParameterVersion));
+
         private readonly GetEntityVersionHistoryQuery<VisualisationRegistryParameterVersion> query;
         private readonly VisualisationRegistryParameterRepository parentRepository;
         private readonly PermissionValidation permissionValidation;
         private readonly ILog log;
         private readonly IStringLocalizer strings;
         private readonly string userName;
+
+        public static IReadOnlyList<int> RequiredPermissions => permissions;
 
         private VisualisationRegistryParameterVersionHistoryService(DbContext dbContext, string userName,
             int tenantRegistryId, PermissionValidation permissionValidation, ILog log, IStringLocalizer strings)
@@ -170,6 +179,24 @@ namespace Jube.Service.Query.VisualisationRegistryParameterVersionHistory
             }
 
             return VersionDiff.Compare(from, to);
+        }
+
+        [Description("Lists the saved versions of one Visualisation Registry Parameter in the caller's tenant, newest first and capped at "
+                     + "the newest 200, one row per version with the Visualisation Registry Parameter's settings as they stood when it was "
+                     + "saved, the version number, who saved it and when. Use it to see what a Visualisation Registry Parameter used to say "
+                     + "or who changed it; the current Visualisation Registry Parameter is read with its own Get. Returns an empty list when "
+                     + "the Visualisation Registry Parameter does not exist or is not in the caller's tenant. Fields the Visualisation Registry Parameter page does not "
+                     + "show, such as stored secrets, are left out.")]
+        [ServiceOperation("VisualisationRegistryParameterListVersions", OperationKind.Read, Idempotent = true)]
+        public async Task<List<Dictionary<string, object?>>> ListVersionsAsync(
+            [Description("Numeric identifier of the Visualisation Registry Parameter whose versions are wanted, the Visualisation Registry Parameter itself and not one "
+                         + "of its versions.")]
+            int parentId,
+            CancellationToken token = default)
+        {
+            var rows = await GetByParentIdAsync(parentId, token).ConfigureAwait(false);
+
+            return VersionHistoryProjection.ProjectNewest(rows, exposedFields);
         }
 
         private async Task<bool> IsOwnedAsync(VisualisationRegistryParameterVersion? version, CancellationToken token)

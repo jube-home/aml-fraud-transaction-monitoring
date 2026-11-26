@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Anda belum diautentikasi.</value>
+  </data>
+    <data name="ReadPermissionDenied" xml:space="preserve">
+    <value>Izin yang diperlukan untuk melihat pengaturan Ask Jooby tidak dimiliki.</value>
+  </data>
+    <data name="WritePermissionDenied" xml:space="preserve">
+    <value>Izin yang diperlukan untuk mengubah pengaturan Ask Jooby tidak dimiliki.</value>
+  </data>
+    <data name="VersionRequired" xml:space="preserve">
+    <value>Versi yang akan dikembalikan wajib diisi.</value>
+  </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>Versi tersebut tidak ada.</value>
+  </data>
+    <data name="VersionWasReset" xml:space="preserve">
+    <value>Versi tersebut adalah pengaturan ulang ke nilai bawaan. Atur ulang pengaturannya saja.</value>
+  </data>
+    <data name="ChangeNoteMaxLength" xml:space="preserve">
+    <value>Catatan paling banyak {0} karakter.</value>
+  </data>
+    <data name="SettingNotFound" xml:space="preserve">
+    <value>Pengaturan tersebut tidak ada.</value>
+  </data>
+    <data name="ValueNotAWholeNumber" xml:space="preserve">
+    <value>Nilai harus berupa bilangan bulat.</value>
+  </data>
+    <data name="ValueNotANumber" xml:space="preserve">
+    <value>Nilai harus berupa angka dengan titik sebagai pemisah desimal.</value>
+  </data>
+    <data name="ValueNotTrueOrFalse" xml:space="preserve">
+    <value>Nilai harus True atau False.</value>
+  </data>
+    <data name="ValueBelowMinimum" xml:space="preserve">
+    <value>Nilai minimal {0}. Nol tidak berarti tanpa batas.</value>
+  </data>
+    <data name="ValueAboveMaximum" xml:space="preserve">
+    <value>Nilai maksimal {0}, yaitu batas atas yang tidak dapat dilampaui siapa pun.</value>
+  </data>
+    <data name="ValueInvalid" xml:space="preserve">
+    <value>Nilai tidak dapat diterima.</value>
+  </data>
+    <data name="TenantNotFound" xml:space="preserve">
+    <value>Tenant tersebut tidak ada.</value>
+  </data>
+    <data name="EnvironmentOnly" xml:space="preserve">
+    <value>Pengaturan tersebut hanya dapat diubah di environment, dan berlaku saat layanan dimulai ulang.</value>
+  </data>
+    <data name="LandlordOnly" xml:space="preserve">
+    <value>Pengaturan tersebut hanya dapat diubah untuk semua tenant oleh landlord.</value>
+  </data>
+    <data name="TenantMayOnlyTighten" xml:space="preserve">
+    <value>Tenant hanya boleh memperketat batas ini. Nilai tidak boleh di atas {0}, yang berasal dari {1}.</value>
+  </data>
+    <data name="SourceGlobal" xml:space="preserve">
+    <value>penimpaan global</value>
+  </data>
+    <data name="SourceEnvironment" xml:space="preserve">
+    <value>environment</value>
+  </data>
+    <data name="SourceDefault" xml:space="preserve">
+    <value>nilai bawaan</value>
+  </data>
+    <data name="ChangedBySomeoneElse" xml:space="preserve">
+    <value>Pengaturan diubah oleh orang lain. Muat ulang dan coba lagi.</value>
+  </data>
+    <data name="NothingToReset" xml:space="preserve">
+    <value>Tidak ada penimpaan untuk diatur ulang pada cakupan ini.</value>
+  </data>
+</root>

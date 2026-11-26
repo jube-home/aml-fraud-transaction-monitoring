@@ -16,6 +16,7 @@ using System.Linq;
 using FluentAssertions;
 using Jube.Data.Query.GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQuery;
 using Jube.Service.Query.CaseKeyJournal;
+using Jube.Service.Query.CaseKeyJournal.Models;
 using Xunit;
 
 namespace Jube.Test.Service.Query.CaseKeyJournal

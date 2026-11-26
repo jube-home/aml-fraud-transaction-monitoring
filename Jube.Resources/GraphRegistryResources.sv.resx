@@ -73,4 +73,7 @@
     <data name="HubPolicyInvalid" xml:space="preserve">
     <value>Navpolicyn känns inte igen.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Beskrivningen får vara högst {0} tecken.</value>
+  </data>
 </root>

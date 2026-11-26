@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.CaseDispatch.Exceptions;
+using Jube.Service.Charts.Datasource.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -162,7 +164,7 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
                     .ConfigureAwait(false);
 
                 var caseWorkflowDisplay = await caseWorkflowDisplayRepository
-                    .GetByIdActiveForCaseWorkflowGuidAsync(model.CaseWorkflowDisplayId, existingCase.CaseWorkflowGuid,
+                    .GetByIdCaseWorkflowGuidActiveOnlyAsync(model.CaseWorkflowDisplayId, existingCase.CaseWorkflowGuid,
                         token).ConfigureAwait(false);
 
                 if (caseWorkflowDisplay == null)
@@ -459,7 +461,7 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
 
                 var checks = new FluentValidation.Results.ValidationResult();
 
-                sqlGuard.Append(checks, model.Sql);
+                await sqlGuard.AppendAsync(checks, model.Sql, token).ConfigureAwait(false);
 
                 if (string.IsNullOrWhiteSpace(model.Sql) || checks.Errors.Count > 0)
                 {
@@ -495,6 +497,13 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
                 }
                 catch (CaseSqlException e)
                 {
+                    if (log.IsWarnEnabled)
+                    {
+                        log.Warn(
+                            $"CaseWorkflowDisplayExecution.TestSql: the SQL test failed caseId={model.CaseId} user={userName}: {e.Message}",
+                            e);
+                    }
+
                     return new CaseWorkflowSqlTestResultDto { Error = e.Message };
                 }
             }

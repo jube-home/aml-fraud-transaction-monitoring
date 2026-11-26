@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
 import PanelCard from '../components/PanelCard.vue'
 import PreservationCompare from './PreservationCompare.vue'
 import PreservationRestore from './PreservationRestore.vue'
 import PreservationSnapshots from './PreservationSnapshots.vue'
 import PreservationTake from './PreservationTake.vue'
-import {snapshotApi} from './api'
-import {compareDefaults} from './state'
+import { snapshotApi } from './api'
+import { compareDefaults } from './state'
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const query = useQuery({
   queryKey: queryKeys.preservationSnapshots(),
@@ -60,7 +60,7 @@ watch(
     left.value = defaults.left
     right.value = defaults.right
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 function compare(id: number): void {
@@ -87,7 +87,7 @@ function restore(id: number): void {
     </p>
 
     <PanelCard :level="2" :title="t('preservation.take.title')" :step="1">
-      <PreservationTake/>
+      <PreservationTake />
     </PanelCard>
 
     <PanelCard :level="2" :title="t('preservation.snapshots.title')" :step="2">
@@ -97,7 +97,7 @@ function restore(id: number): void {
         class="skeleton h-24 w-full"
         data-testid="snapshots-loading"
       ></div>
-      <PreservationSnapshots v-else :snapshots="snapshots" @compare="compare" @restore="restore"/>
+      <PreservationSnapshots v-else :snapshots="snapshots" @compare="compare" @restore="restore" />
     </PanelCard>
 
     <PanelCard :level="2" :title="t('preservation.compare.title')" :step="3">

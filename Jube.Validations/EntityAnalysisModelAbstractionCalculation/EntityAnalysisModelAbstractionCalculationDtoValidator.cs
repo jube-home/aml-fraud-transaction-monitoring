@@ -24,6 +24,7 @@ namespace Jube.Validations.EntityAnalysisModelAbstractionCalculation
     public sealed class EntityAnalysisModelAbstractionCalculationDtoValidator :
         AbstractValidator<EntityAnalysisModelAbstractionCalculationDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
         private const int MaxFunctionScriptLength = 65536;
 
@@ -31,6 +32,12 @@ namespace Jube.Validations.EntityAnalysisModelAbstractionCalculation
             EntityAnalysisModelAbstractionCalculationRepository repository, IStringLocalizer localiser,
             RuleScriptParser? ruleScriptParser = null)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelAbstractionCalculationResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.EntityAnalysisModelId)
                 .GreaterThan(0)
                 .WithMessage(_ =>

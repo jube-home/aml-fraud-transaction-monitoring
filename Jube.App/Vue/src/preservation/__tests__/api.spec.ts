@@ -10,15 +10,15 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {decode} from '@msgpack/msgpack'
-import {beforeEach, describe, expect, it, vi} from 'vitest'
+import { decode } from '@msgpack/msgpack'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const useApi = vi.hoisted(() => vi.fn())
 
-vi.mock('../../api/useApi', () => ({useApi, useApiDownload: vi.fn()}))
+vi.mock('../../api/useApi', () => ({ useApi, useApiDownload: vi.fn() }))
 
-import {encodeWire, resetWire, setWireSchema} from '../../api/wire'
-import {preservationApi} from '../api'
+import { encodeWire, resetWire, setWireSchema } from '../../api/wire'
+import { preservationApi } from '../api'
 
 beforeEach(() => {
   useApi.mockReset()
@@ -73,8 +73,8 @@ describe('a bytes member on the wire', () => {
       types: {
         'Jube.Package': {
           fields: [
-            {index: 0, name: 'password', type: 'string'},
-            {index: 1, name: 'package', type: 'bytes'},
+            { index: 0, name: 'password', type: 'string' },
+            { index: 1, name: 'package', type: 'bytes' },
           ],
         },
       },
@@ -82,7 +82,7 @@ describe('a bytes member on the wire', () => {
     })
 
     const bytes = new Uint8Array([0, 1, 2, 3, 255])
-    const packed = encodeWire('Jube.Package', {password: 'p', package: bytes})
+    const packed = encodeWire('Jube.Package', { password: 'p', package: bytes })
     const decoded = decode(packed) as [string, Uint8Array]
 
     expect(decoded[0]).toBe('p')
@@ -93,7 +93,7 @@ describe('a bytes member on the wire', () => {
   it('encodes an absent bytes member as nil', () => {
     setWireSchema({
       hash: 'b',
-      types: {'Jube.Package': {fields: [{index: 0, name: 'package', type: 'bytes'}]}},
+      types: { 'Jube.Package': { fields: [{ index: 0, name: 'package', type: 'bytes' }] } },
       routes: [],
     })
 

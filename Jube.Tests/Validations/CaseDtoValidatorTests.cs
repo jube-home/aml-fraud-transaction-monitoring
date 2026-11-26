@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Linq;
 using FluentAssertions;
 using Jube.Dto.Repository.Case;
 using Jube.Resources;
@@ -135,6 +136,24 @@ namespace Jube.Test.Validations
             model.ClosedReasonId = 4;
 
             validator.Validate(model).IsValid.Should().BeTrue();
+        }
+
+        [Fact]
+        public void TheCloseReasonAndStatusRefusalsCarryLocalisedMessages()
+        {
+            var model = EngineCreatedCase();
+            model.ClosedStatusId = 9;
+            model.ClosedReasonId = 9;
+            model.ClosedReasonNote = new string('x', 1001);
+
+            var errors = validator.Validate(model).Errors;
+
+            errors.Single(e => e.ErrorCode == "ClosedStatusIdInclusiveBetween").ErrorMessage
+                .Should().Be("The closed status must be a whole number from 0 to 4.");
+            errors.Single(e => e.ErrorCode == "ClosedReasonIdInclusiveBetween").ErrorMessage
+                .Should().Be("The close reason must be a whole number from 0 to 8.");
+            errors.Single(e => e.ErrorCode == "ClosedReasonNoteMaximumLength").ErrorMessage
+                .Should().Be("The close reason note must be 1000 characters or fewer.");
         }
     }
 }

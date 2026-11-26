@@ -20,6 +20,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Jube.App.Wire.Models;
 using Jube.Dto.Query.WireSchema;
 using MessagePack;
 using Microsoft.AspNetCore.Http.Metadata;
@@ -31,7 +32,7 @@ namespace Jube.App.Wire
     {
         private const string NotEncodable = "";
 
-        private static readonly Dictionary<Type, string> Primitives = new()
+        private static readonly Dictionary<Type, string> primitives = new()
         {
             { typeof(bool), "bool" },
             { typeof(sbyte), "int" },
@@ -54,11 +55,11 @@ namespace Jube.App.Wire
             { typeof(byte[]), "bytes" }
         };
 
-        private static readonly Type[] WireTypes = typeof(WireSchemaDto).Assembly.GetTypes()
+        private static readonly Type[] wireTypes = typeof(WireSchemaDto).Assembly.GetTypes()
             .Where(t => !t.IsGenericTypeDefinition && t.GetCustomAttribute<MessagePackObjectAttribute>() != null)
             .ToArray();
 
-        private static readonly HashSet<string> DtoTypeNames = WireTypes
+        private static readonly HashSet<string> dtoTypeNames = wireTypes
             .Select(t => t.FullName ?? t.Name)
             .ToHashSet(StringComparer.Ordinal);
 
@@ -70,27 +71,10 @@ namespace Jube.App.Wire
         private HashSet<string> generatedNames = [];
         private ICollection<EndpointDataSource> dataSources = [];
         private WireSchemaDto schema;
-        private WireSchemaDto head;
-        private WireSchemaDto headOf;
         private int schemaTypeCount = -1;
 
         public WireMode Mode { get; } = options?.Mode ?? WireMode.MessagePack;
-
-        public static bool IsDtoType(string name)
-        {
-            return DtoTypeNames.Contains(name);
-        }
-
-        public static string TypesHashOf(IEnumerable<KeyValuePair<string, WireTypeDto>> generatedTypes)
-        {
-            var ordered = new SortedDictionary<string, WireTypeDto>(
-                generatedTypes.ToDictionary(type => type.Key, type => type.Value), StringComparer.Ordinal);
-
-            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(ordered))))[..16];
-        }
-
         public WireCompression Compression { get; } = options?.Compression ?? WireCompression.None;
-
         public bool GeneratedDecoders { get; } = options?.GeneratedDecoders ?? true;
 
         public IReadOnlySet<string> GeneratedTypeNames
@@ -105,26 +89,22 @@ namespace Jube.App.Wire
 
         public string Hash => GetSchema().Hash;
 
+        public static bool IsDtoType(string name)
+        {
+            return dtoTypeNames.Contains(name);
+        }
+
+        public static string TypesHashOf(IEnumerable<KeyValuePair<string, WireTypeDto>> generatedTypes)
+        {
+            var ordered = new SortedDictionary<string, WireTypeDto>(
+                generatedTypes.ToDictionary(type => type.Key, type => type.Value), StringComparer.Ordinal);
+
+            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(ordered))))[..16];
+        }
+
         public bool CarriesRows(string shape)
         {
             return rowCarriers.GetOrAdd(shape, key => CarriesRows(key, []));
-        }
-
-        private bool CarriesRows(string shape, HashSet<string> visited)
-        {
-            if (shape.Contains("{}#", StringComparison.Ordinal))
-            {
-                return true;
-            }
-
-            var name = BaseNameOf(shape);
-
-            if (!visited.Add(name) || !types.TryGetValue(name, out var type))
-            {
-                return false;
-            }
-
-            return type.Fields.Any(field => CarriesRows(field.Type, visited));
         }
 
         public void Attach(ICollection<EndpointDataSource> sources)
@@ -166,7 +146,7 @@ namespace Jube.App.Wire
 
                 var roots = new List<string>();
 
-                foreach (var type in WireTypes)
+                foreach (var type in wireTypes)
                 {
                     roots.Add(Register(type));
                 }
@@ -220,7 +200,7 @@ namespace Jube.App.Wire
 
                 var built = new WireSchemaDto
                 {
-                    Mode = Mode.ToString(),
+                    ModeId = (int)Mode,
                     GeneratedDecoders = GeneratedDecoders,
                     Encryption = options?.Encryption ?? false,
                     EncryptionPublicKey = options?.EncryptionPublicKey ?? string.Empty,
@@ -231,7 +211,7 @@ namespace Jube.App.Wire
                 generatedNames = ClosureOf(roots);
                 built.TypesHash = TypesHashOf(built.Types.Where(type => generatedNames.Contains(type.Key)));
                 built.Hash = Convert.ToHexString(SHA256.HashData(
-                    Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { built.Mode, built.GeneratedDecoders, built.Encryption, built.EncryptionPublicKey, built.Types, built.Routes }))))[..16];
+                    Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { built.ModeId, built.GeneratedDecoders, built.Encryption, built.EncryptionPublicKey, built.Types, built.Routes }))))[..16];
 
                 schema = built;
                 schemaTypeCount = types.Count;
@@ -240,53 +220,21 @@ namespace Jube.App.Wire
             }
         }
 
-        public WireSchemaDto GetHead()
+        private bool CarriesRows(string shape, HashSet<string> visited)
         {
-            var full = GetSchema();
-
-            lock (gate)
+            if (shape.Contains("{}#", StringComparison.Ordinal))
             {
-                if (head != null && ReferenceEquals(headOf, full))
-                {
-                    return head;
-                }
-
-                head = Subset(full, new HashSet<string>(), true);
-                headOf = full;
-
-                return head;
-            }
-        }
-
-        public WireSchemaDto GetShapes(IEnumerable<string> shapes)
-        {
-            var full = GetSchema();
-
-            return Subset(full, ClosureOf(shapes), false);
-        }
-
-        private static WireSchemaDto Subset(WireSchemaDto full, ISet<string> names, bool includeRoutes)
-        {
-            var subset = new WireSchemaDto
-            {
-                Hash = full.Hash,
-                Mode = full.Mode,
-                Encryption = full.Encryption,
-                EncryptionPublicKey = full.EncryptionPublicKey,
-                TypesHash = full.TypesHash,
-                GeneratedDecoders = full.GeneratedDecoders,
-                Routes = includeRoutes ? full.Routes : []
-            };
-
-            foreach (var name in names)
-            {
-                if (full.Types.TryGetValue(name, out var type))
-                {
-                    subset.Types[name] = type;
-                }
+                return true;
             }
 
-            return subset;
+            var name = BaseNameOf(shape);
+
+            if (!visited.Add(name) || !types.TryGetValue(name, out var type))
+            {
+                return false;
+            }
+
+            return type.Fields.Any(field => CarriesRows(field.Type, visited));
         }
 
         private static string BaseNameOf(string shape)
@@ -367,7 +315,7 @@ namespace Jube.App.Wire
                 return Suffix(Resolve(underlying, visiting), "?");
             }
 
-            if (Primitives.TryGetValue(type, out var primitive))
+            if (primitives.TryGetValue(type, out var primitive))
             {
                 return primitive;
             }

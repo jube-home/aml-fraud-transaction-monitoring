@@ -26,6 +26,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive.Datasets
 {
+    [Trait("Category", "Unit")]
     public class DatasetJsonParserTests
     {
         private static readonly DatasetLimits limits = DatasetLimits.Default;

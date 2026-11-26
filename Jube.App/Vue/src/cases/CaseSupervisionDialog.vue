@@ -12,15 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, useTemplateRef, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation} from '@tanstack/vue-query'
-import {useToasts} from '../stores/toasts'
-import {isolate} from './isolate'
-import {caseLabel} from './labels'
-import {supervisionApi, type StuckLock} from './supervisionApi'
-
-export type SupervisionAction = 'break' | 'reassign' | 'takeover'
+import type { SupervisionAction } from './supervisionAction'
+import { computed, ref, useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation } from '@tanstack/vue-query'
+import { useToasts } from '../stores/toasts'
+import { isolate } from './isolate'
+import { caseLabel } from './labels'
+import { supervisionApi, type StuckLock } from './supervisionApi'
 
 const props = defineProps<{
   action: SupervisionAction | null
@@ -30,7 +29,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: []; done: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 
 const successKey = {
@@ -74,7 +73,7 @@ watch(
       dialog.value?.showModal()
     } else dialog.value?.close?.()
   },
-  {flush: 'post'},
+  { flush: 'post' },
 )
 
 const submit = useMutation({

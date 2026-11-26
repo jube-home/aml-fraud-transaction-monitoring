@@ -53,9 +53,9 @@ namespace Jube.Dto.Query.Svirfd
         [Key(6)]
         public string LicenceUrl { get; set; } = string.Empty;
 
-        [Description("How the lookup was answered: Local, Directory or Remote.")]
+        [Description("How the lookup was answered as an integer: 1 Auto, 2 Remote, 3 Local, 4 Directory.")]
         [Key(7)]
-        public string Mode { get; set; } = string.Empty;
+        public int ModeId { get; set; }
 
         [Description("The change-log sequence the local index is at, or -1 when answered remotely.")]
         [Key(8)]

@@ -26,5 +26,6 @@ namespace Jube.Resources
         public const string RequestXPathNameRequired = nameof(RequestXPathNameRequired);
         public const string KeyMaxLength = nameof(KeyMaxLength);
         public const string RequestXPathNotIp = nameof(RequestXPathNotIp);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

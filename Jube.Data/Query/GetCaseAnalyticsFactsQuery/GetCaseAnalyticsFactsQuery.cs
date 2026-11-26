@@ -20,12 +20,13 @@ namespace Jube.Data.Query.GetCaseAnalyticsFactsQuery
     using log4net;
     using Models;
     using Reporting;
+    using Jube.Data.Helpers;
 
     public class GetCaseAnalyticsFactsQuery(string connectionString, ILog log)
     {
         public const int MaximumRows = 50000;
 
-        public static string Statement(string whereSql, int parameterCount)
+        internal static string Statement(string whereSql, int parameterCount)
         {
             var fromParameter = "@" + (parameterCount - 1);
             var toParameter = "@" + parameterCount;
@@ -71,7 +72,7 @@ namespace Jube.Data.Query.GetCaseAnalyticsFactsQuery
             var parameters = new List<object>(tokens) { from, to };
             var sql = Statement(whereSql, parameters.Count);
 
-            using var postgres = new Postgres(connectionString, log);
+            using var postgres = new Postgres(connectionString, log, consumer: "CaseAnalytics");
 
             var rows = await postgres.ExecuteByOrderedParametersAsync(sql, parameters, token).ConfigureAwait(false);
 
@@ -84,7 +85,7 @@ namespace Jube.Data.Query.GetCaseAnalyticsFactsQuery
                     break;
                 }
 
-                dto.Rows.Add(new GetCaseAnalyticsFactsQueryDto.Row
+                dto.Rows.Add(new GetCaseAnalyticsFactsQueryRowDto
                 {
                     CaseId = RowReader.Int(r, "CaseId"),
                     CaseWorkflowStatusGuid = RowReader.Guid(r, "CaseWorkflowStatusGuid"),

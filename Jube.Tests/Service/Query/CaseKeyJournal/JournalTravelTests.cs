@@ -15,6 +15,7 @@ using System;
 using System.Linq;
 using FluentAssertions;
 using Jube.Service.Query.CaseKeyJournal;
+using Jube.Service.Query.CaseKeyJournal.Models;
 using Xunit;
 
 namespace Jube.Test.Service.Query.CaseKeyJournal
@@ -24,9 +25,9 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
     {
         private static readonly DateTimeOffset start = new(2026, 10, 20, 9, 0, 0, TimeSpan.Zero);
 
-        private static JournalTravel.Point At(double hours, double latitude, double longitude, string lane = "A")
+        private static JournalTravelPoint At(double hours, double latitude, double longitude, string lane = "A")
         {
-            return new JournalTravel.Point(Guid.NewGuid(), start.AddHours(hours), latitude, longitude, lane);
+            return new JournalTravelPoint(Guid.NewGuid(), start.AddHours(hours), latitude, longitude, lane);
         }
 
         [Fact]

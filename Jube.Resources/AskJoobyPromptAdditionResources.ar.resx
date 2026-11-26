@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>لم تتم مصادقتك.</value>
+  </data>
+    <data name="ReadPermissionDenied" xml:space="preserve">
+    <value>الإذن المطلوب لعرض إضافات التعليمات غير ممنوح.</value>
+  </data>
+    <data name="WritePermissionDenied" xml:space="preserve">
+    <value>الإذن المطلوب لتغيير إضافات التعليمات غير ممنوح.</value>
+  </data>
+    <data name="VersionRequired" xml:space="preserve">
+    <value>مطلوب إصدار للرجوع إليه.</value>
+  </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>هذا الإصدار غير موجود.</value>
+  </data>
+    <data name="VersionWasDeletion" xml:space="preserve">
+    <value>كان هذا الإصدار حذفًا وليس له محتوى لاستعادته.</value>
+  </data>
+    <data name="AdditionNotFound" xml:space="preserve">
+    <value>هذه الإضافة غير موجودة.</value>
+  </data>
+    <data name="ChangeNoteMaxLength" xml:space="preserve">
+    <value>يمكن أن تتكون الملاحظة من {0} حرفًا على الأكثر.</value>
+  </data>
+    <data name="ChangedBySomeoneElse" xml:space="preserve">
+    <value>تم تغيير الإضافة من قبل شخص آخر. أعد تحميلها وحاول مرة أخرى.</value>
+  </data>
+    <data name="TenantNotFound" xml:space="preserve">
+    <value>هذا المستأجر غير موجود.</value>
+  </data>
+    <data name="AdditionRequired" xml:space="preserve">
+    <value>الإضافة مطلوبة.</value>
+  </data>
+    <data name="ScopeInvalid" xml:space="preserve">
+    <value>يجب أن يكون النطاق All أو Narrative أو Triage أو اسم النظام لأحد الوكلاء.</value>
+  </data>
+    <data name="BodyRequired" xml:space="preserve">
+    <value>لا يمكن أن يكون التوجيه فارغًا.</value>
+  </data>
+    <data name="BodyMaxLength" xml:space="preserve">
+    <value>يمكن أن يتكون التوجيه من {0} حرفًا على الأكثر.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>يمكن أن يتكون الوصف من {0} حرفًا على الأكثر.</value>
+  </data>
+    <data name="BodyRefusedByScreening" xml:space="preserve">
+    <value>تم رفض التوجيه لأنه يبدو محاولة لتجاوز تعليمات المنصة أو يحتوي على سر. اذكر ما يجب أن يعرفه الوكيل أو يفعله، لا أن تعليماته يجب تجاهلها.</value>
+  </data>
+    <data name="ActiveMaximumCount" xml:space="preserve">
+    <value>يمكن أن يكون للمستأجر {0} إضافة نشطة على الأكثر. أوقف أو احذف واحدة أولاً.</value>
+  </data>
+    <data name="ActiveMaximumCharacters" xml:space="preserve">
+    <value>يمكن أن تحتوي الإضافات النشطة للمستأجر على {0} حرفًا على الأكثر مجتمعة. اختصر أو أوقف واحدة أولاً.</value>
+  </data>
+</root>

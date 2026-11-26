@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Threading.Tasks;
 using System;
 using System.Diagnostics;
 using Accord.Neuro;
@@ -138,12 +139,12 @@ namespace Jube.Test.Exhaustive
         [InlineData(7)]
         [InlineData(99)]
         [InlineData(0)]
-        public void AbsentValue_WithoutStandardisation_FallsBackToTheRawMeanForEveryProcessingType(
+        public async Task AbsentValue_WithoutStandardisation_FallsBackToTheRawMeanForEveryProcessingTypeAsync(
             int processingTypeId)
         {
             var context = NewContext(Model("M", Network(0, 1), Variable("Field", processingTypeId, 1.5)));
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["M"].Should()
                 .BeApproximately(Sigmoid(1.5), 1e-12);
@@ -156,11 +157,11 @@ namespace Jube.Test.Exhaustive
         [InlineData(4)]
         [InlineData(5)]
         [InlineData(6)]
-        public void AbsentValue_WithStandardisation_ImputesTheMeanAndStandardisesToExactlyZero(int processingTypeId)
+        public async Task AbsentValue_WithStandardisation_ImputesTheMeanAndStandardisesToExactlyZeroAsync(int processingTypeId)
         {
             var context = NewContext(Model("M", Network(0, 1), Variable("Field", processingTypeId, 42, 2, 3)));
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["M"].Should().Be(0.5);
         }
@@ -173,13 +174,13 @@ namespace Jube.Test.Exhaustive
         [InlineData(4, 5)]
         [InlineData(5, 6)]
         [InlineData(6, 1)]
-        public void AValueHeldInADifferentSourceThanTheProcessingTypeIsNotSeenAndTheMeanIsImputed(
+        public async Task AValueHeldInADifferentSourceThanTheProcessingTypeIsNotSeenAndTheMeanIsImputedAsync(
             int processingTypeId, int otherSource)
         {
             var context = NewContext(Model("M", Network(0, 1), Variable("Field", processingTypeId, 0.25)));
             Put(context, otherSource, "Field", 9);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["M"].Should()
                 .BeApproximately(Sigmoid(0.25), 1e-12);
@@ -192,12 +193,12 @@ namespace Jube.Test.Exhaustive
         [InlineData(4)]
         [InlineData(5)]
         [InlineData(6)]
-        public void APresentZeroIsUsedAsZeroAndNotTreatedAsAbsent(int processingTypeId)
+        public async Task APresentZeroIsUsedAsZeroAndNotTreatedAsAbsentAsync(int processingTypeId)
         {
             var context = NewContext(Model("M", Network(0, 1), Variable("Field", processingTypeId, 5)));
             Put(context, processingTypeId, "Field", 0);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["M"].Should().Be(0.5);
         }
@@ -208,30 +209,30 @@ namespace Jube.Test.Exhaustive
         [InlineData(4)]
         [InlineData(5)]
         [InlineData(6)]
-        public void PresentValue_WithStandardisation_IsStandardisedAgainstTheStoredMeanAndSd(int processingTypeId)
+        public async Task PresentValue_WithStandardisation_IsStandardisedAgainstTheStoredMeanAndSdAsync(int processingTypeId)
         {
             var context = NewContext(Model("M", Network(0, 1), Variable("Field", processingTypeId, 10, 2, 4)));
             Put(context, processingTypeId, "Field", 18);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["M"].Should()
                 .BeApproximately(Sigmoid(2), 1e-12);
         }
 
         [Fact]
-        public void PresentValue_WithConstantColumnSd_StandardisesToZeroRatherThanNonFinite()
+        public async Task PresentValue_WithConstantColumnSd_StandardisesToZeroRatherThanNonFiniteAsync()
         {
             var context = NewContext(Model("M", Network(0, 1), Variable("Field", 5, 10, 2, 0)));
             Put(context, 5, "Field", 18);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["M"].Should().Be(0.5);
         }
 
         [Fact]
-        public void InputVectorFollowsTheStoredVariableOrderAndNotTheNameOrder()
+        public async Task InputVectorFollowsTheStoredVariableOrderAndNotTheNameOrderAsync()
         {
             var network = Network(0, 1, 10);
             var ab = NewContext(Model("M", network, Variable("A", 5), Variable("B", 5)));
@@ -241,8 +242,8 @@ namespace Jube.Test.Exhaustive
             Put(ba, 5, "A", 0.3);
             Put(ba, 5, "B", 0.05);
 
-            ab.ExecuteExhaustiveAdaptation();
-            ba.ExecuteExhaustiveAdaptation();
+            await ab.ExecuteExhaustiveAdaptationAsync();
+            await ba.ExecuteExhaustiveAdaptationAsync();
 
             ab.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["M"].Should()
                 .BeApproximately(Sigmoid(0.3 * 1 + 0.05 * 10), 1e-12);
@@ -251,7 +252,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void EachVariableIsResolvedFromItsOwnProcessingTypeInOneVector()
+        public async Task EachVariableIsResolvedFromItsOwnProcessingTypeInOneVectorAsync()
         {
             var context = NewContext(Model("M", Network(0, 1, 2, 3, 4, 5, 6),
                 Variable("P", 1), Variable("D", 2), Variable("T", 3), Variable("S", 4), Variable("A", 5),
@@ -264,7 +265,7 @@ namespace Jube.Test.Exhaustive
             Put(context, 5, "A", 0.05);
             Put(context, 6, "C", 0.06);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             var x = 0.01 * 1 + 0.02 * 2 + 0.03 * 3 + 0.04 * 4 + 0.05 * 5 + 0.06 * 6;
 
@@ -277,61 +278,61 @@ namespace Jube.Test.Exhaustive
         [InlineData("Payload.Field", "Field")]
         [InlineData("Field", "Field")]
         [InlineData("A.Field.Extra", "Field")]
-        public void OnlyTheSecondDotSegmentIsUsedAsTheLookupKey(string storedName, string key)
+        public async Task OnlyTheSecondDotSegmentIsUsedAsTheLookupKeyAsync(string storedName, string key)
         {
             var context = NewContext(Model("M", Network(0, 1), Variable(storedName, 5)));
             Put(context, 5, key, 0.7);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["M"].Should()
                 .BeApproximately(Sigmoid(0.7), 1e-12);
         }
 
         [Fact]
-        public void ADottedNameIsNotFoundUnderItsFullPrefixedKey()
+        public async Task ADottedNameIsNotFoundUnderItsFullPrefixedKeyAsync()
         {
             var context = NewContext(Model("M", Network(0, 1), Variable("Abstraction.Field", 5, 0.5)));
             Put(context, 5, "Abstraction.Field", 0.9);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["M"].Should()
                 .BeApproximately(Sigmoid(0.5), 1e-12);
         }
 
         [Fact]
-        public void LookupIsCaseSensitive()
+        public async Task LookupIsCaseSensitiveAsync()
         {
             var context = NewContext(Model("M", Network(0, 1), Variable("Field", 5, 0.5)));
             Put(context, 5, "field", 0.9);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["M"].Should()
                 .BeApproximately(Sigmoid(0.5), 1e-12);
         }
 
         [Fact]
-        public void ANetworkThatThrowsOmitsTheEntryAndDoesNotRaise()
+        public async Task ANetworkThatThrowsOmitsTheEntryAndDoesNotRaiseAsync()
         {
             var context = NewContext(Model("Broken", Network(0, 1, 1), Variable("Field", 5)));
             Put(context, 5, "Field", 1);
 
-            var act = () => context.ExecuteExhaustiveAdaptation();
+            var act = async () => await context.ExecuteExhaustiveAdaptationAsync();
 
-            act.Should().NotThrow();
+            await act.Should().NotThrowAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation.ContainsKey("Broken").Should()
                 .BeFalse();
         }
 
         [Fact]
-        public void AModelWithoutANetworkOmitsTheEntryButStillRecordsTiming()
+        public async Task AModelWithoutANetworkOmitsTheEntryButStillRecordsTimingAsync()
         {
             var context = NewContext(Model("NoNetwork", null!, Variable("Field", 5)));
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation.ContainsKey("NoNetwork").Should()
                 .BeFalse();
@@ -341,7 +342,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void AFailingModelDoesNotStopTheNextOneFromBeingRecalled()
+        public async Task AFailingModelDoesNotStopTheNextOneFromBeingRecalledAsync()
         {
             var context = NewContext(
                 Model("Broken", Network(0, 1, 1), Variable("Field", 5)),
@@ -349,7 +350,7 @@ namespace Jube.Test.Exhaustive
 
             Put(context, 5, "Field", 0.4);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             var adaptation = context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation;
             adaptation.ContainsKey("Broken").Should().BeFalse();
@@ -357,43 +358,43 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void ANonFiniteScoreIsStoredUnchangedWithoutAnyFinitenessCheck()
+        public async Task ANonFiniteScoreIsStoredUnchangedWithoutAnyFinitenessCheckAsync()
         {
             var context = NewContext(Model("Nan", Network(0, double.NaN), Variable("Field", 5)));
             Put(context, 5, "Field", 1);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             double.IsNaN(context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["Nan"]).Should()
                 .BeTrue();
         }
 
         [Fact]
-        public void TheScoreIsNotRoundedInThePipeline()
+        public async Task TheScoreIsNotRoundedInThePipelineAsync()
         {
             var context = NewContext(Model("M", Network(0, 1), Variable("Field", 5)));
             Put(context, 5, "Field", 0.123456789);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["M"].Should()
                 .Be(Sigmoid(0.123456789));
         }
 
         [Fact]
-        public void ThePayloadValueIsReadAsADoubleWhenTheStoredValueIsAnInteger()
+        public async Task ThePayloadValueIsReadAsADoubleWhenTheStoredValueIsAnIntegerAsync()
         {
             var context = NewContext(Model("M", Network(0, 1), Variable("Field", 1)));
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", 3);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["M"].Should()
                 .BeApproximately(Sigmoid(3), 1e-12);
         }
 
         [Fact]
-        public void ModelsAreKeyedByNameAndEachScoredIndependently()
+        public async Task ModelsAreKeyedByNameAndEachScoredIndependentlyAsync()
         {
             var context = NewContext(
                 Model("One", Network(0, 1), Variable("Field", 5)),
@@ -401,7 +402,7 @@ namespace Jube.Test.Exhaustive
 
             Put(context, 5, "Field", 0.5);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             var adaptation = context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation;
             adaptation["One"].Should().BeApproximately(Sigmoid(0.5), 1e-12);
@@ -409,7 +410,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void ExhaustedBudget_SkipsEveryModelAndLeavesNoScore()
+        public async Task ExhaustedBudget_SkipsEveryModelAndLeavesNoScoreAsync()
         {
             var context = NewContext(
                 Model("First", Network(0, 1), Variable("Amount", 1)),
@@ -417,13 +418,13 @@ namespace Jube.Test.Exhaustive
 
             Put(context, 1, "Amount", 1);
 
-            ExhaustiveAdaptationsExtensions.ExecuteExhaustiveAdaptation(context, -1);
+            await ExhaustiveAdaptationsExtensions.ExecuteExhaustiveAdaptationAsync(context, -1);
 
             Assert.Empty(context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation);
         }
 
         [Fact]
-        public void GenerousBudget_ScoresEveryModel()
+        public async Task GenerousBudget_ScoresEveryModelAsync()
         {
             var context = NewContext(
                 Model("First", Network(0, 1), Variable("Amount", 1)),
@@ -431,7 +432,7 @@ namespace Jube.Test.Exhaustive
 
             Put(context, 1, "Amount", 1);
 
-            ExhaustiveAdaptationsExtensions.ExecuteExhaustiveAdaptation(context, long.MaxValue);
+            await ExhaustiveAdaptationsExtensions.ExecuteExhaustiveAdaptationAsync(context, long.MaxValue);
 
             var scores = context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation;
             Assert.Equal(Sigmoid(1), scores["First"], 12);
@@ -439,12 +440,12 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void ExhaustedBudget_DoesNotRecordTimingForSkippedModels()
+        public async Task ExhaustedBudget_DoesNotRecordTimingForSkippedModelsAsync()
         {
             var context = NewContext(Model("First", Network(0, 1), Variable("Amount", 1)));
             Put(context, 1, "Amount", 1);
 
-            ExhaustiveAdaptationsExtensions.ExecuteExhaustiveAdaptation(context, -1);
+            await ExhaustiveAdaptationsExtensions.ExecuteExhaustiveAdaptationAsync(context, -1);
 
             var stage = context.EntityAnalysisModelInstanceEntryPayload.InvokeTaskPerformance.Stages
                 .ExhaustiveAdaptation;

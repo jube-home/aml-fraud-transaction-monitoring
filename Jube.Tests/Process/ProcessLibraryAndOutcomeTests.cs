@@ -19,6 +19,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Poco;
+using Jube.Data.Query.Models;
 using Jube.Data.Repository.Models;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.ProcessBinding;
@@ -26,6 +27,7 @@ using Jube.Process;
 using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Models;
 using Jube.Process.Fluxnova;
+using Jube.Process.Fluxnova.Models;
 using Jube.Process.Guard;
 using Jube.Service.Exceptions.Repository.Case;
 using Jube.Service.Process;
@@ -36,7 +38,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
-using ValidationException = Jube.Service.Exceptions.Repository.ProcessDefinition.ValidationException;
+using DtoValidationException = Jube.Service.Exceptions.Repository.Process.DtoValidationException;
 
 namespace Jube.Test.Process
 {
@@ -99,7 +101,7 @@ namespace Jube.Test.Process
         {
             var world = await SeedAsync(bind: false);
 
-            await using var work = fx.GetDbContext();
+            await using var work = Fixture.GetDbContext();
             var installer = new ProcessLibraryInstaller(work, guard, TestLog.NoOp);
 
             await installer.InstallTenantAsync(world.Tenant);
@@ -121,7 +123,7 @@ namespace Jube.Test.Process
         {
             var world = await SeedAsync(bind: false);
 
-            await using var work = fx.GetDbContext();
+            await using var work = Fixture.GetDbContext();
             var installer = new ProcessLibraryInstaller(work, guard, TestLog.NoOp);
 
             await installer.InstallTenantAsync(world.Tenant);
@@ -146,7 +148,7 @@ namespace Jube.Test.Process
         {
             var world = await SeedAsync(bind: false);
 
-            await using var work = fx.GetDbContext();
+            await using var work = Fixture.GetDbContext();
             var installer = new ProcessLibraryInstaller(work, guard, TestLog.NoOp);
 
             await installer.InstallTenantAsync(world.Tenant);
@@ -187,7 +189,7 @@ namespace Jube.Test.Process
         {
             var world = await SeedAsync(bind: false);
 
-            await using var work = fx.GetDbContext();
+            await using var work = Fixture.GetDbContext();
             var installer = new ProcessLibraryInstaller(work, guard, TestLog.NoOp);
 
             await installer.InstallTenantAsync(world.Tenant);
@@ -205,6 +207,68 @@ namespace Jube.Test.Process
                 .UpdateAsync();
 
             (await installer.InstallTenantAsync(world.Tenant)).Should().Be(0);
+        }
+
+        [Fact]
+        public async Task AVersionTheCatalogueSuspendedForTheGuardIsReplacedByANewApprovedOneAsync()
+        {
+            var world = await SeedAsync(bind: false);
+
+            await using var work = Fixture.GetDbContext();
+            var installer = new ProcessLibraryInstaller(work, guard, TestLog.NoOp);
+
+            await installer.InstallTenantAsync(world.Tenant);
+            await SuspendAsync(work, world.Tenant, ProcessLibrary.EscalateOnBreachKey,
+                $"{ProcessCatalogueReconciler.GuardRefusalReasonPrefix} 1 (ElementNotAllowed).");
+
+            (await installer.InstallTenantAsync(world.Tenant)).Should().Be(1);
+            (await installer.InstallTenantAsync(world.Tenant)).Should().Be(0);
+
+            var versions = await VersionsAsync(work, world.Tenant, ProcessLibrary.EscalateOnBreachKey);
+
+            versions.Select(v => (v.VersionNumber, v.StatusId)).Should().Equal(
+                (1, (byte)ProcessDefinitionVersionStatus.Suspended),
+                (2, (byte)ProcessDefinitionVersionStatus.Approved));
+
+            await SuspendAsync(work, world.Tenant, ProcessLibrary.RequestInformationKey,
+                ProcessCatalogueReconciler.HashMismatchReason);
+
+            (await installer.InstallTenantAsync(world.Tenant)).Should().Be(1);
+            (await VersionsAsync(work, world.Tenant, ProcessLibrary.RequestInformationKey)).Select(v => v.StatusId)
+                .Should().Equal((byte)ProcessDefinitionVersionStatus.Suspended,
+                    (byte)ProcessDefinitionVersionStatus.Approved);
+        }
+
+        [Fact]
+        public async Task AVersionAPersonSuspendedIsNeverReplacedByTheLibraryAsync()
+        {
+            var world = await SeedAsync(bind: false);
+
+            await using var work = Fixture.GetDbContext();
+            var installer = new ProcessLibraryInstaller(work, guard, TestLog.NoOp);
+
+            await installer.InstallTenantAsync(world.Tenant);
+            await SuspendAsync(work, world.Tenant, ProcessLibrary.EscalateOnBreachKey, "Held back for an audit.");
+            await SuspendAsync(work, world.Tenant, ProcessLibrary.RequestInformationKey,
+                $"{ProcessCatalogueReconciler.GuardRefusalReasonPrefix} 1 (ElementNotAllowed).", "A Tenant Author");
+
+            (await installer.InstallTenantAsync(world.Tenant)).Should().Be(0);
+            (await VersionsAsync(work, world.Tenant, ProcessLibrary.EscalateOnBreachKey)).Should().ContainSingle();
+            (await VersionsAsync(work, world.Tenant, ProcessLibrary.RequestInformationKey)).Should().ContainSingle();
+        }
+
+        private static Task SuspendAsync(Jube.Data.Context.DbContext work, int tenant, string key, string reason,
+            string? submittedUser = null)
+        {
+            var query = work.ProcessDefinitionVersion
+                .Where(w => work.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
+                                                            && d.TenantRegistryId == tenant && d.DefinitionKey == key))
+                .Set(s => s.StatusId, (byte)ProcessDefinitionVersionStatus.Suspended)
+                .Set(s => s.DecisionReason, reason);
+
+            return submittedUser is null
+                ? query.UpdateAsync()
+                : query.Set(s => s.SubmittedUser, submittedUser).UpdateAsync();
         }
 
         private static Task<List<ProcessDefinitionVersion>> VersionsAsync(
@@ -242,7 +306,7 @@ namespace Jube.Test.Process
         {
             var world = await SeedAsync(bind: false);
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.ProcessDefinitionVersion
                     .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
@@ -251,7 +315,7 @@ namespace Jube.Test.Process
                 await dbContext.ProcessDefinition.Where(w => w.TenantRegistryId == world.Tenant).DeleteAsync();
             }
 
-            await using var work = fx.GetDbContext();
+            await using var work = Fixture.GetDbContext();
             var installer = new ProcessLibraryInstaller(work, guard, TestLog.NoOp);
 
             (await installer.InstallTenantAsync(world.Tenant)).Should().Be(ProcessLibrary.Definitions.Count);
@@ -275,7 +339,7 @@ namespace Jube.Test.Process
                 EntityGuid = world.WorkflowGuid,
                 DefinitionKey = ProcessLibrary.DecisionReviewKey,
                 Mode = 2,
-                Decision = 1,
+                DecisionKindId = 1,
                 Enabled = true
             })).DefinitionKey.Should().Be(ProcessLibrary.DecisionReviewKey);
         }
@@ -285,16 +349,15 @@ namespace Jube.Test.Process
         {
             var world = await SeedAsync(bind: false);
 
-            await using (var dbContext = fx.GetDbContext())
+            var anchors = new SeedAnchorsRow
             {
-                await dbContext.CaseWorkflow.Where(w => w.Id == world.WorkflowId)
-                    .Set(s => s.Name, ProcessLibraryInstaller.DemonstrationWorkflow).UpdateAsync();
-            }
+                TenantRegistryId = world.Tenant, CaseWorkflowId = world.WorkflowId, CaseWorkflowGuid = world.WorkflowGuid
+            };
 
-            await using var work = fx.GetDbContext();
+            await using var work = Fixture.GetDbContext();
             var installer = new ProcessLibraryInstaller(work, guard, TestLog.NoOp);
 
-            await installer.InstallTenantAsync(world.Tenant);
+            await installer.InstallTenantAsync(world.Tenant, anchors);
 
             var hooks = await work.ProcessHook.Where(w => w.TenantRegistryId == world.Tenant).ToListAsync();
 
@@ -302,7 +365,7 @@ namespace Jube.Test.Process
 
             await work.ProcessHook.Where(w => w.Id == hooks[0].Id).Set(s => s.Name, "Renamed by the owner").UpdateAsync();
 
-            await installer.InstallTenantAsync(world.Tenant);
+            await installer.InstallTenantAsync(world.Tenant, anchors);
 
             var after = await work.ProcessHook.Where(w => w.TenantRegistryId == world.Tenant).ToListAsync();
 
@@ -316,18 +379,17 @@ namespace Jube.Test.Process
             var world = await SeedAsync(bind: false);
             var other = await SeedAsync(bind: false);
 
-            await using (var dbContext = fx.GetDbContext())
+            var anchors = new SeedAnchorsRow
             {
-                await dbContext.CaseWorkflow.Where(w => w.Id == world.WorkflowId)
-                    .Set(s => s.Name, ProcessLibraryInstaller.DemonstrationWorkflow).UpdateAsync();
-            }
+                TenantRegistryId = world.Tenant, CaseWorkflowId = world.WorkflowId, CaseWorkflowGuid = world.WorkflowGuid
+            };
 
-            await using var work = fx.GetDbContext();
+            await using var work = Fixture.GetDbContext();
             var installer = new ProcessLibraryInstaller(work, guard, TestLog.NoOp);
 
-            await installer.InstallTenantAsync(world.Tenant);
-            await installer.InstallTenantAsync(world.Tenant);
-            await installer.InstallTenantAsync(other.Tenant);
+            await installer.InstallTenantAsync(world.Tenant, anchors);
+            await installer.InstallTenantAsync(world.Tenant, anchors);
+            await installer.InstallTenantAsync(other.Tenant, anchors);
 
             var bound = await work.ProcessBinding.Where(w => w.TenantRegistryId == world.Tenant).ToListAsync();
 
@@ -374,7 +436,7 @@ namespace Jube.Test.Process
             var world = await SeedAsync();
             var request = await RequestCloseAsync(world);
 
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var role = await (from u in dbContext.UserRegistry
                               join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
@@ -384,8 +446,8 @@ namespace Jube.Test.Process
             engine.Tasks.Add((new ProcessTask("review-1", "Review the request", null, "review", "engine-1",
                 new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null, DateTimeOffset.UtcNow), role));
 
-            var service = await ProcessTaskService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Approver, TestLog.NoOp,
-                new Jube.Service.Reactivity.NullServiceChangeBus(), engine, new ProcessTenantMapper());
+            var service = await ProcessTaskService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Approver, TestLog.NoOp,
+                localizers, new Jube.Service.Reactivity.NullServiceChangeBus(), engine, new ProcessTenantMapper());
 
             var listed = (await service.ListAsync()).Should().ContainSingle().Subject;
 
@@ -398,12 +460,12 @@ namespace Jube.Test.Process
             {
                 (await Record.ExceptionAsync(() => service.CompleteAsync("review-1", null,
                         _ => throw new InvalidOperationException(), null, CancellationToken.None, bad, null)))
-                    .Should().BeOfType<ValidationException>(bad);
+                    .Should().BeOfType<DtoValidationException>(bad);
             }
 
             (await Record.ExceptionAsync(() => service.CompleteAsync("review-1", null,
                     _ => throw new InvalidOperationException(), null, CancellationToken.None, "reject",
-                    new string('x', 1001)))).Should().BeOfType<ValidationException>();
+                    new string('x', 1001)))).Should().BeOfType<DtoValidationException>();
 
             await service.CompleteAsync("review-1", null, _ => throw new InvalidOperationException(), null,
                 CancellationToken.None, "reject", "Needs the invoice");
@@ -450,7 +512,7 @@ namespace Jube.Test.Process
             {
                 var world = await SeedAsync(bind: false);
 
-                await using (var dbContext = fx.GetDbContext())
+                await using (var dbContext = Fixture.GetDbContext())
                 {
                     await dbContext.ProcessDefinitionVersion
                         .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
@@ -459,7 +521,7 @@ namespace Jube.Test.Process
                     await dbContext.ProcessDefinition.Where(w => w.TenantRegistryId == world.Tenant).DeleteAsync();
                 }
 
-                await using (var work = fx.GetDbContext())
+                await using (var work = Fixture.GetDbContext())
                 {
                     await new ProcessLibraryInstaller(work, guard, TestLog.NoOp).InstallTenantAsync(world.Tenant);
                 }
@@ -475,7 +537,7 @@ namespace Jube.Test.Process
                     EntityGuid = world.WorkflowGuid,
                     DefinitionKey = ProcessLibrary.DecisionReviewKey,
                     Mode = 2,
-                    Decision = 1,
+                    DecisionKindId = 1,
                     Enabled = true
                 });
 
@@ -489,7 +551,7 @@ namespace Jube.Test.Process
                 var task = (await real.ListTasksAsync(tenantId, [ProcessLibrary.ReviewerRole], world.CaseId.ToString(),
                     10)).Should().ContainSingle().Subject;
 
-                await using (var dbContext = fx.GetDbContext())
+                await using (var dbContext = Fixture.GetDbContext())
                 {
                     await dbContext.InsertAsync(new ProcessTaskCompletion
                     {
@@ -513,17 +575,17 @@ namespace Jube.Test.Process
 
                 await real.CompleteTaskAsync(task.Id, variables);
 
-                Func<Jube.Data.Context.DbContext> factory = () => fx.GetDbContext();
+                Func<Jube.Data.Context.DbContext> factory = () => Fixture.GetDbContext();
 
                 var worker = new ProcessStepWorker(factory, source, new ProcessTenantMapper(),
                     new ProcessIdentityResolver(factory, TestLog.NoOp),
                     [
                         new DecisionStepExecutor(factory,
                             new Jube.Service.Agent.PageAgentToolBinder.ServiceAgentServiceProvider(TestLog.NoOp,
-                                Localizers, new Jube.Service.Reactivity.NullServiceChangeBus(), null,
+                                localizers, new Jube.Service.Reactivity.NullServiceChangeBus(), null,
                                 TestDynamicEnvironment.Create(new Dictionary<string, string>
                                 {
-                                    ["ConnectionString"] = fx.ConnectionString
+                                    ["ConnectionString"] = Fixture.ConnectionString
                                 })), TestLog.NoOp)
                     ],
                     new Jube.Service.Process.Models.ProcessWorkerOptions { LongPoll = TimeSpan.FromMilliseconds(500) },
@@ -599,7 +661,7 @@ namespace Jube.Test.Process
             {
                 var round = await SeedAsync(bind: false);
 
-                await using (var work = fx.GetDbContext())
+                await using (var work = Fixture.GetDbContext())
                 {
                     await new ProcessLibraryInstaller(work, guard, TestLog.NoOp).InstallTenantAsync(round.Tenant);
                 }
@@ -617,7 +679,7 @@ namespace Jube.Test.Process
                     EntityGuid = round.WorkflowGuid,
                     DefinitionKey = ProcessLibrary.DecisionTwoReviewsKey,
                     Mode = 2,
-                    Decision = 1,
+                    DecisionKindId = 1,
                     Enabled = true,
                     RequiredApprovers = 2
                 });
@@ -654,10 +716,10 @@ namespace Jube.Test.Process
         }
 
         private async Task FinishReviewAsync(
-            Jube.Process.Fluxnova.FluxnovaProcessEngine real, World round, Jube.Process.Abstractions.Models.ProcessTask task,
+            Jube.Process.Fluxnova.FluxnovaProcessEngine real, GovernedDecisionWorld round, Jube.Process.Abstractions.Models.ProcessTask task,
             string user)
         {
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.InsertAsync(new ProcessTaskCompletion
                 {
@@ -677,17 +739,17 @@ namespace Jube.Test.Process
 
         private async Task RunWorkerUntilAsync(Jube.Process.Fluxnova.FluxnovaExternalTaskSource source, Func<Task<bool>> done)
         {
-            Func<Jube.Data.Context.DbContext> factory = () => fx.GetDbContext();
+            Func<Jube.Data.Context.DbContext> factory = () => Fixture.GetDbContext();
 
             var worker = new ProcessStepWorker(factory, source, new ProcessTenantMapper(),
                 new ProcessIdentityResolver(factory, TestLog.NoOp),
                 [
                     new DecisionStepExecutor(factory,
-                        new Jube.Service.Agent.PageAgentToolBinder.ServiceAgentServiceProvider(TestLog.NoOp, Localizers,
+                        new Jube.Service.Agent.PageAgentToolBinder.ServiceAgentServiceProvider(TestLog.NoOp, localizers,
                             new Jube.Service.Reactivity.NullServiceChangeBus(), null,
                             TestDynamicEnvironment.Create(new Dictionary<string, string>
                             {
-                                ["ConnectionString"] = fx.ConnectionString
+                                ["ConnectionString"] = Fixture.ConnectionString
                             })), TestLog.NoOp)
                 ],
                 new Jube.Service.Process.Models.ProcessWorkerOptions { LongPoll = TimeSpan.FromMilliseconds(500) },
@@ -702,7 +764,7 @@ namespace Jube.Test.Process
             (await done()).Should().BeTrue("the worker should have handled the step");
         }
 
-        private async Task<(FluxnovaProcessEngine Real, FluxnovaExternalTaskSource Source, World World)>
+        private async Task<(FluxnovaProcessEngine Real, FluxnovaExternalTaskSource Source, GovernedDecisionWorld World)>
             InstallAndDeployAsync()
         {
             var options = new FluxnovaOptions
@@ -720,7 +782,7 @@ namespace Jube.Test.Process
 
             var world = await SeedAsync(bind: false);
 
-            await using (var work = fx.GetDbContext())
+            await using (var work = Fixture.GetDbContext())
             {
                 await new ProcessLibraryInstaller(work, guard, TestLog.NoOp).InstallTenantAsync(world.Tenant);
             }
@@ -734,10 +796,5 @@ namespace Jube.Test.Process
 
             return (real, new FluxnovaExternalTaskSource(client, options), world);
         }
-
-        private static readonly Microsoft.Extensions.Localization.IStringLocalizerFactory Localizers =
-            new Microsoft.Extensions.Localization.ResourceManagerStringLocalizerFactory(
-                Microsoft.Extensions.Options.Options.Create(new Microsoft.Extensions.Localization.LocalizationOptions()),
-                Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance);
     }
 }

@@ -17,6 +17,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Case.Outbound;
+using Jube.Case.Outbound.Exceptions;
 
 namespace Jube.Engine.Sanctions
 {
@@ -78,7 +79,7 @@ namespace Jube.Engine.Sanctions
                         throw new InvalidDataException($"The list is larger than {maximumBytes} bytes.");
                     }
 
-                    buffer.Write(chunk, 0, read);
+                    await buffer.WriteAsync(chunk.AsMemory(0, read), timed.Token).ConfigureAwait(false);
                 }
 
                 buffer.Position = 0;

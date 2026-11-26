@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
-import {createMemoryHistory, createRouter} from 'vue-router'
-import {useToastStore} from '../../../stores/toasts'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { useToastStore } from '../../../stores/toasts'
 import {
   installDialogStubs,
   item,
@@ -24,9 +24,9 @@ import {
   type Harness,
   type StubRoute,
 } from '../../checklist/__tests__/support'
-import {itemState, slaState, type ChecklistOverride} from '../../checklist/types'
+import { itemState, slaState, type ChecklistOverride } from '../../checklist/types'
 import CaseDecide from '../CaseDecide.vue'
-import type {CaseDetail} from '../types'
+import type { CaseDetail } from '../types'
 
 const record = {
   id: 9041,
@@ -50,8 +50,8 @@ const override: ChecklistOverride = {
 }
 
 const openView = view([
-  item({id: 1, name: 'Contact the customer'}),
-  item({id: 2, name: 'Check related cases', stateId: itemState.done}),
+  item({ id: 1, name: 'Contact the customer' }),
+  item({ id: 2, name: 'Check related cases', stateId: itemState.done }),
 ])
 
 const breachedView = view([
@@ -63,7 +63,7 @@ const breachedView = view([
   }),
 ])
 
-const doneView = view([item({id: 1, stateId: itemState.done})])
+const doneView = view([item({ id: 1, stateId: itemState.done })])
 
 let harness: Harness | undefined
 let stub: ReturnType<typeof stubApi> | undefined
@@ -85,16 +85,16 @@ async function mount(
   } = {},
 ): Promise<Harness> {
   const routes = [
-    ['GET', /^\/api\/CaseChecklist\/9041$/, () => ({status: 200, body: checklist})],
-    ['GET', /^\/api\/Case\/9041$/, () => ({status: 200, body: record})],
-    ['PUT', /^\/api\/Case$/, options.put ?? (() => ({status: 200, body: record}))],
+    ['GET', /^\/api\/CaseChecklist\/9041$/, () => ({ status: 200, body: checklist })],
+    ['GET', /^\/api\/Case\/9041$/, () => ({ status: 200, body: record })],
+    ['PUT', /^\/api\/Case$/, options.put ?? (() => ({ status: 200, body: record }))],
   ] satisfies StubRoute[]
 
   stub = stubApi(routes)
 
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{path: '/', component: {template: '<div></div>'}}],
+    routes: [{ path: '/', component: { template: '<div></div>' } }],
   })
 
   await router.push('/')
@@ -103,7 +103,7 @@ async function mount(
   return mountWith(
     CaseDecide,
     {
-      detail: {...record, ...options.detail} as unknown as CaseDetail,
+      detail: { ...record, ...options.detail } as unknown as CaseDetail,
       row: null,
       userName: options.userName ?? 'alex',
       canOverrideChecklist: options.permitted ?? false,
@@ -188,7 +188,7 @@ describe('CaseDecide close gate', () => {
   })
 
   it('lets the case be closed with an override in place', async () => {
-    harness = await mount({...openView, override})
+    harness = await mount({ ...openView, override })
 
     closeCase()
     await settle()
@@ -198,7 +198,7 @@ describe('CaseDecide close gate', () => {
   })
 
   it('offers the override to a supervisor who is not the holder and opens its dialog', async () => {
-    harness = await mount(openView, {userName: 'sam', permitted: true})
+    harness = await mount(openView, { userName: 'sam', permitted: true })
 
     closeCase()
     await settle()
@@ -209,7 +209,7 @@ describe('CaseDecide close gate', () => {
   })
 
   it('never offers the override to the holder', async () => {
-    harness = await mount(openView, {userName: 'alex', permitted: true})
+    harness = await mount(openView, { userName: 'alex', permitted: true })
 
     closeCase()
     await settle()
@@ -255,13 +255,13 @@ describe('CaseDecide close gate', () => {
 
 describe('CaseDecide reopen', () => {
   it('reopens a closed case as Open, never as Suspended, closed', async () => {
-    harness = await mount(view([]), {detail: {closedStatusId: 3}})
+    harness = await mount(view([]), { detail: { closedStatusId: 3 } })
 
     harness.byTestId('case-reopen')!.click()
     await settle()
 
     const put = stub!.calls.find((call) => call.method === 'PUT' && call.path === '/api/Case')
 
-    expect((put?.body as {closedStatusId: number}).closedStatusId).toBe(0)
+    expect((put?.body as { closedStatusId: number }).closedStatusId).toBe(0)
   })
 })

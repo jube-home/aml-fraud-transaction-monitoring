@@ -50,6 +50,7 @@ The names are those of the Request XPath, hence an edge spans models naturally: 
 | Value               | Description                                                                                                                                                                                                                                                                   | Default   | Limits                           | Example                        |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------|----------------------------------|--------------------------------|
 | Name                | The name of the graph, as shown in the directory of the Graph page and at the head of the explorer.                                                                                                                                                                           |           | Required, 256 characters, unique within the tenant without regard to case | Demonstration payments network |
+| Description         | An optional free text description of what the graph is for, of up to 500 characters, shown to investigators and read by Ask Jooby.                                                                                                                                            |           | 500 characters| Payments between accounts, devices and cards|
 | Active              | Whether the edges of the graph are built by the background jobs, and whether the graph can be shown in the directory or on a case. Active is off for a new graph and must be switched on.                                                                                     | Off       |                                  | True                           |
 | Locked              | Whether the graph is protected from change and from deletion.                                                                                                                                                                                                                 | Off       |                                  | False                          |
 | Shown in            | Where the graph is offered. Directory lists the graph on the Graph page for the roles granted to it. Case keeps it out of the directory, for a graph intended only as the Network section of cases. The edges are built either way, and a Case Workflow may point at a graph of either setting. | Directory | Directory or Case                | Directory                      |
@@ -57,11 +58,11 @@ The names are those of the Request XPath, hence an edge spans models naturally: 
 | Default hops        | How many hops from the seed the neighbourhood is gathered to when no number is asked for, which is how the explorer opens until a hop count is chosen on its toolbar.                                                                                                                                                                       | 2         | 1 to 3                           | 2                              |
 | Default window days | The number of days, counted back from the present, that the explorer opens with. Only edges with a transaction in the window are followed.                                                                                                                                    | 30        | 1 to 3650                        | 30                             |
 | Render cap          | The most nodes drawn on the canvas before the remainder are gathered into clusters. A lower figure gives a cleaner picture and a higher one a fuller picture.                                                                                                                 | 150       | 10 to 150                        | 150                            |
-| Hub policy          | The intended treatment of hubs: Hidden, with a count, or Collapsed into a single node that can be expanded.                                                                                                                                                                   | Hidden    | Hidden or Collapsed              | Hidden                         |
+| Hub policy          | Whether the explorer opens with Show hubs off, Hidden, or on, Shown. The person exploring can switch it either way. | Hidden    | Hidden or Shown | Hidden |
 
 The Audit group, collapsed by default, shows the Created date, Created user, Updated user, Updated date and Version, none of which can be changed.
 
-{% comment %}TODO(verify): the explorer does not read Hub policy. Hubs are hidden with a count unless Show hubs is switched on, whichever policy is saved, and Collapsed has no effect of its own. Owner to decide whether Hub policy is to be honoured by the explorer or removed from the form.{% endcomment %}
+Hub policy is read by the explorer when it opens the graph: Hidden leaves hubs out and counts them, Shown includes them from the start, and Show hubs in the explorer overrides it for the person exploring.
 
 ### Why the limits are what they are
 
@@ -92,13 +93,14 @@ An edge, more exactly an edge definition, states one kind of link. It is created
 
 ![The Edges list of the Demonstration payments network showing six edge definitions, Pays, Shares device, Shares network, Shares email, Shares card and In case, each on a row with its Active state, Kind, From key and To key](graph-registry-edges-list.png)
 
-The form is in four groups: Identity, Keys, Weight and Audit. A newcomer need complete only Identity and Keys, as the defaults of Weight give a network that can be drawn and explored, and are refined once it is seen which nodes prove to be hubs and which links prove to be weak.
+The form is in five groups: Identity, Keys, Icons, Weight and Audit. A newcomer need complete only Identity and Keys, as Icons may be left empty and the defaults of Weight give a network that can be drawn and explored, and are refined once it is seen which nodes prove to be hubs and which links prove to be weak.
 
 ### Identity
 
 | Value  | Description                                                                                                                                                                                                 | Default       | Limits                                                                   | Example       |
 |--------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------|--------------------------------------------------------------------------|---------------|
 | Name   | The name of the kind of edge, as shown on the edge, in the Edges filter of the explorer and in the legend. A short verb phrase reads best.                                                                  |               | Required, 256 characters, unique within the graph without regard to case | Shares device |
+| Description| An optional free text description of what the kind of edge is for, of up to 500 characters, shown to investigators and read by Ask Jooby.                                                                   |               | 500 characters                                                           |               |
 | Active | Whether edges of this kind are built and shown. On for a new edge.                                                                                                                                          | On            |                                                                          | True          |
 | Locked | Whether the edge is protected from change and from deletion.                                                                                                                                                | Off           |                                                                          | False         |
 | Kind   | Identity link, where the from node shares the to identifier and the link has no direction; Money flow, where the from node pays the to node and the link carries an amount; or Ownership, where the from node owns or directs the to node. | Identity link | One of the three                                                         | Identity link |
@@ -117,6 +119,20 @@ The choice of Kind comes to two questions. Does the link carry an amount that is
 | Minimum amount | Presented where Kind is Money flow. A transaction of less than this amount does not make an edge. Zero keeps everything.                                                                                                                                                                                 | 0       | Zero or more                                               | 0           |
 
 The two node keys exist for the case where two differently named fields hold the same kind of thing. A payment is the plain example: the payer is in AccountId and the beneficiary in ToAccountId, yet both are accounts. Setting To node key to AccountId files the beneficiary as an AccountId node, such that an account receiving money and the same account paying money onward are one node, and a chain of payments connects. Without it, the chain is broken at every beneficiary.
+
+### Icons
+
+The Icons group gives the picture its symbols. Each of the three fields is a drop down of the icons offered, named in words, such as Credit card, and each may be left empty.
+
+| Value          | Description                                                                                                                                                                        | Default | Limits                            |
+|----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------|-----------------------------------|
+| From node icon | The icon drawn within the from node and in the legend for the kind of node of the From node key. Left empty, the graph picks one from the name of the key, such as a bank for AccountId. | Empty   | One of the icons offered          |
+| To node icon   | The same for the to node, and the kind of node of the To node key.                                                                                                                  | Empty   | One of the icons offered          |
+| Icon name      | The icon drawn on the link itself, where the labels of the lines are written, and in the legend beside the name of the edge definition. Left empty, the link is a plain line.      | Empty   | One of the icons offered          |
+
+Where two edge definitions give different icons to the same kind of node, the icon of the edge defined first prevails, and the same icon is used wherever that kind of node is drawn. An icon that is not one offered is refused with The icon is not one of the Lucide icons offered for the graph.
+
+The seeded edge definitions of the demonstration network carry icons: accounts a landmark, devices a smartphone, network addresses a router, email addresses an envelope, cards a credit card and cases a briefcase, with a banknote, a smartphone, a wifi symbol, an envelope, a credit card and a briefcase on the links of Pays, Shares device, Shares network, Shares email, Shares card and In case.
 
 ### Weight
 
@@ -168,7 +184,7 @@ A graph is validated in the server upon saving, and is refused with the message 
 | Default hops is not between 1 and 3.                              | Default hops must be between 1 and 3.                |
 | Default window days is not between 1 and 3650.                    | The default window must be between 1 and 3650 days.  |
 | Render cap is not between 10 and 150.                             | The render cap must be between 10 and 150 nodes.     |
-| Hub policy is neither Hidden nor Collapsed.                       | The hub policy is not recognised.                    |
+| Hub policy is neither Hidden nor Shown.                           | The hub policy is not recognised.                    |
 
 An edge is validated likewise:
 
@@ -236,9 +252,7 @@ The build remembers, for each edge definition, how far through the stored transa
 
 It follows that where the keys, the amount or the kind of an edge are to be changed, the edge should not be edited. A new edge should be created and the old one made inactive, such that the picture is never a mixture of two definitions.
 
-A new edge is likewise not certain to take up the whole history. Where it is added to a tenant whose other edges have already been built, the transactions from which those edges were derived are passed over, and the new edge is built from the transactions processed from then onwards, together with any earlier transaction that made no link under another edge. The edges of the demonstration network were created together and are unaffected.
-
-{% comment %}TODO(verify): GraphBuildJob.ApplyAsync drops every candidate link whose transaction already has a link event of any edge definition, the check being on the transaction and its key version and not on the definition. A new edge definition, or one whose keys are changed, therefore gets no history for transactions already taken up by another definition of the tenant, which contradicts the intent of starting a new definition from the beginning of the retention period. Owner to confirm whether the check is to include the definition.{% endcomment %}
+A new edge takes up the whole history of the retention period. Each edge keeps its own place in the Archive Keys, so an edge added to a tenant whose other edges have already been built is read from the beginning of the retention period, as described under Taking effect, and a transaction that already made a link under another edge still makes its link under the new one. The edges of the demonstration network were created together and are unaffected.
 
 ## Pointing a Case Workflow at a graph
 

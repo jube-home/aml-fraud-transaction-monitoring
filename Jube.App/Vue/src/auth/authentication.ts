@@ -11,7 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ApiError, useApi, useApiResult} from '../api/useApi'
+import { ApiError, useApi, useApiResult } from '../api/useApi'
+import { encryptPassword } from './passwordEncryption'
 
 export interface Credentials {
   userName: string
@@ -41,7 +42,7 @@ export async function sha256Hex(input: string): Promise<string> {
 export async function readWirePasswordHash(userName: string): Promise<boolean> {
   const scheme = await useApi<{ wirePasswordHash: boolean }>(`${basePath}/WirePasswordHash`, {
     method: 'POST',
-    body: {userName},
+    body: { userName },
     anonymous: true,
   })
 
@@ -57,27 +58,28 @@ export function serverMessages(body: unknown): { general: string[]; fields: Set<
     for (const entry of errors) {
       if (typeof entry !== 'object' || entry === null) continue
 
-      const {errorMessage, propertyName} = entry as Record<string, unknown>
+      const { errorMessage, propertyName } = entry as Record<string, unknown>
 
       if (typeof errorMessage === 'string') general.push(errorMessage)
       if (typeof propertyName === 'string') fields.add(propertyName.toLowerCase())
     }
   }
 
-  return {general, fields}
+  return { general, fields }
 }
 
 export async function signIn(
   credentials: Credentials,
   wirePasswordHash: boolean,
   passwordChange: boolean,
+  publicKey: string | null = null,
 ): Promise<SignInOutcome> {
   const protect = (value: string | undefined): Promise<string | null> =>
     value === undefined || value === ''
       ? Promise.resolve(null)
-      : wirePasswordHash
-        ? sha256Hex(value + credentials.userName)
-        : Promise.resolve(value)
+      : (wirePasswordHash ? sha256Hex(value + credentials.userName) : Promise.resolve(value)).then(
+          (protectedValue) => encryptPassword(protectedValue, publicKey),
+        )
 
   const [password, newPassword, repeatNewPassword] = await Promise.all([
     protect(credentials.password),
@@ -99,22 +101,22 @@ export async function signIn(
       },
     })
 
-    return result.status === 202 ? {kind: 'mfaRequired'} : {kind: 'signedIn'}
+    return result.status === 202 ? { kind: 'mfaRequired' } : { kind: 'signedIn' }
   } catch (error) {
     if (!(error instanceof ApiError)) throw error
 
-    if (error.status === 401) return {kind: 'invalid'}
-    if (error.status === 403) return {kind: 'passwordChangeRequired'}
+    if (error.status === 401) return { kind: 'invalid' }
+    if (error.status === 403) return { kind: 'passwordChangeRequired' }
 
     if (error.status === 400) {
-      const {general, fields} = serverMessages(error.body)
+      const { general, fields } = serverMessages(error.body)
 
-      if (fields.has('mfa') && !passwordChange) return {kind: 'mfaRequired'}
+      if (fields.has('mfa') && !passwordChange) return { kind: 'mfaRequired' }
 
-      return {kind: 'rejected', messages: general}
+      return { kind: 'rejected', messages: general }
     }
 
-    return {kind: 'failed', error}
+    return { kind: 'failed', error }
   }
 }
 
@@ -127,32 +129,79 @@ export type EnrolOutcome =
   | { kind: 'ready'; enrolment: TotpEnrolment }
   | { kind: 'invalid' }
   | { kind: 'already' }
+  | { kind: 'codeRefused' }
   | { kind: 'failed' }
 
 export async function enrolTotp(
-  credentials: Pick<Credentials, 'userName' | 'password'>,
+  credentials: Pick<Credentials, 'userName' | 'password'> & { enrolmentCode: string },
   wirePasswordHash: boolean,
+  publicKey: string | null = null,
 ): Promise<EnrolOutcome> {
-  const password =
+  const password = await encryptPassword(
     wirePasswordHash && credentials.password
       ? await sha256Hex(credentials.password + credentials.userName)
-      : credentials.password
+      : credentials.password,
+    publicKey,
+  )
 
   try {
     const enrolment = await useApi<TotpEnrolment>(`${basePath}/TotpEnrolment`, {
       method: 'POST',
       anonymous: true,
-      body: {userName: credentials.userName, password},
+      body: { userName: credentials.userName, password, enrolmentCode: credentials.enrolmentCode },
     })
 
-    return {kind: 'ready', enrolment}
+    return { kind: 'ready', enrolment }
   } catch (error) {
-    if (!(error instanceof ApiError)) return {kind: 'failed'}
+    if (!(error instanceof ApiError)) return { kind: 'failed' }
 
-    if (error.status === 401) return {kind: 'invalid'}
-    if (error.status === 400) return {kind: 'already'}
+    if (error.status === 401) return { kind: 'invalid' }
+    if (error.status === 403) return { kind: 'codeRefused' }
+    if (error.status === 400) return { kind: 'already' }
 
-    return {kind: 'failed'}
+    return { kind: 'failed' }
+  }
+}
+
+export type ConfirmOutcome =
+  | { kind: 'signedIn' }
+  | { kind: 'invalid' }
+  | { kind: 'already' }
+  | { kind: 'rejected'; messages: string[] }
+  | { kind: 'failed' }
+
+export async function confirmTotp(
+  credentials: Pick<Credentials, 'userName' | 'password' | 'mfa'>,
+  wirePasswordHash: boolean,
+  publicKey: string | null = null,
+): Promise<ConfirmOutcome> {
+  const password = await encryptPassword(
+    wirePasswordHash && credentials.password
+      ? await sha256Hex(credentials.password + credentials.userName)
+      : credentials.password,
+    publicKey,
+  )
+
+  try {
+    await useApiResult(`${basePath}/TotpEnrolmentConfirm`, {
+      method: 'POST',
+      anonymous: true,
+      body: { userName: credentials.userName, password, mfa: credentials.mfa || null },
+    })
+
+    return { kind: 'signedIn' }
+  } catch (error) {
+    if (!(error instanceof ApiError)) return { kind: 'failed' }
+
+    if (error.status === 401 || error.status === 403) return { kind: 'invalid' }
+
+    if (error.status === 400) {
+      const { general } = serverMessages(error.body)
+
+      return general.length > 0 ? { kind: 'rejected', messages: general } : { kind: 'already' }
+    }
+
+    return { kind: 'failed' }
   }
 }
 
@@ -160,7 +209,7 @@ export type NegotiateOutcome = 'signedIn' | 'mfaRequired' | 'unavailable'
 
 export async function signInByNegotiate(): Promise<NegotiateOutcome> {
   try {
-    const result = await useApiResult(`${basePath}/ByNegotiate`, {anonymous: true})
+    const result = await useApiResult(`${basePath}/ByNegotiate`, { anonymous: true })
 
     return result.status === 202 ? 'mfaRequired' : 'signedIn'
   } catch {
@@ -173,7 +222,7 @@ export async function submitNegotiateMfa(mfa: string): Promise<'signedIn' | 'inv
     await useApiResult(`${basePath}/ByNegotiateMfa`, {
       method: 'POST',
       anonymous: true,
-      body: {mfa},
+      body: { mfa },
     })
 
     return 'signedIn'

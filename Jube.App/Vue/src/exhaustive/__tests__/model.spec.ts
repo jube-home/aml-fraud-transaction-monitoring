@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   batchErrorText,
   canStop,
@@ -31,7 +31,7 @@ import {
   sortedVariance,
   variableLabel,
 } from '../model'
-import type {PrescriptionRow, SliderVariable} from '../types'
+import type { PrescriptionRow, SliderVariable } from '../types'
 
 describe('training status', () => {
   it.each([
@@ -81,7 +81,7 @@ describe('training status', () => {
   })
 
   it('names a generation after the score and status so a better model refreshes the results', () => {
-    expect(generationOf({score: 0.9, statusId: 15})).toBe('0.9:15')
+    expect(generationOf({ score: 0.9, statusId: 15 })).toBe('0.9:15')
     expect(generationOf(undefined)).toBe('')
   })
 })
@@ -95,10 +95,10 @@ describe('labels', () => {
 
   it('labels a categorical level with its source field', () => {
     expect(
-      variableLabel({name: 'x', categoricalSourceName: 'Country', categoricalLevel: 'GB'}),
+      variableLabel({ name: 'x', categoricalSourceName: 'Country', categoricalLevel: 'GB' }),
     ).toBe('Country = GB')
     expect(
-      variableLabel({name: 'Amount', categoricalSourceName: null, categoricalLevel: null}),
+      variableLabel({ name: 'Amount', categoricalSourceName: null, categoricalLevel: null }),
     ).toBe('Amount')
   })
 
@@ -133,9 +133,9 @@ describe('groupPrescriptions', () => {
 
   it('folds the positive and negative rows of a variable into one line pointing at the positive chart', () => {
     const grouped = groupPrescriptions([
-      row({positive: false, promotedTrialInstanceVariableId: 99, prescriptionMean: 3}),
-      row({positive: true, promotedTrialInstanceVariableId: 100, prescriptionMean: 10}),
-      row({id: 2, name: 'Count', positive: null, promotedTrialInstanceVariableId: 7}),
+      row({ positive: false, promotedTrialInstanceVariableId: 99, prescriptionMean: 3 }),
+      row({ positive: true, promotedTrialInstanceVariableId: 100, prescriptionMean: 10 }),
+      row({ id: 2, name: 'Count', positive: null, promotedTrialInstanceVariableId: 7 }),
     ])
 
     expect(grouped).toHaveLength(2)
@@ -145,15 +145,15 @@ describe('groupPrescriptions', () => {
       positivePrescriptionMean: 10,
       negativePrescriptionMean: 3,
     })
-    expect(grouped[1]).toMatchObject({id: 2, chartId: 7, positivePrescriptionMean: 10})
+    expect(grouped[1]).toMatchObject({ id: 2, chartId: 7, positivePrescriptionMean: 10 })
   })
 })
 
 describe('sortedVariance', () => {
   it('orders by strength of correlation without disturbing the input', () => {
     const rows = [
-      {name: 'b', correlation: 0.1, correlationAbsRank: 2},
-      {name: 'a', correlation: 0.9, correlationAbsRank: 1},
+      { name: 'b', correlation: 0.1, correlationAbsRank: 2 },
+      { name: 'a', correlation: 0.9, correlationAbsRank: 1 },
     ]
 
     expect(sortedVariance(rows).map((r) => r.name)).toEqual(['a', 'b'])
@@ -189,7 +189,7 @@ describe('sliders', () => {
   it('builds a slider per numeric variable and one choice per categorical source', () => {
     const controls = controlsOf([
       variable({}),
-      variable({id: 2, name: 'Flat', emptyRange: true}),
+      variable({ id: 2, name: 'Flat', emptyRange: true }),
       variable({
         id: 3,
         name: 'c1',
@@ -209,15 +209,15 @@ describe('sliders', () => {
     ])
 
     expect(controls).toHaveLength(2)
-    expect(controls[0]).toMatchObject({kind: 'number', name: 'Amount', value: 5, min: 0, max: 10})
+    expect(controls[0]).toMatchObject({ kind: 'number', name: 'Amount', value: 5, min: 0, max: 10 })
     expect(controls[1]).toEqual({
       kind: 'category',
       name: 'Country',
       reference: 'Other',
       options: [
-        {text: 'Other', value: 'Other'},
-        {text: 'GB', value: 'GB'},
-        {text: 'Missing', value: ''},
+        { text: 'Other', value: 'Other' },
+        { text: 'GB', value: 'GB' },
+        { text: 'Missing', value: '' },
       ],
     })
   })
@@ -225,10 +225,10 @@ describe('sliders', () => {
   it('starts every control at its mean or reference level', () => {
     expect(
       initialParams([
-        {kind: 'number', name: 'Amount', min: 0, max: 10, step: 1, value: 5},
-        {kind: 'category', name: 'Country', reference: 'Other', options: []},
+        { kind: 'number', name: 'Amount', min: 0, max: 10, step: 1, value: 5 },
+        { kind: 'category', name: 'Country', reference: 'Other', options: [] },
       ]),
-    ).toEqual({Amount: 5, Country: 'Other'})
+    ).toEqual({ Amount: 5, Country: 'Other' })
   })
 })
 
@@ -240,10 +240,10 @@ describe('performance charts', () => {
   })
 
   it('adds the value basis only to the charts that take one', () => {
-    expect(chartUrl('Ks', 3, true, {id: 7, name: 'Amount GBP'})).toBe(
+    expect(chartUrl('Ks', 3, true, { id: 7, name: 'Amount GBP' })).toBe(
       '/api/Chart/Exhaustive/Ks/3?variableId=7&variableName=Amount%20GBP',
     )
-    expect(chartUrl('Measures', 3, false, {id: 7, name: 'x'})).toBe(
+    expect(chartUrl('Measures', 3, false, { id: 7, name: 'x' })).toBe(
       '/api/Chart/Exhaustive/Measures/3',
     )
     expect(chartUrl('Ks', 3, true, null)).toBe('/api/Chart/Exhaustive/Ks/3')
@@ -251,7 +251,7 @@ describe('performance charts', () => {
 })
 
 describe('narrative and batch recall text', () => {
-  const narrative = {holistic: ['One.'], groups: {Gains: ['Two.']}}
+  const narrative = { holistic: ['One.'], groups: { Gains: ['Two.'] } }
 
   it('reads the holistic paragraphs or a named group, empty when absent', () => {
     expect(narrativeParagraphs(narrative, null)).toEqual(['One.'])
@@ -261,8 +261,8 @@ describe('narrative and batch recall text', () => {
   })
 
   it('prefers the listed errors, then the message, then the fallback', () => {
-    expect(batchErrorText({errors: ['a', 'b']}, 'x')).toBe('a b')
-    expect(batchErrorText({message: 'm'}, 'x')).toBe('m')
+    expect(batchErrorText({ errors: ['a', 'b'] }, 'x')).toBe('a b')
+    expect(batchErrorText({ message: 'm' }, 'x')).toBe('m')
     expect(batchErrorText({}, 'x')).toBe('x')
     expect(batchErrorText(null, 'x')).toBe('x')
   })

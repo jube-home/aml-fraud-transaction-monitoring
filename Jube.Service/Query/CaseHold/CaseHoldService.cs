@@ -16,7 +16,7 @@ using Jube.Case;
 using Jube.Case.Outbound;
 using CaseRow = Jube.Data.Poco.Case;
 using Jube.Data.Context;
-using Jube.Data.Process;
+using Jube.Data.Helpers;
 using Jube.Process.Abstractions.Models;
 using Jube.Data.Poco;
 using Jube.Data.Query.GetCaseHoldTransactionsQuery;
@@ -32,6 +32,7 @@ using Jube.Service.Agent.Models;
 using Jube.Service.Exceptions.Query.CaseHold;
 using Jube.Service.Observability;
 using Jube.Service.Query.ArchiveKeyFields;
+using Jube.Service.Query.CaseHold.Models;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.CaseDecisionRequest;
 using Jube.Service.Security;
@@ -46,7 +47,7 @@ namespace Jube.Service.Query.CaseHold
     public sealed class CaseHoldService
     {
         private const string Area = "CaseHold";
-        private static readonly TimeSpan HookTimeout = TimeSpan.FromSeconds(15);
+        private static readonly TimeSpan hookTimeout = TimeSpan.FromSeconds(15);
         private static readonly int[] permissions = [1];
         private static readonly int[] decisionPermissions = [68];
         private readonly ArchiveRepository archiveRepository;
@@ -289,7 +290,7 @@ namespace Jube.Service.Query.CaseHold
                     }
                 }
 
-                Failure? failure = null;
+                HoldLegFailure? failure = null;
                 int? httpStatus = null;
 
                 var update = await archiveRepository.UpdateHoldAsync(model.EntityAnalysisModelInstanceEntryGuid,
@@ -446,7 +447,7 @@ namespace Jube.Service.Query.CaseHold
             }
         }
 
-        private async Task<LegResult> CallAsync(HeldTransaction held, CaseRow existingCase, bool release,
+        private async Task<HoldLegResult> CallAsync(HeldTransaction held, CaseRow existingCase, bool release,
             string reason, ResponseHold hold, CancellationToken token)
         {
             var hook = held.Hook!;
@@ -474,8 +475,8 @@ namespace Jube.Service.Query.CaseHold
                 await AuditAsync(existingCase, hook, post, release ? hook.ReleaseUrl : hook.RefuseUrl, null,
                     CaseDispatchOutcome.Refused, detail, null, Guid.Empty, token).ConfigureAwait(false);
 
-                return new LegResult(NewLeg(kind, ResponseHoldLegOutcome.Refused, null, null, detail),
-                    new Failure(detail));
+                return new HoldLegResult(NewLeg(kind, ResponseHoldLegOutcome.Refused, null, null, detail),
+                    new HoldLegFailure(detail));
             }
 
             string? headerName = null;
@@ -483,7 +484,7 @@ namespace Jube.Service.Query.CaseHold
 
             if (!string.IsNullOrEmpty(hook.HeaderName) && !string.IsNullOrEmpty(hook.CredentialVariable))
             {
-                headerValue = HookCredentials.ReadSecret(hook.CredentialVariable);
+                headerValue = HookCredentials.ReadSecret(hook.CredentialVariable, tenantRegistryId);
 
                 if (string.IsNullOrEmpty(headerValue))
                 {
@@ -492,10 +493,10 @@ namespace Jube.Service.Query.CaseHold
                     await AuditAsync(existingCase, hook, post, url, null, CaseDispatchOutcome.Refused, detail, null,
                         Guid.Empty, token).ConfigureAwait(false);
 
-                    return new LegResult(
+                    return new HoldLegResult(
                         NewLeg(kind, ResponseHoldLegOutcome.Refused, new Uri(url).GetLeftPart(UriPartial.Path), null,
                             detail),
-                        new Failure(detail));
+                        new HoldLegFailure(detail));
                 }
 
                 headerName = hook.HeaderName;
@@ -504,7 +505,7 @@ namespace Jube.Service.Query.CaseHold
             var body = post ? Body(hook, values, held, existingCase, hold, action, reason) : null;
 
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
-            timeout.CancelAfter(HookTimeout);
+            timeout.CancelAfter(hookTimeout);
 
             var result = post
                 ? await guardedHttp.PostAsync(url, body!, log, headerName, headerValue, timeout.Token)
@@ -520,8 +521,8 @@ namespace Jube.Service.Query.CaseHold
                         CaseDispatchOutcome.Refused, detail, result.Status, result.CorrelationId, token)
                     .ConfigureAwait(false);
 
-                return new LegResult(NewLeg(kind, ResponseHoldLegOutcome.Refused,
-                    new Uri(url).GetLeftPart(UriPartial.Path), result.Status, detail), new Failure(detail));
+                return new HoldLegResult(NewLeg(kind, ResponseHoldLegOutcome.Refused,
+                    new Uri(url).GetLeftPart(UriPartial.Path), result.Status, detail), new HoldLegFailure(detail));
             }
 
             var released = result.Ok && result.Status == 200;
@@ -535,10 +536,10 @@ namespace Jube.Service.Query.CaseHold
                 released ? CaseDispatchOutcome.Sent : CaseDispatchOutcome.Failed, failureText, result.Status,
                 result.CorrelationId, token).ConfigureAwait(false);
 
-            return new LegResult(
+            return new HoldLegResult(
                 NewLeg(kind, released ? ResponseHoldLegOutcome.Sent : ResponseHoldLegOutcome.Failed,
                     new Uri(url).GetLeftPart(UriPartial.Path), result.Status, failureText),
-                released ? null : new Failure(failureText!));
+                released ? null : new HoldLegFailure(failureText!));
         }
 
         private string Body(CaseWorkflowReleaseHook hook, IReadOnlyDictionary<string, string?> values,
@@ -626,7 +627,7 @@ namespace Jube.Service.Query.CaseHold
                 workflow.EntityAnalysisModelId.Value, tenantRegistryId,
                 existingCase.EntityAnalysisModelInstanceEntryGuid, caseKey.Predicate, token).ConfigureAwait(false);
 
-            var hooks = await hookRepository.GetActiveByCaseWorkflowGuidAsync(existingCase.CaseWorkflowGuid, token)
+            var hooks = await hookRepository.GetByCaseWorkflowGuidActiveOnlyAsync(existingCase.CaseWorkflowGuid, token)
                 .ConfigureAwait(false);
 
             DateTimeOffset? deadline = existingCase.Diary == 1 &&
@@ -727,14 +728,5 @@ namespace Jube.Service.Query.CaseHold
 
             throw new ForbiddenException(strings[CaseHoldResources.PermissionDenied], specs);
         }
-
-        private sealed record HeldTransaction(
-            CaseHoldDto Dto,
-            CaseWorkflowReleaseHook? Hook,
-            IReadOnlyDictionary<string, string?> Payload);
-
-        private sealed record Failure(string Message);
-
-        private sealed record LegResult(ResponseHoldLeg Leg, Failure? Failure);
     }
 }

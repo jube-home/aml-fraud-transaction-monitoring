@@ -14,6 +14,11 @@
 using System.ComponentModel;
 using MessagePack;
 
+// ReSharper disable ClassNeverInstantiated.Global
+// ReSharper disable UnusedAutoPropertyAccessor.Global
+// ReSharper disable NotAccessedPositionalProperty.Global
+// ReSharper disable RedundantAttributeUsageProperty
+
 namespace Jube.Dto.Query.WireSchema
 {
     [Description("One serialised member of a wire type: its position in the MessagePack array, the camel-cased name " +

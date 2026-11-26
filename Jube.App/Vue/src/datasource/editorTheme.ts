@@ -11,28 +11,28 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {HighlightStyle, syntaxHighlighting} from '@codemirror/language'
-import {EditorView} from '@codemirror/view'
-import {tags} from '@lezer/highlight'
+import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
+import { EditorView } from '@codemirror/view'
+import { tags } from '@lezer/highlight'
 
 const highlight = HighlightStyle.define([
-  {tag: [tags.keyword, tags.operatorKeyword], color: 'var(--color-primary)', fontWeight: '600'},
-  {tag: [tags.string, tags.special(tags.string)], color: 'var(--color-info)'},
-  {tag: [tags.number, tags.bool, tags.atom], color: 'var(--color-base-content)'},
+  { tag: [tags.keyword, tags.operatorKeyword], color: 'var(--color-primary)', fontWeight: '600' },
+  { tag: [tags.string, tags.special(tags.string)], color: 'var(--color-info)' },
+  { tag: [tags.number, tags.bool, tags.atom], color: 'var(--color-base-content)' },
   {
     tag: [tags.comment, tags.lineComment, tags.blockComment],
     color: 'var(--color-secondary)',
     fontStyle: 'italic',
   },
-  {tag: [tags.typeName, tags.standard(tags.name)], color: 'var(--color-base-content)'},
-  {tag: [tags.tagName, tags.angleBracket], color: 'var(--color-primary)'},
-  {tag: tags.attributeName, color: 'var(--color-base-content)', fontWeight: '600'},
-  {tag: tags.attributeValue, color: 'var(--color-info)'},
+  { tag: [tags.typeName, tags.standard(tags.name)], color: 'var(--color-base-content)' },
+  { tag: [tags.tagName, tags.angleBracket], color: 'var(--color-primary)' },
+  { tag: tags.attributeName, color: 'var(--color-base-content)', fontWeight: '600' },
+  { tag: tags.attributeValue, color: 'var(--color-info)' },
 ])
 
 export function editorLook() {
   return [
-    syntaxHighlighting(highlight, {fallback: false}),
+    syntaxHighlighting(highlight, { fallback: false }),
     EditorView.theme({
       '&': {
         backgroundColor: 'var(--color-base-100)',
@@ -40,14 +40,14 @@ export function editorLook() {
         flex: '1 1 auto',
         minHeight: '0',
       },
-      '&.cm-focused': {outline: '2px solid var(--color-primary)'},
+      '&.cm-focused': { outline: '2px solid var(--color-primary)' },
       '.cm-scroller': {
         fontFamily: 'var(--font-mono, monospace)',
         overflow: 'auto',
         flex: '1 1 auto',
         minHeight: '0',
       },
-      '.cm-content': {alignSelf: 'stretch'},
+      '.cm-content': { alignSelf: 'stretch' },
       '.cm-gutters': {
         height: 'auto',
         alignSelf: 'stretch',
@@ -55,8 +55,8 @@ export function editorLook() {
         color: 'var(--color-secondary)',
         borderRight: '1px solid var(--color-base-300)',
       },
-      '.cm-activeLine, .cm-activeLineGutter': {backgroundColor: 'var(--color-base-200)'},
-      '.cm-cursor': {borderLeftColor: 'var(--color-base-content)'},
+      '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'var(--color-base-200)' },
+      '.cm-cursor': { borderLeftColor: 'var(--color-base-content)' },
     }),
   ]
 }

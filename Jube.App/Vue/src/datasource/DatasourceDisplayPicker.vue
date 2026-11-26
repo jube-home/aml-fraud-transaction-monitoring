@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import FieldHelp from '../components/FieldHelp.vue'
 import DatasourceTemplateEditor from './DatasourceTemplateEditor.vue'
-import {assignRole, choices, fitOf, resolvedColumns, roleColumns} from './state'
+import { assignRole, choices, fitOf, resolvedColumns, roleColumns } from './state'
 import {
   templateKindId,
   type ChartKind,
@@ -44,7 +44,7 @@ const emit = defineEmits<{
   'update:templateText': [value: string]
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const kind = computed(() =>
   props.kinds.find((candidate) => candidate.kindId === props.displayKindId),
@@ -137,7 +137,7 @@ function setMany(role: ChartRole, name: string, event: Event): void {
       <label class="flex max-w-md flex-col gap-1 text-sm">
         <span class="label flex items-center gap-1">
           {{ t('datasource.show.kind') }}
-          <FieldHelp v-if="kind" :label="kind.name" :text="kind.description"/>
+          <FieldHelp v-if="kind" :label="kind.name" :text="kind.description" />
         </span>
         <select
           class="select select-sm w-full"
@@ -208,7 +208,7 @@ function setMany(role: ChartRole, name: string, event: Event): void {
           <fieldset v-if="role.many" class="flex flex-col gap-1 text-sm">
             <legend class="label flex items-center gap-1">
               {{ role.name }}
-              <FieldHelp :label="role.name" :text="role.description"/>
+              <FieldHelp :label="role.name" :text="role.description" />
             </legend>
             <label
               v-for="column in choices(role, columns)"
@@ -229,7 +229,7 @@ function setMany(role: ChartRole, name: string, event: Event): void {
           <label v-else :key="`single-${role.roleId}`" class="flex flex-col gap-1 text-sm">
             <span class="label flex items-center gap-1">
               {{ role.name }}
-              <FieldHelp :label="role.name" :text="role.description"/>
+              <FieldHelp :label="role.name" :text="role.description" />
             </span>
             <select
               class="select select-sm w-full"
@@ -239,7 +239,7 @@ function setMany(role: ChartRole, name: string, event: Event): void {
               @change="setSingle(role, $event)"
             >
               <option value="">
-                {{ t('datasource.show.byPosition', {columns: positional(role)}) }}
+                {{ t('datasource.show.byPosition', { columns: positional(role) }) }}
               </option>
               <option
                 v-for="column in choices(role, columns)"
@@ -290,7 +290,7 @@ function setMany(role: ChartRole, name: string, event: Event): void {
                 @change="setSingle(role, $event)"
               >
                 <option value="">
-                  {{ t('datasource.show.byPosition', {columns: positional(role)}) }}
+                  {{ t('datasource.show.byPosition', { columns: positional(role) }) }}
                 </option>
                 <option
                   v-for="column in choices(role, columns)"

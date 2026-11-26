@@ -13,12 +13,19 @@
 
 using System.ComponentModel;
 using System.Text;
+using Jube.AskJooby.Security;
+using Jube.AskJooby.Security.Interfaces;
+using Jube.AskJooby.Security.Models;
 using Jube.AskJooby.Tools.History.Interfaces;
 
 namespace Jube.AskJooby.Tools.History
 {
-    public sealed class ConversationHistoryTool(IConversationHistoryClient history)
+    public sealed class ConversationHistoryTool(
+        IConversationHistoryClient history,
+        IAgentGuardRejectionLedger? guardRejectionLedger = null,
+        IReadOnlyList<AgentGuardRuleSetting>? agentGuardRules = null)
     {
+        private const string ResultGuardPipelineName = "askjooby-hoofprints-withheld";
         private const int MaxAllowedResults = 8;
         private const int MaxCharactersPerEntry = 4000;
 
@@ -42,14 +49,30 @@ namespace Jube.AskJooby.Tools.History
             CancellationToken token = default)
         {
             var effectiveTopK = maxResults.HasValue ? Math.Clamp(maxResults.Value, 1, MaxAllowedResults) : 5;
-            var hits = await history.SearchAsync(query, scope, effectiveTopK, token);
+            var found = await history.SearchAsync(query, scope, effectiveTopK, token);
 
-            if (hits.Count == 0)
+            if (found.Count == 0)
             {
                 return "No matching Hoofprints found.";
             }
 
+            var screened = await AskJoobyHitScreen.ScreenAsync(found, hit => $"{hit.Title}\n{hit.Content}",
+                ResultGuardPipelineName, "Hoofprint", "Hoofprints", guardRejectionLedger, agentGuardRules, token);
+
+            var withheldNote = AskJoobyHitScreen.WithheldNote(screened.Withheld, "Hoofprint", "Hoofprints");
+            var hits = screened.Clean;
+
+            if (hits.Count == 0)
+            {
+                return withheldNote + " No other matching Hoofprints found.";
+            }
+
             var builder = new StringBuilder();
+
+            if (withheldNote.Length > 0)
+            {
+                builder.AppendLine(withheldNote);
+            }
 
             foreach (var hit in hits)
             {

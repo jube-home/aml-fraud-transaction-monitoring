@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {bulkLimit, skipSummary} from '../bulkApi'
-import {useCaseSelection} from '../caseSelection'
+import { describe, expect, it } from 'vitest'
+import { bulkLimit, skipSummary } from '../bulkApi'
+import { useCaseSelection } from '../caseSelection'
 
 describe('the case selection', () => {
   it('adds, removes and counts', () => {
@@ -68,10 +68,10 @@ describe('skipSummary', () => {
       done: 1,
       skipped: 3,
       items: [
-        {caseId: 1, done: true, skipReasonId: 0},
-        {caseId: 2, done: false, skipReasonId: 3},
-        {caseId: 3, done: false, skipReasonId: 3},
-        {caseId: 4, done: false, skipReasonId: 2},
+        { caseId: 1, done: true, skipReasonId: 0 },
+        { caseId: 2, done: false, skipReasonId: 3 },
+        { caseId: 3, done: false, skipReasonId: 3 },
+        { caseId: 4, done: false, skipReasonId: 2 },
       ],
     })
 

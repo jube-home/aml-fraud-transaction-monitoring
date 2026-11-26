@@ -25,30 +25,38 @@ namespace Jube.Test.Convention
     [Trait("Category", "Convention")]
     public sealed class NoPhysicalDeleteByApplicationRoleConventionTests
     {
-        private static readonly string[] ExcludedProjects =
+        private static readonly string[] excludedProjects =
             ["Jube.Tests", "Jube.Migrations", "Jube.LoadTest", "Jube.Cluster", "Jube.Helm"];
 
-        private static readonly Dictionary<string, string> Documented = new()
+        private static readonly Dictionary<string, string> documented = new()
         {
             ["Jube.Data/Query/EraseSubjectQuery/EraseSubjectQuery.cs"] =
                 "erasure of a data subject, run by ErasureExecutor on the purge connection (jube_purge)",
             ["Jube.Data/Query/EraseSubjectProcessDataQuery/EraseSubjectProcessDataQuery.cs"] =
                 "erasure of a data subject's process data and decision log, run on the purge connection (jube_purge)",
-            ["Jube.Data/Repository/RetentionPurgeRepository.cs"] =
-                "retention purge of archive rows, conversation cache rows and logically closed inbound queue rows, run on the purge connection (jube_purge)",
+            ["Jube.Data/Query/PurgeRetentionEligibleArchiveQuery/PurgeRetentionEligibleArchiveQuery.cs"] =
+                "retention purge of archive rows, run on the purge connection (jube_purge)",
+            ["Jube.Data/Query/PurgeExpiredAskJoobyMemoryQuery/PurgeExpiredAskJoobyMemoryQuery.cs"] =
+                "retention purge of expired conversation memory rows, run on the purge connection (jube_purge)",
+            ["Jube.Data/Query/PurgeExpiredAskJoobyDataCacheQuery/PurgeExpiredAskJoobyDataCacheQuery.cs"] =
+                "retention purge of expired conversation cache rows, run on the purge connection (jube_purge)",
+            ["Jube.Data/Query/PurgeDeletedCacheSetHashQuery/PurgeDeletedCacheSetHashQuery.cs"] =
+                "retention purge of logically deleted cache hash rows, run on the purge connection (jube_purge)",
+            ["Jube.Data/Query/PurgeOrphanedTransactionInboundQueueQuery/PurgeOrphanedTransactionInboundQueueQuery.cs"] =
+                "retention purge of logically closed inbound queue rows, run on the purge connection (jube_purge)",
             ["Jube.Data/Helpers/ChunkedPurge.cs"] =
                 "chunked purge of infrastructure health metrics, run by InfrastructureHealthMetricsPurgeStarter on the purge connection (jube_purge)"
         };
 
-        private static readonly Regex LinqDelete = new(
+        private static readonly Regex linqDelete = new(
             "\\.Delete(?:Async)?\\(\\s*(?:\\)|token\\b|cancellationToken\\b|CancellationToken\\.None\\b|\\w+\\s*=>)",
             RegexOptions.Compiled);
 
-        private static readonly Regex RawDelete = new("\\bDELETE\\s+FROM\\b|\\bTRUNCATE\\s+(?:TABLE\\s+)?\"",
+        private static readonly Regex rawDelete = new("\\bDELETE\\s+FROM\\b|\\bTRUNCATE\\s+(?:TABLE\\s+)?\"",
             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        private static readonly Regex BlockComment = new("/\\*.*?\\*/", RegexOptions.Compiled | RegexOptions.Singleline);
-        private static readonly Regex LineComment = new("^\\s*//.*$", RegexOptions.Compiled | RegexOptions.Multiline);
+        private static readonly Regex blockComment = new("/\\*.*?\\*/", RegexOptions.Compiled | RegexOptions.Singleline);
+        private static readonly Regex lineComment = new("^\\s*//.*$", RegexOptions.Compiled | RegexOptions.Multiline);
 
         private static string SolutionRoot()
         {
@@ -68,7 +76,7 @@ namespace Jube.Test.Convention
             var root = SolutionRoot();
 
             return Directory.EnumerateDirectories(root, "Jube.*")
-                .Where(d => !ExcludedProjects.Contains(Path.GetFileName(d)))
+                .Where(d => !excludedProjects.Contains(Path.GetFileName(d)))
                 .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
                 .Where(p => !p.Contains($"{separator}obj{separator}") && !p.Contains($"{separator}bin{separator}")
                                                                       && !p.Contains($"{separator}node_modules{separator}"));
@@ -78,14 +86,14 @@ namespace Jube.Test.Convention
         {
             var text = File.ReadAllText(path).Replace("\\\"", "\"");
 
-            return LineComment.Replace(BlockComment.Replace(text, string.Empty), string.Empty);
+            return lineComment.Replace(blockComment.Replace(text, string.Empty), string.Empty);
         }
 
         private static string Relative(string path) => Path.GetRelativePath(SolutionRoot(), path).Replace('\\', '/');
 
         private static int LineOf(string text, int index) => text.Take(index).Count(c => c == '\n') + 1;
 
-        private static bool Deletes(string text) => LinqDelete.IsMatch(text) || RawDelete.IsMatch(text);
+        private static bool Deletes(string text) => linqDelete.IsMatch(text) || rawDelete.IsMatch(text);
 
         [Fact]
         public void ApplicationCodeNeverDeletesPhysicallyOutsideTheDocumentedErasureAndRetentionCode()
@@ -96,17 +104,17 @@ namespace Jube.Test.Convention
             {
                 var name = Relative(path);
 
-                if (Documented.ContainsKey(name))
+                if (documented.ContainsKey(name))
                 {
                     continue;
                 }
 
                 var text = Code(path);
 
-                offenders.AddRange(LinqDelete.Matches(text)
+                offenders.AddRange(linqDelete.Matches(text)
                     .Select(m => $"{name}:{LineOf(text, m.Index)} {m.Value.Trim()} deletes through LINQ"));
 
-                offenders.AddRange(RawDelete.Matches(text)
+                offenders.AddRange(rawDelete.Matches(text)
                     .Select(m => $"{name}:{LineOf(text, m.Index)} {m.Value.Trim()} is raw SQL"));
             }
 
@@ -117,7 +125,7 @@ namespace Jube.Test.Convention
         [Fact]
         public void EveryDocumentedExemptionIsARealFileThatStillDeletesAndStatesItsReason()
         {
-            foreach (var (name, reason) in Documented)
+            foreach (var (name, reason) in documented)
             {
                 var path = Path.Combine(SolutionRoot(), name);
 

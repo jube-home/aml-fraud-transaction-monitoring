@@ -15,6 +15,7 @@ using System;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.App.Code;
 using Jube.Data.Context;
 using Jube.Dto.Query.CaseSummary;
 using Jube.Service.Exceptions.Query.CaseSummary;
@@ -46,7 +47,8 @@ namespace Jube.App.Endpoints.Query
                 .Produces((int)HttpStatusCode.InternalServerError)
                 .WithName("CaseSummaryGet");
 
-            group.MapGet("{caseId:int}/Waterfall", WaterfallAsync)
+            group.MapPost("Waterfall", WaterfallAsync)
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces<string>(contentType: "image/svg+xml")
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NotFound)
@@ -55,7 +57,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseSummaryWaterfall");
         }
 
-        private static async Task<IResult> WaterfallAsync(int caseId, [FromQuery] bool? dark,
+        private static async Task<IResult> WaterfallAsync([FromBody] CaseSummaryWaterfallRequestDto request,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
@@ -70,7 +72,7 @@ namespace Jube.App.Endpoints.Query
                 var service = await CaseSummaryService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
                     serviceChangeBus, dynamicEnvironment, token);
 
-                return Results.Content(await service.WaterfallAsync(caseId, dark ?? false, token), "image/svg+xml");
+                return Results.Content(await service.WaterfallAsync(request.CaseId, request.Dark, token), "image/svg+xml");
             }
             catch (NotAuthenticatedException)
             {
@@ -80,7 +82,7 @@ namespace Jube.App.Endpoints.Query
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"GET {Base}/{caseId}/Waterfall: 403 user={user}");
+                    log.Warn($"POST {Base}/Waterfall: 403 user={user}");
                 }
 
                 return TypedResults.Forbid();
@@ -89,9 +91,13 @@ namespace Jube.App.Endpoints.Query
             {
                 return TypedResults.NotFound();
             }
-            catch (ArgumentException ex)
+            catch (DtoValidationException ex)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (ArgumentNullException)
+            {
+                return TypedResults.BadRequest();
             }
             catch (OperationCanceledException)
             {
@@ -99,7 +105,7 @@ namespace Jube.App.Endpoints.Query
             }
             catch (Exception e)
             {
-                log.Error($"GET {Base}/{caseId}/Waterfall: 500 user={user}", e);
+                log.Error($"POST {Base}/Waterfall: 500 user={user}", e);
 
                 return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
             }

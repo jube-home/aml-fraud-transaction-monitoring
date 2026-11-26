@@ -10,9 +10,11 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.Data.Repository.Models;
 using Jube.Service.Query.CaseNarrative.Interfaces;
 using Jube.Service.Query.CaseNarrative.Models;
 
@@ -23,17 +25,36 @@ namespace Jube.Test.Service.Query.CaseNarrative
         public List<(string User, string Prompt, string PageContext)> Calls { get; } = [];
         public string Reply { get; set; } = "Plain narrative.";
         public bool Silent { get; set; }
+        public Queue<string> Replies { get; } = new();
+        public bool Available { get; set; } = true;
         public int? ConversationId { get; set; } = 77;
+        public string? CancelWhenContextContains { get; set; }
+        public bool Incomplete { get; set; }
+
+        public List<AskJoobyConversationOrigin> Origins { get; } = [];
 
         public Task<CaseNarrativeAnswer?> AskAsync(string userName, string prompt, string pageContext,
-            CancellationToken token = default)
+            AskJoobyConversationOrigin origin, CancellationToken token = default)
         {
             lock (Calls)
             {
                 Calls.Add((userName, prompt, pageContext));
+                Origins.Add(origin);
             }
 
-            return Task.FromResult<CaseNarrativeAnswer?>(Silent ? null : new CaseNarrativeAnswer(Reply, ConversationId));
+            if (CancelWhenContextContains is not null && pageContext.Contains(CancelWhenContextContains))
+            {
+                throw new OperationCanceledException();
+            }
+
+            string reply;
+
+            lock (Calls)
+            {
+                reply = Replies.Count > 0 ? Replies.Dequeue() : Reply;
+            }
+
+            return Task.FromResult<CaseNarrativeAnswer?>(Silent ? null : new CaseNarrativeAnswer(reply, ConversationId, null, Incomplete));
         }
     }
 }

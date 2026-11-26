@@ -141,4 +141,16 @@
     <data name="ResponseElevationRangeNotFound" xml:space="preserve">
     <value>პასუხის ამაღლება უნდა ხვდებოდეს მოდელის აქტიურ პასუხის ამაღლების დიაპაზონში.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
+    <data name="ProcessDefinitionKeyRequired" xml:space="preserve">
+    <value>პროცესის დაწყების ჩართვისას პროცესი უნდა იყოს არჩეული.</value>
+  </data>
+    <data name="ProcessDefinitionKeyMaxLength" xml:space="preserve">
+    <value>პროცესის გასაღები არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
+    <data name="ProcessDefinitionKeyNotApproved" xml:space="preserve">
+    <value>პროცესი უნდა იყოს BPMN პროცესი, რომელსაც ამ დამქირავებელში დამტკიცებული ვერსია აქვს.</value>
+  </data>
 </root>

@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System;
+using Jube.Dto.Options;
 using Jube.Dto.Query.Svirfd;
 using Jube.Svirfd;
 using Jube.Svirfd.Interfaces;
@@ -39,7 +41,7 @@ namespace Jube.Service.Query.Svirfd
                 NarrativeVersion = narrative?.Version ?? 0,
                 Attribution = lookup.Attribution,
                 LicenceUrl = lookup.LicenceUrl,
-                Mode = lookup.Mode.ToString(),
+                ModeId = (int)Enum.Parse<SvirfdLookupMode>(lookup.Mode.ToString()),
                 Seq = lookup.Seq,
                 RttChartSvg = SvirfdRttChart.Render(record)
             };
@@ -51,13 +53,13 @@ namespace Jube.Service.Query.Svirfd
             {
                 Enabled = lookup.Enabled,
                 Ready = lookup.Ready,
-                Mode = lookup.Mode.ToString(),
+                ModeId = (int)Enum.Parse<SvirfdLookupMode>(lookup.Mode.ToString()),
                 Seq = lookup.Seq,
                 RemoteEngineLookup = lookup.RemoteEngineLookup,
                 TenantRemoteLookupsEnabled = tenantRemoteLookupsEnabled,
                 Attribution = lookup.Attribution,
                 LicenceUrl = lookup.LicenceUrl,
-                State = lookup.State.ToString(),
+                StateId = (int)Enum.Parse<SvirfdClientState>(lookup.State.ToString()),
                 LastError = lookup.LastError,
                 NextRetryAt = lookup.NextRetryAt,
                 StalenessSeconds = lookup.Staleness.HasValue ? (long)lookup.Staleness.Value.TotalSeconds : null

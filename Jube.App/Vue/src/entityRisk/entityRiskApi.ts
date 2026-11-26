@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export interface Rating {
   keyName: string
@@ -50,7 +50,7 @@ export interface RatingRequest {
 }
 
 export const entityRiskKey = ['service', 'EntityRiskRating'] as const
-export const entityRiskPermission = {write: 18, approve: 80} as const
+export const entityRiskPermission = { write: 18, approve: 80 } as const
 export const maximumReason = 500
 export const maximumKeyName = 128
 export const maximumKeyValue = 256
@@ -59,7 +59,7 @@ const base = '/api/EntityRiskRating'
 
 export const entityRiskApi = {
   byKey: (keyName: string, keyValue: string) =>
-    useApi<RatingHistory>(`${base}/ByKey`, {query: {keyName, keyValue}}),
+    useApi<RatingHistory>(`${base}/ByKey`, { method: 'POST', body: { keyName, keyValue } }),
   due: () => useApi<Rating[]>(`${base}/Due`),
   requests: () => useApi<RatingRequest[]>(`${base}/Requests`),
   propose: (rating: {
@@ -69,12 +69,12 @@ export const entityRiskApi = {
     score: number | null
     reviewByDate: string | null
     reason: string
-  }) => useApi<RatingRequest>(`${base}/Set`, {method: 'POST', body: rating}),
+  }) => useApi<RatingRequest>(`${base}/Set`, { method: 'POST', body: rating }),
   approve: (guid: string, note: string | null) =>
-    useApi<RatingRequest>(`${base}/Approve`, {method: 'POST', body: {guid, note}}),
+    useApi<RatingRequest>(`${base}/Approve`, { method: 'POST', body: { guid, note } }),
   reject: (guid: string, note: string) =>
-    useApi<RatingRequest>(`${base}/Reject`, {method: 'POST', body: {guid, note}}),
-  retract: (guid: string) => useApi<RatingRequest>(`${base}/Retract/${guid}`, {method: 'POST'}),
+    useApi<RatingRequest>(`${base}/Reject`, { method: 'POST', body: { guid, note } }),
+  retract: (guid: string) => useApi<RatingRequest>(`${base}/Retract/${guid}`, { method: 'POST' }),
 }
 
 export function proposalReady(

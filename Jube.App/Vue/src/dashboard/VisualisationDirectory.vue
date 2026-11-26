@@ -12,30 +12,30 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {RefreshCw, Search} from 'lucide-vue-next'
-import {ApiError} from '../api/useApi'
-import {queryKeys} from '../api/queryKeys'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { RefreshCw, Search } from 'lucide-vue-next'
+import { ApiError } from '../api/useApi'
+import { queryKeys } from '../api/queryKeys'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridActionEvent, GridColumn} from '../components/dataGridTypes'
-import {directionFor} from '../i18n'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import {useFormat} from '../composables/useFormat'
-import {dashboardApi} from './api'
+import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
+import { directionFor } from '../i18n'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { useFormat } from '../composables/useFormat'
+import { dashboardApi } from './api'
 import VisualisationDirectoryDetail from './VisualisationDirectoryDetail.vue'
-import {listedEntries} from './url'
-import type {DirectoryEntry} from './types'
+import { listedEntries } from './url'
+import type { DirectoryEntry } from './types'
 
 const emit = defineEmits<{ open: [guid: string] }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const pagerLabels = usePagerLabels()
 
 const search = ref('')
-const {dateTime} = useFormat()
+const { dateTime } = useFormat()
 const expandLabels = useGridExpandLabels()
 
 const directory = useQuery({
@@ -86,7 +86,7 @@ const forbidden = computed(
 const direction = computed(() => directionFor(locale.value))
 
 const columns = computed<GridColumn[]>(() => [
-  {field: 'name', title: t('visualisation.directory.col.name'), minWidth: 220},
+  { field: 'name', title: t('visualisation.directory.col.name'), minWidth: 220 },
   {
     field: 'tiles',
     title: t('visualisation.directory.col.tiles'),
@@ -123,7 +123,7 @@ const columns = computed<GridColumn[]>(() => [
   },
   {
     field: 'runs',
-    title: t('visualisation.directory.col.runs', {days: windowDays.value}),
+    title: t('visualisation.directory.col.runs', { days: windowDays.value }),
     mono: true,
     align: 'end',
     width: 120,
@@ -131,14 +131,14 @@ const columns = computed<GridColumn[]>(() => [
   },
   {
     field: 'failed',
-    title: t('visualisation.directory.col.failed', {days: windowDays.value}),
+    title: t('visualisation.directory.col.failed', { days: windowDays.value }),
     width: 130,
     badge: (value) =>
       typeof value !== 'number'
-        ? {label: unavailable.value, tone: 'neutral'}
+        ? { label: unavailable.value, tone: 'neutral' }
         : value > 0
-          ? {label: String(value), tone: 'error'}
-          : {label: '0', tone: 'neutral'},
+          ? { label: String(value), tone: 'error' }
+          : { label: '0', tone: 'neutral' },
   },
   {
     field: 'average',
@@ -148,7 +148,7 @@ const columns = computed<GridColumn[]>(() => [
     width: 120,
     format: (value) =>
       typeof value === 'number'
-        ? t('visualisation.directory.ms', {count: Math.round(value)})
+        ? t('visualisation.directory.ms', { count: Math.round(value) })
         : summary.isSuccess.value
           ? ''
           : unavailable.value,
@@ -158,7 +158,7 @@ const columns = computed<GridColumn[]>(() => [
     title: t('crud.actions'),
     width: 110,
     pinned: true,
-    actions: () => [{id: 'open', label: t('visualisation.directory.open')}],
+    actions: () => [{ id: 'open', label: t('visualisation.directory.open') }],
   },
 ])
 
@@ -171,7 +171,7 @@ function onAction(event: GridActionEvent): void {
   <div class="flex flex-col gap-3" data-testid="visualisation-directory">
     <div class="flex flex-wrap items-center gap-3">
       <label class="input input-sm w-full max-w-xs">
-        <Search class="size-4 opacity-60" aria-hidden="true"/>
+        <Search class="size-4 opacity-60" aria-hidden="true" />
         <input
           v-model="search"
           type="search"
@@ -181,8 +181,8 @@ function onAction(event: GridActionEvent): void {
         />
       </label>
       <span class="badge badge-sm badge-neutral font-mono" data-testid="directory-count">{{
-          t('visualisation.directory.count', {count: shown})
-        }}</span>
+        t('visualisation.directory.count', { count: shown })
+      }}</span>
       <button
         type="button"
         class="btn btn-sm ms-auto"
@@ -190,7 +190,7 @@ function onAction(event: GridActionEvent): void {
         data-testid="directory-refresh"
         @click="directory.refetch()"
       >
-        <RefreshCw aria-hidden="true" class="size-4"/>
+        <RefreshCw aria-hidden="true" class="size-4" />
         {{ t('visualisation.refresh') }}
       </button>
     </div>
@@ -242,11 +242,11 @@ function onAction(event: GridActionEvent): void {
         @action="onAction"
       >
         <template #summary="{ row }">
-          <VisualisationDirectoryDetail :registry-id="(row as DirectoryEntry).id"/>
+          <VisualisationDirectoryDetail :registry-id="(row as DirectoryEntry).id" />
         </template>
       </DataGrid>
       <p class="mt-2 text-xs text-secondary" data-testid="directory-window-note">
-        {{ t('visualisation.directory.windowNote', {days: windowDays}) }}
+        {{ t('visualisation.directory.windowNote', { days: windowDays }) }}
       </p>
     </div>
   </div>

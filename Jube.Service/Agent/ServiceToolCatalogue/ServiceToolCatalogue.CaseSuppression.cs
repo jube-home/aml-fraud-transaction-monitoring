@@ -12,7 +12,6 @@
  */
 
 using Jube.Service.Agent.Models;
-using Jube.Service.Query.CaseSuppressionCandidates;
 using Jube.Service.Repository.CaseSuppression;
 
 namespace Jube.Service.Agent.ServiceToolCatalogue
@@ -34,19 +33,35 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "Requests that an override key and value be suppressed or forced on models and activation " +
                     "rules, from a case. Nothing changes until different people with the approval permission " +
                     "approve it. The value must be one the case journal carries, proved by archive ids from " +
-                    "CaseSuppressionCandidateTransactions; a reason and a future expiry are required. Flagged as " +
+                    "CaseSuppressionCandidatesListTransactions; a reason and a future expiry are required. Flagged as " +
                     "written by AskJooby.",
                     CaseSuppressionService.RequiredPermissions),
                 new ServiceToolDescriptor(
-                    "CaseSuppressionCandidateValues", OperationKind.Read, true, false,
-                    "Lists the distinct values of one override key across the journal of a case, with how many " +
-                    "transactions on the case carry each and, where indexed, how widely each is carried.",
-                    CaseSuppressionCandidatesService.RequiredPermissions),
+                    "CaseSuppressionRetract", OperationKind.Write, false, false,
+                    "Withdraws a suppression request that is still pending, by the person who made it. The request " +
+                    "moves to retracted with the note recorded, and it can be resubmitted after. Only the maker may " +
+                    "do this, and never once a request has been decided.",
+                    CaseSuppressionService.RequiredPermissions),
                 new ServiceToolDescriptor(
-                    "CaseSuppressionCandidateTransactions", OperationKind.Read, true, false,
-                    "Lists the transactions in the journal of a case that carry one value of an override key, with " +
-                    "the archive ids to send back as evidence.",
-                    CaseSuppressionCandidatesService.RequiredPermissions)
+                    "CaseSuppressionResubmit", OperationKind.Write, false, false,
+                    "Resubmits a suppression request that was rejected or retracted, by the person who made it, as " +
+                    "a new version awaiting approval again. A new expiry in the future may be given, within the " +
+                    "maximum, and the values forced are checked again.",
+                    CaseSuppressionService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "CaseSuppressionGet", OperationKind.Read, true, false,
+                    "Returns one suppression request: what it asks to suppress or force, the reason, expiry, " +
+                    "who made it, every approval recorded, and the case counts when it was made and now.",
+                    CaseSuppressionService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "CaseSuppressionListAwaiting", OperationKind.Read, true, false,
+                    "Lists the suppression requests still waiting for approval.",
+                    CaseSuppressionService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "CaseSuppressionGetVersions", OperationKind.Read, true, false,
+                    "Lists every version of one suppression request, each resubmission being a new version, " +
+                    "with the decisions recorded on each.",
+                    CaseSuppressionService.RequiredPermissions)
             ]);
         }
     }

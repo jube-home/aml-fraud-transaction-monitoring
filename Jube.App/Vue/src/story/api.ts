@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
-import {modelArea} from './path'
+import { useApi } from '../api/useApi'
+import { modelArea } from './path'
 
 export const modelUnlockPermission = 6
 
@@ -21,5 +21,5 @@ export function unlockRoute(id: number): string {
 }
 
 export const storyApi = {
-  unlock: (id: number) => useApi(unlockRoute(id), {method: 'POST'}),
+  unlock: (id: number) => useApi(unlockRoute(id), { method: 'POST' }),
 }

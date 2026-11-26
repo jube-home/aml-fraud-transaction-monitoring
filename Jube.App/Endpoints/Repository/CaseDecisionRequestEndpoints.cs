@@ -19,7 +19,7 @@ using System.Threading.Tasks;
 using Jube.App.Code;
 using Jube.Data.Context;
 using Jube.Dto.Repository.CaseDecisionRequest;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.CaseDecisionRequest;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.CaseDecisionRequest;
 using log4net;
@@ -27,6 +27,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Endpoints.Repository
 {
@@ -40,51 +41,31 @@ namespace Jube.App.Endpoints.Repository
                 .RequireAuthorization()
                 .WithTags("CaseDecisionRequest");
 
-            group.MapGet("", ([FromQuery] int? caseId, [FromQuery] int? state, [FromQuery] int? kind,
-                    HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment,
-                    IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("GET", Base, context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.ListAsync(caseId, state, kind, token)), token))
+            group.MapPost("Search", ListAsync)
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<CaseDecisionRequestDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseDecisionRequestList");
 
-            group.MapGet("Waiting", (HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
-                    CancellationToken token) =>
-                    ExecuteAsync("GET", $"{Base}/Waiting", context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.ListWaitingAsync(token)), token))
+            group.MapGet("Waiting", WaitingAsync)
                 .Produces<List<CaseDecisionWaitingDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseDecisionRequestWaiting");
 
-            group.MapGet("{id:long}", (long id, HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
-                    CancellationToken token) =>
-                    ExecuteAsync("GET", $"{Base}/{id}", context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.GetAsync(id, token)), token))
+            group.MapGet("{id:long}", GetAsync)
                 .Produces<CaseDecisionRequestDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("CaseDecisionRequestGet");
 
-            group.MapGet("{id:long}/Detail", (long id, HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
-                    CancellationToken token) =>
-                    ExecuteAsync("GET", $"{Base}/{id}/Detail", context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.GetDetailAsync(id, token)), token))
+            group.MapGet("{id:long}/Detail", DetailAsync)
                 .Produces<CaseDecisionRequestDetailDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("CaseDecisionRequestDetail");
 
-            group.MapPost("{id:long}/Withdraw", (long id, [FromBody] CaseDecisionRequestWithdrawDto? request,
-                    HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment,
-                    IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("POST", $"{Base}/{id}/Withdraw", context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.WithdrawAsync(
-                            new CaseDecisionRequestWithdrawDto { Id = id, Reason = request?.Reason }, token)), token))
+            group.MapPost("{id:long}/Withdraw", WithdrawAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseDecisionRequestDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -94,9 +75,51 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("CaseDecisionRequestWithdraw");
         }
 
+        private static Task<IResult> ListAsync([FromBody] CaseDecisionRequestSearchDto request,
+            HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus bus, CancellationToken token)
+        {
+            return ExecuteAsync("POST", $"{Base}/Search", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.ListAsync(request.CaseId, request.StateId,
+                    request.KindId, token)), token);
+        }
+
+        private static Task<IResult> WaitingAsync(HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/Waiting", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.ListWaitingAsync(token)), token);
+        }
+
+        private static Task<IResult> GetAsync(long id, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/{id}", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.GetAsync(id, token)), token);
+        }
+
+        private static Task<IResult> DetailAsync(long id, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/{id}/Detail", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.GetDetailAsync(id, token)), token);
+        }
+
+        private static Task<IResult> WithdrawAsync(long id, [FromBody] CaseDecisionRequestWithdrawDto request,
+            HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus bus, CancellationToken token)
+        {
+            return ExecuteAsync("POST", $"{Base}/{id}/Withdraw", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.WithdrawAsync(
+                    new CaseDecisionRequestWithdrawDto { Id = id, Reason = request?.Reason }, token)), token);
+        }
+
         private static async Task<IResult> ExecuteAsync(string method, string route, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus serviceChangeBus,
-            Func<CaseDecisionRequestService, Task<IResult>> action, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus, Func<CaseDecisionRequestService, Task<IResult>> action, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
 
@@ -105,8 +128,8 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await CaseDecisionRequestService.CreateAsync(dbContext, user, log, serviceChangeBus,
-                    token);
+                var service = await CaseDecisionRequestService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, token);
 
                 return await action(service);
             }
@@ -131,9 +154,13 @@ namespace Jube.App.Endpoints.Repository
             {
                 return TypedResults.Conflict(ex.Message);
             }
-            catch (ValidationException ex)
+            catch (DtoValidationException ex)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (ArgumentNullException)
+            {
+                return TypedResults.BadRequest();
             }
             catch (OperationCanceledException)
             {

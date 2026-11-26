@@ -10,13 +10,18 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+using Jube.AskJooby.Prompts;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Query.GetCaseNarrativeCandidatesQuery;
 using Jube.Data.Query.GetCaseNarrativeFactsQuery;
 using Jube.Data.Repository;
+using Jube.Data.Repository.Models;
+using Jube.Service.Repository.AskJoobyPromptAddition;
 using Jube.Service.Query.CaseNarrative.Interfaces;
+using Jube.Service.Query.CaseNarrative.Models;
 using Jube.Service.Query.ArchiveKeyFields;
+using Jube.AskJooby.Settings.Interfaces;
 using log4net;
 
 namespace Jube.Service.Query.CaseNarrative
@@ -25,13 +30,27 @@ namespace Jube.Service.Query.CaseNarrative
         string connectionString,
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ICaseNarrativeAgent agent,
-        ILog log)
+        ILog log,
+        AttemptBackoff? backoff = null,
+        IAskJoobySettings? settings = null)
     {
+        private readonly AttemptBackoff failures = backoff ?? new AttemptBackoff();
+
         private const int MaximumCandidates = 5000;
         private const int MaximumAnswerLength = 20000;
 
         public async Task<int> RunNarrativesAsync(CancellationToken token = default)
         {
+            if (!agent.Available)
+            {
+                if (log.IsDebugEnabled)
+                {
+                    log.Debug("CaseNarrativeJob: AskJooby is not available on this node; the cycle is stepped over.");
+                }
+
+                return 0;
+            }
+
             var users = (dynamicEnvironment.AppSettings("CaseNarrativeUsers") ?? string.Empty)
                 .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
@@ -71,16 +90,17 @@ namespace Jube.Service.Query.CaseNarrative
             }
 
             var candidates = await new GetCaseNarrativeCandidatesQuery(dbContext)
-                .ExecuteAsync(tenant.Value, 0, MaximumCandidates, token).ConfigureAwait(false);
+                .ExecuteAsync(tenant.Value, user, 0, MaximumCandidates, token).ConfigureAwait(false);
 
             var repository = new CaseNoteRepository(dbContext, user);
             var written = 0;
+            var attempts = 0;
 
             foreach (var candidate in candidates)
             {
                 token.ThrowIfCancellationRequested();
 
-                if (written >= maximum)
+                if (attempts >= maximum)
                 {
                     break;
                 }
@@ -101,7 +121,28 @@ namespace Jube.Service.Query.CaseNarrative
                     continue;
                 }
 
-                if (await NarrateAsync(dbContext, repository, user, candidate, token).ConfigureAwait(false))
+                NarrateOutcome result;
+
+                try
+                {
+                    result = await NarrateAsync(dbContext, repository, user, candidate, false, token)
+                        .ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (!token.IsCancellationRequested)
+                {
+                    log.Warn($"CaseNarrativeJob: the turn for case {candidate.CaseId} was cancelled before it answered; the cycle goes on to the next case.");
+
+                    attempts++;
+
+                    continue;
+                }
+
+                if (result != NarrateOutcome.Skipped)
+                {
+                    attempts++;
+                }
+
+                if (result == NarrateOutcome.Saved)
                 {
                     written++;
                 }
@@ -110,9 +151,68 @@ namespace Jube.Service.Query.CaseNarrative
             return written;
         }
 
-        private async Task<bool> NarrateAsync(DbContext dbContext, CaseNoteRepository repository, string user,
-            GetCaseNarrativeCandidatesQueryDto candidate, CancellationToken token)
+        public async Task<CaseNarrativeRefreshOutcome> RefreshCaseAsync(string user, int caseId,
+            CancellationToken token = default)
         {
+            if (!agent.Available)
+            {
+                return CaseNarrativeRefreshOutcome.Unavailable;
+            }
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                connectionString, log);
+
+            var tenant = await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, user, token)
+                .ConfigureAwait(false);
+
+            if (tenant is null)
+            {
+                return CaseNarrativeRefreshOutcome.NotEligible;
+            }
+
+            var candidate = (await new GetCaseNarrativeCandidatesQuery(dbContext)
+                .ExecuteAsync(tenant.Value, user, 0, 1, token, caseId).ConfigureAwait(false)).FirstOrDefault();
+
+            if (candidate is null || !CaseNarrativePrompt.IsSafe(candidate.CaseKey, candidate.CaseKeyValue))
+            {
+                return CaseNarrativeRefreshOutcome.NotEligible;
+            }
+
+            var repository = new CaseNoteRepository(dbContext, user);
+
+            if (await repository.ExistsFixedNarrativeByCaseIdAsync(caseId, token).ConfigureAwait(false))
+            {
+                return CaseNarrativeRefreshOutcome.Fixed;
+            }
+
+            await using var held = await CaseNarrativeAdvisoryLock
+                .TryAcquireAsync(connectionString, $"CaseNarrative|{candidate.CaseId}", token)
+                .ConfigureAwait(false);
+
+            if (held is null)
+            {
+                return CaseNarrativeRefreshOutcome.Busy;
+            }
+
+            return await NarrateAsync(dbContext, repository, user, candidate, true, token).ConfigureAwait(false)
+                == NarrateOutcome.Saved
+                ? CaseNarrativeRefreshOutcome.Written
+                : CaseNarrativeRefreshOutcome.Failed;
+        }
+
+        private async Task<NarrateOutcome> NarrateAsync(DbContext dbContext, CaseNoteRepository repository, string user,
+            GetCaseNarrativeCandidatesQueryDto candidate, bool force, CancellationToken token)
+        {
+            if (await repository.ExistsFixedNarrativeByCaseIdAsync(candidate.CaseId, token).ConfigureAwait(false))
+            {
+                if (log.IsDebugEnabled)
+                {
+                    log.Debug($"CaseNarrativeJob: case {candidate.CaseId} has a fixed narrative; stepped over.");
+                }
+
+                return NarrateOutcome.Skipped;
+            }
+
             var caseKey = await new ArchiveKeyFieldResolver(dbContext,
                     ArchiveKeyFieldResolver.DeterministicEncryptor(dynamicEnvironment))
                 .ResolveAsync(candidate.EntityAnalysisModelId, candidate.CaseKey, candidate.CaseKeyValue, token)
@@ -123,35 +223,111 @@ namespace Jube.Service.Query.CaseNarrative
                     candidate.CaseKeyValue, token).ConfigureAwait(false);
 
             var hash = CaseNarrativeFacts.Hash(candidate, facts);
-            var latest = await repository.GetLatestNarrativeAsync(candidate.CaseId, token).ConfigureAwait(false);
+            var latest = await repository.GetLastNarrativeByCaseIdAsync(candidate.CaseId, token).ConfigureAwait(false);
 
-            if (latest?.FactsHash == hash)
+            if (!force && latest?.FactsHash == hash)
             {
-                return false;
+                return NarrateOutcome.Skipped;
             }
 
-            var answer = await agent.AskAsync(user, CaseNarrativePrompt.Narrative,
-                CaseNarrativePrompt.PageContext("narrative", candidate.CaseKey, candidate.CaseKeyValue,
-                    candidate.CaseId), token).ConfigureAwait(false);
+            if (!force && failures.IsBackedOff(candidate.CaseId, hash))
+            {
+                if (log.IsDebugEnabled)
+                {
+                    log.Debug($"CaseNarrativeJob: case {candidate.CaseId} was refused or failed recently on these facts; stepped over until the back-off passes or the facts change.");
+                }
 
-            if (answer is null || string.IsNullOrWhiteSpace(answer.Text))
+                return NarrateOutcome.Skipped;
+            }
+
+            var context = CaseNarrativePrompt.PageContext("narrative", candidate.CaseKey, candidate.CaseKeyValue,
+                candidate.CaseId);
+
+            var additions = await AskJoobyPromptAdditionLoader.LoadAsync(dbContext, candidate.TenantRegistryId, token)
+                .ConfigureAwait(false);
+
+            var guidance = additions.For(PromptAdditionScopes.Narrative);
+
+            await dbContext.CloseAsync().ConfigureAwait(false);
+
+            var slippage = settings is null
+                ? CaseNarrativeText.DefaultSlippage
+                : (await settings.SnapshotAsync(candidate.TenantRegistryId, token).ConfigureAwait(false))
+                .Real("AskJoobyNarrativeLengthSlippage");
+
+            CaseNarrativeAnswer? answer;
+            string text;
+            IReadOnlyList<string> problems;
+
+            try
+            {
+                answer = await agent.AskAsync(user, PromptAdditionComposer.Append(CaseNarrativePrompt.Narrative,
+                        guidance), context, AskJoobyConversationOrigin.CaseNarrative, token)
+                    .ConfigureAwait(false);
+
+                text = CaseNarrativeText.Clean(answer?.Text);
+                problems = CaseNarrativeText.Problems(text, slippage);
+
+                if (answer is not null && problems.Count > 0 && !string.IsNullOrWhiteSpace(text))
+                {
+                    answer = await agent.AskAsync(user,
+                            PromptAdditionComposer.Append(CaseNarrativePrompt.Retry(problems), guidance), context,
+                            AskJoobyConversationOrigin.CaseNarrative, token)
+                        .ConfigureAwait(false);
+
+                    text = CaseNarrativeText.Clean(answer?.Text);
+                    problems = CaseNarrativeText.Problems(text, slippage);
+                }
+            }
+            catch (OperationCanceledException) when (!token.IsCancellationRequested)
+            {
+                failures.RecordFailure(candidate.CaseId, hash);
+
+                throw;
+            }
+
+            if (answer is { Incomplete: true })
+            {
+                log.Warn($"CaseNarrativeJob: a run of the turn for case {candidate.CaseId} failed, so no narrative is written from it; the case is not tried again on these facts for a day unless they change or a refresh is asked for.");
+
+                failures.RecordFailure(candidate.CaseId, hash);
+
+                return NarrateOutcome.Failed;
+            }
+
+            if (answer is null || string.IsNullOrWhiteSpace(text))
             {
                 log.Warn($"CaseNarrativeJob: AskJooby gave no narrative for case {candidate.CaseId}.");
 
-                return false;
+                failures.RecordFailure(candidate.CaseId, hash);
+
+                return NarrateOutcome.Failed;
+            }
+
+            if (problems.Count > 0)
+            {
+                log.Warn($"CaseNarrativeJob: the narrative for case {candidate.CaseId} was refused twice: " +
+                         string.Join("; ", problems));
+
+                failures.RecordFailure(candidate.CaseId, hash);
+
+                return NarrateOutcome.Failed;
             }
 
             var saved = await repository.InsertNarrativeAsync(new CaseNote
             {
-                Note = Clip(answer.Text),
+                Note = Clip(text),
                 CaseKey = candidate.CaseKey,
                 CaseKeyValue = candidate.CaseKeyValue,
                 CaseId = candidate.CaseId,
                 FactsHash = hash,
+                PromptAdditionsHash = additions.HashFor(PromptAdditionScopes.Narrative),
                 AskJoobyConversationId = answer.ConversationId
-            }, token).ConfigureAwait(false);
+            }, force, token).ConfigureAwait(false);
 
-            return saved is not null;
+            failures.Clear(candidate.CaseId, hash);
+
+            return saved is not null ? NarrateOutcome.Saved : NarrateOutcome.Failed;
         }
 
         private static string Clip(string text)

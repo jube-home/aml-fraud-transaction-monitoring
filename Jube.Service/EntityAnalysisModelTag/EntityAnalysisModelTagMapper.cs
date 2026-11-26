@@ -31,6 +31,7 @@ namespace Jube.Service.EntityAnalysisModelTag
                     Guid = tag.Guid,
                     EntityAnalysisModelId = tag.EntityAnalysisModelId.GetValueOrDefault(),
                     Name = tag.Name,
+                    Description = tag.Description,
                     Active = tag.Active == 1,
                     Locked = tag.Locked == 1,
                     CreatedUser = tag.CreatedUser,
@@ -56,6 +57,7 @@ namespace Jube.Service.EntityAnalysisModelTag
                 Id = dto.Id,
                 EntityAnalysisModelId = dto.EntityAnalysisModelId,
                 Name = dto.Name,
+                Description = dto.Description,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0)
             };

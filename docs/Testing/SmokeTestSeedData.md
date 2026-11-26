@@ -1,13 +1,13 @@
 ---
 layout: default
 title: Smoke Test Seed Data
-nav_order: 27
+nav_order: 28
 parent: Testing
 ---
 
 # Smoke Test Seed Data
 
-A demonstration installation ships with a deliberately awkward set of cases, so that a person smoke testing case management does not have to manufacture each state by hand. There are 191 named scenarios across 16 groups, 242 cases in all, on the example workflow and two purpose-built workflows, plus about 800 cases on a queue-volume workflow for paging and supervision. Every scenario is a row in a database migration, so the set is the same on every installation that has the demonstration model, and it is gone the moment the data is.
+A demonstration installation ships with a deliberately awkward set of cases, so that a person smoke testing case management does not have to manufacture each state by hand. There are 191 named scenarios across 16 groups, 242 cases in all, on the example workflow and two purpose-built workflows, plus about 800 cases on a queue-volume workflow for paging and supervision. Every scenario is a row in a database migration, so the set is the same on every installation, and it is gone the moment the data is. On a database whose example model was changed, the smoke workflows and cases are created under the demonstration copy instead (see Demonstration Data Captured from Real Use).
 
 The set covers the gates a case can hit (a lock held by someone else, an incomplete checklist, an override that no longer applies, a role that cannot see the status), the awkward states a case can be left in (closed with no events, locked with no holder, suspended with a diary that has already come due) and awkward data (right-to-left keys, a 100,000 character note, a one megabyte payload). It reads like a checklist because it is one: work down a group, open each case, and compare what you see with the Expect column.
 
@@ -25,13 +25,13 @@ The Expect column states what the code intends, drawn from the case management s
 | Workflow `Detailed Account Financial Transactions Cases` | The example workflow. It gains four statuses so visibility can be tested: `Smoke: Admin Only` (granted to Administrator only), `Smoke: Ungranted` (granted to no role), `Smoke: Inactive` (active off) and `Smoke: Deleted` (soft deleted). |
 | Workflow `Smoke: Role Gated` | Granted to the analyst and supervisor roles but not to Administrator, so its cases are invisible to Administrator. |
 | Workflow `Smoke: Queue Volume` | Two statuses, tight service level targets, a daily goal of 25 and about 800 cases, for the queue, Take next, Urgent and Supervision views. |
-| Role `Smoke: Case Analyst` | Permissions 1 and 2 only. Sees every status of the example workflow except `Smoke: Admin Only`. |
+| Role `Smoke: Case Analyst` | Permissions 1 and 2 only. Sees every status of the example workflow that Administrator can see except `Smoke: Admin Only`, so not `Smoke: Ungranted`, which no role holds. |
 | Role `Smoke: Case Supervisor` | Permissions 1, 2, 18, 62, 68, 70, 71, 75 to 79. |
 | Two release hooks on the example workflow | One pointing at an address that refuses connections, so a release shows the hook failure path; one for ATM payloads with no release address. |
 | Workflow filter `Smoke: Broken filter` | References a column that does not exist, so the filter rail shows its failed badge while the rest of the page keeps working. |
 | A failed preservation snapshot | Shows the error state in the preservation page. |
 
-The Administrator account holds every permission, so any gate that is about a permission being absent can only be tested with a second user. The seed deliberately creates no users, because a seeded account would carry a known password. Create two users yourself under Administration and give them the two smoke roles; then sign in as each to test the permission gates (a user with permission 1 and not 18 has no Supervision tab; a user without 71 cannot grant a checklist override; a user without 76 is blocked from closing a case with a report awaiting approval).
+The Administrator account holds every permission, so any gate that is about a permission being absent can only be tested with a second user. The smoke seed creates no users, because a seeded account would carry a known password. The process seeds do create three (Reviewer, Supervisor and Analyst), but each is given a random password that nobody is told, so none can be signed in as. To test a permission gate, give one of them, or a user you create under Administration, a smoke role; then sign in as each to test the permission gates (a user with permission 1 and not 18 has no Supervision tab; a user without 71 cannot grant a checklist override; a user without 76 is blocked from closing a case with a report awaiting approval).
 
 ## Background workers and seeded rows
 

@@ -11,23 +11,41 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.ComponentModel;
+using MessagePack;
+
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
-
-using MessagePack;
 
 namespace Jube.Dto.Hold
 {
     [MessagePackObject]
     public class ResponseHoldDecision
     {
-        [Key(0)] public string? Actor { get; set; }
-        [Key(1)] public DateTime Date { get; set; }
-        [Key(2)] public string? Reason { get; set; }
-        [Key(3)] public int? ReleaseHookId { get; set; }
-        [Key(4)] public string? ReleaseHookName { get; set; }
-        [Key(5)] public int? HttpStatus { get; set; }
+        [Description("The user who decided.")]
+        [Key(0)]
+        public string? Actor { get; set; }
+
+        [Description("When the decision was made (UTC).")]
+        [Key(1)]
+        public DateTime Date { get; set; }
+
+        [Description("The reason the user gave.")]
+        [Key(2)]
+        public string? Reason { get; set; }
+
+        [Description("Identifier of the Release Hook that was called. Null when none was.")]
+        [Key(3)]
+        public int? ReleaseHookId { get; set; }
+
+        [Description("Name of that Release Hook when it was called.")]
+        [Key(4)]
+        public string? ReleaseHookName { get; set; }
+
+        [Description("The HTTP status the hook answered with. Null when no hook was called or it gave no answer.")]
+        [Key(5)]
+        public int? HttpStatus { get; set; }
     }
 }

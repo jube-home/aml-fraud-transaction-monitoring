@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -22,6 +22,7 @@ namespace Jube.Engine.CaseRisk
     using Data.Query.GetCaseNetworkBucketOutcomesQuery;
     using Data.Repository;
     using Jube.CaseRisk;
+    using Jube.CaseRisk.Models;
 
     public static class CaseNetworkEvidence
     {
@@ -33,7 +34,7 @@ namespace Jube.Engine.CaseRisk
             CancellationToken token = default)
         {
             var items = new List<EvidenceItem>();
-            var node = await new GraphNodeRepository(dbContext).GetAsync(tenantRegistryId, caseKey, caseKeyValue, token);
+            var node = await new GraphNodeRepository(dbContext, tenantRegistryId).GetByKeyValueAsync(caseKey, caseKeyValue, token);
 
             if (node == null)
             {
@@ -59,8 +60,7 @@ namespace Jube.Engine.CaseRisk
 
             if (node.CommunityId.HasValue)
             {
-                var community = await new GraphCommunityRepository(dbContext).GetByIdAsync(tenantRegistryId,
-                    node.CommunityId.Value, token);
+                var community = await new GraphCommunityRepository(dbContext, tenantRegistryId).GetByIdAsync(node.CommunityId.Value, token);
 
                 if (community is { ClosedCount: > 0 })
                 {

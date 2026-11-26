@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Vous n'êtes pas authentifié.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Vous n'avez pas l'autorisation de rejouer le triage sur des dossiers clôturés.</value>
+  </data>
+    <data name="CaseWorkflowNotFound" xml:space="preserve">
+    <value>Le flux de travail est introuvable.</value>
+  </data>
+    <data name="ReplaysAlreadyActive" xml:space="preserve">
+    <value>Des rejeux sont déjà en attente ou en cours ; lancez-en un autre lorsqu'ils seront terminés.</value>
+  </data>
+    <data name="DispositionIdInvalid" xml:space="preserve">
+    <value>La disposition doit être 1, 2 ou 3.</value>
+  </data>
+    <data name="NoteRequired" xml:space="preserve">
+    <value>La note est obligatoire.</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>La note doit comporter {0} caractères ou moins.</value>
+  </data>
+    <data name="ResultNotFound" xml:space="preserve">
+    <value>Le résultat est introuvable.</value>
+  </data>
+    <data name="ReplayNotFound" xml:space="preserve">
+    <value>Le rejeu est introuvable.</value>
+  </data>
+    <data name="ToDateBeforeFromDate" xml:space="preserve">
+    <value>La fin de la période doit être postérieure à son début.</value>
+  </data>
+    <data name="WindowMaxDays" xml:space="preserve">
+    <value>La période doit être de {0} jours ou moins.</value>
+  </data>
+    <data name="MaximumCasesRange" xml:space="preserve">
+    <value>Le nombre maximal de dossiers doit être compris entre {0} et {1}.</value>
+  </data>
+    <data name="AsOfMinutesRange" xml:space="preserve">
+    <value>Le seuil doit être compris entre {0} et {1} minutes.</value>
+  </data>
+    <data name="PromptMaxLength" xml:space="preserve">
+    <value>L'invite doit comporter {0} caractères ou moins.</value>
+  </data>
+</root>

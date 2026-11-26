@@ -37,6 +37,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     using Parser.Compiler;
     using Parser.Models;
     using Reprocessing;
+    using Jube.BackgroundJobs;
+    using Jube.TaskCancellation;
     using Jube.Data.Query.GetArchiveCountsByReferenceDateQuery;
     using Jube.Data.Query.GetArchiveRangeAndCountsQuery;
     using Jube.Data.Query.GetNextEntityAnalysisModelsReprocessingRuleInstanceQuery;
@@ -49,10 +51,14 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("EntityReprocessingTask", TimeSpan.FromHours(6));
+
             try
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    using var run = job.Start();
+
                     var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
                         context.Services.DynamicEnvironment.AppSettings("ConnectionString"), context.Services.Log);
 
@@ -69,11 +75,22 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                             try
                             {
-                                await RunNextAsync(dbContext, modelKvp,
+                                var result = await RunNextAsync(dbContext, modelKvp,
                                     context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+
+                                if (result != null)
+                                {
+                                    run.Items(1);
+
+                                    if (result.Outcome == ReprocessingRunOutcome.Failed)
+                                    {
+                                        run.Failed(new InvalidOperationException(result.Failure));
+                                    }
+                                }
                             }
                             catch (Exception ex) when (ex is not OperationCanceledException)
                             {
+                                run.Failed(ex);
                                 context.Services.Log.Error($"Entity Reprocessing: {ex}");
                             }
                         }
@@ -86,6 +103,13 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                         {
                             await dbContext.DisposeAsync().ConfigureAwait(false);
                         }
+
+                        if (run.ItemCount == 0)
+                        {
+                            run.Skipped();
+                        }
+
+                        run.Dispose();
 
                         await Task.Delay(20000, context.Services.TaskCoordinator.CancellationToken)
                             .ConfigureAwait(false);
@@ -113,6 +137,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                         {
                             await dbContext.DisposeAsync().ConfigureAwait(false);
                         }
+
+                        run.Failed(ex);
+                        run.Dispose();
 
                         context.Services.Log.Error($"Entity Reprocessing: {ex}. Waiting.");
 
@@ -247,8 +274,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             var sql = model.References.ArchivePayloadSqlSelect + " " + model.References.ArchivePayloadSqlBody;
 
             using var archiveDatabase = new Postgres(
-                context.Services.ReportConnectionString ?? dbContext.Connection.ConnectionString,
-                context.Services.Log);
+                context.Services.ReportConnectionString ?? dbContext.ConnectionString,
+                context.Services.Log, consumer: "Reprocessing");
 
             while (!stopped)
             {

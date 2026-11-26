@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Query.GetActiveAskJoobyAnalyticsTrainedModelVersionQuery;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper.Internal;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Engine.AdvancedAnalytics.Models;
@@ -49,8 +49,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                         tenantRegistryId, SyncUserName);
                     var trainedModelRepository = new AskJoobyAnalyticsTrainedModelRepository(
                         context.Services.DbContext, tenantRegistryId, SyncUserName);
-                    var versionRepository = new AskJoobyAnalyticsTrainedModelVersionRepository(
-                        context.Services.DbContext, tenantRegistryId, SyncUserName);
+                    var activeVersionQuery = new GetActiveAskJoobyAnalyticsTrainedModelVersionQuery(
+                        context.Services.DbContext, tenantRegistryId);
 
                     var instances = await instanceRepository
                         .GetApprovedByEntityAnalysisModelIdOrderByIdAsync(key, context.ApprovalsRequired,
@@ -84,8 +84,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
                                 try
                                 {
-                                    var version = await versionRepository
-                                        .GetActiveByModelIdAsync(trainedModel.Id, context.Services.CancellationToken)
+                                    var version = await activeVersionQuery
+                                        .ExecuteAsync(trainedModel.Id, context.Services.CancellationToken)
                                         .ConfigureAwait(false);
 
                                     if (version == null)
@@ -119,7 +119,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                     }
 
                                     context.Services.Parser.EntityAnalysisModelsAdvancedAnalyticsAdaptations
-                                        .TryAdd(built.Name);
+                                        .AddIfMissing(built.Name);
                                 }
                                 catch (Exception ex) when (ex is not OperationCanceledException)
                                 {

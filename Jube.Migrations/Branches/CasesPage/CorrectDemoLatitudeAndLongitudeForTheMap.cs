@@ -14,82 +14,92 @@
 namespace Jube.Migrations.Branches.CasesPage
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(20263108090000)]
     public class CorrectDemoLatitudeAndLongitudeForTheMap : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
             Execute.Sql("""
-                        WITH corrected AS (
-                            UPDATE "EntityAnalysisModelRequestXpath" f
-                            SET "DataTypeId" = CASE f."Name" WHEN 'AccountLatitude' THEN 6 ELSE 7 END,
-                                "UpdatedDate" = now() at time zone 'utc',
-                                "UpdatedUser" = 'Administrator'
+                        DO $seed$
+                        BEGIN
+                            IF pg_temp.seed_skip('jube-seed:Seed:CorrectDemoLatitudeAndLongitudeForTheMap') THEN
+                                RETURN;
+                            END IF;
+
+                            CREATE TEMP TABLE seed_corrected ON COMMIT DROP AS
+                            SELECT f."Id", f."EntityAnalysisModelId", m."TenantRegistryId"
+                            FROM "EntityAnalysisModelRequestXpath" f
+                            JOIN "EntityAnalysisModel" m ON m."Id" = f."EntityAnalysisModelId" AND coalesce(m."Deleted", 0) = 0
+                                AND m."Guid" IN (pg_temp.seed_example_guid(), pg_temp.seed_copy_guid())
                             WHERE f."XPath" = '$.' || f."Name"
                               AND ((f."Name" = 'AccountLatitude' AND f."DataTypeId" = 7)
                                 OR (f."Name" = 'AccountLongitude' AND f."DataTypeId" = 6))
                               AND coalesce(f."Deleted", 0) = 0
-                            RETURNING f."Id", f."EntityAnalysisModelId"
-                        ),
-                        history AS (
+                              AND pg_temp.seed_is_as_seeded('EntityAnalysisModelRequestXpath', f."Guid");
+
+                            UPDATE "EntityAnalysisModelRequestXpath" f
+                            SET "DataTypeId" = CASE f."Name" WHEN 'AccountLatitude' THEN 6 ELSE 7 END
+                            FROM seed_corrected c
+                            WHERE f."Id" = c."Id";
+
                             UPDATE "EntityAnalysisModelRequestXpathVersion" v
                             SET "DataTypeId" = CASE v."Name" WHEN 'AccountLatitude' THEN 6 ELSE 7 END
-                            FROM corrected c
+                            FROM seed_corrected c
                             WHERE v."EntityAnalysisModelRequestXpathId" = c."Id"
-                              AND v."Name" IN ('AccountLatitude', 'AccountLongitude')
-                            RETURNING v."Id"
-                        )
-                        INSERT INTO "EntityAnalysisModelSynchronisationSchedule"
-                            ("CreatedDate", "ScheduleDate", "TenantRegistryId", "CreatedUser", "EntityAnalysisModelId")
-                        SELECT now() at time zone 'utc', now() at time zone 'utc', m."TenantRegistryId", 'Administrator', m."Id"
-                        FROM "EntityAnalysisModel" m
-                        WHERE m."Id" IN (SELECT c."EntityAnalysisModelId" FROM corrected c)
-                          AND m."TenantRegistryId" IS NOT NULL;
-                        """);
+                              AND v."Name" IN ('AccountLatitude', 'AccountLongitude');
 
-            Execute.Sql("""
-                        INSERT INTO "CaseWorkflowXPath"
-                            ("CaseWorkflowId", "Name", "XPath", "Active", "CreatedDate", "CreatedUser", "Version", "Guid",
-                             "BoldLineFormatForeColor", "BoldLineFormatBackColor",
-                             "ConditionalFormatForeColor", "ConditionalFormatBackColor")
-                        SELECT w."Id", n."Name", 'payload.' || n."Name", 1, now() at time zone 'utc', 'Administrator', 1,
-                               gen_random_uuid(), '#000000', '#ffffff', '#000000', '#ffffff'
-                        FROM "CaseWorkflow" w
-                        CROSS JOIN (VALUES ('AccountLatitude'), ('AccountLongitude')) AS n("Name")
-                        WHERE coalesce(w."Deleted", 0) = 0
-                          AND EXISTS (SELECT 1
-                                      FROM "EntityAnalysisModelRequestXpath" f
-                                      WHERE f."EntityAnalysisModelId" = w."EntityAnalysisModelId"
-                                        AND f."Name" = n."Name"
-                                        AND f."XPath" = '$.' || n."Name"
-                                        AND coalesce(f."Deleted", 0) = 0)
-                          AND NOT EXISTS (SELECT 1
-                                          FROM "CaseWorkflowXPath" x
-                                          WHERE x."CaseWorkflowId" = w."Id"
-                                            AND x."XPath" = 'payload.' || n."Name"
-                                            AND coalesce(x."Deleted", 0) = 0);
-                        """);
+                            INSERT INTO "EntityAnalysisModelSynchronisationSchedule"
+                                ("CreatedDate", "ScheduleDate", "TenantRegistryId", "CreatedUser", "EntityAnalysisModelId")
+                            SELECT DISTINCT now() at time zone 'utc', now() at time zone 'utc', c."TenantRegistryId", 'Administrator',
+                                   c."EntityAnalysisModelId"
+                            FROM seed_corrected c
+                            WHERE c."TenantRegistryId" IS NOT NULL;
 
-            Execute.Sql("""
-                        INSERT INTO "CaseWorkflowXPathRole"
-                            ("RoleRegistryGuid", "CaseWorkflowXPathGuid", "Guid", "CreatedDate", "CreatedUser", "Version")
-                        SELECT g."RoleRegistryGuid", g."CaseWorkflowXPathGuid", gen_random_uuid(), now() at time zone 'utc',
-                               'Administrator', 1
-                        FROM (SELECT DISTINCT r."RoleRegistryGuid", x."Guid" AS "CaseWorkflowXPathGuid"
-                              FROM "CaseWorkflowXPath" x
-                              JOIN "CaseWorkflowXPath" seen ON seen."CaseWorkflowId" = x."CaseWorkflowId"
-                                                           AND seen."Id" <> x."Id"
-                                                           AND coalesce(seen."Deleted", 0) = 0
-                              JOIN "CaseWorkflowXPathRole" r ON r."CaseWorkflowXPathGuid" = seen."Guid"
-                                                            AND coalesce(r."Deleted", 0) = 0
-                              WHERE x."XPath" IN ('payload.AccountLatitude', 'payload.AccountLongitude')
-                                AND coalesce(x."Deleted", 0) = 0) g
-                        WHERE NOT EXISTS (SELECT 1
-                                          FROM "CaseWorkflowXPathRole" own
-                                          WHERE own."CaseWorkflowXPathGuid" = g."CaseWorkflowXPathGuid"
-                                            AND own."RoleRegistryGuid" = g."RoleRegistryGuid");
+                            INSERT INTO "CaseWorkflowXPath"
+                                ("CaseWorkflowId", "Name", "XPath", "Active", "CreatedDate", "CreatedUser", "Version", "Guid",
+                                 "BoldLineFormatForeColor", "BoldLineFormatBackColor",
+                                 "ConditionalFormatForeColor", "ConditionalFormatBackColor")
+                            SELECT w."Id", n."Name", 'payload.' || n."Name", 1, now() at time zone 'utc', 'Administrator', 1,
+                                   md5('jube-seed:CaseWorkflowXPath:' || m."Guid" || '/' || lower(w."Name") || '/' || n."Name")::uuid,
+                                   '#000000', '#ffffff', '#000000', '#ffffff'
+                            FROM "CaseWorkflow" w
+                            JOIN "EntityAnalysisModel" m ON m."Id" = w."EntityAnalysisModelId" AND coalesce(m."Deleted", 0) = 0
+                                AND m."Guid" IN (pg_temp.seed_example_guid(), pg_temp.seed_copy_guid())
+                            CROSS JOIN (VALUES ('AccountLatitude'), ('AccountLongitude')) AS n("Name")
+                            WHERE coalesce(w."Deleted", 0) = 0
+                              AND w."Id" = pg_temp.seed_workflow_id()
+                              AND EXISTS (SELECT 1
+                                          FROM "EntityAnalysisModelRequestXpath" f
+                                          WHERE f."EntityAnalysisModelId" = m."Id"
+                                            AND f."Name" = n."Name"
+                                            AND f."XPath" = '$.' || n."Name"
+                                            AND coalesce(f."Deleted", 0) = 0)
+                              AND NOT EXISTS (SELECT 1
+                                              FROM "CaseWorkflowXPath" x
+                                              WHERE x."CaseWorkflowId" = w."Id"
+                                                AND x."XPath" = 'payload.' || n."Name"
+                                                AND coalesce(x."Deleted", 0) = 0);
+
+                            INSERT INTO "CaseWorkflowXPathRole"
+                                ("RoleRegistryGuid", "CaseWorkflowXPathGuid", "Guid", "CreatedDate", "CreatedUser", "Version")
+                            SELECT pg_temp.seed_role_guid(), x."Guid",
+                                   pg_temp.seed_guid('CaseWorkflowXPathRole', x."Guid"::text || '/Administrator'),
+                                   now() at time zone 'utc', 'Administrator', 1
+                            FROM "CaseWorkflowXPath" x
+                            JOIN seed_mark k ON k.table_name = 'CaseWorkflowXPath' AND x."Id" > k.max_id
+                            WHERE pg_temp.seed_role_guid() IS NOT NULL
+                              AND NOT EXISTS (SELECT 1
+                                              FROM "CaseWorkflowXPathRole" own
+                                              WHERE own."CaseWorkflowXPathGuid" = x."Guid"
+                                                AND own."RoleRegistryGuid" = pg_temp.seed_role_guid()
+                                                AND coalesce(own."Deleted", 0) = 0);
+                        END
+                        $seed$;
                         """);
+            Execute.Sql(SeedAnchors.Done(nameof(CorrectDemoLatitudeAndLongitudeForTheMap)));
         }
 
         public override void Down()

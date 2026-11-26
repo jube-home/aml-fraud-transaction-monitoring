@@ -141,4 +141,16 @@
     <data name="ResponseElevationRangeNotFound" xml:space="preserve">
     <value>प्रतिक्रिया उन्नयन मॉडल की किसी सक्रिय प्रतिक्रिया उन्नयन सीमा के भीतर होना चाहिए।</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
+  </data>
+    <data name="ProcessDefinitionKeyRequired" xml:space="preserve">
+    <value>प्रक्रिया शुरू करना सक्षम होने पर एक प्रक्रिया चुनी जानी चाहिए।</value>
+  </data>
+    <data name="ProcessDefinitionKeyMaxLength" xml:space="preserve">
+    <value>प्रक्रिया कुंजी {0} वर्णों से अधिक नहीं होनी चाहिए।</value>
+  </data>
+    <data name="ProcessDefinitionKeyNotApproved" xml:space="preserve">
+    <value>प्रक्रिया इस टेनेंट में स्वीकृत संस्करण वाली BPMN प्रक्रिया होनी चाहिए।</value>
+  </data>
 </root>

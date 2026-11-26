@@ -12,7 +12,7 @@
  */
 
 using FluentValidation.Results;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -491,7 +491,7 @@ namespace Jube.Service.OpenTelemetryLogCounter
 
         private async Task EnsureNameIsUniqueAsync(OpenTelemetryLogCounterDto model, CancellationToken token)
         {
-            if (!await repository.NameExistsAsync(model.Name!, model.Id, token).ConfigureAwait(false))
+            if (!await repository.ExistsByNameExceptIdAsync(model.Name!, model.Id, token).ConfigureAwait(false))
             {
                 return;
             }

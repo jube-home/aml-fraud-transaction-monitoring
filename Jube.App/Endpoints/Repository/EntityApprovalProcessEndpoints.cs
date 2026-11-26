@@ -22,7 +22,7 @@ using Jube.Data.Repository.Models;
 using Jube.Dto.EntityApproval;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Service.EntityApproval;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
 using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -52,7 +52,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("EntityApprovalProcessStart");
         }
 
-        private static async Task<IResult> StartAsync([FromBody] EntityApprovalDecisionDto? model,
+        private static async Task<IResult> StartAsync([FromBody] EntityApprovalDecisionDto model,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             CancellationToken token)
         {

@@ -14,12 +14,15 @@
 namespace Jube.Migrations.Branches.ExecutiveDashboards
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026111790000003)]
     public class SeedExecutiveDemonstrationSupporting : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
+
             Execute.Sql("""
                         DO $seed$
                         DECLARE
@@ -28,14 +31,15 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                             v_now timestamp := date_trunc('minute', now() at time zone 'utc');
                             v_reprocessing integer;
                         BEGIN
-                            SELECT m."Id", m."TenantRegistryId" INTO v_model, v_tenant FROM "EntityAnalysisModel" m
-                            WHERE m."Guid" = '90c425fd-101a-420b-91d1-cb7a24a969cc' AND coalesce(m."Deleted", 0) = 0;
-
-                            IF v_model IS NULL THEN
+                            IF pg_temp.seed_skip('jube-seed:Seed:SeedExecutiveDemonstrationSupporting') THEN
                                 RETURN;
                             END IF;
 
-                            IF NOT EXISTS (SELECT 1 FROM "EntityAnalysisModelActivationRule" WHERE "EntityAnalysisModelId" = v_model AND "Name" = 'StructuringBroad') THEN
+                            v_model := pg_temp.seed_model_id();
+                            v_tenant := pg_temp.seed_tenant();
+
+                            IF NOT EXISTS (SELECT 1 FROM "EntityAnalysisModelActivationRule" WHERE "EntityAnalysisModelId" = v_model AND "Name" = 'StructuringBroad' AND coalesce("Deleted", 0) = 0) THEN
+                                PERFORM pg_temp.seed_not_applied('jube-seed:Seed:SeedExecutiveDemonstrationSupporting', 'The StructuringBroad activation rule of the target model was not found.');
                                 RETURN;
                             END IF;
 
@@ -45,7 +49,7 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
 
                             INSERT INTO "EntityAnalysisModelBacktestInstance" ("Guid", "TenantRegistryId", "EntityAnalysisModelId", "RuleType", "RuleId", "Request", "Status", "Scanned", "Evaluated", "Progress",
                                 "Result", "CreatedDate", "CreatedUser", "StartedDate", "CompletedDate", "Deleted")
-                            SELECT gen_random_uuid(), v_tenant, v_model, 'Activation', r."Id",
+                            SELECT pg_temp.seed_model_key('EntityAnalysisModelBacktestInstance', b."Rule" || '/' || b."DaysAgo"), v_tenant, v_model, 'Activation', r."Id",
                                    jsonb_build_object('RuleType', 'Activation', 'RuleText', r."CoderRuleScript", 'EntityAnalysisModelId', v_model),
                                    3, b."Scanned", b."Scanned", 1.0,
                                    jsonb_build_object('Scanned', b."Scanned", 'FilteredOut', 0, 'FilterErrors', 0, 'Evaluated', b."Scanned", 'Fired', b."Tp" + b."Fp", 'NotFired', b."Scanned" - b."Tp" - b."Fp",
@@ -66,7 +70,7 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                    'If (Payload.AmountEUR > 2000) Then' || chr(10) || '    Return True' || chr(10) || 'End If' || chr(10) || 'Return False', '2', 90, 'd', 'Return False'
                             WHERE NOT EXISTS (SELECT 1 FROM "EntityAnalysisModelReprocessingRule" WHERE "EntityAnalysisModelId" = v_model AND "Name" = 'ReprocessHighValueWithCurrentRules');
 
-                            SELECT "Id" INTO v_reprocessing FROM "EntityAnalysisModelReprocessingRule" WHERE "EntityAnalysisModelId" = v_model AND "Name" = 'ReprocessHighValueWithCurrentRules' ORDER BY "Id" LIMIT 1;
+                            SELECT "Id" INTO v_reprocessing FROM "EntityAnalysisModelReprocessingRule" WHERE "EntityAnalysisModelId" = v_model AND "Name" = 'ReprocessHighValueWithCurrentRules' AND coalesce("Deleted", 0) = 0 ORDER BY "Id" LIMIT 1;
 
                             IF v_reprocessing IS NOT NULL THEN
                                 INSERT INTO "EntityAnalysisModelReprocessingRuleInstance" ("EntityAnalysisModelReprocessingRuleId", "StatusId", "CreatedDate", "StartedDate", "AvailableCount", "SampledCount",
@@ -114,6 +118,8 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                         END
                         $seed$;
                         """);
+
+            Execute.Sql(SeedAnchors.Done(nameof(SeedExecutiveDemonstrationSupporting)));
         }
 
         public override void Down()

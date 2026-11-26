@@ -102,4 +102,13 @@
     <data name="SearchKeyCacheTtlValueRange" xml:space="preserve">
     <value>Wartość interwału TTL pamięci podręcznej klucza wyszukiwania musi wynosić zero lub więcej i mieścić się w limicie dla wybranego interwału.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Opis może mieć co najwyżej {0} znaków.</value>
+  </data>
+  <data name="XPathInvalid" xml:space="preserve">
+    <value>Ścieżka nie jest prawidłowym wyrażeniem XPath.</value>
+  </data>
+  <data name="JsonPathInvalid" xml:space="preserve">
+    <value>Ścieżka nie jest prawidłowym wyrażeniem JSONPath.</value>
+  </data>
 </root>

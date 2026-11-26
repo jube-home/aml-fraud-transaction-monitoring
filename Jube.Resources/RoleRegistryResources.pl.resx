@@ -57,4 +57,7 @@
     <data name="InsufficientPrivilege" xml:space="preserve">
     <value>Nie masz wystarczających uprawnień do wykonania tej czynności.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Opis może mieć co najwyżej {0} znaków.</value>
+  </data>
 </root>

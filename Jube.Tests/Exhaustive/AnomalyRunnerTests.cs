@@ -25,6 +25,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class AnomalyRunnerTests
     {
         private static double[][] SvmData(int seed)

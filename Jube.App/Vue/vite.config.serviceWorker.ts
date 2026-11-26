@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {existsSync, readdirSync, statSync} from 'node:fs'
-import {join, relative, sep} from 'node:path'
-import {fileURLToPath} from 'node:url'
+import { existsSync, readdirSync, statSync } from 'node:fs'
+import { join, relative, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-import {build, type Plugin, type ResolvedConfig} from 'vite'
+import { build, type Plugin, type ResolvedConfig } from 'vite'
 
-import {selectPrecache} from './src/serviceWorker/precacheManifest.ts'
+import { selectPrecache } from './src/serviceWorker/precacheManifest.ts'
 
 const chartingStylesheet = fileURLToPath(
   new URL('../wwwroot/css/jube-charting.css', import.meta.url),

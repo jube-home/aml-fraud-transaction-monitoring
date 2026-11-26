@@ -26,14 +26,14 @@ namespace Jube.Engine.Helpers
     public static class DispatchWebhookHelpers
     {
         public static async Task DispatchWebhookAsync(Context context, Webhook webhook,
-            CancellationToken token = default)
+            CancellationToken token = default, Action<Exception> onFailed = null)
         {
             DispatchResult result;
 
             try
             {
                 var headerName = HookCredentials.IsAllowedHeaderName(webhook.HeaderName) ? webhook.HeaderName : null;
-                var secret = headerName == null ? null : HookCredentials.ReadSecret(webhook.SecretEnvironmentVariable);
+                var secret = headerName == null ? null : HookCredentials.ReadSecret(webhook.SecretEnvironmentVariable, webhook.TenantRegistryId);
 
                 var guarded = GuardedHttpEndpoint.For(context.Services.DynamicEnvironment);
 
@@ -45,6 +45,8 @@ namespace Jube.Engine.Helpers
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
+                onFailed?.Invoke(ex);
+
                 context.Services.Log.Error($"Webhook Dispatch: Unexpected error: {ex}");
 
                 result = DispatchResult.Failure($"{ex.GetType().Name}: {ex.Message}");

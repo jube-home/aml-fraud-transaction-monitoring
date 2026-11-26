@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class NumericsAndOptimisationSpecialFunctionToolsTests
     {
         private const double EulerMascheroni = 0.5772156649015329;

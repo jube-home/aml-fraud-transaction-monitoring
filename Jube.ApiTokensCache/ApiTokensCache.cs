@@ -13,7 +13,8 @@
 
 namespace Jube.ApiTokensCache
 {
-    using System.Collections.Concurrent;
+    using Jube.BackgroundJobs;
+using System.Collections.Concurrent;
     using Cache;
     using Cache.Resp.CacheUserRegistryApiKey.Events;
     using Data.Context;
@@ -65,11 +66,17 @@ namespace Jube.ApiTokensCache
 
         public async Task StartAsync(TaskCoordinator taskCoordinator)
         {
+            var job = taskCoordinator.BackgroundJobs.Register("InstantiateApiTokensCache");
+
             while (!taskCoordinator.CancellationToken.IsCancellationRequested)
             {
+                BackgroundJobRun? run = null;
+
                 try
                 {
-                    await FetchKeysFromDatabase(taskCoordinator.CancellationToken);
+                    run = job.Start();
+                    await FetchKeysFromDatabaseAsync(taskCoordinator.CancellationToken);
+                    run.Dispose();
                     await Task.Delay(60000, taskCoordinator.CancellationToken);
                 }
                 catch (OperationCanceledException)
@@ -78,6 +85,9 @@ namespace Jube.ApiTokensCache
                 }
                 catch (Exception ex)
                 {
+                    run?.Failed(ex);
+                    run?.Dispose();
+
                     log.Error(
                         $"ApiTokensCache StartAsync: Could not fetch API tokens for batch refresh: {ex}. Waiting for retry.");
 
@@ -90,10 +100,14 @@ namespace Jube.ApiTokensCache
                         break;
                     }
                 }
+                finally
+                {
+                    run?.Dispose();
+                }
             }
         }
 
-        private async Task FetchKeysFromDatabase(CancellationToken token)
+        private async Task FetchKeysFromDatabaseAsync(CancellationToken token)
         {
             await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
                 dynamicEnvironment.AppSettings("ConnectionString"), log);

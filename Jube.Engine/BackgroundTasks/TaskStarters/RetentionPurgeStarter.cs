@@ -17,10 +17,14 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using System.Threading.Tasks;
     using Context;
     using Data.Context;
+    using Jube.BackgroundJobs;
+    using Jube.TaskCancellation;
     using Retention;
 
     public class RetentionPurgeStarter(Context context)
     {
+        private static readonly TimeSpan failureRetryWait = TimeSpan.FromSeconds(30);
+
         public static bool IsEnabled(DynamicEnvironment.DynamicEnvironment environment)
         {
             return environment.AppSettings("EnableRetentionPurge")
@@ -32,38 +36,47 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             var token = context.Services.TaskCoordinator.CancellationToken;
             var environment = context.Services.DynamicEnvironment;
             var log = context.Services.Log;
+            var job = context.Services.BackgroundJobs.Register("RetentionPurgeTask");
+            var wait = failureRetryWait;
 
             try
             {
                 while (!token.IsCancellationRequested)
                 {
-                    try
+                    using (var run = job.Start())
                     {
-                        var purgeConnection = environment.AppSettings("PurgeConnectionString");
+                        try
+                        {
+                            wait = TimeSpan.FromMilliseconds(int.Parse(environment.AppSettings("WaitRetentionPurge")));
 
-                        await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                            string.IsNullOrWhiteSpace(purgeConnection)
-                                ? environment.AppSettings("ConnectionString")
-                                : purgeConnection, log);
+                            var purgeConnection = environment.AppSettings("PurgeConnectionString");
 
-                        var dryRun = !environment.AppSettings("RetentionPurgeDryRun")
-                            .Equals("False", StringComparison.OrdinalIgnoreCase);
+                            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                                string.IsNullOrWhiteSpace(purgeConnection)
+                                    ? environment.AppSettings("ConnectionString")
+                                    : purgeConnection, log);
 
-                        var result = await RetentionPurge.RunAsync(dbContext,
-                            int.Parse(environment.AppSettings("RetentionArchiveDays")), dryRun,
-                            int.Parse(environment.AppSettings("RetentionPurgeDeleteLimit")), DateTime.UtcNow, token)
-                            .ConfigureAwait(false);
+                            var dryRun = !environment.AppSettings("RetentionPurgeDryRun")
+                                .Equals("False", StringComparison.OrdinalIgnoreCase);
 
-                        log.Info(
-                            $"Retention Purge: {(result.DryRun ? "dry run would remove" : "removed")} {result.Archive} archived transactions and {result.AskJooby} expired AskJooby rows and {result.Queue} inbound queue rows left behind by deleted models and {result.CacheHash} logically deleted cache hash fields.");
+                            var result = await RetentionPurge.RunAsync(dbContext,
+                                int.Parse(environment.AppSettings("RetentionArchiveDays")), dryRun,
+                                int.Parse(environment.AppSettings("RetentionPurgeDeleteLimit")), DateTime.UtcNow, token)
+                                .ConfigureAwait(false);
+
+                            run.Items(result.Archive + result.AskJooby + result.Queue + result.CacheHash);
+
+                            log.Info(
+                                $"Retention Purge: {(result.DryRun ? "dry run would remove" : "removed")} {result.Archive} archived transactions and {result.AskJooby} expired AskJooby rows and {result.Queue} inbound queue rows left behind by deleted models and {result.CacheHash} logically deleted cache hash fields.");
+                        }
+                        catch (Exception ex) when (ex is not OperationCanceledException)
+                        {
+                            run.Failed(ex);
+                            log.Error($"Retention Purge: has created an error inside the loop {ex}");
+                        }
                     }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        log.Error($"Retention Purge: has created an error inside the loop {ex}");
-                    }
 
-                    await Task.Delay(int.Parse(environment.AppSettings("WaitRetentionPurge")), token)
-                        .ConfigureAwait(false);
+                    await Task.Delay(wait, token).ConfigureAwait(false);
                 }
             }
             catch (OperationCanceledException ex)

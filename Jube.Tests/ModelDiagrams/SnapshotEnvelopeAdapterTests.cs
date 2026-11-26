@@ -26,6 +26,7 @@ using Jube.Service.ModelDiagrams.Exceptions;
 
 namespace Jube.Test.ModelDiagrams
 {
+    [Trait("Category", "Unit")]
     public class SnapshotEnvelopeAdapterTests
     {
         private static JObject Pipeline(bool standardise = true, double[]? deviations = null)

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>आपके पास मॉडल प्रबंधित करने की अनुमति नहीं है।</value>
+  </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>प्रमाणीकरण आवश्यक है।</value>
+  </data>
+    <data name="NotFound" xml:space="preserve">
+    <value>मॉडल नहीं मिला।</value>
+  </data>
+    <data name="KindIdInvalid" xml:space="preserve">
+    <value>मॉडल का प्रकार एंटिटी विश्लेषण मॉडल या एग्ज़ॉस्टिव अनुकूलन होना चाहिए।</value>
+  </data>
+    <data name="OwnerUserRequired" xml:space="preserve">
+    <value>स्वामी आवश्यक है।</value>
+  </data>
+    <data name="OwnerUserMaxLength" xml:space="preserve">
+    <value>स्वामी {0} वर्णों या उससे कम का होना चाहिए।</value>
+  </data>
+    <data name="IntendedPurposeRequired" xml:space="preserve">
+    <value>अभिप्रेत उद्देश्य आवश्यक है।</value>
+  </data>
+    <data name="IntendedPurposeMaxLength" xml:space="preserve">
+    <value>अभिप्रेत उद्देश्य {0} वर्णों या उससे कम का होना चाहिए।</value>
+  </data>
+    <data name="HumanOversightRequired" xml:space="preserve">
+    <value>मानवीय निगरानी का विवरण आवश्यक है।</value>
+  </data>
+    <data name="HumanOversightMaxLength" xml:space="preserve">
+    <value>मानवीय निगरानी का विवरण {0} वर्णों या उससे कम का होना चाहिए।</value>
+  </data>
+    <data name="RiskTierIdInvalid" xml:space="preserve">
+    <value>जोखिम स्तर निम्न, मध्यम या उच्च होना चाहिए।</value>
+  </data>
+    <data name="StatementChanged" xml:space="preserve">
+    <value>विवरण किसी और ने बदल दिया है। इसे जाँचें और फिर से प्रयास करें।</value>
+  </data>
+</root>

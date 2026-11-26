@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Data Grids
-nav_order: 8
+nav_order: 8.5
 parent: Navigation
 ---
 
@@ -31,6 +31,10 @@ The lists of records elsewhere, for example the table of models and the list of 
      alt=A data grid of performance data with a time window, filters and export buttons above the rows, and a pager beneath{% endcomment %}
 
 ![A data grid of performance data with a time window, filters and export buttons above the rows, and a pager beneath](navigation-data-grid-payload-grid.png)
+
+## Row buttons
+
+Where the rows of a grid carry buttons, such as Open, Approve or Delete, they sit together in one column titled Actions, which is always the last column and is fixed to the right edge (the left in Arabic and Urdu), so it stays in view when the grid is scrolled sideways. The buttons take their colour from what they do. Plain buttons look at or move to something (Open, Show, Compare, Edit, Review, Retract); the blue button is the one act that the row is on the page for (Save, Submit, Resubmit, Requeue); green is a decision that approves (Approve); red is for risk only (Reject, Revoke, Delete, Remove, Stop). Within the column the plain buttons come first and the red one last.
 
 ## Filters
 
@@ -122,13 +126,13 @@ A value in the data could be crafted such that a spreadsheet would run it as a f
 
 The title of the grid, the column headings, the labels of the filters and the choices of a select filter are translated on the server, where a translation exists for the language chosen in the language switcher, and are otherwise presented in English. The buttons, the pager and the messages of the grid follow the language chosen in the same manner as the rest of the user interface. For Arabic and Urdu the layout is mirrored to read from right to left.
 
-{% comment %}TODO(verify): confirm in an Arabic and an Urdu session that numbers, dates, IP addresses and identifiers within the rows of a grid read correctly from left to right. The page formerly stated that they are presented as left to right text, and no explicit handling of this was found in DataGrid.vue or dataGridColumns.ts.{% endcomment %}
+In an Arabic or Urdu session the cells of the rows are not forced to read from left to right: each cell takes the direction of the page, is isolated from its neighbours, and aligns to the start of the column, with the exception of whole numbers, which align to the left. Numbers, IP addresses (127.0.0.1), user names and other identifiers written in Latin letters keep their groups and separators in order within a cell. A date is written as the language writes it: in Arabic the day, month and year are separated by oblique strokes with the time after an Arabic comma, and, as the line runs from right to left, the year appears at the left of the day; in Urdu the day, the name of the month, the year and the time are written in words and digits. A long value in Latin letters that is clipped to the width of its column keeps its beginning and loses its end, as it does in a left to right session, because each cell takes its direction from its own first letter (a scheme of Username and Password reads Username and ...), and widening the column shows the whole of it. The title of the grid, the column headings and the filter labels of the Sign-ins and Sign-outs grids of Administration, Platform, Security are translated into every language of the user interface.
 
 ## Charts
 
 Charts, the histogram of the Statistics panel among them, are drawn by the server as SVG and presented in light or dark to match the theme chosen in the theme switcher.
 
-{% comment %}TODO(verify): the page formerly stated that the text of a chart, such as its axis titles, is in English in every language. Confirm on a running system, in a language other than English, whether the chart text is now translated, and state the outcome here.{% endcomment %}
+The text of a chart, which is its subtitle, its axis titles and the labels of the mean and the median, is translated on the server where a translation exists for the language chosen in the language switcher, and is otherwise presented in English.
 
 ## Value lists
 

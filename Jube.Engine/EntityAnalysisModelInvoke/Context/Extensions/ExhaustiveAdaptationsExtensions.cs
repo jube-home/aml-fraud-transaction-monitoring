@@ -15,8 +15,10 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading.Tasks;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
 using Jube.Engine.Exhaustive.Models;
+using Jube.Engine.InlineScriptEvents;
 using Jube.Engine.Exhaustive.Utilities;
 using Jube.HttpAdaptationProtocol;
 
@@ -28,19 +30,19 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
     {
         internal const int DefaultBudgetMilliseconds = 1000;
 
-        public static Context ExecuteExhaustiveAdaptation(this Context context)
+        public static ValueTask<Context> ExecuteExhaustiveAdaptationAsync(this Context context)
         {
-            return ExecuteExhaustiveAdaptation(context, ResolveBudgetTicks(context));
+            return ExecuteExhaustiveAdaptationAsync(context, ResolveBudgetTicks(context));
         }
 
-        internal static Context ExecuteExhaustiveAdaptation(Context context, long budgetTicks)
+        internal static async ValueTask<Context> ExecuteExhaustiveAdaptationAsync(Context context, long budgetTicks)
         {
             context.TraceLog($"will now perform Exhaustive and will loop through each.");
 
             var stopwatch = Stopwatch.StartNew();
             var items = new Dictionary<string, TaskPerformance>();
 
-            IterateAndProcess(context, items, stopwatch, budgetTicks);
+            await IterateAndProcessAsync(context, items, stopwatch, budgetTicks).ConfigureAwait(false);
 
             stopwatch.Stop();
 
@@ -74,8 +76,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             return milliseconds <= 0 ? long.MaxValue : (long)(milliseconds * (Stopwatch.Frequency / 1000.0));
         }
 
-        private static void IterateAndProcess(Context context, Dictionary<string, TaskPerformance> items,
-            Stopwatch stageStopwatch, long budgetTicks)
+        private static async ValueTask IterateAndProcessAsync(Context context,
+            Dictionary<string, TaskPerformance> items, Stopwatch stageStopwatch, long budgetTicks)
         {
             foreach (var exhaustive in context.Snapshot.ExhaustiveModels)
             {
@@ -107,6 +109,17 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
                 try
                 {
+                    var before = await context.RaiseBeforeAsync<double>(InlineScriptEventKind.ExhaustiveAdaptation,
+                        exhaustive.Id, exhaustive.Guid, exhaustive.Name).ConfigureAwait(false);
+
+                    if (before.Cancel)
+                    {
+                        context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation.Add(exhaustive.Name,
+                            before.Value);
+
+                        continue;
+                    }
+
                     var data = new double[exhaustive.NetworkVariablesInOrder.Count];
 
                     for (var i = 0; i < exhaustive.NetworkVariablesInOrder.Count; i++)
@@ -143,8 +156,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                         value = rawScore;
                     }
 
+                    value = (await context.RaiseAfterAsync(InlineScriptEventKind.ExhaustiveAdaptation, exhaustive.Id,
+                        exhaustive.Guid, exhaustive.Name, value).ConfigureAwait(false)).Value;
+
+                    var valueForLog = value;
+
                     context.TraceLog(
-                        $"has recalled a score of {value}. Will proceed to add the value to payload collection.");
+                        $"has recalled a score of {valueForLog}. Will proceed to add the value to payload collection.");
 
                     context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation.Add(exhaustive.Name, value);
 

@@ -90,5 +90,13 @@ namespace Jube.Dto.Repository.CaseNote
                      "substitutions; not persisted.")]
         [Key(14)]
         public string? Payload { get; set; }
+
+        [Description("The person who approved and fixed this Narrative version, or null. Read-only.")]
+        [Key(15)]
+        public string? FixedUser { get; set; }
+
+        [Description("When this Narrative version was fixed, or null. Read-only.")]
+        [Key(16)]
+        public DateTimeOffset? FixedDate { get; set; }
     }
 }

@@ -22,6 +22,7 @@ namespace Jube.Test.Analytics.Categorical
 {
     using static CategoricalTestData;
 
+    [Trait("Category", "Unit")]
     public class CategoricalFieldEncoderTests
     {
         [Fact]

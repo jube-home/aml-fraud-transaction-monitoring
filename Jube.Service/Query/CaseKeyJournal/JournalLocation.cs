@@ -13,6 +13,7 @@
 
 using Jube.Data.Context;
 using Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery;
+using Jube.Data.Repository;
 
 namespace Jube.Service.Query.CaseKeyJournal
 {
@@ -21,12 +22,9 @@ namespace Jube.Service.Query.CaseKeyJournal
         public static async Task<JournalLocation?> LoadAsync(DbContext dbContext, int modelId,
             IEnumerable<GetCaseWorkflowXPathByCaseWorkflowIdQueryDto> xPaths, CancellationToken token)
         {
-            var fields = await LinqToDB.Async.AsyncExtensions.ToListAsync(
-                dbContext.EntityAnalysisModelRequestXpath
-                    .Where(f => f.EntityAnalysisModelId == modelId && (f.DataTypeId == 6 || f.DataTypeId == 7)
-                                                                   && f.Active == 1 &&
-                                                                   (f.Deleted == null || f.Deleted == 0))
-                    .OrderBy(f => f.Id).Select(f => new { f.DataTypeId, f.Name }), token).ConfigureAwait(false);
+            var fields = await new EntityAnalysisModelRequestXpathRepository(dbContext)
+                .GetByEntityAnalysisModelIdDataTypeIdsOrderByIdActiveOnlyAsync(modelId, [6, 7], token)
+                .ConfigureAwait(false);
 
             return Find(xPaths, fields.FirstOrDefault(f => f.DataTypeId == 6)?.Name,
                 fields.FirstOrDefault(f => f.DataTypeId == 7)?.Name);

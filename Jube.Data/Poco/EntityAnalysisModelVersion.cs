@@ -70,5 +70,12 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(41)] public byte? EnableLogsWarnThreshold { get; set; }
         [Column] [Nullable] [Key(42)] public byte? EnableLogs { get; set; }
         [Column] [Nullable] [Key(43)] public byte? EnablePayloadJObject { get; set; }
+        [Column] [Nullable] [Key(44)] public string Description { get; set; }
+        [Column] [Nullable] [Key(45)] public char? CacheTtlInterval { get; set; }
+        [Column] [Nullable] [Key(46)] public int? CacheTtlIntervalValue { get; set; }
+        [Column] [Nullable] [Key(47)] public byte? EnableActivationArchive { get; set; }
+        [Column] [Nullable] [Key(48)] public byte? EnableActivationWatcher { get; set; }
+        [Column] [Nullable] [Key(49)] public byte? EnableResponseElevationLimit { get; set; }
+        [Column] [Nullable] [Key(50)] public byte? EntryPayloadLocationTypeId { get; set; }
     }
 }

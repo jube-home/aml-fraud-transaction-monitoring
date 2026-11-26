@@ -21,7 +21,7 @@ namespace Jube.Test.Svirfd
     public sealed class SvirfdDriftTests
     {
         [Fact]
-        public async Task IdenticalRecordsHaveNoDrift()
+        public async Task IdenticalRecordsHaveNoDriftAsync()
         {
             var record = await SvirfdFixture.RecordAsync("37.30.56.54");
             var again = SvirfdJson.Deserialize(SvirfdJson.Serialize(record));
@@ -30,7 +30,7 @@ namespace Jube.Test.Svirfd
         }
 
         [Fact]
-        public async Task ChangedScalarsAreReportedByPathWithVolatileFieldsIgnored()
+        public async Task ChangedScalarsAreReportedByPathWithVolatileFieldsIgnoredAsync()
         {
             var record = await SvirfdFixture.RecordAsync("37.30.56.54");
 
@@ -50,7 +50,7 @@ namespace Jube.Test.Svirfd
         }
 
         [Fact]
-        public async Task MissingRecordsCompareAsNoDrift()
+        public async Task MissingRecordsCompareAsNoDriftAsync()
         {
             var record = await SvirfdFixture.RecordAsync("37.30.56.54");
 

@@ -37,12 +37,11 @@ namespace Jube.Data.Query.GetEntityAnalysisModelActivationRuleOverrideQuery
                 .Select(s => s.TenantRegistryId).FirstOrDefault();
         }
 
-        public async Task<IEnumerable<EntityAnalysisModelActivationRuleOverrideQueryRow>> ExecuteAsync(
+        public Task<IEnumerable<EntityAnalysisModelActivationRuleOverrideQueryRow>> ExecuteAsync(
             Guid entityAnalysisModelGuid, string overrideKey,
             string overrideKeyValue, CancellationToken token = default)
         {
-            return await ExecuteAsync(entityAnalysisModelGuid, overrideKey, overrideKeyValue, 1, token)
-                .ConfigureAwait(false);
+            return ExecuteAsync(entityAnalysisModelGuid, overrideKey, overrideKeyValue, 1, token);
         }
 
         public async Task<IEnumerable<EntityAnalysisModelActivationRuleOverrideQueryRow>> ExecuteAsync(

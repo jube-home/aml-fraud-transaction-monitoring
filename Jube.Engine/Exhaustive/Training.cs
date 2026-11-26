@@ -18,6 +18,7 @@ using System.Threading.Tasks;
 using Accord.MachineLearning.VectorMachines;
 using Accord.Statistics.Kernels;
 using Jube.Data.Context;
+using Jube.Data.Repository;
 using Jube.Data.Repository.Interfaces;
 using Jube.Engine.Exhaustive.Algorithms.Models;
 using Jube.Engine.Exhaustive.Anomaly;
@@ -26,6 +27,8 @@ using Jube.Engine.Exhaustive.Stages;
 using Jube.Engine.Exhaustive.Stages.Models;
 using Jube.Engine.Exhaustive.Statistics;
 using Jube.Engine.Helpers;
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.Interfaces;
 using log4net;
 using Jube.Data.Query.GetNextExhaustiveSearchInstanceQuery;
 
@@ -34,21 +37,32 @@ namespace Jube.Engine.Exhaustive
     public class Training(
         ILog log,
         DynamicEnvironment.DynamicEnvironment environment,
-        JsonSerializationHelper jsonSerializationHelper)
+        JsonSerializationHelper jsonSerializationHelper,
+        IBackgroundJobRegistry backgroundJobs = null)
     {
+        private readonly IBackgroundJobRegistry jobs = backgroundJobs ?? new BackgroundJobRegistry();
+
         internal Func<DbContext, CancellationToken, Task<GetNextExhaustiveSearchInstanceQueryDto>> fetchNext =
             (context, cancellationToken) =>
                 new GetNextExhaustiveSearchInstanceQuery(context).ExecuteAsync(cancellationToken);
 
         internal TimeSpan pollDelay = TimeSpan.FromMilliseconds(60000);
+
+        internal TimeSpan? maxRunOverride;
+
+        public const int DefaultMaxRunMinutes = 360;
         internal Random seeded = new(Environment.TickCount ^ Guid.NewGuid().GetHashCode());
 
         public async Task StartAsync(CancellationToken token = default)
         {
+            var job = jobs.Register("ExhaustiveTrainingTask", TimeSpan.FromHours(6));
+
             try
             {
                 while (!token.IsCancellationRequested)
                 {
+                    using var jobRun = job.Start();
+
                     var dbContext =
                         DataConnectionDbContext.GetResilientDbContextDataConnection(
                             environment.AppSettings("ConnectionString"), log);
@@ -72,7 +86,10 @@ namespace Jube.Engine.Exhaustive
 
                         if (exhaustiveSearchInstance != null)
                         {
-                            if (!await RunOneInstanceAsync(exhaustiveSearchInstance, dbContext, token)
+                            jobRun.Items(1);
+
+                            if (!await RunOneInstanceWithinLimitAsync(exhaustiveSearchInstance, dbContext, token,
+                                        jobRun)
                                     .ConfigureAwait(false))
                             {
                                 if (log.IsInfoEnabled)
@@ -92,6 +109,8 @@ namespace Jube.Engine.Exhaustive
                         }
                         else
                         {
+                            jobRun.Skipped();
+
                             if (log.IsInfoEnabled)
                             {
                                 log.Info(
@@ -112,6 +131,8 @@ namespace Jube.Engine.Exhaustive
                         {
                             await dbContext.DisposeAsync().ConfigureAwait(false);
                         }
+
+                        jobRun.Dispose();
 
                         await Task.Delay(pollDelay, token).ConfigureAwait(false);
                     }
@@ -139,6 +160,9 @@ namespace Jube.Engine.Exhaustive
                             await dbContext.DisposeAsync().ConfigureAwait(false);
                         }
 
+                        jobRun.Failed(ex);
+                        jobRun.Dispose();
+
                         log.Error(
                             $"Exhaustive Training: Has experienced an error as {ex}  waiting to poll again.  Closing database context.");
 
@@ -153,6 +177,65 @@ namespace Jube.Engine.Exhaustive
             catch (Exception ex)
             {
                 log.Error($"StartAsync: has produced an error {ex}");
+            }
+        }
+
+        internal TimeSpan MaxRun()
+        {
+            if (maxRunOverride.HasValue)
+            {
+                return maxRunOverride.Value;
+            }
+
+            var text = environment.AppSettings("ExhaustiveTrainingMaxRunMinutes");
+
+            return long.TryParse(text, System.Globalization.NumberStyles.Integer,
+                       System.Globalization.CultureInfo.InvariantCulture, out var minutes) && minutes >= 0
+                ? TimeSpan.FromMinutes(minutes)
+                : TimeSpan.FromMinutes(DefaultMaxRunMinutes);
+        }
+
+        internal async Task<bool> RunOneInstanceWithinLimitAsync(
+            GetNextExhaustiveSearchInstanceQueryDto exhaustiveSearchInstance, DbContext dbContext,
+            CancellationToken token, BackgroundJobRun jobRun)
+        {
+            var limit = MaxRun();
+
+            using var limitSource = CancellationTokenSource.CreateLinkedTokenSource(token);
+
+            if (limit > TimeSpan.Zero)
+            {
+                limitSource.CancelAfter(limit);
+            }
+
+            try
+            {
+                return await RunOneInstanceAsync(exhaustiveSearchInstance, dbContext, limitSource.Token)
+                    .ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (limitSource.IsCancellationRequested &&
+                                                     !token.IsCancellationRequested)
+            {
+                log.Warn(
+                    $"Exhaustive Training: ExhaustiveSearchInstanceId:{exhaustiveSearchInstance.Id} reached the time " +
+                    $"limit of {limit.TotalMinutes:0.###} minute(s) set by ExhaustiveTrainingMaxRunMinutes and has " +
+                    "been stopped and marked as stopped. Set the setting to 0 for no limit.");
+
+                try
+                {
+                    await new ExhaustiveSearchInstanceRepository(dbContext)
+                        .UpdateStatusAsync(exhaustiveSearchInstance.Id, 19, CancellationToken.None)
+                        .ConfigureAwait(false);
+                }
+                catch (Exception ex)
+                {
+                    log.Error(
+                        $"Exhaustive Training: ExhaustiveSearchInstanceId:{exhaustiveSearchInstance.Id} could not be marked as stopped after reaching its time limit as {ex}");
+                }
+
+                jobRun?.Failed(new TimeoutException("The exhaustive training time limit was reached."));
+
+                return false;
             }
         }
 

@@ -12,6 +12,7 @@
  */
 using System;
 using System.Collections.Generic;
+using Jube.GraphRecallProtocol.Models;
 using Newtonsoft.Json;
 
 namespace Jube.GraphRecallProtocol

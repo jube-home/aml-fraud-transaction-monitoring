@@ -36,7 +36,7 @@ namespace Jube.Cache.Resp
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
 
-                    return false;
+                    throw;
                 }
             });
         }

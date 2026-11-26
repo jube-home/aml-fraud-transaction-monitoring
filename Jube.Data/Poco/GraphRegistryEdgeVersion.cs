@@ -57,5 +57,6 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(28)] public string IconName { get; set; }
         [Column] [Nullable] [Key(29)] public string FromNodeIcon { get; set; }
         [Column] [Nullable] [Key(30)] public string ToNodeIcon { get; set; }
+        [Column] [Nullable] [Key(31)] public string Description { get; set; }
     }
 }

@@ -20,6 +20,8 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.DynamicEnvironment.Logging;
+using Jube.BackgroundJobs;
+using Jube.TaskCancellation;
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters
 {
@@ -29,19 +31,28 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("ApplicationLogEntryTask");
+
             try
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    using var run = job.Start();
+
                     try
                     {
-                        await FlushAsync(context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                        await FlushAsync(context.Services.TaskCoordinator.CancellationToken, run).ConfigureAwait(false);
+
+                        run.Dispose();
 
                         await Task.Delay(FlushIntervalMilliseconds, context.Services.TaskCoordinator.CancellationToken)
                             .ConfigureAwait(false);
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
+                        run.Failed(ex);
+                        run.Dispose();
+
                         context.Services.Log.Error(
                             $"ApplicationLogEntryStarter: An error in application log entry flushing has been observed as {ex}.");
                     }
@@ -56,14 +67,37 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 context.Services.Log.Error($"ApplicationLogEntryStarter: has produced an error {ex}");
             }
+            finally
+            {
+                await FinalFlushAsync(job).ConfigureAwait(false);
+            }
         }
 
-        private async Task FlushAsync(CancellationToken token)
+        internal static readonly TimeSpan FinalFlushTimeout = TimeSpan.FromSeconds(10);
+
+        private async Task FinalFlushAsync(BackgroundJob job)
+        {
+            try
+            {
+                using var finalRun = job.Start();
+                using var bound = new CancellationTokenSource(FinalFlushTimeout);
+
+                await FlushAsync(bound.Token, finalRun).WaitAsync(FinalFlushTimeout).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                context.Services.Log.Error($"ApplicationLogEntryStarter: The final flush on stopping has failed as {ex}.");
+            }
+        }
+
+        private async Task FlushAsync(CancellationToken token, BackgroundJobRun run)
         {
             var drained = ApplicationLogCapture.DrainAll();
 
             if (drained.Count == 0)
             {
+                run.Skipped();
+
                 if (context.Services.Log.IsDebugEnabled)
                 {
                     context.Services.Log.Debug("ApplicationLogEntryStarter: No captured log entries to flush.");
@@ -99,6 +133,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 var repository = new ApplicationLogEntryRepository(dbContext);
                 await repository.BulkCopyAsync(models, token).ConfigureAwait(false);
+                run.Items(models.Count);
 
                 if (context.Services.Log.IsDebugEnabled)
                 {

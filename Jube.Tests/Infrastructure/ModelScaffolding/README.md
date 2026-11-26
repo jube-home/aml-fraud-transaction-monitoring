@@ -13,6 +13,7 @@ is tested by `Jube.Tests/Service/ModelScaffolding`.
 | `ModelScaffoldOptions` | Source model, tenant, guid, name prefix, include/exclude tables, flags.                 |
 | `ModelEngineHost`      | The real engine, in process. Owns start, ready-wait and teardown.                       |
 | `ModelSync`            | `SyncAsync(engine, scaffold, timeout)`: triggers the real synchronisation and waits.    |
+| `TrainedExhaustiveInstance` | A real approved Exhaustive Search Instance with a promoted trial, its variables, optional calibration and categorical fields, synchronised into the engine; removed on dispose. |
 | `ModelInvokeHost`      | Kestrel host of the Invoke Minimal API, with a typed `InvokeAsync(scaffold, payload)`.  |
 | `Payloads`             | `Payloads.Example()`, the documentation JSON, with `With` / `Without` overrides.        |
 | `ModelScaffoldFixture` | xUnit class fixture: ONE engine, ONE synced shared model, isolated copies on demand.    |
@@ -154,6 +155,20 @@ host has moved past its earlier value, the engine holds the model and, when the 
 them. On timeout it throws `ModelSyncTimeoutException` saying what it was waiting on: the status date it expected to
 move, the schedule rows that exist, whether the engine holds the model or lists the caller, the synchronisation error
 rows added and the engine's recent errors. `ModelSyncResult` reports the elapsed time.
+
+`SyncAsync` returns when the node status moves, which the engine writes before it persists its snapshot and prunes engines
+that have stopped reporting. A test that then seeds a silent engine, or compares what the pass reloaded, calls
+`ModelSync.SettleAsync(tenantRegistryId)` first: it waits for the next heartbeat of the node, which the pass writes last.
+
+A test that needs an Exhaustive Search Instance in the engine creates a `TrainedExhaustiveInstance` instead of adding an
+in-memory instance to the snapshot: the engine rebuilds the list from the database at every synchronisation and drops an
+in-memory one, so a request in that window answered 404.
+
+```csharp
+await using var trained = await TrainedExhaustiveInstance.CreateAsync(fixture,
+    new TrainedExhaustiveOptions("Name", network, [new TrainedExhaustiveVariable("X")]));
+var response = await fixture.Api.SendAsync("POST", "/api/Invoke/ExhaustiveSearchInstance/" + trained.Guid, user, body, "application/json");
+```
 
 Creating the scaffold **before** starting the engine also works: the engine's first pass synchronises every tenant that
 has a schedule row (`ModelScaffold.CreateAsync` does not insert one; `SyncAsync` does, so call it either way).

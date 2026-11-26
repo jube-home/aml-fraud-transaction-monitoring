@@ -41,6 +41,14 @@ Database.
 | `HostileStoredNames_AreReturnedAsJsonDataNeverAsMarkupAsync`                                | Fact | Hostile stored names are returned as json data never as markup.                                 |
 | `Responses_AreWellFormedJsonWithoutTheStackOrServerHeadersAsync`                            | Fact | Responses are well formed json without the stack or server headers.                             |
 
+### PenTestLegacyAdvancedAnalyticsRoutes
+
+`Jube.Test.Security.AdvancedAnalytics.PenTestLegacyAdvancedAnalyticsRoutes` — 1 test. Category: PenTest. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheSpellingMasterShippedAnswersLikeTheCurrentOneAndRefusesTheSameCallersAsync` | Fact | The /api/AdvancedAnalyticsInstance and /api/AdvancedAnalyticsModel routes answer as the AskJooby spelling does, refuse the same callers with the same status and list for a holder of the permission. |
+
 ### PenTestAskJoobyAnalyticsInstanceActive
 
 `Jube.Test.Security.AdvancedAnalytics.PenTestAskJoobyAnalyticsInstanceActive` — 8 tests. Category: PenTest. Collection:
@@ -184,6 +192,28 @@ Database.
 | `Download_OfAFileOnAnotherTenantsNote_BehavesLikeAMissingFileAsync`                            | Fact | Download of a file on another tenants note behaves like a missing file.                               |
 | `NarrativeVersionChain_UnderParallelWriters_NeverForksAsync`                                   | Fact | Narrative version chain under parallel writers never forks.                                           |
 
+### PenTestCaseSummary
+
+`Jube.Test.Security.Case.PenTestCaseSummary` — 4 tests. Category: PenTest. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `Summary_AnonymousUnprivilegedAndTenantlessCallersAreRefusedAsync` | Fact | The summary read and the waterfall refuse anonymous, unprivileged and tenantless callers. |
+| `Summary_AnotherTenantsCaseIsIndistinguishableFromAMissingCaseAsync` | Fact | Another tenant gets the same answer for a foreign case as for a missing one and the case is unchanged. |
+| `Summary_HostileIdentifiersAndBodiesAreRefusedWithoutA5xxAsync` | Fact | Hostile identifiers and malformed waterfall bodies are refused without a 5xx. |
+| `Summary_ReadsWriteNothingAndWrongVerbsAndMissingAntiforgeryAreRefusedAsync` | Fact | Wrong verbs are refused and a waterfall without antiforgery evidence is refused. |
+
+### PenTestCaseTag
+
+`Jube.Test.Security.Case.PenTestCaseTag` — 4 tests. Category: PenTest. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `Tags_AnonymousUnprivilegedAndTenantlessCallersAreRefusedAsync` | Fact | The tag reads and merge refuse anonymous, unprivileged and tenantless callers. |
+| `Tags_AnotherTenantCannotReadChooseOrMergeAndTheCaseIsUntouchedAsync` | Fact | Another tenant cannot read, choose or merge tags on a foreign case, which answers as a missing case, and nothing is stored. |
+| `Tags_UnknownVocabularyOversizeAndHostileTagsAreRefusedWithoutA5xxAndNothingIsStoredAsync` | Fact | Tags outside the vocabulary, over long, too many, hostile or malformed are refused and nothing is stored. |
+| `Tags_MassAssignmentAndWrongVerbsAndMissingAntiforgeryAreRefusedAsync` | Fact | Wrong verbs and a missing antiforgery token are refused and audit fields in the body are ignored. |
+
 ### PenTestCaseSuppression
 
 `Jube.Test.Security.Case.PenTestCaseSuppression` — 11 tests. Category: PenTest. Collection: Database.
@@ -204,7 +234,7 @@ Database.
 
 ### PenTestCaseResearch
 
-`Jube.Test.Security.Case.PenTestCaseResearch` — 8 tests. Category: PenTest. Collection: Database.
+`Jube.Test.Security.Case.PenTestCaseResearch` — 9 tests. Category: PenTest. Collection: Database.
 
 | Test                                                                             | Kind | Verifies                                                                             |
 |----------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------|
@@ -216,6 +246,7 @@ Database.
 | `List_IsTenantAndRoleScopedAndStoredMarkupNeverComesBackActiveAsync`             | Fact | List is tenant and role scoped and stored markup never comes back active.            |
 | `Files_OnResearch_OwnerOnly_ForeignAskJoobyBothAndMissingParentsAreRefusedAsync` | Fact | Files on research owner only foreign ask jooby both and missing parents are refused. |
 | `Files_DownloadAcrossParentKinds_IsTenantScopedAndListedWithTheResearchAsync`    | Fact | Files download across parent kinds is tenant scoped and listed with the research.    |
+| `List_AMissingKeyOrValueIsRefusedNotAnsweredWithTheRowsThatHaveNoKeyAsync` | Fact | List a missing key or value is refused and not answered with the rows that have no key. |
 
 ### PenTestCaseWorkflow
 
@@ -749,10 +780,11 @@ Database.
 
 ### PenTestVisualisationRegistryDatasourceCommandExecution
 
-`Jube.Test.Security.DynamicSql.PenTestVisualisationRegistryDatasourceCommandExecution` — 9 tests. Category: PenTest.
+`Jube.Test.Security.DynamicSql.PenTestVisualisationRegistryDatasourceCommandExecution` — 10 tests. Category: PenTest.
 
 | Test                                                                                    | Kind | Verifies                                                                                      |
 |-----------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------|
+| `Execute_MastersRouteIsServedAndGuardedLikeTheCardAsync` | Fact | Master's execute route is served, refuses every unauthenticated or unpermitted caller, leaks no foreign tenant data or SQL and answers 400 to a malformed body. |
 | `Card_AuthenticationAndTenantIsolationMatrixAsync`                                      | Fact | Card authentication and tenant isolation matrix.                                              |
 | `Card_MalformedBodiesAndHostileValuesNeverProduceA500Async`                             | Fact | Card malformed bodies and hostile values never produce a500.                                  |
 | `ExecutePath_NeverRunsAWriteAsync`                                                      | Fact | Execute path never runs a write.                                                              |
@@ -1489,7 +1521,7 @@ Database.
 
 ### PenTestRespMonitoring
 
-`Jube.Test.Security.Monitoring.PenTestRespMonitoring` — 5 tests. Category: PenTest. Collection: Database.
+`Jube.Test.Security.Monitoring.PenTestRespMonitoring` — 5 tests. Category: PenTest. Collection: Database. The three theories also run for the seven Redis spellings of the same routes that the previous release shipped.
 
 | Test                                                          | Kind   | Verifies                                                       |
 |---------------------------------------------------------------|--------|----------------------------------------------------------------|
@@ -2552,6 +2584,18 @@ Database.
 | `ListAndDelete_AreScopedToTheCallersTenantAsync`                                    | Fact | List and delete are scoped to the callers tenant.                                       |
 | `GrantingAForeignTenantsRoleOrParent_IsRefusedAndCreatesNothingAsync`               | Fact | Granting a foreign tenants role or parent is refused and creates nothing.               |
 | `AuthenticationMatrix_EveryRoute_RefusesUnauthorisedCallersAsync`                   | Fact | Authentication matrix every route refuses unauthorised callers.                         |
+
+### PenTestChartEmptyBody
+
+`Jube.Test.Security.Case.PenTestChartEmptyBody` — 5 tests. Category: PenTest. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheCaseAnalyticsChartOfAWindowWithNoCasesAnswers200WithTheDocumentedBodyAsync` | Fact | The case analytics chart of a window with no cases is 200 with the text There is nothing to chart for this view. |
+| `TheRiskMatrixChartOfNoCasesAnswers200WithTheDocumentedBodyAsync` | Fact | The risk matrix chart of no cases is 200 with the same text. |
+| `TheJournalChartOfAKeyWithNoTransactionsAnswers200WithTheDocumentedBodyAsync` | Theory | The gaps, drift and correlation charts of a key with no transactions are 200 with their There is no ... to chart text. |
+| `TheTransactionChartOfAnAdaptationWithNothingToDrawAnswers200WithTheDocumentedBodyAsync` | Theory | The contribution and calibration charts of an adaptation with nothing to draw are 200 with their There is no ... to chart text. |
+| `AChartThatDoesNotExistIsStillAClientErrorAndNotAnEmptyChartAsync` | Fact | A chart that does not exist is still a client error. |
 
 ### PenTestCaseKeyJournal
 

@@ -12,9 +12,14 @@
  */
 
 using System.Globalization;
+using Jube.Data.Context;
+using Jube.Data.Query.CreateGraphEdgeEventPartitionQuery;
+using Jube.Data.Helpers;
+using Jube.Data.Poco;
+using Jube.Data.Query.DropGraphEdgeEventPartitionQuery;
+using Jube.Data.Query.GetGraphEdgeEventPartitionsQuery;
 using Jube.Service.Query.Graph.Jobs.Models;
 using log4net;
-using Npgsql;
 
 namespace Jube.Service.Query.Graph.Jobs
 {
@@ -22,15 +27,15 @@ namespace Jube.Service.Query.Graph.Jobs
         int retentionDays)
     {
         public const int MonthsAhead = 3;
+        public const int PurgeChunkSize = 10000;
 
         public async Task<GraphRetentionResult> RunOnceAsync(CancellationToken token = default)
         {
-            await using var connection = new NpgsqlConnection(string.IsNullOrWhiteSpace(migrationConnectionString)
-                ? connectionString
-                : migrationConnectionString);
-            await connection.OpenAsync(token).ConfigureAwait(false);
+            await using var dbContext = DataConnectionDbContext.GetNgpsqlDbContextDataConnection(
+                string.IsNullOrWhiteSpace(migrationConnectionString) ? connectionString : migrationConnectionString);
             var created = 0;
             var dropped = 0;
+            Exception? failure = null;
             var month = new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1, 0, 0, 0, DateTimeKind.Utc);
 
             for (var ahead = 0; ahead <= MonthsAhead; ahead++)
@@ -39,19 +44,24 @@ namespace Jube.Service.Query.Graph.Jobs
                 var to = from.AddMonths(1);
                 var name = PartitionName(from);
 
-                if (await ExistsAsync(connection, name, token).ConfigureAwait(false))
+                try
                 {
-                    continue;
+                    if (await new CreateGraphEdgeEventPartitionQuery(dbContext).ExecuteAsync(name, from, to, token)
+                            .ConfigureAwait(false))
+                    {
+                        created++;
+                    }
                 }
-
-                await ExecuteAsync(connection,
-                    $"create table if not exists public.\"{name}\" partition of public.\"GraphEdgeEvent\" " +
-                    $"for values from ('{from:yyyy-MM-dd}') to ('{to:yyyy-MM-dd}')", token).ConfigureAwait(false);
-                created++;
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    failure = ex;
+                    log.Error($"GraphRetentionJob: creating the partition {name} failed.", ex);
+                }
             }
 
             var cutoff = DateTime.UtcNow.AddDays(-retentionDays);
-            var partitions = await PartitionsAsync(connection, token).ConfigureAwait(false);
+            var partitions = await new GetGraphEdgeEventPartitionsQuery(dbContext).ExecuteAsync(token)
+                .ConfigureAwait(false);
 
             foreach (var name in partitions)
             {
@@ -60,16 +70,20 @@ namespace Jube.Service.Query.Graph.Jobs
                     continue;
                 }
 
-                await ExecuteAsync(connection, $"drop table if exists public.\"{name}\"", token).ConfigureAwait(false);
+                await new DropGraphEdgeEventPartitionQuery(dbContext).ExecuteAsync(name, token).ConfigureAwait(false);
                 dropped++;
             }
+
+            await ChunkedPurge.DeleteOlderThanAsync<GraphEdgeEvent, long>(dbContext, e => e.OccurredDate < cutoff,
+                e => e.Id, ids => e => e.OccurredDate < cutoff && ids.Contains(e.Id), PurgeChunkSize, token)
+                .ConfigureAwait(false);
 
             if (log.IsInfoEnabled && (created > 0 || dropped > 0))
             {
                 log.Info($"GraphRetentionJob: partitions created {created}, dropped {dropped}.");
             }
 
-            return new GraphRetentionResult(created, dropped);
+            return new GraphRetentionResult(created, dropped, failure);
         }
 
         public static string PartitionName(DateTime monthStart)
@@ -85,38 +99,6 @@ namespace Jube.Service.Query.Graph.Jobs
             return name.StartsWith(prefix, StringComparison.Ordinal) && DateTime.TryParseExact(name[prefix.Length..],
                 "yyyyMM", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
                 out start);
-        }
-
-        private static async Task<bool> ExistsAsync(NpgsqlConnection connection, string name, CancellationToken token)
-        {
-            await using var command = new NpgsqlCommand(
-                "select 1 from pg_class where relname = @name and relkind = 'r'", connection);
-            command.Parameters.AddWithValue("name", name);
-
-            return await command.ExecuteScalarAsync(token).ConfigureAwait(false) != null;
-        }
-
-        private static async Task<List<string>> PartitionsAsync(NpgsqlConnection connection, CancellationToken token)
-        {
-            await using var command = new NpgsqlCommand(
-                "select c.relname from pg_inherits i join pg_class c on c.oid = i.inhrelid " +
-                "join pg_class p on p.oid = i.inhparent where p.relname = 'GraphEdgeEvent'", connection);
-            await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
-            var names = new List<string>();
-
-            while (await reader.ReadAsync(token).ConfigureAwait(false))
-            {
-                names.Add(reader.GetString(0));
-            }
-
-            return names;
-        }
-
-        private static async Task ExecuteAsync(NpgsqlConnection connection, string sql, CancellationToken token)
-        {
-            await using var command = new NpgsqlCommand(sql, connection);
-            command.CommandTimeout = 0;
-            await command.ExecuteNonQueryAsync(token).ConfigureAwait(false);
         }
     }
 }

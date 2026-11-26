@@ -12,18 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ServerChart from '../../components/ServerChart.vue'
 import FieldHelp from '../../components/FieldHelp.vue'
-import {useUiStore} from '../../stores/ui'
-import {chartBody, chartUrl, type JournalChartKind, type JournalQuery} from './api'
+import { useUiStore } from '../../stores/ui'
+import {
+  chartBody,
+  chartUrl,
+  type JournalChartBody,
+  type JournalChartKind,
+  type JournalQuery,
+} from './api'
 import JournalChartCard from './JournalChartCard.vue'
-import type {JournalField} from './types'
+import type { JournalField } from './types'
 
 const props = defineProps<{ query: JournalQuery; fields: JournalField[] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const ui = useUiStore()
 const dark = computed(() => ui.resolvedTheme === 'jube-dark')
 
@@ -38,11 +44,13 @@ const field = computed(() =>
     : (measures.value[0]?.name ?? ''),
 )
 
-function url(kind: JournalChartKind, name?: string): string {
-  return chartUrl(kind, name, dark.value)
+function url(kind: JournalChartKind): string {
+  return chartUrl(kind)
 }
 
-const body = computed(() => chartBody(props.query))
+function body(name?: string): JournalChartBody {
+  return chartBody(props.query, name, dark.value)
+}
 
 function noted(address: string, empty: boolean): void {
   const without = emptied.value.filter((item) => item !== address)
@@ -59,7 +67,7 @@ function choose(event: Event): void {
   <section class="flex min-w-0 flex-col gap-3" data-testid="journal-charts">
     <label v-if="measures.length > 0" key="field" class="flex w-fit items-center gap-2">
       <span class="text-xs">{{ t('journal.charts.field') }}</span>
-      <FieldHelp :label="t('journal.charts.field')" :text="t('journal.charts.help.field')"/>
+      <FieldHelp :label="t('journal.charts.field')" :text="t('journal.charts.help.field')" />
       <select
         class="select select-sm max-w-xs"
         :value="field"
@@ -80,8 +88,8 @@ function choose(event: Event): void {
         :help="t('journal.charts.help.progression')"
       >
         <ServerChart
-          :url="url('Progression', field)"
-          :body="body"
+          :url="url('Progression')"
+          :body="body(field)"
           :label="t('journal.charts.progression')"
           :stale-seconds="60"
           empty-on-refusal
@@ -94,8 +102,8 @@ function choose(event: Event): void {
         :help="t('journal.charts.help.distribution')"
       >
         <ServerChart
-          :url="url('Distribution', field)"
-          :body="body"
+          :url="url('Distribution')"
+          :body="body(field)"
           :label="t('journal.charts.distribution')"
           :stale-seconds="60"
           empty-on-refusal
@@ -107,7 +115,7 @@ function choose(event: Event): void {
       >
         <ServerChart
           :url="url('Velocity')"
-          :body="body"
+          :body="body()"
           :label="t('journal.charts.velocity')"
           :stale-seconds="60"
           empty-on-refusal
@@ -116,7 +124,7 @@ function choose(event: Event): void {
       <JournalChartCard :title="t('journal.charts.gaps')" :help="t('journal.charts.help.gaps')">
         <ServerChart
           :url="url('Gaps')"
-          :body="body"
+          :body="body()"
           :label="t('journal.charts.gaps')"
           :stale-seconds="60"
           empty-on-refusal
@@ -132,7 +140,7 @@ function choose(event: Event): void {
         >
           <ServerChart
             :url="url('Correlation')"
-            :body="body"
+            :body="body()"
             :label="t('journal.charts.correlation')"
             :stale-seconds="60"
             empty-on-refusal
@@ -144,7 +152,7 @@ function choose(event: Event): void {
         <JournalChartCard :title="t('journal.charts.drift')" :help="t('journal.charts.help.drift')">
           <ServerChart
             :url="url('Drift')"
-            :body="body"
+            :body="body()"
             :label="t('journal.charts.drift')"
             :stale-seconds="60"
             empty-on-refusal
@@ -159,8 +167,8 @@ function choose(event: Event): void {
         :help="t('journal.charts.help.counterparties')"
       >
         <ServerChart
-          :url="url('Counterparties', item.name)"
-          :body="body"
+          :url="url('Counterparties')"
+          :body="body(item.name)"
           :label="t('journal.charts.counterparties')"
           :stale-seconds="60"
           empty-on-refusal

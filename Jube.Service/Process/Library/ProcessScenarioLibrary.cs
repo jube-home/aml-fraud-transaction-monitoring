@@ -12,6 +12,7 @@
  */
 
 using Jube.Process.Abstractions.Models;
+using Jube.Service.Process.Library.Models;
 using static Jube.Service.Process.Library.ProcessScenarioElements;
 
 namespace Jube.Service.Process.Library

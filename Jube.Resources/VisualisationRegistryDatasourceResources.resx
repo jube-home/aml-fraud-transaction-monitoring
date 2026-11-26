@@ -93,4 +93,7 @@
     <data name="MappingColumnDuplicate" xml:space="preserve">
     <value>A column may fill only one chart role.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>The description must be {0} characters or fewer.</value>
+  </data>
 </root>

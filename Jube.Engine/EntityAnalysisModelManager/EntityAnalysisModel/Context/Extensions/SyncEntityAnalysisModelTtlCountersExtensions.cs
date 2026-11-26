@@ -16,7 +16,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using AutoMapper.Internal;
     using Data.Repository;
     using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 
@@ -337,7 +336,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                     $"Entity Start: Model {key} and TTL Counter Interval {entityAnalysisModelTtlCounter.Id} has been added to a shadow collection of TTL Counters.");
                             }
 
-                            context.Services.Parser.EntityAnalysisModelsTtlCounters.TryAdd(entityAnalysisModelTtlCounter
+                            context.Services.Parser.EntityAnalysisModelsTtlCounters.AddIfMissing(entityAnalysisModelTtlCounter
                                 .Name);
 
                             if (context.Services.Log.IsDebugEnabled)

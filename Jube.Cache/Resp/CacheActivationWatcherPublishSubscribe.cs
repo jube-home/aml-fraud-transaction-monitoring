@@ -13,6 +13,7 @@
 
 using Jube.Cache.Observability;
 using Jube.ResilientRespConnection.Interfaces;
+using Jube.BackgroundJobs;
 using Jube.TaskCancellation;
 using log4net;
 using StackExchange.Redis;
@@ -21,6 +22,7 @@ namespace Jube.Cache.Resp
 {
     public class CacheActivationWatcherPublishSubscribe
     {
+        private readonly BackgroundJob messageJob;
         public readonly Task SubscriptionTask;
         public bool Ready { get; private set; }
         private readonly ConnectionMultiplexer connectionMultiplexer;
@@ -39,6 +41,7 @@ namespace Jube.Cache.Resp
             this.resilientRespResilientRespDatabase = resilientRespResilientRespDatabase;
             this.log = log;
             this.onMessage = onMessage;
+            messageJob = taskCoordinator.BackgroundJobs.Register("ActivationWatcherListenAsync");
 
             SubscriptionTask = taskCoordinator.RunAsync("ActivationWatcherListenAsync",
                 _ => StartSubscriptionAsync(taskCoordinator.CancellationToken));
@@ -50,6 +53,7 @@ namespace Jube.Cache.Resp
         {
             this.resilientRespResilientRespDatabase = resilientRespResilientRespDatabase;
             this.log = log;
+            messageJob = new BackgroundJobRegistry().Register("ActivationWatcherListenAsync");
             SubscriptionTask = Task.CompletedTask;
             Ready = true;
         }
@@ -88,13 +92,17 @@ namespace Jube.Cache.Resp
 
         private void HandleMessage(string channel, string payload)
         {
+            using var run = messageJob.Start();
+
             try
             {
                 var tenantRegistryId = int.Parse(channel.Split(':')[1]);
                 onMessage(tenantRegistryId, payload);
+                run.Items(1);
             }
             catch (Exception ex)
             {
+                run.Failed(ex);
                 log.Info($"Failed to parse activation watcher channel {channel} with error {ex}.");
             }
         }

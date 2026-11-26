@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {reductionOf, withReduction} from '../anomalyReduction'
+import { describe, expect, it } from 'vitest'
+import { reductionOf, withReduction } from '../anomalyReduction'
 
 describe('anomaly reduction', () => {
   it('reads the choice back from the stored parameters', () => {
@@ -28,10 +28,10 @@ describe('anomaly reduction', () => {
 
   it('writes each preset into the parameters', () => {
     expect(JSON.parse(withReduction('', 'none'))).toEqual({
-      reduction: {mode: 'None', scaling: 'None'},
+      reduction: { mode: 'None', scaling: 'None' },
     })
     expect(JSON.parse(withReduction('', 'components'))).toEqual({
-      reduction: {mode: 'Standard', scaling: 'Robust', projection: 'ParallelAnalysis'},
+      reduction: { mode: 'Standard', scaling: 'Robust', projection: 'ParallelAnalysis' },
     })
   })
 
@@ -40,7 +40,7 @@ describe('anomaly reduction', () => {
 
     expect(next).toEqual({
       contamination: 0.1,
-      reduction: {mode: 'Standard', scaling: 'Robust'},
+      reduction: { mode: 'Standard', scaling: 'Robust' },
     })
   })
 

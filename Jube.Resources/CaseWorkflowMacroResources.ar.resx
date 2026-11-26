@@ -63,9 +63,6 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>يجب ألا يزيد الوصف على ⁨{0}⁩ حرفًا.</value>
   </data>
-    <data name="JavascriptRequired" xml:space="preserve">
-    <value>⁨JavaScript⁩ مطلوب.</value>
-  </data>
     <data name="HttpEndpointRequired" xml:space="preserve">
     <value>عنوان ⁨URL⁩ للـ ⁨webhook⁩ مطلوب عند تفعيل نقطة نهاية ⁨HTTP⁩.</value>
   </data>

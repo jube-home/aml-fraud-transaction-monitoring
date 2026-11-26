@@ -267,4 +267,7 @@
     <data name="ChangesOfOwner" xml:space="preserve">
         <value>स्वामी के बदलाव</value>
     </data>
+    <data name="NothingToChart" xml:space="preserve">
+        <value>इस दृश्य में चार्ट बनाने के लिए कुछ भी नहीं है।</value>
+    </data>
 </root>

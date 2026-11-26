@@ -23,6 +23,7 @@ using FluentAssertions;
 using Jube.App.Code;
 using Jube.App.Middlewares;
 using Jube.App.Wire;
+using Jube.App.Wire.Models;
 using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -40,7 +41,7 @@ public sealed class ClientPrecompressedAssetMiddlewareTests : IDisposable
 {
     private const string Bundle = "/assets/index-AbCdEf12.js";
 
-    private static readonly string Script = string.Concat(Enumerable.Repeat("function f(){return 'jube';}\n", 600));
+    private static readonly string script = string.Concat(Enumerable.Repeat("function f(){return 'jube';}\n", 600));
 
     private readonly string root = Path.Combine(Path.GetTempPath(), "jube-pre-" + Guid.NewGuid().ToString("N"));
 
@@ -49,8 +50,8 @@ public sealed class ClientPrecompressedAssetMiddlewareTests : IDisposable
         Directory.CreateDirectory(Path.Combine(root, "assets"));
         Directory.CreateDirectory(Path.Combine(root, "css"));
         File.WriteAllText(Path.Combine(root, "build-id.txt"), "300");
-        File.WriteAllText(Path.Combine(root, "assets/index-AbCdEf12.js"), Script);
-        File.WriteAllText(Path.Combine(root, "css/site.css"), Script);
+        File.WriteAllText(Path.Combine(root, "assets/index-AbCdEf12.js"), script);
+        File.WriteAllText(Path.Combine(root, "css/site.css"), script);
         File.WriteAllBytes(Path.Combine(root, "assets/font-AbCdEf12.woff2"), new byte[4096]);
     }
 
@@ -145,8 +146,8 @@ public sealed class ClientPrecompressedAssetMiddlewareTests : IDisposable
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             response.Content.Headers.ContentEncoding.Should().Equal(expected);
             response.Content.Headers.ContentType!.MediaType.Should().Be("text/javascript");
-            response.Content.Headers.ContentLength.Should().Be(response.Content.ReadAsByteArrayAsync().Result.Length);
-            Encoding.UTF8.GetString(Decode(await response.Content.ReadAsByteArrayAsync(), expected)).Should().Be(Script);
+            response.Content.Headers.ContentLength.Should().Be((await response.Content.ReadAsByteArrayAsync()).Length);
+            Encoding.UTF8.GetString(Decode(await response.Content.ReadAsByteArrayAsync(), expected)).Should().Be(script);
         }
     }
 
@@ -161,7 +162,7 @@ public sealed class ClientPrecompressedAssetMiddlewareTests : IDisposable
             var gz = await (await GetAsync(client, Bundle, "gzip")).Content.ReadAsByteArrayAsync();
 
             br.Length.Should().BeLessThan(gz.Length);
-            gz.Length.Should().BeLessThan(Script.Length / 4);
+            gz.Length.Should().BeLessThan(script.Length / 4);
         }
     }
 
@@ -208,7 +209,7 @@ public sealed class ClientPrecompressedAssetMiddlewareTests : IDisposable
             var response = await GetAsync(client, Bundle, accept);
 
             response.Content.Headers.ContentEncoding.Should().BeEmpty();
-            (await response.Content.ReadAsStringAsync()).Should().Be(Script);
+            (await response.Content.ReadAsStringAsync()).Should().Be(script);
         }
     }
 
@@ -332,7 +333,7 @@ public sealed class ClientPrecompressedAssetMiddlewareTests : IDisposable
 
             response.Content.Headers.ContentEncoding.Should().Equal("gzip");
             response.Headers.ETag!.Tag.Should().NotEndWith("-gzip\"");
-            Encoding.UTF8.GetString(Decode(await response.Content.ReadAsByteArrayAsync(), "gzip")).Should().Be(Script);
+            Encoding.UTF8.GetString(Decode(await response.Content.ReadAsByteArrayAsync(), "gzip")).Should().Be(script);
         }
     }
 
@@ -346,7 +347,7 @@ public sealed class ClientPrecompressedAssetMiddlewareTests : IDisposable
             var response = await GetAsync(client, Bundle, "br, gzip");
 
             response.Content.Headers.ContentEncoding.Should().BeEmpty();
-            (await response.Content.ReadAsStringAsync()).Should().Be(Script);
+            (await response.Content.ReadAsStringAsync()).Should().Be(script);
         }
     }
 

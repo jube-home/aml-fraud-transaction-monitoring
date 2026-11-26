@@ -11,22 +11,21 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export const searchPermission = 82
 
 export type SearchState = 'running' | 'completed' | 'all'
 export type SearchSort = 'started' | 'age' | 'due' | 'lastChange'
 
-export const waitKinds = {role: 1, person: 2, timer: 3, message: 4, nothing: 5} as const
+export const waitKinds = { role: 1, person: 2, timer: 3, message: 4, nothing: 5 } as const
 
-const waitKindNames: Record<string, number> = {ROLE: 1, PERSON: 2, TIMER: 3, MESSAGE: 4, NONE: 5}
+export const searchRowState = { running: 1, completed: 2, cancelled: 3 } as const
 
-export function waitKindOf(value: unknown): number | null {
-  if (typeof value === 'number') return value
-  if (typeof value === 'string') return waitKindNames[value.toUpperCase()] ?? null
-
-  return null
+export const searchRowStateNames: Record<number, string> = {
+  1: 'RUNNING',
+  2: 'COMPLETED',
+  3: 'CANCELLED',
 }
 
 export interface SearchFilters {
@@ -54,9 +53,9 @@ export interface SearchRow {
   businessKey: string
   caseId: number | null
   caseKeyValue: string | null
-  state: 'RUNNING' | 'COMPLETED' | 'CANCELLED'
+  stateId: number
   stepName: string | null
-  waitingOnKind: number | null
+  waitingOnKindId: number | null
   waitingOnName: string | null
   waitingSince: string | null
   dueDate: string | null
@@ -142,7 +141,7 @@ function single(value: string | null | (string | null)[] | undefined): string {
 }
 
 export function filtersFromQuery(query: Query): SearchFilters {
-  const filters: SearchFilters = {...defaultFilters}
+  const filters: SearchFilters = { ...defaultFilters }
   const state = single(query.state) as SearchState
   const sort = single(query.sort) as SearchSort
 
@@ -177,20 +176,27 @@ export function requestOf(
   cursor: string | undefined,
 ): Record<string, string | number | boolean> {
   const request: Record<string, string | number | boolean> = {
-    ...queryFromFilters(filters),
     state: filters.state,
     sort: filters.sort,
-    desc: filters.desc,
+    descending: filters.desc,
     limit: searchPageSize,
   }
+
+  if (filters.overdue) request.overdue = true
+  if (filters.hasIncident) request.hasIncident = true
+
+  for (const field of textFields) if (filters[field] !== '') request[field] = filters[field]
 
   if (cursor) request.cursor = cursor
 
   return request
 }
 
-export function searchLink(patch: Partial<SearchFilters>): {name: string; query: Record<string, string>} {
-  return {name: 'adminProcessInstances', query: queryFromFilters({...defaultFilters, ...patch})}
+export function searchLink(patch: Partial<SearchFilters>): {
+  name: string
+  query: Record<string, string>
+} {
+  return { name: 'adminProcessInstances', query: queryFromFilters({ ...defaultFilters, ...patch }) }
 }
 
 export function waitingMode(waitingOn: string): string {
@@ -208,13 +214,11 @@ export function waitingName(waitingOn: string): string {
 
 export const searchApi = {
   search: async (request: Record<string, string | number | boolean>) => {
-    const result = await useApi<SearchResult>(base, {query: request})
-
-    return {...result, rows: result.rows.map((row) => ({...row, waitingOnKind: waitKindOf(row.waitingOnKind)}))}
+    return await useApi<SearchResult>(base, { method: 'POST', body: request })
   },
   statistics: async () => {
     const rows = await useApi<StepStatistic[]>(`${base}/Statistics`)
 
-    return rows.map((row) => ({...row, stepName: row.stepName ?? ''}))
+    return rows.map((row) => ({ ...row, stepName: row.stepName ?? '' }))
   },
 }

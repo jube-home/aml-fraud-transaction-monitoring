@@ -104,6 +104,10 @@ namespace Jube.App.Endpoints.Query
             {
                 return Jube.App.Code.DecisionResults.Unavailable(ex, $"POST {Base}", user, log);
             }
+            catch (Jube.Service.Exceptions.Repository.Case.ConflictException ex)
+            {
+                return TypedResults.Conflict(new { code = "CaseConflict", message = ex.Message });
+            }
             catch (OperationCanceledException)
             {
                 if (log.IsDebugEnabled)

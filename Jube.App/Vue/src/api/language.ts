@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 export const apiLanguage = ref('en')
 

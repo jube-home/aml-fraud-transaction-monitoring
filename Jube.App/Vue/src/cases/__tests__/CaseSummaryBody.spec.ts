@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {mountWith, type Harness} from '../checklist/__tests__/support'
+import { afterEach, describe, expect, it } from 'vitest'
+import { mountWith, type Harness } from '../checklist/__tests__/support'
 import CaseSummaryBody from '../CaseSummaryBody.vue'
-import type {CaseChecklistSummary, CaseSummary} from '../types'
-import {row} from './fixtures'
+import type { CaseChecklistSummary, CaseSummary } from '../types'
+import { row } from './fixtures'
 
 let harness: Harness | undefined
 
@@ -40,7 +40,7 @@ function summary(checklist: Partial<CaseChecklistSummary> = {}): CaseSummary {
     stays: [],
     recentEvents: [],
     notes: [],
-    keyHistory: {closed: 0, confirmed: 0, newestClosedDate: null, otherOpenCases: 0},
+    keyHistory: { closed: 0, confirmed: 0, newestClosedDate: null, otherOpenCases: 0 },
     since: {
       firstLook: true,
       lastViewedDate: null,
@@ -53,7 +53,7 @@ function summary(checklist: Partial<CaseChecklistSummary> = {}): CaseSummary {
 
 describe('CaseSummaryBody checklist line', () => {
   it('says how many checklist items are done, quietly, when none is overdue', async () => {
-    harness = await mountWith(CaseSummaryBody, {caseId: 9041, data: summary(), part: 'brief'})
+    harness = await mountWith(CaseSummaryBody, { caseId: 9041, data: summary(), part: 'brief' })
 
     const line = harness.byTestId('cases-peek-checklist')!
 
@@ -66,7 +66,7 @@ describe('CaseSummaryBody checklist line', () => {
   it('turns red and counts the overdue items when an SLA is breached', async () => {
     harness = await mountWith(CaseSummaryBody, {
       caseId: 9041,
-      data: summary({breached: 1}),
+      data: summary({ breached: 1 }),
       part: 'brief',
     })
 
@@ -79,7 +79,7 @@ describe('CaseSummaryBody checklist line', () => {
   it('says nothing when the case has no checklist items showing', async () => {
     harness = await mountWith(CaseSummaryBody, {
       caseId: 9041,
-      data: summary({required: 0, done: 0, open: 0, complete: true}),
+      data: summary({ required: 0, done: 0, open: 0, complete: true }),
       part: 'brief',
     })
 

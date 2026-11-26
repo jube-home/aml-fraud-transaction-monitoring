@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {bodyReasons, describeApiError, validationReasons} from '../problems'
-import {ApiError} from '../useApi'
+import { describe, expect, it } from 'vitest'
+import { bodyReasons, describeApiError, validationReasons } from '../problems'
+import { ApiError } from '../useApi'
 
-const text = {failed: 'Failed.', refused: 'Refused.'}
+const text = { failed: 'Failed.', refused: 'Refused.' }
 
 describe('bodyReasons', () => {
   it('prefers a reasons list, then a message, then the fallback', () => {
-    expect(bodyReasons({reasons: ['a', 'b'], message: 'm'}, 'x')).toEqual(['a', 'b'])
-    expect(bodyReasons({message: 'm'}, 'x')).toEqual(['m'])
-    expect(bodyReasons({reasons: []}, 'x')).toEqual(['x'])
+    expect(bodyReasons({ reasons: ['a', 'b'], message: 'm' }, 'x')).toEqual(['a', 'b'])
+    expect(bodyReasons({ message: 'm' }, 'x')).toEqual(['m'])
+    expect(bodyReasons({ reasons: [] }, 'x')).toEqual(['x'])
     expect(bodyReasons(undefined, 'x')).toEqual(['x'])
   })
 })
@@ -35,16 +35,16 @@ describe('describeApiError', () => {
   })
 
   it('falls back to failed for a refusal when no refused text is given', () => {
-    expect(describeApiError(new ApiError(403, undefined), {failed: 'Failed.'})).toEqual([
+    expect(describeApiError(new ApiError(403, undefined), { failed: 'Failed.' })).toEqual([
       'Failed.',
     ])
   })
 
   it('lists the server validation reasons, field errors first', () => {
-    const body = {errors: [{propertyName: 'X', errorMessage: 'Too long.'}]}
+    const body = { errors: [{ propertyName: 'X', errorMessage: 'Too long.' }] }
 
     expect(describeApiError(new ApiError(400, body), text)).toEqual(['Too long.'])
-    expect(validationReasons(new ApiError(400, {message: 'No.'}), 'f')).toEqual(['No.'])
+    expect(validationReasons(new ApiError(400, { message: 'No.' }), 'f')).toEqual(['No.'])
     expect(validationReasons(new ApiError(400, undefined), 'f')).toEqual(['f'])
   })
 })

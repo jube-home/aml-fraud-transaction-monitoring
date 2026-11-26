@@ -97,7 +97,7 @@
     <value>Zmienna poświadczeń jest wymagana, gdy podano nazwę nagłówka poświadczeń.</value>
   </data>
     <data name="CredentialInvalid" xml:space="preserve">
-    <value>Zmienna poświadczeń musi być nazwą zmiennej środowiskowej zaczynającą się od JUBE_HOOK_, po której następują wielkie litery, cyfry lub podkreślenia.</value>
+    <value>Zmienna poświadczeń musi być nazwą zmiennej środowiskowej zaczynającą się od JUBE_HOOK_T, po której następują numer tenanta i podkreślenie, a następnie wielkie litery, cyfry lub podkreślenia.</value>
   </data>
     <data name="BodyTooLong" xml:space="preserve">
     <value>Treść może mieć co najwyżej 8000 znaków.</value>
@@ -107,5 +107,8 @@
   </data>
     <data name="TokenUnknown" xml:space="preserve">
     <value>Token {0} nie jest dostępny dla tego haka zwolnienia.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Opis może mieć co najwyżej {0} znaków.</value>
   </data>
 </root>

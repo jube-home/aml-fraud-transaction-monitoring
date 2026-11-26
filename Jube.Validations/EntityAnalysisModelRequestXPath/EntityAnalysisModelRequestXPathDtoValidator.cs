@@ -22,6 +22,7 @@ namespace Jube.Validations.EntityAnalysisModelRequestXPath
     public sealed class
         EntityAnalysisModelRequestXPathDtoValidator : AbstractValidator<EntityAnalysisModelRequestXPathDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
         private const int MaxXPathLength = 1024;
         private const int MaxDefaultValueLength = 1024;
@@ -29,10 +30,30 @@ namespace Jube.Validations.EntityAnalysisModelRequestXPath
         private static readonly int[] allowedEncryptionIds = [0, 1, 2];
         private static readonly string[] allowedIntervals = ["s", "n", "h", "d"];
 
+        private static bool IsValidXPath(string? path)
+        {
+            try
+            {
+                System.Xml.XPath.XPathExpression.Compile(path ?? string.Empty);
+
+                return true;
+            }
+            catch (System.Xml.XPath.XPathException)
+            {
+                return false;
+            }
+        }
+
         public EntityAnalysisModelRequestXPathDtoValidator(
             EntityAnalysisModelRequestXpathRepository repository, IStringLocalizer localiser,
             EntityAnalysisModelRepository entityAnalysisModelRepository)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelRequestXPathResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.EntityAnalysisModelId)
                 .Cascade(CascadeMode.Stop)
                 .GreaterThan(0)
@@ -77,6 +98,44 @@ namespace Jube.Validations.EntityAnalysisModelRequestXPath
                 .Must(x => x == null || !x.Contains("=~"))
                 .WithMessage(_ => localiser[EntityAnalysisModelRequestXPathResources.XPathRegexNotPermitted])
                 .WithErrorCode("XPathRegexNotPermitted");
+
+            RuleFor(p => p.XPath)
+                .CustomAsync(async (path, context, cancellation) =>
+                {
+                    var model = await entityAnalysisModelRepository.GetByIdAsync(
+                        context.InstanceToValidate.EntityAnalysisModelId, cancellation);
+
+                    if (model == null)
+                    {
+                        return;
+                    }
+
+                    if (model.EntryPayloadLocationTypeId == 2)
+                    {
+                        if (!IsValidXPath(path))
+                        {
+                            context.AddFailure(new FluentValidation.Results.ValidationFailure(
+                                nameof(EntityAnalysisModelRequestXPathDto.XPath),
+                                localiser[EntityAnalysisModelRequestXPathResources.XPathInvalid])
+                            {
+                                ErrorCode = "XPathInvalid"
+                            });
+                        }
+
+                        return;
+                    }
+
+                    if (!Jube.Data.Helpers.BoundedJsonPath.IsValid(path))
+                    {
+                        context.AddFailure(new FluentValidation.Results.ValidationFailure(
+                            nameof(EntityAnalysisModelRequestXPathDto.XPath),
+                            localiser[EntityAnalysisModelRequestXPathResources.JsonPathInvalid])
+                        {
+                            ErrorCode = "JsonPathInvalid"
+                        });
+                    }
+                })
+                .When(p => !string.IsNullOrEmpty(p.XPath) && p.EntityAnalysisModelId > 0);
 
             RuleFor(p => p.DefaultValue)
                 .MaximumLength(MaxDefaultValueLength)

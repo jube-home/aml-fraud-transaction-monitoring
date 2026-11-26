@@ -23,6 +23,7 @@ The record looks almost identical to the [Case Workflow Form](../CreatingCaseWor
 | Value            | Description                                                                                                                                                              | Example               |
 |------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------|
 | Name             | The name of the display, shown to the end user in the View selection of the case page. Required, limited to 256 characters, and unique within the Case Workflow without regard to case. | Amount                |
+| Description | Optional free text on what the display is for, limited to 500 characters. | The amounts of the payment, for the reviewer |
 | Active           | Whether the display is offered in the case page.                                                                                                                         | True                  |
 | Locked           | Whether the display is protected from change.                                                                                                                            | False                 |
 | Html             | The template of display elements, in the Template group. Required, and limited to 65,536 characters. Tokens can be used to replace the token placeholder with a value. | As below for clarity. |
@@ -78,6 +79,7 @@ Where the display has SQL for the case, the rows returned are the only data the 
 Validation takes place in the server. A Cases Workflow Display is refused where:
 
 * The Name is empty, longer than 256 characters, or already in use within the Case Workflow, without regard to case.
+* The Description is longer than 500 characters.
 * The Html is empty, longer than 65,536 characters, or breaks the rules of the template dialect.
 * The SQL for the case is longer than 8,000 characters, is not a single read only SELECT of tables the author is permitted to read, or uses a parameter other than `@Id` and `@CaseKeyValue`.
 * The parent Case Workflow does not exist within the tenant.
@@ -89,6 +91,7 @@ The messages returned are as follows:
 | Name empty                                         | The name is required.                                                                                               |
 | Name longer than 256 characters                    | The name cannot exceed 256 characters.                                                                              |
 | Name already in use in the Case Workflow           | This name already exists.                                                                                           |
+| The Description is longer than 500 characters | The description cannot exceed 500 characters. |
 | Html empty                                         | The display HTML template is required.                                                                              |
 | Html longer than 65,536 characters                 | The Html must be 65536 characters or fewer.                                                                         |
 | Html breaking the rules of the dialect             | The message of the fault, with its line and column, as tabulated in Case Workflow Form.                             |

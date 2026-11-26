@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
 using Jube.Cache;
 using Jube.Engine.EntityAnalysisModelInvoke.ImplicitAsync.Interfaces;
 using Jube.TaskCancellation.Interfaces;
@@ -31,6 +32,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.Context.Models
         public ILog Log { get; set; }
         public DynamicEnvironment.DynamicEnvironment DynamicEnvironment { get; set; }
         public ITaskCoordinator TaskCoordinator { get; set; }
+        public IBackgroundJobRegistry BackgroundJobs => TaskCoordinator.BackgroundJobs;
         public IConnection RabbitMqConnection { get; set; }
         public CacheService CacheService { get; set; }
         public IImplicitAsyncInvocationTracker ImplicitAsyncInvocationTracker { get; set; }

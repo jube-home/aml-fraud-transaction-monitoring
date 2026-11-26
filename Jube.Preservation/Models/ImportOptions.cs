@@ -22,6 +22,8 @@ namespace Jube.Preservation.Models
     {
         public string? Password { get; set; }
         public bool SkipInvalidProcessDefinitions { get; set; }
+        public string? LegacySalt { get; set; }
+        public bool LegacyFixedInitialisationVectorEnabled { get; set; } = true;
         public long MaximumDecompressedBytes { get; set; } = 1_073_741_824;
     }
 }

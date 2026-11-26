@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import {useTemplateRef, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {AlertCircle, CheckCircle2, Info, X} from 'lucide-vue-next'
-import {useToastStore} from '../stores/toasts'
+import { useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { AlertCircle, CheckCircle2, Info, X } from 'lucide-vue-next'
+import { useToastStore } from '../stores/toasts'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToastStore()
 const host = useTemplateRef<HTMLElement>('host')
 const topLayer = typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype
@@ -42,7 +42,7 @@ watch(
     if (shown) element.hidePopover()
     element.showPopover()
   },
-  {flush: 'post'},
+  { flush: 'post' },
 )
 </script>
 
@@ -64,13 +64,13 @@ watch(
         'alert-info': toast.kind === 'info',
       }"
     >
-      <AlertCircle v-if="toast.kind === 'error'" aria-hidden="true" class="size-5 shrink-0"/>
+      <AlertCircle v-if="toast.kind === 'error'" aria-hidden="true" class="size-5 shrink-0" />
       <CheckCircle2
         v-else-if="toast.kind === 'success'"
         aria-hidden="true"
         class="size-5 shrink-0"
       />
-      <Info v-else aria-hidden="true" class="size-5 shrink-0"/>
+      <Info v-else aria-hidden="true" class="size-5 shrink-0" />
       <span>{{ toast.text }}</span>
       <button
         type="button"
@@ -78,7 +78,7 @@ watch(
         :aria-label="t('shell.dismiss')"
         @click="toasts.dismiss(toast.id)"
       >
-        <X aria-hidden="true" class="size-4"/>
+        <X aria-hidden="true" class="size-4" />
       </button>
     </div>
   </div>

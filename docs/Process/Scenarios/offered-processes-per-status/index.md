@@ -22,7 +22,7 @@ The demonstration seed adds all of this to every tenant that has the demonstrati
 
 - `Administrator`
 
-The accounts and their passwords are described in the [Analyst's guide](../../AnalystsGuide/index.md). `Supervisor` and `Analyst` are seeded in the same way as `Reviewer`, with the same arrangements for the first sign-in.
+The seeded `Reviewer`, `Supervisor` and `Analyst` users have a password that nobody knows. Before signing in as one of them, sign in as `Administrator`, open Administration, then Platform, then Security, then Users, choose the user and choose Temporary password on the Sign-in tile; the one time password shown is the one to sign in with, and it must be changed at the first sign-in (see the [Analyst's guide](../../AnalystsGuide/index.md#trying-it-with-the-demonstration-data)).
 
 ## The steps
 
@@ -60,7 +60,7 @@ This table is generated from the documentation inside the process diagram itself
 3. Under **Decide** choose **Start a process**. The list shows three processes, those of *Restricted*. Close it without starting anything.
 4. Move the case to *First Line Review* with **Status**, **Move to status** and **Save changes**, and open **Start a process** again: the list now has one process.
 5. Move it to *Supervisor Review* and look again: the list is the workflow default.
-6. Open **Models**, open the workflow and find **Offered processes** to change the lists.
+6. Open **Models**, open the model, open its Cases Workflows card, open the workflow and open its **Processes** card, then **Offered to analysts**, to change the default list, or open a status and its **Offered processes** card to change that status.
 
 {% comment %}SHOT id=scenario-offered-processes-per-status-needs-action
      route=/cases

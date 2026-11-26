@@ -311,13 +311,13 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             report.Peers.Reason.Should().Be("NotComputed");
         }
 
-        private static async Task StorePeerAsync(DbContext dbContext, Guid workflow, string field, string? segment,
+        private static Task StorePeerAsync(DbContext dbContext, Guid workflow, string field, string? segment,
             Func<int, double> keyMedian, int keys = 40, string caseKey = DrillName)
         {
             var peer = PeerDistributionCalculator.Build(field, segment,
                 Enumerable.Range(0, keys).Select(i => (IReadOnlyList<double>)new[] { keyMedian(i) }).ToList())!;
 
-            await new CaseKeyJournalPeerRepository(dbContext).UpsertAsync(new Data.Poco.CaseKeyJournalPeer
+            return new CaseKeyJournalPeerRepository(dbContext).UpsertAsync(new Data.Poco.CaseKeyJournalPeer
             {
                 CaseWorkflowGuid = workflow,
                 CaseKey = caseKey,
@@ -463,14 +463,14 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             await StorePeerAsync(dbContext, workflow, "Amount", null, i => 100 + i);
             var repository = new CaseKeyJournalPeerRepository(dbContext);
 
-            var all = await repository.GetAsync(workflow, DrillName, null!);
-            var gold = await repository.GetAsync(workflow, DrillName, "Gold");
+            var all = await repository.GetByCaseWorkflowGuidCaseKeySegmentAsync(workflow, DrillName, null!);
+            var gold = await repository.GetByCaseWorkflowGuidCaseKeySegmentAsync(workflow, DrillName, "Gold");
 
             all.Should().ContainSingle().Which.Minimum.Should().Be(100);
             gold.Should().ContainSingle().Which.Minimum.Should().Be(10);
             (await dbContext.CaseKeyJournalPeer.CountAsync(p => p.CaseWorkflowGuid == workflow)).Should().Be(2);
-            (await repository.GetAsync(Guid.NewGuid(), DrillName, null!)).Should().BeEmpty();
-            (await repository.GetAsync(workflow, "OtherKey", null!)).Should().BeEmpty();
+            (await repository.GetByCaseWorkflowGuidCaseKeySegmentAsync(Guid.NewGuid(), DrillName, null!)).Should().BeEmpty();
+            (await repository.GetByCaseWorkflowGuidCaseKeySegmentAsync(workflow, "OtherKey", null!)).Should().BeEmpty();
         }
 
         [Fact]

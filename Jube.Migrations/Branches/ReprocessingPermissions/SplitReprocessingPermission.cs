@@ -32,8 +32,10 @@ namespace Jube.Migrations.Branches.ReprocessingPermissions
                     INSERT INTO public."RoleRegistryPermission" ("RoleRegistryId", "PermissionSpecificationId", "Active",
                         "Locked", "CreatedDate", "CreatedUser", "Version", "Guid")
                     SELECT DISTINCT ON (p."RoleRegistryId") p."RoleRegistryId", {permissionId}, p."Active", p."Locked",
-                        now() at time zone 'utc', 'Administrator', 1, gen_random_uuid()
+                        now() at time zone 'utc', 'Administrator', 1,
+                        md5('jube-seed:RoleRegistryPermission:' || coalesce((SELECT t."Name" FROM public."TenantRegistry" t WHERE t."Id" = r."TenantRegistryId"), '') || '/' || r."Name" || '/' || {permissionId})::uuid
                     FROM public."RoleRegistryPermission" p
+                    JOIN public."RoleRegistry" r ON r."Id" = p."RoleRegistryId"
                     WHERE p."PermissionSpecificationId" = {EditRulePermissionId}
                       AND (p."Deleted" = 0 OR p."Deleted" IS NULL)
                       AND NOT EXISTS (SELECT 1 FROM public."RoleRegistryPermission" x
@@ -44,9 +46,12 @@ namespace Jube.Migrations.Branches.ReprocessingPermissions
 
                     INSERT INTO public."RoleRegistryPermission" ("RoleRegistryId", "PermissionSpecificationId", "Active",
                         "CreatedDate", "CreatedUser", "Version", "Guid")
-                    SELECT 1, {permissionId}, 1, now() at time zone 'utc', 'Administrator', 1, gen_random_uuid()
-                    WHERE NOT EXISTS (SELECT 1 FROM public."RoleRegistryPermission" x
-                                      WHERE x."RoleRegistryId" = 1
+                    SELECT r."Id", {permissionId}, 1, now() at time zone 'utc', 'Administrator', 1,
+                        md5('jube-seed:RoleRegistryPermission:' || coalesce((SELECT t."Name" FROM public."TenantRegistry" t WHERE t."Id" = r."TenantRegistryId"), '') || '/' || r."Name" || '/' || {permissionId})::uuid
+                    FROM public."RoleRegistry" r
+                    WHERE r."Name" = 'Administrator' AND (r."Deleted" = 0 OR r."Deleted" IS NULL)
+                      AND NOT EXISTS (SELECT 1 FROM public."RoleRegistryPermission" x
+                                      WHERE x."RoleRegistryId" = r."Id"
                                         AND x."PermissionSpecificationId" = {permissionId}
                                         AND (x."Deleted" = 0 OR x."Deleted" IS NULL));
                     """;

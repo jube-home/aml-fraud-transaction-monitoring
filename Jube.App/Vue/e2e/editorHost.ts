@@ -10,7 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {expect, type Page} from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { formField, identityGroup, modelOf, nameListColumn, stubFormModels } from './formModels'
 
 export type HostEditor = 'rule' | 'case' | 'exhaustive' | 'datasource'
 
@@ -26,39 +27,8 @@ export interface Sent {
   body: Record<string, unknown>
 }
 
-const field = (overrides: Record<string, unknown>) => ({
-  name: 'name',
-  label: 'Name',
-  description: '',
-  type: 'string',
-  nullable: true,
-  required: false,
-  minLength: null,
-  maxLength: null,
-  min: null,
-  max: null,
-  exclusiveMin: false,
-  exclusiveMax: false,
-  patterns: [],
-  options: [],
-  group: 'Identity',
-  order: 10,
-  widget: 'default',
-  span: 1,
-  readOnly: false,
-  placeholder: null,
-  help: null,
-  editor: null,
-  lookup: null,
-  newDefault: null,
-  visibleWhen: [],
-  requiredWhen: [],
-  enabledWhen: [],
-  ...overrides,
-})
-
 const claimed = (name: string, editor: string, type = 'string', order = 50) =>
-  field({name, label: name, type, order, editor})
+  formField({ name, label: name, type, order, editor })
 
 const editorFields: Record<HostEditor, unknown[]> = {
   rule: [
@@ -106,7 +76,7 @@ function editorsOf(options: HostOptions) {
       {
         kind: 'caseFilter',
         parseType: null,
-        roles: {select: 'selectJson', filter: 'filterJson'},
+        roles: { select: 'selectJson', filter: 'filterJson' },
       },
     ]
   }
@@ -116,8 +86,8 @@ function editorsOf(options: HostOptions) {
       {
         kind: 'exhaustiveFilter',
         parseType: null,
-        roles: {filterJson: 'filterJson', filterSql: 'filterSql', filterTokens: 'filterTokens'},
-        reads: {source: 'dataSourceId', csv: 'csvId', json: 'jsonId'},
+        roles: { filterJson: 'filterJson', filterSql: 'filterSql', filterTokens: 'filterTokens' },
+        reads: { source: 'dataSourceId', csv: 'csvId', json: 'jsonId' },
       },
     ]
   }
@@ -167,30 +137,22 @@ const record = (options: HostOptions) => ({
 
 export async function stubEditorHost(page: Page, options: HostOptions) {
   const sent: Sent[] = []
-  const model = {
+  const model = modelOf({
     area: 'OpenTelemetryLogCounter',
-    endpoint: '/api/OpenTelemetryLogCounter',
-    operations: ['list', 'read', 'create', 'update', 'delete'],
-    keys: {id: 'id', parent: 'entityAnalysisModelId', naturalKey: 'name'},
-    approval: null,
-    roles: null,
-    values: null,
+    keys: { id: 'id', parent: 'entityAnalysisModelId', naturalKey: 'name' },
     editors: editorsOf(options),
-    children: [],
     lockFields: ['locked'],
-    groups: [
-      {path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: 'default'},
-    ],
+    groups: [identityGroup],
     fields: [
-      field({name: 'name', label: 'Name', required: true, maxLength: 256}),
-      field({name: 'id', label: 'Id', type: 'integer', order: 90, readOnly: true}),
+      formField({ name: 'name', label: 'Name', required: true, maxLength: 256 }),
+      formField({ name: 'id', label: 'Id', type: 'integer', order: 90, readOnly: true }),
       ...editorFields[options.editor],
     ],
     listColumns: [
-      {field: 'name', title: 'Name', order: 10, sortable: true, filterable: true, hidden: false},
-      {field: 'id', title: 'Id', order: 0, sortable: true, filterable: true, hidden: true},
+      nameListColumn,
+      { field: 'id', title: 'Id', order: 0, sortable: true, filterable: true, hidden: true },
     ],
-  }
+  })
 
   await page.route('**/api/Me', (route) =>
     route.fulfill({
@@ -206,21 +168,16 @@ export async function stubEditorHost(page: Page, options: HostOptions) {
     }),
   )
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/TenantRegistry/ByFilter*', (route) =>
-    route.fulfill({json: [{id: 1, name: 'Tenant one'}]}),
+    route.fulfill({ json: [{ id: 1, name: 'Tenant one' }] }),
   )
   await page.route('**/api/TenantRegistry/1', (route) =>
-    route.fulfill({json: {id: 1, name: 'Tenant one'}}),
+    route.fulfill({ json: { id: 1, name: 'Tenant one' } }),
   )
-  await page.route('**/api/FormModel', (route) =>
-    route.fulfill({json: ['OpenTelemetryLogCounter']}),
-  )
-  await page.route('**/api/FormModel/OpenTelemetryLogCounter', (route) =>
-    route.fulfill({json: model}),
-  )
+  await stubFormModels(page, [model])
   await page.route('**/api/OpenTelemetryLogCounter**', (route) => {
     const request = route.request()
     const url = new URL(request.url())
@@ -233,18 +190,18 @@ export async function stubEditorHost(page: Page, options: HostOptions) {
 
     const body = JSON.parse(request.postData() ?? '{}') as Record<string, unknown>
 
-    sent.push({method: request.method(), path: url.pathname, body})
+    sent.push({ method: request.method(), path: url.pathname, body })
 
-    return route.fulfill({json: {...record(options), ...body}})
+    return route.fulfill({ json: { ...record(options), ...body } })
   })
   await page.route('**/api/EntityApproval/Status**', (route) =>
-    route.fulfill({status: 404, body: ''}),
+    route.fulfill({ status: 404, body: '' }),
   )
-  await page.route('**/api/Completions/**', (route) => route.fulfill({json: []}))
-  await page.route('**/api/CaseWorkflowStatus/**', (route) => route.fulfill({json: []}))
-  await page.route('**/api/RuleVocabulary*', (route) => route.fulfill({json: []}))
-  await page.route('**/api/QueryBuilder/Operators', (route) => route.fulfill({json: []}))
-  await page.route('**/api/Parser', (route) => route.fulfill({json: {message: 'Compiled'}}))
+  await page.route('**/api/Completions/**', (route) => route.fulfill({ json: [] }))
+  await page.route('**/api/CaseWorkflowStatus/**', (route) => route.fulfill({ json: [] }))
+  await page.route('**/api/RuleVocabulary/**', (route) => route.fulfill({ json: [] }))
+  await page.route('**/api/QueryBuilder/Operators', (route) => route.fulfill({ json: [] }))
+  await page.route('**/api/Parser', (route) => route.fulfill({ json: { message: 'Compiled' } }))
 
   return sent
 }

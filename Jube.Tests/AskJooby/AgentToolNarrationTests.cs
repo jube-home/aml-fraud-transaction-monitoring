@@ -11,8 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Linq;
 using FluentAssertions;
 using Jube.AskJooby.Agents;
+using Jube.Service.Agent.PageAgentToolBinder;
 using Xunit;
 
 namespace Jube.Test.AskJooby
@@ -101,16 +103,43 @@ namespace Jube.Test.AskJooby
         }
 
         [Theory]
-        [InlineData("EntityAnalysisModelIntegrityGraph")]
-        [InlineData("EntityAnalysisModelTimeWindowIntervals")]
-        [InlineData("EntityAnalysisModelInvocationContextBlank")]
-        [InlineData("EntityAnalysisModelInvocationContextFromArchive")]
         [InlineData("SomeOtherTool")]
         [InlineData("")]
         public void DescribeReturnsNothingWhenNoOperationIsRecognisedSoTheCallerKeepsTheRawName(string toolName)
         {
             (AgentToolNarration.DescribeStarting(toolName) is null).Should().BeTrue();
             (AgentToolNarration.DescribeFinished(toolName) is null).Should().BeTrue();
+        }
+
+        [Theory]
+        [InlineData("EntityAnalysisModelResubmit", "Resubmitting an entity analysis model", "Resubmitted an entity analysis model")]
+        [InlineData("EntityAnalysisModelListValueRetract", "Retracting an entity analysis model list value",
+            "Retracted an entity analysis model list value")]
+        [InlineData("CaseSupervisionTakeOver", "Taking over a case", "Took over a case")]
+        [InlineData("EntityAnalysisModelInvocationContextFromArchive",
+            "Building an entity analysis model invocation context from the archive",
+            "Built an entity analysis model invocation context from the archive")]
+        [InlineData("EtcdClusterStatusNow", "Fetching the etcd cluster status", "Fetched the etcd cluster status")]
+        [InlineData("ProcessInstanceRetryIncident", "Retrying a process instance incident",
+            "Retried a process instance incident")]
+        public void DescribeUsesTheSentenceForAToolWhoseNameHasNoRecognisedOperationOrAnAddedOperation(
+            string toolName, string starting, string finished)
+        {
+            AgentToolNarration.DescribeStarting(toolName).Should().Be(starting);
+            AgentToolNarration.DescribeFinished(toolName).Should().Be(finished);
+        }
+
+        [Fact]
+        public void EveryServiceOperationHasANarrationSentenceBothWhileRunningAndWhenFinished()
+        {
+            var names = ServiceOperationIndex.All.Keys.ToList();
+
+            names.Should().NotBeEmpty();
+
+            names.Where(name => AgentToolNarration.DescribeStarting(name) is null
+                                || AgentToolNarration.DescribeFinished(name) is null)
+                .OrderBy(name => name, System.StringComparer.Ordinal)
+                .Should().BeEmpty();
         }
     }
 }

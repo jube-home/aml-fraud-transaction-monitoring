@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import {ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import type {ApiDownload} from '../api/useApi'
-import {filenameFromDisposition, saveBlob} from '../download/file'
+import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import type { ApiDownload } from '../api/useApi'
+import { filenameFromDisposition, saveBlob } from '../download/file'
 
 const props = withDefaults(
   defineProps<{
@@ -25,12 +25,12 @@ const props = withDefaults(
     disabled?: boolean
     guard?: () => boolean
   }>(),
-  {fallbackName: 'download', disabled: false, guard: () => true},
+  { fallbackName: 'download', disabled: false, guard: () => true },
 )
 
 const emit = defineEmits<{ saved: [filename: string]; failed: [error: unknown] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const busy = ref(false)
 
 async function run(): Promise<void> {
@@ -39,7 +39,7 @@ async function run(): Promise<void> {
   busy.value = true
 
   try {
-    const {blob, disposition} = await props.fetcher()
+    const { blob, disposition } = await props.fetcher()
 
     if (blob.size === 0) throw new Error('empty')
 

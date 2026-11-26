@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Graph.Algorithms.Models;
+
 namespace Jube.Graph.Algorithms
 {
     public static class VertexStatistics

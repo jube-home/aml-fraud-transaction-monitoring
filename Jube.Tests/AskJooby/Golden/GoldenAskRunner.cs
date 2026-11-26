@@ -19,8 +19,8 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Jube.AskJooby.Health.Models;
 using Jube.AskJooby.Observability.Models;
-using Jube.Data.Repository.Models;
 using Jube.AskJooby.Routing;
+using Jube.Data.Repository.Models;
 using Jube.Process;
 using Jube.Process.Guard;
 using Jube.Test.AskJooby.Scenario;
@@ -29,6 +29,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
 using Microsoft.Extensions.AI;
+using Jube.Test.AskJooby.Golden.Models;
 
 namespace Jube.Test.AskJooby.Golden
 {
@@ -36,7 +37,7 @@ namespace Jube.Test.AskJooby.Golden
     {
         private const string DelegationTool = "SpawnAgent";
         private const string RagTool = "SearchRag";
-        private static readonly Regex ProcessStepPrefix = new(@"^You are running as the step of a business process, acting as the ([a-z0-9.\-]+) agent\.",
+        private static readonly Regex processStepPrefix = new(@"^You are running as the step of a business process, acting as the ([a-z0-9.\-]+) agent\.",
             RegexOptions.Compiled);
 
         private const string PlanTool = "WritePlan";
@@ -45,12 +46,33 @@ namespace Jube.Test.AskJooby.Golden
             string userName, IReadOnlyDictionary<string, string>? environment = null,
             IEmbeddingGenerator<string, Embedding<float>>? embedder = null, ExemplarEmbeddingCache? exemplarCache = null)
         {
+            var registered = false;
+
             if (Jube.Service.Process.ProcessServiceRegistry.Engine is null)
             {
                 Jube.Service.Process.ProcessServiceRegistry.Register(new RecordingProcessEngine(),
                     new ProcessTenantMapper(), new ProcessDefinitionGuard());
+                registered = true;
             }
 
+            try
+            {
+                return await RunRegisteredAsync(ask, client, mode, tenantId, userName, environment, embedder,
+                    exemplarCache);
+            }
+            finally
+            {
+                if (registered)
+                {
+                    Jube.Service.Process.ProcessServiceRegistry.Clear();
+                }
+            }
+        }
+
+        private async Task<GoldenRunRecord> RunRegisteredAsync(GoldenAsk ask, IChatClient client, string mode,
+            int tenantId, string userName, IReadOnlyDictionary<string, string>? environment,
+            IEmbeddingGenerator<string, Embedding<float>>? embedder, ExemplarEmbeddingCache? exemplarCache)
+        {
             await using var db = fx.GetDbContext();
             var ragBuild = await GoldenRagBuild.ReadAsync(db);
 
@@ -124,7 +146,7 @@ namespace Jube.Test.AskJooby.Golden
 
         public static string? PinnedAgentOf(string ask)
         {
-            var match = ProcessStepPrefix.Match(ask);
+            var match = processStepPrefix.Match(ask);
 
             return match.Success ? match.Groups[1].Value : null;
         }

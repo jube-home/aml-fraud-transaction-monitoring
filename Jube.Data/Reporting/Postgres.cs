@@ -37,16 +37,23 @@ namespace Jube.Data.Reporting
 {
     public class Postgres : IDisposable
     {
+        public const int ArchiveSampleMaximumRows = 100000;
+
         public const int MaximumRows = 100000;
+
+        public const string OtherConsumer = "Other";
+
         private readonly bool blockProtectedRelations;
+        private readonly string consumer;
         private readonly ResilientNpgsqlConnection.ResilientNpgsqlConnection connection;
         private readonly ReportLimits limits;
         private bool disposed;
 
         public Postgres(string connectionString, ILog log, bool blockProtectedRelations = false,
-            int? maxRetries = null, ReportLimits limits = null)
+            int? maxRetries = null, ReportLimits limits = null, string consumer = null)
         {
             this.blockProtectedRelations = blockProtectedRelations;
+            this.consumer = string.IsNullOrWhiteSpace(consumer) ? OtherConsumer : consumer;
             this.limits = limits ?? ReportLimits.Default with { StatementTimeoutSeconds = StatementTimeoutSeconds };
 
             connection =
@@ -66,6 +73,10 @@ namespace Jube.Data.Reporting
         }
 
         public static int StatementTimeoutSeconds { get; set; } = 30;
+
+        public static int SlowStatementSeconds { get; set; } = 5;
+
+        public static bool JitEnabled { get; set; }
 
         public void Dispose()
         {
@@ -101,26 +112,36 @@ namespace Jube.Data.Reporting
             PostgresSqlValidator.AssertSelectOnly(sql, blockProtectedRelations);
             PostgresSqlValidator.AssertSelectOnly(wrapSql, blockProtectedRelations);
 
-            await using var guard = await BeginGuardAsync(token).ConfigureAwait(false);
+            await using var guard = await BeginGuardAsync(wrapSql, token).ConfigureAwait(false);
 
-            await using var command = new ResilientNpgsqlCommand(connection, wrapSql);
-            command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
-
-            foreach (var (key, value) in parameters.Where(parameter => sql.Contains("@" + parameter.Key)))
+            try
             {
-                command.Parameters.AddWithValue(key, value);
+                await using var command = new ResilientNpgsqlCommand(connection, wrapSql);
+                command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
+
+                foreach (var (key, value) in parameters.Where(parameter => sql.Contains("@" + parameter.Key)))
+                {
+                    command.Parameters.AddWithValue(key, value);
+                }
+
+                await using var reader = await ReadSchemaAsync(command, sql, sql, token).ConfigureAwait(false);
+
+                var schema = reader.GetColumnSchema();
+
+                foreach (var col in schema)
+                {
+                    columns.Add(new PostgresColumn(col.ColumnName, col.DataTypeName ?? "unknown"));
+                }
+
+                guard.Complete(columns.Count);
+                return columns;
             }
-
-            await using var reader = await ReadSchemaAsync(command, sql, sql, token).ConfigureAwait(false);
-
-            var schema = reader.GetColumnSchema();
-
-            foreach (var col in schema)
+            catch (Exception exception)
             {
-                columns.Add(new PostgresColumn(col.ColumnName, col.DataTypeName ?? "unknown"));
-            }
+                guard.Failed(exception);
 
-            return columns;
+                throw;
+            }
         }
 
         public async Task<List<PostgresColumn>> IntrospectWithTableTokenSwitchAsync(string sql,
@@ -135,27 +156,37 @@ namespace Jube.Data.Reporting
 
             PostgresSqlValidator.AssertSelectOnly(wrapSql, blockProtectedRelations, true);
 
-            await using var guard = await BeginGuardAsync(token).ConfigureAwait(false);
+            await using var guard = await BeginGuardAsync(wrapSql, token).ConfigureAwait(false);
 
-            await using var command = new ResilientNpgsqlCommand(connection, wrapSql);
-            command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
-
-            foreach (var (key, value) in parameters.Where(parameter => rewrittenSql.Contains("@" + parameter.Key)))
+            try
             {
-                command.Parameters.AddWithValue(key, value);
+                await using var command = new ResilientNpgsqlCommand(connection, wrapSql);
+                command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
+
+                foreach (var (key, value) in parameters.Where(parameter => rewrittenSql.Contains("@" + parameter.Key)))
+                {
+                    command.Parameters.AddWithValue(key, value);
+                }
+
+                await using var reader = await ReadSchemaAsync(command, sql, rewrittenSql, token)
+                    .ConfigureAwait(false);
+
+                var schema = reader.GetColumnSchema();
+
+                foreach (var col in schema)
+                {
+                    columns.Add(new PostgresColumn(col.ColumnName, col.DataTypeName ?? "unknown"));
+                }
+
+                guard.Complete(columns.Count);
+                return columns;
             }
-
-            await using var reader = await ReadSchemaAsync(command, sql, rewrittenSql, token)
-                .ConfigureAwait(false);
-
-            var schema = reader.GetColumnSchema();
-
-            foreach (var col in schema)
+            catch (Exception exception)
             {
-                columns.Add(new PostgresColumn(col.ColumnName, col.DataTypeName ?? "unknown"));
-            }
+                guard.Failed(exception);
 
-            return columns;
+                throw;
+            }
         }
 
         public async Task<Dictionary<string, string>> IntrospectAsync(string sql, List<object> parameters,
@@ -166,44 +197,64 @@ namespace Jube.Data.Reporting
 
             PostgresSqlValidator.AssertSelectOnly(wrapSql, blockProtectedRelations);
 
-            await using var guard = await BeginGuardAsync(token).ConfigureAwait(false);
+            await using var guard = await BeginGuardAsync(wrapSql, token).ConfigureAwait(false);
 
-            await using var command = new ResilientNpgsqlCommand(connection, wrapSql);
-            command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
-
-            for (var i = 0; i < parameters.Count; i++)
+            try
             {
-                command.Parameters.AddWithValue("@" + (i + 1), parameters[i]);
+                await using var command = new ResilientNpgsqlCommand(connection, wrapSql);
+                command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
+
+                for (var i = 0; i < parameters.Count; i++)
+                {
+                    command.Parameters.AddWithValue("@" + (i + 1), parameters[i]);
+                }
+
+                await using var reader = await command.ExecuteReaderAsync(
+                    CommandBehavior.SchemaOnly | CommandBehavior.KeyInfo, token).ConfigureAwait(false);
+
+                var schema = reader.GetColumnSchema();
+
+                foreach (var col in schema)
+                {
+                    values.Add(col.ColumnName, col.DataTypeName ?? "unknown");
+                }
+
+                guard.Complete(values.Count);
+                return values;
             }
-
-            await using var reader = await command.ExecuteReaderAsync(
-                CommandBehavior.SchemaOnly | CommandBehavior.KeyInfo, token).ConfigureAwait(false);
-
-            var schema = reader.GetColumnSchema();
-
-            foreach (var col in schema)
+            catch (Exception exception)
             {
-                values.Add(col.ColumnName, col.DataTypeName ?? "unknown");
-            }
+                guard.Failed(exception);
 
-            return values;
+                throw;
+            }
         }
 
         public async Task PrepareAsync(string sql, List<object> parameters, CancellationToken token = default)
         {
             PostgresSqlValidator.AssertSelectOnly(sql, blockProtectedRelations);
 
-            await using var guard = await BeginGuardAsync(token).ConfigureAwait(false);
+            await using var guard = await BeginGuardAsync(sql, token).ConfigureAwait(false);
 
-            await using var command = new ResilientNpgsqlCommand(connection, sql);
-            command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
-
-            for (var i = 0; i < parameters.Count; i++)
+            try
             {
-                command.Parameters.AddWithValue("@" + (i + 1), parameters[i]);
-            }
+                await using var command = new ResilientNpgsqlCommand(connection, sql);
+                command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
 
-            await command.PrepareAsync(token);
+                for (var i = 0; i < parameters.Count; i++)
+                {
+                    command.Parameters.AddWithValue("@" + (i + 1), parameters[i]);
+                }
+
+                await command.PrepareAsync(token);
+                guard.Complete(0);
+            }
+            catch (Exception exception)
+            {
+                guard.Failed(exception);
+
+                throw;
+            }
         }
 
         public static string BuildArchiveSampleSql(string sql, int tokenCount, bool mockData)
@@ -243,24 +294,34 @@ namespace Jube.Data.Reporting
 
             PostgresSqlValidator.AssertSelectOnly(dynamicGatedSql, blockProtectedRelations);
 
-            await using var guard = await BeginGuardAsync(token).ConfigureAwait(false);
+            await using var guard = await BeginGuardAsync(dynamicGatedSql, token).ConfigureAwait(false);
 
-            await using var command = new ResilientNpgsqlCommand(connection, dynamicGatedSql);
-            command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
-
-            for (var i = 0; i < tokens.Count; i++)
+            try
             {
-                command.Parameters.AddWithValue("@" + (i + 1), tokens[i]);
+                await using var command = new ResilientNpgsqlCommand(connection, dynamicGatedSql);
+                command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
+
+                for (var i = 0; i < tokens.Count; i++)
+                {
+                    command.Parameters.AddWithValue("@" + (i + 1), tokens[i]);
+                }
+
+                await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
+
+                while (await reader.ReadAsync(token).ConfigureAwait(false))
+                {
+                    value.Add(reader.GetValue(0).AsString());
+                }
+
+                guard.Complete(value.Count);
+                return value;
             }
-
-            await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
-
-            while (await reader.ReadAsync(token).ConfigureAwait(false))
+            catch (Exception exception)
             {
-                value.Add(reader.GetValue(0).AsString());
-            }
+                guard.Failed(exception);
 
-            return value;
+                throw;
+            }
         }
 
         public static string BuildArchiveCountSql(string sql, int tokenCount, SampleSource source)
@@ -279,51 +340,82 @@ namespace Jube.Data.Reporting
 
             PostgresSqlValidator.AssertSelectOnly(dynamicGatedSql, blockProtectedRelations);
 
-            await using var guard = await BeginGuardAsync(token).ConfigureAwait(false);
+            await using var guard = await BeginGuardAsync(dynamicGatedSql, token).ConfigureAwait(false);
 
-            await using var command = new ResilientNpgsqlCommand(connection, dynamicGatedSql);
-            command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
-
-            for (var i = 0; i < tokens.Count; i++)
+            try
             {
-                command.Parameters.AddWithValue("@" + (i + 1), tokens[i]);
+                await using var command = new ResilientNpgsqlCommand(connection, dynamicGatedSql);
+                command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
+
+                for (var i = 0; i < tokens.Count; i++)
+                {
+                    command.Parameters.AddWithValue("@" + (i + 1), tokens[i]);
+                }
+
+                var result = await command.ExecuteScalarAsync(token).ConfigureAwait(false);
+
+                guard.Complete(1);
+                return Convert.ToInt64(result);
             }
+            catch (Exception exception)
+            {
+                guard.Failed(exception);
 
-            var result = await command.ExecuteScalarAsync(token).ConfigureAwait(false);
-
-            return Convert.ToInt64(result);
+                throw;
+            }
         }
 
         public async IAsyncEnumerable<JObject> StreamJsonFromArchiveSampleAsync(int entityAnalysisModelId,
             double sample, DateTime? dateFrom, DateTime? dateTo,
             [EnumeratorCancellation] CancellationToken token = default)
         {
-            var dynamicGatedSql = """
+            var dynamicGatedSql = $"""
                                   SELECT a."Json"
                                   FROM "Archive" a
                                   INNER JOIN "EntityAnalysisModel" e ON a."EntityAnalysisModelId" = e."Id"
                                   WHERE e."Id" = @entityAnalysisModelId
                                   AND a."ReferenceDate" BETWEEN @dateFrom AND @dateTo
                                   AND random() < @sample
-                                  LIMIT 100000
+                                  LIMIT {ArchiveSampleMaximumRows + 1}
                                   """;
 
             PostgresSqlValidator.AssertSelectOnly(dynamicGatedSql, blockProtectedRelations);
 
-            await using var guard = await BeginGuardAsync(token).ConfigureAwait(false);
+            await using var guard = await BeginGuardAsync(dynamicGatedSql, token).ConfigureAwait(false);
 
             await using var command = new ResilientNpgsqlCommand(connection, dynamicGatedSql);
             command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
             command.Parameters.AddWithValue("@entityAnalysisModelId", entityAnalysisModelId);
             command.Parameters.AddWithValue("@sample", sample);
-            command.Parameters.AddWithValue("@dateFrom", dateFrom ?? DateTime.UtcNow);
-            command.Parameters.AddWithValue("@dateTo", dateTo ?? DateTime.UtcNow.AddDays(-1));
+            command.Parameters.AddWithValue("@dateFrom", dateFrom ?? DateTime.UtcNow.AddDays(-1));
+            command.Parameters.AddWithValue("@dateTo", dateTo ?? DateTime.UtcNow);
 
-            await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
+            long streamed = 0;
+            var finished = false;
 
-            while (await reader.ReadAsync(token).ConfigureAwait(false))
+            try
             {
-                yield return JObject.Parse(reader.GetValue(0).AsString());
+                await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
+
+                while (await reader.ReadAsync(token).ConfigureAwait(false))
+                {
+                    streamed++;
+
+                    yield return JObject.Parse(reader.GetValue(0).AsString());
+                }
+
+                finished = true;
+            }
+            finally
+            {
+                if (finished)
+                {
+                    guard.Complete(streamed);
+                }
+                else
+                {
+                    guard.Failed(new InvalidOperationException("The stream ended before it finished."));
+                }
             }
         }
 
@@ -339,80 +431,92 @@ namespace Jube.Data.Reporting
         {
             PostgresSqlValidator.AssertSelectOnly(sql, blockProtectedRelations);
 
-            await using var guard = await BeginGuardAsync(token).ConfigureAwait(false);
+            await using var guard = await BeginGuardAsync(sql, token).ConfigureAwait(false);
 
-            await using var command = new ResilientNpgsqlCommand(connection, sql);
-            command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
-
-            command.Parameters.Add(new NpgsqlParameter("adjustedStartDate", NpgsqlDbType.Timestamp)
-                { Value = DateTime.SpecifyKind(adjustedStartDate, DateTimeKind.Unspecified) });
-            command.Parameters.Add(new NpgsqlParameter("lastReferenceDate", NpgsqlDbType.Timestamp)
-                { Value = DateTime.SpecifyKind(lastReferenceDate, DateTimeKind.Unspecified) });
-            command.Parameters.Add(new NpgsqlParameter("snapshotDate", NpgsqlDbType.Timestamp)
-                { Value = DateTime.SpecifyKind(snapshotDate, DateTimeKind.Unspecified) });
-            command.Parameters.Add(new NpgsqlParameter("afterReferenceDate", NpgsqlDbType.Timestamp)
-                { Value = DateTime.SpecifyKind(afterReferenceDate, DateTimeKind.Unspecified) });
-
-            command.Parameters.Add(new NpgsqlParameter("afterEntityAnalysisModelInstanceEntryGuid", NpgsqlDbType.Uuid)
-                { Value = afterEntityAnalysisModelInstanceEntryGuid });
-
-            command.Parameters.AddWithValue("limit", limit);
-
-            await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
-
-            var value = new List<DictionaryNoBoxing<string>>();
-
-            while (await reader.ReadAsync(token).ConfigureAwait(false))
+            try
             {
-                var dictionaryNoBoxing = new DictionaryNoBoxing<string>();
+                await using var command = new ResilientNpgsqlCommand(connection, sql);
+                command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
 
-                for (var index = 0; index < reader.FieldCount; index++)
+                command.Parameters.Add(new NpgsqlParameter("adjustedStartDate", NpgsqlDbType.Timestamp)
+                    { Value = DateTime.SpecifyKind(adjustedStartDate, DateTimeKind.Unspecified) });
+                command.Parameters.Add(new NpgsqlParameter("lastReferenceDate", NpgsqlDbType.Timestamp)
+                    { Value = DateTime.SpecifyKind(lastReferenceDate, DateTimeKind.Unspecified) });
+                command.Parameters.Add(new NpgsqlParameter("snapshotDate", NpgsqlDbType.Timestamp)
+                    { Value = DateTime.SpecifyKind(snapshotDate, DateTimeKind.Unspecified) });
+                command.Parameters.Add(new NpgsqlParameter("afterReferenceDate", NpgsqlDbType.Timestamp)
+                    { Value = DateTime.SpecifyKind(afterReferenceDate, DateTimeKind.Unspecified) });
+
+                command.Parameters.Add(new NpgsqlParameter("afterEntityAnalysisModelInstanceEntryGuid", NpgsqlDbType.Uuid)
+                    { Value = afterEntityAnalysisModelInstanceEntryGuid });
+
+                command.Parameters.AddWithValue("limit", limit);
+
+                await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
+
+                var value = new List<DictionaryNoBoxing<string>>();
+
+                while (await reader.ReadAsync(token).ConfigureAwait(false))
                 {
-                    if (!dictionaryNoBoxing.ContainsKey(reader.GetName(index)))
+                    var dictionaryNoBoxing = new DictionaryNoBoxing<string>();
+
+                    for (var index = 0; index < reader.FieldCount; index++)
                     {
-                        var clrType = reader.GetFieldType(index);
+                        if (!dictionaryNoBoxing.ContainsKey(reader.GetName(index)))
+                        {
+                            var clrType = reader.GetFieldType(index);
 
-                        if (await reader.IsDBNullAsync(index, token))
-                        {
-                            continue;
-                        }
+                            if (await reader.IsDBNullAsync(index, token))
+                            {
+                                continue;
+                            }
 
-                        if (clrType == typeof(int))
-                        {
-                            dictionaryNoBoxing.TryAdd(reader.GetName(index), reader.GetValue(index).AsInt());
+                            if (clrType == typeof(int))
+                            {
+                                dictionaryNoBoxing.TryAdd(reader.GetName(index), reader.GetValue(index).AsInt());
+                            }
+                            else if (clrType == typeof(decimal) || clrType == typeof(float) || clrType == typeof(double))
+                            {
+                                dictionaryNoBoxing.TryAdd(reader.GetName(index), reader.GetValue(index).AsDouble());
+                            }
+                            else if (clrType == typeof(bool))
+                            {
+                                dictionaryNoBoxing.TryAdd(reader.GetName(index), reader.GetBoolean(index));
+                            }
+                            else if (clrType == typeof(string))
+                            {
+                                dictionaryNoBoxing.TryAdd(reader.GetName(index), reader.GetValue(index).AsString());
+                            }
+                            else if (clrType == typeof(DateTime))
+                            {
+                                dictionaryNoBoxing.TryAdd(reader.GetName(index), reader.GetValue(index).AsDateTime());
+                            }
+                            else if (clrType == typeof(Guid))
+                            {
+                                dictionaryNoBoxing.TryAdd(reader.GetName(index), reader.GetValue(index).AsGuid());
+                            }
                         }
-                        else if (clrType == typeof(decimal) || clrType == typeof(float) || clrType == typeof(double))
-                        {
-                            dictionaryNoBoxing.TryAdd(reader.GetName(index), reader.GetValue(index).AsDouble());
-                        }
-                        else if (clrType == typeof(bool))
-                        {
-                            dictionaryNoBoxing.TryAdd(reader.GetName(index), reader.GetBoolean(index));
-                        }
-                        else if (clrType == typeof(string))
-                        {
-                            dictionaryNoBoxing.TryAdd(reader.GetName(index), reader.GetValue(index).AsString());
-                        }
-                        else if (clrType == typeof(DateTime))
-                        {
-                            dictionaryNoBoxing.TryAdd(reader.GetName(index), reader.GetValue(index).AsDateTime());
-                        }
-                        else if (clrType == typeof(Guid))
-                        {
-                            dictionaryNoBoxing.TryAdd(reader.GetName(index), reader.GetValue(index).AsGuid());
-                        }
+                    }
+
+                    value.Add(dictionaryNoBoxing);
+
+                    if (value.Count > MaximumRows)
+                    {
+                        guard.RowLimitHit();
+
+                        throw new InvalidOperationException("The result exceeds the maximum number of rows permitted.");
                     }
                 }
 
-                value.Add(dictionaryNoBoxing);
-
-                if (value.Count > MaximumRows)
-                {
-                    throw new InvalidOperationException("The result exceeds the maximum number of rows permitted.");
-                }
+                guard.Complete(value.Count);
+                return value;
             }
+            catch (Exception exception)
+            {
+                guard.Failed(exception);
 
-            return value;
+                throw;
+            }
         }
 
         public async Task<List<IDictionary<string, object>>> ExecuteByNamedParametersAsync(string sql,
@@ -420,42 +524,54 @@ namespace Jube.Data.Reporting
         {
             PostgresSqlValidator.AssertSelectOnly(sql, blockProtectedRelations);
 
-            await using var guard = await BeginGuardAsync(token).ConfigureAwait(false);
+            await using var guard = await BeginGuardAsync(sql, token).ConfigureAwait(false);
 
-            await using var command = new ResilientNpgsqlCommand(connection, sql);
-            command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
-
-            foreach (var (key, o) in parameters)
+            try
             {
-                command.Parameters.AddWithValue("@" + key, o);
-            }
+                await using var command = new ResilientNpgsqlCommand(connection, sql);
+                command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
 
-            await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
-
-            var value = new List<IDictionary<string, object>>();
-
-            while (await reader.ReadAsync(token).ConfigureAwait(false))
-            {
-                IDictionary<string, object> eo = new ExpandoObject();
-
-                for (var index = 0; index < reader.FieldCount; index++)
+                foreach (var (key, o) in parameters)
                 {
-                    if (!eo.ContainsKey(reader.GetName(index)))
+                    command.Parameters.AddWithValue("@" + key, o);
+                }
+
+                await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
+
+                var value = new List<IDictionary<string, object>>();
+
+                while (await reader.ReadAsync(token).ConfigureAwait(false))
+                {
+                    IDictionary<string, object> eo = new ExpandoObject();
+
+                    for (var index = 0; index < reader.FieldCount; index++)
                     {
-                        eo.Add(reader.GetName(index),
-                            await reader.IsDBNullAsync(index, token) ? null : reader.GetValue(index));
+                        if (!eo.ContainsKey(reader.GetName(index)))
+                        {
+                            eo.Add(reader.GetName(index),
+                                await reader.IsDBNullAsync(index, token) ? null : reader.GetValue(index));
+                        }
+                    }
+
+                    value.Add(eo);
+
+                    if (value.Count > MaximumRows)
+                    {
+                        guard.RowLimitHit();
+
+                        throw new InvalidOperationException("The result exceeds the maximum number of rows permitted.");
                     }
                 }
 
-                value.Add(eo);
-
-                if (value.Count > MaximumRows)
-                {
-                    throw new InvalidOperationException("The result exceeds the maximum number of rows permitted.");
-                }
+                guard.Complete(value.Count);
+                return value;
             }
+            catch (Exception exception)
+            {
+                guard.Failed(exception);
 
-            return value;
+                throw;
+            }
         }
 
         public async Task<List<IDictionary<string, object>>> ExecuteWithTableTokenSwitchByNamedParametersAsync(
@@ -467,42 +583,54 @@ namespace Jube.Data.Reporting
 
             PostgresSqlValidator.AssertSelectOnly(rewrittenSql, blockProtectedRelations, true);
 
-            await using var guard = await BeginGuardAsync(token).ConfigureAwait(false);
+            await using var guard = await BeginGuardAsync(rewrittenSql, token).ConfigureAwait(false);
 
-            await using var command = new ResilientNpgsqlCommand(connection, rewrittenSql);
-            command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
-
-            foreach (var (key, o) in parameters)
+            try
             {
-                command.Parameters.AddWithValue("@" + key, o);
-            }
+                await using var command = new ResilientNpgsqlCommand(connection, rewrittenSql);
+                command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
 
-            await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
-
-            var value = new List<IDictionary<string, object>>();
-
-            while (await reader.ReadAsync(token).ConfigureAwait(false))
-            {
-                IDictionary<string, object> eo = new ExpandoObject();
-
-                for (var index = 0; index < reader.FieldCount; index++)
+                foreach (var (key, o) in parameters)
                 {
-                    if (!eo.ContainsKey(reader.GetName(index)))
+                    command.Parameters.AddWithValue("@" + key, o);
+                }
+
+                await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
+
+                var value = new List<IDictionary<string, object>>();
+
+                while (await reader.ReadAsync(token).ConfigureAwait(false))
+                {
+                    IDictionary<string, object> eo = new ExpandoObject();
+
+                    for (var index = 0; index < reader.FieldCount; index++)
                     {
-                        eo.Add(reader.GetName(index),
-                            await reader.IsDBNullAsync(index, token) ? null : reader.GetValue(index));
+                        if (!eo.ContainsKey(reader.GetName(index)))
+                        {
+                            eo.Add(reader.GetName(index),
+                                await reader.IsDBNullAsync(index, token) ? null : reader.GetValue(index));
+                        }
+                    }
+
+                    value.Add(eo);
+
+                    if (value.Count > MaximumRows)
+                    {
+                        guard.RowLimitHit();
+
+                        throw new InvalidOperationException("The result exceeds the maximum number of rows permitted.");
                     }
                 }
 
-                value.Add(eo);
-
-                if (value.Count > MaximumRows)
-                {
-                    throw new InvalidOperationException("The result exceeds the maximum number of rows permitted.");
-                }
+                guard.Complete(value.Count);
+                return value;
             }
+            catch (Exception exception)
+            {
+                guard.Failed(exception);
 
-            return value;
+                throw;
+            }
         }
 
         public async Task<PostgresResult> ExecuteLimitedByNamedParametersAsync(string sql,
@@ -522,66 +650,81 @@ namespace Jube.Data.Reporting
 
             PostgresSqlValidator.AssertSelectOnly(limitedSql, blockProtectedRelations, allowedTables != null);
 
-            await using var guard = await BeginGuardAsync(token).ConfigureAwait(false);
+            await using var guard = await BeginGuardAsync(limitedSql, token).ConfigureAwait(false);
 
-            await using var command = new ResilientNpgsqlCommand(connection, limitedSql);
-            command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
-
-            foreach (var (key, o) in parameters)
+            try
             {
-                command.Parameters.AddWithValue("@" + key, o);
-            }
+                await using var command = new ResilientNpgsqlCommand(connection, limitedSql);
+                command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
 
-            await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
-
-            var columns = new List<PostgresColumn>(reader.FieldCount);
-
-            for (var index = 0; index < reader.FieldCount; index++)
-            {
-                columns.Add(new PostgresColumn(reader.GetName(index), reader.GetDataTypeName(index)));
-            }
-
-            var rows = new List<object[]>();
-            var truncated = false;
-            long resultBytes = 0;
-
-            while (await reader.ReadAsync(token).ConfigureAwait(false))
-            {
-                if (rows.Count == maximumRows)
+                foreach (var (key, o) in parameters)
                 {
-                    truncated = true;
-                    break;
+                    command.Parameters.AddWithValue("@" + key, o);
                 }
 
-                var values = new object[reader.FieldCount];
+                await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
 
-                for (var index = 0; index < values.Length; index++)
+                var columns = new List<PostgresColumn>(reader.FieldCount);
+
+                for (var index = 0; index < reader.FieldCount; index++)
                 {
-                    values[index] = await reader.IsDBNullAsync(index, token).ConfigureAwait(false)
-                        ? null
-                        : reader.GetValue(index);
+                    columns.Add(new PostgresColumn(reader.GetName(index), reader.GetDataTypeName(index)));
+                }
 
-                    var cellBytes = ApproximateBytes(values[index], limits.MaximumCellBytes);
+                var rows = new List<object[]>();
+                var truncated = false;
+                long resultBytes = 0;
 
-                    if (cellBytes > limits.MaximumCellBytes)
+                while (await reader.ReadAsync(token).ConfigureAwait(false))
+                {
+                    if (rows.Count == maximumRows)
                     {
-                        throw SqlValidationFailedException.Coded(DatasourceMessages.CellTooLarge,
-                            columns[index].Name, limits.MaximumCellBytes);
+                        truncated = true;
+                        guard.RowLimitHit();
+                        break;
                     }
 
-                    resultBytes += cellBytes;
+                    var values = new object[reader.FieldCount];
+
+                    for (var index = 0; index < values.Length; index++)
+                    {
+                        values[index] = await reader.IsDBNullAsync(index, token).ConfigureAwait(false)
+                            ? null
+                            : reader.GetValue(index);
+
+                        var cellBytes = ApproximateBytes(values[index], limits.MaximumCellBytes);
+
+                        if (cellBytes > limits.MaximumCellBytes)
+                        {
+                            guard.RowLimitHit();
+
+                            throw SqlValidationFailedException.Coded(DatasourceMessages.CellTooLarge,
+                                columns[index].Name, limits.MaximumCellBytes);
+                        }
+
+                        resultBytes += cellBytes;
+                    }
+
+                    if (resultBytes > limits.MaximumResultBytes)
+                    {
+                        guard.RowLimitHit();
+
+                        throw SqlValidationFailedException.Coded(DatasourceMessages.ResultTooLarge,
+                            limits.MaximumResultBytes);
+                    }
+
+                    rows.Add(values);
                 }
 
-                if (resultBytes > limits.MaximumResultBytes)
-                {
-                    throw SqlValidationFailedException.Coded(DatasourceMessages.ResultTooLarge,
-                        limits.MaximumResultBytes);
-                }
-
-                rows.Add(values);
+                guard.Complete(rows.Count);
+                return new PostgresResult(columns, rows, truncated);
             }
+            catch (Exception exception)
+            {
+                guard.Failed(exception);
 
-            return new PostgresResult(columns, rows, truncated);
+                throw;
+            }
         }
 
         public Task<List<IDictionary<string, object>>> ExecuteWithTableTokenSwitchAsync(string sql,
@@ -597,56 +740,72 @@ namespace Jube.Data.Reporting
         {
             PostgresSqlValidator.AssertSelectOnly(rewrittenSql, blockProtectedRelations, true);
 
-            await using var guard = await BeginGuardAsync(token).ConfigureAwait(false);
+            await using var guard = await BeginGuardAsync(rewrittenSql, token).ConfigureAwait(false);
 
-            await using var command = new ResilientNpgsqlCommand(connection, rewrittenSql);
-            command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
-
-            await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
-
-            var value = new List<IDictionary<string, object>>();
-            long resultBytes = 0;
-
-            while (await reader.ReadAsync(token).ConfigureAwait(false))
+            try
             {
-                IDictionary<string, object> eo = new ExpandoObject();
+                await using var command = new ResilientNpgsqlCommand(connection, rewrittenSql);
+                command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
 
-                for (var index = 0; index < reader.FieldCount; index++)
+                await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
+
+                var value = new List<IDictionary<string, object>>();
+                long resultBytes = 0;
+
+                while (await reader.ReadAsync(token).ConfigureAwait(false))
                 {
-                    if (!eo.ContainsKey(reader.GetName(index)))
+                    IDictionary<string, object> eo = new ExpandoObject();
+
+                    for (var index = 0; index < reader.FieldCount; index++)
                     {
-                        var cell = await reader.IsDBNullAsync(index, token) ? null : reader.GetValue(index);
-                        var cellBytes = ApproximateBytes(cell, limits.MaximumCellBytes);
-
-                        if (cellBytes > limits.MaximumCellBytes)
+                        if (!eo.ContainsKey(reader.GetName(index)))
                         {
-                            throw new InvalidOperationException(
-                                $"The column '{reader.GetName(index)}' holds a value over the " +
-                                $"{limits.MaximumCellBytes} byte limit. Select less of it, for example a JSON key " +
-                                "or a substring, rather than the whole value.");
-                        }
+                            var cell = await reader.IsDBNullAsync(index, token) ? null : reader.GetValue(index);
+                            var cellBytes = ApproximateBytes(cell, limits.MaximumCellBytes);
 
-                        resultBytes += cellBytes;
-                        eo.Add(reader.GetName(index), cell);
+                            if (cellBytes > limits.MaximumCellBytes)
+                            {
+                                guard.RowLimitHit();
+
+                                throw new InvalidOperationException(
+                                    $"The column '{reader.GetName(index)}' holds a value over the " +
+                                    $"{limits.MaximumCellBytes} byte limit. Select less of it, for example a JSON key " +
+                                    "or a substring, rather than the whole value.");
+                            }
+
+                            resultBytes += cellBytes;
+                            eo.Add(reader.GetName(index), cell);
+                        }
+                    }
+
+                    if (resultBytes > limits.MaximumResultBytes)
+                    {
+                        guard.RowLimitHit();
+
+                        throw new InvalidOperationException(
+                            $"The result exceeds the {limits.MaximumResultBytes} byte limit. Aggregate, filter or " +
+                            "select fewer columns.");
+                    }
+
+                    value.Add(eo);
+
+                    if (value.Count > MaximumRows)
+                    {
+                        guard.RowLimitHit();
+
+                        throw new InvalidOperationException("The result exceeds the maximum number of rows permitted.");
                     }
                 }
 
-                if (resultBytes > limits.MaximumResultBytes)
-                {
-                    throw new InvalidOperationException(
-                        $"The result exceeds the {limits.MaximumResultBytes} byte limit. Aggregate, filter or " +
-                        "select fewer columns.");
-                }
-
-                value.Add(eo);
-
-                if (value.Count > MaximumRows)
-                {
-                    throw new InvalidOperationException("The result exceeds the maximum number of rows permitted.");
-                }
+                guard.Complete(value.Count);
+                return value;
             }
+            catch (Exception exception)
+            {
+                guard.Failed(exception);
 
-            return value;
+                throw;
+            }
         }
 
         public async Task<List<string>> ExplainWithTableTokenSwitchAsync(string sql,
@@ -654,24 +813,34 @@ namespace Jube.Data.Reporting
         {
             var rewrittenSql = PostgresSqlValidator.RewriteTableReferences(sql, allowedTables);
 
-            await using var guard = await BeginGuardAsync(token).ConfigureAwait(false);
+            await using var guard = await BeginGuardAsync("EXPLAIN " + rewrittenSql, token).ConfigureAwait(false);
 
-            await using var command = new ResilientNpgsqlCommand(connection, "EXPLAIN " + rewrittenSql);
-            command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
-
-            await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
-
-            var lines = new List<string>();
-
-            while (await reader.ReadAsync(token).ConfigureAwait(false))
+            try
             {
-                if (!await reader.IsDBNullAsync(0, token).ConfigureAwait(false))
-                {
-                    lines.Add(reader.GetString(0));
-                }
-            }
+                await using var command = new ResilientNpgsqlCommand(connection, "EXPLAIN " + rewrittenSql);
+                command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
 
-            return lines;
+                await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
+
+                var lines = new List<string>();
+
+                while (await reader.ReadAsync(token).ConfigureAwait(false))
+                {
+                    if (!await reader.IsDBNullAsync(0, token).ConfigureAwait(false))
+                    {
+                        lines.Add(reader.GetString(0));
+                    }
+                }
+
+                guard.Complete(lines.Count);
+                return lines;
+            }
+            catch (Exception exception)
+            {
+                guard.Failed(exception);
+
+                throw;
+            }
         }
 
         public async Task<List<IDictionary<string, object>>> ExecuteByOrderedParametersAsync(string sql,
@@ -679,42 +848,54 @@ namespace Jube.Data.Reporting
         {
             PostgresSqlValidator.AssertSelectOnly(sql, blockProtectedRelations);
 
-            await using var guard = await BeginGuardAsync(token).ConfigureAwait(false);
+            await using var guard = await BeginGuardAsync(sql, token).ConfigureAwait(false);
 
-            await using var command = new ResilientNpgsqlCommand(connection, sql);
-            command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
-
-            for (var i = 0; i < parameters.Count; i++)
+            try
             {
-                command.Parameters.AddWithValue("@" + (i + 1), parameters[i]);
-            }
+                await using var command = new ResilientNpgsqlCommand(connection, sql);
+                command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
 
-            await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
-
-            var value = new List<IDictionary<string, object>>();
-
-            while (await reader.ReadAsync(token).ConfigureAwait(false))
-            {
-                IDictionary<string, object> eo = new ExpandoObject();
-
-                for (var index = 0; index < reader.FieldCount; index++)
+                for (var i = 0; i < parameters.Count; i++)
                 {
-                    if (!eo.ContainsKey(reader.GetName(index)))
+                    command.Parameters.AddWithValue("@" + (i + 1), parameters[i]);
+                }
+
+                await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
+
+                var value = new List<IDictionary<string, object>>();
+
+                while (await reader.ReadAsync(token).ConfigureAwait(false))
+                {
+                    IDictionary<string, object> eo = new ExpandoObject();
+
+                    for (var index = 0; index < reader.FieldCount; index++)
                     {
-                        eo.Add(reader.GetName(index),
-                            await reader.IsDBNullAsync(index, token) ? null : reader.GetValue(index));
+                        if (!eo.ContainsKey(reader.GetName(index)))
+                        {
+                            eo.Add(reader.GetName(index),
+                                await reader.IsDBNullAsync(index, token) ? null : reader.GetValue(index));
+                        }
+                    }
+
+                    value.Add(eo);
+
+                    if (value.Count > MaximumRows)
+                    {
+                        guard.RowLimitHit();
+
+                        throw new InvalidOperationException("The result exceeds the maximum number of rows permitted.");
                     }
                 }
 
-                value.Add(eo);
-
-                if (value.Count > MaximumRows)
-                {
-                    throw new InvalidOperationException("The result exceeds the maximum number of rows permitted.");
-                }
+                guard.Complete(value.Count);
+                return value;
             }
+            catch (Exception exception)
+            {
+                guard.Failed(exception);
 
-            return value;
+                throw;
+            }
         }
 
         public async Task<int?> ExecuteScalarIdAsync(string sql,
@@ -722,24 +903,35 @@ namespace Jube.Data.Reporting
         {
             PostgresSqlValidator.AssertSelectOnly(sql, blockProtectedRelations);
 
-            await using var guard = await BeginGuardAsync(token).ConfigureAwait(false);
+            await using var guard = await BeginGuardAsync(sql, token).ConfigureAwait(false);
 
-            await using var command = new ResilientNpgsqlCommand(connection, sql);
-            command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
-
-            for (var i = 0; i < parameters.Count; i++)
+            try
             {
-                command.Parameters.AddWithValue("@" + (i + 1), parameters[i]);
+                await using var command = new ResilientNpgsqlCommand(connection, sql);
+                command.CommandTimeout = limits.StatementTimeoutSeconds + 5;
+
+                for (var i = 0; i < parameters.Count; i++)
+                {
+                    command.Parameters.AddWithValue("@" + (i + 1), parameters[i]);
+                }
+
+                var id = await command.ExecuteScalarAsync(token).ConfigureAwait(false);
+
+                if (id == null)
+                {
+                    guard.Complete(id == null ? 0 : 1);
+                    return null;
+                }
+
+                guard.Complete(id == null ? 0 : 1);
+                return (int)id;
             }
-
-            var id = await command.ExecuteScalarAsync(token).ConfigureAwait(false);
-
-            if (id == null)
+            catch (Exception exception)
             {
-                return null;
-            }
+                guard.Failed(exception);
 
-            return (int)id;
+                throw;
+            }
         }
 
         public static long ApproximateBytes(object value, long ceiling)
@@ -785,15 +977,26 @@ namespace Jube.Data.Reporting
             return builder.ConnectionString;
         }
 
-        private async Task<GuardScope> BeginGuardAsync(CancellationToken token)
+        private async Task<GuardScope> BeginGuardAsync(string sql, CancellationToken token)
         {
-            await using (var begin = new ResilientNpgsqlCommand(connection,
-                             $"BEGIN READ ONLY; SET LOCAL statement_timeout = {limits.StatementTimeoutSeconds * 1000}; SET LOCAL lock_timeout = 5000"))
+            var scope = new GuardScope(connection, consumer, sql, token);
+
+            try
             {
+                await using var begin = new ResilientNpgsqlCommand(connection,
+                    $"BEGIN READ ONLY; SET LOCAL statement_timeout = {limits.StatementTimeoutSeconds * 1000}; SET LOCAL lock_timeout = 5000" +
+                    (JitEnabled ? string.Empty : "; SET LOCAL jit = off"));
+
                 await begin.ExecuteNonQueryAsync(token).ConfigureAwait(false);
             }
+            catch (Exception exception)
+            {
+                scope.Abandon(exception);
 
-            return new GuardScope(connection);
+                throw;
+            }
+
+            return scope;
         }
     }
 }

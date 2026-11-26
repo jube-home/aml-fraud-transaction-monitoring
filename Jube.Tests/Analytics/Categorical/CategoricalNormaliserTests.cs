@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Jube.Test.Analytics.Categorical
 {
+    [Trait("Category", "Unit")]
     public class CategoricalNormaliserTests
     {
         [Theory]

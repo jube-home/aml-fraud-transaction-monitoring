@@ -21,6 +21,7 @@ using Xunit;
 
 namespace Jube.Test.Analytics
 {
+    [Trait("Category", "Unit")]
     public class SplitterTests
     {
         private static void AssertPartition(SplitFold[] folds, int n)

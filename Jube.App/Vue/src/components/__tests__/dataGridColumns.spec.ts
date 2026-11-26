@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it, vi} from 'vitest'
-import {csvSafe, resolveAlign, toTabulatorColumns} from '../dataGridColumns'
-import type {GridColumn} from '../dataGridTypes'
+import { describe, expect, it, vi } from 'vitest'
+import { csvSafe, resolveAlign, toTabulatorColumns } from '../dataGridColumns'
+import type { GridColumn } from '../dataGridTypes'
 
 function cell(value: unknown) {
-  return {getValue: () => value} as never
+  return { getValue: () => value } as never
 }
 
 function formatterOf(definition: ReturnType<typeof toTabulatorColumns>[number], value: unknown) {
@@ -44,9 +44,9 @@ describe('resolveAlign', () => {
 
 describe('toTabulatorColumns', () => {
   const columns: GridColumn[] = [
-    {field: 'id', title: 'Case', mono: true, width: 90},
-    {field: 'amount', title: 'Amount', align: 'end', format: (value) => `£${String(value)}`},
-    {field: 'risk', title: 'Risk', badge: () => ({label: 'High', tone: 'error'})},
+    { field: 'id', title: 'Case', mono: true, width: 90 },
+    { field: 'amount', title: 'Amount', align: 'end', format: (value) => `£${String(value)}` },
+    { field: 'risk', title: 'Risk', badge: () => ({ label: 'High', tone: 'error' }) },
   ]
 
   it('carries title, field, width and monospace across', () => {
@@ -95,7 +95,7 @@ describe('toTabulatorColumns', () => {
     for (const tone of ['success', 'warning', 'error'] as const) {
       const element = formatterOf(
         toTabulatorColumns(
-          [{field: 'x', title: 'X', badge: () => ({label: tone, tone})}],
+          [{ field: 'x', title: 'X', badge: () => ({ label: tone, tone }) }],
           'ltr',
         )[0]!,
         null,
@@ -112,7 +112,7 @@ describe('toTabulatorColumns', () => {
       (tone) =>
         formatterOf(
           toTabulatorColumns(
-            [{field: 'x', title: 'X', badge: () => ({label: tone, tone})}],
+            [{ field: 'x', title: 'X', badge: () => ({ label: tone, tone }) }],
             'ltr',
           )[0]!,
           null,
@@ -125,7 +125,7 @@ describe('toTabulatorColumns', () => {
 
 describe('template cells', () => {
   function rowCell(row: object, value: unknown = undefined) {
-    return {getValue: () => value, getRow: () => ({getData: () => row})} as never
+    return { getValue: () => value, getRow: () => ({ getData: () => row }) } as never
   }
 
   function render(
@@ -137,23 +137,23 @@ describe('template cells', () => {
     const definition = toTabulatorColumns([column], 'ltr', handlers)[0]!
     const formatter = definition.formatter as unknown as (cell: never) => HTMLElement
 
-    return {definition, element: formatter(rowCell(row, value))}
+    return { definition, element: formatter(rowCell(row, value)) }
   }
 
   it('builds one native button per action and reports the click with its row', () => {
     const onAction = vi.fn()
-    const row = {id: 7}
-    const {definition, element} = render(
+    const row = { id: 7 }
+    const { definition, element } = render(
       {
         field: '',
         title: '',
         actions: () => [
-          {id: 'approve', label: 'Approve', tone: 'success'},
-          {id: 'reject', label: 'Reject', tone: 'error', disabled: true},
+          { id: 'approve', label: 'Approve', tone: 'success' },
+          { id: 'reject', label: 'Reject', tone: 'error', disabled: true },
         ],
       },
       row,
-      {onAction},
+      { onAction },
     )
     const buttons = element.querySelectorAll('button')
 
@@ -164,12 +164,12 @@ describe('template cells', () => {
 
     buttons[0]!.click()
 
-    expect(onAction).toHaveBeenCalledWith({id: 'approve', row})
+    expect(onAction).toHaveBeenCalledWith({ id: 'approve', row })
   })
 
   it('passes minimum width and end pinning through to Tabulator', () => {
     const definition = toTabulatorColumns(
-      [{field: 'a', title: 'A', minWidth: 200, pinned: true}],
+      [{ field: 'a', title: 'A', minWidth: 200, pinned: true }],
       'ltr',
     )[0]!
 
@@ -178,9 +178,9 @@ describe('template cells', () => {
   })
 
   it('draws a custom element for the row and keeps the column unsortable', () => {
-    const row = {id: 1}
+    const row = { id: 1 }
     const draw = vi.fn(() => document.createElement('i'))
-    const {definition, element} = render({field: 'h', title: 'H', draw}, row)
+    const { definition, element } = render({ field: 'h', title: 'H', draw }, row)
 
     expect(definition.headerSort).toBe(false)
     expect(element.tagName).toBe('I')
@@ -188,15 +188,15 @@ describe('template cells', () => {
   })
 
   it('renders no buttons for a row with no actions', () => {
-    const {element} = render({field: '', title: '', actions: () => []}, {})
+    const { element } = render({ field: '', title: '', actions: () => [] }, {})
 
     expect(element.querySelectorAll('button')).toHaveLength(0)
   })
 
   it('builds a labelled text input and reports what is typed', () => {
     const onInput = vi.fn()
-    const row = {id: 1}
-    const {element} = render(
+    const row = { id: 1 }
+    const { element } = render(
       {
         field: 'note',
         title: 'Note',
@@ -208,7 +208,7 @@ describe('template cells', () => {
         }),
       },
       row,
-      {onInput},
+      { onInput },
     )
     const input = element.querySelector('input')!
 
@@ -219,20 +219,20 @@ describe('template cells', () => {
     input.value = 'typed'
     input.dispatchEvent(new Event('input'))
 
-    expect(onInput).toHaveBeenCalledWith({field: 'note', value: 'typed', row})
+    expect(onInput).toHaveBeenCalledWith({ field: 'note', value: 'typed', row })
   })
 
   it('builds typed inputs and formats the fallback text with the column format', () => {
     const typed = render(
-      {field: 'n', title: 'N', input: () => ({placeholder: 'N', label: 'N', type: 'number'})},
+      { field: 'n', title: 'N', input: () => ({ placeholder: 'N', label: 'N', type: 'number' }) },
       {},
     ).element.querySelector('input')!
 
     expect(typed.type).toBe('number')
     expect(typed.step).toBe('any')
 
-    const {element} = render(
-      {field: 'd', title: 'D', format: (value) => `on ${String(value)}`, input: () => null},
+    const { element } = render(
+      { field: 'd', title: 'D', format: (value) => `on ${String(value)}`, input: () => null },
       {},
       {},
       '2026',
@@ -242,7 +242,7 @@ describe('template cells', () => {
   })
 
   it('falls back to the cell text when a row has no input', () => {
-    const {element} = render({field: 'note', title: 'Note', input: () => null}, {}, {}, 'plain')
+    const { element } = render({ field: 'note', title: 'Note', input: () => null }, {}, {}, 'plain')
 
     expect(element.textContent).toBe('plain')
   })
@@ -272,10 +272,10 @@ describe('csv columns', () => {
   it('guards data columns and leaves button, input and drawn columns out of the export', () => {
     const [data, actions, input, draw] = toTabulatorColumns(
       [
-        {field: 'a', title: 'A'},
-        {field: '', title: 'Actions', actions: () => []},
-        {field: 'n', title: 'N', input: () => null},
-        {field: 'h', title: 'H', draw: () => document.createElement('i')},
+        { field: 'a', title: 'A' },
+        { field: '', title: 'Actions', actions: () => [] },
+        { field: 'n', title: 'N', input: () => null },
+        { field: 'h', title: 'H', draw: () => document.createElement('i') },
       ],
       'ltr',
     )
@@ -286,6 +286,88 @@ describe('csv columns', () => {
       false,
       false,
       false,
+    ])
+  })
+})
+
+describe('action columns', () => {
+  const plain: GridColumn[] = [
+    { field: 'name', title: 'Name' },
+    { field: 'when', title: 'When' },
+  ]
+  const open = { field: 'open', title: '', actions: () => [{ id: 'open', label: 'Open' }] }
+
+  it('freezes a column that carries buttons, moves it last and titles it Actions', () => {
+    const definitions = toTabulatorColumns([open, ...plain], 'ltr', {}, { actions: 'Actions' })
+
+    expect(definitions.map((definition) => definition.field)).toEqual(['name', 'when', 'open'])
+    expect(definitions.at(-1)).toMatchObject({ title: 'Actions', frozen: true, headerSort: false })
+    expect(definitions[0]!.frozen).toBeUndefined()
+  })
+
+  it('titles the column in the language it is given', () => {
+    expect(toTabulatorColumns([open], 'rtl', {}, { actions: 'الإجراءات' })[0]!.title).toBe(
+      'الإجراءات',
+    )
+  })
+
+  it('treats a drawn column that is marked as buttons the same way', () => {
+    const drawn: GridColumn = {
+      field: '',
+      title: '',
+      buttons: true,
+      draw: () => document.createElement('b'),
+    }
+    const definitions = toTabulatorColumns([drawn, ...plain], 'ltr', {}, { actions: 'Actions' })
+
+    expect(definitions.at(-1)).toMatchObject({ title: 'Actions', frozen: true })
+  })
+
+  it('keeps an explicit title and leaves a grid with no buttons unchanged', () => {
+    const titled = toTabulatorColumns(
+      [{ ...open, title: 'Do' }, ...plain],
+      'ltr',
+      {},
+      { actions: 'Actions' },
+    )
+
+    expect(titled.at(-1)!.title).toBe('Do')
+    expect(titled.at(-1)!.frozen).toBe(true)
+    expect(toTabulatorColumns(plain, 'ltr').map((definition) => definition.title)).toEqual([
+      'Name',
+      'When',
+    ])
+    expect(toTabulatorColumns(plain, 'ltr').some((definition) => definition.frozen)).toBe(false)
+  })
+
+  it('draws the neutral buttons first and the error button last, in the tone of the verb', () => {
+    const { element } = (() => {
+      const column: GridColumn = {
+        field: 'x',
+        title: '',
+        actions: () => [
+          { id: 'delete', label: 'Delete' },
+          { id: 'approve', label: 'Approve' },
+          { id: 'open', label: 'Open' },
+        ],
+      }
+      const definition = toTabulatorColumns([column], 'ltr')[0]!
+      const formatter = definition.formatter as unknown as (cell: never) => HTMLElement
+
+      return {
+        element: formatter({
+          getValue: () => null,
+          getRow: () => ({ getData: () => ({}) }),
+        } as never),
+      }
+    })()
+    const buttons = [...element.querySelectorAll('button')]
+
+    expect(buttons.map((button) => button.textContent)).toEqual(['Open', 'Approve', 'Delete'])
+    expect(buttons.map((button) => button.className)).toEqual([
+      'btn btn-xs',
+      'btn btn-xs btn-success',
+      'btn btn-xs btn-error',
     ])
   })
 })

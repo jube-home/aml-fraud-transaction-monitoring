@@ -19,6 +19,7 @@ namespace Jube.Data.Query.GetEntityAnalysisPotentialMultiPartStringNamesQuery
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
+    using Helpers;
     using LinqToDB;
     using LinqToDB.Async;
 
@@ -38,7 +39,7 @@ namespace Jube.Data.Query.GetEntityAnalysisPotentialMultiPartStringNamesQuery
         public async Task<IEnumerable<string>> ExecuteAsync(Guid entityAnalysisModelGuid,
             CancellationToken token = default)
         {
-            return await dbContext.EntityAnalysisModelRequestXpath
+            var names = await dbContext.EntityAnalysisModelRequestXpath
                 .Where(w => w.EntityAnalysisModel.Guid == entityAnalysisModelGuid
                             && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                             && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null)
@@ -54,12 +55,24 @@ namespace Jube.Data.Query.GetEntityAnalysisPotentialMultiPartStringNamesQuery
                                 && w.ReturnDataTypeId == 1
                                 && w.Active == 1)
                     .Select(s => s.Name)).OrderBy(s => s).ToListAsync(token);
+
+            var scripts = await dbContext.EntityAnalysisModelInlineScript
+                .Where(w => w.EntityAnalysisModel.Guid == entityAnalysisModelGuid
+                            && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                            && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null)
+                            && (w.Deleted == 0 || w.Deleted == null)
+                            && w.Active == 1)
+                .OrderBy(w => w.Id)
+                .Select(s => new { s.EntityAnalysisInlineScript.Code, s.EntityAnalysisInlineScript.LanguageId })
+                .ToListAsync(token);
+
+            return WithInlineScriptStringProperties(names, [.. scripts.Select(s => (s.Code, s.LanguageId))]);
         }
 
         public async Task<IEnumerable<string>> ExecuteAsync(int entityAnalysisModelId,
             CancellationToken token = default)
         {
-            return await dbContext.EntityAnalysisModelRequestXpath
+            var names = await dbContext.EntityAnalysisModelRequestXpath
                 .Where(w => w.EntityAnalysisModelId == entityAnalysisModelId
                             && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                             && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null)
@@ -75,6 +88,35 @@ namespace Jube.Data.Query.GetEntityAnalysisPotentialMultiPartStringNamesQuery
                                 && w.ReturnDataTypeId == 1
                                 && w.Active == 1)
                     .Select(s => s.Name)).OrderBy(s => s).ToListAsync(token);
+
+            var scripts = await dbContext.EntityAnalysisModelInlineScript
+                .Where(w => w.EntityAnalysisModelId == entityAnalysisModelId
+                            && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                            && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null)
+                            && (w.Deleted == 0 || w.Deleted == null)
+                            && w.Active == 1)
+                .OrderBy(w => w.Id)
+                .Select(s => new { s.EntityAnalysisInlineScript.Code, s.EntityAnalysisInlineScript.LanguageId })
+                .ToListAsync(token);
+
+            return WithInlineScriptStringProperties(names, [.. scripts.Select(s => (s.Code, s.LanguageId))]);
+        }
+
+        private static List<string> WithInlineScriptStringProperties(List<string> names,
+            List<(string Code, byte? LanguageId)> scripts)
+        {
+            var properties = scripts
+                .Where(s => !string.IsNullOrWhiteSpace(s.Code))
+                .SelectMany(s => SyntaxTreeHelpers.GetPublicProperties(s.Code, s.LanguageId == 2))
+                .Where(p => p.Value.DataTypeId == 1)
+                .Select(p => p.Key)
+                .Where(name => !names.Contains(name, StringComparer.Ordinal))
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+
+            return properties.Count == 0
+                ? names
+                : [.. names.Concat(properties).OrderBy(name => name, StringComparer.Ordinal)];
         }
     }
 }

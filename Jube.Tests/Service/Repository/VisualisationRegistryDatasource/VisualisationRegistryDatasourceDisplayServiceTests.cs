@@ -56,10 +56,10 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             return new DatasourceMappingEntryDto { RoleId = (int)role, Columns = [.. columns] };
         }
 
-        private async Task<Data.Poco.VisualisationRegistryDatasource> StoredAsync(DbContext dbContext,
+        private Task<Data.Poco.VisualisationRegistryDatasource> StoredAsync(DbContext dbContext,
             int id)
         {
-            return await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasource>().FirstAsync(d => d.Id == id);
+            return dbContext.GetTable<Data.Poco.VisualisationRegistryDatasource>().FirstAsync(d => d.Id == id);
         }
 
         [Fact]

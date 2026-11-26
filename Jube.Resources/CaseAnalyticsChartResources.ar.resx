@@ -267,4 +267,7 @@
     <data name="ChangesOfOwner" xml:space="preserve">
         <value>تغييرات المالك</value>
     </data>
+    <data name="NothingToChart" xml:space="preserve">
+        <value>لا توجد بيانات للرسم في هذا العرض.</value>
+    </data>
 </root>

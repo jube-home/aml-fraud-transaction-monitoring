@@ -22,7 +22,7 @@ namespace Jube.Test.AskJooby.Drift
     [Trait("Category", "AskJooby")]
     public sealed class DriftDetectorTests
     {
-        private static readonly DriftObservation Quiet = new(10, false, string.Empty, false, 0, 0, 0, 0, 0, 0, false,
+        private static readonly DriftObservation quiet = new(10, false, string.Empty, false, 0, 0, 0, 0, 0, 0, false,
             false);
 
         private static DriftDetector Detector(DriftMode mode, int window = 4, bool planExpected = false)
@@ -32,7 +32,7 @@ namespace Jube.Test.AskJooby.Drift
 
         private static DriftObservation Planned(int calls, string fingerprint = "0,0,0")
         {
-            return Quiet with { ModelCalls = calls, HasPlan = true, PlanFingerprint = fingerprint };
+            return quiet with { ModelCalls = calls, HasPlan = true, PlanFingerprint = fingerprint };
         }
 
         [Theory]
@@ -41,7 +41,7 @@ namespace Jube.Test.AskJooby.Drift
         [InlineData(2, true)]
         public void OffPlanSpawnsFireAtTheLimitAndNotBelowIt(int offPlan, bool fires)
         {
-            var verdict = Detector(DriftMode.Observe).Evaluate(Quiet with { OffPlanSpawns = offPlan });
+            var verdict = Detector(DriftMode.Observe).Evaluate(quiet with { OffPlanSpawns = offPlan });
 
             verdict.Signals.Contains(DriftSignal.OffPlanSpawns).Should().Be(fires);
         }
@@ -68,7 +68,7 @@ namespace Jube.Test.AskJooby.Drift
         public void ARunOfCallsThatLearnNothingFiresAtTheLimitAndNotBelowIt(int streak, bool fires)
         {
             var verdict = Detector(DriftMode.Observe)
-                .Evaluate(Quiet with { NoEvidenceStreak = streak, ToolOutcomes = streak });
+                .Evaluate(quiet with { NoEvidenceStreak = streak, ToolOutcomes = streak });
 
             verdict.Signals.Contains(DriftSignal.NoNewEvidence).Should().Be(fires);
         }
@@ -79,7 +79,7 @@ namespace Jube.Test.AskJooby.Drift
         [InlineData(true, true, false)]
         public void NoPlanWhereOneIsDueFiresOnlyWhenThereIsNoPlan(bool due, bool hasPlan, bool fires)
         {
-            var verdict = Detector(DriftMode.Observe).Evaluate(Quiet with
+            var verdict = Detector(DriftMode.Observe).Evaluate(quiet with
             {
                 PlanDue = due, HasPlan = hasPlan, PlanFingerprint = hasPlan ? "0" : string.Empty
             });
@@ -93,7 +93,7 @@ namespace Jube.Test.AskJooby.Drift
         [InlineData(3)]
         public void NothingFiresInTheFirstThreeModelCalls(int calls)
         {
-            var verdict = Detector(DriftMode.Observe).Evaluate(Quiet with { ModelCalls = calls, OffPlanSpawns = 5 });
+            var verdict = Detector(DriftMode.Observe).Evaluate(quiet with { ModelCalls = calls, OffPlanSpawns = 5 });
 
             verdict.Should().Be(DriftVerdict.None);
         }
@@ -101,7 +101,7 @@ namespace Jube.Test.AskJooby.Drift
         [Fact]
         public void AnExemptTurnNeverFiresWhateverItDoes()
         {
-            var verdict = Detector(DriftMode.Enforce).Evaluate(Quiet with { OffPlanSpawns = 9, Exempt = true });
+            var verdict = Detector(DriftMode.Enforce).Evaluate(quiet with { OffPlanSpawns = 9, Exempt = true });
 
             verdict.Should().Be(DriftVerdict.None);
         }
@@ -109,7 +109,7 @@ namespace Jube.Test.AskJooby.Drift
         [Fact]
         public void ModeOffNeverFires()
         {
-            Detector(DriftMode.Off).Evaluate(Quiet with { OffPlanSpawns = 9 }).Should().Be(DriftVerdict.None);
+            Detector(DriftMode.Off).Evaluate(quiet with { OffPlanSpawns = 9 }).Should().Be(DriftVerdict.None);
         }
 
         [Fact]
@@ -145,10 +145,10 @@ namespace Jube.Test.AskJooby.Drift
         {
             var detector = Detector(DriftMode.Observe);
 
-            var first = detector.Evaluate(Quiet with { ModelCalls = 5, OffPlanSpawns = 1 });
-            var repeat = detector.Evaluate(Quiet with { ModelCalls = 6, OffPlanSpawns = 1 });
+            var first = detector.Evaluate(quiet with { ModelCalls = 5, OffPlanSpawns = 1 });
+            var repeat = detector.Evaluate(quiet with { ModelCalls = 6, OffPlanSpawns = 1 });
 
-            var wider = detector.Evaluate(Quiet with
+            var wider = detector.Evaluate(quiet with
             {
                 ModelCalls = 7, OffPlanSpawns = 1, NoEvidenceStreak = 6, ToolOutcomes = 6
             });
@@ -166,7 +166,7 @@ namespace Jube.Test.AskJooby.Drift
             var detector = Detector(DriftMode.Steer);
 
             var actions = Enumerable.Range(5, 12)
-                .Select(call => detector.Evaluate(Quiet with { ModelCalls = call, OffPlanSpawns = 2 }).Action)
+                .Select(call => detector.Evaluate(quiet with { ModelCalls = call, OffPlanSpawns = 2 }).Action)
                 .ToList();
 
             actions.Count(a => a == DriftAction.Steer).Should().Be(1);
@@ -182,10 +182,10 @@ namespace Jube.Test.AskJooby.Drift
         {
             var detector = Detector(DriftMode.Enforce);
 
-            detector.Evaluate(Quiet with { ModelCalls = 10, OffPlanSpawns = 2 }).Action.Should()
+            detector.Evaluate(quiet with { ModelCalls = 10, OffPlanSpawns = 2 }).Action.Should()
                 .Be(DriftAction.Steer);
 
-            var verdict = detector.Evaluate(Quiet with { ModelCalls = 10 + callsAfterSteer, OffPlanSpawns = 2 });
+            var verdict = detector.Evaluate(quiet with { ModelCalls = 10 + callsAfterSteer, OffPlanSpawns = 2 });
 
             (verdict.Action == DriftAction.Stop).Should().Be(stops);
         }
@@ -216,12 +216,12 @@ namespace Jube.Test.AskJooby.Drift
         {
             var detector = Detector(DriftMode.Enforce);
 
-            detector.Evaluate(Quiet with { ModelCalls = 10, OffPlanSpawns = 2 });
+            detector.Evaluate(quiet with { ModelCalls = 10, OffPlanSpawns = 2 });
 
-            detector.Evaluate(Quiet with { ModelCalls = 11, OffPlanSpawns = 2, AlignedSpawns = 1 }).Recovered.Should()
+            detector.Evaluate(quiet with { ModelCalls = 11, OffPlanSpawns = 2, AlignedSpawns = 1 }).Recovered.Should()
                 .BeTrue();
 
-            detector.Evaluate(Quiet with { ModelCalls = 20, OffPlanSpawns = 2, AlignedSpawns = 1 }).Action.Should()
+            detector.Evaluate(quiet with { ModelCalls = 20, OffPlanSpawns = 2, AlignedSpawns = 1 }).Action.Should()
                 .NotBe(DriftAction.Stop);
         }
 
@@ -230,9 +230,9 @@ namespace Jube.Test.AskJooby.Drift
         {
             var detector = Detector(DriftMode.Enforce);
 
-            detector.Evaluate(Quiet with { ModelCalls = 10, OffPlanSpawns = 2 });
+            detector.Evaluate(quiet with { ModelCalls = 10, OffPlanSpawns = 2 });
 
-            detector.Evaluate(Quiet with { ModelCalls = 11, OffPlanSpawns = 2, NovelEvidence = 1 }).Recovered.Should()
+            detector.Evaluate(quiet with { ModelCalls = 11, OffPlanSpawns = 2, NovelEvidence = 1 }).Recovered.Should()
                 .BeTrue();
         }
 
@@ -278,10 +278,10 @@ namespace Jube.Test.AskJooby.Drift
         {
             var detector = Detector(DriftMode.Enforce);
 
-            detector.Evaluate(Quiet with { ModelCalls = 10, OffPlanSpawns = 2 });
-            detector.Evaluate(Quiet with { ModelCalls = 14, OffPlanSpawns = 2 }).Action.Should().Be(DriftAction.Stop);
+            detector.Evaluate(quiet with { ModelCalls = 10, OffPlanSpawns = 2 });
+            detector.Evaluate(quiet with { ModelCalls = 14, OffPlanSpawns = 2 }).Action.Should().Be(DriftAction.Stop);
 
-            detector.Evaluate(Quiet with { ModelCalls = 15, OffPlanSpawns = 2 }).Should().Be(DriftVerdict.None);
+            detector.Evaluate(quiet with { ModelCalls = 15, OffPlanSpawns = 2 }).Should().Be(DriftVerdict.None);
         }
 
         [Fact]

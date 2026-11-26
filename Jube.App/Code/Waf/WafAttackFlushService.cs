@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
+
 using System;
 using System.Globalization;
 using System.Linq;
@@ -21,6 +23,7 @@ using Jube.Data.Context;
 using Jube.Data.Helpers;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
+using Jube.BackgroundJobs;
 using log4net;
 using Microsoft.Extensions.Hosting;
 
@@ -28,9 +31,11 @@ namespace Jube.App.Code.Waf
 {
     public sealed class WafAttackFlushService(
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
-        ILog log) : BackgroundService
+        ILog log,
+        IBackgroundJobRegistry backgroundJobs) : BackgroundService
     {
         private const int MaxStoredTextLength = 512;
+        private static readonly TimeSpan finalFlushTimeout = TimeSpan.FromSeconds(10);
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
@@ -44,26 +49,62 @@ namespace Jube.App.Code.Waf
                 ? value
                 : 10;
 
-            using var timer = new PeriodicTimer(
-                ComputeWindow(dynamicEnvironment.AppSettings("WafFlushInterval"), intervalValue));
+            var job = backgroundJobs.Register("WafAttackFlush:Flush");
+            job.Started();
 
-            while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
+            Exception ended = null;
+
+            try
             {
-                try
+                using var timer = new PeriodicTimer(
+                    ComputeWindow(dynamicEnvironment.AppSettings("WafFlushInterval"), intervalValue));
+
+                while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
                 {
-                    await FlushAsync(stoppingToken).ConfigureAwait(false);
-                }
-                catch (OperationCanceledException)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    log.Error($"Waf: A flush of captured attacks has failed as {ex}.");
+                    using var run = job.Start();
+
+                    try
+                    {
+                        await FlushAsync(stoppingToken, run).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        throw;
+                    }
+                    catch (Exception ex)
+                    {
+                        run.Failed(ex);
+                        log.Error($"Waf: A flush of captured attacks has failed as {ex}.");
+                    }
                 }
             }
+            catch (Exception ex)
+            {
+                ended = ex;
 
-            await FlushAsync(CancellationToken.None).ConfigureAwait(false);
+                throw;
+            }
+            finally
+            {
+                await FinalFlushAsync(job).ConfigureAwait(false);
+
+                job.Ended(ended, stoppingToken.IsCancellationRequested);
+            }
+        }
+
+        private async Task FinalFlushAsync(BackgroundJob job)
+        {
+            try
+            {
+                using var finalRun = job.Start();
+                using var bound = new CancellationTokenSource(finalFlushTimeout);
+
+                await FlushAsync(bound.Token, finalRun).WaitAsync(finalFlushTimeout).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Waf: The final flush of captured attacks on stopping has failed.", ex);
+            }
         }
 
         private static string Clean(string value)
@@ -84,12 +125,14 @@ namespace Jube.App.Code.Waf
             };
         }
 
-        private async Task FlushAsync(CancellationToken token)
+        private async Task FlushAsync(CancellationToken token, BackgroundJobRun run)
         {
             var drained = WafAttackCapture.DrainAll();
 
             if (drained.Count == 0)
             {
+                run.Skipped();
+
                 return;
             }
 
@@ -129,6 +172,8 @@ namespace Jube.App.Code.Waf
 
                 throw;
             }
+
+            run.Items(models.Count);
 
             if (log.IsDebugEnabled)
             {

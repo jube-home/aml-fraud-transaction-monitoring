@@ -92,5 +92,14 @@ namespace Jube.Dto.Query.CaseNoteByCaseKeyValue
                      "note.")]
         [Key(15)]
         public int? AskJoobyConversationId { get; set; }
+
+        [Description("The person who approved and fixed this Narrative version, or null when it is not fixed. " +
+                     "A fixed Narrative is never replaced by the job and is the one the regulatory report uses.")]
+        [Key(16)]
+        public string? FixedUser { get; set; }
+
+        [Description("When this Narrative version was fixed, or null when it is not fixed.")]
+        [Key(17)]
+        public DateTimeOffset? FixedDate { get; set; }
     }
 }

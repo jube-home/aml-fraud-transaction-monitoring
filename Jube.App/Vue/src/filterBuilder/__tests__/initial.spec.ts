@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {prepareInitialRules} from '../initial'
+import { describe, expect, it } from 'vitest'
+import { prepareInitialRules } from '../initial'
 
 const known = new Set(['Id', 'Payload.Name'])
 
@@ -26,7 +26,7 @@ describe('prepareInitialRules', () => {
   })
 
   it('reads stored JSON text or an object and keeps the rules that still exist', () => {
-    const stored = {condition: 'AND', rules: [{id: 'Id', operator: 'equal', value: 1}]}
+    const stored = { condition: 'AND', rules: [{ id: 'Id', operator: 'equal', value: 1 }] }
 
     expect(prepareInitialRules(JSON.stringify(stored), known).group).toEqual(stored)
     expect(prepareInitialRules(stored as never, known).group).toEqual(stored)
@@ -37,12 +37,12 @@ describe('prepareInitialRules', () => {
       {
         condition: 'AND',
         rules: [
-          {id: 'Gone', operator: 'equal', value: 1},
+          { id: 'Gone', operator: 'equal', value: 1 },
           {
             condition: 'OR',
             rules: [
-              {id: 'Payload.Name', operator: 'equal', value: 'x'},
-              {id: 'AlsoGone', operator: 'equal', value: 2},
+              { id: 'Payload.Name', operator: 'equal', value: 'x' },
+              { id: 'AlsoGone', operator: 'equal', value: 2 },
             ],
           },
         ],

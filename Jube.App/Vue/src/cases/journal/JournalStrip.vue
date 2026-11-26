@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import StatCard from '../../components/StatCard.vue'
 import FieldHelp from '../../components/FieldHelp.vue'
-import {useFormat} from '../../composables/useFormat'
-import type {JournalAnalytics} from './types'
+import { useFormat } from '../../composables/useFormat'
+import type { JournalAnalytics } from './types'
 
 const props = defineProps<{ analytics: JournalAnalytics | null; failed: boolean }>()
 
 const emit = defineEmits<{ open: [id: number] }>()
 
-const {t} = useI18n()
-const {number, fixed} = useFormat()
+const { t } = useI18n()
+const { number, fixed } = useFormat()
 
 const summary = computed(() => props.analytics?.summary ?? null)
 const fields = computed(() => (summary.value?.fields ?? []).slice(0, 3))
@@ -46,13 +46,12 @@ const unusual = computed(() => new Set(notable.value.map((row) => row.worst)))
         {{ number(summary.count) }}
         <template #more>
           <div v-if="analytics?.meta.truncated" key="truncated" class="stat-desc">
-            {{ t('journal.strip.truncated', {n: number(analytics.meta.limit)}) }}
+            {{ t('journal.strip.truncated', { n: number(analytics.meta.limit) }) }}
           </div>
         </template>
       </StatCard>
-      <StatCard :title="t('journal.strip.activeDays')" :help="t('journal.help.activeDays')" small>{{
-          number(summary.activeDays)
-        }}
+      <StatCard :title="t('journal.strip.activeDays')" :help="t('journal.help.activeDays')" small
+        >{{ number(summary.activeDays) }}
       </StatCard>
       <StatCard
         :title="t('journal.strip.withActivations')"
@@ -62,13 +61,12 @@ const unusual = computed(() => new Set(notable.value.map((row) => row.worst)))
         {{ number(summary.activationRows) }}
         <template #more>
           <div class="stat-desc">
-            {{ t('journal.strip.activations', {n: number(summary.activations)}) }}
+            {{ t('journal.strip.activations', { n: number(summary.activations) }) }}
           </div>
         </template>
       </StatCard>
-      <StatCard :title="t('journal.strip.elevation')" :help="t('journal.help.elevation')" small>{{
-          number(summary.maxElevation)
-        }}
+      <StatCard :title="t('journal.strip.elevation')" :help="t('journal.help.elevation')" small
+        >{{ number(summary.maxElevation) }}
       </StatCard>
       <StatCard
         v-for="field in fields"
@@ -112,7 +110,7 @@ const unusual = computed(() => new Set(notable.value.map((row) => row.worst)))
     >
       <h4 class="flex items-center gap-1 text-sm font-semibold">
         {{ t('journal.notable.title') }}
-        <FieldHelp :label="t('journal.notable.title')" :text="t('journal.help.notable')"/>
+        <FieldHelp :label="t('journal.notable.title')" :text="t('journal.help.notable')" />
       </h4>
       <p v-if="notable.length === 0" key="none" class="text-sm text-base-content/70">
         {{ t('journal.notable.none') }}

@@ -967,24 +967,6 @@ namespace Jube.Test.Service.EntityAnalysisModelGatewayRule
         }
 
         [Fact]
-        public async Task ResponsePayloadIsNeverPersistedAsync()
-        {
-            await using var dbContext = fx.GetDbContext();
-            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
-            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
-            var dto = NewDto(modelId, UniqueName("ResponsePayload"));
-            dto.ResponsePayload = true;
-
-            var saved = await service.InsertAsync(dto);
-            createdIds.Add(saved.Id);
-
-            var fetched = await service.GetByIdAsync(saved.Id);
-
-            fetched!.ResponsePayload.Should().BeFalse(
-                "ResponsePayload has no backing column on the Poco -- pre-existing quirk carried through verbatim");
-        }
-
-        [Fact]
         public async Task UpdateOverwritesCounterFieldsWithSuppliedValuesAsync()
         {
             await using var dbContext = fx.GetDbContext();

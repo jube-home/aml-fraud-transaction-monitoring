@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {parseFilter} from './filter'
+import { parseFilter } from './filter'
 import {
   defaultJournalState,
   defaultLimitKmh,
@@ -25,19 +25,19 @@ import {
   type JournalState,
   type Lane,
 } from './state'
-import {journalLenses, type JournalLens, type SavedView} from './types'
+import { journalLenses, type JournalLens, type SavedView } from './types'
 
 export function mergeText(lanes: readonly Lane[]): string | undefined {
   return lanes.length === 0
     ? undefined
     : JSON.stringify(
-      lanes.map((lane) => ({
-        key: lane.key,
-        value: lane.value,
-        ...(lane.op && lane.op !== 'eq' ? {op: lane.op} : {}),
-        ...(lane.op === 'between' && lane.to !== undefined ? {to: lane.to} : {}),
-      })),
-    )
+        lanes.map((lane) => ({
+          key: lane.key,
+          value: lane.value,
+          ...(lane.op && lane.op !== 'eq' ? { op: lane.op } : {}),
+          ...(lane.op === 'between' && lane.to !== undefined ? { to: lane.to } : {}),
+        })),
+      )
 }
 
 export function viewPatch(view: SavedView): Partial<JournalState> {
@@ -82,7 +82,7 @@ function lanesOf(text: string | null): Lane[] {
               typeof (item as Lane).value === 'string',
           )
           .slice(0, maximumLanes)
-          .map((item) => laneTuple({key: item.key, value: item.value, op: item.op, to: item.to})),
+          .map((item) => laneTuple({ key: item.key, value: item.value, op: item.op, to: item.to })),
       ),
     )
   } catch {

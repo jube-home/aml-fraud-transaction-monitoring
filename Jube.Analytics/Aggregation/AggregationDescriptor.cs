@@ -13,6 +13,7 @@
 
 using System.Linq.Expressions;
 using System.Reflection;
+using Jube.Analytics.Aggregation.Models;
 
 namespace Jube.Analytics.Aggregation
 {

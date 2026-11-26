@@ -13,7 +13,7 @@
 
 using Jube.Dto.Options;
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -627,7 +627,7 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
             {
                 EnsurePermitted("CaseWorkflowXPath.Fields", permissions);
 
-                var dtos = (await repository.GetSourcesAsync(caseWorkflowId, token).ConfigureAwait(false))
+                var dtos = (await repository.GetSourcesByCaseWorkflowIdAsync(caseWorkflowId, token).ConfigureAwait(false))
                     .Select(f => new CaseWorkflowXPathFieldDto
                     {
                         Guid = f.Guid,
@@ -671,7 +671,7 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
         private async Task<IEnumerable<Jube.Data.Poco.CaseWorkflowXPath>> ArchiveKeysOnlyAsync(int caseWorkflowId,
             IEnumerable<Jube.Data.Poco.CaseWorkflowXPath> rows, CancellationToken token)
         {
-            var sources = (await repository.GetSourcesAsync(caseWorkflowId, token).ConfigureAwait(false))
+            var sources = (await repository.GetSourcesByCaseWorkflowIdAsync(caseWorkflowId, token).ConfigureAwait(false))
                 .Where(f => f.IsArchiveKey).Select(f => f.Guid).ToHashSet();
 
             return rows.Where(r => r.SourceGuid.HasValue && sources.Contains(r.SourceGuid.Value)).ToList();
@@ -681,7 +681,7 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
             CancellationToken token)
         {
             var poco = CaseWorkflowXPathMapper.ToPoco(model);
-            var source = await repository.FindSourceAsync(model.CaseWorkflowId, model.SourceGuid, token)
+            var source = await repository.GetSourceByCaseWorkflowIdSourceGuidAsync(model.CaseWorkflowId, model.SourceGuid, token)
                 .ConfigureAwait(false);
             poco.SourceKindId = source is null ? null : (byte)(int)source.Kind;
 

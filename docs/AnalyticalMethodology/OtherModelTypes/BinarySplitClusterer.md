@@ -59,7 +59,7 @@ bisection than to `diana`'s distance-based divisive merge order — the code aud
 ## Code audit
 
 `SubmitTrainingAsync`
-(`Jube.Service/Repository/AnalyticsTrainingRun/AdvancedAnalyticsBinarySplitClustererTrainingService.cs:76-155`)
+(`Jube.Service/Repository/AdvancedAnalyticsTrainingRun/AdvancedAnalyticsBinarySplitClustererTrainingService.cs:76-155`)
 only validates the request and queues an `AdvancedAnalyticsTrainingRun` row. `AdvancedAnalyticsTrainingWorker`
 constructs a `BinarySplitClustererTrainingExecutor`
 (`Jube.Engine/AdvancedAnalytics/Training/AdvancedAnalyticsTrainingWorker.cs:479-480`) and calls its

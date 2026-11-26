@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import type {GridColumn} from '../../../components/dataGridTypes'
+import { describe, expect, it } from 'vitest'
+import type { GridColumn } from '../../../components/dataGridTypes'
 import {
   apply,
   complete,
@@ -27,11 +27,11 @@ import {
 } from '../layout'
 
 const defaults: GridColumn[] = [
-  {field: '__selected', title: 'Select', pinned: true, width: 56},
-  {field: 'actions', title: 'Actions', pinned: true, width: 110},
-  {field: 'a', title: 'A', minWidth: 120},
-  {field: 'b', title: 'B'},
-  {field: 'c', title: 'C'},
+  { field: '__selected', title: 'Select', pinned: true, width: 56 },
+  { field: 'actions', title: 'Actions', pinned: true, width: 110 },
+  { field: 'a', title: 'A', minWidth: 120 },
+  { field: 'b', title: 'B' },
+  { field: 'c', title: 'C' },
 ]
 
 const fields = (columns: GridColumn[]): string[] => columns.map((column) => column.field)
@@ -42,13 +42,13 @@ describe('journal column layout', () => {
   })
 
   it('orders by the saved layout and appends columns it has not seen', () => {
-    const entries = [{field: 'c'}, {field: 'a'}]
+    const entries = [{ field: 'c' }, { field: 'a' }]
 
     expect(fields(apply(defaults, entries))).toEqual(['__selected', 'actions', 'c', 'a', 'b'])
   })
 
   it('never moves or hides the pinned columns', () => {
-    const entries = [{field: '__selected', hidden: true}, {field: 'c'}]
+    const entries = [{ field: '__selected', hidden: true }, { field: 'c' }]
 
     expect(fields(apply(defaults, entries)).slice(0, 2)).toEqual(['__selected', 'actions'])
     expect(complete(defaults, entries).map((entry) => entry.field)).toContain('__selected')
@@ -57,8 +57,8 @@ describe('journal column layout', () => {
 
   it('hides columns and lets a saved width replace the default width', () => {
     const entries = [
-      {field: 'a', width: 300},
-      {field: 'b', hidden: true},
+      { field: 'a', width: 300 },
+      { field: 'b', hidden: true },
     ]
     const columns = apply(defaults, entries)
 
@@ -70,14 +70,14 @@ describe('journal column layout', () => {
   })
 
   it('keeps a saved entry for a column that is not in this view', () => {
-    const entries = [{field: 'gone', width: 90}, {field: 'a'}]
+    const entries = [{ field: 'gone', width: 90 }, { field: 'a' }]
 
     expect(fields(apply(defaults, entries))).toEqual(['__selected', 'actions', 'a', 'b', 'c'])
     expect(complete(defaults, entries).map((entry) => entry.field)).toEqual(['gone', 'a', 'b', 'c'])
   })
 
   it('records a move, keeping hidden columns where they were', () => {
-    const entries = [{field: 'a'}, {field: 'b', hidden: true}, {field: 'c'}]
+    const entries = [{ field: 'a' }, { field: 'b', hidden: true }, { field: 'c' }]
     const result = moved(defaults, entries, ['c', 'a'])
 
     expect(result.map((entry) => entry.field)).toEqual(['c', 'b', 'a'])
@@ -105,20 +105,41 @@ describe('journal column layout', () => {
   })
 
   it('round trips and drops anything that is not a layout', () => {
-    const layout = withLens(emptyLayout(), 'payload', [{field: 'a', width: 90, hidden: true}])
+    const layout = withLens(emptyLayout(), 'payload', [{ field: 'a', width: 90, hidden: true }])
 
     expect(parseLayout(serialiseLayout(layout))).toEqual(layout)
-    expect(parseLayout('[{"field":"a"}]')).toEqual(emptyLayout())
+    expect(parseLayout('{"lenses":5}')).toEqual(emptyLayout())
+    expect(parseLayout('5')).toEqual(emptyLayout())
     expect(parseLayout('not json')).toEqual(emptyLayout())
     expect(parseLayout(null)).toEqual(emptyLayout())
     expect(parseLayout('{"lenses":{"x":[{"field":""},{"field":"a"},{"field":"a"},5]}}')).toEqual({
       version: 1,
-      lenses: {x: [{field: 'a'}]},
+      lenses: { x: [{ field: 'a' }] },
     })
   })
 
+  it('reads a column list saved by the earlier grid into the payload lens, keeping its order, widths and hidden columns', () => {
+    const legacy = JSON.stringify([
+      { field: 'Tag', width: 90 },
+      { field: 'AccountId', width: '140px' },
+      { field: 'AmountEUR', width: 110, hidden: true },
+      { field: 'AccountId', width: 10 },
+      { title: 'no field' },
+      'junk',
+    ])
+
+    expect(parseLayout(legacy).lenses).toEqual({
+      payload: [
+        { field: 'Tag', width: 90 },
+        { field: 'AccountId', width: 140 },
+        { field: 'AmountEUR', width: 110, hidden: true },
+      ],
+    })
+    expect(parseLayout('[]').lenses).toEqual({})
+  })
+
   it('clears a lens back to the defaults', () => {
-    const layout = withLens(emptyLayout(), 'rules', [{field: 'a'}])
+    const layout = withLens(emptyLayout(), 'rules', [{ field: 'a' }])
 
     expect(withLens(layout, 'rules', undefined).lenses).toEqual({})
   })

@@ -12,10 +12,12 @@
  */
 
 using Jube.Data.Context;
+using Jube.Data.Repository;
 using Jube.Dto.Query.CaseKeyJournal;
 using Jube.Resources;
 using Jube.Service.Exceptions.Query.CaseKeyJournal;
 using Jube.Service.Query.ArchiveKeyFields;
+using Jube.Service.Query.CaseKeyJournal.Models;
 using LinqToDB;
 using LinqToDB.Async;
 using Microsoft.Extensions.Localization;
@@ -30,9 +32,8 @@ namespace Jube.Service.Query.CaseKeyJournal
         {
             IReadOnlyDictionary<string, ArchiveFilterField> fields = new Dictionary<string, ArchiveFilterField>();
 
-            var modelId = await dbContext.CaseWorkflow
-                .Where(w => w.Guid == request.CaseWorkflowGuid && (w.Deleted == null || w.Deleted == 0))
-                .Select(w => w.EntityAnalysisModelId).FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var modelId = (await new CaseWorkflowRepository(dbContext, userName)
+                .GetByGuidAsync(request.CaseWorkflowGuid, token).ConfigureAwait(false))?.EntityAnalysisModelId;
 
             if (modelId is not null && !string.IsNullOrWhiteSpace(request.Filter))
             {

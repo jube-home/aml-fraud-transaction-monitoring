@@ -15,6 +15,10 @@ export interface TemporaryPassword {
   passwordExpiryDate: string | null
 }
 
+export interface EnrolmentCode {
+  enrolmentCode: string
+}
+
 export interface TemporaryPasswordRequest {
   id: number
   wirePasswordHash: boolean
@@ -36,5 +40,5 @@ export function passwordRequest(
   userRegistryId: number,
   access: UserAccess,
 ): TemporaryPasswordRequest {
-  return {id: userRegistryId, wirePasswordHash: access.wirePasswordHash}
+  return { id: userRegistryId, wirePasswordHash: access.wirePasswordHash }
 }

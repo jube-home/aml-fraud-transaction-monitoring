@@ -14,28 +14,35 @@
 namespace Jube.Migrations.Branches.ExecutiveDashboards
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026111792000000)]
     public class SeedRulesActivationRulePerformance : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
             Execute.Sql("""
                         DO $seed$
                         DECLARE
                             v_tenant integer;
                             v_role uuid;
                             v_registry_id integer;
-                            v_registry_guid uuid := gen_random_uuid();
+                            v_registry_guid uuid := pg_temp.seed_guid('VisualisationRegistry', 'Rules: Activation Rule Performance');
                             v_datasource_id integer;
                             v_datasource_guid uuid;
                             v_parameter_guid uuid;
                             v_now timestamp := now() at time zone 'utc';
                         BEGIN
-                            SELECT "Id" INTO v_tenant FROM "TenantRegistry" WHERE "Id" = 1 AND coalesce("Deleted", 0) = 0;
-                            SELECT "Guid" INTO v_role FROM "RoleRegistry" WHERE "Id" = 1 AND coalesce("Deleted", 0) = 0;
+                            IF pg_temp.seed_skip('jube-seed:Seed:SeedRulesActivationRulePerformance') THEN
+                                RETURN;
+                            END IF;
+
+                            v_tenant := pg_temp.seed_tenant();
+                            v_role := pg_temp.seed_role_guid();
 
                             IF v_tenant IS NULL OR v_role IS NULL THEN
+                                PERFORM pg_temp.seed_not_applied('jube-seed:Seed:SeedRulesActivationRulePerformance', 'v_tenant or v_role could not be resolved.');
                                 RETURN;
                             END IF;
 
@@ -48,33 +55,33 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                             RETURNING "Id" INTO v_registry_id;
 
                             INSERT INTO "VisualisationRegistryRole" ("Guid", "VisualisationRegistryGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_registry_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryRole', v_registry_guid::text || '/Administrator'), v_registry_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_parameter_guid := gen_random_uuid();
+                            v_parameter_guid := pg_temp.seed_guid('VisualisationRegistryParameter', 'Rules: Activation Rule Performance/From');
                             INSERT INTO "VisualisationRegistryParameter" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "DataTypeId", "DefaultValue", "Required", "Guid")
                             VALUES (v_registry_id, 'From', 1, 0, v_now, 'Administrator', 0, 1, 4, '30', 0, v_parameter_guid);
                             INSERT INTO "VisualisationRegistryParameterRole" ("Guid", "VisualisationRegistryParameterGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_parameter_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryParameterRole', v_parameter_guid::text || '/Administrator'), v_parameter_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_parameter_guid := gen_random_uuid();
+                            v_parameter_guid := pg_temp.seed_guid('VisualisationRegistryParameter', 'Rules: Activation Rule Performance/To');
                             INSERT INTO "VisualisationRegistryParameter" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "DataTypeId", "DefaultValue", "Required", "Guid")
                             VALUES (v_registry_id, 'To', 1, 0, v_now, 'Administrator', 0, 1, 4, '0', 0, v_parameter_guid);
                             INSERT INTO "VisualisationRegistryParameterRole" ("Guid", "VisualisationRegistryParameterGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_parameter_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryParameterRole', v_parameter_guid::text || '/Administrator'), v_parameter_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_parameter_guid := gen_random_uuid();
+                            v_parameter_guid := pg_temp.seed_guid('VisualisationRegistryParameter', 'Rules: Activation Rule Performance/Value Field');
                             INSERT INTO "VisualisationRegistryParameter" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "DataTypeId", "DefaultValue", "Required", "Guid")
                             VALUES (v_registry_id, 'Value Field', 1, 0, v_now, 'Administrator', 0, 1, 1, 'AmountEUR', 0, v_parameter_guid);
                             INSERT INTO "VisualisationRegistryParameterRole" ("Guid", "VisualisationRegistryParameterGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_parameter_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryParameterRole', v_parameter_guid::text || '/Administrator'), v_parameter_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_parameter_guid := gen_random_uuid();
+                            v_parameter_guid := pg_temp.seed_guid('VisualisationRegistryParameter', 'Rules: Activation Rule Performance/Rule Name');
                             INSERT INTO "VisualisationRegistryParameter" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "DataTypeId", "DefaultValue", "Required", "Guid")
                             VALUES (v_registry_id, 'Rule Name', 1, 0, v_now, 'Administrator', 0, 1, 1, '%', 0, v_parameter_guid);
                             INSERT INTO "VisualisationRegistryParameterRole" ("Guid", "VisualisationRegistryParameterGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_parameter_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryParameterRole', v_parameter_guid::text || '/Administrator'), v_parameter_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Rules: Activation Rule Performance/Activations and hit rate by day');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Activations and hit rate by day', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w),
@@ -93,9 +100,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Activations', 3, 2, 2, 1),
                                 (v_datasource_id, 'Hit rate %', 3, 3, 27, 1);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Rules: Activation Rule Performance/Hit rate by rule');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Hit rate by rule', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w),
@@ -115,9 +122,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Activations', 3, 3, NULL, NULL),
                                 (v_datasource_id, 'Hit rate %', 3, 4, 2, 1);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Rules: Activation Rule Performance/Hit rate by rule and week');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Hit rate by rule and week', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w),
@@ -136,9 +143,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Week', 1, 2, 25, 1),
                                 (v_datasource_id, 'Hit rate %', 3, 3, 2, 1);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Rules: Activation Rule Performance/Alerts by rule and day');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Alerts by rule and day', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w)
@@ -153,9 +160,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Rule', 1, 2, 3, 1),
                                 (v_datasource_id, 'Alerts', 2, 3, 2, 1);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Rules: Activation Rule Performance/Prevailing rule against all firings');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Prevailing rule against all firings', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w)
@@ -170,9 +177,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Role in the alert', 1, 2, 3, 1),
                                 (v_datasource_id, 'Alerts', 2, 3, 2, 1);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Rules: Activation Rule Performance/Response elevation by rule');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Response elevation by rule', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w)
@@ -188,9 +195,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Maximum elevation', 3, 3, 2, 2),
                                 (v_datasource_id, 'Alerts', 2, 4, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Rules: Activation Rule Performance/Value alerted by rule');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Value alerted by rule', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w)
@@ -204,9 +211,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Rule', 1, 1, 1, 1),
                                 (v_datasource_id, 'Value alerted', 3, 2, 2, 1);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Rules: Activation Rule Performance/Alerts by weekday and hour');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Alerts by weekday and hour', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w)
@@ -220,9 +227,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Hour', 1, 2, 25, 1),
                                 (v_datasource_id, 'Alerts', 2, 3, 2, 1);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Rules: Activation Rule Performance/Entities with the most alerts');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Entities with the most alerts', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w)
@@ -238,9 +245,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Alerts', 2, 3, NULL, NULL),
                                 (v_datasource_id, 'Latest', 4, 4, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Rules: Activation Rule Performance/Rules that did not fire');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Rules that did not fire', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w),
@@ -260,9 +267,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Created', 4, 4, NULL, NULL),
                                 (v_datasource_id, 'Configured', 1, 5, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Rules: Activation Rule Performance/Rule league table');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Rule league table', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w),
@@ -299,10 +306,11 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Precision %', 3, 7, NULL, NULL),
                                 (v_datasource_id, 'False-positive %', 3, 8, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
                         END
                         $seed$;
                         """);
+            Execute.Sql(SeedAnchors.Done(nameof(SeedRulesActivationRulePerformance)));
         }
 
         public override void Down()

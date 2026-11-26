@@ -117,4 +117,7 @@
     <data name="AnomalyParametersInvalid" xml:space="preserve">
     <value>معاملات الشذوذ غير صالحة. ⁨{0}⁩</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
+  </data>
 </root>

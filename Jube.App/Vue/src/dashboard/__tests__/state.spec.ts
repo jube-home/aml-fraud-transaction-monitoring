@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   cardParameters,
   gridStyle,
@@ -23,14 +23,14 @@ import {
   tileStyle,
   wireValue,
 } from '../state'
-import {parameterType, type ParameterDefinition, type VisualisationRegistry} from '../types'
+import { parameterType, type ParameterDefinition, type VisualisationRegistry } from '../types'
 
 const definition = (
   id: number,
   dataTypeId: number,
   defaultValue: string | null,
   required = false,
-): ParameterDefinition => ({id, name: `P${id}`, dataTypeId, defaultValue, required})
+): ParameterDefinition => ({ id, name: `P${id}`, dataTypeId, defaultValue, required })
 
 const registry: VisualisationRegistry = {
   id: 1,
@@ -67,10 +67,10 @@ describe('initialValues', () => {
     const values = initialValues(
       [definition(1, parameterType.text, 'a'), definition(2, parameterType.text, 'b')],
       new Date(),
-      {P2: 'host'},
+      { P2: 'host' },
     )
 
-    expect(values).toEqual({1: 'a', 2: 'host'})
+    expect(values).toEqual({ 1: 'a', 2: 'host' })
   })
 })
 
@@ -83,7 +83,7 @@ describe('missingRequired', () => {
       definition(4, parameterType.integer, '5', true),
     ]
 
-    expect(missingRequired(definitions, {1: ' ', 2: '', 3: '0', 4: '5'})).toEqual([1])
+    expect(missingRequired(definitions, { 1: ' ', 2: '', 3: '0', 4: '5' })).toEqual([1])
   })
 })
 
@@ -106,8 +106,8 @@ describe('wireValue and cardParameters', () => {
         },
       ),
     ).toEqual([
-      {id: 1, value: 'a'},
-      {id: 2, value: '1'},
+      { id: 1, value: 'a' },
+      { id: 2, value: '1' },
     ])
   })
 })
@@ -130,14 +130,14 @@ describe('layout', () => {
       '--dash-columns': 'repeat(3, minmax(0, 300px))',
       '--dash-rows': '200px',
     })
-    expect(gridStyle({...registry, columns: 0, columnWidth: 0, rowHeight: 0})).toEqual({
+    expect(gridStyle({ ...registry, columns: 0, columnWidth: 0, rowHeight: 0 })).toEqual({
       '--dash-columns': 'repeat(1, minmax(0, 120px))',
       '--dash-rows': '80px',
     })
   })
 
   it('spans a tile but never wider than the grid, and sizes it for the server', () => {
-    const tile = {id: 1, name: 'x', columnSpan: 5, rowSpan: 2, priority: 0}
+    const tile = { id: 1, name: 'x', columnSpan: 5, rowSpan: 2, priority: 0 }
 
     expect(tileStyle(registry, tile)).toEqual({
       '--tile-columns': '3',
@@ -145,10 +145,14 @@ describe('layout', () => {
       '--tile-rows': '2',
       '--tile-height': '400px',
     })
-    expect(tileStyle({...registry, columns: 12}, {...tile, columnSpan: 4})['--tile-columns-mid']).toBe('6')
-    expect(tileStyle({...registry, columns: 12}, {...tile, columnSpan: 8})['--tile-columns-mid']).toBe('12')
-    expect(tileSize(registry, tile)).toEqual({width: 1500, height: 400})
-    expect(tileSize(registry, {...tile, columnSpan: 0, rowSpan: 0})).toEqual({
+    expect(
+      tileStyle({ ...registry, columns: 12 }, { ...tile, columnSpan: 4 })['--tile-columns-mid'],
+    ).toBe('6')
+    expect(
+      tileStyle({ ...registry, columns: 12 }, { ...tile, columnSpan: 8 })['--tile-columns-mid'],
+    ).toBe('12')
+    expect(tileSize(registry, tile)).toEqual({ width: 1500, height: 400 })
+    expect(tileSize(registry, { ...tile, columnSpan: 0, rowSpan: 0 })).toEqual({
       width: 300,
       height: 200,
     })

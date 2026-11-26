@@ -13,6 +13,7 @@
 
 using System.IO.Compression;
 using System.Linq;
+using Jube.App.Wire.Models;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.DependencyInjection;

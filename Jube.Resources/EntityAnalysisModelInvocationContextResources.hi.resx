@@ -54,4 +54,7 @@
     <data name="RequestJsonTooLarge" xml:space="preserve">
     <value>अनुरोध JSON {0} वर्णों से बड़ा है।</value>
   </data>
+  <data name="RequestJsonNotForXmlModel" xml:space="preserve">
+    <value>XML मॉडल के अनुरोध पथ XPath होते हैं, इसलिए उसके लिए JSON से अनुरोध नहीं पढ़ा जा सकता। इसके बजाय संग्रहीत लेनदेन का उपयोग करें।</value>
+  </data>
 </root>

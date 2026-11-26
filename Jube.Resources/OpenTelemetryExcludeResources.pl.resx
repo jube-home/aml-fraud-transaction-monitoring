@@ -54,4 +54,7 @@
     <data name="NameDuplicate" xml:space="preserve">
     <value>Aktywny wiersz o tej nazwie już istnieje (wielkość liter jest ignorowana).</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Opis może mieć co najwyżej {0} znaków.</value>
+  </data>
 </root>

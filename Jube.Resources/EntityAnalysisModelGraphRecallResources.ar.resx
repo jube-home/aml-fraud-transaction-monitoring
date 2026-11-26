@@ -76,4 +76,7 @@
     <data name="ReportTableAndResponsePayloadExclusive" xml:space="preserve">
     <value>مفتاح الأرشيف وحمولة الاستجابة متنافيان: يُخزَّن الكيان مع المعاملة المؤرشفة أو يُعاد في الاستجابة، وليس كلاهما.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
+  </data>
 </root>

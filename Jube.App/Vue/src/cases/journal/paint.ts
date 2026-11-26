@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {contrastRatio, parseCssColor, type Rgb} from '../../composables/contrast'
-import type {Translate} from './columns'
-import type {JournalRow} from './types'
+import { contrastRatio, parseCssColor, type Rgb } from '../contrast'
+import type { Translate } from './columns'
+import type { JournalRow } from './types'
 
 export interface Paint {
   fore?: string
@@ -38,9 +38,9 @@ function hexRgb(value: string): Rgb | undefined {
   const full =
     digits.length === 3
       ? digits
-        .split('')
-        .map((digit) => digit + digit)
-        .join('')
+          .split('')
+          .map((digit) => digit + digit)
+          .join('')
       : digits
 
   return {
@@ -60,7 +60,7 @@ function canvasRgb(value: string): Rgb | undefined {
   }
 
   try {
-    const context = document.createElement('canvas').getContext('2d', {willReadFrequently: true})
+    const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
 
     if (!context) return undefined
 
@@ -70,7 +70,7 @@ function canvasRgb(value: string): Rgb | undefined {
 
     const [r, g, b] = context.getImageData(0, 0, 1, 1).data
 
-    return {r: r ?? 0, g: g ?? 0, b: b ?? 0}
+    return { r: r ?? 0, g: g ?? 0, b: b ?? 0 }
   } catch {
     return undefined
   }
@@ -85,8 +85,8 @@ export function rgbOf(value: string | null | undefined): Rgb | undefined {
 }
 
 export function readableOn(back: Rgb): string {
-  const black = contrastRatio(back, {r: 0, g: 0, b: 0})
-  const white = contrastRatio(back, {r: 255, g: 255, b: 255})
+  const black = contrastRatio(back, { r: 0, g: 0, b: 0 })
+  const white = contrastRatio(back, { r: 255, g: 255, b: 255 })
 
   return black >= white ? dark : light
 }
@@ -134,7 +134,7 @@ function cellFormats(raw: unknown): CellFormat[] {
 }
 
 export function paintFor(row: JournalRow, t: Translate): RowPaint | null {
-  const result: RowPaint = {row: {bold: false}, cells: {}, reasons: []}
+  const result: RowPaint = { row: { bold: false }, cells: {}, reasons: [] }
   const bold = row.BoldLine
 
   if (typeof bold === 'object' && bold !== null) {
@@ -144,7 +144,7 @@ export function paintFor(row: JournalRow, t: Translate): RowPaint | null {
       line.BoldLineFormatBackColor as string | null,
     )
 
-    result.row = {...paint, bold: true}
+    result.row = { ...paint, bold: true }
     result.reasons.push(
       t('journal.format.bold', {
         field: asText(line.BoldLineKey),
@@ -167,7 +167,7 @@ export function paintFor(row: JournalRow, t: Translate): RowPaint | null {
     if (!format.backRow && paint.back && !cell.fore) cell.fore = paint.fore
 
     if (cell.fore || cell.back) {
-      result.cells[format.field] = {...result.cells[format.field], ...cell}
+      result.cells[format.field] = { ...result.cells[format.field], ...cell }
     }
 
     if (rowWide.fore) result.row.fore = rowWide.fore
@@ -177,7 +177,7 @@ export function paintFor(row: JournalRow, t: Translate): RowPaint | null {
 
     if (format.backRow && rowBack && !format.foreRow) result.row.fore = readableOn(rowBack)
 
-    result.reasons.push(t('journal.format.cell', {field: format.field, pattern: format.pattern}))
+    result.reasons.push(t('journal.format.cell', { field: format.field, pattern: format.pattern }))
   }
 
   return result.reasons.length === 0 ? null : result

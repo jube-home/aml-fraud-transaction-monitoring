@@ -129,9 +129,13 @@ namespace Jube.App.Endpoints.Repository
             {
                 return TypedResults.Conflict(ex.Message);
             }
-            catch (ArgumentException ex)
+            catch (DtoValidationException ex)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (ArgumentNullException)
+            {
+                return TypedResults.BadRequest();
             }
             catch (OperationCanceledException)
             {

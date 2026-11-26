@@ -21,6 +21,8 @@ namespace Jube.Engine.CaseServiceLevel
     using Data.Poco;
     using Data.Repository;
     using Dto.Options;
+    using Jube.Data.Query.GetCaseServiceLevelBreachCandidatesQuery;
+    using Jube.Data.Query.GetCaseWorkflowSupervisorUserNamesQuery;
 
     public static class CaseServiceLevelSweep
     {
@@ -42,14 +44,17 @@ namespace Jube.Engine.CaseServiceLevel
 
             foreach (var dimension in dimensions)
             {
-                var candidates = await breaches.FindUnrecordedAsync(dimension, batchSize, token)
+                var candidates = await new GetCaseServiceLevelBreachCandidatesQuery(dbContext)
+                    .ExecuteAsync(dimension, batchSize, token)
                     .ConfigureAwait(false);
 
                 foreach (var candidate in candidates)
                 {
                     token.ThrowIfCancellationRequested();
 
-                    if (!await breaches.RecordAsync(candidate.CaseId, dimension, token).ConfigureAwait(false))
+                    if (await breaches.InsertAsync(
+                            new CaseServiceLevelBreach { CaseId = candidate.CaseId, DimensionId = dimension }, token)
+                            .ConfigureAwait(false) == null)
                     {
                         continue;
                     }
@@ -63,7 +68,8 @@ namespace Jube.Engine.CaseServiceLevel
                         recipients.Add(candidate.LockedUser);
                     }
 
-                    foreach (var supervisor in await breaches.ListSupervisorsAsync(candidate.TenantRegistryId,
+                    foreach (var supervisor in await new GetCaseWorkflowSupervisorUserNamesQuery(dbContext)
+                        .ExecuteAsync(candidate.TenantRegistryId,
                                      candidate.CaseWorkflowGuid, SupervisionPermission, token)
                                  .ConfigureAwait(false))
                     {

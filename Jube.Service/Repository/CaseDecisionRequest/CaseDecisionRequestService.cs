@@ -11,6 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Validations.Repository.CaseDecisionRequest;
+using FluentValidation.Results;
+using Jube.Resources;
+using Microsoft.Extensions.Localization;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -18,7 +22,7 @@ using Jube.Dto.Options;
 using Jube.Dto.Repository.CaseDecisionRequest;
 using Jube.Dto.Repository.ProcessInstance;
 using Jube.Service.Agent.Models;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.CaseDecisionRequest;
 using Jube.Service.Observability;
 using Jube.Service.Process;
 using Jube.Service.Reactivity.Interfaces;
@@ -36,8 +40,8 @@ namespace Jube.Service.Repository.CaseDecisionRequest
     {
         public const int CasePermission = 1;
         public const int AdministerPermission = 84;
-        public const int MaximumPayloadCharacters = 65_536;
-        public const int MaximumReasonCharacters = 2_000;
+        public const int MaximumPayloadCharacters = CaseDecisionRequestCreateDtoValidator.MaxPayloadJsonLength;
+        public const int MaximumReasonCharacters = CaseDecisionRequestWithdrawDtoValidator.MaxReasonLength;
         public const int MaximumRows = 200;
 
         private static readonly int[] casePermissions = [CasePermission];
@@ -49,13 +53,19 @@ namespace Jube.Service.Repository.CaseDecisionRequest
         private readonly PermissionValidation permissionValidation;
         private readonly CaseDecisionRequestRepository repository;
         private readonly IServiceChangeBus serviceChangeBus;
+        private readonly IStringLocalizer strings;
         private readonly int tenantRegistryId;
         private readonly string userName;
+        private readonly CaseDecisionRequestCreateDtoValidator createValidator;
+        private readonly CaseDecisionRequestWithdrawDtoValidator withdrawValidator;
 
         private CaseDecisionRequestService(
             DbContext dbContext, string userName, int tenantRegistryId, PermissionValidation permissionValidation,
-            ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus)
+            ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus, IStringLocalizer strings)
         {
+            this.strings = strings;
+            createValidator = new CaseDecisionRequestCreateDtoValidator(strings);
+            withdrawValidator = new CaseDecisionRequestWithdrawDtoValidator(strings);
             this.dbContext = dbContext;
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
@@ -69,20 +79,28 @@ namespace Jube.Service.Repository.CaseDecisionRequest
 
         public static IReadOnlyList<int> RequiredPermissions => casePermissions;
 
-        public static Task<CaseDecisionRequestService> CreateAsync(
-            DbContext dbContext, string? userName, ILog log, IServiceChangeBus serviceChangeBus,
+        public static Task<CaseDecisionRequestService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token = default)
         {
-            return CreateAsync(dbContext, userName, log, serviceChangeBus, LogManager.GetLogger("Jube.Audit"), token);
+            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
+                LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<CaseDecisionRequestService> CreateAsync(
-            DbContext dbContext, string? userName, ILog log, IServiceChangeBus serviceChangeBus, ILog auditLog,
+        internal static async Task<CaseDecisionRequestService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
             CancellationToken token = default)
         {
+            var strings = stringLocalizerFactory.Create(typeof(CaseDecisionRequestResources));
+
             if (string.IsNullOrWhiteSpace(userName))
             {
-                throw new NotAuthenticatedException("The request is not authenticated.");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("CaseDecisionRequest.Create: no authenticated user; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[CaseDecisionRequestResources.NotAuthenticated]);
             }
 
             var resolvedTenantRegistryId = await UserInTenantRepository
@@ -90,14 +108,19 @@ namespace Jube.Service.Repository.CaseDecisionRequest
 
             if (resolvedTenantRegistryId is null)
             {
-                throw new NotAuthenticatedException("The request is not authenticated.");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"CaseDecisionRequest.Create: user '{userName}' resolves to no tenant; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[CaseDecisionRequestResources.NotAuthenticated]);
             }
 
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new CaseDecisionRequestService(dbContext, userName, resolvedTenantRegistryId.Value,
-                permissionValidation, log, auditLog, serviceChangeBus);
+            return new CaseDecisionRequestService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log,
+                auditLog, serviceChangeBus, strings);
         }
 
         [Description("Lists the decisions on cases that were asked for and are being driven to a final state by a " +
@@ -116,12 +139,14 @@ namespace Jube.Service.Repository.CaseDecisionRequest
             {
                 if (state is not null && !Enum.IsDefined(typeof(CaseDecisionState), state.Value))
                 {
-                    throw new ValidationException("State must be from 1 to 6.");
+                    throw Invalid("CaseDecisionRequest.List", nameof(state), CaseDecisionRequestResources.StateInvalid,
+                        "StateInvalid");
                 }
 
                 if (kind is not null && !Enum.IsDefined(typeof(CaseDecisionKind), kind.Value))
                 {
-                    throw new ValidationException("Kind must be from 1 to 8.");
+                    throw Invalid("CaseDecisionRequest.List", nameof(kind), CaseDecisionRequestResources.KindInvalid,
+                        "KindInvalid");
                 }
 
                 var rows = await repository.ListAsync(caseId, (short?)state, (short?)kind, MaximumRows, token)
@@ -142,7 +167,8 @@ namespace Jube.Service.Repository.CaseDecisionRequest
             return RunAsync("Get", casePermissions, async op =>
             {
                 var row = await repository.GetByIdAsync(id, token).ConfigureAwait(false)
-                          ?? throw new NotFoundException($"There is no decision request {id}.");
+                          ?? throw new NotFoundException(
+                              string.Format(strings[CaseDecisionRequestResources.NotFound], id));
 
                 op.Entity((int)Math.Min(id, int.MaxValue));
 
@@ -150,12 +176,20 @@ namespace Jube.Service.Repository.CaseDecisionRequest
             });
         }
 
-        public Task<CaseDecisionRequestDetailDto> GetDetailAsync(long id, CancellationToken token = default)
+        [Description("Returns one case decision request with the process deciding it: its diagram, the steps " +
+                     "it has been through, the people who completed its tasks and the step it is waiting at. " +
+                     "Reports whether the engine could be reached.")]
+        [ServiceOperation("CaseDecisionRequestGetDetail", OperationKind.Read, Idempotent = true)]
+        public Task<CaseDecisionRequestDetailDto> GetDetailAsync(
+            [Description("Numeric identifier of the decision request.")]
+            long id,
+            CancellationToken token = default)
         {
             return RunAsync("Detail", casePermissions, async op =>
             {
                 var row = await repository.GetByIdAsync(id, token).ConfigureAwait(false)
-                          ?? throw new NotFoundException($"There is no decision request {id}.");
+                          ?? throw new NotFoundException(
+                              string.Format(strings[CaseDecisionRequestResources.NotFound], id));
 
                 var detail = new CaseDecisionRequestDetailDto { Request = CaseDecisionRequestMapper.ToDto(row) };
 
@@ -168,17 +202,16 @@ namespace Jube.Service.Repository.CaseDecisionRequest
 
                 var instanceId = row.ProcessInstanceId.Value;
 
-                var instance = await dbContext.ProcessInstance
-                    .Where(w => w.Id == instanceId && w.TenantRegistryId == tenantRegistryId)
-                    .FirstOrDefaultAsync(token).ConfigureAwait(false);
+                var instance = await new ProcessInstanceRepository(dbContext, tenantRegistryId)
+                    .GetByIdAsync(instanceId, token).ConfigureAwait(false);
 
                 if (instance is null)
                 {
                     return detail;
                 }
 
-                var version = await dbContext.ProcessDefinitionVersion
-                    .Where(w => w.Id == instance.DefinitionVersionId && w.Deleted == 0).FirstOrDefaultAsync(token).ConfigureAwait(false);
+                var version = await new ProcessDefinitionVersionRepository(dbContext, userName)
+                    .GetByIdAsync(instance.DefinitionVersionId, token).ConfigureAwait(false);
 
                 detail.StepName = instance.CurrentStepName;
                 detail.WaitingOnKind = instance.WaitingOnKindId;
@@ -199,7 +232,7 @@ namespace Jube.Service.Repository.CaseDecisionRequest
 
                 detail.DefinitionKey = instance.DefinitionKey;
                 detail.DefinitionName = (await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
-                    .NamesByKeysAsync([instance.DefinitionKey], token).ConfigureAwait(false))
+                    .GetNamesByDefinitionKeysAsync([instance.DefinitionKey], token).ConfigureAwait(false))
                     .GetValueOrDefault(instance.DefinitionKey);
                 detail.VersionNumber = version?.VersionNumber ?? 0;
                 detail.DiagramXml = version?.Content;
@@ -209,13 +242,9 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                     return detail;
                 }
 
-                detail.Reviewers = await dbContext.ProcessTaskCompletion
-                    .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
-                                && w.ProcessInstanceId == instance.EngineInstanceId)
-                    .OrderBy(o => o.Id)
-                    .Select(s => new CaseDecisionReviewerDto
-                    { User = s.CompletedUser, Date = s.AcknowledgedDate ?? s.StartedDate })
-                    .ToListAsync(token).ConfigureAwait(false);
+                detail.Reviewers = CaseDecisionRequestMapper.ToReviewerDtos(
+                    await new ProcessTaskCompletionRepository(dbContext, tenantRegistryId)
+                        .GetByProcessInstanceIdOrderByIdAsync(instance.EngineInstanceId, token).ConfigureAwait(false));
 
                 var engine = ProcessServiceRegistry.Engine;
 
@@ -230,7 +259,7 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                         .ConfigureAwait(false)).Select(a => new ProcessActivityDto
                     {
                         ActivityId = a.ActivityId, Name = a.ActivityName, Type = a.ActivityType,
-                        Canceled = a.Canceled, StartTime = a.StartTime, EndTime = a.EndTime
+                        Cancelled = a.Cancelled, StartTime = a.StartTime, EndTime = a.EndTime
                     })];
 
                     detail.EngineReachable = true;
@@ -248,25 +277,27 @@ namespace Jube.Service.Repository.CaseDecisionRequest
             });
         }
 
+        [Description("Lists the decision requests still waiting for a process to decide them (a case close, a " +
+                     "status move, a payment hold release and so on), with who asked and when they expire. " +
+                     "Approving is a human act no tool performs.")]
+        [ServiceOperation("CaseDecisionRequestListWaiting", OperationKind.Read, Idempotent = true)]
         public Task<List<CaseDecisionWaitingDto>> ListWaitingAsync(CancellationToken token = default)
         {
             return RunAsync("ListWaiting", casePermissions, async op =>
             {
-                var rows = await repository.ListPendingAsync(MaximumRows, token).ConfigureAwait(false);
+                var rows = await repository.GetPendingOrderByCreatedDateAsync(MaximumRows, token).ConfigureAwait(false);
 
                 var caseIds = rows.Select(r => r.CaseId).Distinct().ToList();
                 var instanceIds = rows.Where(r => r.ProcessInstanceId != null).Select(r => r.ProcessInstanceId!.Value)
                     .Distinct().ToList();
 
-                var caseKeys = await dbContext.Case.Where(w => caseIds.Contains(w.Id))
-                    .Select(s => new { s.Id, s.CaseKeyValue }).ToListAsync(token).ConfigureAwait(false);
+                var caseKeys = await caseRepository.GetByIdsAsync(caseIds, token).ConfigureAwait(false);
 
-                var instances = await dbContext.ProcessInstance
-                    .Where(w => w.TenantRegistryId == tenantRegistryId && instanceIds.Contains(w.Id))
-                    .ToListAsync(token).ConfigureAwait(false);
+                var instances = await new ProcessInstanceRepository(dbContext, tenantRegistryId)
+                    .GetByIdsAsync(instanceIds, token).ConfigureAwait(false);
 
                 var names = await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
-                    .NamesByKeysAsync([.. instances.Select(i => i.DefinitionKey)], token).ConfigureAwait(false);
+                    .GetNamesByDefinitionKeysAsync([.. instances.Select(i => i.DefinitionKey)], token).ConfigureAwait(false);
 
                 var approvers = new CaseDecisionApprovers(dbContext, tenantRegistryId);
                 var result = new List<CaseDecisionWaitingDto>(rows.Count);
@@ -320,37 +351,16 @@ namespace Jube.Service.Repository.CaseDecisionRequest
             {
                 ArgumentNullException.ThrowIfNull(model);
 
-                if (!Enum.IsDefined(typeof(CaseDecisionKind), model.Kind))
-                {
-                    throw new ValidationException("Kind must be from 1 to 8.");
-                }
+                await EnsureValidAsync("Create", () => createValidator.ValidateAsync(model, token)).ConfigureAwait(false);
 
-                var payload = model.PayloadJson?.Trim() ?? string.Empty;
-
-                if (payload.Length is 0 or > MaximumPayloadCharacters)
-                {
-                    throw new ValidationException(
-                        $"The payload must be 1 to {MaximumPayloadCharacters} characters of JSON.");
-                }
-
-                try
-                {
-                    if (JToken.Parse(payload) is not JObject)
-                    {
-                        throw new ValidationException("The payload must be a JSON object.");
-                    }
-                }
-                catch (JsonReaderException)
-                {
-                    throw new ValidationException("The payload is not valid JSON.");
-                }
+                var payload = model.PayloadJson.Trim();
 
                 var existing = await caseRepository.GetByIdActiveOnlyAsync(model.CaseId, token).ConfigureAwait(false)
-                               ?? throw new NotFoundException("There is no such case for you to act on.");
+                               ?? throw new NotFoundException(strings[CaseDecisionRequestResources.CaseNotFound]);
 
                 if (existing.Locked == 1 && !string.Equals(existing.LockedUser, userName, StringComparison.Ordinal))
                 {
-                    throw new ConflictException("The case is locked by another user.");
+                    throw new ConflictException(strings[CaseDecisionRequestResources.CaseLocked]);
                 }
 
                 var fingerprint = CaseDecisionFingerprint.Of(existing);
@@ -364,8 +374,7 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                     FingerprintJson = fingerprint,
                     Requester = userName
                 }, token).ConfigureAwait(false)
-                            ?? throw new ConflictException(
-                                $"A {((CaseDecisionKind)model.Kind).ToString().ToLowerInvariant()} request is already pending on this case.");
+                            ?? throw new ConflictException(strings[CaseDecisionRequestResources.AlreadyPending]);
 
                 op.Entity((int)Math.Min(saved.Id, int.MaxValue));
                 op.Created();
@@ -374,35 +383,36 @@ namespace Jube.Service.Repository.CaseDecisionRequest
             });
         }
 
+        [Description("Withdraws a decision request the caller made while it is still waiting, with a reason, " +
+                     "so the process stops deciding it.")]
+        [ServiceOperation("CaseDecisionRequestWithdraw", OperationKind.Write)]
         public Task<CaseDecisionRequestDto> WithdrawAsync(
-            CaseDecisionRequestWithdrawDto? model, CancellationToken token = default)
+            [Description("The withdrawal: the numeric id of the request and the reason, at most 2000 characters.")] CaseDecisionRequestWithdrawDto? model, CancellationToken token = default)
         {
             return RunAsync("Withdraw", casePermissions, async op =>
             {
                 ArgumentNullException.ThrowIfNull(model);
 
+                await EnsureValidAsync("Withdraw", () => withdrawValidator.ValidateAsync(model, token))
+                    .ConfigureAwait(false);
+
                 var reason = model.Reason?.Trim();
 
-                if (reason is { Length: > MaximumReasonCharacters })
-                {
-                    throw new ValidationException($"The reason must be up to {MaximumReasonCharacters} characters.");
-                }
-
                 var row = await repository.GetByIdAsync(model.Id, token).ConfigureAwait(false)
-                          ?? throw new NotFoundException($"There is no decision request {model.Id}.");
+                          ?? throw new NotFoundException(
+                              string.Format(strings[CaseDecisionRequestResources.NotFound], model.Id));
 
                 if (!string.Equals(row.Requester, userName, StringComparison.Ordinal)
                     && !permissionValidation.HoldsAll([AdministerPermission]))
                 {
-                    throw new ForbiddenException(
-                        "Only the person who asked for a decision, or an administrator of process incidents, can withdraw it.",
+                    throw new ForbiddenException(strings[CaseDecisionRequestResources.WithdrawNotPermitted],
                         [AdministerPermission]);
                 }
 
                 if (!await repository.TransitionAsync(row.Id, CaseDecisionState.Withdrawn, userName,
                         string.IsNullOrEmpty(reason) ? null : reason, null, token).ConfigureAwait(false))
                 {
-                    throw new ConflictException("The request is no longer pending, so it cannot be withdrawn.");
+                    throw new ConflictException(strings[CaseDecisionRequestResources.NotPending]);
                 }
 
                 await CancelInstanceAsync(row, string.IsNullOrEmpty(reason) ? "withdrawn" : reason, token)
@@ -433,9 +443,8 @@ namespace Jube.Service.Repository.CaseDecisionRequest
 
             var instanceId = row.ProcessInstanceId.Value;
 
-            var engineInstanceId = await dbContext.ProcessInstance
-                .Where(w => w.Id == instanceId && w.TenantRegistryId == tenantRegistryId)
-                .Select(s => s.EngineInstanceId).FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var engineInstanceId = (await new ProcessInstanceRepository(dbContext, tenantRegistryId)
+                .GetByIdAsync(instanceId, token).ConfigureAwait(false))?.EngineInstanceId;
 
             if (string.IsNullOrEmpty(engineInstanceId))
             {
@@ -463,10 +472,7 @@ namespace Jube.Service.Repository.CaseDecisionRequest
 
             try
             {
-                if (!permissionValidation.ActiveUser || !permissionValidation.Validate(required))
-                {
-                    throw new ForbiddenException("The permission needed for this is not held.", required);
-                }
+                EnsurePermitted($"CaseDecisionRequest.{operation}", required);
 
                 return await action(op).ConfigureAwait(false);
             }
@@ -485,7 +491,7 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                 op.Outcome("conflict");
                 throw;
             }
-            catch (ValidationException)
+            catch (DtoValidationException)
             {
                 op.Outcome("invalid");
                 throw;
@@ -501,6 +507,56 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                 log.Error($"CaseDecisionRequest.{operation}: unexpected failure user={userName}", ex);
                 throw;
             }
+        }
+
+        private void EnsurePermitted(string op, int[] required)
+        {
+            if (permissionValidation.ActiveUser && permissionValidation.Validate(required))
+            {
+                return;
+            }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: permission denied user={userName} specs=[{string.Join(",", required)}]");
+            }
+
+            throw new ForbiddenException(strings[CaseDecisionRequestResources.PermissionDenied], required);
+        }
+
+        private async Task EnsureValidAsync(string op, Func<Task<ValidationResult>> validation)
+        {
+            var results = await validation().ConfigureAwait(false);
+
+            if (results.IsValid)
+            {
+                return;
+            }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"CaseDecisionRequest.{op}: validation failed user={userName} " +
+                         $"props=[{string.Join(",", results.Errors.Select(e => e.PropertyName).Distinct())}]");
+            }
+
+            throw new DtoValidationException(results);
+        }
+
+        private DtoValidationException Invalid(string op, string propertyName, string resourceKey, string errorCode,
+            params object[] arguments)
+        {
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: validation failed user={userName} props=[{propertyName}] code={errorCode}");
+            }
+
+            return new DtoValidationException(new ValidationResult(
+            [
+                new ValidationFailure(propertyName, string.Format(strings[resourceKey], arguments))
+                {
+                    ErrorCode = errorCode
+                }
+            ]));
         }
     }
 }

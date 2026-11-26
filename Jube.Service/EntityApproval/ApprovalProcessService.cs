@@ -17,7 +17,7 @@ using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Dto.EntityApproval;
 using Jube.Process.Abstractions.Models;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Process;
 using Jube.Service.Process.Models;
 using Jube.Service.Security;
@@ -96,8 +96,8 @@ namespace Jube.Service.EntityApproval
                     $"{subject.Name} is at version {subject.Version}; send that version, not version {version}.");
             }
 
-            var guid = await dbContext.EntityAnalysisModel.Where(w => w.Id == subject.ModelId)
-                .Select(s => s.Guid).FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var guid = (await new EntityAnalysisModelRepository(dbContext, tenantRegistryId)
+                .GetByIdAsync(subject.ModelId, token).ConfigureAwait(false))?.Guid ?? Guid.Empty;
 
             var binding = guid == Guid.Empty
                 ? null

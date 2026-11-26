@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Linq;
 
 namespace Jube.App.Code
 {
@@ -24,9 +25,29 @@ namespace Jube.App.Code
                 return "/";
             }
 
-            if (!value.StartsWith('/') || value.StartsWith("//", StringComparison.Ordinal)
-                                      || value.StartsWith("/\\", StringComparison.Ordinal)
-                                      || value.StartsWith("\\", StringComparison.Ordinal))
+            if (!value.StartsWith('/'))
+            {
+                return "/";
+            }
+
+            var candidate = value;
+            var settled = false;
+
+            for (var pass = 0; pass < 4 && !settled; pass++)
+            {
+                if (candidate.StartsWith("//", StringComparison.Ordinal)
+                    || candidate.Any(c => char.IsControl(c) || c == '\\'))
+                {
+                    return "/";
+                }
+
+                var decoded = Uri.UnescapeDataString(candidate);
+
+                settled = string.Equals(decoded, candidate, StringComparison.Ordinal);
+                candidate = decoded;
+            }
+
+            if (!settled || !Uri.TryCreate(value, UriKind.Relative, out _))
             {
                 return "/";
             }

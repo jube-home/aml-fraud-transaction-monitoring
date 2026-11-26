@@ -45,7 +45,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ar
                         "Database Persist: The bulk copy threshold has been exceeded and the SQL Bulk Copy will be executed. A timer has been started.");
                 }
 
-                var dbContext =
+                await using var dbContext =
                     DataConnectionDbContext.GetResilientDbContextDataConnection(
                         dynamicEnvironment.AppSettings("ConnectionString"), log);
 
@@ -94,14 +94,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ar
                     log.Error($"Database Persist:  Archive Keys Bulk Copy failed {ex}.");
                 }
 
-                try
-                {
-                    await dbContext.CloseAsync().ConfigureAwait(false);
-                }
-                finally
-                {
-                    await dbContext.DisposeAsync().ConfigureAwait(false);
-                }
+                await dbContext.CloseAsync().ConfigureAwait(false);
 
                 if (log.IsInfoEnabled)
                 {
@@ -155,7 +148,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ar
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                await dbContext.RollbackTransactionAsync(token).ConfigureAwait(false);
+                await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
 
                 log.Error($"Database Persist: error processing payload as {ex}.");
 

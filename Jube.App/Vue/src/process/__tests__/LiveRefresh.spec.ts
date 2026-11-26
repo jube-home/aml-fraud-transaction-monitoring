@@ -11,32 +11,35 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {defineComponent, h, nextTick} from 'vue'
-import {mountWith, settle, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, nextTick } from 'vue'
+import { mountWith, settle, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
 import CaseProcesses from '../../cases/detail/CaseProcesses.vue'
-import {startAppEvents, stopAppEvents} from '../../events/appEvents'
-import {FakeEventSource, serviceChange} from '../../test-support/fakeEventSource'
+import { startAppEvents, stopAppEvents } from '../../events/appEvents'
+import { FakeEventSource, serviceChange } from '../../test-support/fakeEventSource'
 
 const me = vi.fn()
 
 vi.mock('vue-router', () => ({
   RouterLink: defineComponent({
-    props: {to: {type: [Object, String], default: ''}},
-    setup: (props, {slots}) => () => h('a', {'data-to': JSON.stringify(props.to)}, slots.default?.()),
+    props: { to: { type: [Object, String], default: '' } },
+    setup:
+      (props, { slots }) =>
+      () =>
+        h('a', { 'data-to': JSON.stringify(props.to) }, slots.default?.()),
   }),
 }))
 
 vi.mock('../../process/BpmnPreview.vue', () => ({
   default: defineComponent({
-    props: {xml: {type: String, default: ''}, markers: {type: Object, default: undefined}},
+    props: { xml: { type: String, default: '' }, markers: { type: Object, default: undefined } },
     setup: () => () => h('div'),
   }),
 }))
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: {queryKey: ['me-live-refresh-test'], queryFn: () => me()},
+  meQueryOptions: { queryKey: ['me-live-refresh-test'], queryFn: () => me() },
 }))
 
 const task = {
@@ -71,11 +74,11 @@ function taskCalls(): number {
 }
 
 async function mount(): Promise<FakeEventSource> {
-  me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
-  api = stubApi([['GET', /\/api\/ProcessTask$/, () => ({status: 200, body: waiting})]])
-  harness = await mountWith(CaseProcesses, {caseId: 4812})
+  me.mockResolvedValue({ userName: 'x', permissions: [83], landlord: false })
+  api = stubApi([['GET', /\/api\/ProcessTask$/, () => ({ status: 200, body: waiting })]])
+  harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
-  startAppEvents({client: harness.client, onNotification: vi.fn(), onRevoked: vi.fn()})
+  startAppEvents({ client: harness.client, onNotification: vi.fn(), onRevoked: vi.fn() })
 
   const source = FakeEventSource.instances[0]!
 
@@ -173,7 +176,7 @@ describe('case Processes panel stays current without a refresh', () => {
 
     const before = taskCalls()
 
-    waiting = [{...task, name: 'Chase the reply'}]
+    waiting = [{ ...task, name: 'Chase the reply' }]
     button.click()
     await nextTick()
     await nextTick()

@@ -10,25 +10,31 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {useApi} from '../api/useApi'
-import {readPath, type ValueConfig, type ValueRecord, type ValueStatus} from './model'
+import { useApi } from '../api/useApi'
+import {
+  readPath,
+  type ValueConfig,
+  type ValueCsv,
+  type ValueRecord,
+  type ValueStatus,
+} from './model'
 
 export const valueGridApi = {
   values: (config: ValueConfig, parentId: number) =>
     useApi<ValueRecord[]>(readPath(config), {
-      query: {[config.readParameter]: parentId, includeDeleted: true},
+      query: { [config.readParameter]: parentId, includeDeleted: true },
     }),
   statuses: (config: ValueConfig, parentId: number) =>
     useApi<ValueStatus[]>('/api/EntityApproval/ValueStatus', {
       method: 'POST',
-      body: {kind: config.parentKind, entityId: parentId},
+      body: { kind: config.parentKind, entityId: parentId },
     }),
   create: (config: ValueConfig, body: Record<string, unknown>) =>
-    useApi(config.endpoint, {method: 'POST', body}),
+    useApi(config.endpoint, { method: 'POST', body }),
   update: (config: ValueConfig, body: Record<string, unknown>) =>
-    useApi(config.endpoint, {method: 'PUT', body}),
+    useApi(config.endpoint, { method: 'PUT', body }),
   remove: (config: ValueConfig, id: number) =>
-    useApi(config.endpoint, {method: 'DELETE', query: {id}}),
+    useApi(config.endpoint, { method: 'DELETE', query: { id } }),
   decide: (status: ValueStatus, action: 'Approve' | 'Reject', note: string | null) =>
     useApi(`/api/EntityApproval/${action}`, {
       method: 'POST',
@@ -40,10 +46,17 @@ export const valueGridApi = {
       },
     }),
   act: (config: ValueConfig, id: number, action: 'Resubmit' | 'Retract', note: string | null) =>
-    useApi(`${config.endpoint}/${id}/${action}`, {method: 'POST', body: {note}}),
+    useApi(`${config.endpoint}/${id}/${action}`, { method: 'POST', body: { note } }),
+  uploadCsv: (csv: ValueCsv, parentId: number, file: File) => {
+    const formData = new FormData()
+
+    formData.append('files', file)
+
+    return useApi(`${csv.endpoint}/${parentId}`, { method: 'POST', formData })
+  },
   approveAll: (config: ValueConfig, parentId: number) =>
     useApi<{ approved: number; refusals: string[] }>('/api/EntityApproval/ApproveValues', {
       method: 'POST',
-      body: {kind: config.parentKind, entityId: parentId},
+      body: { kind: config.parentKind, entityId: parentId },
     }),
 }

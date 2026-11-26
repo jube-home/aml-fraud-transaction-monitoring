@@ -20,8 +20,6 @@ using Jube.Preservation.Exceptions;
 using Jube.Preservation.Models;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
-using LinqToDB;
-using LinqToDB.Async;
 using Newtonsoft.Json;
 
 namespace Jube.Preservation
@@ -301,11 +299,8 @@ namespace Jube.Preservation
 
             var localVersionIds = localVersions.Select(s => s.Id).ToList();
 
-            var versionsInUse = (await dbContext.ProcessInstance
-                    .Where(w => w.TenantRegistryId == tenantRegistryId && localVersionIds.Contains(w.DefinitionVersionId))
-                    .Select(s => s.DefinitionVersionId)
-                    .Distinct()
-                    .ToListAsync(token).ConfigureAwait(false))
+            var versionsInUse = (await new ProcessInstanceRepository(dbContext, tenantRegistryId)
+                    .ListDefinitionVersionIdByDefinitionVersionIdsAsync(localVersionIds, token).ConfigureAwait(false))
                 .ToHashSet();
 
             foreach (var local in localDefinitions)
@@ -366,9 +361,8 @@ namespace Jube.Preservation
 
                     if (!string.Equals(local.Name, incoming.Name, StringComparison.Ordinal))
                     {
-                        await dbContext.ProcessDefinition.Where(w => w.Id == local.Id)
-                            .Set(s => s.Name, incoming.Name)
-                            .UpdateAsync(token).ConfigureAwait(false);
+                        await definitionRepository.UpdateNameAsync(local.Id, incoming.Name, token)
+                            .ConfigureAwait(false);
                     }
                 }
 
@@ -499,6 +493,7 @@ namespace Jube.Preservation
         {
             var bindingRepository = new ProcessBindingRepository(dbContext, tenantRegistryId, userName);
             var hookRepository = new ProcessHookRepository(dbContext, tenantRegistryId, userName);
+            var offerRepository = new ProcessOfferRepository(dbContext, tenantRegistryId, userName);
             var bindingIdMap = new Dictionary<int, int>();
 
             foreach (var offer in (payload.ProcessOffer ?? []).Where(w => !skippedKeys.Contains(w.DefinitionKey)))
@@ -509,18 +504,15 @@ namespace Jube.Preservation
                     continue;
                 }
 
-                await dbContext.InsertAsync(new ProcessOffer
+                await offerRepository.InsertAsync(new ProcessOffer
                 {
                     Guid = Guid.NewGuid(),
-                    TenantRegistryId = tenantRegistryId,
                     EntityKindId = offer.EntityKindId,
                     EntityGuid = entityGuid,
                     DefinitionKey = offer.DefinitionKey,
                     SortOrder = offer.SortOrder,
-                    CreatedUser = userName,
-                    CreatedDate = DateTime.UtcNow,
                     ImportId = importId
-                }, token: token).ConfigureAwait(false);
+                }, token).ConfigureAwait(false);
             }
 
             foreach (var binding in (payload.ProcessBinding ?? []).Where(w => !skippedKeys.Contains(w.DefinitionKey)))
@@ -581,39 +573,36 @@ namespace Jube.Preservation
 
             var oldId = calendar.Id;
 
-            var newId = await dbContext.InsertWithInt32IdentityAsync(new WorkingCalendar
+            var calendarRepository = new WorkingCalendarRepository(dbContext, tenantRegistryId, userName);
+
+            var newId = (await calendarRepository.InsertAsync(new WorkingCalendar
             {
                 Guid = Guid.NewGuid(),
-                TenantRegistryId = tenantRegistryId,
                 TimeZoneId = calendar.TimeZoneId,
-                CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
-                UpdatedUser = userName,
-                UpdatedDate = DateTime.UtcNow,
                 ImportId = importId
-            }, token: token).ConfigureAwait(false);
+            }, token).ConfigureAwait(false)).Id;
 
             foreach (var day in (payload.WorkingCalendarDay ?? []).Where(w => w.WorkingCalendarId == oldId))
             {
-                await dbContext.InsertAsync(new WorkingCalendarDay
+                await new WorkingCalendarDayRepository(dbContext, userName).InsertAsync(new WorkingCalendarDay
                 {
                     WorkingCalendarId = newId,
                     DayOfWeekId = day.DayOfWeekId,
                     StartMinute = day.StartMinute,
                     EndMinute = day.EndMinute,
                     ImportId = importId
-                }, token: token).ConfigureAwait(false);
+                }, token).ConfigureAwait(false);
             }
 
             foreach (var holiday in (payload.WorkingCalendarHoliday ?? []).Where(w => w.WorkingCalendarId == oldId))
             {
-                await dbContext.InsertAsync(new WorkingCalendarHoliday
+                await new WorkingCalendarHolidayRepository(dbContext, userName).InsertAsync(new WorkingCalendarHoliday
                 {
                     WorkingCalendarId = newId,
                     HolidayDate = holiday.HolidayDate.Date,
                     Name = holiday.Name,
                     ImportId = importId
-                }, token: token).ConfigureAwait(false);
+                }, token).ConfigureAwait(false);
             }
         }
 

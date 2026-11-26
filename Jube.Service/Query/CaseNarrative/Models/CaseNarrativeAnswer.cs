@@ -12,5 +12,6 @@
  */
 namespace Jube.Service.Query.CaseNarrative.Models
 {
-    public sealed record CaseNarrativeAnswer(string Text, int? ConversationId, string? ModelName = null);
+    public sealed record CaseNarrativeAnswer(string Text, int? ConversationId, string? ModelName = null,
+        bool Incomplete = false);
 }

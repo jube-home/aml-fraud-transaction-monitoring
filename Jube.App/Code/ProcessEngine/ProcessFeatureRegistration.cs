@@ -18,7 +18,11 @@ using Jube.Process;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Exceptions;
 using Jube.Process.Fluxnova;
+using Jube.Process.Fluxnova.Models;
 using Jube.Process.Guard;
+using Jube.Data.Helpers;
+using Jube.Service.Process;
+using Jube.Service.Process.Tools;
 using log4net;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -54,7 +58,7 @@ namespace Jube.App.Code.ProcessEngine
                 ? parsed
                 : 30;
 
-            IProcessDefinitionGuard guard = new ProcessDefinitionGuard(tools: Jube.Service.Process.Tools.ProcessToolRegistry.Default);
+            IProcessDefinitionGuard guard = new ProcessDefinitionGuard(tools: ProcessToolRegistry.Default);
 
             ProcessStartupVerifier.Verify(guard);
 
@@ -85,15 +89,15 @@ namespace Jube.App.Code.ProcessEngine
             services.AddSingleton<IProcessEngine>(engine);
             services.AddSingleton<IExternalTaskSource>(new FluxnovaExternalTaskSource(client, options));
             services.AddSingleton<ProcessHealthService>();
-            Jube.Service.Process.ProcessServiceRegistry.Register(engine, tenants, guard);
+            ProcessServiceRegistry.Register(engine, tenants, guard);
             services.AddHostedService<ProcessOutboxHostedService>();
             services.AddHostedService<ProcessCatalogueHostedService>();
             services.AddHostedService<ProcessTaskNotifierHostedService>();
             services.AddHostedService<CaseDecisionExpiryHostedService>();
             services.AddHostedService<ProcessDecisionLogHostedService>();
-            Jube.Data.Process.ProcessEventEmitter.Enable(true);
-            Jube.Data.Process.ProcessErasureEngineRegistry.Register(
-                new Jube.Service.Process.ProcessErasureEngine(engine, tenants));
+            ProcessEventEmitter.Enable(true);
+            ProcessErasureEngineRegistry.Register(
+                new ProcessErasureEngine(engine, tenants));
             services.AddHostedService<ProcessWorkerHostedService>();
 
             if (log.IsInfoEnabled)

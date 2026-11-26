@@ -280,6 +280,9 @@ A request is validated in the server. The following are returned as a validation
 | No more than 500 transactions are given as evidence.                              | At most 500 transactions can be ticked as evidence.        |
 | The key, the value and the name of a rule are each no longer than 256 characters. | For example, A value must be 256 characters or fewer.      |
 | A note on a decision is no longer than 1,000 characters.                          | A note must be 1000 characters or fewer.                   |
+| The path is 1 (case key) or 2 (another key); a value is given on path 2.          | The path must be 1 (case key) or 2 (transaction). A value is required on the transaction path. |
+| Each target names its model, and its kind is 0 (Suppress) or 1 (Force).           | Each model or rule needs its model. An override kind must be 0 (suppress) or 1 (force). |
+| The ticked transactions and the merged journal keys are well formed.              | A ticked transaction is not valid. The merged journal keys are not valid. |
 
 The following are refused, with status 409, and the message is shown in the lightbox:
 
@@ -338,9 +341,7 @@ A request, its targets, its evidence, the counts at the time it was made and eve
 
 The overrides created by an approval are recorded to their own audit history, in the manner of every other override.
 
-A request does not write to the Events of the case, and neither the maker nor the approvers receive a notification. An approver learns of a request from the Approvals panel, or by being sent the address of the request.
-
-{% comment %}TODO(verify): owner to decide whether making, approving, rejecting, retracting and resubmitting a model override request should write a Case Event and raise a notification to the approvers and the maker. At present CaseSuppressionService writes neither, and a request is found only through the Approvals panel, the Override approvals tile or the address.{% endcomment %}
+A request does not write to the Events of the case, and neither the maker nor the approvers receive a notification. An approver learns of a request from the Approvals panel, from the Override approvals tile, or by being sent the address of the request.
 
 ## Ask Jooby
 
@@ -351,14 +352,14 @@ Ask Jooby can list the requests of a case, list the candidate values of a key an
 The API underlying the lightboxes is as follows:
 
 ```http
-GET  /api/CaseSuppressionCandidates/Keys?caseId=1041
-GET  /api/CaseSuppressionCandidates/Values?caseId=1041&key=IP
-GET  /api/CaseSuppressionCandidates/Transactions?caseId=1041&key=IP&value=8.8.8.8
-GET  /api/CaseSuppressionCandidates/InForce?caseId=1041
+GET  /api/CaseSuppressionCandidates/Keys/ByCaseId/1041
+POST /api/CaseSuppressionCandidates/Values
+POST /api/CaseSuppressionCandidates/Transactions
+POST /api/CaseSuppressionCandidates/InForce
 POST /api/CaseSuppressionCandidates/ReasonDraft
 POST /api/CaseSuppression
 GET  /api/CaseSuppression/ByCase/1041
-GET  /api/CaseSuppression/Awaiting?limit=100
+POST /api/CaseSuppression/Awaiting/Search
 GET  /api/CaseSuppression/17
 GET  /api/CaseSuppression/17/Versions
 POST /api/CaseSuppression/Approve
@@ -366,6 +367,8 @@ POST /api/CaseSuppression/Reject
 POST /api/CaseSuppression/Retract
 POST /api/CaseSuppression/Resubmit
 ```
+
+The three candidate reads that are made by POST take the case, the key, the value and the merged journal keys in the body, as in `{"caseId": 1041, "key": "IP", "value": "8.8.8.8"}`, the value being used only by the list of transactions and the key not being used by the list of what is in force. The list of requests awaiting a decision takes an optional `limit` in the body, which is 100 where omitted and is held to 200 at most.
 
 The request of the example is made as follows, where `pathId` is 1 for the case key (in which circumstance `overrideKeyValue` is null and `archiveIds` may be empty) and 2 for any other key, and `overrideKindId` is 0 for Suppress and 1 for Force:
 

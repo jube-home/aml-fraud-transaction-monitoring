@@ -17,7 +17,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.App.Middlewares;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using Microsoft.AspNetCore.Http;
 using Xunit;
 
@@ -32,7 +32,7 @@ namespace Jube.Test.Middlewares
         }
 
         [Fact]
-        public async Task AVersionConflictBecomesA409WithTheTwoVersions()
+        public async Task AVersionConflictBecomesA409WithTheTwoVersionsAsync()
         {
             var context = Context();
             var middleware = new VersionConflictMiddleware(_ => throw new VersionConflictException(2, 4));
@@ -52,17 +52,17 @@ namespace Jube.Test.Middlewares
         }
 
         [Fact]
-        public async Task AnythingElseIsLeftToTheNextHandler()
+        public Task AnythingElseIsLeftToTheNextHandlerAsync()
         {
             var middleware = new VersionConflictMiddleware(_ => throw new InvalidOperationException("other"));
 
             var call = () => middleware.InvokeAsync(Context());
 
-            await call.Should().ThrowAsync<InvalidOperationException>();
+            return call.Should().ThrowAsync<InvalidOperationException>();
         }
 
         [Fact]
-        public async Task ARequestThatDoesNotConflictPassesStraightThrough()
+        public async Task ARequestThatDoesNotConflictPassesStraightThroughAsync()
         {
             var context = Context();
             var middleware = new VersionConflictMiddleware(inner =>

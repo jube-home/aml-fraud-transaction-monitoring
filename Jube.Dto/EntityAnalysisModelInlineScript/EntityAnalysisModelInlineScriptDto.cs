@@ -44,6 +44,11 @@ namespace Jube.Dto.EntityAnalysisModelInlineScript
         [Key(1)]
         public string? Name { get; set; }
 
+        [Description("Optional free-text description of what this Inline Script is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(14)]
+        public string? Description { get; set; }
+
         [Description("The registered Inline Script (a compiled class implementing IInlineScript, stored in " +
                      "EntityAnalysisInlineScript) to invoke for this Model.")]
         [FormField(Group = "Script", Order = 10, Widget = "select")]

@@ -23,5 +23,6 @@ namespace Jube.Resources
         public const string NameRequired = nameof(NameRequired);
         public const string NameTooLong = nameof(NameTooLong);
         public const string PriorityNegative = nameof(PriorityNegative);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

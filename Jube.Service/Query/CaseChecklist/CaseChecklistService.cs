@@ -15,6 +15,7 @@ using System.ComponentModel;
 using System.Text.Json;
 using FluentValidation.Results;
 using Jube.Data.Context;
+using Jube.Data.Query.AcquireTransactionAdvisoryLockQuery;
 using Jube.Data.Query.GetCaseChecklistItemValidationQuery;
 using Jube.Data.Poco;
 using LinqToDB;
@@ -125,8 +126,9 @@ namespace Jube.Service.Query.CaseChecklist
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            var sqlRunner = FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log);
-            var reconciler = new CaseChecklistReconciler(dbContext, sqlRunner, clock, log);
+            var sqlRunner = FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log, "ChecklistValidate");
+            var reconciler = new CaseChecklistReconciler(dbContext,
+                FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log, "ChecklistShow"), clock, log);
 
             return new CaseChecklistService(dbContext, userName, resolvedTenantRegistryId.Value,
                 permissionValidation, log, auditLog, serviceChangeBus, strings, reconciler, sqlRunner, clock,
@@ -209,6 +211,7 @@ namespace Jube.Service.Query.CaseChecklist
         [Description("Gets the audit of the checklist of a case, newest first and at most 200 entries: items shown " +
                      "and hidden, ticks and unticks, refused ticks, and the gate blocked, overridden or bypassed, " +
                      "each with who did it and when. Does not bring the checklist up to date.")]
+        [ServiceOperation("CaseChecklistGetHistory", OperationKind.Read, Idempotent = true)]
         public async Task<List<CaseChecklistHistoryEntryDto>> GetHistoryAsync(
             [Description("Identifier of the case.")]
             int caseId,
@@ -230,10 +233,10 @@ namespace Jube.Service.Query.CaseChecklist
                 }
 
                 var events = await new CaseChecklistEventRepository(dbContext, tenantRegistryId)
-                    .ListRecentForCaseAsync(caseId, HistoryLimit, token).ConfigureAwait(false);
+                    .GetByCaseIdOrderByCreatedDateDescAsync(caseId, HistoryLimit, token).ConfigureAwait(false);
 
                 var names = (await new CaseChecklistItemRepository(dbContext, tenantRegistryId)
-                        .ListForCaseAsync(caseId, token).ConfigureAwait(false))
+                        .GetByCaseIdOrderByPriorityAsync(caseId, token).ConfigureAwait(false))
                     .ToDictionary(k => k.Id, v => v.ItemName);
 
                 op.Entity(caseId);
@@ -288,7 +291,7 @@ namespace Jube.Service.Query.CaseChecklist
                     await reconciler.ReconcileAsync(caseId, userName, "Check", token).ConfigureAwait(false);
 
                     var items = new CaseChecklistItemRepository(dbContext, tenantRegistryId);
-                    var item = await items.GetAsync(caseId, caseChecklistItemId, token)
+                    var item = await items.GetByCaseIdIdAsync(caseId, caseChecklistItemId, token)
                         .ConfigureAwait(false);
 
                     if (item == null)
@@ -398,7 +401,7 @@ namespace Jube.Service.Query.CaseChecklist
                     await LockCaseAsync(caseId, token).ConfigureAwait(false);
 
                     var items = new CaseChecklistItemRepository(dbContext, tenantRegistryId);
-                    var item = await items.GetAsync(caseId, caseChecklistItemId, token).ConfigureAwait(false);
+                    var item = await items.GetByCaseIdIdAsync(caseId, caseChecklistItemId, token).ConfigureAwait(false);
 
                     if (item == null)
                     {
@@ -446,8 +449,18 @@ namespace Jube.Service.Query.CaseChecklist
             }
         }
 
-        public async Task<CaseChecklistOverrideDto> OverrideAsync(int caseId,
-            CaseChecklistOverrideRequestDto? request, CancellationToken token = default)
+        [Description("Lets a supervisor release a case from its checklist gate: records that the case may " +
+                     "leave its status, or be closed, with checklist items or process steps still open, and " +
+                     "why. The reason is mandatory and is kept in the case journal. Refused when the case is " +
+                     "closed, when nothing is open, when the caller holds the lock on the case, or when the " +
+                     "caller lacks the override permission. Does not tick any item.")]
+        [ServiceOperation("CaseChecklistOverride", OperationKind.Write)]
+        public async Task<CaseChecklistOverrideDto> OverrideAsync(
+            [Description("Numeric identifier of the case whose checklist gate is overridden.")]
+            int caseId,
+            [Description("The override request: the reason the supervisor gives, required, at most the length the service allows.")]
+            CaseChecklistOverrideRequestDto? request,
+            CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseChecklist", "Override", userName, tenantRegistryId, auditLog, log,
                 serviceChangeBus);
@@ -519,7 +532,7 @@ namespace Jube.Service.Query.CaseChecklist
 
                     var overrides = new CaseChecklistOverrideRepository(dbContext, tenantRegistryId);
 
-                    if (await overrides.GetOpenAsync(caseId, caseRow.CaseWorkflowStatusGuid, token)
+                    if (await overrides.GetByCaseIdCaseWorkflowStatusGuidOpenOnlyAsync(caseId, caseRow.CaseWorkflowStatusGuid, token)
                             .ConfigureAwait(false) != null)
                     {
                         throw new ConflictException(strings[CaseChecklistResources.OverrideAlreadyGranted]);
@@ -575,31 +588,29 @@ namespace Jube.Service.Query.CaseChecklist
         private async Task<CaseChecklistDto> SnapshotAsync(int caseId, CancellationToken token)
         {
             var rows = await new CaseChecklistItemRepository(dbContext, tenantRegistryId)
-                .ListForCaseAsync(caseId, token).ConfigureAwait(false);
+                .GetByCaseIdOrderByPriorityAsync(caseId, token).ConfigureAwait(false);
 
-            var header = await dbContext.Case.Where(w => w.Id == caseId)
-                .Select(s => new { s.CaseWorkflowStatusGuid, s.ChecklistReconciledDate })
-                .FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var header = await new CaseRepository(dbContext, tenantRegistryId).GetByIdAsync(caseId, token)
+                .ConfigureAwait(false);
 
             var current = header?.CaseWorkflowStatusGuid ?? Guid.Empty;
 
             var checklistGuids = rows.Select(r => r.CaseWorkflowChecklistGuid).Distinct().ToList();
 
-            var checklistPriorities = (await dbContext.CaseWorkflowChecklist
-                .Where(w => checklistGuids.Contains(w.Guid) && (w.Deleted == 0 || w.Deleted == null))
-                .Select(s => new { s.Guid, s.Priority }).ToListAsync(token).ConfigureAwait(false))
+            var checklistPriorities = (await new CaseWorkflowChecklistRepository(dbContext, tenantRegistryId)
+                    .GetByGuidsAsync(checklistGuids, token).ConfigureAwait(false))
                 .ToDictionary(k => k.Guid, v => v.Priority ?? 0);
 
-            var snapshot = Build(caseId, current, rows, checklistPriorities, clock.GetUtcNow().UtcDateTime);
+            var snapshot = CaseChecklistMapper.ToDto(caseId, current, rows, checklistPriorities, clock.GetUtcNow().UtcDateTime);
 
             snapshot.ReconciledDate = CaseSearchMapper.Utc(header?.ChecklistReconciledDate);
 
             var grant = current == Guid.Empty
                 ? null
                 : await new CaseChecklistOverrideRepository(dbContext, tenantRegistryId)
-                    .GetOpenAsync(caseId, current, token).ConfigureAwait(false);
+                    .GetByCaseIdCaseWorkflowStatusGuidOpenOnlyAsync(caseId, current, token).ConfigureAwait(false);
 
-            snapshot.Override = grant == null ? null : OverrideView(caseId, grant);
+            snapshot.Override = grant == null ? null : CaseChecklistMapper.ToDto(caseId, grant);
 
             var stepGate = await new CaseProcessStepGate(dbContext, tenantRegistryId, log)
                 .EvaluateAsync(caseId, null, token).ConfigureAwait(false);
@@ -639,9 +650,7 @@ namespace Jube.Service.Query.CaseChecklist
 
         private Task LockCaseAsync(int caseId, CancellationToken token)
         {
-            return dbContext.ExecuteAsync("select pg_advisory_xact_lock(@lockNamespace, @lockCaseId)", token,
-                new DataParameter("lockNamespace", AdvisoryLockNamespace, DataType.Int32),
-                new DataParameter("lockCaseId", caseId, DataType.Int32));
+            return new AcquireTransactionAdvisoryLockQuery(dbContext).ExecuteAsync(AdvisoryLockNamespace, caseId, token);
         }
 
         private async Task<(bool Passed, string Detail)> ValidateAsync(
@@ -670,6 +679,9 @@ namespace Jube.Service.Query.CaseChecklist
             }
             catch (OperationCanceledException) when (!token.IsCancellationRequested)
             {
+                log.Warn(
+                    $"CaseChecklist.Check: validate SQL timed out after {sqlTimeout.TotalSeconds:0.##} s caseId={caseRow.Id}");
+
                 return (false, $"{userName} could not tick the item: the validation condition timed out.");
             }
             catch (Exception e) when (e is not OperationCanceledException)
@@ -710,109 +722,6 @@ namespace Jube.Service.Query.CaseChecklist
                     log.Error($"CaseChecklist.{operation}: unexpected failure caseId={caseId} user={userName}", ex);
                     break;
             }
-        }
-
-        internal static CaseChecklistDto Build(int caseId, Guid currentStatusGuid,
-            IReadOnlyList<CaseChecklistItem> rows, IReadOnlyDictionary<Guid, int> checklistPriorities, DateTime now)
-        {
-            var visible = rows.Where(w => w.CaseWorkflowStatusGuid == currentStatusGuid
-                                          && w.StateId != (byte)CaseChecklistItemState.Hidden).ToList();
-
-            var groups = visible.GroupBy(g => g.CaseWorkflowChecklistGuid)
-                .Select(g => new
-                {
-                    Guid = g.Key,
-                    Name = g.First().ChecklistName,
-                    Order = checklistPriorities.GetValueOrDefault(g.Key),
-                    Items = g.OrderBy(o => o.Priority).ThenBy(o => o.ItemName, StringComparer.Ordinal)
-                        .ThenBy(o => o.Id).Select(i => Item(i, now)).ToList()
-                })
-                .OrderBy(o => o.Order).ThenBy(o => o.Name, StringComparer.Ordinal).ToList();
-
-            var open = visible.Count(w => w.StateId == (byte)CaseChecklistItemState.Shown);
-            var done = visible.Count(w => w.StateId == (byte)CaseChecklistItemState.Done);
-
-            return new CaseChecklistDto
-            {
-                CaseId = caseId,
-                Checklists = groups.Select(g => new CaseChecklistGroupDto
-                {
-                    CaseWorkflowChecklistGuid = g.Guid, Name = g.Name, Items = g.Items
-                }).ToList(),
-                Required = open + done,
-                Done = done,
-                Open = open,
-                Breached = visible.Count(w => w.StateId == (byte)CaseChecklistItemState.Shown
-                                              && w.DueDate.HasValue && now > w.DueDate.Value),
-                Complete = open == 0
-            };
-        }
-
-        internal static CaseChecklistItemDto Item(CaseChecklistItem row, DateTime now)
-        {
-            var done = row.StateId == (byte)CaseChecklistItemState.Done;
-            var sla = CaseChecklistSlaState.None;
-            int? minutes = null;
-
-            if (row.DueDate.HasValue)
-            {
-                if (done)
-                {
-                    sla = row.CompletedDate.HasValue && row.CompletedDate.Value > row.DueDate.Value
-                        ? CaseChecklistSlaState.CompletedLate
-                        : CaseChecklistSlaState.CompletedOnTime;
-                }
-                else
-                {
-                    sla = now > row.DueDate.Value ? CaseChecklistSlaState.Breached : CaseChecklistSlaState.OnTrack;
-                    minutes = (int)Math.Floor((row.DueDate.Value - now).TotalMinutes);
-                }
-            }
-
-            return new CaseChecklistItemDto
-            {
-                Id = row.Id,
-                CaseWorkflowChecklistItemGuid = row.CaseWorkflowChecklistItemGuid,
-                Name = row.ItemName,
-                Priority = row.Priority,
-                StateId = row.StateId,
-                FirstShownDate = CaseSearchMapper.Utc(row.FirstShownDate),
-                ShownDate = CaseSearchMapper.Utc(row.ShownDate),
-                DueDate = CaseSearchMapper.Utc(row.DueDate),
-                SlaBreachedDate = CaseSearchMapper.Utc(row.SlaBreachedDate),
-                CompletedDate = CaseSearchMapper.Utc(row.CompletedDate),
-                CompletedUser = row.CompletedUser,
-                SlaStateId = (int)sla,
-                MinutesRemaining = minutes
-            };
-        }
-
-        internal static CaseChecklistOverrideDto OverrideView(int caseId, CaseChecklistOverride grant)
-        {
-            var names = new List<string>();
-
-            if (!string.IsNullOrWhiteSpace(grant.OpenItemsJson))
-            {
-                using var document = JsonDocument.Parse(grant.OpenItemsJson);
-
-                foreach (var element in document.RootElement.EnumerateArray())
-                {
-                    if (element.TryGetProperty("Name", out var name) && name.GetString() != null)
-                    {
-                        names.Add(name.GetString()!);
-                    }
-                }
-            }
-
-            return new CaseChecklistOverrideDto
-            {
-                Id = grant.Id,
-                CaseId = caseId,
-                Reason = grant.Reason,
-                GrantedUser = grant.GrantedUser,
-                GrantedDate = CaseSearchMapper.Utc(grant.GrantedDate),
-                OpenItems = names
-            };
         }
 
         private void EnsurePermitted()

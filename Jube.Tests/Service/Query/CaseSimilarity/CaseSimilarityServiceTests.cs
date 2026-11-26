@@ -16,6 +16,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.CaseRisk.Similarity;
+using Jube.CaseRisk.Similarity.Models;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Query.ReplaceCaseSimilarityComponentsQuery;
@@ -31,6 +32,8 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
+using Jube.Test.CaseRisk.Models;
+using System.Threading;
 
 namespace Jube.Test.Service.Query.CaseSimilarity
 {
@@ -67,14 +70,14 @@ namespace Jube.Test.Service.Query.CaseSimilarity
         private static Task<CaseSimilarityService> BuildAsync(DbContext dbContext, string? user) =>
             CaseSimilarityService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus());
 
-        private static Task VectorAsync(DbContext dbContext, CaseRiskSeeder.Seeded workflow, int caseId,
+        private static Task VectorAsync(DbContext dbContext, CaseRiskSeeded workflow, int caseId,
             params SimilarityComponent[] components)
         {
             return new ReplaceCaseSimilarityComponentsQuery(dbContext).ExecuteAsync(caseId, workflow.WorkflowGuid,
                 [.. components.Select(c => (short)c.Kind)], [.. components.Select(c => c.Value)], DateTime.UtcNow);
         }
 
-        private async Task<CaseRiskSeeder.Seeded> WorkflowAsync(DbContext dbContext, int background = 20)
+        private async Task<CaseRiskSeeded> WorkflowAsync(DbContext dbContext, int background = 20)
         {
             var workflow = await seeder.SeedWorkflowAsync(dbContext);
 
@@ -91,7 +94,7 @@ namespace Jube.Test.Service.Query.CaseSimilarity
             return workflow;
         }
 
-        private async Task<int> CaseAsync(DbContext dbContext, CaseRiskSeeder.Seeded workflow, Guid status,
+        private async Task<int> CaseAsync(DbContext dbContext, CaseRiskSeeded workflow, Guid status,
             byte closedStatusId, string account, params SimilarityComponent[] components)
         {
             var id = await seeder.SeedCaseAsync(dbContext, workflow, status, closedStatusId, account);
@@ -240,7 +243,18 @@ namespace Jube.Test.Service.Query.CaseSimilarity
             await ((Func<Task>)(() => without.GetAsync(target))).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => otherTenant.GetAsync(target))).Should().ThrowAsync<NotFoundException>();
             await ((Func<Task>)(() => mine.GetAsync(int.MaxValue))).Should().ThrowAsync<NotFoundException>();
-            await ((Func<Task>)(() => unauthenticated)).Should().ThrowAsync<NotAuthenticatedException>();
+            await ((Func<Task>)(() => unauthenticated.WaitAsync(CancellationToken.None))).Should().ThrowAsync<NotAuthenticatedException>();
+        }
+
+        [Fact]
+        public async Task APreCancelledTokenStopsGetWithOperationCancelledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildAsync(dbContext, fx.Seed.UserWithPermission);
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetAsync(int.MaxValue, cancellation.Token));
         }
     }
 }

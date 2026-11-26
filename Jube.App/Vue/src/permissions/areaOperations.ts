@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {hasPermission, type Me} from '../auth/me'
-import type {FormOperation} from '../formModel/types'
+import { hasPermission, type Me } from '../auth/me'
+import type { FormOperation } from '../formModel/types'
 
 export const reprocessingPermission = {
   editRule: 26,
@@ -29,7 +29,7 @@ const reprocessingRead = [
 type OperationPermissions = Partial<Record<FormOperation, readonly number[]>>
 
 function writtenBy(...permissions: number[]): OperationPermissions {
-  return {create: permissions, update: permissions, delete: permissions}
+  return { create: permissions, update: permissions, delete: permissions }
 }
 
 export const areaOperationPermissions: Record<string, OperationPermissions> = {

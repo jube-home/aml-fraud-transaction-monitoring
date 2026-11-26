@@ -15,14 +15,18 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Dto.Options;
 using Jube.Dto.Repository.ProcessTrigger;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Process.Tools;
 using Jube.Service.Reactivity;
 using Jube.Service.Repository.ProcessTool;
 using Jube.Service.Repository.ProcessTrigger;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace Jube.Test.Process
@@ -31,15 +35,16 @@ namespace Jube.Test.Process
     [Collection("Database")]
     public sealed class ProcessToolAndTriggerServiceTests(DatabaseFixture fx) : GovernedDecisionTestBase(fx)
     {
-        private async Task<ProcessToolService> ToolsAsync(string? user)
+        private Task<ProcessToolService> ToolsAsync(string? user)
         {
-            return await ProcessToolService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp);
+            return ProcessToolService.CreateAsync(Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp,
+                localizers, new NullServiceChangeBus());
         }
 
-        private async Task<ProcessTriggerService> TriggersAsync(string? user)
+        private Task<ProcessTriggerService> TriggersAsync(string? user)
         {
-            return await ProcessTriggerService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
-                new NullServiceChangeBus());
+            return ProcessTriggerService.CreateAsync(Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp,
+                localizers, new NullServiceChangeBus());
         }
 
         [Fact]
@@ -51,8 +56,8 @@ namespace Jube.Test.Process
             var list = await (await ToolsAsync(author)).ListAsync();
 
             list.Select(t => t.Name).Should().BeEquivalentTo(ProcessToolRegistry.Default.Entries.Select(e => e.Name));
-            list.Should().OnlyContain(t => t.Kind == "Read" || t.Kind == "Write");
-            list.Should().Contain(t => t.Name == "CaseNoteInsert" && t.Kind == "Write" && t.Group == "Notes");
+            list.Should().OnlyContain(t => t.KindId == (int)ProcessToolAccess.Read || t.KindId == (int)ProcessToolAccess.Write);
+            list.Should().Contain(t => t.Name == "CaseNoteInsert" && t.KindId == (int)ProcessToolAccess.Write && t.Group == "Notes");
             list.Should().Contain(t => t.Name == "NotifyEmail" && t.Group == "Notifications");
             list.Select(t => t.Group).Distinct().Should().OnlyContain(g => ProcessToolGroups.Order.Contains(g));
 
@@ -72,7 +77,7 @@ namespace Jube.Test.Process
 
             var seeded = await service.ListAsync(ProcessKey);
 
-            seeded.Should().Contain(t => t.Kind == "binding");
+            seeded.Should().Contain(t => t.KindId == (int)ProcessTriggerKind.Binding);
             (await service.ListAsync("another-process")).Should().BeEmpty();
 
             var added = await service.AddHookAsync(new ProcessTriggerRequestDto(ProcessKey, 3, null, 1, null));
@@ -83,7 +88,7 @@ namespace Jube.Test.Process
 
             var listed = await service.ListAsync(ProcessKey);
 
-            listed.Should().Contain(t => t.Kind == "hook" && t.Id == added.Id && t.EventKind == 3
+            listed.Should().Contain(t => t.KindId == (int)ProcessTriggerKind.Hook && t.Id == added.Id && t.EventKindId == 3
                                          && t.Summary.Contains("Starts a new instance"));
         }
 
@@ -94,13 +99,13 @@ namespace Jube.Test.Process
             var (author, _) = await SeedUserAsync(world.Tenant, null, 81, 85);
             var (viewer, _) = await SeedUserAsync(world.Tenant, null, 81);
 
-            await Assert.ThrowsAsync<ValidationException>(async () =>
+            await Assert.ThrowsAsync<DtoValidationException>(async () =>
                 await (await TriggersAsync(author)).AddHookAsync(new ProcessTriggerRequestDto(ProcessKey, 9999, null, 1, null)));
 
-            await Assert.ThrowsAsync<ValidationException>(async () =>
+            await Assert.ThrowsAsync<DtoValidationException>(async () =>
                 await (await TriggersAsync(author)).AddHookAsync(new ProcessTriggerRequestDto(ProcessKey, 3, null, 2, null)));
 
-            await Assert.ThrowsAsync<ValidationException>(async () =>
+            await Assert.ThrowsAsync<DtoValidationException>(async () =>
                 await (await TriggersAsync(author)).AddHookAsync(new ProcessTriggerRequestDto("no-such-process", 3, null, 1, null)));
 
             await Assert.ThrowsAsync<ForbiddenException>(async () =>
@@ -109,7 +114,7 @@ namespace Jube.Test.Process
             await Assert.ThrowsAsync<ForbiddenException>(async () =>
                 await (await TriggersAsync(world.NoPermission)).ListAsync(ProcessKey));
 
-            await Assert.ThrowsAsync<ValidationException>(async () =>
+            await Assert.ThrowsAsync<DtoValidationException>(async () =>
                 await (await TriggersAsync(author)).ListAsync(string.Empty));
         }
 

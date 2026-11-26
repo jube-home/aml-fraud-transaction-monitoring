@@ -12,6 +12,8 @@
  */
 
 using System.Globalization;
+using Jube.Data.Query.ClearGraphNodeStaleCommunityMetricsQuery;
+using Jube.Data.Query.UpdateGraphNodeCommunityMetricsQuery;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Query.GetGraphCommunityLabelsQuery;
@@ -30,25 +32,6 @@ namespace Jube.Service.Query.Graph.Jobs
         public const int MinimumCommunitySize = 3;
         private const string Cycle = "Communities";
 
-        private const string WriteSql = """
-            UPDATE "GraphNode" n SET
-                "ComponentId" = u."Component", "ComponentSize" = u."ComponentSize", "CommunityId" = u."Community",
-                "CoreNumber" = u."Core", "PageRank" = u."PageRank", "HubScore" = u."Hub", "AuthorityScore" = u."Authority",
-                "ClusteringCoefficient" = u."Clustering", "ComputedDate" = @now
-            FROM unnest(@ids::bigint[], @components::bigint[], @sizes::integer[], @communities::bigint[], @cores::integer[],
-                        @pageranks::double precision[], @hubs::double precision[], @authorities::double precision[],
-                        @clusterings::double precision[])
-                 AS u("Id", "Component", "ComponentSize", "Community", "Core", "PageRank", "Hub", "Authority", "Clustering")
-            WHERE n."Id" = u."Id" AND n."TenantRegistryId" = @tenant
-            """;
-
-        private const string ClearStaleSql = """
-            UPDATE "GraphNode" SET "ComponentId" = NULL, "ComponentSize" = NULL, "CommunityId" = NULL, "CoreNumber" = NULL,
-                "PageRank" = NULL, "HubScore" = NULL, "AuthorityScore" = NULL, "ClusteringCoefficient" = NULL
-            WHERE "TenantRegistryId" = @tenant AND ("ComputedDate" IS NULL OR "ComputedDate" < @now)
-              AND ("CommunityId" IS NOT NULL OR "ComponentId" IS NOT NULL OR "PageRank" IS NOT NULL OR "CoreNumber" IS NOT NULL)
-            """;
-
         public async Task<GraphCommunityResult> RunOnceAsync(CancellationToken token = default)
         {
             await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString, log);
@@ -56,6 +39,7 @@ namespace Jube.Service.Query.Graph.Jobs
             var nodes = 0;
             var communities = 0;
             string? skipped = null;
+            Exception? failure = null;
 
             foreach (var tenant in tenants)
             {
@@ -74,28 +58,69 @@ namespace Jube.Service.Query.Graph.Jobs
                     nodes += outcome.Nodes;
                     communities += outcome.Communities;
                 }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    failure = ex;
+                    log.Error($"GraphCommunityJob: the communities of tenant {tenant} failed.", ex);
+                }
                 finally
                 {
-                    await GraphAlgorithmSupport.UnlockAsync(dbContext, Cycle, tenant, token).ConfigureAwait(false);
+                    await GraphAlgorithmSupport.UnlockAsync(dbContext, Cycle, tenant, CancellationToken.None).ConfigureAwait(false);
                 }
             }
 
-            return new GraphCommunityResult(tenants.Count, nodes, communities, skipped);
+            return new GraphCommunityResult(tenants.Count, nodes, communities, skipped, failure);
         }
 
         public async Task<(int Nodes, int Communities)> RunTenantAsync(DbContext dbContext, int tenant,
             CancellationToken token = default)
         {
+            var ownsTransaction = dbContext.Transaction == null;
+
+            if (ownsTransaction)
+            {
+                await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
+            }
+
+            try
+            {
+                var outcome = await RecomputeTenantAsync(dbContext, tenant, token).ConfigureAwait(false);
+
+                if (ownsTransaction)
+                {
+                    await dbContext.CommitTransactionAsync(token).ConfigureAwait(false);
+                }
+
+                return outcome;
+            }
+            catch
+            {
+                if (ownsTransaction)
+                {
+                    await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
+                }
+
+                throw;
+            }
+        }
+
+        internal static double Density(int inside, int size)
+        {
+            return size < 2 ? 0 : inside / ((double)size * (size - 1));
+        }
+
+        private async Task<(int Nodes, int Communities)> RecomputeTenantAsync(DbContext dbContext, int tenant,
+            CancellationToken token)
+        {
             var (graph, directed, _) = await GraphAlgorithmSupport.LoadAsync(dbContext, tenant, maximumEdges, token)
                 .ConfigureAwait(false);
-            var repository = new GraphCommunityRepository(dbContext);
-            await repository.MarkAllDeletedAsync(tenant, token).ConfigureAwait(false);
+            var repository = new GraphCommunityRepository(dbContext, tenant);
+            await repository.MarkAllDeletedAsync(token).ConfigureAwait(false);
 
             if (graph.NodeCount == 0)
             {
-                await dbContext.ExecuteAsync(ClearStaleSql, token,
-                    new DataParameter("tenant", tenant, DataType.Int32),
-                    new DataParameter("now", DateTime.UtcNow, DataType.DateTime2)).ConfigureAwait(false);
+                await new ClearGraphNodeStaleCommunityMetricsQuery(dbContext)
+                    .ExecuteAsync(tenant, DateTime.UtcNow, token).ConfigureAwait(false);
 
                 return (0, 0);
             }
@@ -134,7 +159,7 @@ namespace Jube.Service.Query.Graph.Jobs
                 }
 
                 var size = members.Length;
-                var density = size < 2 ? 0 : inside / (double)(size * (size - 1));
+                var density = Density(inside, size);
                 var confirmed = members.Sum(i => seeds.TryGetValue(graph.NodeIds[i], out var s) ? s.Confirmed : 0);
                 var closed = members.Sum(i => seeds.TryGetValue(graph.NodeIds[i], out var s) ? s.Closed : 0);
                 var rate = closed == 0 ? (double?)null : confirmed / (double)closed;
@@ -166,23 +191,23 @@ namespace Jube.Service.Query.Graph.Jobs
             for (var start = 0; start < graph.NodeCount; start += chunk)
             {
                 var slice = Enumerable.Range(start, Math.Min(chunk, graph.NodeCount - start)).ToArray();
-                await dbContext.ExecuteAsync(WriteSql, token,
-                    new DataParameter("tenant", tenant, DataType.Int32),
-                    new DataParameter("now", now, DataType.DateTime2),
-                    new DataParameter("ids", slice.Select(i => graph.NodeIds[i]).ToArray()),
-                    new DataParameter("components", slice.Select(i => componentRoot[component[i]]).ToArray()),
-                    new DataParameter("sizes", slice.Select(i => componentSizes[component[i]]).ToArray()),
-                    new DataParameter("communities", slice.Select(i => communityRows.TryGetValue(community[i], out var c) ? c : (long?)null).ToArray()),
-                    new DataParameter("cores", slice.Select(i => cores[i]).ToArray()),
-                    new DataParameter("pageranks", slice.Select(i => pageRank[i]).ToArray()),
-                    new DataParameter("hubs", slice.Select(i => hub[i]).ToArray()),
-                    new DataParameter("authorities", slice.Select(i => authority[i]).ToArray()),
-                    new DataParameter("clusterings", slice.Select(i => clustering[i]).ToArray())).ConfigureAwait(false);
+                await new UpdateGraphNodeCommunityMetricsQuery(dbContext).ExecuteAsync(
+                    tenant,
+                    now,
+                    slice.Select(i => graph.NodeIds[i]).ToArray(),
+                    slice.Select(i => componentRoot[component[i]]).ToArray(),
+                    slice.Select(i => componentSizes[component[i]]).ToArray(),
+                    slice.Select(i => communityRows.TryGetValue(community[i], out var c) ? c : (long?)null).ToArray(),
+                    slice.Select(i => cores[i]).ToArray(),
+                    slice.Select(i => pageRank[i]).ToArray(),
+                    slice.Select(i => hub[i]).ToArray(),
+                    slice.Select(i => authority[i]).ToArray(),
+                    slice.Select(i => clustering[i]).ToArray(),
+                    token).ConfigureAwait(false);
             }
 
-            await dbContext.ExecuteAsync(ClearStaleSql, token,
-                new DataParameter("tenant", tenant, DataType.Int32),
-                new DataParameter("now", now, DataType.DateTime2)).ConfigureAwait(false);
+            await new ClearGraphNodeStaleCommunityMetricsQuery(dbContext).ExecuteAsync(tenant, now, token)
+                .ConfigureAwait(false);
 
             return (graph.NodeCount, written);
         }

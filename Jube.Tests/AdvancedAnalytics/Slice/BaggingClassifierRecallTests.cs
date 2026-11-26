@@ -23,6 +23,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class BaggingClassifierRecallTests
     {
         private static BaggingClassifierOptions FastOptions(int seed = 1)

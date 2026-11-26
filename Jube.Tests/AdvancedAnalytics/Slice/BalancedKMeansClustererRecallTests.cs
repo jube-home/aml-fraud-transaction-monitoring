@@ -24,6 +24,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class BalancedKMeansClustererRecallTests
     {
         private static double[][] ThreeWellSeparatedBlobs(int perBlob, int seed)

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Du är inte autentiserad.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Behörigheten som krävs för att söka i Ask Jooby-konversationer saknas.</value>
+  </data>
+    <data name="ConversationNotFound" xml:space="preserve">
+    <value>Den konversationen finns inte.</value>
+  </data>
+    <data name="TextMaxLength" xml:space="preserve">
+    <value>Texten att söka efter är längre än {0} tecken.</value>
+  </data>
+    <data name="UserMaxLength" xml:space="preserve">
+    <value>Användarnamnet är för långt.</value>
+  </data>
+    <data name="PeriodInvalid" xml:space="preserve">
+    <value>Periodens slut ligger före dess början.</value>
+  </data>
+    <data name="OriginInvalid" xml:space="preserve">
+    <value>Ursprunget är inte något av User, CaseNarrative, CaseTriage eller ProcessStep.</value>
+  </data>
+    <data name="StateInvalid" xml:space="preserve">
+    <value>Tillståndet är inte något av Active, Deleted eller Both.</value>
+  </data>
+    <data name="TenantNotFound" xml:space="preserve">
+    <value>Den hyresgästen finns inte.</value>
+  </data>
+</root>

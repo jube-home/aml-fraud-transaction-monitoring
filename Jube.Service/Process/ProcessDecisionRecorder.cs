@@ -51,13 +51,13 @@ namespace Jube.Service.Process
                 .Where(r => !string.IsNullOrWhiteSpace(r)).Distinct(StringComparer.Ordinal));
         }
 
-        public async Task<ProcessDecisionLog?> RecordAsync(
+        public Task<ProcessDecisionLog?> RecordAsync(
             int tenantRegistryId, DecisionEvaluation evaluation, ProcessDecisionAttribution attribution,
             bool engineHistoryGone, CancellationToken token = default)
         {
             var now = DateTime.UtcNow;
 
-            return await new ProcessDecisionLogRepository(dbContext, tenantRegistryId).TryInsertAsync(
+            return new ProcessDecisionLogRepository(dbContext, tenantRegistryId).TryInsertAsync(
                 new ProcessDecisionLog
                 {
                     CaseId = attribution.CaseId,
@@ -74,7 +74,7 @@ namespace Jube.Service.Process
                     EvaluatedDate = evaluation.Evaluated?.UtcDateTime ?? now,
                     EngineDecisionInstanceId = string.IsNullOrEmpty(evaluation.Id) ? null : Truncate(evaluation.Id, 64),
                     EngineDeletedDate = engineHistoryGone ? now : null
-                }, token).ConfigureAwait(false);
+                }, token);
         }
 
         public async Task<bool> DeleteFromEngineAsync(
@@ -98,7 +98,8 @@ namespace Jube.Service.Process
                 var attempts = row.EngineDeleteAttempts + 1;
                 var reason = ex is ProcessEngineException ? ex.GetType().Name : "Unexpected";
 
-                await repository.RecordEngineDeleteFailureAsync(row.Id, attempts, Truncate(reason, 64)!, token)
+                await repository.RecordEngineDeleteFailureAsync(row.Id, attempts, Truncate(reason, 64)!,
+                        CancellationToken.None)
                     .ConfigureAwait(false);
 
                 if (attempts >= MaximumAttempts)

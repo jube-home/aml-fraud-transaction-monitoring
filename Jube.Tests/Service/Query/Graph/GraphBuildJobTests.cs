@@ -15,6 +15,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Data.Query.GetGraphBuildPairsQuery;
 using Jube.Service.Query.Graph.Jobs;
 using Jube.Service.Query.Graph.Jobs.Models;
 using Jube.Test.Infrastructure;
@@ -103,6 +104,29 @@ namespace Jube.Test.Service.Query.Graph
         }
 
         [Fact]
+        public async Task ATransactionWithAnOlderKeyIdThanTheOldestByDateSampleIsStillBuiltAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            await seed.SetupAsync(dbContext);
+            var now = DateTime.UtcNow;
+            await seed.TransactionAsync(dbContext, now.AddHours(-1), "A1", "B1", 100, "D1");
+
+            for (var i = 0; i < 1001; i++)
+            {
+                await seed.TransactionAsync(dbContext, now.AddHours(-23.9).AddSeconds(i), "OLD" + i, "OB" + i, 1, "OD" + i);
+            }
+
+            var definitions = await DefinitionsAsync(dbContext);
+
+            await new GraphBuildJob(fx.ConnectionString, TestLog.NoOp, 5000, 50, 1, 1000, false)
+                .BuildTenantAsync(dbContext, seed.TenantRegistryId, definitions);
+
+            var pays = await dbContext.GraphEdge.SingleAsync(e => e.GraphRegistryEdgeGuid == seed.PaysDefinition
+                && e.AmountSum == 100);
+            pays.Count.Should().Be(1);
+        }
+
+        [Fact]
         public async Task ABuildThatFindsNothingNewStillRecordsWhenItRanAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -148,6 +172,74 @@ namespace Jube.Test.Service.Query.Graph
         }
 
         [Fact]
+        public async Task ABuildStopsAtTheHorizonAndTakesTheLaterRowsOnceItAdvancesAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            await seed.SetupAsync(dbContext);
+            var now = DateTime.UtcNow;
+            var early = await seed.TransactionAsync(dbContext, now.AddDays(-5), "A1", "B1", 100, "D1");
+            var late = await seed.TransactionAsync(dbContext, now.AddDays(-4), "A2", "B2", 300, "D2");
+            var horizon = await dbContext.ArchiveKey.Where(k => k.EntityAnalysisModelInstanceEntryGuid == early)
+                .MaxAsync(k => k.Id);
+            var job = Job();
+            var definitions = await DefinitionsAsync(dbContext);
+
+            var first = await job.BuildTenantAsync(dbContext, seed.TenantRegistryId, definitions, horizon);
+
+            first.Events.Should().BeGreaterThan(0);
+            var earlyEvents = await dbContext.GraphEdgeEvent.CountAsync(e => e.EntityAnalysisModelInstanceEntryGuid == early);
+            earlyEvents.Should().BeGreaterThan(0);
+            (await dbContext.GraphEdgeEvent.CountAsync(e => e.EntityAnalysisModelInstanceEntryGuid == late))
+                .Should().Be(0, "a row above the horizon may still be waiting for a lower id to commit");
+
+            var second = await job.BuildTenantAsync(dbContext, seed.TenantRegistryId, definitions);
+
+            second.Events.Should().BeGreaterThan(0);
+            (await dbContext.GraphEdgeEvent.CountAsync(e => e.EntityAnalysisModelInstanceEntryGuid == late))
+                .Should().BeGreaterThan(0);
+            (await dbContext.GraphEdgeEvent.CountAsync(e => e.EntityAnalysisModelInstanceEntryGuid == early))
+                .Should().Be(earlyEvents, "the early rows are not built twice");
+        }
+
+        [Fact]
+        public async Task ACycleReadsOnlyWhatWasVisibleAtThePreviousCycleAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            await seed.SetupAsync(dbContext);
+            var entry = await seed.TransactionAsync(dbContext, DateTime.UtcNow.AddDays(-2), "A1", "B1", 100, "D1");
+            var job = Job();
+
+            await job.RunOnceAsync();
+
+            (await dbContext.GraphEdgeEvent.CountAsync(e => e.EntityAnalysisModelInstanceEntryGuid == entry))
+                .Should().Be(0, "the first cycle after a start only notes where the archive had reached");
+
+            var second = await job.RunOnceAsync();
+
+            second.Complete.Should().BeTrue("a cycle that read up to the archive and ran out of work is complete");
+
+            (await dbContext.GraphEdgeEvent.CountAsync(e => e.EntityAnalysisModelInstanceEntryGuid == entry))
+                .Should().BeGreaterThan(0);
+        }
+
+        [Fact]
+        public async Task ACycleThatRanOutOfBatchesBeforeCatchingUpIsNotCompleteAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            await seed.SetupAsync(dbContext);
+            await seed.TransactionAsync(dbContext, DateTime.UtcNow.AddDays(-2), "A1", "B1", 100, "D1");
+            await seed.TransactionAsync(dbContext, DateTime.UtcNow.AddDays(-2), "A2", "B2", 100, "D1");
+            var job = new GraphBuildJob(fx.ConnectionString, TestLog.NoOp, 1, 1, 365, 1000, false);
+
+            await job.RunOnceAsync();
+
+            var second = await job.RunOnceAsync();
+
+            second.Batches.Should().BeGreaterThan(0);
+            second.Complete.Should().BeFalse("one batch of one row per cycle is not enough to catch up");
+        }
+
+        [Fact]
         public async Task FlagsAHubAboveTheDefinitionThresholdAndReweightsEdgesAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -180,6 +272,38 @@ namespace Jube.Test.Service.Query.Graph
             toHub.Should().OnlyContain(e => Math.Abs(e.Specificity - 1.0 / Math.Log(2 + 5)) < 1e-5);
         }
 
+        [Fact]
+        public async Task TwoNodesApplyingTheSameTransactionAtOnceCountItOnceAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            await seed.SetupAsync(dbContext);
+            var entry = await seed.TransactionAsync(dbContext, DateTime.UtcNow.AddDays(-2), "A1", "B1", 100, "D1");
+            var job = Job();
+            var definitions = await DefinitionsAsync(dbContext);
+
+            var pairs = await new GetGraphBuildPairsQuery(dbContext).ExecuteAsync(seed.TenantRegistryId,
+                definitions.Select(d => d.Guid).ToArray(), [entry]);
+
+            pairs.Should().NotBeEmpty();
+
+            await using var first = fx.GetDbContext();
+            await using var second = fx.GetDbContext();
+
+            await Task.WhenAll(
+                Task.Run(() => job.ApplyAsync(first, seed.TenantRegistryId, definitions, pairs)),
+                Task.Run(() => job.ApplyAsync(second, seed.TenantRegistryId, definitions, pairs)));
+
+            var duplicated = await dbContext.GraphEdgeEvent.Where(e => e.EntityAnalysisModelInstanceEntryGuid == entry)
+                .GroupBy(e => new { e.GraphEdgeId, e.ArchiveId }).Where(g => g.Count() > 1).CountAsync();
+
+            duplicated.Should().Be(0, "the second application must see the events the first one wrote");
+
+            var pays = await dbContext.GraphEdge.SingleAsync(e => e.GraphRegistryEdgeGuid == seed.PaysDefinition);
+
+            pays.Count.Should().Be(1);
+            pays.AmountSum.Should().Be(100);
+        }
+
         private GraphBuildJob Job() => new(fx.ConnectionString, TestLog.NoOp, 5000, 50, 365,
             1000, false);
 
@@ -187,7 +311,7 @@ namespace Jube.Test.Service.Query.Graph
             Data.Context.DbContext dbContext)
         {
             return (await new Data.Repository.GraphRegistryEdgeRepository(dbContext, seed.TenantRegistryId)
-                    .GetActiveByGraphRegistryGuidAsync(seed.Registry))
+                    .GetByGraphRegistryGuidOrderByIdActiveOnlyAsync(seed.Registry))
                 .Select(d => new GraphBuildDefinition(d.Guid, d.KindId!.Value, d.HalfLifeDays ?? 90, d.KindPrior ?? 1,
                     d.Restricted ?? 0))
                 .ToList();

@@ -110,5 +110,6 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(48)] public int? BootstrapTo { get; set; }
         [Column] [Nullable] [Key(49)] public double? BootstrapWeightFactor { get; set; }
         [Column] [Nullable] [Key(50)] public double? ChallengerModelBaseProbability { get; set; }
+        [Column] [Nullable] [Key(51)] public string Description { get; set; }
     }
 }

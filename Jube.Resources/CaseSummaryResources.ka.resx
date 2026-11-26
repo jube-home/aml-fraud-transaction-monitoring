@@ -45,4 +45,7 @@
     <data name="NotFound" xml:space="preserve">
     <value>საქმე ვერ მოიძებნა ან მასზე წვდომა არ გაქვთ.</value>
   </data>
+    <data name="RiskAssessmentRequired" xml:space="preserve">
+    <value>საქმეს არ აქვს რისკის შეფასება დიაგრამისთვის.</value>
+  </data>
 </root>

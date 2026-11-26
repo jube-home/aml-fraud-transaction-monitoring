@@ -19,6 +19,7 @@ namespace Jube.Dto.Options
     {
         [Description("Entry key")] EntryKey = 1,
         [Description("Request XPath")] EntityAnalysisModelRequestXPath = 6,
+        [Description("Inline script")] EntityAnalysisModelInlineScript = 7,
         [Description("Inline function")] EntityAnalysisModelInlineFunction = 8,
         [Description("Abstraction rule")] EntityAnalysisModelAbstractionRule = 11,
         [Description("Abstraction calculation")] EntityAnalysisModelAbstractionCalculation = 12,

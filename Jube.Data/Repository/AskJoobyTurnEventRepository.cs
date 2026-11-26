@@ -26,10 +26,10 @@ namespace Jube.Data.Repository
 {
     public class AskJoobyTurnEventRepository(DbContext dbContext)
     {
-        public async Task InsertAsync(int? tenantRegistryId, int rootRunId, AskJoobyTurnEventKind kind,
+        public Task InsertAsync(int? tenantRegistryId, int rootRunId, AskJoobyTurnEventKind kind,
             string detailJson, string createdUser, CancellationToken token = default)
         {
-            await dbContext.InsertAsync(new AskJoobyTurnEvent
+            return dbContext.InsertAsync(new AskJoobyTurnEvent
             {
                 TenantRegistryId = tenantRegistryId,
                 AskJoobyRunId = rootRunId,
@@ -38,7 +38,7 @@ namespace Jube.Data.Repository
                 CreatedDate = DateTime.UtcNow,
                 CreatedUser = createdUser,
                 Deleted = 0
-            }, token: token).ConfigureAwait(false);
+            }, token: token);
         }
 
         public Task<List<AskJoobyTurnEvent>> ListByRunsAsync(IReadOnlyCollection<int> rootRunIds,

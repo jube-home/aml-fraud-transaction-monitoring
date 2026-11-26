@@ -12,24 +12,11 @@
  */
 
 
+using Jube.Dto.Query.CaseKeyJournal;
 using MessagePack;
 
 namespace Jube.CaseRisk.Journal
 {
-    [MessagePackObject]
-    public sealed record ProgressionPoint([property: Key(0)] DateTime Start, [property: Key(1)] double Median, [property: Key(2)] int Count);
-
-    [MessagePackObject]
-    public sealed record ProgressionSeries(
-        [property: Key(0)] string Field,
-        [property: Key(1)] IReadOnlyList<ProgressionPoint> Points,
-        [property: Key(2)] double Latest,
-        [property: Key(3)] double? PreviousMedian,
-        [property: Key(4)] double? Change);
-
-    [MessagePackObject]
-    public sealed record ProgressionReport([property: Key(0)] string Bucket, [property: Key(1)] IReadOnlyList<ProgressionSeries> Series);
-
     public static class ProgressionCalculator
     {
         public const int MaximumPoints = 200;

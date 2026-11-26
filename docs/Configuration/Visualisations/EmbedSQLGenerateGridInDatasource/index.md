@@ -80,6 +80,8 @@ The command is checked as it is typed, a moment after typing stops, and the stat
 | Command has errors         | The command was refused, and the reason is written alongside.                           |
 | Could not reach the server | The check could not be made.                                                            |
 
+Ask Jooby can run the same check without saving: the `VisualisationRegistryDatasourceCheckSql` tool, held by the Datasource Test Bench agent beside Introspect, takes the registry and the command, checks every table, column and clause against the tables the caller may use with the same allow-list and select-only rule as a save, and returns each finding with its code, message, position and the nearest permitted name. It never runs the command, never returns database error text, changes nothing and needs the same permission as editing a datasource (33).
+
 The checking takes place in two parts. Firstly the command is checked by Jube against the tables, columns, functions and parameters available, which is able to give a plain reason, alongside the line and column, for the more common mistakes: a table that does not exist or may not be queried, a column that does not exist (with a suggestion where a similar name does, noting that names with capital letters must be in double quotes), an aggregate used where it is not allowed, or values of types that cannot be compared. Where there are several problems each is listed.
 
 Secondly the command is planned by the reporting database without being executed. Should the database refuse the command, only a generic message is given, `The SQL command was rejected by the reporting database.`, together with the line and column of the problem, which is also underlined in the editor. The error text of the database, its SQLSTATE code and the statement itself are never returned to the browser, and the full error is written to the server log only. SQL that the safety check refuses (not a single SELECT, or a blocked function or table) is reported as `The SQL command must be a single SELECT statement that uses no blocked statement, function or table.`
@@ -141,7 +143,7 @@ Upon saving, the SQL is tested again against the reporting database, the columns
 
 With only the grid switched on the tile shows the response of the SQL as a grid filling the tile. Numbers are right aligned, dates are shown in the language of the page, flags are shown as Yes or No and columns holding arrays are shown as comma separated lists. The grid shows 10 rows to a page, and can be sorted by clicking the heading of a column.
 
-{% comment %}TODO(verify): the page formerly stated that the grid of a tile can also be filtered and exported. The Vue tile (Jube.App/Vue/src/datasource/DatasourceCardView.vue) passes neither a filter nor an export control to the grid. Owner to decide whether filtering and export are to be restored to tiles.{% endcomment %}
+The grid of a tile has no filter box and no export control: the tile passes neither to the grid, and the data is read as it is shown.
 
 When a chart is switched on as well, the chart takes the top of the tile and the grid appears beneath it. The reason to have both in the same tile is to reuse the SQL and present a chart's raw data alongside the chart. When the grid is switched off none of the rows are sent to the browser.
 

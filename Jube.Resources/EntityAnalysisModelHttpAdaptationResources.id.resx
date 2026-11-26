@@ -69,4 +69,7 @@
     <data name="HttpEndpointInvalidPath" xml:space="preserve">
     <value>Endpoint HTTP harus berupa path biasa tanpa karakter kontrol, spasi, atau segmen titik.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
 </root>

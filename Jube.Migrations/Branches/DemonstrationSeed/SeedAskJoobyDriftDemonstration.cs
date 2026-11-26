@@ -14,23 +14,26 @@
 namespace Jube.Migrations.Branches.DemonstrationSeed
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026112003100000)]
     public class SeedAskJoobyDriftDemonstration : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
+
             Execute.Sql("""
                         DO $seed$
                         DECLARE
                             v_now timestamp := date_trunc('second', now() at time zone 'utc');
-                            v_tenant integer := 1;
+                            v_tenant integer := pg_temp.seed_tenant();
                             v_start timestamp := date_trunc('second', now() at time zone 'utc') - interval '2700 seconds';
                             v_root integer;
                             v_a integer;
                             v_b integer;
                         BEGIN
-                            IF NOT EXISTS (SELECT 1 FROM "TenantRegistry" WHERE "Id" = v_tenant) THEN
+                            IF pg_temp.seed_skip('jube-seed:Seed:SeedAskJoobyDriftDemonstration') THEN
                                 RETURN;
                             END IF;
 
@@ -74,6 +77,8 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         $seed$
                         """.Replace("PLAN1", PlanJson1).Replace("DETECTED", Detected).Replace("STEER", Steer)
                 .Replace("STOPPED", Stopped).Replace("WRAP", WrapUp).Replace("ASKTEXT", Ask));
+
+            Execute.Sql(SeedAnchors.Done(nameof(SeedAskJoobyDriftDemonstration)));
         }
 
         public override void Down()

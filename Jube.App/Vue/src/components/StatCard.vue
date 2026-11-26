@@ -22,16 +22,16 @@ defineProps<{ title: string; valueTestid?: string; small?: boolean; help?: strin
     <div class="stat gap-1 px-4 py-3">
       <div class="stat-title flex items-center gap-1">
         {{ title }}
-        <FieldHelp v-if="help" :label="title" :text="help"/>
+        <FieldHelp v-if="help" :label="title" :text="help" />
       </div>
       <div
         class="stat-value font-mono tabular-nums"
         :class="small ? 'text-xl' : 'text-3xl'"
         :data-testid="valueTestid"
       >
-        <slot/>
+        <slot />
       </div>
-      <slot name="more"/>
+      <slot name="more" />
     </div>
   </div>
 </template>

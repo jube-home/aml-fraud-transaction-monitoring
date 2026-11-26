@@ -175,7 +175,7 @@ namespace Jube.Migrations.Branches
             var messagePackSerializerOptionsNew = MessagePackSerializerOptions.Standard
                 .WithResolver(
                     CompositeResolver.Create(new EnvelopeDictionaryNoBoxingStringMessagePackFormatter())
-                ).WithCompression(dynamicEnvironment.AppSettings("RespMessagePackCompression")
+                ).WithCompression(dynamicEnvironment.AppSettings("RedisMessagePackCompression")
                     .Equals("True", StringComparison.OrdinalIgnoreCase)
                     ? MessagePackCompression.Lz4BlockArray
                     : MessagePackCompression.None);

@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {ApiError} from '../api/useApi'
-import {queryKeys} from '../api/queryKeys'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { ApiError } from '../api/useApi'
+import { queryKeys } from '../api/queryKeys'
 import DashboardTile from './DashboardTile.vue'
 import VisualisationParameters from './VisualisationParameters.vue'
-import {dashboardApi} from './api'
-import {cardParameters, gridStyle, initialValues, missingRequired, orderedTiles} from './state'
-import {namedValues, sameValues} from './url'
-import type {CardParameter} from '../datasource/types'
-import type {ParameterValues} from './types'
+import { dashboardApi } from './api'
+import { cardParameters, gridStyle, initialValues, missingRequired, orderedTiles } from './state'
+import { namedValues, sameValues } from './url'
+import type { CardParameter } from '../datasource/types'
+import type { ParameterValues } from './types'
 
 const props = withDefaults(
   defineProps<{
@@ -34,12 +34,12 @@ const props = withDefaults(
     contextId?: number
     autoRun?: boolean
   }>(),
-  {showParameters: true, showTitle: true, parameters: () => ({}), autoRun: false},
+  { showParameters: true, showTitle: true, parameters: () => ({}), autoRun: false },
 )
 
 const emit = defineEmits<{ run: [values: Record<string, string>] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const registryQuery = useQuery({
   queryKey: computed(() => queryKeys.visualisationRegistry(props.guid)),
@@ -70,11 +70,13 @@ const applied = ref<CardParameter[] | undefined>()
 const missing = ref<number[]>([])
 const generation = ref(0)
 
-const ready = computed(() => registry.value !== undefined && definitionsQuery.isSuccess.value)
+const ready = computed(() => !!registry.value && definitionsQuery.isSuccess.value)
 
 const missingRegistry = computed(
   () =>
-    registryQuery.error.value instanceof ApiError && registryQuery.error.value.kind === 'notFound',
+    (registryQuery.error.value instanceof ApiError &&
+      registryQuery.error.value.kind === 'notFound') ||
+    (registryQuery.isSuccess.value && !registry.value),
 )
 const forbidden = computed(
   () =>
@@ -119,7 +121,7 @@ watch(
       run(false)
     }
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 watch(
@@ -149,10 +151,10 @@ watch(
 )
 
 function change(id: number, value: string): void {
-  values.value = {...values.value, [id]: value}
+  values.value = { ...values.value, [id]: value }
 }
 
-defineExpose({run: submit})
+defineExpose({ run: submit })
 </script>
 
 <template>

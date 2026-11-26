@@ -18,7 +18,7 @@ import type {
   ModelDependency,
   ValidationError,
 } from './types'
-import type {BuilderGroup} from '../ruleBuilder/types'
+import type { BuilderGroup } from '../ruleBuilder/types'
 
 export interface BacktestWindow {
   key: 'week' | 'month' | 'quarter' | 'year' | 'all'
@@ -27,14 +27,14 @@ export interface BacktestWindow {
 }
 
 export const backtestWindows: BacktestWindow[] = [
-  {key: 'week', interval: 'd', amount: 7},
-  {key: 'month', interval: 'd', amount: 30},
-  {key: 'quarter', interval: 'd', amount: 90},
-  {key: 'year', interval: 'm', amount: 12},
-  {key: 'all', interval: null, amount: null},
+  { key: 'week', interval: 'd', amount: 7 },
+  { key: 'month', interval: 'd', amount: 30 },
+  { key: 'quarter', interval: 'd', amount: 90 },
+  { key: 'year', interval: 'm', amount: 12 },
+  { key: 'all', interval: null, amount: null },
 ]
 
-export const defaultBacktest = {window: 'month', limit: 100000, sampleSize: 10} as const
+export const defaultBacktest = { window: 'month', limit: 100000, sampleSize: 10 } as const
 
 export function ratio(numerator: number, denominator: number): number | null {
   return denominator > 0 ? numerator / denominator : null
@@ -122,15 +122,15 @@ export function instanceRows(
       classed,
       precision: classed
         ? ratio(
-          instance.truePositives ?? 0,
-          (instance.truePositives ?? 0) + (instance.falsePositives ?? 0),
-        )
+            instance.truePositives ?? 0,
+            (instance.truePositives ?? 0) + (instance.falsePositives ?? 0),
+          )
         : null,
       recall: classed
         ? ratio(
-          instance.truePositives ?? 0,
-          (instance.truePositives ?? 0) + (instance.falseNegatives ?? 0),
-        )
+            instance.truePositives ?? 0,
+            (instance.truePositives ?? 0) + (instance.falseNegatives ?? 0),
+          )
         : null,
       edited: instance.request.ruleText !== currentRuleText,
       stoppable: isStoppable(instance.status),
@@ -190,7 +190,7 @@ export function chartBody(result: BacktestResult, dark: boolean): ChartBody {
     falseNegatives: result.falseNegatives,
     trueNegatives: result.trueNegatives,
     classDefined: result.classDefined,
-    tags: result.tagsInSample.map((tag) => ({name: tag.name, count: tag.count})),
+    tags: result.tagsInSample.map((tag) => ({ name: tag.name, count: tag.count })),
   }
 }
 
@@ -260,12 +260,12 @@ export function windowRange(
   window: BacktestWindow,
   now: Date,
 ): { from: string | null; to: string | null } {
-  if (window.interval === null || window.amount === null) return {from: null, to: null}
+  if (window.interval === null || window.amount === null) return { from: null, to: null }
 
   const from = new Date(now)
 
   if (window.interval === 'm') from.setUTCMonth(from.getUTCMonth() - window.amount)
   else from.setUTCDate(from.getUTCDate() - window.amount)
 
-  return {from: from.toISOString(), to: now.toISOString()}
+  return { from: from.toISOString(), to: now.toISOString() }
 }

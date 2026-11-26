@@ -25,9 +25,17 @@ namespace Jube.Dto.Query.CaseKeyJournal
     [MessagePackObject]
     public class CaseKeyJournalReplayDto
     {
-        [Key(0)] public Guid Guid { get; set; }
-        [Key(1)] public int CaseId { get; set; }
-        [Key(2)] public string Name { get; set; } = string.Empty;
+        [Description("Guid of the saved replay. Server-assigned.")]
+        [Key(0)]
+        public Guid Guid { get; set; }
+
+        [Description("Identifier of the case the replay is saved on.")]
+        [Key(1)]
+        public int CaseId { get; set; }
+
+        [Description("The name the user gave the replay.")]
+        [Key(2)]
+        public string Name { get; set; } = string.Empty;
 
         [Description("How many days back from now the replay looks: 7, 30, 90 or 365.")]
         [Key(3)]
@@ -66,65 +74,12 @@ namespace Jube.Dto.Query.CaseKeyJournal
         [Key(10)]
         public string? Lens { get; set; }
 
-        [Key(11)] public string CreatedUser { get; set; } = string.Empty;
-        [Key(12)] public DateTimeOffset CreatedDate { get; set; }
-    }
+        [Description("The user who saved the replay. Server-assigned.")]
+        [Key(11)]
+        public string CreatedUser { get; set; } = string.Empty;
 
-    [Description("The views of the case journal saved on a case.")]
-    [MessagePackObject]
-    public class CaseKeyJournalReplaysDto
-    {
-        [Key(0)] public List<CaseKeyJournalReplayDto> Replays { get; set; } = [];
-    }
-
-    [Description("A saved view of the case journal to store on a case.")]
-    [MessagePackObject]
-    public class CaseKeyJournalReplayRequestDto
-    {
-        [Description("Id of the case.")]
-        [Key(0)]
-        public int CaseId { get; set; }
-
-        [Description("A name of 1 to 100 characters.")]
-        [Key(1)]
-        public string? Name { get; set; }
-
-        [Description("How many days back from now to look: 7, 30, 90 or 365.")]
-        [Key(2)]
-        public int Days { get; set; }
-
-        [Description("Up to three more keys drawn as their own trails, a JSON array of objects with a key and a " +
-                     "value.")]
-        [Key(3)]
-        public string? Merge { get; set; }
-
-        [Description(
-            "The filter on the Archive in force, a JSON object of a condition (AND or OR) and rules, each a field of the model, an operator and a value.")]
-        [Key(4)]
-        public string? Filter { get; set; }
-
-        [Description("The speed in kilometres an hour above which a leg is impossible. Between 1 and 10,000. " +
-                     "Defaults to 900.")]
-        [Key(5)]
-        public double? LimitKmh { get; set; }
-
-        [Description("The shortest leg in kilometres that can be impossible. Between 0 and 20,000. Defaults to " +
-                     "50.")]
-        [Key(6)]
-        public double? MinimumKilometres { get; set; }
-
-        [Description("True to show only the legs that could not have been travelled and the transactions at either " +
-                     "end of them.")]
-        [Key(7)]
-        public bool? ImpossibleOnly { get; set; }
-
-        [Description("True to draw every transaction of the view with the filtered ones picked out.")]
-        [Key(8)]
-        public bool? ShowAll { get; set; }
-
-        [Description("The journal lens the view is on: payload, rules, features, models or sanctions. Empty means " +
-                     "payload.")]
-        [Key(9)]
-        public string? Lens { get; set; }
+        [Description("When the replay was saved (UTC). Server-assigned.")]
+        [Key(12)]
+        public DateTimeOffset CreatedDate { get; set; }
     }
 }

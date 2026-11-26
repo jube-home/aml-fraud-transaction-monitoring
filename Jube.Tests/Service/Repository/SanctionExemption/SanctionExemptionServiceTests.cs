@@ -11,13 +11,18 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
+using Jube.Dto.Options;
 using Jube.Dto.Repository.SanctionExemption;
 using Jube.Service.Exceptions.Repository.SanctionExemption;
 using Jube.Service.Reactivity;
@@ -26,6 +31,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using LinqToDB.Data;
 using Xunit;
 
 namespace Jube.Test.Service.Repository.SanctionExemption
@@ -34,6 +40,10 @@ namespace Jube.Test.Service.Repository.SanctionExemption
     [Collection("Database")]
     public sealed class SanctionExemptionServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         private readonly string marker = $"{DatabaseFixture.Prefix}{Guid.NewGuid():N}"[..24];
 
         private string Approver => fx.Seed.UserWithPermission;
@@ -44,10 +54,19 @@ namespace Jube.Test.Service.Repository.SanctionExemption
         {
             await using var dbContext = fx.GetDbContext();
             await dbContext.SanctionExemption.Where(w => w.ScreenedName.StartsWith(marker)).DeleteAsync();
+            await dbContext.ExecuteAsync("DELETE FROM \"UserNotification\" WHERE \"ArgumentsJson\"::text LIKE @pattern",
+                new DataParameter("pattern", $"%{marker}%"));
+        }
+
+        private async Task<List<Jube.Data.Poco.UserNotification>> MarkedNotificationsAsync(DbContext dbContext)
+        {
+            return (await dbContext.UserNotification
+                    .Where(w => w.KindId == (short)NotificationKind.SanctionExemptionAwaitingApproval).ToListAsync())
+                .Where(r => r.ArgumentsJson.Contains(marker)).ToList();
         }
 
         private static Task<SanctionExemptionService> BuildAsync(DbContext dbContext, string user) =>
-            SanctionExemptionService.CreateAsync(dbContext, user, TestLog.NoOp, new NullServiceChangeBus());
+            SanctionExemptionService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus());
 
         private static async Task<int> SourceAsync(DbContext dbContext) =>
             (await dbContext.SanctionEntrySource.OrderBy(o => o.Id).FirstAsync()).Id;
@@ -68,7 +87,8 @@ namespace Jube.Test.Service.Repository.SanctionExemption
             };
         }
 
-        private async Task<int> PendingBySomeoneElseAsync(DbContext dbContext, string user, string suffix = "x")
+        private async Task<int> PendingBySomeoneElseAsync(DbContext dbContext, string user, string suffix = "x",
+            string requester = "someone.else")
         {
             var row = new Jube.Data.Poco.SanctionExemption
             {
@@ -80,7 +100,7 @@ namespace Jube.Test.Service.Repository.SanctionExemption
                 SanctionEntryReference = "R9",
                 Reason = "Seeded.",
                 StateId = SanctionExemptionRepository.Pending,
-                RequestedUser = "someone.else",
+                RequestedUser = requester,
                 RequestedDate = DateTime.UtcNow
             };
 
@@ -104,6 +124,47 @@ namespace Jube.Test.Service.Repository.SanctionExemption
         }
 
         [Fact]
+        public async Task ARequestNotifiesEveryOtherHolderOfTheApprovalPermissionOnceAndNeverTheRequesterAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var requester = fx.Seed.UserWithPermissionNoApproval;
+            var service = await BuildAsync(dbContext, requester);
+
+            var created = await service.RequestAsync(await RequestDtoAsync(dbContext));
+
+            var rows = await MarkedNotificationsAsync(dbContext);
+
+            rows.Should().OnlyContain(r => r.KindId == (short)NotificationKind.SanctionExemptionAwaitingApproval);
+            rows.Select(r => r.RecipientUser).Should().BeEquivalentTo(fx.Seed.UserWithPermission,
+                fx.Seed.UserBothTenants);
+            rows.Should().NotContain(r => r.RecipientUser == requester);
+            rows.Should().NotContain(r => r.RecipientUser == fx.Seed.UserTenantB);
+            var tenant = await TenantAsync(dbContext, requester);
+            rows.Should().OnlyContain(r => r.TenantRegistryId == tenant);
+            rows.Should().OnlyContain(r => r.ActorUser == requester);
+
+            var arguments = System.Text.Json.JsonDocument.Parse(rows[0].ArgumentsJson).RootElement;
+            arguments.GetProperty("user").GetString().Should().Be(requester);
+            arguments.GetProperty("name").GetString().Should().Contain(marker);
+            arguments.GetProperty("id").GetInt32().Should().Be(created.Id);
+        }
+
+        [Fact]
+        public async Task ARequestRefusedAsADuplicateNotifiesNobodyAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildAsync(dbContext, fx.Seed.UserWithPermissionNoApproval);
+            var dto = await RequestDtoAsync(dbContext);
+
+            await service.RequestAsync(dto);
+            var before = (await MarkedNotificationsAsync(dbContext)).Count;
+
+            await ((Func<Task>)(() => service.RequestAsync(dto))).Should().ThrowAsync<ConflictException>();
+
+            (await MarkedNotificationsAsync(dbContext)).Count.Should().Be(before);
+        }
+
+        [Fact]
         public async Task ARequestWithoutTheSanctionsPermissionIsForbiddenAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -119,7 +180,7 @@ namespace Jube.Test.Service.Repository.SanctionExemption
             await using var dbContext = fx.GetDbContext();
             var service = await BuildAsync(dbContext, Approver);
 
-            async Task<SanctionExemptionRequestDto> Dto(Action<SanctionExemptionRequestDto> change)
+            async Task<SanctionExemptionRequestDto> DtoAsync(Action<SanctionExemptionRequestDto> change)
             {
                 var dto = await RequestDtoAsync(dbContext);
                 change(dto);
@@ -129,17 +190,17 @@ namespace Jube.Test.Service.Repository.SanctionExemption
 
             foreach (var bad in new[]
                      {
-                         await Dto(d => d.ScreenedName = " "),
-                         await Dto(d => d.ScreenedName = new string('x', 501)),
-                         await Dto(d => d.ScreenedName = "-- ."),
-                         await Dto(d => d.SanctionEntryReference = null),
-                         await Dto(d => d.Reason = ""),
-                         await Dto(d => d.Reason = new string('x', 1001)),
-                         await Dto(d => d.ExpiryDate = DateTimeOffset.UtcNow.AddDays(-1)),
-                         await Dto(d => d.SanctionEntrySourceId = int.MaxValue)
+                         await DtoAsync(d => d.ScreenedName = " "),
+                         await DtoAsync(d => d.ScreenedName = new string('x', 501)),
+                         await DtoAsync(d => d.ScreenedName = "-- ."),
+                         await DtoAsync(d => d.SanctionEntryReference = null),
+                         await DtoAsync(d => d.Reason = ""),
+                         await DtoAsync(d => d.Reason = new string('x', 1001)),
+                         await DtoAsync(d => d.ExpiryDate = DateTimeOffset.UtcNow.AddDays(-1)),
+                         await DtoAsync(d => d.SanctionEntrySourceId = int.MaxValue)
                      })
             {
-                await ((Func<Task>)(() => service.RequestAsync(bad))).Should().ThrowAsync<ArgumentException>();
+                await ((Func<Task>)(() => service.RequestAsync(bad))).Should().ThrowAsync<DtoValidationException>();
             }
 
             (await dbContext.SanctionExemption.CountAsync(w => w.ScreenedName.StartsWith(marker))).Should().Be(0);
@@ -262,11 +323,38 @@ namespace Jube.Test.Service.Repository.SanctionExemption
             await service.DecideAsync(new SanctionExemptionDecisionDto { Id = other }, true);
             var repository = new SanctionExemptionRepository(dbContext);
 
-            (await repository.ListApprovedAsync()).Should().Contain(r => r.Id == other);
+            (await repository.GetApprovedAllTenantsAsync()).Should().Contain(r => r.Id == other);
 
             await service.RetractAsync(other);
 
-            (await repository.ListApprovedAsync()).Should().NotContain(r => r.Id == other);
+            (await repository.GetApprovedAllTenantsAsync()).Should().NotContain(r => r.Id == other);
+        }
+
+        [Fact]
+        public async Task RetractingAnApprovedExemptionKeepsWhoApprovedItAndRecordsWhoRetractedItAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var approver = await BuildAsync(dbContext, Approver);
+            var requester = fx.Seed.UserWithPermissionNoApproval;
+            var other = await PendingBySomeoneElseAsync(dbContext, Approver, "keep", requester);
+            await approver.DecideAsync(new SanctionExemptionDecisionDto { Id = other, Note = "Verified" }, true);
+
+            var retracter = await BuildAsync(dbContext, requester);
+            await retracter.RetractAsync(other);
+
+            var row = await dbContext.SanctionExemption.SingleAsync(w => w.Id == other);
+
+            row.StateId.Should().Be(SanctionExemptionRepository.Retracted);
+            row.DecidedUser.Should().Be(Approver);
+            row.DecisionNote.Should().Be("Verified");
+            row.DecidedDate.Should().NotBeNull();
+            row.RetractedUser.Should().Be(requester);
+            row.RetractedDate.Should().NotBeNull();
+
+            var dto = (await approver.ListAsync(null)).Single(d => d.Id == other);
+
+            dto.DecidedUser.Should().Be(Approver);
+            dto.RetractedUser.Should().Be(requester);
         }
     }
 }

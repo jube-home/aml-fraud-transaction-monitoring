@@ -23,7 +23,7 @@ namespace Jube.Test.Svirfd
     public sealed class SvirfdRttChartTests
     {
         [Fact]
-        public async Task ARecordWithoutProbesHasNoChart()
+        public async Task ARecordWithoutProbesHasNoChartAsync()
         {
             var warsaw = await SvirfdFixture.RecordAsync("37.30.56.54");
 
@@ -32,7 +32,7 @@ namespace Jube.Test.Svirfd
         }
 
         [Fact]
-        public async Task LocatedProbesAreChartedAgainstTheirDistanceWithThePhysicalBound()
+        public async Task LocatedProbesAreChartedAgainstTheirDistanceWithThePhysicalBoundAsync()
         {
             var warsaw = await SvirfdFixture.RecordAsync("37.30.56.54");
             var json = JObject.Parse(SvirfdJson.Serialize(warsaw));

@@ -48,6 +48,8 @@ Nothing is allowed by default. If a receiver legitimately lives on a private net
 
 A narrow range or a single host is to be preferred over a broad one. Neither setting can be used as the name of a hook credential variable.
 
+> **Breaking change.** A hook credential variable is read only for its own tenant, and its name must therefore start with `JUBE_HOOK_T`, the number of the tenant and an underscore, for example `JUBE_HOOK_T1_PAYMENTS` for the tenant whose registry number is 1. A variable named `JUBE_HOOK_PAYMENTS`, without the tenant, is refused when a release hook or a response elevation range is saved and is no longer read when one is called. An operator who exported a variable of that form before upgrading must export it again under the new name and change the credential variable of each hook or range that names it.
+
 ## Sanctions sources
 
 The automatic [Sanctions Loader](../../Sanctions/SanctionsLoader/index.html) downloads the HTTP Location of each sanctions source through the same policy, with the same blocked addresses and the same two allow lists. It differs in one respect only: redirects are followed by the loader itself, to a maximum of five, each hop being checked against the policy, such that a published list that redirects continues to load while a redirect into the internal network is refused.

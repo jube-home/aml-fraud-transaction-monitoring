@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.Retention.Models;
+
 namespace Jube.Engine.Retention
 {
     using System;
@@ -18,15 +20,21 @@ namespace Jube.Engine.Retention
     using System.Threading.Tasks;
     using Data.Context;
     using Data.Repository;
-
-    public sealed record RetentionPurgeResult(long Archive, long AskJooby, long Queue, long CacheHash, bool DryRun);
+    using Jube.Data.Query.CountRetentionEligibleArchiveQuery;
+    using Jube.Data.Query.PurgeRetentionEligibleArchiveQuery;
+    using Jube.Data.Query.CountExpiredAskJoobyRowsQuery;
+    using Jube.Data.Query.PurgeExpiredAskJoobyMemoryQuery;
+    using Jube.Data.Query.PurgeExpiredAskJoobyDataCacheQuery;
+    using Jube.Data.Query.CountDeletedCacheSetHashQuery;
+    using Jube.Data.Query.PurgeDeletedCacheSetHashQuery;
+    using Jube.Data.Query.CountOrphanedTransactionInboundQueueQuery;
+    using Jube.Data.Query.PurgeOrphanedTransactionInboundQueueQuery;
 
     public static class RetentionPurge
     {
         public static async Task<RetentionPurgeResult> RunAsync(DbContext dbContext, int archiveDays, bool dryRun,
             int chunkSize, DateTime now, CancellationToken token = default)
         {
-            var repository = new RetentionPurgeRepository(dbContext);
             var archive = 0L;
 
             if (archiveDays > 0)
@@ -35,7 +43,8 @@ namespace Jube.Engine.Retention
 
                 if (dryRun)
                 {
-                    archive = await repository.CountEligibleArchiveAsync(cutoff, token).ConfigureAwait(false);
+                    archive = await new CountRetentionEligibleArchiveQuery(dbContext).ExecuteAsync(cutoff, token)
+                        .ConfigureAwait(false);
                 }
                 else
                 {
@@ -44,26 +53,42 @@ namespace Jube.Engine.Retention
                     do
                     {
                         token.ThrowIfCancellationRequested();
-                        chunk = await repository.PurgeArchiveChunkAsync(cutoff, chunkSize, token)
+                        chunk = await new PurgeRetentionEligibleArchiveQuery(dbContext)
+                            .ExecuteAsync(cutoff, chunkSize, token)
                             .ConfigureAwait(false);
                         archive += chunk;
                     } while (chunk == chunkSize);
                 }
             }
 
-            var askJooby = dryRun
-                ? await repository.CountExpiredAskJoobyAsync(token).ConfigureAwait(false)
-                : await repository.PurgeExpiredAskJoobyAsync(token).ConfigureAwait(false);
+            var askJooby = 0L;
+
+            if (dryRun)
+            {
+                askJooby = await new CountExpiredAskJoobyRowsQuery(dbContext).ExecuteAsync(token).ConfigureAwait(false);
+            }
+            else
+            {
+                askJooby += await ChunkedAsync(new PurgeExpiredAskJoobyMemoryQuery(dbContext).ExecuteAsync, chunkSize,
+                        token)
+                    .ConfigureAwait(false);
+                askJooby += await ChunkedAsync(new PurgeExpiredAskJoobyDataCacheQuery(dbContext).ExecuteAsync, chunkSize,
+                        token)
+                    .ConfigureAwait(false);
+            }
 
             var queue = dryRun
-                ? await repository.CountOrphanedQueueAsync(token).ConfigureAwait(false)
-                : await repository.PurgeOrphanedQueueAsync(token).ConfigureAwait(false);
+                ? await new CountOrphanedTransactionInboundQueueQuery(dbContext).ExecuteAsync(token)
+                    .ConfigureAwait(false)
+                : await ChunkedAsync(new PurgeOrphanedTransactionInboundQueueQuery(dbContext).ExecuteAsync, chunkSize,
+                    token).ConfigureAwait(false);
 
             var cacheHash = 0L;
 
             if (dryRun)
             {
-                cacheHash = await repository.CountDeletedCacheHashAsync(token).ConfigureAwait(false);
+                cacheHash = await new CountDeletedCacheSetHashQuery(dbContext).ExecuteAsync(token)
+                    .ConfigureAwait(false);
             }
             else
             {
@@ -72,12 +97,29 @@ namespace Jube.Engine.Retention
                 do
                 {
                     token.ThrowIfCancellationRequested();
-                    chunk = await repository.PurgeDeletedCacheHashChunkAsync(chunkSize, token).ConfigureAwait(false);
+                    chunk = await new PurgeDeletedCacheSetHashQuery(dbContext).ExecuteAsync(chunkSize, token)
+                        .ConfigureAwait(false);
                     cacheHash += chunk;
                 } while (chunk == chunkSize);
             }
 
             return new RetentionPurgeResult(archive, askJooby, queue, cacheHash, dryRun);
+        }
+
+        private static async Task<long> ChunkedAsync(Func<int, CancellationToken, Task<long>> purgeChunk,
+            int chunkSize, CancellationToken token)
+        {
+            var total = 0L;
+            long chunk;
+
+            do
+            {
+                token.ThrowIfCancellationRequested();
+                chunk = await purgeChunk(chunkSize, token).ConfigureAwait(false);
+                total += chunk;
+            } while (chunk == chunkSize);
+
+            return total;
         }
     }
 }

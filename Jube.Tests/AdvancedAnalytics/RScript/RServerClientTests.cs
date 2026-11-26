@@ -23,6 +23,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.RScript
 {
+    [Trait("Category", "Unit")]
     public class RServerClientTests
     {
         private const string BaseUrl = "http://r-server.test";

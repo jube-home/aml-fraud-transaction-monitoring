@@ -49,6 +49,11 @@ namespace Jube.Dto.Repository.CaseWorkflowChecklistItem
         [Key(2)]
         public string? Name { get; set; }
 
+        [Description("Optional free-text description of what this Case Workflow Checklist Item is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(20)]
+        public string? Description { get; set; }
+
         [Description("Ordering among the items of the checklist. A lower number is listed first, as for Case " +
                      "Workflow Status; ties are broken by name. Zero or more.")]
         [FormField(Group = "Identity", Order = 20, Widget = "number", Placeholder = "e.g. 1")]

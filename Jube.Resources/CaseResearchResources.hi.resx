@@ -69,6 +69,9 @@
     <data name="TooMany" xml:space="preserve">
     <value>शोध अधिकतम {0} स्रोतों का हवाला दे सकता है।</value>
   </data>
+    <data name="SourceRequired" xml:space="preserve">
+    <value>स्रोत खाली नहीं हो सकता।</value>
+  </data>
     <data name="CaseLocked" xml:space="preserve">
     <value>केस किसी अन्य उपयोगकर्ता द्वारा लॉक किया गया है।</value>
   </data>

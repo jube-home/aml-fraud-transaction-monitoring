@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.EntityAnalysisModelInvoke.Extraction.Models;
+
 namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 {
     using System;
@@ -26,7 +28,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 
         private readonly string[] values;
         private readonly object[] tokens;
-        private readonly Outcome[] outcomes;
+        private readonly FastPathOutcome[] outcomes;
         private readonly FastPathPlan plan;
 
         private FastPathRequestReader(FastPathPlan plan)
@@ -34,13 +36,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             this.plan = plan;
             values = new string[plan.Count];
             tokens = new object[plan.Count];
-            outcomes = new Outcome[plan.Count];
+            outcomes = new FastPathOutcome[plan.Count];
         }
 
         public static FastPathRequestReader TryRead(byte[] bytes, FastPathPlan plan)
         {
             var reader = new FastPathRequestReader(plan);
-            var stack = ArrayPool<Frame>.Shared.Rent(StackDepth);
+            var stack = ArrayPool<FastPathFrame>.Shared.Rent(StackDepth);
 
             try
             {
@@ -58,7 +60,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             finally
             {
                 Array.Clear(stack, 0, stack.Length);
-                ArrayPool<Frame>.Shared.Return(stack);
+                ArrayPool<FastPathFrame>.Shared.Return(stack);
             }
         }
 
@@ -73,19 +75,19 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 
             switch (outcomes[identifier])
             {
-                case Outcome.Missing:
+                case FastPathOutcome.Missing:
                     return true;
-                case Outcome.Null:
+                case FastPathOutcome.Null:
                     value = string.Empty;
 
                     return true;
-                case Outcome.String:
+                case FastPathOutcome.String:
                     value = values[identifier];
 
                     return true;
-                case Outcome.Integer:
-                case Outcome.Float:
-                case Outcome.Boolean:
+                case FastPathOutcome.Integer:
+                case FastPathOutcome.Float:
+                case FastPathOutcome.Boolean:
                     value = new JValue(tokens[identifier]).ToString();
 
                     return true;
@@ -98,7 +100,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
         {
             value = 0;
 
-            if (!plan.TryGetIdentifier(xPath, out var identifier) || outcomes[identifier] != Outcome.Integer ||
+            if (!plan.TryGetIdentifier(xPath, out var identifier) || outcomes[identifier] != FastPathOutcome.Integer ||
                 tokens[identifier] is not long integer || integer < int.MinValue || integer > int.MaxValue)
             {
                 return false;
@@ -120,11 +122,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 
             switch (tokens[identifier])
             {
-                case long integer when outcomes[identifier] == Outcome.Integer:
+                case long integer when outcomes[identifier] == FastPathOutcome.Integer:
                     value = integer;
 
                     return true;
-                case double real when outcomes[identifier] == Outcome.Float && double.IsFinite(real):
+                case double real when outcomes[identifier] == FastPathOutcome.Float && double.IsFinite(real):
                     value = real;
 
                     return true;
@@ -137,7 +139,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
         {
             value = false;
 
-            if (!plan.TryGetIdentifier(xPath, out var identifier) || outcomes[identifier] != Outcome.Boolean ||
+            if (!plan.TryGetIdentifier(xPath, out var identifier) || outcomes[identifier] != FastPathOutcome.Boolean ||
                 tokens[identifier] is not bool flag)
             {
                 return false;
@@ -159,10 +161,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 
             switch (outcomes[identifier])
             {
-                case Outcome.Missing:
-                case Outcome.Null:
+                case FastPathOutcome.Missing:
+                case FastPathOutcome.Null:
                     return true;
-                case Outcome.String:
+                case FastPathOutcome.String:
                     value = values[identifier];
 
                     return true;
@@ -171,7 +173,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             }
         }
 
-        private bool Walk(JsonTextReader json, Frame[] stack)
+        private bool Walk(JsonTextReader json, FastPathFrame[] stack)
         {
             var depth = -1;
 
@@ -193,7 +195,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                         MarkDeferred(node);
 
                         depth++;
-                        stack[depth] = new Frame(node, json.TokenType == JsonToken.StartArray);
+                        stack[depth] = new FastPathFrame(node, json.TokenType == JsonToken.StartArray);
 
                         break;
                     case JsonToken.PropertyName:
@@ -228,7 +230,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             return false;
         }
 
-        private static FastPathPlan.PlanNode ResolveNode(Frame[] stack, int depth, FastPathPlan plan)
+        private static FastPathPlanNode ResolveNode(FastPathFrame[] stack, int depth, FastPathPlan plan)
         {
             if (depth < 0)
             {
@@ -247,7 +249,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             return frame.Node != null && frame.Node.TryGetIndexed(frame.Index, out var indexed) ? indexed : null;
         }
 
-        private static bool SelectChild(ref Frame frame, string name)
+        private static bool SelectChild(ref FastPathFrame frame, string name)
         {
             frame.Child = null;
 
@@ -269,7 +271,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             return true;
         }
 
-        private void MarkDeferred(FastPathPlan.PlanNode node)
+        private void MarkDeferred(FastPathPlanNode node)
         {
             if (node == null)
             {
@@ -278,49 +280,49 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 
             foreach (var identifier in node.Terminals)
             {
-                outcomes[identifier] = Outcome.Deferred;
+                outcomes[identifier] = FastPathOutcome.Deferred;
             }
         }
 
-        private void Record(FastPathPlan.PlanNode node, JsonTextReader json)
+        private void Record(FastPathPlanNode node, JsonTextReader json)
         {
             if (node == null)
             {
                 return;
             }
 
-            Outcome outcome;
+            FastPathOutcome outcome;
             string value = null;
             object token = null;
 
             switch (json.TokenType)
             {
                 case JsonToken.String:
-                    outcome = Outcome.String;
+                    outcome = FastPathOutcome.String;
                     value = (string)json.Value;
 
                     break;
                 case JsonToken.Integer:
-                    outcome = Outcome.Integer;
+                    outcome = FastPathOutcome.Integer;
                     token = json.Value;
 
                     break;
                 case JsonToken.Float:
-                    outcome = Outcome.Float;
+                    outcome = FastPathOutcome.Float;
                     token = json.Value;
 
                     break;
                 case JsonToken.Boolean:
-                    outcome = Outcome.Boolean;
+                    outcome = FastPathOutcome.Boolean;
                     token = json.Value;
 
                     break;
                 case JsonToken.Null:
-                    outcome = Outcome.Null;
+                    outcome = FastPathOutcome.Null;
 
                     break;
                 default:
-                    outcome = Outcome.Deferred;
+                    outcome = FastPathOutcome.Deferred;
 
                     break;
             }
@@ -331,26 +333,6 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                 values[identifier] = value;
                 tokens[identifier] = token;
             }
-        }
-
-        private enum Outcome : byte
-        {
-            Missing = 0,
-            String,
-            Null,
-            Integer,
-            Float,
-            Boolean,
-            Deferred
-        }
-
-        private struct Frame(FastPathPlan.PlanNode node, bool isArray)
-        {
-            internal FastPathPlan.PlanNode Node = node;
-            internal FastPathPlan.PlanNode Child;
-            internal readonly bool IsArray = isArray;
-            internal int Index = -1;
-            internal ulong Seen;
         }
     }
 }

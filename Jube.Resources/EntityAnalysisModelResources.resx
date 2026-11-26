@@ -127,4 +127,19 @@
     <data name="XPathRegexNotPermitted" xml:space="preserve">
     <value>The XPath must not use the regular expression operator (=~).</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>The description must be {0} characters or fewer.</value>
+  </data>
+  <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
+    <value>The payload format must be JSON or XML.</value>
+  </data>
+  <data name="XPathInvalid" xml:space="preserve">
+    <value>The path is not a valid XPath expression.</value>
+  </data>
+  <data name="JsonPathInvalid" xml:space="preserve">
+    <value>The path is not a valid JSONPath expression.</value>
+  </data>
+  <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
+    <value>The payload format cannot be changed while {0} active request path(s) are not valid for the new format: {1}. Deactivate them, or rewrite them, first.</value>
+  </data>
 </root>

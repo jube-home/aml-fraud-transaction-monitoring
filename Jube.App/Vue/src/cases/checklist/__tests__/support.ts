@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {nextTick, type Plugin} from 'vue'
-import {createPinia, type Pinia} from 'pinia'
-import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query'
-import {createI18nInstance, loadLocale} from '../../../i18n'
-import {mountVapor, type MountedVapor} from '../../../test-support/mountVapor'
-import {itemState, slaState, type ChecklistItem, type ChecklistView} from '../types'
+import { nextTick, type Plugin } from 'vue'
+import { createPinia, type Pinia } from 'pinia'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { createI18nInstance, loadLocale } from '../../../i18n'
+import { mountVapor, type MountedVapor } from '../../../test-support/mountVapor'
+import { itemState, slaState, type ChecklistItem, type ChecklistView } from '../types'
 
 export function item(patch: Partial<ChecklistItem> = {}): ChecklistItem {
   return {
@@ -82,20 +82,23 @@ export async function mountWith(
   props: Record<string, unknown>,
   events: string[] = [],
   extraPlugins: Plugin[] = [],
+  queryClient?: QueryClient,
 ): Promise<Harness> {
   const i18n = createI18nInstance()
   await loadLocale(i18n.global, 'en')
 
-  const client = new QueryClient({
-    defaultOptions: {queries: {retry: false}, mutations: {retry: false}},
-  })
+  const client =
+    queryClient ??
+    new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
 
   const pinia = createPinia()
 
   const mounted = mountVapor(component, {
     props,
     events,
-    plugins: [pinia, i18n, [VueQueryPlugin, {queryClient: client}], ...extraPlugins],
+    plugins: [pinia, i18n, [VueQueryPlugin, { queryClient: client }], ...extraPlugins],
   })
 
   await settle()
@@ -141,16 +144,16 @@ export function stubApi(routes: StubRoute[]): { calls: StubbedCall[]; restore: (
     const method = (init?.method ?? 'GET').toUpperCase()
     const path = String(input)
     const body = typeof init?.body === 'string' ? (JSON.parse(init.body) as unknown) : undefined
-    const call = {method, path, body}
+    const call = { method, path, body }
 
     if (path !== '/api/AntiforgeryToken') calls.push(call)
 
     if (path === '/api/AntiforgeryToken') {
-      return new Response(JSON.stringify({token: 'token'}), {status: 200})
+      return new Response(JSON.stringify({ token: 'token' }), { status: 200 })
     }
 
     const route = routes.find(([m, pattern]) => m === method && pattern.test(path))
-    const result = route ? route[2](call) : {status: 200, body: []}
+    const result = route ? route[2](call) : { status: 200, body: [] }
 
     return new Response(result.body === undefined ? null : JSON.stringify(result.body), {
       status: result.status,

@@ -14,6 +14,11 @@
 using System.ComponentModel;
 using MessagePack;
 
+// ReSharper disable ClassNeverInstantiated.Global
+// ReSharper disable UnusedAutoPropertyAccessor.Global
+// ReSharper disable NotAccessedPositionalProperty.Global
+// ReSharper disable RedundantAttributeUsageProperty
+
 namespace Jube.Dto.Query.WireSchema
 {
     [Description("An endpoint that accepts a MessagePack request body, so the client can encode the body " +

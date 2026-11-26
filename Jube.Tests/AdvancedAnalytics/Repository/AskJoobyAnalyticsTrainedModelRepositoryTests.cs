@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Query.GetActiveAskJoobyAnalyticsTrainedModelVersionQuery;
 using Jube.Data.Repository.Models;
 using System;
 using System.Collections.Generic;
@@ -35,6 +36,11 @@ namespace Jube.Test.AdvancedAnalytics.Repository
         private AskJoobyAnalyticsTrainedModelRepository Models(int tenant)
         {
             return new AskJoobyAnalyticsTrainedModelRepository(Db, tenant, "ZzTestUser");
+        }
+
+        private Task<AskJoobyAnalyticsTrainedModelVersion> ActiveVersionAsync(int tenant, int trainedModelId)
+        {
+            return new GetActiveAskJoobyAnalyticsTrainedModelVersionQuery(Db, tenant).ExecuteAsync(trainedModelId);
         }
 
         private AskJoobyAnalyticsTrainedModelVersionRepository Versions(int tenant)
@@ -176,11 +182,11 @@ namespace Jube.Test.AdvancedAnalytics.Repository
             read!.Active.Should().Be(1);
             read.ActiveVersionId.Should().Be(version.Id);
 
-            (await Models(TenantA).ListActiveAsync()).Select(s => s.Id).Should().Contain(model.Id)
+            (await Models(TenantA).GetOrderByIdActiveOnlyAsync()).Select(s => s.Id).Should().Contain(model.Id)
                 .And.NotContain(other.Id);
 
             await Models(TenantA).SetActiveAsync(model.Id, false);
-            (await Models(TenantA).ListActiveAsync()).Select(s => s.Id).Should().NotContain(model.Id);
+            (await Models(TenantA).GetOrderByIdActiveOnlyAsync()).Select(s => s.Id).Should().NotContain(model.Id);
         }
 
         [Fact]
@@ -192,11 +198,11 @@ namespace Jube.Test.AdvancedAnalytics.Repository
             var second = await NewVersionAsync(TenantA, model.Id, "{\"v\":2}");
 
             await Models(TenantA).SetActiveVersionAsync(model.Id, second.Id);
-            (await Versions(TenantA).GetActiveByModelIdAsync(model.Id))!.ModelJson.Should().Be("{\"v\":2}");
+            (await ActiveVersionAsync(TenantA, model.Id))!.ModelJson.Should().Be("{\"v\":2}");
 
             await Models(TenantA).SetActiveVersionAsync(model.Id, first.Id);
-            (await Versions(TenantA).GetActiveByModelIdAsync(model.Id))!.ModelJson.Should().Be("{\"v\":1}");
-            (await Versions(TenantB).GetActiveByModelIdAsync(model.Id)).Should().BeNull();
+            (await ActiveVersionAsync(TenantA, model.Id))!.ModelJson.Should().Be("{\"v\":1}");
+            (await ActiveVersionAsync(TenantB, model.Id)).Should().BeNull();
         }
 
         [Fact]
@@ -227,8 +233,8 @@ namespace Jube.Test.AdvancedAnalytics.Repository
             await Models(TenantA).DeleteAsync(model.Id);
 
             (await Models(TenantA).GetByIdAsync(model.Id)).Should().BeNull();
-            (await Models(TenantA).ListActiveAsync()).Select(s => s.Id).Should().NotContain(model.Id);
-            (await Versions(TenantA).GetActiveByModelIdAsync(model.Id)).Should().BeNull();
+            (await Models(TenantA).GetOrderByIdActiveOnlyAsync()).Select(s => s.Id).Should().NotContain(model.Id);
+            (await ActiveVersionAsync(TenantA, model.Id)).Should().BeNull();
             var raw = Db.AskJoobyAnalyticsTrainedModel.Single(s => s.Id == model.Id);
             raw.Deleted.Should().Be(1);
             raw.Active.Should().Be(0);
@@ -371,7 +377,7 @@ namespace Jube.Test.AdvancedAnalytics.Repository
             await ((Func<Task>)(() => Models(TenantA).GetByIdAsync(model.Id, token)))
                 .Should().ThrowAsync<OperationCanceledException>();
 
-            await ((Func<Task>)(() => Models(TenantA).ListActiveAsync(token)))
+            await ((Func<Task>)(() => Models(TenantA).GetOrderByIdActiveOnlyAsync(token)))
                 .Should().ThrowAsync<OperationCanceledException>();
 
             await ((Func<Task>)(() => Models(TenantA).SetActiveAsync(model.Id, false, token)))

@@ -434,6 +434,38 @@ namespace Jube.Test.AdvancedAnalytics.Worker
         }
 
         [Fact]
+        public async Task AShutdownThatBeginsAsARunIsClaimedNeverLeavesTheWorkerWaitingOrFailingTheDisposedGateAsync()
+        {
+            await ResetQueueAsync();
+            var instanceId = await InstanceAsync();
+
+            for (var round = 0; round < 25; round++)
+            {
+                await SubmitAsync(instanceId, seed: round + 1);
+                var log = new TestLog();
+                var worker = NewWorker(log: log);
+                using var shutdown = new CancellationTokenSource();
+
+                var pass = Task.Run(() => worker.RunPassAsync(shutdown.Token));
+                await shutdown.CancelAsync();
+
+                try
+                {
+                    await pass.WaitAsync(TimeSpan.FromSeconds(20));
+                }
+                catch (OperationCanceledException)
+                {
+                }
+
+                await worker.WaitForIdleAsync().WaitAsync(TimeSpan.FromSeconds(20));
+
+                worker.RunningCount.Should().Be(0);
+                log.Entries.Should().NotContain(e => e.Message.Contains("ObjectDisposedException"));
+                await ResetQueueAsync();
+            }
+        }
+
+        [Fact]
         public async Task ARunRecoveredAsStaleWhileItsWorkerIsAliveNeverStoresAModelAsync()
         {
             await ResetQueueAsync();

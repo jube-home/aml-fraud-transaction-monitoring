@@ -19,10 +19,12 @@ namespace Jube.Engine.Helpers
     using Data.Context;
     using Data.Repository;
     using Dto.Hold;
+    using Jube.BackgroundJobs;
+    using Jube.TaskCancellation;
 
     public static class HoldLegRecorder
     {
-        private static readonly TimeSpan[] Backoff =
+        private static readonly TimeSpan[] backoff =
         [
             TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(4), TimeSpan.FromSeconds(8), TimeSpan.FromSeconds(16),
             TimeSpan.FromSeconds(32)
@@ -38,6 +40,8 @@ namespace Jube.Engine.Helpers
         {
             var token = context.Services.TaskCoordinator.CancellationToken;
 
+            using var run = context.Services.BackgroundJobs.Register("HoldLegRecorder", oneShot: true).Start();
+
             try
             {
                 for (var attempt = 0;; attempt++)
@@ -45,18 +49,22 @@ namespace Jube.Engine.Helpers
                     if (await TryRecordAsync(context, entityAnalysisModelInstanceEntryGuid, leg, token)
                             .ConfigureAwait(false))
                     {
+                        run.Items(1);
+
                         return;
                     }
 
-                    if (attempt >= Backoff.Length)
+                    if (attempt >= backoff.Length)
                     {
+                        run.Failed(new TimeoutException("The archive did not appear in time, so the leg outcome was not recorded."));
+
                         context.Services.Log.Warn(
                             $"Hold Leg: the archive for {entityAnalysisModelInstanceEntryGuid} did not appear in time, so the {leg.KindId} leg outcome was not recorded.");
 
                         return;
                     }
 
-                    await Task.Delay(Backoff[attempt], token).ConfigureAwait(false);
+                    await Task.Delay(backoff[attempt], token).ConfigureAwait(false);
                 }
             }
             catch (OperationCanceledException ex)
@@ -65,6 +73,8 @@ namespace Jube.Engine.Helpers
             }
             catch (Exception ex)
             {
+                run.Failed(ex);
+
                 context.Services.Log.Error(
                     $"Hold Leg: failed to record the {leg.KindId} leg for {entityAnalysisModelInstanceEntryGuid} as {ex}");
             }

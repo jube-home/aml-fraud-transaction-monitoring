@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>You are not authenticated.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>You do not have permission to do this.</value>
+  </data>
+    <data name="KindInvalid" xml:space="preserve">
+    <value>Kind must be 1 for a BPMN process or 2 for a DMN decision table.</value>
+  </data>
+    <data name="DuplicateVersion" xml:space="preserve">
+    <value>This document is identical to version {0}, which is already in the catalogue and has not been rejected or deleted.</value>
+  </data>
+    <data name="RetractOwnOnly" xml:space="preserve">
+    <value>Only the user who submitted a version can retract it.</value>
+  </data>
+    <data name="GuardNoLongerPasses" xml:space="preserve">
+    <value>The document no longer passes the deployment guard ({0}). Upload a corrected version.</value>
+  </data>
+    <data name="PurposeMissing" xml:space="preserve">
+    <value>A process cannot go live without a purpose statement. {0} Then upload the corrected document as a new version.</value>
+  </data>
+    <data name="InstructionMissing" xml:space="preserve">
+    <value>A process cannot go live while a person step does not say what to do. Add documentation to: {0} Then upload the corrected document as a new version.</value>
+  </data>
+    <data name="HashMismatch" xml:space="preserve">
+    <value>The stored document does not match the hash recorded at upload, so it cannot be approved.</value>
+  </data>
+    <data name="RejectReasonRequired" xml:space="preserve">
+    <value>A rejection needs a reason of up to {0} characters.</value>
+  </data>
+    <data name="DecisionTableNotDeletable" xml:space="preserve">
+    <value>A decision table cannot be suspended in the engine, so it cannot be deleted. Approve a replacement version instead.</value>
+  </data>
+    <data name="NoApprovedVersionToDelete" xml:space="preserve">
+    <value>The definition has no approved version to delete.</value>
+  </data>
+    <data name="RequiredPermissionsMaxCount" xml:space="preserve">
+    <value>A definition can require at most {0} permissions.</value>
+  </data>
+    <data name="RequiredPermissionsUnknown" xml:space="preserve">
+    <value>These are not permission ids: {0}.</value>
+  </data>
+    <data name="RunAsUserRequired" xml:space="preserve">
+    <value>A process must name the Jube user its service tasks run as.</value>
+  </data>
+    <data name="RunAsUserInvalid" xml:space="preserve">
+    <value>The run-as user must be an active user in the same tenant as the definition.</value>
+  </data>
+    <data name="RunAsUserExceedsSubmitter" xml:space="preserve">
+    <value>The run-as user holds permissions that the person submitting the process does not hold, so it cannot run as that user.</value>
+  </data>
+    <data name="ReferenceNotApproved" xml:space="preserve">
+    <value>It refers to the {0} '{1}', which has no approved version in this tenant's catalogue. Approve that first.</value>
+  </data>
+    <data name="DecideOwnVersion" xml:space="preserve">
+    <value>A version cannot be approved or rejected by the person who uploaded or submitted it.</value>
+  </data>
+    <data name="StatusNotExpected" xml:space="preserve">
+    <value>Only a version that is {0} can be {1}; this one is {2}.</value>
+  </data>
+    <data name="DefinitionNotFound" xml:space="preserve">
+    <value>The definition does not exist.</value>
+  </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>The version does not exist.</value>
+  </data>
+</root>

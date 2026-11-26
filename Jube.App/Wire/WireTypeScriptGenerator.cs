@@ -17,6 +17,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using Jube.App.Wire.Models;
 using Jube.Dto.Query.WireSchema;
 
 namespace Jube.App.Wire
@@ -26,10 +27,10 @@ namespace Jube.App.Wire
         public const string DecodersFile = "wire.generated.ts";
         public const string TypesFile = "wireTypes.generated.json";
 
-        private static readonly HashSet<string> Primitives =
+        private static readonly HashSet<string> primitives =
             ["string", "char", "int", "double", "bool", "guid", "date", "any", "bytes"];
 
-        private static readonly string LicenceHeader = "/* Copyright (C) 2022-present Jube Holdings Limited.\n *\n * This file is part of Jube™ software.\n *\n * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License\n * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.\n * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty\n * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.\n\n * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,\n * see <https://www.gnu.org/licenses/>.\n */";
+        private static readonly string licenceHeader = "/* Copyright (C) 2022-present Jube Holdings Limited.\n *\n * This file is part of Jube™ software.\n *\n * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License\n * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.\n * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty\n * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.\n\n * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,\n * see <https://www.gnu.org/licenses/>.\n */";
 
         public static IReadOnlyDictionary<string, string> Files(WireSchemaDto schema,
             IReadOnlySet<string> include = null)
@@ -86,7 +87,7 @@ namespace Jube.App.Wire
             var names = Names(types.Keys);
             var text = new StringBuilder();
 
-            text.Append(LicenceHeader).Append("\n\n");
+            text.Append(licenceHeader).Append("\n\n");
             text.Append("import { dict, many, rows } from '../api/wireRuntime'\n\n");
             text.Append("type Decoder = (value: unknown) => unknown\n\n");
             text.Append($"export const typesHash = '{typesHash}'\n");
@@ -140,38 +141,38 @@ namespace Jube.App.Wire
             return convert.IsIdentifier ? $"{convert.Expression}({cell})" : $"({convert.Expression})({cell})";
         }
 
-        private static Conversion ConvertFor(string shape, Dictionary<string, string> names)
+        private static WireTypeScriptConversion ConvertFor(string shape, Dictionary<string, string> names)
         {
             if (shape.EndsWith("{}#", StringComparison.Ordinal))
             {
                 var inner = ConvertFor(shape[..^3], names);
 
-                return new Conversion($"(v) => rows(v, {inner?.Expression ?? "null"})", false);
+                return new WireTypeScriptConversion($"(v) => rows(v, {inner?.Expression ?? "null"})", false);
             }
 
             if (shape.EndsWith("[]", StringComparison.Ordinal))
             {
                 var inner = ConvertFor(shape[..^2], names);
 
-                return inner == null ? null : new Conversion($"(v) => many(v, {inner.Expression})", false);
+                return inner == null ? null : new WireTypeScriptConversion($"(v) => many(v, {inner.Expression})", false);
             }
 
             if (shape.EndsWith("{}", StringComparison.Ordinal))
             {
                 var inner = ConvertFor(shape[..^2], names);
 
-                return inner == null ? null : new Conversion($"(v) => dict(v, {inner.Expression})", false);
+                return inner == null ? null : new WireTypeScriptConversion($"(v) => dict(v, {inner.Expression})", false);
             }
 
             var baseName = shape.EndsWith('?') ? shape[..^1] : shape;
 
-            if (Primitives.Contains(baseName))
+            if (primitives.Contains(baseName))
             {
                 return null;
             }
 
             return names.TryGetValue(baseName, out var function)
-                ? new Conversion(function, true)
+                ? new WireTypeScriptConversion(function, true)
                 : throw new InvalidOperationException(
                     $"The wire shape {shape} names a type that is not in the Jube.Dto assembly.");
         }
@@ -210,7 +211,5 @@ namespace Jube.App.Wire
 
             return simple ? name : "'" + name.Replace("\\", "\\\\").Replace("'", "\\'") + "'";
         }
-
-        private sealed record Conversion(string Expression, bool IsIdentifier);
     }
 }

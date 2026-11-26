@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {GridSummaryFact} from '../components/gridRowSummaryTypes'
-import {featureLayout} from './features'
-import type {FormField, FormModel, RecordValues} from './types'
+import type { GridSummaryFact } from '../components/gridRowSummaryTypes'
+import { featureLayout } from './features'
+import type { FormField, FormModel, RecordValues } from './types'
 
 export interface RecordFactFormat {
   yes: string
@@ -71,7 +71,7 @@ function switchOf(model: FormModel, path: string): FormField | undefined {
 
   if (model.fields.some((field) => field.group.startsWith(`${path}/`))) return undefined
 
-  const {plain, features} = featureLayout(model.fields.filter((field) => field.group === path))
+  const { plain, features } = featureLayout(model.fields.filter((field) => field.group === path))
 
   return plain.length === 0 && features.length === 1 ? features[0]!.switchField : undefined
 }
@@ -99,7 +99,7 @@ export function recordFactGroups(
     if (existing) return existing
 
     const gate = switchOf(model, root)
-    const group: RecordFactGroup = {path: root, label: labelOf(root), sections: []}
+    const group: RecordFactGroup = { path: root, label: labelOf(root), sections: [] }
 
     if (gate) group.feature = row[gate.name] === true ? 'on' : 'off'
 
@@ -141,7 +141,7 @@ export function recordFactGroups(
       label: field.label,
       value,
       mono: field.type === 'integer' || field.type === 'number' || field.type === 'guid',
-      ...(typeof raw === 'boolean' ? {state: raw ? ('on' as const) : ('off' as const)} : {}),
+      ...(typeof raw === 'boolean' ? { state: raw ? ('on' as const) : ('off' as const) } : {}),
     })
   }
 

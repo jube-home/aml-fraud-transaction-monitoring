@@ -24,13 +24,13 @@ namespace Jube.Test.Charting
     [Trait("Category", "Unit")]
     public sealed class MapChartTests
     {
-        private static readonly string[] Codes = ["FRA", "DEU", "BRA", "USA", "IND"];
-        private static readonly double[] Values = [1, 5, 9, 4, 7];
+        private static readonly string[] codes = ["FRA", "DEU", "BRA", "USA", "IND"];
+        private static readonly double[] values = [1, 5, 9, 4, 7];
 
         [Fact]
         public void ACountryMapIsWellFormedAndSafe()
         {
-            var svg = Chart.Map().Countries(Codes, Values).Render();
+            var svg = Chart.Map().Countries(codes, values).Render();
 
             SvgAssert.WellFormed(svg);
             SvgAssert.IsSafe(svg);
@@ -39,16 +39,16 @@ namespace Jube.Test.Charting
         [Fact]
         public void EveryCountryWithAValueIsColouredByItsBinAndTheRestAreNeutral()
         {
-            var svg = Chart.Map().Countries(Codes, Values).Render();
+            var svg = Chart.Map().Countries(codes, values).Render();
 
-            Regex.Matches(svg, "class=\"cell m q\\d+\"").Count.Should().Be(Codes.Length);
+            Regex.Matches(svg, "class=\"cell m q\\d+\"").Count.Should().Be(codes.Length);
             Regex.Matches(svg, "class=\"cell m na\"").Count.Should().BeGreaterThan(100);
         }
 
         [Fact]
         public void AStaticMapLabelsItsColouredCountriesBecauseItHasNoTooltips()
         {
-            var svg = Chart.Map().Countries(Codes, Values).Interactive(false).Render();
+            var svg = Chart.Map().Countries(codes, values).Interactive(false).Render();
 
             svg.Should().Contain(">France<").And.Contain(">Brazil<");
             svg.Should().NotContain("tabindex");
@@ -202,8 +202,8 @@ namespace Jube.Test.Charting
         [Fact]
         public void BothStyleModesAreWellFormedAndOnlyInlineCarriesItsOwnStyle()
         {
-            var external = Chart.Map().Countries(Codes, Values).ExternalStyles().Render();
-            var inline = Chart.Map().Countries(Codes, Values).StyleMode(ChartStyleMode.Inline).Render();
+            var external = Chart.Map().Countries(codes, values).ExternalStyles().Render();
+            var inline = Chart.Map().Countries(codes, values).StyleMode(ChartStyleMode.Inline).Render();
 
             SvgAssert.WellFormed(external);
             SvgAssert.WellFormed(inline);
@@ -214,19 +214,19 @@ namespace Jube.Test.Charting
         [Fact]
         public void TheDarkThemeIsMarkedOnTheRoot()
         {
-            Chart.Map().Countries(Codes, Values).Theme(ThemeMode.Dark).Render().Should().Contain("data-theme=\"dark\"");
+            Chart.Map().Countries(codes, values).Theme(ThemeMode.Dark).Render().Should().Contain("data-theme=\"dark\"");
         }
 
         [Fact]
         public void TheOutputIsDeterministic()
         {
-            Chart.Map().Countries(Codes, Values).Render().Should().Be(Chart.Map().Countries(Codes, Values).Render());
+            Chart.Map().Countries(codes, values).Render().Should().Be(Chart.Map().Countries(codes, values).Render());
         }
 
         [Fact]
         public void AMapStaysWellInsideTheOutputLimit()
         {
-            Chart.Map().Countries(Codes, Values).Render().Length.Should().BeLessThan(400_000);
+            Chart.Map().Countries(codes, values).Render().Length.Should().BeLessThan(400_000);
         }
 
         [Fact]

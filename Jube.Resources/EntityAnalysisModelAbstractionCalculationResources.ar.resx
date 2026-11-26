@@ -60,4 +60,7 @@
     <data name="FunctionScriptMaxLength" xml:space="preserve">
     <value>لا يمكن أن يتجاوز نص الدالة {0} حرفًا.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
+  </data>
 </root>

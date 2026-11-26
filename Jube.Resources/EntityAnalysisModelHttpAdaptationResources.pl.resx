@@ -69,4 +69,7 @@
     <data name="HttpEndpointInvalidPath" xml:space="preserve">
     <value>Punkt końcowy HTTP musi być zwykłą ścieżką bez znaków sterujących, białych znaków i segmentów kropkowych.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Opis może mieć co najwyżej {0} znaków.</value>
+  </data>
 </root>

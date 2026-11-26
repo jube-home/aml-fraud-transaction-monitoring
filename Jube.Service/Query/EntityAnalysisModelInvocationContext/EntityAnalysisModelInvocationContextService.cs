@@ -150,6 +150,12 @@ namespace Jube.Service.Query.EntityAnalysisModelInvocationContext
                 ArgumentNullException.ThrowIfNull(request);
                 var json = ParseRequestJson(request.RequestJson);
                 var model = await RequireModelAsync(request.EntityAnalysisModelId, token).ConfigureAwait(false);
+
+                if (model.EntryPayloadLocationTypeId == 2)
+                {
+                    throw new InvalidRequestException(strings[EntityAnalysisModelInvocationContextResources
+                        .RequestJsonNotForXmlModel]);
+                }
                 var fields = await FieldsAsync(model.Id, token).ConfigureAwait(false);
                 var requestFields = await RequestFieldsAsync(model.Id, token).ConfigureAwait(false);
 

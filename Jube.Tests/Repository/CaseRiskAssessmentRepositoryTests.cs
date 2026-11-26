@@ -106,7 +106,7 @@ namespace Jube.Test.Repository
             var before = DateTime.UtcNow.AddSeconds(-5);
 
             var saved = await repository.InsertAsync(Assessment(caseId, 62));
-            var read = await repository.GetLatestAsync(caseId);
+            var read = await repository.GetLastByCaseIdAsync(caseId);
 
             read.Id.Should().Be(saved.Id).And.BeGreaterThan(0);
             read.CreatedDate.Should().BeAfter(before);
@@ -138,8 +138,8 @@ namespace Jube.Test.Repository
             await repository.InsertAsync(Assessment(assessed, 10));
             await repository.InsertAsync(Assessment(assessed, 90));
 
-            (await repository.GetLatestAsync(assessed)).Priority.Should().Be(90);
-            (await repository.GetLatestAsync(bare)).Should().BeNull();
+            (await repository.GetLastByCaseIdAsync(assessed)).Priority.Should().Be(90);
+            (await repository.GetLastByCaseIdAsync(bare)).Should().BeNull();
         }
 
         [Fact]
@@ -155,7 +155,7 @@ namespace Jube.Test.Repository
             await repository.InsertAsync(Assessment(one, 20));
             await repository.InsertAsync(Assessment(two, 30));
 
-            var latest = await repository.GetLatestForCasesAsync([one, two, bare]);
+            var latest = await repository.GetLastByCaseIdsAsync([one, two, bare]);
 
             latest.Keys.Should().BeEquivalentTo([one, two]);
             latest[one].Priority.Should().Be(20);
@@ -175,7 +175,7 @@ namespace Jube.Test.Repository
                 await repository.InsertAsync(Assessment(caseId, priority));
             }
 
-            var history = await repository.ListHistoryAsync(caseId, 3);
+            var history = await repository.GetByCaseIdOrderBySequenceDescAsync(caseId, 3);
 
             history.Select(h => h.Priority).Should().Equal(4, 3, 2);
             history.Select(h => h.Sequence).Should().Equal(4, 3, 2);

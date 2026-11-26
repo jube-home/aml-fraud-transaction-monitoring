@@ -77,6 +77,11 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 new ServiceToolDescriptor(
                     "AskJoobyAnalyticsInstanceRetract", OperationKind.Write, false, false,
                     "Retracts a rejected change to an instance, restoring its last approved state; needs the Promote Model permission.",
+                    AdvancedAnalyticsPermissionSpecifications.promoteModelOnly),
+                new ServiceToolDescriptor(
+                    "AskJoobyAnalyticsInstanceSetActive", OperationKind.Write, true, false,
+                    "Switches an allocated AskJooby Analytics instance on or off in the live pipeline without " +
+                    "deleting anything.",
                     AdvancedAnalyticsPermissionSpecifications.promoteModelOnly)
             ]);
         }

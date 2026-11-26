@@ -44,7 +44,7 @@ namespace Jube.Data.Query.GetCaseSuppressionWiderCountQuery
                           $"and c.\"Deleted\" = 0 and c.\"ProcessingTypeId\" = 1 and c.\"Key\" = (@{caseKeyToken}) where ", StringComparison.Ordinal) +
                       $"order by a.\"Id\" desc limit (@{tokens.Count})) t";
 
-            using var postgres = new Postgres(connectionString, log);
+            using var postgres = new Postgres(connectionString, log, consumer: "CaseSuppression");
 
             await postgres.PrepareAsync(sql, tokens, token).ConfigureAwait(false);
 

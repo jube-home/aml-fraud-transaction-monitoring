@@ -69,4 +69,7 @@
     <data name="HttpEndpointInvalidPath" xml:space="preserve">
     <value>HTTP اینڈ پوائنٹ ایک سادہ راستہ ہونا چاہیے جس میں کنٹرول حروف، خالی جگہیں یا نقطہ والے حصے نہ ہوں۔</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
+  </data>
 </root>

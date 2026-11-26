@@ -21,14 +21,14 @@ namespace Jube.Test.Graph
     [Trait("Category", "Unit")]
     public sealed class EdgeWeightTests
     {
-        private static readonly DateTimeOffset Now = new(2026, 11, 3, 12, 0, 0, TimeSpan.Zero);
+        private static readonly DateTimeOffset now = new(2026, 11, 3, 12, 0, 0, TimeSpan.Zero);
 
         [Fact]
         public void OneHalfLifeAgoContributesExactlyHalf()
         {
-            EdgeWeight.Decay(1d, Now.AddDays(-30), Now, 30d).Should().Be(0.5d);
-            EdgeWeight.Decay(4d, Now.AddDays(-60), Now, 30d).Should().Be(1d);
-            EdgeWeight.Decay(1d, Now, Now, 30d).Should().Be(1d);
+            EdgeWeight.Decay(1d, now.AddDays(-30), now, 30d).Should().Be(0.5d);
+            EdgeWeight.Decay(4d, now.AddDays(-60), now, 30d).Should().Be(1d);
+            EdgeWeight.Decay(1d, now, now, 30d).Should().Be(1d);
         }
 
         [Fact]
@@ -52,7 +52,7 @@ namespace Jube.Test.Graph
         public void FoldDecaysEveryEventToTheAnchor()
         {
             var (count, amount) = EdgeWeight.Fold(
-                [(Now.AddDays(-30), 100d), (Now, 300d)], 30d, 100d, Now);
+                [(now.AddDays(-30), 100d), (now, 300d)], 30d, 100d, now);
 
             count.Should().BeApproximately(1.5d, 1e-12);
             amount.Should().BeApproximately(0.5 * Math.Log(2d) + Math.Log(4d), 1e-12);
@@ -61,10 +61,10 @@ namespace Jube.Test.Graph
         [Fact]
         public void FoldAnchorsOnTheLatestEventWhenItIsAfterAsOf()
         {
-            var (count, _) = EdgeWeight.Fold([(Now.AddDays(30), 1d), (Now, 1d)], 30d, 1d, Now);
+            var (count, _) = EdgeWeight.Fold([(now.AddDays(30), 1d), (now, 1d)], 30d, 1d, now);
 
             count.Should().BeApproximately(1.5d, 1e-12);
-            EdgeWeight.Fold([], 30d, 1d, Now).Should().Be((0d, 0d));
+            EdgeWeight.Fold([], 30d, 1d, now).Should().Be((0d, 0d));
         }
     }
 }

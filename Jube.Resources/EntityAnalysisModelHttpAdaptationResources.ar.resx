@@ -69,4 +69,7 @@
     <data name="HttpEndpointInvalidPath" xml:space="preserve">
     <value>يجب أن تكون نقطة نهاية HTTP مسارًا عاديًا بدون أحرف تحكم أو مسافات بيضاء أو مقاطع نقطية.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
+  </data>
 </root>

@@ -46,6 +46,11 @@ namespace Jube.Dto.Repository.CaseWorkflowReleaseHook
         [Key(1)]
         public string? Name { get; set; }
 
+        [Description("Optional free-text description of what this Case Workflow Release Hook is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(21)]
+        public string? Description { get; set; }
+
         [Description("When true, the release hook is used to release or refuse held payments on the cases of the " +
                      "Case Workflow.")]
         [FormField(Group = "Identity", Order = 20, Widget = "switch")]
@@ -112,8 +117,8 @@ namespace Jube.Dto.Repository.CaseWorkflowReleaseHook
         public string? HeaderName { get; set; }
 
         [Description("Optional name of the environment variable that holds the credential. It must start with " +
-                     "JUBE_HOOK_. The credential itself is never stored in the configuration.")]
-        [FormField(Group = "Credential", Order = 20, Placeholder = "JUBE_HOOK_PAYMENTS")]
+                     "JUBE_HOOK_T followed by the number of the tenant and an underscore. The credential itself is never stored in the configuration.")]
+        [FormField(Group = "Credential", Order = 20, Placeholder = "JUBE_HOOK_T1_PAYMENTS")]
         [RequiredWhen(nameof(HeaderName), Op = ConditionOp.IsNotEmpty)]
         [Key(11)]
         public string? CredentialVariable { get; set; }

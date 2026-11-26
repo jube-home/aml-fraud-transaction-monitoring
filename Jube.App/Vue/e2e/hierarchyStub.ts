@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type {Page} from '@playwright/test'
-import {modelOf, stubFormModels} from './formModels'
+import type { Page } from '@playwright/test'
+import { modelOf, stubFormModels } from './formModels'
 
 export const me = {
   userName: 'alex',
@@ -30,12 +30,12 @@ const child = (
   order: number,
   parentKey: string,
   listRoute: string,
-) => ({area, label, hub, order, parentKey, parentField: 'id' as const, listRoute})
+) => ({ area, label, hub, order, parentKey, parentField: 'id' as const, listRoute })
 
 export const models = [
   modelOf({
     area: 'EntityAnalysisModel',
-    keys: {id: 'id', parent: null, naturalKey: 'name'},
+    keys: { id: 'id', parent: null, naturalKey: 'name' },
     children: [
       child(
         'EntityAnalysisModelTag',
@@ -57,8 +57,8 @@ export const models = [
   }),
   modelOf({
     area: 'CaseWorkflow',
-    keys: {id: 'id', parent: 'entityAnalysisModelId', naturalKey: 'name'},
-    fields: [{name: 'active', type: 'boolean'}],
+    keys: { id: 'id', parent: 'entityAnalysisModelId', naturalKey: 'name' },
+    fields: [{ name: 'active', type: 'boolean' }],
     lockFields: ['locked'],
     children: [
       child(
@@ -67,32 +67,32 @@ export const models = [
         '',
         10,
         'caseWorkflowId',
-        '/api/CaseWorkflowXPath/ByCaseWorkflowId',
+        '/api/CaseWorkflowXPath/ByCasesWorkflowId',
       ),
     ],
   }),
   modelOf({
     area: 'CaseWorkflowXPath',
-    keys: {id: 'id', parent: 'caseWorkflowId', naturalKey: 'name'},
+    keys: { id: 'id', parent: 'caseWorkflowId', naturalKey: 'name' },
   }),
   modelOf({
     area: 'EntityAnalysisModelTag',
-    keys: {id: 'id', parent: 'entityAnalysisModelId', naturalKey: 'name'},
+    keys: { id: 'id', parent: 'entityAnalysisModelId', naturalKey: 'name' },
   }),
 ]
 
 export async function stubHierarchy(page: Page) {
   await stubFormModels(page, models)
-  await page.route('**/api/Me', (route) => route.fulfill({json: me}))
+  await page.route('**/api/Me', (route) => route.fulfill({ json: me }))
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/EntityAnalysisModel', (route) =>
     route.fulfill({
       json: [
-        {id: 12, guid: 'g12', name: 'Fraud model'},
-        {id: 13, guid: 'g13', name: 'AML model'},
+        { id: 12, guid: 'g12', name: 'Fraud model' },
+        { id: 13, guid: 'g13', name: 'AML model' },
       ],
     }),
   )
@@ -100,7 +100,7 @@ export async function stubHierarchy(page: Page) {
     const id = Number(new URL(route.request().url()).pathname.split('/').pop())
 
     return route.fulfill({
-      json: {id, guid: `g${id}`, name: id === 12 ? 'Fraud model' : 'AML model'},
+      json: { id, guid: `g${id}`, name: id === 12 ? 'Fraud model' : 'AML model' },
     })
   })
   await page.route('**/api/CaseWorkflow/ByEntityAnalysisModelId/*', (route) =>
@@ -134,15 +134,15 @@ export async function stubHierarchy(page: Page) {
     }),
   )
   await page.route('**/api/CaseWorkflow/5', (route) =>
-    route.fulfill({json: {id: 5, guid: 'w5', name: 'Card fraud', entityAnalysisModelId: 12}}),
+    route.fulfill({ json: { id: 5, guid: 'w5', name: 'Card fraud', entityAnalysisModelId: 12 } }),
   )
-  await page.route('**/api/CaseWorkflowXPath/ByCaseWorkflowId/*', (route) =>
-    route.fulfill({json: [{id: 9, guid: 'x9', name: 'Merchant', caseWorkflowId: 5}]}),
+  await page.route('**/api/CaseWorkflowXPath/ByCasesWorkflowId/*', (route) =>
+    route.fulfill({ json: [{ id: 9, guid: 'x9', name: 'Merchant', caseWorkflowId: 5 }] }),
   )
   await page.route('**/api/CaseWorkflowXPath/9', (route) =>
-    route.fulfill({json: {id: 9, guid: 'x9', name: 'Merchant', caseWorkflowId: 5}}),
+    route.fulfill({ json: { id: 9, guid: 'x9', name: 'Merchant', caseWorkflowId: 5 } }),
   )
   await page.route('**/api/EntityAnalysisModelTag/ByEntityAnalysisModelId/*', (route) =>
-    route.fulfill({json: []}),
+    route.fulfill({ json: [] }),
   )
 }

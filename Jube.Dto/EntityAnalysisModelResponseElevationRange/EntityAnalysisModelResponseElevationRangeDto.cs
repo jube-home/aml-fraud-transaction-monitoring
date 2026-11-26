@@ -51,6 +51,11 @@ namespace Jube.Dto.EntityAnalysisModelResponseElevationRange
         [Key(1)]
         public string? Name { get; set; }
 
+        [Description("Optional free-text description of what this Response Elevation Range is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(32)]
+        public string? Description { get; set; }
+
         [Description("Globally-addressable identifier for this row, stable across environments and the form "
                      + "in which every other area refers to it. Server-assigned. Read-only.")]
         [Key(2)]
@@ -161,8 +166,8 @@ namespace Jube.Dto.EntityAnalysisModelResponseElevationRange
         public string? HttpEndpointHeaderName { get; set; }
 
         [Description("Optional name of the environment variable that holds the credential sent in the header. " +
-                     "It must start with JUBE_HOOK_. The credential itself is never stored in the configuration.")]
-        [FormField(Group = "HttpEndpoint", Order = 50, Placeholder = "JUBE_HOOK_PAYMENTS")]
+                     "It must start with JUBE_HOOK_T followed by the number of the tenant and an underscore. The credential itself is never stored in the configuration.")]
+        [FormField(Group = "HttpEndpoint", Order = 50, Placeholder = "JUBE_HOOK_T1_PAYMENTS")]
         [VisibleWhen(nameof(EnableHttpEndpoint), true)]
         [RequiredWhen(nameof(HttpEndpointHeaderName), Op = ConditionOp.IsNotEmpty)]
         [Key(17)]

@@ -12,19 +12,11 @@
  */
 
 
+using Jube.Dto.Query.CaseKeyJournal;
 using MessagePack;
 
 namespace Jube.CaseRisk.Journal
 {
-    [MessagePackObject]
-    public sealed record CorrelationPair([property: Key(0)] string First, [property: Key(1)] string Second, [property: Key(2)] double R, [property: Key(3)] int Pairs);
-
-    [MessagePackObject]
-    public sealed record CorrelationReport(
-        [property: Key(0)] IReadOnlyList<string> Fields,
-        [property: Key(1)] IReadOnlyList<IReadOnlyList<double?>> Matrix,
-        [property: Key(2)] IReadOnlyList<CorrelationPair> Strong);
-
     public static class CorrelationCalculator
     {
         public const int MaximumFields = 12;

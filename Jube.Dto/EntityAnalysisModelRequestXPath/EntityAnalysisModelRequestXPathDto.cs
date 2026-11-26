@@ -47,6 +47,11 @@ namespace Jube.Dto.EntityAnalysisModelRequestXPath
         [Key(1)]
         public string? Name { get; set; }
 
+        [Description("Optional free-text description of what this Request X Path is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(35)]
+        public string? Description { get; set; }
+
         [Description("The datatype of the value extracted from the HTTP POST body: String, Integer, Float, Date, " +
                      "Boolean, Latitude, Longitude or IP. An IP is held as a string and, when a Svirfd entry of the model names " +
                      "it, looked up for IP intelligence on every invocation.")]

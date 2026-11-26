@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {useApi} from '../../api/useApi'
+import { useApi } from '../../api/useApi'
 
 export interface AnalystAssessment {
   guid: string
@@ -62,8 +62,8 @@ export const assessmentApi = {
   record: (caseId: number, likelihoodId: number, reason: string) =>
     useApi<AnalystAssessment>('/api/CaseAnalystAssessment/Record', {
       method: 'POST',
-      body: {caseId, likelihoodId, reason},
+      body: { caseId, likelihoodId, reason },
     }),
   withdraw: (guid: string) =>
-    useApi('/api/CaseAnalystAssessment/Withdraw', {method: 'POST', body: {guid}}),
+    useApi('/api/CaseAnalystAssessment/Withdraw', { method: 'POST', body: { guid } }),
 }

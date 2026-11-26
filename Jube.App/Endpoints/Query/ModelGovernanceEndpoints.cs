@@ -20,6 +20,7 @@ using System.Threading.Tasks;
 using Jube.App.Code;
 using Jube.Data.Context;
 using Jube.Dto.Query.ModelGovernance;
+using Jube.Service.Exceptions.Query.ModelGovernance;
 using Jube.Service.Query.ModelGovernance;
 using Jube.Service.Reactivity.Interfaces;
 using log4net;
@@ -27,7 +28,8 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Endpoints.Query
 {
@@ -43,13 +45,13 @@ namespace Jube.App.Endpoints.Query
                 .Produces<List<ModelGovernanceInventoryRowDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("ModelGovernanceInventory");
-            group.MapGet("ByModel", GetAsync)
+            group.MapGet("ByKindIdModelGuid/{kindId:int}/{modelGuid:guid}", GetAsync)
                 .Produces<ModelGovernanceHistoryDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("ModelGovernanceByModel");
-            group.MapGet("Card", CardAsync)
+            group.MapGet("Card/ByKindIdModelGuid/{kindId:int}/{modelGuid:guid}", CardAsync)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NotFound)
@@ -108,24 +110,32 @@ namespace Jube.App.Endpoints.Query
 
             try
             {
-                return await action(await ModelGovernanceService.CreateAsync(dbContext, user, log, bus, token));
+                return await action(await ModelGovernanceService.CreateAsync(dbContext, user, log,
+                    httpContext.RequestServices.GetRequiredService<IStringLocalizerFactory>(), bus, token));
             }
-            catch (Exception ex) when (ex is CaseExceptions.NotAuthenticatedException
-                                           or CaseExceptions.ForbiddenException)
+            catch (NotAuthenticatedException)
             {
                 return TypedResults.Forbid();
             }
-            catch (CaseExceptions.NotFoundException)
+            catch (ForbiddenException)
+            {
+                return TypedResults.Forbid();
+            }
+            catch (DtoValidationException ex)
+            {
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (ArgumentNullException)
+            {
+                return TypedResults.BadRequest();
+            }
+            catch (NotFoundException)
             {
                 return TypedResults.NotFound();
             }
-            catch (CaseExceptions.ConflictException ex)
+            catch (ConflictException ex)
             {
                 return TypedResults.Conflict(ex.Message);
-            }
-            catch (ArgumentException ex)
-            {
-                return TypedResults.BadRequest(ex.Message);
             }
         }
     }

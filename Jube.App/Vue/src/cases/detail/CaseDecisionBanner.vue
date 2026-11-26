@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {RouterLink} from 'vue-router'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {CircleCheck, CircleX, Hourglass, TriangleAlert} from 'lucide-vue-next'
-import {hasPermission, meQueryOptions} from '../../auth/me'
-import {useFormat} from '../../composables/useFormat'
-import {useToasts} from '../../stores/toasts'
-import {formatWhen} from '../../process/instanceApi'
-import {monitoringPermission} from '../../process/statusApi'
-import {durationText} from '../duration'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { CircleCheck, CircleX, Hourglass, TriangleAlert } from 'lucide-vue-next'
+import { hasPermission, meQueryOptions } from '../../auth/me'
+import { useFormat } from '../../composables/useFormat'
+import { useToasts } from '../../stores/toasts'
+import { formatWhen } from '../../process/instanceApi'
+import { monitoringPermission } from '../../process/statusApi'
+import { durationText } from '../duration'
 import {
   administerPermission,
   decisionAllKey,
@@ -31,12 +31,20 @@ import {
   decisionKey,
   type DecisionDetail,
 } from './decisionApi'
-import {approverState, failureKey, readDismissed, recentOutcomes, rememberDismissed, waitingKey} from './decisionText'
+import {
+  approverState,
+  failureKey,
+  readDismissed,
+  recentOutcomes,
+  rememberDismissed,
+  waitingKey,
+} from './decisionText'
+import { queryKeys } from '../../api/queryKeys'
 
 const props = defineProps<{ caseId: number; userName: string }>()
 
-const {t, locale} = useI18n()
-const {number} = useFormat()
+const { t, locale } = useI18n()
+const { number } = useFormat()
 const toasts = useToasts()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
@@ -60,7 +68,11 @@ const history = useQuery({
 const dismissed = ref<Set<number>>(readDismissed())
 
 const outcomes = computed(() =>
-  recentOutcomes(Array.isArray(history.data.value) ? history.data.value : [], Date.now(), dismissed.value),
+  recentOutcomes(
+    Array.isArray(history.data.value) ? history.data.value : [],
+    Date.now(),
+    dismissed.value,
+  ),
 )
 
 const firstId = computed(() => rows.value[0]?.id ?? 0)
@@ -108,8 +120,8 @@ function namesText(detail: DecisionDetail): string {
   const more = (detail.approverCount ?? 0) - names.length
 
   return more > 0
-    ? t('caseDetail.decision.approversMore', {names: names.join(', '), n: number(more)})
-    : t('caseDetail.decision.approvers', {names: names.join(', ')})
+    ? t('caseDetail.decision.approversMore', { names: names.join(', '), n: number(more) })
+    : t('caseDetail.decision.approvers', { names: names.join(', ') })
 }
 
 function dismiss(id: number): void {
@@ -121,16 +133,20 @@ const withdraw = useMutation({
   mutationFn: (id: number) => decisionApi.withdraw(id, null),
   onSuccess: () => {
     toasts.success(t('caseDetail.decision.withdrawn'))
-    void client.invalidateQueries({queryKey: decisionKey(props.caseId)})
-    void client.invalidateQueries({queryKey: ['service', 'Case']})
-    void client.invalidateQueries({queryKey: decisionAllKey(props.caseId)})
+    void client.invalidateQueries({ queryKey: decisionKey(props.caseId) })
+    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
+    void client.invalidateQueries({ queryKey: decisionAllKey(props.caseId) })
   },
   onError: (error) => toasts.apiError(error),
 })
 </script>
 
 <template>
-  <section v-if="rows.length > 0 || outcomes.length > 0" class="flex flex-col gap-2" data-testid="decision-banner">
+  <section
+    v-if="rows.length > 0 || outcomes.length > 0"
+    class="flex flex-col gap-2"
+    data-testid="decision-banner"
+  >
     <div
       v-for="request in rows"
       :key="request.id"
@@ -138,10 +154,10 @@ const withdraw = useMutation({
       role="status"
       data-testid="decision-pending"
     >
-      <Hourglass class="mt-0.5 size-5 shrink-0" aria-hidden="true"/>
+      <Hourglass class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
       <div class="flex min-w-0 flex-1 flex-col gap-1">
         <span class="text-sm font-medium">
-          {{ t('caseDetail.decision.banner', {kind: kindText(request.kind)}) }}
+          {{ t('caseDetail.decision.banner', { kind: kindText(request.kind) }) }}
         </span>
         <span class="text-xs">
           {{
@@ -151,68 +167,83 @@ const withdraw = useMutation({
             })
           }}
         </span>
-        <template v-if="detailOf(request.id)">
-          <span
-            v-if="detailOf(request.id)?.definitionName || detailOf(request.id)?.definitionKey"
-            class="text-xs"
-            data-testid="decision-process"
-          >
-            {{
-              t('caseDetail.decision.process', {
-                process: detailOf(request.id)?.definitionName ?? detailOf(request.id)?.definitionKey ?? '',
-              })
-            }}
-          </span>
-          <span class="text-xs" data-testid="decision-waiting">{{ waitingText(detailOf(request.id) as DecisionDetail) }}</span>
-          <span class="text-xs" data-testid="decision-expiry">
-            {{
-              request.expiresDate
-                ? t('caseDetail.decision.expires', {when: formatWhen(request.expiresDate, locale)})
-                : t('caseDetail.decision.noExpiry')
-            }}
-          </span>
-          <span class="text-xs" data-testid="decision-four-eyes">
-            {{
-              request.requester === userName
-                ? t('caseDetail.decision.fourEyesYou')
-                : t('caseDetail.decision.fourEyes', {user: request.requester})
-            }}
-          </span>
-          <template v-if="approverState(detailOf(request.id) as DecisionDetail) === 'viewer'">
-            <span class="text-xs font-medium" data-testid="decision-you-can-approve">
-              {{ t('caseDetail.decision.viewerCanApprove') }}
+        <details
+          v-if="detailOf(request.id)"
+          class="collapse collapse-arrow rounded-box border border-base-300 bg-base-100/60"
+        >
+          <summary class="collapse-title min-h-0 px-3 py-1.5 text-xs font-medium">
+            {{ t('caseDetail.decision.details') }}
+          </summary>
+          <div class="collapse-content flex flex-col gap-1 px-3 pb-2">
+            <span
+              v-if="detailOf(request.id)?.definitionName || detailOf(request.id)?.definitionKey"
+              class="text-xs"
+              data-testid="decision-process"
+            >
+              {{
+                t('caseDetail.decision.process', {
+                  process:
+                    detailOf(request.id)?.definitionName ??
+                    detailOf(request.id)?.definitionKey ??
+                    '',
+                })
+              }}
             </span>
-          </template>
-          <span
-            v-else-if="approverState(detailOf(request.id) as DecisionDetail) === 'onlyRequester'"
-            class="text-xs font-medium"
-            data-testid="decision-only-requester"
-          >
-            {{
-              request.requester === userName
-                ? t('caseDetail.decision.onlyRequesterYou')
-                : t('caseDetail.decision.onlyRequester', {user: request.requester})
-            }}
-          </span>
-          <span
-            v-else-if="approverState(detailOf(request.id) as DecisionDetail) === 'nobody'"
-            class="text-xs font-medium"
-            data-testid="decision-nobody"
-          >
-            {{ t('caseDetail.decision.nobody') }}
-          </span>
-          <span
-            v-else-if="approverState(detailOf(request.id) as DecisionDetail) === 'named'"
-            class="text-xs"
-            data-testid="decision-approvers"
-          >
-            {{ namesText(detailOf(request.id) as DecisionDetail) }}
-          </span>
-        </template>
+            <span class="text-xs" data-testid="decision-waiting">{{
+              waitingText(detailOf(request.id) as DecisionDetail)
+            }}</span>
+            <span class="text-xs" data-testid="decision-expiry">
+              {{
+                request.expiresDate
+                  ? t('caseDetail.decision.expires', {
+                      when: formatWhen(request.expiresDate, locale),
+                    })
+                  : t('caseDetail.decision.noExpiry')
+              }}
+            </span>
+            <span class="text-xs" data-testid="decision-four-eyes">
+              {{
+                request.requester === userName
+                  ? t('caseDetail.decision.fourEyesYou')
+                  : t('caseDetail.decision.fourEyes', { user: request.requester })
+              }}
+            </span>
+            <template v-if="approverState(detailOf(request.id) as DecisionDetail) === 'viewer'">
+              <span class="text-xs font-medium" data-testid="decision-you-can-approve">
+                {{ t('caseDetail.decision.viewerCanApprove') }}
+              </span>
+            </template>
+            <span
+              v-else-if="approverState(detailOf(request.id) as DecisionDetail) === 'onlyRequester'"
+              class="text-xs font-medium"
+              data-testid="decision-only-requester"
+            >
+              {{
+                request.requester === userName
+                  ? t('caseDetail.decision.onlyRequesterYou')
+                  : t('caseDetail.decision.onlyRequester', { user: request.requester })
+              }}
+            </span>
+            <span
+              v-else-if="approverState(detailOf(request.id) as DecisionDetail) === 'nobody'"
+              class="text-xs font-medium"
+              data-testid="decision-nobody"
+            >
+              {{ t('caseDetail.decision.nobody') }}
+            </span>
+            <span
+              v-else-if="approverState(detailOf(request.id) as DecisionDetail) === 'named'"
+              class="text-xs"
+              data-testid="decision-approvers"
+            >
+              {{ namesText(detailOf(request.id) as DecisionDetail) }}
+            </span>
+          </div>
+        </details>
         <RouterLink
           v-if="monitor"
           class="link text-xs"
-          :to="{name: 'adminProcessStatus'}"
+          :to="{ name: 'adminProcessStatus' }"
           data-testid="decision-all-link"
         >
           {{ t('caseDetail.decision.allWaiting') }}
@@ -234,13 +265,19 @@ const withdraw = useMutation({
       v-for="request in outcomes"
       :key="`outcome-${request.id}`"
       class="alert alert-soft flex items-start gap-3"
-      :class="request.state === 2 ? 'alert-success' : request.state === 5 ? 'alert-error' : 'alert-warning'"
+      :class="
+        request.state === 2
+          ? 'alert-success'
+          : request.state === 5
+            ? 'alert-error'
+            : 'alert-warning'
+      "
       role="status"
       :data-testid="`decision-outcome-${request.id}`"
     >
-      <CircleCheck v-if="request.state === 2" class="mt-0.5 size-5 shrink-0" aria-hidden="true"/>
-      <CircleX v-else-if="request.state === 5" class="mt-0.5 size-5 shrink-0" aria-hidden="true"/>
-      <TriangleAlert v-else class="mt-0.5 size-5 shrink-0" aria-hidden="true"/>
+      <CircleCheck v-if="request.state === 2" class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+      <CircleX v-else-if="request.state === 5" class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+      <TriangleAlert v-else class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
       <div class="flex min-w-0 flex-1 flex-col gap-1">
         <span class="text-sm font-medium">
           {{
@@ -251,7 +288,7 @@ const withdraw = useMutation({
           }}
         </span>
         <span v-if="request.decisionReason" class="text-xs">
-          {{ t('caseDetail.decision.reason', {reason: request.decisionReason}) }}
+          {{ t('caseDetail.decision.reason', { reason: request.decisionReason }) }}
         </span>
         <span class="text-xs">
           {{

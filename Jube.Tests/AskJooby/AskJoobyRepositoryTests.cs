@@ -19,6 +19,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
 using Jube.Data.Poco;
+using Jube.Data.Query.ListAskJoobyConversationsQuery;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Test.Infrastructure.DatabaseFixture;
@@ -105,6 +106,13 @@ namespace Jube.Test.AskJooby
             createdConversationIds.Add(id);
 
             return id;
+        }
+
+        private static Task<List<ListAskJoobyConversationsQueryDto>> ListAsync(DbContext dbContext,
+            int tenantRegistryId, string userName)
+        {
+            return new ListAskJoobyConversationsQuery(dbContext)
+                .ExecuteAsync(tenantRegistryId, userName, string.Empty, null, null, 50);
         }
 
         [Fact]
@@ -318,6 +326,44 @@ namespace Jube.Test.AskJooby
         }
 
         [Fact]
+        public async Task AnyFailedByConversationAsyncIsTrueOnlyWhenARunOfThatConversationFailedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var tenantId = await SeedTenantAsync(dbContext);
+            var failing = await SeedConversationAsync(dbContext, tenantId);
+            var clean = await SeedConversationAsync(dbContext, tenantId);
+            var runRepository = new AskJoobyRunRepository(dbContext);
+
+            var root = await runRepository.InsertAsync(new AskJoobyRun
+            {
+                AskJoobyConversationId = failing, AgentType = "general", Depth = 0, Task = "root",
+                CreatedUser = DatabaseFixture.Prefix
+            });
+
+            var child = await runRepository.InsertAsync(new AskJoobyRun
+            {
+                AskJoobyConversationId = failing, ParentAskJoobyRunId = root.Id, AgentType = "case-analyst",
+                Depth = 1, Task = "delegated", CreatedUser = DatabaseFixture.Prefix
+            });
+
+            var other = await runRepository.InsertAsync(new AskJoobyRun
+            {
+                AskJoobyConversationId = clean, AgentType = "general", Depth = 0, Task = "root",
+                CreatedUser = DatabaseFixture.Prefix
+            });
+
+            await runRepository.CompleteAsync(root.Id, (byte)AskJoobyRunStatus.Completed, "answered", 10);
+            await runRepository.CompleteAsync(other.Id, (byte)AskJoobyRunStatus.Completed, "answered", 10);
+
+            (await runRepository.ExistsFailedByAskJoobyConversationIdAsync(failing)).Should().BeFalse();
+
+            await runRepository.CompleteAsync(child.Id, (byte)AskJoobyRunStatus.Failed, "HTTP 429", 10);
+
+            (await runRepository.ExistsFailedByAskJoobyConversationIdAsync(failing)).Should().BeTrue();
+            (await runRepository.ExistsFailedByAskJoobyConversationIdAsync(clean)).Should().BeFalse();
+        }
+
+        [Fact]
         public async Task ListByConversationAsyncReturnsAllRunsInTheRunTreeAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -429,7 +475,7 @@ namespace Jube.Test.AskJooby
 
             await conversationRepository.TouchAsync(olderConversationId);
 
-            var conversations = await conversationRepository.ListAsync(string.Empty, 50, 0);
+            var conversations = await ListAsync(dbContext, tenantId, DatabaseFixture.Prefix);
 
             conversations.Select(c => c.Id).Should().Equal(
                 [olderConversationId, newerConversationId],
@@ -451,7 +497,7 @@ namespace Jube.Test.AskJooby
             var conversationRepository =
                 new AskJoobyConversationRepository(dbContext, tenantId, DatabaseFixture.Prefix);
 
-            var conversations = await conversationRepository.ListAsync(string.Empty, 50, 0);
+            var conversations = await ListAsync(dbContext, tenantId, DatabaseFixture.Prefix);
 
             conversations.Select(c => c.Id).Should().Equal(
                 [newerConversationId, olderConversationId],
@@ -470,13 +516,14 @@ namespace Jube.Test.AskJooby
             var owner = new AskJoobyConversationRepository(dbContext, tenantId,
                 DatabaseFixture.Prefix.ToUpperInvariant(), true);
 
-            (await other.ListAsync(string.Empty, 50, 0)).Should().BeEmpty();
+            (await ListAsync(dbContext, tenantId, DatabaseFixture.Prefix + "Other")).Should().BeEmpty();
             (await other.GetByIdAsync(conversationId)).Should().BeNull();
             var act = () => other.DeleteAsync(conversationId);
             await act.Should().ThrowAsync<KeyNotFoundException>();
 
             (await owner.GetByIdAsync(conversationId)).Should().NotBeNull("the owner match is case-insensitive");
-            (await owner.ListAsync(string.Empty, 50, 0)).Select(c => c.Id).Should().Contain(conversationId);
+            (await ListAsync(dbContext, tenantId, DatabaseFixture.Prefix.ToUpperInvariant())).Select(c => c.Id).Should()
+                .Contain(conversationId);
         }
 
         [Fact]
@@ -512,6 +559,36 @@ namespace Jube.Test.AskJooby
             var act = () => other.DeleteAsync(file.Id);
             await act.Should().ThrowAsync<KeyNotFoundException>();
             (await uploader.GetByIdAsync(file.Id)).Should().NotBeNull();
+        }
+
+        [Fact]
+        public async Task ListByMessageIdsAsyncNeverReturnsAFileOfAnotherTenantEvenForTheMessageIdOfThatFileAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var tenantId = await SeedTenantAsync(dbContext);
+            var otherTenantId = await SeedTenantAsync(dbContext);
+            var conversationId = await SeedConversationAsync(dbContext, tenantId);
+            var messageRepository = new AskJoobyMessageRepository(dbContext);
+            var fileRepository = new AskJoobyFileRepository(dbContext, tenantId, DatabaseFixture.Prefix);
+
+            var message = await messageRepository.InsertAsync(new AskJoobyMessage
+            {
+                AskJoobyConversationId = conversationId, RoleId = (byte)AskJoobyMessageRole.User, Content = "Hi"
+            });
+
+            var file = await fileRepository.InsertAsync(new AskJoobyFile
+            {
+                AskJoobyConversationId = conversationId, Name = "mine.txt", ContentType = "text/plain",
+                Extension = ".txt", Size = 1, Object = [.. "x"u8]
+            });
+
+            await fileRepository.AttachToMessageAsync([file.Id], message.Id);
+
+            (await fileRepository.ListByMessageIdsAsync([message.Id])).Should().ContainSingle(f => f.Id == file.Id);
+
+            var other = new AskJoobyFileRepository(dbContext, otherTenantId, DatabaseFixture.Prefix);
+
+            (await other.ListByMessageIdsAsync([message.Id])).Should().BeEmpty();
         }
 
         [Fact]

@@ -22,13 +22,18 @@ namespace Jube.Data.Helpers
 
         public static Regex Create(string pattern)
         {
+            return Create(pattern, MatchTimeout);
+        }
+
+        public static Regex Create(string pattern, TimeSpan matchTimeout)
+        {
             try
             {
-                return new Regex(pattern, RegexOptions.NonBacktracking, MatchTimeout);
+                return new Regex(pattern, RegexOptions.NonBacktracking, matchTimeout);
             }
             catch (Exception ex) when (ex is NotSupportedException or ArgumentException)
             {
-                return new Regex(pattern, RegexOptions.None, MatchTimeout);
+                return new Regex(pattern, RegexOptions.None, matchTimeout);
             }
         }
 

@@ -14,17 +14,20 @@
 namespace Jube.Migrations.Branches.SmokeTesting
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026111794000001)]
     public class SeedSmokeTestCaseGates : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
+
             Execute.Sql("""
                         DO $seed$
                         DECLARE
                             v_model integer;
-                            v_model_guid uuid := '90c425fd-101a-420b-91d1-cb7a24a969cc';
+                            v_model_guid uuid := pg_temp.seed_model_guid();
                             v_wf1 uuid;
                             v_wf1_id integer;
                             v_wf2 uuid;
@@ -33,18 +36,23 @@ namespace Jube.Migrations.Branches.SmokeTesting
                             v_sup uuid;
                             v_now timestamp := date_trunc('minute', now() at time zone 'utc');
                         BEGIN
-                            SELECT m."Id" INTO v_model FROM "EntityAnalysisModel" m WHERE m."Guid" = v_model_guid AND coalesce(m."Deleted", 0) = 0;
-                            SELECT "Id", "Guid" INTO v_wf1_id, v_wf1 FROM "CaseWorkflow" WHERE "EntityAnalysisModelId" = v_model AND coalesce("Deleted", 0) = 0 AND "Name" NOT LIKE 'Smoke:%' ORDER BY "Id" LIMIT 1;
-                            SELECT "Guid" INTO v_wf2 FROM "CaseWorkflow" WHERE "Name" = 'Smoke: Role Gated' AND coalesce("Deleted", 0) = 0;
-                            SELECT "Guid" INTO v_wf3 FROM "CaseWorkflow" WHERE "Name" = 'Smoke: Queue Volume' AND coalesce("Deleted", 0) = 0;
+                            IF pg_temp.seed_skip('jube-seed:Seed:SeedSmokeTestCaseGates') THEN
+                                RETURN;
+                            END IF;
+
+                            v_model := pg_temp.seed_model_id();
+                            SELECT pg_temp.seed_workflow_id(), pg_temp.seed_workflow_guid() INTO v_wf1_id, v_wf1;
+                            SELECT "Guid" INTO v_wf2 FROM "CaseWorkflow" WHERE "EntityAnalysisModelId" = v_model AND "Name" = 'Smoke: Role Gated' AND coalesce("Deleted", 0) = 0 ORDER BY "Id" LIMIT 1;
+                            SELECT "Guid" INTO v_wf3 FROM "CaseWorkflow" WHERE "EntityAnalysisModelId" = v_model AND "Name" = 'Smoke: Queue Volume' AND coalesce("Deleted", 0) = 0 ORDER BY "Id" LIMIT 1;
                             SELECT "Guid" INTO v_flr FROM "CaseWorkflowStatus" WHERE "CaseWorkflowId" = v_wf1_id AND "Name" = 'First Line Review' AND coalesce("Deleted", 0) = 0;
                             SELECT "Guid" INTO v_sup FROM "CaseWorkflowStatus" WHERE "CaseWorkflowId" = v_wf1_id AND "Name" = 'Supervisor Review' AND coalesce("Deleted", 0) = 0;
 
                             IF v_model IS NULL OR v_wf1 IS NULL OR v_wf2 IS NULL OR v_wf3 IS NULL OR v_flr IS NULL OR v_sup IS NULL THEN
+                                PERFORM pg_temp.seed_not_applied('jube-seed:Seed:SeedSmokeTestCaseGates', 'v_model, v_wf1, v_wf2, v_wf3, v_flr or v_sup could not be resolved.');
                                 RETURN;
                             END IF;
 
-                            IF EXISTS (SELECT 1 FROM "Case" WHERE "CaseKeyValue" LIKE 'SMK-%' LIMIT 1) THEN
+                            IF EXISTS (SELECT 1 FROM "Case" WHERE "CaseWorkflowGuid" IN (v_wf1, v_wf2, v_wf3) AND "CaseKeyValue" LIKE 'SMK-%' LIMIT 1) THEN
                                 RETURN;
                             END IF;
 
@@ -246,7 +254,7 @@ namespace Jube.Migrations.Branches.SmokeTesting
                             INSERT INTO smk_centroid VALUES ('GB', 51.5074, -0.1278), ('DE', 52.52, 13.405), ('FR', 48.8566, 2.3522), ('NL', 52.3676, 4.9041), ('ES', 40.4168, -3.7038), ('IT', 41.9028, 12.4964), ('PL', 52.2297, 21.0122), ('EG', 30.0444, 31.2357), ('TR', 41.0082, 28.9784), ('AE', 25.2048, 55.2708);
 
                             CREATE TEMP TABLE smk_case ON COMMIT DROP AS
-                            SELECT d.*, g AS i, gen_random_uuid() AS guid,
+                            SELECT d.*, g AS i, md5('jube-seed:Archive:SMK-TXN-' || d.code || '-' || g)::uuid AS guid,
                                    CASE d.wf WHEN 'W1' THEN v_wf1 WHEN 'W2' THEN v_wf2 ELSE v_wf3 END AS wf_guid,
                                    CASE d.kv WHEN 'std' THEN 'SMK-' || d.code || '-' || lpad(g::text, 2, '0')
                                              WHEN 'rtl' THEN 'SMK-' || 'العميل' || '-' || lpad(g::text, 2, '0')
@@ -270,7 +278,7 @@ namespace Jube.Migrations.Branches.SmokeTesting
                                 rule_id = (SELECT r."Id" FROM "EntityAnalysisModelActivationRule" r WHERE r."EntityAnalysisModelId" = v_model AND r."Name" = c.rule_name AND coalesce(r."Deleted", 0) = 0 ORDER BY r."Id" LIMIT 1),
                                 arch_at = CASE WHEN c.kv = 'ER-OLD' THEN v_now - interval '2600 days' ELSE least(c.created, v_now) END;
 
-                            UPDATE smk_case c SET rule_guid = CASE WHEN c.rule = 'missing' THEN gen_random_uuid() ELSE (SELECT r."Guid" FROM "EntityAnalysisModelActivationRule" r WHERE r."Id" = c.rule_id) END;
+                            UPDATE smk_case c SET rule_guid = CASE WHEN c.rule = 'missing' THEN pg_temp.seed_model_key('EntityAnalysisModelActivationRule', 'missing/' || c.code || '/' || c.i) ELSE (SELECT r."Guid" FROM "EntityAnalysisModelActivationRule" r WHERE r."Id" = c.rule_id) END;
 
                             UPDATE smk_case c SET ajson = jsonb_strip_nulls(jsonb_build_object(
                                 'payload', jsonb_build_object('TxnId', 'SMK-TXN-' || c.code || '-' || c.i, 'TxnDateTime', to_char(c.arch_at, 'YYYY-MM-DD"T"HH24:MI:SS'),
@@ -283,7 +291,7 @@ namespace Jube.Migrations.Branches.SmokeTesting
                                 'shadowActivation', '{}'::jsonb, 'abstraction', '{}'::jsonb, 'ttlCounter', '{}'::jsonb,
                                 'responseElevation', jsonb_build_object('value', 1 + (abs(hashtext('e' || c.code || c.i)) % 400) / 100.0, 'name', 'Level 2', 'createdDate', to_char(c.arch_at, 'YYYY-MM-DD"T"HH24:MI:SS"Z"')),
                                 'prevailingEntityAnalysisModelActivationRuleName', c.rule_name, 'entityAnalysisModelActivationRuleCount', 1,
-                                'entityAnalysisModelGuid', v_model_guid::text, 'entityAnalysisModelName', 'Detailed Account Financial Transactions',
+                                'entityAnalysisModelGuid', v_model_guid::text, 'entityAnalysisModelName', pg_temp.seed_model_name(),
                                 'entityAnalysisModelInstanceEntryGuid', c.guid::text, 'createdDate', to_char(c.arch_at, 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
                                 'referenceDate', to_char(c.arch_at, 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), 'createCase', true,
                                 'hold', CASE WHEN c.hstate IS NULL THEN NULL ELSE jsonb_build_object('stateId', c.hstate, 'rangeId', 1, 'rangeName', 'Standard hold', 'rangeMinimum', 0, 'rangeMaximum', 10000, 'elevation', 3.2,
@@ -361,6 +369,8 @@ namespace Jube.Migrations.Branches.SmokeTesting
                         END
                         $seed$;
                         """);
+
+            Execute.Sql(SeedAnchors.Done(nameof(SeedSmokeTestCaseGates)));
         }
 
         public override void Down()

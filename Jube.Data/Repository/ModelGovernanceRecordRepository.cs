@@ -25,9 +25,9 @@ namespace Jube.Data.Repository
     using Npgsql;
     using Poco;
 
-    public class ModelGovernanceRecordRepository(DbContext dbContext)
+    public class ModelGovernanceRecordRepository(DbContext dbContext, int tenantRegistryId)
     {
-        public Task<ModelGovernanceRecord> CurrentAsync(int tenantRegistryId, short kindId, Guid modelGuid,
+        public Task<ModelGovernanceRecord> GetLastByKindIdModelGuidAsync(short kindId, Guid modelGuid,
             CancellationToken token = default)
         {
             return dbContext.ModelGovernanceRecord
@@ -35,7 +35,7 @@ namespace Jube.Data.Repository
                 .OrderByDescending(o => o.Version).FirstOrDefaultAsync(token);
         }
 
-        public Task<List<ModelGovernanceRecord>> HistoryAsync(int tenantRegistryId, short kindId, Guid modelGuid,
+        public Task<List<ModelGovernanceRecord>> GetByKindIdModelGuidOrderByVersionDescAsync(short kindId, Guid modelGuid,
             int take, CancellationToken token = default)
         {
             return dbContext.ModelGovernanceRecord
@@ -43,20 +43,7 @@ namespace Jube.Data.Repository
                 .OrderByDescending(o => o.Version).Take(take).ToListAsync(token);
         }
 
-        public Task<List<ModelGovernanceRecord>> ListCurrentAsync(int tenantRegistryId,
-            CancellationToken token = default)
-        {
-            const string sql = """
-                SELECT DISTINCT ON ("KindId","ModelGuid") *
-                FROM "ModelGovernanceRecord" WHERE "TenantRegistryId" = @tenant
-                ORDER BY "KindId","ModelGuid","Version" DESC
-                """;
-
-            return dbContext.QueryToListAsync<ModelGovernanceRecord>(sql, token,
-                new DataParameter("tenant", tenantRegistryId));
-        }
-
-        public async Task<bool> AppendAsync(ModelGovernanceRecord model, int expectedVersion,
+        public async Task<bool> InsertAsync(ModelGovernanceRecord model, int expectedVersion,
             CancellationToken token = default)
         {
             model.Version = expectedVersion + 1;

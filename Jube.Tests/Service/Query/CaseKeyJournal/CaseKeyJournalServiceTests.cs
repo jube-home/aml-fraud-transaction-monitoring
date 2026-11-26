@@ -862,7 +862,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         }
 
         [Fact]
-        public async Task APinnedTransactionIsHeldToTheFilterToo()
+        public async Task APinnedTransactionIsHeldToTheFilterTooAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var (workflow, model) = await SetupAsync(dbContext);
@@ -1025,7 +1025,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         }
 
         [Fact]
-        public async Task ANumericKeyIsFoundWhenTheValueIsAskedForAsText()
+        public async Task ANumericKeyIsFoundWhenTheValueIsAskedForAsTextAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var (workflow, model) = await SetupAsync(dbContext);

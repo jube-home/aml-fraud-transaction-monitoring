@@ -15,7 +15,7 @@ namespace Jube.Case
 {
     public static class HookTokens
     {
-        private static readonly System.Text.Json.JsonSerializerOptions JsonOptions = new()
+        private static readonly System.Text.Json.JsonSerializerOptions jsonOptions = new()
         {
             Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
         };
@@ -52,7 +52,7 @@ namespace Jube.Case
 
         public static string Json(string value)
         {
-            return System.Text.Json.JsonSerializer.Serialize(value, JsonOptions)[1..^1];
+            return System.Text.Json.JsonSerializer.Serialize(value, jsonOptions)[1..^1];
         }
     }
 }

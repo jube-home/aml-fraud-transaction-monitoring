@@ -12,21 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {RouterLink, useRoute} from 'vue-router'
-import {ShieldCheck} from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { RouterLink, useRoute } from 'vue-router'
+import { ShieldCheck } from 'lucide-vue-next'
 import ProblemAlert from '../components/ProblemAlert.vue'
 import DecideDialog from '../cases/detail/DecideDialog.vue'
-import {fromLocalInput, isFuture, toLocalInput} from '../composables/localDateTime'
-import {useFormat} from '../composables/useFormat'
-import {useToasts} from '../stores/toasts'
-import {suppressionApi} from './api'
+import { fromLocalInput, isFuture, toLocalInput } from '../composables/localDateTime'
+import { useFormat } from '../composables/useFormat'
+import { useToasts } from '../stores/toasts'
+import { suppressionApi } from './api'
 import SuppressionCounts from './SuppressionCounts.vue'
 import SuppressionStanding from './SuppressionStanding.vue'
-import {decision, defaultExpiry, isolate, refusalText, targetName} from './state'
-import type {CaseSuppression, SuppressionDecision, SuppressionTarget} from './types'
+import { decision, defaultExpiry, isolate, refusalText, targetName } from './state'
+import type { CaseSuppression, SuppressionDecision, SuppressionTarget } from './types'
 
 const props = defineProps<{
   open: boolean
@@ -36,8 +36,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: [] }>()
 
-const {t} = useI18n()
-const {dateTime} = useFormat()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 const route = useRoute()
 const client = useQueryClient()
 const toasts = useToasts()
@@ -57,7 +57,7 @@ watch(
     problem.value = ''
     resubmitExpiry.value = toLocalInput(defaultExpiry())
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 const detail = useQuery({
@@ -74,7 +74,7 @@ const expiryInvalid = computed(() => resubmitExpiry.value !== '' && !isFuture(ex
 function journalLink(caseId: number, archiveId: number) {
   return {
     path: `/cases/${caseId}`,
-    query: {...route.query, section: 'journal', jt: String(archiveId)},
+    query: { ...route.query, section: 'journal', jt: String(archiveId) },
   }
 }
 
@@ -88,7 +88,7 @@ function decide(run: (body: SuppressionDecision) => Promise<CaseSuppression>, do
       }),
     onSuccess: () => {
       toasts.success(done)
-      void client.invalidateQueries({queryKey: ['service']})
+      void client.invalidateQueries({ queryKey: ['service'] })
       emit('close')
     },
     onError: (error) => {
@@ -189,7 +189,7 @@ function changeLine(item: SuppressionTarget): string {
               })
             }}
           </span>
-          <SuppressionStanding :standing="current.standingId"/>
+          <SuppressionStanding :standing="current.standingId" />
           <span class="font-mono text-xs">
             {{
               t('suppression.card.requestedBy', {
@@ -271,8 +271,8 @@ function changeLine(item: SuppressionTarget): string {
             <span class="badge badge-ghost badge-sm">{{ decisionText(entry.decisionId) }}</span>
             <span>{{ isolate(entry.createdUser) }}</span>
             <span class="font-mono text-xs">{{
-                dateTime(entry.createdDate ?? current.expiryDate)
-              }}</span>
+              dateTime(entry.createdDate ?? current.expiryDate)
+            }}</span>
             <span v-if="entry.note" key="note" dir="auto">{{ entry.note }}</span>
           </li>
         </ul>

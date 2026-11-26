@@ -29,10 +29,10 @@ namespace Jube.Service.Charts.Datasource.Template
         private const int MaximumTextLength = 4000;
         private const int MaximumTextAreaLength = 20000;
 
-        private static readonly Regex Telephone = new(@"^\+?[0-9 ()\-]{3,32}$", RegexOptions.CultureInvariant,
+        private static readonly Regex telephone = new(@"^\+?[0-9 ()\-]{3,32}$", RegexOptions.CultureInvariant,
             TimeSpan.FromSeconds(1));
 
-        private static readonly string[] DateTimeFormats =
+        private static readonly string[] dateTimeFormats =
             ["yyyy-MM-dd'T'HH:mm", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm:ss.FFF"];
 
         public static FormSubmissionResult Validate(FormSchema schema, IReadOnlyCollection<string> visibleFields,
@@ -92,7 +92,7 @@ namespace Jube.Service.Charts.Datasource.Template
                         ? null
                         : Type;
                 case FormFieldKind.DateTime:
-                    return DateTime.TryParseExact(value, DateTimeFormats, CultureInfo.InvariantCulture,
+                    return DateTime.TryParseExact(value, dateTimeFormats, CultureInfo.InvariantCulture,
                         DateTimeStyles.None, out _)
                         ? null
                         : Type;
@@ -102,7 +102,7 @@ namespace Jube.Service.Charts.Datasource.Template
                         ? null
                         : Type;
                 case FormFieldKind.Telephone:
-                    return Telephone.IsMatch(value) ? null : Type;
+                    return telephone.IsMatch(value) ? null : Type;
                 case FormFieldKind.Checkbox:
                     return value is "true" or "false" ? null : Type;
                 default:

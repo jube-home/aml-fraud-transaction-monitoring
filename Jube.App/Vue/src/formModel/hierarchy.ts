@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {FormChild, FormModel, RecordValues} from './types'
+import type { FormChild, FormModel, RecordValues } from './types'
 
 export interface OpenedRecord {
   id: number
@@ -40,19 +40,6 @@ export function rootAreas(models: FormModel[]): string[] {
     .filter((model) => !children.has(model.area) && model.operations.includes('list'))
     .sort((a, b) => b.children.length - a.children.length || a.area.localeCompare(b.area))
     .map((model) => model.area)
-}
-
-export function hubsOf(children: FormChild[]): { hub: string; children: FormChild[] }[] {
-  const groups: { hub: string; children: FormChild[] }[] = []
-
-  for (const child of [...children].sort((a, b) => a.order - b.order)) {
-    const found = child.hub === '' ? undefined : groups.find((group) => group.hub === child.hub)
-
-    if (found) found.children.push(child)
-    else groups.push({hub: child.hub, children: [child]})
-  }
-
-  return groups
 }
 
 export function recordName(model: FormModel, values: RecordValues, id: number): string {

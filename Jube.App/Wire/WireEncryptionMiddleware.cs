@@ -33,13 +33,7 @@ namespace Jube.App.Wire
         private const int MaximumWrappedKeyBytes = 1024;
         private const long MaximumBodyBytes = 64L * 1024 * 1024;
 
-        private static long LimitFor(HttpContext context)
-        {
-            return Math.Max(MaximumBodyBytes,
-                context.GetEndpoint()?.Metadata.GetMetadata<IRequestSizeLimitMetadata>()?.MaxRequestBodySize ?? 0);
-        }
-
-        private static readonly string[] InnerTypes = [WireMediaType.Json, WireMediaType.MessagePack];
+        private static readonly string[] innerTypes = [WireMediaType.Json, WireMediaType.MessagePack];
 
         public async Task InvokeAsync(HttpContext context)
         {
@@ -61,7 +55,7 @@ namespace Jube.App.Wire
                 || !long.TryParse(time, out var sent)
                 || Math.Abs(clock.GetUtcNow().ToUnixTimeMilliseconds() - sent) > SkewSeconds * 1000L)
             {
-                await Reject(context);
+                await RejectAsync(context);
 
                 return;
             }
@@ -70,7 +64,7 @@ namespace Jube.App.Wire
 
             if (key == null)
             {
-                await Reject(context);
+                await RejectAsync(context);
 
                 return;
             }
@@ -79,15 +73,29 @@ namespace Jube.App.Wire
             {
                 if (!await TryOpenBodyAsync(context, key, time))
                 {
-                    await Reject(context);
+                    await RejectAsync(context);
 
                     return;
                 }
             }
 
-            if (!await replay.TryClaimAsync(Fingerprint(wrapped), TimeSpan.FromSeconds(SkewSeconds * 2)))
+            bool claimed;
+
+            try
             {
-                await Reject(context);
+                claimed = await replay.TryClaimAsync(Fingerprint(wrapped),
+                    TimeSpan.FromSeconds(SkewSeconds * 2));
+            }
+            catch (Exception)
+            {
+                context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+
+                return;
+            }
+
+            if (!claimed)
+            {
+                await RejectAsync(context);
 
                 return;
             }
@@ -108,11 +116,17 @@ namespace Jube.App.Wire
             await SealResponseAsync(context, buffer, original, key, time);
         }
 
-        private static async Task Reject(HttpContext context)
+        private static Task RejectAsync(HttpContext context)
         {
             context.Response.StatusCode = StatusCodes.Status400BadRequest;
 
-            await Task.CompletedTask;
+            return Task.CompletedTask;
+        }
+
+        private static long LimitFor(HttpContext context)
+        {
+            return Math.Max(MaximumBodyBytes,
+                context.GetEndpoint()?.Metadata.GetMetadata<IRequestSizeLimitMetadata>()?.MaxRequestBodySize ?? 0);
         }
 
         private static async Task<bool> TryOpenBodyAsync(HttpContext context, byte[] key, string time)
@@ -120,7 +134,7 @@ namespace Jube.App.Wire
             var request = context.Request;
             var inner = request.Headers[WireMediaType.InnerHeader].ToString();
 
-            if (!InnerTypes.Contains(inner, StringComparer.OrdinalIgnoreCase)
+            if (!innerTypes.Contains(inner, StringComparer.OrdinalIgnoreCase)
                 || request.ContentLength is null || request.ContentLength > LimitFor(context))
             {
                 return false;

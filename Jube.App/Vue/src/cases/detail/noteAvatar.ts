@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {noteSource, sourceOf} from './noteGroups'
-import type {CaseNoteEntry} from './types'
+import { noteSource, sourceOf } from './noteGroups'
+import type { CaseNoteEntry } from './types'
 
 export type AvatarKind = 'askJooby' | 'system' | 'user'
 
@@ -31,8 +31,8 @@ export function firstLetter(userName: string | null): string {
 export function avatarOf(note: CaseNoteEntry): NoteAvatar {
   const source = sourceOf(note)
 
-  if (source === noteSource.askJooby) return {kind: 'askJooby', letter: '', name: null}
-  if (source === noteSource.system) return {kind: 'system', letter: '', name: null}
+  if (source === noteSource.askJooby) return { kind: 'askJooby', letter: '', name: null }
+  if (source === noteSource.system) return { kind: 'system', letter: '', name: null }
 
-  return {kind: 'user', letter: firstLetter(note.createdUser), name: note.createdUser}
+  return { kind: 'user', letter: firstLetter(note.createdUser), name: note.createdUser }
 }

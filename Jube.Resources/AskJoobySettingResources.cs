@@ -15,7 +15,5 @@ namespace Jube.Resources
 {
     public sealed class AskJoobySettingResources
     {
-        public const string LabelSuffix = ".Label";
-        public const string DescriptionSuffix = ".Description";
     }
 }

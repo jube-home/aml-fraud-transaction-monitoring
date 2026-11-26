@@ -32,6 +32,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModel.CapturingBus;
 using LinqToDB;
 using LinqToDB.Async;
+using LinqToDB.Data;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -622,6 +623,70 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelSample
 
             text.Should().Contain("\"in1\"").And.Contain("\"in2\"")
                 .And.NotContain("tooEarly").And.NotContain("tooLate");
+        }
+
+        [Fact]
+        public async Task ASampleOfMoreThanOneHundredThousandRowsIsRefusedAndNeverCutShortAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (userName, tenantId) = await CreateUserWithPermissionAsync(dbContext, 40);
+            var (modelId, modelGuid) = await CreateModelAsync(dbContext, tenantId, 0, fiveTypes);
+
+            try
+            {
+                await dbContext.ExecuteAsync(
+                    "INSERT INTO \"Archive\" (\"Json\", \"EntityAnalysisModelInstanceEntryGuid\", " +
+                    "\"EntityAnalysisModelId\", \"CreatedDate\", \"ReferenceDate\") " +
+                    "SELECT '{\"payload\":{}}', md5(g::text || @model)::uuid, @model, now() at time zone 'utc', " +
+                    "@reference FROM generate_series(1, 100001) g",
+                    new DataParameter("model", modelId), new DataParameter("reference",
+                        new DateTime(2026, 3, 1, 10, 0, 0, DateTimeKind.Utc), DataType.DateTime));
+
+                var service = await BuildServiceAsync(dbContext, userName);
+
+                var thrown = await Assert.ThrowsAsync<DtoValidationException>(
+                    () => service.ExecuteAsync(Opts(modelGuid)));
+
+                thrown.Result.Errors.Should().ContainSingle(e => e.ErrorCode == "SampleTooManyRows");
+                thrown.Result.Errors[0].ErrorMessage.Should().Contain("100,000");
+
+                var row = await dbContext.GetTable<Data.Poco.EntityAnalysisModelSampleExecutionLog>()
+                    .SingleAsync(w => w.EntityAnalysisModelId == modelId);
+                row.InError.Should().Be(1);
+            }
+            finally
+            {
+                await dbContext.Archive.Where(w => w.EntityAnalysisModelId == modelId).DeleteAsync();
+            }
+        }
+
+        [Fact]
+        public async Task ASampleOfExactlyOneHundredThousandRowsIsServedWholeAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (userName, tenantId) = await CreateUserWithPermissionAsync(dbContext, 40);
+            var (modelId, modelGuid) = await CreateModelAsync(dbContext, tenantId, 0, fiveTypes);
+
+            try
+            {
+                await dbContext.ExecuteAsync(
+                    "INSERT INTO \"Archive\" (\"Json\", \"EntityAnalysisModelInstanceEntryGuid\", " +
+                    "\"EntityAnalysisModelId\", \"CreatedDate\", \"ReferenceDate\") " +
+                    "SELECT '{\"payload\":{}}', md5(g::text || @model)::uuid, @model, now() at time zone 'utc', " +
+                    "@reference FROM generate_series(1, 100000) g",
+                    new DataParameter("model", modelId), new DataParameter("reference",
+                        new DateTime(2026, 3, 1, 10, 0, 0, DateTimeKind.Utc), DataType.DateTime));
+
+                var service = await BuildServiceAsync(dbContext, userName);
+
+                var file = await service.ExecuteAsync(Opts(modelGuid));
+
+                Lines(file).Length.Should().Be(100001);
+            }
+            finally
+            {
+                await dbContext.Archive.Where(w => w.EntityAnalysisModelId == modelId).DeleteAsync();
+            }
         }
 
         [Fact]

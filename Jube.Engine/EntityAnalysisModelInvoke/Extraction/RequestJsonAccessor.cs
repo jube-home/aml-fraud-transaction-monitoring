@@ -11,14 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.EntityAnalysisModelInvoke.Extraction.Interfaces;
+
 namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 {
     using System;
     using System.IO;
     using System.Text;
+    using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
     using Newtonsoft.Json.Linq;
 
-    public sealed class RequestJsonAccessor
+    public sealed class RequestJsonAccessor : IRequestFieldAccessor
     {
         private readonly byte[] bytes;
         private readonly FastPathRequestReader reader;
@@ -129,6 +132,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 
             return RequestFieldExtraction.ReferenceDate(JObject, referenceDatePayloadLocationTypeId,
                 referenceDateXPath, assumeLocal, utcNow);
+        }
+
+        public void AttachDocument(EntityAnalysisModelInstanceEntryPayload payload)
+        {
+            payload.DeferJObject(() => JObject);
         }
 
         private static JObject ParseNewtonsoft(byte[] bytes)

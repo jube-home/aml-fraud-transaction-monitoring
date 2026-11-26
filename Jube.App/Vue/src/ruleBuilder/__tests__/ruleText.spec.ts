@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {filtersFromCompletions, showsBuilder} from '../filters'
+import { describe, expect, it } from 'vitest'
+import { filtersFromCompletions, showsBuilder } from '../filters'
 import {
   dropUnknownFields,
   emptyRuleText,
@@ -20,14 +20,14 @@ import {
   ruleText,
   validateRuleValue,
 } from '../ruleText'
-import type {BuilderGroup, BuilderOperator, Completion, RuleContext} from '../types'
+import type { BuilderGroup, BuilderOperator, Completion, RuleContext } from '../types'
 
 const operators: BuilderOperator[] = [
   {
     type: 'equal',
     label: 'is equal to',
     group: 'Comparison',
-    arguments: [{name: 'Value', kind: 'value', many: false}],
+    arguments: [{ name: 'Value', kind: 'value', many: false }],
     applyTo: ['string', 'integer', 'double', 'datetime', 'boolean'],
     template: ' = ?',
   },
@@ -35,7 +35,7 @@ const operators: BuilderOperator[] = [
     type: 'in',
     label: 'is in',
     group: 'Comparison',
-    arguments: [{name: 'Values', kind: 'value', many: true}],
+    arguments: [{ name: 'Values', kind: 'value', many: true }],
     applyTo: ['string', 'integer'],
     template: '.In(?)',
   },
@@ -44,8 +44,8 @@ const operators: BuilderOperator[] = [
     label: 'is between',
     group: 'Comparison',
     arguments: [
-      {name: 'From', kind: 'value', many: false},
-      {name: 'To', kind: 'value', many: false},
+      { name: 'From', kind: 'value', many: false },
+      { name: 'To', kind: 'value', many: false },
     ],
     applyTo: ['integer', 'double'],
     template: '.Between(?)',
@@ -103,7 +103,7 @@ const completions: Completion[] = [
   },
 ]
 
-const {filters, context} = filtersFromCompletions(completions, operators)
+const { filters, context } = filtersFromCompletions(completions, operators)
 
 describe('showsBuilder', () => {
   it.each([
@@ -135,7 +135,7 @@ describe('filtersFromCompletions', () => {
 
     expect(flag.input).toBe('radio')
     expect(flag.default_value).toBe('True')
-    expect(flag.values).toEqual({True: 'Yes', False: 'No'})
+    expect(flag.values).toEqual({ True: 'Yes', False: 'No' })
   })
 
   it('keeps only the first of duplicate names', () => {
@@ -147,12 +147,12 @@ describe('filtersFromCompletions', () => {
 
 describe('ruleText', () => {
   const group = (rules: BuilderGroup['rules'], condition: 'AND' | 'OR' = 'AND', not = false) =>
-    ({condition, not, rules}) as BuilderGroup
+    ({ condition, not, rules }) as BuilderGroup
 
   it('writes a string comparison with a quoted, escaped literal', () => {
     const text = ruleText(
       context,
-      group([{id: 'Payload.Name', operator: 'equal', value: 'a "b"'}]),
+      group([{ id: 'Payload.Name', operator: 'equal', value: 'a "b"' }]),
     )
 
     expect(text).toBe('If (Payload.Name = "a ""b""") Then\n  Return True\nEnd If')
@@ -162,8 +162,8 @@ describe('ruleText', () => {
     const text = ruleText(
       context,
       group([
-        {id: 'Payload.Amount', operator: 'between', value: ['1', '2.5']},
-        {id: 'Payload.Count', operator: 'in', value: '1, 2,3'},
+        { id: 'Payload.Amount', operator: 'between', value: ['1', '2.5'] },
+        { id: 'Payload.Count', operator: 'in', value: '1, 2,3' },
       ]),
     )
 
@@ -173,7 +173,7 @@ describe('ruleText', () => {
   it('writes an integer beyond 2^53 exactly as the server translator does', () => {
     const text = ruleText(
       context,
-      group([{id: 'Payload.Count', operator: 'equal', value: '+9007199254740993'}]),
+      group([{ id: 'Payload.Count', operator: 'equal', value: '+9007199254740993' }]),
     )
 
     expect(text).toContain('Payload.Count = 9007199254740993')
@@ -182,7 +182,7 @@ describe('ruleText', () => {
   it('writes dates through ToIsoDateTime in UTC', () => {
     const text = ruleText(
       context,
-      group([{id: 'Payload.At', operator: 'equal', value: '2026-01-31T00:00:00'}]),
+      group([{ id: 'Payload.At', operator: 'equal', value: '2026-01-31T00:00:00' }]),
     )
 
     expect(text).toContain('"2026-01-31T00:00:00Z".ToIsoDateTime()')
@@ -191,7 +191,7 @@ describe('ruleText', () => {
   it('writes a field reference without quoting it', () => {
     const text = ruleText(
       context,
-      group([{id: 'Payload.Amount', operator: 'equal', value: 'Payload.Count'}]),
+      group([{ id: 'Payload.Amount', operator: 'equal', value: 'Payload.Count' }]),
     )
 
     expect(text).toContain('Payload.Amount = Payload.Count')
@@ -202,8 +202,8 @@ describe('ruleText', () => {
       context,
       group(
         [
-          {id: 'Payload.Count', operator: 'equal', value: '1'},
-          group([{id: 'Payload.Count', operator: 'equal', value: '2'}], 'OR', true),
+          { id: 'Payload.Count', operator: 'equal', value: '1' },
+          group([{ id: 'Payload.Count', operator: 'equal', value: '2' }], 'OR', true),
         ],
         'OR',
       ),
@@ -214,7 +214,7 @@ describe('ruleText', () => {
 
   it('throws on an unknown operator so the caller can fall back', () => {
     expect(() =>
-      ruleText(context, group([{id: 'Payload.Name', operator: 'nope', value: 'x'}])),
+      ruleText(context, group([{ id: 'Payload.Name', operator: 'nope', value: 'x' }])),
     ).toThrow()
     expect(emptyRuleText).toBe('Return False')
   })
@@ -235,7 +235,7 @@ describe('isoDate', () => {
 })
 
 describe('itemError', () => {
-  const ctx: RuleContext = {operators, fieldTypes: {'Payload.Count': 'integer'}}
+  const ctx: RuleContext = { operators, fieldTypes: { 'Payload.Count': 'integer' } }
 
   it.each([
     ['integer', '12', null],
@@ -282,12 +282,12 @@ describe('dropUnknownFields', () => {
     const stored: BuilderGroup = {
       condition: 'AND',
       rules: [
-        {id: 'Payload.Gone', operator: 'equal', value: '1'},
+        { id: 'Payload.Gone', operator: 'equal', value: '1' },
         {
           condition: 'OR',
           rules: [
-            {id: 'Payload.Count', operator: 'equal', value: '1'},
-            {id: 'Payload.AlsoGone', operator: 'equal', value: '2'},
+            { id: 'Payload.Count', operator: 'equal', value: '1' },
+            { id: 'Payload.AlsoGone', operator: 'equal', value: '2' },
           ],
         },
       ],
@@ -303,12 +303,12 @@ describe('dropUnknownFields', () => {
 
 describe('lenient rule text', () => {
   const lenientGroup = (rules: BuilderGroup['rules']) =>
-    ({condition: 'AND', rules}) as BuilderGroup
+    ({ condition: 'AND', rules }) as BuilderGroup
 
   it('writes a rule with a missing value as far as it goes so the compiler can fail it', () => {
     const text = ruleText(
       context,
-      lenientGroup([{id: 'Payload.Amount', operator: 'between', value: ['1', '']}]),
+      lenientGroup([{ id: 'Payload.Amount', operator: 'between', value: ['1', ''] }]),
       true,
     )
 
@@ -316,7 +316,7 @@ describe('lenient rule text', () => {
   })
 
   it('leaves a rule with no value at all empty rather than writing undefined', () => {
-    const text = ruleText(context, lenientGroup([{id: 'Payload.Count', operator: 'equal'}]), true)
+    const text = ruleText(context, lenientGroup([{ id: 'Payload.Count', operator: 'equal' }]), true)
 
     expect(text).toContain('Payload.Count = ')
     expect(text).not.toContain('undefined')
@@ -326,10 +326,10 @@ describe('lenient rule text', () => {
     const text = ruleText(
       context,
       lenientGroup([
-        {id: '', operator: 'equal', value: 'x'},
-        {id: 'Payload.Name', operator: 'nope', value: 'x'},
+        { id: '', operator: 'equal', value: 'x' },
+        { id: 'Payload.Name', operator: 'nope', value: 'x' },
         lenientGroup([]),
-        {id: 'Payload.Count', operator: 'equal', value: '2'},
+        { id: 'Payload.Count', operator: 'equal', value: '2' },
       ]),
       true,
     )
@@ -339,12 +339,12 @@ describe('lenient rule text', () => {
 
   it('is empty, not Return False, when nothing has been defined', () => {
     expect(ruleText(context, lenientGroup([]), true)).toBe('')
-    expect(ruleText(context, lenientGroup([{id: '', operator: ''}]), true)).toBe('')
+    expect(ruleText(context, lenientGroup([{ id: '', operator: '' }]), true)).toBe('')
   })
 
   it('still refuses an unknown operator when strict', () => {
     expect(() =>
-      ruleText(context, lenientGroup([{id: 'Payload.Name', operator: 'nope', value: 'x'}])),
+      ruleText(context, lenientGroup([{ id: 'Payload.Name', operator: 'nope', value: 'x' }])),
     ).toThrow()
   })
 })

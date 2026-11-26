@@ -32,10 +32,14 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Xunit;
-using ConflictException = Jube.Service.Exceptions.Repository.ProcessDefinition.ConflictException;
-using ForbiddenException = Jube.Service.Exceptions.Repository.ProcessDefinition.ForbiddenException;
-using ValidationException = Jube.Service.Exceptions.Repository.ProcessDefinition.ValidationException;
+using ConflictException = Jube.Service.Exceptions.Repository.Process.ConflictException;
+using ForbiddenException = Jube.Service.Exceptions.Repository.Process.ForbiddenException;
+using NotFoundException = Jube.Service.Exceptions.Repository.Process.NotFoundException;
+using DtoValidationException = Jube.Service.Exceptions.Repository.Process.DtoValidationException;
 
 namespace Jube.Test.Process
 {
@@ -48,7 +52,7 @@ namespace Jube.Test.Process
 
         public override async Task DisposeAsync()
         {
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 var kind = (int)Kind;
 
@@ -74,7 +78,7 @@ namespace Jube.Test.Process
                     EntityKind = model,
                     EntityGuid = modelGuid,
                     DefinitionKey = key,
-                    Decision = decision,
+                    DecisionKindId = decision,
                     Mode = 2,
                     AllowOutside = outside,
                     ExpireAfterHours = hours,
@@ -82,25 +86,46 @@ namespace Jube.Test.Process
                 };
 
             (await Record.ExceptionAsync(() => service.SaveAsync(Dto())))
-                .Should().BeOfType<ValidationException>("the seeded test process has no approval step");
+                .Should().BeOfType<DtoValidationException>("the seeded test process has no approval step");
 
             await SeedProcessAsync(world.Tenant, "approve-model", [ProcessTopicCatalogue.ApprovalApprove]);
 
             (await service.SaveAsync(Dto("approve-model", outside: false))).AllowOutside.Should().BeFalse();
             (await Record.ExceptionAsync(() => service.SaveAsync(Dto("approve-model", 1))))
-                .Should().BeOfType<ValidationException>("a model takes only decision 9");
+                .Should().BeOfType<DtoValidationException>("a model takes only decision 9");
             (await Record.ExceptionAsync(() => service.SaveAsync(Dto("approve-model", hours: 5))))
-                .Should().BeOfType<ValidationException>("an approval does not expire");
+                .Should().BeOfType<DtoValidationException>("an approval does not expire");
 
             (await Record.ExceptionAsync(() => service.SaveAsync(new ProcessBindingDto
             {
                 EntityKind = (int)ProcessBindingEntityKind.Workflow,
                 EntityGuid = world.WorkflowGuid,
                 DefinitionKey = ProcessKey,
-                Decision = 1,
+                DecisionKindId = 1,
                 Mode = 2,
                 AllowOutside = false
-            }))).Should().BeOfType<ValidationException>("only an approval can refuse the buttons");
+            }))).Should().BeOfType<DtoValidationException>("only an approval can refuse the buttons");
+        }
+
+        [Fact]
+        public async Task RefusingTheButtonsOnANonApprovalBindingIsReportedAgainstTheAllowOutsideFieldAsync()
+        {
+            var world = await SeedAsync(bind: false);
+            var service = await BindingServiceAsync(world.Administrator);
+
+            var thrown = await Record.ExceptionAsync(() => service.SaveAsync(new ProcessBindingDto
+            {
+                EntityKind = (int)ProcessBindingEntityKind.Workflow,
+                EntityGuid = world.WorkflowGuid,
+                DefinitionKey = ProcessKey,
+                DecisionKindId = 1,
+                Mode = 2,
+                AllowOutside = false
+            }));
+
+            thrown.Should().BeOfType<DtoValidationException>().Which.Result.Errors
+                .Should().Contain(e => e.PropertyName == "AllowOutside",
+                    "the form attaches an error to the field named by the property");
         }
 
         [Fact]
@@ -109,7 +134,7 @@ namespace Jube.Test.Process
             var world = await SeedAsync(bind: false);
             var id = await AddXPathAsync(world);
 
-            var starter = await ApprovalProcessService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Approver,
+            var starter = await ApprovalProcessService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Approver,
                 TestLog.NoOp, 1);
 
             (await Record.ExceptionAsync(() => starter.StartAsync(Kind, id, 1)))
@@ -120,7 +145,7 @@ namespace Jube.Test.Process
             (await Record.ExceptionAsync(() => starter.StartAsync(Kind, id, 7)))
                 .Should().BeOfType<ConflictException>("version 7 is not the current version");
 
-            var none = await ApprovalProcessService.CreateAsync(Track(fx.GetApplicationDbContext()), world.NoPermission,
+            var none = await ApprovalProcessService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.NoPermission,
                 TestLog.NoOp, 1);
 
             (await Record.ExceptionAsync(() => none.StartAsync(Kind, id, 1))).Should().BeOfType<ForbiddenException>();
@@ -148,7 +173,7 @@ namespace Jube.Test.Process
 
             await BindModelAsync(world, outside: false);
 
-            var approver = await EntityApprovalService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Approver,
+            var approver = await EntityApprovalService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Approver,
                 TestLog.NoOp, 1);
 
             (await Record.ExceptionAsync(() => approver.ApproveAsync(Kind, id, 1)))
@@ -176,7 +201,7 @@ namespace Jube.Test.Process
 
             outcome.Kind.Should().Be(StepOutcomeKind.Completed);
 
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var kind = (int)Kind;
             var rows = await dbContext.EntityApproval.Where(w => w.EntityApprovalKindId == kind && w.EntityId == id)
@@ -186,6 +211,35 @@ namespace Jube.Test.Process
 
             (await RunAsync(world, id, ProcessTopicCatalogue.ApprovalApprove)).Kind.Should().Be(
                 StepOutcomeKind.Completed, "a redelivered step finds the approval already recorded");
+        }
+
+        [Fact]
+        public async Task TheApproveStepNeverRecordsAnApprovalInTheNameOfAReviewerWhoChoseRejectAsync()
+        {
+            var world = await SeedAsync(bind: false);
+            var id = await AddXPathAsync(world);
+
+            await BindModelAsync(world, outside: false);
+            await StartAsync(world, id);
+
+            await CompleteApprovalTaskAsync(world, world.Approver, "technical");
+            await CompleteApprovalTaskAsync(world, world.Administrator, "risk");
+
+            var outcome = await RunAsync(world, id, ProcessTopicCatalogue.ApprovalApprove,
+                new Dictionary<string, ProcessVariable>
+                {
+                    ["technical_outcome"] = ProcessVariable.Text("reject"),
+                    ["risk_outcome"] = ProcessVariable.Text("approve")
+                });
+
+            outcome.Kind.Should().Be(StepOutcomeKind.Completed);
+
+            await using var dbContext = Fixture.GetDbContext();
+
+            var rows = await dbContext.EntityApproval.Where(w => w.EntityApprovalKindId == (int)Kind && w.EntityId == id)
+                .ToListAsync();
+
+            rows.Should().ContainSingle().Which.CreatedUser.Should().Be(world.Administrator);
         }
 
         [Fact]
@@ -211,7 +265,7 @@ namespace Jube.Test.Process
             (await RunAsync(world, id, ProcessTopicCatalogue.ApprovalApprove)).Code
                 .Should().Be(ProcessErrorCodes.DecisionNotApproved, "the binding asks for two reviewers and one qualifies");
 
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             (await dbContext.EntityApproval.CountAsync(w => w.EntityId == id
                                                             && w.EntityApprovalKindId == (int)Kind)).Should().Be(0);
@@ -234,7 +288,7 @@ namespace Jube.Test.Process
 
             rejected.Kind.Should().Be(StepOutcomeKind.Completed);
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 var row = await dbContext.EntityApproval.SingleAsync(w => w.EntityId == id
                                                                           && w.EntityApprovalKindId == (int)Kind);
@@ -274,7 +328,7 @@ namespace Jube.Test.Process
             await BindModelAsync(world, outside: false);
             await StartAsync(world, id);
 
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var role = await (from u in dbContext.UserRegistry
                               join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
@@ -285,25 +339,71 @@ namespace Jube.Test.Process
                 "review", "engine-1", new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null,
                 DateTimeOffset.UtcNow), role));
 
-            var listed = (await (await ProcessTaskService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Approver,
-                TestLog.NoOp, new NullServiceChangeBus(), engine, new ProcessTenantMapper())).ListAsync())
+            var listed = (await (await ProcessTaskService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Approver,
+                TestLog.NoOp, localizers, new NullServiceChangeBus(), engine, new ProcessTenantMapper())).ListAsync())
                 .Should().ContainSingle().Subject;
 
             listed.OffersOutcome.Should().BeTrue();
             listed.Subject.Should().Contain("version 1").And.Contain("approve-model-change");
         }
 
-        private async Task<Guid> ModelGuidAsync(World world)
+        [Fact]
+        public async Task ABindingIsListedAndChangedByIdAndItsKindAndModeComeFromTheGuidAndTheDecisionAsync()
         {
-            await using var dbContext = fx.GetDbContext();
+            var world = await SeedAsync(bind: false);
+            var modelGuid = await ModelGuidAsync(world);
+            var service = await BindingServiceAsync(world.Administrator);
+
+            await SeedProcessAsync(world.Tenant, "approve-model", [ProcessTopicCatalogue.ApprovalApprove]);
+
+            ProcessBindingDto Dto(Guid guid, int id = 0) => new()
+            {
+                Id = id,
+                EntityGuid = guid,
+                DefinitionKey = "approve-model",
+                Enabled = true
+            };
+
+            var created = await service.SaveAsync(Dto(modelGuid), createOnly: true);
+
+            created.EntityKind.Should().Be((int)ProcessBindingEntityKind.Model);
+            created.DecisionKindId.Should().Be(9);
+            created.Mode.Should().Be(2);
+
+            (await service.ListByEntityGuidAsync(modelGuid)).Select(binding => binding.Id).Should().Equal(created.Id);
+            (await service.DecisionsForAsync(modelGuid)).Select(choice => choice.Id).Should().Equal(9);
+            (await service.ProcessesAsync()).Select(process => process.DefinitionKey).Should().Contain("approve-model");
+
+            (await Record.ExceptionAsync(() => service.SaveAsync(Dto(modelGuid), createOnly: true)))
+                .Should().BeOfType<ConflictException>("a second binding for the same decision is a change, not a create");
+
+            created.Enabled = false;
+
+            (await service.SaveAsync(created)).Enabled.Should().BeFalse();
+            (await service.GetByIdAsync(created.Id)).Enabled.Should().BeFalse();
+
+            (await Record.ExceptionAsync(() => service.SaveAsync(Dto(Guid.NewGuid(), created.Id))))
+                .Should().BeOfType<DtoValidationException>("a binding does not move to another entity");
+
+            (await service.ListByEntityGuidAsync(Guid.NewGuid())).Should().BeEmpty();
+
+            await service.DeleteByIdAsync(created.Id);
+
+            (await service.ListByEntityGuidAsync(modelGuid)).Should().BeEmpty();
+            (await Record.ExceptionAsync(() => service.GetByIdAsync(created.Id))).Should().BeOfType<NotFoundException>();
+        }
+
+        private async Task<Guid> ModelGuidAsync(GovernedDecisionWorld world)
+        {
+            await using var dbContext = Fixture.GetDbContext();
 
             return await dbContext.EntityAnalysisModel.Where(w => w.Id == world.ModelId).Select(s => s.Guid)
                 .FirstAsync();
         }
 
-        private async Task<int> AddXPathAsync(World world)
+        private async Task<int> AddXPathAsync(GovernedDecisionWorld world)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var id = await dbContext.InsertWithInt32IdentityAsync(new Jube.Data.Poco.EntityAnalysisModelRequestXpath
             {
@@ -324,7 +424,7 @@ namespace Jube.Test.Process
             return id;
         }
 
-        private async Task BindModelAsync(World world, bool outside, int required = 1)
+        private async Task BindModelAsync(GovernedDecisionWorld world, bool outside, int required = 1)
         {
             await SeedProcessAsync(world.Tenant, "approve-model", [ProcessTopicCatalogue.ApprovalApprove]);
 
@@ -333,7 +433,7 @@ namespace Jube.Test.Process
                 EntityKind = (int)ProcessBindingEntityKind.Model,
                 EntityGuid = await ModelGuidAsync(world),
                 DefinitionKey = "approve-model",
-                Decision = 9,
+                DecisionKindId = 9,
                 Mode = 2,
                 AllowOutside = outside,
                 Enabled = true,
@@ -341,23 +441,23 @@ namespace Jube.Test.Process
             });
         }
 
-        private async Task SetBindingAsync(World world, bool enabled, bool outside)
+        private async Task SetBindingAsync(GovernedDecisionWorld world, bool enabled, bool outside)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             await dbContext.ProcessBinding.Where(w => w.TenantRegistryId == world.Tenant)
                 .Set(s => s.Enabled, enabled).Set(s => s.AllowOutside, outside).UpdateAsync();
         }
 
-        private async Task StartAsync(World world, int id)
+        private async Task StartAsync(GovernedDecisionWorld world, int id)
         {
-            await (await ApprovalProcessService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Approver, TestLog.NoOp, 1))
+            await (await ApprovalProcessService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Approver, TestLog.NoOp, 1))
                 .StartAsync(Kind, id, 1);
         }
 
-        private async Task CompleteApprovalTaskAsync(World world, string user)
+        private async Task CompleteApprovalTaskAsync(GovernedDecisionWorld world, string user, string? taskKey = null)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             await dbContext.InsertAsync(new Jube.Data.Poco.ProcessTaskCompletion
             {
@@ -365,11 +465,12 @@ namespace Jube.Test.Process
                 EngineTaskId = $"task-{Guid.NewGuid():N}",
                 ProcessInstanceId = "engine-1",
                 CompletedUser = user,
+                TaskDefinitionKey = taskKey,
                 StartedDate = DateTime.UtcNow
             });
         }
 
-        private async Task<StepOutcome> RunAsync(World world, int id, string topic,
+        private async Task<StepOutcome> RunAsync(GovernedDecisionWorld world, int id, string topic,
             IReadOnlyDictionary<string, ProcessVariable>? extra = null, string? engineInstance = null)
         {
             var variables = new Dictionary<string, ProcessVariable>
@@ -390,7 +491,7 @@ namespace Jube.Test.Process
                 $"approval:{(int)Kind}:{id}:1", new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null, null,
                 variables);
 
-            var executor = new ApprovalStepExecutor(() => fx.GetDbContext(),
+            var executor = new ApprovalStepExecutor(() => Fixture.GetDbContext(),
                 new Jube.Service.Agent.PageAgentToolBinder.ServiceAgentServiceProvider(TestLog.NoOp,
                     new Microsoft.Extensions.Localization.ResourceManagerStringLocalizerFactory(
                         Microsoft.Extensions.Options.Options.Create(
@@ -399,7 +500,7 @@ namespace Jube.Test.Process
                     new NullServiceChangeBus(), null,
                     TestDynamicEnvironment.Create(new Dictionary<string, string>
                     {
-                        ["ConnectionString"] = fx.ConnectionString
+                        ["ConnectionString"] = Fixture.ConnectionString
                     })), TestLog.NoOp);
 
             return await executor.ExecuteAsync(
@@ -407,9 +508,9 @@ namespace Jube.Test.Process
                     world.Approver, null), CancellationToken.None);
         }
 
-        private async Task<int> RequiredAsync(World world)
+        private async Task<int> RequiredAsync(GovernedDecisionWorld world)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             return await dbContext.ProcessBinding.Where(w => w.TenantRegistryId == world.Tenant)
                 .Select(s => s.RequiredApprovers).FirstAsync();

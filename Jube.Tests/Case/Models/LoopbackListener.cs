@@ -22,7 +22,7 @@ using System.Threading.Tasks;
 
 namespace Jube.Test.Case.Models
 {
-    public sealed class LoopbackListener : IDisposable
+    public sealed class LoopbackListener : IAsyncDisposable
     {
         private readonly CancellationTokenSource stop = new();
         private readonly TcpListener listener = new(IPAddress.Loopback, 0);
@@ -120,16 +120,16 @@ namespace Jube.Test.Case.Models
             }
         }
 
-        public void Dispose()
+        public async ValueTask DisposeAsync()
         {
-            stop.Cancel();
+            await stop.CancelAsync();
             listener.Stop();
 
             try
             {
-                loop.Wait(TimeSpan.FromSeconds(2));
+                await loop.WaitAsync(TimeSpan.FromSeconds(2));
             }
-            catch (AggregateException)
+            catch (Exception ex) when (ex is TimeoutException or OperationCanceledException)
             {
             }
 

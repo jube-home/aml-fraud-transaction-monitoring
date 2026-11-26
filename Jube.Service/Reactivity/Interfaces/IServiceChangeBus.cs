@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.Interfaces;
 using Jube.Service.Reactivity.Models;
 
 namespace Jube.Service.Reactivity.Interfaces
@@ -19,5 +21,6 @@ namespace Jube.Service.Reactivity.Interfaces
     {
         Task PublishAsync(ServiceChangeEvent change, CancellationToken token = default);
         IDisposable Subscribe(Func<ServiceChangeEvent, Task> handler);
+        IBackgroundJobRegistry BackgroundJobs => new BackgroundJobRegistry();
     }
 }

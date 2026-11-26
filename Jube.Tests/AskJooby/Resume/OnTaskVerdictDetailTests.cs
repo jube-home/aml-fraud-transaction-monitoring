@@ -12,7 +12,7 @@
  */
 
 using FluentAssertions;
-using Jube.Service.AskJoobyRunMonitor;
+using Jube.Service.Query.AskJoobyRunMonitor;
 using Xunit;
 
 namespace Jube.Test.AskJooby.Resume

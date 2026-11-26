@@ -35,6 +35,13 @@ namespace Jube.Data.Repository
                 .ToListAsync(token);
         }
 
+        public Task<bool> ExistsFailedByAskJoobyConversationIdAsync(int askJoobyConversationId, CancellationToken token = default)
+        {
+            return dbContext.AskJoobyRun
+                .AnyAsync(w => w.AskJoobyConversationId == askJoobyConversationId
+                               && w.StatusId == (byte)AskJoobyRunStatus.Failed, token);
+        }
+
         public Task<AskJoobyRun> GetByIdAsync(int id, CancellationToken token = default)
         {
             return dbContext.AskJoobyRun.Where(w => w.Id == id).FirstOrDefaultAsync(token);
@@ -54,7 +61,7 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public Task<AskJoobyRun> GetRootAsync(int id, int? tenantRegistryId, CancellationToken token = default)
+        public Task<AskJoobyRun> GetRootByIdAsync(int id, int? tenantRegistryId, CancellationToken token = default)
         {
             return dbContext.AskJoobyRun
                 .Where(w => w.Id == id && w.ParentAskJoobyRunId == null
@@ -62,7 +69,7 @@ namespace Jube.Data.Repository
                 .FirstOrDefaultAsync(token);
         }
 
-        public Task<AskJoobyRun> GetLatestRootByConversationAsync(int conversationId, int tenantRegistryId,
+        public Task<AskJoobyRun> GetLastRootByAskJoobyConversationIdAsync(int conversationId, int tenantRegistryId,
             CancellationToken token = default)
         {
             return dbContext.AskJoobyRun
@@ -152,14 +159,14 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public Task<bool> HasBeenResumedAsync(int id, CancellationToken token = default)
+        public Task<bool> ExistsByResumeFromRunIdAsync(int id, CancellationToken token = default)
         {
             return dbContext.AskJoobyRun
                 .Where(w => w.ResumeFromRunId == id)
                 .AnyAsync(token);
         }
 
-        public Task<DateTime> DatabaseNowAsync(CancellationToken token = default)
+        public Task<DateTime> GetDatabaseNowAsync(CancellationToken token = default)
         {
             return dbContext.SelectAsync(() => Sql.CurrentTimestampUtc, token);
         }
@@ -167,7 +174,7 @@ namespace Jube.Data.Repository
         public async Task<int> AbandonStaleAsync(int staleSeconds, byte abandonedStopReasonId,
             CancellationToken token = default)
         {
-            var staleBefore = await DatabaseNowAsync(token).ConfigureAwait(false);
+            var staleBefore = await GetDatabaseNowAsync(token).ConfigureAwait(false);
             staleBefore = staleBefore.AddSeconds(-staleSeconds);
 
             var roots = await dbContext.AskJoobyRun

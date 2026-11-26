@@ -178,7 +178,7 @@ public sealed class AuthenticationAccountStateTests(DatabaseFixture fx) : Authen
     }
 
     [Fact]
-    public async Task UserOfALockedTenant_CanStillAuthenticateAsync()
+    public async Task UserOfALockedTenantCanStillAuthenticateAsync()
     {
         var user = await AddUserAsync("LockedTenant");
 

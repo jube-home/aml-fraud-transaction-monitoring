@@ -11,18 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using LinqToDB;
 using LinqToDB.Async;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Jube.Data.Repository
 {
@@ -171,11 +169,7 @@ namespace Jube.Data.Repository
 
             await dbContext.UpdateAsync(model, token: token);
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<VisualisationRegistryParameter, VisualisationRegistryParameterVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<VisualisationRegistryParameterVersion>(existing);
+            var audit = VisualisationRegistryParameterVersionMapper.ToVersion(existing);
             audit.VisualisationRegistryParameterId = existing.Id;
 
             await dbContext.InsertAsync(audit, token: token);

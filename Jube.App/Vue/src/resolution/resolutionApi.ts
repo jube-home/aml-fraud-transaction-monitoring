@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export interface EntityMatch {
   id: number
@@ -32,7 +32,7 @@ export interface EntityMatch {
   createdDate: string
 }
 
-export const matchDecision = {pending: 1, confirmed: 2, rejected: 3} as const
+export const matchDecision = { pending: 1, confirmed: 2, rejected: 3 } as const
 export const resolutionKey = ['service', 'GraphEntityMatch'] as const
 export const maximumNote = 500
 
@@ -40,9 +40,9 @@ const base = '/api/GraphEntityMatch'
 
 export const resolutionApi = {
   list: (decisionId: number, limit = 200) =>
-    useApi<EntityMatch[]>(base, {query: {decisionId, limit}}),
+    useApi<EntityMatch[]>(base, { method: 'POST', body: { decisionId, limit } }),
   decide: (id: number, decisionId: number, note: string | null) =>
-    useApi<EntityMatch>(`${base}/Decide`, {method: 'POST', body: {id, decisionId, note}}),
+    useApi<EntityMatch>(`${base}/Decide`, { method: 'POST', body: { id, decisionId, note } }),
 }
 
 export function percent(posterior: number): string {

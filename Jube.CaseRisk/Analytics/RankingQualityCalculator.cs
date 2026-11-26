@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.CaseRisk.Analytics.Models;
+
 namespace Jube.CaseRisk.Analytics
 {
     public static class RankingQualityCalculator
@@ -18,12 +20,10 @@ namespace Jube.CaseRisk.Analytics
         public const int MinimumOutcomes = 30;
         public const int MinimumPerClass = 5;
 
-        private sealed record Scored(int CaseId, bool Confirmed, double? Priority, double? Likelihood, DateTime Created);
-
         public static RankingQualityReport Compute(IReadOnlyCollection<CaseFact> facts)
         {
             var outcomes = facts.Where(f => f is { Closed: true } && f.OutcomeId is 1 or 2)
-                .Select(f => new Scored(f.CaseId, f.OutcomeId == 1, f.Priority, f.Likelihood, f.CreatedDate)).ToList();
+                .Select(f => new ScoredCase(f.CaseId, f.OutcomeId == 1, f.Priority, f.Likelihood, f.CreatedDate)).ToList();
 
             var confirmed = outcomes.Count(o => o.Confirmed);
             var baseRate = outcomes.Count > 0 ? (double)confirmed / outcomes.Count : 0;

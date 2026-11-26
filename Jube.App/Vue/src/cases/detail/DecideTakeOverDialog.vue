@@ -12,22 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation} from '@tanstack/vue-query'
-import {UserRoundCheck} from 'lucide-vue-next'
-import {useToasts} from '../../stores/toasts'
-import {isolate} from '../isolate'
-import {caseLabel} from '../labels'
-import {supervisionApi} from '../supervisionApi'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation } from '@tanstack/vue-query'
+import { UserRoundCheck } from 'lucide-vue-next'
+import { useToasts } from '../../stores/toasts'
+import { isolate } from '../isolate'
+import { caseLabel } from '../labels'
+import { supervisionApi } from '../supervisionApi'
 import DecideDialog from './DecideDialog.vue'
-import type {CaseDetail} from './types'
+import type { CaseDetail } from './types'
 
 const props = defineProps<{ open: boolean; detail: CaseDetail }>()
 
 const emit = defineEmits<{ close: []; done: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const reason = ref('')
 
@@ -60,7 +60,7 @@ const canSubmit = computed(() => !submit.isPending.value && reason.value.trim() 
 <template>
   <DecideDialog
     :open="open"
-    :title="t('caseDetail.decide.takeOver.title', {id: isolate(caseLabel(detail.id))})"
+    :title="t('caseDetail.decide.takeOver.title', { id: isolate(caseLabel(detail.id)) })"
     :icon="UserRoundCheck"
     testid="case-takeover-dialog"
     @close="emit('close')"
@@ -75,7 +75,7 @@ const canSubmit = computed(() => !submit.isPending.value && reason.value.trim() 
         }}
       </p>
       <p class="text-base-content/70 text-sm" data-testid="case-takeover-stays">
-        {{ t('caseDetail.decide.takeOver.stays', {user: isolate(user)}) }}
+        {{ t('caseDetail.decide.takeOver.stays', { user: isolate(user) }) }}
       </p>
       <fieldset class="fieldset">
         <label class="label" for="case-takeover-reason">

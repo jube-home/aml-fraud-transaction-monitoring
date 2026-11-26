@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQueryClient} from '@tanstack/vue-query'
-import {Plus, Search, X} from 'lucide-vue-next'
-import {useToasts} from '../../stores/toasts'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import { Plus, Search, X } from 'lucide-vue-next'
+import { useToasts } from '../../stores/toasts'
 import DecideDialog from './DecideDialog.vue'
-import {operationsApi} from './operationsApi'
+import { operationsApi } from './operationsApi'
 import {
   emptySource,
   isBlank,
@@ -28,7 +28,8 @@ import {
   toCitations,
   type SourceRow,
 } from './researchSources'
-import type {CaseDetail} from './types'
+import type { CaseDetail } from './types'
+import { queryKeys } from '../../api/queryKeys'
 
 const props = defineProps<{
   open: boolean
@@ -37,7 +38,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -77,7 +78,7 @@ const save = useMutation({
     for (const file of files.value) {
       try {
         await operationsApi.attachFile(
-          {caseKey, caseKeyValue, caseId: props.detail.id, caseResearchId: saved.id},
+          { caseKey, caseKeyValue, caseId: props.detail.id, caseResearchId: saved.id },
           file,
         )
       } catch {
@@ -89,12 +90,12 @@ const save = useMutation({
   },
   onSuccess: (unattached) => {
     if (unattached > 0) {
-      toasts.error(t('caseDetail.decide.researchNotAttached', {n: unattached}))
+      toasts.error(t('caseDetail.decide.researchNotAttached', { n: unattached }))
     } else {
       toasts.success(t('caseDetail.decide.researchAdded'))
     }
 
-    void client.invalidateQueries({queryKey: ['service', 'Case']})
+    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
     emit('close')
   },
   onError: (error) => toasts.apiError(error),
@@ -140,8 +141,8 @@ const canSave = computed(
     >
       <fieldset class="fieldset">
         <label class="label" for="case-research-topic">{{
-            t('caseDetail.decide.researchTopic')
-          }}</label>
+          t('caseDetail.decide.researchTopic')
+        }}</label>
         <input
           id="case-research-topic"
           v-model="topic"
@@ -153,8 +154,8 @@ const canSave = computed(
       </fieldset>
       <fieldset class="fieldset">
         <label class="label" for="case-research-findings">{{
-            t('caseDetail.decide.researchFindings')
-          }}</label>
+          t('caseDetail.decide.researchFindings')
+        }}</label>
         <textarea
           id="case-research-findings"
           v-model="findings"
@@ -163,8 +164,8 @@ const canSave = computed(
           data-testid="case-research-findings"
         ></textarea>
         <span class="label ms-auto font-mono text-xs">{{
-            t('caseDetail.decide.noteCount', {n: findings.length, max: 4000})
-          }}</span>
+          t('caseDetail.decide.noteCount', { n: findings.length, max: 4000 })
+        }}</span>
       </fieldset>
       <fieldset class="fieldset" data-testid="case-research-sources-editor">
         <legend class="fieldset-legend">{{ t('caseDetail.decide.researchSources') }}</legend>
@@ -175,8 +176,8 @@ const canSave = computed(
           data-testid="case-research-source"
         >
           <label class="label" :for="`case-research-source-title-${row.key}`">{{
-              t('caseDetail.decide.sourceTitle', {n: index + 1})
-            }}</label>
+            t('caseDetail.decide.sourceTitle', { n: index + 1 })
+          }}</label>
           <input
             :id="`case-research-source-title-${row.key}`"
             v-model="row.title"
@@ -186,8 +187,8 @@ const canSave = computed(
             data-testid="case-research-source-title"
           />
           <label class="label" :for="`case-research-source-url-${row.key}`">{{
-              t('caseDetail.decide.sourceUrl', {n: index + 1})
-            }}</label>
+            t('caseDetail.decide.sourceUrl', { n: index + 1 })
+          }}</label>
           <input
             :id="`case-research-source-url-${row.key}`"
             v-model="row.url"
@@ -203,11 +204,11 @@ const canSave = computed(
             class="label text-xs"
             role="alert"
             data-testid="case-research-source-error"
-          >{{ t('caseDetail.decide.sourceInvalid') }}</span
+            >{{ t('caseDetail.decide.sourceInvalid') }}</span
           >
           <label class="label" :for="`case-research-source-date-${row.key}`">{{
-              t('caseDetail.decide.sourceRetrieved', {n: index + 1})
-            }}</label>
+            t('caseDetail.decide.sourceRetrieved', { n: index + 1 })
+          }}</label>
           <input
             :id="`case-research-source-date-${row.key}`"
             v-model="row.retrieved"
@@ -221,8 +222,8 @@ const canSave = computed(
             data-testid="case-research-source-remove"
             @click="removeSource(row.key)"
           >
-            <X class="size-4" aria-hidden="true"/>
-            {{ t('caseDetail.decide.removeSource', {n: index + 1}) }}
+            <X class="size-4" aria-hidden="true" />
+            {{ t('caseDetail.decide.removeSource', { n: index + 1 }) }}
           </button>
         </div>
         <div class="flex flex-wrap items-center gap-2 pt-2">
@@ -233,12 +234,12 @@ const canSave = computed(
             data-testid="case-research-source-add"
             @click="addSource"
           >
-            <Plus class="size-4" aria-hidden="true"/>
+            <Plus class="size-4" aria-hidden="true" />
             {{ t('caseDetail.decide.addSource') }}
           </button>
           <span class="label text-xs">{{
-              t('caseDetail.decide.sourcesLimit', {max: maximumSources})
-            }}</span>
+            t('caseDetail.decide.sourcesLimit', { max: maximumSources })
+          }}</span>
         </div>
       </fieldset>
       <fieldset class="fieldset">

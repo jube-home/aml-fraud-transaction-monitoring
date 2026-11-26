@@ -12,38 +12,42 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, onBeforeUnmount, onMounted, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {useRouter} from 'vue-router'
-import {FastForward} from 'lucide-vue-next'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import {casesApi} from '../cases/api'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useRouter } from 'vue-router'
+import HotkeyHint from '../hotkeys/HotkeyHint.vue'
+import { useHotkey } from '../hotkeys/useHotkey'
+import { FastForward } from 'lucide-vue-next'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import ApiAlert from '../components/ApiAlert.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
+import { casesApi } from '../cases/api'
 import CasesAnalyticsPanel from '../cases/CasesAnalyticsPanel.vue'
 import CasesApprovalsPanel from '../cases/CasesApprovalsPanel.vue'
 import CasesNeedsActionPanel from '../cases/CasesNeedsActionPanel.vue'
 import CasesQueuePanel from '../cases/CasesQueuePanel.vue'
 import CasesSupervisionPanel from '../cases/CasesSupervisionPanel.vue'
-import {requestFor, tabStep, tabs, type CasesTab} from '../cases/pageState'
-import {loadLastUsed, saveLastUsed} from '../cases/lastUsed'
-import {useCasesState} from '../cases/useCasesState'
-import {useJoobyPageContext} from '../composables/useJoobyPageContext'
+import { requestFor, tabStep, tabs, type CasesTab } from '../cases/pageState'
+import { loadLastUsed, saveLastUsed } from '../cases/lastUsed'
+import { useCasesState } from '../cases/useCasesState'
+import { useJoobyPageContext } from '../composables/useJoobyPageContext'
+import { queryKeys } from '../api/queryKeys'
 
 const casesPermission = 1
 const supervisionPermission = 18
 const approveSuppressionPermission = 70
-const skimKey = 'W'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
 const router = useRouter()
-const {state, go} = useCasesState()
+const { state, go } = useCasesState()
 
 const allowed = computed(() => hasPermission(me.data.value, casesPermission))
 const lastUsedScope = computed(() =>
   me.data.value
-    ? {userName: me.data.value.userName, tenantRegistryId: me.data.value.tenantRegistryId}
+    ? { userName: me.data.value.userName, tenantRegistryId: me.data.value.tenantRegistryId }
     : undefined,
 )
 const supervisor = computed(() => hasPermission(me.data.value, supervisionPermission))
@@ -51,7 +55,7 @@ const approver = computed(() => hasPermission(me.data.value, approveSuppressionP
 const nothingToSkim = ref(false)
 
 const workflows = useQuery({
-  queryKey: ['service', 'Case', 'workflows'] as const,
+  queryKey: [...queryKeys.service('Case'), 'workflows'] as const,
   queryFn: casesApi.workflows,
   enabled: allowed,
   staleTime: 60_000,
@@ -68,11 +72,11 @@ const activeTab = computed<CasesTab>(() =>
 const skim = useMutation({
   mutationFn: () => casesApi.skim(requestFor(state.value)),
   onSuccess: (result) => {
-    void client.invalidateQueries({queryKey: ['service', 'Case']})
+    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
 
     if (result.case) {
       nothingToSkim.value = false
-      void router.push({name: 'caseDetail', params: {caseId: result.case.caseId}})
+      void router.push({ name: 'caseDetail', params: { caseId: result.case.caseId } })
     } else {
       nothingToSkim.value = true
     }
@@ -81,7 +85,7 @@ const skim = useMutation({
 
 function chooseWorkflow(guid: string): void {
   nothingToSkim.value = false
-  go({...state.value, workflow: guid, caseId: null})
+  go({ ...state.value, workflow: guid, caseId: null })
 }
 
 function tabLabel(tab: CasesTab): string {
@@ -93,7 +97,7 @@ function tabLabel(tab: CasesTab): string {
 }
 
 function chooseTab(tab: CasesTab): void {
-  go({...state.value, tab}, true)
+  go({ ...state.value, tab }, true)
 }
 
 function moveTab(event: KeyboardEvent, index: number): void {
@@ -121,14 +125,14 @@ watch(
     const last = current === '' ? loadLastUsed(lastUsedScope.value) : null
 
     if (last && choices.some((choice) => choice.guid === last.workflow)) {
-      go({...state.value, workflow: last.workflow, source: last.source, sort: last.sort}, true)
+      go({ ...state.value, workflow: last.workflow, source: last.source, sort: last.sort }, true)
 
       return
     }
 
-    go({...state.value, workflow: choices[0]!.guid}, true)
+    go({ ...state.value, workflow: choices[0]!.guid }, true)
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 watch(
@@ -137,30 +141,24 @@ watch(
     if (workflows.data.value?.some((choice) => choice.guid === current.workflow))
       saveLastUsed(current, scope)
   },
-  {immediate: true},
+  { immediate: true },
 )
 
-function typing(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLElement &&
-    (['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName) || target.isContentEditable)
-  )
-}
-
-function keys(event: KeyboardEvent): void {
-  if (event.ctrlKey || event.metaKey || event.altKey || typing(event.target)) return
-
-  if ((event.key === 'w' || event.key === 'W') && hasWorkflow.value && !skim.isPending.value)
-    skim.mutate()
-}
-
-onMounted(() => window.addEventListener('keydown', keys))
-onBeforeUnmount(() => window.removeEventListener('keydown', keys))
+useHotkey({
+  id: 'cases.skim',
+  spec: 'w',
+  labelKey: 'hotkeys.cases.skim',
+  groupKey: 'hotkeys.group.cases',
+  enabled: () => hasWorkflow.value,
+  handler: () => {
+    if (!skim.isPending.value) skim.mutate()
+  },
+})
 
 useJoobyPageContext(() => ({
   pageName: 'CaseSearch',
   state: 'search',
-  record: state.value.workflow === '' ? undefined : {workflow: state.value.workflow},
+  record: state.value.workflow === '' ? undefined : { workflow: state.value.workflow },
 }))
 </script>
 
@@ -171,37 +169,26 @@ useJoobyPageContext(() => ({
   >
     <h1 class="sr-only">{{ t('nav.cases') }}</h1>
 
-    <div
+    <LoadingBlock
       v-if="me.isPending.value"
       key="loading"
-      class="flex flex-col gap-3"
-      role="status"
+      :blocks="['h-24', 'h-4 w-48']"
+      :label="t('cases.loading')"
       data-testid="cases-loading"
-    >
-      <span class="sr-only">{{ t('cases.loading') }}</span>
-      <div class="skeleton h-24 w-full"></div>
-      <div class="skeleton h-4 w-48"></div>
-    </div>
+    />
 
-    <div
-      v-else-if="!allowed"
-      key="refused"
-      role="alert"
-      class="alert alert-error"
-      data-testid="cases-refused"
-    >
-      <span>{{ t('cases.refused') }}</span>
-    </div>
+    <ApiAlert v-else-if="!allowed" key="refused" kind="denied" data-testid="cases-refused">
+      {{ t('cases.refused') }}
+    </ApiAlert>
 
-    <div
+    <ApiAlert
       v-else-if="workflows.isSuccess.value && workflows.data.value?.length === 0"
       key="none"
-      role="status"
-      class="alert"
+      kind="info"
       data-testid="cases-no-workflows"
     >
-      <span>{{ t('cases.noWorkflows') }}</span>
-    </div>
+      {{ t('cases.noWorkflows') }}
+    </ApiAlert>
 
     <template v-else>
       <div class="flex flex-wrap items-end justify-between gap-3" data-testid="cases-bar">
@@ -233,19 +220,19 @@ useJoobyPageContext(() => ({
           >
             {{ t('cases.skim.empty') }}
           </span>
-          <span v-if="skim.isError.value" key="skimfailed" class="text-sm" role="alert">
+          <span v-if="skim.isError.value" key="skimfailed" class="text-error text-sm" role="alert">
             {{ t('cases.skim.failed') }}
           </span>
           <button
             type="button"
-            class="btn btn-primary btn-sm"
+            class="btn btn-sm btn-primary"
             :disabled="skim.isPending.value || !hasWorkflow"
             data-testid="cases-skim"
             @click="skim.mutate()"
           >
-            <FastForward class="size-4" aria-hidden="true"/>
+            <FastForward class="size-4" aria-hidden="true" />
             {{ t('cases.skim.button') }}
-            <kbd class="kbd kbd-sm text-base-content">{{ skimKey }}</kbd>
+            <HotkeyHint id="cases.skim" />
           </button>
         </div>
       </div>
@@ -277,9 +264,9 @@ useJoobyPageContext(() => ({
         :aria-labelledby="`cases-tab-${activeTab}`"
       >
         <div v-if="activeTab === 'queue'" key="queue" class="flex min-w-0 flex-col gap-4">
-          <CasesQueuePanel :workflow="state.workflow"/>
-          <CasesNeedsActionPanel key="needs-action"/>
-          <CasesApprovalsPanel v-if="approver" key="approvals"/>
+          <CasesQueuePanel :workflow="state.workflow" />
+          <CasesNeedsActionPanel key="needs-action" />
+          <CasesApprovalsPanel v-if="approver" key="approvals" />
         </div>
         <CasesAnalyticsPanel
           v-else-if="activeTab === 'health'"

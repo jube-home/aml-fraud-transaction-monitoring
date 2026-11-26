@@ -63,5 +63,14 @@ namespace Jube.Data.Repository
                     .Set(e => e.Retracted, (byte)1)
                     .UpdateAsync(token);
         }
+
+        public Task<GraphEdgeEvent> GetFirstByArchiveIdOrderByIdAsync(int tenantRegistryId, long archiveId,
+            CancellationToken token = default)
+        {
+            return dbContext.GraphEdgeEvent
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.ArchiveId == archiveId && w.Retracted == 0)
+                .OrderBy(o => o.Id)
+                .FirstOrDefaultAsync(token);
+        }
     }
 }

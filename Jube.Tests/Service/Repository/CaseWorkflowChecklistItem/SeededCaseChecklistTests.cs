@@ -56,7 +56,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
         }
 
         [Fact]
-        public async Task TheDemonstrationWorkflowCarriesThreeChecklistsAndSixItemsInPriorityOrder()
+        public async Task TheDemonstrationWorkflowCarriesThreeChecklistsAndSixItemsInPriorityOrderAsync()
         {
             var seeded = await SeededAsync();
 
@@ -71,7 +71,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
         }
 
         [Fact]
-        public async Task ShowValidationAndSlaAreEachOptionalAndStoredAsNullWhenAbsent()
+        public async Task ShowValidationAndSlaAreEachOptionalAndStoredAsNullWhenAbsentAsync()
         {
             var seeded = (await SeededAsync()).Select(s => s.Item).ToList();
 
@@ -98,7 +98,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
         }
 
         [Fact]
-        public async Task TheBackfillSwitchesAConditionOnExactlyWhereTheSeededItemHasItsSql()
+        public async Task TheBackfillSwitchesAConditionOnExactlyWhereTheSeededItemHasItsSqlAsync()
         {
             var seeded = (await SeededAsync()).Select(s => s.Item).ToList();
 
@@ -116,7 +116,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
         }
 
         [Fact]
-        public async Task NoItemOrItsVersionRowIsLeftWithoutAnExplicitSwitchAfterTheBackfill()
+        public async Task NoItemOrItsVersionRowIsLeftWithoutAnExplicitSwitchAfterTheBackfillAsync()
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -127,7 +127,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
         }
 
         [Fact]
-        public async Task EverySeededSqlRunsAsASingleBooleanAgainstARealCase()
+        public async Task EverySeededSqlRunsAsASingleBooleanAgainstARealCaseAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var caseRow = await dbContext.GetTable<Data.Poco.Case>().OrderBy(o => o.Id).FirstOrDefaultAsync();

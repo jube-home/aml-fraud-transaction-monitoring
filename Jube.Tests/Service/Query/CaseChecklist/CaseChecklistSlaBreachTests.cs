@@ -55,7 +55,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AnOpenItemPastItsDueTimeIsRecordedOnceWithAnAuditRowAndATimelineEvent()
+        public async Task AnOpenItemPastItsDueTimeIsRecordedOnceWithAnAuditRowAndATimelineEventAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, service, clock) = await ShownCaseAsync(dbContext);
@@ -85,7 +85,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ReadingAgainAfterTheBreachWritesNothingMore()
+        public async Task ReadingAgainAfterTheBreachWritesNothingMoreAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, service, clock) = await ShownCaseAsync(dbContext);
@@ -100,7 +100,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task NothingIsRecordedBeforeTheDueTime()
+        public async Task NothingIsRecordedBeforeTheDueTimeAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, service, clock) = await ShownCaseAsync(dbContext);
@@ -112,7 +112,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AnItemWithNoSlaIsNeverRecordedHoweverLongItStaysOpen()
+        public async Task AnItemWithNoSlaIsNeverRecordedHoweverLongItStaysOpenAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, service, clock) = await ShownCaseAsync(dbContext);
@@ -128,7 +128,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ADoneItemIsNeverRecordedAsBreachedLater()
+        public async Task ADoneItemIsNeverRecordedAsBreachedLaterAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, service, clock) = await ShownCaseAsync(dbContext, Users.Holder);
@@ -145,7 +145,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ACaseClosedUnderneathNeverHasABreachRecorded()
+        public async Task ACaseClosedUnderneathNeverHasABreachRecordedAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, _, clock) = await ShownCaseAsync(dbContext);
@@ -161,7 +161,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AHiddenItemIsNeverRecordedAsBreached()
+        public async Task AHiddenItemIsNeverRecordedAsBreachedAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, _, clock) = await ShownCaseAsync(dbContext);
@@ -176,7 +176,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task TickingAnItemAfterItFellDueRecordsTheBreachOnceAndTheItemCompletesLate()
+        public async Task TickingAnItemAfterItFellDueRecordsTheBreachOnceAndTheItemCompletesLateAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, service, clock) = await ShownCaseAsync(dbContext, Users.Holder);
@@ -194,7 +194,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ACompletedLateItemWithNoBreachYetIsRecordedOnceByTheCompletionPath()
+        public async Task ACompletedLateItemWithNoBreachYetIsRecordedOnceByTheCompletionPathAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, _, clock) = await ShownCaseAsync(dbContext);
@@ -215,7 +215,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ACompletionBeforeTheDueTimeIsNotABreach()
+        public async Task ACompletionBeforeTheDueTimeIsNotABreachAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, _, clock) = await ShownCaseAsync(dbContext);
@@ -228,7 +228,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ConcurrentCallersRecordTheBreachExactlyOnce()
+        public async Task ConcurrentCallersRecordTheBreachExactlyOnceAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var (caseId, _, clock) = await ShownCaseAsync(dbContext);
@@ -249,7 +249,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ASweepPassRespectsTheBatchSizeAndEveryBreachIsRecordedOnceAcrossPasses()
+        public async Task ASweepPassRespectsTheBatchSizeAndEveryBreachIsRecordedOnceAcrossPassesAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var cases = new List<int>();
@@ -302,7 +302,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AFailingOrMissingSweepNeverThrowsIntoTheEngine()
+        public async Task AFailingOrMissingSweepNeverThrowsIntoTheEngineAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var previous = CaseChecklistSlaSweepRegistry.Current;

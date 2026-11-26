@@ -15,9 +15,11 @@ using System.Globalization;
 using Jube.Data.Context;
 using Jube.Data.Query.ArchiveKeyLookup;
 using Jube.Data.Query.GetArchiveKeyFieldsByEntityAnalysisModelIdQuery;
+using Jube.Data.Repository;
 using Jube.Dto.Options;
-using LinqToDB;
+using Jube.Service.Query.ArchiveKeyFields.Models;
 using LinqToDB.Async;
+using LinqToDB;
 
 namespace Jube.Service.Query.ArchiveKeyFields
 {
@@ -49,11 +51,16 @@ namespace Jube.Service.Query.ArchiveKeyFields
                 return new ArchiveKeyResolution(ArchiveKeyResolutionState.NotArchiveKey, null, null);
             }
 
-            var modelIds = await dbContext.EntityAnalysisModelRequestXpath
-                .Where(x => x.Name == key && x.ReportTable == 1 && x.Active == 1 && (x.Deleted == null || x.Deleted == 0)
-                            && x.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                            && (x.EntityAnalysisModel.Deleted == null || x.EntityAnalysisModel.Deleted == 0))
-                .OrderBy(x => x.Id).Select(x => x.EntityAnalysisModelId).ToListAsync(token).ConfigureAwait(false);
+            var modelIds = await new EntityAnalysisModelRequestXpathRepository(dbContext, tenantRegistryId)
+                .ListEntityAnalysisModelIdByNameReportTableOrderByIdActiveOnlyAsync(key, token).ConfigureAwait(false);
+
+            modelIds.AddRange(await new EntityAnalysisModelInlineFunctionRepository(dbContext, tenantRegistryId)
+                .ListEntityAnalysisModelIdByNameReportTableOrderByIdActiveOnlyAsync(key, token).ConfigureAwait(false));
+
+            modelIds.AddRange(await new EntityAnalysisModelInlineScriptRepository(dbContext, tenantRegistryId)
+                .ListEntityAnalysisModelIdOrderByIdActiveOnlyAsync(token).ConfigureAwait(false));
+
+            modelIds = [.. modelIds.Distinct()];
 
             foreach (var modelId in modelIds.Where(id => id.HasValue))
             {

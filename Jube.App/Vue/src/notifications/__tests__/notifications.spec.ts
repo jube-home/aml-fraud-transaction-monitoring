@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {beforeEach, describe, expect, it} from 'vitest'
-import {createPinia, setActivePinia} from 'pinia'
-import {parseNotification, useNotificationStore} from '../notifications'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { parseNotification, useNotificationStore } from '../notifications'
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -21,7 +21,7 @@ beforeEach(() => {
 
 describe('parseNotification', () => {
   it('reads either casing and defaults the severity', () => {
-    expect(parseNotification({Id: 7, Title: 'Case assigned', Severity: 'Warning'})).toMatchObject(
+    expect(parseNotification({ Id: 7, Title: 'Case assigned', Severity: 'Warning' })).toMatchObject(
       {
         id: '7',
         title: 'Case assigned',
@@ -29,12 +29,12 @@ describe('parseNotification', () => {
         read: false,
       },
     )
-    expect(parseNotification({id: 'a', title: 'x'})!.severity).toBe('info')
+    expect(parseNotification({ id: 'a', title: 'x' })!.severity).toBe('info')
   })
 
   it('rejects anything without an id and a title', () => {
-    expect(parseNotification({title: 'x'})).toBeUndefined()
-    expect(parseNotification({id: 1})).toBeUndefined()
+    expect(parseNotification({ title: 'x' })).toBeUndefined()
+    expect(parseNotification({ id: 1 })).toBeUndefined()
     expect(parseNotification('x')).toBeUndefined()
   })
 })
@@ -43,9 +43,9 @@ describe('the notification store', () => {
   it('counts unread, ignores duplicates, and marks read', () => {
     const store = useNotificationStore()
 
-    store.receive(parseNotification({id: 1, title: 'a'})!)
-    store.receive(parseNotification({id: 1, title: 'a again'})!)
-    store.receive(parseNotification({id: 2, title: 'b'})!)
+    store.receive(parseNotification({ id: 1, title: 'a' })!)
+    store.receive(parseNotification({ id: 1, title: 'a again' })!)
+    store.receive(parseNotification({ id: 2, title: 'b' })!)
 
     expect(store.items.map((item) => item.id)).toEqual(['2', '1'])
     expect(store.unread).toBe(2)
@@ -59,7 +59,7 @@ describe('the notification store', () => {
   it('keeps the newest fifty', () => {
     const store = useNotificationStore()
 
-    for (let id = 0; id < 60; id += 1) store.receive(parseNotification({id, title: 'n'})!)
+    for (let id = 0; id < 60; id += 1) store.receive(parseNotification({ id, title: 'n' })!)
 
     expect(store.items).toHaveLength(50)
     expect(store.items[0]!.id).toBe('59')

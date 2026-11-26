@@ -34,7 +34,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
     [Trait("Category", "Unit")]
     public sealed class EntityAnalysisModelHttpAdaptationTests
     {
-        private static readonly JsonSerializerSettings Settings = new();
+        private static readonly JsonSerializerSettings settings = new();
 
         private static async Task<(TcpListener Listener, string Url, Task<string> Request)> ServeAsync(
             Func<NetworkStream, Task> respond)
@@ -72,7 +72,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
             return (listener, $"http://127.0.0.1:{port}/score", request);
         }
 
-        private static Task Write(NetworkStream stream, string status, string headers, string body)
+        private static Task WriteAsync(NetworkStream stream, string status, string headers, string body)
         {
             var bytes = Encoding.UTF8.GetBytes(
                 $"HTTP/1.1 {status}\r\nContent-Length: {Encoding.UTF8.GetByteCount(body)}\r\nConnection: close\r\n{headers}\r\n{body}");
@@ -99,11 +99,11 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         [Fact]
         public async Task SuccessfulResponseBodyIsReturnedAsync()
         {
-            var (listener, url, request) = await ServeAsync(s => Write(s, "200 OK", "", "0.42"));
+            var (listener, url, request) = await ServeAsync(s => WriteAsync(s, "200 OK", "", "0.42"));
 
             try
             {
-                var body = await NewAdaptation(url).PostAsync(new EntityAnalysisModelInstanceEntryPayload(), Settings,
+                var body = await NewAdaptation(url).PostAsync(new EntityAnalysisModelInstanceEntryPayload(), settings,
                     TestLog.NoOp);
 
                 body.Should().Be("0.42");
@@ -123,12 +123,12 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
             var secondPort = ((IPEndPoint)second.LocalEndpoint).Port;
 
             var (listener, url, _) = await ServeAsync(s =>
-                Write(s, "302 Found", $"Location: http://127.0.0.1:{secondPort}/metadata\r\n", ""));
+                WriteAsync(s, "302 Found", $"Location: http://127.0.0.1:{secondPort}/metadata\r\n", ""));
 
             try
             {
                 var act = async () => await NewAdaptation(url).PostAsync(new EntityAnalysisModelInstanceEntryPayload(),
-                    Settings, TestLog.NoOp);
+                    settings, TestLog.NoOp);
 
                 (await act.Should().ThrowAsync<HttpRequestException>()).Which.StatusCode.Should()
                     .Be(HttpStatusCode.Found);
@@ -144,12 +144,12 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         [Fact]
         public async Task UnsuccessfulStatusThrowsInsteadOfReturningTheErrorPageAsync()
         {
-            var (listener, url, _) = await ServeAsync(s => Write(s, "500 Internal Server Error", "", "<html>stack</html>"));
+            var (listener, url, _) = await ServeAsync(s => WriteAsync(s, "500 Internal Server Error", "", "<html>stack</html>"));
 
             try
             {
                 var act = async () => await NewAdaptation(url).PostAsync(new EntityAnalysisModelInstanceEntryPayload(),
-                    Settings, TestLog.NoOp);
+                    settings, TestLog.NoOp);
 
                 (await act.Should().ThrowAsync<HttpRequestException>()).Which.StatusCode.Should()
                     .Be(HttpStatusCode.InternalServerError);
@@ -164,12 +164,12 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         public async Task ResponseOverTheMaximumSizeIsRefusedAsync()
         {
             var big = new string('1', (int)EntityAnalysisModelHttpAdaptation.MaximumResponseBytes + 1);
-            var (listener, url, _) = await ServeAsync(s => Write(s, "200 OK", "", big));
+            var (listener, url, _) = await ServeAsync(s => WriteAsync(s, "200 OK", "", big));
 
             try
             {
                 var act = async () => await NewAdaptation(url).PostAsync(new EntityAnalysisModelInstanceEntryPayload(),
-                    Settings, TestLog.NoOp);
+                    settings, TestLog.NoOp);
 
                 await act.Should().ThrowAsync<HttpRequestException>();
             }
@@ -182,11 +182,11 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         [Fact]
         public async Task RecallOfAnUnsuccessfulStatusIsASuppressedAdaptationNotAnExceptionAsync()
         {
-            var (listener, url, _) = await ServeAsync(s => Write(s, "503 Service Unavailable", "", "down"));
+            var (listener, url, _) = await ServeAsync(s => WriteAsync(s, "503 Service Unavailable", "", "down"));
 
             try
             {
-                var adaptation = await NewContext().RecallHttpEndpointAsync(NewAdaptation(url), Settings);
+                var adaptation = await NewContext().RecallHttpEndpointAsync(NewAdaptation(url), settings);
 
                 adaptation.IsSuppressed.Should().BeTrue();
                 adaptation.Value.Should().BeNull();
@@ -207,7 +207,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
             probe.Stop();
 
             var adaptation = await NewContext()
-                .RecallHttpEndpointAsync(NewAdaptation($"http://127.0.0.1:{port}/score"), Settings);
+                .RecallHttpEndpointAsync(NewAdaptation($"http://127.0.0.1:{port}/score"), settings);
 
             adaptation.IsSuppressed.Should().BeTrue();
             adaptation.Error.Should().NotBeNullOrEmpty();
@@ -220,7 +220,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
 
             try
             {
-                var adaptation = await NewContext().RecallHttpEndpointAsync(NewAdaptation(url, 300), Settings);
+                var adaptation = await NewContext().RecallHttpEndpointAsync(NewAdaptation(url, 300), settings);
 
                 adaptation.IsSuppressed.Should().BeTrue();
                 adaptation.Error.Should().Contain("timeout");
@@ -252,7 +252,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         [Fact]
         public async Task StrictModeRefusesALoopbackTargetAtConnectTimeAsync()
         {
-            var (listener, url, _) = await ServeAsync(s => Write(s, "200 OK", "", "0.42"));
+            var (listener, url, _) = await ServeAsync(s => WriteAsync(s, "200 OK", "", "0.42"));
 
             try
             {
@@ -262,7 +262,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
                 };
 
                 var act = async () => await adaptation.PostAsync(new EntityAnalysisModelInstanceEntryPayload(),
-                    Settings, TestLog.NoOp);
+                    settings, TestLog.NoOp);
 
                 (await act.Should().ThrowAsync<HttpRequestException>()).Which.Message.Should()
                     .Contain("outbound host policy");
@@ -282,11 +282,81 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
                 Id = 1, Name = "A", HttpEndpoint = "http://localhost:9/score"
             };
 
-            var act = async () => await adaptation.PostAsync(new EntityAnalysisModelInstanceEntryPayload(), Settings,
+            var act = async () => await adaptation.PostAsync(new EntityAnalysisModelInstanceEntryPayload(), settings,
                 TestLog.NoOp);
 
             (await act.Should().ThrowAsync<HttpRequestException>()).Which.Message.Should()
                 .Contain("outbound host policy");
+        }
+
+        [Fact]
+        public async Task ARetryAfterATransientFailurePostsAgainInsteadOfReusingADisposedBodyAsync()
+        {
+            var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            var requests = 0;
+
+            var server = Task.Run(async () =>
+            {
+                for (var attempt = 0; attempt < 2; attempt++)
+                {
+                    using var client = await listener.AcceptTcpClientAsync();
+                    var stream = client.GetStream();
+                    var buffer = new byte[8192];
+                    var received = new StringBuilder();
+
+                    while (!received.ToString().Contains("\r\n\r\n"))
+                    {
+                        var read = await stream.ReadAsync(buffer);
+
+                        if (read == 0)
+                        {
+                            break;
+                        }
+
+                        received.Append(Encoding.ASCII.GetString(buffer, 0, read));
+                    }
+
+                    requests++;
+
+                    if (attempt == 0)
+                    {
+                        await WriteAsync(stream, "503 Service Unavailable", "", "");
+                    }
+                    else
+                    {
+                        await WriteAsync(stream, "200 OK", "", "0.42");
+                    }
+                }
+            });
+
+            try
+            {
+                var adaptation = new EntityAnalysisModelHttpAdaptation(1, true, 2000)
+                {
+                    Id = 1, Name = "A", HttpEndpoint = $"http://127.0.0.1:{port}/score",
+                    BreakerKey = $"{Guid.NewGuid()}|127.0.0.1:{port}",
+                    Resilience = new Jube.ResilientHttp.Models.HttpResilienceOptions
+                    {
+                        Timeout = TimeSpan.FromSeconds(5),
+                        MaxRetries = 2,
+                        RetryDelay = TimeSpan.FromMilliseconds(10),
+                        MinimumThroughput = 100
+                    }
+                };
+
+                var body = await adaptation.PostAsync(new EntityAnalysisModelInstanceEntryPayload(), settings,
+                    TestLog.NoOp);
+
+                body.Should().Be("0.42");
+                await server;
+                requests.Should().Be(2);
+            }
+            finally
+            {
+                listener.Stop();
+            }
         }
 
         [Fact]
@@ -297,7 +367,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
             var port = ((IPEndPoint)probe.LocalEndpoint).Port;
             probe.Stop();
 
-            var resilience = new Jube.ResilientHttp.HttpResilienceOptions
+            var resilience = new Jube.ResilientHttp.Models.HttpResilienceOptions
             {
                 Timeout = TimeSpan.FromSeconds(2),
                 MinimumThroughput = 2,
@@ -314,19 +384,19 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
 
             for (var i = 0; i < 2; i++)
             {
-                var act = async () => await failing.PostAsync(new EntityAnalysisModelInstanceEntryPayload(), Settings,
+                var act = async () => await failing.PostAsync(new EntityAnalysisModelInstanceEntryPayload(), settings,
                     TestLog.NoOp);
                 await act.Should().ThrowAsync<HttpRequestException>();
             }
 
-            var open = async () => await failing.PostAsync(new EntityAnalysisModelInstanceEntryPayload(), Settings,
+            var open = async () => await failing.PostAsync(new EntityAnalysisModelInstanceEntryPayload(), settings,
                 TestLog.NoOp);
             await open.Should().ThrowAsync<Polly.CircuitBreaker.BrokenCircuitException>();
 
-            var adaptation = await NewContext().RecallHttpEndpointAsync(failing, Settings);
+            var adaptation = await NewContext().RecallHttpEndpointAsync(failing, settings);
             adaptation.Error.Should().Contain("suspended");
 
-            var (listener, url, _) = await ServeAsync(s => Write(s, "200 OK", "", "0.42"));
+            var (listener, url, _) = await ServeAsync(s => WriteAsync(s, "200 OK", "", "0.42"));
 
             try
             {
@@ -336,7 +406,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
                     BreakerKey = $"{unique}-tenant-2|{new Uri(url).Authority}", Resilience = resilience
                 };
 
-                (await other.PostAsync(new EntityAnalysisModelInstanceEntryPayload(), Settings, TestLog.NoOp))
+                (await other.PostAsync(new EntityAnalysisModelInstanceEntryPayload(), settings, TestLog.NoOp))
                     .Should().Be("0.42");
             }
             finally

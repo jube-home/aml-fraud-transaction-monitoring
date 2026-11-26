@@ -94,6 +94,9 @@
     <data name="LayoutInvalid" xml:space="preserve">
     <value>لے آؤٹ پہچانا نہیں گیا۔</value>
   </data>
+    <data name="RenderTooLarge" xml:space="preserve">
+    <value>نیٹ ورک اتنا بڑا ہے کہ اسے واضح طور پر نہیں بنایا جا سکتا ({0}، جبکہ زیادہ سے زیادہ {1} ہے)۔ رینڈر کی حد یا ہاپس کی تعداد کم کریں۔</value>
+  </data>
     <data name="CaseNotFound" xml:space="preserve">
     <value>کیس نہیں ملا یا آپ کے لیے کھلا نہیں ہے۔</value>
   </data>
@@ -177,5 +180,17 @@
   </data>
     <data name="SentenceCommunityNoRate" xml:space="preserve">
     <value>کمیونٹی {0}، {1} نوڈز: {3} بند کیسز میں سے {2} تصدیق شدہ۔</value>
+  </data>
+    <data name="MatchDecisionInvalid" xml:space="preserve">
+    <value>فیصلہ 1، 2 یا 3 ہونا چاہیے۔</value>
+  </data>
+    <data name="MatchNoteMaxLength" xml:space="preserve">
+    <value>نوٹ زیادہ سے زیادہ {0} حروف کا ہونا چاہیے۔</value>
+  </data>
+    <data name="MatchNotFound" xml:space="preserve">
+    <value>امیدوار نہیں ملا۔</value>
+  </data>
+    <data name="MatchAlreadyDecided" xml:space="preserve">
+    <value>امیدوار پر پہلے سے یہی فیصلہ موجود ہے۔</value>
   </data>
 </root>

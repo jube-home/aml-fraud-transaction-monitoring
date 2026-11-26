@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Jube.Test.Charting.Diagrams
 {
+    [Trait("Category", "Unit")]
     public class GraphDiagramUnconnectedTests
     {
         private static GraphDiagramBuilder WithLoose(int loose)

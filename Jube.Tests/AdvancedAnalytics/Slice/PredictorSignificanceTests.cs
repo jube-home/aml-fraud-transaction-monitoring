@@ -21,6 +21,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class PredictorSignificanceTests
     {
         [Fact]

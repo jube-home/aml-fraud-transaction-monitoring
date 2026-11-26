@@ -1,4 +1,4 @@
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
 /* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
@@ -221,6 +221,7 @@ namespace Jube.Data.Repository
                 CaseWorkflowStatusId = existing.Id,
                 CaseWorkflowId = existing.CaseWorkflowId,
                 Name = existing.Name,
+                Description = existing.Description,
                 Active = existing.Active,
                 Locked = existing.Locked,
                 CreatedDate = existing.CreatedDate,
@@ -277,6 +278,29 @@ namespace Jube.Data.Repository
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
+        }
+
+        public Task<List<CaseWorkflowStatus>> GetByGuidsAsync(IReadOnlyCollection<Guid> guids,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseWorkflowStatus
+                .Where(w => guids.Contains(w.Guid) && (w.Deleted == 0 || w.Deleted == null))
+                .ToListAsync(token);
+        }
+
+        public Task<List<CaseWorkflowStatus>> GetByGuidsIncludingDeletedAsync(IReadOnlyCollection<Guid> guids,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseWorkflowStatus.Where(w => guids.Contains(w.Guid)).ToListAsync(token);
+        }
+
+        public Task<List<CaseWorkflowStatus>> GetByCaseWorkflowIdsAsync(IReadOnlyCollection<int> caseWorkflowIds,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseWorkflowStatus
+                .Where(w => w.CaseWorkflowId != null && caseWorkflowIds.Contains(w.CaseWorkflowId.Value)
+                                                     && (w.Deleted == 0 || w.Deleted == null))
+                .ToListAsync(token);
         }
     }
 }

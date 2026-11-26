@@ -24,6 +24,7 @@ namespace Jube.Data.Repository
     using LinqToDB.Data;
     using Poco;
     using Query.MarkCaseChecklistStaleQuery;
+    using Jube.Data.Helpers;
 
     public class CaseEventRepository
     {
@@ -39,6 +40,9 @@ namespace Jube.Data.Repository
         public const int CaseLinkedEventTypeId = 36;
         public const int CaseUnlinkedEventTypeId = 37;
         public const int CaseTakenOverEventTypeId = 38;
+        public const int NarrativeFixedEventTypeId = 39;
+        public const int NarrativeUnfixedEventTypeId = 40;
+        public const int NarrativeRefreshRequestedEventTypeId = 41;
 
         private readonly DbContext dbContext;
         private readonly int? tenantRegistryId;
@@ -119,6 +123,29 @@ namespace Jube.Data.Repository
             return caseIds.Count == 0
                 ? Task.CompletedTask
                 : new MarkCaseChecklistStaleQuery(dbContext).ExecuteAsync(caseIds, token);
+        }
+
+        public Task<int?> GetLastIdByCaseIdAsync(int caseId, CancellationToken token = default)
+        {
+            return dbContext.CaseEvent.Where(w => w.CaseId == caseId).MaxAsync(m => (int?)m.Id, token);
+        }
+
+        public Task<List<CaseEvent>> GetByCaseIdOrderByIdDescAsync(int caseId, int take, CancellationToken token = default)
+        {
+            return dbContext.CaseEvent.Where(w => w.CaseId == caseId).OrderByDescending(o => o.Id).Take(take)
+                .ToListAsync(token);
+        }
+
+        public Task<List<CaseEvent>> GetByCaseIdAfterIdCaseEventTypeIdsExceptCreatedUserOrderByIdAsync(int caseId,
+            int afterId, IReadOnlyCollection<int?> caseEventTypeIds, string exceptCreatedUser, int take,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseEvent
+                .Where(w => w.CaseId == caseId && w.Id > afterId
+                                               && w.CreatedUser != exceptCreatedUser
+                                               && caseEventTypeIds.Contains(w.CaseEventTypeId))
+                .OrderBy(o => o.Id).Take(take)
+                .ToListAsync(token);
         }
     }
 }

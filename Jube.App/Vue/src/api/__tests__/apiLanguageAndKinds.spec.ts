@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {apiLanguage, setApiLanguage} from '../language'
-import {ApiError, resetAntiforgeryToken, setApiHandlers, useApi, useApiStream} from '../useApi'
-import {resetWire, setWireSchema} from '../wire'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { apiLanguage, setApiLanguage } from '../language'
+import { ApiError, resetAntiforgeryToken, setApiHandlers, useApi, useApiStream } from '../useApi'
+import { resetWire, setWireSchema } from '../wire'
 
 function headersOf(call: Parameters<typeof fetch> | undefined): Record<string, string> {
   return (call?.[1]?.headers ?? {}) as Record<string, string>
@@ -27,7 +27,7 @@ describe('Accept-Language', () => {
     vi.stubGlobal('fetch', fetchMock)
     resetAntiforgeryToken()
     resetWire()
-    setWireSchema({hash: 'h', types: {}, routes: []})
+    setWireSchema({ hash: 'h', types: {}, routes: [] })
     setApiHandlers({})
   })
 
@@ -45,7 +45,7 @@ describe('Accept-Language', () => {
     'is sent as %s on a JSON read',
     async (locale) => {
       setApiLanguage(locale)
-      fetchMock.mockResolvedValueOnce(new Response('{}', {status: 200}))
+      fetchMock.mockResolvedValueOnce(new Response('{}', { status: 200 }))
 
       await useApi('/api/Thing')
 
@@ -56,11 +56,11 @@ describe('Accept-Language', () => {
   it('follows a change of language between calls and also reaches anonymous and streamed calls', async () => {
     setApiLanguage('ka')
     fetchMock
-      .mockResolvedValueOnce(new Response('{}', {status: 200}))
-      .mockResolvedValueOnce(new Response('{}', {status: 200}))
+      .mockResolvedValueOnce(new Response('{}', { status: 200 }))
+      .mockResolvedValueOnce(new Response('{}', { status: 200 }))
 
-    await useApi('/api/Thing', {anonymous: true})
-    await useApiStream('/api/Stream', {anonymous: true})
+    await useApi('/api/Thing', { anonymous: true })
+    await useApiStream('/api/Stream', { anonymous: true })
 
     expect(headersOf(fetchMock.mock.calls[0])['Accept-Language']).toBe('ka')
     expect(headersOf(fetchMock.mock.calls[1])['Accept-Language']).toBe('ka')
@@ -84,9 +84,9 @@ describe('ApiError kinds', () => {
   })
 
   it('takes field errors only from a 400 or 422 and ignores hostile shapes', () => {
-    expect(new ApiError(500, {errors: {A: ['x']}}).fieldErrors).toEqual({})
-    expect(new ApiError(400, {errors: 'text'}).fieldErrors).toEqual({})
-    expect(new ApiError(400, {errors: [null, 1, {propertyName: 1}]}).fieldErrors).toEqual({})
+    expect(new ApiError(500, { errors: { A: ['x'] } }).fieldErrors).toEqual({})
+    expect(new ApiError(400, { errors: 'text' }).fieldErrors).toEqual({})
+    expect(new ApiError(400, { errors: [null, 1, { propertyName: 1 }] }).fieldErrors).toEqual({})
     expect(new ApiError(422, null).fieldErrors).toEqual({})
   })
 })
@@ -98,7 +98,7 @@ describe('useApiStream', () => {
   beforeEach(() => {
     vi.stubGlobal('fetch', fetchMock)
     resetAntiforgeryToken()
-    setApiHandlers({onUnauthorized: unauthorized})
+    setApiHandlers({ onUnauthorized: unauthorized })
   })
 
   afterEach(() => {
@@ -110,10 +110,10 @@ describe('useApiStream', () => {
 
   it('sends the antiforgery token with a POST and returns the raw response', async () => {
     fetchMock
-      .mockResolvedValueOnce(new Response(JSON.stringify({token: 'tok'}), {status: 200}))
-      .mockResolvedValueOnce(new Response('data: x\n\n', {status: 200}))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ token: 'tok' }), { status: 200 }))
+      .mockResolvedValueOnce(new Response('data: x\n\n', { status: 200 }))
 
-    const response = await useApiStream('/api/Stream', {body: {a: 1}})
+    const response = await useApiStream('/api/Stream', { body: { a: 1 } })
 
     expect(await response.text()).toBe('data: x\n\n')
     expect(fetchMock.mock.calls[1]![1]?.method).toBe('POST')
@@ -123,23 +123,23 @@ describe('useApiStream', () => {
 
   it('raises an unauthorized ApiError and tells the handler on a 401', async () => {
     fetchMock
-      .mockResolvedValueOnce(new Response(JSON.stringify({token: 'tok'}), {status: 200}))
-      .mockResolvedValueOnce(new Response(null, {status: 401}))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ token: 'tok' }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
 
-    await expect(useApiStream('/api/Stream')).rejects.toMatchObject({kind: 'unauthorized'})
+    await expect(useApiStream('/api/Stream')).rejects.toMatchObject({ kind: 'unauthorized' })
     expect(unauthorized).toHaveBeenCalledTimes(1)
   })
 
   it('reports a network failure as status 0 and lets an abort through', async () => {
     fetchMock.mockRejectedValueOnce(new TypeError('offline'))
 
-    await expect(useApiStream('/api/Stream', {anonymous: true})).rejects.toMatchObject({
+    await expect(useApiStream('/api/Stream', { anonymous: true })).rejects.toMatchObject({
       status: 0,
     })
 
     fetchMock.mockRejectedValueOnce(new DOMException('stop', 'AbortError'))
 
-    await expect(useApiStream('/api/Stream', {anonymous: true})).rejects.toMatchObject({
+    await expect(useApiStream('/api/Stream', { anonymous: true })).rejects.toMatchObject({
       name: 'AbortError',
     })
   })

@@ -100,7 +100,7 @@
     <value>Autentiseringsvariabeln krävs när ett namn på autentiseringshuvud anges.</value>
   </data>
     <data name="HttpEndpointCredentialInvalid" xml:space="preserve">
-    <value>Autentiseringsvariabeln måste vara ett miljövariabelnamn som börjar med JUBE_HOOK_ följt av versaler, siffror eller understreck.</value>
+    <value>Autentiseringsvariabeln måste vara ett miljövariabelnamn som börjar med JUBE_HOOK_T följt av tenantens nummer och ett understreck, därefter versaler, siffror eller understreck.</value>
   </data>
     <data name="NotificationTypeIdInvalid" xml:space="preserve">
     <value>Aviseringskanalen måste vara e-post eller SMS.</value>
@@ -116,5 +116,8 @@
   </data>
     <data name="NotificationBodyMaxLength" xml:space="preserve">
     <value>Texten får vara högst {0} tecken.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Beskrivningen får vara högst {0} tecken.</value>
   </data>
 </root>

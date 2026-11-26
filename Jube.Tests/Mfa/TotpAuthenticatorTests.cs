@@ -63,6 +63,71 @@ namespace Jube.Test.Mfa
         }
 
         [Theory]
+        [InlineData(0L, true)]
+        [InlineData(29L, true)]
+        [InlineData(30L, true)]
+        [InlineData(59L, true)]
+        [InlineData(60L, true)]
+        [InlineData(89L, true)]
+        [InlineData(90L, false)]
+        [InlineData(119L, false)]
+        public void TheDriftWindowIsExactlyOneStepEitherSideOfTheCodesOwnStep(long unixSeconds, bool accepted)
+        {
+            TotpAuthenticator.Verify(rfcSecret, "287082", 0, out var step, At(unixSeconds)).Should().Be(accepted);
+
+            step.Should().Be(accepted ? 1 : 0, "the step reported is the one the code belongs to");
+        }
+
+        [Fact]
+        public void TheCodeOfTheStepBeforeTheLastAcceptedOneIsRefusedEvenInsideTheWindow()
+        {
+            var previous = new OtpNet.Totp(rfcSecret).ComputeTotp(At(30));
+
+            TotpAuthenticator.Verify(rfcSecret, "287082", 0, out var used, At(59)).Should().BeTrue();
+
+            TotpAuthenticator.Verify(rfcSecret, previous, used, out _, At(59)).Should().BeFalse();
+            TotpAuthenticator.Verify(rfcSecret, new OtpNet.Totp(rfcSecret).ComputeTotp(At(60)), used, out var later,
+                At(59)).Should().BeTrue();
+
+            later.Should().Be(used + 1);
+        }
+
+        [Fact]
+        public void ACodeFromADifferentSecretIsRefused()
+        {
+            var other = Encoding.ASCII.GetBytes("09876543210987654321");
+
+            TotpAuthenticator.Verify(other, "287082", 0, out _, At(59)).Should().BeFalse();
+        }
+
+        [Fact]
+        public void TheCodeVerifiedFollowsTheParametersTheProvisioningUriDeclares()
+        {
+            var uri = new Uri(TotpAuthenticator.ProvisioningUri("Jube", "ann", rfcSecret));
+            var query = System.Web.HttpUtility.ParseQueryString(uri.Query);
+
+            query["algorithm"].Should().Be("SHA1");
+            query["digits"].Should().Be("6");
+            query["period"].Should().Be("30");
+
+            var declared = new OtpNet.Totp(OtpNet.Base32Encoding.ToBytes(query["secret"]!), int.Parse(query["period"]!),
+                OtpNet.OtpHashMode.Sha1, int.Parse(query["digits"]!));
+
+            TotpAuthenticator.Verify(rfcSecret, declared.ComputeTotp(At(1234567890)), 0, out var step,
+                At(1234567890)).Should().BeTrue();
+
+            step.Should().Be(1234567890 / 30);
+        }
+
+        [Fact]
+        public void TheDefaultsAreTheOnesRfc6238NamesAndTheDriftIsOneStep()
+        {
+            TotpAuthenticator.Digits.Should().Be(6);
+            TotpAuthenticator.PeriodSeconds.Should().Be(30);
+            TotpAuthenticator.DriftSteps.Should().Be(1);
+        }
+
+        [Theory]
         [InlineData(null)]
         [InlineData("")]
         [InlineData("  ")]

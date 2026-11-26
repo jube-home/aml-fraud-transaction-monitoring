@@ -17,6 +17,7 @@ using Jube.Dto.Interfaces;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.GraphRegistryEdge;
 using MessagePack;
+
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global
@@ -41,6 +42,11 @@ namespace Jube.Dto.Repository.GraphRegistry
         [ListColumn(Order = 10, Title = "Name")]
         [Key(0)]
         public string? Name { get; set; }
+
+        [Description("Optional free-text description of what this Graph Registry is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(18)]
+        public string? Description { get; set; }
 
         [Description("When true, the registry's edges are built by the graph jobs and the graph can be shown in " +
                      "the directory or on a case.")]
@@ -91,8 +97,9 @@ namespace Jube.Dto.Repository.GraphRegistry
         [Key(7)]
         public int RenderCap { get; set; }
 
-        [Description("How hubs (nodes above their edge's hub threshold, such as a public IP) are treated: 1 Hidden " +
-                     "with a count, 2 Collapsed into a single node that can be expanded.")]
+        [Description("Whether the graph explorer starts with hubs (nodes above their edge's hub threshold, such as a " +
+                     "public IP) left out or included: 1 Hidden, left out with a count of them, 2 Shown, included. " +
+                     "The person using the explorer can switch Show hubs either way.")]
         [FormField(Group = "Defaults", Order = 50, Widget = "select")]
         [Options(typeof(GraphHubPolicy))]
         [NewDefault(1)]

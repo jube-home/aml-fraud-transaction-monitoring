@@ -14,6 +14,11 @@
 using System.ComponentModel;
 using MessagePack;
 
+// ReSharper disable ClassNeverInstantiated.Global
+// ReSharper disable UnusedAutoPropertyAccessor.Global
+// ReSharper disable NotAccessedPositionalProperty.Global
+// ReSharper disable RedundantAttributeUsageProperty
+
 namespace Jube.Dto.Query.WireSchema
 {
     [Description("The positional layout of every DTO the UI exchanges as MessagePack, and the endpoints that accept " +
@@ -33,10 +38,10 @@ namespace Jube.Dto.Query.WireSchema
         [Key(2)]
         public List<WireRouteDto> Routes { get; set; } = [];
 
-        [Description("Json, Mixed or MessagePack: the server's wire policy. Request bodies are sent as MessagePack " +
-                     "only when this is MessagePack; responses always announce their own format.")]
+        [Description("The server's wire policy as an integer: 1 Json, 2 Mixed, 3 MessagePack. Request bodies are sent as " +
+                     "MessagePack only when this is 3; responses always announce their own format.")]
         [Key(3)]
-        public string Mode { get; set; } = string.Empty;
+        public int ModeId { get; set; }
 
         [Description("True when the server accepts and requires the client to protect each authenticated call with " +
                      "a per-request AES-GCM key wrapped by EncryptionPublicKey.")]

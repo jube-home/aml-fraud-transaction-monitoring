@@ -12,10 +12,10 @@
  */
 
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {me} from './hierarchyStub'
-import {setTheme} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { me } from './hierarchyStub'
+import { setTheme } from './support'
 
 const noMarks = (text: string) => text.replace(/[\u2068\u2069]/g, '')
 
@@ -79,7 +79,7 @@ function suppression(patch: Record<string, unknown> = {}) {
     canRetract: false,
     canResubmit: false,
     then: counts,
-    now: {...counts, countInCase: 15},
+    now: { ...counts, countInCase: 15 },
     targets: [
       {
         id: 1,
@@ -92,7 +92,7 @@ function suppression(patch: Record<string, unknown> = {}) {
         standingId: 1,
       },
     ],
-    transactions: [{id: 1, archiveId: 71, referenceDate: '2026-10-21T09:00:00Z', laneKey: null}],
+    transactions: [{ id: 1, archiveId: 71, referenceDate: '2026-10-21T09:00:00Z', laneKey: null }],
     approvals: [],
     createdUser: 'sam',
     createdDate: '2026-10-21T09:00:00Z',
@@ -109,48 +109,48 @@ async function stub(page: Page, options: { permissions?: number[]; items?: unkno
 
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
-    (route) => route.fulfill({status: 404, json: {}}),
+    (route) => route.fulfill({ status: 404, json: {} }),
   )
   await page.route('**/api/Me', (route) =>
     route.fulfill({
-      json: {...me, userName: 'alex', permissions: options.permissions ?? [1, 2, 70]},
+      json: { ...me, userName: 'alex', permissions: options.permissions ?? [1, 2, 70] },
     }),
   )
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/CaseSearch/Workflows', (route) =>
-    route.fulfill({json: [{guid: workflow, name: 'AML structuring', modelName: 'Retail'}]}),
+    route.fulfill({ json: [{ guid: workflow, name: 'AML structuring', modelName: 'Retail' }] }),
   )
-  await page.route('**/api/GetCaseByIdQuery/*', (route) => route.fulfill({json: caseDetail}))
-  await page.route('**/api/CaseSuppression/Awaiting**', (route) => route.fulfill({json: items}))
+  await page.route('**/api/GetCaseByIdQuery/*', (route) => route.fulfill({ json: caseDetail }))
+  await page.route('**/api/CaseSuppression/Awaiting**', (route) => route.fulfill({ json: items }))
   await page.route(/\/api\/CaseSuppression\/ByCase\/9041/, (route) =>
-    route.fulfill({json: items}),
+    route.fulfill({ json: items }),
   )
-  await page.route(/\/api\/CaseSuppression\/\d+$/, (route) => route.fulfill({json: items[0]}))
+  await page.route(/\/api\/CaseSuppression\/\d+$/, (route) => route.fulfill({ json: items[0] }))
   await page.route('**/api/CaseSuppression/Approve', (route) => {
-    decisions.push({path: 'Approve', body: route.request().postDataJSON()})
+    decisions.push({ path: 'Approve', body: route.request().postDataJSON() })
 
-    return route.fulfill({json: suppression({stateId: 2, standingId: 2})})
+    return route.fulfill({ json: suppression({ stateId: 2, standingId: 2 }) })
   })
   await page.route('**/api/CaseSuppression/Reject', (route) => {
-    decisions.push({path: 'Reject', body: route.request().postDataJSON()})
+    decisions.push({ path: 'Reject', body: route.request().postDataJSON() })
 
-    return route.fulfill({json: suppression({stateId: 3, standingId: 3})})
+    return route.fulfill({ json: suppression({ stateId: 3, standingId: 3 }) })
   })
   await page.route('**/api/CaseSuppression', (route) => {
     if (route.request().method() !== 'POST') return route.fallback()
 
     requests.push(route.request().postDataJSON())
 
-    return route.fulfill({json: suppression()})
+    return route.fulfill({ json: suppression() })
   })
   await page.route(/\/api\/CaseSuppressionCandidates\/Keys/, (route) =>
     route.fulfill({
       json: [
-        {name: 'AccountId', isCaseKey: true, enabled: false, reason: 'KeyNotOverrideEnabled'},
-        {name: 'IpAddress', isCaseKey: false, enabled: true, reason: null},
+        { name: 'AccountId', isCaseKey: true, enabled: false, reason: 'KeyNotOverrideEnabled' },
+        { name: 'IpAddress', isCaseKey: false, enabled: true, reason: null },
       ],
     }),
   )
@@ -162,7 +162,7 @@ async function stub(page: Page, options: { permissions?: number[]; items?: unkno
           count: 14,
           firstSeenDate: '2026-10-02T00:00:00Z',
           lastSeenDate: '2026-10-29T00:00:00Z',
-          lanes: [{laneKey: '', laneValue: 'ACC-441', count: 14}],
+          lanes: [{ laneKey: '', laneValue: 'ACC-441', count: 14 }],
           widerCountStateId: 1,
           widerTransactions: 230,
           widerKeys: 213,
@@ -231,21 +231,21 @@ async function stub(page: Page, options: { permissions?: number[]; items?: unkno
     }),
   )
 
-  return {decisions, requests}
+  return { decisions, requests }
 }
 
 test.describe('case suppression', () => {
-  test('shows the Suppress tile only with the Override permission', async ({page}) => {
-    await stub(page, {permissions: [1]})
+  test('shows the Suppress tile only with the Override permission', async ({ page }) => {
+    await stub(page, { permissions: [1] })
     await page.goto('/cases/9041')
     await expect(page.getByTestId('case-decide-tab-research')).toBeVisible()
     await expect(page.getByTestId('case-decide-tab-suppress')).toHaveCount(0)
   })
 
   test('walks the transaction path to a request with a drafted reason and a required expiry', async ({
-                                                                                                       page,
-                                                                                                     }) => {
-    const {requests} = await stub(page, {items: []})
+    page,
+  }) => {
+    const { requests } = await stub(page, { items: [] })
 
     await page.goto('/cases/9041')
     await page.getByTestId('case-decide-tab-suppress').click()
@@ -263,7 +263,7 @@ test.describe('case suppression', () => {
     await expect(page.getByTestId('suppress-values')).toContainText('192.0.2.9')
     await page
       .getByTestId('suppress-values')
-      .getByRole('button', {name: 'Review'})
+      .getByRole('button', { name: 'Review' })
       .first()
       .click()
 
@@ -276,11 +276,11 @@ test.describe('case suppression', () => {
     await expect(page.getByTestId('override-manager')).toBeVisible()
   })
 
-  test('the case key path skips the value picker', async ({page}) => {
-    await stub(page, {items: []})
+  test('the case key path skips the value picker', async ({ page }) => {
+    await stub(page, { items: [] })
     await page.route(/\/api\/CaseSuppressionCandidates\/Keys/, (route) =>
       route.fulfill({
-        json: [{name: 'AccountId', isCaseKey: true, enabled: true, reason: null}],
+        json: [{ name: 'AccountId', isCaseKey: true, enabled: true, reason: null }],
       }),
     )
     await page.goto('/cases/9041')
@@ -292,9 +292,9 @@ test.describe('case suppression', () => {
   })
 
   test('an approver reviews counts then and now, what will change, and approves', async ({
-                                                                                           page,
-                                                                                         }) => {
-    const {decisions} = await stub(page)
+    page,
+  }) => {
+    const { decisions } = await stub(page)
 
     await page.goto('/cases/9041')
     await expect(page.getByTestId('case-decide-tab-suppression')).toBeVisible()
@@ -316,12 +316,12 @@ test.describe('case suppression', () => {
     await expect.poll(() => decisions.length).toBe(1)
     expect(decisions[0]).toEqual({
       path: 'Approve',
-      body: {id: 5, note: 'Looks right', expiryDate: expect.any(String)},
+      body: { id: 5, note: 'Looks right', expiryDate: expect.any(String) },
     })
   })
 
-  test('the maker cannot approve their own request but can retract it', async ({page}) => {
-    await stub(page, {items: [suppression({canDecide: false, canRetract: true})]})
+  test('the maker cannot approve their own request but can retract it', async ({ page }) => {
+    await stub(page, { items: [suppression({ canDecide: false, canRetract: true })] })
 
     await page.goto('/cases/9041')
     await page.getByTestId('case-decide-tab-suppression').click()
@@ -330,28 +330,28 @@ test.describe('case suppression', () => {
     await expect(page.getByTestId('suppression-retract')).toBeVisible()
   })
 
-  test('opens the approval straight from the Cases page panel', async ({page}) => {
+  test('opens the approval straight from the Cases page panel', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases')
     await expect(page.getByTestId('cases-approvals')).toBeVisible()
     await expect(page.getByTestId('cases-approvals')).toContainText('IpAddress = 10.0.0.1')
-    await page.getByTestId('cases-approvals').getByRole('button', {name: 'Review'}).click()
+    await page.getByTestId('cases-approvals').getByRole('button', { name: 'Review' }).click()
     await expect(page).toHaveURL(/\/cases\/9041\?suppression=5/)
     await expect(page.getByTestId('case-suppression-approval-dialog')).toBeVisible()
   })
 
-  test('hides the Approvals panel without the approval permission', async ({page}) => {
-    await stub(page, {permissions: [1, 2]})
+  test('hides the Approvals panel without the approval permission', async ({ page }) => {
+    await stub(page, { permissions: [1, 2] })
     await page.goto('/cases')
     await expect(page.getByTestId('cases-page')).toBeVisible()
     await expect(page.getByTestId('cases-approvals')).toHaveCount(0)
   })
 
   test('the canvas band lists what was set from this case and what is already in force', async ({
-                                                                                                  page,
-                                                                                                }) => {
-    await stub(page, {items: [suppression({stateId: 2, standingId: 2, canDecide: false})]})
+    page,
+  }) => {
+    await stub(page, { items: [suppression({ stateId: 2, standingId: 2, canDecide: false })] })
 
     await page.goto('/cases/9041?section=journal')
     await expect(page.getByTestId('case-suppressions')).toBeVisible()
@@ -363,10 +363,12 @@ test.describe('case suppression', () => {
     await expect(page.getByTestId('case-suppressions').getByRole('button')).toHaveCount(0)
   })
 
-  test('the canvas band shows two zero counts and no lists when nothing is set', async ({page}) => {
-    await stub(page, {items: []})
+  test('the canvas band shows two zero counts and no lists when nothing is set', async ({
+    page,
+  }) => {
+    await stub(page, { items: [] })
     await page.route(/\/api\/CaseSuppressionCandidates\/InForce/, (route) =>
-      route.fulfill({json: []}),
+      route.fulfill({ json: [] }),
     )
 
     await page.goto('/cases/9041?section=journal')
@@ -379,8 +381,8 @@ test.describe('case suppression', () => {
 
   for (const theme of ['light', 'dark'] as const) {
     test(`has no axe violations in the dialog and the band in the ${theme} theme`, async ({
-                                                                                            page,
-                                                                                          }) => {
+      page,
+    }) => {
       await stub(page)
       await page.goto('/cases/9041?section=journal')
       await page.getByTestId('account-button').click()
@@ -388,7 +390,7 @@ test.describe('case suppression', () => {
       await page.keyboard.press('Escape')
       await expect(page.getByTestId('case-suppressions')).toBeVisible()
 
-      const band = await new AxeBuilder({page})
+      const band = await new AxeBuilder({ page })
         .include('[data-testid="case-suppressions"]')
         .analyze()
 
@@ -396,9 +398,15 @@ test.describe('case suppression', () => {
 
       await page.getByTestId('case-decide-tab-suppression').click()
       await expect(page.getByTestId('suppression-approval-key')).toBeVisible()
-      await page.waitForTimeout(800)
+      await page
+        .getByTestId('case-suppression-approval-dialog')
+        .evaluate((element) =>
+          Promise.all(
+            element.getAnimations({ subtree: true }).map((animation) => animation.finished),
+          ),
+        )
 
-      const dialog = await new AxeBuilder({page})
+      const dialog = await new AxeBuilder({ page })
         .include('[data-testid="case-suppression-approval-dialog"]')
         .analyze()
 

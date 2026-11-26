@@ -164,12 +164,17 @@ The list of permissions is fixed. It is created by database migration and cannot
 | 78     | Request Erasure and Export Subject Data                          | Security       |
 | 79     | Approve Erasure                                                  | Security       |
 | 80     | Approve Entity Risk Ratings                                      | Cases          |
+| 81     | Author Process Definitions                                       | Other          |
+| 82     | Start Processes                                                  | Other          |
+| 83     | Complete Process Tasks                                           | Other          |
+| 84     | Administer Process Incidents                                     | Other          |
+| 85     | Administer Process Hooks                                         | Other          |
+| 86     | View Process Monitoring                                          | Other          |
 | 87     | Read Ask Jooby Settings                                          | Analytics      |
 | 88     | Write Ask Jooby Settings                                         | Analytics      |
 | 89     | Read Ask Jooby Runs                                              | Analytics      |
 | 90     | Control Ask Jooby Runs                                           | Analytics      |
-
-{% comment %}TODO(verify): the names above are those of the English locale file and the areas those of the user interface grouping; confirm on a running system that the names served by the catalogue endpoint for the Permissions step agree, in particular for 42 and 43.{% endcomment %}
+| 91     | Read Ask Jooby Conversations                                     | Analytics      |
 
 ## Permissions and security
 

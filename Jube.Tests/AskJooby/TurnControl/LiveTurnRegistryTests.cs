@@ -152,7 +152,7 @@ namespace Jube.Test.AskJooby.TurnControl
         }
 
         [Fact]
-        public async Task AListenerThatIsDisposedIsNoLongerWokenAndAWakeIsRemembered()
+        public async Task AListenerThatIsDisposedIsNoLongerWokenAndAWakeIsRememberedAsync()
         {
             var registry = new LiveTurnRegistry();
             var listener = registry.Listen("7");

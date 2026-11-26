@@ -54,5 +54,6 @@ namespace Jube.Data.Poco
         public CaseWorkflowDisplayRole CaseWorkflowDisplayRole { get; set; }
 
         [Column] [Nullable] [Key(19)] public string Sql { get; set; }
+        [Column] [Nullable] [Key(20)] public string Description { get; set; }
     }
 }

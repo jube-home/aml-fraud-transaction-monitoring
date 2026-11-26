@@ -14,6 +14,7 @@
 using System.Text.Json.Nodes;
 using System.Xml;
 using System.Xml.Linq;
+using Jube.RegulatoryReport.Models;
 
 namespace Jube.RegulatoryReport
 {

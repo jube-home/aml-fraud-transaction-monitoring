@@ -24,10 +24,12 @@ namespace Jube.Resources
         public const string PasswordRepeated = nameof(PasswordRepeated);
         public const string PasswordCommonPattern = nameof(PasswordCommonPattern);
         public const string MissingNewPassword = nameof(MissingNewPassword);
-        public const string AuthorizedUserNameNull = nameof(AuthorizedUserNameNull);
+        public const string AuthorisedUserNameNull = nameof(AuthorisedUserNameNull);
         public const string UserNameRequired = nameof(UserNameRequired);
         public const string PasswordRequired = nameof(PasswordRequired);
         public const string MfaRequired = nameof(MfaRequired);
         public const string NewPasswordRequired = nameof(NewPasswordRequired);
+        public const string TotpCodeFormat = nameof(TotpCodeFormat);
+        public const string TotpAlreadySetUp = nameof(TotpAlreadySetUp);
     }
 }

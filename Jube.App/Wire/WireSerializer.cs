@@ -22,11 +22,11 @@ namespace Jube.App.Wire
     {
         private const int MaximumObjectGraphDepth = 64;
 
-        private static readonly UtcDateTimeFormatter DateTimeFormatter = new();
-        private static readonly UtcDateTimeOffsetFormatter DateTimeOffsetFormatter = new();
-        private static readonly FiniteDoubleFormatter DoubleFormatter = new();
-        private static readonly DecimalAsDoubleFormatter DecimalFormatter = new();
-        private static readonly CharAsStringFormatter CharFormatter = new();
+        private static readonly UtcDateTimeFormatter dateTimeFormatter = new();
+        private static readonly UtcDateTimeOffsetFormatter dateTimeOffsetFormatter = new();
+        private static readonly FiniteDoubleFormatter doubleFormatter = new();
+        private static readonly DecimalAsDoubleFormatter decimalFormatter = new();
+        private static readonly CharAsStringFormatter charFormatter = new();
 
         public const int CompressionMinimumBytes = 1024;
         private const byte Lz4BlockExtensionType = 99;
@@ -50,17 +50,17 @@ namespace Jube.App.Wire
         public static MessagePackSerializerOptions Options { get; } = MessagePackSerializerOptions.Standard
             .WithResolver(CompositeResolver.Create(
                 [
-                    DateTimeFormatter,
-                    DateTimeOffsetFormatter,
-                    DoubleFormatter,
-                    DecimalFormatter,
-                    CharFormatter,
+                    dateTimeFormatter,
+                    dateTimeOffsetFormatter,
+                    doubleFormatter,
+                    decimalFormatter,
+                    charFormatter,
                     new StrictUtf8StringFormatter(),
-                    new NullableValueFormatter<DateTime>(DateTimeFormatter),
-                    new NullableValueFormatter<DateTimeOffset>(DateTimeOffsetFormatter),
-                    new NullableValueFormatter<double>(DoubleFormatter),
-                    new NullableValueFormatter<decimal>(DecimalFormatter),
-                    new NullableValueFormatter<char>(CharFormatter),
+                    new NullableValueFormatter<DateTime>(dateTimeFormatter),
+                    new NullableValueFormatter<DateTimeOffset>(dateTimeOffsetFormatter),
+                    new NullableValueFormatter<double>(doubleFormatter),
+                    new NullableValueFormatter<decimal>(decimalFormatter),
+                    new NullableValueFormatter<char>(charFormatter),
                     new JsonShapedObjectFormatter()
                 ],
                 [ColumnarRowsResolver.Instance, StringKeyedMapResolver.Instance, StandardResolver.Instance]))

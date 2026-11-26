@@ -15,6 +15,7 @@ using System;
 using System.IO;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
+using Jube.Test.AskJooby.Golden.Models;
 
 namespace Jube.Test.AskJooby.Golden
 {

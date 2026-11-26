@@ -21,16 +21,22 @@ using Jube.Engine.CaseEscalation;
     using Data.Context;
     using Data.Poco;
     using Data.Repository;
+    using Jube.BackgroundJobs;
+    using Jube.TaskCancellation;
     using EntityAnalysisModelInvoke.Models.CaseManagement;
 
     public class CaseAutomationStarter(Context context)
     {
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("CasesAutomationTask");
+
             try
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    using var run = job.Start();
+
                     if (context.Services.Log.IsInfoEnabled)
                     {
                         context.Services.Log.Info("Start: Is building the database connection.");
@@ -72,6 +78,7 @@ using Jube.Engine.CaseEscalation;
                                 }
 
                                 await InsertCaseEventAsync(dbContext, processExpiredCase).ConfigureAwait(false);
+                                run.Items(1);
 
                                 if (context.Services.Log.IsInfoEnabled)
                                 {
@@ -81,6 +88,7 @@ using Jube.Engine.CaseEscalation;
                             }
                             catch (Exception ex) when (ex is not OperationCanceledException)
                             {
+                                run.Failed(ex);
                                 context.Services.Log.Error(
                                     $"Case Automation: Has created an error while processing expired cases as {ex} for case ID {processExpiredCase.CaseId} and new closed status {processExpiredCase.NewClosedStatus}.");
                             }
@@ -94,6 +102,13 @@ using Jube.Engine.CaseEscalation;
                         {
                             await dbContext.DisposeAsync().ConfigureAwait(false);
                         }
+
+                        if (run.ItemCount == 0)
+                        {
+                            run.Skipped();
+                        }
+
+                        run.Dispose();
 
                         if (context.Services.Log.IsDebugEnabled)
                         {
@@ -127,6 +142,9 @@ using Jube.Engine.CaseEscalation;
                         {
                             await dbContext.DisposeAsync().ConfigureAwait(false);
                         }
+
+                        run.Failed(ex);
+                        run.Dispose();
 
                         context.Services.Log.Error($"Case Automation: Has created an error inside the loop {ex}");
 

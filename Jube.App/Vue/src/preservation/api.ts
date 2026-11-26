@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi, useApiDownload} from '../api/useApi'
+import { useApi, useApiDownload } from '../api/useApi'
 import type {
   Diff,
   ImportPreview,
@@ -32,33 +32,33 @@ async function packageBody(file: File, password: string, skipInvalidProcessDefin
 }
 
 export const snapshotApi = {
-  list: () => useApi<Snapshot[]>('/api/PreservationSnapshot', {query: {limit: 200}}),
+  list: () => useApi<Snapshot[]>('/api/PreservationSnapshot', { query: { limit: 200 } }),
 
   take: (request: SnapshotRequest) =>
-    useApi<Snapshot>('/api/PreservationSnapshot', {method: 'POST', body: request}),
+    useApi<Snapshot>('/api/PreservationSnapshot', { method: 'POST', body: request }),
 
-  remove: (id: number) => useApi(`/api/PreservationSnapshot/${id}`, {method: 'DELETE'}),
+  remove: (id: number) => useApi(`/api/PreservationSnapshot/${id}`, { method: 'DELETE' }),
 
   restore: (id: number) =>
-    useApi<Snapshot>(`/api/PreservationSnapshot/${id}/Import`, {method: 'POST'}),
+    useApi<Snapshot>(`/api/PreservationSnapshot/${id}/Import`, { method: 'POST' }),
 
   previewRestore: (id: number) =>
-    useApi<ImportPreview>(`/api/PreservationSnapshot/${id}/ImportPreview`, {method: 'POST'}),
+    useApi<ImportPreview>(`/api/PreservationSnapshot/${id}/ImportPreview`, { method: 'POST' }),
 
   diff: (leftSnapshotId: number | null, rightSnapshotId: number | null) =>
     useApi<Diff>('/api/PreservationSnapshot/Diff', {
       method: 'POST',
-      body: {leftSnapshotId, rightSnapshotId},
+      body: { leftSnapshotId, rightSnapshotId },
     }),
 
-  body: (id: number) => useApiDownload(`/api/PreservationSnapshot/${id}/Body`, {method: 'GET'}),
+  body: (id: number) => useApiDownload(`/api/PreservationSnapshot/${id}/Body`, { method: 'GET' }),
 }
 
 export const preservationApi = {
   summary: () => useApi<Summary>('/api/Preservation/Summary'),
 
   exportPackage: (options: MoveOptions) =>
-    useApiDownload('/api/Preservation/Export', {method: 'POST', body: options}),
+    useApiDownload('/api/Preservation/Export', { method: 'POST', body: options }),
 
   previewPackage: async (file: File, password: string, skipInvalidProcessDefinitions = false) =>
     useApi<ImportPreview>('/api/Preservation/ImportPreview', {

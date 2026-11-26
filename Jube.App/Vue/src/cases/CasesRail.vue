@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useFormat} from '../composables/useFormat'
-import {sameSource, type CaseSource} from './pageState'
-import {viewKeys} from './labels'
-import type {CaseCount} from './types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useFormat } from '../composables/useFormat'
+import { sameSource, type CaseSource } from './pageState'
+import { viewKeys } from './labels'
+import { caseCountKind, type CaseCount } from './types'
 
 const props = defineProps<{ counts: CaseCount[]; source: CaseSource }>()
 
@@ -26,18 +26,20 @@ const emit = defineEmits<{
   newFilter: []
 }>()
 
-const {t} = useI18n()
-const {number} = useFormat()
+const { t } = useI18n()
+const { number } = useFormat()
 
-const built = computed(() => props.counts.filter((count) => count.kind === 'View'))
-const shared = computed(() => props.counts.filter((count) => count.kind === 'Workflow'))
-const own = computed(() => props.counts.filter((count) => count.kind === 'Own'))
+const built = computed(() => props.counts.filter((count) => count.kindId === caseCountKind.view))
+const shared = computed(() =>
+  props.counts.filter((count) => count.kindId === caseCountKind.workflow),
+)
+const own = computed(() => props.counts.filter((count) => count.kindId === caseCountKind.own))
 
 function sourceOf(count: CaseCount): CaseSource {
-  if (count.kind === 'View') return {kind: 'view', view: Number(count.key)}
-  if (count.kind === 'Workflow') return {kind: 'workflow', guid: count.key}
+  if (count.kindId === caseCountKind.view) return { kind: 'view', view: Number(count.key) }
+  if (count.kindId === caseCountKind.workflow) return { kind: 'workflow', guid: count.key }
 
-  return {kind: 'own', guid: count.key}
+  return { kind: 'own', guid: count.key }
 }
 
 function active(count: CaseCount): boolean {
@@ -45,12 +47,14 @@ function active(count: CaseCount): boolean {
 }
 
 function label(count: CaseCount): string {
-  return count.kind === 'View' ? t(viewKeys[Number(count.key)] ?? 'cases.view.all') : count.name
+  return count.kindId === caseCountKind.view
+    ? t(viewKeys[Number(count.key)] ?? 'cases.view.all')
+    : count.name
 }
 
 function pickOne(event: Event): void {
   const wanted = (event.target as HTMLSelectElement).value
-  const found = props.counts.find((count) => `${count.kind}:${count.key}` === wanted)
+  const found = props.counts.find((count) => `${count.kindId}:${count.key}` === wanted)
 
   if (found) emit('source', sourceOf(found))
 }
@@ -77,11 +81,11 @@ function pickOne(event: Event): void {
             @click="emit('source', sourceOf(count))"
           >
             <span class="min-w-0 grow truncate text-start" :title="label(count)">{{
-                label(count)
-              }}</span>
+              label(count)
+            }}</span>
             <span class="badge badge-soft badge-sm shrink-0 font-mono">{{
-                number(count.count)
-              }}</span>
+              number(count.count)
+            }}</span>
           </button>
         </li>
         <li v-for="count in shared" :key="count.key">
@@ -93,8 +97,8 @@ function pickOne(event: Event): void {
             @click="emit('source', sourceOf(count))"
           >
             <span class="min-w-0 grow truncate text-start" :title="label(count)">{{
-                label(count)
-              }}</span>
+              label(count)
+            }}</span>
             <span
               v-if="count.failed"
               key="failed"
@@ -123,8 +127,8 @@ function pickOne(event: Event): void {
             @click="emit('source', sourceOf(count))"
           >
             <span class="min-w-0 grow truncate text-start" :title="label(count)">{{
-                label(count)
-              }}</span>
+              label(count)
+            }}</span>
             <span
               v-if="count.failed"
               key="failed"
@@ -151,8 +155,8 @@ function pickOne(event: Event): void {
         <select class="select select-sm w-full" data-testid="cases-source-select" @change="pickOne">
           <option
             v-for="count in counts"
-            :key="`${count.kind}:${count.key}`"
-            :value="`${count.kind}:${count.key}`"
+            :key="`${count.kindId}:${count.key}`"
+            :value="`${count.kindId}:${count.key}`"
             :selected="active(count)"
           >
             {{ label(count) }} ({{ number(count.count) }})

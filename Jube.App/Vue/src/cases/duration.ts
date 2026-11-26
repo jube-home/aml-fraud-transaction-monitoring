@@ -20,10 +20,10 @@ export function durationText(
 ): string {
   const absolute = Math.abs(minutes)
 
-  if (absolute < 60) return t('cases.time.minutes', {n: number(Math.round(absolute))})
-  if (absolute < 1440) return t('cases.time.hours', {n: number(Math.round(absolute / 6) / 10)})
+  if (absolute < 60) return t('cases.time.minutes', { n: number(Math.round(absolute)) })
+  if (absolute < 1440) return t('cases.time.hours', { n: number(Math.round(absolute / 6) / 10) })
 
-  return t('cases.time.days', {n: number(Math.round(absolute / 144) / 10)})
+  return t('cases.time.days', { n: number(Math.round(absolute / 144) / 10) })
 }
 
 export function relativeText(
@@ -35,6 +35,6 @@ export function relativeText(
   const minutes = (new Date(dueIso).getTime() - nowMs) / 60_000
 
   return minutes >= 0
-    ? t('cases.time.in', {duration: durationText(t, minutes, number)})
-    : t('cases.time.overdue', {duration: durationText(t, minutes, number)})
+    ? t('cases.time.in', { duration: durationText(t, minutes, number) })
+    : t('cases.time.overdue', { duration: durationText(t, minutes, number) })
 }

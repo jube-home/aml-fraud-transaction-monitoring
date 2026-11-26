@@ -24,16 +24,15 @@ namespace Jube.Migrations.Branches.Process
         {
             Insert.IntoTable("PermissionSpecification").Row(new { Id = ViewMonitoringId, Name = "View Process Monitoring" });
 
-            Insert.IntoTable("RoleRegistryPermission").Row(new
-            {
-                RoleRegistryId = 1,
-                PermissionSpecificationId = ViewMonitoringId,
-                Active = 1,
-                CreatedDate = System.DateTime.UtcNow,
-                CreatedUser = "Administrator",
-                Version = 1,
-                Guid = System.Guid.NewGuid()
-            });
+            Execute.Sql($"""
+                        INSERT INTO public."RoleRegistryPermission" ("RoleRegistryId", "PermissionSpecificationId", "Active", "CreatedDate", "CreatedUser", "Version", "Guid")
+                        SELECT r."Id", {ViewMonitoringId}, 1, now() at time zone 'utc', 'Administrator', 1,
+                               md5('jube-seed:RoleRegistryPermission:' || coalesce((SELECT t."Name" FROM public."TenantRegistry" t WHERE t."Id" = r."TenantRegistryId"), '') || '/' || r."Name" || '/' || {ViewMonitoringId})::uuid
+                        FROM public."RoleRegistry" r
+                        WHERE r."Name" = 'Administrator' AND (r."Deleted" = 0 OR r."Deleted" IS NULL)
+                          AND NOT EXISTS (SELECT 1 FROM public."RoleRegistryPermission" x WHERE x."RoleRegistryId" = r."Id"
+                              AND x."PermissionSpecificationId" = {ViewMonitoringId} AND (x."Deleted" = 0 OR x."Deleted" IS NULL));
+                        """);
         }
 
         public override void Down()

@@ -10,13 +10,16 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+using Jube.Data.Repository.Models;
 using Jube.Service.Query.CaseNarrative.Models;
 
 namespace Jube.Service.Query.CaseNarrative.Interfaces
 {
     public interface ICaseNarrativeAgent
     {
+        bool Available => true;
+
         Task<CaseNarrativeAnswer?> AskAsync(string userName, string prompt, string pageContext,
-            CancellationToken token = default);
+            AskJoobyConversationOrigin origin, CancellationToken token = default);
     }
 }

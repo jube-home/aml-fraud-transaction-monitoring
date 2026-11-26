@@ -11,9 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {ref} from 'vue'
-import {mountWith, stubApi, type Harness, type StubRoute} from '../../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
+import {
+  mountWith,
+  stubApi,
+  type Harness,
+  type StubRoute,
+} from '../../../cases/checklist/__tests__/support'
 import TryItPanel from '../TryItPanel.vue'
 
 vi.mock('../tryIt.css', () => ({}))
@@ -30,18 +35,18 @@ const modeler = {
   get: (name: string) => {
     switch (name) {
       case 'canvas':
-        return {addMarker, removeMarker}
+        return { addMarker, removeMarker }
       case 'elementRegistry':
-        return {get: (id: string) => ({id, businessObject: {}})}
+        return { get: (id: string) => ({ id, businessObject: {} }) }
       default:
-        return {add: vi.fn(), remove: vi.fn()}
+        return { add: vi.fn(), remove: vi.fn() }
     }
   },
 }
 
 const elements = [
-  {id: 'review', businessObject: {$type: 'bpmn:UserTask', name: 'Review the alert'}},
-  {id: 'route', businessObject: {$type: 'bpmn:ExclusiveGateway'}},
+  { id: 'review', businessObject: { $type: 'bpmn:UserTask', name: 'Review the alert' } },
+  { id: 'route', businessObject: { $type: 'bpmn:ExclusiveGateway' } },
 ]
 
 const handle = {
@@ -69,24 +74,49 @@ const walked = {
   outcomeElementId: 'ok',
   problem: null,
   steps: [
-    {sequence: 1, elementId: 'start', name: 'Start', kind: 'startEvent', sentence: 'The process starts at Start.', flowId: null},
-    {sequence: 2, elementId: 'review', name: 'Review the alert', kind: 'userTask', sentence: 'Review the alert asks a person to choose.', flowId: null},
+    {
+      sequence: 1,
+      elementId: 'start',
+      name: 'Start',
+      kind: 'startEvent',
+      sentence: 'The process starts at Start.',
+      flowId: null,
+    },
+    {
+      sequence: 2,
+      elementId: 'review',
+      name: 'Review the alert',
+      kind: 'userTask',
+      sentence: 'Review the alert asks a person to choose.',
+      flowId: null,
+    },
   ],
   flowsTaken: ['f1'],
-  variables: [{name: 'review_outcome', value: 'approve'}],
+  variables: [{ name: 'review_outcome', value: 'approve' }],
   decisions: [
     {
-      elementId: 'review', name: 'Review the alert', kind: 'task', used: 'approve',
-      options: [{key: 'approve', label: 'Approve'}, {key: 'reject', label: 'Reject'}],
+      elementId: 'review',
+      name: 'Review the alert',
+      kindId: 1,
+      used: 'approve',
+      options: [
+        { key: 'approve', label: 'Approve' },
+        { key: 'reject', label: 'Reject' },
+      ],
     },
   ],
   simulated: [
     {
-      elementId: 'note', name: 'Write a note', kind: 'tool', target: 'CaseNoteInsert', access: 'Write',
-      arguments: [{name: 'caseId', value: '42'}], result: '{}',
+      elementId: 'note',
+      name: 'Write a note',
+      kindId: 1,
+      target: 'CaseNoteInsert',
+      accessId: 2,
+      arguments: [{ name: 'caseId', value: '42' }],
+      result: '{}',
     },
   ],
-  unreached: [{elementId: 'no', name: 'Rejected'}],
+  unreached: [{ elementId: 'no', name: 'Rejected' }],
 }
 
 const backtested = {
@@ -95,37 +125,53 @@ const backtested = {
   sampled: 10,
   completed: 8,
   stopped: 2,
-  outcomes: [{elementId: 'ok', name: 'Approved', count: 8}],
+  outcomes: [{ elementId: 'ok', name: 'Approved', count: 8 }],
   branches: [
-    {flowId: 'toNo', name: 'Rejected', fromElementId: 'route', fromName: 'Route', count: 2},
-    {flowId: 'toOk', name: 'Approved', fromElementId: 'route', fromName: 'Route', count: 8},
+    { flowId: 'toNo', name: 'Rejected', fromElementId: 'route', fromName: 'Route', count: 2 },
+    { flowId: 'toOk', name: 'Approved', fromElementId: 'route', fromName: 'Route', count: 8 },
   ],
-  neverReached: [{elementId: 'never', name: 'Never step'}],
-  stoppedCases: [{caseId: 17, caseKeyValue: 'k', elementId: 'route', code: 'ConditionNotEvaluated', message: 'No answer for x'}],
+  neverReached: [{ elementId: 'never', name: 'Never step' }],
+  stoppedCases: [
+    {
+      caseId: 17,
+      caseKeyValue: 'k',
+      elementId: 'route',
+      code: 'ConditionNotEvaluated',
+      message: 'No answer for x',
+    },
+  ],
 }
 
 const scopes = [
-  {guid: 'w1', name: 'Alerts', statuses: [{guid: 's1', name: 'Open'}, {guid: 's2', name: 'Closed'}]},
-  {guid: 'w2', name: 'Fraud', statuses: [{guid: 's3', name: 'Review'}]},
+  {
+    guid: 'w1',
+    name: 'Alerts',
+    statuses: [
+      { guid: 's1', name: 'Open' },
+      { guid: 's2', name: 'Closed' },
+    ],
+  },
+  { guid: 'w2', name: 'Fraud', statuses: [{ guid: 's3', name: 'Review' }] },
 ]
 
 async function mount(extra: StubRoute[] = []): Promise<void> {
   api = stubApi([
     ...extra,
-    ['POST', /^\/api\/ProcessDryRun$/, () => ({status: 200, body: walked})],
-    ['POST', /^\/api\/ProcessBacktest$/, () => ({status: 200, body: backtested})],
-    ['GET', /^\/api\/ProcessBacktest\/Scopes$/, () => ({status: 200, body: scopes})],
+    ['POST', /^\/api\/ProcessDryRun$/, () => ({ status: 200, body: walked })],
+    ['POST', /^\/api\/ProcessBacktest$/, () => ({ status: 200, body: backtested })],
+    ['GET', /^\/api\/ProcessBacktest\/Scopes$/, () => ({ status: 200, body: scopes })],
   ])
-  harness = await mountWith(TryItPanel, {handle}, ['close'])
+  harness = await mountWith(TryItPanel, { handle }, ['close'])
 }
 
 async function set(testId: string, value: string): Promise<void> {
-  const field = harness!.byTestId(testId) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+  const field = harness!.byTestId(testId) as
+    HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
   expect(field, testId).not.toBeNull()
   field.value = value
-  field.dispatchEvent(new Event('input', {bubbles: true}))
-  field.dispatchEvent(new Event('change', {bubbles: true}))
+  field.dispatchEvent(new Event('input', { bubbles: true }))
+  field.dispatchEvent(new Event('change', { bubbles: true }))
   await harness!.settle()
 }
 
@@ -137,7 +183,7 @@ async function click(testId: string): Promise<void> {
   await harness!.settle()
 }
 
-function posts(path: string): {body: Record<string, unknown>}[] {
+function posts(path: string): { body: Record<string, unknown> }[] {
   return api!.calls.filter((call) => call.method === 'POST' && call.path === path) as never
 }
 
@@ -152,12 +198,14 @@ describe('TryItPanel dry run', () => {
     expect(exportXml).toHaveBeenCalled()
     expect(posts('/api/ProcessDryRun')[0]!.body).toEqual({
       content: '<bpmn:definitions id="draft"/>',
-      variables: [{name: 'priority', value: '4'}],
+      variables: [{ name: 'priority', value: '4' }],
       choices: [],
       results: [],
       failingSteps: [],
     })
-    expect(harness!.byTestId('try-dry-outcome')?.textContent).toContain('The process ends at: Approved')
+    expect(harness!.byTestId('try-dry-outcome')?.textContent).toContain(
+      'The process ends at: Approved',
+    )
     expect(harness!.byTestId('try-step-2')?.textContent).toContain('asks a person to choose')
     expect(harness!.byTestId('try-dry-unreached')?.textContent).toContain('Rejected')
     expect(harness!.byTestId('try-dry-variables-end')?.textContent).toContain('review_outcome')
@@ -178,7 +226,7 @@ describe('TryItPanel dry run', () => {
     const last = posts('/api/ProcessDryRun').at(-1)!.body
 
     expect(posts('/api/ProcessDryRun')).toHaveLength(2)
-    expect(last.choices).toEqual([{name: 'review', value: 'reject'}])
+    expect(last.choices).toEqual([{ name: 'review', value: 'reject' }])
   })
 
   it('shows a step that would act with its inputs, takes its simulated result and can make it fail', async () => {
@@ -195,7 +243,7 @@ describe('TryItPanel dry run', () => {
 
     const last = posts('/api/ProcessDryRun').at(-1)!.body
 
-    expect(last.results).toEqual([{name: 'note', value: '{"id":9}'}])
+    expect(last.results).toEqual([{ name: 'note', value: '{"id":9}' }])
     expect(last.failingSteps).toEqual(['note'])
   })
 
@@ -209,14 +257,29 @@ describe('TryItPanel dry run', () => {
 
   it('shows where the walk stopped, marks it and offers to show it', async () => {
     await mount([
-      ['POST', /^\/api\/ProcessDryRun$/, () => ({
-        status: 200,
-        body: {...walked, completed: false, outcome: null, problem: {elementId: 'review', code: 'ConditionNotEvaluated', message: 'No answer for x'}},
-      })],
+      [
+        'POST',
+        /^\/api\/ProcessDryRun$/,
+        () => ({
+          status: 200,
+          body: {
+            ...walked,
+            completed: false,
+            outcome: null,
+            problem: {
+              elementId: 'review',
+              code: 'ConditionNotEvaluated',
+              message: 'No answer for x',
+            },
+          },
+        }),
+      ],
     ])
     await click('try-dry-run')
 
-    expect(harness!.byTestId('try-dry-problem')?.textContent).toContain('The walk stopped: No answer for x')
+    expect(harness!.byTestId('try-dry-problem')?.textContent).toContain(
+      'The walk stopped: No answer for x',
+    )
     expect(addMarker).toHaveBeenCalledWith('review', 'jube-try-problem')
 
     await click('try-dry-problem-show')
@@ -226,13 +289,29 @@ describe('TryItPanel dry run', () => {
 
   it('shows the checker findings instead of a walk when the diagram is refused, with a way to select the element', async () => {
     await mount([
-      ['POST', /^\/api\/ProcessDryRun$/, () => ({
-        status: 200,
-        body: {
-          ...walked, ran: false, steps: [], decisions: [], simulated: [], unreached: [],
-          findings: [{code: 'ToolNotAllowed', message: "The step 'review' names a tool that is not allowed.", line: null, column: null}],
-        },
-      })],
+      [
+        'POST',
+        /^\/api\/ProcessDryRun$/,
+        () => ({
+          status: 200,
+          body: {
+            ...walked,
+            ran: false,
+            steps: [],
+            decisions: [],
+            simulated: [],
+            unreached: [],
+            findings: [
+              {
+                code: 'ToolNotAllowed',
+                message: "The step 'review' names a tool that is not allowed.",
+                line: null,
+                column: null,
+              },
+            ],
+          },
+        }),
+      ],
     ])
     await click('try-dry-run')
 
@@ -265,8 +344,11 @@ describe('TryItPanel backtest', () => {
 
     await set('try-back-workflow', 'w1')
 
-    expect([...(harness!.byTestId('try-back-status') as HTMLSelectElement).options].map((o) => o.textContent?.trim()))
-      .toEqual(['Any status', 'Open', 'Closed'])
+    expect(
+      [...(harness!.byTestId('try-back-status') as HTMLSelectElement).options].map((o) =>
+        o.textContent?.trim(),
+      ),
+    ).toEqual(['Any status', 'Open', 'Closed'])
   })
 
   it('sends the filter, sample size, dates, variables and weights and shows the aggregate', async () => {
@@ -292,10 +374,12 @@ describe('TryItPanel backtest', () => {
       sampleSize: 50,
       from: '2026-01-02T00:00:00.000Z',
       to: '2026-02-03T23:59:59.000Z',
-      variables: [{name: 'to', value: 'a@b.c'}],
-      weights: [{elementId: 'review', key: 'reject', weight: 2}],
+      variables: [{ name: 'to', value: 'a@b.c' }],
+      weights: [{ elementId: 'review', key: 'reject', weight: 2 }],
     })
-    expect(harness!.byTestId('try-back-summary')?.textContent).toContain('10 cases sampled: 8 reached an end, 2 stopped.')
+    expect(harness!.byTestId('try-back-summary')?.textContent).toContain(
+      '10 cases sampled: 8 reached an end, 2 stopped.',
+    )
     expect(harness!.byTestId('try-back-outcomes')?.textContent).toContain('80%')
     expect(harness!.byTestId('try-branch-toNo')?.textContent).toContain('20%')
     expect(harness!.byTestId('try-branch-toOk')?.textContent).toContain('80%')
@@ -330,7 +414,23 @@ describe('TryItPanel backtest', () => {
 
   it('says so when no case matched', async () => {
     await mount([
-      ['POST', /^\/api\/ProcessBacktest$/, () => ({status: 200, body: {...backtested, sampled: 0, completed: 0, stopped: 0, outcomes: [], branches: [], neverReached: [], stoppedCases: []}})],
+      [
+        'POST',
+        /^\/api\/ProcessBacktest$/,
+        () => ({
+          status: 200,
+          body: {
+            ...backtested,
+            sampled: 0,
+            completed: 0,
+            stopped: 0,
+            outcomes: [],
+            branches: [],
+            neverReached: [],
+            stoppedCases: [],
+          },
+        }),
+      ],
     ])
     await click('try-mode-back')
     await click('try-back-run')
@@ -341,7 +441,18 @@ describe('TryItPanel backtest', () => {
 
   it('shows the checker findings when the draft is refused', async () => {
     await mount([
-      ['POST', /^\/api\/ProcessBacktest$/, () => ({status: 200, body: {...backtested, ran: false, findings: [{code: 'Malformed', message: 'bad', line: null, column: null}]}})],
+      [
+        'POST',
+        /^\/api\/ProcessBacktest$/,
+        () => ({
+          status: 200,
+          body: {
+            ...backtested,
+            ran: false,
+            findings: [{ code: 'Malformed', message: 'bad', line: null, column: null }],
+          },
+        }),
+      ],
     ])
     await click('try-mode-back')
     await click('try-back-run')
@@ -350,7 +461,7 @@ describe('TryItPanel backtest', () => {
   })
 
   it('says the workflows could not be loaded', async () => {
-    await mount([['GET', /^\/api\/ProcessBacktest\/Scopes$/, () => ({status: 500})]])
+    await mount([['GET', /^\/api\/ProcessBacktest\/Scopes$/, () => ({ status: 500 })]])
     await click('try-mode-back')
     await harness!.settle()
 

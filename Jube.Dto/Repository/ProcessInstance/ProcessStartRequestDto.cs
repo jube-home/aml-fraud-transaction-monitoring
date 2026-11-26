@@ -14,6 +14,7 @@
 using System.ComponentModel;
 using Jube.Dto.Repository.CaseWorkflowFormEntry;
 using MessagePack;
+
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global

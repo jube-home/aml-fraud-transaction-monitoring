@@ -34,6 +34,7 @@ namespace Jube.Resources
         public const string SentenceCommunity = nameof(SentenceCommunity);
         public const string SentenceDegree = nameof(SentenceDegree);
         public const string LayoutInvalid = nameof(LayoutInvalid);
+        public const string RenderTooLarge = nameof(RenderTooLarge);
         public const string CaseNotFound = nameof(CaseNotFound);
         public const string CaseLocked = nameof(CaseLocked);
         public const string CaptureNote = nameof(CaptureNote);
@@ -62,5 +63,9 @@ namespace Jube.Resources
         public const string DetailOpenCases = nameof(DetailOpenCases);
         public const string DetailConfirmedCases = nameof(DetailConfirmedCases);
         public const string DetailCollapsed = nameof(DetailCollapsed);
+        public const string MatchDecisionInvalid = nameof(MatchDecisionInvalid);
+        public const string MatchNoteMaxLength = nameof(MatchNoteMaxLength);
+        public const string MatchNotFound = nameof(MatchNotFound);
+        public const string MatchAlreadyDecided = nameof(MatchAlreadyDecided);
     }
 }

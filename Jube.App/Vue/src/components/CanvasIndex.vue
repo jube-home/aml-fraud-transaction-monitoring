@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import {onBeforeUnmount, onMounted, ref, watch} from 'vue'
-import {activeSection, isAtEnd} from '../canvas/spy'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { activeSection, isAtEnd } from '../canvas/spy'
 
 const props = defineProps<{ items: { id: string; label: string }[]; label: string }>()
 
@@ -46,7 +46,7 @@ function measure(): void {
   const boxes = props.items.flatMap((item) => {
     const element = document.getElementById(item.id)
 
-    return element ? [{id: item.id, top: element.getBoundingClientRect().top}] : []
+    return element ? [{ id: item.id, top: element.getBoundingClientRect().top }] : []
   })
 
   const first = props.items[0] ? document.getElementById(props.items[0].id) : null
@@ -66,20 +66,20 @@ function pick(id: string): void {
 }
 
 onMounted(() => {
-  document.addEventListener('scroll', schedule, {capture: true, passive: true})
+  document.addEventListener('scroll', schedule, { capture: true, passive: true })
   window.addEventListener('resize', schedule)
   schedule()
 })
 
 onBeforeUnmount(() => {
   observer?.disconnect()
-  document.removeEventListener('scroll', schedule, {capture: true})
+  document.removeEventListener('scroll', schedule, { capture: true })
   window.removeEventListener('resize', schedule)
 
   if (frame !== 0) cancelAnimationFrame(frame)
 })
 
-watch(() => props.items, schedule, {deep: true})
+watch(() => props.items, schedule, { deep: true })
 </script>
 
 <template>

@@ -13,6 +13,7 @@
 
 using System.ComponentModel;
 using MessagePack;
+
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global
@@ -37,7 +38,7 @@ namespace Jube.Dto.Repository.ProcessInstance
 
         [Description("True when the activity was cancelled rather than completed. Read-only.")]
         [Key(3)]
-        public bool Canceled { get; set; }
+        public bool Cancelled { get; set; }
 
         [Description("When the activity started. Read-only.")]
         [Key(4)]

@@ -11,211 +11,267 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
+
 using System;
 using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Service.Query.Graph.Jobs;
 using Jube.Service.Query.Graph.Resolution;
+using Jube.Service.Query.Graph.Resolution.Models;
+using Jube.BackgroundJobs;
 using log4net;
 using Microsoft.Extensions.Hosting;
 
 namespace Jube.App.Code
 {
-    public sealed class GraphJobs(DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log)
-        : BackgroundService
+    public sealed class GraphJobs(DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log, IBackgroundJobRegistry backgroundJobs)
+        : HostedJobService(dynamicEnvironment, log, "GraphJobs", backgroundJobs)
     {
+        private readonly GraphFirstBuildGate firstBuild = new();
+
         protected override Task ExecuteAsync(CancellationToken stoppingToken) => Task.WhenAll(
-            RunAsync("ArchiveKeyIndex", "EnableGraphArchiveKeyIndex", "WaitGraphArchiveKeyIndex", ArchiveKeyIndexAsync,
+            RunAsync("ArchiveKeyIndex", "EnableGraphArchiveKeyIndex", "WaitGraphArchiveKeyIndex", 3600000, ArchiveKeyIndexAsync,
                 stoppingToken, TimeSpan.FromSeconds(10)),
-            RunAsync("Build", "EnableGraphBuild", "WaitGraphBuild", BuildAsync, stoppingToken,
+            RunAsync("Build", "EnableGraphBuild", "WaitGraphBuild", 60000, BuildAsync, stoppingToken,
                 TimeSpan.FromSeconds(20)),
-            RunAsync("BuildQueue", "EnableGraphBuild", "WaitGraphBuildQueue", BuildQueueAsync, stoppingToken,
+            RunAsync("BuildQueue", "EnableGraphBuild", "WaitGraphBuildQueue", 1000, BuildQueueAsync, stoppingToken,
                 TimeSpan.FromSeconds(25)),
-            RunAsync("Hubs", "EnableGraphHubs", "WaitGraphHubs", HubsAsync, stoppingToken, TimeSpan.FromSeconds(60)),
-            RunAsync("Communities", "EnableGraphCommunities", "WaitGraphCommunities", CommunitiesAsync, stoppingToken,
+            RunAsync("Hubs", "EnableGraphHubs", "WaitGraphHubs", 3600000, HubsAsync, stoppingToken, TimeSpan.FromSeconds(60),
+                "True".Equals(JobEnvironment.AppSettings("EnableGraphBuild"), StringComparison.OrdinalIgnoreCase)
+                    ? WaitForFirstBuildAsync
+                    : null),
+            RunAsync("Communities", "EnableGraphCommunities", "WaitGraphCommunities", 60000, CommunitiesAsync, stoppingToken,
                 TimeSpan.FromSeconds(90)),
-            RunAsync("Distance", "EnableGraphDistance", "WaitGraphDistance", DistanceAsync, stoppingToken,
+            RunAsync("Distance", "EnableGraphDistance", "WaitGraphDistance", 60000, DistanceAsync, stoppingToken,
                 TimeSpan.FromSeconds(120)),
-            RunAsync("Patterns", "EnableGraphPatterns", "WaitGraphPatterns", PatternsAsync, stoppingToken,
+            RunAsync("Patterns", "EnableGraphPatterns", "WaitGraphPatterns", 60000, PatternsAsync, stoppingToken,
                 TimeSpan.FromSeconds(150)),
-            RunAsync("EntityResolution", "EnableGraphEntityResolution", "WaitGraphEntityResolution",
+            RunAsync("EntityResolution", "EnableGraphEntityResolution", "WaitGraphEntityResolution", 3600000,
                 EntityResolutionAsync, stoppingToken, TimeSpan.FromSeconds(180)),
-            RunAsync("Retention", "EnableGraphRetention", "WaitGraphRetention", RetentionAsync, stoppingToken,
+            RunAsync("Retention", "EnableGraphRetention", "WaitGraphRetention", 86400000, RetentionAsync, stoppingToken,
                 TimeSpan.FromSeconds(15)));
 
-        private async Task RunAsync(string name, string enable, string wait, Func<CancellationToken, Task> cycle,
-            CancellationToken token, TimeSpan? delay = null)
+        private async Task WaitForFirstBuildAsync(CancellationToken token)
         {
-            if (!"True".Equals(dynamicEnvironment.AppSettings(enable), StringComparison.OrdinalIgnoreCase))
+            var atMost = TimeSpan.FromMilliseconds(
+                HostedServiceSettings.Number(JobEnvironment, JobLog, "WaitGraphHubs", 3600000));
+
+            if (!await firstBuild.WaitAsync(atMost, token).ConfigureAwait(false) && JobLog.IsWarnEnabled)
             {
-                return;
-            }
-
-            var milliseconds = Setting(wait);
-
-            try
-            {
-                await Task.Delay(delay ?? TimeSpan.FromSeconds(30), token).ConfigureAwait(false);
-
-                while (!token.IsCancellationRequested)
-                {
-                    try
-                    {
-                        await cycle(token).ConfigureAwait(false);
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        log.Error($"GraphJobs: the {name} cycle failed.", ex);
-                    }
-
-                    await Task.Delay(TimeSpan.FromMilliseconds(milliseconds), token).ConfigureAwait(false);
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                log.Info($"Graceful Cancellation GraphJobs: {name}.");
+                JobLog.Warn("GraphJobs: no build cycle has completed since the start, so the hubs are worked out " +
+                            "on the graph as it stands.");
             }
         }
 
-        private async Task ArchiveKeyIndexAsync(CancellationToken token)
+        private async Task ArchiveKeyIndexAsync(BackgroundJobRun run, CancellationToken token)
         {
-            var job = new GraphArchiveKeyIndexJob(dynamicEnvironment.AppSettings("ConnectionString"),
-                dynamicEnvironment.AppSettings("MigrationConnectionString"), log);
+            var job = new GraphArchiveKeyIndexJob(JobEnvironment.AppSettings("ConnectionString"),
+                JobEnvironment.AppSettings("MigrationConnectionString"), JobLog,
+                (int)HostedServiceSettings.Number(JobEnvironment, JobLog, "GraphArchiveKeyIndexCommandTimeoutSeconds",
+                    GraphArchiveKeyIndexJob.DefaultCommandTimeoutSeconds));
             var result = await job.RunOnceAsync(token).ConfigureAwait(false);
 
-            if (log.IsInfoEnabled && (result.Created || result.Skipped != null))
+            run.Items(result.Created ? 1 : 0);
+
+            if (result.Skipped != null)
             {
-                log.Info($"GraphJobs: ArchiveKey index valid {result.Valid}, created {result.Created}, " +
+                run.Skipped();
+            }
+
+            if (JobLog.IsInfoEnabled && (result.Created || result.Skipped != null))
+            {
+                JobLog.Info($"GraphJobs: ArchiveKey index valid {result.Valid}, created {result.Created}, " +
                          $"skipped {result.Skipped ?? "none"}.");
             }
         }
 
-        private async Task EntityResolutionAsync(CancellationToken token)
+        private async Task EntityResolutionAsync(BackgroundJobRun run, CancellationToken token)
         {
-            var keys = (dynamicEnvironment.AppSettings("GraphEntityMatchFuzzyKeys") ?? string.Empty)
+            var keys = (JobEnvironment.AppSettings("GraphEntityMatchFuzzyKeys") ?? string.Empty)
                 .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-            var job = new GraphEntityResolutionJob(dynamicEnvironment.AppSettings("ConnectionString"), log,
+            var job = new GraphEntityResolutionJob(JobEnvironment.AppSettings("ConnectionString"), JobLog,
                 new GraphEntityResolutionOptions(
-                    int.Parse(dynamicEnvironment.AppSettings("GraphEntityMatchMaximumCluster"),
+                    int.Parse(JobEnvironment.AppSettings("GraphEntityMatchMaximumCluster"),
                         CultureInfo.InvariantCulture),
-                    "True".Equals(dynamicEnvironment.AppSettings("GraphEntityMatchAutoConfirmHard"),
+                    "True".Equals(JobEnvironment.AppSettings("GraphEntityMatchAutoConfirmHard"),
                         StringComparison.OrdinalIgnoreCase),
                     keys,
-                    double.Parse(dynamicEnvironment.AppSettings("GraphEntityMatchMinimumPosterior"),
+                    double.Parse(JobEnvironment.AppSettings("GraphEntityMatchMinimumPosterior"),
                         CultureInfo.InvariantCulture)));
 
             var result = await job.RunOnceAsync(token).ConfigureAwait(false);
 
-            if (log.IsInfoEnabled && (result.HardCandidates > 0 || result.FuzzyCandidates > 0))
+            run.Items(result.HardCandidates + result.FuzzyCandidates);
+
+            if (JobLog.IsInfoEnabled && (result.HardCandidates > 0 || result.FuzzyCandidates > 0))
             {
-                log.Info($"GraphJobs: entity resolution hard {result.HardCandidates}, fuzzy {result.FuzzyCandidates}, " +
+                JobLog.Info($"GraphJobs: entity resolution hard {result.HardCandidates}, fuzzy {result.FuzzyCandidates}, " +
                          $"auto-confirmed {result.AutoConfirmed}, resolved nodes {result.ResolvedNodes}.");
             }
         }
 
-        private async Task BuildAsync(CancellationToken token)
+        private async Task BuildAsync(BackgroundJobRun run, CancellationToken token)
         {
-            var job = new GraphBuildJob(dynamicEnvironment.AppSettings("ConnectionString"), log,
+            var job = new GraphBuildJob(JobEnvironment.AppSettings("ConnectionString"), JobLog,
                 (int)Setting("GraphBuildBatchSize"), (int)Setting("GraphBuildMaximumBatchesPerCycle"),
                 (int)Setting("GraphRetentionDays"),
-                double.Parse(dynamicEnvironment.AppSettings("GraphReferenceAmount"), CultureInfo.InvariantCulture),
-                "True".Equals(dynamicEnvironment.AppSettings("GraphBuildRequiresArchiveKeyIndex"),
+                double.Parse(JobEnvironment.AppSettings("GraphReferenceAmount"), CultureInfo.InvariantCulture),
+                "True".Equals(JobEnvironment.AppSettings("GraphBuildRequiresArchiveKeyIndex"),
                     StringComparison.OrdinalIgnoreCase));
             var result = await job.RunOnceAsync(token).ConfigureAwait(false);
 
-            if (log.IsInfoEnabled && (result.Batches > 0 || result.Retracted > 0 || result.Skipped != null))
+            firstBuild.Observe(result);
+
+            if (result.Failure != null)
             {
-                log.Info($"GraphJobs: build tenants {result.Tenants}, definitions {result.Definitions}, " +
+                run.Failed(result.Failure);
+            }
+
+            run.Items(result.Events);
+
+            if (result.Skipped != null)
+            {
+                run.Skipped();
+            }
+
+            if (JobLog.IsInfoEnabled && (result.Batches > 0 || result.Retracted > 0 || result.Skipped != null))
+            {
+                JobLog.Info($"GraphJobs: build tenants {result.Tenants}, definitions {result.Definitions}, " +
                          $"batches {result.Batches}, events {result.Events}, retracted {result.Retracted}, " +
                          $"skipped {result.Skipped ?? "none"}.");
             }
         }
 
-        private async Task BuildQueueAsync(CancellationToken token)
+        private async Task BuildQueueAsync(BackgroundJobRun run, CancellationToken token)
         {
-            var job = new GraphBuildJob(dynamicEnvironment.AppSettings("ConnectionString"), log,
+            var job = new GraphBuildJob(JobEnvironment.AppSettings("ConnectionString"), JobLog,
                 (int)Setting("GraphBuildBatchSize"), (int)Setting("GraphBuildMaximumBatchesPerCycle"),
                 (int)Setting("GraphRetentionDays"),
-                double.Parse(dynamicEnvironment.AppSettings("GraphReferenceAmount"), CultureInfo.InvariantCulture),
-                "True".Equals(dynamicEnvironment.AppSettings("GraphBuildRequiresArchiveKeyIndex"),
+                double.Parse(JobEnvironment.AppSettings("GraphReferenceAmount"), CultureInfo.InvariantCulture),
+                "True".Equals(JobEnvironment.AppSettings("GraphBuildRequiresArchiveKeyIndex"),
                     StringComparison.OrdinalIgnoreCase));
             var result = await job.ApplyQueuedAsync((int)Setting("GraphBuildQueueBatchSize"), token).ConfigureAwait(false);
 
-            if (log.IsDebugEnabled && result.Entries > 0)
+            run.Items(result.Entries);
+
+            if (result.Entries == 0)
             {
-                log.Debug($"GraphJobs: queue entries {result.Entries}, tenants {result.Tenants}, events {result.Events}, " +
+                run.Skipped();
+            }
+
+            if (JobLog.IsDebugEnabled && result.Entries > 0)
+            {
+                JobLog.Debug($"GraphJobs: queue entries {result.Entries}, tenants {result.Tenants}, events {result.Events}, " +
                           $"dropped {result.Dropped}.");
             }
         }
 
-        private async Task HubsAsync(CancellationToken token)
+        private async Task HubsAsync(BackgroundJobRun run, CancellationToken token)
         {
-            var job = new GraphHubJob(dynamicEnvironment.AppSettings("ConnectionString"), log,
-                double.Parse(dynamicEnvironment.AppSettings("GraphHubPercentile"), CultureInfo.InvariantCulture),
+            var job = new GraphHubJob(JobEnvironment.AppSettings("ConnectionString"), JobLog,
+                double.Parse(JobEnvironment.AppSettings("GraphHubPercentile"), CultureInfo.InvariantCulture),
                 (int)Setting("GraphHubMinimumDegree"));
             var result = await job.RunOnceAsync(token).ConfigureAwait(false);
 
-            if (log.IsInfoEnabled)
+            if (result.Failure != null)
             {
-                log.Info($"GraphJobs: hubs tenants {result.Tenants}, hubs {result.Hubs}, " +
+                run.Failed(result.Failure);
+            }
+
+            run.Items(result.Hubs);
+
+            if (JobLog.IsInfoEnabled)
+            {
+                JobLog.Info($"GraphJobs: hubs tenants {result.Tenants}, hubs {result.Hubs}, " +
                          $"edges reweighted {result.EdgesReweighted}.");
             }
         }
 
-        private async Task CommunitiesAsync(CancellationToken token)
+        private async Task CommunitiesAsync(BackgroundJobRun run, CancellationToken token)
         {
-            var job = new GraphCommunityJob(dynamicEnvironment.AppSettings("ConnectionString"), log,
-                double.Parse(dynamicEnvironment.AppSettings("GraphCommunityResolution"), CultureInfo.InvariantCulture),
+            var job = new GraphCommunityJob(JobEnvironment.AppSettings("ConnectionString"), JobLog,
+                double.Parse(JobEnvironment.AppSettings("GraphCommunityResolution"), CultureInfo.InvariantCulture),
                 (int)Setting("GraphAlgorithmsMaximumEdges"));
             var result = await job.RunOnceAsync(token).ConfigureAwait(false);
 
-            if (log.IsInfoEnabled)
+            if (result.Failure != null)
             {
-                log.Info($"GraphJobs: communities tenants {result.Tenants}, nodes {result.Nodes}, " +
+                run.Failed(result.Failure);
+            }
+
+            run.Items(result.Communities);
+
+            if (result.Skipped != null)
+            {
+                run.Skipped();
+            }
+
+            if (JobLog.IsInfoEnabled)
+            {
+                JobLog.Info($"GraphJobs: communities tenants {result.Tenants}, nodes {result.Nodes}, " +
                          $"communities {result.Communities}, skipped {result.Skipped ?? "none"}.");
             }
         }
 
-        private async Task DistanceAsync(CancellationToken token)
+        private async Task DistanceAsync(BackgroundJobRun run, CancellationToken token)
         {
-            var job = new GraphDistanceJob(dynamicEnvironment.AppSettings("ConnectionString"), log,
+            var job = new GraphDistanceJob(JobEnvironment.AppSettings("ConnectionString"), JobLog,
                 (int)Setting("GraphDistanceCap"), (int)Setting("GraphAlgorithmsMaximumEdges"));
             var result = await job.RunOnceAsync(token).ConfigureAwait(false);
 
-            if (log.IsInfoEnabled)
+            if (result.Failure != null)
             {
-                log.Info($"GraphJobs: distance tenants {result.Tenants}, seeds {result.Seeds}, nodes {result.Nodes}.");
+                run.Failed(result.Failure);
+            }
+
+            run.Items(result.Nodes);
+
+            if (JobLog.IsInfoEnabled)
+            {
+                JobLog.Info($"GraphJobs: distance tenants {result.Tenants}, seeds {result.Seeds}, nodes {result.Nodes}.");
             }
         }
 
-        private async Task PatternsAsync(CancellationToken token)
+        private async Task PatternsAsync(BackgroundJobRun run, CancellationToken token)
         {
-            var job = new GraphPatternJob(dynamicEnvironment.AppSettings("ConnectionString"), log,
+            var job = new GraphPatternJob(JobEnvironment.AppSettings("ConnectionString"), JobLog,
                 (int)Setting("GraphPatternWindowDays"), (int)Setting("GraphPatternMaximumEvents"),
-                double.Parse(dynamicEnvironment.AppSettings("GraphPatternStructuringThreshold"),
+                double.Parse(JobEnvironment.AppSettings("GraphPatternStructuringThreshold"),
                     CultureInfo.InvariantCulture));
             var result = await job.RunOnceAsync(token).ConfigureAwait(false);
 
-            if (log.IsInfoEnabled && result.Patterns > 0)
+            if (result.Failure != null)
             {
-                log.Info($"GraphJobs: patterns tenants {result.Tenants}, events {result.Events}, " +
+                run.Failed(result.Failure);
+            }
+
+            run.Items(result.Patterns);
+
+            if (JobLog.IsInfoEnabled && result.Patterns > 0)
+            {
+                JobLog.Info($"GraphJobs: patterns tenants {result.Tenants}, events {result.Events}, " +
                          $"patterns {result.Patterns}.");
             }
         }
 
-        private Task RetentionAsync(CancellationToken token)
+        private async Task RetentionAsync(BackgroundJobRun run, CancellationToken token)
         {
-            var job = new GraphRetentionJob(dynamicEnvironment.AppSettings("ConnectionString"),
-                dynamicEnvironment.AppSettings("MigrationConnectionString"), log, (int)Setting("GraphRetentionDays"));
+            var job = new GraphRetentionJob(JobEnvironment.AppSettings("ConnectionString"),
+                JobEnvironment.AppSettings("MigrationConnectionString"), JobLog, (int)Setting("GraphRetentionDays"));
+            var result = await job.RunOnceAsync(token).ConfigureAwait(false);
 
-            return job.RunOnceAsync(token);
+            if (result.Failure != null)
+            {
+                run.Failed(result.Failure);
+            }
         }
 
         private long Setting(string name)
         {
-            return long.Parse(dynamicEnvironment.AppSettings(name), NumberStyles.Integer,
+            return long.Parse(JobEnvironment.AppSettings(name), NumberStyles.Integer,
                 CultureInfo.InvariantCulture);
         }
     }

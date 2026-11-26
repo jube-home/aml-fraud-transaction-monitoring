@@ -16,7 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
 using Jube.Dto.Repository.CaseSearchFilter;
 using Jube.Dto.Repository.SessionCaseSearchCompiledSql;
@@ -40,6 +40,7 @@ using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Xunit;
 using JubeDynamicEnvironment = Jube.DynamicEnvironment.DynamicEnvironment;
+using System.Threading;
 
 namespace Jube.Test.Service.Repository.CaseSearchFilter
 {
@@ -639,6 +640,17 @@ namespace Jube.Test.Service.Repository.CaseSearchFilter
             tools.Select(t => t.Name).Should().BeEquivalentTo(names);
             tools.Should().OnlyContain(t => t.RequiredPermissions.SequenceEqual(new[] { 1 }));
             tools.Single(t => t.Name == "CaseSearchFilterDelete").Kind.Should().Be(OperationKind.Delete);
+        }
+
+        [Fact]
+        public async Task APreCancelledTokenStopsListWithOperationCancelledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.ListAsync(token: cancellation.Token));
         }
     }
 }

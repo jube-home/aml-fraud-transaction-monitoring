@@ -261,8 +261,8 @@ namespace Jube.Test.Service.Repository.PermissionSpecification
 
             var all = await service.GetAsync();
 
-            all.Should().Contain(d => d.Id == 42 && d.Name.StartsWith("Deleted"));
-            all.Should().Contain(d => d.Id == 43 && d.Name.StartsWith("Deleted"));
+            all.Should().Contain(d => d.Id == 42 && d.Name != null && d.Name.StartsWith("Deleted"));
+            all.Should().Contain(d => d.Id == 43 && d.Name != null && d.Name.StartsWith("Deleted"));
         }
 
         [Fact]

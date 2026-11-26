@@ -48,3 +48,7 @@ A: Almost all data access goes through LINQ to DB with bind variables. The dynam
 **Q: How is the platform security-tested?**
 
 A: An in-house automated penetration-testing suite, being a dedicated xUnit category of roughly 6,000 cases run against a real Kestrel server and PostgreSQL, follows the OWASP API Security Top 10 (2023) and ASVS, with a generic every-route layer plus targeted suites for authorisation (BOLA), mass assignment and dynamic SQL. It runs in CI on every pull request, on pushes to master and weekly, with a findings policy, and is complemented by a nightly OWASP ZAP scan run against a production-shaped stack (with `EnableMockEndpoints` set to False, as it should be in any production deployment). See [Software Validations](../Concepts/SoftwareValidations/index.html).
+
+**Q: Is there any risk in the type names stored with a model topology?**
+
+A: The stored topology of a trained network is read back with JSON type names, restricted by a binder to the assemblies that ship with Jube, so a stored document cannot name an arbitrary type. The residual is that a person who can already write to the database can alter the stored topology, which is also the power to alter the model itself; the database account of the application and its backups are therefore to be protected as the model is.

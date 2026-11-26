@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -1120,6 +1120,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
             "Resubmits a rejected Force Activation Rule Override for approval again, unchanged, opening a fresh approval " +
             "cycle without requiring an edit. Requires the Force Override permission. Use after a rejection " +
             "was explained and the maker still wants the same change (including a removal) approved.")]
+        [ServiceOperation("EntityAnalysisModelActivationRuleOverrideResubmit", OperationKind.Write, Idempotent = false)]
         public async Task<EntityAnalysisModelActivationRuleOverrideDto> ResubmitAsync(
             [Description("Server-assigned identifier of the Force Activation Rule Override to resubmit.")]
             int id,
@@ -1198,6 +1199,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
             "Retracts a rejected Force Activation Rule Override, restoring it to its last approved version (including " +
             "bringing it back, if the rejected change was a removal) without opening a new approval cycle. " +
             "Use when the maker agrees with the rejection and wants to abandon the change.")]
+        [ServiceOperation("EntityAnalysisModelActivationRuleOverrideRetract", OperationKind.Write, Idempotent = false)]
         public async Task<EntityAnalysisModelActivationRuleOverrideDto> RetractAsync(
             [Description("Server-assigned identifier of the Force Activation Rule Override to retract.")]
             int id,

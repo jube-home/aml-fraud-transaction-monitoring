@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   buildWorkbook,
   cellValue,
@@ -21,25 +21,25 @@ import {
 } from '../xlsx'
 
 const columns: SheetColumn[] = [
-  {title: 'Name', field: 'name', type: 'text'},
-  {title: 'Hits', field: 'hits', type: 'number'},
-  {title: 'Seen', field: 'seen', type: 'date'},
+  { title: 'Name', field: 'name', type: 'text' },
+  { title: 'Hits', field: 'hits', type: 'number' },
+  { title: 'Seen', field: 'seen', type: 'date' },
 ]
 
 describe('exportableColumns', () => {
   it('keeps data columns and drops buttons, inputs, drawn cells and unnamed columns', () => {
     const kept = exportableColumns([
-      {field: 'a', title: 'A'},
-      {field: 'b', title: 'B', type: 'number', width: 90},
-      {field: '', title: 'Actions', actions: () => []},
-      {field: 'c', title: 'C', input: () => null},
-      {field: 'd', title: 'D', draw: () => document.createElement('i')},
-      {field: '', title: 'Blank'},
+      { field: 'a', title: 'A' },
+      { field: 'b', title: 'B', type: 'number', width: 90 },
+      { field: '', title: 'Actions', actions: () => [] },
+      { field: 'c', title: 'C', input: () => null },
+      { field: 'd', title: 'D', draw: () => document.createElement('i') },
+      { field: '', title: 'Blank' },
     ])
 
     expect(kept).toEqual([
-      {title: 'A', field: 'a', type: 'text', width: undefined},
-      {title: 'B', field: 'b', type: 'number', width: 90},
+      { title: 'A', field: 'a', type: 'text', width: undefined },
+      { title: 'B', field: 'b', type: 'number', width: 90 },
     ])
   })
 })
@@ -74,7 +74,7 @@ describe('columnWidth', () => {
 
 describe('sheetRows', () => {
   it('orders cells by column', () => {
-    expect(sheetRows(columns, [{hits: '3', name: 'a', seen: null}])).toEqual([['a', 3, null]])
+    expect(sheetRows(columns, [{ hits: '3', name: 'a', seen: null }])).toEqual([['a', 3, null]])
   })
 })
 
@@ -83,12 +83,12 @@ describe('buildWorkbook', () => {
     const buffer = await buildWorkbook(
       columns,
       [
-        {name: '=HYPERLINK("x")', hits: 3, seen: '2026-10-20T10:30:00Z'},
-        {name: 'b', hits: '4', seen: null},
+        { name: '=HYPERLINK("x")', hits: 3, seen: '2026-10-20T10:30:00Z' },
+        { name: 'b', hits: '4', seen: null },
       ],
       'Evidence',
     )
-    const {Workbook} = await import('exceljs')
+    const { Workbook } = await import('exceljs')
     const workbook = new Workbook()
 
     await workbook.xlsx.load(buffer)
@@ -97,8 +97,8 @@ describe('buildWorkbook', () => {
 
     expect(sheet.getRow(1).values).toEqual([undefined, 'Name', 'Hits', 'Seen'])
     expect(sheet.getRow(1).font?.bold).toBe(true)
-    expect(sheet.getRow(1).getCell(1).fill).toMatchObject({fgColor: {argb: 'FF005F7F'}})
-    expect(sheet.views[0]).toMatchObject({state: 'frozen', ySplit: 1})
+    expect(sheet.getRow(1).getCell(1).fill).toMatchObject({ fgColor: { argb: 'FF005F7F' } })
+    expect(sheet.views[0]).toMatchObject({ state: 'frozen', ySplit: 1 })
     expect(sheet.autoFilter).toBeTruthy()
     expect(sheet.getCell('A2').value).toBe('=HYPERLINK("x")')
     expect(sheet.getCell('A2').type).toBe(3)

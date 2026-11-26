@@ -22,6 +22,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.More
 {
+    [Trait("Category", "Unit")]
     public class BandChartTests
     {
         private static readonly double[] anscombeX = [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5];

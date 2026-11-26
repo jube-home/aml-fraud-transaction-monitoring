@@ -103,9 +103,12 @@ namespace Jube.Migrations.Branches.CaseReports
                         INSERT INTO public."PermissionSpecification" ("Id", "Name") VALUES (76, 'Approve Case Reports');
                         INSERT INTO public."PermissionSpecification" ("Id", "Name") VALUES (77, 'View Case Reports');
                         INSERT INTO public."RoleRegistryPermission" ("RoleRegistryId", "PermissionSpecificationId", "Active", "CreatedDate", "CreatedUser", "Version", "Guid")
-                        SELECT 1, s."Id", 1, now() at time zone 'utc', 'Administrator', 1, gen_random_uuid()
-                        FROM public."PermissionSpecification" s WHERE s."Id" IN (75, 76, 77)
-                          AND NOT EXISTS (SELECT 1 FROM public."RoleRegistryPermission" x WHERE x."RoleRegistryId" = 1
+                        SELECT r."Id", s."Id", 1, now() at time zone 'utc', 'Administrator', 1,
+                               md5('jube-seed:RoleRegistryPermission:' || coalesce((SELECT t."Name" FROM public."TenantRegistry" t WHERE t."Id" = r."TenantRegistryId"), '') || '/' || r."Name" || '/' || s."Id")::uuid
+                        FROM public."PermissionSpecification" s
+                        JOIN public."RoleRegistry" r ON r."Name" = 'Administrator' AND (r."Deleted" = 0 OR r."Deleted" IS NULL)
+                        WHERE s."Id" IN (75, 76, 77)
+                          AND NOT EXISTS (SELECT 1 FROM public."RoleRegistryPermission" x WHERE x."RoleRegistryId" = r."Id"
                               AND x."PermissionSpecificationId" = s."Id" AND (x."Deleted" = 0 OR x."Deleted" IS NULL));
 
                         COMMENT ON TABLE public."CaseReportProfile" IS 'How a regulatory report is built for one FIU: the template, the schema or schemas the FIU issued, and the code lists. Append only: each import is a new version and the highest version is current. Built and validated by the Jube.RegulatoryReport engine.';

@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -17,16 +17,44 @@ namespace Jube.Engine.Graph
     using System.Collections.Concurrent;
     using System.Collections.Generic;
     using System.Threading;
+    using Helpers;
+    using Jube.BackgroundJobs;
+    using Jube.BackgroundJobs.Interfaces;
+    using Jube.BackgroundJobs.Models;
+    using log4net;
 
     public static class GraphBuildQueue
     {
         public const int Capacity = 200000;
+
+        private static readonly ILog log = LogManager.GetLogger(typeof(GraphBuildQueue));
+        private static readonly TimeSpan dropWarnInterval = TimeSpan.FromMinutes(1);
         private static readonly ConcurrentQueue<Guid> queue = new();
         private static long dropped;
+        private static long enqueued;
+        private static long dequeued;
+        private static long maximumDepth;
+        private static long droppedReported;
 
         public static int Count => queue.Count;
 
         public static long Dropped => Interlocked.Read(ref dropped);
+
+        public static void RegisterBackgroundQueue(IBackgroundQueueRegistry queues)
+        {
+            queues.Register("GraphBuildQueue", Sample);
+        }
+
+        public static BackgroundQueueSample Sample()
+        {
+            var depth = queue.Count;
+            var maximum = Interlocked.Exchange(ref maximumDepth, depth);
+            var droppedTotal = Interlocked.Read(ref dropped);
+            var droppedSinceLast = droppedTotal - Interlocked.Exchange(ref droppedReported, droppedTotal);
+
+            return new BackgroundQueueSample(depth, Math.Max(maximum, depth), Interlocked.Exchange(ref enqueued, 0),
+                Interlocked.Exchange(ref dequeued, 0), droppedSinceLast);
+        }
 
         public static void Enqueue(IEnumerable<Guid> entryGuids)
         {
@@ -34,12 +62,17 @@ namespace Jube.Engine.Graph
             {
                 if (queue.Count >= Capacity)
                 {
-                    Interlocked.Increment(ref dropped);
+                    var total = Interlocked.Increment(ref dropped);
+
+                    ThrottledLogger.Warn(log, "GraphBuildQueue.Dropped", dropWarnInterval,
+                        $"GraphBuildQueue: the queue is full at {queue.Count} of {Capacity}, so new entries are dropped and are not graphed until a rebuild. {total} entries have been dropped since start.");
 
                     continue;
                 }
 
                 queue.Enqueue(guid);
+                Interlocked.Increment(ref enqueued);
+                RaiseMaximum(queue.Count);
             }
         }
 
@@ -52,7 +85,22 @@ namespace Jube.Engine.Graph
                 taken.Add(guid);
             }
 
+            if (taken.Count > 0)
+            {
+                Interlocked.Add(ref dequeued, taken.Count);
+            }
+
             return taken;
+        }
+
+        private static void RaiseMaximum(long depth)
+        {
+            long current;
+
+            do
+            {
+                current = Interlocked.Read(ref maximumDepth);
+            } while (depth > current && Interlocked.CompareExchange(ref maximumDepth, depth, current) != current);
         }
     }
 }

@@ -94,7 +94,7 @@ namespace Jube.Test.Svirfd
         }
 
         [Fact]
-        public async System.Threading.Tasks.Task ReadsNumbersAndTextFromARecord()
+        public async System.Threading.Tasks.Task ReadsNumbersAndTextFromARecordAsync()
         {
             var record = await SvirfdFixture.RecordAsync("37.30.56.54");
             var records = new Dictionary<string, IpResponse> { ["IP"] = record };

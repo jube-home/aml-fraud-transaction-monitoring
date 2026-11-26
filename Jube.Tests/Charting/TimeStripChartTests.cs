@@ -22,6 +22,7 @@ using Xunit;
 
 namespace Jube.Test.Charting
 {
+    [Trait("Category", "Unit")]
     public class TimeStripChartTests
     {
         private static readonly DateTimeOffset start = new(2026, 3, 2, 0, 0, 0, TimeSpan.Zero);

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Exceptions.Query.CaseBulk;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -36,6 +37,7 @@ using Xunit;
 using EngineJsonSerializationHelper = Jube.Engine.Helpers.JsonSerializationHelper;
 using JubeDynamicEnvironment = Jube.DynamicEnvironment.DynamicEnvironment;
 using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
+using Jube.Test.CaseRisk.Models;
 
 namespace Jube.Test.Service.Query.CaseBulk
 {
@@ -78,10 +80,10 @@ namespace Jube.Test.Service.Query.CaseBulk
             var supervision = await CaseSupervisionService.CreateAsync(dbContext, user, TestLog.NoOp, localizers,
                 new NullServiceChangeBus());
 
-            return new CaseBulkService(caseService, supervision, TestLog.NoOp);
+            return new CaseBulkService(caseService, supervision, TestLog.NoOp, localizers);
         }
 
-        private async Task<(CaseRiskSeeder.Seeded Workflow, List<int> Cases)> OpenCasesAsync(DbContext dbContext,
+        private async Task<(CaseRiskSeeded Workflow, List<int> Cases)> OpenCasesAsync(DbContext dbContext,
             int count)
         {
             var workflow = await seeder.SeedWorkflowAsync(dbContext);
@@ -175,15 +177,15 @@ namespace Jube.Test.Service.Query.CaseBulk
             var service = await BuildAsync(dbContext, Supervisor);
 
             await ((Func<Task>)(() => service.CloseAsync(new CaseBulkCloseDto()))).Should()
-                .ThrowAsync<ArgumentException>();
+                .ThrowAsync<DtoValidationException>();
             await ((Func<Task>)(() => service.CloseAsync(new CaseBulkCloseDto
                 { CaseIds = Enumerable.Range(1, CaseBulkService.MaximumCases + 1).ToList() }))).Should()
-                .ThrowAsync<ArgumentException>();
+                .ThrowAsync<DtoValidationException>();
             await ((Func<Task>)(() => service.CloseAsync(new CaseBulkCloseDto
-                { CaseIds = [1], ClosedReasonId = 9 }))).Should().ThrowAsync<ArgumentException>();
+                { CaseIds = [1], ClosedReasonId = 9 }))).Should().ThrowAsync<DtoValidationException>();
             await ((Func<Task>)(() => service.CloseAsync(new CaseBulkCloseDto
                 { CaseIds = [1], ClosedReasonNote = new string('x', 1001) }))).Should()
-                .ThrowAsync<ArgumentException>();
+                .ThrowAsync<DtoValidationException>();
         }
 
         [Fact]
@@ -235,7 +237,7 @@ namespace Jube.Test.Service.Query.CaseBulk
             var service = await BuildAsync(dbContext, Supervisor);
 
             await ((Func<Task>)(() => service.ReassignAsync(new CaseBulkReassignDto { CaseIds = [1] }))).Should()
-                .ThrowAsync<ArgumentException>();
+                .ThrowAsync<DtoValidationException>();
         }
     }
 }

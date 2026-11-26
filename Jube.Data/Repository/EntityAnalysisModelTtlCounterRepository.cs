@@ -10,8 +10,6 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-
-using Jube.Data.Concurrency;
 using Jube.Data.Query.GetApprovedEntityQuery;
 using Jube.Data.Repository.Models;
 using System;
@@ -19,14 +17,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Jube.Data.Context;
 using Jube.Data.Extensions;
 using Jube.Data.Helpers;
 using Jube.Data.Poco;
 using LinqToDB;
 using LinqToDB.Async;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Jube.Data.Repository
 {
@@ -68,7 +64,7 @@ namespace Jube.Data.Repository
             return GetByIdAsync(id, token);
         }
 
-        public Task<bool> ParentModelVisibleAsync(int entityAnalysisModelId, CancellationToken token = default)
+        public Task<bool> ExistsEntityAnalysisModelAsync(int entityAnalysisModelId, CancellationToken token = default)
         {
             return EntityAnalysisModelParentGuard.IsVisibleAsync(dbContext, tenantRegistryId, entityAnalysisModelId,
                 token);
@@ -179,11 +175,7 @@ namespace Jube.Data.Repository
 
             await dbContext.UpdateAsync(model, token: token);
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<EntityAnalysisModelTtlCounter, EntityAnalysisModelTtlCounterVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelTtlCounterVersion>(existing);
+            var audit = EntityAnalysisModelTtlCounterVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelTtlCounterId = existing.Id;
 
             if (existing.Deleted != 1)
@@ -245,11 +237,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<EntityAnalysisModelTtlCounter, EntityAnalysisModelTtlCounterVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelTtlCounterVersion>(existing);
+            var audit = EntityAnalysisModelTtlCounterVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelTtlCounterId = existing.Id;
 
             await dbContext.InsertAsync(audit, token: token);
@@ -271,7 +259,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var deletedState = mapper.Map<EntityAnalysisModelTtlCounterVersion>(existing);
+            var deletedState = EntityAnalysisModelTtlCounterVersionMapper.ToVersion(existing);
             deletedState.EntityAnalysisModelTtlCounterId = existing.Id;
             deletedState.Deleted = Convert.ToByte(1);
             deletedState.DeletedDate = DateTime.UtcNow;

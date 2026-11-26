@@ -91,8 +91,8 @@ export function rows(value: unknown, inner: Convert): unknown {
     number,
     string[],
     unknown[][],
-      [number, number[]][] | null,
-      number[] | null,
+    [number, number[]][] | null,
+    number[] | null,
   ]
 
   return buildRows(rowCount, keys, columns, sparse, nullRows, inner)

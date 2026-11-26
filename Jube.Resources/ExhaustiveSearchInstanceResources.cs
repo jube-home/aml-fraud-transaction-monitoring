@@ -42,5 +42,6 @@ namespace Jube.Resources
         public const string DatasetNotFound = nameof(DatasetNotFound);
         public const string DatasetNotPermitted = nameof(DatasetNotPermitted);
         public const string DatasetFilterRequired = nameof(DatasetFilterRequired);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

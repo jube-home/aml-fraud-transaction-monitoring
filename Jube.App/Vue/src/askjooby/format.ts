@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {MessageStats} from './types'
+import type { MessageStats } from './types'
 
 export function escapeHtml(text: string): string {
   return text
@@ -32,7 +32,7 @@ export function relativeTime(
   const seconds = Math.max(0, Math.floor((now - new Date(value).getTime()) / 1000))
 
   if (locale) {
-    const formatter = new Intl.RelativeTimeFormat(locale, {numeric: 'auto', style: 'narrow'})
+    const formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'narrow' })
 
     if (seconds < 60) return formatter.format(0, 'second')
     if (seconds < 3600) return formatter.format(-Math.floor(seconds / 60), 'minute')
@@ -61,7 +61,7 @@ export function formatTimestamp(value: string | Date | null | undefined, now = n
 
   if (Number.isNaN(date.getTime())) return ''
 
-  const time = date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})
+  const time = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   const sameDay =
     date.getFullYear() === now.getFullYear() &&
     date.getMonth() === now.getMonth() &&
@@ -69,7 +69,7 @@ export function formatTimestamp(value: string | Date | null | undefined, now = n
 
   return sameDay
     ? time
-    : `${date.toLocaleDateString([], {day: 'numeric', month: 'short'})}, ${time}`
+    : `${date.toLocaleDateString([], { day: 'numeric', month: 'short' })}, ${time}`
 }
 
 const present = (value: number | null | undefined): value is number =>

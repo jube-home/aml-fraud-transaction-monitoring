@@ -12,13 +12,16 @@
  */
 
 using System;
+using Jube.Engine.EntityAnalysisModelInvoke.Response;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.Data.Repository.Models;
 using Jube.Dictionary;
+using Jube.Engine.Attributes.Events;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions;
 using Jube.Engine.EntityAnalysisModelInvoke.Exceptions;
 using Jube.Engine.EntityAnalysisModelInvoke.Extraction;
@@ -32,6 +35,7 @@ using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Response
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.StagePerformanceCounters;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.TaskPerformanceCounters;
 using Jube.Engine.Helpers;
+using Jube.Engine.InlineScriptEvents;
 using Jube.Engine.Observability;
 using Jube.TaskCancellation.TaskHelper;
 using Jube.TaskCancellation.TaskHelper.Models;
@@ -50,6 +54,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
             {
                 CheckLengthGuardsForExceptions(inputStream, maxBytes.Value);
             }
+
+            inputStream = await RaiseRequestEventAsync(entityAnalysisModel, inputStream, maxBytes)
+                .ConfigureAwait(false);
 
             var extractor = new EntityAnalysisModelJsonExtractor(entityAnalysisModel,
                 entityAnalysisModel.Dependencies.ActiveEntityAnalysisModels,
@@ -114,9 +121,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
 
                 IncrementModelInvokeCounter(context);
 
+                await context.StageAfterAsync(InvokeStage.Parse).ConfigureAwait(false);
+                await context.StageBeforeAsync(InvokeStage.CheckIntegrityAndUpsert, false).ConfigureAwait(false);
+
                 await context.CheckIntegrityAndUpsertAsync(context.EntityAnalysisModel.Services.CacheService)
                     .ConfigureAwait(false);
 
+                await context.StageAfterAsync(InvokeStage.CheckIntegrityAndUpsert).ConfigureAwait(false);
                 context.RecordResponseTime("CheckIntegrityAndUpsert");
 
                 context.TraceLog(
@@ -127,37 +138,76 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
 
                 if (context.Snapshot.Svirfd.Any)
                 {
-                    await context.ExecuteSvirfdAsync().ConfigureAwait(false);
+                    if (!await context.StageBeforeAsync(InvokeStage.Svirfd).ConfigureAwait(false))
+                    {
+                        await context.ExecuteSvirfdAsync().ConfigureAwait(false);
+                    }
+
+                    await context.StageAfterAsync(InvokeStage.Svirfd).ConfigureAwait(false);
                     context.RecordResponseTime("Svirfd");
                 }
 
-                context.ExecuteInlineFunctions();
+                if (!await context.StageBeforeAsync(InvokeStage.InlineFunctions).ConfigureAwait(false))
+                {
+                    await context.ExecuteInlineFunctionsAsync().ConfigureAwait(false);
+                }
+
+                await context.StageAfterAsync(InvokeStage.InlineFunctions).ConfigureAwait(false);
                 context.RecordResponseTime("InlineFunctions");
 
-                await context.ExecuteInlineScriptsAsync();
+                if (!await context.StageBeforeAsync(InvokeStage.InlineScripts).ConfigureAwait(false))
+                {
+                    await context.ExecuteInlineScriptsAsync();
+                }
+
+                await context.StageAfterAsync(InvokeStage.InlineScripts).ConfigureAwait(false);
                 context.RecordResponseTime("InlineScripts");
 
-                context.ExecuteGatewayRules();
+                if (!await context.StageBeforeAsync(InvokeStage.Gateway).ConfigureAwait(false))
+                {
+                    await context.ExecuteGatewayRulesAsync().ConfigureAwait(false);
+                }
+
+                await context.StageAfterAsync(InvokeStage.Gateway).ConfigureAwait(false);
                 context.RecordResponseTime("Gateway");
 
                 if (context.EntityAnalysisModelInstanceEntryPayload.MatchedGatewayRule)
                 {
-                    context.ExecuteCacheDbStorage(context.EntityAnalysisModel.Services.CacheService,
-                        context.Snapshot.DistinctSearchKeys);
+                    if (!await context.StageBeforeAsync(InvokeStage.CacheDbStorage).ConfigureAwait(false))
+                    {
+                        context.ExecuteCacheDbStorage(context.EntityAnalysisModel.Services.CacheService,
+                            context.Snapshot.DistinctSearchKeys);
+                    }
 
+                    await context.StageAfterAsync(InvokeStage.CacheDbStorage).ConfigureAwait(false);
                     context.RecordResponseTime("CacheDbStorage");
 
-                    context.PendingReadTasks.Add(TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(
-                        TaskType.SanctionsAsync,
-                        async () => await context.ExecuteSanctionsAsync().ConfigureAwait(false),
-                        context.Log, true));
+                    var ranSanctions = !await context.StageBeforeAsync(InvokeStage.Sanctions).ConfigureAwait(false);
+                    var ranTtlCounters = !await context.StageBeforeAsync(InvokeStage.TtlCounters).ConfigureAwait(false);
 
-                    context.PendingReadTasks.Add(TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(
-                        TaskType.TtlCountersAsync,
-                        async () => await context.ExecuteTtlCountersAsync().ConfigureAwait(false),
-                        context.Log));
+                    var ranGraph = context.Snapshot.GraphRecall.Any &&
+                                   !await context.StageBeforeAsync(InvokeStage.Graph).ConfigureAwait(false);
 
-                    if (context.Snapshot.GraphRecall.Any)
+                    var ranAbstractionRulesWithSearchKeys = !await context
+                        .StageBeforeAsync(InvokeStage.AbstractionRulesWithSearchKeys).ConfigureAwait(false);
+
+                    if (ranSanctions)
+                    {
+                        context.PendingReadTasks.Add(TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(
+                            TaskType.SanctionsAsync,
+                            async () => await context.ExecuteSanctionsAsync().ConfigureAwait(false),
+                            context.Log, true));
+                    }
+
+                    if (ranTtlCounters)
+                    {
+                        context.PendingReadTasks.Add(TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(
+                            TaskType.TtlCountersAsync,
+                            async () => await context.ExecuteTtlCountersAsync().ConfigureAwait(false),
+                            context.Log));
+                    }
+
+                    if (ranGraph)
                     {
                         context.PendingReadTasks.Add(TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(
                             TaskType.GraphAsync,
@@ -165,40 +215,95 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
                             context.Log));
                     }
 
-                    context.PendingReadTasks.Add(TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(
-                        TaskType.AbstractionRulesWithSearchKeysAsync,
-                        async () => await context.ExecuteAbstractionRulesWithSearchKeysAsync().ConfigureAwait(false),
-                        context.Log));
+                    if (ranAbstractionRulesWithSearchKeys)
+                    {
+                        context.PendingReadTasks.Add(TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(
+                            TaskType.AbstractionRulesWithSearchKeysAsync,
+                            async () => await context.ExecuteAbstractionRulesWithSearchKeysAsync()
+                                .ConfigureAwait(false),
+                            context.Log));
+                    }
 
+                    await context.StageBeforeAsync(InvokeStage.JoinReadTasks, false).ConfigureAwait(false);
                     await context.WaitReadTasksAsync().ConfigureAwait(false);
+                    await context.StageAfterAsync(InvokeStage.Sanctions).ConfigureAwait(false);
+                    await context.StageAfterAsync(InvokeStage.TtlCounters).ConfigureAwait(false);
+
+                    if (context.Snapshot.GraphRecall.Any)
+                    {
+                        await context.StageAfterAsync(InvokeStage.Graph).ConfigureAwait(false);
+                    }
+
+                    await context.StageAfterAsync(InvokeStage.AbstractionRulesWithSearchKeys).ConfigureAwait(false);
+                    await context.StageAfterAsync(InvokeStage.JoinReadTasks).ConfigureAwait(false);
                     context.RecordResponseTime("JoinReadTasks");
 
-                    context.ExecuteAbstractionRulesWithoutSearchKeys();
+                    if (!await context.StageBeforeAsync(InvokeStage.AbstractionRulesWithoutSearchKeys)
+                            .ConfigureAwait(false))
+                    {
+                        await context.ExecuteAbstractionRulesWithoutSearchKeysAsync().ConfigureAwait(false);
+                    }
+
+                    await context.StageAfterAsync(InvokeStage.AbstractionRulesWithoutSearchKeys)
+                        .ConfigureAwait(false);
+
                     context.RecordResponseTime("AbstractionRulesWithoutSearchKeys");
 
-                    context.ExecuteAbstractionCalculations();
+                    if (!await context.StageBeforeAsync(InvokeStage.AbstractionCalculations).ConfigureAwait(false))
+                    {
+                        await context.ExecuteAbstractionCalculationsAsync().ConfigureAwait(false);
+                    }
+
+                    await context.StageAfterAsync(InvokeStage.AbstractionCalculations).ConfigureAwait(false);
                     context.RecordResponseTime("AbstractionCalculations");
 
-                    context.ExecuteExhaustiveAdaptation();
+                    if (!await context.StageBeforeAsync(InvokeStage.ExhaustiveAdaptation).ConfigureAwait(false))
+                    {
+                        await context.ExecuteExhaustiveAdaptationAsync().ConfigureAwait(false);
+                    }
+
+                    await context.StageAfterAsync(InvokeStage.ExhaustiveAdaptation).ConfigureAwait(false);
                     context.RecordResponseTime("ExhaustiveAdaptation");
 
-                    context.ExecuteAdvancedAnalyticsAdaptation();
+                    if (!await context.StageBeforeAsync(InvokeStage.AdvancedAnalyticsAdaptation)
+                            .ConfigureAwait(false))
+                    {
+                        await context.ExecuteAdvancedAnalyticsAdaptationAsync().ConfigureAwait(false);
+                    }
+
+                    await context.StageAfterAsync(InvokeStage.AdvancedAnalyticsAdaptation).ConfigureAwait(false);
                     context.RecordResponseTime("AdvancedAnalyticsAdaptation");
 
-                    await context.ExecuteHttpAdaptationsAsync().ConfigureAwait(false);
+                    if (!await context.StageBeforeAsync(InvokeStage.HttpAdaptation).ConfigureAwait(false))
+                    {
+                        await context.ExecuteHttpAdaptationsAsync().ConfigureAwait(false);
+                    }
+
+                    await context.StageAfterAsync(InvokeStage.HttpAdaptation).ConfigureAwait(false);
                     context.RecordResponseTime("HttpAdaptation");
 
-                    await context.ExecuteActivationsAsync().ConfigureAwait(false);
+                    if (!await context.StageBeforeAsync(InvokeStage.Activation).ConfigureAwait(false))
+                    {
+                        await context.ExecuteActivationsAsync().ConfigureAwait(false);
+                    }
+
+                    await context.StageAfterAsync(InvokeStage.Activation).ConfigureAwait(false);
                     context.RecordResponseTime("Activation");
                 }
 
+                await context.StageBeforeAsync(InvokeStage.JoinWriteTasks, false).ConfigureAwait(false);
                 await context.WaitWriteTasksAsync().ConfigureAwait(false);
+                await context.StageAfterAsync(InvokeStage.JoinWriteTasks).ConfigureAwait(false);
                 context.RecordResponseTime("JoinWriteTasks");
 
+                await context.StageBeforeAsync(InvokeStage.WriteResponse, false).ConfigureAwait(false);
                 await context.WriteResponseJsonAndQueueAsynchronousResponseMessageAsync().ConfigureAwait(false);
+                await context.StageAfterAsync(InvokeStage.WriteResponse).ConfigureAwait(false);
                 context.RecordResponseTime("WriteResponse");
 
+                await context.StageBeforeAsync(InvokeStage.BuildArchivePayload, false).ConfigureAwait(false);
                 await context.ActivationRuleBuildArchivePayloadAsync().ConfigureAwait(false);
+                await context.StageAfterAsync(InvokeStage.BuildArchivePayload).ConfigureAwait(false);
                 context.RecordResponseTime("BuildArchivePayload");
 
                 Interlocked.Add(ref context.EntityAnalysisModel.Counters.ModelTotalResponseTime,
@@ -231,6 +336,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
                 context.Log.Error(
                     $"Entity Invoke: {context.EntityAnalysisModel.Instance.Id} has created a general error as {ex}.");
 
+                await context.RaiseAfterAsync(InlineScriptEventKind.Error, null, null, ex.GetType().Name, ex)
+                    .ConfigureAwait(false);
+
                 if (context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelReprocessingRuleInstanceId
                     .HasValue)
                 {
@@ -240,6 +348,40 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
         }
 
         private const int DefaultImplicitAsyncTimeoutMilliseconds = 5000;
+
+        private static async ValueTask<MemoryStream> RaiseRequestEventAsync(EntityAnalysisModel entityAnalysisModel,
+            MemoryStream inputStream, int? maxBytes)
+        {
+            if (entityAnalysisModel.Snapshot?.EntityAnalysisModelInlineScripts is not { Count: > 0 })
+            {
+                return inputStream;
+            }
+
+            var requestContext = new Context.Context
+            {
+                EntityAnalysisModel = entityAnalysisModel,
+                Log = entityAnalysisModel.Services?.Log,
+                Environment = entityAnalysisModel.Services?.JubeEnvironment
+            };
+
+            if (!requestContext.HasEvent(InlineScriptEventKind.Request, EventPhase.Before))
+            {
+                return inputStream;
+            }
+
+            var outcome = await requestContext.RaiseBeforeAsync(InlineScriptEventKind.Request, null, null,
+                entityAnalysisModel.Instance?.Name, inputStream.ToArray()).ConfigureAwait(false);
+
+            var body = outcome.Value ?? [];
+            var replaced = new MemoryStream(body, 0, body.Length, false, true);
+
+            if (maxBytes.HasValue)
+            {
+                CheckLengthGuardsForExceptions(replaced, maxBytes.Value);
+            }
+
+            return replaced;
+        }
 
         private static async Task CheckAsyncAndInvokeContextAsync(bool async, Context.Context context)
         {
@@ -306,6 +448,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
                     stableSnapshot, context.EntityAnalysisModel.JsonSerializationHelper.ArchiveJsonSerializer);
 
                 context.ImplicitAsyncTimeoutResponseJson = timeoutResponseJson;
+                context.ImplicitAsyncTimeoutResponseBody = ResponseFinaliser.ToWire(context, timeoutResponseJson);
                 context.EntityAnalysisModelInstanceEntryPayload.ResponseJson = timeoutResponseJson;
 
                 context.EntityAnalysisModel.Services.ImplicitAsyncInvocationTracker.TrackOverdueInvocation(
@@ -349,6 +492,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
             context.EntityAnalysisModelInstanceEntryPayload.ResponseJson = BuildJsonResponses.BuildFullJson(
                 asyncInvocationCallbackToken,
                 context.EntityAnalysisModel.JsonSerializationHelper.ArchiveJsonSerializer);
+
+            ResponseFinaliser.Apply(context);
         }
 
         private static void IncrementModelInvokeCounter(Context.Context context)

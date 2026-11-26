@@ -41,7 +41,7 @@ namespace Jube.Service.Query.CaseChecklist
             var businessKey = caseId.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
             var running = await new ProcessInstanceRepository(dbContext, tenantRegistryId)
-                .ListRunningForBusinessKeyAsync(businessKey, token).ConfigureAwait(false);
+                .GetRunningByBusinessKeyAsync(businessKey, token).ConfigureAwait(false);
 
             if (running.Count == 0)
             {
@@ -66,11 +66,8 @@ namespace Jube.Service.Query.CaseChecklist
 
                 var keys = running.Values.Distinct(StringComparer.Ordinal).ToList();
 
-                var names = (await dbContext.ProcessDefinition
-                        .Where(w => w.TenantRegistryId == tenantRegistryId && keys.Contains(w.DefinitionKey)
-                                    && w.Deleted == 0)
-                        .Select(s => new { s.DefinitionKey, s.Name })
-                        .ToListAsync(token).ConfigureAwait(false))
+                var names = (await new ProcessDefinitionRepository(dbContext, tenantRegistryId, null)
+                        .GetByDefinitionKeysAsync(keys, token).ConfigureAwait(false))
                     .GroupBy(g => g.DefinitionKey, StringComparer.Ordinal)
                     .ToDictionary(k => k.Key, v => v.First().Name, StringComparer.Ordinal);
 

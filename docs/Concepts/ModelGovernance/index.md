@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Model Governance and Model Cards
-nav_order: 18
+nav_order: 18.5
 parent: Concepts
 ---
 
@@ -23,17 +23,17 @@ The question it answers is that put by an auditor or a regulator of any automate
 
 ## An example
 
-On a clean installation the inventory lists the default model, Detailed Account Financial Transactions, as an Entity analysis model, with the Owner, the Risk tier and the Next review blank and the Review reading Not recorded, followed by any Exhaustive adaptation of that model.
+A new installation already carries a statement for each of the three demonstration models, as set out under Seeing it in the demonstration data below, so the example changes the statement of the default model. The inventory lists the default model, Detailed Account Financial Transactions, as an Entity analysis model, with the Owner Supervisor, the Risk tier High and a Next review about three weeks ahead, the Review reading Due soon. A model made by hand has no statement, and its row shows the Owner, the Risk tier and the Next review blank and the Review as Not recorded.
 
-Clicking Edit on that row presents the statement beneath the table, empty, with the Risk tier at Medium. Enter the Owner Head of Financial Crime, the Intended purpose Scores account transactions for fraud and money laundering, the Human oversight Every activation raises a case that an analyst decides, choose the Risk tier High, give a Next review date a year hence, and click Save statement. The page confirms with Statement saved., the statement closes, and the row now shows the owner, High, the date and the Review as Current. Were the date given as three weeks hence the Review would read Due soon, and were it a date already passed, Overdue.
+Clicking Edit on that row presents the statement beneath the table, filled with its current version. Change the Owner to Head of Financial Crime, the Intended purpose to Scores account transactions for fraud and money laundering and the Human oversight to Every activation raises a case that an analyst decides, keep the Risk tier High, give a Next review date a year hence, and click Save statement. The page confirms with Statement saved., the statement closes, and the row now shows the new owner, High, the date and the Review as Current. Were the date given as three weeks hence the Review would read Due soon, and were it a date already passed, Overdue. For a model with no statement the form opens empty, with the Risk tier at Medium.
 
-Clicking Model card on the row downloads the card, which states the model, the statement just saved as version 1 of 1 with the user and the time, and that drift monitoring is not turned on.
+Clicking Model card on the row downloads the card, which states the model, the statement just saved as version 3 of 3 with the user and the time, and that drift monitoring is not turned on.
 
 ## Where it lives
 
 Navigate through the menu to Administration, then Governance, then Model governance, which presents the page at `/administration/governance`. Both the menu item and everything on the page require permission 6, Read Write Model.
 
-The page is the inventory, as a table with one row for each model, in the following columns:
+The page is the inventory, drawn by the shared data grid with one row for each model, 25 rows to a page with a pager beneath, in the following columns:
 
 | Column      | Description                                                                                                  |
 |-------------|--------------------------------------------------------------------------------------------------------------|
@@ -80,7 +80,7 @@ The statement is append only. Every save is a new version, the highest is curren
 
 A statement is kept for two kinds of model, an entity analysis model (the model that holds the rules) and an Exhaustive adaptation. The permission is 6, Read Write Model, for reading and for saving alike.
 
-Through the API, `GET /api/ModelGovernance/ByModel?kindId=1&modelGuid=...` returns the current statement and up to 50 versions, newest first, and `POST /api/ModelGovernance/Set` saves a new version, as follows:
+Through the API, `GET /api/ModelGovernance/ByKindIdModelGuid/1/{modelGuid}` returns the current statement and up to 50 versions, newest first, and `POST /api/ModelGovernance/Set` saves a new version, as follows:
 
 ```json
 {
@@ -111,7 +111,7 @@ The inventory is of the entity analysis models that have not been deleted, follo
 
 ## The model card
 
-`GET /api/ModelGovernance/Card?kindId=1&modelGuid=...` returns the card as one HTML file, named `model-card-` followed by the Guid of the model, with its styles and its charts inline and no scripts, such that it opens anywhere, prints well and follows the light or dark setting of the reader. It holds the following:
+`GET /api/ModelGovernance/Card/ByKindIdModelGuid/1/{modelGuid}` returns the card as one HTML file, named `model-card-` followed by the Guid of the model, with its styles and its charts inline and no scripts, such that it opens anywhere, prints well and follows the light or dark setting of the reader. It holds the following:
 
 * The name and identity of the model, being its kind and its Guid.
 * The current statement, and which version of how many it is, with who saved it and when, or a line stating that no governance statement has been recorded.
@@ -121,6 +121,18 @@ The inventory is of the entity analysis models that have not been deleted, follo
 Every value is escaped, henceforth nothing that a user typed into a statement or a name can run in the card.
 
 The card is generated on request from what is stored, and nothing about the card is itself stored. It is a snapshot, and it follows that it records the date and the user that made it.
+
+## Seeing it in the demonstration data
+
+A new installation carries a governance statement for each of the three demonstration models, so that the inventory shows every review status that has a statement behind it. The statements were saved through the page's own API on a copy of the demonstration data and captured (see [Demonstration Data Captured from Real Use](../../Testing/ExecutedSeedData.html)). Navigate through the menu to Administration, then Governance, then Model governance, upon which the following is present:
+
+| Model                                          | Owner         | Risk tier | Next review              | What it shows                                              |
+|------------------------------------------------|---------------|-----------|--------------------------|------------------------------------------------------------|
+| Detailed Account Financial Transactions        | Supervisor    | High      | About three weeks ahead  | A review that is due soon, and a statement with two versions, the owner having changed between them. |
+| Detailed Account Financial Transactions (XML)  | Administrator | Low       | Two weeks in the past    | A review that is overdue.                                  |
+| FraudScore, an Exhaustive adaptation           | Reviewer      | Medium    | About three months ahead | A statement in good standing for a trained model.          |
+
+The review dates are stored relative to the day of installation, so the statuses read the same on any installation for the first weeks of its life. Selecting a model and downloading its model card produces the page a reviewer would keep. No drift history is present in the card, the drift monitor being off by default and the demonstration transactions carrying no model scores to measure.
 
 ## What it is not
 

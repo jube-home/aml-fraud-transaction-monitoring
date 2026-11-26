@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Anda belum diautentikasi.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Anda tidak memiliki izin untuk melakukan ini.</value>
+  </data>
+    <data name="CalendarRequired" xml:space="preserve">
+    <value>Kalender kerja wajib diisi.</value>
+  </data>
+    <data name="TimeZoneInvalid" xml:space="preserve">
+    <value>Zona waktu tidak dikenal server ini. Gunakan nama IANA seperti Europe/London.</value>
+  </data>
+    <data name="DaysRequired" xml:space="preserve">
+    <value>Diperlukan setidaknya satu periode kerja, jika tidak, tidak ada yang akan pernah jatuh tempo.</value>
+  </data>
+    <data name="DaysMaxCount" xml:space="preserve">
+    <value>Paling banyak {0} periode kerja dapat disimpan.</value>
+  </data>
+    <data name="WeekdayInvalid" xml:space="preserve">
+    <value>Hari dalam minggu harus 0 (Minggu) hingga 6 (Sabtu).</value>
+  </data>
+    <data name="PeriodInvalid" xml:space="preserve">
+    <value>Setiap periode kerja memerlukan awal dan akhir dalam format HH:mm, dengan akhir setelah awal.</value>
+  </data>
+    <data name="PeriodsOverlap" xml:space="preserve">
+    <value>Periode kerja pada hari yang sama tidak boleh tumpang tindih.</value>
+  </data>
+    <data name="HolidaysMaxCount" xml:space="preserve">
+    <value>Paling banyak {0} hari libur dapat disimpan.</value>
+  </data>
+    <data name="HolidayDateInvalid" xml:space="preserve">
+    <value>Setiap hari libur memerlukan tanggal dalam format yyyy-MM-dd.</value>
+  </data>
+    <data name="HolidayNameLength" xml:space="preserve">
+    <value>Setiap hari libur memerlukan nama 1 hingga {0} karakter.</value>
+  </data>
+    <data name="HolidayDuplicate" xml:space="preserve">
+    <value>Sebuah tanggal hanya dapat menjadi hari libur satu kali.</value>
+  </data>
+</root>

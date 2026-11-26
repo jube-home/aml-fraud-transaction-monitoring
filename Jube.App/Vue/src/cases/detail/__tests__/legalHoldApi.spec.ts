@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {holdReady, maximumHoldReason} from '../legalHoldApi'
+import { describe, expect, it } from 'vitest'
+import { holdReady, maximumHoldReason } from '../legalHoldApi'
 
 describe('legal hold form', () => {
   it('needs a reason to place a hold but not to lift one', () => {

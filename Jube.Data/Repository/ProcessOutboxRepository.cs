@@ -24,7 +24,7 @@ using LinqToDB.Async;
 
 namespace Jube.Data.Repository
 {
-    public class ProcessOutboxRepository(DbContext dbContext)
+    public class ProcessOutboxRepository(DbContext dbContext, int? tenantRegistryId = null)
     {
         public async Task<long> InsertAsync(ProcessOutbox model, CancellationToken token = default)
         {
@@ -61,7 +61,8 @@ namespace Jube.Data.Repository
                 var from = candidate.StatusId;
 
                 var updated = await dbContext.ProcessOutbox
-                    .Where(w => w.Id == id && w.StatusId == from)
+                    .Where(w => w.Id == id && w.StatusId == from
+                                && (w.StatusId == pending || w.LockedUntilDate < now))
                     .Set(s => s.StatusId, processing)
                     .Set(s => s.LockedUntilDate, lockedUntil)
                     .UpdateAsync(token);
@@ -81,11 +82,14 @@ namespace Jube.Data.Repository
                 .ToListAsync(token);
         }
 
-        public Task<int> CompleteAsync(long id, int hooksMatched, int hooksFired, CancellationToken token = default)
+        public Task<int> CompleteAsync(long id, DateTime? lockedUntil, int hooksMatched, int hooksFired,
+            CancellationToken token = default)
         {
             var done = (short)ProcessOutboxStatus.Done;
+            var processing = (short)ProcessOutboxStatus.Processing;
 
-            return dbContext.ProcessOutbox.Where(w => w.Id == id)
+            return dbContext.ProcessOutbox
+                .Where(w => w.Id == id && w.StatusId == processing && w.LockedUntilDate == lockedUntil)
                 .Set(s => s.StatusId, done)
                 .Set(s => s.LockedUntilDate, (DateTime?)null)
                 .Set(s => s.CompletedDate, DateTime.UtcNow)
@@ -95,12 +99,14 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public Task<int> RetryAsync(long id, int attempts, DateTime nextAttempt, string reasonCode,
-            CancellationToken token = default)
+        public Task<int> RetryAsync(long id, DateTime? lockedUntil, int attempts, DateTime nextAttempt,
+            string reasonCode, CancellationToken token = default)
         {
             var pending = (short)ProcessOutboxStatus.Pending;
+            var processing = (short)ProcessOutboxStatus.Processing;
 
-            return dbContext.ProcessOutbox.Where(w => w.Id == id)
+            return dbContext.ProcessOutbox
+                .Where(w => w.Id == id && w.StatusId == processing && w.LockedUntilDate == lockedUntil)
                 .Set(s => s.StatusId, pending)
                 .Set(s => s.Attempts, attempts)
                 .Set(s => s.NextAttemptDate, nextAttempt)
@@ -109,11 +115,14 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public Task<int> KillAsync(long id, int attempts, string reasonCode, CancellationToken token = default)
+        public Task<int> KillAsync(long id, DateTime? lockedUntil, int attempts, string reasonCode,
+            CancellationToken token = default)
         {
             var dead = (short)ProcessOutboxStatus.Dead;
+            var processing = (short)ProcessOutboxStatus.Processing;
 
-            return dbContext.ProcessOutbox.Where(w => w.Id == id)
+            return dbContext.ProcessOutbox
+                .Where(w => w.Id == id && w.StatusId == processing && w.LockedUntilDate == lockedUntil)
                 .Set(s => s.StatusId, dead)
                 .Set(s => s.Attempts, attempts)
                 .Set(s => s.LockedUntilDate, (DateTime?)null)
@@ -122,7 +131,7 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public Task<int> RequeueDeadAsync(int tenantRegistryId, long id, CancellationToken token = default)
+        public Task<int> RequeueDeadAsync(long id, CancellationToken token = default)
         {
             var dead = (short)ProcessOutboxStatus.Dead;
             var pending = (short)ProcessOutboxStatus.Pending;
@@ -136,8 +145,7 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public async Task<Dictionary<short, int>> CountByStatusAsync(int tenantRegistryId,
-            CancellationToken token = default)
+        public async Task<Dictionary<short, int>> CountByStatusAsync(CancellationToken token = default)
         {
             var rows = await dbContext.ProcessOutbox.Where(w => w.TenantRegistryId == tenantRegistryId)
                 .GroupBy(g => g.StatusId).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(token);
@@ -145,7 +153,7 @@ namespace Jube.Data.Repository
             return rows.ToDictionary(r => r.Key, r => r.Count);
         }
 
-        public Task<DateTime?> OldestPendingAsync(int tenantRegistryId, CancellationToken token = default)
+        public Task<DateTime?> GetOldestPendingCreatedDateAsync(CancellationToken token = default)
         {
             var pending = (short)ProcessOutboxStatus.Pending;
 
@@ -153,7 +161,7 @@ namespace Jube.Data.Repository
                 .OrderBy(o => o.CreatedDate).Select(s => (DateTime?)s.CreatedDate).FirstOrDefaultAsync(token);
         }
 
-        public Task<List<ProcessOutbox>> ListByTenantAsync(int tenantRegistryId, short? statusId, int limit,
+        public Task<List<ProcessOutbox>> GetByStatusIdOrderByIdDescAsync(short? statusId, int limit,
             CancellationToken token = default)
         {
             return dbContext.ProcessOutbox

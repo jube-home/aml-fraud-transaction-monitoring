@@ -18,11 +18,11 @@ namespace Jube.App.Wire
 {
     public static class ColumnarJson
     {
-        private static readonly ConditionalWeakTable<JsonSerializerOptions, JsonSerializerOptions> Derived = new();
+        private static readonly ConditionalWeakTable<JsonSerializerOptions, JsonSerializerOptions> derived = new();
 
         public static JsonSerializerOptions OptionsFor(JsonSerializerOptions baseOptions)
         {
-            return Derived.GetValue(baseOptions, source =>
+            return derived.GetValue(baseOptions, source =>
             {
                 var options = new JsonSerializerOptions(source);
                 options.Converters.Insert(0, new ColumnarJsonConverterFactory());

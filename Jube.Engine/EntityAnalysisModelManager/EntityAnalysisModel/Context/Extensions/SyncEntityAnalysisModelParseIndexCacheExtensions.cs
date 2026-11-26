@@ -47,11 +47,13 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     }
 
                     foreach (var script in context.Snapshots.Builder(key, value).EntityAnalysisModelInlineScripts)
-                    foreach (var (attributeName, attribute) in script.EntityAnalysisModelInlineScriptPropertyAttributes)
                     {
-                        if (attribute.CacheIndexId is not null)
+                        foreach (var (attributeName, attribute) in script.EntityAnalysisModelInlineScriptPropertyAttributes)
                         {
-                            parseIndexCache.TryAdd(attribute.CacheIndexId.Value, attributeName);
+                            if (attribute.CacheIndexId is not null)
+                            {
+                                parseIndexCache.TryAdd(attribute.CacheIndexId.Value, attributeName);
+                            }
                         }
                     }
 

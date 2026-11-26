@@ -17,7 +17,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Repository;
+using Jube.Engine.InboundQueue.Models;
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.Interfaces;
 using log4net;
+using Jube.Data.Repository.Models;
 
 namespace Jube.Engine.InboundQueue
 {
@@ -28,8 +32,11 @@ namespace Jube.Engine.InboundQueue
         string node,
         Func<bool> modelsLoaded,
         Func<Guid, InboundModelState> modelState,
-        Func<Guid, byte[], CancellationToken, Task<bool>> invoke)
+        Func<Guid, byte[], CancellationToken, Task<bool>> invoke,
+        IBackgroundJobRegistry backgroundJobs = null)
     {
+        private readonly IBackgroundJobRegistry jobs = backgroundJobs ?? new BackgroundJobRegistry();
+
         public const int MaximumBackoffSeconds = 300;
 
         public static int BackoffSeconds(int attempts)
@@ -39,8 +46,11 @@ namespace Jube.Engine.InboundQueue
 
         public async Task RunAsync(CancellationToken token)
         {
+            var job = jobs.Register("InboundQueueTask");
+
             while (!token.IsCancellationRequested)
             {
+                using var run = job.Start();
                 var processed = 0;
 
                 try
@@ -53,8 +63,18 @@ namespace Jube.Engine.InboundQueue
                 }
                 catch (Exception ex)
                 {
+                    run.Failed(ex);
                     log.Error("InboundQueue: the cycle failed; will try again.", ex);
                 }
+
+                run.Items(processed);
+
+                if (processed == 0)
+                {
+                    run.Skipped();
+                }
+
+                run.Dispose();
 
                 if (processed > 0)
                 {
@@ -112,7 +132,8 @@ namespace Jube.Engine.InboundQueue
             }
             catch (OperationCanceledException)
             {
-                await repository.RetryAsync(row.Id, 0, "Cancelled", CancellationToken.None).ConfigureAwait(false);
+                await repository.RetryAsync(row.Id, node, row.Attempts, 0, "Cancelled", CancellationToken.None)
+                    .ConfigureAwait(false);
 
                 return;
             }
@@ -138,7 +159,8 @@ namespace Jube.Engine.InboundQueue
                 }
                 catch (OperationCanceledException)
                 {
-                    await repository.RetryAsync(row.Id, 0, "Cancelled", CancellationToken.None).ConfigureAwait(false);
+                    await repository.RetryAsync(row.Id, node, row.Attempts, 0, "Cancelled", CancellationToken.None)
+                        .ConfigureAwait(false);
 
                     return;
                 }
@@ -157,7 +179,8 @@ namespace Jube.Engine.InboundQueue
                     return;
                 }
 
-                await repository.CompleteAsync(row.Id, CancellationToken.None).ConfigureAwait(false);
+                await repository.CompleteAsync(row.Id, node, row.Attempts, CancellationToken.None)
+                    .ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -175,13 +198,14 @@ namespace Jube.Engine.InboundQueue
             if (row.Attempts >= options.MaximumAttempts)
             {
                 log.Warn($"InboundQueue: row {row.Id} is dead after {row.Attempts} attempts: {error}.");
-                await repository.KillAsync(row.Id, error, CancellationToken.None).ConfigureAwait(false);
+                await repository.KillAsync(row.Id, node, row.Attempts, error, CancellationToken.None)
+                    .ConfigureAwait(false);
 
                 return;
             }
 
-            await repository.RetryAsync(row.Id, BackoffSeconds(row.Attempts), error, CancellationToken.None)
-                .ConfigureAwait(false);
+            await repository.RetryAsync(row.Id, node, row.Attempts, BackoffSeconds(row.Attempts), error,
+                CancellationToken.None).ConfigureAwait(false);
         }
     }
 }

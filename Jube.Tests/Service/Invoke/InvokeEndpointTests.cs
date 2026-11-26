@@ -31,11 +31,10 @@ using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
 using Xunit.Abstractions;
-using ExhaustiveSearchInstancePromotedTrialInstanceVariable =
-    Jube.Engine.Exhaustive.Models.ExhaustiveSearchInstancePromotedTrialInstanceVariable;
 
 namespace Jube.Test.Service.Invoke
 {
+    [Trait("Category", "Service")]
     [Collection("Database")]
     public sealed class InvokeEndpointTests(
         InvokeModelFixture fixture,
@@ -395,33 +394,12 @@ namespace Jube.Test.Service.Invoke
 
         private async Task<T> WithExhaustiveInstanceAsync<T>(Func<Guid, Task<T>> action)
         {
-            var engineModel = fixture.Engine.FindActiveModel(Model.ModelGuid) ??
-                              throw new InvalidOperationException("The model is not synchronised.");
+            await using var instance = await TrainedExhaustiveInstance.CreateAsync(fixture,
+                new TrainedExhaustiveOptions("InvokeTestExhaustive",
+                    new ActivationNetwork(new SigmoidFunction(), 2, [], 1),
+                    [new TrainedExhaustiveVariable("Amount", 0, 0, 1), new TrainedExhaustiveVariable("Count", 0, 0, 1)]));
 
-            var instance = new Jube.Engine.Exhaustive.Models.ExhaustiveSearchInstance
-            {
-                Name = "InvokeTestExhaustive",
-                Id = -1,
-                Guid = Guid.NewGuid(),
-                TopologyNetwork = new ActivationNetwork(new SigmoidFunction(), 2,
-                    [], 1)
-            };
-
-            instance.NetworkVariablesInOrder.Add(new ExhaustiveSearchInstancePromotedTrialInstanceVariable
-                { Name = "Amount", NormalisationTypeId = 1 });
-            instance.NetworkVariablesInOrder.Add(new ExhaustiveSearchInstancePromotedTrialInstanceVariable
-                { Name = "Count", NormalisationTypeId = 1 });
-
-            engineModel.Snapshot.ExhaustiveModels.Add(instance);
-
-            try
-            {
-                return await action(instance.Guid);
-            }
-            finally
-            {
-                engineModel.Snapshot.ExhaustiveModels.Remove(instance);
-            }
+            return await action(instance.Guid);
         }
 
         [Theory]
@@ -856,7 +834,7 @@ namespace Jube.Test.Service.Invoke
         }
 
         [Fact]
-        public async Task Sanction_ByAUserWithoutTheViewSanctionPermission_Returns403Async()
+        public async Task SanctionByAUserWithoutTheViewSanctionPermissionReturns403Async()
         {
             var response = await Api.SendAsync("GET", "/api/Invoke/Sanction?multiPartString=john",
                 database.Seed.UserWithoutPermission);

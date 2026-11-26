@@ -16,6 +16,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Repository.Exceptions;
+using Jube.Data.Reporting.Check.Models;
 
 namespace Jube.Data.Reporting.Check
 {

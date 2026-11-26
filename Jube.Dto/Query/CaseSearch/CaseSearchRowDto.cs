@@ -164,5 +164,10 @@ namespace Jube.Dto.Query.CaseSearch
         [Description("When the most recent audit event happened (UTC).")]
         [Key(33)]
         public DateTimeOffset? LastEventDate { get; set; }
+
+        [Description("The values of the extra columns of the page, in the order of the page's columns. Text is " +
+                     "text, a number or an id is a number, a date is an ISO 8601 UTC text and an empty value is null.")]
+        [Key(34)]
+        public List<object?> ColumnValues { get; set; } = [];
     }
 }

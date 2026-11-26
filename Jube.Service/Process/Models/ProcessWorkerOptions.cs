@@ -20,7 +20,7 @@ namespace Jube.Service.Process.Models
 {
     public sealed class ProcessWorkerOptions
     {
-        public string WorkerId { get; init; } = $"jube-{Environment.MachineName}-{Guid.NewGuid():N}"[..40];
+        public string WorkerId { get; init; } = $"jube-{Environment.MachineName}-{Guid.NewGuid().ToString("N")[..12]}";
         public int BatchSize { get; init; } = 10;
         public TimeSpan LockDuration { get; init; } = TimeSpan.FromMinutes(2);
         public TimeSpan LongPoll { get; init; } = TimeSpan.FromSeconds(10);

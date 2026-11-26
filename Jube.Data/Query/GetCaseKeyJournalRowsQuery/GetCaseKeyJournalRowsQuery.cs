@@ -25,12 +25,12 @@ namespace Jube.Data.Query.GetCaseKeyJournalRowsQuery
 
     public class GetCaseKeyJournalRowsQuery(string connectionString, ILog log)
     {
-        public static string FilterPredicate(Func<List<object>, string> filter, List<object> tokens)
+        internal static string FilterPredicate(Func<List<object>, string> filter, List<object> tokens)
         {
             return filter is null ? string.Empty : $"and {filter(tokens)} ";
         }
 
-        public static string WindowPredicate(List<object> tokens, DateTime from, DateTime to,
+        internal static string WindowPredicate(List<object> tokens, DateTime from, DateTime to,
             double responseElevation, int activationRuleCount)
         {
             var next = tokens.Count + 1;
@@ -41,7 +41,7 @@ namespace Jube.Data.Query.GetCaseKeyJournalRowsQuery
                    $"and a.\"ActivationRuleCount\" >= (@{next + 3}) ";
         }
 
-        public static string Statement(int entityAnalysisModelId, string user, ArchiveKeyPredicate key,
+        internal static string Statement(int entityAnalysisModelId, string user, ArchiveKeyPredicate key,
             DateTime from, DateTime to, double responseElevation, int activationRuleCount, int limit,
             List<object> tokens, Func<List<object>, string> filter = null)
         {
@@ -54,7 +54,7 @@ namespace Jube.Data.Query.GetCaseKeyJournalRowsQuery
             return sql + $"order by a.\"Id\" desc limit (@{tokens.Count})";
         }
 
-        public static GetCaseKeyJournalRowsQueryDto Map(IDictionary<string, object> record)
+        internal static GetCaseKeyJournalRowsQueryDto Map(IDictionary<string, object> record)
         {
             return new GetCaseKeyJournalRowsQueryDto
             {
@@ -81,7 +81,7 @@ namespace Jube.Data.Query.GetCaseKeyJournalRowsQuery
             var sql = Statement(entityAnalysisModelId, user, key, from, to, responseElevation, activationRuleCount,
                 limit, tokens, filter);
 
-            using var postgres = new Postgres(connectionString, log);
+            using var postgres = new Postgres(connectionString, log, consumer: "CaseKeyJournal");
 
             await postgres.PrepareAsync(sql, tokens, token).ConfigureAwait(false);
 

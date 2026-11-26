@@ -12,21 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {Flag} from 'lucide-vue-next'
-import {useToasts} from '../../stores/toasts'
-import {caseDetailApi} from './api'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { Flag } from 'lucide-vue-next'
+import { useToasts } from '../../stores/toasts'
+import { caseDetailApi } from './api'
 import DecideCard from './DecideCard.vue'
-import {isOwnNote, timelineNotes} from './noteGroups'
-import {operationsApi} from './operationsApi'
-import {plainText} from './text'
-import type {CaseDetail, CaseNoteEntry} from './types'
+import { isOwnNote, timelineNotes } from './noteGroups'
+import { operationsApi } from './operationsApi'
+import { plainText } from './text'
+import type { CaseDetail, CaseNoteEntry } from './types'
+import { queryKeys } from '../../api/queryKeys'
 
 const props = defineProps<{ detail: CaseDetail; userName: string }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -47,7 +48,7 @@ const own = computed(() =>
 
 const finding = useMutation({
   mutationFn: (note: CaseNoteEntry) => operationsApi.setFinding(note.id, !note.isFinding),
-  onSuccess: () => client.invalidateQueries({queryKey: ['service', 'Case', 'notes']}),
+  onSuccess: () => client.invalidateQueries({ queryKey: [...queryKeys.service('Case'), 'notes'] }),
   onError: (error) => toasts.apiError(error),
 })
 </script>
@@ -59,7 +60,7 @@ const finding = useMutation({
     testid="case-decide-findings"
   >
     <template #icon>
-      <Flag class="size-5"/>
+      <Flag class="size-5" />
     </template>
     <template #status>
       <span class="badge badge-ghost badge-sm tabular-nums">

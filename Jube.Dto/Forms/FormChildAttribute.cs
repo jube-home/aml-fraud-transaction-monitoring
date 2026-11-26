@@ -20,5 +20,6 @@ namespace Jube.Dto.Forms
         public string Label { get; init; } = "";
         public string Hub { get; init; } = "";
         public int Order { get; init; }
+        public string? ListKey { get; init; }
     }
 }

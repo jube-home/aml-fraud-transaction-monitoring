@@ -10,13 +10,13 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {activeSection} from '../spy'
+import { describe, expect, it } from 'vitest'
+import { activeSection } from '../spy'
 
 const sections = [
-  {id: 'a', top: -400},
-  {id: 'b', top: 40},
-  {id: 'c', top: 900},
+  { id: 'a', top: -400 },
+  { id: 'b', top: 40 },
+  { id: 'c', top: 900 },
 ]
 
 describe('activeSection', () => {
@@ -26,7 +26,7 @@ describe('activeSection', () => {
   })
 
   it('falls back to the first section before any has reached the offset', () => {
-    expect(activeSection([{id: 'x', top: 500}], 100)).toBe('x')
+    expect(activeSection([{ id: 'x', top: 500 }], 100)).toBe('x')
   })
 
   it('is nothing when there are no sections', () => {

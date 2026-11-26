@@ -90,11 +90,20 @@ namespace Jube.Process.Fluxnova
                 case "Boolean":
                     return ProcessVariable.FromWire(ProcessVariableType.Boolean,
                         value.Value<bool>() ? "true" : "false");
-                default:
+                case "Date":
+                    return ProcessVariable.FromWire(ProcessVariableType.Text,
+                        FluxnovaJson.Date(envelope, "value") is { } moment
+                            ? moment.ToString("O", CultureInfo.InvariantCulture)
+                            : value.Value<string>());
+                case "Json":
                     return ProcessVariable.FromWire(ProcessVariableType.Json,
                         value.Type == JTokenType.String
                             ? value.Value<string>()
                             : value.ToString(Formatting.None));
+                default:
+                    return value.Type == JTokenType.String
+                        ? ProcessVariable.FromWire(ProcessVariableType.Text, value.Value<string>())
+                        : ProcessVariable.FromWire(ProcessVariableType.Json, value.ToString(Formatting.None));
             }
         }
 

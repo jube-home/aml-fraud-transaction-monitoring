@@ -141,4 +141,16 @@
     <data name="ResponseElevationRangeNotFound" xml:space="preserve">
     <value>The response elevation must fall inside an active Response Elevation Range of the Model.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>The description must be {0} characters or fewer.</value>
+  </data>
+    <data name="ProcessDefinitionKeyRequired" xml:space="preserve">
+    <value>A process must be chosen when starting a process is enabled.</value>
+  </data>
+    <data name="ProcessDefinitionKeyMaxLength" xml:space="preserve">
+    <value>The process key must be {0} characters or fewer.</value>
+  </data>
+    <data name="ProcessDefinitionKeyNotApproved" xml:space="preserve">
+    <value>The process must be a BPMN process with an approved version in this tenant.</value>
+  </data>
 </root>

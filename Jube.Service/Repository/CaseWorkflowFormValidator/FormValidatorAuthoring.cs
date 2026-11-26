@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Charts.Datasource.Exceptions;
 using System.Text.RegularExpressions;
 using FluentValidation.Results;
 using Jube.Data.Reporting;
@@ -30,10 +31,10 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
         IStringLocalizer strings,
         DatasourceChartText chartText)
     {
-        private static readonly Regex ParameterPattern = new(@"(?<![\w:@])@([A-Za-z_]\w*)",
+        private static readonly Regex parameterPattern = new(@"(?<![\w:@])@([A-Za-z_]\w*)",
             RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
-        private static readonly string[] BuiltInParameters = ["value", "CaseId", "CaseKeyValue"];
+        private static readonly string[] builtInParameters = ["value", "CaseId", "CaseKeyValue"];
 
         public async Task<(FormSchema? Schema, List<ValidationFailure> Failures)> CheckAsync(
             CaseWorkflowFormValidatorDto model, string? formHtml, IFormValidatorLookups lookups,
@@ -101,7 +102,8 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
 
                     break;
                 case CaseWorkflowFormValidatorKind.Sql:
-                    Sql(model.Sql!, schema, authorTables ?? new Dictionary<string, string>(), failures);
+                    await SqlAsync(model.Sql!, schema, authorTables ?? new Dictionary<string, string>(), failures, token)
+                        .ConfigureAwait(false);
 
                     break;
             }
@@ -132,13 +134,13 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
             }
         }
 
-        private void Sql(string sql, FormSchema schema, IReadOnlyDictionary<string, string> tables,
-            List<ValidationFailure> failures)
+        private async Task SqlAsync(string sql, FormSchema schema, IReadOnlyDictionary<string, string> tables,
+            List<ValidationFailure> failures, CancellationToken token)
         {
-            var known = new HashSet<string>(BuiltInParameters.Concat(schema.Fields.Select(f => f.Name)),
+            var known = new HashSet<string>(builtInParameters.Concat(schema.Fields.Select(f => f.Name)),
                 StringComparer.OrdinalIgnoreCase);
 
-            foreach (var name in ParameterPattern.Matches(sql).Select(m => m.Groups[1].Value).Distinct())
+            foreach (var name in parameterPattern.Matches(sql).Select(m => m.Groups[1].Value).Distinct())
             {
                 if (!known.Contains(name))
                 {
@@ -153,7 +155,7 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
                 return;
             }
 
-            var finding = SqlAuthoringCheck.Describe(sql, tables);
+            var finding = await SqlAuthoringCheck.DescribeAsync(sql, tables, token: token).ConfigureAwait(false);
 
             if (finding != null)
             {

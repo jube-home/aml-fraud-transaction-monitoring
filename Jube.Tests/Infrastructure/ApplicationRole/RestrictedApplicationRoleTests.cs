@@ -30,7 +30,7 @@ namespace Jube.Test.Infrastructure.ApplicationRole
         private const string PermissionDenied = "42501";
 
         [FactIfRestrictedApplicationRole]
-        public async Task TheApplicationConnectionRefusesAPhysicalDeleteOfProcessConfiguration()
+        public async Task TheApplicationConnectionRefusesAPhysicalDeleteOfProcessConfigurationAsync()
         {
             await using var dbContext = fx.GetApplicationDbContext();
 
@@ -42,7 +42,7 @@ namespace Jube.Test.Infrastructure.ApplicationRole
         }
 
         [FactIfRestrictedApplicationRole]
-        public async Task TheApplicationConnectionStillReadsAndUpdatesProcessConfiguration()
+        public async Task TheApplicationConnectionStillReadsAndUpdatesProcessConfigurationAsync()
         {
             await using var dbContext = fx.GetApplicationDbContext();
 

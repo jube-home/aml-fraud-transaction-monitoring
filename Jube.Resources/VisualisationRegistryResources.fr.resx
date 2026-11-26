@@ -63,4 +63,7 @@
     <data name="RowHeightInvalid" xml:space="preserve">
     <value>La hauteur de ligne doit être supérieure à 0.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La description ne doit pas dépasser {0} caractères.</value>
+  </data>
 </root>

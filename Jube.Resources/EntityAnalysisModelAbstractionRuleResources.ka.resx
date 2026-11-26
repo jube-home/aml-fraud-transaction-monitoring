@@ -102,4 +102,7 @@
     <data name="SearchFunctionParametersInvalid" xml:space="preserve">
     <value>ფუნქციის პარამეტრები არ არის სწორი არჩეული ფუნქციისთვის. {0}</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

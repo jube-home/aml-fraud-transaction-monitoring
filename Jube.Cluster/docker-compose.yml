@@ -864,7 +864,6 @@ services:
       - EnableCasesAutomation=True
       - CaseSimilarityHashingKey=[@CASE_SIMILARITY_HASHING_KEY@]
       - StreamingActivationWatcher=False
-      - EnableCallback=True
       - PasswordHashingKey=[@PASSWORD_HASHING_KEY@]
       - EnableMigration=True
       - EnableEngine=True

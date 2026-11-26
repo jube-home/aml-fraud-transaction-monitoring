@@ -12,19 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQueryClient} from '@tanstack/vue-query'
-import {ArrowRightLeft, ChevronsUp} from 'lucide-vue-next'
-import {useToasts} from '../../stores/toasts'
-import {handleChecklistRefusal} from '../checklist/refusal'
-import {noteBlocked, noteDecision, noteGateRefusal} from './decisionApi'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import { ArrowRightLeft, ChevronsUp, Star } from 'lucide-vue-next'
+import { useToasts } from '../../stores/toasts'
+import { handleChecklistRefusal } from '../checklist/refusal'
+import { noteBlocked, noteDecision, noteGateRefusal } from './decisionApi'
 import ChecklistGateBanner from '../checklist/ChecklistGateBanner.vue'
-import {useChecklistGate} from '../checklist/useCaseChecklist'
+import { useChecklistGate } from '../checklist/useCaseChecklist'
 import DecideDialog from './DecideDialog.vue'
-import {escalationTarget} from './decide'
-import {closedStatus, operationsApi, type CaseRecord} from './operationsApi'
-import type {CaseDetail, CaseStatusChoice} from './types'
+import { escalationTarget } from './decide'
+import { closedStatus, operationsApi, type CaseRecord } from './operationsApi'
+import type { CaseDetail, CaseStatusChoice } from './types'
+import { queryKeys } from '../../api/queryKeys'
 
 const props = defineProps<{
   open: boolean
@@ -38,13 +39,15 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: []; openChecklist: []; openStep: []; overrideChecklist: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
 const status = ref(props.detail.caseWorkflowStatusGuid)
+const rating = ref(props.detail.rating)
+const stars = [1, 2, 3, 4, 5]
 
-const {gate} = useChecklistGate(
+const { gate } = useChecklistGate(
   () => props.detail.id,
   () => ({
     open: props.detail.closedStatusId !== closedStatus.closed,
@@ -59,6 +62,7 @@ watch(
   (open) => {
     if (open) {
       status.value = props.detail.caseWorkflowStatusGuid
+      rating.value = props.detail.rating
     }
   },
 )
@@ -67,7 +71,10 @@ const current = computed(() =>
   props.statuses.find((choice) => choice.guid === props.detail.caseWorkflowStatusGuid),
 )
 const target = computed(() => escalationTarget(props.statuses, props.detail.caseWorkflowStatusGuid))
-const statusChanged = computed(() => status.value !== props.detail.caseWorkflowStatusGuid)
+const statusChanged = computed(
+  () =>
+    status.value !== props.detail.caseWorkflowStatusGuid || rating.value !== props.detail.rating,
+)
 const gated = computed(() => gate.value.blocked)
 
 const change = useMutation({
@@ -80,7 +87,7 @@ const change = useMutation({
     }
 
     toasts.success(t('caseDetail.decide.saved'))
-    void client.invalidateQueries({queryKey: ['service', 'Case']})
+    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
     emit('close')
   },
   onError: (error) => {
@@ -97,11 +104,11 @@ const change = useMutation({
 })
 
 function save(): void {
-  change.mutate({caseWorkflowStatusGuid: status.value})
+  change.mutate({ caseWorkflowStatusGuid: status.value, rating: rating.value })
 }
 
 function escalate(): void {
-  if (target.value) change.mutate({caseWorkflowStatusGuid: target.value.guid})
+  if (target.value) change.mutate({ caseWorkflowStatusGuid: target.value.guid })
 }
 </script>
 
@@ -135,7 +142,7 @@ function escalate(): void {
       <div class="flex min-w-0 flex-col">
         <span class="text-sm font-medium">{{ t('caseDetail.decide.escalate') }}</span>
         <span v-if="target" key="target" class="truncate text-xs text-base-content/70">
-          {{ t('caseDetail.decide.escalateTo', {status: target.name ?? ''}) }}
+          {{ t('caseDetail.decide.escalateTo', { status: target.name ?? '' }) }}
         </span>
         <span v-else key="none" class="text-xs text-base-content/70">
           {{ t('caseDetail.decide.noEscalation') }}
@@ -148,7 +155,7 @@ function escalate(): void {
         data-testid="case-status-escalate"
         @click="escalate()"
       >
-        <ChevronsUp class="size-4" aria-hidden="true"/>
+        <ChevronsUp class="size-4" aria-hidden="true" />
         {{ t('caseDetail.decide.escalate') }}
       </button>
     </div>
@@ -173,6 +180,34 @@ function escalate(): void {
           </label>
         </li>
       </ul>
+    </fieldset>
+
+    <fieldset class="fieldset" data-testid="case-rating">
+      <legend class="fieldset-legend">{{ t('caseDetail.decide.rating') }}</legend>
+      <div
+        class="flex items-center gap-1"
+        role="radiogroup"
+        :aria-label="t('caseDetail.decide.rating')"
+      >
+        <button
+          v-for="star in stars"
+          :key="star"
+          type="button"
+          role="radio"
+          class="btn btn-ghost btn-sm btn-square"
+          :aria-checked="rating === star"
+          :aria-label="t('caseDetail.decide.ratingStars', { count: star })"
+          :disabled="!editable"
+          :data-testid="`case-rating-${star}`"
+          @click="rating = rating === star ? 0 : star"
+        >
+          <Star
+            class="size-5"
+            :class="star <= rating ? 'fill-warning text-warning' : 'text-base-content/40'"
+            aria-hidden="true"
+          />
+        </button>
+      </div>
     </fieldset>
 
     <div class="flex justify-end gap-2">

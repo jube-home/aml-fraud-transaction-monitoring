@@ -22,6 +22,44 @@ supporting engine plumbing.
 
 ## Case risk
 
+### ApplicationLogEntryStarterTests
+
+`Jube.Test.Engine.BackgroundTasks.ApplicationLogEntryStarterTests` — 1 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|---|---|---|
+| `EntriesCapturedAfterTheLastFlushAreFlushedWhenTheHostStopsAsync` | Fact | Log entries captured after the last flush are written by a final flush when the host stops. |
+
+### ConcurrentQueueRelayTests
+
+`Jube.Test.Engine.Helpers.ConcurrentQueueRelayTests` — 3 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|---|---|---|
+| `ItemsStillQueuedWhenTheHostStopsAreDispatchedUnderAnUncancelledDrainTokenAsync` | Fact | Items still queued when the host stops are dispatched under a drain token that is not cancelled, so none is dropped. |
+| `AStopDuringAnIdleWaitStillDispatchesWhatIsQueuedAsync` | Fact | A stop during the idle wait does not abandon the loop: what is queued is still dispatched. |
+| `WhenTheDrainTimeRunsOutTheCountOfUndispatchedItemsIsLoggedAsAWarningAsync` | Fact | When the drain time runs out the count of undispatched items is logged as a warning. |
+
+### CaseSearchTextTests
+
+`Jube.Test.CaseRisk.CaseSearchTextTests` — 12 tests.
+Category: Unit.
+
+| Test                                                                  | Kind   | Verifies                                                                                       |
+|-----------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------|
+| `PlainTextStaysAFreeTextSearchOfTheCaseKeyValue`                      | Fact   | Plain text stays a free text search of the case key value.                                     |
+| `AColonMakesAContainsTermAndAnEqualsSignMakesAnExactOne`              | Fact   | A colon makes a contains term and an equals sign makes an exact one.                           |
+| `ATermAndFreeTextCanBeMixedInAnyOrder`                                | Fact   | A term and free text can be mixed in any order.                                                |
+| `AQuotedValueKeepsItsSpacesAndTheQuotesAreDropped`                    | Fact   | A quoted value keeps its spaces and the quotes are dropped.                                    |
+| `ATermWithoutAFieldOrAValueIsOnlyText`                                | Theory | A term without a field or a value is only text.                                                |
+| `OnlyTheFirstTermsCountAndTheRestFallBackToText`                      | Fact   | Only the first terms count and the rest fall back to text.                                     |
+| `WildcardsInAValueAreEscapedAndAValueIsCappedInLength`                | Fact   | Wildcards in a value are escaped and a value is capped in length.                              |
+| `TheConditionNeverCarriesTheFieldOrTheValueAsSqlText`                 | Fact   | The condition never carries the field or the value as SQL text.                                |
+| `AnExactTermOnANumberOrABooleanAlsoMatchesTheNumberOrBooleanStoredInThePayload` | Fact   | An exact term on a number or a boolean also matches the number or boolean stored in the payload. |
+| `AFieldNameTakesTheCapitalsOfTheWorkflowFieldAndAnUnknownOneIsLeftAsTyped` | Fact   | A field name takes the capitals of the workflow field and an unknown one is left as typed.     |
+| `AWordOfAnUnknownFieldIsAlsoMatchedWholeAgainstTheCaseKeyValue` | Theory | A word whose field is not a known field, such as an IPv6 address, a MAC address or ID:123, is also matched whole against the case key value. |
+| `AKnownFieldTermIsNotAlsoMatchedAsLiteralText` | Fact | A term whose field is a known field is not also matched as literal text. |
+
 ### CaseRiskCalculatorTests
 
 `Jube.Test.CaseRisk.CaseRiskCalculatorTests` — 19 tests.
@@ -136,7 +174,7 @@ Category: Service. Collection: Database. Run as the restricted application role.
 
 ### CaseSupervisionServiceTests
 
-`Jube.Test.CaseSupervision.CaseSupervisionServiceTests` — 15 tests.
+`Jube.Test.CaseSupervision.CaseSupervisionServiceTests` — 18 tests.
 Category: Service. Collection: Database.
 
 | Test                                                                                  | Kind    | Verifies                                                                                                     |
@@ -156,6 +194,9 @@ Category: Service. Collection: Database.
 | `ALegalHoldCanBePlacedOnAClosedCaseAsync`                                             | Fact    | A legal hold can be placed on a closed case.                                                                 |
 | `ALegalHoldIsRefusedWithoutTheSupervisionPermissionAndForACaseTheUserCannotSeeAsync`  | Fact    | A legal hold is refused without the supervision permission and for a case the user cannot see.               |
 | `PlacingAndLiftingAHoldWritesTimelineEventsAndTheStateCanBeReadAsync`                 | Service | Placing and lifting a legal hold writes the two timeline events and the hold state can be read.              |
+| `AHoldOnACaseWithAFiledReportIsLiftedOnlyBySomeoneWhoMayApproveFilingsWhateverItsReasonAsync` | Fact | A hold on a case with a filed report is lifted only by someone who may approve filings, whatever its reason. |
+| `AWindowEndingWithinThirtyDaysOfTheFirstRepresentableDateIsARefusalNotAServerErrorAsync` | Fact | A window ending within thirty days of the first representable date is a refusal not a server error. |
+| `APreCancelledTokenStopsStuckLocksWithOperationCancelledAsync` | Fact | A pre cancelled token stops the StuckLocks read with operation cancelled. |
 
 ### CaseDiaryLaneTests
 
@@ -252,11 +293,13 @@ Category: Unit.
 
 ### CaseSearchServiceTests
 
-`Jube.Test.CaseRisk.CaseSearchServiceTests` — 28 tests.
+`Jube.Test.CaseRisk.CaseSearchServiceTests` — 31 tests.
 Category: Service. Collection: Database.
 
 | Test                                                                                      | Kind   | Verifies                                                                                                                |
 |-------------------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------------------------------|
+| `AFindCanPinTheCaseKeyAndAnyPayloadFieldAndEveryTermMustMatchAsync`                        | Fact   | A find can pin the case key and any payload field with Key:value or Key=value and every term must match.                |
+| `AKeyValueThatContainsAColonOrAnEqualsSignIsStillFoundAsLiteralTextAsync` | Fact | A key value containing a colon or an equals sign, such as an IPv6 address, a MAC address or ID:123, is still found by typing it. |
 | `ASignedOutOrTenantlessUserIsRefusedAndOneWithoutThePermissionIsForbiddenAsync`           | Fact   | A signed out or tenantless user is refused and one without the permission is forbidden.                                 |
 | `TheTriageOrderPutsLiveMoneyFirstThenReturnedCasesThenLaneAndPriorityAsync`               | Fact   | The triage order puts live money first then returned cases then lane and priority.                                      |
 | `EverySortOrdersTheListByItsOwnKeyAsync`                                                  | Theory | Every sort orders the list by its own key.                                                                              |
@@ -285,10 +328,30 @@ Category: Service. Collection: Database.
 | `AFindByCaseKeyValueNarrowsEveryViewIgnoresCaseTreatsWildcardsAsTextAndStillPagesAsync`   | Fact   | A find by case key value looks across open and closed cases, ignores case, treats wildcards as text and still pages.    |
 | `AFindNeverReachesACaseOfAnotherTenantOrAWorkflowTheRoleIsNotGrantedAsync`                | Fact   | A find never reaches a case of another tenant or a workflow the role is not granted.                                    |
 | `ASavedSearchOnAFieldThatDoesNotExistIsRefusedAsAnInvalidSearchAndNeverAServerErrorAsync` | Fact   | A saved search on a field that does not exist is refused as an invalid search.                                          |
+| `APreCancelledTokenStopsWorkflowsWithOperationCancelledAsync` | Fact | A pre cancelled token stops the Workflows read with operation cancelled. |
+
+### CaseSearchColumnsTests
+
+`Jube.Test.CaseRisk.CaseSearchColumnsTests` — 11 tests.
+Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AFilterThatStoresColumnsReturnsThemInStoredOrderWithoutWhatEveryListAlreadyShowsAsync` | Fact | A filter that stores columns returns them in the stored order, typed, without the case key, its value, the case id, the status, the lock and who holds it. |
+| `TheFilterSortAppliesRuleByRuleIncludingAColumnLeftOutAndPagesStablyAcrossTwoPagesAsync` | Fact | The filter sort applies rule by rule, including a column the list leaves out, and pages stably with the case id as the last tiebreak. |
+| `TheFilterSortKeepsEachRuleInItsDirectionAndTheLaterRuleBreaksTheTiesAsync` | Fact | The filter sort keeps each rule in its direction and a later rule breaks the ties of an earlier one. |
+| `AnExplicitSortOverridesTheFilterSortAndTheColumnsStayAsync` | Theory | An explicit sort replaces the filter sort while the filter's columns stay. |
+| `AFilterWithoutColumnsListsAsBeforeAndAskingForTheFilterSortGivesTheTriageOrderAsync` | Fact | A filter without columns lists as before and asking for the filter sort gives the triage order. |
+| `AnUnknownOrNoLongerAvailableFieldAnUnsortedRuleOrJsonOfTheWrongShapeIsSkippedNeverAnErrorAsync` | Fact | An unknown or no longer available field, a rule that is not ASC or DESC and stored JSON of the wrong shape are skipped, never an error. |
+| `AHostileStoredColumnCannotInjectSqlAndOnlyEverReachesTheQueryThroughTheAllowListAsync` | Fact | A hostile stored column cannot inject SQL and only reaches the query through the allow-list. |
+| `AHostileRuleTypeOnAStoredColumnIsIgnoredAndNeverFailsTheListAsync` | Fact | A hostile rule type on a stored column is ignored and never fails the list. |
+| `APayloadFieldTheModelOffersIsAColumnTypedByItsDataTypeAndOrdersByItsValueAsync` | Fact | A payload field the model offers is a column typed by its data type and orders by its value. |
+| `AWorkflowFilterAnAdministratorDefinedStoresColumnsAndSortsLikeASavedSearchAsync` | Fact | A workflow filter an administrator defined stores columns and sorts like a saved search. |
+| `ColumnsNeverWidenWhatTheCallerMaySeeAndAnotherWorkflowOrUserIsStillRefusedAsync` | Fact | Columns never widen what the caller may see and another workflow or user is still refused. |
 
 ### CaseSummaryServiceTests
 
-`Jube.Test.CaseRisk.CaseSummaryServiceTests` — 6 tests.
+`Jube.Test.CaseRisk.CaseSummaryServiceTests` — 8 tests.
 Category: Service. Collection: Database.
 
 | Test                                                                                      | Kind | Verifies                                                                                           |
@@ -299,6 +362,8 @@ Category: Service. Collection: Database.
 | `ASignedOutUserIsRefusedAndOneWithoutThePermissionIsForbiddenAsync`                       | Fact | A signed out user is refused and one without the permission is forbidden.                          |
 | `OpeningACaseInFullAlsoCountsAsLookingAtItAsync`                                          | Fact | Opening a case in full also counts as looking at it.                                               |
 | `TheWaterfallChartsTheEvidenceWithoutRecordingALookAndRefusesWhatTheCallerCannotSeeAsync` | Fact | The waterfall charts the evidence without recording a look and refuses what the caller cannot see. |
+| `TheWaterfallOfAnAssessmentWithNoEvidenceIsARefusalNotAServerErrorAsync` | Theory | The waterfall of an assessment with no evidence is a refusal not a server error. |
+| `APreCancelledTokenStopsGetWithOperationCancelledAsync` | Fact | A pre cancelled token stops the Get read with operation cancelled. |
 
 ### CaseRiskSettingsResolverTests
 
@@ -651,27 +716,29 @@ Category: Service. Collection: Database.
 
 ### AbstractionCalculationsExtensionsTests
 
-`Jube.Test.Engine.EntityAnalysisModelInvoke.AbstractionCalculationsExtensionsTests` — 13 tests. Category: Unit.
+`Jube.Test.Engine.EntityAnalysisModelInvoke.AbstractionCalculationsExtensionsTests` — 15 tests. Category: Unit.
 
 | Test                                                                         | Kind | Verifies                                                                                    |
 |------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------|
-| `TheRuleResultIsStoredUnderTheCalculationName`                               | Fact | The rule result is stored under the calculation name.                                       |
-| `TheRuleDelegateReceivesEveryUpstreamSource`                                 | Fact | The rule delegate receives every upstream source.                                           |
-| `ALaterCalculationCanReadAnEarlierOneInTheSameInvocation`                    | Fact | A later calculation can read an earlier one in the same invocation.                         |
-| `CalculationsRunInTheOrderTheyAreConfigured`                                 | Fact | Calculations run in the order they are configured.                                          |
-| `AFiniteNegativeResultIsStoredUnchanged`                                     | Fact | A finite negative result is stored unchanged.                                               |
-| `AnUndefinedResultIsStoredAsReturnedSoARuleThatWantsZeroUsesZeroIfUndefined` | Fact | An undefined result is stored as returned so a rule that wants zero uses zero if undefined. |
-| `ReportTableAddsAnArchiveKeyWithProcessingTypeSix`                           | Fact | Report table adds an archive key with processing type six.                                  |
-| `WithoutReportTableNoArchiveKeyIsAdded`                                      | Fact | Without report table no archive key is added.                                               |
-| `AnExceptionThrownByTheRuleDelegateIsCaughtAndTheCalculationIsSkipped`       | Fact | An exception thrown by the rule delegate is caught and the calculation is skipped.          |
-| `AnEntryWithNoCompiledDelegateIsSkippedWithoutThrowing`                      | Fact | An entry with no compiled delegate is skipped without throwing.                             |
-| `WhenSampledTheStageTimingRecordsOneItemPerCalculation`                      | Fact | When sampled the stage timing records one item per calculation.                             |
-| `WhenNotSampledNoStageTimingIsBuiltButBusinessLogicStillRuns`                | Fact | When not sampled no stage timing is built but business logic still runs.                    |
-| `WithNoCalculationsConfiguredNothingThrowsAndTheDictionaryStaysEmpty`        | Fact | With no calculations configured nothing throws and the dictionary stays empty.              |
+| `TheRuleResultIsStoredUnderTheCalculationNameAsync`                          | Fact | The rule result is stored under the calculation name.                                       |
+| `TheRuleDelegateReceivesEveryUpstreamSourceAsync`                            | Fact | The rule delegate receives every upstream source.                                           |
+| `ALaterCalculationCanReadAnEarlierOneInTheSameInvocationAsync`               | Fact | A later calculation can read an earlier one in the same invocation.                         |
+| `CalculationsRunInTheOrderTheyAreConfiguredAsync`                            | Fact | Calculations run in the order they are configured.                                          |
+| `AFiniteNegativeResultIsStoredUnchangedAsync`                                | Fact | A finite negative result is stored unchanged.                                               |
+| `AnUndefinedResultIsStoredAsReturnedSoARuleThatWantsZeroUsesZeroIfUndefinedAsync` | Fact | An undefined result is stored as returned so a rule that wants zero uses zero if undefined. |
+| `ReportTableAddsAnArchiveKeyWithProcessingTypeSixAsync`                      | Fact | Report table adds an archive key with processing type six.                                  |
+| `WithoutReportTableNoArchiveKeyIsAddedAsync`                                 | Fact | Without report table no archive key is added.                                               |
+| `AnExceptionThrownByTheRuleDelegateIsCaughtAndTheCalculationIsSkippedAsync`  | Fact | An exception thrown by the rule delegate is caught and the calculation is skipped.          |
+| `AnEntryWithNoCompiledDelegateIsSkippedWithoutThrowingAsync`                 | Fact | An entry with no compiled delegate is skipped without throwing.                             |
+| `WhenSampledTheStageTimingRecordsOneItemPerCalculationAsync`                 | Fact | When sampled the stage timing records one item per calculation.                             |
+| `WhenNotSampledNoStageTimingIsBuiltButBusinessLogicStillRunsAsync`           | Fact | When not sampled no stage timing is built but business logic still runs.                    |
+| `WithNoCalculationsConfiguredNothingThrowsAndTheDictionaryStaysEmptyAsync`   | Fact | With no calculations configured nothing throws and the dictionary stays empty.              |
+| `AnEventMethodCanReplaceTheValueOfAnAbstractionCalculationAsync` | Fact | An event method can replace the value of an abstraction calculation. |
+| `AnEventMethodCanSupplyTheValueSoThatTheAbstractionCalculationIsNotRunAsync` | Fact | An event method can supply the value so that the abstraction calculation is not run. |
 
 ### ActivationRuleActivationWatcherExtensionsTests
 
-`Jube.Test.Engine.EntityAnalysisModelInvoke.ActivationRuleActivationWatcherExtensionsTests` — 16 tests. Category: Unit.
+`Jube.Test.Engine.EntityAnalysisModelInvoke.ActivationRuleActivationWatcherExtensionsTests` — 19 tests. Category: Unit.
 
 | Test                                                                              | Kind | Verifies                                                                                  |
 |-----------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------|
@@ -689,8 +756,11 @@ Category: Service. Collection: Database.
 | `DoesNotPublishToRespOrIncrementTheCounterWhenStreamingIsDisabledAsync`           | Fact | Does not publish to redis or increment the counter when streaming is disabled.            |
 | `ARespFailureIsSwallowedInsideTheCacheRepositorySoTheCounterStillIncrementsAsync` | Fact | A redis failure is swallowed inside the cache repository so the counter still increments. |
 | `CarriesTheEntitysPreviousLocationOntoTheNextRecordedActivationAsync`             | Fact | Carries the entitys previous location onto the next recorded activation.                  |
+| `EveryRuleMatchingOneTransactionCarriesTheSamePreviousLocationAsync` | Fact | Where two rules match one transaction both activations carry the location the entity was at before that transaction, and neither takes the other as the previous location. |
 | `RemembersTheLocationEvenWhenTheSampleDeclinesToRecordTheActivationAsync`         | Fact | Remembers the location even when the sample declines to record the activation.            |
 | `KeepsEntitiesApartAndIgnoresAnActivationWithNoLocationOrNoKeyValueAsync`         | Fact | Keeps entities apart and ignores an activation with no location or no key value.          |
+| `AnEventMethodCanAlterTheActivationWatcherDispatchAsync` | Fact | An event method can alter the activation watcher dispatch. |
+| `AnEventMethodCanVetoTheActivationWatcherDispatchAsync` | Fact | An event method can veto the activation watcher dispatch. |
 
 ### ActivationRuleActivationWatcherGeolocationTests
 
@@ -726,9 +796,30 @@ Category: Service. Collection: Database.
 | `CreatesTheCaseWhenIdempotencyIsEnabledAndTheClaimSucceedsAsync`               | Fact   | Creates the case when idempotency is enabled and the claim succeeds.                |
 | `DifferentActivationRulesClaimIndependentIdempotencySlotsForTheSameEntryAsync` | Fact   | Different activation rules claim independent idempotency slots for the same entry.  |
 
+### ActivationRuleProcessExtensionsTests
+
+`Jube.Test.Engine.EntityAnalysisModelInvoke.ActivationRuleProcessExtensionsTests` — 14 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|---|---|---|
+| `AMatchingRuleWithAProcessQueuesOneProcessCarryingTheRuleModelEntryAndFinalElevationAsync` | Fact | A matching rule with a process queues one process carrying the rule, the model, the entry and the final response elevation. |
+| `AForcedRuleQueuesAProcessMarkedAsForcedAsync` | Fact | A forced rule queues a process marked as forced. |
+| `TheFinalElevationIsTheHighestAcrossAllRulesNotTheElevationAtTheTimeOfTheMatchAsync` | Fact | The final elevation is the highest across all rules, not the elevation at the time of the match. |
+| `ARuleWithoutTheSwitchOrWithABlankKeyQueuesNothingAsync` | Theory | A rule without the switch or with a blank key queues nothing. |
+| `AShadowRuleNeverQueuesAProcessAsync` | Fact | A shadow rule never queues a process. |
+| `ASuppressedRuleQueuesNothingAsync` | Fact | A suppressed rule queues nothing. |
+| `AReprocessingRunQueuesNothingAsync` | Fact | A reprocessing run queues nothing. |
+| `ADisabledProcessAppSettingQueuesNothingAsync` | Theory | A disabled or empty Enable Process app setting queues nothing. |
+| `ASecondInvokeOfTheSameEntryFailsTheIdempotencyClaimAndQueuesNothingMoreAsync` | Fact | A second invoke of the same entry fails the idempotency claim and queues nothing more. |
+| `AClaimedIdempotencyEntryQueuesNothingEvenForTheFirstInvokeInThisProcessAsync` | Fact | An idempotency entry already claimed queues nothing, even for the first invoke in this process. |
+| `TheAmqpBranchPublishesTheProcessToTheJubeProcessesQueueAsync` | Fact | The AMQP branch publishes the process to the jubeProcesses queue instead of queueing it in memory. |
+| `AFailureQueueingAProcessIsLoggedAndNeverBreaksTheInvokeAsync` | Fact | A failure queueing a process is logged and never breaks the invoke. |
+| `AnEventMethodCanVetoTheProcessOfAnActivationRuleAsync` | Fact | An event method can veto the process of an activation rule. |
+| `AnEventMethodThatDoesNotVetoLeavesTheProcessQueuedAsync` | Fact | An event method that does not veto leaves the process queued. |
+
 ### ActivationRuleTtlCounterExtensionsTests
 
-`Jube.Test.Engine.EntityAnalysisModelInvoke.ActivationRuleTtlCounterExtensionsTests` — 17 tests. Category: Unit.
+`Jube.Test.Engine.EntityAnalysisModelInvoke.ActivationRuleTtlCounterExtensionsTests` — 19 tests. Category: Unit.
 
 | Test                                                                                     | Kind   | Verifies                                                                                                |
 |------------------------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------------------------|
@@ -749,6 +840,8 @@ Category: Service. Collection: Database.
 | `DoesNotIncrementOrClaimIdempotencyForANegativeOrNonFiniteSumValueAsync`                 | Theory | A negative or non-finite sum value is neither counted nor claimed.                                      |
 | `IncrementsTheCounterUnderTheTargetModelGuidSoTheOwningModelReadsItAsync`                | Fact   | The live counter is keyed by the target model guid.                                                     |
 | `StillIncrementsTheInMemoryCounterWhenTheBackgroundCacheWriteFailsAsync`                 | Fact   | Still increments the in memory counter when the background cache write fails.                           |
+| `AnEventMethodCanChangeTheAmountATtlCounterIsIncrementedByAsync` | Fact | An event method can change the amount a ttl counter is incremented by. |
+| `AnEventMethodCanVetoTheIncrementOfATtlCounterAsync` | Fact | An event method can veto the increment of a ttl counter. |
 
 ### ActivationRulesHelperExtensionsTests
 
@@ -831,21 +924,23 @@ Category: Service. Collection: Database.
 
 ### ExecuteAbstractionRulesWithoutSearchKeysExtensionsTests
 
-`Jube.Test.Engine.EntityAnalysisModelInvoke.ExecuteAbstractionRulesWithoutSearchKeysExtensionsTests` — 10 tests.
+`Jube.Test.Engine.EntityAnalysisModelInvoke.ExecuteAbstractionRulesWithoutSearchKeysExtensionsTests` — 12 tests.
 Category: Unit.
 
 | Test                                                          | Kind | Verifies                                                                 |
 |---------------------------------------------------------------|------|--------------------------------------------------------------------------|
-| `ARuleThatMatchesAddsOneToTheAbstractionDictionary`           | Fact | A rule that matches adds one to the abstraction dictionary.              |
-| `ARuleThatDoesNotMatchAddsZeroToTheAbstractionDictionary`     | Fact | A rule that does not match adds zero to the abstraction dictionary.      |
-| `ARuleFlaggedAsSearchIsSkippedEntirelyByThisExtension`        | Fact | A rule flagged as search is skipped entirely by this extension.          |
-| `MultipleNonSearchRulesAllRunIndependently`                   | Fact | Multiple non search rules all run independently.                         |
-| `AnExceptionThrownByARuleIsCaughtAndSubsequentRulesStillRun`  | Fact | An exception thrown by a rule is caught and subsequent rules still run.  |
-| `AReportTableRuleAddsAnArchiveKeyWithTheAbstractionValue`     | Fact | A report table rule adds an archive key with the abstraction value.      |
-| `ARuleWithoutReportTableDoesNotAddAnArchiveKey`               | Fact | A rule without report table does not add an archive key.                 |
-| `WhenSampledTheStageTimingRecordsOneItemPerNonSearchRule`     | Fact | When sampled the stage timing records one item per non search rule.      |
-| `WhenNotSampledNoStageTimingIsBuiltButBusinessLogicStillRuns` | Fact | When not sampled no stage timing is built but business logic still runs. |
-| `WithNoRulesConfiguredNothingThrowsAndAbstractionStaysEmpty`  | Fact | With no rules configured nothing throws and abstraction stays empty.     |
+| `ARuleThatMatchesAddsOneToTheAbstractionDictionaryAsync`      | Fact | A rule that matches adds one to the abstraction dictionary.              |
+| `ARuleThatDoesNotMatchAddsZeroToTheAbstractionDictionaryAsync`| Fact | A rule that does not match adds zero to the abstraction dictionary.      |
+| `ARuleFlaggedAsSearchIsSkippedEntirelyByThisExtensionAsync`   | Fact | A rule flagged as search is skipped entirely by this extension.          |
+| `MultipleNonSearchRulesAllRunIndependentlyAsync`              | Fact | Multiple non search rules all run independently.                         |
+| `AnExceptionThrownByARuleIsCaughtAndSubsequentRulesStillRunAsync`  | Fact | An exception thrown by a rule is caught and subsequent rules still run.  |
+| `AReportTableRuleAddsAnArchiveKeyWithTheAbstractionValueAsync`| Fact | A report table rule adds an archive key with the abstraction value.      |
+| `ARuleWithoutReportTableDoesNotAddAnArchiveKeyAsync`          | Fact | A rule without report table does not add an archive key.                 |
+| `WhenSampledTheStageTimingRecordsOneItemPerNonSearchRuleAsync`| Fact | When sampled the stage timing records one item per non search rule.      |
+| `WhenNotSampledNoStageTimingIsBuiltButBusinessLogicStillRunsAsync` | Fact | When not sampled no stage timing is built but business logic still runs. |
+| `WithNoRulesConfiguredNothingThrowsAndAbstractionStaysEmptyAsync`  | Fact | With no rules configured nothing throws and abstraction stays empty.     |
+| `AnEventMethodCanReplaceTheValueOfAnAbstractionRuleAsync` | Fact | An event method can replace the value of an abstraction rule. |
+| `AnEventMethodCanSupplyTheValueSoThatTheAbstractionRuleIsNotEvaluatedAsync` | Fact | An event method can supply the value so that the abstraction rule is not evaluated. |
 
 ### ExecuteCacheEntriesExtensionsTests
 
@@ -872,66 +967,73 @@ Category: Unit.
 
 ### ExhaustiveAdaptationsExtensionsTests
 
-`Jube.Test.Engine.EntityAnalysisModelInvoke.ExhaustiveAdaptationsExtensionsTests` — 16 tests. Category: Unit.
+`Jube.Test.Engine.EntityAnalysisModelInvoke.ExhaustiveAdaptationsExtensionsTests` — 18 tests. Category: Unit.
 
 | Test                                                                              | Kind   | Verifies                                                                                       |
 |-----------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------|
-| `AddsTheRecalledScoreToTheExhaustiveAdaptationDictionaryUnderTheModelsName`       | Fact   | Adds the recalled score to the exhaustive adaptation dictionary under the models name.         |
-| `PayloadValuesAreExtractedAndPassedThroughTheNetworkWithZScoreApplied`            | Fact   | Payload values are extracted and passed through the network with z score applied.              |
-| `EachNonPayloadProcessingTypeIsExtractedFromItsOwnDictionaryAndRecalledCorrectly` | Theory | Each non payload processing type is extracted from its own dictionary and recalled correctly.  |
-| `AnUnrecognisedProcessingTypeFallsBackToAbstraction`                              | Fact   | An unrecognised processing type falls back to abstraction.                                     |
-| `AnAbstractionCalculationTrainedAsProcessingTypeSevenIsReadFromTheCalculationsNotTheMean` | Fact | An abstraction calculation trained as processing type seven is read from the calculations not the mean. |
-| `AnAbstractionRuleTrainedAsProcessingTypeSevenStillReadsTheAbstractionDictionary` | Fact | An abstraction rule trained as processing type seven still reads the abstraction dictionary. |
-| `AMissingValueFallsBackToTheVariablesConfiguredMean`                              | Fact   | A missing value falls back to the variables configured mean.                                   |
-| `ANameContainingADotUsesOnlyTheSegmentAfterTheFirstDotAsTheLookupKey`             | Fact   | A name containing a dot uses only the segment after the first dot as the lookup key.           |
-| `NormalisationTypeTwoAppliesTheZScoreFormulaBeforeRecall`                         | Fact   | Normalisation type two applies the z score formula before recall.                              |
-| `AnExceptionDuringOneModelsRecallIsCaughtAndSubsequentModelsStillRun`             | Fact   | An exception during one models recall is caught and subsequent models still run.               |
-| `WhenSampledTheStageTimingRecordsOneItemPerModel`                                 | Fact   | When sampled the stage timing records one item per model.                                      |
-| `WhenNotSampledNoStageTimingIsBuiltButBusinessLogicStillRuns`                     | Fact   | When not sampled no stage timing is built but business logic still runs.                       |
-| `WithNoModelsConfiguredNothingThrowsAndTheDictionaryStaysEmpty`                   | Fact   | With no models configured nothing throws and the dictionary stays empty.                       |
-| `TheExplainabilityDetailCarriesTheSameValueAsTheScoreAndReconstructsTheRawOutput` | Fact   | The explainability detail carries the same value as the score and reconstructs the raw output. |
-| `AnUncalibratedModelReportsNotCalibratedAndAScoreSpaceContribution`               | Fact   | An uncalibrated model reports not calibrated and a score space contribution.                   |
-| `ContributionSourceIsMappedFromTheVariablesProcessingTypeId`                      | Fact   | Contribution source is mapped from the variables processing type id.                           |
+| `AddsTheRecalledScoreToTheExhaustiveAdaptationDictionaryUnderTheModelsNameAsync`  | Fact   | Adds the recalled score to the exhaustive adaptation dictionary under the models name.         |
+| `PayloadValuesAreExtractedAndPassedThroughTheNetworkWithZScoreAppliedAsync`       | Fact   | Payload values are extracted and passed through the network with z score applied.              |
+| `EachNonPayloadProcessingTypeIsExtractedFromItsOwnDictionaryAndRecalledCorrectlyAsync` | Theory | Each non payload processing type is extracted from its own dictionary and recalled correctly.  |
+| `AnUnrecognisedProcessingTypeFallsBackToAbstractionAsync`                         | Fact   | An unrecognised processing type falls back to abstraction.                                     |
+| `AnAbstractionCalculationTrainedAsProcessingTypeSevenIsReadFromTheCalculationsNotTheMeanAsync` | Fact | An abstraction calculation trained as processing type seven is read from the calculations not the mean. |
+| `AnAbstractionRuleTrainedAsProcessingTypeSevenStillReadsTheAbstractionDictionaryAsync` | Fact | An abstraction rule trained as processing type seven still reads the abstraction dictionary. |
+| `AMissingValueFallsBackToTheVariablesConfiguredMeanAsync`                         | Fact   | A missing value falls back to the variables configured mean.                                   |
+| `ANameContainingADotUsesOnlyTheSegmentAfterTheFirstDotAsTheLookupKeyAsync`        | Fact   | A name containing a dot uses only the segment after the first dot as the lookup key.           |
+| `NormalisationTypeTwoAppliesTheZScoreFormulaBeforeRecallAsync`                    | Fact   | Normalisation type two applies the z score formula before recall.                              |
+| `AnExceptionDuringOneModelsRecallIsCaughtAndSubsequentModelsStillRunAsync`        | Fact   | An exception during one models recall is caught and subsequent models still run.               |
+| `WhenSampledTheStageTimingRecordsOneItemPerModelAsync`                            | Fact   | When sampled the stage timing records one item per model.                                      |
+| `WhenNotSampledNoStageTimingIsBuiltButBusinessLogicStillRunsAsync`                | Fact   | When not sampled no stage timing is built but business logic still runs.                       |
+| `WithNoModelsConfiguredNothingThrowsAndTheDictionaryStaysEmptyAsync`              | Fact   | With no models configured nothing throws and the dictionary stays empty.                       |
+| `TheExplainabilityDetailCarriesTheSameValueAsTheScoreAndReconstructsTheRawOutputAsync` | Fact   | The explainability detail carries the same value as the score and reconstructs the raw output. |
+| `AnUncalibratedModelReportsNotCalibratedAndAScoreSpaceContributionAsync`          | Fact   | An uncalibrated model reports not calibrated and a score space contribution.                   |
+| `ContributionSourceIsMappedFromTheVariablesProcessingTypeIdAsync`                 | Fact   | Contribution source is mapped from the variables processing type id.                           |
+| `AnEventMethodCanReplaceTheScoreOfAnExhaustiveModelAsync` | Fact | An event method can replace the score of an exhaustive model. |
+| `AnEventMethodCanSupplyTheScoreSoThatTheExhaustiveModelIsNotRecalledAsync` | Fact | An event method can supply the score so that the exhaustive model is not recalled. |
 
 ### GatewayRulesExtensionsTests
 
-`Jube.Test.Engine.EntityAnalysisModelInvoke.GatewayRulesExtensionsTests` — 13 tests. Category: Unit.
+`Jube.Test.Engine.EntityAnalysisModelInvoke.GatewayRulesExtensionsTests` — 16 tests. Category: Unit.
 
 | Test                                                                      | Kind | Verifies                                                                                |
 |---------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------|
-| `ARuleThatMatchesSetsMatchedGatewayRuleAndTheResponseElevationLimit`      | Fact | A rule that matches sets matched gateway rule and the response elevation limit.         |
-| `ARuleThatDoesNotMatchLeavesMatchedGatewayRuleFalse`                      | Fact | A rule that does not match leaves matched gateway rule false.                           |
-| `ARuleIsSkippedEntirelyWhenTheRandomGatewaySampleIsAtOrAboveItsThreshold` | Fact | A rule is skipped entirely when the random gateway sample is at or above its threshold. |
-| `ARuleRunsWhenTheRandomGatewaySampleIsBelowItsThreshold`                  | Fact | A rule runs when the random gateway sample is below its threshold.                      |
-| `TheFirstMatchingRuleStopsEvaluationOfSubsequentRules`                    | Fact | The first matching rule stops evaluation of subsequent rules.                           |
-| `ARuleThatDoesNotMatchAllowsTheNextRuleToStillBeEvaluated`                | Fact | A rule that does not match allows the next rule to still be evaluated.                  |
-| `AnExceptionThrownByARuleIsCaughtAndSubsequentRulesStillRun`              | Fact | An exception thrown by a rule is caught and subsequent rules still run.                 |
-| `EvaluationCounterIncrementsForEveryRuleTestedRegardlessOfMatch`          | Fact | Evaluation counter increments for every rule tested regardless of match.                |
-| `ActivationCounterOnlyIncrementsWhenTheRuleActuallyMatches`               | Fact | Activation counter only increments when the rule actually matches.                      |
-| `ModelInvokeGatewayCounterIncrementsOnTheModelWhenARuleMatches`           | Fact | Model invoke gateway counter increments on the model when a rule matches.               |
-| `WhenSampledTheGatewayStageTimingIsPopulatedWithOneItemPerRuleTested`     | Fact | When sampled the gateway stage timing is populated with one item per rule tested.       |
-| `WhenNotSampledNoStageTimingIsBuiltAtAll`                                 | Fact | When not sampled no stage timing is built at all.                                       |
-| `WithNoRulesConfiguredAtAllNothingMatchesAndNoExceptionIsThrown`          | Fact | With no rules configured at all nothing matches and no exception is thrown.             |
+| `ARuleThatMatchesSetsMatchedGatewayRuleAndTheResponseElevationLimitAsync` | Fact | A rule that matches sets matched gateway rule and the response elevation limit.         |
+| `ARuleThatDoesNotMatchLeavesMatchedGatewayRuleFalseAsync`                 | Fact | A rule that does not match leaves matched gateway rule false.                           |
+| `ARuleIsSkippedEntirelyWhenTheRandomGatewaySampleIsAtOrAboveItsThresholdAsync` | Fact | A rule is skipped entirely when the random gateway sample is at or above its threshold. |
+| `ARuleRunsWhenTheRandomGatewaySampleIsBelowItsThresholdAsync`             | Fact | A rule runs when the random gateway sample is below its threshold.                      |
+| `TheFirstMatchingRuleStopsEvaluationOfSubsequentRulesAsync`               | Fact | The first matching rule stops evaluation of subsequent rules.                           |
+| `ARuleThatDoesNotMatchAllowsTheNextRuleToStillBeEvaluatedAsync`           | Fact | A rule that does not match allows the next rule to still be evaluated.                  |
+| `AnExceptionThrownByARuleIsCaughtAndSubsequentRulesStillRunAsync`         | Fact | An exception thrown by a rule is caught and subsequent rules still run.                 |
+| `EvaluationCounterIncrementsForEveryRuleTestedRegardlessOfMatchAsync`     | Fact | Evaluation counter increments for every rule tested regardless of match.                |
+| `ActivationCounterOnlyIncrementsWhenTheRuleActuallyMatchesAsync`          | Fact | Activation counter only increments when the rule actually matches.                      |
+| `ModelInvokeGatewayCounterIncrementsOnTheModelWhenARuleMatchesAsync`      | Fact | Model invoke gateway counter increments on the model when a rule matches.               |
+| `WhenSampledTheGatewayStageTimingIsPopulatedWithOneItemPerRuleTestedAsync`| Fact | When sampled the gateway stage timing is populated with one item per rule tested.       |
+| `WhenNotSampledNoStageTimingIsBuiltAtAllAsync`                            | Fact | When not sampled no stage timing is built at all.                                       |
+| `WithNoRulesConfiguredAtAllNothingMatchesAndNoExceptionIsThrownAsync`     | Fact | With no rules configured at all nothing matches and no exception is thrown.             |
+| `AnEventMethodCanVetoAGatewayRuleThatMatchedAsync` | Fact | An event method can veto a gateway rule that matched. |
+| `AnEventMethodCanMatchAGatewayRuleThatDidNotAsync` | Fact | An event method can match a gateway rule that did not. |
+| `AnEventMethodCanSupplyTheOutcomeSoThatTheGatewayRuleIsNotEvaluatedAsync` | Fact | An event method can supply the outcome so that the gateway rule is not evaluated. |
 
 ### InlineFunctionsExtensionsTests
 
-`Jube.Test.Engine.EntityAnalysisModelInvoke.InlineFunctionsExtensionsTests` — 13 tests. Category: Unit.
+`Jube.Test.Engine.EntityAnalysisModelInvoke.InlineFunctionsExtensionsTests` — 15 tests. Category: Unit.
 
 | Test                                                                       | Kind | Verifies                                                                               |
 |----------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------|
-| `AStringResultIsAddedToThePayload`                                         | Fact | A string result is added to the payload.                                               |
-| `AnIntegerResultIsAddedToThePayload`                                       | Fact | An integer result is added to the payload.                                             |
-| `ADoubleResultIsAddedToThePayload`                                         | Fact | A double result is added to the payload.                                               |
-| `ABooleanResultIsAddedToThePayload`                                        | Fact | A boolean result is added to the payload.                                              |
-| `ANullStringResultIsAddedToThePayloadAsNullRatherThanThrowing`             | Fact | A null string result is added to the payload as null rather than throwing.             |
-| `DoesNotOverwriteAnExistingPayloadValueWithTheSameName`                    | Fact | Does not overwrite an existing payload value with the same name.                       |
-| `ReportTableAddsAStringArchiveKeyWithProcessingTypeThree`                  | Fact | Report table adds a string archive key with processing type three.                     |
-| `ReportTableAddsADoubleArchiveKeyWithTheNumericValue`                      | Fact | Report table adds a double archive key with the numeric value.                         |
-| `WithoutReportTableNoArchiveKeyIsAdded`                                    | Fact | Without report table no archive key is added.                                          |
-| `AnExceptionThrownByTheRuleDelegateIsCaughtAndSubsequentFunctionsStillRun` | Fact | An exception thrown by the rule delegate is caught and subsequent functions still run. |
-| `WhenSampledTheStageTimingRecordsOneItemPerFunction`                       | Fact | When sampled the stage timing records one item per function.                           |
-| `WhenNotSampledNoStageTimingIsBuiltButBusinessLogicStillRuns`              | Fact | When not sampled no stage timing is built but business logic still runs.               |
-| `WithNoFunctionsConfiguredNothingThrowsAndThePayloadStaysUntouched`        | Fact | With no functions configured nothing throws and the payload stays untouched.           |
+| `AStringResultIsAddedToThePayloadAsync`                                    | Fact | A string result is added to the payload.                                               |
+| `AnIntegerResultIsAddedToThePayloadAsync`                                  | Fact | An integer result is added to the payload.                                             |
+| `ADoubleResultIsAddedToThePayloadAsync`                                    | Fact | A double result is added to the payload.                                               |
+| `ABooleanResultIsAddedToThePayloadAsync`                                   | Fact | A boolean result is added to the payload.                                              |
+| `ANullStringResultIsAddedToThePayloadAsNullRatherThanThrowingAsync`        | Fact | A null string result is added to the payload as null rather than throwing.             |
+| `DoesNotOverwriteAnExistingPayloadValueWithTheSameNameAsync`               | Fact | Does not overwrite an existing payload value with the same name.                       |
+| `ReportTableAddsAStringArchiveKeyWithProcessingTypeThreeAsync`             | Fact | Report table adds a string archive key with processing type three.                     |
+| `ReportTableAddsADoubleArchiveKeyWithTheNumericValueAsync`                 | Fact | Report table adds a double archive key with the numeric value.                         |
+| `WithoutReportTableNoArchiveKeyIsAddedAsync`                               | Fact | Without report table no archive key is added.                                          |
+| `AnExceptionThrownByTheRuleDelegateIsCaughtAndSubsequentFunctionsStillRunAsync` | Fact | An exception thrown by the rule delegate is caught and subsequent functions still run. |
+| `WhenSampledTheStageTimingRecordsOneItemPerFunctionAsync`                  | Fact | When sampled the stage timing records one item per function.                           |
+| `WhenNotSampledNoStageTimingIsBuiltButBusinessLogicStillRunsAsync`         | Fact | When not sampled no stage timing is built but business logic still runs.               |
+| `WithNoFunctionsConfiguredNothingThrowsAndThePayloadStaysUntouchedAsync`   | Fact | With no functions configured nothing throws and the payload stays untouched.           |
+| `AnEventMethodCanReplaceTheResultOfAnInlineFunctionAsync` | Fact | An event method can replace the result of an inline function. |
+| `AnEventMethodCanSupplyTheResultSoThatTheInlineFunctionIsNotRunAsync` | Fact | An event method can supply the result so that the inline function is not run. |
 
 ### InlineScriptsExtensionsTests
 
@@ -955,9 +1057,75 @@ Category: Unit.
 | `TheResponsePayloadJObjectIsClearedAfterExecutionAsync`                                   | Fact | The response payload j object is cleared after execution.                                        |
 | `WithNoScriptsConfiguredNothingThrowsAsync`                                               | Fact | With no scripts configured nothing throws.                                                       |
 
+### InlineScriptEventDiscoveryTests
+
+`Jube.Test.Engine.InlineScriptEvents.InlineScriptEventDiscoveryTests` — 15 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AMethodDecoratedWithAnEventAttributeBecomesAHook` | Fact | A method decorated with an event attribute becomes a hook. |
+| `OneClassCanCarryManyEventMethods` | Fact | One class can carry many event methods. |
+| `AMethodTakingOnlyTheContextIsAccepted` | Fact | A method taking only the context is accepted. |
+| `AMethodTakingTheBaseEventArgumentIsAccepted` | Fact | A method taking the base event argument is accepted. |
+| `AMethodWithTheWrongArgumentTypeIsRefused` | Fact | A method with the wrong argument type is refused. |
+| `AMethodThatDoesNotReturnTaskOfBoolIsRefused` | Fact | A method that does not return task of bool is refused. |
+| `AGuidThatIsNotValidIsRefused` | Fact | A guid that is not valid is refused. |
+| `AStageEventBeforeParseIsRefused` | Fact | A stage event before parse is refused. |
+| `AStageEventThatNamesNoStageIsRefused` | Fact | A stage event that names no stage is refused. |
+| `AnEventWithOnePhaseIgnoresThePhaseItWasGiven` | Fact | An event with one phase ignores the phase it was given. |
+| `TheGuidNamePriorityAndStageAreCarriedOntoTheHook` | Fact | The guid name priority and stage are carried onto the hook. |
+| `AVisualBasicMethodCanCarryAnEvent` | Fact | A visual basic method can carry an event. |
+| `TheExistingEventsOnExecuteAsyncAreNotHooks` | Fact | The existing events on execute async are not hooks. |
+| `ANewEventCanSitOnExecuteAsyncBesideAnExistingOne` | Fact | A new event can sit on execute async beside an existing one. |
+| `EveryEventKindHasADescriptorAndAnAttribute` | Fact | Every event kind has a descriptor and an attribute. |
+
+### InlineScriptEventDispatcherTests
+
+`Jube.Test.Engine.InlineScriptEvents.InlineScriptEventDispatcherTests` — 20 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `WithNoEventMethodsTheValueIsReturnedUnchangedAsync` | Fact | With no event methods the value is returned unchanged. |
+| `AMethodReturningTrueAppliesItsValueAsync` | Fact | A method returning true applies its value. |
+| `AMethodReturningFalseLeavesTheValueAndCancelAsTheyWereAsync` | Fact | A method returning false leaves the value and cancel as they were. |
+| `AMethodThatThrowsLeavesTheValueAndTheNextMethodStillRunsAsync` | Fact | A method that throws leaves the value and the next method still runs. |
+| `MethodsRunInPriorityOrderThenInTheOrderOfRegistrationAsync` | Fact | Methods run in priority order then in the order of registration. |
+| `AMethodNamedForAnotherItemIsNotRunAsync` | Fact | A method named for another item is not run. |
+| `AMethodWithAGuidOnlyRunsForThatGuidAsync` | Fact | A method with a guid only runs for that guid. |
+| `TheMethodIsToldWhichItemItRunsForAsync` | Fact | The method is told which item it runs for. |
+| `CancelIsCarriedToTheOutcomeAsync` | Fact | Cancel is carried to the outcome. |
+| `PropertiesAreAddedToThePayloadOnTheRequestThreadAsync` | Fact | Properties are added to the payload on the request thread. |
+| `PropertiesAreNotAddedToThePayloadWhenTheMethodReturnsFalseAsync` | Fact | Properties are not added to the payload when the method returns false. |
+| `EventsRaisedInsideTheParallelReadStagesDoNotExtractProperties` | Theory | Events raised inside the parallel read stages do not extract properties. |
+| `PropertiesAreNotAddedToThePayloadInsideAParallelReadStageAsync` | Fact | Properties are not added to the payload inside a parallel read stage. |
+| `TheSwitchInTheEnvironmentStopsEveryMethodAsync` | Fact | The switch in the environment stops every method. |
+| `EachMethodIsTimedOnASampledInvocationAsync` | Fact | Each method is timed on a sampled invocation. |
+| `NoTimingIsKeptOnAnInvocationThatIsNotSampledAsync` | Fact | No timing is kept on an invocation that is not sampled. |
+| `AStageMethodCanSkipAStageThatMayBeSkippedAsync` | Fact | A stage method can skip a stage that may be skipped. |
+| `ARequestToSkipAStageThatCannotBeSkippedIsIgnoredAsync` | Fact | A request to skip a stage that cannot be skipped is ignored. |
+| `TheBagCarriesStateFromOneMethodToAnotherAsync` | Fact | The bag carries state from one method to another. |
+| `AMutationOfAReferenceValueIsTheScriptsToUndoAsync` | Fact | A mutation of a reference value is the scripts to undo. |
+
+### InlineScriptEventPipelineTests
+
+`Jube.Test.Engine.InlineScriptEvents.InlineScriptEventPipelineTests` — 10 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AnInvocationWithNoEventMethodsRunsToAResponseAsync` | Fact | An invocation with no event methods runs to a response. |
+| `ARequestEventMethodCanReplaceTheBodyBeforeItIsParsedAsync` | Fact | A request event method can replace the body before it is parsed. |
+| `AStageMethodRunsAfterParseAndCanChangeThePayloadAsync` | Fact | A stage method runs after parse and can change the payload. |
+| `AStageMethodCanSkipAStageAsync` | Fact | A stage method can skip a stage. |
+| `AStageMethodThatSkipsTheGatewayCanDecideTheMatchItselfAsync` | Fact | A stage method that skips the gateway can decide the match itself. |
+| `EveryStageRaisesItsEventsInPipelineOrderAsync` | Fact | Every stage raises its events in pipeline order. |
+| `APropertySetBeforeTheResponseIsWrittenReachesTheArchiveAsync` | Fact | A property set before the response is written reaches the archive. |
+| `ARequestToSkipTheWritingOfTheResponseIsIgnoredAsync` | Fact | A request to skip the writing of the response is ignored. |
+| `AnErrorEventMethodSeesTheExceptionThatStoppedTheInvocationAsync` | Fact | An error event method sees the exception that stopped the invocation. |
+| `AnEventMethodThatThrowsDoesNotStopTheInvocationAsync` | Fact | An event method that throws does not stop the invocation. |
+
 ### IterateActivationRulesExtensionsTests
 
-`Jube.Test.Engine.EntityAnalysisModelInvoke.IterateActivationRulesExtensionsTests` — 30 tests. Category: Unit.
+`Jube.Test.Engine.EntityAnalysisModelInvoke.IterateActivationRulesExtensionsTests` — 36 tests. Category: Unit.
 
 | Test                                                                                  | Kind | Verifies                                                                                        |
 |---------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------|
@@ -991,6 +1159,12 @@ Category: Unit.
 | `AShadowRuleThatDoesNotMatchRecordsNothingAsync`                                      | Fact | A shadow rule that does not match records nothing.                                              |
 | `ANonShadowRuleIsNeverRecordedAsShadowAsync`                                          | Fact | A non-shadow rule is never recorded as shadow.                                                  |
 | `ALiveAndAShadowRuleTogetherKeepTheirOutcomesSeparateAsync`                           | Fact | A live and a shadow rule together keep their outcomes separate.                                 |
+| `AnEventMethodCanVetoAnActivationRuleThatMatchedAsync` | Fact | An event method can veto an activation rule that matched. |
+| `AnEventMethodCanSupplyTheOutcomeSoThatTheActivationRuleIsNotEvaluatedAsync` | Fact | An event method can supply the outcome so that the activation rule is not evaluated. |
+| `AnEventMethodCanReshapeTheResponseElevationOfAnActivationRuleAsync` | Fact | An event method can reshape the response elevation of an activation rule. |
+| `AnEventMethodIsOnlyCalledForTheResponseElevationOfARuleThatAppliesOneAsync` | Fact | An event method is only called for the response elevation of a rule that applies one. |
+| `AnEventMethodCanChangeTheKeyOfTheCaseOfAnActivationRuleAsync` | Fact | An event method can change the key of the case of an activation rule. |
+| `AnEventMethodCanVetoTheCaseOfAnActivationRuleAsync` | Fact | An event method can veto the case of an activation rule. |
 
 ### ReferenceDateExtensionsTests
 
@@ -1021,7 +1195,7 @@ Category: Unit.
 
 ### SanctionsExtensionsTests
 
-`Jube.Test.Engine.EntityAnalysisModelInvoke.SanctionsExtensionsTests` — 17 tests. Category: Unit.
+`Jube.Test.Engine.EntityAnalysisModelInvoke.SanctionsExtensionsTests` — 20 tests. Category: Unit.
 
 | Test                                                                            | Kind | Verifies                                                                                            |
 |---------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------|
@@ -1042,6 +1216,9 @@ Category: Unit.
 | `ExecuteSanctionsAsyncRecordsNoMatchDetailWhenThereIsNoMatchAsync`              | Fact | No match detail is recorded when there is no match.                                                 |
 | `ExecuteSanctionsAsyncRecordsNoMatchDetailWhenTheSettingIsZeroAsync`            | Fact | No match detail is recorded when the setting is zero, though the aggregate still is.                |
 | `ExecuteSanctionsAsyncRestoresTheMatchDetailFromACachedResultAsync`             | Fact | The match detail is restored from a cached result.                                                  |
+| `AnEventMethodCanClearASanctionsMatchAsync` | Fact | An event method can clear a sanctions match. |
+| `AnEventMethodCanReplaceTheDistanceOfASanctionsMatchAsync` | Fact | An event method can replace the distance of a sanctions match. |
+| `AnEventMethodCanSupplyTheDistanceSoThatTheSanctionsCheckIsNotRunAsync` | Fact | An event method can supply the distance so that the sanctions check is not run. |
 
 ### SnapshotPinningTests
 
@@ -1054,7 +1231,7 @@ Category: Unit.
 
 ### TtlCounterExtensionsTests
 
-`Jube.Test.Engine.EntityAnalysisModelInvoke.TtlCounterExtensionsTests` — 14 tests. Category: Unit.
+`Jube.Test.Engine.EntityAnalysisModelInvoke.TtlCounterExtensionsTests` — 16 tests. Category: Unit.
 
 | Test                                                                            | Kind   | Verifies                                                                                    |
 |---------------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------------|
@@ -1072,6 +1249,8 @@ Category: Unit.
 | `DifferentDataValuesForTheSameCounterDoNotCollideAsync`                         | Fact   | Different data values for the same counter do not collide.                                  |
 | `DoesNothingWhenModelLevelEnableTtlCounterIsFalseAsync`                         | Fact   | Does nothing when model level enable ttl counter is false.                                  |
 | `DoesNothingWhenThePayloadHasNoValueForTheCountersDataNameAsync`                | Fact   | Does nothing when the payload has no value for the counters data name.                      |
+| `AnEventMethodCanReplaceTheValueOfATtlCounterAsync` | Fact | An event method can replace the value of a ttl counter. |
+| `AnEventMethodCanSupplyTheValueSoThatTheTtlCounterIsNotReadAsync` | Fact | An event method can supply the value so that the ttl counter is not read. |
 
 ### WaitTasksExtensionsTests
 
@@ -1310,7 +1489,7 @@ Unit.
 
 ### EntityAnalysisModelJsonExtractorFastPathParityTests
 
-`Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction.EntityAnalysisModelJsonExtractorFastPathParityTests` — 12 tests.
+`Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction.EntityAnalysisModelJsonExtractorFastPathParityTests` — 10 tests.
 Category:
 Unit.
 
@@ -1318,16 +1497,265 @@ Unit.
 |------------------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------------|
 | `FastPathWithDirectCastsProducesExactlyTheSamePayloadAndArchiveKeysAsTheEagerPath`       | Theory | Fast path with direct casts produces exactly the same payload and archive keys as the eager path.        |
 | `EveryLiteralInEveryFieldTypeMatchesTheEagerPathExhaustively`                            | Fact   | Every literal in every field type matches the eager path exhaustively.                                   |
-| `TheSwitchOnMeansEagerParsingAndNoPlanWhateverThePaths`                                  | Fact   | The switch on means eager parsing and no plan whatever the paths.                                        |
-| `TheSwitchOffWithOnlySimplePathsGivesAPlanCoveringEveryRequestEntryAndReferenceDatePath` | Fact   | The switch off with only simple paths gives a plan covering every request entry and reference date path. |
-| `TheSwitchOffWithAComplexPathStillParsesEagerly`                                         | Fact   | The switch off with a complex path still parses eagerly.                                                 |
-| `FlippingTheSwitchAtRuntimeIsHonouredWithoutANewSnapshot`                                | Fact   | Flipping the switch at runtime is honoured without a new snapshot.                                       |
+| `AComplexPathInTheModelMeansEagerParsingAndNoPlan`                                       | Fact   | A complex path in the model means eager parsing and no plan.                                             |
+| `OnlySimplePathsGiveAPlanCoveringEveryRequestEntryAndReferenceDatePath`                  | Fact   | Only simple paths give a plan covering every request entry and reference date path.                      |
 | `TheDirectCastsAreActuallyTakenForTheCommonTypedTokens`                                  | Fact   | The direct casts are actually taken for the common typed tokens.                                         |
 | `ShapesThatAreNotAnExactInt32FallBackToTheStringRoute`                                   | Theory | Shapes that are not an exact int 32 fall back to the string route.                                       |
 | `ShapesThatAreNotAnExactFiniteDoubleFallBackToTheStringRoute`                            | Theory | Shapes that are not an exact finite double fall back to the string route.                                |
 | `OnlyABooleanTokenIsCastDirectlyToABoolean`                                              | Theory | Only a boolean token is cast directly to a boolean.                                                      |
 | `DoubleCastsEqualTheStringRouteBitForBitAcrossEveryInstalledCulture`                     | Fact   | Double casts equal the string route bit for bit across every installed culture.                          |
 | `Int32CastsEqualTheStringRouteAcrossEveryInstalledCulture`                               | Fact   | Int 32 casts equal the string route across every installed culture.                                      |
+
+### RequestXmlAccessorTests
+
+`Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction.RequestXmlAccessorTests` — 45 tests. Category: Unit.
+
+| Test                                                                                              | Kind   | Verifies                                                                                                           |
+|---------------------------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------------------|
+| `AnExplicitXPathSelectsTheValueOfTheFirstMatchingNode`                                            | Theory | An explicit x path selects the value of the first matching node.                                                   |
+| `AnXPathThatMatchesNothingSelectsNull`                                                            | Theory | An x path that matches nothing selects null.                                                                       |
+| `AnElementThatIsPresentButEmptySelectsAnEmptyStringAndNotNull`                                    | Theory | An element that is present but empty selects an empty string and not null.                                         |
+| `ExpressionsThatDoNotReturnANodeAreEvaluatedAndRenderedInTheInvariantCulture`                     | Theory | Expressions that do not return a node are evaluated and rendered in the invariant culture.                         |
+| `SelectReturnsTheDefaultWithTheFallbackFlagWhenNothingMatches`                                    | Fact   | Select returns the default with the fallback flag when nothing matches.                                            |
+| `SelectDoesNotFallBackToTheDefaultWhenTheNodeIsPresentAndEmpty`                                   | Fact   | Select does not fall back to the default when the node is present and empty.                                       |
+| `SelectReturnsNullWithNoFallbackWhenNothingMatchesAndThereIsNoDefault`                            | Fact   | Select returns null with no fallback when nothing matches and there is no default.                                 |
+| `AnInvalidXPathIsReportedAsAnErrorOnSelectAndNeverThrows`                                         | Theory | An invalid x path is reported as an error on select and never throws.                                              |
+| `AnInvalidXPathWithADefaultFallsBackToTheDefaultAndKeepsTheError`                                 | Fact   | An invalid x path with a default falls back to the default and keeps the error.                                    |
+| `AnUnregisteredNamespacePrefixIsAnInvalidPathAndAPathWithoutPrefixNowMatchesANamespacedElement` | Fact   | An unregistered namespace prefix is an invalid path and a path without prefix now matches a namespaced element. |
+| `ALocalNamePathSelectsANamespacedElementWithoutAnyPrefixBeingRegistered`                          | Theory | A local name path selects a namespaced element without any prefix being registered.                                |
+| `ADefaultNamespaceIsMatchedByLocalNameAndByAnUnprefixedName`                                      | Fact   | A default namespace is matched by local name and by an unprefixed name.                                            |
+| `APlainPathSelectsFromAnIso20022MessageThatDeclaresADefaultNamespace` | Theory | A plain path selects from an ISO 20022 message that declares a default namespace. |
+| `MixedPrefixedNamespacesAreAddressedByLocalName` | Theory | Mixed prefixed namespaces are addressed by local name. |
+| `AttributesInAnyNamespaceAreAddressedByLocalNameAndDeclarationsAreHidden` | Fact | Attributes in any namespace are addressed by local name and the namespace declarations are hidden. |
+| `APrefixedPathIsStillAnErrorBecauseNoPrefixMapExists` | Fact | A prefixed path is still an error because no prefix map exists. |
+| `ADocumentWithNoNamespaceIsUnchanged` | Fact | A document with no namespace is unchanged. |
+| `TheSameLocalNameInTwoNamespacesSelectsTheFirstInDocumentOrder` | Fact | The same local name in two namespaces selects the first in document order. |
+| `NamespaceUriIsEmptyBecauseNamespacesAreNotKept` | Fact | The namespace-uri function returns an empty string because namespaces are not kept. |
+| `TheXmlNamespaceAttributesAreKeptAsTheyWere` | Fact | The xml namespace attributes are kept as they were. |
+| `ADoctypeIsStillRefusedOnANamespacedMessage` | Fact | A doctype is still refused on a namespaced message. |
+| `AnExternalEntityOnANamespacedMessageIsStillRefusedAndNothingIsRead` | Fact | An external entity on a namespaced message is still refused and nothing is read. |
+| `ABillionLaughsOnANamespacedMessageIsStillRefusedQuickly` | Fact | A billion laughs on a namespaced message is still refused quickly. |
+| `ANamespaceAwareMalformedDocumentStillThrowsAnXmlException` | Fact | A namespace aware malformed document still throws an XML exception. |
+| `ExtractingFromAPacs008MessageIsTimedAgainstTheOldLoaderAndTheRatioReported` | Fact | Extracting from a pacs.008 message is timed against the old loader and the ratio reported. |
+| `TheTypedFastPathMembersAlwaysDeclineSoTheCallerFallsBackToTheStringRoute`                        | Fact   | The typed fast path members always decline so the caller falls back to the string route.                           |
+| `AnEmptyStreamYieldsNullSelectionsAndNoDocument`                                                  | Fact   | An empty stream yields null selections and no document.                                                            |
+| `ABlankPathSelectsNull`                                                                           | Theory | A blank path selects null.                                                                                         |
+| `MalformedDocumentsThrowAnXmlExceptionFromCreate`                                                 | Theory | Malformed documents throw an xml exception from create.                                                            |
+| `ADoctypeIsRefusedSoNoEntityOrExternalSubsetIsEverProcessed`                                      | Fact   | A doctype is refused so no entity or external subset is ever processed.                                            |
+| `AnExternalEntityReadingALocalFileIsRefusedAndNothingIsRead`                                      | Fact   | An external entity reading a local file is refused and nothing is read.                                            |
+| `AnExternalEntityReachingOutToTheNetworkIsRefusedBeforeAnyConnectionIsMade`                       | Fact   | An external entity reaching out to the network is refused before any connection is made.                           |
+| `ABillionLaughsDocumentIsRefusedWithoutExpandingAnything`                                         | Fact   | A billion laughs document is refused without expanding anything.                                                   |
+| `TheFiveBuiltInEntitiesAndNumericCharacterReferencesAreDecoded`                                   | Fact   | The five built in entities and numeric character references are decoded.                                           |
+| `CdataIsReturnedAsTextAndCommentsAndProcessingInstructionsAreIgnored`                             | Fact   | Cdata is returned as text and comments and processing instructions are ignored.                                    |
+| `MixedContentIsConcatenatedInDocumentOrder`                                                       | Fact   | Mixed content is concatenated in document order.                                                                   |
+| `AUtf8ByteOrderMarkIsHonouredAndNotPartOfTheValue`                                                | Fact   | A utf 8 byte order mark is honoured and not part of the value.                                                     |
+| `AUtf16DocumentWithAByteOrderMarkIsDecoded`                                                       | Fact   | A utf 16 document with a byte order mark is decoded.                                                               |
+| `ADeclaredLatinOneEncodingIsHonoured`                                                             | Fact   | A declared latin one encoding is honoured.                                                                         |
+| `SurrogatePairsAndRightToLeftTextSurviveIntact`                                                   | Fact   | Surrogate pairs and right to left text survive intact.                                                             |
+| `ElementNamesAreCaseSensitive`                                                                    | Fact   | Element names are case sensitive.                                                                                  |
+| `TheFirstOfSeveralMatchingNodesIsReturnedInDocumentOrder`                                         | Fact   | The first of several matching nodes is returned in document order.                                                 |
+| `ADeeplyNestedDocumentIsParsedAndQueriedWithoutExhaustingTheStack`                                | Fact   | A deeply nested document is parsed and queried without exhausting the stack.                                       |
+| `AWideDocumentWithTenThousandSiblingsIsQueriedByPosition`                                         | Fact   | A wide document with ten thousand siblings is queried by position.                                                 |
+| `TheSameExpressionUsedFromManyThreadsAtOnceAlwaysGivesTheSameAnswer`                              | Fact   | The same expression used from many threads at once always gives the same answer.                                   |
+| `MoreDistinctExpressionsThanTheCacheHoldsAreStillEvaluatedCorrectly`                              | Fact   | More distinct expressions than the cache holds are still evaluated correctly.                                      |
+| `ReferenceDateFromTheBodyIsParsedAndReturnedInUtc`                                                | Fact   | Reference date from the body is parsed and returned in utc.                                                        |
+| `ReferenceDateFromTheClockIgnoresTheBody`                                                         | Fact   | Reference date from the clock ignores the body.                                                                    |
+| `ReferenceDateFallsBackToNowWhenMissingBlankOrUnparseable`                                        | Theory | Reference date falls back to now when missing blank or unparseable.                                                |
+| `ReferenceDateTreatsAnOffsetlessValueAsUniversalUnlessLocalIsAssumed`                             | Fact   | Reference date treats an offsetless value as universal unless local is assumed.                                    |
+| `ReferenceDateWithAnEmptyStreamIsNow`                                                             | Fact   | Reference date with an empty stream is now.                                                                        |
+| `AttachingTheDocumentDefersTheXmlDocumentAndLeavesTheJObjectNull`                                 | Fact   | Attaching the document defers the xml document and leaves the j object null.                                       |
+| `TheAttachedXmlDocumentIsTheOneTheExtractionReadSoScriptsSeeTheSameInput`                         | Fact   | The attached xml document is the one the extraction read so scripts see the same input.                            |
+| `ClearingTheXmlDocumentLeavesTheAccessorUsableAndTheDocumentCollectable`                          | Fact   | Clearing the xml document leaves the accessor usable and the document collectable.                                 |
+| `AnEmptyStreamAttachesANullDocument`                                                              | Fact   | An empty stream attaches a null document.                                                                          |
+| `TheParsedDocumentCarriesNoDocumentTypeSoThereIsNothingForALaterScriptToResolve`                  | Fact   | The parsed document carries no document type so there is nothing for a later script to resolve.                    |
+| `TheAccessorImplementsTheSharedInterfaceSoTheExtractorCanUseEitherFormat`                         | Fact   | The accessor implements the shared interface so the extractor can use either format.                               |
+| `ARepeatedParseOfTheSameBytesGivesIndependentDocuments`                                           | Fact   | A repeated parse of the same bytes gives independent documents.                                                    |
+
+### EntityAnalysisModelXmlExtractorParityTests
+
+`Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction.EntityAnalysisModelXmlExtractorParityTests` — 16 tests. Category: Unit.
+
+| Test                                                                                          | Kind   | Verifies                                                                                                        |
+|-----------------------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------------|
+| `EveryTextInEveryFieldTypeGivesTheSamePayloadArchiveKeysEntryAndReferenceDateAsTheJsonFormat` | Fact   | Every text in every field type gives the same payload archive keys entry and reference date as the json format. |
+| `EveryFieldTakingADifferentTextAtTheSameTimeStillMatchesTheJsonFormat`                        | Fact   | Every field taking a different text at the same time still matches the json format.                             |
+| `AbsentFieldsTakeTheirDefaultsExactlyAsInTheJsonFormat`                                       | Fact   | Absent fields take their defaults exactly as in the json format.                                                |
+| `ANumberWrittenWithoutQuotesInJsonMatchesTheSameTextInXml`                                    | Fact   | A number written without quotes in json matches the same text in xml.                                           |
+| `TheXmlFormatIsCultureInvariantForNumbersAndDates`                                            | Theory | The xml format is culture invariant for numbers and dates.                                                      |
+| `TheEntryIdentifierIsReadFromTheConfiguredXPath`                                              | Fact   | The entry identifier is read from the configured x path.                                                        |
+| `ANewDocumentIsAttachedForXmlAndNeverAJObject`                                                | Fact   | A new document is attached for xml and never aj object.                                                         |
+| `AJsonModelNeverCarriesAnXmlDocument`                                                         | Fact   | A json model never carries an xml document.                                                                     |
+| `ReferenceDateFromTheClockIgnoresTheBodyInXml`                                                | Fact   | Reference date from the clock ignores the body in xml.                                                          |
+| `AnInvalidXPathOnOneFieldLeavesTheOtherFieldsExtracted`                                       | Fact   | An invalid x path on one field leaves the other fields extracted.                                               |
+| `AMalformedXmlBodyThrowsAnXmlExceptionFromTheExtractor`                                       | Fact   | A malformed xml body throws an xml exception from the extractor.                                                |
+| `AJsonBodySentToAnXmlModelIsRefusedAsMalformedXml`                                            | Fact   | A json body sent to an xml model is refused as malformed xml.                                                   |
+| `AnXmlBodySentToAJsonModelIsRefusedAsMalformedJson`                                           | Fact   | An xml body sent to a json model is refused as malformed json.                                                  |
+| `ADoctypeBodyIsRefusedByTheExtractorForAnXmlModel`                                            | Fact   | A doctype body is refused by the extractor for an xml model.                                                    |
+| `TheFactoryChoosesTheAccessorFromTheModelFormat`                                              | Fact   | The factory chooses the accessor from the model format.                                                         |
+| `TheDefaultFormatOfAModelIsJson`                                                              | Fact   | The default format of a model is json.                                                                          |
+
+### ResponseTranscoderTests
+
+`Jube.Test.Engine.EntityAnalysisModelInvoke.Response.ResponseTranscoderTests` — 38 tests. Category: Unit.
+
+| Test                                                                            | Kind   | Verifies                                                                                     |
+|---------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------|
+| `AnObjectBecomesChildElementsUnderTheResponseRootInPropertyOrder`               | Fact   | An object becomes child elements under the response root in property order.                  |
+| `NestedObjectsNestAsElements`                                                   | Fact   | Nested objects nest as elements.                                                             |
+| `AnArrayPropertyBecomesRepeatedSiblingElementsOfTheSameName`                    | Fact   | An array property becomes repeated sibling elements of the same name.                        |
+| `AnArrayOfObjectsBecomesRepeatedObjectElements`                                 | Fact   | An array of objects becomes repeated object elements.                                        |
+| `ASingleElementArrayIsIndistinguishableFromTheScalarByDesign`                   | Fact   | A single element array is indistinguishable from the scalar by design.                       |
+| `AnEmptyArrayWritesNoElementAtAll`                                              | Fact   | An empty array writes no element at all.                                                     |
+| `ANullArrayItemIsAnEmptyElementSoPositionIsKept`                                | Fact   | A null array item is an empty element so position is kept.                                   |
+| `ANestedArrayInsideAnArrayWritesItsItemsAsRepeatedElementsOfTheOuterName`       | Fact   | A nested array inside an array writes its items as repeated elements of the outer name.      |
+| `ANullPropertyIsOmittedAndSoReadsBackAsMissing`                                 | Fact   | A null property is omitted and so reads back as missing.                                     |
+| `AnEmptyStringIsAPresentEmptyElementWhichIsDifferentFromOmitted`                | Fact   | An empty string is a present empty element which is different from omitted.                  |
+| `AnEmptyObjectIsAnEmptyElement`                                                 | Fact   | An empty object is an empty element.                                                         |
+| `AnEmptyRootObjectIsAnEmptyResponse`                                            | Fact   | An empty root object is an empty response.                                                   |
+| `ARootArrayWrapsItsItemsInItemElements`                                         | Fact   | A root array wraps its items in item elements.                                               |
+| `ARootScalarIsTheTextOfTheResponseElementSoTheErrorShapeMirrorsTheJson`         | Theory | A root scalar is the text of the response element so the error shape mirrors the json.       |
+| `ARootNullIsAnEmptyResponse`                                                    | Fact   | A root null is an empty response.                                                            |
+| `NumbersKeepTheirPrecisionAndAreWrittenInTheInvariantCulture`                   | Theory | Numbers keep their precision and are written in the invariant culture.                       |
+| `BooleansAreLowerCase`                                                          | Fact   | Booleans are lower case.                                                                     |
+| `DateLikeStringsAreCopiedVerbatimAndNeverReformatted`                           | Fact   | Date like strings are copied verbatim and never reformatted.                                 |
+| `TextIsEscapedSoTheResultIsWellFormed`                                          | Fact   | Text is escaped so the result is well formed.                                                |
+| `InvalidXmlControlCharactersAreReplacedSoTheOutputIsStillParseable`             | Fact   | Invalid xml control characters are replaced so the output is still parseable.                |
+| `TabNewlineAndCarriageReturnAreKeptBecauseTheyAreLegalInXml`                    | Fact   | Tab newline and carriage return are kept because they are legal in xml.                      |
+| `SurrogatePairsAreKeptAndALoneSurrogateIsReplaced`                              | Fact   | Surrogate pairs are kept and a lone surrogate is replaced.                                   |
+| `TextWithNothingToReplaceIsReturnedAsTheSameInstance`                           | Fact   | Text with nothing to replace is returned as the same instance.                               |
+| `PropertyNamesAreEncodedIntoLegalElementNames`                                  | Theory | Property names are encoded into legal element names.                                         |
+| `AnEncodedElementNameCanBeDecodedBackToTheOriginalProperty`                     | Fact   | An encoded element name can be decoded back to the original property.                        |
+| `HostilePropertyNamesStillProduceAWellFormedDocument`                           | Fact   | Hostile property names still produce a well formed document.                                 |
+| `TheDocumentCarriesAnXmlDeclarationAndNoByteOrderMark`                          | Fact   | The document carries an xml declaration and no byte order mark.                              |
+| `TheOutputIsUtf8AndRoundTripsNonAsciiText`                                      | Fact   | The output is utf 8 and round trips non ascii text.                                          |
+| `NullOrEmptyInputIsReturnedUnchangedSoAnEmptyResponseStaysEmpty`                | Fact   | Null or empty input is returned unchanged so an empty response stays empty.                  |
+| `MalformedJsonInputThrowsAJsonExceptionAndIsNeverSwallowed`                     | Fact   | Malformed json input throws a json exception and is never swallowed.                         |
+| `ValueToXmlWritesAPlainStringAsTheTextOfTheResponseElement`                     | Fact   | Value to xml writes a plain string as the text of the response element.                      |
+| `ValueToXmlOfNullIsAnEmptyResponse`                                             | Fact   | Value to xml of null is an empty response.                                                   |
+| `ValueToXmlOfAnObjectMatchesTranscodingItsJson`                                 | Fact   | Value to xml of an object matches transcoding its json.                                      |
+| `AFullPlatformShapedResponseTranscodesAndKeepsEveryValue`                       | Fact   | A full platform shaped response transcodes and keeps every value.                            |
+| `ALargeResponseOfFiftyThousandElementsTranscodesToWellFormedXml`                | Fact   | A large response of fifty thousand elements transcodes to well formed xml.                   |
+| `AResponseNestedWithinTheReaderDepthLimitTranscodes`                            | Fact   | A response nested within the reader depth limit transcodes.                                  |
+| `AResponseNestedBeyondTheReaderDepthLimitIsRefusedInsteadOfOverflowingTheStack` | Fact   | A response nested beyond the reader depth limit is refused instead of overflowing the stack. |
+| `TheContentTypeConstantsAreTheStandardMediaTypes`                               | Fact   | The content type constants are the standard media types.                                     |
+
+### ResponseFinaliserTests
+
+`Jube.Test.Engine.EntityAnalysisModelInvoke.Response.ResponseFinaliserTests` — 18 tests. Category: Unit.
+
+| Test                                                              | Kind   | Verifies                                                                      |
+|-------------------------------------------------------------------|--------|-------------------------------------------------------------------------------|
+| `AJsonModelKeepsThePlatformJsonByteForByteAndTheJsonContentType`  | Fact   | A json model keeps the platform json byte for byte and the json content type. |
+| `AnXmlModelTranscodesThePlatformJsonAndSetsTheXmlContentType`     | Fact   | An xml model transcodes the platform json and sets the xml content type.      |
+| `TheArchiveJsonIsNeverTouchedWhateverTheFormat`                   | Fact   | The archive json is never touched whatever the format.                        |
+| `ThePlatformResponseJsonIsNeverTouchedWhateverTheFormat`          | Fact   | The platform response json is never touched whatever the format.              |
+| `AnEmptyResponseFallsBackToTheArchiveJsonAsTheOtherChannelsDo`    | Theory | An empty response falls back to the archive json as the other channels do.    |
+| `ResolveReturnsTheAppliedBodyAndItsContentType`                   | Fact   | Resolve returns the applied body and its content type.                        |
+| `ResolveAppliesLazilyWhenNothingHasBeenAppliedYet`                | Fact   | Resolve applies lazily when nothing has been applied yet.                     |
+| `ResolveUsesTheImplicitAsyncTimeoutBodyWhenTheInvocationTimedOut` | Fact   | Resolve uses the implicit async timeout body when the invocation timed out.   |
+| `ResolveTranscodesTheTimeoutJsonWhenOnlyTheJsonWasStored`         | Fact   | Resolve transcodes the timeout json when only the json was stored.            |
+| `AJsonTimeoutResponseStaysJson`                                   | Fact   | A json timeout response stays json.                                           |
+| `ALaterBackgroundCompletionCannotChangeAnAlreadyTakenTimeoutBody` | Fact   | A later background completion cannot change an already taken timeout body.    |
+| `TheDefaultContentTypeFollowsTheModelFormat`                      | Theory | The default content type follows the model format.                            |
+| `ToWireOfAJsonModelReturnsTheSameInstance`                        | Fact   | To wire of a json model returns the same instance.                            |
+| `ToWireOfNullIsNullForEitherFormat`                               | Fact   | To wire of null is null for either format.                                    |
+| `TheAsynchronousCallbackTokenResponseIsTranscodedLikeAnyOther`    | Fact   | The asynchronous callback token response is transcoded like any other.        |
+| `ApplyCalledTwiceGivesTheSameBodyAndNeverDoubleTranscodes`        | Fact   | Apply called twice gives the same body and never double transcodes.           |
+| `TheCompletedResponseIsPublishedEvenWhenTheCallerWasAnsweredWithTheTimeoutPlaceholder` | Fact | The completed response is published even when the caller was answered with the timeout placeholder. |
+| `TheCompletedResponseOfAnXmlModelKeepsItsXmlFormWhenTheCallerWasAnsweredWithTheTimeoutPlaceholder` | Fact | The completed response of an xml model keeps its xml form when the caller was answered with the timeout placeholder. |
+
+### ResponseScriptRunnerTests
+
+`Jube.Test.Engine.EntityAnalysisModelInvoke.Response.ResponseScriptRunnerTests` — 29 tests. Category: Unit.
+
+| Test                                                                                      | Kind   | Verifies                                                                                             |
+|-------------------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------|
+| `AScriptThatSetsABodyAndContentTypeReplacesThePlatformResponseAsync`                      | Fact   | A script that sets a body and content type replaces the platform response.                           |
+| `AScriptThatSetsNoContentTypeGetsTheDefaultOfTheModelFormatAsync`                         | Fact   | A script that sets no content type gets the default of the model format.                             |
+| `AScriptSeesThePlatformResponseAsAJObjectWhileItRunsAndItIsClearedAfterwardsAsync`        | Fact   | A script sees the platform response as aj object while it runs and it is cleared afterwards.         |
+| `AScriptCanReshapeThePlatformResponseAndSerialiseItAsync`                                 | Fact   | A script can reshape the platform response and serialise it.                                         |
+| `AResponseScriptKeepsTheFormatAnXmlModelSeesInTheContextAsync`                            | Fact   | A response script keeps the format an xml model sees in the context.                                 |
+| `AScriptThatReturnsFalseLeavesThePlatformResponseAsync`                                   | Fact   | A script that returns false leaves the platform response.                                            |
+| `AScriptThatThrowsLeavesThePlatformResponseAndIsLoggedAsAnErrorAsync`                     | Fact   | A script that throws leaves the platform response and is logged as an error.                         |
+| `AScriptThatSetsNothingLeavesThePlatformResponseAsync`                                    | Fact   | A script that sets nothing leaves the platform response.                                             |
+| `AScriptThatSetsAnEmptyBodyLeavesThePlatformResponseAsync`                                | Fact   | A script that sets an empty body leaves the platform response.                                       |
+| `AScriptThatSetsABodyOverTheLimitLeavesThePlatformResponseAsync`                          | Fact   | A script that sets a body over the limit leaves the platform response.                               |
+| `AScriptThatSetsABodyExactlyAtTheLimitIsUsedAsync`                                        | Fact   | A script that sets a body exactly at the limit is used.                                              |
+| `AnInvalidContentTypeLeavesThePlatformResponseAndNeverReachesAHeaderAsync`                | Theory | An invalid content type leaves the platform response and never reaches a header.                     |
+| `ValidContentTypesWithParametersAreUsedExactlyAsGivenAsync`                               | Theory | Valid content types with parameters are used exactly as given.                                       |
+| `AScriptThatRunsLongerThanTheTimeoutIsAbandonedAndThePlatformResponseIsSentAsync`         | Fact   | A script that runs longer than the timeout is abandoned and the platform response is sent.           |
+| `TheTimeoutComesFromTheEnvironmentSettingWhenOneIsGivenAsync`                             | Fact   | The timeout comes from the environment setting when one is given.                                    |
+| `OnlyTheFirstOfSeveralResponseScriptsIsUsedInRegistrationOrderAsync`                      | Fact   | Only the first of several response scripts is used in registration order.                            |
+| `PayloadScriptsAreNeverRunByTheResponseHookAsync`                                         | Fact   | Payload scripts are never run by the response hook.                                                  |
+| `ResponseScriptsAreNeverRunByThePayloadEventAsync`                                        | Fact   | Response scripts are never run by the payload event.                                                 |
+| `TheArchiveAndThePlatformResponseJsonAreNeverTouchedByAResponseScriptAsync`               | Fact   | The archive and the platform response json are never touched by a response script.                   |
+| `TheScriptedBodyIsWhatEveryChannelReadsThroughResolveAsync`                               | Fact   | The scripted body is what every channel reads through resolve.                                       |
+| `TheImplicitAsynchronousTimeoutResponseIsNotChangedByAScriptAsync`                        | Fact   | The implicit asynchronous timeout response is not changed by a script.                               |
+| `WithNoResponseScriptTheResultIsExactlyTheApplyResultAsync`                               | Fact   | With no response script the result is exactly the apply result.                                      |
+| `AScriptThatWritesTheBodyAsBytesIsUsedByteForByteAsync`                                   | Fact   | A script that writes the body as bytes is used byte for byte.                                        |
+| `AScriptThatWritesNonAsciiTextProducesUtf8Async`                                          | Fact   | A script that writes non ascii text produces utf 8.                                                  |
+| `TheScriptCanReadThePayloadOfTheInvocationAsWellAsTheResponseAsync`                       | Fact   | The script can read the payload of the invocation as well as the response.                           |
+| `AResponseScriptThatRunsAfterAFailedOneInAnEarlierInvocationStartsFromACleanContextAsync` | Fact   | A response script that runs after a failed one in an earlier invocation starts from a clean context. |
+| `ManyConcurrentInvocationsEachGetTheirOwnScriptedBodyAsync`                               | Fact   | Many concurrent invocations each get their own scripted body.                                        |
+| `TryAcceptAppliesTheDefaultContentTypeOnlyWhenNoneWasSet`                                 | Theory | Try accept applies the default content type only when none was set.                                  |
+| `TryAcceptRefusesANullBodyWithAReason`                                                    | Fact   | Try accept refuses a null body with a reason.                                                        |
+
+### ResponseInlineScriptCompilationTests
+
+`Jube.Test.Engine.EntityAnalysisModelInvoke.Response.ResponseInlineScriptCompilationTests` — 10 tests. Category: Unit.
+
+| Test                                                                    | Kind   | Verifies                                                                           |
+|-------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------|
+| `TheResponseEventAttributeIsRegisteredAsAResponseEventWithItsArguments` | Fact   | The response event attribute is registered as a response event with its arguments. |
+| `AMethodCanCarryThePayloadAndTheResponseEventTogether`                  | Fact   | A method can carry the payload and the response event together.                    |
+| `AFixedShapeJsonResponseCanBeBuiltFromThePlatformResponseAsync`         | Fact   | A fixed shape json response can be built from the platform response.               |
+| `ASoapEnvelopeCanBeBuiltWithXDocumentForAnXmlModelAsync`                | Fact   | A soap envelope can be built with x document for an xml model.                     |
+| `AScriptCanReadThePayloadTheEngineBuiltAsync`                           | Fact   | A script can read the payload the engine built.                                    |
+| `AScriptThatUsesTheResponseFormatCanServeBothFormatsFromOneScriptAsync` | Fact   | A script that uses the response format can serve both formats from one script.     |
+| `ACompiledScriptThatThrowsLeavesThePlatformResponseAsync`               | Fact   | A compiled script that throws leaves the platform response.                        |
+| `AVisualBasicResponseScriptIsRunAndUsedAsync`                           | Fact   | A visual basic response script is run and used.                                    |
+| `TheEngineReferenceListIncludesTheXmlAssembliesAScriptNeeds`            | Fact   | The engine reference list includes the xml assemblies a script needs.              |
+| `ManyInvocationsOfOneCompiledScriptEachGetTheirOwnBodyAsync`            | Fact   | Many invocations of one compiled script each get their own body.                   |
+
+### InlineScriptsXmlDocumentTests
+
+`Jube.Test.Engine.EntityAnalysisModelInvoke.InlineScriptsXmlDocumentTests` — 10 tests. Category: Unit.
+
+| Test                                                                            | Kind   | Verifies                                                                                  |
+|---------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------|
+| `TheXmlDocumentIsClearedAfterInlineScriptsSoItCanBeCollectedAsync`              | Fact   | The xml document is cleared after inline scripts so it can be collected.                  |
+| `ADeferredXmlDocumentIsClearedWithoutEverBeingParsedWhenNothingAskedForItAsync` | Fact   | A deferred xml document is cleared without ever being parsed when nothing asked for it.   |
+| `BothDocumentsAreClearedTogetherAsync`                                          | Fact   | Both documents are cleared together.                                                      |
+| `AScriptSeesTheXmlDocumentWhileItRunsAndTheJObjectIsNullForAnXmlRequestAsync`   | Fact   | A script sees the xml document while it runs and the j object is null for an xml request. |
+| `AScriptInfersTheFormatFromWhichDocumentIsNotNullAsync`                         | Fact   | A script infers the format from which document is not null.                               |
+| `AScriptThatThrowsStillLeavesTheXmlDocumentClearedAsync`                        | Fact   | A script that throws still leaves the xml document cleared.                               |
+| `SettingTheXmlDocumentDropsAnyPendingDeferral`                                  | Fact   | Setting the xml document drops any pending deferral.                                      |
+| `ADeferredXmlDocumentIsParsedOnceOnFirstUseAndThenCached`                       | Fact   | A deferred xml document is parsed once on first use and then cached.                      |
+| `TheXmlDocumentIsNeverWrittenIntoTheArchiveJson`                                | Fact   | The xml document is never written into the archive json.                                  |
+| `ReadingTheDeferredJsonAndXmlFromManyThreadsAtOnceNeverFindsTheSourceGone` | Fact | Reading the deferred json and xml from many threads at once never finds the source gone. |
+
+### EntityAnalysisModelRecordMapperPayloadFormatTests
+
+`Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Utilities.EntityAnalysisModelRecordMapperPayloadFormatTests` — 3 tests. Category: Unit.
+
+| Test                                                           | Kind   | Verifies                                                                   |
+|----------------------------------------------------------------|--------|----------------------------------------------------------------------------|
+| `TheStoredValueMapsToAFormatAndAnythingUnknownIsTreatedAsJson` | Theory | The stored value maps to a format and anything unknown is treated as json. |
+| `RemappingAChangedRecordMovesTheModelFromJsonToXmlAndBack`     | Fact   | Remapping a changed record moves the model from json to xml and back.      |
+| `TheEnumValuesAreTheStoredColumnValues`                        | Fact   | The enum values are the stored column values.                              |
+
+### InlineScriptXmlDocumentCompilationTests
+
+`Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions.InlineScriptXmlDocumentCompilationTests` — 6 tests. Category: Unit.
+
+| Test                                                                      | Kind   | Verifies                                                                              |
+|---------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------|
+| `AScriptThatUsesTheXmlDocumentCompilesWithTheReferencesTheEngineSupplies` | Fact   | A script that uses the xml document compiles with the references the engine supplies. |
+| `ACompiledScriptReadsTheXmlDocumentOfAnXmlRequestAsync`                   | Fact   | A compiled script reads the xml document of an xml request.                           |
+| `ACompiledScriptReadsTheJObjectOfAJsonRequestAsync`                       | Fact   | A compiled script reads the j object of a json request.                               |
+| `ACompiledScriptSeesNeitherDocumentWhenTheBodyWasEmptyAsync`              | Fact   | A compiled script sees neither document when the body was empty.                      |
+| `ADeferredXmlDocumentIsParsedOnlyWhenTheCompiledScriptAsksForItAsync`     | Fact   | A deferred xml document is parsed only when the compiled script asks for it.          |
+| `TheXmlDocumentIsGoneOnceTheCompiledScriptHasRunAsync`                    | Fact   | The xml document is gone once the compiled script has run.                            |
 
 ### InvocationLogTests
 
@@ -1734,11 +2162,15 @@ Unit.
 
 ### ResponseElevationRangeExtensionsTests
 
-`Jube.Test.Engine.EntityAnalysisModelInvoke.ResponseElevationRangeExtensionsTests` — 1 test. Category: Unit.
+`Jube.Test.Engine.EntityAnalysisModelInvoke.ResponseElevationRangeExtensionsTests` — 5 tests. Category: Unit.
 
 | Test                                                               | Kind | Verifies                                                                |
 |--------------------------------------------------------------------|------|-------------------------------------------------------------------------|
 | `AReplayNamesTheElevationButStampsNoHoldAndDispatchesNothingAsync` | Fact | A replay names the elevation but stamps no hold and dispatches nothing. |
+| `AnEventMethodCanVetoTheActionsOfAResponseElevationRangeAsync` | Fact | An event method can veto the actions of a response elevation range. |
+| `AnEventMethodCanVetoAHoldWhileItsNotificationIsStillSentAsync` | Fact | An event method can veto a hold while its notification is still sent. |
+| `AnEventMethodCanRerouteANotificationAsync` | Fact | An event method can reroute a notification. |
+| `AnEventMethodCanVetoANotificationAsync` | Fact | An event method can veto a notification. |
 
 ## Entity analysis model manager reprocessing
 
@@ -2092,6 +2524,17 @@ SanctionsSdnLoad.
 
 ## Ttl counter
 
+### SanctionsTaskStarterFailureFilterTests
+
+`Jube.Test.Engine.Sanctions.SanctionsTaskStarterFailureFilterTests` — 3 tests.
+Category: Unit.
+
+| Test                                                                       | Kind | Verifies                                                                                 |
+|----------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------|
+| `ADownloadThatTimedOutIsAFailureOfThatListWhileTheNodeIsNotStopping`       | Fact | A download that timed out is a failure of that list while the node is not stopping.      |
+| `ACancellationRaisedBecauseTheNodeIsStoppingIsNotAFailureAndEndsTheLoader` | Fact | A cancellation raised because the node is stopping is not a failure and ends the loader. |
+| `AnyOtherExceptionIsAFailureWhetherOrNotTheNodeIsStopping`                 | Fact | Any other exception is a failure whether or not the node is stopping.                    |
+
 ### TtlCounterDeprecationTimingTests
 
 `Jube.Test.Engine.TtlCounter.TtlCounterDeprecationTimingTests` — 13 tests. Category: Service. Collection: Database.
@@ -2321,6 +2764,20 @@ Collection: Database.
 | `OnceTheTokenIsCancelledTheRepositoryTouchesTheDatabaseNoMoreAsync` | Fact | After the token is cancelled no connection reappears under the isolated application name. |
 | `DisposingTheRepositoryTwiceIsSafeAndStopsItsTimerAsync`            | Fact | Disposing the repository twice is safe and leaves every pooled connection returned.       |
 
+### HeldConnectionTests
+
+`Jube.Test.ConnectionLeak.HeldConnectionTests` — 7 tests. Category: Service. Collection: Database.
+
+| Test                                                                                                              | Kind | Verifies                                                                                                                                                              |
+|-------------------------------------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `TheProcessWorkerPollLoopOnlyStopsWhenTheHostIsStoppingNotOnAnyOtherCancellationAsync`                            | Fact | A cancellation that is not the host stopping is logged and the process worker polls again; only a cancellation with the host token cancelled ends the loop.           |
+| `TheGuardScopeClosesTheConnectionWhenTheRollbackThatEndsTheGuardTransactionFailsAsync`                            | Fact | When the backend is killed and the ROLLBACK that ends the read only guard transaction fails, the scope closes the connection instead of leaving it reusable inside the transaction. |
+| `TheGuardScopeLeavesTheConnectionOpenWhenTheRollbackSucceedsAsync`                                                | Fact | When the ROLLBACK succeeds the scope leaves the connection open for reuse.                                                                                            |
+| `TheNarrativeAdvisoryLockIsReleasedOnDisposeEvenWhenTheCallersTokenHasAlreadyBeenCancelledAsync`                  | Fact | The narrative advisory lock is held against another session and is released on dispose even though the caller's token was cancelled first.                            |
+| `TheGraphJobUnlockWorksWithTheNoneTokenAfterTheCallersTokenIsCancelledWhereACancelledTokenWouldNotAsync`          | Fact | The graph advisory unlock with the none token releases the lock after the caller is cancelled, where an unlock with the cancelled token throws and leaves the lock held. |
+| `EveryGraphJobUnlocksWithTheNoneTokenAndNeverWithItsOwnToken`                                                     | Fact | Every graph job passes the none token to the advisory unlock in its finally block.                                                                                    |
+| `AContextThatHasBeenClosedReturnsItsConnectionToThePoolAndReopensForTheNextQueryAsync`                            | Fact | A closed context frees its only pooled connection for another user and reopens on demand, which the narrative, triage and supervisor releases across slow work depend on. |
+
 ### TaggingStarterConnectionLeakTests
 
 `Jube.Test.ConnectionLeak.TaggingStarterConnectionLeakTests` — 1 test. Category: Service. Collection: Database.
@@ -2345,6 +2802,41 @@ Collection: Database.
 | Test                                             | Kind | Verifies                                                                                                                                    |
 |--------------------------------------------------|------|---------------------------------------------------------------------------------------------------------------------------------------------|
 | `NothingInTheAppBindsAnEndpointWithAsParameters` | Fact | No source file under Jube.App uses the AsParameters attribute: an endpoint takes a JSON or MessagePack body, or explicit scalar parameters. |
+
+### DecisionGateConflictArmConventionTests
+
+`Jube.Test.Convention.DecisionGateConflictArmConventionTests` — 1 tests.
+Category: Convention.
+
+| Test                                                                             | Kind | Verifies                                                                                      |
+|----------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------|
+| `EveryEndpointThatAnswersAPendingDecisionAlsoAnswersAConflictTheGateRaisesAs409` | Fact | Every endpoint that answers a pending decision also answers a conflict the gate raises as409. |
+
+### TestClassCategoryConventionTests
+
+`Jube.Test.Convention.TestClassCategoryConventionTests` — 1 test. Category: Convention.
+
+| Test                                                                               | Kind | Verifies                                                                                                                                              |
+|------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `EveryTestClassCarriesACategoryTraitSoTheContinuousIntegrationFilterRunsIt` | Fact | Every concrete test class, or every one of its tests, carries a Category trait, on itself or a base class, because a workflow filter runs only by Category. |
+
+### MasterRouteContractConventionTests
+
+`Jube.Test.Convention.MasterRouteContractConventionTests` — 3 tests. Category: Convention.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ARouteThatMasterShipsIsStillMappedUnderItsOriginalSpelling` | Theory | Each ByCasesWorkflow route that master ships is still mapped under its original spelling, in the ten endpoint groups that carry them. |
+| `ARouteSpellingMasterShippedIsStillServedAlongsideItsReplacement` | Theory | Each Redis metric route, each AdvancedAnalytics route group, the UserRegistry ByEntityAnalysisModelGuid route and the datasource command execution route that master ships is still mapped beside its replacement. |
+| `NoRouteOfTheRestoredGroupsUsesTheMisspeltFormThatMasterNeverShipped` | Fact | No route of those groups uses the ByCaseWorkflow form that master never shipped. |
+
+### EngineStartupGatingTests
+
+`Jube.Test.Engine.EngineStartupGatingTests` — 1 test. Category: Unit.
+
+| Test                                                                                  | Kind   | Verifies                                                                                                                                  |
+|---------------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------------------------------------------------|
+| `EachAmqpConsumerIsGatedOnTheSettingThatNamesItAndNotOnTheCallbackSetting` | Theory | The notification, webhook and process consumers are gated on EnableNotification, EnableNotification and EnableProcess, never on EnableCallback. |
 
 ### ComposeEngineStartOrderConventionTests
 
@@ -2460,6 +2952,59 @@ Collection: Database.
 | `EveryAllowListEntryStillUsesAFormOrFileCarrierAndStatesWhy`      | Fact | Every allow list entry still uses a form or file carrier and carries a reason.                                                                                            |
 | `NoAllowListedEndpointReadsAScalarFromTheForm`                    | Fact | No allow-listed endpoint reads a scalar field from the form.                                                                                                              |
 
+### DescriptionCoverageTests
+
+`Jube.Test.Convention.DescriptionCoverageTests` — 7 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryConfigurableAreaCarriesAPersistedDescriptionOnItsLiveAndVersionPocosOrIsListed` | Fact | Every configurable area carries a Description form field backed by a persisted column on its live poco and on its version poco, or is named on the not yet covered list or the not configurable list. |
+| `NoAreaIsOnBothTheNotYetCoveredListAndTheNotConfigurableList` | Fact | No area is on both the not yet covered list and the not configurable list. |
+| `EveryNotYetCoveredAreaIsARealAreaThatStillLacksAPersistedDescription` | Fact | Every not yet covered area is a real area that still lacks a persisted Description, so a covered area must come off the list. |
+| `EveryNotConfigurableEntryIsARealAreaThatStatesWhyAndCarriesNoDescription` | Fact | Every not configurable entry is a real area that states why and carries no Description. |
+| `EveryAreaWithADescriptionFormFieldHasADescriptionColumnOnItsPoco` | Fact | Every area with a Description form field has a Description column on its poco, so the field is never silently discarded on save. |
+| `EveryRepositoryThatListsItsUpdatedColumnsExplicitlyAlsoSetsTheDescription` | Fact | Every repository of a covered area that lists its updated columns one by one also sets the Description. |
+| `EveryRepositoryThatBuildsItsVersionRowByHandCopiesTheDescription` | Fact | Every repository of a covered area that builds its version row field by field copies the Description. |
+
+### FormFieldsArePersistedTests
+
+`Jube.Test.Convention.FormFieldsArePersistedTests` — 2 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryFormFieldOfAnAreaWithAPocoIsAColumnOnThePocoOrNamedWithAReason` | Fact | Every form field of an area with a poco is a column on the poco, under its own name or with an Id or Json suffix, or is named with a reason on the known not persisted list. |
+| `EveryKnownNotPersistedEntryNamesAFormFieldThatIsStillMissingAndStatesWhy` | Fact | Every known not persisted entry names a form field that is still missing a column and states why. |
+
+### VersionPocoMirrorsLivePocoTests
+
+`Jube.Test.Convention.VersionPocoMirrorsLivePocoTests` — 3 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryColumnOfALivePocoWithAVersionPocoExistsOnTheVersionPocoOrIsNamedWithAReason` | Fact | Every column of a live poco that has a version poco exists on the version poco or is named with a reason, so version history never silently drops a column. |
+| `EveryAllowListEntryStatesAReasonAndEveryNonSnapshotPairIsARealPair` | Fact | Every column and pair allow list entry states a reason and every non snapshot pair names a real version table. |
+| `EveryKnownNotMirroredEntryIsStillMissingFromTheVersionPocoAndStatesWhy` | Fact | Every known not mirrored entry is still missing from the version poco and states why. |
+
+### BackgroundJobInstrumentationConventionTests
+
+`Jube.Test.Convention.BackgroundJobInstrumentationConventionTests` — 3 tests. Category: Convention.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryHostedServiceIsInstrumentedAsABackgroundJob` | Fact | Every concrete hosted service in the Jube assemblies either derives from the hosted job service or registers a background job in its source, so it shows on the Performance page. |
+| `EveryTaskStarterThatLoopsStartsARunPerCycle` | Fact | Every task starter that contains a loop registers a background job and starts a run, so each pass round the loop is visible and not only whether the task is alive. |
+| `NoUnreviewedFireAndForgetTaskExistsInProductionCode` | Fact | Every Task.Run, Task.Factory.StartNew, new Thread and new Timer in production code is on the reviewed allow-list with its file and count, and no allow-list entry is stale. |
+
+### BackgroundJobRegistryConventionTests
+
+`Jube.Test.Convention.BackgroundJobRegistryConventionTests` — 3 tests. Category: Convention.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NoProductionCodeReachesTheJobAndQueueRegistriesThroughStatics` | Fact | No production file calls the job or queue registry through a static member: the registries are instances passed through the engine services, the host container or a constructor. |
+| `NoProductionTypeHoldsAJobInAStaticField` | Fact | No production type keeps a background job in a static field, so a job always belongs to the registry that registered it. |
+| `TheSqlStateReaderIsAnOptionOfTheRegistryAndNotASettableStatic` | Fact | The SQL state reader is an option given to the registry when it is built and not a settable static of the error classifier. |
+
 ### DbContextLeakShapeConventionTests
 
 `Jube.Test.Convention.DbContextLeakShapeConventionTests` — 2 tests. Category: Unit.
@@ -2491,9 +3036,58 @@ Collection: Database.
 | `AFirstViewBreachIsRaisedUntilTheCaseHasBeenLookedAtAsync`               | Fact | A first view breach is raised until the case has been looked at.                                           |
 | `AStatusDwellBreachIsRaisedWhenTheCaseHasStayedInAStatusTooLongAsync`    | Fact | A status dwell breach is raised when the case has stayed in a status too long.                             |
 
+### PurgeCoverageTests
+
+`Jube.Test.Retention.PurgeCoverageTests` — 13 tests. Category: Service. Collection: Database.
+
+| Test                                                                                                           | Kind   | Verifies                                                                                                                                                                  |
+|----------------------------------------------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `TheFamilyStatementDeletesEveryChildBeforeTheParentInOneStatementAndTakesOnlyAChunkAtATime`                    | Fact   | The family purge statement selects one chunk of parent ids, deletes each child table first and the parent last in one statement.                                           |
+| `AFamilyPurgeRemovesOldParentsWithTheirChildrenInChunksAndKeepsRecentOnesAsync`                                | Fact   | Old removal batches go with their entries and response times in chunks of two, the recent one stays whole, and the Purge job records the rows deleted as its items.      |
+| `OperationalLogsAndFinishedQueueHistoryAreRemovedWhenOldAndKeptWhenRecentAndTheJobRecordsTheRowsAsync`         | Fact   | Old query logs and synchronisation errors and only the old Done process outbox rows are removed; dead, pending, processing and recent rows stay.                          |
+| `OperationalLogRetentionOfZeroTurnsTheLogGroupOffAndItsRowsStayAsync`                                          | Fact   | A retention of zero starts no purge job for the log group and removes nothing.                                                                                            |
+| `AuditAndBusinessRecordTablesAreKeptForEverWhenEveryRetentionIsZeroWhateverTheirAgeAsync`                      | Fact   | With every retention set to zero, old audit and business records are never deleted and no purge job even starts for them.                                                |
+| `AuditAndBusinessRecordTablesAreRemovedOnceTheirRetentionIsSetAndOnlyWhenOldEnoughAsync`                       | Fact   | Setting a positive retention enables the purge: old rows go, recent rows stay, and an old notification that is neither resolved nor dismissed is never removed.          |
+| `ARetentionThatIsZeroNegativeOrNotANumberKeepsEverythingAsync`                                                 | Theory | A retention that is zero, negative, not a number or empty keeps everything.                                                                                               |
+| `AnEmptyRetentionIsAbsentAndTakesTheDefaultOfSixYearsAsync`                                                    | Fact   | An empty retention is treated as absent, so the six year default applies.                                                                                                 |
+| `AParentChildFamilyOfAnOldRunIsRemovedWithItsCallsAndARunWithALiveChildRunIsLeftAsync`                         | Fact   | An old Ask Jooby run goes with its tool call, while an old parent of a live child run stays so no foreign key is violated.                                                |
+| `CaseKeyJournalUndoRowsOfAnOldFinishedJobAreRemovedAndTheJobRowAndRecentJobsStayAsync`                         | Fact   | The undo rows of an old finished case key journal job are removed while the job row and a recent job's rows stay.                                                         |
+| `TaskEmailAndTaskCompletionFollowTheProcessPeriodAndAnUnacknowledgedCompletionIsKeptAsync`                      | Fact   | Old task emails and acknowledged task completions go under the process record period, a recent one stays, and a completion never acknowledged is kept.        |
+| `RescreenHitsAndRunsAndDriftObservationsFollowTheOperationalPeriodAndKeepWhatTheNextPassNeedsAsync`           | Fact   | Old rescreen hits go under the operational period, the run holding the highest watermark and the newest observation of each drift score stay however old.    |
+| `EveryPurgeDateIndexAndTheForeignKeyIndexesTheMigrationsAddExistAndAreValidAsync`                              | Fact   | Every purge date column and every listed foreign key leads a valid index, and no ImportId or Exhaustive search foreign key is left without a non partial index.          |
+
+### RetentionBaselineTests
+
+`Jube.Test.Retention.RetentionBaselineTests` — 13 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryChangedDefaultIsWhatTheCodeUsesWhenTheSettingIsAbsent` | Fact | With no retention setting present, the purge starter reads 2190 days for case history, security events, process records, Ask Jooby messages, notifications, activation watcher, rule counter history and model activity, 365 for WAF attacks and Ask Jooby telemetry runs, 2190 for evidential runs, 90 for case key journal undo rows and 30 for operational logs; a zero reads as keep for ever. |
+| `TheStarterLogsOneInfoLineListingEveryRetentionSettingAndItsEffectiveValueAsync` | Fact | The starter writes one Info line at start-up naming every retention setting with its effective value and no connection string. |
+| `CaseHistoryIsDeletedOnlyForACaseClosedLongAgoAndKeptForOpenReopenedRecentlyClosedAndHeldCasesAsync` | Fact | All five case history tables of a case closed longer ago than the period are deleted; those of an open case, a reopened case, a recently closed case, a closed case with no closure date and a case under legal hold are kept, and no case row is removed. |
+| `ACaseHistoryRetentionOfZeroDeletesNothingAndStartsNoJobAsync` | Fact | A case history retention of zero deletes nothing and starts no purge job. |
+| `EvidentialRunsAreKeptUnderTheLongSettingAndTelemetryUnderTheShortOneAndAParentFollowsItsChildrenAsync` | Fact | The run of a conversation recorded by a narrative or a triage recommendation survives the telemetry period and goes beyond the evidential period; unreferenced runs, a three level parent chain and a run with no conversation go leaf first with their calls; a recent run stays. |
+| `RoutingAndGuardRejectionRowsFollowTheEvidentialRuleThroughTheirConversationAsync` | Fact | Routing and guard rejection rows of an evidential conversation stay, those of other conversations or none go, and a recent one stays. |
+| `TheEvidentialSettingOfZeroKeepsEvidentialRunsForEverWhileTelemetryStillGoesAsync` | Fact | An evidential retention of zero keeps the runs of evidential conversations for ever while telemetry is still purged. |
+| `LegalHoldKeepsEvidentialRunsAndMessagesAndNotificationsAndProcessRecordsHoweverOldAsync` | Fact | A case under legal hold keeps its case history, the evidential runs and messages of conversations tied to it by a narrative or a triage recommendation, its resolved notifications and its process emissions, while the same rows of a released case go. |
+| `TheTablesTheBranchAddedFollowTheirCaseAndProcessPeriodsAndANeverHeldCaseAsync` | Fact | A workflow dispatch goes only with a closed case past the period and not held, a finished step or an ended instance of a held case is kept, and a step never finished or an instance still running is never purged. |
+| `ReleasingTheHoldLetsThePurgeProceedAsync` | Fact | Case history of a held case is kept by a purge and deleted by the next purge once the hold is released. |
+| `SecurityEventRetentionNoLongerTouchesWafAttackAndWafAttackRetentionDoesAsync` | Fact | The security event retention deletes logins but leaves WAF attacks, and the WAF attack retention deletes them. |
+| `AnUnresolvedOldNotificationIsKeptAndAResolvedOrDismissedOldOneIsDeletedAsync` | Fact | An old notification that is neither resolved nor dismissed is kept, and an old resolved or dismissed one is deleted. |
+| `ActivationWatcherAndRuleCounterHistoryHaveSettingsOfTheirOwnAsync` | Fact | The model activity history retention no longer deletes the activation watcher, and the activation watcher retention does. |
+
+### CacheHashRetentionAdvisoryTests
+
+`Jube.Test.Retention.CacheHashRetentionAdvisoryTests` — 2 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheAdvisoryAppliesOnlyWhenTheOffloadIsOnAndThePurgeIsNotDeletingForReal` | Theory | The advisory applies only when the offload is on and the purge is not deleting for real. |
+| `ItWarnsOnceAtStartUpWhenItAppliesAndSaysNothingWhenItDoesNot` | Fact | It warns once at start up when it applies and says nothing when it does not. |
+
 ### RetentionPurgeTests
 
-`Jube.Test.Retention.RetentionPurgeTests` — 11 tests. Category: Service.
+`Jube.Test.Retention.RetentionPurgeTests` — 12 tests. Category: Service.
 
 | Test                                                                             | Kind   | Verifies                                                                                                                                           |
 |----------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -2508,10 +3102,11 @@ Collection: Database.
 | `ABacklogLargerThanTheChunkIsRemovedInSeveralChunksAsync`                        | Fact   | A backlog larger than the chunk is removed in several chunks.                                                                                      |
 | `ExpiredAskJoobyMemoryAndCacheAreRemovedAndLiveOnesKeptAsync`                    | Fact   | Expired AskJooby memory and cache are removed and live ones kept.                                                                                  |
 | `LogicallyDeletedCacheHashFieldsAreRemovedInChunksAndLiveOnesKeptAsync`          | Fact   | The purge removes the cache hash fields the application marked deleted, in chunks, counts them in a dry run without removing, and keeps live fields. |
+| `ExpiredAskJoobyRowsAndOrphanedQueueRowsAreRemovedInSeveralChunksAndLiveOnesKeptAsync` | Fact   | Expired Ask Jooby memory and cache rows and orphaned queue rows are removed in chunks of two, and live rows are kept. |
 
 ### SanctionExemptionSetTests
 
-`Jube.Test.Engine.Sanctions.SanctionExemptionSetTests` — 7 tests. Category: Unit.
+`Jube.Test.Engine.Sanctions.SanctionExemptionSetTests` — 8 tests. Category: Service. Collection: Database.
 
 | Test                                                                           | Kind   | Verifies                                                                                   |
 |--------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------|
@@ -2522,10 +3117,11 @@ Collection: Database.
 | `ReplacingTheSetForgetsWhatIsNoLongerApproved`                                 | Fact   | Replacing the set forgets what is no longer approved.                                      |
 | `TheFingerprintIsZeroWithNoExemptionsAndChangesWhenTheTenantsExemptionsChange` | Fact   | The fingerprint is zero with no exemptions and changes when the tenants exemptions change. |
 | `TheFingerprintDoesNotDependOnTheOrderTheExemptionsArriveIn`                   | Fact   | The fingerprint does not depend on the order the exemptions arrive in.                     |
+| `OnlyExemptionsInForceAreLoadedSoTheFingerprintChangesOnceOneLapses` | Fact | Only exemptions in force are loaded so the fingerprint changes once one lapses. |
 
 ### SanctionExemptionEngineTests
 
-`Jube.Test.Engine.Sanctions.SanctionExemptionEngineTests` — 4 tests. Category: Unit.
+`Jube.Test.Engine.Sanctions.SanctionExemptionEngineTests` — 4 tests. Category: Service. Collection: Database.
 
 | Test                                                                 | Kind | Verifies                                                                  |
 |----------------------------------------------------------------------|------|---------------------------------------------------------------------------|
@@ -2581,11 +3177,11 @@ Collection: Database.
 
 `Jube.Test.ModelDrift.ModelDriftJobTests` — 3 tests. Category: Service.
 
-| Test                                              | Kind    | Verifies                                                                                       |
-|---------------------------------------------------|---------|------------------------------------------------------------------------------------------------|
-| `StableScoreIsRecordedWithoutNotification`        | Service | A stable score is recorded with counts and no notification.                                    |
-| `SignificantDriftIsRecordedAndNotifiedOncePerDay` | Service | A significant score is recorded each run but notified once per recipient per day (dedupe key). |
-| `ThinWindowsAreSkipped`                           | Service | A window under the minimum sample is not checked.                                              |
+| Test                                                   | Kind    | Verifies                                                                                       |
+|--------------------------------------------------------|---------|------------------------------------------------------------------------------------------------|
+| `StableScoreIsRecordedWithoutNotificationAsync`        | Service | A stable score is recorded with counts and no notification.                                    |
+| `SignificantDriftIsRecordedAndNotifiedOncePerDayAsync` | Service | A significant score is recorded each run but notified once per recipient per day (dedupe key). |
+| `ThinWindowsAreSkippedAsync`                           | Service | A window under the minimum sample is not checked.                                              |
 
 ### InboundQueueUnitTests
 
@@ -2602,7 +3198,7 @@ Collection: Database.
 
 ### InboundQueueConsumerTests
 
-`Jube.Test.InboundQueue.InboundQueueConsumerTests` — 11 tests. Category: Service.
+`Jube.Test.InboundQueue.InboundQueueConsumerTests` — 12 tests. Category: Service.
 
 | Test                                                                          | Kind    | Verifies                                                                         |
 |-------------------------------------------------------------------------------|---------|----------------------------------------------------------------------------------|
@@ -2617,6 +3213,18 @@ Collection: Database.
 | `ARowClaimedByADeadNodeIsTakenAgainOnlyAfterItsClaimExpiresAsync`             | Service | The row of a crashed node is reclaimed only after its claim expires.             |
 | `RowsAreClaimedOldestFirstAndInBatchesAsync`                                  | Service | Rows are claimed oldest first in batches.                                        |
 | `CancellationReleasesWhatWasNotStartedSoNothingWaitsForTheClaimToExpireAsync` | Service | Cancellation releases unstarted rows at once.                                    |
+| `ANodeThatLostTheClaimOfARowCannotCompleteOrReleaseItAfterAnotherNodeTookItAsync` | Fact | A node that lost the claim of a row cannot complete or release it after another node took it. |
+
+### InboundQueueSafeErrorTests
+
+`Jube.Test.InboundQueue.InboundQueueSafeErrorTests` — 4 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AKnownReasonCodePassesThrough` | Theory | A known reason code passes through. |
+| `AnExceptionReasonNeverReturnsTheExceptionTypeName` | Theory | An exception reason never returns the exception type name. |
+| `AnyOtherStoredTextIsReturnedAsFailed` | Theory | Any other stored text is returned as failed. |
+| `NothingStoredStaysNothing` | Fact | Nothing stored stays nothing. |
 
 ### InboundQueueServiceTests
 
@@ -2669,3 +3277,52 @@ Collection: Database.
 | Test                                                 | Kind | Verifies                                                                                                            |
 |------------------------------------------------------|------|---------------------------------------------------------------------------------------------------------------------|
 | `EachAlgorithmIsMeasuredAgainstTheSameLabelledPairs` | Unit | Reports precision and recall of each algorithm on 24 labelled name pairs; a stricter threshold never raises recall. |
+
+### AmqpConcurrencyLimiterTests
+
+`Jube.Test.Engine.BackgroundTasks.AmqpConcurrencyLimiterTests` — 4 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NoMoreThanTheLimitRunAtOnceAndEveryMessageStillRunsAsync` | Fact | No more than the limit run at once and every message still runs. |
+| `TheSlotIsReleasedWhenTheWorkThrowsAsync` | Fact | The slot is released when the work throws. |
+| `AMessageWaitingForASlotIsDroppedQuietlyWhenTheHostStopsAsync` | Fact | A message waiting for a slot is dropped quietly when the host stops. |
+| `TheLimitComesFromAmqpPrefetchAndAnUnusableValueFallsBackWithAWarn` | Theory | The limit comes from AmqpPrefetch and an unusable value falls back with a warn. |
+
+### ThrottledLoggerTests
+
+`Jube.Test.Engine.Helpers.ThrottledLoggerTests` — 3 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheFirstLineIsWrittenAndRepeatsInsideTheIntervalAreSuppressed` | Fact | The first line is written and repeats inside the interval are suppressed. |
+| `TheNextLineAfterTheIntervalCountsWhatWasSuppressed` | Fact | The next line after the interval counts what was suppressed. |
+| `DifferentKeysAreThrottledIndependently` | Fact | Different keys are throttled independently. |
+
+### DispatchProcessHelpersLoggingTests
+
+`Jube.Test.Engine.Helpers.DispatchProcessHelpersLoggingTests` — 1 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AFailedDispatchIsLoggedAtErrorEvenWhenInfoLoggingIsOffAsync` | Fact | A failed dispatch is logged at error even when info logging is off. |
+
+### DispatchNotificationHelpersTests
+
+`Jube.Test.Engine.Helpers.DispatchNotificationHelpersTests` — 2 tests.
+Category: Unit. Collection: DispatchNotificationHelpers.
+
+| Test                                                               | Kind | Verifies                                                                   |
+|--------------------------------------------------------------------|------|----------------------------------------------------------------------------|
+| `AMessageThatTimesOutIsReportedAsFailedAndDoesNotEndTheRelayAsync` | Fact | A message that times out is reported as failed and does not end the relay. |
+| `AStopRequestedWhileAMessageIsInFlightStillEndsTheRelayAsync`      | Fact | A stop requested while a message is in flight still ends the relay.        |
+
+### PruneLoopFailureTests
+
+`Jube.Test.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.PruneLoopFailureTests` — 3 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheCachePruneLoopLogsAFailingCycleAndRunsTheNextOneAsync` | Fact | The cache prune loop logs a failing cycle and runs the next one. |
+| `TheLruJournalPruneLoopLogsAFailingCycleAndRunsTheNextOneAsync` | Fact | The Lru journal prune loop logs a failing cycle and runs the next one. |
+| `TheLruJournalPruneRemovesExpiredMembersOfTheJournalKeyedByTheModelGuidAsync` | Fact | The lru journal prune removes expired members of the journal keyed by the model guid. |

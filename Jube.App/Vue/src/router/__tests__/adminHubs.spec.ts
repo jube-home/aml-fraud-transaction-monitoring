@@ -11,12 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
-import {describe, expect, it, vi} from 'vitest'
-import {QueryClient} from '@tanstack/vue-query'
-import {createMemoryHistory} from 'vue-router'
-import {createAppRouter} from '..'
-import {adminHubs} from '../../layout/adminHubs'
+import { describe, expect, it, vi } from 'vitest'
+import { QueryClient } from '@tanstack/vue-query'
+import { createMemoryHistory } from 'vue-router'
+import { createAppRouter } from '..'
+import { adminHubs } from '../../layout/adminHubs'
 
 async function routerAt(path: string) {
   const client = new QueryClient()
@@ -40,6 +39,7 @@ const former: Record<string, string> = {
   adminWorkingHours: '/administration/working-hours',
   adminAskJoobySettings: '/administration/ask-jooby-settings',
   adminAskJoobyRuns: '/administration/ask-jooby/runs',
+  adminAskJoobyConversations: '/administration/ask-jooby/conversations',
   adminSanctionsLoader: '/administration/sanctions-loader',
   adminPreservation: '/administration/preservation',
   adminGovernance: '/administration/governance',
@@ -48,7 +48,6 @@ const former: Record<string, string> = {
   adminProcessStatus: '/administration/processes/status',
   adminProcessMap: '/administration/processes/map',
   adminProcessInstances: '/administration/processes/instances',
-  adminProcessEditor: '/administration/processes/editor',
   adminQueue: '/administration/queue',
   adminReplay: '/administration/replay',
   adminResolution: '/administration/resolution',
@@ -71,7 +70,7 @@ describe('Administration hubs in the router', () => {
       const router = await routerAt(path)
 
       expect(router.currentRoute.value.name).toBe(name)
-      expect(router.resolve({name}).path).toBe(path)
+      expect(router.resolve({ name }).path).toBe(path)
     }
   })
 

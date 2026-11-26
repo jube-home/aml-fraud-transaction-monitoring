@@ -21,6 +21,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     using Data.Context;
     using Data.Repository;
     using EntityAnalysisModelInvoke.Simulation;
+    using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.Interfaces;
     using log4net;
 
     public sealed class BacktestHeartbeat : IAsyncDisposable
@@ -31,6 +33,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
         private readonly TimeSpan interval;
         private readonly SemaphoreSlim exited = new(0, 1);
         private readonly ILog log;
+        private readonly BackgroundJob heartbeatJob;
         private readonly Func<DbContext> newDbContext;
         private readonly CancellationTokenSource stop = new();
         private long evaluated;
@@ -39,8 +42,10 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
         private volatile bool stopped;
         private volatile bool stopRequested;
 
-        public BacktestHeartbeat(Func<DbContext> newDbContext, int instanceId, TimeSpan interval, ILog log)
+        public BacktestHeartbeat(Func<DbContext> newDbContext, int instanceId, TimeSpan interval, ILog log,
+            IBackgroundJobRegistry backgroundJobs)
         {
+            heartbeatJob = backgroundJobs.Register("EntityBacktestHeartbeat");
             this.newDbContext = newDbContext;
             this.instanceId = instanceId;
             this.interval = interval;
@@ -109,6 +114,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
         private async Task BeatAsync()
         {
+            using var run = heartbeatJob.Start();
+
             try
             {
                 var scannedNow = Interlocked.Read(ref scanned);
@@ -124,12 +131,16 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                 {
                     stopRequested = true;
                 }
+
+                run.Items(1);
             }
             catch (OperationCanceledException) when (stop.IsCancellationRequested)
             {
             }
             catch (Exception ex)
             {
+                run.Failed(ex);
+
                 if (log.IsWarnEnabled)
                 {
                     log.Warn(

@@ -31,7 +31,7 @@ export function viewStateFor(key: string): GridViewState {
     return found
   }
 
-  const created: GridViewState = {search: '', page: 1, expanded: [], glimpses: {}}
+  const created: GridViewState = { search: '', page: 1, expanded: [], glimpses: {} }
 
   states.set(key, created)
 

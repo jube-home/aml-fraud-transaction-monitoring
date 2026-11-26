@@ -60,4 +60,7 @@
     <data name="PriorityNegative" xml:space="preserve">
     <value>Prioritas harus nol atau lebih.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
 </root>

@@ -23,7 +23,7 @@ using Jube.AskJooby.Settings;
 using Jube.AskJooby.Settings.Interfaces;
 using Jube.Data.Context;
 using Jube.Data.Repository;
-using Jube.Service.AskJoobySetting;
+using Jube.Service.Repository.AskJoobySetting;
 using Jube.Service.AskJoobyConversation;
 using Jube.Service.AskJoobyRagChunk.Interfaces;
 using Jube.Service.Reactivity.Interfaces;
@@ -114,7 +114,7 @@ namespace Jube.App.Code.AskJooby
             return !"False".Equals(Raw(dynamicEnvironment, key), StringComparison.OrdinalIgnoreCase);
         }
 
-        private static string? Raw(DynamicEnvironment.DynamicEnvironment dynamicEnvironment, string key)
+        private static string Raw(DynamicEnvironment.DynamicEnvironment dynamicEnvironment, string key)
         {
             return AskJoobySettingCatalogue.TryGet(key, out _)
                 ? AskJoobyStartupSettings.Read(dynamicEnvironment, key)

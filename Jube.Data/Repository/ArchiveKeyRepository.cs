@@ -28,7 +28,7 @@ namespace Jube.Data.Repository
     {
         public const byte RequestXPathProcessingTypeId = 1;
         public const string RequestKeyIndexName = "IX_ArchiveKey_Entry_Request";
-        private static readonly TimeSpan RequestKeyIndexProbeInterval = TimeSpan.FromMinutes(5);
+        private static readonly TimeSpan requestKeyIndexProbeInterval = TimeSpan.FromMinutes(5);
         private static volatile bool requestKeyIndexReady;
         private static long requestKeyIndexProbedTicks;
 
@@ -165,6 +165,12 @@ namespace Jube.Data.Repository
             return dbContext.BulkCopyAsync(models, token);
         }
 
+        public async Task<long> GetMaximumIdAsync(CancellationToken token = default)
+        {
+            return await dbContext.ArchiveKey.Where(w => w.Deleted == 0).MaxAsync(m => (long?)m.Id, token)
+                .ConfigureAwait(false) ?? 0;
+        }
+
         public async Task<bool> RequestKeyIndexReadyAsync(CancellationToken token = default)
         {
             if (requestKeyIndexReady)
@@ -174,7 +180,7 @@ namespace Jube.Data.Repository
 
             var now = DateTime.UtcNow.Ticks;
 
-            if (now - Interlocked.Read(ref requestKeyIndexProbedTicks) < RequestKeyIndexProbeInterval.Ticks)
+            if (now - Interlocked.Read(ref requestKeyIndexProbedTicks) < requestKeyIndexProbeInterval.Ticks)
             {
                 return false;
             }

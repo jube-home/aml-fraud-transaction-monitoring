@@ -41,6 +41,7 @@ The fields are arranged in the groups Identity, Extraction, Analytics, Bold Line
 | Value  | Description                                                                                                                                                                 | Example                      |
 |--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------|
 | Name   | The name to be allocated to this entry, shown as the heading of the column in the Case Key Journal. Required, limited to 256 characters, and unique within the Case Workflow without regard to case. | AmountUSD                    |
+| Description | Optional free text on what the entry is for, limited to 500 characters. | The amount of the payment in US dollars |
 | Active | Whether the entry takes part in the presentation of the case page and the Case Key Journal.                                                                                 | True                         |
 | Locked | Whether the entry is protected from change.                                                                                                                                 | False                        |
 | Source | The field of the model that is to be extracted for presentation. Required.                                                                                                  | AmountUSD (Request XPath)    |
@@ -114,6 +115,7 @@ Where no entry of the Case Workflow can be drilled, the journal states that no d
 Validation takes place in the server, every problem being reported at once against the field to which it belongs, and nothing is saved while any remains. A Cases Workflow XPath is refused where:
 
 * The Name is empty, longer than 256 characters, or already in use among the entries belonging to the same Case Workflow, without regard to case.
+* The Description is longer than 500 characters.
 * The Source is not chosen, or is not a field of the model of the Case Workflow.
 * The Role is not one of the seven values offered.
 * Bold line matched is on, and Bold line format fore color or Bold line format back color is empty or longer than 32 characters.
@@ -129,6 +131,7 @@ The messages returned are as follows:
 | Name empty                                                             | The name is required.                                                                             |
 | Name longer than 256 characters                                        | The name cannot exceed 256 characters.                                                            |
 | Name already in use in the Case Workflow                               | This name already exists.                                                                         |
+| The Description is longer than 500 characters | The description must be 500 characters or fewer. |
 | Source not chosen                                                      | A source field is required: choose the model field the extraction reads.                          |
 | Source not a field of the model                                        | The source field is not a field of the workflow's model.                                          |
 | Role outside the values offered                                        | The field role must be between 0 and 6.                                                           |

@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {directionFor} from '../i18n'
-import {useFormat} from '../composables/useFormat'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {areaName} from '../formModel/areaName'
-import {optionLabel} from '../formModel/recordFacts'
-import type {FormModel, RecordValues} from '../formModel/types'
-import type {StoryStep} from '../story/path'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { directionFor } from '../i18n'
+import { useFormat } from '../composables/useFormat'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { areaName } from '../formModel/areaName'
+import { optionLabel } from '../formModel/recordFacts'
+import type { FormModel, RecordValues } from '../formModel/types'
+import type { StoryStep } from '../story/path'
 import DataGrid from './DataGrid.vue'
 import RecordSummary from './RecordSummary.vue'
-import type {GridActionEvent, GridColumn, GridExpandEvent} from './dataGridTypes'
+import type { GridActionEvent, GridColumn, GridExpandEvent } from './dataGridTypes'
 
 const props = defineProps<{
   model: FormModel
@@ -43,9 +43,9 @@ const emit = defineEmits<{
   glimpse: [steps: StoryStep[]]
 }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const expandLabels = useGridExpandLabels()
-const {dateTime} = useFormat()
+const { dateTime } = useFormat()
 const pagerLabels = usePagerLabels()
 
 const filterField = computed(
@@ -80,9 +80,9 @@ const columns = computed<GridColumn[]>(() => [
         badge:
           type === 'boolean'
             ? (value) =>
-              value === true
-                ? {label: t('crud.yes'), tone: 'success'}
-                : {label: t('crud.no'), tone: 'neutral'}
+                value === true
+                  ? { label: t('crud.yes'), tone: 'success' }
+                  : { label: t('crud.no'), tone: 'neutral' }
             : undefined,
         format: chosen
           ? (value) => optionLabel(field, value) ?? String(value ?? '')
@@ -93,14 +93,14 @@ const columns = computed<GridColumn[]>(() => [
     }),
   ...(props.canOpen
     ? [
-      {
-        field: '',
-        title: t('crud.actions'),
-        width: 120,
-        pinned: true,
-        actions: () => [{id: 'open', label: t('crud.open')}],
-      } satisfies GridColumn,
-    ]
+        {
+          field: '',
+          title: t('crud.actions'),
+          width: 120,
+          pinned: true,
+          actions: () => [{ id: 'open', label: t('crud.open') }],
+        } satisfies GridColumn,
+      ]
     : []),
 ])
 

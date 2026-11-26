@@ -26,13 +26,16 @@ using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
 using Jube.Process.Guard;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Reactivity;
 using Jube.Service.Repository.ProcessDefinition;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace Jube.Test.Process
@@ -41,6 +44,10 @@ namespace Jube.Test.Process
     [Collection("Database")]
     public sealed class ProcessDefinitionServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         private readonly List<DbContext> opened = [];
         private readonly List<int> roleIds = [];
         private readonly List<int> tenantIds = [];
@@ -195,19 +202,19 @@ namespace Jube.Test.Process
             var version = (await service.UploadAsync(Upload(ProcessDocuments.Plain()))).Version!;
 
             (await Record.ExceptionAsync(() => service.SubmitAsync(version.Id, new ProcessDefinitionSubmitRequestDto())))
-                .Should().BeOfType<ValidationException>().Which.Message.Should().Contain("run as");
+                .Should().BeOfType<DtoValidationException>().Which.Message.Should().Contain("run as");
 
             (await Record.ExceptionAsync(() => service.SubmitAsync(version.Id, Submit("nobody-by-this-name"))))
-                .Should().BeOfType<ValidationException>();
+                .Should().BeOfType<DtoValidationException>();
 
             (await Record.ExceptionAsync(() => service.SubmitAsync(version.Id, Submit(outsider))))
-                .Should().BeOfType<ValidationException>("a service account from another tenant is not acceptable");
+                .Should().BeOfType<DtoValidationException>("a service account from another tenant is not acceptable");
 
             (await Record.ExceptionAsync(() => service.SubmitAsync(version.Id, new ProcessDefinitionSubmitRequestDto
             {
                 RunAsUser = runAs,
                 RequiredPermissions = [99999]
-            }))).Should().BeOfType<ValidationException>().Which.Message.Should().Contain("99999");
+            }))).Should().BeOfType<DtoValidationException>().Which.Message.Should().Contain("99999");
 
             var submitted = await service.SubmitAsync(version.Id, new ProcessDefinitionSubmitRequestDto
             {
@@ -253,7 +260,7 @@ namespace Jube.Test.Process
             var author = await SeedUserAsync(tenant, 81, 1, 44);
             var runAs = await SeedUserAsync(tenant, 1);
             var approver = await SeedUserAsync(tenant, 44);
-            var engine = new FakeEngine();
+            var engine = new ProcessDefinitionServiceFakeEngine();
             var authoring = await ServiceAsync(author, engine: engine);
             var approving = await ServiceAsync(approver, engine: engine);
 
@@ -295,7 +302,7 @@ namespace Jube.Test.Process
             var author = await SeedUserAsync(tenant, 81, 1);
             var runAs = await SeedUserAsync(tenant, 1, 85);
             var approver = await SeedUserAsync(tenant, 44);
-            var engine = new FakeEngine();
+            var engine = new ProcessDefinitionServiceFakeEngine();
             var authoring = await ServiceAsync(author, engine: engine);
 
             var version = (await authoring.UploadAsync(Upload(ProcessDocuments.Plain()))).Version!;
@@ -321,7 +328,7 @@ namespace Jube.Test.Process
             var tenant = await SeedTenantAsync();
             var author = await SeedUserAsync(tenant, 81, 44, 1);
             var checker = await SeedUserAsync(tenant, 44);
-            var engine = new FakeEngine();
+            var engine = new ProcessDefinitionServiceFakeEngine();
             var authoring = await ServiceAsync(author, engine: engine);
 
             var version = (await authoring.UploadAsync(new ProcessDefinitionUploadRequestDto
@@ -353,7 +360,7 @@ namespace Jube.Test.Process
             var author = await SeedUserAsync(tenant, 81, 1);
             var runAs = await SeedUserAsync(tenant, 1);
             var approver = await SeedUserAsync(tenant, 44);
-            var engine = new FakeEngine();
+            var engine = new ProcessDefinitionServiceFakeEngine();
             var authoring = await ServiceAsync(author, engine: engine);
             var approving = await ServiceAsync(approver, engine: engine);
 
@@ -388,7 +395,7 @@ namespace Jube.Test.Process
             var author = await SeedUserAsync(tenant, 81, 1);
             var runAs = await SeedUserAsync(tenant, 1);
             var approver = await SeedUserAsync(tenant, 44);
-            var engine = new FakeEngine();
+            var engine = new ProcessDefinitionServiceFakeEngine();
             var authoring = await ServiceAsync(author, engine: engine);
             var approving = await ServiceAsync(approver, engine: engine);
 
@@ -406,7 +413,7 @@ namespace Jube.Test.Process
 
             var refused = await Record.ExceptionAsync(() => approving.ApproveAsync(uploaded.Version.Id));
 
-            refused.Should().BeOfType<ValidationException>().Which.Message.Should().Contain("purpose");
+            refused.Should().BeOfType<DtoValidationException>().Which.Message.Should().Contain("purpose");
             engine.Deployments.Should().BeEmpty();
 
             var stated = purposeless.Replace("isExecutable=\"true\" camunda:historyTimeToLive=\"7\">",
@@ -429,7 +436,7 @@ namespace Jube.Test.Process
             var author = await SeedUserAsync(tenant, 81, 1);
             var runAs = await SeedUserAsync(tenant, 1);
             var approver = await SeedUserAsync(tenant, 44);
-            var engine = new FakeEngine();
+            var engine = new ProcessDefinitionServiceFakeEngine();
             var authoring = await ServiceAsync(author, engine: engine);
             var approving = await ServiceAsync(approver, engine: engine);
 
@@ -454,7 +461,7 @@ namespace Jube.Test.Process
 
             var refused = await Record.ExceptionAsync(() => approving.ApproveAsync(uploaded.Version.Id));
 
-            refused.Should().BeOfType<ValidationException>().Which.Message.Should()
+            refused.Should().BeOfType<DtoValidationException>().Which.Message.Should()
                 .Contain("'u'").And.Contain("Check it").And.Contain("'v'").And.Contain("Then sign");
 
             engine.Deployments.Should().BeEmpty("a process with an uninstructed person step never reaches the engine");
@@ -487,7 +494,7 @@ namespace Jube.Test.Process
             var author = await SeedUserAsync(tenant, 81, 1);
             var runAs = await SeedUserAsync(tenant, 1);
             var approver = await SeedUserAsync(tenant, 44);
-            var engine = new FakeEngine { Fail = true };
+            var engine = new ProcessDefinitionServiceFakeEngine { Fail = true };
 
             var authoring = await ServiceAsync(author, engine: engine);
             var approving = await ServiceAsync(approver, engine: engine);
@@ -513,7 +520,7 @@ namespace Jube.Test.Process
             var author = await SeedUserAsync(tenant, 81, 1);
             var runAs = await SeedUserAsync(tenant, 1);
             var approver = await SeedUserAsync(tenant, 44);
-            var engine = new FakeEngine();
+            var engine = new ProcessDefinitionServiceFakeEngine();
 
             var authoring = await ServiceAsync(author, engine: engine);
 
@@ -535,7 +542,7 @@ namespace Jube.Test.Process
             var author = await SeedUserAsync(tenant, 81, 1);
             var runAs = await SeedUserAsync(tenant, 1);
             var approver = await SeedUserAsync(tenant, 44);
-            var engine = new FakeEngine();
+            var engine = new ProcessDefinitionServiceFakeEngine();
             var authoring = await ServiceAsync(author, engine: engine);
             var approving = await ServiceAsync(approver, engine: engine);
 
@@ -583,11 +590,11 @@ namespace Jube.Test.Process
             var version = (await authoring.UploadAsync(Upload(ProcessDocuments.Plain()))).Version!;
             await authoring.SubmitAsync(version.Id, Submit(runAs));
 
-            (await Record.ExceptionAsync(() => (ServiceAsync(colleague).Result).RetractAsync(version.Id)))
+            (await Record.ExceptionAsync(async () => await (await ServiceAsync(colleague)).RetractAsync(version.Id)))
                 .Should().BeOfType<ForbiddenException>();
 
             (await Record.ExceptionAsync(() => approving.RejectAsync(version.Id, new ProcessDefinitionDecisionRequestDto())))
-                .Should().BeOfType<ValidationException>();
+                .Should().BeOfType<DtoValidationException>();
 
             var rejected = await approving.RejectAsync(version.Id,
                 new ProcessDefinitionDecisionRequestDto { Reason = "Calls the wrong agent." });
@@ -610,7 +617,7 @@ namespace Jube.Test.Process
             var author = await SeedUserAsync(tenant, 81, 1);
             var runAs = await SeedUserAsync(tenant, 1);
             var approver = await SeedUserAsync(tenant, 44);
-            var engine = new FakeEngine();
+            var engine = new ProcessDefinitionServiceFakeEngine();
             var authoring = await ServiceAsync(author, engine: engine);
             var approving = await ServiceAsync(approver, engine: engine);
 
@@ -634,7 +641,7 @@ namespace Jube.Test.Process
             var tenant = await SeedTenantAsync();
             var author = await SeedUserAsync(tenant, 81, 1);
             var approver = await SeedUserAsync(tenant, 44);
-            var engine = new FakeEngine();
+            var engine = new ProcessDefinitionServiceFakeEngine();
             var authoring = await ServiceAsync(author, engine: engine);
             var approving = await ServiceAsync(approver, engine: engine);
 
@@ -688,12 +695,12 @@ namespace Jube.Test.Process
             return await dbContext.ProcessDefinitionVersion.FirstAsync(w => w.Id == versionId);
         }
 
-        private async Task ReconcileAsync(FakeEngine engine, IProcessDefinitionGuard? guard = null)
+        private async Task ReconcileAsync(ProcessDefinitionServiceFakeEngine engine, IProcessDefinitionGuard? guard = null)
         {
             await using var dbContext = fx.GetDbContext();
 
             await new Jube.Service.Process.ProcessCatalogueReconciler(dbContext, engine, new ProcessTenantMapper(),
-                guard ?? new ProcessDefinitionGuard(), TestLog.NoOp).ReconcileOnceAsync();
+                guard ?? new ProcessDefinitionGuard(tools: Jube.Service.Process.Tools.ProcessToolRegistry.Default), TestLog.NoOp).ReconcileOnceAsync();
         }
 
         [Fact]
@@ -701,7 +708,7 @@ namespace Jube.Test.Process
         {
             var (tenant, versionId) = await ApprovedDmnAsync();
             var before = await VersionAsync(versionId);
-            var rebuilt = new FakeEngine();
+            var rebuilt = new ProcessDefinitionServiceFakeEngine();
 
             await ReconcileAsync(rebuilt);
 
@@ -720,7 +727,7 @@ namespace Jube.Test.Process
         {
             var (tenant, versionId) = await ApprovedDmnAsync();
             var version = await VersionAsync(versionId);
-            var engine = new FakeEngine();
+            var engine = new ProcessDefinitionServiceFakeEngine();
 
             engine.Listed.Add(new DeployedDefinition(version.EngineDefinitionId!, "risk_band", 1,
                 $"jube-{tenant}", false, ProcessDefinitionKind.Dmn));
@@ -743,7 +750,7 @@ namespace Jube.Test.Process
                     .UpdateAsync();
             }
 
-            var engine = new FakeEngine();
+            var engine = new ProcessDefinitionServiceFakeEngine();
 
             await ReconcileAsync(engine);
 
@@ -757,7 +764,7 @@ namespace Jube.Test.Process
             await using var check = fx.GetDbContext();
 
             (await new Jube.Data.Repository.ProcessDefinitionVersionRepository(check, "t")
-                .GetLatestApprovedAsync(after.ProcessDefinitionId)).Should().BeNull();
+                .GetLastApprovedByProcessDefinitionIdAsync(after.ProcessDefinitionId)).Should().BeNull();
         }
 
         [Fact]
@@ -765,18 +772,18 @@ namespace Jube.Test.Process
         {
             var (_, versionId) = await ApprovedDmnAsync();
 
-            await ReconcileAsync(new FakeEngine { Fail = true });
+            await ReconcileAsync(new ProcessDefinitionServiceFakeEngine { Fail = true });
 
             (await VersionAsync(versionId)).StatusId.Should().Be((byte)ProcessDefinitionVersionStatus.Approved);
         }
 
-        private async Task<ProcessDefinitionService> ServiceAsync(
+        private Task<ProcessDefinitionService> ServiceAsync(
             string userName, IProcessDefinitionGuard? guard = null, IProcessEngine? engine = null)
         {
             var dbContext = Track(fx.GetApplicationDbContext());
 
-            return await ProcessDefinitionService.CreateAsync(dbContext, userName, TestLog.NoOp,
-                new NullServiceChangeBus(), guard ?? new ProcessDefinitionGuard(), engine ?? new FakeEngine(),
+            return ProcessDefinitionService.CreateAsync(dbContext, userName, TestLog.NoOp,
+                localizers, new NullServiceChangeBus(), guard ?? new ProcessDefinitionGuard(), engine ?? new ProcessDefinitionServiceFakeEngine(),
                 new ProcessTenantMapper());
         }
 
@@ -860,184 +867,6 @@ namespace Jube.Test.Process
             await dbContext.InsertAsync(new UserInTenant { User = userName, TenantRegistryId = tenantId });
 
             return userName;
-        }
-
-        private sealed class RefusesEverythingAtApprovalGuard : IProcessDefinitionGuard
-        {
-            public int Version => 99;
-
-            public GuardResult Inspect(ProcessDefinitionSubmission submission)
-            {
-                return new GuardResult(null, [new GuardFinding("Stricter", "A later guard refuses it.")]);
-            }
-        }
-
-        internal sealed class FakeEngine : IProcessEngine
-        {
-            private int deployments;
-
-            public bool Fail { get; set; }
-            public List<GuardedDefinition> Deployments { get; } = [];
-            public List<string> Suspended { get; } = [];
-            public List<DeployedDefinition> Listed { get; } = [];
-
-            public Task<DeploymentResult> DeployAsync(GuardedDefinition definition, CancellationToken token = default)
-            {
-                if (Fail)
-                {
-                    throw new ProcessEngineUnavailableException("The engine is down.");
-                }
-
-                Deployments.Add(definition);
-                var number = Interlocked.Increment(ref deployments);
-
-                return Task.FromResult(new DeploymentResult($"dep-{number}",
-                [
-                    new DeployedDefinition($"{definition.DefinitionKey}:1:fake", definition.DefinitionKey, 1,
-                        $"jube-{definition.TenantRegistryId}", false, definition.Kind)
-                ]));
-            }
-
-            public Task SuspendDefinitionAsync(string tenantId, string key, CancellationToken token = default)
-            {
-                Suspended.Add(tenantId + "/" + key);
-
-                return Task.CompletedTask;
-            }
-
-            public Task<EngineHealth> CheckHealthAsync(CancellationToken token = default)
-            {
-                throw new NotSupportedException();
-            }
-
-            public Task<IReadOnlyList<DeployedDefinition>> ListDefinitionsAsync(
-                string tenantId, string? key, CancellationToken token = default)
-            {
-                if (Fail)
-                {
-                    throw new ProcessEngineUnavailableException("The engine is down.");
-                }
-
-                return Task.FromResult<IReadOnlyList<DeployedDefinition>>(
-                    [.. Listed.Where(d => d.TenantId == tenantId && (key is null || d.Key == key))]);
-            }
-
-            public Task<string> GetDefinitionXmlAsync(string definitionId, CancellationToken token = default)
-            {
-                throw new NotSupportedException();
-            }
-
-            public Task<ProcessInstanceRef> StartAsync(StartProcessRequest request, CancellationToken token = default)
-            {
-                throw new NotSupportedException();
-            }
-
-            public Task<bool> CorrelateMessageAsync(string tenantId, string messageName, string businessKey,
-                IReadOnlyDictionary<string, ProcessVariable>? variables, CancellationToken token = default)
-            {
-                throw new NotSupportedException();
-            }
-
-            public Task<IReadOnlyList<ProcessInstanceSummary>> FindInstancesAsync(string tenantId, string? businessKey,
-                string? definitionKey, int maxResults, CancellationToken token = default)
-            {
-                throw new NotSupportedException();
-            }
-
-            public Task<IReadOnlyList<ActivityHistoryItem>> GetActivityHistoryAsync(
-                string processInstanceId, CancellationToken token = default)
-            {
-                throw new NotSupportedException();
-            }
-
-            public Task<IReadOnlyList<ProcessIncident>> GetIncidentsAsync(
-                string processInstanceId, CancellationToken token = default)
-            {
-                throw new NotSupportedException();
-            }
-
-            public Task<IReadOnlyDictionary<string, ProcessVariable>> GetVariablesAsync(
-                string processInstanceId, int maxResults, CancellationToken token = default)
-            {
-                return Task.FromResult<IReadOnlyDictionary<string, ProcessVariable>>(
-                    new Dictionary<string, ProcessVariable>());
-            }
-
-            public Task<EngineLoad> GetLoadAsync(
-                string tenantId, IReadOnlyCollection<string> topics, CancellationToken token = default)
-            {
-                throw new NotSupportedException();
-            }
-
-            public Task SetExternalTaskRetriesAsync(string externalTaskId, int retries, CancellationToken token = default)
-            {
-                throw new NotSupportedException();
-            }
-
-            public Task<IReadOnlyList<ProcessTask>> ListTasksAsync(string tenantId,
-                IReadOnlyCollection<string> candidateGroups, string? businessKey, int maxResults,
-                CancellationToken token = default)
-            {
-                throw new NotSupportedException();
-            }
-
-            public Task<IReadOnlyList<ProcessTask>> ListOpenTasksAsync(string tenantId, string businessKey,
-                int maxResults, CancellationToken token = default)
-            {
-                throw new NotSupportedException();
-            }
-
-            public Task<IReadOnlyList<ProcessTask>> ListAssignedTasksAsync(string tenantId,
-                IReadOnlyCollection<string> assignees, int maxResults, CancellationToken token = default)
-            {
-                throw new NotSupportedException();
-            }
-
-            public Task ClaimTaskAsync(string taskId, string userId, CancellationToken token = default)
-            {
-                throw new NotSupportedException();
-            }
-
-            public Task UnclaimTaskAsync(string taskId, CancellationToken token = default)
-            {
-                throw new NotSupportedException();
-            }
-
-            public Task<int> EraseInstancesAsync(string tenantId, IReadOnlyCollection<string> processInstanceIds,
-                CancellationToken token = default)
-            {
-                throw new NotSupportedException();
-            }
-
-            public Task CancelInstanceAsync(string processInstanceId, string reason, CancellationToken token = default)
-            {
-                throw new NotSupportedException();
-            }
-
-            public Task CompleteTaskAsync(string taskId, IReadOnlyDictionary<string, ProcessVariable>? variables,
-                CancellationToken token = default)
-            {
-                throw new NotSupportedException();
-            }
-
-            public Task<IReadOnlyList<IReadOnlyDictionary<string, ProcessVariable>>> EvaluateDecisionAsync(
-                string tenantId, string decisionKey, IReadOnlyDictionary<string, ProcessVariable> variables,
-                CancellationToken token = default)
-            {
-                throw new NotSupportedException();
-            }
-
-            public Task<IReadOnlyList<DecisionEvaluation>> ListDecisionHistoryAsync(
-                string? tenantId, string? decisionKey, DateTimeOffset? evaluatedAfter, int maxResults,
-                CancellationToken token = default)
-            {
-                throw new NotSupportedException();
-            }
-
-            public Task DeleteDecisionHistoryAsync(string decisionInstanceId, CancellationToken token = default)
-            {
-                throw new NotSupportedException();
-            }
         }
     }
 }

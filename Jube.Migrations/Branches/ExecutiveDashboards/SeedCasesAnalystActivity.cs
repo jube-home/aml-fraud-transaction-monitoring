@@ -14,28 +14,35 @@
 namespace Jube.Migrations.Branches.ExecutiveDashboards
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026111792000008)]
     public class SeedCasesAnalystActivity : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
             Execute.Sql("""
                         DO $seed$
                         DECLARE
                             v_tenant integer;
                             v_role uuid;
                             v_registry_id integer;
-                            v_registry_guid uuid := gen_random_uuid();
+                            v_registry_guid uuid := pg_temp.seed_guid('VisualisationRegistry', 'Cases: Analyst Activity');
                             v_datasource_id integer;
                             v_datasource_guid uuid;
                             v_parameter_guid uuid;
                             v_now timestamp := now() at time zone 'utc';
                         BEGIN
-                            SELECT "Id" INTO v_tenant FROM "TenantRegistry" WHERE "Id" = 1 AND coalesce("Deleted", 0) = 0;
-                            SELECT "Guid" INTO v_role FROM "RoleRegistry" WHERE "Id" = 1 AND coalesce("Deleted", 0) = 0;
+                            IF pg_temp.seed_skip('jube-seed:Seed:SeedCasesAnalystActivity') THEN
+                                RETURN;
+                            END IF;
+
+                            v_tenant := pg_temp.seed_tenant();
+                            v_role := pg_temp.seed_role_guid();
 
                             IF v_tenant IS NULL OR v_role IS NULL THEN
+                                PERFORM pg_temp.seed_not_applied('jube-seed:Seed:SeedCasesAnalystActivity', 'v_tenant or v_role could not be resolved.');
                                 RETURN;
                             END IF;
 
@@ -48,27 +55,27 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                             RETURNING "Id" INTO v_registry_id;
 
                             INSERT INTO "VisualisationRegistryRole" ("Guid", "VisualisationRegistryGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_registry_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryRole', v_registry_guid::text || '/Administrator'), v_registry_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_parameter_guid := gen_random_uuid();
+                            v_parameter_guid := pg_temp.seed_guid('VisualisationRegistryParameter', 'Cases: Analyst Activity/From');
                             INSERT INTO "VisualisationRegistryParameter" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "DataTypeId", "DefaultValue", "Required", "Guid")
                             VALUES (v_registry_id, 'From', 1, 0, v_now, 'Administrator', 0, 1, 4, '30', 0, v_parameter_guid);
                             INSERT INTO "VisualisationRegistryParameterRole" ("Guid", "VisualisationRegistryParameterGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_parameter_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryParameterRole', v_parameter_guid::text || '/Administrator'), v_parameter_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_parameter_guid := gen_random_uuid();
+                            v_parameter_guid := pg_temp.seed_guid('VisualisationRegistryParameter', 'Cases: Analyst Activity/To');
                             INSERT INTO "VisualisationRegistryParameter" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "DataTypeId", "DefaultValue", "Required", "Guid")
                             VALUES (v_registry_id, 'To', 1, 0, v_now, 'Administrator', 0, 1, 4, '0', 0, v_parameter_guid);
                             INSERT INTO "VisualisationRegistryParameterRole" ("Guid", "VisualisationRegistryParameterGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_parameter_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryParameterRole', v_parameter_guid::text || '/Administrator'), v_parameter_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_parameter_guid := gen_random_uuid();
+                            v_parameter_guid := pg_temp.seed_guid('VisualisationRegistryParameter', 'Cases: Analyst Activity/Case Id');
                             INSERT INTO "VisualisationRegistryParameter" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "DataTypeId", "DefaultValue", "Required", "Guid")
                             VALUES (v_registry_id, 'Case Id', 1, 0, v_now, 'Administrator', 0, 1, 2, '5', 0, v_parameter_guid);
                             INSERT INTO "VisualisationRegistryParameterRole" ("Guid", "VisualisationRegistryParameterGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_parameter_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryParameterRole', v_parameter_guid::text || '/Administrator'), v_parameter_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Cases: Analyst Activity/Case activity by type and day');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Case activity by type and day', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w)
@@ -86,9 +93,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Activity', 1, 2, 3, 1),
                                 (v_datasource_id, 'Events', 2, 3, 2, 1);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Cases: Analyst Activity/Peeks against full opens');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Peeks against full opens', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w)
@@ -101,9 +108,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Peeks', 2, 2, 2, 1),
                                 (v_datasource_id, 'Full opens', 2, 3, 2, 2);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Cases: Analyst Activity/Actions by analyst');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Actions by analyst', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w)
@@ -121,9 +128,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Activity', 1, 2, 25, 1),
                                 (v_datasource_id, 'Events', 2, 3, 2, 1);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Cases: Analyst Activity/Closures by analyst by week');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Closures by analyst by week', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH cs AS (
                             SELECT c."Id", c."CreatedDate", c."ClosedDate", (c."ClosedStatusId" = 3) AS closed, c."ClosedReasonId", c."ClosedUser", c."CaseKeyValue", c."LockedUser",
@@ -145,9 +152,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Analyst', 1, 2, 3, 1),
                                 (v_datasource_id, 'Closed', 2, 3, 2, 1);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Cases: Analyst Activity/Notes by analyst and kind');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Notes by analyst and kind', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w)
@@ -160,9 +167,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Kind', 1, 2, 3, 1),
                                 (v_datasource_id, 'Notes', 2, 3, 2, 1);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Cases: Analyst Activity/Notes by action');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Notes by action', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w)
@@ -174,9 +181,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Action', 1, 1, 1, 1),
                                 (v_datasource_id, 'Notes', 2, 2, 2, 1);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Cases: Analyst Activity/Daily closures against the daily goal');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Daily closures against the daily goal', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w),
@@ -201,9 +208,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Closed per day', 3, 2, 2, 1),
                                 (v_datasource_id, 'Daily goal', 2, 3, 23, 1);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Cases: Analyst Activity/Current locks');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Current locks', 1, 0, v_now, 'Administrator', 0, 1, $cmd$SELECT c."Id" AS "Case", c."CaseKeyValue" AS "Key", c."LockedUser" AS "Held by", c."LockedDate" AS "Locked since",
                                round(extract(epoch FROM ((now() at time zone 'utc') - c."LockedDate")) / 3600)::integer AS "Hours held"
@@ -217,9 +224,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Locked since', 4, 4, NULL, NULL),
                                 (v_datasource_id, 'Hours held', 2, 5, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Cases: Analyst Activity/Allocations');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Allocations', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH w AS (SELECT @From::timestamp AS f, @To::timestamp + interval '1 day' AS t),
                         pw AS (SELECT w.f - (w.t - w.f) AS f, w.f AS t FROM w)
@@ -235,9 +242,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'To', 1, 5, NULL, NULL),
                                 (v_datasource_id, 'By', 1, 6, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Cases: Analyst Activity/Activity log for one case');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Activity log for one case', 1, 0, v_now, 'Administrator', 0, 1, $cmd$SELECT e."CreatedDate" AS "When", CASE e."CaseEventTypeId" WHEN 1 THEN 'Automatic unlock' WHEN 2 THEN 'Skim' WHEN 3 THEN 'Automatic lock' WHEN 4 THEN 'Full open' WHEN 5 THEN 'Closed' WHEN 6 THEN 'Manual lock' WHEN 7 THEN 'Diary'
                             WHEN 8 THEN 'Workflow change' WHEN 9 THEN 'Status change' WHEN 10 THEN 'Diary date change' WHEN 11 THEN 'Rating change' WHEN 12 THEN 'Suspend closed' WHEN 13 THEN 'Suspend open' WHEN 14 THEN 'Allocation'
@@ -255,10 +262,11 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Before', 1, 4, NULL, NULL),
                                 (v_datasource_id, 'After', 1, 5, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
                         END
                         $seed$;
                         """);
+            Execute.Sql(SeedAnchors.Done(nameof(SeedCasesAnalystActivity)));
         }
 
         public override void Down()

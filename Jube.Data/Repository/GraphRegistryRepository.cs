@@ -18,7 +18,7 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using Concurrency;
+    using Jube.Data.Helpers;
     using Context;
     using LinqToDB;
     using LinqToDB.Async;
@@ -66,7 +66,7 @@ namespace Jube.Data.Repository
                 .OrderBy(o => o.Id).ToListAsync(token);
         }
 
-        public async Task<IEnumerable<GraphRegistry>> GetActiveOrderByIdAsync(CancellationToken token = default)
+        public async Task<IEnumerable<GraphRegistry>> GetOrderByIdActiveOnlyAsync(CancellationToken token = default)
         {
             return await dbContext.GraphRegistry.Where(w =>
                     w.TenantRegistryId == tenantRegistryId
@@ -187,6 +187,7 @@ namespace Jube.Data.Repository
                 GraphRegistryId = existing.Id,
                 TenantRegistryId = existing.TenantRegistryId,
                 Name = existing.Name,
+                Description = existing.Description,
                 Active = existing.Active,
                 Locked = existing.Locked,
                 ContextKindId = existing.ContextKindId,
@@ -241,6 +242,14 @@ namespace Jube.Data.Repository
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
+        }
+
+        public Task<List<int>> ListTenantRegistryIdAllTenantsActiveOnlyAsync(CancellationToken token = default)
+        {
+            return dbContext.GraphRegistry
+                .Where(w => w.Active == 1 && (w.Deleted == null || w.Deleted == 0) && w.TenantRegistryId != null)
+                .Select(s => s.TenantRegistryId.Value).Distinct().OrderBy(o => o)
+                .ToListAsync(token);
         }
     }
 }

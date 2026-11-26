@@ -89,9 +89,9 @@ namespace Jube.Data.Repository
         {
             var query = BuildFilteredQuery(from, to, samplePercentage)
                 .OrderByDescending(o => o.Id)
-                .Take(statisticsCap);
+                .Take(SummaryStatistics.Cap(statisticsCap));
 
-            var rows = await query.ToListAsync(token).ConfigureAwait(false);
+            var rows = await query.ToBoundedListAsync(dbContext, token).ConfigureAwait(false);
 
             var model = rows.Select(s => (double)s.Model.GetValueOrDefault()).ToArray();
 

@@ -11,83 +11,93 @@
  * see <https://www.gnu.org/licenses/>.
  */
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {modelOf, stubFormModels} from './formModels'
-import {me} from './hierarchyStub'
-import {setLanguage, setTheme, settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { modelOf, stubFormModels } from './formModels'
+import { me } from './hierarchyStub'
+import { setLanguage, setTheme, settleAnimations } from './support'
 
 async function stub(page: Page, overrides: Record<string, unknown> = {}) {
   await page.route('**/api/Me', (route) =>
     route.fulfill({
-      json: {...me, landlord: true, permissions: [31, 34, 35, 36, 38], ...overrides},
+      json: { ...me, landlord: true, permissions: [31, 34, 35, 36, 38], ...overrides },
     }),
   )
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/TenantRegistry/ByFilter*', (route) =>
-    route.fulfill({json: [{id: 1, name: 'Tenant one'}]}),
+    route.fulfill({ json: [{ id: 1, name: 'Tenant one' }] }),
   )
   await page.route('**/api/TenantRegistry/1', (route) =>
-    route.fulfill({json: {id: 1, name: 'Tenant one'}}),
+    route.fulfill({ json: { id: 1, name: 'Tenant one' } }),
   )
-  await page.route('**/api/SanctionEntrySource', (route) => route.fulfill({json: []}))
+  await page.route('**/api/SanctionEntrySource', (route) => route.fulfill({ json: [] }))
   await page.route('**/api/Preservation/Summary', (route) =>
-    route.fulfill({json: {totalBytes: 0, minimumPasswordLength: 12, sections: []}}),
+    route.fulfill({ json: { totalBytes: 0, minimumPasswordLength: 12, sections: [] } }),
   )
-  await page.route('**/api/PreservationSnapshot**', (route) => route.fulfill({json: []}))
+  await page.route('**/api/PreservationSnapshot**', (route) => route.fulfill({ json: [] }))
   await page.route('**/api/OpenTelemetry*', (route) =>
-    route.fulfill({json: [{id: 1, name: 'Orders'}]}),
+    route.fulfill({ json: [{ id: 1, name: 'Orders' }] }),
   )
   await stubFormModels(page, [
     modelOf({
       area: 'OpenTelemetryLogCounter',
-      fields: [{name: 'name', type: 'string'}],
+      fields: [{ name: 'name', type: 'string' }],
     }),
-    modelOf({area: 'OpenTelemetryExclude', fields: [{name: 'name', type: 'string'}]}),
+    modelOf({ area: 'OpenTelemetryExclude', fields: [{ name: 'name', type: 'string' }] }),
   ])
 }
 
 test.describe('Administration menu', () => {
-  test.use({viewport: {width: 1440, height: 900}})
+  test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('opens as one level of routed pages', async ({page}) => {
+  test('opens as hubs of routed pages', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/preservation?tab=move')
 
-    for (const name of [
-      'Tenants',
-      'Security',
-      'Performance',
-      'Visualisation setup',
-      'Telemetry settings',
-      'Sanctions loader',
-      'Preservation',
-    ]) {
-      await expect(page.getByRole('link', {name, exact: true})).toBeVisible()
+    const nav = page.getByRole('navigation', { name: 'Main navigation' })
+
+    for (const name of ['Platform', 'Data and integration', 'Governance']) {
+      await expect(nav.getByRole('link', { name, exact: true })).toBeVisible()
+    }
+
+    for (const [hub, cards] of [
+      ['platform', ['tenants', 'security', 'performance', 'telemetry']],
+      ['data', ['visualisations', 'sanctionsLoader']],
+      ['governance', ['preservation']],
+    ] as const) {
+      await page.goto(`/administration/hubs/${hub}`)
+      await expect(page.getByTestId('adminHub-page')).toBeVisible()
+
+      for (const card of cards) {
+        await expect(page.getByTestId(`hub-open-${card}`)).toBeVisible()
+      }
     }
   })
 
-  test('hides the landlord-only pages from a tenant user', async ({page}) => {
-    await stub(page, {landlord: false})
-    await page.goto('/administration/preservation?tab=move')
+  test('hides the landlord-only pages from a tenant user', async ({ page }) => {
+    await stub(page, { landlord: false })
+    await page.goto('/administration/hubs/platform')
 
-    await expect(page.getByRole('link', {name: 'Security', exact: true})).toBeVisible()
-    await expect(page.getByRole('link', {name: 'Tenants', exact: true})).toHaveCount(0)
-    await expect(page.getByRole('link', {name: 'Performance', exact: true})).toHaveCount(0)
-    await expect(page.getByRole('link', {name: 'Telemetry settings', exact: true})).toHaveCount(0)
-    await expect(page.getByRole('link', {name: 'Sanctions loader', exact: true})).toHaveCount(0)
+    await expect(page.getByTestId('hub-open-security')).toBeVisible()
+    await expect(page.getByTestId('hub-open-tenants')).toHaveCount(0)
+    await expect(page.getByTestId('hub-open-performance')).toHaveCount(0)
+    await expect(page.getByTestId('hub-open-telemetry')).toHaveCount(0)
+
+    await page.goto('/administration/hubs/data')
+    await expect(page.getByTestId('hub-open-visualisations')).toBeVisible()
+    await expect(page.getByTestId('hub-open-sanctionsLoader')).toHaveCount(0)
   })
 })
 
 test.describe('Preservation tabs', () => {
-  test.use({viewport: {width: 1440, height: 900}})
+  test.use({ viewport: { width: 1440, height: 900 } })
 
   test('switches between snapshots and import and export and keeps the choice in the address', async ({
-                                                                                                        page,
-                                                                                                      }) => {
+    page,
+  }) => {
     await stub(page)
     await page.goto('/administration/preservation')
     await expect(page.getByTestId('tab-snapshots')).toHaveAttribute('aria-selected', 'true')
@@ -98,7 +108,7 @@ test.describe('Preservation tabs', () => {
     await expect(page.getByTestId('tab-move')).toHaveAttribute('aria-selected', 'true')
   })
 
-  test('sends the old preservation addresses to their tab', async ({page}) => {
+  test('sends the old preservation addresses to their tab', async ({ page }) => {
     await stub(page)
     await page.goto('/preservation/move')
     await expect(page).toHaveURL(/\/administration\/preservation\?tab=move/)
@@ -108,11 +118,11 @@ test.describe('Preservation tabs', () => {
 })
 
 test.describe('Telemetry settings', () => {
-  test.use({viewport: {width: 1440, height: 900}})
+  test.use({ viewport: { width: 1440, height: 900 } })
 
   test('switches between log counters and exclusions and keeps the choice in the address', async ({
-                                                                                                    page,
-                                                                                                  }) => {
+    page,
+  }) => {
     await stub(page)
     await page.goto('/administration/telemetry')
     await expect(page.getByTestId('tab-OpenTelemetryLogCounter')).toHaveAttribute(
@@ -130,9 +140,9 @@ test.describe('Telemetry settings', () => {
 })
 
 test.describe('Sanctions loader page', () => {
-  test.use({viewport: {width: 1440, height: 900}})
+  test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('shows the loader to a landlord', async ({page}) => {
+  test('shows the loader to a landlord', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/sanctions-loader')
     await expect(page.getByTestId('sanctions-loader')).toBeVisible()
@@ -140,14 +150,14 @@ test.describe('Sanctions loader page', () => {
 })
 
 test.describe('Administration leaf pages accessibility', () => {
-  test.use({viewport: {width: 1440, height: 900}})
+  test.use({ viewport: { width: 1440, height: 900 } })
 
   for (const path of [
     '/administration/preservation?tab=move',
     '/administration/telemetry',
     '/administration/sanctions-loader',
   ]) {
-    test(`has no violations on ${path} in light, dark and Arabic`, async ({page}) => {
+    test(`has no violations on ${path} in light, dark and Arabic`, async ({ page }) => {
       await stub(page)
       await page.goto(path)
       await settleAnimations(page)
@@ -157,14 +167,14 @@ test.describe('Administration leaf pages accessibility', () => {
         await setTheme(page, mode)
         await page.keyboard.press('Escape')
         await settleAnimations(page)
-        expect((await new AxeBuilder({page}).analyze()).violations).toEqual([])
+        expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
       }
 
       await page.getByTestId('account-button').click()
       await setLanguage(page, 'ar')
       await page.keyboard.press('Escape')
       await settleAnimations(page)
-      expect((await new AxeBuilder({page}).analyze()).violations).toEqual([])
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
     })
   }
 })

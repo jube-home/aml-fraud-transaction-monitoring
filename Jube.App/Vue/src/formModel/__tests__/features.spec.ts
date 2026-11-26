@@ -10,13 +10,13 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {bodyOf, featureLayout, featureTitle, groupFeature} from '../features'
-import type {GroupNode} from '../groups'
-import type {FormCondition, FormField} from '../types'
+import { describe, expect, it } from 'vitest'
+import { bodyOf, featureLayout, featureTitle, groupFeature } from '../features'
+import type { GroupNode } from '../groups'
+import type { FormCondition, FormField } from '../types'
 
 const when = (property: string): FormCondition[] => [
-  {property, op: 'equals', values: [true], matchMode: 'all'},
+  { property, op: 'equals', values: [true], matchMode: 'all' },
 ]
 
 const field = (
@@ -49,8 +49,8 @@ describe('feature layout', () => {
   it('gathers the fields a switch shows under that switch', () => {
     const layout = featureLayout([
       field('enableCase', 'boolean'),
-      field('workflow', 'string', {visible: 'enableCase'}),
-      field('key', 'string', {visible: 'enableCase'}),
+      field('workflow', 'string', { visible: 'enableCase' }),
+      field('key', 'string', { visible: 'enableCase' }),
     ])
 
     expect(layout.plain).toEqual([])
@@ -62,7 +62,7 @@ describe('feature layout', () => {
   it('treats a field enabled by a switch the same as one shown by it', () => {
     const layout = featureLayout([
       field('enableOverride', 'boolean'),
-      field('overrideKey', 'string', {enabled: 'enableOverride'}),
+      field('overrideKey', 'string', { enabled: 'enableOverride' }),
     ])
 
     expect(names(layout.features[0]!.fields)).toEqual(['overrideKey'])
@@ -71,10 +71,10 @@ describe('feature layout', () => {
   it('nests a switch gated by another and puts doubly gated fields under the inner one', () => {
     const layout = featureLayout([
       field('enableCase', 'boolean'),
-      field('workflow', 'string', {visible: 'enableCase'}),
-      field('enableBypass', 'boolean', {visible: 'enableCase'}),
+      field('workflow', 'string', { visible: 'enableCase' }),
+      field('enableBypass', 'boolean', { visible: 'enableCase' }),
       {
-        ...field('sample', 'number', {visible: 'enableBypass'}),
+        ...field('sample', 'number', { visible: 'enableBypass' }),
         visibleWhen: [...when('enableCase'), ...when('enableBypass')],
       },
     ])
@@ -90,8 +90,8 @@ describe('feature layout', () => {
   it('ignores a gate that is not a boolean field of the same group', () => {
     const layout = featureLayout([
       field('kind', 'integer'),
-      field('detail', 'string', {visible: 'kind'}),
-      field('other', 'string', {visible: 'elsewhere'}),
+      field('detail', 'string', { visible: 'kind' }),
+      field('other', 'string', { visible: 'elsewhere' }),
     ])
 
     expect(names(layout.plain)).toEqual(['kind', 'detail', 'other'])
@@ -103,9 +103,9 @@ describe('feature layout', () => {
       label: 'Notification',
       collapsed: false,
       children: [],
-      fields: [field('enable', 'boolean'), field('to', 'string', {visible: 'enable'})],
+      fields: [field('enable', 'boolean'), field('to', 'string', { visible: 'enable' })],
     } as GroupNode
-    const mixed = {...only, fields: [field('name'), ...only.fields]} as GroupNode
+    const mixed = { ...only, fields: [field('name'), ...only.fields] } as GroupNode
 
     expect(groupFeature(only)?.switchField.name).toBe('enable')
     expect(groupFeature(mixed)).toBeUndefined()
@@ -116,7 +116,7 @@ describe('feature layout', () => {
 
 describe('feature title', () => {
   const feature = (label: string) =>
-    ({switchField: {label}, fields: [], features: []}) as unknown as Parameters<
+    ({ switchField: { label }, fields: [], features: [] }) as unknown as Parameters<
       typeof featureTitle
     >[0]
 

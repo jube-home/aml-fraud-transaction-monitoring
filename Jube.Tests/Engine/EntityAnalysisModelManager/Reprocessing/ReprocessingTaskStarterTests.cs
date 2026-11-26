@@ -388,7 +388,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.Reprocessing
 
             await cancellation.CancelAsync();
 
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run);
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run.WaitAsync(CancellationToken.None));
             var interrupted = await InstanceAsync(instanceId);
             interrupted.StatusId.Should().Be(0);
             interrupted.Deleted.GetValueOrDefault().Should().Be(0);

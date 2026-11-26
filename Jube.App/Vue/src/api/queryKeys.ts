@@ -10,11 +10,13 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {apiLanguage} from './language'
+import { apiLanguage } from './language'
 
-import type {MappingEntry} from '../datasource/types'
-import type {OverrideScope} from '../overrides/types'
-import type {SanctionParams} from '../sanction/types'
+import type { MappingEntry } from '../datasource/types'
+import type { OverrideScope } from '../overrides/types'
+import type { SanctionParams } from '../sanction/types'
+
+export const typeModelFamily = 'typeModel'
 
 export const queryKeys = {
   datasourceChartKinds: () => ['datasource', 'chartKinds', apiLanguage.value] as const,
@@ -91,18 +93,15 @@ export const queryKeys = {
   approvalCompare: (endpoint: string, fromId: number, toId: number) =>
     ['approval', endpoint, 'compare', fromId, toId] as const,
   valueGrid: (endpoint: string, parentId: number) => ['valueGrid', endpoint, parentId] as const,
-  formModels: () => ['formModel', 'all', apiLanguage.value] as const,
-  formModelAreas: () => ['formModel', 'areas'] as const,
-  gridAreas: () => ['gridModel', 'areas'] as const,
-  gridModel: (area: string) => ['gridModel', area, apiLanguage.value] as const,
+  formModels: () => [typeModelFamily, 'form', apiLanguage.value] as const,
+  gridModel: (area: string) => [typeModelFamily, 'grid', area, apiLanguage.value] as const,
   gridRows: (area: string, params: Record<string, string | number>) =>
     ['gridData', area, params] as const,
-  formModel: (area: string) => ['formModel', area, 'model', apiLanguage.value] as const,
   apiKeys: (userRegistryId: number) => ['service', 'UserRegistryApiKey', userRegistryId] as const,
   formRecords: (area: string, parentId: number | string | undefined) =>
     ['service', area, 'records', parentId ?? 0] as const,
   formRecord: (area: string, id: number) => ['service', area, 'record', id] as const,
-  formLookup: (source: string) => ['formModel', 'lookup', source] as const,
+  formLookup: (source: string) => ['lookup', source] as const,
   overrideKeyNames: () => ['override', 'keyNames'] as const,
   overrideKeys: () => ['override', 'keys'] as const,
   overrideValues: (overrideKey: string) => ['override', 'values', overrideKey] as const,

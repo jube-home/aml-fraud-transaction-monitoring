@@ -19,14 +19,6 @@
 
 namespace Jube.Service.Charts.Datasource.Template.Models
 {
-    public enum TemplateBranch
-    {
-        None,
-        If,
-        ElseIf,
-        Else
-    }
-
     public abstract record TemplateNode(int Line, int Column);
 
     public sealed record TemplateTextNode(string Text, int Line, int Column) : TemplateNode(Line, Column);

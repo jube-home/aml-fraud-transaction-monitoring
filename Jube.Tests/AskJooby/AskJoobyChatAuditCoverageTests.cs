@@ -59,6 +59,13 @@ namespace Jube.Test.AskJooby
                 "an administrator's override of an Ask Jooby limit or setting -- operational tuning of the " +
                 "platform, not something said in a conversation; the settings stamp on each turn's root run " +
                 "already says which settings a turn ran under",
+            ["AskJoobyPromptAddition"] =
+                "an administrator's standing guidance appended to what the agents are told -- tenant " +
+                "configuration written in the settings screen, not something said in a conversation; the hash " +
+                "of the additions in force is recorded on each turn's root run",
+            ["AskJoobyPromptAdditionVersion"] =
+                "the history of changes made to those additions by administrators -- configuration history, " +
+                "not something said in any conversation",
             ["AskJoobySettingVersion"] =
                 "the history of changes made to those settings by administrators -- platform configuration " +
                 "history, not something said in any conversation",

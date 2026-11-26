@@ -15,6 +15,7 @@ using System.ComponentModel;
 using Jube.Dto.Forms;
 using Jube.Dto.Options;
 using MessagePack;
+
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global
@@ -23,7 +24,7 @@ using MessagePack;
 namespace Jube.Dto.Repository.ProcessHook
 {
     [FormEndpoint("ProcessHook")]
-    [FormKeys(Id = nameof(Id), NaturalKey = nameof(Name))]
+    [FormKeys(Id = nameof(Id), Parent = nameof(ScopeId), ParentArea = "CaseWorkflow", NaturalKey = nameof(Name))]
     [LockField(nameof(ManagedByBinding))]
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Trigger", Order = 20)]
@@ -42,6 +43,11 @@ namespace Jube.Dto.Repository.ProcessHook
         [Key(1)]
         public string Name { get; set; } = string.Empty;
 
+        [Description("Optional free-text description of what this Process Hook is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(16)]
+        public string? Description { get; set; }
+
         [Description("The platform event the hook listens to: 1 case created, 2 case status changed, 3 case closed, 4 case note added, 5 case form submitted, 6 case assigned, 7 case escalated, 8 case checklist SLA breached, 9 case research recorded, 10 case diary changed, 11 case payment hold decided, 12 case macro run, 13 case override requested, 14 case reopened, 15 case override decided, 16 process task overdue.")]
         [FormField(Group = "Trigger", Order = 10, Label = "Event", Widget = "select")]
         [Options(typeof(ProcessHookEventKind))]
@@ -50,7 +56,7 @@ namespace Jube.Dto.Repository.ProcessHook
         [Key(2)]
         public int EventKind { get; set; }
 
-        [Description("Narrows the hook to one scope of the event, such as a case workflow id. Empty matches all.")]
+        [Description("Narrows the hook to one scope of the event, such as a case workflow id, or a model id for the Activation rule matched event. Empty matches all.")]
         [FormField(Group = "Trigger", Order = 20, Label = "Only for this workflow id (empty for all)")]
         [ListColumn(Order = 25, Title = "Workflow")]
         [Key(3)]

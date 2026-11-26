@@ -19,7 +19,7 @@ namespace Jube.Test.Infrastructure.EndpointCatalogue
     public sealed class EveryClassIsAServiceProvider(IServiceProvider inner)
         : IKeyedServiceProvider, IDisposable
     {
-        private static readonly EveryClassIsAService IsService = new();
+        private static readonly EveryClassIsAService isService = new();
 
         public void Dispose()
         {
@@ -30,7 +30,7 @@ namespace Jube.Test.Infrastructure.EndpointCatalogue
         {
             return serviceType == typeof(IServiceProviderIsService) ||
                    serviceType == typeof(IServiceProviderIsKeyedService)
-                ? IsService
+                ? isService
                 : inner.GetService(serviceType);
         }
 

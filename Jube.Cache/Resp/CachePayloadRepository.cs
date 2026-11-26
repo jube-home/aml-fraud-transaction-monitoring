@@ -24,6 +24,9 @@ using Jube.Data.Repository;
 using Jube.Dictionary;
 using Jube.Extensions;
 using Jube.ResilientRespConnection.Interfaces;
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.Interfaces;
+using Jube.TaskCancellation;
 using Jube.TaskCancellation.TaskHelper;
 using Jube.TaskCancellation.TaskHelper.Models;
 using log4net;
@@ -69,8 +72,10 @@ namespace Jube.Cache.Resp
             bool storePayloadCountsAndBytes,
             bool publishSubscribe, TimeSpan maxLruAge, bool activationRuleIdempotency,
             CancellationToken token = default, Func<string> hostNameProvider = null,
-            string localCacheInstanceGuidStringOverride = null)
+            string localCacheInstanceGuidStringOverride = null,
+            IBackgroundJobRegistry backgroundJobs = null)
         {
+            localCacheTimerJob = (backgroundJobs ?? new BackgroundJobRegistry()).Register("LocalCacheInstanceTimer");
             this.connectionMultiplexer =
                 connectionMultiplexer ?? throw new ArgumentNullException(nameof(connectionMultiplexer));
             this.resilientRespResilientRespDatabase = resilientRespResilientRespDatabase ??
@@ -177,7 +182,7 @@ namespace Jube.Cache.Resp
             }
             catch (Exception ex)
             {
-                if (log.IsInfoEnabled)
+                if (log.IsErrorEnabled)
                 {
                     log.Error($"Cache RESP: Has created an exception as {ex}.");
                 }
@@ -487,12 +492,13 @@ namespace Jube.Cache.Resp
             bool publishSubscribe,
             TimeSpan maxLruAge,
             bool activationRuleIdempotency,
-            CancellationToken token = default)
+            CancellationToken token = default,
+            IBackgroundJobRegistry backgroundJobs = null)
         {
             var repository = new CachePayloadRepository(connectionMultiplexer, resilientRespResilientRespDatabase,
                 postgresConnectionString, log, localCacheFill, localCache, localCacheBytes,
                 messagePackCompression, storePayloadCountsAndBytes, publishSubscribe, maxLruAge,
-                activationRuleIdempotency, token);
+                activationRuleIdempotency, token, backgroundJobs: backgroundJobs);
 
             try
             {
@@ -529,6 +535,8 @@ namespace Jube.Cache.Resp
             }
         }
 
+        private readonly BackgroundJob localCacheTimerJob;
+
         private void InstantiateLocalCacheInstanceCountersTimer(CancellationToken token = default)
         {
             timer = new Timer(OnTimerElapsed, token, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1));
@@ -556,9 +564,9 @@ namespace Jube.Cache.Resp
             _ = Task.Run(() => ExecuteTimerWorkAsync(token), token)
                 .ContinueWith(c =>
                     {
-                        if (c.Exception != null && log.IsInfoEnabled)
+                        if (c.Exception != null && log.IsErrorEnabled)
                         {
-                            log.Info($"Local cache timer faulted: {c.Exception}");
+                            log.Error($"Local cache timer faulted: {c.Exception}");
                         }
                     },
                     CancellationToken.None,
@@ -578,10 +586,14 @@ namespace Jube.Cache.Resp
                 return;
             }
 
+            using var run = localCacheTimerJob.Start();
+
             try
             {
                 if (token.IsCancellationRequested)
                 {
+                    run.Skipped();
+
                     return;
                 }
 
@@ -602,9 +614,12 @@ namespace Jube.Cache.Resp
 
                     var localCacheInstanceRepository = new LocalCacheInstanceRepository(dbContext);
                     await UpdateLocalCacheInstanceAsync(localCacheInstanceRepository, token).ConfigureAwait(false);
+
+                    run.Items(1);
                 }
                 catch (Exception ex)
                 {
+                    run.Failed(ex);
                     log.Error($"ExecuteTimerWorkAsync: hgas produced and error {ex}.");
                 }
                 finally
@@ -623,9 +638,11 @@ namespace Jube.Cache.Resp
             }
             catch (Exception ex)
             {
-                if (log.IsInfoEnabled)
+                run.Failed(ex);
+
+                if (log.IsWarnEnabled)
                 {
-                    log.Info($"Failed to store cache instance with {ex}");
+                    log.Warn($"Failed to store cache instance with {ex}");
                 }
             }
             finally

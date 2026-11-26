@@ -16,9 +16,11 @@ using System.Collections.Generic;
 using System.IO;
 using FluentAssertions;
 using Jube.App.Wire;
+using Jube.App.Wire.Models;
 using Jube.Dto.Query.WireSchema;
 using MessagePack;
 using Xunit;
+using Jube.Test.App.Wire.Models;
 
 namespace Jube.Test.App.Wire
 {
@@ -28,13 +30,6 @@ namespace Jube.Test.App.Wire
         private const string Route = "Jube.Dto.Query.WireSchema.WireRouteDto";
         private const string Field = "Jube.Dto.Query.WireSchema.WireFieldDto";
         private const string Type = "Jube.Dto.Query.WireSchema.WireTypeDto";
-
-        [MessagePackObject]
-        public sealed class ExtraOutsideTheDtoAssembly
-        {
-            [Key(0)]
-            public string Name { get; set; }
-        }
 
         private static WireSchemaDto Synthetic()
         {

@@ -32,6 +32,7 @@ namespace Jube.Dto.Options
         [Description("Case override requested")] CaseOverrideRequested = 13,
         [Description("Case reopened")] CaseReopened = 14,
         [Description("Case override decided")] CaseOverrideDecided = 15,
-        [Description("Process task overdue")] ProcessTaskOverdue = 16
+        [Description("Process task overdue")] ProcessTaskOverdue = 16,
+        [Description("Activation rule matched")] ActivationRuleMatched = 17
     }
 }

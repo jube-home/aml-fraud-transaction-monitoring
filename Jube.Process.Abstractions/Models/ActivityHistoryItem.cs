@@ -22,7 +22,7 @@ namespace Jube.Process.Abstractions.Models
         string ActivityId,
         string? ActivityName,
         string ActivityType,
-        bool Canceled,
+        bool Cancelled,
         DateTimeOffset? StartTime,
         DateTimeOffset? EndTime,
         string? Assignee,

@@ -21,6 +21,7 @@ using Xunit;
 
 namespace Jube.Test.AskJooby
 {
+    [Trait("Category", "Unit")]
     public class TurnCostPricingTests
     {
         private const byte BgeRerankerV2M3 = (byte)AskJoobyModelType.BgeRerankerV2M3;

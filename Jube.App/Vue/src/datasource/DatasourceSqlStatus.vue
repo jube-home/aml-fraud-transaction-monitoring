@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {Check, CircleDashed, CircleX, Loader, WifiOff} from 'lucide-vue-next'
-import type {SqlFinding, SqlState} from './types'
+import { useI18n } from 'vue-i18n'
+import { Check, CircleDashed, CircleX, Loader, WifiOff } from 'lucide-vue-next'
+import type { SqlFinding, SqlState } from './types'
 
 defineProps<{
   state: SqlState
@@ -24,7 +24,7 @@ defineProps<{
   findings?: SqlFinding[]
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 </script>
 
 <template>
@@ -37,16 +37,16 @@ const {t} = useI18n()
           'badge-error': state === 'errors' || state === 'disconnected',
         }"
       >
-        <Check v-if="state === 'valid'" aria-hidden="true" class="size-3"/>
-        <CircleX v-else-if="state === 'errors'" aria-hidden="true" class="size-3"/>
-        <WifiOff v-else-if="state === 'disconnected'" aria-hidden="true" class="size-3"/>
-        <Loader v-else-if="state === 'checking'" aria-hidden="true" class="size-3"/>
-        <CircleDashed v-else aria-hidden="true" class="size-3"/>
+        <Check v-if="state === 'valid'" aria-hidden="true" class="size-3" />
+        <CircleX v-else-if="state === 'errors'" aria-hidden="true" class="size-3" />
+        <WifiOff v-else-if="state === 'disconnected'" aria-hidden="true" class="size-3" />
+        <Loader v-else-if="state === 'checking'" aria-hidden="true" class="size-3" />
+        <CircleDashed v-else aria-hidden="true" class="size-3" />
         <template v-if="state === 'valid'">{{ t('datasource.status.valid') }}</template>
         <template v-else-if="state === 'errors'">{{ t('datasource.status.errors') }}</template>
         <template v-else-if="state === 'disconnected'">{{
-            t('datasource.status.disconnected')
-          }}</template>
+          t('datasource.status.disconnected')
+        }}</template>
         <template v-else-if="state === 'checking'">{{ t('datasource.status.checking') }}</template>
         <template v-else>{{ t('datasource.status.incomplete') }}</template>
       </span>
@@ -60,7 +60,7 @@ const {t} = useI18n()
     >
       {{ error }}
       <span v-if="line" key="where" class="font-mono" data-testid="datasource-sql-error-position">
-        {{ t('datasource.status.position', {line, column: column ?? 1}) }}
+        {{ t('datasource.status.position', { line, column: column ?? 1 }) }}
       </span>
     </p>
     <ul
@@ -77,7 +77,7 @@ const {t} = useI18n()
       >
         {{ finding.message }}
         <span v-if="finding.line" class="font-mono">
-          {{ t('datasource.status.position', {line: finding.line, column: finding.column ?? 1}) }}
+          {{ t('datasource.status.position', { line: finding.line, column: finding.column ?? 1 }) }}
         </span>
       </li>
     </ul>

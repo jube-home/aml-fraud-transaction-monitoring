@@ -224,7 +224,6 @@ A case is marked for reassessment straight away, rather than waiting its turn, u
 
 An assessment is stored only where it differs from the one before, which is to say where the lane, the impact band, the likelihood band, the Priority, the next deadline or whether it has passed has changed, or the likelihood has moved by half a percentage point or more. A case that is assessed every quarter of an hour for a month with nothing changing therefore has one assessment, not three thousand.
 
-{% comment %}TODO(verify): recording a finding marks the case for reassessment (CaseNoteService.SetFinding raises the trigger FindingRecorded), yet the assessor (Jube.Engine/CaseRisk/CaseRiskAssessor.cs) takes no input from findings, so the reassessment cannot change the result on that account. Owner to confirm whether findings are intended to be evidence.{% endcomment %}
 
 ## Reading the score
 
@@ -261,7 +260,6 @@ For C-1042 the reader would see a Likelihood of 44% with Possible beneath, an Im
 
 A contribution is read as follows. A positive number means the evidence was confirmed more often than the workflow at large and raised the likelihood, and a negative number that it lowered it. As a rule of thumb, a contribution of 0.7 doubles the odds and one of 0.1 is barely felt, so the eye should go to the first row or two. The confirmed of closed beneath states how much history stands behind the number, and a large contribution on a count of 3 of 4 deserves less trust than a modest one on 300 of 900, notwithstanding that the prior strength has already tempered it.
 
-{% comment %}TODO(verify): Why this impact shows Exposure and Breadth, and a Minimum set by a rule row where a floor above Minimal applies, yet the assessor (Jube.Engine/CaseRisk/CaseRiskAssessor.cs) passes only the typology and the value to ImpactInputs, so Exposure and Breadth always read Not raised and the minimum row never appears. Owner to decide whether these inputs are to be supplied or the rows removed.{% endcomment %}
 
 The Peek on the Cases page presents the same elements in a single column, opening with the lane, the line of the Risk column, the reason for the lane and the Case Key Value, and closing with Time in each status and Risk history. Keep in mind that opening the Peek or the case is recorded as an event of the case, and resets what Since you looked compares against.
 
@@ -407,3 +405,7 @@ Everything described here is read with permission 1, Read Write Case, being the 
 The settings of risk and of service levels are part of the Case Workflow and the Cases Workflow Status, and changing them requires permission 18, Read Write Case Workflow, and permission 19, Read Write Cases Workflows Status, respectively. Permission 18 further decides who is notified of a breach, as described above.
 
 No user can set or alter a likelihood, an impact, a Priority or a lane directly. The view of an analyst is recorded beside the computed likelihood, never in place of it, as described in [Working Analyst Assessment](../WorkingAnalystAssessment/index.html), and the lane is moved only by setting a diary.
+
+### What raises the impact
+
+Exposure raises the impact by one band when an earlier closed case on the same case key was confirmed. Breadth raises it by one band when the graph links the case key to a confirmed true positive within three hops. A finding recorded on any note of the case sets the minimum to Low, so a case with a finding is never rated Minimal. The assessment is repeated when a finding is recorded.

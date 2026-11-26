@@ -20,19 +20,19 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 
     public static class FastPathEligibility
     {
-        private static readonly object Ineligible = new();
+        private static readonly object ineligible = new();
 
-        private static readonly ConditionalWeakTable<ModelSnapshot, object> Decisions = new();
+        private static readonly ConditionalWeakTable<ModelSnapshot, object> decisions = new();
 
         public static FastPathPlan PlanFor(ModelSnapshot snapshot,
             EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel model)
         {
-            if (snapshot == null || model?.Flags == null || model.Flags.EnablePayloadJObject)
+            if (snapshot == null || model?.Flags == null)
             {
                 return null;
             }
 
-            if (Decisions.TryGetValue(snapshot, out var cached))
+            if (decisions.TryGetValue(snapshot, out var cached))
             {
                 return cached as FastPathPlan;
             }
@@ -51,7 +51,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 
             var plan = BuildPlan(xPaths);
 
-            Decisions.AddOrUpdate(snapshot, plan ?? Ineligible);
+            decisions.AddOrUpdate(snapshot, plan ?? ineligible);
 
             return plan;
         }

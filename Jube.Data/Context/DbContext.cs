@@ -34,6 +34,15 @@ namespace Jube.Data.Context
         public ITable<CaseCreationStagePerformanceCounter> CaseCreationStagePerformanceCounter =>
             this.GetTable<CaseCreationStagePerformanceCounter>();
 
+        public ITable<BackgroundJobPerformanceCounter> BackgroundJobPerformanceCounter =>
+            this.GetTable<BackgroundJobPerformanceCounter>();
+
+        public ITable<BackgroundQueuePerformanceCounter> BackgroundQueuePerformanceCounter =>
+            this.GetTable<BackgroundQueuePerformanceCounter>();
+
+        public ITable<DynamicSqlPerformanceCounter> DynamicSqlPerformanceCounter =>
+            this.GetTable<DynamicSqlPerformanceCounter>();
+
         public ITable<CaseCreationWarning> CaseCreationWarning => this.GetTable<CaseCreationWarning>();
         public ITable<ArchiverWarning> ArchiverWarning => this.GetTable<ArchiverWarning>();
         public ITable<CaptureQueueHealth> CaptureQueueHealth => this.GetTable<CaptureQueueHealth>();
@@ -87,8 +96,11 @@ namespace Jube.Data.Context
         public ITable<AskJoobyErrata> AskJoobyErrata => this.GetTable<AskJoobyErrata>();
         public ITable<AskJoobySetting> AskJoobySetting => this.GetTable<AskJoobySetting>();
         public ITable<AskJoobySettingVersion> AskJoobySettingVersion => this.GetTable<AskJoobySettingVersion>();
+        public ITable<AskJoobyPromptAddition> AskJoobyPromptAddition => this.GetTable<AskJoobyPromptAddition>();
+        public ITable<AskJoobyPromptAdditionVersion> AskJoobyPromptAdditionVersion => this.GetTable<AskJoobyPromptAdditionVersion>();
         public ITable<AskJoobyTurnEvent> AskJoobyTurnEvent => this.GetTable<AskJoobyTurnEvent>();
         public ITable<AskJoobySeedProvenance> AskJoobySeedProvenance => this.GetTable<AskJoobySeedProvenance>();
+        public ITable<SeedProvenance> SeedProvenance => this.GetTable<SeedProvenance>();
         public ITable<AskJoobyTurnCommand> AskJoobyTurnCommand => this.GetTable<AskJoobyTurnCommand>();
         public ITable<AskJoobyCompaction> AskJoobyCompaction => this.GetTable<AskJoobyCompaction>();
         public ITable<AskJoobyModelCall> AskJoobyModelCall => this.GetTable<AskJoobyModelCall>();
@@ -107,6 +119,9 @@ namespace Jube.Data.Context
         public ITable<AskJoobyMemory> AskJoobyMemory => this.GetTable<AskJoobyMemory>();
         public ITable<AskJoobyDataCache> AskJoobyDataCache => this.GetTable<AskJoobyDataCache>();
         public ITable<DynamicSqlQueryLog> DynamicSqlQueryLog => this.GetTable<DynamicSqlQueryLog>();
+
+        public ITable<VisualisationRegistryDatasourceExecutionLog> VisualisationRegistryDatasourceExecutionLog =>
+            this.GetTable<VisualisationRegistryDatasourceExecutionLog>();
         public ITable<OpenTelemetryExclude> OpenTelemetryExclude => this.GetTable<OpenTelemetryExclude>();
         public ITable<OtlpDispatchCounter> OtlpDispatchCounter => this.GetTable<OtlpDispatchCounter>();
         public ITable<RespMetric> RespMetric => this.GetTable<RespMetric>();
@@ -153,6 +168,7 @@ namespace Jube.Data.Context
 
         public ITable<CaseSuppressionApproval> CaseSuppressionApproval => this.GetTable<CaseSuppressionApproval>();
         public ITable<SessionCaseJournal> SessionCaseJournal => this.GetTable<SessionCaseJournal>();
+        public ITable<UserPreference> UserPreference => this.GetTable<UserPreference>();
 
         public ITable<SessionCaseSearchCompiledSql> SessionCaseSearchCompiledSql =>
             this.GetTable<SessionCaseSearchCompiledSql>();
@@ -258,6 +274,8 @@ namespace Jube.Data.Context
         public ITable<CaseAgentReplay> CaseAgentReplay => this.GetTable<CaseAgentReplay>();
 
         public ITable<CaseAgentReplayResult> CaseAgentReplayResult => this.GetTable<CaseAgentReplayResult>();
+
+        public ITable<CaseAgentReplayResultNote> CaseAgentReplayResultNote => this.GetTable<CaseAgentReplayResultNote>();
 
         public ITable<EntityRiskRating> EntityRiskRating => this.GetTable<EntityRiskRating>();
 

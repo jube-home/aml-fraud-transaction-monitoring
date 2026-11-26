@@ -12,23 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {ExternalLink, X} from 'lucide-vue-next'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { ExternalLink, X } from 'lucide-vue-next'
 import CaseDiaryPanel from './CaseDiaryPanel.vue'
 import CaseSummaryBody from './CaseSummaryBody.vue'
-import {useFormat} from '../composables/useFormat'
-import {casesApi} from './api'
-import {isolate, joinIsolated} from './isolate'
-import {caseLabel} from './labels'
+import { useFormat } from '../composables/useFormat'
+import { casesApi } from './api'
+import { isolate, joinIsolated } from './isolate'
+import { caseLabel } from './labels'
+import { plainText } from './detail/text'
 
 const props = defineProps<{ caseId: number }>()
 
 const emit = defineEmits<{ close: []; open: [caseId: number] }>()
 
-const {t} = useI18n()
-const {number, dateTime} = useFormat()
+const { t } = useI18n()
+const { number, dateTime } = useFormat()
 
 const summary = useQuery({
   queryKey: computed(() => ['service', 'Case', 'summary', props.caseId] as const),
@@ -54,7 +55,7 @@ const data = computed(() => summary.data.value)
           data-testid="cases-peek-open"
           @click="emit('open', caseId)"
         >
-          <ExternalLink class="size-4" aria-hidden="true"/>
+          <ExternalLink class="size-4" aria-hidden="true" />
           {{ t('cases.action.open') }}
         </button>
         <button
@@ -64,7 +65,7 @@ const data = computed(() => summary.data.value)
           data-testid="cases-peek-close"
           @click="emit('close')"
         >
-          <X class="size-4" aria-hidden="true"/>
+          <X class="size-4" aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -87,9 +88,29 @@ const data = computed(() => summary.data.value)
     </div>
 
     <template v-else-if="data">
-      <CaseSummaryBody :case-id="caseId" :data="data"/>
+      <CaseSummaryBody :case-id="caseId" :data="data" />
 
-      <CaseDiaryPanel :row="data.case"/>
+      <section
+        v-if="data.narrative?.text"
+        key="narrative"
+        class="flex flex-col gap-1"
+        data-testid="cases-peek-narrative"
+      >
+        <h3 class="flex flex-wrap items-center gap-2 text-sm font-semibold">
+          {{ t('cases.peek.narrative') }}
+          <span
+            v-if="data.narrative.fixed"
+            class="badge badge-success badge-soft badge-sm"
+            data-testid="cases-peek-narrative-fixed"
+            >{{ t('caseDetail.narrativeBand.fixed') }}</span
+          >
+        </h3>
+        <p class="line-clamp-4 text-sm break-words whitespace-pre-line">
+          {{ plainText(data.narrative.text) }}
+        </p>
+      </section>
+
+      <CaseDiaryPanel :row="data.case" />
 
       <section class="flex flex-col gap-1" data-testid="cases-peek-key">
         <h3 class="text-sm font-semibold">{{ t('cases.peek.keyHistory') }}</h3>

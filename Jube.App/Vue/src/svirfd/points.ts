@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {MapRing} from '../watcher/rings'
-import {kmBound} from './format'
-import type {IpRecord} from './types'
+import type { MapRing } from '../watcher/rings'
+import { kmBound } from './format'
+import type { IpRecord } from './types'
 
 export interface LegendEntry {
   kind: string
@@ -67,12 +67,12 @@ export function recordPoints(
 ): Record<string, unknown>[] {
   const rows: Record<string, unknown>[] = []
   const stamp = record.location.measured?.measuredAt ?? record.asOf.indexLoaded
-  const {location} = record
+  const { location } = record
 
   let anchor: { lat: number; lon: number } | null = null
 
   if (finite(location.lat) && finite(location.lon)) {
-    anchor = {lat: location.lat, lon: location.lon}
+    anchor = { lat: location.lat, lon: location.lon }
     rows.push(
       row(
         'location',
@@ -88,7 +88,7 @@ export function recordPoints(
   }
 
   if (location.hub) {
-    anchor ??= {lat: location.hub.lat, lon: location.hub.lon}
+    anchor ??= { lat: location.hub.lat, lon: location.hub.lon }
     rows.push(
       row(
         'hub',
@@ -114,7 +114,7 @@ export function recordPoints(
         5,
         `${location.prior.city} · ${location.prior.basis}`,
         stamp,
-        {dim: true},
+        { dim: true },
       ),
     )
   }
@@ -122,7 +122,7 @@ export function recordPoints(
   const estimate = location.measured?.estimate
 
   if (estimate) {
-    anchor ??= {lat: estimate.lat, lon: estimate.lon}
+    anchor ??= { lat: estimate.lat, lon: estimate.lon }
     rows.push(
       row(
         'estimate',
@@ -152,10 +152,10 @@ export function recordPoints(
         stamp,
         anchor
           ? {
-            previousLatitude: anchor.lat,
-            previousLongitude: anchor.lon,
-            previousCreatedDate: stamp,
-          }
+              previousLatitude: anchor.lat,
+              previousLongitude: anchor.lon,
+              previousCreatedDate: stamp,
+            }
           : {},
       ),
     )
@@ -187,7 +187,7 @@ export function recordPoints(
         site.fits ? 6 : 3,
         `${site.site} · ${site.fits ? 'fits' : 'ruled out'}`,
         stamp,
-        site.fits ? {} : {dim: true},
+        site.fits ? {} : { dim: true },
       ),
     )
   })
@@ -226,7 +226,7 @@ export function recordPoints(
         8,
         `Archived · ${stored.location.city ?? stored.ip}`,
         stamp,
-        {previousLatitude: anchor.lat, previousLongitude: anchor.lon, previousCreatedDate: stamp},
+        { previousLatitude: anchor.lat, previousLongitude: anchor.lon, previousCreatedDate: stamp },
       ),
     )
   }
@@ -236,7 +236,7 @@ export function recordPoints(
 
 export function recordRings(record: IpRecord): MapRing[] {
   const rings: MapRing[] = []
-  const {location} = record
+  const { location } = record
   const anchor = location.hub ?? location.measured?.estimate
 
   record.location.measured?.probesByRtt.forEach((probe, index) => {
@@ -305,7 +305,7 @@ export function legendOf(rows: Record<string, unknown>[]): LegendEntry[] {
 
     seen.add(kind)
 
-    return [{kind, colour: kindColours[kind] ?? '#64748b'}]
+    return [{ kind, colour: kindColours[kind] ?? '#64748b' }]
   })
 }
 

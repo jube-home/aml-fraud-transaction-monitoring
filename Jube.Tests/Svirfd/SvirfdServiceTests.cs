@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Reactivity;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -19,6 +20,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Dto.Options;
 using Jube.Service.Exceptions.Query.Svirfd;
 using Jube.Service.Query.Svirfd;
 using Jube.Svirfd;
@@ -72,12 +74,12 @@ namespace Jube.Test.Svirfd
         {
             await using var dbContext = fx.GetDbContext();
             await using var host = await SvirfdFixture.StartDirectoryHostAsync();
-            var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, host, localizers);
+            var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, host, localizers, new NullServiceChangeBus());
 
             var result = await service.LookupAsync("37.30.56.54");
 
             result.Ip.Should().Be("37.30.56.54");
-            result.Mode.Should().Be("Directory");
+            result.ModeId.Should().Be((int)SvirfdLookupMode.Directory);
             result.Headline.Should().Contain("T-Mobile");
             result.Narrative.Should().NotBeEmpty();
             result.Narrative[0].Id.Should().Be("identity");
@@ -87,7 +89,21 @@ namespace Jube.Test.Svirfd
             var status = service.Status();
             status.Enabled.Should().BeTrue();
             status.Ready.Should().BeTrue();
-            status.Mode.Should().Be("Directory");
+            status.ModeId.Should().Be((int)SvirfdLookupMode.Directory);
+        }
+
+        [Fact]
+        public void EveryModeAndStateOfTheClientHasAnIdInTheDtoEnumerations()
+        {
+            foreach (var name in Enum.GetNames<SvirfdMode>())
+            {
+                Enum.IsDefined(typeof(SvirfdLookupMode), name).Should().BeTrue(name);
+            }
+
+            foreach (var name in Enum.GetNames<SvirfdState>())
+            {
+                Enum.IsDefined(typeof(SvirfdClientState), name).Should().BeTrue(name);
+            }
         }
 
         [Fact]
@@ -96,17 +112,17 @@ namespace Jube.Test.Svirfd
             await using var dbContext = fx.GetDbContext();
             await using var host = await SvirfdFixture.StartDirectoryHostAsync();
 
-            var denied = await SvirfdService.CreateAsync(dbContext, refused, TestLog.NoOp, host, localizers);
+            var denied = await SvirfdService.CreateAsync(dbContext, refused, TestLog.NoOp, host, localizers, new NullServiceChangeBus());
             await FluentActions.Awaiting(() => denied.LookupAsync("37.30.56.54"))
                 .Should().ThrowAsync<ForbiddenException>();
 
-            var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, host, localizers);
+            var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, host, localizers, new NullServiceChangeBus());
             await FluentActions.Awaiting(() => service.LookupAsync("123.456.789.200"))
                 .Should().ThrowAsync<InvalidAddressException>();
             await FluentActions.Awaiting(() => service.LookupAsync(null)).Should()
                 .ThrowAsync<InvalidAddressException>();
 
-            await FluentActions.Awaiting(() => SvirfdService.CreateAsync(dbContext, null, TestLog.NoOp, host, localizers))
+            await FluentActions.Awaiting(() => SvirfdService.CreateAsync(dbContext, null, TestLog.NoOp, host, localizers, new NullServiceChangeBus()))
                 .Should().ThrowAsync<ForbiddenException>();
         }
 
@@ -114,7 +130,7 @@ namespace Jube.Test.Svirfd
         public async Task ADisabledInstallationAnswersNotFoundAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, new SvirfdNullLookup(), localizers);
+            var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, new SvirfdNullLookup(), localizers, new NullServiceChangeBus());
 
             await FluentActions.Awaiting(() => service.LookupAsync("37.30.56.54", CancellationToken.None))
                 .Should().ThrowAsync<NotFoundException>();
@@ -135,7 +151,7 @@ namespace Jube.Test.Svirfd
 
             try
             {
-                var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, host, localizers);
+                var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, host, localizers, new NullServiceChangeBus());
 
                 await FluentActions.Awaiting(() => service.LookupAsync("8.8.8.8"))
                     .Should().ThrowAsync<NotFoundException>();
@@ -148,7 +164,7 @@ namespace Jube.Test.Svirfd
                 await SetTenantSwitchAsync(dbContext, 1);
             }
 
-            var restored = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, host, localizers);
+            var restored = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, host, localizers, new NullServiceChangeBus());
             restored.Status().TenantRemoteLookupsEnabled.Should().BeTrue();
         }
 
@@ -162,7 +178,7 @@ namespace Jube.Test.Svirfd
 
             try
             {
-                var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, host, localizers);
+                var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, host, localizers, new NullServiceChangeBus());
 
                 (await service.LookupAsync("37.30.56.54")).Ip.Should().Be("37.30.56.54");
                 service.Status().TenantRemoteLookupsEnabled.Should().BeFalse();
@@ -189,7 +205,7 @@ namespace Jube.Test.Svirfd
             {
                 CultureInfo.CurrentUICulture = new CultureInfo("en");
                 var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp,
-                    new SvirfdNullLookup(), localizers);
+                    new SvirfdNullLookup(), localizers, new NullServiceChangeBus());
                 var english = (await FluentActions.Awaiting(() => service.LookupAsync("37.30.56.54"))
                     .Should().ThrowAsync<NotFoundException>()).Which.Message;
                 english.Should().Be("Svirfd is disabled.");
@@ -198,7 +214,7 @@ namespace Jube.Test.Svirfd
                 {
                     CultureInfo.CurrentUICulture = new CultureInfo(culture);
                     var localised = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp,
-                        new SvirfdNullLookup(), localizers);
+                        new SvirfdNullLookup(), localizers, new NullServiceChangeBus());
                     var message = (await FluentActions.Awaiting(() => localised.LookupAsync("37.30.56.54"))
                         .Should().ThrowAsync<NotFoundException>()).Which.Message;
                     message.Should().NotBe(english, culture);
@@ -207,7 +223,7 @@ namespace Jube.Test.Svirfd
 
                 CultureInfo.CurrentUICulture = new CultureInfo("pl");
                 var denied = await SvirfdService.CreateAsync(dbContext, refused, TestLog.NoOp,
-                    new SvirfdNullLookup(), localizers);
+                    new SvirfdNullLookup(), localizers, new NullServiceChangeBus());
                 (await FluentActions.Awaiting(() => denied.LookupAsync("37.30.56.54"))
                     .Should().ThrowAsync<ForbiddenException>()).Which.Message.Should().Be("Brak uprawnień.");
             }

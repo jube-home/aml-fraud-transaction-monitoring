@@ -13,7 +13,6 @@
 
 namespace Jube.Migrations.Branches.Graph
 {
-    using System;
     using FluentMigrator;
 
     [Migration(20263108330000)]
@@ -41,16 +40,15 @@ namespace Jube.Migrations.Branches.Graph
 
             foreach (var permission in new[] { 49, 50, 51 })
             {
-                Insert.IntoTable("RoleRegistryPermission").Row(new
-                {
-                    RoleRegistryId = 1,
-                    PermissionSpecificationId = permission,
-                    Active = 1,
-                    CreatedDate = DateTime.UtcNow,
-                    CreatedUser = "Administrator",
-                    Version = 1,
-                    Guid = Guid.NewGuid()
-                });
+                Execute.Sql($"""
+                            INSERT INTO public."RoleRegistryPermission" ("RoleRegistryId", "PermissionSpecificationId", "Active", "CreatedDate", "CreatedUser", "Version", "Guid")
+                            SELECT r."Id", {permission}, 1, now() at time zone 'utc', 'Administrator', 1,
+                                   md5('jube-seed:RoleRegistryPermission:' || coalesce((SELECT t."Name" FROM public."TenantRegistry" t WHERE t."Id" = r."TenantRegistryId"), '') || '/' || r."Name" || '/' || {permission})::uuid
+                            FROM public."RoleRegistry" r
+                            WHERE r."Name" = 'Administrator' AND (r."Deleted" = 0 OR r."Deleted" IS NULL)
+                              AND NOT EXISTS (SELECT 1 FROM public."RoleRegistryPermission" x WHERE x."RoleRegistryId" = r."Id"
+                                  AND x."PermissionSpecificationId" = {permission} AND (x."Deleted" = 0 OR x."Deleted" IS NULL));
+                            """);
             }
         }
 

@@ -264,7 +264,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacro
         }
 
         [Fact]
-        public async Task InsertWithBlankJavascriptThrowsValidationFailedAsync()
+        public async Task InsertWithBlankJavascriptIsAcceptedBecauseTheCasePageDoesNotEvaluateItAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
@@ -273,7 +273,10 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacro
             var dto = ValidDto(workflowId);
             dto.Javascript = "";
 
-            await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+            var saved = await service.InsertAsync(dto);
+            createdMacroIds.Add(saved.Id);
+
+            Assert.True(saved.Id > 0);
         }
 
         [Fact]
@@ -292,7 +295,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacro
         }
 
         [Fact]
-        public async Task InsertIgnoresDescriptionFieldAsync()
+        public async Task InsertPersistsDescriptionFieldAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
@@ -304,7 +307,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacro
             var saved = await service.InsertAsync(dto);
             createdMacroIds.Add(saved.Id);
 
-            saved.Description.Should().BeNull();
+            saved.Description.Should().Be(dto.Description);
         }
 
         [Fact]

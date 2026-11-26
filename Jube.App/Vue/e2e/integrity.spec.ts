@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {me, stubHierarchy} from './hierarchyStub'
-import {settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { me, stubHierarchy } from './hierarchyStub'
+import { settleAnimations } from './support'
 
 const report = {
   entityAnalysisModelId: 1,
@@ -76,7 +76,7 @@ const engine = {
         {
           kind: 'ActivationRule',
           count: 1,
-          entities: [{name: 'High value', id: 5, guid: null}],
+          entities: [{ name: 'High value', id: 5, guid: null }],
         },
       ],
     },
@@ -113,7 +113,7 @@ const graph = {
       warnings: 0,
     },
   ],
-  edges: [{from: 'ActivationRule:5', to: 'TtlCounter:2', label: 'Spend', dashed: false}],
+  edges: [{ from: 'ActivationRule:5', to: 'TtlCounter:2', label: 'Spend', dashed: false }],
   truncated: false,
   maxNodes: 200,
   focus: null,
@@ -174,45 +174,45 @@ async function stub(
   page: Page,
   options: { pendingStatus?: number; syncStatus?: number; permissions?: number[] } = {},
 ) {
-  const seen: Seen = {posts: [], currentQueries: []}
+  const seen: Seen = { posts: [], currentQueries: [] }
 
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
-    (route) => route.fulfill({status: 404, json: {}}),
+    (route) => route.fulfill({ status: 404, json: {} }),
   )
   await stubHierarchy(page)
   await page.route('**/api/EntityAnalysisModel', (route) =>
-    route.fulfill({json: [{id: 1, guid: 'g1', name: 'Payments'}]}),
+    route.fulfill({ json: [{ id: 1, guid: 'g1', name: 'Payments' }] }),
   )
   await page.route('**/api/EntityAnalysisModel/1', (route) =>
-    route.fulfill({json: {id: 1, guid: 'g1', name: 'Payments'}}),
+    route.fulfill({ json: { id: 1, guid: 'g1', name: 'Payments' } }),
   )
   await page.route('**/api/Me', (route) =>
-    route.fulfill({json: {...me, permissions: options.permissions ?? [5, 60]}}),
+    route.fulfill({ json: { ...me, permissions: options.permissions ?? [5, 60] } }),
   )
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/EntityAnalysisModelIntegrity/Models', (route) =>
     route.fulfill({
       json: [
-        {id: 1, name: 'Payments', active: true},
-        {id: 2, name: 'Cards', active: false},
+        { id: 1, name: 'Payments', active: true },
+        { id: 2, name: 'Cards', active: false },
       ],
     }),
   )
   await page.route('**/api/EntityAnalysisModelIntegrity/1', (route) =>
-    route.fulfill({json: report}),
+    route.fulfill({ json: report }),
   )
   await page.route('**/api/EntityAnalysisModelEngineState/1', (route) =>
-    route.fulfill({json: engine}),
+    route.fulfill({ json: engine }),
   )
   await page.route('**/api/EntityAnalysisModelDependencyGraph/1', (route) =>
-    route.fulfill({json: graph}),
+    route.fulfill({ json: graph }),
   )
   await page.route('**/api/EntityAnalysisModelDependencyGraph/1/Svg**', (route) =>
-    route.fulfill({contentType: 'image/svg+xml', body: svg}),
+    route.fulfill({ contentType: 'image/svg+xml', body: svg }),
   )
   await page.route('**/api/EntityApproval/Pending**', (route) =>
     route.fulfill({
@@ -220,43 +220,48 @@ async function stub(
       json: options.pendingStatus ? {} : pending,
     }),
   )
+  await page.route('**/api/ProcessTask', (route) => route.fulfill({ json: [] }))
+  await page.route('**/api/ProcessBinding/ByEntityGuid/**', (route) => route.fulfill({ json: [] }))
+  await page.route('**/api/ProcessInstance/Search', (route) => route.fulfill({ json: [] }))
   await page.route('**/api/EntityApproval/Approve', (route) => {
-    seen.posts.push({path: '/Approve', body: route.request().postDataJSON()})
+    seen.posts.push({ path: '/Approve', body: route.request().postDataJSON() })
 
-    return route.fulfill({json: {}})
+    return route.fulfill({ json: {} })
   })
   await page.route('**/api/EntityApproval/Reject', (route) => {
-    seen.posts.push({path: '/Reject', body: route.request().postDataJSON()})
+    seen.posts.push({ path: '/Reject', body: route.request().postDataJSON() })
 
     return route.fulfill({
       status: 400,
-      json: {reasons: ['The maker cannot reject their own change.']},
+      json: {
+        message: 'The maker cannot reject their own change.',
+        reasons: ['The maker cannot reject their own change.'],
+      },
     })
   })
   await page.route('**/api/EntityApproval/ApproveValues', (route) => {
-    seen.posts.push({path: '/ApproveValues', body: route.request().postDataJSON()})
+    seen.posts.push({ path: '/ApproveValues', body: route.request().postDataJSON() })
 
-    return route.fulfill({json: {approved: 1, refusals: ['One value was already approved.']}})
+    return route.fulfill({ json: { approved: 1, refusals: ['One value was already approved.'] } })
   })
   await page.route('**/api/EntityAnalysisModelSynchronisationSchedule/ByCurrent**', (route) => {
     seen.currentQueries.push(new URL(route.request().url()).search)
 
-    return route.fulfill({json: {scheduleDate: '2026-10-21T12:00:00Z'}})
+    return route.fulfill({ json: { scheduleDate: '2026-10-21T12:00:00Z' } })
   })
   await page.route('**/api/EntityAnalysisModelSynchronisationSchedule', (route) => {
     if (route.request().method() !== 'POST') return route.fallback()
 
-    seen.posts.push({path: '/Schedule', body: route.request().postDataJSON()})
+    seen.posts.push({ path: '/Schedule', body: route.request().postDataJSON() })
 
     return options.syncStatus
-      ? route.fulfill({status: options.syncStatus, body: 'ScheduleDateTooFarInFuture'})
-      : route.fulfill({json: {scheduleDate: '2026-10-21T12:00:00Z'}})
+      ? route.fulfill({ status: options.syncStatus, body: 'ScheduleDateTooFarInFuture' })
+      : route.fulfill({ json: { scheduleDate: '2026-10-21T12:00:00Z' } })
   })
   await page.route('**/api/GetEntityAnalysisModelSynchronisationNodeStatusEntries', (route) =>
     route.fulfill({
       json: [
         {
-          id: 1,
           instance: 'node-a',
           heartbeatDate: '2026-10-21T10:00:00Z',
           synchronisedDate: '2026-10-21T09:00:00Z',
@@ -264,7 +269,6 @@ async function stub(
           synchronisationPending: false,
         },
         {
-          id: 2,
           instance: 'node-b',
           heartbeatDate: null,
           synchronisedDate: null,
@@ -284,11 +288,11 @@ async function open(page: Page) {
 }
 
 test.describe('Integrity', () => {
-  test.use({viewport: {width: 1500, height: 1300}})
+  test.use({ viewport: { width: 1500, height: 1300 } })
 
   test('opens on the first model, summarises the findings and opens a row onto its checks', async ({
-                                                                                                     page,
-                                                                                                   }) => {
+    page,
+  }) => {
     await stub(page)
     await open(page)
 
@@ -308,8 +312,8 @@ test.describe('Integrity', () => {
   })
 
   test('leads with a verdict and starts with the findings and the engine open, the rest closed', async ({
-                                                                                                          page,
-                                                                                                        }) => {
+    page,
+  }) => {
     await stub(page)
     await open(page)
 
@@ -319,6 +323,7 @@ test.describe('Integrity', () => {
       'What is wrong',
       'Is the engine running it',
       'What it depends on',
+      'Where used',
       'What is waiting for approval',
     ])
     await expect(page.getByTestId('integrity-tab-findings')).toHaveCount(0)
@@ -326,25 +331,25 @@ test.describe('Integrity', () => {
   })
 
   test('the verdict is sound, or sound with warnings, when there are no errors', async ({
-                                                                                          page,
-                                                                                        }) => {
+    page,
+  }) => {
     await stub(page)
     await page.route('**/api/EntityAnalysisModelIntegrity/1', (route) =>
-      route.fulfill({json: {...report, errors: 0, warnings: 2, checks: []}}),
+      route.fulfill({ json: { ...report, errors: 0, warnings: 2, checks: [] } }),
     )
     await open(page)
 
     await expect(page.getByTestId('integrity-verdict')).toHaveText('Sound, with warnings')
 
     await page.route('**/api/EntityAnalysisModelIntegrity/1', (route) =>
-      route.fulfill({json: {...report, errors: 0, warnings: 0, checks: []}}),
+      route.fulfill({ json: { ...report, errors: 0, warnings: 0, checks: [] } }),
     )
     await page.getByTestId('integrity-check').click()
 
     await expect(page.getByTestId('integrity-verdict')).toHaveText('Sound')
   })
 
-  test('opening a closed section from the index records it in the address', async ({page}) => {
+  test('opening a closed section from the index records it in the address', async ({ page }) => {
     await stub(page)
     await open(page)
 
@@ -355,8 +360,8 @@ test.describe('Integrity', () => {
   })
 
   test('the engine section shows each instance and what it has loaded, and schedules a synchronisation', async ({
-                                                                                                                  page,
-                                                                                                                }) => {
+    page,
+  }) => {
     const seen = await stub(page)
 
     await open(page)
@@ -364,13 +369,13 @@ test.describe('Integrity', () => {
 
     await expect(page.locator('[aria-label="Engine instances"] .tabulator-row')).toHaveCount(1)
     await expect(
-      page.locator('[aria-label="Engine instances"]').getByText('Started', {exact: true}),
+      page.locator('[aria-label="Engine instances"]').getByText('Started', { exact: true }),
     ).toBeVisible()
     await expect(
-      page.getByTestId('model-synchronisation').getByText('Unavailable', {exact: true}),
+      page.getByTestId('model-synchronisation').getByText('Unavailable', { exact: true }),
     ).toBeVisible()
     await expect(
-      page.getByTestId('model-synchronisation').getByText('Synchronised', {exact: true}).first(),
+      page.getByTestId('model-synchronisation').getByText('Synchronised', { exact: true }).first(),
     ).toBeVisible()
 
     await page
@@ -383,12 +388,12 @@ test.describe('Integrity', () => {
     await expect(page.getByTestId('sync-scope')).toHaveValue('model')
     await page.getByTestId('sync-now').click()
     await expect.poll(() => seen.posts.length).toBe(1)
-    expect(seen.posts[0]).toEqual({path: '/Schedule', body: {EntityAnalysisModelId: 1}})
+    expect(seen.posts[0]).toEqual({ path: '/Schedule', body: { EntityAnalysisModelId: 1 } })
     expect(seen.currentQueries).toContain('?entityAnalysisModelId=1')
     await page.getByTestId('sync-scope').selectOption('tenant')
     await page.getByTestId('sync-now').click()
     await expect.poll(() => seen.posts.length).toBe(2)
-    expect(seen.posts[1]).toEqual({path: '/Schedule', body: {}})
+    expect(seen.posts[1]).toEqual({ path: '/Schedule', body: {} })
     await page.getByTestId('sync-scope').selectOption('model')
 
     await page.getByTestId('sync-when').fill('2026-10-22T09:30')
@@ -401,9 +406,9 @@ test.describe('Integrity', () => {
   })
 
   test('without the synchronise permission the instances are shown but there is nothing to schedule', async ({
-                                                                                                               page,
-                                                                                                             }) => {
-    await stub(page, {permissions: [60]})
+    page,
+  }) => {
+    await stub(page, { permissions: [60] })
     await open(page)
     await page.getByTestId('canvas-index-engine').click()
 
@@ -412,8 +417,8 @@ test.describe('Integrity', () => {
     await expect(page.getByTestId('sync-schedule')).toHaveCount(0)
   })
 
-  test('a schedule too far ahead is explained rather than failing silently', async ({page}) => {
-    await stub(page, {syncStatus: 400})
+  test('a schedule too far ahead is explained rather than failing silently', async ({ page }) => {
+    await stub(page, { syncStatus: 400 })
     await open(page)
     await page.getByTestId('canvas-index-engine').click()
     await page.getByTestId('sync-now').click()
@@ -422,8 +427,8 @@ test.describe('Integrity', () => {
   })
 
   test('the dependency diagram selects an entity by click, strips anything unsafe and lists the loose entities', async ({
-                                                                                                                          page,
-                                                                                                                        }) => {
+    page,
+  }) => {
     await stub(page)
     await open(page)
     await page.getByTestId('canvas-index-dependencies').click()
@@ -451,8 +456,8 @@ test.describe('Integrity', () => {
   })
 
   test('the kind buttons group and expand the diagram and a grouped box expands when clicked', async ({
-                                                                                                        page,
-                                                                                                      }) => {
+    page,
+  }) => {
     await stub(page)
 
     const requested: string[] = []
@@ -511,13 +516,13 @@ test.describe('Integrity', () => {
     await expect(page.getByTestId('dependency-kinds-automatic')).toHaveCount(0)
   })
 
-  test('choosing show on the entity list selects it on the diagram', async ({page}) => {
+  test('choosing show on the entity list selects it on the diagram', async ({ page }) => {
     await stub(page)
     await open(page)
     await page.getByTestId('canvas-index-dependencies').click()
 
     await page
-      .locator('[aria-label="Entities in the model"] .tabulator-row', {hasText: 'High value'})
+      .locator('[aria-label="Entities in the model"] .tabulator-row', { hasText: 'High value' })
       .getByTestId('grid-action-show')
       .click()
 
@@ -525,8 +530,8 @@ test.describe('Integrity', () => {
   })
 
   test('pending approvals group by kind, approve and reject with the real reasons, and approve list values', async ({
-                                                                                                                      page,
-                                                                                                                    }) => {
+    page,
+  }) => {
     const seen = await stub(page)
 
     await open(page)
@@ -551,7 +556,7 @@ test.describe('Integrity', () => {
     await expect.poll(() => seen.posts.length).toBe(1)
     expect(seen.posts[0]).toEqual({
       path: '/Approve',
-      body: {kind: 16, entityId: 5, version: 3, note: null},
+      body: { kind: 16, entityId: 5, version: 3, note: null },
     })
 
     await row.getByTestId('grid-action-reject').click()
@@ -560,7 +565,7 @@ test.describe('Integrity', () => {
     )
 
     await page
-      .locator('[aria-label="Pending approvals by kind"] .tabulator-row', {hasText: 'List'})
+      .locator('[aria-label="Pending approvals by kind"] .tabulator-row', { hasText: 'List' })
       .getByTestId('grid-expand')
       .click()
     await page
@@ -574,11 +579,11 @@ test.describe('Integrity', () => {
     await expect(page.getByTestId('pending-problems')).toContainText(
       'One value was already approved.',
     )
-    expect(seen.posts.at(-1)).toEqual({path: '/ApproveValues', body: {kind: 2, entityId: 10}})
+    expect(seen.posts.at(-1)).toEqual({ path: '/ApproveValues', body: { kind: 2, entityId: 10 } })
   })
 
-  test('a user who may not see pending approvals is told so', async ({page}) => {
-    await stub(page, {pendingStatus: 403})
+  test('a user who may not see pending approvals is told so', async ({ page }) => {
+    await stub(page, { pendingStatus: 403 })
     await open(page)
     await page.getByTestId('canvas-index-pending').click()
 
@@ -588,8 +593,8 @@ test.describe('Integrity', () => {
   })
 
   test('has no accessibility violations with every section opened from the index', async ({
-                                                                                            page,
-                                                                                          }) => {
+    page,
+  }) => {
     await stub(page)
     await open(page)
 
@@ -597,9 +602,35 @@ test.describe('Integrity', () => {
       await page.getByTestId(`canvas-index-${tab}`).click()
       await settleAnimations(page)
 
-      const results = await new AxeBuilder({page}).analyze()
+      const results = await new AxeBuilder({ page }).analyze()
 
       expect(results.violations, tab).toEqual([])
     }
+  })
+
+  test('says the model could not be checked when the server fails, with no verdict', async ({
+    page,
+  }) => {
+    await stub(page)
+    await page.route('**/api/EntityAnalysisModelIntegrity/1', (route) =>
+      route.fulfill({ status: 500, json: {} }),
+    )
+    await page.goto('/models?path=EntityAnalysisModel:1,~integrity')
+
+    await expect(page.getByTestId('integrity-error')).toContainText(
+      'The model could not be checked.',
+    )
+    await expect(page.getByTestId('integrity-verdict')).toHaveCount(0)
+  })
+
+  test('says the person may not check the model when the server forbids it', async ({ page }) => {
+    await stub(page)
+    await page.route('**/api/EntityAnalysisModelIntegrity/1', (route) =>
+      route.fulfill({ status: 403, json: {} }),
+    )
+    await page.goto('/models?path=EntityAnalysisModel:1,~integrity')
+
+    await expect(page.getByTestId('integrity-forbidden')).toBeVisible()
+    await expect(page.getByTestId('integrity-verdict')).toHaveCount(0)
   })
 })

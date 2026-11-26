@@ -35,6 +35,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         public ConcurrentQueue<TagMessage> PendingTagging { get; set; } = new ConcurrentQueue<TagMessage>();
         public ConcurrentQueue<Notification> PendingNotifications { get; set; }
         public ConcurrentQueue<Webhook> PendingWebhooks { get; set; }
+        public ConcurrentQueue<ActivationProcess> PendingProcesses { get; set; }
 
         public ConcurrentQueue<ActivationWatcher> PersistToActivationWatcherAsync { get; set; } =
             new ConcurrentQueue<ActivationWatcher>();

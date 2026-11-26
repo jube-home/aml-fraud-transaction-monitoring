@@ -50,7 +50,7 @@ On a clean installation, the case on ACC-441 in the first Case Workflow of the d
 
 The reading of a network is a matter of working outward from the key of the case, and the demonstration case on ACC-441 serves as the example. The section opens at 2 hops, hubs hidden.
 
-1. **What does the key touch?** At the centre is ACC-441, a circle. Directly joined to it are the device DEV-8831A and two devices used abroad, an email address, a card, several network addresses, the beneficiary ACC-02, the five merchants at which it made purchases, the branch CASH-BRANCH-07 and the case itself. At 2 hops the picture is busy with the other customers of the merchants, and choosing 1 hop first gives the plain answer to this question, with the name of each link written on its line.
+1. **What does the key touch?** At the centre is ACC-441, a circle bearing the icon of an account. Directly joined to it are the device DEV-8831A and two devices used abroad, an email address, a card, several network addresses, the beneficiary ACC-02, the five merchants at which it made purchases, the branch CASH-BRANCH-07 and the case itself. At 2 hops the picture is busy with the other customers of the merchants, and choosing 1 hop first gives the plain answer to this question, with the name of each link written on its line.
 2. **What is shared?** The device DEV-8831A is joined to three further accounts. Selecting the device shows 4 Neighbours in the panel: a device used by four accounts. The two devices used abroad are joined to ACC-441 alone, and are of no further interest here.
 3. **Is anything nearby known to be bad?** ACC-915 bears a star in a small tab at its upper right, a case on it having been closed as confirmed. Selecting ACC-441 shows Hops to confirmed 2, which is to say that one node, the device, stands between the account and a confirmed fraud. ACC-778 bears the number 1 in a tab, being its one open case, as does ACC-441 itself, and Open case on the panel of ACC-778 opens that case.
 4. **Which of all this matters?** Relevance on the toolbar outlines the nodes of most interest, bringing ACC-915 and the device to the fore and letting the customers of the merchants fall away.
@@ -104,7 +104,7 @@ Pivot journal on the Selected node panel, and Pivot in a lane of Explode, turn t
 
 The pivot is made on the key and value of the node, and the Journal reads the history through the Archive Key of that name. A device, an email address or a card can therefore be pivoted to as well as an account, the Journal then showing every transaction made with it.
 
-{% comment %}TODO(verify): confirm on a running system what the Journal shows upon a pivot to a node filed under a node key that differs from its field, such as a beneficiary filed under AccountId by the To node key, and to a case node, whose key Case is not an Archive Key. The pivot passes the node key and value as they stand.{% endcomment %}
+A beneficiary filed under AccountId by the To node key is pivoted to under AccountId, and the Journal shows the transactions carrying that value in the field AccountId, which is to say those the account made as the payer. Pivot journal is not offered on the Selected node panel for a case node, as its key, Case, is not an Archive Key. Where the key of any other node is not a field flagged Archive Key on the model of the workflow, the Journal refuses the pivot, saying that the key is not a field flagged Archive Key on the workflow's model, so its transactions cannot be looked up, and that the field is to be flagged Archive Key on the model's Request XPath.
 
 ### Explode on a case
 
@@ -154,7 +154,7 @@ A capture is refused where:
 | The graph the workflow points at is not active, or has been deleted                             | This graph could not be found.                                  |
 | The user is refused                                                                             | You do not have permission to view this graph.                  |
 | The server fails or cannot be reached                                                           | The network could not be drawn. together with Try again.        |
-| The build has not run for the graph in the last 24 hours                                        | Edges were last built {when}. above the canvas. Transactions processed since may be missing from the picture. |
+| The build has not run for the graph in the last 24 hours                                        | Edges were last built {when}. above the canvas, meaning that transactions processed since may be missing from the picture. |
 | The neighbourhood is larger than the render cap                                                 | {count} more nodes are collapsed into clusters; open Explode for the full list. |
 
 The key of a case is not a node where no stored transaction carries it in a field named by an edge of the graph. The usual causes are that the Case Key of the workflow is not a key of the graph, that the field is not flagged Archive Key, or that the transaction which raised the case has yet to be taken up by the build, which follows within a minute by default.

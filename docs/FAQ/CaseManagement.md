@@ -37,7 +37,7 @@ A: A diary date with Suspend Open returns the case to Open when the date passes,
 
 **Q: Why don't I see my case in the queue?**
 
-A: In earlier versions a missing default Case Workflow Filter was the usual cause. That is no longer so, as the Cases page has filters built in, All cases being the default. The usual causes are now that the role is not allocated to the case workflow or to the status the case is in, that the wrong Workflow is selected at the top of the Cases page, or that the case is not Open or Suspend Open, which is all that the built in filters return. Keep in mind also that only the first 100 cases matching a filter are listed.
+A: In earlier versions a missing default Case Workflow Filter was the usual cause. That is no longer so, as the Cases page has filters built in, All cases being the default. The usual causes are now that the role is not allocated to the case workflow or to the status the case is in, that the wrong Workflow is selected at the top of the Cases page, or that the case is not Open or Suspend Open, which is all that the built in filters return. Keep in mind also that the first 100 cases matching a filter are listed, and a Load more button beneath the list adds the next 100.
 
 **Q: Who can see a case?**
 

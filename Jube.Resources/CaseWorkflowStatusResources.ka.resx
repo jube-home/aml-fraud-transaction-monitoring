@@ -105,4 +105,7 @@
     <data name="MaxDwellMinutesOutOfRange" xml:space="preserve">
     <value>სტატუსში ყოფნის მაქსიმალური დრო უნდა იყოს 1-დან 525600 წუთამდე, ან ცარიელი დარჩეს, თუ მიზანი არ არის.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

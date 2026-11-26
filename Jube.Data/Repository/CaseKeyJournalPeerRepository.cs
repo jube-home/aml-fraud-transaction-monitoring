@@ -19,7 +19,7 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using Concurrency;
+    using Jube.Data.Helpers;
     using Context;
     using LinqToDB;
     using LinqToDB.Async;
@@ -27,7 +27,7 @@ namespace Jube.Data.Repository
 
     public class CaseKeyJournalPeerRepository(DbContext dbContext)
     {
-        public Task<List<CaseKeyJournalPeer>> GetAsync(Guid caseWorkflowGuid, string caseKey, string segment,
+        public Task<List<CaseKeyJournalPeer>> GetByCaseWorkflowGuidCaseKeySegmentAsync(Guid caseWorkflowGuid, string caseKey, string segment,
             CancellationToken token = default)
         {
             return dbContext.CaseKeyJournalPeer
@@ -36,7 +36,7 @@ namespace Jube.Data.Repository
                 .ToListAsync(token);
         }
 
-        public Task<DateTime?> NewestAsync(Guid caseWorkflowGuid, string caseKey, CancellationToken token = default)
+        public Task<DateTime?> GetLastComputedDateByCaseWorkflowGuidCaseKeyAsync(Guid caseWorkflowGuid, string caseKey, CancellationToken token = default)
         {
             return dbContext.CaseKeyJournalPeer
                 .Where(w => w.CaseWorkflowGuid == caseWorkflowGuid && w.CaseKey == caseKey && w.Deleted == 0)

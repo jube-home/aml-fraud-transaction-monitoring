@@ -24,6 +24,7 @@ namespace Jube.Data.Repository
     using LinqToDB.Async;
     using LinqToDB.Data;
     using Poco;
+    using Jube.Data.Repository.Models;
 
     public class TransactionInboundQueueRepository(DbContext dbContext)
     {
@@ -75,37 +76,42 @@ namespace Jube.Data.Repository
             return [.. claimed.OrderBy(o => o.Id)];
         }
 
-        public Task<int> CompleteAsync(long id, CancellationToken token = default)
+        public Task<int> CompleteAsync(long id, string node, int attempts, CancellationToken token = default)
         {
             var completed = (short)TransactionInboundQueueStatus.Completed;
 
-            return dbContext.TransactionInboundQueue.Where(w => w.Id == id)
+            return dbContext.TransactionInboundQueue
+                .Where(w => w.Id == id && w.LockedBy == node && w.Attempts == attempts)
                 .Set(s => s.StatusId, completed).Set(s => s.Payload, Array.Empty<byte>())
                 .Set(s => s.LockedUntil, (DateTime?)null).Set(s => s.LockedBy, (string)null)
                 .UpdateAsync(token);
         }
 
-        public Task<int> RetryAsync(long id, int delaySeconds, string error, CancellationToken token = default)
+        public Task<int> RetryAsync(long id, string node, int attempts, int delaySeconds, string error,
+            CancellationToken token = default)
         {
             var pending = (short)TransactionInboundQueueStatus.Pending;
             var available = DateTime.UtcNow.AddSeconds(delaySeconds);
 
-            return dbContext.TransactionInboundQueue.Where(w => w.Id == id)
+            return dbContext.TransactionInboundQueue
+                .Where(w => w.Id == id && w.LockedBy == node && w.Attempts == attempts)
                 .Set(s => s.StatusId, pending).Set(s => s.AvailableDate, available)
                 .Set(s => s.LockedUntil, (DateTime?)null).Set(s => s.LockedBy, (string)null)
                 .Set(s => s.LastError, Clip(error)).UpdateAsync(token);
         }
 
-        public Task<int> KillAsync(long id, string error, CancellationToken token = default)
+        public Task<int> KillAsync(long id, string node, int attempts, string error,
+            CancellationToken token = default)
         {
             var dead = (short)TransactionInboundQueueStatus.Dead;
 
-            return dbContext.TransactionInboundQueue.Where(w => w.Id == id)
+            return dbContext.TransactionInboundQueue
+                .Where(w => w.Id == id && w.LockedBy == node && w.Attempts == attempts)
                 .Set(s => s.StatusId, dead).Set(s => s.LockedUntil, (DateTime?)null)
                 .Set(s => s.LockedBy, (string)null).Set(s => s.LastError, Clip(error)).UpdateAsync(token);
         }
 
-        public async Task<InboundQueueDepth> DepthAsync(CancellationToken token = default)
+        public async Task<InboundQueueDepth> GetDepthAsync(CancellationToken token = default)
         {
             var rows = await dbContext.TransactionInboundQueue.GroupBy(g => g.StatusId)
                 .Select(s => new { Status = s.Key, Count = s.Count() }).ToListAsync(token).ConfigureAwait(false);
@@ -117,67 +123,15 @@ namespace Jube.Data.Repository
                 Count(TransactionInboundQueueStatus.Processing), Count(TransactionInboundQueueStatus.Dead));
         }
 
-        public async Task<InboundQueueDepth> DepthForTenantAsync(int tenantRegistryId,
-            CancellationToken token = default)
-        {
-            var rows = await (from q in dbContext.TransactionInboundQueue
-                              join m in dbContext.EntityAnalysisModel on q.EntityAnalysisModelGuid equals m.Guid
-                              where m.TenantRegistryId == tenantRegistryId && (m.Deleted == 0 || m.Deleted == null)
-                              group q by q.StatusId
-                    into g
-                              select new { Status = g.Key, Count = g.Count() }).ToListAsync(token).ConfigureAwait(false);
-
-            int Count(TransactionInboundQueueStatus status) =>
-                rows.FirstOrDefault(r => r.Status == (short)status)?.Count ?? 0;
-
-            return new InboundQueueDepth(Count(TransactionInboundQueueStatus.Pending),
-                Count(TransactionInboundQueueStatus.Processing), Count(TransactionInboundQueueStatus.Dead));
-        }
-
-        public Task<List<TransactionInboundQueue>> ListDeadForTenantAsync(int tenantRegistryId, int take,
-            CancellationToken token = default)
-        {
-            var dead = (short)TransactionInboundQueueStatus.Dead;
-
-            return (from q in dbContext.TransactionInboundQueue
-                    join m in dbContext.EntityAnalysisModel on q.EntityAnalysisModelGuid equals m.Guid
-                    where q.StatusId == dead && m.TenantRegistryId == tenantRegistryId
-                                             && (m.Deleted == 0 || m.Deleted == null)
-                    orderby q.Id
-                    select new TransactionInboundQueue
-                    {
-                        Id = q.Id,
-                        EntityAnalysisModelGuid = q.EntityAnalysisModelGuid,
-                        StatusId = q.StatusId,
-                        Attempts = q.Attempts,
-                        LastError = q.LastError,
-                        EnqueuedBy = q.EnqueuedBy,
-                        CreatedDate = q.CreatedDate,
-                        AvailableDate = q.AvailableDate
-                    }).Take(take).ToListAsync(token);
-        }
-
-        public async Task<bool> DeadBelongsToTenantAsync(int tenantRegistryId, long id,
-            CancellationToken token = default)
-        {
-            var dead = (short)TransactionInboundQueueStatus.Dead;
-
-            return await (from q in dbContext.TransactionInboundQueue
-                          join m in dbContext.EntityAnalysisModel on q.EntityAnalysisModelGuid equals m.Guid
-                          where q.Id == id && q.StatusId == dead && m.TenantRegistryId == tenantRegistryId
-                                && (m.Deleted == 0 || m.Deleted == null)
-                          select q.Id).AnyAsync(token).ConfigureAwait(false);
-        }
-
-        public async Task<int> PendingBoundedAsync(int limit, CancellationToken token = default)
+        public Task<int> CountPendingAsync(int limit, CancellationToken token = default)
         {
             var pending = (short)TransactionInboundQueueStatus.Pending;
 
-            return await dbContext.TransactionInboundQueue.Where(w => w.StatusId == pending).Take(limit)
-                .CountAsync(token).ConfigureAwait(false);
+            return dbContext.TransactionInboundQueue.Where(w => w.StatusId == pending).Take(limit)
+                .CountAsync(token);
         }
 
-        public Task<List<TransactionInboundQueue>> ListDeadAsync(int take, CancellationToken token = default)
+        public Task<List<TransactionInboundQueue>> GetDeadOrderByIdAsync(int take, CancellationToken token = default)
         {
             var dead = (short)TransactionInboundQueueStatus.Dead;
 
@@ -223,14 +177,4 @@ namespace Jube.Data.Repository
             return string.IsNullOrEmpty(error) ? null : error.Length > 500 ? error[..500] : error;
         }
     }
-
-    public class ClaimedInboundRow
-    {
-        public long Id { get; set; }
-        public Guid EntityAnalysisModelGuid { get; set; }
-        public byte[] Payload { get; set; }
-        public int Attempts { get; set; }
-    }
-
-    public sealed record InboundQueueDepth(int Pending, int Processing, int Dead);
 }

@@ -53,10 +53,10 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
 
             await dbContext.GetTable<Data.Poco.CaseWorkflowFormVersion>()
                 .Where(w => w.CaseWorkflowFormId != null && formIds.Contains(w.CaseWorkflowFormId.Value)).DeleteAsync();
-            await dbContext.CaseWorkflowForm.Where(w => workflowIds.Contains(w.CaseWorkflowId.Value)).DeleteAsync();
+            await dbContext.CaseWorkflowForm.Where(w => w.CaseWorkflowId != null && workflowIds.Contains(w.CaseWorkflowId.Value)).DeleteAsync();
             await dbContext.GetTable<Data.Poco.CaseWorkflowMacroVersion>()
                 .Where(w => w.CaseWorkflowMacroId != null && macroIds.Contains(w.CaseWorkflowMacroId.Value)).DeleteAsync();
-            await dbContext.CaseWorkflowMacro.Where(w => workflowIds.Contains(w.CaseWorkflowId.Value)).DeleteAsync();
+            await dbContext.CaseWorkflowMacro.Where(w => w.CaseWorkflowId != null && workflowIds.Contains(w.CaseWorkflowId.Value)).DeleteAsync();
             await dbContext.CaseWorkflow.Where(w => workflowIds.Contains(w.Id)).DeleteAsync();
             await dbContext.GetTable<Data.Poco.EntityAnalysisModelVersion>()
                 .Where(w => modelIds.Contains(w.EntityAnalysisModelId)).DeleteAsync();

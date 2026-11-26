@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, ref, toRaw} from 'vue'
-import {defineStore} from 'pinia'
+import { computed, ref, toRaw } from 'vue'
+import { defineStore } from 'pinia'
 
 export interface JoobyPageContext {
   pageName: string
@@ -29,7 +29,7 @@ export interface JoobyRouteContext {
 }
 
 export const useJoobyContextStore = defineStore('joobyContext', () => {
-  const route = ref<JoobyRouteContext>({routeName: 'default', path: '/'})
+  const route = ref<JoobyRouteContext>({ routeName: 'default', path: '/' })
   const page = ref<JoobyPageContext>()
 
   const context = computed<JoobyPageContext & { location: JoobyRouteContext }>(() => ({
@@ -62,5 +62,5 @@ export const useJoobyContextStore = defineStore('joobyContext', () => {
     return `jube.askjooby.widget.${context.value.pageName}${record}`
   }
 
-  return {context, set, clear, setRoute, serialised, storageKey}
+  return { context, set, clear, setRoute, serialised, storageKey }
 })

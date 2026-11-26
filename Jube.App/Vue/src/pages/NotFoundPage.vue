@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {RouterLink, useRouter} from 'vue-router'
-import {useI18n} from 'vue-i18n'
+import { RouterLink, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const router = useRouter()
 
 const canGoBack =
   Boolean(router.options.history.state.back) ||
-  Boolean((window as {navigation?: {canGoBack?: boolean}}).navigation?.canGoBack)
+  Boolean((window as { navigation?: { canGoBack?: boolean } }).navigation?.canGoBack)
 </script>
 
 <template>

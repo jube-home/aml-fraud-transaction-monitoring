@@ -223,7 +223,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         [Fact]
         public void AnOpenItemWithoutAnSlaHasNoSlaState()
         {
-            var item = CaseChecklistService.Item(Row(CaseChecklistItemState.Shown, null), now);
+            var item = CaseChecklistMapper.ToDto(Row(CaseChecklistItemState.Shown, null), now);
 
             item.SlaStateId.Should().Be((int)CaseChecklistSlaState.None);
             item.MinutesRemaining.Should().BeNull();
@@ -232,7 +232,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         [Fact]
         public void AnOpenItemBeforeItsDueDateIsOnTrackWithTheMinutesLeft()
         {
-            var item = CaseChecklistService.Item(Row(CaseChecklistItemState.Shown, now.AddMinutes(30)), now);
+            var item = CaseChecklistMapper.ToDto(Row(CaseChecklistItemState.Shown, now.AddMinutes(30)), now);
 
             item.SlaStateId.Should().Be((int)CaseChecklistSlaState.OnTrack);
             item.MinutesRemaining.Should().Be(30);
@@ -241,7 +241,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         [Fact]
         public void AnOpenItemPastItsDueDateIsBreachedWithNegativeMinutes()
         {
-            var item = CaseChecklistService.Item(Row(CaseChecklistItemState.Shown, now.AddSeconds(-90)), now);
+            var item = CaseChecklistMapper.ToDto(Row(CaseChecklistItemState.Shown, now.AddSeconds(-90)), now);
 
             item.SlaStateId.Should().Be((int)CaseChecklistSlaState.Breached);
             item.MinutesRemaining.Should().Be(-2);
@@ -250,11 +250,11 @@ namespace Jube.Test.Service.Query.CaseChecklist
         [Fact]
         public void ADoneItemIsCompletedOnTimeOrLateAgainstItsDueDate()
         {
-            CaseChecklistService.Item(
+            CaseChecklistMapper.ToDto(
                 Row(CaseChecklistItemState.Done, now.AddMinutes(10), now.AddMinutes(-5)), now).SlaStateId
                 .Should().Be((int)CaseChecklistSlaState.CompletedOnTime);
 
-            var late = CaseChecklistService.Item(
+            var late = CaseChecklistMapper.ToDto(
                 Row(CaseChecklistItemState.Done, now.AddMinutes(-10), now.AddMinutes(-5)), now);
 
             late.SlaStateId.Should().Be((int)CaseChecklistSlaState.CompletedLate);
@@ -273,7 +273,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
                 Row(CaseChecklistItemState.Shown, null, inStatus: otherStatus)
             };
 
-            var result = CaseChecklistService.Build(5, status, rows, new Dictionary<Guid, int> { [checklist] = 1 }, now);
+            var result = CaseChecklistMapper.ToDto(5, status, rows, new Dictionary<Guid, int> { [checklist] = 1 }, now);
 
             result.Required.Should().Be(3);
             result.Done.Should().Be(1);
@@ -286,9 +286,9 @@ namespace Jube.Test.Service.Query.CaseChecklist
         [Fact]
         public void ACaseWithNothingOpenIsComplete()
         {
-            CaseChecklistService.Build(5, status, [Row(CaseChecklistItemState.Done, null)],
+            CaseChecklistMapper.ToDto(5, status, [Row(CaseChecklistItemState.Done, null)],
                 new Dictionary<Guid, int>(), now).Complete.Should().BeTrue();
-            CaseChecklistService.Build(5, status, [], new Dictionary<Guid, int>(), now).Complete.Should().BeTrue();
+            CaseChecklistMapper.ToDto(5, status, [], new Dictionary<Guid, int>(), now).Complete.Should().BeTrue();
         }
     }
 }

@@ -17,6 +17,8 @@ using System.Diagnostics;
 using System.Threading.Tasks;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.HttpAdaptations;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
+using Jube.Engine.InlineScriptEvents;
+using Jube.HttpAdaptationProtocol;
 using Jube.TaskCancellation.TaskHelper;
 using Jube.TaskCancellation.TaskHelper.Models;
 
@@ -64,9 +66,25 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                     var timed = await TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(TaskType.HttpAdaptation,
                         async () =>
                         {
-                            var adaptation = await context.RecallHttpEndpointAsync(modelAdaptation,
-                                context.EntityAnalysisModel.JsonSerializationHelper
-                                    .DefaultJsonSerializerSettingsSettings).ConfigureAwait(false);
+                            var before = await context.RaiseBeforeAsync<Adaptation>(
+                                    InlineScriptEventKind.HttpAdaptation, modelAdaptation.Id, null,
+                                    modelAdaptation.Name)
+                                .ConfigureAwait(false);
+
+                            var adaptation = before.Cancel
+                                ? before.Value
+                                : await context.RecallHttpEndpointAsync(modelAdaptation,
+                                    context.EntityAnalysisModel.JsonSerializationHelper
+                                        .DefaultJsonSerializerSettingsSettings).ConfigureAwait(false);
+
+                            adaptation = (await context.RaiseAfterAsync(InlineScriptEventKind.HttpAdaptation,
+                                modelAdaptation.Id, null, modelAdaptation.Name, adaptation)
+                                .ConfigureAwait(false)).Value;
+
+                            if (adaptation == null)
+                            {
+                                return;
+                            }
 
                             context.EntityAnalysisModelInstanceEntryPayload.HttpAdaptation[modelAdaptation.Name] =
                                 adaptation;

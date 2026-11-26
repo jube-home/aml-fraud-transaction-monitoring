@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {Bot} from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { Bot } from 'lucide-vue-next'
 import DecideCard from './DecideCard.vue'
-import {useToasts} from '../../stores/toasts'
+import { useToasts } from '../../stores/toasts'
 import {
   agentApi,
   agentKey,
@@ -27,12 +27,13 @@ import {
   pendingState,
   acceptedState,
 } from './agentApi'
-import {acceptedNote} from './agentNote'
+import { acceptedNote } from './agentNote'
+import { queryKeys } from '../../api/queryKeys'
 
 const props = defineProps<{ caseId: number }>()
 const emit = defineEmits<{ accepted: [note: string] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -64,27 +65,28 @@ const decide = useMutation({
     overriding.value = false
     reason.value = ''
     toasts.success(t('caseDetail.agent.recorded'))
-    void client.invalidateQueries({queryKey: ['service', 'CaseAgentRun']})
+    void client.invalidateQueries({ queryKey: queryKeys.service('CaseAgentRun') })
   },
   onError: (error) => toasts.apiError(error),
 })
 </script>
 
 <template>
-  <DecideCard v-if="run"
+  <DecideCard
+    v-if="run"
     :title="t('caseDetail.agent.title')"
     :help="t('caseDetail.agent.hint')"
     testid="case-agent"
   >
     <template #icon>
-      <Bot class="size-5"/>
+      <Bot class="size-5" />
     </template>
 
     <p class="text-sm font-semibold" data-testid="case-agent-outcome">{{ outcomeText }}</p>
     <p class="text-sm whitespace-pre-line" data-testid="case-agent-rationale">
       {{ run.rationale }}
     </p>
-    <ul v-if="run.evidence.length > 0" class="list-disc pl-5 text-sm text-base-content/80">
+    <ul v-if="run.evidence.length > 0" class="list-disc ps-5 text-sm text-base-content/80">
       <li v-for="item in run.evidence" :key="item">{{ item }}</li>
     </ul>
 
@@ -93,7 +95,7 @@ const decide = useMutation({
       class="text-sm text-base-content/70"
       data-testid="case-agent-accepted"
     >
-      {{ t('caseDetail.agent.acceptedBy', {user: run.decidedUser ?? ''}) }}
+      {{ t('caseDetail.agent.acceptedBy', { user: run.decidedUser ?? '' }) }}
     </p>
     <p
       v-else-if="run.stateId === overriddenState"
@@ -150,6 +152,6 @@ const decide = useMutation({
       </div>
     </template>
 
-    <p v-if="run.modelName" class="text-xs text-base-content/60">{{ run.modelName }}</p>
+    <p v-if="run.modelName" class="text-xs text-base-content/70">{{ run.modelName }}</p>
   </DecideCard>
 </template>

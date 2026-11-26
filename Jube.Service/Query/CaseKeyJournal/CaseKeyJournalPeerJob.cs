@@ -18,6 +18,7 @@ using Jube.Data.Query.GetCaseKeyJournalPeerSampleQuery;
 using Jube.Data.Query.GetArchiveKeyFieldsByEntityAnalysisModelIdQuery;
 using Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery;
 using Jube.Data.Repository;
+using Jube.Service.Query.CaseKeyJournal.Models;
 using LinqToDB;
 using LinqToDB.Async;
 using log4net;
@@ -36,10 +37,11 @@ namespace Jube.Service.Query.CaseKeyJournal
             await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
                 connectionString, log);
 
-            var workflows = await dbContext.CaseWorkflow
-                .Where(w => w.Active == 1 && (w.Deleted == null || w.Deleted == 0) && w.EntityAnalysisModelId != null)
+            var workflows = (await new CaseWorkflowRepository(dbContext, 0).GetAllTenantsActiveOnlyAsync(token)
+                    .ConfigureAwait(false))
+                .Where(w => w.EntityAnalysisModelId != null)
                 .Select(w => new { w.Id, w.Guid, ModelId = w.EntityAnalysisModelId!.Value })
-                .ToListAsync(token).ConfigureAwait(false);
+                .ToList();
 
             var rebuilt = 0;
             var fresh = 0;
@@ -47,10 +49,9 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             foreach (var workflow in workflows)
             {
-                var caseKeys = await dbContext.Case
-                    .Where(c => c.CaseWorkflowGuid == workflow.Guid && c.CaseKey != null)
-                    .Select(c => c.CaseKey).Distinct().Take(MaximumCaseKeysPerWorkflow)
-                    .ToListAsync(token).ConfigureAwait(false);
+                var caseKeys = await new CaseRepository(dbContext)
+                    .ListCaseKeyByCaseWorkflowGuidAsync(workflow.Guid, MaximumCaseKeysPerWorkflow, token)
+                    .ConfigureAwait(false);
 
                 foreach (var caseKey in caseKeys.OrderBy(key => key, StringComparer.Ordinal))
                 {
@@ -78,17 +79,17 @@ namespace Jube.Service.Query.CaseKeyJournal
             string caseKey, CancellationToken token = default)
         {
             var repository = new CaseKeyJournalPeerRepository(dbContext);
-            var newest = await repository.NewestAsync(workflow, caseKey, token).ConfigureAwait(false);
+            var newest = await repository.GetLastComputedDateByCaseWorkflowGuidCaseKeyAsync(workflow, caseKey, token).ConfigureAwait(false);
 
             if (newest.HasValue && DateTime.UtcNow - newest.Value < refreshAfter)
             {
                 return null;
             }
 
-            var xPaths = await dbContext.CaseWorkflowXPath
-                .Where(x => x.CaseWorkflowId == workflowId && (x.Deleted == null || x.Deleted == 0)
-                                                              && x.Name != null && x.SourceGuid != null)
-                .ToListAsync(token).ConfigureAwait(false);
+            var xPaths = (await new CaseWorkflowXPathRepository(dbContext, 0)
+                    .GetByCaseWorkflowIdAllTenantsAsync(workflowId, token).ConfigureAwait(false))
+                .Where(x => x.Name != null && x.SourceGuid != null)
+                .ToList();
 
             var fields = (await new GetArchiveKeyFieldsByEntityAnalysisModelIdQuery(dbContext)
                     .ExecuteAsync(modelId, token).ConfigureAwait(false))

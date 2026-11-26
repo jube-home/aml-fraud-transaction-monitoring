@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {buildInstanceDetails, taskDetails} from '../useDiagramDetails'
-import type {ProcessInstanceDetail} from '../instanceApi'
-import type {ProcessTask} from '../taskApi'
-import type {SearchRow} from '../searchApi'
+import { describe, expect, it } from 'vitest'
+import { buildInstanceDetails, taskDetails } from '../useDiagramDetails'
+import type { ProcessInstanceDetail } from '../instanceApi'
+import type { ProcessTask } from '../taskApi'
+import type { SearchRow } from '../searchApi'
 
 function instance(patch: Partial<ProcessInstanceDetail> = {}): ProcessInstanceDetail {
   return {
@@ -56,38 +56,119 @@ describe('buildInstanceDetails', () => {
     const details = buildInstanceDetails(
       instance({
         activities: [
-          {activityId: 'A', name: 'A', type: 'serviceTask', canceled: false, startTime: null, endTime: '2026-11-17T09:00:01Z'},
-          {activityId: 'B', name: 'Review', type: 'userTask', canceled: false, startTime: null, endTime: null},
-          {activityId: 'C', name: 'C', type: 'serviceTask', canceled: true, startTime: null, endTime: null},
-          {activityId: 'D', name: 'D', type: 'serviceTask', canceled: false, startTime: null, endTime: null},
+          {
+            activityId: 'A',
+            name: 'A',
+            type: 'serviceTask',
+            cancelled: false,
+            startTime: null,
+            endTime: '2026-11-17T09:00:01Z',
+          },
+          {
+            activityId: 'B',
+            name: 'Review',
+            type: 'userTask',
+            cancelled: false,
+            startTime: null,
+            endTime: null,
+          },
+          {
+            activityId: 'C',
+            name: 'C',
+            type: 'serviceTask',
+            cancelled: true,
+            startTime: null,
+            endTime: null,
+          },
+          {
+            activityId: 'D',
+            name: 'D',
+            type: 'serviceTask',
+            cancelled: false,
+            startTime: null,
+            endTime: null,
+          },
         ],
         incidents: [
-          {id: 'i', type: 't', message: 'boom', activityId: 'D', timestamp: null, open: true, canRetry: false},
+          {
+            id: 'i',
+            type: 't',
+            message: 'boom',
+            activityId: 'D',
+            timestamp: null,
+            open: true,
+            canRetry: false,
+          },
         ],
         steps: [
-          {topic: 'x', activityId: 'D', status: 4, attempts: 3, errorCode: 'StepFailed', startedDate: '2026-11-17T09:00:00Z', finishedDate: null, acknowledgedDate: null, correlationId: null},
+          {
+            topic: 'x',
+            activityId: 'D',
+            status: 4,
+            attempts: 3,
+            errorCode: 'StepFailed',
+            startedDate: '2026-11-17T09:00:00Z',
+            finishedDate: null,
+            acknowledgedDate: null,
+            correlationId: null,
+          },
         ],
       }),
       [task],
     )
 
     expect(details.A?.state).toBe('done')
-    expect(details.B).toMatchObject({state: 'waiting', waitingKind: 'person', waitingName: 'ann', overdue: true, instruction: 'Check it'})
+    expect(details.B).toMatchObject({
+      state: 'waiting',
+      waitingKind: 'person',
+      waitingName: 'ann',
+      overdue: true,
+      instruction: 'Check it',
+    })
     expect(details.C?.state).toBe('skipped')
-    expect(details.D).toMatchObject({state: 'failed', failure: 'boom', attempts: 3, stepStatus: 4, errorCode: 'StepFailed'})
+    expect(details.D).toMatchObject({
+      state: 'failed',
+      failure: 'boom',
+      attempts: 3,
+      stepStatus: 4,
+      errorCode: 'StepFailed',
+    })
     expect(details.Z).toBeUndefined()
   })
 
   it('takes who a timer or reply waits on from the search row', () => {
-    const row = {instanceId: 7, stepName: 'Wait', waitingOnKind: 4, waitingOnName: null, waitingSince: '2026-11-17T10:00:00Z', dueDate: null, overdue: false} as SearchRow
+    const row = {
+      instanceId: 7,
+      stepName: 'Wait',
+      waitingOnKindId: 4,
+      waitingOnName: null,
+      waitingSince: '2026-11-17T10:00:00Z',
+      dueDate: null,
+      overdue: false,
+    } as SearchRow
 
     const details = buildInstanceDetails(
-      instance({activities: [{activityId: 'W', name: 'Wait', type: 'intermediateTimer', canceled: false, startTime: null, endTime: null}]}),
+      instance({
+        activities: [
+          {
+            activityId: 'W',
+            name: 'Wait',
+            type: 'intermediateTimer',
+            cancelled: false,
+            startTime: null,
+            endTime: null,
+          },
+        ],
+      }),
       [],
       row,
     )
 
-    expect(details.W).toMatchObject({state: 'waiting', waitingKind: 'message', since: '2026-11-17T10:00:00Z'})
+    expect(details.W).toMatchObject({
+      state: 'waiting',
+      waitingKind: 'message',
+      since: '2026-11-17T10:00:00Z',
+    })
   })
 
   it('describes only the task element when there is no instance', () => {

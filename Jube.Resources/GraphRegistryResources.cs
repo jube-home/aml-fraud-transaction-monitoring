@@ -27,5 +27,6 @@ namespace Jube.Resources
         public const string ContextKindInvalid = nameof(ContextKindInvalid);
         public const string LayoutInvalid = nameof(LayoutInvalid);
         public const string HubPolicyInvalid = nameof(HubPolicyInvalid);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

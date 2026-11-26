@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useRoute, useRouter} from 'vue-router'
-import {useQuery} from '@tanstack/vue-query'
-import {ShieldAlert} from 'lucide-vue-next'
-import {meQueryOptions} from '../auth/me'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+import { useQuery } from '@tanstack/vue-query'
+import { ShieldAlert } from 'lucide-vue-next'
+import { meQueryOptions } from '../auth/me'
 import HubDeck from '../components/HubDeck.vue'
 import HubTile from '../components/HubTile.vue'
-import {adminCardKinds, adminHubs} from '../layout/adminHubs'
-import {visibleCards} from '../layout/menu'
+import { adminCardKinds, adminHubs } from '../layout/adminHubs'
+import { visibleCards } from '../layout/menu'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
@@ -32,19 +32,19 @@ const hub = computed(() => adminHubs.find((candidate) => candidate.key === route
 const cards = computed(() => (hub.value ? visibleCards(hub.value, me.data.value) : []))
 const groups = computed(() =>
   adminCardKinds
-    .map((kind) => ({kind, cards: cards.value.filter((card) => card.kind === kind)}))
+    .map((kind) => ({ kind, cards: cards.value.filter((card) => card.kind === kind) }))
     .filter((group) => group.cards.length > 0),
 )
 
 function open(routeName: string): void {
-  void router.push({name: routeName})
+  void router.push({ name: routeName })
 }
 </script>
 
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminHub-page">
     <h1 v-if="hub" class="flex items-center gap-2 text-lg font-semibold">
-      <component :is="hub.icon" class="size-5" aria-hidden="true"/>
+      <component :is="hub.icon" class="size-5" aria-hidden="true" />
       {{ t(hub.labelKey) }}
     </h1>
     <p v-if="hub" class="text-sm text-secondary">{{ t(hub.hintKey) }}</p>
@@ -68,7 +68,7 @@ function open(routeName: string): void {
       class="alert alert-error"
       data-testid="adminHub-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true"/>
+      <ShieldAlert class="size-5" aria-hidden="true" />
       <span>{{ t('adminHub.denied') }}</span>
     </div>
 

@@ -11,6 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Query.GetCaseDigestWorkflowFiguresQuery;
+using Jube.Engine.CaseDigest.Models;
+
 namespace Jube.Engine.CaseDigest
 {
     using System;
@@ -23,8 +26,9 @@ namespace Jube.Engine.CaseDigest
     using Data.Repository;
     using Dto.Options;
     using CaseServiceLevel;
-
-    public sealed record CaseDigestResult(int Notified, int Emailed);
+    using Jube.Data.Repository.Models;
+    using Newtonsoft.Json;
+    using Jube.Data.Query.GetCaseWorkflowSupervisorUserNamesQuery;
 
     public static class CaseDigest
     {
@@ -48,17 +52,18 @@ namespace Jube.Engine.CaseDigest
         public static async Task<CaseDigestResult> RunAsync(DbContext dbContext, DateTime now, bool email,
             Func<string, string, string, bool> send, CancellationToken token = default)
         {
-            var digest = new CaseDigestRepository(dbContext);
-            var breaches = new CaseServiceLevelBreachRepository(dbContext);
+            var figuresQuery = new GetCaseDigestWorkflowFiguresQuery(dbContext);
+            var users = new UserRegistryRepository(dbContext);
             var notifications = new UserNotificationRepository(dbContext);
             var notified = 0;
             var emailed = 0;
 
-            foreach (var figures in await digest.ListWorkflowFiguresAsync(now.AddDays(-1), token).ConfigureAwait(false))
+            foreach (var figures in await figuresQuery.ExecuteAsync(now.AddDays(-1), token).ConfigureAwait(false))
             {
                 token.ThrowIfCancellationRequested();
 
-                var recipients = (await breaches.ListSupervisorsAsync(figures.TenantRegistryId, figures.WorkflowGuid,
+                var recipients = (await new GetCaseWorkflowSupervisorUserNamesQuery(dbContext)
+                    .ExecuteAsync(figures.TenantRegistryId, figures.WorkflowGuid,
                     CaseServiceLevelSweep.SupervisionPermission, token).ConfigureAwait(false)).Distinct().ToList();
 
                 if (recipients.Count == 0)
@@ -67,10 +72,13 @@ namespace Jube.Engine.CaseDigest
                 }
 
                 var emails = email
-                    ? await digest.ListEmailsAsync(recipients, token).ConfigureAwait(false)
+                    ? (await users.GetByNamesAsync(recipients, token).ConfigureAwait(false))
+                    .Where(w => !string.IsNullOrEmpty(w.Email))
+                    .GroupBy(g => g.Name)
+                    .ToDictionary(k => k.Key, v => v.First().Email)
                     : [];
 
-                var arguments = System.Text.Json.JsonSerializer.Serialize(new
+                var arguments = JsonConvert.SerializeObject(new
                 {
                     workflow = figures.WorkflowName, open = figures.Open, unassigned = figures.Unassigned,
                     overdue = figures.Overdue, closed = figures.Closed
@@ -108,7 +116,7 @@ namespace Jube.Engine.CaseDigest
             return new CaseDigestResult(notified, emailed);
         }
 
-        private static string Body(CaseDigestFigures figures)
+        private static string Body(GetCaseDigestWorkflowFiguresQueryDto figures)
         {
             return $"<p><strong>{WebUtility.HtmlEncode(figures.WorkflowName)}</strong></p>" +
                    $"<ul><li>Open cases: {figures.Open}</li>" +

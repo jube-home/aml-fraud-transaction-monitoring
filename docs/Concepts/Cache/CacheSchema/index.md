@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Redis Schema
+title: Resp Schema
 nav_order: 1
 parent: Cache
 grand_parent: Concepts
@@ -97,7 +97,7 @@ The Hash Table structures above are, by default, all backed by Resp. Setting the
 
 CacheSetHash is hash-partitioned by Key into four partitions, with a composite primary key on (Key, Field) and a covering index over (Key, Field) including ByteValue, IntValue, FloatValue and Deleted, so that point lookups are satisfied entirely from the index without a heap fetch. Byte-array values (serialised payloads and similar) are stored in ByteValue, whereas numeric increments and decrements, the common case for counters, are stored in IntValue or FloatValue and applied as a single atomic statement, as follows:
 
-The application database role has no DELETE grant, so removing a hash field (HDEL) is logical: the row is marked Deleted and its values are emptied, every read filters on Deleted = 0, and setting or incrementing the field again revives the row. Deleted rows are small and are never removed by the application.
+The application database role has no DELETE grant, so removing a hash field (HDEL) is logical: the row is marked Deleted and its values are emptied, every read filters on Deleted = 0, and setting or incrementing the field again revives the row. Deleted rows are small and are never removed by the application. Only the retention purge removes them, and only when EnableRetentionPurge is True and RetentionPurgeDryRun is False, which is not so by default, so with RespHsetOffloadToPostgres True the table grows without bound and reads of a key slow with every row ever written under it. The engine logs a warning at start up when RespHsetOffloadToPostgres is True and the retention purge is not deleting for real.
 
 ```sql
 INSERT ... ON CONFLICT DO UPDATE SET value = COALESCE(value, 0) + @increment

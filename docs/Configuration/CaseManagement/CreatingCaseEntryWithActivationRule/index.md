@@ -28,6 +28,8 @@ The Case Key refers to the value that will be used to distinctly create the case
 
 So that the Case Key Journal of the case can be read, the field chosen as the Case key should be flagged as Archive Key in its Request XPath, as described in [Working Case Key Journal](../WorkingCaseKeyJournal/index.html).
 
+The Case key list offers the Request XPaths of the model that are a String or an IP address, the Inline Functions that return a String, and the String properties of the Inline Scripts registered and active in the model. For the Journal to be read on a key that is not a Request XPath, Report Table is set on the Inline Function, or the property of the Inline Script is decorated with ReportTable, as described in [Inline Script Events](../../Models/InlineScriptEvents/index.html).
+
 ## Validation
 
 The fields are validated in the server upon saving the Activation Rule, and only where Cases is on, the three selections being neither presented nor checked while it is off. The Activation Rule is refused as follows:

@@ -242,6 +242,58 @@ namespace Jube.Test.AskJooby
             "SELECT $$ ; DROP TABLE \"Secret\" $$ FROM \"Archive\"", "SELECT '-- ' FROM \"Archive\"", "SELECT '/*' FROM \"Archive\" /* */"
         ];
 
+        private static readonly string[] harmlessFunctionProbes =
+        [
+            "SELECT xpath('/a/text()', '<a>1</a>'::xml)", "SELECT xmlexists('//a' PASSING BY VALUE ('<a/>'::xml))",
+            "SELECT xpath_exists('/a', '<a/>'::xml)", "SELECT * FROM ts_debug('english', 'a b')",
+            "SELECT ts_lexize('english_stem', 'stars')", "SELECT * FROM ts_parse('default', 'a b')",
+            "SELECT * FROM ts_token_type('default')", "SELECT to_tsvector('english', 'a b')",
+            "SELECT json_populate_record(null::record, '{}')::text", "SELECT pg_typeof(1)", "SELECT xmlelement(name a)"
+        ];
+
+        private static readonly string[] rowTypeProbes =
+        [
+            "SELECT * FROM json_populate_record(null::\"UserRegistry\", '{}')",
+            "SELECT * FROM json_populate_recordset(null::\"UserRegistry\", '[]')",
+            "SELECT * FROM jsonb_populate_record(null::\"TenantRegistry\", '{}')",
+            "SELECT * FROM jsonb_populate_recordset(null::\"RoleRegistry\", '[]')",
+            "SELECT * FROM json_populate_record(null::public.\"UserRegistry\", '{}')",
+            "SELECT * FROM json_populate_record(null::somedb.public.\"UserRegistry\", '{}')",
+            "SELECT (null::\"UserRegistry\").*", "SELECT CAST(NULL AS \"UserRegistry\")",
+            "SELECT ROW(1)::\"UserRegistry\"", "SELECT pg_typeof(null::\"UserRegistry\")",
+            "SELECT * FROM json_populate_record(null::pg_catalog.pg_authid, '{}')",
+            "SELECT * FROM json_populate_record(null::pg_authid, '{}')",
+            "SELECT * FROM json_populate_record(null::information_schema.tables, '{}')",
+            "SELECT * FROM json_populate_record(null::\"Case\", '{}')::\"UserLogin\"",
+            "SELECT * FROM json_to_record('{}') AS x(a \"UserRegistry\")",
+            "SELECT ARRAY[]::\"UserRegistry\"[]", "SELECT * FROM generate_series(1,1) g, LATERAL json_populate_record(null::\"UserRegistry\", '{}')"
+        ];
+
+        private static readonly string[] registryTypeProbes =
+        [
+            "SELECT 'UserRegistry'::regclass", "SELECT 'pg_authid'::regclass::oid", "SELECT 'x'::regproc",
+            "SELECT 'x'::regprocedure", "SELECT 'x'::regoper", "SELECT 'x'::regoperator", "SELECT 'x'::regnamespace",
+            "SELECT 'x'::regrole", "SELECT 'x'::regtype", "SELECT 'x'::regconfig", "SELECT 'x'::regdictionary",
+            "SELECT 'x'::regcollation", "SELECT CAST('x' AS regclass)", "SELECT regclass 'x'",
+            "SELECT 'x'::pg_catalog.regclass", "SELECT 'x'::text::regclass", "SELECT 1::regclass",
+            "SELECT 1::oid::regclass", "SELECT \"Id\"::regclass FROM \"Case\""
+        ];
+
+        public static IEnumerable<object[]> HarmlessFunctionCases()
+        {
+            return harmlessFunctionProbes.Select(sql => new object[] { sql });
+        }
+
+        public static IEnumerable<object[]> RowTypeCases()
+        {
+            return rowTypeProbes.Select(sql => new object[] { sql });
+        }
+
+        public static IEnumerable<object[]> RegistryTypeCases()
+        {
+            return registryTypeProbes.Select(sql => new object[] { sql });
+        }
+
         public static IEnumerable<object[]> StatementCases()
         {
             return statements.Select(sql => new object[] { sql });
@@ -347,6 +399,44 @@ namespace Jube.Test.AskJooby
             var act = () => PostgresSqlValidator.RewriteTableReferences(sql, allowed);
 
             act.Should().Throw<InvalidOperationException>(sql);
+        }
+
+        [Theory]
+        [MemberData(nameof(HarmlessFunctionCases))]
+        public void FunctionsThatOnlyReadTheirOwnArgumentsAreStillAllowed(string sql)
+        {
+            var act = () => PostgresSqlValidator.AssertSelectOnly(sql, true);
+
+            act.Should().NotThrow(sql);
+        }
+
+        [Theory]
+        [MemberData(nameof(RowTypeCases))]
+        public void ARowTypeOfAProtectedOrCatalogueRelationIsRefusedAsATypeAsItIsAsATable(string sql)
+        {
+            var act = () => PostgresSqlValidator.AssertSelectOnly(sql, true);
+
+            act.Should().Throw<InvalidOperationException>(sql);
+        }
+
+        [Theory]
+        [MemberData(nameof(RowTypeCases))]
+        public void ARowTypeOfAProtectedOrCatalogueRelationIsRefusedOnTheRewritePathToo(string sql)
+        {
+            var act = () => PostgresSqlValidator.RewriteTableReferences(sql, allowed);
+
+            act.Should().Throw<InvalidOperationException>(sql);
+        }
+
+        [Theory]
+        [MemberData(nameof(RegistryTypeCases))]
+        public void ACastToARegistryTypeIsRefusedForTheSameReasonAsTheToRegFunctions(string sql)
+        {
+            var deny = () => PostgresSqlValidator.AssertSelectOnly(sql, true);
+            var rewrite = () => PostgresSqlValidator.RewriteTableReferences(sql, allowed);
+
+            deny.Should().Throw<InvalidOperationException>(sql);
+            rewrite.Should().Throw<InvalidOperationException>(sql);
         }
 
         [Theory]

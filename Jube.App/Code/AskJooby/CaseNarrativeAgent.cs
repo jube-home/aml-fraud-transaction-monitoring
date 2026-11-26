@@ -16,6 +16,8 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
+using Jube.Data.Repository;
+using Jube.Data.Repository.Models;
 using Jube.Service.Query.CaseNarrative.Interfaces;
 using Jube.Service.Query.CaseNarrative.Models;
 using Jube.Service.Reactivity.Interfaces;
@@ -33,8 +35,30 @@ namespace Jube.App.Code.AskJooby
         IStringLocalizerFactory localizers,
         IServiceChangeBus serviceChangeBus) : ICaseNarrativeAgent
     {
+        public bool Available => serviceProvider.GetService<IChatClient>() is not null
+                                 && serviceProvider.GetKeyedService<IChatClient>("validation") is not null
+                                 && serviceProvider.GetService<IEmbeddingGenerator<string, Embedding<float>>>() is not null;
+
         public async Task<CaseNarrativeAnswer> AskAsync(string userName, string prompt, string pageContext,
-            CancellationToken token = default)
+            AskJoobyConversationOrigin origin, CancellationToken token = default)
+        {
+            try
+            {
+                return await AskTurnAsync(userName, prompt, pageContext, origin, token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!token.IsCancellationRequested)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"CaseNarrativeAgent: the AskJooby turn for user '{userName}' was cancelled before it answered; nothing was written for it.");
+                }
+
+                return new CaseNarrativeAnswer(string.Empty, null);
+            }
+        }
+
+        private async Task<CaseNarrativeAnswer> AskTurnAsync(string userName, string prompt, string pageContext,
+            AskJoobyConversationOrigin origin, CancellationToken token)
         {
             var chatClient = serviceProvider.GetService<IChatClient>();
             var validationChatClient = serviceProvider.GetKeyedService<IChatClient>("validation");
@@ -42,7 +66,10 @@ namespace Jube.App.Code.AskJooby
 
             if (chatClient is null || validationChatClient is null || embeddingGenerator is null)
             {
-                log.Warn("CaseNarrativeAgent: AskJooby is not configured on this node; nothing was asked.");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("CaseNarrativeAgent: AskJooby is not configured on this node; nothing was asked.");
+                }
 
                 return null;
             }
@@ -55,7 +82,7 @@ namespace Jube.App.Code.AskJooby
                 embeddingGenerator, serviceProvider, token, true).ConfigureAwait(false);
 
             var modelName = chatClient.GetService<ChatClientMetadata>()?.DefaultModelId;
-            var conversation = await service.CreateConversationAsync(token).ConfigureAwait(false);
+            var conversation = await service.CreateAutomatedConversationAsync(origin, token).ConfigureAwait(false);
             var streamed = new StringBuilder();
 
             await foreach (var item in service.SendMessageAsync(conversation.Id, prompt, pageContext, null, token)
@@ -68,7 +95,10 @@ namespace Jube.App.Code.AskJooby
 
                         break;
                     case "Guard" or "Error":
-                        log.Warn($"CaseNarrativeAgent: AskJooby stopped for user '{userName}': {item.Kind}.");
+                        if (log.IsWarnEnabled)
+                        {
+                            log.Warn($"CaseNarrativeAgent: AskJooby stopped for user '{userName}': {item.Kind}.");
+                        }
 
                         return new CaseNarrativeAnswer(string.Empty, conversation.Id, modelName);
                 }
@@ -78,8 +108,19 @@ namespace Jube.App.Code.AskJooby
 
             var reply = messages.LastOrDefault(w => w.Kind == "Message" && w.Role == "Assistant")?.Text;
 
+            var incomplete = await new AskJoobyRunRepository(dbContext)
+                .ExistsFailedByAskJoobyConversationIdAsync(conversation.Id, token).ConfigureAwait(false);
+
+            if (incomplete)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"CaseNarrativeAgent: a run of the AskJooby turn for user '{userName}' failed, so its answer does not rest on the facts of the case; conversation {conversation.Id}.");
+                }
+            }
+
             return new CaseNarrativeAnswer(string.IsNullOrWhiteSpace(reply) ? streamed.ToString() : reply,
-                conversation.Id, modelName);
+                conversation.Id, modelName, incomplete);
         }
     }
 }

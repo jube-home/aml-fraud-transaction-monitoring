@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {InjectionKey} from 'vue'
+import type { InjectionKey } from 'vue'
 
 export type EditorValidityReport = (editor: string, valid: boolean) => void
 

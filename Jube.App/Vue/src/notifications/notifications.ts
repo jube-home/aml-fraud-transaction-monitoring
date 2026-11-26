@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, ref} from 'vue'
-import {defineStore} from 'pinia'
+import { computed, ref } from 'vue'
+import { defineStore } from 'pinia'
 
 export type NotificationSeverity = 'info' | 'warning' | 'error'
 
@@ -53,6 +53,7 @@ export function parseNotification(payload: unknown): AppNotification | undefined
 
 export const useNotificationStore = defineStore('notifications', () => {
   const delivered = ref<AppNotification[]>([])
+  const pushed = new Set<string>()
 
   const items = computed<AppNotification[]>(() => delivered.value)
 
@@ -61,11 +62,19 @@ export const useNotificationStore = defineStore('notifications', () => {
   function receive(notification: AppNotification): void {
     if (delivered.value.some((existing) => existing.id === notification.id)) return
 
+    pushed.add(notification.id)
     delivered.value = [notification, ...delivered.value].slice(0, 50)
   }
 
   function replace(next: AppNotification[]): void {
-    delivered.value = next.slice(0, 50)
+    const listed = new Set(next.map((notification) => notification.id))
+    const unlisted = delivered.value.filter(
+      (notification) => pushed.has(notification.id) && !listed.has(notification.id),
+    )
+
+    for (const id of listed) pushed.delete(id)
+
+    delivered.value = [...unlisted, ...next].slice(0, 50)
   }
 
   function markRead(id: string): void {
@@ -78,12 +87,12 @@ export const useNotificationStore = defineStore('notifications', () => {
     delivered.value.forEach((notification) => {
       notification.read = true
     })
-
   }
 
   function clear(): void {
+    pushed.clear()
     delivered.value = []
   }
 
-  return {items, unread, receive, replace, markRead, markAllRead, clear}
+  return { items, unread, receive, replace, markRead, markAllRead, clear }
 })

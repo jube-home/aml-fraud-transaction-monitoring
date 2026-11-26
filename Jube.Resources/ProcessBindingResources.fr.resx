@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Vous n'êtes pas authentifié.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Vous n'avez pas l'autorisation d'effectuer cette action.</value>
+  </data>
+    <data name="BindingNotFound" xml:space="preserve">
+    <value>Cette liaison n'existe pas.</value>
+  </data>
+    <data name="BindingIdentityFixed" xml:space="preserve">
+    <value>Une liaison ne peut pas passer à une autre entité ni changer ce qu'elle décide : supprimez-la et ajoutez-en une autre.</value>
+  </data>
+    <data name="EntityNotFound" xml:space="preserve">
+    <value>Il n'existe aucun formulaire, macro, statut, flux de travail de dossier, action ou modèle avec ce guid dans ce locataire.</value>
+  </data>
+    <data name="CompletionPolicyDeciding" xml:space="preserve">
+    <value>Un processus qui décide ne peut pas aussi retenir le dossier : CompletionPolicy doit être 0.</value>
+  </data>
+    <data name="RequiredApproversRange" xml:space="preserve">
+    <value>RequiredApprovers doit être compris entre 1 et 10.</value>
+  </data>
+    <data name="ApprovalDoesNotExpire" xml:space="preserve">
+    <value>Une approbation n'expire pas : ExpireAfterHours doit être vide.</value>
+  </data>
+    <data name="RefuseButtonsModelOnly" xml:space="preserve">
+    <value>Seule l'approbation des modifications d'un modèle peut refuser les boutons ordinaires Approuver et Rejeter.</value>
+  </data>
+    <data name="ExpireAfterHoursRange" xml:space="preserve">
+    <value>ExpireAfterHours doit être compris entre 1 et 8760 (un an), ou vide.</value>
+  </data>
+    <data name="RequiredApproversDecidingOnly" xml:space="preserve">
+    <value>Seul un processus qui décide a besoin d'approbateurs : RequiredApprovers doit être 1.</value>
+  </data>
+    <data name="ExpireDecidingOnly" xml:space="preserve">
+    <value>Seul un processus qui décide peut expirer : ExpireAfterHours doit être vide.</value>
+  </data>
+    <data name="CompletionPolicyInvalid" xml:space="preserve">
+    <value>CompletionPolicy doit être 0 (rien) ou 1 (le dossier ne peut pas être clôturé pendant l'exécution du processus) ; une liaison de statut peut aussi utiliser 2 (le dossier ne peut pas quitter le statut).</value>
+  </data>
+    <data name="DefinitionKeyLength" xml:space="preserve">
+    <value>DefinitionKey doit comporter de 1 à 64 caractères.</value>
+  </data>
+    <data name="EntityOfKindNotFound" xml:space="preserve">
+    <value>Il n'existe pas de {0} de ce type dans ce locataire.</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>Le nom de variable mappé « {0} » n'est pas autorisé.</value>
+  </data>
+    <data name="VariableSourceNotExposed" xml:space="preserve">
+    <value>L'événement n'expose pas « {0} ». Il expose : {1}.</value>
+  </data>
+    <data name="DefinitionKeyNotFound" xml:space="preserve">
+    <value>Il n'existe aucun processus avec la clé « {0} ».</value>
+  </data>
+    <data name="DefinitionNotApproved" xml:space="preserve">
+    <value>Le processus « {0} » n'a pas de version approuvée ; il ne peut donc pas être rattaché.</value>
+  </data>
+    <data name="ClosingStepMissing" xml:space="preserve">
+    <value>Le processus « {0} » n'atteint jamais une étape {1} ; une demande qui lui serait envoyée ne pourrait donc jamais être exécutée.</value>
+  </data>
+    <data name="BindingAlreadyExists" xml:space="preserve">
+    <value>Cette entité a déjà une liaison pour cette décision : ouvrez-la pour la modifier.</value>
+  </data>
+    <data name="EntityKindInvalid" xml:space="preserve">
+    <value>EntityKind doit être 1 (formulaire), 2 (macro), 3 (statut), 4 (flux de travail de dossier), 5 (action) ou 6 (modèle).</value>
+  </data>
+    <data name="DecisionNotAvailable" xml:space="preserve">
+    <value>Decision {0} n'est pas disponible pour ce type d'entité. Un flux de travail accepte 1, 3, 4 ou 5 ; un statut 0 ou 2 ; un formulaire 0 ou 6 ; une macro 0 ou 7.</value>
+  </data>
+    <data name="ModeDeciding" xml:space="preserve">
+    <value>Le mode 2 est le seul mode pour un processus qui décide : définissez Decision sur l'action qu'il décide.</value>
+  </data>
+    <data name="ModeStarting" xml:space="preserve">
+    <value>Le mode 1 est le seul mode pour un processus qui démarre lorsque l'entité est utilisée.</value>
+  </data>
+</root>

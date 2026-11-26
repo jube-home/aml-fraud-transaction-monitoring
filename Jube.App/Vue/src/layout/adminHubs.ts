@@ -11,8 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
-import type {Component} from 'vue'
+import type { Component } from 'vue'
 import {
   Activity,
   Archive,
@@ -29,7 +28,7 @@ import {
   Inbox,
   ListTree,
   Map,
-  PencilRuler,
+  MessagesSquare,
   SlidersHorizontal,
   Scale,
   Server,
@@ -40,9 +39,9 @@ import {
   Webhook,
   Workflow,
 } from 'lucide-vue-next'
-import type {LandlordRule} from './menuTree'
+import type { LandlordRule } from './menuTree'
 
-export type AdminHubKey = 'platform' | 'data' | 'governance' | 'processes'
+export type AdminHubKey = 'platform' | 'data' | 'governance' | 'processes' | 'askJooby'
 
 export type AdminCardKind = 'records' | 'reports' | 'tools'
 
@@ -114,25 +113,6 @@ export const adminHubs: AdminHub[] = [
         kind: 'reports',
         landlord: 'only',
       },
-      {
-        key: 'workingHours',
-        labelKey: 'nav.adminWorkingHours',
-        hintKey: 'adminHub.cards.workingHours',
-        icon: Clock,
-        routeName: 'adminWorkingHours',
-        kind: 'records',
-        permissions: [85],
-      },
-      {
-        key: 'askJoobySettings',
-        labelKey: 'nav.adminAskJoobySettings',
-        hintKey: 'adminHub.cards.askJoobySettings',
-        icon: SlidersHorizontal,
-        routeName: 'adminAskJoobySettings',
-        kind: 'records',
-        permissions: [87, 88],
-        landlord: 'any',
-      },
     ],
   },
   {
@@ -187,15 +167,6 @@ export const adminHubs: AdminHub[] = [
         kind: 'tools',
         permissions: [49, 51],
       },
-      {
-        key: 'entityRisk',
-        labelKey: 'nav.adminEntityRisk',
-        hintKey: 'adminHub.cards.entityRisk',
-        icon: ShieldAlert,
-        routeName: 'adminEntityRisk',
-        kind: 'tools',
-        permissions: [18, 80],
-      },
     ],
   },
   {
@@ -233,6 +204,15 @@ export const adminHubs: AdminHub[] = [
         permissions: [78, 79],
       },
       {
+        key: 'entityRisk',
+        labelKey: 'nav.adminEntityRisk',
+        hintKey: 'adminHub.cards.entityRisk',
+        icon: ShieldAlert,
+        routeName: 'adminEntityRisk',
+        kind: 'tools',
+        permissions: [18, 80],
+      },
+      {
         key: 'replay',
         labelKey: 'nav.adminReplay',
         hintKey: 'adminHub.cards.replay',
@@ -240,16 +220,6 @@ export const adminHubs: AdminHub[] = [
         routeName: 'adminReplay',
         kind: 'tools',
         permissions: [18],
-      },
-      {
-        key: 'askJoobyRuns',
-        labelKey: 'nav.adminAskJoobyRuns',
-        hintKey: 'adminHub.cards.askJoobyRuns',
-        icon: ListTree,
-        routeName: 'adminAskJoobyRuns',
-        kind: 'reports',
-        permissions: [89, 90],
-        alsoRoutes: ['adminAskJoobyRun'],
       },
     ],
   },
@@ -261,11 +231,29 @@ export const adminHubs: AdminHub[] = [
     routeName: 'adminHubProcesses',
     cards: [
       {
+        key: 'definitions',
+        labelKey: 'nav.adminProcesses',
+        hintKey: 'adminHub.cards.processDefinitions',
+        icon: Workflow,
+        routeName: 'adminProcesses',
+        kind: 'records',
+        permissions: [44, 81],
+      },
+      {
         key: 'hooks',
         labelKey: 'nav.adminProcessHooks',
         hintKey: 'adminHub.cards.processHooks',
         icon: Webhook,
         routeName: 'adminProcessHooks',
+        kind: 'records',
+        permissions: [85],
+      },
+      {
+        key: 'workingHours',
+        labelKey: 'nav.adminWorkingHours',
+        hintKey: 'adminHub.cards.workingHours',
+        icon: Clock,
+        routeName: 'adminWorkingHours',
         kind: 'records',
         permissions: [85],
       },
@@ -297,23 +285,43 @@ export const adminHubs: AdminHub[] = [
         kind: 'reports',
         permissions: [82],
       },
+    ],
+  },
+  {
+    key: 'askJooby',
+    labelKey: 'nav.adminHubAskJooby',
+    hintKey: 'adminHub.hubs.askJooby',
+    icon: MessagesSquare,
+    routeName: 'adminHubAskJooby',
+    cards: [
       {
-        key: 'definitions',
-        labelKey: 'nav.adminProcesses',
-        hintKey: 'adminHub.cards.processDefinitions',
-        icon: Workflow,
-        routeName: 'adminProcesses',
-        kind: 'tools',
-        permissions: [44, 81],
+        key: 'askJoobySettings',
+        labelKey: 'nav.adminAskJoobySettings',
+        hintKey: 'adminHub.cards.askJoobySettings',
+        icon: SlidersHorizontal,
+        routeName: 'adminAskJoobySettings',
+        kind: 'records',
+        permissions: [87, 88],
+        landlord: 'any',
       },
       {
-        key: 'editor',
-        labelKey: 'nav.adminProcessNew',
-        hintKey: 'adminHub.cards.processEditor',
-        icon: PencilRuler,
-        routeName: 'adminProcessEditor',
-        kind: 'tools',
-        permissions: [81],
+        key: 'askJoobyConversations',
+        labelKey: 'nav.adminAskJoobyConversations',
+        hintKey: 'adminHub.cards.askJoobyConversations',
+        icon: MessagesSquare,
+        routeName: 'adminAskJoobyConversations',
+        kind: 'reports',
+        permissions: [91],
+      },
+      {
+        key: 'askJoobyRuns',
+        labelKey: 'nav.adminAskJoobyRuns',
+        hintKey: 'adminHub.cards.askJoobyRuns',
+        icon: ListTree,
+        routeName: 'adminAskJoobyRuns',
+        kind: 'reports',
+        permissions: [89, 90],
+        alsoRoutes: ['adminAskJoobyRun'],
       },
     ],
   },
@@ -325,16 +333,18 @@ export function hubForRoute(routeName: string | undefined): AdminHub | undefined
   return adminHubs.find(
     (hub) =>
       hub.routeName === routeName ||
-      hub.cards.some((card) => card.routeName === routeName || card.alsoRoutes?.includes(routeName)),
+      hub.cards.some(
+        (card) => card.routeName === routeName || card.alsoRoutes?.includes(routeName),
+      ),
   )
 }
 
-export function hubMeta(routeName: string): {hub: AdminHubKey; menuRoute: string} {
+export function hubMeta(routeName: string): { hub: AdminHubKey; menuRoute: string } {
   const hub = hubForRoute(routeName)
 
   if (!hub) throw new Error(`No Administration hub holds ${routeName}`)
 
-  return {hub: hub.key, menuRoute: hub.routeName}
+  return { hub: hub.key, menuRoute: hub.routeName }
 }
 
 export function hubPermissions(hub: AdminHub): number[] {

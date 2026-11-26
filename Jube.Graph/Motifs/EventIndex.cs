@@ -11,11 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Graph.Motifs.Models;
+
 namespace Jube.Graph.Motifs
 {
     internal sealed class EventIndex
     {
-        private static readonly List<GraphEvent> None = [];
+        private static readonly List<GraphEvent> none = [];
 
         private readonly SortedDictionary<long, List<GraphEvent>> outbound = new();
         private readonly SortedDictionary<long, List<GraphEvent>> inbound = new();
@@ -38,12 +40,12 @@ namespace Jube.Graph.Motifs
 
         public IReadOnlyList<GraphEvent> Outbound(long node)
         {
-            return outbound.TryGetValue(node, out var list) ? list : None;
+            return outbound.TryGetValue(node, out var list) ? list : none;
         }
 
         public IReadOnlyList<GraphEvent> Inbound(long node)
         {
-            return inbound.TryGetValue(node, out var list) ? list : None;
+            return inbound.TryGetValue(node, out var list) ? list : none;
         }
 
         public int DistinctCounterparts(long node)

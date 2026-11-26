@@ -36,7 +36,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         private const string Related = "Check related cases on the case key";
 
         [Fact]
-        public async Task CheckingAnItemWithNoValidationTicksItAndWritesOneAuditAndOneTimelineEvent()
+        public async Task CheckingAnItemWithNoValidationTicksItAndWritesOneAuditAndOneTimelineEventAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100, Users.Holder);
@@ -66,7 +66,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AFailingValidationReturnsItsMessageAuditsTheRefusalAndLeavesNoTimelineEvent()
+        public async Task AFailingValidationReturnsItsMessageAuditsTheRefusalAndLeavesNoTimelineEventAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100, Users.Holder);
@@ -89,7 +89,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task APassingValidationTicksTheItemOnce()
+        public async Task APassingValidationTicksTheItemOnceAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100, Users.Holder);
@@ -106,7 +106,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AValidationConditionThatErrorsCountsAsARefusalNotAnError()
+        public async Task AValidationConditionThatErrorsCountsAsARefusalNotAnErrorAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var statusGuid = await StatusGuidAsync(dbContext, "Restricted");
@@ -158,7 +158,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task OnlyTheHolderOfTheCaseCanCheckOrUncheck()
+        public async Task OnlyTheHolderOfTheCaseCanCheckOrUncheckAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100, Users.Holder);
@@ -184,7 +184,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task UncheckingPutsTheItemBackToShownWithItsClockUnchangedAndAuditsIt()
+        public async Task UncheckingPutsTheItemBackToShownWithItsClockUnchangedAndAuditsItAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100, Users.Holder);
@@ -214,7 +214,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task CheckingATickedItemOrUncheckingAnUntickedOneIsAConflictAndWritesNothing()
+        public async Task CheckingATickedItemOrUncheckingAnUntickedOneIsAConflictAndWritesNothingAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100, Users.Holder);
@@ -235,7 +235,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task UncheckingAnItemWhoseShowConditionNoLongerPassesHidesIt()
+        public async Task UncheckingAnItemWhoseShowConditionNoLongerPassesHidesItAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var key = UniqueKey();
@@ -262,7 +262,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AClosedCaseCannotBeChecked()
+        public async Task AClosedCaseCannotBeCheckedAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100, Users.Holder, 3);
@@ -273,7 +273,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AnItemOfAnotherCaseIsNotFound()
+        public async Task AnItemOfAnotherCaseIsNotFoundAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var clock = new ManualUtcTimeProvider(Start);
@@ -289,7 +289,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AnotherTenantCanNeitherCheckNorUncheckNorOverride()
+        public async Task AnotherTenantCanNeitherCheckNorUncheckNorOverrideAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100, Users.Holder);
@@ -311,7 +311,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AnAnonymousCallerCannotCheck()
+        public async Task AnAnonymousCallerCannotCheckAsync()
         {
             await using var dbContext = Fx.GetDbContext();
 

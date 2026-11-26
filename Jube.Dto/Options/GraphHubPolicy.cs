@@ -18,6 +18,6 @@ namespace Jube.Dto.Options
     public enum GraphHubPolicy
     {
         [Description("Hidden")] Hidden = 1,
-        [Description("Collapsed")] Collapsed = 2
+        [Description("Shown")] Shown = 2
     }
 }

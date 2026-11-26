@@ -69,5 +69,6 @@ namespace Jube.Data.Poco
         [Nullable]
         [Key(30)]
         public string SearchFunctionParameters { get; set; }
+        [Column] [Nullable] [Key(31)] public string Description { get; set; }
     }
 }

@@ -93,4 +93,7 @@
     <data name="MappingColumnDuplicate" xml:space="preserve">
     <value>ერთ სვეტს შეუძლია მხოლოდ ერთი დიაგრამის როლის შესრულება.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

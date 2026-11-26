@@ -120,8 +120,8 @@ namespace Jube.Test.CaseSupervision
             try
             {
                 var outcomes = await Task.WhenAll(
-                    Attempt(() => serviceFirst.TakeOverAsync(Request(seed, "first"))),
-                    Attempt(() => serviceSecond.TakeOverAsync(Request(seed, "second"))));
+                    AttemptAsync(() => serviceFirst.TakeOverAsync(Request(seed, "first"))),
+                    AttemptAsync(() => serviceSecond.TakeOverAsync(Request(seed, "second"))));
 
                 outcomes.Count(o => o is null).Should().Be(1, "exactly one takeover wins");
                 outcomes.Single(o => o is not null).Should().BeOfType<ConflictException>();
@@ -139,7 +139,7 @@ namespace Jube.Test.CaseSupervision
             }
         }
 
-        private static async Task<Exception?> Attempt(Func<Task> action)
+        private static async Task<Exception?> AttemptAsync(Func<Task> action)
         {
             await Task.Yield();
 
@@ -274,7 +274,7 @@ namespace Jube.Test.CaseSupervision
             {
                 await (await BuildAsync(app, taker)).TakeOverAsync(Request(seed));
 
-                var claim = await new ProcessTaskClaimRepository(db, tenantId).GetAsync(engineTaskId);
+                var claim = await new ProcessTaskClaimRepository(db, tenantId).GetByEngineTaskIdAsync(engineTaskId);
                 claim.Should().NotBeNull();
                 claim.ClaimedUser.Should().Be(holder);
             }

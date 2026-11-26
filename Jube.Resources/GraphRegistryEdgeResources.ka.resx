@@ -91,4 +91,7 @@
     <data name="MinimumAmountNegative" xml:space="preserve">
     <value>მინიმალური თანხა უარყოფითი ვერ იქნება.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

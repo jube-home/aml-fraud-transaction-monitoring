@@ -19,6 +19,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class RelationshipsAndRegressionCurveTests
     {
         private static readonly double[] puromycinConcentration =

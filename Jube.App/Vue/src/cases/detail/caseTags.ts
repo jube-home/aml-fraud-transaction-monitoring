@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {CaseTag} from './types'
+import type { CaseTag } from './types'
 
 export function tagNames(tags: readonly CaseTag[]): string[] {
   const names: string[] = []

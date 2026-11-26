@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Processes
-nav_order: 11
+nav_order: 10.5
 has_children: true
 ---
 
@@ -12,11 +12,24 @@ Camunda 7), beside Jube. A process can start when something happens to a case, w
 call back into Jube to change a case or send a message, and finish, with every step recorded and every diagram
 visible as a picture.
 
-The feature is **on in the Docker quickstart** (the compose file starts the engine and sets `EnableProcess` to `True`, and the ready-made processes are installed switched off) and **off by default everywhere else**, because a bare deployment has no engine to talk to. It is **additive** either way. With `EnableProcess` left at `False`, no table is read, no hook
+The feature is **on in the Docker quickstart** (the compose file starts the engine and sets `EnableProcess` to `True`, and the ready-made processes are installed with their bindings switched off, except the close binding of the demonstration Case Workflow and the approval binding of the demonstration model) and **off by default everywhere else**, because a bare deployment has no engine to talk to. It is **additive** either way. With `EnableProcess` left at `False`, no table is read, no hook
 is evaluated and no screen is shown that was not there before: cases, forms, actions, macros and approvals behave
-exactly as they always have. Nothing in the case management system depends on a process being available.
+exactly as they always have. Nothing in the case management system depends on a process being available. Where the
+engine is off, each process page (definitions, hooks, status, map, instances, tasks) and the Processes card of a model
+and of a case workflow say that the engine is off instead of loading, no process request is sent, and the waiting-tasks
+panels on Cases and Models stay hidden.
 
-This section has four guides, a set of worked scenarios and a record of the decisions behind the design.
+{% comment %}SHOT id=process-engine-off-note
+     route=/administration/processes
+     steps=none
+     frame=page
+     state=the Process definitions page of an installation started with EnableProcess left at False, showing the note The process engine is off with its explanation, and no list of definitions
+     conveys=where the process engine is off a process page says so and how to turn it on, rather than loading and failing
+     alt=The Process definitions page with the heading The process engine is off and a paragraph saying that this installation was started without the process engine and how to turn it on{% endcomment %}
+
+![The Process definitions page with the heading The process engine is off and a paragraph saying that this installation was started without the process engine and how to turn it on](process-engine-off-note.png)
+
+This section has three guides, a set of worked scenarios, walk throughs and a record of the decisions behind the design.
 
 | Guide                                      | For                                   | Read it to                                                            |
 |--------------------------------------------|---------------------------------------|-----------------------------------------------------------------------|
@@ -70,7 +83,7 @@ Built and verified against a real engine:
 - Hooks, the outbox, the idempotent starter, and the emission record. A process can be attached to a form, macro, status or action from the entity itself, so using it runs the process.
 - The step worker with its ledger (a step that is redelivered repeats no side effect), the case operations and notification topics, and the run-as identity.
 - Tasks: a person sees the tasks their role may complete, claims one (which also locks its case to them) or completes it directly, opens the case form from the task, and completes it through the same case form service the rest of the product uses.
-- Fifteen case events: creation, status changes, closing, reopening, notes, form submissions, assignment, escalation, checklist SLA breaches, research, diary changes, payment hold decisions, macro runs, and override requests and decisions.
+- Seventeen events: fifteen about cases (creation, status changes, closing, reopening, notes, form submissions, assignment, escalation, checklist SLA breaches, research, diary changes, payment hold decisions, macro runs, and override requests and decisions), a process task becoming overdue, and an activation rule matching.
 - A reconciler that re-runs the guard over approved definitions, suspends any that no longer pass, and redeploys approved definitions an engine has lost.
 - Eight case actions can be decided by a process: close, status move, reopen, hold release, hold refusal, form submission, macro run and adding a note. A binding on the Case Workflow, status, form, macro or action makes the action a decision request that the process applies (after checking the case has not changed and that someone other than the requester approved) or rejects; the case shows it is waiting for review, the requester can withdraw it, and if the process cannot run the action is refused. The case page lists every request with who asked, who reviewed and the process diagram with progress. Verified against a real engine for close, and by service tests for every kind.
 - Reviewers approve or reject from Needs your action on the Cases page; the outcome and reason reach the process as variables, so a diagram can route on them. A ready-made `decision-review` process is installed approved into every tenant, with a disabled close binding in the demonstration workflow.
@@ -80,7 +93,7 @@ Built and verified against a real engine:
 - Tools for Ask Jooby to read all of this.
 - Task policies: a due time (`jube.due`, or `jube.dueBusiness` to count working hours through the tenant's working calendar) with an overdue badge, a bell notice and an event, a different-person rule (`jube.differentPerson`), idle-claim release and reassignment of a task to another person with a reason.
 - Approvals of a model's changes (maker-checker) can be taken by a process: the approval step records each reviewer's approval through the ordinary approval service, and the ordinary buttons can be left usable or refused.
-- A ready-made library of seven processes (review and decide, two reviews then decide, approve a change, escalate on breach, request information, triage a new case, and the `review_routing` decision table), installed switched off.
+- A ready-made library of twenty four processes, installed approved and switched off: eight general ones (review and decide, two reviews then decide, approve a change, escalate on breach, request information, triage a new case, the platform health review and the `review_routing` decision table) and sixteen that each teach one of the [Scenarios](Scenarios/index.md).
 - The **Process map** page and a **Case workflows and processes of this model** panel on the model record show every status, form, macro, action and hook of each case workflow with the process attached to it, and the case page and cases list show where each case stands.
 - The Docker quickstart starts the engine and switches the feature on.
 

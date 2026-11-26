@@ -281,6 +281,9 @@ namespace Jube.AskJooby.Settings
             Flag("AskJoobyShowPromptCacheShare", AskJoobySettingCategory.ModelBehaviour, "True", AskJoobyOverrideMode.TenantFree,
                 "Show the cached share of the prompt in the cost banner",
                 "When True the cost banner states how much of the input was served from the prompt cache."),
+            TenantReal("AskJoobyNarrativeLengthSlippage", AskJoobySettingCategory.ModelBehaviour, "0.2", 0, 1, "ratio",
+                "Slippage allowed on the length of a narrative",
+                "A case narrative is asked for in under 350 words. This is the share over that length which is still accepted, so 0.2 accepts up to 420 words. A narrative beyond it is sent back once with the reason and, if it is still too long, is not written. At 0 the length asked for is enforced exactly, which costs a second model turn for every near miss."),
             Flag("EnableAskJoobyCostBanner", AskJoobySettingCategory.ModelBehaviour, "True", AskJoobyOverrideMode.TenantFree,
                 "Show a cost banner under each answer",
                 "When True each answer shows its token use and cost."),
@@ -391,7 +394,13 @@ namespace Jube.AskJooby.Settings
             Env("AskJoobyOpenCorporatesApiKey", AskJoobySettingType.String, null, true,
                 "Company registry key", "The key for the company registry service. Never shown."),
             Env("AskJoobyOpenCorporatesApiEndpoint", AskJoobySettingType.String, "https://api.opencorporates.com/v0.4", false,
-                "Company registry endpoint", "The address of the company registry service.")
+                "Company registry endpoint", "The address of the company registry service."),
+            Env("AskJoobyRunRetentionDays", AskJoobySettingType.Int, "365", false,
+                "Run record retention", "Subject to EnableInfrastructureHealthMetricsPurge being True, the number of days of Ask Jooby run records kept, with their routing decisions and guard rejections, where the conversation is not evidence of a case. 365 by default; 0 keeps them for ever. Runs of a conversation that a case narrative or triage recommendation recorded follow AskJoobyEvidentialRunRetentionDays instead."),
+            Env("AskJoobyEvidentialRunRetentionDays", AskJoobySettingType.Int, "2190", false,
+                "Evidential run retention", "Subject to EnableInfrastructureHealthMetricsPurge being True, the number of days of Ask Jooby run records kept, with their routing decisions and guard rejections, where the conversation is evidence of a case because a case narrative or triage recommendation recorded it. 2190, six years, by default; 0 keeps them for ever. Never removed while the case is under legal hold. Set to the period the jurisdiction requires."),
+            Env("AskJoobyConversationRetentionDays", AskJoobySettingType.Int, "2190", false,
+                "Conversation message retention", "Subject to EnableInfrastructureHealthMetricsPurge being True, the number of days of Ask Jooby conversation messages kept. 2190, six years, by default; 0 keeps them for ever. Messages of a conversation tied to a case under legal hold are never removed. Only messages are removed; the conversation rows remain.")
         ];
 
         private static readonly Dictionary<string, AskJoobySettingDefinition> byKey =

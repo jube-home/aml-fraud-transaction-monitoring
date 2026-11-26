@@ -102,4 +102,7 @@
     <data name="SourceNotFound" xml:space="preserve">
     <value>الحقل المصدر ليس حقلًا في نموذج سير العمل.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
+  </data>
 </root>

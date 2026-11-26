@@ -45,7 +45,7 @@ namespace Jube.Service.AskJoobyConversation
 
                 running[userKey] = running.GetValueOrDefault(userKey) + 1;
                 running[tenantKey] = running.GetValueOrDefault(tenantKey) + 1;
-                slot = new Slot(userKey, tenantKey);
+                slot = new AskJoobyRateLimiterSlot(userKey, tenantKey);
 
                 return true;
             }
@@ -83,7 +83,7 @@ namespace Jube.Service.AskJoobyConversation
             return true;
         }
 
-        private static void Release(string userKey, string tenantKey)
+        internal static void Release(string userKey, string tenantKey)
         {
             lock (gate)
             {
@@ -115,19 +115,6 @@ namespace Jube.Service.AskJoobyConversation
             {
                 windows.Clear();
                 running.Clear();
-            }
-        }
-
-        private sealed class Slot(string userKey, string tenantKey) : IDisposable
-        {
-            private int released;
-
-            public void Dispose()
-            {
-                if (Interlocked.Exchange(ref released, 1) == 0)
-                {
-                    Release(userKey, tenantKey);
-                }
             }
         }
     }

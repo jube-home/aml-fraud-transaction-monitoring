@@ -21,6 +21,7 @@ using Accord.Statistics.Distributions.Univariate;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class TimeSeriesAndSignalToolsTests
     {
         private readonly SeriesAnomalyTools anomaly = new();

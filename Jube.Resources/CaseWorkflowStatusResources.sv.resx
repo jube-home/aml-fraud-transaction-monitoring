@@ -105,4 +105,7 @@
     <data name="MaxDwellMinutesOutOfRange" xml:space="preserve">
     <value>Maximal tid i status måste vara mellan 1 och 525600 minuter, eller lämnas tom om inget mål finns.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Beskrivningen får vara högst {0} tecken.</value>
+  </data>
 </root>

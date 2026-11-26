@@ -60,4 +60,7 @@
     <data name="FunctionScriptMaxLength" xml:space="preserve">
     <value>फ़ंक्शन स्क्रिप्ट {0} वर्णों से अधिक नहीं हो सकती।</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
+  </data>
 </root>

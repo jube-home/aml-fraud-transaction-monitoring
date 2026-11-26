@@ -66,4 +66,7 @@
     <data name="DefaultValueFormatInvalid" xml:space="preserve">
     <value>Standardvärdet är inte giltigt för den valda datatypen.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Beskrivningen får vara högst {0} tecken.</value>
+  </data>
 </root>

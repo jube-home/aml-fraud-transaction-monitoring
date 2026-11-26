@@ -97,7 +97,7 @@
     <value>რწმუნებათა ცვლადი სავალდებულოა, როცა რწმუნებათა სათაურის სახელი მითითებულია.</value>
   </data>
     <data name="CredentialInvalid" xml:space="preserve">
-    <value>რწმუნებათა ცვლადი უნდა იყოს გარემოს ცვლადის სახელი, რომელიც იწყება JUBE_HOOK_-ით, რასაც მოსდევს დიდი ასოები, ციფრები ან ხაზგასმები.</value>
+    <value>რწმუნებათა ცვლადი უნდა იყოს გარემოს ცვლადის სახელი, რომელიც იწყება JUBE_HOOK_T-ით, რასაც მოსდევს ტენანტის ნომერი და ქვედა ტირე, შემდეგ კი დიდი ასოები, ციფრები ან ქვედა ტირეები.</value>
   </data>
     <data name="BodyTooLong" xml:space="preserve">
     <value>სხეული უნდა იყოს 8000 სიმბოლო ან ნაკლები.</value>
@@ -107,5 +107,8 @@
   </data>
     <data name="TokenUnknown" xml:space="preserve">
     <value>ტოკენი {0} ამ გამოშვების ჰუკისთვის გამოსაყენებელი არ არის.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
   </data>
 </root>

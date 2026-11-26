@@ -60,4 +60,7 @@
     <data name="PriorityNegative" xml:space="preserve">
     <value>Prioriteten måste vara noll eller mer.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Beskrivningen får vara högst {0} tecken.</value>
+  </data>
 </root>

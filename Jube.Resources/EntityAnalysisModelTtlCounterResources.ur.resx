@@ -75,4 +75,7 @@
     <data name="TtlCounterDataValueMaxLength" xml:space="preserve">
     <value>ڈیٹا کی قدر {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
+  </data>
 </root>

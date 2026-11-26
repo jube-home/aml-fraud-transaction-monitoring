@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
 using Jube.Data.Query.GetApprovedEntityQuery;
 using Jube.Data.Repository.Models;
 using System;
@@ -19,13 +19,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Jube.Data.Context;
 using Jube.Data.Extensions;
 using Jube.Data.Poco;
 using LinqToDB;
 using LinqToDB.Async;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Jube.Data.Repository
 {
@@ -169,11 +167,7 @@ namespace Jube.Data.Repository
 
             await dbContext.UpdateAsync(model, token: token);
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<EntityAnalysisModelTag, EntityAnalysisModelTagVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelTagVersion>(existing);
+            var audit = EntityAnalysisModelTagVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelTagId = existing.Id;
 
             if (existing.Deleted != 1)
@@ -233,11 +227,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<EntityAnalysisModelTag, EntityAnalysisModelTagVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelTagVersion>(existing);
+            var audit = EntityAnalysisModelTagVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelTagId = existing.Id;
 
             await dbContext.InsertAsync(audit, token: token);
@@ -259,7 +249,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var deletedState = mapper.Map<EntityAnalysisModelTagVersion>(existing);
+            var deletedState = EntityAnalysisModelTagVersionMapper.ToVersion(existing);
             deletedState.EntityAnalysisModelTagId = existing.Id;
             deletedState.Deleted = Convert.ToByte(1);
             deletedState.DeletedDate = DateTime.UtcNow;
@@ -267,6 +257,16 @@ namespace Jube.Data.Repository
             deletedState.Version = (existing.Version ?? 1) + 1;
 
             await dbContext.InsertAsync(deletedState, token: token);
+        }
+
+        public Task<List<string>> ListNameByEntityAnalysisModelIdIncludingDeletedAsync(int entityAnalysisModelId,
+            CancellationToken token = default)
+        {
+            return dbContext.EntityAnalysisModelTag
+                .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
+                            && w.EntityAnalysisModelId == entityAnalysisModelId)
+                .Select(s => s.Name)
+                .ToListAsync(token);
         }
     }
 }

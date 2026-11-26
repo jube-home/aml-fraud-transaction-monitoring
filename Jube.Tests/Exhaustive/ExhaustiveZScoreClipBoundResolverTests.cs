@@ -20,17 +20,18 @@ namespace Jube.Test.Exhaustive
     using Jube.Test.Infrastructure;
     using Xunit;
 
+    [Trait("Category", "Unit")]
     public class ExhaustiveZScoreClipBoundResolverTests
     {
         [Fact]
-        public void Resolve_NullEnvironment_FallsBackToTheDefaultBound()
+        public void ResolveNullEnvironmentFallsBackToTheDefaultBound()
         {
             ExhaustiveZScoreClipBoundResolver.Resolve(null).Should().Be(5);
             ExhaustiveZScoreClipBoundResolver.Resolve(null).Should().Be(ExhaustiveZScoreClipBoundResolver.DefaultBound);
         }
 
         [Fact]
-        public void Resolve_UsesTheCodeDefaultFromANewlyConstructedEnvironment()
+        public void ResolveUsesTheCodeDefaultFromANewlyConstructedEnvironment()
         {
             var environment = TestDynamicEnvironment.Create();
 
@@ -38,7 +39,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void Resolve_HonoursAConfiguredOverride()
+        public void ResolveHonoursAConfiguredOverride()
         {
             var environment = TestDynamicEnvironment.Create(
                 new Dictionary<string, string> { ["ExhaustiveZScoreClipBound"] = "3.5" });
@@ -47,7 +48,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void Resolve_UnparsableOverride_FallsBackToTheDefaultBound()
+        public void ResolveUnparsableOverrideFallsBackToTheDefaultBound()
         {
             var environment = TestDynamicEnvironment.Create(
                 new Dictionary<string, string> { ["ExhaustiveZScoreClipBound"] = "not-a-number" });
@@ -60,7 +61,7 @@ namespace Jube.Test.Exhaustive
         [InlineData("-3")]
         [InlineData("NaN")]
         [InlineData("Infinity")]
-        public void Resolve_ANonPositiveOrNonFiniteOverride_FallsBackToTheDefaultBound(string configured)
+        public void ResolveANonPositiveOrNonFiniteOverrideFallsBackToTheDefaultBound(string configured)
         {
             var environment = TestDynamicEnvironment.Create(
                 new Dictionary<string, string> { ["ExhaustiveZScoreClipBound"] = configured });
@@ -69,7 +70,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void ZScore_AnIndicatorWithinTheBoundIsNotMovedByTheClamp()
+        public void ZScoreAnIndicatorWithinTheBoundIsNotMovedByTheClamp()
         {
             var variable = new Jube.Engine.Exhaustive.Models.ExhaustiveSearchInstancePromotedTrialInstanceVariable
             {
@@ -88,7 +89,7 @@ namespace Jube.Test.Exhaustive
         [InlineData(-5, 5, -5)]
         [InlineData(50, 5, 5)]
         [InlineData(-50, 5, -5)]
-        public void Clamp_BoundsToTheSymmetricRange(double value, double bound, double expected)
+        public void ClampBoundsToTheSymmetricRange(double value, double bound, double expected)
         {
             ExhaustiveZScoreClipBoundResolver.Clamp(value, bound).Should().Be(expected);
         }
@@ -100,14 +101,14 @@ namespace Jube.Test.Exhaustive
         [InlineData(-90, 10, 2, 2, -5)]
         [InlineData(110, 10, 2, 0, 110)]
         [InlineData(110, 10, 2, 1, 110)]
-        public void StaticZScore_AppliesTheClampOnlyWhenStandardised(double value, double mean, double sd,
+        public void StaticZScoreAppliesTheClampOnlyWhenStandardised(double value, double mean, double sd,
             int normalisationTypeId, double expected)
         {
             Normalisation.ZScore(value, mean, sd, normalisationTypeId).Should().Be(expected);
         }
 
         [Fact]
-        public void StaticZScore_HonoursAnExplicitClipBound()
+        public void StaticZScoreHonoursAnExplicitClipBound()
         {
             Normalisation.ZScore(110, 10, 2, 2, 3).Should().Be(3);
             Normalisation.ZScore(-90, 10, 2, 2, 3).Should().Be(-3);

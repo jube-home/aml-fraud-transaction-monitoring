@@ -21,6 +21,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.More
 {
+    [Trait("Category", "Unit")]
     public class ParallelChartTests
     {
         [Fact]

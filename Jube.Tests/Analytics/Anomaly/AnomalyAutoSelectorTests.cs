@@ -23,6 +23,7 @@ using Xunit;
 
 namespace Jube.Test.Analytics.Anomaly
 {
+    [Trait("Category", "Unit")]
     public class AnomalyAutoSelectorTests
     {
         private static AutoCandidate Candidate(AnomalyAlgorithm algorithm, Func<IAnomalyDetector> factory)

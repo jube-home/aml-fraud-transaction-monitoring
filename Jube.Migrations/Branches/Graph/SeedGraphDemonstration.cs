@@ -14,19 +14,21 @@
 namespace Jube.Migrations.Branches.Graph
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(20263108370000)]
     public class SeedGraphDemonstration : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
             Execute.Sql("""
                         CREATE OR REPLACE FUNCTION pg_temp.graph_demo_txn(
                             p_model integer, p_txn text, p_at timestamp, p_account text, p_to text, p_amount numeric,
                             p_device text, p_mac text, p_email text, p_card text, p_channel text, p_first text, p_last text)
                         RETURNS uuid LANGUAGE plpgsql AS $f$
                         DECLARE
-                            v_guid uuid := gen_random_uuid();
+                            v_guid uuid := md5('jube-seed:Archive:' || p_txn)::uuid;
                             v_json jsonb;
                         BEGIN
                             v_json := jsonb_build_object(
@@ -94,7 +96,7 @@ namespace Jube.Migrations.Branches.Graph
                             v_status_supervisor uuid;
                             v_status_fraud uuid;
                             v_registry_id integer;
-                            v_registry uuid := '6f1a3c2e-9b7d-4e2a-8c3f-2d9e1b7a5c41';
+                            v_registry uuid := pg_temp.seed_model_key('GraphRegistry', 'Demonstration payments network');
                             v_admin_role uuid;
                             v_base timestamp := date_trunc('minute', now() at time zone 'utc') - interval '10 days';
                             v_anchor uuid;
@@ -108,51 +110,53 @@ namespace Jube.Migrations.Branches.Graph
                             v_mac text;
                             v_wifi text := 'MAC-PUBLIC-WIFI-CAFE-01';
                         BEGIN
-                            IF EXISTS (SELECT 1 FROM "Archive" LIMIT 1) THEN
+                            IF pg_temp.seed_skip('jube-seed:Seed:SeedGraphDemonstration') THEN
                                 RETURN;
                             END IF;
 
-                            SELECT "Id" INTO v_model FROM "EntityAnalysisModel"
-                            WHERE "Guid" = '90c425fd-101a-420b-91d1-cb7a24a969cc' AND coalesce("Deleted", 0) = 0;
-
-                            IF v_model IS NULL THEN
+                            IF EXISTS (SELECT 1 FROM "GraphRegistry" WHERE "Guid" = v_registry) THEN
                                 RETURN;
                             END IF;
 
-                            SELECT "Id", "Guid" INTO v_workflow_id, v_workflow FROM "CaseWorkflow"
-                            WHERE "EntityAnalysisModelId" = v_model AND coalesce("Deleted", 0) = 0 ORDER BY "Id" LIMIT 1;
+                            v_model := pg_temp.seed_model_id();
+                            SELECT pg_temp.seed_workflow_id(), pg_temp.seed_workflow_guid() INTO v_workflow_id, v_workflow;
 
                             IF v_workflow IS NULL THEN
+                                PERFORM pg_temp.seed_not_applied('jube-seed:Seed:SeedGraphDemonstration', 'v_workflow could not be resolved.');
                                 RETURN;
                             END IF;
 
-                            SELECT "Guid" INTO v_status_open FROM "CaseWorkflowStatus" WHERE "CaseWorkflowId" = v_workflow_id AND "Name" = 'First Line Review' AND coalesce("Deleted", 0) = 0 LIMIT 1;
-                            SELECT "Guid" INTO v_status_supervisor FROM "CaseWorkflowStatus" WHERE "CaseWorkflowId" = v_workflow_id AND "Name" = 'Supervisor Review' AND coalesce("Deleted", 0) = 0 LIMIT 1;
-                            SELECT "Guid" INTO v_status_fraud FROM "CaseWorkflowStatus" WHERE "CaseWorkflowId" = v_workflow_id AND "Name" = 'Fraudulent' AND coalesce("Deleted", 0) = 0 LIMIT 1;
-                            SELECT "Guid" INTO v_admin_role FROM "RoleRegistry" WHERE "Id" = 1;
+                            v_status_open := pg_temp.seed_status_guid('First Line Review');
+                            v_status_supervisor := pg_temp.seed_status_guid('Supervisor Review');
+                            v_status_fraud := pg_temp.seed_status_guid('Fraudulent');
+                            v_admin_role := pg_temp.seed_role_guid();
 
                             IF v_status_open IS NULL OR v_status_fraud IS NULL THEN
+                                PERFORM pg_temp.seed_not_applied('jube-seed:Seed:SeedGraphDemonstration', 'v_status_open or v_status_fraud could not be resolved.');
                                 RETURN;
                             END IF;
 
-                            UPDATE "CaseWorkflowStatus" SET "OutcomeId" = 1 WHERE "CaseWorkflowId" = v_workflow_id AND "Name" IN ('Fraudulent', 'Reported') AND coalesce("OutcomeId", 0) = 0;
+                            UPDATE "CaseWorkflowStatus" SET "OutcomeId" = 1
+                            WHERE "CaseWorkflowId" = v_workflow_id AND "Name" IN ('Fraudulent', 'Reported') AND coalesce("OutcomeId", 0) = 0
+                              AND coalesce("Deleted", 0) = 0 AND pg_temp.seed_is_as_seeded('CaseWorkflowStatus', "Guid");
 
-                            UPDATE "EntityAnalysisModelRequestXpath" SET "ReportTable" = 1, "UpdatedDate" = now() at time zone 'utc', "UpdatedUser" = 'Administrator'
-                            WHERE "EntityAnalysisModelId" = v_model AND coalesce("Deleted", 0) = 0
-                              AND "Name" IN ('AccountId', 'ToAccountId', 'FingerprintHash', 'MAC', 'Email', 'CreditCardHash', 'AmountEUR');
+                            UPDATE "EntityAnalysisModelRequestXpath" SET "ReportTable" = 1
+                            WHERE "EntityAnalysisModelId" = v_model AND coalesce("Deleted", 0) = 0 AND coalesce("ReportTable", 0) = 0
+                              AND "Name" IN ('AccountId', 'ToAccountId', 'FingerprintHash', 'MAC', 'Email', 'CreditCardHash', 'AmountEUR')
+                              AND pg_temp.seed_is_as_seeded('EntityAnalysisModelRequestXpath', "Guid");
 
                             INSERT INTO "EntityAnalysisModelSynchronisationSchedule" ("CreatedDate", "ScheduleDate", "TenantRegistryId", "CreatedUser", "EntityAnalysisModelId")
                             SELECT now() at time zone 'utc', now() at time zone 'utc', m."TenantRegistryId", 'Administrator', m."Id" FROM "EntityAnalysisModel" m WHERE m."Id" = v_model;
 
                             INSERT INTO "CaseWorkflowXPath" ("CaseWorkflowId", "Name", "XPath", "Active", "CreatedDate", "CreatedUser", "Version", "Guid",
                                 "BoldLineFormatForeColor", "BoldLineFormatBackColor", "ConditionalFormatForeColor", "ConditionalFormatBackColor", "Drill", "RoleId")
-                            SELECT v_workflow_id, n."Name", 'payload.' || n."Name", 1, now() at time zone 'utc', 'Administrator', 1, gen_random_uuid(),
+                            SELECT v_workflow_id, n."Name", 'payload.' || n."Name", 1, now() at time zone 'utc', 'Administrator', 1, pg_temp.seed_model_key('CaseWorkflowXPath', n."Name"),
                                    '#000000', '#ffffff', '#000000', '#ffffff', n."Drill", n."RoleId"
                             FROM (VALUES ('ToAccountId', 1, 3), ('FingerprintHash', 1, 4), ('MAC', 1, 4), ('Email', 1, 4), ('CreditCardHash', 1, 4), ('AmountEUR', 0, 1)) AS n("Name", "Drill", "RoleId")
                             WHERE NOT EXISTS (SELECT 1 FROM "CaseWorkflowXPath" x WHERE x."CaseWorkflowId" = v_workflow_id AND x."XPath" = 'payload.' || n."Name" AND coalesce(x."Deleted", 0) = 0);
 
                             INSERT INTO "CaseWorkflowXPathRole" ("RoleRegistryGuid", "CaseWorkflowXPathGuid", "Guid", "CreatedDate", "CreatedUser", "Version")
-                            SELECT v_admin_role, x."Guid", gen_random_uuid(), now() at time zone 'utc', 'Administrator', 1
+                            SELECT v_admin_role, x."Guid", pg_temp.seed_guid('CaseWorkflowXPathRole', x."Guid"::text || '/Administrator'), now() at time zone 'utc', 'Administrator', 1
                             FROM "CaseWorkflowXPath" x
                             WHERE x."CaseWorkflowId" = v_workflow_id AND x."Name" IN ('ToAccountId', 'FingerprintHash', 'MAC', 'Email', 'CreditCardHash', 'AmountEUR')
                               AND v_admin_role IS NOT NULL
@@ -165,18 +169,19 @@ namespace Jube.Migrations.Branches.Graph
 
                             INSERT INTO "GraphRegistryEdge" ("GraphRegistryId", "Guid", "Name", "KindId", "FromKey", "ToKey", "ToNodeKey", "AmountKey", "HalfLifeDays", "KindPrior", "HubThreshold", "MinimumAmount", "Hard", "Restricted", "Active", "Locked", "CreatedDate", "CreatedUser", "Version", "Deleted")
                             VALUES
-                                (v_registry_id, gen_random_uuid(), 'Pays', 2, 'AccountId', 'ToAccountId', 'AccountId', 'AmountEUR', 90, 0.7, NULL, 0, 0, 0, 1, 0, now() at time zone 'utc', 'Administrator', 1, 0),
-                                (v_registry_id, gen_random_uuid(), 'Shares device', 1, 'AccountId', 'FingerprintHash', NULL, NULL, 180, 0.4, NULL, 0, 0, 0, 1, 0, now() at time zone 'utc', 'Administrator', 1, 0),
-                                (v_registry_id, gen_random_uuid(), 'Shares network', 1, 'AccountId', 'MAC', NULL, NULL, 180, 0.1, NULL, 0, 0, 0, 1, 0, now() at time zone 'utc', 'Administrator', 1, 0),
-                                (v_registry_id, gen_random_uuid(), 'Shares email', 1, 'AccountId', 'Email', NULL, NULL, 365, 1.0, NULL, 0, 1, 0, 1, 0, now() at time zone 'utc', 'Administrator', 1, 0),
-                                (v_registry_id, gen_random_uuid(), 'Shares card', 1, 'AccountId', 'CreditCardHash', NULL, NULL, 365, 1.0, NULL, 0, 1, 0, 1, 0, now() at time zone 'utc', 'Administrator', 1, 0);
+                                (v_registry_id, pg_temp.seed_model_key('GraphRegistryEdge', 'Demonstration payments network/Pays'), 'Pays', 2, 'AccountId', 'ToAccountId', 'AccountId', 'AmountEUR', 90, 0.7, NULL, 0, 0, 0, 1, 0, now() at time zone 'utc', 'Administrator', 1, 0),
+                                (v_registry_id, pg_temp.seed_model_key('GraphRegistryEdge', 'Demonstration payments network/Shares device'), 'Shares device', 1, 'AccountId', 'FingerprintHash', NULL, NULL, 180, 0.4, NULL, 0, 0, 0, 1, 0, now() at time zone 'utc', 'Administrator', 1, 0),
+                                (v_registry_id, pg_temp.seed_model_key('GraphRegistryEdge', 'Demonstration payments network/Shares network'), 'Shares network', 1, 'AccountId', 'MAC', NULL, NULL, 180, 0.1, NULL, 0, 0, 0, 1, 0, now() at time zone 'utc', 'Administrator', 1, 0),
+                                (v_registry_id, pg_temp.seed_model_key('GraphRegistryEdge', 'Demonstration payments network/Shares email'), 'Shares email', 1, 'AccountId', 'Email', NULL, NULL, 365, 1.0, NULL, 0, 1, 0, 1, 0, now() at time zone 'utc', 'Administrator', 1, 0),
+                                (v_registry_id, pg_temp.seed_model_key('GraphRegistryEdge', 'Demonstration payments network/Shares card'), 'Shares card', 1, 'AccountId', 'CreditCardHash', NULL, NULL, 365, 1.0, NULL, 0, 1, 0, 1, 0, now() at time zone 'utc', 'Administrator', 1, 0);
 
                             IF v_admin_role IS NOT NULL THEN
                                 INSERT INTO "GraphRegistryRole" ("GraphRegistryGuid", "Guid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Version", "Deleted")
-                                VALUES (v_registry, gen_random_uuid(), v_admin_role, now() at time zone 'utc', 'Administrator', 1, 0);
+                                VALUES (v_registry, pg_temp.seed_guid('GraphRegistryRole', v_registry::text || '/Administrator'), v_admin_role, now() at time zone 'utc', 'Administrator', 1, 0);
                             END IF;
 
-                            UPDATE "CaseWorkflow" SET "EnableGraph" = 1, "GraphRegistryGuid" = v_registry WHERE "Id" = v_workflow_id;
+                            UPDATE "CaseWorkflow" SET "EnableGraph" = 1, "GraphRegistryGuid" = v_registry
+                            WHERE "Id" = v_workflow_id AND "GraphRegistryGuid" IS NULL AND pg_temp.seed_is_as_seeded('CaseWorkflow', "Guid");
 
                             FOR v_i IN 1..40 LOOP
                                 v_account := 'ACC-B' || lpad(v_i::text, 2, '0');
@@ -276,6 +281,7 @@ namespace Jube.Migrations.Branches.Graph
 
                         DROP FUNCTION IF EXISTS pg_temp.graph_demo_txn(integer, text, timestamp, text, text, numeric, text, text, text, text, text, text, text);
                         """);
+            Execute.Sql(SeedAnchors.Done(nameof(SeedGraphDemonstration)));
         }
 
         public override void Down()

@@ -49,7 +49,7 @@
     <value>Omprocessningsregeln hittades inte.</value>
   </data>
     <data name="StatusIdInvalid" xml:space="preserve">
-    <value>Statusen måste vara Ej tilldelad, Tilldelad, Initial räkning, Bearbetar eller Slutförd.</value>
+    <value>Statusen måste vara Ej tilldelad, Tilldelad, Initial räkning, Bearbetar, Slutförd eller Misslyckad.</value>
   </data>
     <data name="AvailableCountRange" xml:space="preserve">
     <value>Det tillgängliga antalet får inte vara negativt.</value>

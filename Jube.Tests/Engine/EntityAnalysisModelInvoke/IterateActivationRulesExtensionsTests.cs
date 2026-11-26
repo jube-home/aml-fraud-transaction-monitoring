@@ -25,6 +25,7 @@ using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.E
 using Jube.HttpAdaptationProtocol;
 using Jube.Test.Engine.EntityAnalysisModelInvoke.Models;
 using Jube.Test.Infrastructure;
+using Jube.Test.Engine.InlineScriptEvents;
 using Xunit;
 using Context = Jube.Engine.EntityAnalysisModelInvoke.Context.Context;
 using EntityAnalysisModel = Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel;
@@ -702,6 +703,143 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             activationRuleCount.Should().Be(1);
             context.EntityAnalysisModelInstanceEntryPayload.Activation.Keys.Should().Equal("Live");
             context.EntityAnalysisModelInstanceEntryPayload.ShadowActivation!.Keys.Should().Equal("Observed");
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanVetoAnActivationRuleThatMatchedAsync()
+        {
+            var context = NewContext();
+            var rule = NewRule("VelocityDecline", true);
+            context.Snapshot.ModelActivationRules.Add(rule);
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Veto", """
+                    [ActivationRuleEvent(Name = "VelocityDecline")]
+                    public Task<bool> Run(Context context, InlineScriptEvent<bool> e) { e.Value = !e.Guid.HasValue; return Task.FromResult(true); }
+                """));
+
+            var (activationRuleCount, _, _, _) =
+                await context.IterateAndProcessAsync(TestCacheService.Create(out _), noAvailableModels);
+
+            activationRuleCount.Should().Be(0);
+            context.EntityAnalysisModelInstanceEntryPayload.Activation.Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanSupplyTheOutcomeSoThatTheActivationRuleIsNotEvaluatedAsync()
+        {
+            var evaluations = 0;
+            var context = NewContext();
+            var rule = NewRule("VelocityDecline", false);
+
+            rule.ActivationRuleCompileDelegate = (_, _, _, _, _, _, _, _, _, _, _, _, _, _) =>
+            {
+                evaluations++;
+
+                return false;
+            };
+
+            context.Snapshot.ModelActivationRules.Add(rule);
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Supply", """
+                    [ActivationRuleEvent(Phase = EventPhase.Before)]
+                    public Task<bool> Run(Context context, InlineScriptEvent<bool> e) { e.Value = true; e.Cancel = true; return Task.FromResult(true); }
+                """));
+
+            await context.IterateAndProcessAsync(TestCacheService.Create(out _), noAvailableModels);
+
+            evaluations.Should().Be(0);
+            context.EntityAnalysisModelInstanceEntryPayload.Activation.Should().ContainKey("VelocityDecline");
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanReshapeTheResponseElevationOfAnActivationRuleAsync()
+        {
+            var context = NewContext();
+            var rule = NewRule("VelocityDecline", true);
+            rule.EnableResponseElevation = true;
+            rule.ResponseElevation = 6;
+            context.Snapshot.ModelActivationRules.Add(rule);
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Explain", """
+                    [ResponseElevationEvent]
+                    public Task<bool> Run(Context context, InlineScriptEvent<ResponseElevation> e) { e.Value.Content = $"Declined by {e.Name}"; return Task.FromResult(true); }
+                """));
+
+            await context.IterateAndProcessAsync(TestCacheService.Create(out _), noAvailableModels);
+
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Content.Should()
+                .Be("Declined by VelocityDecline");
+        }
+
+        [Fact]
+        public async Task AnEventMethodIsOnlyCalledForTheResponseElevationOfARuleThatAppliesOneAsync()
+        {
+            var context = NewContext();
+            var declines = NewRule("VelocityDecline", true);
+            declines.EnableResponseElevation = true;
+            declines.ResponseElevation = 6;
+            var lower = NewRule("LowerElevation", true);
+            lower.EnableResponseElevation = true;
+            lower.ResponseElevation = 2;
+            context.Snapshot.ModelActivationRules.Add(declines);
+            context.Snapshot.ModelActivationRules.Add(lower);
+            context.Snapshot.ModelActivationRules.Add(NewRule("CountsOnly", true));
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Explain", """
+                    [ResponseElevationEvent(Phase = EventPhase.Before)]
+                    public Task<bool> Before(Context context, InlineScriptEvent<ResponseElevation> e) { context.Bag["Before"] = (context.Bag.TryGetValue("Before", out var seen) ? seen + "," : "") + e.Name; return Task.FromResult(true); }
+
+                    [ResponseElevationEvent]
+                    public Task<bool> After(Context context, InlineScriptEvent<ResponseElevation> e) { e.Value.Content = (e.Value.Content ?? "") + "|" + e.Name; return Task.FromResult(true); }
+                """));
+
+            await context.IterateAndProcessAsync(TestCacheService.Create(out _), noAvailableModels);
+
+            context.Bag["Before"].Should().Be("VelocityDecline");
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Content.Should().Be("|VelocityDecline");
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanChangeTheKeyOfTheCaseOfAnActivationRuleAsync()
+        {
+            var context = NewContext();
+            context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("CustomerGroupId", "GRP7");
+            context.Snapshot.ModelActivationRules.Add(NewRule("VelocityDecline", true, enableCaseWorkflow: true));
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Rekey", """
+                    [CreateCaseEvent]
+                    public Task<bool> Run(Context context, InlineScriptEvent<CreateCase> e)
+                    {
+                        e.Value.CaseKey = "CustomerGroupId";
+                        e.Value.CaseKeyValue = context.EntityAnalysisModelInstanceEntryPayload.Payload["CustomerGroupId"].AsString();
+
+                        return Task.FromResult(true);
+                    }
+                """));
+
+            var (_, createCase, _, _) =
+                await context.IterateAndProcessAsync(TestCacheService.Create(out _), noAvailableModels);
+
+            createCase.CaseKey.Should().Be("CustomerGroupId");
+            createCase.CaseKeyValue.Should().Be("GRP7");
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanVetoTheCaseOfAnActivationRuleAsync()
+        {
+            var context = NewContext();
+            context.Snapshot.ModelActivationRules.Add(NewRule("VelocityDecline", true, enableCaseWorkflow: true));
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("NoCase", """
+                    [CreateCaseEvent]
+                    public Task<bool> Run(Context context, InlineScriptEvent<CreateCase> e) { e.Cancel = true; return Task.FromResult(true); }
+                """));
+
+            var (_, createCase, _, _) =
+                await context.IterateAndProcessAsync(TestCacheService.Create(out _), noAvailableModels);
+
+            createCase.Should().BeNull();
+            context.EntityAnalysisModelInstanceEntryPayload.Activation.Should().ContainKey("VelocityDecline");
         }
     }
 }

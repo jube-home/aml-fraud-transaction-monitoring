@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>لم تتم مصادقتك.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>ليس لديك إذن للقيام بذلك.</value>
+  </data>
+    <data name="DefinitionKeyLength" xml:space="preserve">
+    <value>يجب أن يتكوّن DefinitionKey من 1 إلى 64 حرفًا.</value>
+  </data>
+    <data name="BusinessKeyMaxLength" xml:space="preserve">
+    <value>يجب ألا يتجاوز BusinessKey {0} حرفًا.</value>
+  </data>
+    <data name="CancelReasonRequired" xml:space="preserve">
+    <value>مطلوب سبب من 1 إلى 2000 حرف لإلغاء مثيل.</value>
+  </data>
+    <data name="InstanceNotFound" xml:space="preserve">
+    <value>لا يوجد مثيل عملية كهذا.</value>
+  </data>
+    <data name="InstanceNotRunning" xml:space="preserve">
+    <value>المثيل لم يعد قيد التشغيل، لذا لا يمكن إلغاؤه.</value>
+  </data>
+    <data name="InstanceNotConfirmed" xml:space="preserve">
+    <value>لم يؤكد المحرك هذا المثيل، لذا ليس له أي حادث.</value>
+  </data>
+    <data name="IncidentNotFound" xml:space="preserve">
+    <value>لا يوجد حادث كهذا على هذا المثيل.</value>
+  </data>
+    <data name="IncidentNotRetryable" xml:space="preserve">
+    <value>لا يمكن إعادة المحاولة إلا لحادث مفتوح على خطوة فاشلة.</value>
+  </data>
+    <data name="CaseClosed" xml:space="preserve">
+    <value>القضية مغلقة، لذا لن يبدأ Ask Jooby عملية عليها.</value>
+  </data>
+    <data name="CaseLockedToAnother" xml:space="preserve">
+    <value>القضية مقفلة لصالح {0}، لذا لن يبدأ Ask Jooby عملية عليها لشخص آخر.</value>
+  </data>
+    <data name="AlreadyRunning" xml:space="preserve">
+    <value>'{0}' قيد التشغيل بالفعل لهذا المفتاح، ولا يسمح بتشغيل ثانٍ في الوقت نفسه.</value>
+  </data>
+    <data name="StartLimitReached" xml:space="preserve">
+    <value>بلغت هذه العملية عدد المثيلات التي يمكن بدؤها يدويًا أو عبر أداة، لذا لا يمكن بدء المزيد الآن. حاول مرة أخرى بعد قليل.</value>
+  </data>
+    <data name="StartFormNotTaken" xml:space="preserve">
+    <value>هذه العملية لا تقبل نموذج بدء.</value>
+  </data>
+    <data name="StartFormWrongCase" xml:space="preserve">
+    <value>لا يمكن إرسال نموذج البدء إلا للقضية التي تبدأ عليها العملية.</value>
+  </data>
+    <data name="StartFormMismatch" xml:space="preserve">
+    <value>الإرسال ليس لنموذج البدء الخاص بهذه العملية.</value>
+  </data>
+    <data name="StartFormNotSubmittable" xml:space="preserve">
+    <value>لا يمكن إرسال نموذج بدء بهذه الطريقة.</value>
+  </data>
+    <data name="VariablesMaxCount" xml:space="preserve">
+    <value>يمكن تقديم {0} متغيرًا على الأكثر.</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>اسم متغير غير مسموح به: استخدم حرفًا ثم حروفًا أو أرقامًا أو شرطات سفلية، حتى 64 حرفًا، وليس اسمًا يبدأ بـ 'jube'.</value>
+  </data>
+    <data name="VariableValueMaxLength" xml:space="preserve">
+    <value>المتغير '{0}' أطول من {1} حرفًا.</value>
+  </data>
+</root>

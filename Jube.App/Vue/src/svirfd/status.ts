@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {SvirfdStatus} from './types'
+import { svirfdMode } from './labels'
+import type { SvirfdStatus } from './types'
 
 export function tenantRemoteOff(status: SvirfdStatus | undefined): boolean {
   return status?.tenantRemoteLookupsEnabled === false
 }
 
 export function remoteBlocked(status: SvirfdStatus | undefined): boolean {
-  return tenantRemoteOff(status) && status?.mode === 'Remote'
+  return tenantRemoteOff(status) && status?.modeId === svirfdMode.remote
 }

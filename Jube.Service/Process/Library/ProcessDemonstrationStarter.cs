@@ -12,11 +12,11 @@
  */
 
 using Jube.Data.Context;
+using Jube.Data.Query.GetSeedAnchorsQuery;
+using Jube.Data.Repository;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Service.Process.Library.Models;
 using Jube.Service.Process.Models;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 
 namespace Jube.Service.Process.Library
@@ -37,15 +37,27 @@ namespace Jube.Service.Process.Library
         {
             var started = 0;
 
+            var health = await engine.CheckHealthAsync(token).ConfigureAwait(false);
+
+            if (!health.Reachable || !health.Authenticated)
+            {
+                return started;
+            }
+
+            var anchors = await new GetSeedAnchorsQuery(dbContext).ExecuteAsync(token).ConfigureAwait(false);
+
+            if (anchors.TenantRegistryId is null || anchors.CaseWorkflowGuid is null)
+            {
+                return started;
+            }
+
+            var tenant = anchors.TenantRegistryId.Value;
+            var workflowGuid = anchors.CaseWorkflowGuid.Value;
+
             foreach (var (caseKeyValue, process, variables) in demonstrations)
             {
-                var found = await (from c in dbContext.Case
-                                   join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
-                                   join m in dbContext.EntityAnalysisModel on w.EntityAnalysisModelId equals m.Id
-                                   where c.CaseKeyValue == caseKeyValue && m.TenantRegistryId != null
-                                         && (w.Deleted == 0 || w.Deleted == null)
-                                   select new { c.Id, Tenant = m.TenantRegistryId!.Value })
-                    .FirstOrDefaultAsync(token).ConfigureAwait(false);
+                var found = await new CaseRepository(dbContext)
+                    .GetByCaseWorkflowGuidCaseKeyValueOrderByIdAsync(workflowGuid, caseKeyValue, token).ConfigureAwait(false);
 
                 if (found is null)
                 {
@@ -54,16 +66,14 @@ namespace Jube.Service.Process.Library
 
                 var businessKey = found.Id.ToString();
 
-                if (await dbContext.ProcessInstance.AnyAsync(w => w.TenantRegistryId == found.Tenant
-                                                                  && w.DefinitionKey == process
-                                                                  && w.BusinessKey == businessKey
-                                                                  && (w.EngineInstanceId != null || w.StateId != 4), token)
+                if (await new ProcessInstanceRepository(dbContext, tenant)
+                        .ExistsByDefinitionKeyBusinessKeyHeldByEngineAsync(process, businessKey, token)
                         .ConfigureAwait(false))
                 {
                     continue;
                 }
 
-                await new ProcessStarter(dbContext, found.Tenant, engine, tenantMapper).StartAsync(
+                await new ProcessStarter(dbContext, tenant, engine, tenantMapper).StartAsync(
                     new StartProcessCommand(process, businessKey, $"demonstration:{process}:{businessKey}",
                         new Dictionary<string, object?>(variables) { ["caseId"] = businessKey }, StartedBy, null), token)
                     .ConfigureAwait(false);

@@ -16,7 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository.Models;
@@ -103,7 +103,7 @@ namespace Jube.Data.Repository
                 .ToListAsync(token);
         }
 
-        public async Task<List<(string DefinitionKey, int Count, DateTime Last)>> SummariesAsync(
+        public async Task<List<ProcessInstanceDefinitionSummary>> GetSummariesAsync(
             CancellationToken token = default)
         {
             var rows = await dbContext.ProcessInstance.Where(w => w.TenantRegistryId == tenantRegistryId)
@@ -111,29 +111,10 @@ namespace Jube.Data.Repository
                 .Select(g => new { g.Key, Count = g.Count(), Last = g.Max(m => m.CreatedDate) })
                 .ToListAsync(token);
 
-            return [.. rows.Select(r => (r.Key, r.Count, r.Last))];
+            return [.. rows.Select(r => new ProcessInstanceDefinitionSummary(r.Key, r.Count, r.Last))];
         }
 
-        public Task<List<RunningInstancePolicy>> ListRunningWithPolicyAsync(
-            string businessKey, CancellationToken token = default)
-        {
-            return (from i in dbContext.ProcessInstance
-                    join h in dbContext.ProcessHook on i.HookId equals h.Id
-                    from b in dbContext.ProcessBinding.Where(x => x.Id == h.BindingId).DefaultIfEmpty()
-                    where i.TenantRegistryId == tenantRegistryId && i.BusinessKey == businessKey && i.StateId == 1
-                          && i.EngineInstanceId != null && h.CompletionPolicyId != 0
-                    select new RunningInstancePolicy
-                    {
-                        InstanceId = i.Id,
-                        DefinitionKey = i.DefinitionKey,
-                        BusinessKey = i.BusinessKey,
-                        EngineInstanceId = i.EngineInstanceId,
-                        Policy = h.CompletionPolicyId,
-                        StatusGuid = b != null && b.EntityKindId == 3 ? b.EntityGuid : (Guid?)null
-                    }).ToListAsync(token);
-        }
-
-        public async Task<Dictionary<string, string>> ListRunningForBusinessKeyAsync(
+        public async Task<Dictionary<string, string>> GetRunningByBusinessKeyAsync(
             string businessKey, CancellationToken token = default)
         {
             var rows = await dbContext.ProcessInstance
@@ -156,6 +137,17 @@ namespace Jube.Data.Repository
                 .Set(s => s.EndedUser, endedUser)
                 .Set(s => s.EndedNote, note)
                 .UpdateAsync(token);
+        }
+
+        public Task<List<ProcessInstance>> ListUnconfirmedAsync(DateTime createdBefore, long afterId, int limit,
+            CancellationToken token = default)
+        {
+            return dbContext.ProcessInstance
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.StateId == 1 && w.EngineInstanceId == null
+                            && w.CreatedDate < createdBefore && w.Id > afterId)
+                .OrderBy(o => o.Id)
+                .Take(limit)
+                .ToListAsync(token);
         }
 
         public Task<List<ProcessInstance>> ListRunningForMirrorAsync(int limit, CancellationToken token = default)
@@ -213,21 +205,20 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public async Task<HashSet<string>> ListFailedStepInstancesAsync(IReadOnlyCollection<string> engineInstanceIds,
-            CancellationToken token = default)
-        {
-            var found = await dbContext.ProcessStepLedger
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.StatusId == 4
-                                                                   && engineInstanceIds.Contains(w.ProcessInstanceId))
-                .Select(s => s.ProcessInstanceId).Distinct().ToListAsync(token);
-
-            return [.. found];
-        }
-
         public Task<int> CountStartedSinceAsync(int hookId, DateTime since, CancellationToken token = default)
         {
             return dbContext.ProcessInstance
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.HookId == hookId && w.CreatedDate >= since)
+                .CountAsync(token);
+        }
+
+        public Task<int> CountStartedViaSinceAsync(string definitionKey, string startedVia, DateTime since,
+            CancellationToken token = default)
+        {
+            return dbContext.ProcessInstance
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.DefinitionKey == definitionKey
+                                                                   && w.StartedVia == startedVia
+                                                                   && w.CreatedDate >= since)
                 .CountAsync(token);
         }
 
@@ -247,6 +238,99 @@ namespace Jube.Data.Repository
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.DefinitionKey == definitionKey
                                                                    && w.StateId == 1)
                 .CountAsync(token);
+        }
+
+        public Task<List<ProcessInstance>> GetByIdsAsync(IReadOnlyCollection<long> ids,
+            CancellationToken token = default)
+        {
+            if (ids.Count == 0)
+            {
+                return Task.FromResult(new List<ProcessInstance>());
+            }
+
+            return dbContext.ProcessInstance
+                .Where(w => w.TenantRegistryId == tenantRegistryId && ids.Contains(w.Id))
+                .ToListAsync(token);
+        }
+
+        public Task<List<int>> ListDefinitionVersionIdByDefinitionVersionIdsAsync(
+            IReadOnlyCollection<int> definitionVersionIds, CancellationToken token = default)
+        {
+            if (definitionVersionIds.Count == 0)
+            {
+                return Task.FromResult(new List<int>());
+            }
+
+            return dbContext.ProcessInstance
+                .Where(w => w.TenantRegistryId == tenantRegistryId
+                            && definitionVersionIds.Contains(w.DefinitionVersionId))
+                .Select(s => s.DefinitionVersionId)
+                .Distinct()
+                .ToListAsync(token);
+        }
+
+        public Task<bool> ExistsByBusinessKeyDefinitionKeyStateIdAsync(string businessKey, string definitionKey,
+            short stateId, CancellationToken token = default)
+        {
+            return dbContext.ProcessInstance.AnyAsync(w =>
+                w.TenantRegistryId == tenantRegistryId && w.BusinessKey == businessKey
+                                                       && w.DefinitionKey == definitionKey
+                                                       && w.StateId == stateId, token);
+        }
+
+        public Task<bool> ExistsByDefinitionKeyBusinessKeyHeldByEngineAsync(string definitionKey,
+            string businessKey, CancellationToken token = default)
+        {
+            return dbContext.ProcessInstance.AnyAsync(w =>
+                w.TenantRegistryId == tenantRegistryId && w.DefinitionKey == definitionKey
+                                                       && w.BusinessKey == businessKey
+                                                       && w.EngineInstanceId != null, token);
+        }
+
+        public async Task<Dictionary<string, int>> CountByDefinitionKeyCreatedDateSinceAsync(DateTime createdDate,
+            CancellationToken token = default)
+        {
+            var rows = await dbContext.ProcessInstance
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.CreatedDate >= createdDate)
+                .GroupBy(g => g.DefinitionKey).Select(s => new { s.Key, Count = s.Count() })
+                .ToListAsync(token);
+
+            return rows.ToDictionary(r => r.Key, r => r.Count, StringComparer.Ordinal);
+        }
+
+        public async Task<Dictionary<string, int>> CountByDefinitionKeyStateIdCreatedDateSinceAsync(short stateId,
+            DateTime createdDate, CancellationToken token = default)
+        {
+            var rows = await dbContext.ProcessInstance
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.CreatedDate >= createdDate
+                                                                   && w.StateId == stateId)
+                .GroupBy(g => g.DefinitionKey).Select(s => new { s.Key, Count = s.Count() })
+                .ToListAsync(token);
+
+            return rows.ToDictionary(r => r.Key, r => r.Count, StringComparer.Ordinal);
+        }
+
+        public async Task<Dictionary<string, int>> CountByDefinitionKeyStateIdAsync(short stateId,
+            CancellationToken token = default)
+        {
+            var rows = await dbContext.ProcessInstance
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.StateId == stateId)
+                .GroupBy(g => g.DefinitionKey).Select(s => new { s.Key, Count = s.Count() })
+                .ToListAsync(token);
+
+            return rows.ToDictionary(r => r.Key, r => r.Count, StringComparer.Ordinal);
+        }
+
+        public async Task<Dictionary<string, int>> CountByBusinessKeysStateIdAsync(IReadOnlyCollection<string> businessKeys,
+            short stateId, CancellationToken token = default)
+        {
+            var rows = await dbContext.ProcessInstance
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.StateId == stateId
+                                                                   && businessKeys.Contains(w.BusinessKey))
+                .GroupBy(g => g.BusinessKey).Select(s => new { s.Key, Count = s.Count() })
+                .ToListAsync(token);
+
+            return rows.ToDictionary(r => r.Key, r => r.Count, StringComparer.Ordinal);
         }
     }
 }

@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
+import { useI18n } from 'vue-i18n'
 import PreservationDiffView from './PreservationDiffView.vue'
-import type {ImportPreview} from './types'
+import type { ImportPreview } from './types'
 
 defineProps<{ preview: ImportPreview }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 </script>
 
 <template>
@@ -52,7 +52,7 @@ const {t} = useI18n()
     >
       <div class="flex flex-col gap-2">
         <p>
-          {{ t('preservation.preview.orphans', {count: preview.orphanedUsers.count}) }}
+          {{ t('preservation.preview.orphans', { count: preview.orphanedUsers.count }) }}
           {{
             preview.orphanedUsers.importerStaysActive
               ? t('preservation.preview.orphansYou')
@@ -67,6 +67,6 @@ const {t} = useI18n()
       </div>
     </div>
 
-    <PreservationDiffView :diff="preview.diff" :caption="t('preservation.preview.title')"/>
+    <PreservationDiffView :diff="preview.diff" :caption="t('preservation.preview.title')" />
   </div>
 </template>

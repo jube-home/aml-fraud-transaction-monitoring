@@ -30,6 +30,8 @@ namespace Jube.Service.ApplicationLogEntry
     public sealed class ApplicationLogEntryService
     {
         private const int MaxListTake = 100000;
+
+        private const int MaxListTextCharacters = 8_000_000;
         private static readonly int[] permissions = [];
         private readonly ILog auditLog;
         private readonly ILog log;
@@ -52,6 +54,13 @@ namespace Jube.Service.ApplicationLogEntry
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
             repository = new ApplicationLogEntryRepository(dbContext);
+        }
+
+        private static string? Clip(string? text)
+        {
+            return text is { } && text.Length > ApplicationLogEntryRepository.ListTextLimit
+                ? text[..ApplicationLogEntryRepository.ListTextLimit] + "…"
+                : text;
         }
 
         private void EnsurePermitted(string op)
@@ -176,10 +185,25 @@ namespace Jube.Service.ApplicationLogEntry
                 var rows = await repository.GetLastAsync(clampedTake, from, to, search, clampedSamplePercentage,
                     sortField, sortDirection, token).ConfigureAwait(false);
 
-                var dtos = rows.Select(r => new ApplicationLogEntryDto(
-                    r.Id, r.OccurredDate.GetValueOrDefault(), r.Level, r.LoggerName,
-                    LogTextRedactor.Redact(r.ThreadContext), LogTextRedactor.Redact(r.Message),
-                    LogTextRedactor.Redact(r.Exception), r.CreatedDate.GetValueOrDefault(), r.Instance)).ToList();
+                var dtos = new List<ApplicationLogEntryDto>();
+                var characters = 0;
+
+                foreach (var r in rows)
+                {
+                    var message = Clip(r.Message);
+                    var exception = Clip(r.Exception);
+                    characters += (message?.Length ?? 0) + (exception?.Length ?? 0);
+
+                    if (characters > MaxListTextCharacters && dtos.Count > 0)
+                    {
+                        break;
+                    }
+
+                    dtos.Add(new ApplicationLogEntryDto(
+                        r.Id, r.OccurredDate.GetValueOrDefault(), r.Level, r.LoggerName,
+                        LogTextRedactor.Redact(r.ThreadContext), LogTextRedactor.Redact(message),
+                        LogTextRedactor.Redact(exception), r.CreatedDate.GetValueOrDefault(), r.Instance));
+                }
 
                 var total = await repository.CountAsync(from, to, search, clampedSamplePercentage, token)
                     .ConfigureAwait(false);

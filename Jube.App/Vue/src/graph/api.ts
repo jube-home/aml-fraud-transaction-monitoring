@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 import type {
   GraphCaptureRequest,
   GraphCaptureResult,
@@ -80,28 +80,29 @@ export const graphApi = {
     }),
 
   edgeTransactions: (edgeId: number, from?: string, to?: string, limit?: number) =>
-    useApi<GraphEdgeTransactions>(`/api/Graph/Edge/${edgeId}/Transactions`, {
-      query: {from, to, limit},
+    useApi<GraphEdgeTransactions>('/api/Graph/Edge/Transactions', {
+      method: 'POST',
+      body: { edgeId, from, to, limit },
     }),
 
   node: (lookup: { nodeId: number } | { key: string; value: string }, signal?: AbortSignal) =>
     useApi<GraphNodeFacts>('/api/Graph/Node', {
       method: 'POST',
-      body: 'nodeId' in lookup ? {nodeId: lookup.nodeId} : lookup,
+      body: 'nodeId' in lookup ? { nodeId: lookup.nodeId } : lookup,
       signal,
     }),
 
   render: (request: GraphRenderRequest, signal?: AbortSignal) =>
-    useApi<GraphRenderResult>('/api/Graph/Render', {method: 'POST', body: request, signal}),
+    useApi<GraphRenderResult>('/api/Graph/Render', { method: 'POST', body: request, signal }),
 
   timeStripSvg: (request: GraphNeighbourhoodRequest, bins: number, dark: boolean) =>
-    useApi<string>(`/api/Graph/TimeStrip/Svg?bins=${bins}&dark=${dark}`, {
+    useApi<string>('/api/Graph/TimeStrip/Svg', {
       method: 'POST',
-      body: neighbourhoodBody(request),
+      body: { query: neighbourhoodBody(request), bins, dark },
     }),
 
   capture: (request: GraphCaptureRequest) =>
-    useApi<GraphCaptureResult>('/api/Graph/Capture', {method: 'POST', body: request}),
+    useApi<GraphCaptureResult>('/api/Graph/Capture', { method: 'POST', body: request }),
 
   paths: (request: GraphPathsRequest, signal?: AbortSignal) =>
     useApi<GraphPaths>('/api/Graph/Paths', {
@@ -144,7 +145,7 @@ export const graphApi = {
   patterns: (request: GraphPatternListRequest = {}) =>
     useApi<GraphPattern[]>('/api/Graph/Patterns/Search', {
       method: 'POST',
-      body: {stateId: request.stateId, kindId: request.kindId, limit: request.limit},
+      body: { stateId: request.stateId, kindId: request.kindId, limit: request.limit },
     }),
 
   pattern: (id: number) => useApi<GraphPattern>(`/api/Graph/Patterns/${id}`),
@@ -152,26 +153,26 @@ export const graphApi = {
   patternDecide: (id: number, request: GraphPatternDecideRequest) =>
     useApi<GraphPattern>(`/api/Graph/Patterns/${id}/Decide`, {
       method: 'POST',
-      body: {id, stateId: request.stateId, caseId: request.caseId},
+      body: { id, stateId: request.stateId, caseId: request.caseId },
     }),
 
   communities: (limit?: number) =>
-    useApi<GraphCommunity[]>('/api/Graph/Communities', {query: {limit}}),
+    useApi<GraphCommunity[]>('/api/Graph/Communities/Search', { method: 'POST', body: { limit } }),
 
   community: (id: number) => useApi<GraphCommunity>(`/api/Graph/Communities/${id}`),
 
   hubs: () => useApi<GraphNode[]>('/api/Graph/Hubs'),
 
   hubOverride: (request: GraphHubOverrideRequest) =>
-    useApi<GraphNode>('/api/Graph/Hubs/Override', {method: 'POST', body: request}),
+    useApi<GraphNode>('/api/Graph/Hubs/Override', { method: 'POST', body: request }),
 
   explorations: () => useApi<GraphExploration[]>('/api/Graph/Explorations'),
 
   saveExploration: (exploration: GraphExploration) =>
-    useApi<GraphExploration>('/api/Graph/Explorations', {method: 'PUT', body: exploration}),
+    useApi<GraphExploration>('/api/Graph/Explorations', { method: 'PUT', body: exploration }),
 
   deleteExploration: (id: number) =>
-    useApi<void>(`/api/Graph/Explorations/${id}`, {method: 'DELETE'}),
+    useApi<void>(`/api/Graph/Explorations/${id}`, { method: 'DELETE' }),
 
   directory: () => useApi<GraphRegistry[]>('/api/GraphRegistry/GetByShowInDirectory'),
 

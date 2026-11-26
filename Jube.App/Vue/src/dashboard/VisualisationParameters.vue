@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {Play} from 'lucide-vue-next'
-import {parameterType, type ParameterDefinition, type ParameterValues} from './types'
+import { useI18n } from 'vue-i18n'
+import { Play } from 'lucide-vue-next'
+import { parameterType, type ParameterDefinition, type ParameterValues } from './types'
 
 defineProps<{
   definitions: ParameterDefinition[]
@@ -25,7 +25,7 @@ defineProps<{
 
 const emit = defineEmits<{ change: [id: number, value: string]; run: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 </script>
 
 <template>
@@ -58,7 +58,7 @@ const {t} = useI18n()
             v-if="definition.required"
             key="required"
             class="badge badge-sm badge-soft font-mono"
-          >{{ t('visualisation.required') }}</span
+            >{{ t('visualisation.required') }}</span
           >
         </span>
         <input
@@ -83,7 +83,7 @@ const {t} = useI18n()
           key="missing"
           class="text-sm text-error"
           :data-testid="`parameter-${definition.id}-missing`"
-        >{{ t('visualisation.requiredMessage') }}</span
+          >{{ t('visualisation.requiredMessage') }}</span
         >
       </label>
     </template>
@@ -93,7 +93,7 @@ const {t} = useI18n()
       :disabled="running"
       data-testid="visualisation-run"
     >
-      <Play aria-hidden="true" class="size-4"/>
+      <Play aria-hidden="true" class="size-4" />
       {{ t('visualisation.run') }}
     </button>
   </form>

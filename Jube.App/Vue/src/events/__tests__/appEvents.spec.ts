@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {QueryClient} from '@tanstack/vue-query'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { QueryClient } from '@tanstack/vue-query'
 import {
   eventStreamStatus,
   onServiceChange,
@@ -46,7 +46,7 @@ class FakeEventSource {
   }
 
   emit(type: string, data: unknown): void {
-    this.listeners.get(type)?.(new MessageEvent(type, {data: JSON.stringify(data)}))
+    this.listeners.get(type)?.(new MessageEvent(type, { data: JSON.stringify(data) }))
   }
 }
 
@@ -66,23 +66,23 @@ function start() {
   const onNotification = vi.fn<(payload: unknown) => void>()
   const onRevoked = vi.fn<() => void>()
 
-  startAppEvents({client, onNotification, onRevoked})
+  startAppEvents({ client, onNotification, onRevoked })
 
-  return {source: FakeEventSource.instances[0]!, invalidate, onNotification, onRevoked}
+  return { source: FakeEventSource.instances[0]!, invalidate, onNotification, onRevoked }
 }
 
 describe('parseServiceChange', () => {
   it('reads the server casing and the camel casing alike', () => {
-    expect(parseServiceChange({Area: 'List', Kind: 'Updated', EntityId: 4})).toMatchObject({
+    expect(parseServiceChange({ Area: 'List', Kind: 'Updated', EntityId: 4 })).toMatchObject({
       area: 'List',
       kind: 'Updated',
       entityId: 4,
     })
-    expect(parseServiceChange({area: 'List'})).toMatchObject({area: 'List', entityId: null})
+    expect(parseServiceChange({ area: 'List' })).toMatchObject({ area: 'List', entityId: null })
   })
 
   it('rejects a payload with no area', () => {
-    expect(parseServiceChange({kind: 'Updated'})).toBeUndefined()
+    expect(parseServiceChange({ kind: 'Updated' })).toBeUndefined()
     expect(parseServiceChange(null)).toBeUndefined()
   })
 })
@@ -97,21 +97,21 @@ describe('the application event stream', () => {
   })
 
   it('invalidates the queries for the area that changed and nothing else', () => {
-    const {source, invalidate} = start()
+    const { source, invalidate } = start()
 
-    source.emit('serviceChange', {Area: 'Dictionary', Kind: 'Updated'})
+    source.emit('serviceChange', { Area: 'Dictionary', Kind: 'Updated' })
 
-    expect(invalidate).toHaveBeenCalledWith({queryKey: ['service', 'Dictionary']})
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['service', 'Dictionary'] })
   })
 
   it('tells a listener the change, and stops when it unsubscribes', () => {
-    const {source} = start()
+    const { source } = start()
     const heard: string[] = []
     const stop = onServiceChange((change) => heard.push(`${change.operation}:${change.actor}`))
 
-    source.emit('serviceChange', {Area: 'Tag', Kind: 'Updated', Actor: 'checker', EntityId: 7})
+    source.emit('serviceChange', { Area: 'Tag', Kind: 'Updated', Actor: 'checker', EntityId: 7 })
     stop()
-    source.emit('serviceChange', {Area: 'Tag', Kind: 'Deleted', Actor: 'maker'})
+    source.emit('serviceChange', { Area: 'Tag', Kind: 'Deleted', Actor: 'maker' })
 
     expect(heard).toEqual(['updated:checker'])
   })
@@ -125,7 +125,7 @@ describe('the application event stream', () => {
   })
 
   it('ignores a service change it cannot read', () => {
-    const {source, invalidate} = start()
+    const { source, invalidate } = start()
 
     source.emit('serviceChange', 'junk')
 
@@ -133,15 +133,15 @@ describe('the application event stream', () => {
   })
 
   it('hands notifications to the notification handler', () => {
-    const {source, onNotification} = start()
+    const { source, onNotification } = start()
 
-    source.emit('notification', {id: 1, title: 'Hi'})
+    source.emit('notification', { id: 1, title: 'Hi' })
 
-    expect(onNotification).toHaveBeenCalledWith({id: 1, title: 'Hi'})
+    expect(onNotification).toHaveBeenCalledWith({ id: 1, title: 'Hi' })
   })
 
   it('closes on revocation and tells the app', () => {
-    const {source, onRevoked} = start()
+    const { source, onRevoked } = start()
 
     source.emit('revoked', {})
 
@@ -151,7 +151,7 @@ describe('the application event stream', () => {
   })
 
   it('tracks the connection status', () => {
-    const {source} = start()
+    const { source } = start()
 
     expect(eventStreamStatus.value).toBe('connecting')
     source.onopen?.()
@@ -159,5 +159,20 @@ describe('the application event stream', () => {
     source.readyState = FakeEventSource.CLOSED
     source.onerror?.()
     expect(eventStreamStatus.value).toBe('closed')
+  })
+
+  it('reopens a stream the browser gave up on', () => {
+    vi.useFakeTimers()
+
+    const { source } = start()
+
+    source.readyState = FakeEventSource.CLOSED
+    source.onerror?.()
+    vi.advanceTimersByTime(5000)
+
+    expect(FakeEventSource.instances).toHaveLength(2)
+    expect(eventStreamStatus.value).toBe('connecting')
+
+    vi.useRealTimers()
   })
 })

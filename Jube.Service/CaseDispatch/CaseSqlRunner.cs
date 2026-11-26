@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.CaseDispatch.Exceptions;
 using System.Diagnostics;
 using Jube.Data.Reporting;
 using Jube.Data.Reporting.Check;
@@ -21,21 +22,24 @@ using log4net;
 
 namespace Jube.Service.CaseDispatch
 {
-    public sealed class CaseSqlRunner(string connectionString, Func<IReadOnlyDictionary<string, string>> tables, ILog log)
+    public sealed class CaseSqlRunner(string connectionString, Func<IReadOnlyDictionary<string, string>> tables, ILog log,
+        string consumer = "CaseDisplay")
     {
-        public CaseSqlRunner(string connectionString, string userName, ILog log) : this(connectionString,
-            () => DynamicSqlTableAccess.BuildVisualisationAllowedTables(userName, _ => true), log)
+        public CaseSqlRunner(string connectionString, string userName, ILog log, string consumer = "CaseDisplay") : this(
+            connectionString, () => DynamicSqlTableAccess.BuildVisualisationAllowedTables(userName, _ => true), log,
+            consumer)
         {
         }
 
-        public static CaseSqlRunner ForTenant(string connectionString, int tenantRegistryId, ILog log)
+        public static CaseSqlRunner ForTenant(string connectionString, int tenantRegistryId, ILog log,
+            string consumer = "CaseDisplay")
         {
             return new CaseSqlRunner(connectionString,
-                () => DynamicSqlTableAccess.BuildTenantAllowedTables(tenantRegistryId), log);
+                () => DynamicSqlTableAccess.BuildTenantAllowedTables(tenantRegistryId), log, consumer);
         }
 
         public const int MaximumRows = 200;
-        private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(8);
+        private static readonly TimeSpan timeout = TimeSpan.FromSeconds(8);
 
         public async Task<CaseRows> RunAsync(string? sql, int caseId, string? caseKeyValue,
             CancellationToken token = default)
@@ -50,7 +54,7 @@ namespace Jube.Service.CaseDispatch
 
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
 
-            limit.CancelAfter(Timeout);
+            limit.CancelAfter(timeout);
 
             try
             {
@@ -63,7 +67,7 @@ namespace Jube.Service.CaseDispatch
                 await SqlPreflight.AssertAsync(sql, connectionString, allowed, parameters, limit.Token)
                     .ConfigureAwait(false);
 
-                using var postgres = new Postgres(connectionString, log);
+                using var postgres = new Postgres(connectionString, log, consumer: consumer);
 
                 var result = await postgres.ExecuteLimitedByNamedParametersAsync(sql, parameters, allowed,
                     MaximumRows, limit.Token).ConfigureAwait(false);

@@ -10,12 +10,12 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import type {GridPagerLabels} from '../components/dataGridTypes'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import type { GridPagerLabels } from '../components/dataGridTypes'
 
 export function usePagerLabels() {
-  const {t} = useI18n()
+  const { t } = useI18n()
 
   return computed<GridPagerLabels>(() => ({
     navigation: t('grid.pager.navigation'),
@@ -24,7 +24,7 @@ export function usePagerLabels() {
     next: t('grid.pager.next'),
     last: t('grid.pager.last'),
     pageSize: t('grid.pager.pageSize'),
-    summary: (from, to, total) => t('grid.pager.summary', {from, to, total}),
-    page: (page, pages) => t('grid.pager.page', {page, pages}),
+    summary: (from, to, total) => t('grid.pager.summary', { from, to, total }),
+    page: (page, pages) => t('grid.pager.page', { page, pages }),
   }))
 }

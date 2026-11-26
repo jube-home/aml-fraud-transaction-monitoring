@@ -45,7 +45,7 @@ namespace Jube.Test.ConnectionLeak
         }
 
         [Fact]
-        public async Task ReadingTheHttpHeadersManyTimesNeverHoldsAPooledConnectionAsync()
+        public Task ReadingTheHttpHeadersManyTimesNeverHoldsAPooledConnectionAsync()
         {
             for (var i = 0; i < 20; i++)
             {
@@ -54,11 +54,11 @@ namespace Jube.Test.ConnectionLeak
                 headers.HeaderValues.Should().NotBeNull();
             }
 
-            await PoolHeadroom.AssertEveryConnectionIsBackInThePoolAsync(isolated, "HttpHeadersFromDatabase");
+            return PoolHeadroom.AssertEveryConnectionIsBackInThePoolAsync(isolated, "HttpHeadersFromDatabase");
         }
 
         [Fact]
-        public async Task TheRenameLatestCountMigrationNeverHoldsAPooledConnectionAsync()
+        public Task TheRenameLatestCountMigrationNeverHoldsAPooledConnectionAsync()
         {
             var cacheService = TestCacheService.Create(out _);
 
@@ -79,7 +79,7 @@ namespace Jube.Test.ConnectionLeak
                 cacheService.CachePayloadRepository.Dispose();
             }
 
-            await PoolHeadroom.AssertEveryConnectionIsBackInThePoolAsync(isolated,
+            return PoolHeadroom.AssertEveryConnectionIsBackInThePoolAsync(isolated,
                 "RenameLatestCountInRedisToReferenceDateLatest");
         }
     }

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using FluentValidation.Results;
 using Jube.Data.Context;
@@ -728,7 +728,7 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                                         tenantRegistryId, userName)
                                     .ExecuteAsync(VisualisationRegistryDatasourceMapper.ToPoco(model), false, log,
                                         dynamicEnvironment.AppSettings("ReportConnectionString") ??
-                                        dbContext.Connection.ConnectionString,
+                                        dbContext.ConnectionString,
                                         AllowedTablesOrNullForDenyMode(), roleColumns,
                                         token),
                             r => new DtoValidationException(r),
@@ -876,7 +876,7 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                     var columns = await new IntrospectQuery(dbContext, tenantRegistryId)
                         .ExecuteAsync(request.VisualisationRegistryId, request.Command!,
                             dynamicEnvironment.AppSettings("ReportConnectionString") ??
-                            dbContext.Connection.ConnectionString,
+                            dbContext.ConnectionString,
                             log, AllowedTablesOrNullForDenyMode(), token, ReportLimits.From(dynamicEnvironment.AppSettings("ReportStatementTimeoutSeconds"),
                                 dynamicEnvironment.AppSettings("ReportMaximumCellBytes"),
                                 dynamicEnvironment.AppSettings("ReportMaximumResultBytes")))
@@ -955,7 +955,18 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
             }
         }
 
+        [Description("Checks the SQL Command of a Datasource without running it and without saving anything. " +
+                     "Every table, column, function and clause is checked against the tables and columns the " +
+                     "caller may use, with the same table allow-list and select-only rule a save applies, and " +
+                     "the reporting database is consulted only for what that check cannot decide. Returns " +
+                     "Valid and every finding with a code, a message in the caller's language, the line and " +
+                     "column and, where one exists, the nearest permitted name; never database error text. " +
+                     "Fix exactly what each finding names and check again. A rejected command is reported in " +
+                     "the result, not thrown. Only VisualisationRegistryId and Command are read; use " +
+                     "Introspect to see the columns the command would return.")]
+        [ServiceOperation("VisualisationRegistryDatasourceCheckSql", OperationKind.Read, Idempotent = true)]
         public async Task<VisualisationRegistryDatasourceSqlCheckDto> CheckSqlAsync(
+            [Description("The Visualisation Registry the Datasource belongs to and the SQL Command to check.")]
             VisualisationRegistryDatasourceIntrospectionRequestDto? request,
             CancellationToken token = default)
         {
@@ -975,7 +986,7 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                     var findings = await new CheckSqlQuery(dbContext, tenantRegistryId)
                         .ExecuteAsync(request.VisualisationRegistryId, request.Command!,
                             dynamicEnvironment.AppSettings("ReportConnectionString") ??
-                            dbContext.Connection.ConnectionString, allowed, token)
+                            dbContext.ConnectionString, allowed, token)
                         .ConfigureAwait(false);
 
                     var result = new VisualisationRegistryDatasourceSqlCheckDto
@@ -1152,7 +1163,7 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                             dynamicEnvironment.AppSettings("AssumeLocalDateInPayloadExtraction")
                                 .Equals("True", StringComparison.OrdinalIgnoreCase),
                             dynamicEnvironment.AppSettings("ReportConnectionString") ??
-                            dbContext.Connection.ConnectionString,
+                            dbContext.ConnectionString,
                             log, AllowedTablesOrNullForDenyMode(), DatasourceCardAssembler.MaximumRows,
                             card.ContextId, token, ReportLimits.From(dynamicEnvironment.AppSettings("ReportStatementTimeoutSeconds"),
                                 dynamicEnvironment.AppSettings("ReportMaximumCellBytes"),
@@ -1266,7 +1277,7 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                                         tenantRegistryId, userName)
                                     .ExecuteAsync(poco, true, log,
                                         dynamicEnvironment.AppSettings("ReportConnectionString") ??
-                                        dbContext.Connection.ConnectionString,
+                                        dbContext.ConnectionString,
                                         AllowedTablesOrNullForDenyMode(), roleColumns,
                                         token),
                             r => new DtoValidationException(r),

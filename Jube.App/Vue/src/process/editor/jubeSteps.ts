@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {topicKeys} from '../diagramExplain'
+import { topicKeys } from '../diagramExplain'
 
 export interface StepChoice {
   topic: string
@@ -24,7 +24,10 @@ export const agentNamePattern = /^[A-Za-z0-9_.-]{1,100}$/
 const errorHandledFamilies = new Set(['agent', 'step', 'case', 'decision', 'approval', 'tool'])
 
 export function stepChoices(): StepChoice[] {
-  return Object.entries(topicKeys).map(([topic, key]) => ({topic, messageKey: `processDiagram.topics.${key}`}))
+  return Object.entries(topicKeys).map(([topic, key]) => ({
+    topic,
+    messageKey: `processDiagram.topics.${key}`,
+  }))
 }
 
 export type StepKind = 'none' | 'known' | 'agent' | 'other'
@@ -38,13 +41,14 @@ export interface StepSelection {
 export function stepSelection(topic: string | null | undefined): StepSelection {
   const value = (topic ?? '').trim()
 
-  if (value === '') return {kind: 'none', topic: '', agentName: ''}
+  if (value === '') return { kind: 'none', topic: '', agentName: '' }
 
-  if (value in topicKeys) return {kind: 'known', topic: value, agentName: ''}
+  if (value in topicKeys) return { kind: 'known', topic: value, agentName: '' }
 
-  if (value.startsWith(agentPrefix)) return {kind: 'agent', topic: value, agentName: value.slice(agentPrefix.length)}
+  if (value.startsWith(agentPrefix))
+    return { kind: 'agent', topic: value, agentName: value.slice(agentPrefix.length) }
 
-  return {kind: 'other', topic: value, agentName: ''}
+  return { kind: 'other', topic: value, agentName: '' }
 }
 
 export function agentTopic(name: string): string | null {

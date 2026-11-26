@@ -12,7 +12,9 @@
  */
 
 
+using Jube.Dto.Options;
 using Jube.Dto.Query.CaseKeyJournal;
+using Jube.Service.Query.CaseKeyJournal.Models;
 using Newtonsoft.Json.Linq;
 
 namespace Jube.Service.Query.CaseKeyJournal
@@ -21,18 +23,15 @@ namespace Jube.Service.Query.CaseKeyJournal
     {
         public const int TopDrivers = 4;
 
-        private const string RuleKind = "rule";
-        private const string ModelKind = "model";
-
-        private static readonly Dictionary<string, (string Facet, string Group)> facets =
+        private static readonly Dictionary<string, (string Facet, JournalActivationPathGroup Group)> facets =
             new(StringComparer.OrdinalIgnoreCase)
             {
-                ["Payload"] = ("payload", "payload"),
-                ["TTLCounter"] = ("ttlCounter", "counter"),
-                ["Abstraction"] = ("abstraction", "abstraction"),
-                ["AbstractionCalculation"] = ("abstractionCalculation", "calculation"),
-                ["Dictionary"] = ("dictionary", "dictionary"),
-                ["Sanction"] = ("sanction", "sanction")
+                ["Payload"] = ("payload", JournalActivationPathGroup.Payload),
+                ["TTLCounter"] = ("ttlCounter", JournalActivationPathGroup.Counter),
+                ["Abstraction"] = ("abstraction", JournalActivationPathGroup.Abstraction),
+                ["AbstractionCalculation"] = ("abstractionCalculation", JournalActivationPathGroup.Calculation),
+                ["Dictionary"] = ("dictionary", JournalActivationPathGroup.Dictionary),
+                ["Sanction"] = ("sanction", JournalActivationPathGroup.Sanction)
             };
 
         public static List<JournalActivationCardDto> Build(IEnumerable<JournalActivationRow> rows,
@@ -42,8 +41,8 @@ namespace Jube.Service.Query.CaseKeyJournal
             ArgumentNullException.ThrowIfNull(visibleNames);
             ArgumentNullException.ThrowIfNull(ruleInputs);
 
-            var rules = new Dictionary<string, Rule>(StringComparer.Ordinal);
-            var models = new Dictionary<(string Source, string Name), Model>();
+            var rules = new Dictionary<string, JournalActivationRuleState>(StringComparer.Ordinal);
+            var models = new Dictionary<(int SourceId, string Name), JournalActivationModelState>();
 
             foreach (var row in rows.OrderByDescending(r => r.Id))
             {
@@ -51,7 +50,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 {
                     if (!rules.TryGetValue(activation.Name, out var rule))
                     {
-                        rule = new Rule(row, activation.Forced, activation.Shadow);
+                        rule = new JournalActivationRuleState(row, activation.Forced, activation.Shadow);
                         rules[activation.Name] = rule;
                     }
 
@@ -65,11 +64,11 @@ namespace Jube.Service.Query.CaseKeyJournal
                         continue;
                     }
 
-                    var key = (adaptation.Source, adaptation.Name);
+                    var key = (adaptation.SourceId, adaptation.Name);
 
                     if (!models.TryGetValue(key, out var model))
                     {
-                        model = new Model(row, adaptation);
+                        model = new JournalActivationModelState(row, adaptation);
                         models[key] = model;
                     }
 
@@ -110,13 +109,13 @@ namespace Jube.Service.Query.CaseKeyJournal
                 .ToList(), visible.Count - top.Count);
         }
 
-        private static JournalActivationCardDto Card(Model model)
+        private static JournalActivationCardDto Card(JournalActivationModelState model)
         {
             var adaptation = model.Adaptation;
             var card = new JournalActivationCardDto
             {
-                Kind = ModelKind,
-                Source = adaptation.Source,
+                KindId = (int)JournalActivationCardKind.Model,
+                SourceId = adaptation.SourceId,
                 Name = adaptation.Name,
                 HumanLabel = adaptation.HumanLabel,
                 Fired = model.Fired,
@@ -145,12 +144,12 @@ namespace Jube.Service.Query.CaseKeyJournal
             return card;
         }
 
-        private static JournalActivationCardDto Card(string name, Rule rule, ISet<string> visibleNames,
+        private static JournalActivationCardDto Card(string name, JournalActivationRuleState rule, ISet<string> visibleNames,
             IReadOnlyList<JournalRuleInput> inputs)
         {
             var card = new JournalActivationCardDto
             {
-                Kind = RuleKind,
+                KindId = (int)JournalActivationCardKind.Rule,
                 Name = name,
                 Fired = rule.Fired,
                 Forced = rule.Forced,
@@ -166,7 +165,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                     continue;
                 }
 
-                if (facet.Group == "payload" && !visibleNames.Contains(input.Name))
+                if (facet.Group == JournalActivationPathGroup.Payload && !visibleNames.Contains(input.Name))
                 {
                     card.HiddenPath++;
 
@@ -180,7 +179,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 {
                     card.Path.Add(new JournalActivationPathDto
                     {
-                        Group = facet.Group, Name = input.Name, Value = JournalLensReader.Typed(token)
+                        GroupId = (int)facet.Group, Name = input.Name, Value = JournalLensReader.Typed(token)
                     });
                 }
             }
@@ -191,21 +190,6 @@ namespace Jube.Service.Query.CaseKeyJournal
         private static DateTimeOffset? Utc(DateTime? at)
         {
             return at is null ? null : new DateTimeOffset(DateTime.SpecifyKind(at.Value, DateTimeKind.Utc));
-        }
-
-        private sealed class Rule(JournalActivationRow row, bool forced, bool shadow)
-        {
-            public JournalActivationRow Row { get; } = row;
-            public bool Forced { get; } = forced;
-            public bool Shadow { get; } = shadow;
-            public int Fired { get; set; }
-        }
-
-        private sealed class Model(JournalActivationRow row, JournalAdaptationDto adaptation)
-        {
-            public JournalActivationRow Row { get; } = row;
-            public JournalAdaptationDto Adaptation { get; } = adaptation;
-            public int Fired { get; set; }
         }
     }
 }

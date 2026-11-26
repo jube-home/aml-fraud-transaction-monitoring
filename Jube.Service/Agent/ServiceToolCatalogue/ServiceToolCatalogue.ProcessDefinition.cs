@@ -29,6 +29,36 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 new ServiceToolDescriptor(
                     "ProcessDefinitionListVersions", OperationKind.Read, true, false,
                     "Lists every version of one process or decision table with who uploaded, submitted and decided it, its run-as user, required permissions and deployment state.",
+                    ProcessDefinitionService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "ProcessDefinitionGetVersion", OperationKind.Read, true, false,
+                    "Returns one version of a process or decision table: its kind, status (draft, pending " +
+                    "approval, approved, rejected, deleted or superseded), hash and the document itself.",
+                    ProcessDefinitionService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "ProcessDefinitionListCaseForms", OperationKind.Read, true, false,
+                    "Lists the case forms a process can collect from a person, with the case workflow that " +
+                    "owns each and the field names a process can map to variables.",
+                    ProcessDefinitionService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "ProcessDefinitionGetElementTemplates", OperationKind.Read, true, false,
+                    "Returns the element templates (JSON) the process designer offers for service tasks and " +
+                    "events, which say what each Jube step needs configured.",
+                    ProcessDefinitionService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "ProcessDefinitionSubmit", OperationKind.Write, false, false,
+                    "Submits a draft version of a process or decision table for approval, naming the Jube user " +
+                    "its service tasks will run as and the permissions needed to start it.",
+                    ProcessDefinitionService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "ProcessDefinitionRetract", OperationKind.Write, false, false,
+                    "Withdraws a version pending approval back to draft, so it can be edited and submitted " +
+                    "again.",
+                    ProcessDefinitionService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "ProcessDefinitionRetire", OperationKind.Write, false, true,
+                    "Retires a whole BPMN process definition: its approved versions are marked retired and the " +
+                    "engine suspends the definition, so no new instance of it starts.",
                     ProcessDefinitionService.RequiredPermissions)
             ]);
         }

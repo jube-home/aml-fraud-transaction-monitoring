@@ -15,6 +15,7 @@ using System.Globalization;
 using FluentAssertions;
 using Jube.Data.Repository.Models;
 using Jube.Service.Process;
+using Jube.Service.Process.Models;
 using Jube.Test.Infrastructure;
 using Xunit;
 

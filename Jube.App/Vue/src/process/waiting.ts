@@ -11,7 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-export function waitingDuration(since: string | null, locale: string, now: number = Date.now()): string {
+export function waitingDuration(
+  since: string | null,
+  locale: string,
+  now: number = Date.now(),
+): string {
   if (since === null) return ''
 
   const minutes = Math.max(0, Math.floor((now - new Date(since).getTime()) / 60_000))
@@ -23,10 +27,14 @@ export function waitingDuration(since: string | null, locale: string, now: numbe
         ? [Math.floor(minutes / 60), 'hour']
         : [minutes, 'minute']
 
-  return new Intl.NumberFormat(locale, {style: 'unit', unit, unitDisplay: 'long'}).format(value)
+  return new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'long' }).format(value)
 }
 
-export function untilDuration(due: string | null, locale: string, now: number = Date.now()): string {
+export function untilDuration(
+  due: string | null,
+  locale: string,
+  now: number = Date.now(),
+): string {
   if (due === null) return ''
 
   return waitingDuration(new Date(now).toISOString(), locale, new Date(due).getTime())

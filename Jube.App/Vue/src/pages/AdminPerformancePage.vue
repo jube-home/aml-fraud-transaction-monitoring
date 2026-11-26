@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useRoute, useRouter} from 'vue-router'
-import {useQuery} from '@tanstack/vue-query'
-import {ShieldAlert} from 'lucide-vue-next'
-import {meQueryOptions} from '../auth/me'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+import { useQuery } from '@tanstack/vue-query'
+import { ShieldAlert } from 'lucide-vue-next'
+import { meQueryOptions } from '../auth/me'
 import HubDeck from '../components/HubDeck.vue'
 import PayloadGrid from '../components/PayloadGrid.vue'
 import PerformanceCard from '../components/PerformanceCard.vue'
@@ -31,11 +31,11 @@ import {
   sameAddress,
   type PerformanceAddress,
 } from '../performance/address'
-import {areaById, familyById, performanceFamilies} from '../performance/families'
-import type {Beat} from '../story/model'
-import {useJoobyPageContext} from '../composables/useJoobyPageContext'
+import { areaById, familyById, performanceFamilies } from '../performance/families'
+import type { Beat } from '../story/model'
+import { useJoobyPageContext } from '../composables/useJoobyPageContext'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
@@ -57,7 +57,7 @@ const beats = computed<Beat[]>(() =>
           {
             text: t(
               'perfHub.families',
-              {count: performanceFamilies.length},
+              { count: performanceFamilies.length },
               performanceFamilies.length,
             ),
           },
@@ -72,7 +72,7 @@ const beats = computed<Beat[]>(() =>
         id: `family:${address.value.family}`,
         title: t('perfHub.familyBeat'),
         name: family.value ? t(family.value.titleKey) : '',
-        facts: [{text: t('perfHub.counters', {count}, count)}],
+        facts: [{ text: t('perfHub.counters', { count }, count) }],
       }
     }
 
@@ -92,15 +92,15 @@ function go(next: PerformanceAddress): void {
   address.value = next
   const path = encodeAddress(next)
 
-  void router.push({query: {...route.query, path: path || undefined}})
+  void router.push({ query: { ...route.query, path: path || undefined } })
 }
 
 function openFamily(id: string): void {
-  go({family: id, area: ''})
+  go({ family: id, area: '' })
 }
 
 function openArea(name: string): void {
-  go({family: address.value.family, area: name})
+  go({ family: address.value.family, area: name })
 }
 
 function onReopen(index: number): void {
@@ -119,7 +119,7 @@ watch(
   },
 )
 
-useJoobyPageContext(() => ({pageName: 'Performance', state: 'readonly', record: undefined}))
+useJoobyPageContext(() => ({ pageName: 'Performance', state: 'readonly', record: undefined }))
 </script>
 
 <template>
@@ -145,49 +145,49 @@ useJoobyPageContext(() => ({pageName: 'Performance', state: 'readonly', record: 
       class="alert alert-error"
       data-testid="perf-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true"/>
+      <ShieldAlert class="size-5" aria-hidden="true" />
       <span>{{ t('perfHub.denied') }}</span>
     </div>
 
     <StorySpine v-else key="story" :beats="beats" @reopen="onReopen">
       <template #default>
         <HubDeck v-if="level === 'families'" key="families">
-        <div
-          class="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2"
-          data-testid="perf-families"
-        >
-          <PerformanceCard
-            v-for="item in performanceFamilies"
-            :key="item.id"
-            :id="item.id"
-            :title="t(item.titleKey)"
-            :hint="t(item.hintKey)"
-            :pill="t('perfHub.counters', { count: item.areas.length }, item.areas.length)"
-            :icon="item.icon"
-            :open-label="t('perfHub.open')"
-            @open="openFamily(item.id)"
-          />
-        </div>
+          <div
+            class="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2"
+            data-testid="perf-families"
+          >
+            <PerformanceCard
+              v-for="item in performanceFamilies"
+              :key="item.id"
+              :id="item.id"
+              :title="t(item.titleKey)"
+              :hint="t(item.hintKey)"
+              :pill="t('perfHub.counters', { count: item.areas.length }, item.areas.length)"
+              :icon="item.icon"
+              :open-label="t('perfHub.open')"
+              @open="openFamily(item.id)"
+            />
+          </div>
         </HubDeck>
 
         <HubDeck v-else-if="level === 'areas' && family" key="areas">
-        <div
-          class="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2"
-          data-testid="perf-areas"
-        >
-          <PerformanceCard
-            v-for="item in family.areas"
-            :key="item.area"
-            :id="item.area"
-            :title="t(item.titleKey)"
-            :icon="family.icon"
-            :open-label="t('perfHub.open')"
-            @open="openArea(item.area)"
-          />
-        </div>
+          <div
+            class="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2"
+            data-testid="perf-areas"
+          >
+            <PerformanceCard
+              v-for="item in family.areas"
+              :key="item.area"
+              :id="item.area"
+              :title="t(item.titleKey)"
+              :icon="family.icon"
+              :open-label="t('perfHub.open')"
+              @open="openArea(item.area)"
+            />
+          </div>
         </HubDeck>
 
-        <PayloadGrid v-else-if="area" :key="address.area" :area="address.area"/>
+        <PayloadGrid v-else-if="area" :key="address.area" :area="address.area" />
       </template>
     </StorySpine>
   </section>

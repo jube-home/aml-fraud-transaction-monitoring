@@ -16,7 +16,7 @@ Roles belong to a tenant, and it follows that a tenant administrator sees and ch
 
 Navigate through the menu to Administration, then Platform, then Security, then the Roles card. The Security page is arranged as a story, in the same manner as Models, and there is no longer a tree of roles. The Roles card presents the list of Roles in the tenant, with the columns Name and Active. Creating, changing and deleting a Role follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html), with the exception that Roles are not subject to approval, which is to say that a change takes effect upon being saved.
 
-Upon opening a Role, two cards are presented above the Properties form: Users, which opens the list of the users holding the Role and from which a user can be created directly in that Role, and Permissions, which opens the allocation of permissions for the Role and is presented only to a holder of permission 36.
+Upon opening a Role, two cards are presented above the Properties form: Permissions, which opens the allocation of permissions for the Role and is presented only to a holder of permission 36, and Users, which opens the list of the users holding the Role and from which a user can be created directly in that Role.
 
 {% comment %}SHOT id=administration-roles-role-record
      route=/administration/security
@@ -33,6 +33,7 @@ Upon opening a Role, two cards are presented above the Properties form: Users, w
 | Value  | Description                                                                                                                                             | Example       |
 |--------|---------------------------------------------------------------------------------------------------------------------------------------------------------|---------------|
 | Name   | The name of the Role, as shown when allocating permissions, users or records to it.                                                                     | Fraud analyst |
+| Description | Optional free text on what the Role is for, limited to 500 characters. | Analysts of the first line |
 | Active | Whether the Role grants anything. Where it is off, every user holding the Role loses all permissions, as described below.                               | True          |
 | Locked | Whether the Role is protected from change. Where it is on, the Role cannot be edited or deleted, as described below.                                    | False         |
 
@@ -40,7 +41,7 @@ The collapsed Audit group shows the date and user of creation and of the last up
 
 ## Validation
 
-A Role is validated in the server, and is rejected where the Name is empty, is longer than 256 characters, or is already in use by another Role in the tenant without regard to case. An invalid Role is refused with a 400 response, and the message is written beneath the field.
+A Role is validated in the server, and is rejected where the Name is empty, is longer than 256 characters, or is already in use by another Role in the tenant without regard to case, or where the Description is longer than 500 characters (The description must be 500 characters or fewer.). An invalid Role is refused with a 400 response, and the message is written beneath the field.
 
 ## Behaviour
 

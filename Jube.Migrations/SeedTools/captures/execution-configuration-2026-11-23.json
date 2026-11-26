@@ -1,0 +1,142 @@
+{
+ "format": "jube-execution-capture-1",
+ "capturedAt": "2026-11-23T08:18:58",
+ "mode": "real use on a copy of the demonstration data, through the API as Administrator",
+ "model": "",
+ "build": "",
+ "note": "",
+ "features": {
+  "SavedCaseSearches": {
+   "CaseSearchFilter": [
+    {
+     "Id": 1,
+     "Guid": "2ffe2a60-fe1a-4d32-a14d-1cf56065392b",
+     "CaseWorkflowId": 1,
+     "Name": "Account ACC-S0019",
+     "FilterJson": {
+      "rules": [
+       {
+        "id": "CaseKeyValue",
+        "type": "string",
+        "field": "CaseKeyValue",
+        "value": "ACC-S0019",
+        "operator": "equal"
+       }
+      ],
+      "condition": "AND"
+     },
+     "SelectJson": {
+      "rules": [
+       {
+        "id": "CaseKeyValue",
+        "type": "string",
+        "field": "\"Case\".\"CaseKeyValue\"",
+        "value": "ASC",
+        "operator": "order"
+       }
+      ],
+      "condition": "AND"
+     },
+     "SharedRoleRegistryGuid": null,
+     "CreatedUser": "Administrator",
+     "CreatedDate": "2026-11-23T08:18:14.387824",
+     "UpdatedUser": null,
+     "UpdatedDate": null,
+     "Version": 1,
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null
+    },
+    {
+     "Id": 2,
+     "Guid": "0deb3c64-8e58-4597-9357-f4da0bb3503b",
+     "CaseWorkflowId": 1,
+     "Name": "Account ACC-441",
+     "FilterJson": {
+      "rules": [
+       {
+        "id": "CaseKeyValue",
+        "type": "string",
+        "field": "CaseKeyValue",
+        "value": "ACC-441",
+        "operator": "equal"
+       }
+      ],
+      "condition": "AND"
+     },
+     "SelectJson": {
+      "rules": [
+       {
+        "id": "CaseKeyValue",
+        "type": "string",
+        "field": "\"Case\".\"CaseKeyValue\"",
+        "value": "ASC",
+        "operator": "order"
+       }
+      ],
+      "condition": "AND"
+     },
+     "SharedRoleRegistryGuid": null,
+     "CreatedUser": "Administrator",
+     "CreatedDate": "2026-11-23T08:18:14.423859",
+     "UpdatedUser": null,
+     "UpdatedDate": null,
+     "Version": 1,
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null
+    }
+   ]
+  },
+  "FormValidators": {
+   "CaseWorkflowFormValidator": [
+    {
+     "Id": 2130,
+     "Guid": "992c62f3-4e3c-458e-bbba-e73fc8f11425",
+     "CaseWorkflowFormGuid": "389869db-f328-4248-a26e-f85b3a45a1b8",
+     "Name": "Example textbox is filled in",
+     "FieldName": "ExampleTextboxElement",
+     "KindId": 1,
+     "Argument1": null,
+     "Argument2": null,
+     "Sql": null,
+     "Message": "Please fill in the example textbox.",
+     "Active": 1,
+     "CreatedDate": "2026-11-23T08:18:24.635387",
+     "CreatedUser": "Administrator",
+     "UpdatedDate": null,
+     "UpdatedUser": null,
+     "Deleted": null,
+     "DeletedUser": null,
+     "DeletedDate": null,
+     "Version": 1,
+     "ImportId": null,
+     "Description": "Refuses the example form when the textbox is left empty."
+    },
+    {
+     "Id": 2131,
+     "Guid": "fc210475-c63a-4d7e-8318-6aa01482237a",
+     "CaseWorkflowFormGuid": "389869db-f328-4248-a26e-f85b3a45a1b8",
+     "Name": "Example textbox is a sensible length",
+     "FieldName": "ExampleTextboxElement",
+     "KindId": 4,
+     "Argument1": "3",
+     "Argument2": "50",
+     "Sql": null,
+     "Message": "Please enter between 3 and 50 characters.",
+     "Active": 1,
+     "CreatedDate": "2026-11-23T08:18:24.656465",
+     "CreatedUser": "Administrator",
+     "UpdatedDate": null,
+     "UpdatedUser": null,
+     "Deleted": null,
+     "DeletedUser": null,
+     "DeletedDate": null,
+     "Version": 1,
+     "ImportId": null,
+     "Description": "Refuses an entry shorter than 3 or longer than 50 characters."
+    }
+   ]
+  }
+ }
+}

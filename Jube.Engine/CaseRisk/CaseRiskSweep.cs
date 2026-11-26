@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -11,16 +11,18 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.CaseRisk.Models;
+using Jube.Engine.CaseRisk.Models;
+
 namespace Jube.Engine.CaseRisk
 {
     using System;
-    using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
     using Data.Context;
     using Data.Query.GetCaseRiskCandidatesQuery;
+    using Data.Repository;
     using Jube.CaseRisk;
-    using LinqToDB;
     using log4net;
 
     public static class CaseRiskSweep
@@ -51,16 +53,11 @@ namespace Jube.Engine.CaseRisk
                     failed++;
                     log.Error($"Case Risk: could not assess case id {candidate.CaseId}: {ex}");
 
-                    await dbContext.Case.Where(w => w.Id == candidate.CaseId)
-                        .Set(s => s.RiskCheckedDate, now)
-                        .Set(s => s.RiskRecheckTriggerId, (byte?)null)
-                        .UpdateAsync(token);
+                    await new CaseRepository(dbContext).UpdateRiskCheckedAsync(candidate.CaseId, now, token);
                 }
             }
 
             return new CaseRiskSweepResult(candidates.Count, written, failed);
         }
     }
-
-    public sealed record CaseRiskSweepResult(int Examined, int Written, int Failed);
 }

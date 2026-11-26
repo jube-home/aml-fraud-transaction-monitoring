@@ -22,6 +22,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     using Data.Context;
     using Data.Poco;
     using Data.Repository;
+    using Jube.BackgroundJobs;
+    using Jube.TaskCancellation;
 
     public class HashCacheAssemblyObservabilityTaskStarter(Context context)
     {
@@ -30,6 +32,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("HashCacheAssemblyObservabilityTask");
+
             try
             {
                 if (!await TryEstablishInstanceAsync().ConfigureAwait(false))
@@ -42,7 +46,10 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
-                    await SnapshotAsync().ConfigureAwait(false);
+                    using (var run = job.Start())
+                    {
+                        await SnapshotAsync(run).ConfigureAwait(false);
+                    }
 
                     await Task.Delay(waitHashCacheAssemblyObservability,
                             context.Services.TaskCoordinator.CancellationToken)
@@ -104,7 +111,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             }
         }
 
-        private async Task SnapshotAsync()
+        private async Task SnapshotAsync(BackgroundJobRun run)
         {
             var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
                 context.Services.DynamicEnvironment.AppSettings("ConnectionString"), context.Services.Log);
@@ -134,6 +141,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                 if (newScriptHashes.Count == 0)
                 {
+                    run.Skipped();
+
                     return;
                 }
 
@@ -155,10 +164,12 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                     }, context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
 
                     recordedScriptHashes.Add(scriptHash);
+                    run.Items(1);
                 }
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
+                run.Failed(ex);
                 context.Services.Log.Error($"HashCacheAssemblyObservability: Snapshot failed {ex}");
             }
             finally

@@ -18,7 +18,7 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using Concurrency;
+    using Jube.Data.Helpers;
     using Context;
     using LinqToDB;
     using LinqToDB.Async;
@@ -26,7 +26,7 @@ namespace Jube.Data.Repository
 
     public class CaseKeyJournalPinRepository(DbContext dbContext, string userName)
     {
-        public Task<List<Guid>> GetPinnedAsync(int caseId, CancellationToken token = default)
+        public Task<List<Guid>> ListEntityAnalysisModelInstanceEntryGuidByCaseIdPinnedOnlyAsync(int caseId, CancellationToken token = default)
         {
             return dbContext.CaseKeyJournalPin.Where(w => w.CaseId == caseId && w.Pinned == 1)
                 .OrderByDescending(w => w.UpdatedDate).ThenByDescending(w => w.Id)

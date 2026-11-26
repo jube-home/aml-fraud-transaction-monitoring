@@ -79,6 +79,7 @@ public sealed class AuthApiHost : IAsyncDisposable
         var dynamicEnvironment = TestDynamicEnvironment.Create(settings);
         var builder = WebApplication.CreateBuilder();
         builder.Logging.ClearProviders();
+        builder.Services.AddLocalization();
 
         if (Environment.GetEnvironmentVariable("AUTH_HOST_LOG") == "1")
         {
@@ -102,6 +103,8 @@ public sealed class AuthApiHost : IAsyncDisposable
         builder.Services.AddSingleton(
             (ApiTokensCache.ApiTokensCache)RuntimeHelpers.GetUninitializedObject(
                 typeof(ApiTokensCache.ApiTokensCache)));
+
+        builder.Services.AddSingleton<ApiKeyUserStateCache>();
 
         builder.Services.AddAuthentication(o =>
             {

@@ -22,6 +22,7 @@ namespace Jube.Validations.EntityAnalysisModelHttpAdaptation
     public sealed class
         EntityAnalysisModelHttpAdaptationDtoValidator : AbstractValidator<EntityAnalysisModelHttpAdaptationDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
         private const int MaxHttpEndpointLength = 2048;
 
@@ -29,6 +30,12 @@ namespace Jube.Validations.EntityAnalysisModelHttpAdaptation
             IStringLocalizer localiser)
         {
             Include(new FiniteNumberValidator<EntityAnalysisModelHttpAdaptationDto>());
+
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelHttpAdaptationResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
 
             RuleFor(p => p.EntityAnalysisModelId)
                 .GreaterThan(0)

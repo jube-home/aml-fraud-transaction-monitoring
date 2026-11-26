@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {distance, localProblems, nearest} from '../diagnostics'
-import {buildVocabulary} from '../typeResolver'
-import {baseWords, cursorWords, fields} from './vocabularyFixture'
+import { describe, expect, it } from 'vitest'
+import { distance, localProblems, nearest } from '../diagnostics'
+import { buildVocabulary } from '../typeResolver'
+import { baseWords, cursorWords, fields } from './vocabularyFixture'
 
 const general = buildVocabulary(baseWords)
 const abstraction = buildVocabulary([...baseWords, ...cursorWords])
@@ -79,7 +79,7 @@ describe('local rule problems', () => {
   it('marks an unknown field without a suggestion when nothing is close', () => {
     const [problem] = problems('Return True\nReturn Payload.Qqqqqqqq > 1')
 
-    expect(problem).toMatchObject({kind: 'unknownField', line: 1, name: 'Payload.Qqqqqqqq'})
+    expect(problem).toMatchObject({ kind: 'unknownField', line: 1, name: 'Payload.Qqqqqqqq' })
     expect(problem!.suggestion).toBeUndefined()
   })
 
@@ -98,7 +98,7 @@ describe('local rule problems', () => {
 
   it('marks a word the rule may not use', () => {
     expect(problems('Return Payload.Amount > Foo')).toEqual([
-      {kind: 'notAllowed', line: 0, column: 24, endColumn: 27, name: 'Foo'},
+      { kind: 'notAllowed', line: 0, column: 24, endColumn: 27, name: 'Foo' },
     ])
     expect(problems('Return Payload.Country.Explode()')[0]).toMatchObject({
       kind: 'notAllowed',
@@ -108,17 +108,17 @@ describe('local rule problems', () => {
 
   it('marks the scan words outside an abstraction rule and accepts them inside one', () => {
     expect(problems('If Payload.Amount > 1 Then Exit  For', general)).toEqual([
-      {kind: 'notAllowed', line: 0, column: 27, endColumn: 36, name: 'Exit For'},
+      { kind: 'notAllowed', line: 0, column: 27, endColumn: 36, name: 'Exit For' },
     ])
     expect(problems('If Payload.Amount > 1 Then Exit  For')).toEqual([])
   })
 
   it('marks a member the cursor does not have', () => {
     expect(problems('Return Cursor.Positon = 1')).toEqual([
-      {kind: 'noMember', line: 0, column: 14, endColumn: 21, name: 'Positon', owner: 'Cursor'},
+      { kind: 'noMember', line: 0, column: 14, endColumn: 21, name: 'Positon', owner: 'Cursor' },
     ])
     expect(problems('Matched = Cursor.Explode(1) > 1')).toEqual([
-      {kind: 'noMember', line: 0, column: 17, endColumn: 24, name: 'Explode', owner: 'Cursor'},
+      { kind: 'noMember', line: 0, column: 17, endColumn: 24, name: 'Explode', owner: 'Cursor' },
     ])
   })
 
@@ -128,7 +128,7 @@ describe('local rule problems', () => {
 
   it('accepts a word joined by underscores when every part is allowed', () => {
     expect(problems('Return True_False')).toEqual([])
-    expect(problems('Return True_Foo')[0]).toMatchObject({kind: 'notAllowed', name: 'True_Foo'})
+    expect(problems('Return True_Foo')[0]).toMatchObject({ kind: 'notAllowed', name: 'True_Foo' })
   })
 
   it('accepts the line continuation mark and every object the server translates', () => {
@@ -168,7 +168,7 @@ describe('local rule problems', () => {
 
   it('still marks a name that was never declared', () => {
     expect(problems('Static declines As Integer\nMatched = decline = 3')).toEqual([
-      {kind: 'notAllowed', line: 1, column: 10, endColumn: 17, name: 'decline'},
+      { kind: 'notAllowed', line: 1, column: 10, endColumn: 17, name: 'decline' },
     ])
   })
 

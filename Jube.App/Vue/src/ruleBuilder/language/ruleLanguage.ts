@@ -16,9 +16,9 @@ import {
   syntaxHighlighting,
   type StreamParser,
 } from '@codemirror/language'
-import type {Extension} from '@codemirror/state'
-import {Tag} from '@lezer/highlight'
-import {nextToken, type RuleLexState} from './tokens'
+import type { Extension } from '@codemirror/state'
+import { Tag } from '@lezer/highlight'
+import { nextToken, type RuleLexState } from './tokens'
 
 const tag = {
   comment: Tag.define(),
@@ -32,12 +32,12 @@ const tag = {
 }
 
 const style = HighlightStyle.define([
-  {tag: tag.language, color: 'var(--color-code-language)', fontWeight: '600'},
-  {tag: tag.root, color: 'var(--color-code-data)', fontWeight: '600'},
-  {tag: tag.field, color: 'var(--color-code-data)'},
-  {tag: tag.method, color: 'var(--color-code-method)'},
-  {tag: tag.literal, color: 'var(--color-code-literal)'},
-  {tag: tag.comment, color: 'var(--color-code-comment)', fontStyle: 'italic'},
+  { tag: tag.language, color: 'var(--color-code-language)', fontWeight: '600' },
+  { tag: tag.root, color: 'var(--color-code-data)', fontWeight: '600' },
+  { tag: tag.field, color: 'var(--color-code-data)' },
+  { tag: tag.method, color: 'var(--color-code-method)' },
+  { tag: tag.literal, color: 'var(--color-code-literal)' },
+  { tag: tag.comment, color: 'var(--color-code-comment)', fontStyle: 'italic' },
   {
     tag: tag.answer,
     color: 'var(--color-code-language)',
@@ -57,7 +57,7 @@ const style = HighlightStyle.define([
 export function ruleLanguage(indentOnInput: RegExp): Extension[] {
   const parser: StreamParser<RuleLexState> = {
     name: 'jube-rule',
-    startState: () => ({afterDot: false}),
+    startState: () => ({ afterDot: false }),
     token(stream, state) {
       if (stream.sol()) state.afterDot = false
 
@@ -67,7 +67,7 @@ export function ruleLanguage(indentOnInput: RegExp): Extension[] {
 
       return token.type === 'word' ? null : token.type
     },
-    languageData: {commentTokens: {line: "'"}, indentOnInput},
+    languageData: { commentTokens: { line: "'" }, indentOnInput },
     tokenTable: tag,
   }
 

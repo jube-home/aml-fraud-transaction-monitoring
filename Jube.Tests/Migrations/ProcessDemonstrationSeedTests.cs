@@ -46,7 +46,7 @@ namespace Jube.Test.Migrations
         }
 
         [Fact]
-        public async Task ReviewerIsSeededOnceInTheTenantAndRoleOfAdministratorWithAnExpiredPasswordAsync()
+        public async Task ReviewerIsSeededOnceInTheTenantOfAdministratorInItsOwnRoleWithAnExpiredPasswordAsync()
         {
             (await Db.ExecuteAsync<int>(
                 "select count(*)::int from \"UserRegistry\" where \"Name\" = 'Reviewer' and coalesce(\"Deleted\", 0) = 0"))
@@ -54,7 +54,9 @@ namespace Jube.Test.Migrations
 
             (await Db.ExecuteAsync<int>("""
                 select count(*)::int from "UserRegistry" r join "UserRegistry" a on a."Name" = 'Administrator'
-                where r."Name" = 'Reviewer' and r."RoleRegistryGuid" = a."RoleRegistryGuid" and r."Active" = 1
+                join "RoleRegistry" rr on rr."Guid" = r."RoleRegistryGuid" and rr."Name" = 'Process Reviewer'
+                join "RoleRegistry" ar on ar."Guid" = a."RoleRegistryGuid" and ar."TenantRegistryId" = rr."TenantRegistryId"
+                where r."Name" = 'Reviewer' and r."RoleRegistryGuid" <> a."RoleRegistryGuid" and r."Active" = 1
                   and r."CreatedUser" = 'Administrator' and r."PasswordExpiryDate" <= now() at time zone 'utc'
                 """)).Should().Be(1);
 
@@ -85,7 +87,7 @@ namespace Jube.Test.Migrations
                     """, new DataParameter("user", user))).Should().Be(1, user);
             }
 
-            async Task<List<int>> Permissions(string role)
+            async Task<List<int>> PermissionsAsync(string role)
             {
                 return [.. (await Db.QueryToListAsync<int>("""
                     select p."PermissionSpecificationId" from "RoleRegistryPermission" p join "RoleRegistry" r on r."Id" = p."RoleRegistryId"
@@ -93,11 +95,13 @@ namespace Jube.Test.Migrations
                     """, new DataParameter("role", role)))];
             }
 
-            var supervisor = await Permissions("Process Supervisor");
+            var supervisor = await PermissionsAsync("Process Supervisor");
 
             supervisor.Should().Contain([1, 82, 83, 84]);
             supervisor.Should().NotContain([81, 85, 86]);
-            (await Permissions("Process Analyst")).Should().Equal(1, 37, 68, 77, 83);
+            (await PermissionsAsync("Process Analyst")).Should().Equal(1, 37, 68, 77, 83);
+            (await PermissionsAsync("Process Reviewer")).Distinct().Should().Equal((await PermissionsAsync("Administrator")).Distinct(),
+                "Reviewer holds the permissions of Administrator, in a role of its own");
         }
 
         [Fact]
@@ -113,10 +117,8 @@ namespace Jube.Test.Migrations
 
             var restricted = await Db.ExecuteAsync<int>(count, new DataParameter("name", "Restricted"));
 
-            if (restricted == 0)
-            {
-                return;
-            }
+            restricted.Should().BeGreaterThan(0,
+                "the demonstration seeder offers the review statuses on every database; nothing was found, so the seed was not applied");
 
             restricted.Should().Be(3);
             (await Db.ExecuteAsync<int>(count, new DataParameter("name", "First Line Review"))).Should().Be(1);
@@ -150,10 +152,8 @@ namespace Jube.Test.Migrations
                 "select count(*)::int from \"CaseWorkflowForm\" where \"Guid\" = @guid::uuid",
                 new DataParameter("guid", ProcessLibrary.PlatformHealthStartFormGuid));
 
-            if (forms == 0)
-            {
-                return;
-            }
+            forms.Should().BeGreaterThan(0,
+                "the demonstration seeder seeds the start form on every database; nothing was found, so the seed was not applied");
 
             forms.Should().Be(1);
 
@@ -191,10 +191,8 @@ namespace Jube.Test.Migrations
             var open = await Db.ExecuteAsync<int>(
                 "select count(*)::int from \"Case\" where \"CaseKeyValue\" like 'PRC-CLOSE-%'");
 
-            if (open == 0)
-            {
-                return;
-            }
+            open.Should().BeGreaterThan(0,
+                "the demonstration seeder seeds the PRC cases on every database; nothing was found, so the seed was not applied");
 
             open.Should().Be(4);
 

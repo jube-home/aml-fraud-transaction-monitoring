@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {useRoute, useRouter} from 'vue-router'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { useRoute, useRouter } from 'vue-router'
 import TemplateForm from '../../datasource/TemplateForm.vue'
 import CaseDetailsSection from './CaseDetailsSection.vue'
-import {useFormat} from '../../composables/useFormat'
-import {operationsApi} from './operationsApi'
-import type {CaseDetail} from './types'
+import { useFormat } from '../../composables/useFormat'
+import { operationsApi } from './operationsApi'
+import type { CaseDetail } from './types'
 
 const props = defineProps<{ detail: CaseDetail }>()
 
-const {t} = useI18n()
-const {number} = useFormat()
+const { t } = useI18n()
+const { number } = useFormat()
 const route = useRoute()
 const router = useRouter()
 
@@ -56,15 +56,15 @@ const rendered = useQuery({
 
 function choose(id: number): void {
   void router.replace({
-    query: {...route.query, display: id === 0 ? undefined : String(id)},
+    query: { ...route.query, display: id === 0 ? undefined : String(id) },
   })
 }
 
 const fieldCount = computed(() => props.detail.formattedPayload?.length ?? 0)
 
 const tabs = computed(() => [
-  {id: 0, name: t('caseDetail.views.payload')},
-  ...choices.value.map((choice) => ({id: choice.id, name: choice.name ?? ''})),
+  { id: 0, name: t('caseDetail.views.payload') },
+  ...choices.value.map((choice) => ({ id: choice.id, name: choice.name ?? '' })),
 ])
 </script>
 
@@ -73,7 +73,9 @@ const tabs = computed(() => [
     class="flex min-w-0 flex-col overflow-hidden rounded-box border border-base-300 bg-base-100"
     data-testid="case-views"
   >
-    <div class="flex min-w-0 items-center justify-between gap-3 border-b border-base-300 bg-base-200/50 px-2">
+    <div
+      class="flex min-w-0 items-center justify-between gap-3 border-b border-base-300 bg-base-200/50 px-2"
+    >
       <div
         v-if="choices.length > 0"
         key="picker"
@@ -110,7 +112,11 @@ const tabs = computed(() => [
     </div>
 
     <div class="min-w-0 p-4">
-      <CaseDetailsSection v-if="selected === 0" key="payload" :fields="detail.formattedPayload ?? []"/>
+      <CaseDetailsSection
+        v-if="selected === 0"
+        key="payload"
+        :fields="detail.formattedPayload ?? []"
+      />
       <template v-else>
         <div v-if="rendered.isPending.value" key="loading" class="skeleton h-40 w-full"></div>
         <div v-else-if="rendered.isError.value" key="failed" role="alert" class="alert alert-error">

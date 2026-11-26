@@ -10,11 +10,11 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {useI18n} from 'vue-i18n'
-import {kindKey, sourceKey} from './model'
+import { useI18n } from 'vue-i18n'
+import { kindKey, sourceKey } from './model'
 
 export function useAnalyticsLabels() {
-  const {t} = useI18n()
+  const { t } = useI18n()
 
   function kindLabel(kind: number): string {
     switch (kindKey(kind)) {
@@ -50,5 +50,5 @@ export function useAnalyticsLabels() {
     }
   }
 
-  return {kindLabel, sourceLabel}
+  return { kindLabel, sourceLabel }
 }

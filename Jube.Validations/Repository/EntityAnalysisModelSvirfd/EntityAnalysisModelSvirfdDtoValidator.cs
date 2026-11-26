@@ -22,12 +22,19 @@ namespace Jube.Validations.Repository.EntityAnalysisModelSvirfd
 {
     public sealed partial class EntityAnalysisModelSvirfdDtoValidator : AbstractValidator<EntityAnalysisModelSvirfdDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 64;
         private const int MaxKeyLength = 128;
 
         public EntityAnalysisModelSvirfdDtoValidator(EntityAnalysisModelSvirfdRepository repository,
             IStringLocalizer localiser)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelSvirfdResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.EntityAnalysisModelId)
                 .MustAsync(async (entityAnalysisModelId, cancellation) =>
                     await repository.ExistsEntityAnalysisModelAsync(entityAnalysisModelId, cancellation))

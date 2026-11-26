@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {governanceApi, maximumText, statementReady} from '../governanceApi'
+import { describe, expect, it } from 'vitest'
+import { governanceApi, maximumText, statementReady } from '../governanceApi'
 
 describe('governance statement', () => {
   it('needs an owner, a purpose, an oversight statement and a tier', () => {
@@ -30,7 +30,7 @@ describe('governance statement', () => {
 
   it('builds the card link with an encoded guid', () => {
     expect(governanceApi.cardUrl(1, 'a b')).toBe(
-      '/api/ModelGovernance/Card?kindId=1&modelGuid=a%20b',
+      '/api/ModelGovernance/Card/ByKindIdModelGuid/1/a%20b',
     )
   })
 })

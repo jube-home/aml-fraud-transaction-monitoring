@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -45,6 +46,11 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("SanctionExemptionList");
 
+            group.MapGet("ByStateId/{stateId:int}", ListByStateIdAsync)
+                .Produces<List<SanctionExemptionDto>>()
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("SanctionExemptionListByStateId");
+
             group.MapPost("Request", RequestAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<SanctionExemptionDto>()
@@ -78,27 +84,39 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("SanctionExemptionRetract");
         }
 
-        private static Task<IResult> ListAsync([FromQuery] short? stateId, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus serviceChangeBus,
+        private static Task<IResult> ListAsync(HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, serviceChangeBus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus,
+                async service => TypedResults.Ok(await service.ListAsync(null, token)), token);
+        }
+
+        private static Task<IResult> ListByStateIdAsync(short stateId, HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus,
+            CancellationToken token)
+        {
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus,
                 async service => TypedResults.Ok(await service.ListAsync(stateId, token)), token);
         }
 
         private static Task<IResult> RequestAsync([FromBody] SanctionExemptionRequestDto model,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, serviceChangeBus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus,
                 async service => TypedResults.Ok(await service.RequestAsync(model, token)), token);
         }
 
         private static Task<IResult> ApproveAsync([FromBody] SanctionExemptionDecisionDto model,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, serviceChangeBus, async service =>
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, async service =>
             {
                 await service.DecideAsync(model, true, token);
 
@@ -108,9 +126,10 @@ namespace Jube.App.Endpoints.Repository
 
         private static Task<IResult> RejectAsync([FromBody] SanctionExemptionDecisionDto model,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, serviceChangeBus, async service =>
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, async service =>
             {
                 await service.DecideAsync(model, false, token);
 
@@ -119,10 +138,11 @@ namespace Jube.App.Endpoints.Repository
         }
 
         private static Task<IResult> RetractAsync(int id, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus serviceChangeBus,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, serviceChangeBus, async service =>
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, async service =>
             {
                 await service.RetractAsync(id, token);
 
@@ -131,7 +151,8 @@ namespace Jube.App.Endpoints.Repository
         }
 
         private static async Task<IResult> ExecuteAsync(HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus serviceChangeBus,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus,
             Func<SanctionExemptionService, Task<IResult>> action, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
@@ -141,7 +162,8 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await SanctionExemptionService.CreateAsync(dbContext, user, log, serviceChangeBus, token);
+                var service = await SanctionExemptionService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, token);
 
                 return await action(service);
             }
@@ -157,9 +179,13 @@ namespace Jube.App.Endpoints.Repository
             {
                 return TypedResults.Conflict(ex.Message);
             }
-            catch (ArgumentException ex)
+            catch (DtoValidationException ex)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (ArgumentNullException)
+            {
+                return TypedResults.BadRequest();
             }
             catch (OperationCanceledException)
             {

@@ -20,7 +20,8 @@ using Jube.App.Code;
 using Jube.Data.Context;
 using Jube.Dto.Repository.ProcessBacktest;
 using Jube.Process.Abstractions.Interfaces;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
+using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessBacktest;
 using log4net;
 using Microsoft.AspNetCore.Builder;
@@ -28,6 +29,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Endpoints.Repository
 {
@@ -59,22 +61,27 @@ namespace Jube.App.Endpoints.Repository
         }
 
         private static Task<IResult> ScopesAsync(HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return ExecuteAsync("GET", $"{Base}/Scopes", httpContext, log, dynamicEnvironment,
+                stringLocalizerFactory, serviceChangeBus,
                 async service => TypedResults.Ok(await service.ScopesAsync(token)), token);
         }
 
         private static Task<IResult> RunAsync([FromBody] ProcessBacktestRequestDto request, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, CancellationToken token)
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return ExecuteAsync("POST", Base, httpContext, log, dynamicEnvironment,
+                stringLocalizerFactory, serviceChangeBus,
                 async service => TypedResults.Ok(await service.RunAsync(request, token)), token);
         }
 
         private static async Task<IResult> ExecuteAsync(string verb, string path, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
-            Func<ProcessBacktestService, Task<IResult>> action, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus, Func<ProcessBacktestService, Task<IResult>> action,
+            CancellationToken token)
         {
             var guard = httpContext.RequestServices.GetService<IProcessDefinitionGuard>();
 
@@ -90,7 +97,8 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await ProcessBacktestService.CreateAsync(dbContext, user, log, guard, null, token);
+                var service = await ProcessBacktestService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, guard, null, token);
 
                 return await action(service);
             }
@@ -106,8 +114,8 @@ namespace Jube.App.Endpoints.Repository
                         }
 
                         return TypedResults.Forbid();
-                    case ValidationException v:
-                        return TypedResults.BadRequest(v.Message);
+                    case DtoValidationException v:
+                        return TypedResults.BadRequest(v.Result);
                     default:
                         log.Error($"{verb} {path}: 500 user={user}", e);
 

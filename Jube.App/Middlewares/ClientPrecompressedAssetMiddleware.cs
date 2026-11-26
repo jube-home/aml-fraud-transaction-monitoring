@@ -15,6 +15,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Jube.App.Code;
+using Jube.App.Code.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Headers;
 using Microsoft.AspNetCore.StaticFiles;
@@ -24,7 +25,7 @@ namespace Jube.App.Middlewares
 {
     public class ClientPrecompressedAssetMiddleware(RequestDelegate next, ClientAssetCompressor compressor)
     {
-        private static readonly FileExtensionContentTypeProvider ContentTypes = new();
+        private static readonly FileExtensionContentTypeProvider contentTypes = new();
 
         public async Task InvokeAsync(HttpContext context)
         {
@@ -46,7 +47,7 @@ namespace Jube.App.Middlewares
             var encoding = Negotiate(request.Headers.AcceptEncoding.ToString());
 
             if (encoding == null
-                || !ContentTypes.TryGetContentType(path, out var contentType)
+                || !contentTypes.TryGetContentType(path, out var contentType)
                 || !compressor.TryGet(path, encoding, out var variant))
             {
                 await next(context);

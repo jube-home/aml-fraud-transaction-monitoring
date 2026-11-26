@@ -97,7 +97,7 @@
     <value>Variabel kredensial diperlukan saat nama header kredensial diberikan.</value>
   </data>
     <data name="CredentialInvalid" xml:space="preserve">
-    <value>Variabel kredensial harus berupa nama variabel lingkungan yang diawali JUBE_HOOK_ diikuti huruf kapital, angka, atau garis bawah.</value>
+    <value>Variabel kredensial harus berupa nama variabel lingkungan yang diawali JUBE_HOOK_T, diikuti nomor tenant dan garis bawah, lalu huruf kapital, angka, atau garis bawah.</value>
   </data>
     <data name="BodyTooLong" xml:space="preserve">
     <value>Isi harus 8000 karakter atau kurang.</value>
@@ -107,5 +107,8 @@
   </data>
     <data name="TokenUnknown" xml:space="preserve">
     <value>Token {0} bukan token yang dapat digunakan hook rilis ini.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
   </data>
 </root>

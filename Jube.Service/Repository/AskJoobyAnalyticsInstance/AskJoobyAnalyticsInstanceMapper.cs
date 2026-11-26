@@ -28,6 +28,7 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsInstance
                     Id = instance.Id,
                     Guid = instance.Guid,
                     Name = instance.Name,
+                    Description = instance.Description,
                     Active = instance.Active == 1,
                     EntityAnalysisModelId = instance.EntityAnalysisModelId,
                     ResponsePayload = instance.ResponsePayload == 1,
@@ -55,6 +56,7 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsInstance
             {
                 Id = dto.Id,
                 Name = dto.Name!,
+                Description = dto.Description,
                 EntityAnalysisModelId = entityAnalysisModelId,
                 Active = (byte)(dto.Active ? 1 : 0),
                 ResponsePayload = (byte)(dto.ResponsePayload ? 1 : 0),

@@ -13,7 +13,7 @@
 
 <script setup vapor lang="ts">
 import DataGrid from '../DataGrid.vue'
-import type {GridColumn} from '../dataGridTypes'
+import type { GridColumn } from '../dataGridTypes'
 
 defineProps<{ columns: GridColumn[]; rows: object[] }>()
 </script>

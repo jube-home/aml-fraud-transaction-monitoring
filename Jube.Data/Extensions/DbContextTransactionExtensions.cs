@@ -51,7 +51,7 @@ namespace Jube.Data.Extensions
             }
             catch
             {
-                await dbContext.RollbackTransactionAsync(token).ConfigureAwait(false);
+                await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
                 throw;
             }
         }

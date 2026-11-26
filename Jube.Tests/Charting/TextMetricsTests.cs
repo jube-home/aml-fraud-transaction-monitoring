@@ -17,6 +17,7 @@ using Xunit;
 
 namespace Jube.Test.Charting
 {
+    [Trait("Category", "Unit")]
     public class TextMetricsTests
     {
         [Fact]

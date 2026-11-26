@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {hubsOf, newLevel, rootAreas, summariseChildren} from '../hierarchy'
-import type {FormChild, FormModel} from '../types'
+import { describe, expect, it } from 'vitest'
+import { rootAreas, summariseChildren } from '../hierarchy'
+import type { FormChild, FormModel } from '../types'
 
 const child = (area: string, hub: string, order: number): FormChild => ({
   area,
@@ -38,7 +38,7 @@ const model = (
     ...extra,
   }) as unknown as FormModel
 
-describe('hierarchy roots and hubs', () => {
+describe('hierarchy roots', () => {
   it('finds the areas nothing sits under, those with children first', () => {
     const models = [
       model('Leaf'),
@@ -49,35 +49,22 @@ describe('hierarchy roots and hubs', () => {
 
     expect(rootAreas(models)).toEqual(['Root', 'Leaf', 'Other'])
   })
-
-  it('groups children by hub in order, keeping unnamed ones each on their own', () => {
-    const hubs = hubsOf([
-      child('B', 'References', 20),
-      child('A', 'References', 10),
-      child('C', '', 30),
-    ])
-
-    expect(hubs.map((hub) => [hub.hub, hub.children.map((c) => c.area)])).toEqual([
-      ['References', ['A', 'B']],
-      ['', ['C']],
-    ])
-  })
 })
 
 describe('child summary', () => {
   const withState = model('Child', [], {
-    fields: [{name: 'active', type: 'boolean'}] as FormModel['fields'],
+    fields: [{ name: 'active', type: 'boolean' }] as FormModel['fields'],
     lockFields: ['locked'],
   })
 
   it('counts the active and locked children when the child has those states', () => {
     expect(
       summariseChildren(withState, [
-        {active: true, locked: false},
-        {active: true, locked: true},
-        {active: false},
+        { active: true, locked: false },
+        { active: true, locked: true },
+        { active: false },
       ]),
-    ).toEqual({total: 3, active: 2, locked: 1})
+    ).toEqual({ total: 3, active: 2, locked: 1 })
   })
 
   it('reports only the total when the child has no state to count', () => {
@@ -86,6 +73,6 @@ describe('child summary', () => {
       active: null,
       locked: null,
     })
-    expect(summariseChildren(undefined, [])).toEqual({total: 0, active: null, locked: null})
+    expect(summariseChildren(undefined, [])).toEqual({ total: 0, active: null, locked: null })
   })
 })

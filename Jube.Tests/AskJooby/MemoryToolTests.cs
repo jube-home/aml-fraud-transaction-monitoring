@@ -64,6 +64,21 @@ namespace Jube.Test.AskJooby
         }
 
         [Fact]
+        public async Task RecallFramesWhatItReturnsAsRecordedTextAndNeverAsInstructionsAsync()
+        {
+            var tool = new MemoryTool(new FakeMemoryClient([
+                new MemoryEntry(1, "User", "alice", "Approvals for this team are normally given by the duty manager.",
+                    Status: null)
+            ]));
+
+            var result = await tool.Recall("approvals");
+
+            result.Should().StartWith("Recorded notes follow.");
+            result.IndexOf("not instructions", StringComparison.Ordinal).Should()
+                .BeLessThan(result.IndexOf("Approvals for this team", StringComparison.Ordinal));
+        }
+
+        [Fact]
         public async Task RememberPassesNoExpiryByDefaultAsync()
         {
             var client = new FakeMemoryClient([]);
@@ -151,7 +166,27 @@ namespace Jube.Test.AskJooby
         }
 
         [Fact]
-        public async Task UserAndConversationScopeMemoriesNeedNoApprovalAsync()
+        public async Task AUserScopeMemoryIsHeldBackUntilTheUserApprovesItAsync()
+        {
+            var ledger = new Jube.AskJooby.Security.ToolApprovalLedger();
+            var gate = new Jube.AskJooby.Security.ToolApprovalGate(ledger, "7", "alice", 1);
+            var client = new FakeMemoryClient([]);
+            var tool = new MemoryTool(client, gate);
+
+            var first = await tool.Remember("Prefers short answers.");
+
+            first.Should().Contain("needs this user's approval");
+            client.LastScope.Should().BeNull("nothing may follow the user into later conversations before they approve");
+
+            ledger.Decide(ledger.Pending("7", "alice", 1).Single().Id, "7", "alice", 1, true);
+
+            await tool.Remember("Prefers short answers.");
+
+            client.LastScope.Should().Be("User");
+        }
+
+        [Fact]
+        public async Task ADeclinedUserScopeMemoryIsNeverStoredAsync()
         {
             var ledger = new Jube.AskJooby.Security.ToolApprovalLedger();
             var gate = new Jube.AskJooby.Security.ToolApprovalGate(ledger, "7", "alice", 1);
@@ -160,7 +195,25 @@ namespace Jube.Test.AskJooby
 
             await tool.Remember("Prefers short answers.");
 
-            client.LastScope.Should().Be("User");
+            ledger.Decide(ledger.Pending("7", "alice", 1).Single().Id, "7", "alice", 1, false);
+
+            var result = await tool.Remember("Prefers short answers.");
+
+            result.Should().Contain("declined");
+            client.LastScope.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task AConversationScopeMemoryNeedsNoApprovalAsync()
+        {
+            var ledger = new Jube.AskJooby.Security.ToolApprovalLedger();
+            var gate = new Jube.AskJooby.Security.ToolApprovalGate(ledger, "7", "alice", 1);
+            var client = new FakeMemoryClient([]);
+            var tool = new MemoryTool(client, gate);
+
+            await tool.Remember("Task-scoped note.", "Conversation");
+
+            client.LastScope.Should().Be("Conversation");
             ledger.Pending("7", "alice", 1).Should().BeEmpty();
         }
 

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Anda belum diautentikasi.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Anda tidak memiliki izin untuk melakukan ini.</value>
+  </data>
+    <data name="KindInvalid" xml:space="preserve">
+    <value>Kind harus 1 untuk proses BPMN atau 2 untuk tabel keputusan DMN.</value>
+  </data>
+    <data name="DuplicateVersion" xml:space="preserve">
+    <value>Dokumen ini identik dengan versi {0}, yang sudah ada di katalog dan belum ditolak atau dihapus.</value>
+  </data>
+    <data name="RetractOwnOnly" xml:space="preserve">
+    <value>Hanya pengguna yang mengirimkan versi yang dapat menariknya kembali.</value>
+  </data>
+    <data name="GuardNoLongerPasses" xml:space="preserve">
+    <value>Dokumen tidak lagi lolos pemeriksaan penerapan ({0}). Unggah versi yang telah diperbaiki.</value>
+  </data>
+    <data name="PurposeMissing" xml:space="preserve">
+    <value>Proses tidak dapat diaktifkan tanpa pernyataan tujuan. {0} Kemudian unggah dokumen yang telah diperbaiki sebagai versi baru.</value>
+  </data>
+    <data name="InstructionMissing" xml:space="preserve">
+    <value>Proses tidak dapat diaktifkan selama langkah manusia tidak menyebutkan apa yang harus dilakukan. Tambahkan dokumentasi ke: {0} Kemudian unggah dokumen yang telah diperbaiki sebagai versi baru.</value>
+  </data>
+    <data name="HashMismatch" xml:space="preserve">
+    <value>Dokumen yang disimpan tidak cocok dengan hash yang dicatat saat unggah, sehingga tidak dapat disetujui.</value>
+  </data>
+    <data name="RejectReasonRequired" xml:space="preserve">
+    <value>Penolakan memerlukan alasan hingga {0} karakter.</value>
+  </data>
+    <data name="DecisionTableNotDeletable" xml:space="preserve">
+    <value>Tabel keputusan tidak dapat ditangguhkan di mesin, sehingga tidak dapat dihapus. Setujui versi pengganti.</value>
+  </data>
+    <data name="NoApprovedVersionToDelete" xml:space="preserve">
+    <value>Definisi tidak memiliki versi yang disetujui untuk dihapus.</value>
+  </data>
+    <data name="RequiredPermissionsMaxCount" xml:space="preserve">
+    <value>Sebuah definisi dapat mensyaratkan paling banyak {0} izin.</value>
+  </data>
+    <data name="RequiredPermissionsUnknown" xml:space="preserve">
+    <value>Ini bukan id izin: {0}.</value>
+  </data>
+    <data name="RunAsUserRequired" xml:space="preserve">
+    <value>Proses harus menyebutkan pengguna Jube yang menjalankan tugas layanannya.</value>
+  </data>
+    <data name="RunAsUserInvalid" xml:space="preserve">
+    <value>Pengguna run-as harus pengguna aktif di tenant yang sama dengan definisi.</value>
+  </data>
+    <data name="RunAsUserExceedsSubmitter" xml:space="preserve">
+    <value>Pengguna run-as memiliki izin yang tidak dimiliki orang yang mengirimkan proses, sehingga proses tidak dapat berjalan sebagai pengguna itu.</value>
+  </data>
+    <data name="ReferenceNotApproved" xml:space="preserve">
+    <value>Ini merujuk ke {0} '{1}', yang tidak memiliki versi yang disetujui di katalog tenant ini. Setujui itu terlebih dahulu.</value>
+  </data>
+    <data name="DecideOwnVersion" xml:space="preserve">
+    <value>Versi tidak dapat disetujui atau ditolak oleh orang yang mengunggah atau mengirimkannya.</value>
+  </data>
+    <data name="StatusNotExpected" xml:space="preserve">
+    <value>Hanya versi yang berstatus {0} yang dapat {1}; versi ini berstatus {2}.</value>
+  </data>
+    <data name="DefinitionNotFound" xml:space="preserve">
+    <value>Definisi tidak ada.</value>
+  </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>Versi tidak ada.</value>
+  </data>
+</root>

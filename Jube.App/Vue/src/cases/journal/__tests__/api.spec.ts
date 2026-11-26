@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   chartBody,
   chartUrl,
@@ -29,7 +29,7 @@ const query: JournalQuery = {
   caseId: 7,
   sections: 'summary',
   pinnedOnly: true,
-  merge: [{key: 'Ip', value: '10.0.0.1'}],
+  merge: [{ key: 'Ip', value: '10.0.0.1' }],
   activationsOnly: true,
   responseElevation: 5,
   archiveIds: '1,2',
@@ -38,7 +38,7 @@ const query: JournalQuery = {
 
 describe('journal chart requests', () => {
   it('sends the scope a chart reads in the body and leaves out what the server ignores for a chart', () => {
-    const body = chartBody(query)
+    const body = chartBody(query, 'Amount', true).request
 
     expect(body.caseWorkflowGuid).toBe(query.caseWorkflowGuid)
     expect(body.key).toBe('AccountId')
@@ -50,33 +50,33 @@ describe('journal chart requests', () => {
       expect(name in body).toBe(false)
   })
 
-  it('addresses a chart with only its scalar parameters', () => {
-    const url = new URL(chartUrl('Progression', 'Amount', true), 'http://jube.test')
+  it('addresses a chart by its kind alone and carries the field and the theme in the body', () => {
+    expect(chartUrl('Progression')).toBe('/api/CaseKeyJournal/Chart/Progression')
 
-    expect(url.pathname).toBe('/api/CaseKeyJournal/Chart/Progression')
-    expect(url.searchParams.get('field')).toBe('Amount')
-    expect(url.searchParams.get('dark')).toBe('true')
-    expect([...url.searchParams.keys()].sort()).toEqual(['dark', 'field'])
+    const body = chartBody(query, 'Amount', true)
+
+    expect(body.field).toBe('Amount')
+    expect(body.dark).toBe(true)
+    expect(Object.keys(body).sort()).toEqual(['dark', 'field', 'request'])
   })
 
-  it('keeps a hostile value out of the address', () => {
-    const url = new URL(chartUrl('Gaps', undefined, false), 'http://jube.test')
+  it('keeps a hostile value out of the address and sends no field when the chart has none', () => {
+    expect(chartUrl('Gaps')).not.toContain('A 1')
+    expect(chartUrl('Gaps')).not.toContain('?')
 
-    expect(url.search).not.toContain('A 1')
-    expect(url.searchParams.has('field')).toBe(false)
-    expect(url.searchParams.get('dark')).toBe('false')
+    const body = chartBody(query, undefined, false)
+
+    expect(body.field).toBeUndefined()
+    expect(body.dark).toBe(false)
   })
 
-  it('addresses a transaction chart with every part encoded and the transaction in the body', () => {
-    const url = new URL(
-      transactionChartUrl('Gauge', 'Score & <b>x</b>', 'exhaustive', false),
-      'http://jube.test',
-    )
-
-    expect(url.pathname).toBe('/api/CaseKeyJournal/Transaction/Chart/Gauge')
-    expect(url.searchParams.get('adaptation')).toBe('Score & <b>x</b>')
-    expect(url.searchParams.get('source')).toBe('exhaustive')
-    expect(url.search).not.toContain('<b>')
-    expect(transactionChartBody('wf', 12)).toEqual({caseWorkflowGuid: 'wf', id: 12})
+  it('addresses a transaction chart by its kind alone and sends the transaction, the adaptation, the source and the theme in the body', () => {
+    expect(transactionChartUrl('Gauge')).toBe('/api/CaseKeyJournal/Transaction/Chart/Gauge')
+    expect(transactionChartBody('wf', 12, 'Score & <b>x</b>', 1, false)).toEqual({
+      request: { caseWorkflowGuid: 'wf', id: 12 },
+      adaptation: 'Score & <b>x</b>',
+      sourceId: 1,
+      dark: false,
+    })
   })
 })

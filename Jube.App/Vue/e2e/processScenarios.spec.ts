@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {mkdirSync, readFileSync, writeFileSync} from 'node:fs'
-import {join} from 'node:path'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import process from 'node:process'
-import type {Locator, Page} from '@playwright/test'
-import {expect, test} from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
 const docsRoot = join(process.cwd(), '..', '..', 'docs', 'Process', 'Scenarios')
 const walkPassword = process.env.JUBE_WALK_PASSWORD ?? ''
@@ -65,7 +65,7 @@ function walkthrough(slug: string): { number: number; text: string }[] {
   const page = readFileSync(join(docsRoot, slug, 'index.md'), 'utf8').replace(/\r\n/g, '\n')
   const body = /## Walkthrough\n([\s\S]*?)(?=\n## )/.exec(page)?.[1] ?? ''
 
-  return [...body.matchAll(/^(\d+)\. (.+)$/gm)].map((m) => ({number: Number(m[1]), text: m[2]!}))
+  return [...body.matchAll(/^(\d+)\. (.+)$/gm)].map((m) => ({ number: Number(m[1]), text: m[2]! }))
 }
 
 interface Gap {
@@ -96,14 +96,16 @@ class Walk {
   step = 0
 
   gap(message: string): void {
-    gaps.push({scenario: this.slug, step: this.step, message})
+    gaps.push({ scenario: this.slug, step: this.step, message })
     expect.soft(false, `${this.slug} step ${this.step}: ${message}`).toBe(true)
   }
 
   async signOut(): Promise<void> {
     await this.page.context().clearCookies()
     await this.page.goto('/')
-    await this.page.evaluate('try { window.localStorage.clear(); window.sessionStorage.clear() } catch (e) { void e }')
+    await this.page.evaluate(
+      'try { window.localStorage.clear(); window.sessionStorage.clear() } catch (e) { void e }',
+    )
     await this.page.goto('/')
     await expect(this.page.getByLabel('User name')).toBeVisible()
   }
@@ -115,21 +117,26 @@ class Walk {
       if (password === '') continue
 
       await this.page.getByLabel('User name').fill(user)
-      await this.page.getByLabel('Password', {exact: true}).fill(password)
-      await this.page.getByRole('button', {name: 'Sign in'}).click()
+      await this.page.getByLabel('Password', { exact: true }).fill(password)
+      await this.page.getByRole('button', { name: 'Sign in' }).click()
 
       const forced = this.page.getByText('Choose a new password')
-      const nav = this.page.getByRole('navigation', {name: 'Main navigation'})
+      const nav = this.page.getByRole('navigation', { name: 'Main navigation' })
 
       await expect(forced.or(nav).or(this.page.getByRole('alert')).first()).toBeVisible()
 
       if (await forced.isVisible()) {
-        await this.page.getByLabel('New password', {exact: true}).fill(walkPassword)
+        await this.page.getByLabel('New password', { exact: true }).fill(walkPassword)
         await this.page.getByLabel('Confirm new password').fill(walkPassword)
-        await this.page.getByRole('button', {name: 'Change password and sign in'}).click()
+        await this.page.getByRole('button', { name: 'Change password and sign in' }).click()
       }
 
-      if (await nav.waitFor({timeout: 20000}).then(() => true, () => false)) {
+      if (
+        await nav.waitFor({ timeout: 20000 }).then(
+          () => true,
+          () => false,
+        )
+      ) {
         this.user = user
 
         return
@@ -142,16 +149,17 @@ class Walk {
   }
 
   async openCases(): Promise<void> {
-    await this.page.getByRole('link', {name: 'Cases'}).first().click()
+    await this.page.getByRole('link', { name: 'Cases' }).first().click()
     await expect(this.page.getByTestId('cases-page')).toBeVisible()
-    await expect(this.page.getByTestId('cases-list').or(this.page.getByTestId('cases-needs-action'))
-      .first()).toBeVisible()
+    await expect(
+      this.page.getByTestId('cases-list').or(this.page.getByTestId('cases-needs-action')).first(),
+    ).toBeVisible()
   }
 
   async resolve(key: string): Promise<number> {
     const response = await this.page.request.get(
       `/api/GetCaseByCaseKeyValueQuery?key=AccountId&value=${encodeURIComponent(key)}`,
-      {headers: {Accept: 'application/json'}},
+      { headers: { Accept: 'application/json' } },
     )
     const rows = (await response.json()) as { id: number }[]
 
@@ -165,10 +173,14 @@ class Walk {
 
     await this.page.getByTestId('case-find').fill(key)
 
-    const row = this.page.getByTestId('cases-list').locator('.tabulator-row').filter({hasText: key}).first()
+    const row = this.page
+      .getByTestId('cases-list')
+      .locator('.tabulator-row')
+      .filter({ hasText: key })
+      .first()
 
     await expect(row).toBeVisible()
-    await row.getByRole('button', {name: 'Open case'}).click()
+    await row.getByRole('button', { name: 'Open case' }).click()
     await expect(this.page.getByTestId('case-decide')).toBeVisible()
 
     this.caseKey = key
@@ -190,16 +202,19 @@ class Walk {
   async needsAction(task: string, key: string): Promise<void> {
     await this.openCases()
 
-    const row = this.page.getByTestId('cases-needs-action').locator('.tabulator-row').filter({hasText: task})
-      .filter({hasText: key === '' ? this.caseKey : key})
+    const row = this.page
+      .getByTestId('cases-needs-action')
+      .locator('.tabulator-row')
+      .filter({ hasText: task })
+      .filter({ hasText: key === '' ? this.caseKey : key })
 
     if (noRefresh) {
-      await expect(row.first()).toBeVisible({timeout: 45000})
+      await expect(row.first()).toBeVisible({ timeout: 45000 })
     } else {
       await expect(async () => {
         await this.page.reload()
-        await expect(row.first()).toBeVisible({timeout: 4000})
-      }).toPass({timeout: 40000, intervals: [2000]})
+        await expect(row.first()).toBeVisible({ timeout: 4000 })
+      }).toPass({ timeout: 40000, intervals: [2000] })
     }
 
     this.needsKey = key === '' ? this.caseKey : key
@@ -210,17 +225,21 @@ class Walk {
   async openCaseFromNeeds(key: string): Promise<void> {
     const wanted = key === '' ? this.needsKey || this.caseKey : key
 
-    if (!this.page.url().includes('/cases') || this.page.url().match(/\/cases\/\d+/)) await this.openCases()
+    if (!this.page.url().includes('/cases') || this.page.url().match(/\/cases\/\d+/))
+      await this.openCases()
 
-    const link = this.page.getByTestId('cases-needs-action').getByRole('link', {name: wanted}).first()
+    const link = this.page
+      .getByTestId('cases-needs-action')
+      .getByRole('link', { name: wanted })
+      .first()
 
     if (noRefresh) {
-      await expect(link).toBeVisible({timeout: 60000})
+      await expect(link).toBeVisible({ timeout: 60000 })
     } else {
       await expect(async () => {
         await this.page.reload()
-        await expect(link).toBeVisible({timeout: 4000})
-      }).toPass({timeout: 60000, intervals: [3000]})
+        await expect(link).toBeVisible({ timeout: 4000 })
+      }).toPass({ timeout: 60000, intervals: [3000] })
     }
 
     await link.click()
@@ -232,17 +251,18 @@ class Walk {
   async nextStep(name: string): Promise<Locator> {
     await this.ensureCasePage()
 
-    const tile = this.page.locator('[data-testid^="case-decide-tab-nextstep-"]')
-      .filter({hasText: name === '' ? /Next step/ : `Next step: ${name}`})
+    const tile = this.page
+      .locator('[data-testid^="case-decide-tab-nextstep-"]')
+      .filter({ hasText: name === '' ? /Next step/ : `Next step: ${name}` })
 
     if (noRefresh) {
-      await expect(tile.first()).toBeVisible({timeout: 45000})
+      await expect(tile.first()).toBeVisible({ timeout: 45000 })
     } else {
       await expect(async () => {
         await this.page.reload()
         await expect(this.page.getByTestId('case-decide')).toBeVisible()
-        await expect(tile.first()).toBeVisible({timeout: 4000})
-      }).toPass({timeout: 40000, intervals: [2000]})
+        await expect(tile.first()).toBeVisible({ timeout: 4000 })
+      }).toPass({ timeout: 40000, intervals: [2000] })
     }
 
     await tile.first().click()
@@ -265,13 +285,16 @@ class Walk {
 
     if (!(await dialog.isVisible())) await this.nextStep('')
 
-    if (/^(Approve|Reject)$/i.test(label) && (await dialog.getByTestId('task-approve').count()) > 0) {
+    if (
+      /^(Approve|Reject)$/i.test(label) &&
+      (await dialog.getByTestId('task-approve').count()) > 0
+    ) {
       this.pendingDecision = label.toLowerCase() as 'approve' | 'reject'
 
       return
     }
 
-    const radio = dialog.getByRole('radio', {name: label})
+    const radio = dialog.getByRole('radio', { name: label })
 
     if (await radio.count()) {
       await radio.first().check()
@@ -292,7 +315,7 @@ class Walk {
         return
       }
 
-      await select.selectOption({label: match})
+      await select.selectOption({ label: match })
       this.chosenOutcome = true
 
       return
@@ -300,13 +323,16 @@ class Walk {
 
     const offered = await dialog.getByTestId('task-outcomes').allInnerTexts()
 
-    this.gap(`outcome "${label}" is not offered by the task dialog (offers: ${offered.join(' | ') || 'none'})`)
+    this.gap(
+      `outcome "${label}" is not offered by the task dialog (offers: ${offered.join(' | ') || 'none'})`,
+    )
   }
 
   async reason(text: string): Promise<void> {
     const dialog = this.dialog()
-    const box = dialog.getByTestId('task-reason')
-      .or(dialog.getByRole('textbox', {name: /reason/i}))
+    const box = dialog
+      .getByTestId('task-reason')
+      .or(dialog.getByRole('textbox', { name: /reason/i }))
       .or(dialog.locator('textarea'))
       .first()
 
@@ -322,7 +348,9 @@ class Walk {
 
     if (/^Done$/i.test(label)) {
       if (this.pendingDecision !== null) {
-        this.gap('the page says to press Done after choosing Approve or Reject, but the decision task has no Done button: choosing Approve or Reject completes it')
+        this.gap(
+          'the page says to press Done after choosing Approve or Reject, but the decision task has no Done button: choosing Approve or Reject completes it',
+        )
         await this.finishDecision()
 
         return
@@ -333,7 +361,8 @@ class Walk {
       } else if (await dialog.getByTestId('task-complete').count()) {
         const label = (await dialog.getByTestId('task-complete').innerText()).trim()
 
-        if (label !== 'Done') this.gap(`the page says to press Done, but the button reads "${label}"`)
+        if (label !== 'Done')
+          this.gap(`the page says to press Done, but the button reads "${label}"`)
 
         await dialog.getByTestId('task-complete').click()
       } else {
@@ -342,10 +371,10 @@ class Walk {
     } else if (/^Submit and complete$/i.test(label)) {
       await dialog.getByTestId('task-submit').click()
     } else {
-      await this.page.getByRole('button', {name: label}).last().click()
+      await this.page.getByRole('button', { name: label }).last().click()
     }
 
-    await expect(dialog).toBeHidden({timeout: 20000})
+    await expect(dialog).toBeHidden({ timeout: 20000 })
   }
 
   async finishDecision(): Promise<void> {
@@ -353,9 +382,11 @@ class Walk {
 
     if (this.pendingDecision === null) return
 
-    await dialog.getByTestId(this.pendingDecision === 'approve' ? 'task-approve' : 'task-reject').click()
+    await dialog
+      .getByTestId(this.pendingDecision === 'approve' ? 'task-approve' : 'task-reject')
+      .click()
     this.pendingDecision = null
-    await expect(dialog).toBeHidden({timeout: 20000})
+    await expect(dialog).toBeHidden({ timeout: 20000 })
   }
 
   async startProcess(name: string): Promise<void> {
@@ -371,20 +402,22 @@ class Walk {
     const match = options.find((o) => o.toLowerCase().includes(name.toLowerCase()))
 
     if (!match) {
-      this.gap(`the process "${name}" is not offered by Start a process on this case (offers: ${options.join(' | ')})`)
+      this.gap(
+        `the process "${name}" is not offered by Start a process on this case (offers: ${options.join(' | ')})`,
+      )
       await this.page.keyboard.press('Escape')
 
       return
     }
 
-    await select.selectOption({label: match})
+    await select.selectOption({ label: match })
 
     if (name === 'Platform health review') {
       await dialog.getByLabel('Email address or addresses to tell').fill('walk@example.com')
     }
 
-    await dialog.getByRole('button', {name: 'Start', exact: true}).click()
-    await expect(dialog).toBeHidden({timeout: 20000})
+    await dialog.getByRole('button', { name: 'Start', exact: true }).click()
+    await expect(dialog).toBeHidden({ timeout: 20000 })
   }
 
   async note(text: string): Promise<void> {
@@ -400,12 +433,12 @@ class Walk {
     if (await action.count()) {
       const options = await action.locator('option').all()
 
-      if (options.length > 1) await action.selectOption({index: 1})
+      if (options.length > 1) await action.selectOption({ index: 1 })
     }
 
     await dialog.locator('textarea').first().fill(text)
-    await dialog.getByRole('button', {name: 'Add note'}).click()
-    await expect(dialog).toBeHidden({timeout: 20000})
+    await dialog.getByRole('button', { name: 'Add note' }).click()
+    await expect(dialog).toBeHidden({ timeout: 20000 })
   }
 
   async ends(outcome: string): Promise<void> {
@@ -415,9 +448,14 @@ class Walk {
       await this.page.getByTestId('search-state-completed').click()
       await this.page.getByTestId('search-case-key').fill(this.caseKey)
       await this.page.getByTestId('search-submit').click()
-      await expect(this.page.getByTestId('search-table').locator('tr').filter({hasText: outcome}).first())
-        .toBeVisible({timeout: 5000})
-    }).toPass({timeout: 90000, intervals: [3000]})
+      await expect(
+        this.page
+          .getByTestId('search-table')
+          .locator('.tabulator-row')
+          .filter({ hasText: outcome })
+          .first(),
+      ).toBeVisible({ timeout: 5000 })
+    }).toPass({ timeout: 90000, intervals: [3000] })
   }
 
   async statusMove(name: string): Promise<void> {
@@ -427,9 +465,9 @@ class Walk {
     const dialog = this.page.getByTestId('case-status-dialog')
 
     await expect(dialog).toBeVisible()
-    await dialog.getByText(name, {exact: true}).first().click()
+    await dialog.getByText(name, { exact: true }).first().click()
     await dialog.getByTestId('case-status-move').click()
-    await expect(dialog).toBeHidden({timeout: 20000})
+    await expect(dialog).toBeHidden({ timeout: 20000 })
   }
 
   async holdOpen(): Promise<void> {
@@ -444,7 +482,7 @@ class Walk {
 
   async holdConfirm(): Promise<void> {
     await this.page.getByTestId('case-hold-confirm').click()
-    await expect(this.page.getByTestId('case-hold-dialog')).toBeHidden({timeout: 20000})
+    await expect(this.page.getByTestId('case-hold-dialog')).toBeHidden({ timeout: 20000 })
   }
 
   async holdReason(text: string): Promise<void> {
@@ -455,18 +493,20 @@ class Walk {
     const form = this.dialog()
 
     await expect(form).toBeVisible()
-    await form.getByLabel('Was the customer reached?').selectOption({label: 'Yes'})
-    await form.getByLabel('How urgent is it?').selectOption({label: 'Urgent'})
+    await form.getByLabel('Was the customer reached?').selectOption({ label: 'Yes' })
+    await form.getByLabel('How urgent is it?').selectOption({ label: 'Urgent' })
     await form.getByLabel('Summary of the intake').fill('Recorded by the documentation walk')
   }
 
   async adminNav(item: string): Promise<void> {
-    const nav = this.page.getByRole('navigation', {name: 'Main navigation'})
+    const nav = this.page.getByRole('navigation', { name: 'Main navigation' })
 
-    await nav.getByText('Administration', {exact: true}).click()
-    await nav.getByRole('link', {name: 'Processes', exact: true}).click()
-    await this.page.getByText(item, {exact: true}).first().click()
-    await expect(this.page.getByTestId('adminProcessInstances-page').or(this.page.locator('main')).first()).toBeVisible()
+    await nav.getByText('Administration', { exact: true }).click()
+    await nav.getByRole('link', { name: 'Processes', exact: true }).click()
+    await this.page.getByText(item, { exact: true }).first().click()
+    await expect(
+      this.page.getByTestId('adminProcessInstances-page').or(this.page.locator('main')).first(),
+    ).toBeVisible()
   }
 
   async searchState(name: string): Promise<void> {
@@ -480,14 +520,18 @@ class Walk {
   }
 
   async tick(label: string): Promise<void> {
-    const toggle = this.page.getByTestId(label === 'Overdue only' ? 'search-overdue' : 'search-incident')
+    const toggle = this.page.getByTestId(
+      label === 'Overdue only' ? 'search-overdue' : 'search-incident',
+    )
 
     await toggle.check()
   }
 
   async openRow(): Promise<void> {
     await this.page.locator('[data-testid^="instance-open-"]').first().click()
-    await expect(this.page.getByTestId('process-detail').or(this.page.locator('main')).first()).toBeVisible()
+    await expect(
+      this.page.getByTestId('process-detail').or(this.page.locator('main')).first(),
+    ).toBeVisible()
   }
 
   async closeCase(): Promise<void> {
@@ -497,8 +541,8 @@ class Walk {
     const select = this.page.getByTestId('case-close-reason-select')
 
     await expect(select).toBeVisible()
-    await select.selectOption({index: 1})
-    await this.page.getByRole('button', {name: 'Close case'}).click()
+    await select.selectOption({ index: 1 })
+    await this.page.getByRole('button', { name: 'Close case' }).click()
     await expect(this.page.getByTestId('decision-banner')).toBeVisible()
   }
 
@@ -700,7 +744,10 @@ async function runStep(walk: Walk, text: string): Promise<'passed' | 'unautomate
 
   await walk.finishDecision()
 
-  if (/\*\*(Done|Approve|Reject|Submit and complete)\*\*/.test(text) && (await walk.dialog().isVisible())) {
+  if (
+    /\*\*(Done|Approve|Reject|Submit and complete)\*\*/.test(text) &&
+    (await walk.dialog().isVisible())
+  ) {
     throw new Error('the task dialog is still open after the step that completes it')
   }
 
@@ -709,49 +756,83 @@ async function runStep(walk: Walk, text: string): Promise<'passed' | 'unautomate
 
 const slugs = only.length > 0 ? only : order
 
-test.describe('the documentation walkthroughs of the process scenarios', () => {
-  test.skip(walkPassword === '', 'Set JUBE_WALK_PASSWORD (and JUBE_WALK_BASE_URL) to walk the pages against a live stack.')
+async function walkSteps(
+  page: Page,
+  walk: Walk,
+  slug: string,
+  steps: { number: number; text: string }[],
+): Promise<void> {
+  let broken: string | null = null
 
+  for (const step of steps) {
+    walk.step = step.number
+
+    if (broken !== null) {
+      reports.push({
+        scenario: slug,
+        step: step.number,
+        text: step.text,
+        status: 'blocked',
+        detail: broken,
+      })
+
+      continue
+    }
+
+    try {
+      const status = await test.step(`${step.number}. ${step.text}`, () => runStep(walk, step.text))
+
+      reports.push({ scenario: slug, step: step.number, text: step.text, status })
+
+      if (process.env.JUBE_WALK_SHOTS)
+        await page.screenshot({
+          path: `test-results/process-walk/${slug}-step-${step.number}-ok.png`,
+        })
+    } catch (error) {
+      broken = `step ${step.number}: ${(error as Error).message
+        .replace(/\u001b\[[0-9;]*m/g, '')
+        .split('\n')
+        .filter((l) => l.trim() !== '')
+        .slice(0, 4)
+        .join(' / ')}`
+      reports.push({
+        scenario: slug,
+        step: step.number,
+        text: step.text,
+        status: 'failed',
+        detail: broken,
+      })
+      await page.screenshot({ path: `test-results/process-walk/${slug}-step-${step.number}.png` })
+    }
+  }
+}
+
+test.describe('the documentation walkthroughs of the process scenarios', () => {
   test.afterEach(({}, testInfo) => {
     const slug = testInfo.title
 
-    mkdirSync('test-results/process-walk-steps', {recursive: true})
+    mkdirSync('test-results/process-walk-steps', { recursive: true })
     writeFileSync(
       `test-results/process-walk-steps/${slug}.json`,
-      JSON.stringify({reports: reports.filter((r) => r.scenario === slug), gaps: gaps.filter((g) => g.scenario === slug)}, null, 2),
+      JSON.stringify(
+        {
+          reports: reports.filter((r) => r.scenario === slug),
+          gaps: gaps.filter((g) => g.scenario === slug),
+        },
+        null,
+        2,
+      ),
     )
   })
 
   for (const slug of slugs) {
-    test(slug, async ({page}) => {
+    test(slug, async ({ page }) => {
       const walk = new Walk(page, slug)
       const steps = walkthrough(slug)
 
       expect(steps.length).toBeGreaterThan(0)
 
-      let broken: string | null = null
-
-      for (const step of steps) {
-        walk.step = step.number
-
-        if (broken !== null) {
-          reports.push({scenario: slug, step: step.number, text: step.text, status: 'blocked', detail: broken})
-
-          continue
-        }
-
-        try {
-          const status = await test.step(`${step.number}. ${step.text}`, () => runStep(walk, step.text))
-
-          reports.push({scenario: slug, step: step.number, text: step.text, status})
-
-          if (process.env.JUBE_WALK_SHOTS) await page.screenshot({path: `test-results/process-walk/${slug}-step-${step.number}-ok.png`})
-        } catch (error) {
-          broken = `step ${step.number}: ${(error as Error).message.replace(/\u001b\[[0-9;]*m/g, '').split('\n').filter((l) => l.trim() !== '').slice(0, 4).join(' / ')}`
-          reports.push({scenario: slug, step: step.number, text: step.text, status: 'failed', detail: broken})
-          await page.screenshot({path: `test-results/process-walk/${slug}-step-${step.number}.png`})
-        }
-      }
+      await walkSteps(page, walk, slug, steps)
 
       const failed = reports.filter((r) => r.scenario === slug && r.status === 'failed')
 

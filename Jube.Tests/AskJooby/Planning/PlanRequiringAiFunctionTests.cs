@@ -10,6 +10,7 @@
  */
 
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.AskJooby.Observability;
@@ -62,6 +63,38 @@ namespace Jube.Test.AskJooby.Planning
             (await RunAsync(search)).Should().Be("ran");
             ledger.RecordToolCall();
             (await RunAsync(search)).Should().Be(PlanRequiringAiFunction.Refusal);
+        }
+
+        [Fact]
+        public async Task TheThirdCallOfABatchStartedTogetherIsRefusedAsync()
+        {
+            var calls = new List<string>();
+            var ledger = new TurnActivityLedger();
+            var search = new PlanRequiringAiFunction(Tool("SearchRag", calls), ledger);
+
+            var results = await Task.WhenAll(RunAsync(search), RunAsync(search), RunAsync(search), RunAsync(search));
+
+            results.Count(r => (string?)r == PlanRequiringAiFunction.Refusal).Should().Be(1);
+            calls.Should().HaveCount(3);
+        }
+
+        [Fact]
+        public async Task CallsThatTheGateNeverCountsDoNotBringTheRefusalForwardAsync()
+        {
+            var calls = new List<string>();
+            var ledger = new TurnActivityLedger();
+            var write = new PlanRequiringAiFunction(Tool("WritePlan", calls), ledger);
+            var health = new PlanRequiringAiFunction(Tool("CheckTurnHealth", calls), ledger);
+            var search = new PlanRequiringAiFunction(Tool("SearchRag", calls), ledger);
+
+            await RunAsync(health);
+            await RunAsync(health);
+            await RunAsync(health);
+
+            (await RunAsync(search)).Should().Be("ran");
+            (await RunAsync(search)).Should().Be("ran");
+            (await RunAsync(search)).Should().Be(PlanRequiringAiFunction.Refusal);
+            (await RunAsync(write)).Should().Be("ran");
         }
 
         [Fact]

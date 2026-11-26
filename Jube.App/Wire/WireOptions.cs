@@ -13,6 +13,7 @@
 
 using System;
 using System.Linq;
+using Jube.App.Wire.Models;
 
 namespace Jube.App.Wire
 {

@@ -63,4 +63,7 @@
     <data name="SampleTooLarge" xml:space="preserve">
     <value>Próbka jest większa niż {0} MiB. Zawęź zakres dat lub zmniejsz współczynnik próbkowania.</value>
   </data>
+    <data name="SampleTooManyRows" xml:space="preserve">
+    <value>Próbka zawiera więcej niż {0} wierszy. Zawęź zakres dat lub zmniejsz współczynnik próbkowania, aby próbka była kompletna.</value>
+  </data>
 </root>

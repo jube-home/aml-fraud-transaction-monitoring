@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -588,7 +588,7 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
                 EnsurePermitted(writePermissions, "ExhaustiveSearchInstance.Create");
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
-                ExhaustiveFilterSqlSchemaCheck.Append(results, model.FilterSql);
+                await ExhaustiveFilterSqlSchemaCheck.AppendAsync(results, model.FilterSql, token: token).ConfigureAwait(false);
 
                 if (!results.IsValid)
                 {
@@ -673,7 +673,7 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
                 EnsurePermitted(writePermissions, "ExhaustiveSearchInstance.Validate");
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
-                ExhaustiveFilterSqlSchemaCheck.Append(results, model.FilterSql);
+                await ExhaustiveFilterSqlSchemaCheck.AppendAsync(results, model.FilterSql, token: token).ConfigureAwait(false);
                 op.Rows(results.Errors.Count);
 
                 return ValidationResultMapper.ToDto(results);
@@ -721,7 +721,7 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
                 EnsurePermitted(writePermissions, "ExhaustiveSearchInstance.Update");
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
-                ExhaustiveFilterSqlSchemaCheck.Append(results, model.FilterSql);
+                await ExhaustiveFilterSqlSchemaCheck.AppendAsync(results, model.FilterSql, token: token).ConfigureAwait(false);
 
                 if (!results.IsValid)
                 {

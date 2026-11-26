@@ -111,6 +111,7 @@ The form is arranged in the groups Identity, Rule, Search and Aggregation, Offse
 | Value | Description | Example |
 |-------|-------------|---------|
 | Name | The name of the Abstraction Rule, by which rules refer to it as `Abstraction.Name`. | Volume1DayUSDForIP |
+| Description | An optional free text description of what the Abstraction Rule is for, of up to 500 characters, shown to investigators and read by Ask Jooby. | The sum of payments from one IP address in a day |
 | Active | Whether the Abstraction Rule is taken up by the engine. Active is off for a new Abstraction Rule and must be switched on. | True |
 | Locked | Whether the Abstraction Rule is protected from change. | False |
 | Search | The Search directs whether the rule is to be executed on a list of records having been returned from the Cache or only upon the transaction currently being processed through the model. False would imply that the scope of the Abstraction Rule is only the current transaction being processed and if it matches, then a 1 will be returned, otherwise 0 (keeping in mind that Exhaustive or Machine Learning will seek to weight it, hence the numeric values). If Search is selected, it would imply that a retrieval from the Cache Database need take place and the Abstraction Rule is going to be tested against each transaction returned. Search is on for a new Abstraction Rule. | True |
@@ -144,8 +145,6 @@ The first step of abstraction aggregation is to further filter the matches by th
 | Last | A single match counted from the end (most recent) of the matches, the Offset value being the number of matches passed over from the end, such that an Offset value of 0 is the last match. | All matches with the exception of one plus the Offset value. | One match |
 | Skip first | All matches will be considered with the exception of the first (earliest) matches, where the number of the oldest matches to exclude is the Offset value. | The matches specified in the Offset value. | All matches with the exception of the Offset value. |
 | Take last | Only the most recent (last or latest) matches will be considered, where the number of the newest matches to keep is the Offset value. | All matches with the exception of the Offset value. | The matches specified in the Offset value. |
-
-{% comment %}TODO(verify): the page formerly described Take Last as considering all matches except the most recent, which contradicted its own Skip and Fetch columns. The description above follows the engine (ResolveSkipAndFetch skips all but the Offset value and fetches the Offset value). Owner to confirm the engine has the intended behaviour.{% endcomment %}
 
 ## Functions
 
@@ -355,6 +354,7 @@ Each failure is written beneath the field it relates to and counted in the summa
 | Field                | Message                                                                                         |
 |----------------------|-------------------------------------------------------------------------------------------------|
 | Name                 | A name is required. The name must be 256 characters or fewer. This name already exists.         |
+| Description          | The description must be 500 characters or fewer.                                                |
 | Rule (Builder)       | A rule script is required. The rule script must be 65536 characters or fewer. A rule builder definition is required. The rule builder definition must be valid JSON of no more than 1 MB. |
 | Rule (Coder)         | A Coder rule script is required. The Coder rule script must be 65536 characters or fewer.       |
 | Search key           | A search key is required when Search is enabled.                                                |
@@ -393,7 +393,7 @@ With a Search Key being available for IP, an Abstraction Rule is created with a 
 Upon the Abstraction Rule being approved, and taken up by the engine at its next cycle, repeating the HTTP POST to the endpoint [https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc](https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc) returns the value in the abstraction element of the response, alongside the Abstraction Rules already present in the model:
 
 ```json
-"abstraction": {
+"Abstraction": {
   "ResponseCodeEqual0Volume": 11110.500000000009,
   "NotResponseCodeEqual0Volume": 0.0,
   "Volume1DayUSDForIP": 10174.950000000013

@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
 import ModelProcessPanels from '../ModelProcessPanels.vue'
 import ProcessMapPage from '../ProcessMapPage.vue'
-import {layoutMap, nodeWidth, type ProcessMap} from '../mapApi'
+import { layoutMap, nodeWidth, type ProcessMap } from '../mapApi'
 
 const me = vi.fn()
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: {queryKey: ['me-map-test'], queryFn: () => me()},
+  meQueryOptions: { queryKey: ['me-map-test'], queryFn: () => me() },
 }))
 
 let harness: Harness | undefined
@@ -37,22 +37,70 @@ afterEach(() => {
 
 const map: ProcessMap = {
   nodes: [
-    {id: 'model:m', kind: 'model', name: 'Payments', detail: null, enabled: true, running: 0, runs24Hours: 0},
-    {id: 'workflow:1', kind: 'workflow', name: 'Cases', detail: null, enabled: true, running: 0, runs24Hours: 0},
-    {id: 'status:s', kind: 'status', name: 'Escalated', detail: null, enabled: true, running: 0, runs24Hours: 0},
-    {id: 'status:idle', kind: 'status', name: 'Parked', detail: null, enabled: true, running: 0, runs24Hours: 0},
-    {id: 'process:review', kind: 'process', name: 'review', detail: null, enabled: true, running: 2, runs24Hours: 9},
+    {
+      id: 'model:m',
+      kindId: 1,
+      name: 'Payments',
+      detail: null,
+      enabled: true,
+      running: 0,
+      runs24Hours: 0,
+    },
+    {
+      id: 'workflow:1',
+      kindId: 2,
+      name: 'Cases',
+      detail: null,
+      enabled: true,
+      running: 0,
+      runs24Hours: 0,
+    },
+    {
+      id: 'status:s',
+      kindId: 3,
+      name: 'Escalated',
+      detail: null,
+      enabled: true,
+      running: 0,
+      runs24Hours: 0,
+    },
+    {
+      id: 'status:idle',
+      kindId: 3,
+      name: 'Parked',
+      detail: null,
+      enabled: true,
+      running: 0,
+      runs24Hours: 0,
+    },
+    {
+      id: 'process:review',
+      kindId: 8,
+      name: 'review',
+      detail: null,
+      enabled: true,
+      running: 2,
+      runs24Hours: 9,
+    },
   ],
   edges: [
-    {from: 'model:m', to: 'workflow:1', label: null},
-    {from: 'workflow:1', to: 'status:s', label: null},
-    {from: 'status:s', to: 'process:review', label: 'Decides moving the status (off)'},
-    {from: 'status:s', to: 'process:missing', label: null},
-    {from: 'workflow:1', to: 'status:idle', label: null},
+    { from: 'model:m', to: 'workflow:1', label: null },
+    { from: 'workflow:1', to: 'status:s', label: null },
+    { from: 'status:s', to: 'process:review', label: 'Decides moving the status (off)' },
+    { from: 'status:s', to: 'process:missing', label: null },
+    { from: 'workflow:1', to: 'status:idle', label: null },
   ],
   hosts: [
-    {hostKind: 'Status', hostName: 'Escalated', workflowName: 'Cases', starts: 'Decides moving the status',
-      processKey: 'review', enabled: false, running: 2, runs24Hours: 9},
+    {
+      hostKindId: 3,
+      hostName: 'Escalated',
+      workflowName: 'Cases',
+      starts: 'Decides moving the status',
+      processKey: 'review',
+      enabled: false,
+      running: 2,
+      runs24Hours: 9,
+    },
   ],
 }
 
@@ -73,7 +121,7 @@ describe('layoutMap', () => {
 
 describe('ProcessMapPage', () => {
   it('denies someone without permission 82 and loads nothing', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [1], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [1], landlord: false })
     api = stubApi([])
     harness = await mountWith(ProcessMapPage, {})
 
@@ -82,8 +130,8 @@ describe('ProcessMapPage', () => {
   })
 
   it('draws the connected nodes and lists every item with the process attached to it', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
-    api = stubApi([['GET', /\/api\/ProcessMap/, () => ({status: 200, body: map})]])
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
+    api = stubApi([['GET', /\/api\/ProcessMap/, () => ({ status: 200, body: map })]])
     harness = await mountWith(ProcessMapPage, {})
 
     expect(harness.byTestId('map-node-model:m')).not.toBeNull()
@@ -93,8 +141,8 @@ describe('ProcessMapPage', () => {
   })
 
   it('lists a status with nothing attached and hides it when only attached items are asked for', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
-    api = stubApi([['GET', /\/api\/ProcessMap/, () => ({status: 200, body: map})]])
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
+    api = stubApi([['GET', /\/api\/ProcessMap/, () => ({ status: 200, body: map })]])
     harness = await mountWith(ProcessMapPage, {})
 
     expect(harness.byTestId('tree-item-status:idle')).not.toBeNull()
@@ -106,8 +154,14 @@ describe('ProcessMapPage', () => {
   })
 
   it('says so when nothing is attached', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
-    api = stubApi([['GET', /\/api\/ProcessMap/, () => ({status: 200, body: {nodes: [], edges: [], hosts: []}})]])
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
+    api = stubApi([
+      [
+        'GET',
+        /\/api\/ProcessMap/,
+        () => ({ status: 200, body: { nodes: [], edges: [], hosts: [] } }),
+      ],
+    ])
     harness = await mountWith(ProcessMapPage, {})
 
     expect(harness.byTestId('process-map-empty')).not.toBeNull()
@@ -115,23 +169,27 @@ describe('ProcessMapPage', () => {
 })
 
 describe('ModelProcessPanels', () => {
-  it('asks for the one model and shows its workflows beside the approval binding', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82, 85], landlord: false})
-    api = stubApi([
-      ['GET', /\/api\/ProcessMap/, () => ({status: 200, body: map})],
-      ['GET', /\/api\/ProcessBinding\//, () => ({status: 204})],
-    ])
-    harness = await mountWith(ModelProcessPanels, {guid: '11111111-1111-1111-1111-111111111111'})
+  it('asks for the one model and shows its workflows', async () => {
+    me.mockResolvedValue({ userName: 'x', permissions: [82, 85], landlord: false })
+    api = stubApi([['GET', /\/api\/ProcessMap/, () => ({ status: 200, body: map })]])
+    harness = await mountWith(ModelProcessPanels, { guid: '11111111-1111-1111-1111-111111111111' })
 
-    expect(api.calls.find((c) => c.path.includes('/api/ProcessMap'))?.path).toContain('modelGuid=11111111')
+    expect(api.calls.find((c) => c.path.includes('/api/ProcessMap'))?.path).toBe(
+      '/api/ProcessMap/ByModelGuid/11111111-1111-1111-1111-111111111111',
+    )
     expect(harness.byTestId('model-workflows')).not.toBeNull()
-    expect(harness.byTestId('binding-panel')).not.toBeNull()
   })
 
   it('shows nothing of the workflows when the model has none', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
-    api = stubApi([['GET', /\/api\/ProcessMap/, () => ({status: 200, body: {nodes: [], edges: [], hosts: []}})]])
-    harness = await mountWith(ModelProcessPanels, {guid: '11111111-1111-1111-1111-111111111111'})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
+    api = stubApi([
+      [
+        'GET',
+        /\/api\/ProcessMap/,
+        () => ({ status: 200, body: { nodes: [], edges: [], hosts: [] } }),
+      ],
+    ])
+    harness = await mountWith(ModelProcessPanels, { guid: '11111111-1111-1111-1111-111111111111' })
 
     expect(harness.byTestId('model-workflows')).toBeNull()
   })

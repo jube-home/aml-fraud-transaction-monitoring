@@ -45,7 +45,7 @@ namespace Jube.Data.Repository
                 .FirstOrDefaultAsync(token);
         }
 
-        public Task<List<ProcessHook>> ListEnabledForEventAsync(short eventKindId, int? scopeId,
+        public Task<List<ProcessHook>> GetByEventKindIdScopeIdOrderByIdEnabledOnlyAsync(short eventKindId, int? scopeId,
             CancellationToken token = default)
         {
             return dbContext.ProcessHook
@@ -96,6 +96,49 @@ namespace Jube.Data.Repository
                 .Set(s => s.DeletedUser, userName)
                 .Set(s => s.ImportId, importId)
                 .UpdateAsync(token);
+        }
+
+        public Task<List<ProcessHook>> GetByDefinitionKeyUnboundOrderByIdAsync(string definitionKey,
+            CancellationToken token = default)
+        {
+            return dbContext.ProcessHook
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
+                                                                   && w.DefinitionKey == definitionKey
+                                                                   && w.BindingId == null)
+                .OrderBy(o => o.Id)
+                .ToListAsync(token);
+        }
+
+        public Task<ProcessHook> GetByBindingIdAsync(int bindingId, CancellationToken token = default)
+        {
+            return dbContext.ProcessHook
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.BindingId == bindingId && w.Deleted == 0)
+                .FirstOrDefaultAsync(token);
+        }
+
+        public Task<int> DeleteByBindingIdAsync(int bindingId, CancellationToken token = default)
+        {
+            return dbContext.ProcessHook
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.BindingId == bindingId && w.Deleted == 0)
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .Set(s => s.DeletedUser, userName)
+                .UpdateAsync(token);
+        }
+
+        public Task<bool> ExistsByScopeIdEventKindIdModeIdDefinitionKeyAsync(int scopeId, short eventKindId,
+            short modeId, string definitionKey, CancellationToken token = default)
+        {
+            return dbContext.ProcessHook.AnyAsync(w =>
+                w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.ScopeId == scopeId
+                && w.EventKindId == eventKindId && w.ModeId == modeId && w.DefinitionKey == definitionKey, token);
+        }
+
+        public Task<bool> ExistsByDefinitionKeyReEntrantAsync(string definitionKey, CancellationToken token = default)
+        {
+            return dbContext.ProcessHook.AnyAsync(w =>
+                w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.DefinitionKey == definitionKey
+                && w.ReEntrant, token);
         }
     }
 }

@@ -20,6 +20,7 @@ namespace Jube.Data.Query.GetCaseChecklistSlaFactsQuery
     using log4net;
     using Models;
     using Reporting;
+    using Jube.Data.Helpers;
 
     public class GetCaseChecklistSlaFactsQuery(string connectionString, ILog log)
     {
@@ -40,7 +41,7 @@ namespace Jube.Data.Query.GetCaseChecklistSlaFactsQuery
                       "where k.\"FirstShownDate\" >= " + fromParameter + " and k.\"FirstShownDate\" < " +
                       toParameter + " order by k.\"FirstShownDate\" desc limit " + (MaximumRows + 1);
 
-            using var postgres = new Postgres(connectionString, log);
+            using var postgres = new Postgres(connectionString, log, consumer: "CaseChecklistSla");
 
             var rows = await postgres.ExecuteByOrderedParametersAsync(sql, parameters, token).ConfigureAwait(false);
 
@@ -53,7 +54,7 @@ namespace Jube.Data.Query.GetCaseChecklistSlaFactsQuery
                     break;
                 }
 
-                dto.Rows.Add(new GetCaseChecklistSlaFactsQueryDto.Row
+                dto.Rows.Add(new GetCaseChecklistSlaFactsQueryRowDto
                 {
                     ItemGuid = RowReader.Guid(r, "CaseWorkflowChecklistItemGuid"),
                     ChecklistGuid = RowReader.Guid(r, "CaseWorkflowChecklistGuid"),

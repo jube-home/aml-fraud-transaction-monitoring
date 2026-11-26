@@ -80,7 +80,9 @@ namespace Jube.Data.Query.GetCaseNoteByCaseKeyValueQuery
                     IsFinding = n.IsFinding,
                     Version = n.Version,
                     SupersedesNoteId = n.SupersedesNoteId,
-                    AskJoobyConversationId = n.AskJoobyConversationId
+                    AskJoobyConversationId = n.AskJoobyConversationId,
+                    FixedUser = n.FixedUser,
+                    FixedDate = n.FixedDate
                 };
 
             return await query.ToListAsync(token);

@@ -102,4 +102,7 @@
     <data name="SourceNotFound" xml:space="preserve">
     <value>Bidang sumber bukan bidang model alur kerja.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
 </root>

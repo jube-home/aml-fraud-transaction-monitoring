@@ -102,4 +102,7 @@
     <data name="RegularExpressionInvalid" xml:space="preserve">
     <value>L'expression régulière n'est pas valide. Les références arrière et les assertions de contexte ne sont pas prises en charge.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La description ne doit pas dépasser {0} caractères.</value>
+  </data>
 </root>

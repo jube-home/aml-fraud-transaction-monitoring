@@ -31,5 +31,6 @@ namespace Jube.Resources
         public const string MaxCoverageRatioRange = nameof(MaxCoverageRatioRange);
         public const string MatchAlgorithmInvalid = nameof(MatchAlgorithmInvalid);
         public const string MinimumSimilarityRange = nameof(MinimumSimilarityRange);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

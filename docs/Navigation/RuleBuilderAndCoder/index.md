@@ -230,7 +230,7 @@ A value that is a number, a whole number or a date may also name a field of that
 
 Text is written as a VB.NET string: it is wrapped in double quotes and a double quote inside it is doubled, so `say "hi"` becomes `"say ""hi"""`. A date is written as ISO text, such as `2026-01-31T00:00:00Z` (a date without a time zone is read as UTC), and becomes `"2026-01-31T00:00:00Z".ToIsoDateTime()` in the rule text, because Visual Basic date literals are not allowed in rules. Line breaks and control characters cannot be used in a value.
 
-{% comment %}TODO(verify): confirm with the owner, and in an Arabic session, that numbers in the values of the Builder and in the rule text are written with Western digits and a decimal point whatever the language chosen, and state it here.{% endcomment %}
+Numbers are written with the digits 0 to 9 and a full stop as the decimal point in every language, in the value boxes of the Builder as in the rule text: a value written with other digits, such as Arabic-Indic ones, is refused as not a number, and the rule text carries the number as typed.
 
 ### How the Builder becomes rule text
 
@@ -333,11 +333,10 @@ Pressing Enter at the end of an `If … Then` line or a `Select Case` line that 
 
 The Coder is always left to right, in an Arabic or Urdu page as in an English one, because code (`Payload.Amount > 100`) reads from left to right. Its gutter is on the left and the line starts on the left. Messages from the compiler are shown with their own direction, so an English compiler message is not scrambled inside an Arabic page. The Builder around it follows the direction of the page.
 
-{% comment %}TODO(verify): confirm in an Arabic and an Urdu session that the Coder, the completion list and the tool tips of the underlines read correctly, as this could not be settled from code.{% endcomment %}
+In an Arabic session and in an Urdu session the Coder was seen to read as described: the line and the caret run from left to right, the gutter is on the left, and the completion list is a left to right list whose group headings (Fields and Keywords) are in the language of the page, the entries themselves in English as they are names in the code. The tool tip of an underline shows each message on a line of its own, in English, as the compiler writes it, with the name of the field (Payload) above it, and a message that quotes a phrase written in the language of the page keeps that phrase intact inside the English sentence.
 
 The operator, group and value names shown in the Builder are translated for the operators written by hand (Basic, Lists, Compare to another field, validation and network checks) and for every group. The operators generated from the extension library are shown in English in every language until a translation is added.
 
-{% comment %}TODO(verify): owner to decide whether the operators generated from the extension library are to remain in English, or are to be translated.{% endcomment %}
 
 ## Permissions and security
 

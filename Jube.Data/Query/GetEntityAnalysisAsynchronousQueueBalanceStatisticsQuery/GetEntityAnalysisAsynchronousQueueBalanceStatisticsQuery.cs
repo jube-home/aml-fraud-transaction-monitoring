@@ -32,9 +32,9 @@ namespace Jube.Data.Query.GetEntityAnalysisAsynchronousQueueBalanceStatisticsQue
         {
             var query = BuildFilteredQuery(from, to, samplePercentage)
                 .OrderByDescending(o => o.Id)
-                .Take(statisticsCap);
+                .Take(SummaryStatistics.Cap(statisticsCap));
 
-            var rows = await query.ToListAsync(token).ConfigureAwait(false);
+            var rows = await query.ToBoundedListAsync(dbContext, token).ConfigureAwait(false);
 
             var caseCreation = rows.Select(s => (double)s.CaseCreation.GetValueOrDefault())
                 .ToArray();
@@ -48,6 +48,18 @@ namespace Jube.Data.Query.GetEntityAnalysisAsynchronousQueueBalanceStatisticsQue
             var webhook = rows.Select(s => (double)s.Webhook.GetValueOrDefault())
                 .ToArray();
 
+            var process = rows.Select(s => (double)s.Process.GetValueOrDefault())
+                .ToArray();
+
+            var asynchronousInvoke = rows.Select(s => (double)s.AsynchronousInvoke.GetValueOrDefault())
+                .ToArray();
+
+            var callback = rows.Select(s => (double)s.AsynchronousCallback.GetValueOrDefault())
+                .ToArray();
+
+            var implicitAsyncOverdue = rows.Select(s => (double)s.AsynchronousImplicitAsyncOverdue.GetValueOrDefault())
+                .ToArray();
+
             var asynchronousEntityInvoke = rows.Select(_ => 0d).ToArray();
 
             return SummaryStatistics.Build(new Dictionary<string, double[]>
@@ -56,7 +68,11 @@ namespace Jube.Data.Query.GetEntityAnalysisAsynchronousQueueBalanceStatisticsQue
                 ["tagging"] = tagging,
                 ["notification"] = notification,
                 ["webhook"] = webhook,
-                ["asynchronousEntityInvoke"] = asynchronousEntityInvoke
+                ["process"] = process,
+                ["asynchronousEntityInvoke"] = asynchronousEntityInvoke,
+                ["asynchronousInvoke"] = asynchronousInvoke,
+                ["callback"] = callback,
+                ["implicitAsyncOverdue"] = implicitAsyncOverdue
             });
         }
 

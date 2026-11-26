@@ -31,7 +31,7 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using Concurrency;
+    using Jube.Data.Helpers;
     using Context;
     using Dto.Options;
     using LinqToDB;
@@ -42,13 +42,13 @@ namespace Jube.Data.Repository
     {
         private const int MaxAttempts = 5;
 
-        public Task<CaseStatusTransition> GetOpenAsync(int caseId, CancellationToken token = default)
+        public Task<CaseStatusTransition> GetByCaseIdOpenOnlyAsync(int caseId, CancellationToken token = default)
         {
             return dbContext.CaseStatusTransition.FirstOrDefaultAsync(w => w.CaseId == caseId
                                                                           && w.ExitedDate == null, token);
         }
 
-        public Task<List<CaseStatusTransition>> ListForCaseAsync(int caseId, CancellationToken token = default)
+        public Task<List<CaseStatusTransition>> GetByCaseIdOrderByEnteredDateAsync(int caseId, CancellationToken token = default)
         {
             return dbContext.CaseStatusTransition.Where(w => w.CaseId == caseId)
                 .OrderBy(o => o.EnteredDate).ThenBy(o => o.Id).ToListAsync(token);
@@ -59,7 +59,7 @@ namespace Jube.Data.Repository
         {
             for (var attempt = 1; ; attempt++)
             {
-                var open = await GetOpenAsync(caseId, token);
+                var open = await GetByCaseIdOpenOnlyAsync(caseId, token);
 
                 if (open != null)
                 {
@@ -84,7 +84,7 @@ namespace Jube.Data.Repository
                         EnteredUser = user
                     }, token: token);
 
-                    await Process.ProcessEventEmitter.EmitCaseStatusEnteredAsync(dbContext, caseId, caseWorkflowGuid,
+                    await ProcessEventEmitter.EmitCaseStatusEnteredAsync(dbContext, caseId, caseWorkflowGuid,
                         caseWorkflowStatusGuid, open?.CaseWorkflowStatusGuid,
                         reason == CaseTransitionEnterReason.Created,
                         user == null || reason == CaseTransitionEnterReason.Escalated,
@@ -101,13 +101,13 @@ namespace Jube.Data.Repository
 
         public async Task CloseAsync(int caseId, DateTime at, string user, CancellationToken token = default)
         {
-            var open = await GetOpenAsync(caseId, token);
+            var open = await GetByCaseIdOpenOnlyAsync(caseId, token);
 
             if (open != null)
             {
                 await CloseRowAsync(open, at, user, CaseTransitionExitReason.Closed, token);
 
-                await Process.ProcessEventEmitter.EmitCaseClosedAsync(dbContext, caseId, user == null, user, token);
+                await ProcessEventEmitter.EmitCaseClosedAsync(dbContext, caseId, user == null, user, token);
             }
         }
 
@@ -122,6 +122,12 @@ namespace Jube.Data.Repository
                 .Set(s => s.ExitReasonId, (byte?)reason)
                 .Set(s => s.DurationSeconds, seconds)
                 .UpdateAsync(token);
+        }
+
+        public Task<bool> ExistsByCaseIdEnteredDateAfterAsync(int caseId, DateTime enteredDate,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseStatusTransition.AnyAsync(w => w.CaseId == caseId && w.EnteredDate > enteredDate, token);
         }
     }
 }

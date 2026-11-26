@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   anyActive,
   findPlaceholder,
@@ -29,11 +29,11 @@ import {
   useRows,
   validationText,
 } from '../model'
-import type {BacktestInstance, BacktestResult, ModelDependency} from '../types'
+import type { BacktestInstance, BacktestResult, ModelDependency } from '../types'
 
 const group = {
   condition: 'AND' as const,
-  rules: [{id: 'Amount', operator: 'greater', value: '5'}],
+  rules: [{ id: 'Amount', operator: 'greater', value: '5' }],
 }
 
 const instance = (overrides: Partial<BacktestInstance> = {}): BacktestInstance => ({
@@ -89,7 +89,7 @@ const result = (overrides: Partial<BacktestResult> = {}): BacktestResult => ({
   trueNegatives: 660,
   truePositives: 80,
   durationMicroseconds: 1000,
-  tagsInSample: [{name: 'Fraud', count: 7}],
+  tagsInSample: [{ name: 'Fraud', count: 7 }],
   truePositiveSamples: [],
   falsePositiveSamples: [],
   falseNegativeSamples: [],
@@ -103,7 +103,7 @@ describe('ratio and builderJson', () => {
     expect(ratio(1, 4)).toBe(0.25)
     expect(ratio(1, 0)).toBeNull()
     expect(builderJson(null)).toBeNull()
-    expect(builderJson({condition: 'AND', rules: []})).toBeNull()
+    expect(builderJson({ condition: 'AND', rules: [] })).toBeNull()
     expect(JSON.parse(builderJson(group)!)).toEqual(group)
   })
 })
@@ -134,7 +134,7 @@ describe('submitBody', () => {
       sampleSize: 10,
     })
     expect(JSON.parse(body.request.filterJson!)).toEqual(group)
-    expect(body).toMatchObject({windowInterval: 'd', windowValue: 30})
+    expect(body).toMatchObject({ windowInterval: 'd', windowValue: 30 })
   })
 
   it('falls back to the default limit, asks for no examples when blank, and allows the whole archive', () => {
@@ -146,8 +146,8 @@ describe('submitBody', () => {
       ruleId: null,
     })
 
-    expect(body.request).toMatchObject({limit: 100000, sampleSize: 0, ruleId: null})
-    expect(body).toMatchObject({windowInterval: null, windowValue: null})
+    expect(body.request).toMatchObject({ limit: 100000, sampleSize: 0, ruleId: null })
+    expect(body).toMatchObject({ windowInterval: null, windowValue: null })
   })
 })
 
@@ -155,8 +155,8 @@ describe('validationText', () => {
   it('names the property, the message and the line when there is one', () => {
     expect(
       validationText([
-        {propertyName: 'RuleText', errorCode: 'x', message: 'Bad.', line: 3},
-        {propertyName: 'Limit', errorCode: 'y', message: 'Too big.', line: null},
+        { propertyName: 'RuleText', errorCode: 'x', message: 'Bad.', line: 3 },
+        { propertyName: 'Limit', errorCode: 'y', message: 'Too big.', line: null },
       ]),
     ).toBe('RuleText: Bad. (line 3) Limit: Too big.')
   })
@@ -164,7 +164,7 @@ describe('validationText', () => {
   it('takes the wording of the line from the caller so it can be localised', () => {
     expect(
       validationText(
-        [{propertyName: 'RuleText', errorCode: 'x', message: 'Bad.', line: 3}],
+        [{ propertyName: 'RuleText', errorCode: 'x', message: 'Bad.', line: 3 }],
         (line) => `سطر ${line}`,
       ),
     ).toBe('RuleText: Bad. (سطر 3)')
@@ -175,7 +175,7 @@ describe('instances', () => {
   it('knows which statuses are active and which can be stopped', () => {
     expect(isStoppable('Pending')).toBe(true)
     expect(isStoppable('Cancelling')).toBe(false)
-    expect(anyActive([instance({status: 'Succeeded'}), instance({status: 'Cancelling'})])).toBe(
+    expect(anyActive([instance({ status: 'Succeeded' }), instance({ status: 'Cancelling' })])).toBe(
       true,
     )
     expect(anyActive([instance()])).toBe(false)
@@ -184,16 +184,16 @@ describe('instances', () => {
   it('works out precision and recall, and flags a backtest of a rule that has since been edited', () => {
     const [row] = instanceRows([instance()], 'B')
 
-    expect(row).toMatchObject({classed: true, edited: true, stoppable: false})
+    expect(row).toMatchObject({ classed: true, edited: true, stoppable: false })
     expect(row!.precision).toBeCloseTo(0.75, 6)
     expect(row!.recall).toBeCloseTo(0.6, 6)
     expect(instanceRows([instance()], 'A')[0]!.edited).toBe(false)
   })
 
   it('leaves precision and recall blank when nothing was classed', () => {
-    const [row] = instanceRows([instance({truePositives: null})], 'A')
+    const [row] = instanceRows([instance({ truePositives: null })], 'A')
 
-    expect(row).toMatchObject({classed: false, precision: null, recall: null})
+    expect(row).toMatchObject({ classed: false, precision: null, recall: null })
   })
 })
 
@@ -231,15 +231,15 @@ describe('figures and chartBody', () => {
       scanned: 1000,
       truePositives: 80,
       classDefined: true,
-      tags: [{name: 'Fraud', count: 7}],
+      tags: [{ name: 'Fraud', count: 7 }],
     })
   })
 })
 
 describe('dependency rows', () => {
   const use = (overrides: Partial<ModelDependency> = {}): ModelDependency => ({
-    dependent: {kind: 'ActivationRule', name: 'High value', active: true},
-    target: {kind: 'TtlCounter', name: 'Spend', active: false},
+    dependent: { kind: 'ActivationRule', name: 'High value', active: true },
+    target: { kind: 'TtlCounter', name: 'Spend', active: false },
     dependencyKind: 'Abstraction',
     name: 'Spend',
     line: 0,
@@ -249,14 +249,14 @@ describe('dependency rows', () => {
   })
 
   it('says what a rule uses, flagging an inactive target, a missing one and showing lines from one', () => {
-    const rows = useRows([use(), use({target: null, name: 'Gone', line: null})])
+    const rows = useRows([use(), use({ target: null, name: 'Gone', line: null })])
 
     expect(rows[0]).toMatchObject({
       entity: 'TtlCounter Spend (inactive)',
       missing: false,
       line: 1,
     })
-    expect(rows[1]).toMatchObject({entity: '', missing: true, line: null})
+    expect(rows[1]).toMatchObject({ entity: '', missing: true, line: null })
   })
 
   it('takes the wording of inactive from the caller so it can be localised', () => {
@@ -267,10 +267,10 @@ describe('dependency rows', () => {
 
   it('says what uses a rule, through what, and how far removed', () => {
     expect(
-      dependentRows([use({via: 'Counter chain', depth: 2}), use({via: null})]),
+      dependentRows([use({ via: 'Counter chain', depth: 2 }), use({ via: null })]),
     ).toMatchObject([
-      {entity: 'ActivationRule High value', through: 'Counter chain', depth: 2},
-      {through: 'Spend', depth: 1},
+      { entity: 'ActivationRule High value', through: 'Counter chain', depth: 2 },
+      { through: 'Spend', depth: 1 },
     ])
   })
 })
@@ -297,6 +297,6 @@ describe('threshold tuning helpers', () => {
       to: '2026-11-11T00:00:00.000Z',
     })
     expect(windowRange(backtestWindows[3]!, now).from).toBe('2025-11-11T00:00:00.000Z')
-    expect(windowRange(backtestWindows[4]!, now)).toEqual({from: null, to: null})
+    expect(windowRange(backtestWindows[4]!, now)).toEqual({ from: null, to: null })
   })
 })

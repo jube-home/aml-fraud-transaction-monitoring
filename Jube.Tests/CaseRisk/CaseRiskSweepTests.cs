@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -16,6 +16,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.CaseRisk;
+using Jube.CaseRisk.Models;
 using Jube.Data.Context;
 using Jube.Data.Query.GetCaseKeyOutcomeHistoryQuery;
 using Jube.Data.Query.GetCaseRiskCandidatesQuery;
@@ -23,6 +24,7 @@ using Jube.Data.Query.GetCaseWorkflowOutcomeCountsQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Engine.CaseRisk;
+using Jube.Engine.CaseRisk.Models;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
@@ -106,7 +108,7 @@ namespace Jube.Test.CaseRisk
             var result = await SweepAsync(dbContext, DateTime.UtcNow);
 
             result.Written.Should().BeGreaterThanOrEqualTo(1);
-            var assessment = await new CaseRiskAssessmentRepository(dbContext).GetLatestAsync(caseId);
+            var assessment = await new CaseRiskAssessmentRepository(dbContext).GetLastByCaseIdAsync(caseId);
             assessment.Sequence.Should().Be(1);
             assessment.TriggerId.Should().Be((byte)CaseRiskTrigger.Initial);
             assessment.MethodId.Should().Be((byte)CaseRiskMethod.ColdStart);
@@ -137,8 +139,8 @@ namespace Jube.Test.CaseRisk
             await SweepAsync(dbContext, DateTime.UtcNow);
 
             var repository = new CaseRiskAssessmentRepository(dbContext);
-            var tunedAssessment = await repository.GetLatestAsync(tunedCase);
-            var plainAssessment = await repository.GetLatestAsync(plainCase);
+            var tunedAssessment = await repository.GetLastByCaseIdAsync(tunedCase);
+            var plainAssessment = await repository.GetLastByCaseIdAsync(plainCase);
 
             tunedAssessment.BaseRate.Should().BeApproximately(0.4, 1e-9);
             tunedAssessment.LikelihoodBandId.Should().Be((byte)CaseLikelihoodBand.Possible);
@@ -160,7 +162,7 @@ namespace Jube.Test.CaseRisk
             await SweepAsync(dbContext, DateTime.UtcNow);
 
             var repository = new CaseRiskAssessmentRepository(dbContext);
-            (await repository.GetLatestAsync(caseId)).LikelihoodProbability.Should().BeApproximately(0.08, 1e-9);
+            (await repository.GetLastByCaseIdAsync(caseId)).LikelihoodProbability.Should().BeApproximately(0.08, 1e-9);
 
             var workflows = new CaseWorkflowRepository(dbContext, fx.Seed.UserWithPermission);
             var existing = await dbContext.CaseWorkflow.FirstAsync(w => w.Guid == workflow.WorkflowGuid);
@@ -179,11 +181,11 @@ namespace Jube.Test.CaseRisk
 
             await SweepAsync(dbContext, DateTime.UtcNow);
 
-            var after = await repository.GetLatestAsync(caseId);
+            var after = await repository.GetLastByCaseIdAsync(caseId);
             after.Sequence.Should().Be(2);
             after.TriggerId.Should().Be((byte)CaseRiskTrigger.ModelChanged);
             after.BaseRate.Should().BeApproximately(0.4, 1e-9);
-            (await repository.GetLatestAsync(otherCase)).Sequence.Should().Be(1);
+            (await repository.GetLastByCaseIdAsync(otherCase)).Sequence.Should().Be(1);
             closedId.Should().BeGreaterThan(0);
         }
 
@@ -208,7 +210,7 @@ namespace Jube.Test.CaseRisk
             (await dbContext.Case.FirstAsync(w => w.Id == caseId)).RiskCheckedDate.Should().BeNull();
 
             await SweepAsync(dbContext, DateTime.UtcNow);
-            (await new CaseRiskAssessmentRepository(dbContext).GetLatestAsync(caseId)).ImpactId.Should()
+            (await new CaseRiskAssessmentRepository(dbContext).GetLastByCaseIdAsync(caseId)).ImpactId.Should()
                 .Be((byte)CaseImpactBand.Severe);
         }
 
@@ -227,8 +229,8 @@ namespace Jube.Test.CaseRisk
             await SweepAsync(dbContext, DateTime.UtcNow);
 
             var repository = new CaseRiskAssessmentRepository(dbContext);
-            var goodAssessment = await repository.GetLatestAsync(fromGood);
-            var noisyAssessment = await repository.GetLatestAsync(fromNoisy);
+            var goodAssessment = await repository.GetLastByCaseIdAsync(fromGood);
+            var noisyAssessment = await repository.GetLastByCaseIdAsync(fromNoisy);
 
             goodAssessment.LikelihoodProbability.Should().BeGreaterThan(noisyAssessment.LikelihoodProbability);
             goodAssessment.LikelihoodProbability.Should().BeGreaterThan(goodAssessment.BaseRate!.Value);
@@ -255,8 +257,8 @@ namespace Jube.Test.CaseRisk
             await SweepAsync(dbContext, DateTime.UtcNow);
 
             var repository = new CaseRiskAssessmentRepository(dbContext);
-            var repeatAssessment = await repository.GetLatestAsync(repeat);
-            var freshAssessment = await repository.GetLatestAsync(fresh);
+            var repeatAssessment = await repository.GetLastByCaseIdAsync(repeat);
+            var freshAssessment = await repository.GetLastByCaseIdAsync(fresh);
 
             repeatAssessment.LikelihoodProbability.Should().BeLessThan(freshAssessment.LikelihoodProbability);
             JArray.Parse(repeatAssessment.ContributionsJson).Single()["family"]!.Value<string>()
@@ -277,11 +279,11 @@ namespace Jube.Test.CaseRisk
             await SweepAsync(dbContext, DateTime.UtcNow);
 
             var repository = new CaseRiskAssessmentRepository(dbContext);
-            (await repository.GetLatestAsync(small)).ImpactId.Should().Be((byte)CaseImpactBand.Low);
-            (await repository.GetLatestAsync(large)).ImpactId.Should().Be((byte)CaseImpactBand.Severe);
-            (await repository.GetLatestAsync(none)).ImpactId.Should().Be((byte)CaseImpactBand.Low);
+            (await repository.GetLastByCaseIdAsync(small)).ImpactId.Should().Be((byte)CaseImpactBand.Low);
+            (await repository.GetLastByCaseIdAsync(large)).ImpactId.Should().Be((byte)CaseImpactBand.Severe);
+            (await repository.GetLastByCaseIdAsync(none)).ImpactId.Should().Be((byte)CaseImpactBand.Low);
 
-            var components = JObject.Parse((await repository.GetLatestAsync(large)).ImpactComponentsJson);
+            var components = JObject.Parse((await repository.GetLastByCaseIdAsync(large)).ImpactComponentsJson);
             components["moneyBand"]!.Value<int>().Should().Be(5);
             components["value"]!.Value<double>().Should().Be(25_000_000);
         }
@@ -304,14 +306,14 @@ namespace Jube.Test.CaseRisk
             await SweepAsync(dbContext, now);
 
             var repository = new CaseRiskAssessmentRepository(dbContext);
-            var soonAssessment = await repository.GetLatestAsync(soon);
+            var soonAssessment = await repository.GetLastByCaseIdAsync(soon);
             soonAssessment.LaneId.Should().Be((byte)CaseRiskLane.DeadlineNear);
             soonAssessment.DeadlineBreached.Should().Be(0);
             soonAssessment.NextDeadlineDate.Should().NotBeNull();
-            (await repository.GetLatestAsync(overdue)).DeadlineBreached.Should().Be(1);
-            (await repository.GetLatestAsync(overdue)).LaneId.Should().Be((byte)CaseRiskLane.DeadlineNear);
-            (await repository.GetLatestAsync(distant)).LaneId.Should().Be((byte)CaseRiskLane.Standard);
-            (await repository.GetLatestAsync(noDiary)).LaneId.Should().Be((byte)CaseRiskLane.Standard);
+            (await repository.GetLastByCaseIdAsync(overdue)).DeadlineBreached.Should().Be(1);
+            (await repository.GetLastByCaseIdAsync(overdue)).LaneId.Should().Be((byte)CaseRiskLane.DeadlineNear);
+            (await repository.GetLastByCaseIdAsync(distant)).LaneId.Should().Be((byte)CaseRiskLane.Standard);
+            (await repository.GetLastByCaseIdAsync(noDiary)).LaneId.Should().Be((byte)CaseRiskLane.Standard);
         }
 
         [Fact]
@@ -331,11 +333,11 @@ namespace Jube.Test.CaseRisk
             await SweepAsync(dbContext, now);
 
             var repository = new CaseRiskAssessmentRepository(dbContext);
-            (await repository.GetLatestAsync(closed)).Should().BeNull();
-            (await repository.GetLatestAsync(bypass)).Should().BeNull();
-            (await repository.GetLatestAsync(suspendClosed)).Should().BeNull();
-            (await repository.GetLatestAsync(recent)).Should().BeNull();
-            (await repository.GetLatestAsync(stale)).Should().NotBeNull();
+            (await repository.GetLastByCaseIdAsync(closed)).Should().BeNull();
+            (await repository.GetLastByCaseIdAsync(bypass)).Should().BeNull();
+            (await repository.GetLastByCaseIdAsync(suspendClosed)).Should().BeNull();
+            (await repository.GetLastByCaseIdAsync(recent)).Should().BeNull();
+            (await repository.GetLastByCaseIdAsync(stale)).Should().NotBeNull();
         }
 
         [Fact]
@@ -358,7 +360,7 @@ namespace Jube.Test.CaseRisk
 
             await SweepAsync(dbContext, now.AddDays(4).AddHours(1));
 
-            var history = await repository.ListHistoryAsync(caseId, 10);
+            var history = await repository.GetByCaseIdOrderBySequenceDescAsync(caseId, 10);
             history.Select(h => h.Sequence).Should().Equal(2, 1);
             history[0].LaneId.Should().Be((byte)CaseRiskLane.DeadlineNear);
             history[0].TriggerId.Should().Be((byte)CaseRiskTrigger.ScheduledSweep);

@@ -24,6 +24,9 @@ using Jube.Service.Reactivity;
 using Jube.Validations.Authentication;
 using log4net;
 using Microsoft.Extensions.Localization;
+using Jube.Data.Query.GetUserRegistryTotpStateByNameQuery;
+using Jube.Data.Query.UpdateUserRegistryTotpPendingSecretByNameQuery;
+using Jube.Data.Query.ConfirmUserRegistryTotpEnrolmentByNameQuery;
 
 namespace Jube.Service.Authentication
 {
@@ -33,13 +36,15 @@ namespace Jube.Service.Authentication
         ILog log,
         IAuthenticationCookieIssuer cookieIssuer,
         IMfaVerifier mfaVerifier,
+        IStringLocalizer localiser,
         IPasswordHashScheme? passwordHashScheme = null,
         TimeProvider? timeProvider = null,
         ILog? auditLog = null,
-        LoginSourceIpThrottle? loginSourceIpThrottle = null,
-        IStringLocalizer? localiser = null)
+        LoginSourceIpThrottle? loginSourceIpThrottle = null)
     {
         private const string Area = "Authentication";
+        private const int DefaultEnrolmentCodeLifetimeHours = 72;
+        private const string ValidEnrolmentCode = "enrolment-code-valid";
         private readonly ILog auditLog = auditLog ?? LogManager.GetLogger("Jube.Audit");
         private readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
 
@@ -397,8 +402,7 @@ namespace Jube.Service.Authentication
             var window = ComputeWindow(dynamicEnvironment.AppSettings("LoginIpRateLimitInterval"),
                 dynamicEnvironment.AppSettings("LoginIpRateLimitIntervalValue"));
 
-            if (loginSourceIpThrottle.IsExceeded(context.RemoteIp,
-                    int.Parse(dynamicEnvironment.AppSettings("LoginIpRateLimitAttempts")), window, clock))
+            if (SourceRateLimited(context, window))
             {
                 op.Outcome("rate-limited");
 
@@ -412,6 +416,221 @@ namespace Jube.Service.Authentication
                 return AuthenticationOutcome.BadRequest();
             }
 
+            var refused = await AuthenticatePasswordForTotpAsync(model, context, window, op, token)
+                .ConfigureAwait(false);
+
+            if (refused != null)
+            {
+                return refused;
+            }
+
+            var userName = model.UserName;
+
+            var state = await new GetUserRegistryTotpStateByNameQuery(dbContext).ExecuteAsync(userName, token)
+                .ConfigureAwait(false);
+
+            if (state?.EnrolledDate != null)
+            {
+                op.Outcome("already-enrolled");
+
+                return AuthenticationOutcome.BadRequestMessage(localiser[AuthenticationResources.TotpAlreadySetUp]
+                    .Value);
+            }
+
+            var codeHash = TotpEnrolmentCode.Hash(model.EnrolmentCode);
+
+            if (codeHash == null)
+            {
+                loginSourceIpThrottle.RecordFailedAttempt(context.RemoteIp, window, clock);
+                op.Outcome("enrolment-code-required");
+
+                return AuthenticationOutcome.Forbidden();
+            }
+
+            var secret = TotpAuthenticator.GenerateSecret();
+
+            var stored = await new UpdateUserRegistryTotpPendingSecretByNameQuery(dbContext)
+                .ExecuteAsync(userName,
+                    TotpSecretProtector.Protect(secret, dynamicEnvironment.AppSettings("MfaSecretEncryptionKey")),
+                    codeHash, EnrolmentCodeNotBefore(), token).ConfigureAwait(false);
+
+            if (stored == 0)
+            {
+                loginSourceIpThrottle.RecordFailedAttempt(context.RemoteIp, window, clock);
+                var reason = EnrolmentCodeReason(state);
+
+                if (reason == ValidEnrolmentCode)
+                {
+                    reason = "enrolment-code-mismatch";
+                }
+
+                op.Outcome(reason);
+
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"TotpEnrolment: refused for '{Safe(userName)}', {reason}.");
+                }
+
+                return AuthenticationOutcome.Forbidden();
+            }
+
+            return Succeeded(op, AuthenticationOutcome.TotpEnrolment(new TotpEnrolmentDto
+            {
+                ProvisioningUri = TotpAuthenticator.ProvisioningUri(dynamicEnvironment.AppSettings("MfaTotpIssuer"),
+                    userName, secret),
+                Secret = TotpAuthenticator.ToBase32(secret)
+            }));
+        }
+
+        public async Task<AuthenticationOutcome> ConfirmTotpEnrolmentAsync(TotpEnrolmentConfirmRequestDto? model,
+            AuthenticationRequestContext context, CancellationToken token = default)
+        {
+            using var op = Start("TotpEnrolmentConfirm", null);
+
+            if (OAuth || Negotiate || !MfaEnabled || !TotpProvider)
+            {
+                op.Outcome("not-found");
+
+                return AuthenticationOutcome.NotFound();
+            }
+
+            var window = ComputeWindow(dynamicEnvironment.AppSettings("LoginIpRateLimitInterval"),
+                dynamicEnvironment.AppSettings("LoginIpRateLimitIntervalValue"));
+
+            if (SourceRateLimited(context, window))
+            {
+                op.Outcome("rate-limited");
+
+                return AuthenticationOutcome.Unauthorized();
+            }
+
+            if (model == null)
+            {
+                op.Outcome("bad-request");
+
+                return AuthenticationOutcome.BadRequest();
+            }
+
+            var results = await new TotpEnrolmentConfirmRequestDtoValidator(localiser).ValidateAsync(model, token)
+                .ConfigureAwait(false);
+
+            if (!results.IsValid)
+            {
+                op.Outcome("invalid");
+
+                return AuthenticationOutcome.ValidationFailed(results);
+            }
+
+            var request = new AuthenticationRequestDto
+            {
+                UserName = model.UserName, Password = model.Password, Mfa = model.Mfa
+            };
+
+            var refused = await AuthenticatePasswordForTotpAsync(request, context, window, op, token)
+                .ConfigureAwait(false);
+
+            if (refused != null)
+            {
+                return refused;
+            }
+
+            var userName = request.UserName!;
+            var state = await new GetUserRegistryTotpStateByNameQuery(dbContext).ExecuteAsync(userName, token)
+                .ConfigureAwait(false);
+
+            if (state?.EnrolledDate != null)
+            {
+                op.Outcome("already-enrolled");
+
+                return AuthenticationOutcome.BadRequestMessage(localiser[AuthenticationResources.TotpAlreadySetUp]
+                    .Value);
+            }
+
+            var reason = await ConfirmPendingSecretAsync(state, userName, request.Mfa, token).ConfigureAwait(false);
+
+            if (reason != null)
+            {
+                loginSourceIpThrottle.RecordFailedAttempt(context.RemoteIp, window, clock);
+                await service.RegisterMfaFailureAsync(userName, context.LocalIp, context.UserAgent, 1,
+                    int.Parse(dynamicEnvironment.AppSettings("PasswordAttempts")), token, context.RemoteIp)
+                    .ConfigureAwait(false);
+                op.Outcome(reason);
+
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"TotpEnrolmentConfirm: refused for '{Safe(userName)}', {reason}.");
+                }
+
+                return AuthenticationOutcome.Unauthorized();
+            }
+
+            await service.CompleteMfaSuccessAsync(userName, context.LocalIp, context.UserAgent, 1, true, token,
+                context.RemoteIp).ConfigureAwait(false);
+
+            return Succeeded(op, AuthenticationOutcome.Ok(cookieIssuer.Issue(userName)));
+        }
+
+        private async Task<string?> ConfirmPendingSecretAsync(GetUserRegistryTotpStateByNameQueryDto? state,
+            string userName, string? code, CancellationToken token)
+        {
+            if (state?.ProtectedSecret == null)
+            {
+                return "no-pending-secret";
+            }
+
+            var reason = EnrolmentCodeReason(state);
+
+            if (reason != ValidEnrolmentCode)
+            {
+                return reason;
+            }
+
+            var secret = TotpSecretProtector.Unprotect(state.ProtectedSecret,
+                dynamicEnvironment.AppSettings("MfaSecretEncryptionKey"));
+
+            if (!TotpAuthenticator.Verify(secret, code, 0, out var step))
+            {
+                return "wrong-code";
+            }
+
+            var confirmed = await new ConfirmUserRegistryTotpEnrolmentByNameQuery(dbContext)
+                .ExecuteAsync(userName, step, clock.GetUtcNow().UtcDateTime, EnrolmentCodeNotBefore(), token)
+                .ConfigureAwait(false);
+
+            return confirmed == 1 ? null : "not-confirmed";
+        }
+
+        private bool SourceRateLimited(AuthenticationRequestContext context, TimeSpan window)
+        {
+            return loginSourceIpThrottle.IsExceeded(context.RemoteIp,
+                int.Parse(dynamicEnvironment.AppSettings("LoginIpRateLimitAttempts")), window, clock);
+        }
+
+        private DateTime EnrolmentCodeNotBefore()
+        {
+            var parsed = int.TryParse(dynamicEnvironment.AppSettings("MfaTotpEnrolmentCodeLifetimeHours"),
+                out var hours) && hours > 0
+                ? hours
+                : DefaultEnrolmentCodeLifetimeHours;
+
+            return clock.GetUtcNow().UtcDateTime.AddHours(-parsed);
+        }
+
+        private string EnrolmentCodeReason(GetUserRegistryTotpStateByNameQueryDto? state)
+        {
+            if (state is not { HasEnrolmentCode: true })
+            {
+                return "no-enrolment-code";
+            }
+
+            return state.EnrolmentCodeIssuedDate == null || state.EnrolmentCodeIssuedDate < EnrolmentCodeNotBefore()
+                ? "enrolment-code-expired"
+                : ValidEnrolmentCode;
+        }
+
+        private async Task<AuthenticationOutcome?> AuthenticatePasswordForTotpAsync(AuthenticationRequestDto model,
+            AuthenticationRequestContext context, TimeSpan window, OperationScope op, CancellationToken token)
+        {
             try
             {
                 model.UserAgent = context.UserAgent;
@@ -441,35 +660,7 @@ namespace Jube.Service.Authentication
                 return AuthenticationOutcome.Unauthorized();
             }
 
-            var repository = new UserRegistryTotpRepository(dbContext);
-            var state = await repository.GetAsync(model.UserName, token).ConfigureAwait(false);
-
-            if (state?.EnrolledDate != null)
-            {
-                op.Outcome("already-enrolled");
-
-                return AuthenticationOutcome.BadRequestMessage("An authenticator has already been set up.");
-            }
-
-            var secret = TotpAuthenticator.GenerateSecret();
-
-            var stored = await repository.SetPendingAsync(model.UserName,
-                TotpSecretProtector.Protect(secret, dynamicEnvironment.AppSettings("MfaSecretEncryptionKey")),
-                token).ConfigureAwait(false);
-
-            if (stored == 0)
-            {
-                op.Outcome("unauthorized");
-
-                return AuthenticationOutcome.Unauthorized();
-            }
-
-            return Succeeded(op, AuthenticationOutcome.TotpEnrolment(new TotpEnrolmentDto
-            {
-                ProvisioningUri = TotpAuthenticator.ProvisioningUri(dynamicEnvironment.AppSettings("MfaTotpIssuer"),
-                    model.UserName, secret),
-                Secret = TotpAuthenticator.ToBase32(secret)
-            }));
+            return null;
         }
 
         public async Task<AuthenticationOutcome> ChangePasswordAsync(ChangePasswordRequestDto? model,
@@ -495,9 +686,8 @@ namespace Jube.Service.Authentication
             {
                 op.Outcome("bad-request");
 
-                return AuthenticationOutcome.BadRequestMessage(localiser == null
-                    ? "Authorized but the username is null."
-                    : localiser[AuthenticationResources.AuthorizedUserNameNull].Value);
+                return AuthenticationOutcome.BadRequestMessage(
+                    localiser[AuthenticationResources.AuthorisedUserNameNull].Value);
             }
 
             try

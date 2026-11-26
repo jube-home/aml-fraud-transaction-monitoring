@@ -12,24 +12,35 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {formVariableIssue, maximumFormVariables, type FormVariable} from './outcomes'
+import { useI18n } from 'vue-i18n'
+import { formVariableIssue, maximumFormVariables, type FormVariable } from './outcomes'
 
-const props = defineProps<{ variables: FormVariable[]; fields: string[]; prefix: string; listId: string }>()
+const props = defineProps<{
+  variables: FormVariable[]
+  fields: string[]
+  prefix: string
+  listId: string
+}>()
 const emit = defineEmits<{ change: [variables: FormVariable[]] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 function add(): void {
-  emit('change', [...props.variables, {variable: '', field: ''}])
+  emit('change', [...props.variables, { variable: '', field: '' }])
 }
 
 function remove(index: number): void {
-  emit('change', props.variables.filter((_row, position) => position !== index))
+  emit(
+    'change',
+    props.variables.filter((_row, position) => position !== index),
+  )
 }
 
 function patch(index: number, change: Partial<FormVariable>): void {
-  emit('change', props.variables.map((row, position) => (position === index ? {...row, ...change} : row)))
+  emit(
+    'change',
+    props.variables.map((row, position) => (position === index ? { ...row, ...change } : row)),
+  )
 }
 </script>
 
@@ -49,7 +60,7 @@ function patch(index: number, change: Partial<FormVariable>): void {
           :aria-label="t('editor.variableName')"
           :placeholder="t('editor.variableName')"
           :data-testid="`${prefix}-name-${index}`"
-          @change="patch(index, {variable: ($event.target as HTMLInputElement).value})"
+          @change="patch(index, { variable: ($event.target as HTMLInputElement).value })"
         />
         <input
           :value="row.field"
@@ -60,20 +71,35 @@ function patch(index: number, change: Partial<FormVariable>): void {
           :aria-label="t('editor.variableField')"
           :placeholder="t('editor.variableField')"
           :data-testid="`${prefix}-field-${index}`"
-          @change="patch(index, {field: ($event.target as HTMLInputElement).value})"
+          @change="patch(index, { field: ($event.target as HTMLInputElement).value })"
         />
-        <button type="button" class="btn btn-ghost btn-xs" :aria-label="t('editor.remove')"
-                :data-testid="`${prefix}-remove-${index}`" @click="remove(index)">
+        <button
+          type="button"
+          class="btn btn-ghost btn-xs"
+          :aria-label="t('editor.remove')"
+          :data-testid="`${prefix}-remove-${index}`"
+          @click="remove(index)"
+        >
           {{ t('editor.remove') }}
         </button>
       </div>
-      <p v-if="formVariableIssue(variables, index) !== null" role="alert" class="text-error text-xs">
+      <p
+        v-if="formVariableIssue(variables, index) !== null"
+        role="alert"
+        class="text-error text-xs"
+      >
         {{ t(`editor.variableIssue.${formVariableIssue(variables, index)}`) }}
       </p>
     </div>
     <div>
-      <button type="button" class="btn btn-xs" :disabled="variables.length >= maximumFormVariables"
-              :data-testid="`${prefix}-add`" @click="add">{{ t('editor.addVariable') }}
+      <button
+        type="button"
+        class="btn btn-xs"
+        :disabled="variables.length >= maximumFormVariables"
+        :data-testid="`${prefix}-add`"
+        @click="add"
+      >
+        {{ t('editor.addVariable') }}
       </button>
     </div>
   </div>

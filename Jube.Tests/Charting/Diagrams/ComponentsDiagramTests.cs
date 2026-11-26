@@ -24,6 +24,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.Diagrams
 {
+    [Trait("Category", "Unit")]
     public class ComponentsDiagramTests
     {
         private static double[] BarHeights(string svg)

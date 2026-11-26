@@ -17,6 +17,7 @@ using Jube.Data.Reporting;
 using Jube.Data.Reporting.Models;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.VisualisationRegistryDatasource;
+using Jube.Service.Charts.Datasource.Exceptions;
 using Jube.Service.Charts.Datasource.Models;
 
 namespace Jube.Service.Charts.Datasource

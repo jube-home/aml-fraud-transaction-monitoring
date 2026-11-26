@@ -10,32 +10,24 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {computed} from 'vue'
-import {useQuery, useQueryClient} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {formModelApi} from './api'
-import type {FormModel} from './types'
+import { computed, toValue, type MaybeRefOrGetter } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { typeModelCache } from '../api/typeModelCache'
+import { ApiError } from '../api/useApi'
+import { formModelApi } from './api'
+import type { FormModel } from './types'
+
+function useFormModelSet() {
+  return useQuery({
+    queryKey: computed(() => queryKeys.formModels()),
+    queryFn: formModelApi.models,
+    ...typeModelCache,
+  })
+}
 
 export function useFormModels() {
-  const client = useQueryClient()
-
-  const query = useQuery({
-    queryKey: computed(() => queryKeys.formModels()),
-    queryFn: async (): Promise<FormModel[]> => {
-      const areas = await formModelApi.areas()
-
-      return Promise.all(
-        areas.map((area) =>
-          client.fetchQuery({
-            queryKey: queryKeys.formModel(area),
-            queryFn: () => formModelApi.model(area),
-            staleTime: 30_000,
-          }),
-        ),
-      )
-    },
-    retry: false,
-  })
+  const query = useFormModelSet()
 
   const models = computed(() =>
     [...(query.data.value ?? [])].sort((a, b) => a.area.localeCompare(b.area)),
@@ -45,7 +37,32 @@ export function useFormModels() {
     query,
     models,
     withApproval: computed(() => models.value.filter((model) => model.approval !== null)),
-    withRoles: computed(() => models.value.filter((model) => model.roles !== null)),
-    withValues: computed(() => models.value.filter((model) => model.values !== null)),
+  }
+}
+
+export function useFormModel(area: MaybeRefOrGetter<string | undefined>) {
+  const query = useFormModelSet()
+
+  const data = computed<FormModel | undefined>(() => {
+    const wanted = toValue(area)
+
+    return wanted === undefined
+      ? undefined
+      : query.data.value?.find((model) => model.area === wanted)
+  })
+
+  const error = computed<unknown>(() => {
+    if (query.error.value) return query.error.value
+
+    return query.isSuccess.value && toValue(area) !== undefined && data.value === undefined
+      ? new ApiError(404, undefined)
+      : null
+  })
+
+  return {
+    data,
+    error,
+    isError: computed(() => error.value !== null),
+    isPending: query.isPending,
   }
 }

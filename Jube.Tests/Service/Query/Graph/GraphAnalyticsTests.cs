@@ -168,6 +168,9 @@ namespace Jube.Test.Service.Query.Graph
             fan.Kind.Should().Be("FanOut");
             fan.MemberCount.Should().BeGreaterThanOrEqualTo(6);
             fan.ArchiveIds.Should().HaveCount(6);
+            fan.Members.Should().NotBeEmpty("the list names the members, not only how many there are");
+            fan.Members.Should().Contain(m => m.Role == "Destination");
+            fan.Members.Count.Should().BeLessThanOrEqualTo(GraphAnalyticsService.MembersPerListedPattern);
             var detail = await analytics.GetPatternAsync(fan.Id);
             detail.Members.Should().Contain(m => m.Role == "Destination");
             detail.Sentence.Should().Contain("FanOut");
@@ -176,7 +179,7 @@ namespace Jube.Test.Service.Query.Graph
             decided.StateId.Should().Be(2);
             decided.DecidedUser.Should().Be(seed.Me);
             var badState = () => analytics.DecidePatternAsync(new GraphPatternDecideRequestDto { Id = fan.Id, StateId = 4 });
-            await badState.Should().ThrowAsync<ArgumentException>();
+            await badState.Should().ThrowAsync<DtoValidationException>();
 
             var facts = await (await ServiceAsync(dbContext)).GetNodeAsync(new GraphNodeRequestDto { NodeId = source.Id });
             facts.Patterns.Should().Contain(p => p.Id == fan.Id);
@@ -219,7 +222,7 @@ namespace Jube.Test.Service.Query.Graph
             paths.Nodes.Should().Contain(n => n.Value == "D1");
             paths.Sentences.Should().NotBeEmpty();
             var same = () => service.GetPathsAsync(new GraphPathsRequestDto { RegistryGuid = seed.Registry, FromNodeId = a1.Id, ToNodeId = a1.Id });
-            await same.Should().ThrowAsync<ArgumentException>();
+            await same.Should().ThrowAsync<DtoValidationException>();
 
             var flow = await service.GetFlowAsync(new GraphFlowRequestDto
                 { RegistryGuid = seed.Registry, NodeId = source.Id, Forward = true, Depth = 3, HopWindowHours = 240 });
@@ -286,7 +289,7 @@ namespace Jube.Test.Service.Query.Graph
             queued.Events.Should().Be(1);
             (await dbContext.GraphEdgeEvent.CountAsync(e => e.EntityAnalysisModelInstanceEntryGuid == late)).Should().Be(1);
             var definitions = (await new GraphRegistryEdgeRepository(dbContext, seed.TenantRegistryId)
-                    .GetActiveByGraphRegistryGuidAsync(seed.Registry))
+                    .GetByGraphRegistryGuidOrderByIdActiveOnlyAsync(seed.Registry))
                 .Select(d => new GraphBuildDefinition(d.Guid, d.KindId!.Value, d.HalfLifeDays ?? 90, d.KindPrior ?? 1,
                     d.Restricted ?? 0)).ToList();
             await job.BuildTenantAsync(dbContext, seed.TenantRegistryId, definitions);
@@ -307,7 +310,8 @@ namespace Jube.Test.Service.Query.Graph
             var merged = await tags.MergeAsync(new CaseTagMergeRequestDto { CaseId = openCaseId, Tags = ["Mule"] });
             merged.Select(t => t.Name).Should().BeEquivalentTo(["Mule"]);
             var unknown = () => tags.MergeAsync(new CaseTagMergeRequestDto { CaseId = openCaseId, Tags = ["Nope"] });
-            await unknown.Should().ThrowAsync<ArgumentException>();
+            await unknown.Should()
+                .ThrowAsync<Jube.Service.Exceptions.Repository.CaseTag.DtoValidationException>();
             var a3Entry = await dbContext.Archive.Where(a => a.EntryKeyValue == "A3").Select(a => a.EntityAnalysisModelInstanceEntryGuid).FirstAsync();
             await seed.ArchiveTagAsync(dbContext, a3Entry, "Victim");
 
@@ -355,7 +359,7 @@ namespace Jube.Test.Service.Query.Graph
             await seed.CaseAsync(dbContext, anchor, "A1", false);
             confirmedCaseId = await seed.CaseAsync(dbContext, anchor, "A3", true);
             var definitions = (await new GraphRegistryEdgeRepository(dbContext, seed.TenantRegistryId)
-                    .GetActiveByGraphRegistryGuidAsync(seed.Registry))
+                    .GetByGraphRegistryGuidOrderByIdActiveOnlyAsync(seed.Registry))
                 .Select(d => new GraphBuildDefinition(d.Guid, d.KindId!.Value, d.HalfLifeDays ?? 90, d.KindPrior ?? 1,
                     d.Restricted ?? 0)).ToList();
             var connectionString = fx.ConnectionString;

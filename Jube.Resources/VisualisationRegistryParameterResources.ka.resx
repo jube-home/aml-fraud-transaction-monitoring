@@ -66,4 +66,7 @@
     <data name="DefaultValueFormatInvalid" xml:space="preserve">
     <value>ნაგულისხმევი მნიშვნელობა არჩეული მონაცემთა ტიპისთვის არასწორია.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class RecallExplainabilityTests
     {
         private static ActivationNetwork OneLayerIdentityNetwork(double[] weights, double threshold)

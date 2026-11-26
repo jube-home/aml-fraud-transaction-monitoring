@@ -63,7 +63,7 @@
     <data name="MissingNewPassword" xml:space="preserve">
     <value>Brak nowego hasła.</value>
   </data>
-    <data name="AuthorizedUserNameNull" xml:space="preserve">
+    <data name="AuthorisedUserNameNull" xml:space="preserve">
     <value>Autoryzowano, ale nazwa użytkownika jest pusta.</value>
   </data>
     <data name="UserNameRequired" xml:space="preserve">
@@ -77,5 +77,11 @@
   </data>
     <data name="NewPasswordRequired" xml:space="preserve">
     <value>Pole „Nowe hasło” nie może być puste.</value>
+  </data>
+    <data name="TotpCodeFormat" xml:space="preserve">
+    <value>Kod musi składać się z sześciu cyfr.</value>
+  </data>
+    <data name="TotpAlreadySetUp" xml:space="preserve">
+    <value>Uwierzytelniacz został już skonfigurowany.</value>
   </data>
 </root>

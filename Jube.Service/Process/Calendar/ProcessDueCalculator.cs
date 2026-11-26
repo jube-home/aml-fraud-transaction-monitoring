@@ -12,6 +12,7 @@
  */
 
 using Jube.Data.Context;
+using Jube.Service.Process.Models;
 
 namespace Jube.Service.Process.Calendar
 {
@@ -24,7 +25,7 @@ namespace Jube.Service.Process.Calendar
             return new ProcessDueCalculator(() => WorkingCalendarLoader.LoadAsync(dbContext, tenantRegistryId, token));
         }
 
-        public async Task<DateTime?> DueAsync(ProcessTaskPolicies.TaskPolicy? policy, DateTime? createdUtc)
+        public async Task<DateTime?> DueAsync(TaskPolicy? policy, DateTime? createdUtc)
         {
             if (policy is null || createdUtc is null)
             {

@@ -31,6 +31,7 @@ using Xunit;
 
 namespace Jube.Test.ModelDiagrams
 {
+    [Trait("Category", "Unit")]
     public class TrainedSnapshotDiagramTests
     {
         private const string GenerateEnvironmentVariable = "MODEL_DIAGRAM_FIXTURE_GENERATE_DIR";

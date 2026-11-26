@@ -12,12 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {ClipboardCheck} from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { ClipboardCheck, TriangleAlert } from 'lucide-vue-next'
+import DataGrid from '../components/DataGrid.vue'
 import FieldHelp from '../components/FieldHelp.vue'
-import {useToasts} from '../stores/toasts'
+import PanelCard from '../components/PanelCard.vue'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { directionFor } from '../i18n'
+import { useToasts } from '../stores/toasts'
 import {
   governanceApi,
   governanceKey,
@@ -26,8 +31,14 @@ import {
   statementReady,
   type InventoryRow,
 } from './governanceApi'
+import { inventoryColumns } from './governanceGrid'
+import { queryKeys } from '../api/queryKeys'
 
-const {t} = useI18n()
+const { t, locale } = useI18n()
+const pagerLabels = usePagerLabels()
+const expandLabels = useGridExpandLabels()
+
+const direction = computed(() => directionFor(locale.value))
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -48,8 +59,6 @@ const review = ref('')
 const ready = computed(() =>
   statementReady(owner.value, purpose.value, oversight.value, tier.value),
 )
-const statusClass = (id: number) =>
-  id === 4 ? 'badge-error' : id === 3 ? 'badge-warning' : id === 2 ? 'badge-success' : 'badge-ghost'
 
 async function edit(row: InventoryRow): Promise<void> {
   editing.value = row
@@ -61,6 +70,8 @@ async function edit(row: InventoryRow): Promise<void> {
   tier.value = current?.riskTierId ?? 2
   review.value = current?.nextReviewDate ? current.nextReviewDate.slice(0, 10) : ''
 }
+
+const columns = computed(() => inventoryColumns({ t, edit }))
 
 const save = useMutation({
   mutationFn: () =>
@@ -76,7 +87,7 @@ const save = useMutation({
   onSuccess: () => {
     editing.value = null
     toasts.success(t('governance.saved'))
-    void client.invalidateQueries({queryKey: ['service', 'ModelGovernance']})
+    void client.invalidateQueries({ queryKey: queryKeys.service('ModelGovernance') })
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -85,132 +96,139 @@ const save = useMutation({
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminGovernance-page">
     <h1 class="flex items-center gap-2 text-lg font-semibold">
-      <ClipboardCheck class="size-4" aria-hidden="true"/>
+      <ClipboardCheck class="size-4" aria-hidden="true" />
       {{ t('governance.title') }}
-      <FieldHelp :label="t('governance.title')" :text="t('governance.hint')"/>
+      <FieldHelp :label="t('governance.title')" :text="t('governance.hint')" />
     </h1>
 
-    <p v-if="inventory.isError.value" role="alert" class="text-sm">{{ t('governance.failed') }}</p>
-    <p
-      v-else-if="(inventory.data.value ?? []).length === 0"
-      class="text-base-content/70 text-sm"
-      data-testid="governance-empty"
+    <PanelCard
+      :title="t('governance.title')"
+      :level="2"
+      :flush="(inventory.data.value ?? []).length > 0"
     >
-      {{ t('governance.none') }}
-    </p>
+      <template #icon>
+        <ClipboardCheck class="size-4" />
+      </template>
+      <template #actions>
+        <span class="badge badge-primary badge-sm font-mono tabular-nums">{{
+          (inventory.data.value ?? []).length
+        }}</span>
+      </template>
 
-    <div v-else class="min-w-0 overflow-auto">
-      <table class="table table-sm" data-testid="governance-table">
-        <thead class="text-base-content">
-        <tr>
-          <th>{{ t('governance.model') }}</th>
-          <th>{{ t('governance.kind') }}</th>
-          <th>{{ t('governance.owner') }}</th>
-          <th>{{ t('governance.tier') }}</th>
-          <th>{{ t('governance.nextReview') }}</th>
-          <th>{{ t('governance.status') }}</th>
-          <th>
-            <span class="sr-only">{{ t('governance.edit') }}</span>
-          </th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr v-for="row in inventory.data.value" :key="`${row.kindId}-${row.modelGuid}`">
-          <td>{{ row.name }}</td>
-          <td>{{ t(`governance.kinds.${row.kindId}`) }}</td>
-          <td>{{ row.ownerUser ?? '' }}</td>
-          <td>{{ row.riskTierId ? t(`governance.tiers.${row.riskTierId}`) : '' }}</td>
-          <td>{{ row.nextReviewDate ? row.nextReviewDate.slice(0, 10) : '' }}</td>
-          <td>
-              <span
-                class="badge badge-sm"
-                :class="statusClass(row.reviewStatusId)"
-                :data-testid="`governance-status-${row.modelGuid}`"
-              >{{ t(`governance.statuses.${row.reviewStatusId}`) }}</span
-              >
-          </td>
-          <td class="flex gap-1">
+      <div v-if="inventory.isError.value" role="alert" class="alert alert-error">
+        <TriangleAlert class="size-5" aria-hidden="true" />
+        <span>{{ t('governance.failed') }}</span>
+      </div>
+      <div v-else-if="inventory.isPending.value" class="flex flex-col gap-3" role="status">
+        <span class="sr-only">{{ t('crud.loading') }}</span>
+        <div class="skeleton h-10 w-full"></div>
+        <div class="skeleton h-32 w-full"></div>
+      </div>
+      <p
+        v-else-if="(inventory.data.value ?? []).length === 0"
+        class="text-base-content/70 py-6 text-center text-sm"
+        data-testid="governance-empty"
+      >
+        {{ t('governance.none') }}
+      </p>
+
+      <div v-else class="min-w-0" data-testid="governance-table">
+        <DataGrid
+          :columns="columns"
+          :rows="inventory.data.value ?? []"
+          :direction="direction"
+          :pager-labels="pagerLabels"
+          :page-size="25"
+          :empty-text="t('governance.none')"
+          :label="t('governance.title')"
+          :expand-labels="expandLabels"
+          auto-height
+          row-key="modelGuid"
+        />
+      </div>
+    </PanelCard>
+
+    <PanelCard v-if="editing" :title="editing.name" :level="2">
+      <template #icon>
+        <ClipboardCheck class="size-4" />
+      </template>
+      <fieldset class="fieldset" data-testid="governance-form">
+        <label class="flex flex-col gap-1">
+          <span class="label text-xs">{{ t('governance.owner') }}</span>
+          <input
+            v-model="owner"
+            type="text"
+            class="input input-sm w-full"
+            :maxlength="maximumOwner"
+            :placeholder="t('governance.owner')"
+            :aria-label="t('governance.owner')"
+            data-testid="governance-owner"
+          />
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="label text-xs">{{ t('governance.purpose') }}</span>
+          <textarea
+            v-model="purpose"
+            class="textarea textarea-sm w-full"
+            rows="3"
+            :maxlength="maximumText"
+            :placeholder="t('governance.purpose')"
+            :aria-label="t('governance.purpose')"
+            data-testid="governance-purpose"
+          ></textarea>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="label text-xs">{{ t('governance.oversight') }}</span>
+          <textarea
+            v-model="oversight"
+            class="textarea textarea-sm w-full"
+            rows="3"
+            :maxlength="maximumText"
+            :placeholder="t('governance.oversight')"
+            :aria-label="t('governance.oversight')"
+            data-testid="governance-oversight"
+          ></textarea>
+        </label>
+        <div class="flex flex-wrap items-end gap-2">
+          <label class="flex flex-col gap-1">
+            <span class="label text-xs">{{ t('governance.tier') }}</span>
+            <select
+              v-model.number="tier"
+              class="select select-sm"
+              :aria-label="t('governance.tier')"
+              data-testid="governance-tier"
+            >
+              <option v-for="id in [1, 2, 3]" :key="id" :value="id">
+                {{ t(`governance.tiers.${id}`) }}
+              </option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="label text-xs">{{ t('governance.nextReview') }}</span>
+            <input
+              v-model="review"
+              type="date"
+              class="input input-sm"
+              :aria-label="t('governance.nextReview')"
+              data-testid="governance-review"
+            />
+          </label>
+          <div class="ms-auto flex gap-2">
+            <button type="button" class="btn btn-sm" @click="editing = null">
+              {{ t('governance.cancel') }}
+            </button>
             <button
               type="button"
-              class="btn btn-xs"
-              :data-testid="`governance-edit-${row.modelGuid}`"
-              @click="edit(row)"
+              class="btn btn-sm btn-primary"
+              :disabled="!ready || save.isPending.value"
+              data-testid="governance-save"
+              @click="save.mutate()"
             >
-              {{ t('governance.edit') }}
+              {{ t('governance.save') }}
             </button>
-            <a
-              class="btn btn-xs"
-              :href="governanceApi.cardUrl(row.kindId, row.modelGuid)"
-              download
-              :data-testid="`governance-card-${row.modelGuid}`"
-            >{{ t('governance.card') }}</a
-            >
-          </td>
-        </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <fieldset v-if="editing" class="fieldset" data-testid="governance-form">
-      <legend class="fieldset-legend">{{ editing.name }}</legend>
-      <input
-        v-model="owner"
-        type="text"
-        class="input input-sm w-full"
-        :maxlength="maximumOwner"
-        :placeholder="t('governance.owner')"
-        :aria-label="t('governance.owner')"
-        data-testid="governance-owner"
-      />
-      <textarea
-        v-model="purpose"
-        class="textarea textarea-sm w-full"
-        rows="3"
-        :maxlength="maximumText"
-        :placeholder="t('governance.purpose')"
-        :aria-label="t('governance.purpose')"
-        data-testid="governance-purpose"
-      ></textarea>
-      <textarea
-        v-model="oversight"
-        class="textarea textarea-sm w-full"
-        rows="3"
-        :maxlength="maximumText"
-        :placeholder="t('governance.oversight')"
-        :aria-label="t('governance.oversight')"
-        data-testid="governance-oversight"
-      ></textarea>
-      <div class="flex flex-wrap gap-2">
-        <select
-          v-model.number="tier"
-          class="select select-sm"
-          :aria-label="t('governance.tier')"
-          data-testid="governance-tier"
-        >
-          <option v-for="id in [1, 2, 3]" :key="id" :value="id">
-            {{ t(`governance.tiers.${id}`) }}
-          </option>
-        </select>
-        <input
-          v-model="review"
-          type="date"
-          class="input input-sm"
-          :aria-label="t('governance.nextReview')"
-          data-testid="governance-review"
-        />
-        <button
-          type="button"
-          class="btn btn-sm btn-primary"
-          :disabled="!ready || save.isPending.value"
-          data-testid="governance-save"
-          @click="save.mutate()"
-        >
-          {{ t('governance.save') }}
-        </button>
-        <button type="button" class="btn btn-sm" @click="editing = null">
-          {{ t('governance.cancel') }}
-        </button>
-      </div>
-    </fieldset>
+          </div>
+        </div>
+      </fieldset>
+    </PanelCard>
   </section>
 </template>

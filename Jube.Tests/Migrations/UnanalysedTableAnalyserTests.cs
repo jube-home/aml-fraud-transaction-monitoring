@@ -30,14 +30,14 @@ namespace Jube.Test.Migrations
 
         private const string AnalysedTable = "ZzAnalysedTableProbe";
 
-        public async Task InitializeAsync()
+        public Task InitializeAsync()
         {
-            await ExecuteAsync($"DROP TABLE IF EXISTS public.\"{Table}\"; DROP TABLE IF EXISTS public.\"{AnalysedTable}\";");
+            return ExecuteAsync($"DROP TABLE IF EXISTS public.\"{Table}\"; DROP TABLE IF EXISTS public.\"{AnalysedTable}\";");
         }
 
-        public async Task DisposeAsync()
+        public Task DisposeAsync()
         {
-            await ExecuteAsync($"DROP TABLE IF EXISTS public.\"{Table}\"; DROP TABLE IF EXISTS public.\"{AnalysedTable}\";");
+            return ExecuteAsync($"DROP TABLE IF EXISTS public.\"{Table}\"; DROP TABLE IF EXISTS public.\"{AnalysedTable}\";");
         }
 
         private async Task ExecuteAsync(string sql)

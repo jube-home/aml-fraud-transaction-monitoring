@@ -63,4 +63,7 @@
     <data name="SampleTooLarge" xml:space="preserve">
     <value>العينة أكبر من ⁨{0}⁩ ميبي‌بايت. قلّص النطاق الزمني أو خفّض معدل العينة.</value>
   </data>
+    <data name="SampleTooManyRows" xml:space="preserve">
+    <value>تحتوي العينة على أكثر من ⁨{0}⁩ صف. قلّص النطاق الزمني أو خفّض معدل العينة لتكون العينة كاملة.</value>
+  </data>
 </root>

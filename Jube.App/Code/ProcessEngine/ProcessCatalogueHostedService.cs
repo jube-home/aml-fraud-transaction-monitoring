@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
+
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -18,6 +20,7 @@ using Jube.Data.Context;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Service.Process;
 using Jube.Service.Process.Library;
+using Jube.BackgroundJobs;
 using log4net;
 using Microsoft.Extensions.Hosting;
 
@@ -28,58 +31,95 @@ namespace Jube.App.Code.ProcessEngine
         ILog log,
         IProcessEngine engine,
         IProcessTenantMapper tenantMapper,
-        IProcessDefinitionGuard guard) : BackgroundService
+        IProcessDefinitionGuard guard,
+        IBackgroundJobRegistry backgroundJobs) : BackgroundService
     {
         private static readonly TimeSpan startDelay = TimeSpan.FromSeconds(20);
         private static readonly TimeSpan interval = TimeSpan.FromMinutes(2);
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            await Task.Delay(startDelay, stoppingToken).ConfigureAwait(false);
+            var job = backgroundJobs.Register("ProcessCatalogue:Reconcile");
+            job.Started();
 
-            using var timer = new PeriodicTimer(interval);
+            Exception ended = null;
 
-            do
+            try
             {
-                try
+                await Task.Delay(startDelay, stoppingToken).ConfigureAwait(false);
+
+                using var timer = new PeriodicTimer(interval);
+
+                do
                 {
-                    await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                        dynamicEnvironment.AppSettings("ConnectionString"), log);
+                    using var run = job.Start();
 
-                    if ("True".Equals(dynamicEnvironment.AppSettings("ProcessLibraryInstall"),
-                            StringComparison.OrdinalIgnoreCase))
+                    try
                     {
-                        await new ProcessLibraryInstaller(dbContext, guard, log).InstallAsync(stoppingToken)
-                            .ConfigureAwait(false);
+                        await ReconcileAsync(run, stoppingToken).ConfigureAwait(false);
                     }
-
-                    var result = await new ProcessCatalogueReconciler(dbContext, engine, tenantMapper, guard, log)
-                        .ReconcileOnceAsync(stoppingToken).ConfigureAwait(false);
-
-                    if ("True".Equals(dynamicEnvironment.AppSettings("ProcessLibraryInstall"),
-                            StringComparison.OrdinalIgnoreCase))
+                    catch (Exception ex) when (ex is not OperationCanceledException ||
+                                               !stoppingToken.IsCancellationRequested)
                     {
-                        await new ProcessDemonstrationSeeder(dbContext).SeedAsync(stoppingToken)
-                            .ConfigureAwait(false);
-                        await new ProcessDemonstrationStarter(dbContext, engine, tenantMapper, log)
-                            .StartAsync(stoppingToken).ConfigureAwait(false);
+                        run.Failed(ex);
+                        log.Error("ProcessCatalogue: a reconciliation pass failed.", ex);
                     }
+                } while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false));
+            }
+            catch (Exception ex)
+            {
+                ended = ex;
 
-                    if (result.Redeployed > 0 || result.Suspended > 0 || result.Failed > 0)
-                    {
-                        log.Info($"ProcessCatalogue: checked {result.Checked}, redeployed {result.Redeployed}, " +
-                                 $"suspended {result.Suspended}, failed {result.Failed}.");
-                    }
-                }
-                catch (OperationCanceledException)
+                throw;
+            }
+            finally
+            {
+                job.Ended(ended, stoppingToken.IsCancellationRequested);
+            }
+        }
+
+        private async Task ReconcileAsync(BackgroundJobRun run, CancellationToken stoppingToken)
+        {
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            if ("True".Equals(dynamicEnvironment.AppSettings("ProcessLibraryInstall"),
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                await new ProcessLibraryInstaller(dbContext, guard, log).InstallAsync(stoppingToken)
+                    .ConfigureAwait(false);
+            }
+
+            var result = await new ProcessCatalogueReconciler(dbContext, engine, tenantMapper, guard, log)
+                .ReconcileOnceAsync(stoppingToken).ConfigureAwait(false);
+
+            run.Items(result.Checked);
+
+            if (result.Failed > 0)
+            {
+                run.Failed(new InvalidOperationException(
+                    $"{result.Failed} process definitions failed to reconcile."));
+            }
+
+            if ("True".Equals(dynamicEnvironment.AppSettings("ProcessLibraryInstall"),
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                await new ProcessDemonstrationSeeder(dbContext).SeedAsync(stoppingToken)
+                    .ConfigureAwait(false);
+                await new ProcessDemonstrationStarter(dbContext, engine, tenantMapper, log)
+                    .StartAsync(stoppingToken).ConfigureAwait(false);
+                await new ApprovalProcessDemonstrationStarter(dbContext, engine, tenantMapper, log)
+                    .StartAsync(stoppingToken).ConfigureAwait(false);
+            }
+
+            if (result.Redeployed > 0 || result.Suspended > 0 || result.Failed > 0)
+            {
+                if (log.IsInfoEnabled)
                 {
-                    throw;
+                    log.Info($"ProcessCatalogue: checked {result.Checked}, redeployed {result.Redeployed}, " +
+                             $"suspended {result.Suspended}, failed {result.Failed}.");
                 }
-                catch (Exception ex)
-                {
-                    log.Error("ProcessCatalogue: a reconciliation pass failed.", ex);
-                }
-            } while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false));
+            }
         }
     }
 }

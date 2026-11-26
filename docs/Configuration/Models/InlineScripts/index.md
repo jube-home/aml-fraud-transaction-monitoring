@@ -150,12 +150,18 @@ public class Example : IInlineScript//Class entry point is found by its implemen
 }
 ```
 
-The Jube.Sandbox is a project in the Jube solution and is configured to disallow implicit usings, and hence represents a tight representation of the codes runtime environment. The Jube.Sandbox has a program and main application entry point which allows for the creation of mock context, thereafter invoking the script set out above:
+The Jube.Sandbox is a project in the Jube solution and is configured to disallow implicit usings, and hence represents a tight representation of the codes runtime environment. The Jube.Sandbox has a program and main application entry point. Run with the argument `example` it creates a mock context and invokes the script set out above; run with no argument it compiles and exercises the examples of [Inline Script Events](../InlineScriptEvents/index.html):
 
 ```csharp
 using Jube.Dictionary;
 using Jube.Engine.EntityAnalysisModelInvoke.Context;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
+using Jube.Sandbox.Harness;
+
+if (args.Length == 0 || args[0] != "example")
+{
+    return await Walkthrough.RunAsync() ? 0 : 1;
+}
 
 var context = new Context
 {
@@ -172,6 +178,8 @@ var context = new Context
 
 var exampleInlineScript = new Example();
 await exampleInlineScript.ExecuteAsync(context);
+
+return 0;
 ```
 
 An InlineScript is a complete .NET class written in VB.net or C#, and starts out with all of the required using statements at the top of the class, as in the listing above.
@@ -255,6 +263,7 @@ Once an Inline Script is registered and active in a model, each of its public pr
 | Search Keys                      | A property decorated with SearchKey is added to the Search Keys of the model, making it available for Abstraction Rule search and the Search Key Cache in the same manner as a Request XPath flagged as a Search Key.                                                               |
 | Activation Watcher               | A property decorated with Latitude or Longitude positions the activation when no Request XPath is set for that purpose.                                                                                                                                                              |
 | Model Integrity and dependencies | Each property is shown as an Inline script property among the inputs of the model dependency graph, with the rules that refer to it. Deleting the registration of an Inline Script is refused while a rule in the model depends on one of its properties.                          |
+| Case Key                         | A String property is offered as the Case Key of an Activation Rule, and in the Sanctions and Dictionary lists that offer the same names. The Case page follows the key through the Journal when the property is decorated with ReportTable. |
 | Rule testing                     | Each property is listed as a name in the rule evaluation context used to test a rule. Where the EnableInlineScriptExecution Environment Variable is True (it is False by default), the Inline Script can be executed outside the engine and the values of its properties overlaid on that context. |
 
 The lists in the user interface are built by reading the Code of the Inline Script rather than by executing it, which has the following consequences:
@@ -263,6 +272,60 @@ The lists in the user interface are built by reading the Code of the Inline Scri
 * Property names are matched without regard to case, so two properties differing only by case are taken to be the same.
 * A public property of a type other than String, Integer, Double, Date or Boolean is listed as a String, although the engine does not add a property of an unsupported type to the payload.
 * A property is listed whether or not ExecuteAsync () sets it. A property left as null, or an invocation where ExecuteAsync () returns False, leaves the element absent from the payload for that invocation.
+
+## Response Inline Scripts
+
+A Response Inline Script builds the body that goes on the wire in place of the response the platform would have sent, so that a model can answer a caller or a feed that does not follow the platform specification: a fixed JSON shape a vendor expects, a flat text file, anything that can be written as bytes. It is declared by decorating ExecuteAsync with the ResponseEvent attribute, in the same way as a Payload Inline Script is declared with PayloadEvent, and it takes the same Guid, Name and Priority parameters, which are accepted but not matched.
+
+The script is given the invocation context, as every Inline Script is, and uses these members of it:
+
+| Member | Description |
+|--------|-------------|
+| `context.ResponseJObject` | The response the platform has built for this invocation, as a Newtonsoft `JObject`, so that a script can reshape it instead of rebuilding it. It is the JSON the engine always builds, whatever the Payload format of the model, with every section the model returns (EntityInstanceEntryId, ReferenceDate, Payload, Dictionary, TtlCounter, Abstraction, Activation and the rest). It is null outside the event. |
+| `context.EntityAnalysisModelInstanceEntryPayload` | The payload of the invocation, as it is for any Inline Script, with the Payload dictionary, the counters, the activations and the entry identifier. The request document is not available: the JObject has been cleared once the Payload event had run. |
+| `context.ResponseFormat` | The Payload format of the model, JSON for the models in this guide. |
+| `context.SetResponse(string body, string contentType)` | Sets the body, encoded as UTF-8, and the media type to send with it. An overload takes the body as bytes. A content type left null or blank is the default of the model, `application/json`. |
+
+The rules that the engine applies to a Response Inline Script are as follows, and none of them can be configured except the time limit:
+
+* The script replaces the body and the content type of a successful response only. The status code is never the script's to choose and is handled where it always was, so that a malformed request, an empty body, a body that is too long, a queue that is full and the rest are answered as they were, in the format of the model, and never pass through the script.
+* The platform response is sent whenever the script cannot give a usable one, so that a faulty script never blanks a response: when ExecuteAsync returns false, throws, sets no body or an empty one, sets a body of more than 8 MiB, sets a content type that is not a valid media type (a control character, a line break or a missing subtype), or runs for longer than the limit. Every case except returning false is logged as an error against the model and the invocation, and a script that returns false is traced.
+* The time limit is the environment setting ResponseScriptTimeoutMilliseconds, 2000 milliseconds by default. A script that overruns is abandoned, as it cannot be cancelled, and has no effect on the response.
+* Only one Response Inline Script is used for a model, being the first in the order in which the Inline Scripts were registered. If a model has more than one the others are not run and a warning is logged on every invocation.
+* The script's output is what the HTTP response of a synchronous invocation, the callback of an asynchronous invocation and the message published to the outbound exchange carry. The token that an asynchronous invocation answers with, and the response of an implicit asynchronous timeout, are the platform's, since they are produced before there is a response to shape.
+* The archive, the cache, cases, reprocessing, backtesting and every channel that reads the transaction after the invocation continue to see the platform JSON, and the Payload properties of the script are not added to it: the event changes what goes on the wire and nothing else.
+
+The Execute operation of the Inline Script, available to the Ask Jooby agent tool where EnableInlineScriptExecution is on, runs a Response Inline Script against an invocation context and returns the body and content type that the engine would send, or the reason the engine would not use them, with a `ResponseJObject` made from the Payload of the context.
+
+### A fixed JSON shape
+
+```csharp
+using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
+using Jube.Engine.Attributes.Events;
+using Jube.Engine.EntityAnalysisModelInvoke.Context;
+using Jube.Engine.Interfaces;
+
+public class VendorResponse : IInlineScript
+{
+    [ResponseEvent]
+    public async Task<bool> ExecuteAsync(Context context)
+    {
+        var shaped = new JObject
+        {
+            ["transactionReference"] = context.ResponseJObject["EntityInstanceEntryId"],
+            ["account"] = context.ResponseJObject["Payload"]["AccountId"],
+            ["approved"] = context.ResponseJObject["Activation"]?.HasValues != true
+        };
+
+        context.SetResponse(shaped.ToString(Newtonsoft.Json.Formatting.None), "application/vnd.vendor+json");
+
+        await Task.CompletedTask;
+
+        return true;
+    }
+}
+```
 
 ## Event Attributes
 
@@ -276,7 +339,7 @@ An event attributes shares the following common parameters which are used for ma
 | Name     | Test                                 | On searching for Inline Scripts on events the Name implies that it should only be executed if the event context (e.g., an Activation Rule Name) matches.  While readable, this is a less durable approach and should only be used in the case an entity is locked and the Name is assured to be non-volatile |
 | Priority | 0                                    | Orders the event attributes declared on a single Inline Script. It does not order one Inline Script against another: Inline Scripts are processed in the order in which they were registered in the model.                                                                                                   |
 
-Guid and Name are matched for ActivationRuleOverrideEvent only, and when both are given both must match. They are accepted on PayloadEvent but are not matched: an Inline Script decorated with PayloadEvent is executed on every invocation of each model in which it is registered.
+Guid and Name are matched for ActivationRuleOverrideEvent only, and when both are given both must match. They are accepted on PayloadEvent and on ResponseEvent but are not matched: an Inline Script decorated with PayloadEvent is executed on every invocation of each model in which it is registered.
 
 In the absence of Guid and Name being provided it implies broad coverage, for example, for all Activation Rules in the case of ActivationRuleOverrideEvent.
 
@@ -288,8 +351,9 @@ Event coverage during invocation is described in the following table:
 |-----------------------------|--------------------------------------------------------------------------|-------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
 | PayloadEvent                | After Request XPath and Inline Function processing, before Gateway Rules | None, it is executed on every invocation. | None except default Property extraction.                                                                                                               |
 | ActivationRuleOverrideEvent | After Activation Rule Matching for each Activation Rule                  | The Activation Rule Guid and Name         | Sets the Activation Rule as matched for that instance, whatever the rule itself returned. A return of False leaves the match status of the rule as is. |
+| ResponseEvent               | After the platform response has been built, before it is sent            | None, it is executed on every invocation. | Sends the body set by the script in place of the platform response, as described under Response Inline Scripts above.                                  |
 
-The events in the table above are the invocation stages available, each allowing for extensibility at that point in the pipeline without needing to modify the core.
+The events in the table above are declared on the ExecuteAsync () method. Every other step of the invocation, being the request before it is parsed, each stage, each rule, counter and score, and each case, notification, web hook and process that an invocation sets in motion, has an event of its own, declared on a further method of the same class that is passed the item and the value concerned. Those events are described, each with an example from the Jube.Sandbox project, in [Inline Script Events](../InlineScriptEvents/index.html). Every one of those examples is also seeded, registered on the model named Inline Script Events (Demonstration), where it can be watched on a real invocation.
 
 ## Deployment
 
@@ -329,6 +393,7 @@ The parameters available to the registration of an Inline Script in the model ar
 | Value         | Description                                                                                                                           | Example   |
 |---------------|---------------------------------------------------------------------------------------------------------------------------------------|-----------|
 | Name          | The name of the registration. Required, and unique within the Model.                                                                  | Issue OTP |
+| Description   | An optional free text description of what the registration of the Inline Script is for, of up to 500 characters, shown to investigators and read by Ask Jooby. | Rounds the position sent to the Activation Watcher |
 | Entity analysis inline script | The Inline Script, selected from the catalogue, to be invoked on each request being made to the model.                | Issue OTP |
 | Active        | Whether the Inline Script is invoked and its properties offered to rules. Active is off for a new registration and must be switched on. | True      |
 | Locked        | Whether the registration is protected from change.                                                                                    | False     |
@@ -340,13 +405,14 @@ Each failure is written beneath the field it relates to and counted in the summa
 | Field                         | Message                                                                                 |
 |-------------------------------|-----------------------------------------------------------------------------------------|
 | Name                          | A name is required. The name must be 256 characters or fewer. This name already exists. |
+| Description                   | The description must be 500 characters or fewer.                                        |
 | Entity analysis inline script | An Inline Script is required. The selected Inline Script does not exist.                |
 
 A registration whose properties are named in the text of a rule, or chosen as a search key, a data name or a case key, cannot be deleted while they are so used, as described under Deleting an entity that is in use in [Child Objects](../../../Navigation/ChildObjects/index.html).
 
 {% comment %}SHOT id=models-inline-scripts-registration
      route=/models
-     steps=open-default-model, open-hub:Inline Scripts, open-row:ExampleIssueOTP
+     steps=open-default-model, open-hub:Inline Scripts, open-row:Issue OTP
      frame=record
      state=the Issue OTP registration of the default model opened, approved and active, showing the form with the catalogue selection
      conveys=registering an Inline Script in a model is a small form selecting from the catalogue; the code is not edited here
@@ -375,8 +441,6 @@ Notice a field added as "OTP" in the Payload element of the response, abbreviate
   }
 }
 ```
-
-{% comment %}TODO(verify): replace the abbreviated response above with one captured from a running system{% endcomment %}
 
 The field was exposed by the Inline Script as being a property, such that it is also available in the rule builder and coder as Payload.OTP. Keep in mind that an Inline Script can expose many properties and add many elements, hence the name of the inline script itself has limited relevance.
 

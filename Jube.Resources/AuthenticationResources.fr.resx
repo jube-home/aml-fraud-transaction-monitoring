@@ -63,7 +63,7 @@
     <data name="MissingNewPassword" xml:space="preserve">
     <value>Nouveau mot de passe manquant.</value>
   </data>
-    <data name="AuthorizedUserNameNull" xml:space="preserve">
+    <data name="AuthorisedUserNameNull" xml:space="preserve">
     <value>Autorisé, mais le nom d'utilisateur est nul.</value>
   </data>
     <data name="UserNameRequired" xml:space="preserve">
@@ -77,5 +77,11 @@
   </data>
     <data name="NewPasswordRequired" xml:space="preserve">
     <value>« Nouveau mot de passe » ne doit pas être vide.</value>
+  </data>
+    <data name="TotpCodeFormat" xml:space="preserve">
+    <value>Le code doit comporter six chiffres.</value>
+  </data>
+    <data name="TotpAlreadySetUp" xml:space="preserve">
+    <value>Un authentificateur a déjà été configuré.</value>
   </data>
 </root>

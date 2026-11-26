@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -18,12 +19,14 @@ using FluentAssertions;
 using Jube.Data.Context;
 using Jube.Process;
 using Jube.Process.Abstractions.Exceptions;
+using Jube.Process.Abstractions.Models;
 using Jube.Process.Guard;
 using Jube.Service.Process.Library;
 using Jube.Service.Process.Tools;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Process;
+using LinqToDB;
 using LinqToDB.Data;
 using Xunit;
 
@@ -82,10 +85,8 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task ADemonstrationInstanceTheEngineRefusedToStartIsStartedOnTheNextPassAsync()
         {
-            if (await PrepareAsync() is null)
-            {
-                return;
-            }
+            (await PrepareAsync()).Should().NotBeNull(
+                "the seed anchors resolve the example model's tenant on every database; none was found, so the seed was not applied");
 
             await Db.ExecuteAsync("""
                 delete from "ProcessInstance" where "BusinessKey" in
@@ -106,7 +107,7 @@ namespace Jube.Test.Migrations
 
             engine.Starts.Select(r => r.DefinitionKey).Should().Contain(
                 [ProcessLibrary.RequestInformationKey, ProcessLibrary.EscalateOnBreachKey],
-                "an instance the engine never confirmed is abandoned, and an abandoned one must not stop the next pass");
+                "an instance the engine never confirmed is kept and retried, and a pending one must not stop the next pass");
 
             var again = new RecordingProcessEngine();
 
@@ -116,16 +117,58 @@ namespace Jube.Test.Migrations
         }
 
         [Fact]
+        public async Task TheDemonstrationStartersCostNothingAndAddNothingWhenTheEngineCannotBeReachedAsync()
+        {
+            (await PrepareAsync()).Should().NotBeNull(
+                "the seed anchors resolve the example model's tenant on every database; none was found, so the seed was not applied");
+
+            await Db.ExecuteAsync("""
+                delete from "ProcessInstance" where "BusinessKey" in
+                    (select c."Id"::text from "Case" c where c."CaseKeyValue" in ('PRC-CLOSE-3', 'PRC-CLOSE-4'))
+                  and "DefinitionKey" in ('request-information', 'escalate-on-breach')
+                """);
+
+            const string everything = """
+                select (select count(*) from "ProcessInstance") + (select count(*) from "EntityAnalysisModelRequestXpath")
+                """;
+
+            var before = await CountAsync(everything);
+
+            foreach (var health in new[]
+                     {
+                         new EngineHealth(false, false, null, "The engine could not be reached."),
+                         new EngineHealth(true, false, null, "The engine refused the service credentials.")
+                     })
+            {
+                var engine = new RecordingProcessEngine { Health = health };
+
+                (await new ProcessDemonstrationStarter(Db, engine, new ProcessTenantMapper(), TestLog.NoOp).StartAsync())
+                    .Should().Be(0);
+                (await new ApprovalProcessDemonstrationStarter(Db, engine, new ProcessTenantMapper(), TestLog.NoOp)
+                    .StartAsync()).Should().BeFalse();
+
+                engine.Starts.Should().BeEmpty();
+            }
+
+            (await CountAsync(everything)).Should().Be(before,
+                "a boot-time starter that cannot reach the engine must leave no instance and no field behind, or every boot adds more");
+
+            var reachable = new RecordingProcessEngine();
+
+            await new ProcessDemonstrationStarter(Db, reachable, new ProcessTenantMapper(), TestLog.NoOp).StartAsync();
+
+            reachable.Starts.Should().NotBeEmpty("the same starts are made once the engine can be reached, so the test above was not vacuous");
+        }
+
+        [Fact]
         public async Task EveryScenarioCaseIsSeededOnceAndSeedingAgainAddsNothingAsync()
         {
-            if (await PrepareAsync() is null)
-            {
-                return;
-            }
+            (await PrepareAsync()).Should().NotBeNull(
+                "the seed anchors resolve the example model's tenant on every database; none was found, so the seed was not applied");
 
             var keys = ProcessScenarioCatalogue.Cases.Select(c => c.Key).ToArray();
 
-            async Task<int> Cases()
+            async Task<int> CasesAsync()
             {
                 return await CountAsync("""
                     select count(*)::int from "Case" c join "CaseWorkflow" w on w."Guid" = c."CaseWorkflowGuid"
@@ -133,7 +176,7 @@ namespace Jube.Test.Migrations
                     """, new DataParameter("workflow", Workflow), new DataParameter("keys", keys));
             }
 
-            (await Cases()).Should().Be(keys.Length);
+            (await CasesAsync()).Should().Be(keys.Length);
 
             const string everything = """
                 select (select count(*) from "Case") + (select count(*) from "Archive") + (select count(*) from "ArchiveKey")
@@ -148,16 +191,14 @@ namespace Jube.Test.Migrations
             await new ProcessScenarioSeeder(Db).SeedAsync();
 
             (await CountAsync(everything)).Should().Be(before);
-            (await Cases()).Should().Be(keys.Length);
+            (await CasesAsync()).Should().Be(keys.Length);
         }
 
         [Fact]
         public async Task EverySeededCaseIsOpenAndInTheStatusItIsMeantToBeInAsync()
         {
-            if (await PrepareAsync() is null)
-            {
-                return;
-            }
+            (await PrepareAsync()).Should().NotBeNull(
+                "the seed anchors resolve the example model's tenant on every database; none was found, so the seed was not applied");
 
             foreach (var seeded in ProcessScenarioCatalogue.Cases)
             {
@@ -174,10 +215,8 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task TheHeldPaymentsAreHeldInTheArchiveAndCarryAPaymentHoldDiaryAsync()
         {
-            if (await PrepareAsync() is null)
-            {
-                return;
-            }
+            (await PrepareAsync()).Should().NotBeNull(
+                "the seed anchors resolve the example model's tenant on every database; none was found, so the seed was not applied");
 
             foreach (var key in new[] { "PRC-HOLD-1", "PRC-HOLD-2" })
             {
@@ -197,10 +236,8 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task TheDefaultOffersTheBindingsAndTheIntakeFormAreSeededAsync()
         {
-            if (await PrepareAsync() is null)
-            {
-                return;
-            }
+            (await PrepareAsync()).Should().NotBeNull(
+                "the seed anchors resolve the example model's tenant on every database; none was found, so the seed was not applied");
 
             var offered = ProcessScenarioCatalogue.LibraryKeys
                 .Where(k => k is not ProcessScenarioLibrary.ModelChangeControlKey and not ProcessScenarioLibrary.PaymentHoldKey)
@@ -239,10 +276,8 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task TheSupervisorAndAnalystRolesCanReachTheDemonstrationWorkflowItsStatusesAndTheIntakeFormAsync()
         {
-            if (await PrepareAsync() is null)
-            {
-                return;
-            }
+            (await PrepareAsync()).Should().NotBeNull(
+                "the seed anchors resolve the example model's tenant on every database; none was found, so the seed was not applied");
 
             foreach (var role in new[] { "Process Supervisor", "Process Analyst" })
             {
@@ -272,10 +307,8 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task ABindingAPersonHasEditedIsNeverSwitchedBackOnByTheSeedAsync()
         {
-            if (await PrepareAsync() is null)
-            {
-                return;
-            }
+            (await PrepareAsync()).Should().NotBeNull(
+                "the seed anchors resolve the example model's tenant on every database; none was found, so the seed was not applied");
 
             const string reopen = """
                 from "ProcessBinding" b join "CaseWorkflow" w on w."Guid" = b."EntityGuid" and b."EntityKindId" = 4
@@ -283,6 +316,8 @@ namespace Jube.Test.Migrations
                 """;
 
             var original = await Db.ExecuteAsync<bool>("select b.\"Enabled\" " + reopen);
+            var originalUser = await Db.ExecuteAsync<string?>("select b.\"UpdatedUser\" " + reopen);
+            var originalDate = await Db.ExecuteAsync<DateTime?>("select b.\"UpdatedDate\" " + reopen);
 
             await Db.ExecuteAsync("update \"ProcessBinding\" set \"Enabled\" = false, \"UpdatedUser\" = 'Someone' where \"Id\" in (select b.\"Id\" " + reopen + ")");
 
@@ -294,8 +329,9 @@ namespace Jube.Test.Migrations
             }
             finally
             {
-                await Db.ExecuteAsync("update \"ProcessBinding\" set \"Enabled\" = @enabled where \"Id\" in (select b.\"Id\" " + reopen + ")",
-                    new DataParameter("enabled", original));
+                await Db.ExecuteAsync("update \"ProcessBinding\" set \"Enabled\" = @enabled, \"UpdatedUser\" = @user, \"UpdatedDate\" = @date where \"Id\" in (select b.\"Id\" " + reopen + ")",
+                    new DataParameter("enabled", original), new DataParameter("user", originalUser, DataType.NVarChar),
+                    new DataParameter("date", originalDate, DataType.DateTime2));
             }
         }
 

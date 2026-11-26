@@ -217,7 +217,7 @@ var samplingLoop = Task.Run(async () =>
         }
         catch (Exception exception)
         {
-            Console.Error.WriteLine($"Jube.Monitoring sampling cycle failed: {exception}");
+            await Console.Error.WriteLineAsync($"Jube.Monitoring sampling cycle failed: {exception}").ConfigureAwait(false);
         }
 
         await Task.Delay(TimeSpan.FromSeconds(sampleIntervalSeconds)).ConfigureAwait(false);
@@ -225,7 +225,7 @@ var samplingLoop = Task.Run(async () =>
 });
 
 await app.RunAsync().ConfigureAwait(false);
-await samplingLoop.ConfigureAwait(false);
+await samplingLoop.WaitAsync(CancellationToken.None).ConfigureAwait(false);
 
 static string SubstituteSecrets(string value)
 {

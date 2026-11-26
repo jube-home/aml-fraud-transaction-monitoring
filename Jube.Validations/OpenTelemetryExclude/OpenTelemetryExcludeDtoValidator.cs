@@ -20,10 +20,17 @@ namespace Jube.Validations.OpenTelemetryExclude
 {
     public sealed class OpenTelemetryExcludeDtoValidator : AbstractValidator<OpenTelemetryExcludeDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 255;
 
         public OpenTelemetryExcludeDtoValidator(IStringLocalizer localiser)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[OpenTelemetryExcludeResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.Name)
                 .NotEmpty()
                 .WithMessage(_ => localiser[OpenTelemetryExcludeResources.NameRequired])

@@ -57,7 +57,7 @@ variable at every split). `Calibrate` and `DecisionThreshold` work exactly as in
 ## Code audit
 
 `SubmitTrainingAsync`
-(`Jube.Service/Repository/AnalyticsTrainingRun/AdvancedAnalyticsBaggingClassifierTrainingService.cs`)
+(`Jube.Service/Repository/AdvancedAnalyticsTrainingRun/AdvancedAnalyticsBaggingClassifierTrainingService.cs`)
 only validates and queues a run; the actual training runs when `AdvancedAnalyticsTrainingWorker` calls
 `AdvancedAnalyticsBaggingClassifierTrainingExecutor.ExecuteAsync`
 (`Jube.Engine/AdvancedAnalytics/Training/AdvancedAnalyticsTrainingWorker.cs:857-859`), whose `Trainer`

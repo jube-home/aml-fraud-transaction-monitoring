@@ -63,4 +63,7 @@
     <data name="SampleTooLarge" xml:space="preserve">
     <value>नमूना {0} MiB से बड़ा है। तिथि सीमा कम करें या नमूना दर घटाएँ।</value>
   </data>
+    <data name="SampleTooManyRows" xml:space="preserve">
+    <value>नमूने में {0} से अधिक पंक्तियाँ हैं। तिथि सीमा कम करें या नमूना दर घटाएँ, ताकि नमूना पूरा रहे।</value>
+  </data>
 </root>

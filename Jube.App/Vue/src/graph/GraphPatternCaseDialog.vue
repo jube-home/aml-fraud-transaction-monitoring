@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {ref, useTemplateRef, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { ref, useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{ open: boolean; patternName: string }>()
 
 const emit = defineEmits<{ confirm: [caseId: number]; cancel: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const caseText = ref('')
 
@@ -49,7 +49,7 @@ function confirm(): void {
   >
     <form method="dialog" class="modal-box flex flex-col gap-3" @submit.prevent="confirm">
       <h3 class="text-lg font-semibold">{{ t('graph.rail.caseAsk.title') }}</h3>
-      <p class="text-sm">{{ t('graph.rail.caseAsk.body', {name: patternName}) }}</p>
+      <p class="text-sm">{{ t('graph.rail.caseAsk.body', { name: patternName }) }}</p>
       <label class="input input-sm w-full">
         <span class="label">{{ t('graph.rail.caseAsk.label') }}</span>
         <input

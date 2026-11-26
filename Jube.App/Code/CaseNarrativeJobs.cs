@@ -10,73 +10,54 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+using Jube.BackgroundJobs.Interfaces;
 using System;
 using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Service.Query.CaseNarrative;
 using Jube.Service.Query.CaseNarrative.Interfaces;
+using Jube.TaskCancellation;
+using Jube.AskJooby.Settings.Interfaces;
 using log4net;
-using Microsoft.Extensions.Hosting;
 
 namespace Jube.App.Code
 {
     public sealed class CaseNarrativeJobs(
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ICaseNarrativeAgent agent,
-        ILog log) : BackgroundService
+        ILog log,
+        IBackgroundJobRegistry backgroundJobs,
+        IAskJoobySettings settings = null) : HostedJobService(dynamicEnvironment, log, "CaseNarrativeJobs", backgroundJobs)
     {
         protected override Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            if (!"True".Equals(dynamicEnvironment.AppSettings("EnableCaseNarratives"),
+            if (!"True".Equals(JobEnvironment.AppSettings("EnableCaseNarratives"),
                     StringComparison.OrdinalIgnoreCase))
             {
                 return Task.CompletedTask;
             }
 
-            var job = new CaseNarrativeJob(dynamicEnvironment.AppSettings("ConnectionString"), dynamicEnvironment,
-                agent, log);
+            var job = new CaseNarrativeJob(JobEnvironment.AppSettings("ConnectionString"), JobEnvironment,
+                agent, JobLog, settings: settings);
 
             return Task.WhenAll(
-                RunAsync("Narratives", "WaitCaseNarratives", async token =>
+                RunAsync("Narratives", null, "WaitCaseNarratives", 3600000, async (run, token) =>
                 {
                     var written = await job.RunNarrativesAsync(token).ConfigureAwait(false);
 
-                    if (log.IsInfoEnabled)
-                    {
-                        log.Info($"CaseNarrativeJobs: narratives written {written}.");
-                    }
-                }, TimeSpan.FromMinutes(2), stoppingToken));
-        }
+                    run.Items(written);
 
-        private async Task RunAsync(string name, string wait, Func<CancellationToken, Task> cycle, TimeSpan delay,
-            CancellationToken token)
-        {
-            var milliseconds = long.Parse(dynamicEnvironment.AppSettings(wait), NumberStyles.Integer,
-                CultureInfo.InvariantCulture);
-
-            try
-            {
-                await Task.Delay(delay, token).ConfigureAwait(false);
-
-                while (!token.IsCancellationRequested)
-                {
-                    try
+                    if (written == 0)
                     {
-                        await cycle(token).ConfigureAwait(false);
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        log.Error($"CaseNarrativeJobs: the {name} cycle failed.", ex);
+                        run.Skipped();
                     }
 
-                    await Task.Delay(TimeSpan.FromMilliseconds(milliseconds), token).ConfigureAwait(false);
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                log.Info($"Graceful Cancellation CaseNarrativeJobs: {name}.");
-            }
+                    if (JobLog.IsInfoEnabled)
+                    {
+                        JobLog.Info($"CaseNarrativeJobs: narratives written {written}.");
+                    }
+                }, stoppingToken, TimeSpan.FromMinutes(2)));
         }
     }
 }

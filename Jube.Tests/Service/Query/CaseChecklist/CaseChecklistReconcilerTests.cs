@@ -119,9 +119,9 @@ namespace Jube.Test.Service.Query.CaseChecklist
 
         private static string UniqueKey() => $"{DatabaseFixture.Prefix}Chk{Guid.NewGuid():N}"[..30];
 
-        private static async Task<List<string>> ShownNamesAsync(DbContext dbContext, int caseId)
+        private static Task<List<string>> ShownNamesAsync(DbContext dbContext, int caseId)
         {
-            return await dbContext.CaseChecklistItem
+            return dbContext.CaseChecklistItem
                 .Where(w => w.CaseId == caseId && w.StateId == (byte)CaseChecklistItemState.Shown)
                 .OrderBy(o => o.Priority).Select(s => s.ItemName!).ToListAsync();
         }
@@ -138,7 +138,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task OnlyTheItemsWhoseConditionsPassAreShownAndEachIsAuditedOnceOnTheTimeline()
+        public async Task OnlyTheItemsWhoseConditionsPassAreShownAndEachIsAuditedOnceOnTheTimelineAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, "First Line Review", UniqueKey(), 100);
@@ -165,7 +165,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AnotherReconcileWithNothingChangedWritesNothing()
+        public async Task AnotherReconcileWithNothingChangedWritesNothingAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, "First Line Review", UniqueKey(), 100);
@@ -179,7 +179,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AHighValueCaseAlsoShowsTheCustomerContactItem()
+        public async Task AHighValueCaseAlsoShowsTheCustomerContactItemAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, "First Line Review", UniqueKey(), 5000);
@@ -190,7 +190,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task TheRelatedCasesItemFollowsASecondCaseOnTheKeyAndKeepsItsClockWhenShownAgain()
+        public async Task TheRelatedCasesItemFollowsASecondCaseOnTheKeyAndKeepsItsClockWhenShownAgainAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var key = UniqueKey();
@@ -233,7 +233,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ATickedItemStaysVisibleAndTickedWhenItsConditionStopsPassing()
+        public async Task ATickedItemStaysVisibleAndTickedWhenItsConditionStopsPassingAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var key = UniqueKey();
@@ -260,7 +260,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AClosedCaseIsLeftAlone()
+        public async Task AClosedCaseIsLeftAloneAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, "First Line Review", UniqueKey(), 100, 3);
@@ -271,7 +271,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AStatusWithNoChecklistsShowsNothing()
+        public async Task AStatusWithNoChecklistsShowsNothingAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, "Reported", UniqueKey(), 100);
@@ -281,7 +281,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AFailingShowConditionKeepsTheStateAndCreatesNothing()
+        public async Task AFailingShowConditionKeepsTheStateAndCreatesNothingAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var key = UniqueKey();
@@ -294,20 +294,20 @@ namespace Jube.Test.Service.Query.CaseChecklist
 
             var audit = await AuditCountAsync(dbContext, caseId);
 
-            (await Reconciler(dbContext, clock, new ThrowingRunner()).ReconcileAsync(caseId, "System", "Test"))
+            (await Reconciler(dbContext, clock, new CaseChecklistReconcilerThrowingRunner()).ReconcileAsync(caseId, "System", "Test"))
                 .Should().Be(0);
             (await ShownNamesAsync(dbContext, caseId)).Should().HaveCount(4);
             (await AuditCountAsync(dbContext, caseId)).Should().Be(audit);
 
             var freshCase = await CreateCaseAsync(dbContext, "First Line Review", UniqueKey(), 5000);
 
-            await Reconciler(dbContext, clock, new ThrowingRunner()).ReconcileAsync(freshCase, "System", "Test");
+            await Reconciler(dbContext, clock, new CaseChecklistReconcilerThrowingRunner()).ReconcileAsync(freshCase, "System", "Test");
             (await ShownNamesAsync(dbContext, freshCase)).Should().Equal("Review the triggering transactions",
                 "Record an investigation note");
         }
 
         [Fact]
-        public async Task TwoReconcilesAtOnceDoNotDuplicateItems()
+        public async Task TwoReconcilesAtOnceDoNotDuplicateItemsAsync()
         {
             await using var first = fx.GetDbContext();
             await using var second = fx.GetDbContext();
@@ -329,7 +329,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task TheServiceReturnsTheChecklistWithSlaPositionAsTimePasses()
+        public async Task TheServiceReturnsTheChecklistWithSlaPositionAsTimePassesAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, "First Line Review", UniqueKey(), 100);
@@ -370,7 +370,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AnotherTenantCannotReadTheChecklistOfACase()
+        public async Task AnotherTenantCannotReadTheChecklistOfACaseAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, "First Line Review", UniqueKey(), 100);
@@ -381,7 +381,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AnUnknownCaseIsNotFound()
+        public async Task AnUnknownCaseIsNotFoundAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext, Administrator, new ManualUtcTimeProvider(start));
@@ -391,21 +391,12 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AnAnonymousCallerIsNotAuthenticated()
+        public async Task AnAnonymousCallerIsNotAuthenticatedAsync()
         {
             await using var dbContext = fx.GetDbContext();
 
             await FluentActions.Awaiting(() => ServiceAsync(dbContext, string.Empty, new ManualUtcTimeProvider(start)))
                 .Should().ThrowAsync<NotAuthenticatedException>();
-        }
-
-        private sealed class ThrowingRunner : IFormSqlRunner
-        {
-            public Task<bool> PassesAsync(string sql, IReadOnlyDictionary<string, object> parameters,
-                CancellationToken token)
-            {
-                throw new InvalidOperationException("The show condition failed.");
-            }
         }
     }
 }

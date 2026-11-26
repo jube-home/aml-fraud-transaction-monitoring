@@ -21,11 +21,11 @@ namespace Jube.App.Code
     {
         public const string FileName = "build-id.txt";
 
-        private static readonly ConditionalWeakTable<IFileProvider, string> Cache = new();
+        private static readonly ConditionalWeakTable<IFileProvider, string> cache = new();
 
         public static string Read(IFileProvider webRootFileProvider)
         {
-            if (Cache.TryGetValue(webRootFileProvider, out var cached))
+            if (cache.TryGetValue(webRootFileProvider, out var cached))
             {
                 return cached;
             }
@@ -41,7 +41,7 @@ namespace Jube.App.Code
 
             var value = reader.ReadToEnd().Trim();
 
-            Cache.AddOrUpdate(webRootFileProvider, value);
+            cache.AddOrUpdate(webRootFileProvider, value);
 
             return value;
         }

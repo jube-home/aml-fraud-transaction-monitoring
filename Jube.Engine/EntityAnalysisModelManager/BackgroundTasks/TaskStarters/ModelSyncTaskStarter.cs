@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Net;
 using System.Reflection;
 using System.Threading.Tasks;
 using Jube.Data.Context;
@@ -21,6 +22,8 @@ using Jube.Data.Query.Models;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Helpers;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Utilities;
+using Jube.BackgroundJobs;
+using Jube.TaskCancellation;
 using RabbitMQ.Client;
 
 namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
@@ -39,6 +42,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                 rabbitMqChannel = context.Services.RabbitMqConnection.CreateModel();
                 rabbitMqChannel.QueueDeclare("jubeNotifications", false, false, false, null);
                 rabbitMqChannel.QueueDeclare("jubeWebhooks", false, false, false, null);
+                rabbitMqChannel.QueueDeclare("jubeProcesses", false, false, false, null);
                 rabbitMqChannel.ExchangeDeclare("jubeActivations", ExchangeType.Fanout);
                 rabbitMqChannel.ExchangeDeclare("jubeOutbound", ExchangeType.Fanout);
             }
@@ -46,6 +50,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("ModelSyncTask");
+
             try
             {
                 var startupTenantRegistrySchedule = true;
@@ -57,6 +63,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                     {
                         context.Services.Log.Debug("Entity Model Sync: Making a connection to the Database database.");
                     }
+
+                    using var run = job.Start();
 
                     var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
                         context.Services.DynamicEnvironment.AppSettings("ConnectionString"), context.Services.Log);
@@ -120,6 +128,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                                         context.ConcurrentQueues.PersistToActivationWatcher,
                                     PendingNotifications = context.ConcurrentQueues.PendingNotifications,
                                     PendingWebhooks = context.ConcurrentQueues.PendingWebhooks,
+                                    PendingProcesses = context.ConcurrentQueues.PendingProcesses,
                                     Callbacks = context.ConcurrentQueues.Callbacks,
                                     PendingEntityInvoke = context.ConcurrentQueues.PendingEntityInvoke
                                 }
@@ -238,7 +247,16 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                             await entityAnalysisModelContext
                                 .HeartbeatThisModelAsync(scheduledModel.TenantRegistryId).ConfigureAwait(false);
+
+                            run.Items(1);
                         }
+
+                        if (run.ItemCount == 0)
+                        {
+                            run.Skipped();
+                        }
+
+                        run.Dispose();
 
                         if (context.Services.Log.IsDebugEnabled)
                         {
@@ -249,10 +267,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                         {
                             startupTenantRegistrySchedule = false;
                         }
-
-                        await Task.Delay(
-                            int.Parse(context.Services.DynamicEnvironment.AppSettings("ModelSynchronisationWait")),
-                            context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
                     }
                     catch (OperationCanceledException)
                     {
@@ -260,11 +274,10 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                     }
                     catch (Exception ex)
                     {
-                        context.Services.Log.Error($"ModelSyncAsync: Has produced an error {ex} waiting.");
+                        run.Failed(ex);
+                        run.Dispose();
 
-                        await Task.Delay(
-                            int.Parse(context.Services.DynamicEnvironment.AppSettings("ModelSynchronisationWait")),
-                            context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                        context.Services.Log.Error($"ModelSyncAsync: Has produced an error {ex} waiting.");
                     }
                     finally
                     {
@@ -277,11 +290,19 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                             await dbContext.DisposeAsync().ConfigureAwait(false);
                         }
                     }
+
+                    await Task.Delay(
+                        int.Parse(context.Services.DynamicEnvironment.AppSettings("ModelSynchronisationWait")),
+                        context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
                 }
             }
             catch (OperationCanceledException ex)
             {
                 context.Services.Log.Info($"Graceful Cancellation ModelSyncAsync: has produced an error {ex}");
+
+                await EngineNodeRetirement.RetireAsync(
+                    context.Services.DynamicEnvironment.AppSettings("ConnectionString"), context.Services.Log,
+                    Dns.GetHostName()).ConfigureAwait(false);
             }
             catch (Exception ex)
             {

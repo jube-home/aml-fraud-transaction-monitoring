@@ -36,6 +36,8 @@ using Jube.Engine.AdvancedAnalytics.DimensionReduction.Models;
 using Jube.Engine.AdvancedAnalytics.Training.Models;
 using Jube.Data.Query.GetNextAdvancedAnalyticsTrainingRunQuery;
 using Jube.Analytics;
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.Interfaces;
 
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 
@@ -47,8 +49,10 @@ namespace Jube.Engine.AdvancedAnalytics.Training
         Func<DbContext> contextFactory,
         Func<DateTime> clock = null,
         string engineName = null,
-        AdvancedAnalyticsTrainingInputResolver resolver = null)
+        AdvancedAnalyticsTrainingInputResolver resolver = null,
+        IBackgroundJobRegistry backgroundJobs = null)
     {
+        private readonly IBackgroundJobRegistry jobs = backgroundJobs ?? new BackgroundJobRegistry();
         public const string EngineStoppedError = "The engine stopped while the run was in progress.";
         public const string TimeoutError = "The run exceeded the maximum run duration and was cancelled.";
         public const string StoppedByRequestError = "The run was stopped on request.";
@@ -180,6 +184,12 @@ namespace Jube.Engine.AdvancedAnalytics.Training
             }
         }
 
+        private static readonly TimeSpan trainingWarnAfter = TimeSpan.FromHours(6);
+
+        private BackgroundJob passJob => jobs.Register("AdvancedAnalyticsTrainingTask", trainingWarnAfter);
+
+        private BackgroundJob runJob => jobs.Register("AdvancedAnalyticsTrainingRun", trainingWarnAfter, true);
+
         public async Task StartAsync(CancellationToken token = default)
         {
             var consecutiveErrors = 0;
@@ -200,10 +210,19 @@ namespace Jube.Engine.AdvancedAnalytics.Training
             {
                 while (!token.IsCancellationRequested)
                 {
+                    using var passRun = passJob.Start();
+
                     try
                     {
-                        await RunPassAsync(token).ConfigureAwait(false);
+                        var startedRuns = await RunPassAsync(token).ConfigureAwait(false);
                         consecutiveErrors = 0;
+
+                        passRun.Items(startedRuns);
+
+                        if (startedRuns == 0)
+                        {
+                            passRun.Skipped();
+                        }
                     }
                     catch (OperationCanceledException) when (token.IsCancellationRequested)
                     {
@@ -211,11 +230,14 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                     }
                     catch (Exception ex)
                     {
+                        passRun.Failed(ex);
                         consecutiveErrors++;
 
                         log.Error($"Advanced Analytics Training: pass failed as {ex}  backing off " +
                                   $"(consecutive errors {consecutiveErrors}).");
                     }
+
+                    passRun.Dispose();
 
                     await Task.Delay(NextDelay(consecutiveErrors), token).ConfigureAwait(false);
                 }
@@ -364,13 +386,22 @@ namespace Jube.Engine.AdvancedAnalytics.Training
 
             self[0] = Task.Run(async () =>
             {
+                using var trainingRun = runJob.Start();
+
                 try
                 {
-                    await gate.WaitAsync(shutdown).ConfigureAwait(false);
+                    await gate.WaitAsync(CancellationToken.None).ConfigureAwait(false);
+                    shutdown.ThrowIfCancellationRequested();
                     await RunClaimedAsync(run, shutdown).ConfigureAwait(false);
+                    trainingRun.Items(1);
                 }
                 catch (Exception ex)
                 {
+                    if (ex is not OperationCanceledException)
+                    {
+                        trainingRun.Failed(ex);
+                    }
+
                     log.Error($"Advanced Analytics Training: run {run.Id} escaped its handler as {ex}");
                 }
                 finally
@@ -1573,13 +1604,13 @@ namespace Jube.Engine.AdvancedAnalytics.Training
 
         private async Task MonitorAsync(int runId, CancellationTokenSource userStop, CancellationToken token)
         {
-            var context = contextFactory();
-
             try
             {
                 while (!token.IsCancellationRequested)
                 {
                     await Task.Delay(settings.HeartbeatInterval, token).ConfigureAwait(false);
+
+                    var context = contextFactory();
 
                     try
                     {
@@ -1598,14 +1629,14 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                     {
                         log.Error($"Advanced Analytics Training: heartbeat for run {runId} failed as {ex}");
                     }
+                    finally
+                    {
+                        await context.DisposeAsync().ConfigureAwait(false);
+                    }
                 }
             }
             catch (OperationCanceledException)
             {
-            }
-            finally
-            {
-                await context.DisposeAsync().ConfigureAwait(false);
             }
         }
     }

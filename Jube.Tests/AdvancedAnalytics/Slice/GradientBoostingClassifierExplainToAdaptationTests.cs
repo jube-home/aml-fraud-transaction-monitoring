@@ -22,6 +22,7 @@ using Jube.Engine.AdvancedAnalytics.Classification.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class GradientBoostingClassifierExplainToAdaptationTests
     {
         private static GradientBoostingClassifierExplain Explain(bool calibrated = false)

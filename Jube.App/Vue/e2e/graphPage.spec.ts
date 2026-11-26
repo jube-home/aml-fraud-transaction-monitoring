@@ -12,9 +12,9 @@
  */
 
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {setLanguage, setTheme, settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { setLanguage, setTheme, settleAnimations } from './support'
 
 const me = {
   userName: 'alex',
@@ -41,8 +41,8 @@ const registry = {
 
 const directory = [
   registry,
-  {...registry, id: 4, guid: 'other-guid', name: 'Device sharing', defaultLayoutId: 2},
-  {...registry, id: 5, guid: 'case-only', name: 'Case only network', contextKindId: 2},
+  { ...registry, id: 4, guid: 'other-guid', name: 'Device sharing', defaultLayoutId: 2 },
+  { ...registry, id: 5, guid: 'case-only', name: 'Case only network', contextKindId: 2 },
 ]
 
 const edges = [
@@ -107,7 +107,7 @@ const node = (id: number, key: string, value: string, seed = false, extra = {}) 
   depth: seed ? 0 : 1,
   viaNodeId: seed ? null : 1,
   seed,
-  cases: {open: 0, closed: 0, confirmed: 0, latestCaseId: null, latestOpenCaseId: null},
+  cases: { open: 0, closed: 0, confirmed: 0, latestCaseId: null, latestOpenCaseId: null },
   nearestTag: null,
   nearestTagDistance: null,
   tags: [],
@@ -120,14 +120,14 @@ const taggedNode = node(5, 'DeviceId', 'DEV-8831A', false, {
   degree: 4,
   nearestTag: 'Mule',
   nearestTagDistance: 2,
-  tags: [{tag: 'Mule', distance: 2, within1: 0, within2: 1, within3: 1}],
+  tags: [{ tag: 'Mule', distance: 2, within1: 0, within2: 1, within3: 1 }],
 })
 
 const caseNode = node(7, 'Case', '12', false, {
   degree: 1,
   nearestTag: 'Mule',
   nearestTagDistance: 0,
-  tags: [{tag: 'Mule', distance: 0, within1: 1, within2: 1, within3: 1}],
+  tags: [{ tag: 'Mule', distance: 0, within1: 1, within2: 1, within3: 1 }],
 })
 
 const edge = (id: number, from: number, to: number, archiveIds: number[]) => ({
@@ -166,26 +166,26 @@ const svg = (expanded: boolean, withCase = false) =>
     : '') +
   (withCase
     ? '<g data-edge="14" data-from="1" data-to="7" data-first="1759363200" data-last="1760832000" data-kind="undirected"><path class="ep" d="M40 60 L40 110" stroke="#000"/></g>' +
-    '<g data-node="7" data-kind="circle"><circle class="nb" cx="40" cy="110" r="12" fill="#ccc"/></g>'
+      '<g data-node="7" data-kind="circle"><circle class="nb" cx="40" cy="110" r="12" fill="#ccc"/></g>'
     : '') +
   '</svg>'
 
 const render = (expanded: boolean, relevance = false, withCase = false) => ({
   svg: svg(expanded, withCase),
   positions: [
-    {id: '1', x: 40, y: 60},
-    {id: '5', x: 150, y: 60},
-    {id: '2', x: 260, y: 60},
-    ...(expanded ? [{id: '3', x: 150, y: 110}] : []),
-    ...(withCase ? [{id: '7', x: 40, y: 110}] : []),
+    { id: '1', x: 40, y: 60 },
+    { id: '5', x: 150, y: 60 },
+    { id: '2', x: 260, y: 60 },
+    ...(expanded ? [{ id: '3', x: 150, y: 110 }] : []),
+    ...(withCase ? [{ id: '7', x: 40, y: 110 }] : []),
   ],
   layoutId: 1,
   graph: {
     seed: node(1, 'AccountId', 'ACC-441', true),
     nodes: [
-      node(1, 'AccountId', 'ACC-441', true, {interest: relevance ? 1 : null}),
-      node(5, 'DeviceId', 'DEV-8831A', false, {degree: 4, interest: relevance ? 0.8 : null}),
-      node(2, 'AccountId', 'ACC-778', false, {interest: relevance ? 0.2 : null}),
+      node(1, 'AccountId', 'ACC-441', true, { interest: relevance ? 1 : null }),
+      node(5, 'DeviceId', 'DEV-8831A', false, { degree: 4, interest: relevance ? 0.8 : null }),
+      node(2, 'AccountId', 'ACC-778', false, { interest: relevance ? 0.2 : null }),
       ...(expanded ? [node(3, 'AccountId', 'ACC-102')] : []),
       ...(withCase ? [caseNode] : []),
     ],
@@ -195,21 +195,21 @@ const render = (expanded: boolean, relevance = false, withCase = false) => ({
       ...(expanded ? [edge(13, 5, 3, [1301])] : []),
       ...(withCase
         ? [
-          {
-            ...edge(14, 1, 7, []),
-            definitionGuid: caseEdgeGuid,
-            definitionName: 'In case',
-            kindId: 5,
-          },
-        ]
+            {
+              ...edge(14, 1, 7, []),
+              definitionGuid: caseEdgeGuid,
+              definitionName: 'In case',
+              kindId: 5,
+            },
+          ]
         : []),
     ],
     combos: [],
     definitions: [
-      {guid: 'def-device', name: 'Shares device', kindId: 1, restricted: false, visible: true},
-      {guid: 'def-pays', name: 'Pays', kindId: 2, restricted: false, visible: true},
+      { guid: 'def-device', name: 'Shares device', kindId: 1, restricted: false, visible: true },
+      { guid: 'def-pays', name: 'Pays', kindId: 2, restricted: false, visible: true },
       ...(withCase
-        ? [{guid: caseEdgeGuid, name: 'In case', kindId: 5, restricted: false, visible: true}]
+        ? [{ guid: caseEdgeGuid, name: 'In case', kindId: 5, restricted: false, visible: true }]
         : []),
     ],
     hiddenHubs: 1,
@@ -237,12 +237,12 @@ const pattern = {
   score: 0.91,
   windowFrom: '2026-10-01T00:00:00Z',
   windowTo: '2026-10-02T00:00:00Z',
-  parameters: {intermediaries: 2},
+  parameters: { intermediaries: 2 },
   archiveIds: [1101],
   memberCount: 3,
   members: [
-    {node: node(1, 'AccountId', 'ACC-441', true), role: 'source'},
-    {node: node(5, 'DeviceId', 'DEV-8831A'), role: 'intermediary'},
+    { node: node(1, 'AccountId', 'ACC-441', true), role: 'source' },
+    { node: node(5, 'DeviceId', 'DEV-8831A'), role: 'intermediary' },
   ],
   stateId: 1,
   caseId: null,
@@ -310,7 +310,7 @@ const flowData = (forward: boolean) => ({
 
 const facts = {
   node: taggedNode,
-  definitions: [{guid: 'def-device', name: 'Shares device', counterparts: 4, count: 9, total: 0}],
+  definitions: [{ guid: 'def-device', name: 'Shares device', counterparts: 4, count: 9, total: 0 }],
   community,
   patterns: [pattern],
   sentences: ['Shared by 4 accounts.', '2 hops from a transaction or case tagged Mule.'],
@@ -318,7 +318,7 @@ const facts = {
 
 const caseFacts = {
   node: caseNode,
-  definitions: [{guid: caseEdgeGuid, name: 'In case', counterparts: 1, count: 1, total: 0}],
+  definitions: [{ guid: caseEdgeGuid, name: 'In case', counterparts: 1, count: 1, total: 0 }],
   community: null,
   patterns: [],
   sentences: ['Case 12 on this key.'],
@@ -330,7 +330,7 @@ const explode = {
   to: '2026-10-20T00:00:00Z',
   lanes: [
     {
-      node: node(1, 'AccountId', 'ACC-441', true, {nearestTag: 'Mule', nearestTagDistance: 1}),
+      node: node(1, 'AccountId', 'ACC-441', true, { nearestTag: 'Mule', nearestTagDistance: 1 }),
       count: 2,
       total: 0,
       first: '2026-10-02T00:00:00Z',
@@ -354,41 +354,45 @@ interface Options {
   permissions?: number[]
   directoryStatus?: number
   renderStatus?: number
+  renderBody?: unknown
   edgesStatus?: number
   explorations?: unknown[]
   decisions?: string[]
   overrides?: string[]
   caseNode?: boolean
+  hubPolicyId?: number
 }
 
 async function stub(page: Page, renders: string[] = [], options: Options = {}) {
   await page.route('**/api/Me', (route) =>
-    route.fulfill({json: {...me, permissions: options.permissions ?? me.permissions}}),
+    route.fulfill({ json: { ...me, permissions: options.permissions ?? me.permissions } }),
   )
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/GraphRegistry/GetByShowInDirectory', (route) =>
     options.directoryStatus
-      ? route.fulfill({status: options.directoryStatus, body: ''})
-      : route.fulfill({json: directory}),
+      ? route.fulfill({ status: options.directoryStatus, body: '' })
+      : route.fulfill({ json: directory }),
   )
   await page.route('**/api/GraphRegistry/GetByGuidActiveOnly/*', (route) =>
-    route.fulfill({json: registry}),
+    route.fulfill({
+      json: { ...registry, hubPolicyId: options.hubPolicyId ?? registry.hubPolicyId },
+    }),
   )
   await page.route('**/api/GraphRegistryEdge/ByGraphRegistryId/*', (route) =>
     options.edgesStatus
-      ? route.fulfill({status: options.edgesStatus, body: ''})
-      : route.fulfill({json: edges}),
+      ? route.fulfill({ status: options.edgesStatus, body: '' })
+      : route.fulfill({ json: edges }),
   )
   await page.route('**/api/Graph/Explorations**', (route) => {
     if (route.request().method() === 'GET')
-      return route.fulfill({json: options.explorations ?? []})
-    if (route.request().method() === 'DELETE') return route.fulfill({status: 204, body: ''})
+      return route.fulfill({ json: options.explorations ?? [] })
+    if (route.request().method() === 'DELETE') return route.fulfill({ status: 204, body: '' })
 
     return route.fulfill({
-      json: {...JSON.parse(route.request().postData() ?? '{}'), id: 77},
+      json: { ...JSON.parse(route.request().postData() ?? '{}'), id: 77 },
     })
   })
   await page.route('**/api/Graph/Render', (route) => {
@@ -396,7 +400,10 @@ async function stub(page: Page, renders: string[] = [], options: Options = {}) {
 
     renders.push(body)
 
-    if (options.renderStatus) return route.fulfill({status: options.renderStatus, body: ''})
+    if (options.renderStatus)
+      return options.renderBody === undefined
+        ? route.fulfill({ status: options.renderStatus, body: '' })
+        : route.fulfill({ status: options.renderStatus, json: options.renderBody })
 
     const parsed = JSON.parse(body)
 
@@ -408,7 +415,7 @@ async function stub(page: Page, renders: string[] = [], options: Options = {}) {
       ),
     })
   })
-  await page.route('**/api/Graph/Paths**', (route) => route.fulfill({json: pathsData}))
+  await page.route('**/api/Graph/Paths**', (route) => route.fulfill({ json: pathsData }))
   await page.route('**/api/Graph/Flow**', (route) =>
     route.fulfill({
       json: flowData(JSON.parse(route.request().postData() ?? '{}').forward !== false),
@@ -420,7 +427,7 @@ async function stub(page: Page, renders: string[] = [], options: Options = {}) {
     if (route.request().method() === 'POST' && !searching) {
       options.decisions?.push(route.request().postData() ?? '')
 
-      return route.fulfill({json: {...pattern, stateId: 3}})
+      return route.fulfill({ json: { ...pattern, stateId: 3 } })
     }
 
     return route.fulfill({
@@ -429,7 +436,7 @@ async function stub(page: Page, renders: string[] = [], options: Options = {}) {
   })
   await page.route('**/api/Graph/Communities**', (route) =>
     route.fulfill({
-      json: new URL(route.request().url()).pathname.endsWith('/Communities')
+      json: new URL(route.request().url()).pathname.endsWith('/Communities/Search')
         ? [community]
         : community,
     }),
@@ -438,26 +445,26 @@ async function stub(page: Page, renders: string[] = [], options: Options = {}) {
     if (route.request().method() === 'POST') {
       options.overrides?.push(route.request().postData() ?? '')
 
-      return route.fulfill({json: {...hubNode, hubOverrideId: 2}})
+      return route.fulfill({ json: { ...hubNode, hubOverrideId: 2 } })
     }
 
-    return route.fulfill({json: [hubNode]})
+    return route.fulfill({ json: [hubNode] })
   })
   await page.route('**/api/Graph/TimeStrip/Svg**', (route) =>
-    route.fulfill({contentType: 'image/svg+xml', body: timeStrip}),
+    route.fulfill({ contentType: 'image/svg+xml', body: timeStrip }),
   )
   await page.route('**/api/Graph/Node**', (route) =>
     route.fulfill({
       json: JSON.parse(route.request().postData() ?? '{}').nodeId === 7 ? caseFacts : facts,
     }),
   )
-  await page.route('**/api/Graph/Explode**', (route) => route.fulfill({json: explode}))
+  await page.route('**/api/Graph/Explode**', (route) => route.fulfill({ json: explode }))
 }
 
 test.describe('graph directory', () => {
-  test.use({viewport: {width: 1440, height: 900}})
+  test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('lists the graphs shown in the directory and opens one', async ({page}) => {
+  test('lists the graphs shown in the directory and opens one', async ({ page }) => {
     await stub(page)
     await page.goto('/graph')
 
@@ -467,13 +474,13 @@ test.describe('graph directory', () => {
     await expect(list).toContainText('Device sharing')
     await expect(list).not.toContainText('Case only network')
     await expect(page.getByTestId('graph-directory-count')).toHaveText('2 graphs')
-    await expect(list.locator('.tabulator-row', {hasText: 'Device sharing'})).toContainText(
+    await expect(list.locator('.tabulator-row', { hasText: 'Device sharing' })).toContainText(
       'Radial',
     )
 
     await list
-      .locator('.tabulator-row', {hasText: 'Demonstration payments network'})
-      .getByRole('button', {name: 'Open'})
+      .locator('.tabulator-row', { hasText: 'Demonstration payments network' })
+      .getByRole('button', { name: 'Open' })
       .click()
 
     await expect(page).toHaveURL(/\/graph\/graph-guid$/)
@@ -483,20 +490,20 @@ test.describe('graph directory', () => {
     await expect(page.getByTestId('graph-pick-seed')).toBeVisible()
   })
 
-  test('says so when the directory is refused or cannot be loaded', async ({page}) => {
-    await stub(page, [], {directoryStatus: 403})
+  test('says so when the directory is refused or cannot be loaded', async ({ page }) => {
+    await stub(page, [], { directoryStatus: 403 })
     await page.goto('/graph')
 
     await expect(page.getByTestId('graph-directory-failed')).toContainText('permission')
     await expect(page.getByTestId('graph-directory-retry')).toHaveCount(0)
   })
 
-  test('is reached from the menu with the view permission only', async ({page}) => {
+  test('is reached from the menu with the view permission only', async ({ page }) => {
     await stub(page)
     await page.goto('/graph/graph-guid?gk=AccountId&gq=ACC-441')
     await expect(page.getByTestId('graph-canvas').locator('[data-node="1"]')).toBeVisible()
 
-    const link = page.getByRole('link', {name: 'Graph'}).first()
+    const link = page.getByRole('link', { name: 'Graph' }).first()
 
     await expect(link).toHaveAttribute('href', '/graph')
     await link.dispatchEvent('click')
@@ -507,11 +514,11 @@ test.describe('graph directory', () => {
 })
 
 test.describe('graph page', () => {
-  test.use({viewport: {width: 1440, height: 900}})
+  test.use({ viewport: { width: 1440, height: 900 } })
 
   test('seeds from the registry keys, draws the network and holds the seed in the address', async ({
-                                                                                                     page,
-                                                                                                   }) => {
+    page,
+  }) => {
     const renders: string[] = []
 
     await stub(page, renders)
@@ -537,15 +544,41 @@ test.describe('graph page', () => {
       registryGuid: 'graph-guid',
       key: 'AccountId',
       value: 'ACC-441',
-      hops: 2,
     })
+    expect(first.query).not.toHaveProperty('hops')
     expect(first.anchors).toEqual([])
   })
 
+  test('starts with hubs included when the graph carries the Shown hub policy', async ({
+    page,
+  }) => {
+    const renders: string[] = []
+
+    await stub(page, renders, { hubPolicyId: 2 })
+    await page.goto('/graph/graph-guid?gk=AccountId&gq=ACC-441')
+
+    await expect(page.getByTestId('graph-canvas').locator('[data-node="1"]')).toBeVisible()
+
+    expect(JSON.parse(renders.at(-1)!).query.includeHubs).toBe(true)
+  })
+
+  test('starts with hubs left out when the graph carries the Hidden hub policy', async ({
+    page,
+  }) => {
+    const renders: string[] = []
+
+    await stub(page, renders)
+    await page.goto('/graph/graph-guid?gk=AccountId&gq=ACC-441')
+
+    await expect(page.getByTestId('graph-canvas').locator('[data-node="1"]')).toBeVisible()
+
+    expect(JSON.parse(renders.at(-1)!).query).not.toHaveProperty('includeHubs')
+  })
+
   test('shows the tags of a node, labels the In case edge and opens a case from its node', async ({
-                                                                                                    page,
-                                                                                                  }) => {
-    await stub(page, [], {caseNode: true})
+    page,
+  }) => {
+    await stub(page, [], { caseNode: true })
     await page.goto('/graph/graph-guid?gk=AccountId&gq=ACC-441')
 
     const canvas = page.getByTestId('graph-canvas')
@@ -579,8 +612,8 @@ test.describe('graph page', () => {
     await expect(page).toHaveURL(/\/cases\/12/)
   })
 
-  test('falls back to a typed key when the edge definitions are refused', async ({page}) => {
-    await stub(page, [], {edgesStatus: 403})
+  test('falls back to a typed key when the edge definitions are refused', async ({ page }) => {
+    await stub(page, [], { edgesStatus: 403 })
     await page.goto('/graph/graph-guid')
 
     const key = page.getByTestId('graph-seed-key')
@@ -594,8 +627,8 @@ test.describe('graph page', () => {
   })
 
   test('selects a node, expands it with anchors and switches to Explode and back', async ({
-                                                                                            page,
-                                                                                          }) => {
+    page,
+  }) => {
     const renders: string[] = []
 
     await stub(page, renders)
@@ -634,8 +667,8 @@ test.describe('graph page', () => {
   })
 
   test('changes hops and layout through the address and keeps edge kinds in it', async ({
-                                                                                          page,
-                                                                                        }) => {
+    page,
+  }) => {
     const renders: string[] = []
 
     await stub(page, renders)
@@ -646,7 +679,7 @@ test.describe('graph page', () => {
     await expect(page).toHaveURL(/gh=3/)
     await page.getByTestId('graph-layout-3').click()
     await expect(page).toHaveURL(/gl=3/)
-    await page.locator('label', {has: page.getByTestId('graph-edge-def-pays')}).click()
+    await page.locator('label', { has: page.getByTestId('graph-edge-def-pays') }).click()
     await expect(page).toHaveURL(/ge=def-device/)
 
     await expect.poll(() => JSON.parse(renders.at(-1)!).query.edges).toBe('def-device')
@@ -655,8 +688,8 @@ test.describe('graph page', () => {
   })
 
   test('hides edges after the time cursor and the nodes they orphan, client-side', async ({
-                                                                                            page,
-                                                                                          }) => {
+    page,
+  }) => {
     await stub(page)
     await page.goto('/graph/graph-guid?gk=AccountId&gq=ACC-441')
 
@@ -675,7 +708,7 @@ test.describe('graph page', () => {
     await expect(canvas.locator('[data-edge="11"]')).not.toHaveAttribute('data-hidden', 'true')
   })
 
-  test('saves, restores and deletes an exploration from the rail', async ({page}) => {
+  test('saves, restores and deletes an exploration from the rail', async ({ page }) => {
     await stub(page, [], {
       explorations: [
         {
@@ -685,7 +718,7 @@ test.describe('graph page', () => {
           address: 'gk=DeviceId&gq=DEV-8831A&gh=1',
           pinned: null,
         },
-        {id: 10, name: 'Other graph', graphRegistryGuid: 'other-guid', address: '', pinned: null},
+        { id: 10, name: 'Other graph', graphRegistryGuid: 'other-guid', address: '', pinned: null },
       ],
     })
     await page.goto('/graph/graph-guid?gk=AccountId&gq=ACC-441')
@@ -713,17 +746,29 @@ test.describe('graph page', () => {
     await rail.getByTestId('graph-exploration-delete-9').click()
   })
 
-  test('says so when the render is refused and offers a retry when it fails', async ({page}) => {
-    await stub(page, [], {renderStatus: 403})
+  test('says so when the render is refused and offers a retry when it fails', async ({ page }) => {
+    await stub(page, [], { renderStatus: 403 })
     await page.goto('/graph/graph-guid?gk=AccountId&gq=ACC-441')
     await expect(page.getByTestId('graph-forbidden')).toBeVisible()
 
-    await stub(page, [], {renderStatus: 500})
+    await stub(page, [], { renderStatus: 500 })
     await page.goto('/graph/graph-guid?gk=AccountId&gq=ACC-441')
     await expect(page.getByTestId('graph-retry')).toBeVisible()
   })
 
-  test('ranks by relevance when asked and emphasises the most relevant nodes', async ({page}) => {
+  test('shows the server message when the render is refused as too large', async ({ page }) => {
+    const message = 'The neighbourhood has 160 nodes and a picture can show at most 150.'
+
+    await stub(page, [], {
+      renderStatus: 400,
+      renderBody: { isValid: false, errors: [{ propertyName: 'Query', errorMessage: message }] },
+    })
+    await page.goto('/graph/graph-guid?gk=AccountId&gq=ACC-441')
+    await expect(page.getByTestId('graph-failed')).toContainText(message)
+    await expect(page.getByTestId('graph-retry')).toBeVisible()
+  })
+
+  test('ranks by relevance when asked and emphasises the most relevant nodes', async ({ page }) => {
     const renders: string[] = []
 
     await stub(page, renders)
@@ -745,8 +790,8 @@ test.describe('graph page', () => {
   })
 
   test('follows the money from a node, lists the tranches and turns the flow around', async ({
-                                                                                               page,
-                                                                                             }) => {
+    page,
+  }) => {
     const renders: string[] = []
 
     await stub(page, renders)
@@ -775,7 +820,7 @@ test.describe('graph page', () => {
     await expect(page.getByTestId('graph-flow')).toHaveCount(0)
   })
 
-  test('finds the paths between the selected node and a picked target', async ({page}) => {
+  test('finds the paths between the selected node and a picked target', async ({ page }) => {
     await stub(page)
     await page.goto('/graph/graph-guid?gk=AccountId&gq=ACC-441&gn=5')
     await expect(page.getByTestId('graph-panel-value')).toHaveText('DEV-8831A')
@@ -799,8 +844,8 @@ test.describe('graph page', () => {
   })
 
   test('lists patterns, communities and hubs in the rail and opens a pattern on its anchor', async ({
-                                                                                                      page,
-                                                                                                    }) => {
+    page,
+  }) => {
     await stub(page)
     await page.goto('/graph/graph-guid')
 
@@ -843,12 +888,12 @@ test.describe('graph page', () => {
   })
 
   test('decides a pattern and overrides a hub with the resolve permission, asking first', async ({
-                                                                                                   page,
-                                                                                                 }) => {
+    page,
+  }) => {
     const decisions: string[] = []
     const overrides: string[] = []
 
-    await stub(page, [], {permissions: [1, 49, 51], decisions, overrides})
+    await stub(page, [], { permissions: [1, 49, 51], decisions, overrides })
     await page.goto('/graph/graph-guid')
 
     const rail = page.getByTestId('graph-rail')
@@ -859,7 +904,7 @@ test.describe('graph page', () => {
     await page.getByTestId('graph-pattern-decide-confirm').click()
 
     await expect.poll(() => decisions.length).toBe(1)
-    expect(JSON.parse(decisions[0]!)).toMatchObject({id: 3, stateId: 3})
+    expect(JSON.parse(decisions[0]!)).toMatchObject({ id: 3, stateId: 3 })
     await expect(page.getByText('Pattern updated.')).toBeVisible()
 
     await rail.getByTestId('graph-pattern-case-3').click()
@@ -867,7 +912,7 @@ test.describe('graph page', () => {
     await page.getByTestId('graph-pattern-case-confirm').click()
 
     await expect.poll(() => decisions.length).toBe(2)
-    expect(JSON.parse(decisions[1]!)).toMatchObject({id: 3, stateId: 4, caseId: 9044})
+    expect(JSON.parse(decisions[1]!)).toMatchObject({ id: 3, stateId: 4, caseId: 9044 })
 
     await rail.getByTestId('graph-rail-tab-hubs').check()
     await expect(rail.getByTestId('graph-hub-override-9')).toHaveValue('1')
@@ -876,11 +921,11 @@ test.describe('graph page', () => {
     await page.getByTestId('graph-hub-override-confirm').click()
 
     await expect.poll(() => overrides.length).toBe(1)
-    expect(JSON.parse(overrides[0]!)).toEqual({nodeId: 9, overrideId: 2})
+    expect(JSON.parse(overrides[0]!)).toEqual({ nodeId: 9, overrideId: 2 })
     await expect(page.getByText('Hub override saved.')).toBeVisible()
   })
 
-  test('has no accessibility violations in both themes and in Arabic', async ({page}) => {
+  test('has no accessibility violations in both themes and in Arabic', async ({ page }) => {
     await stub(page)
     await page.goto('/graph/graph-guid?gk=AccountId&gq=ACC-441&gn=5')
     await expect(page.getByTestId('graph-panel-value')).toHaveText('DEV-8831A')
@@ -891,7 +936,7 @@ test.describe('graph page', () => {
       await page.keyboard.press('Escape')
       await settleAnimations(page)
 
-      const results = await new AxeBuilder({page}).exclude('.tabulator').analyze()
+      const results = await new AxeBuilder({ page }).exclude('.tabulator').analyze()
 
       expect(results.violations).toEqual([])
     }
@@ -901,7 +946,7 @@ test.describe('graph page', () => {
     await page.keyboard.press('Escape')
     await settleAnimations(page)
 
-    const arabic = await new AxeBuilder({page}).exclude('.tabulator').analyze()
+    const arabic = await new AxeBuilder({ page }).exclude('.tabulator').analyze()
 
     expect(arabic.violations).toEqual([])
   })

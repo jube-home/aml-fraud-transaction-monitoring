@@ -38,6 +38,13 @@ namespace Jube.Process.Abstractions.Interfaces
             string tenantId, string? businessKey, string? definitionKey, int maxResults,
             CancellationToken token = default);
 
+        Task<string?> FindInstanceIdByVariableAsync(
+            string tenantId, string? definitionKey, string variableName, string variableValue,
+            CancellationToken token = default);
+
+        Task<int> CountUnfinishedInstancesAsync(
+            string tenantId, string definitionKey, CancellationToken token = default);
+
         Task<IReadOnlyList<ActivityHistoryItem>> GetActivityHistoryAsync(
             string processInstanceId, CancellationToken token = default);
 

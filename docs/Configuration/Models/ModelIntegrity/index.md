@@ -24,7 +24,7 @@ A finding is one thing the check has noticed about one entity, an entity being a
 
 Navigate through the menu to Models, and click Open on the model. Alongside the hub cards for the child objects, a card titled Integrity is presented, described as Findings, engine state, dependencies and synchronisation, to a user having permission 60, View Model Integrity. Clicking the card adds the integrity check to the story as a step beneath the model.
 
-The step is headed by a verdict, being one of Not sound, Sound, with warnings, or Sound, alongside the number of Errors, Warnings and Information findings and the time the model was checked, with Check to check it again. Beneath are four sections that open and collapse, with an index of the sections alongside by which a section can be moved to:
+The step is headed by a verdict, being one of Not sound, Sound, with warnings, or Sound, alongside the number of Errors, Warnings and Information findings and the time the model was checked, with Check to check it again. Beneath are four sections that open and collapse, with an index of the sections alongside by which a section can be moved to, and a further section, Where used, described under Where it is used below, between What it depends on and What is waiting for approval:
 
 | Section | Described as | Open at first |
 |---------|--------------|---------------|
@@ -89,6 +89,20 @@ Below the diagram, under Entities in the model, is one row per entity, with a bo
 
 ![The dependency diagram of a model with entities as coloured boxes joined left to right, and the table of entities beneath](models-model-integrity-dependencies.png)
 
+## Where it is used
+
+Beneath what the model depends on, a section of its own, Where used, shows where the model is used by the case side of the platform, being the Case Workflows that belong to the model and every process that is attached to them, with the recent activity of each, drawn as a map and listed beneath it as a tree. It was formerly a card of the record of the model, listed among the cards of the pipeline, and it is kept here instead because it describes the relationships of the model and not a step of its invocation. The section is closed until it is opened. Its heading is always present, and the map and the tree beneath it are drawn only where the user holds permission 82, Start Processes, which is the permission the process map requires, the process engine is on and the model has at least one Case Workflow; otherwise the section opens empty.
+
+{% comment %}SHOT id=models-model-integrity-where-used
+     route=/models
+     steps=open-default-model, open-hub:Integrity, open-section:Where used
+     frame=section:Where used
+     state=the Where used section of the integrity check of the default model, open, with the map of the Case Workflows of the model and the processes attached to them, and the tree beneath
+     conveys=the case workflows and processes that use the model are read from the integrity check, beside what the model depends on
+     alt=The Where used section of the integrity check with a map of the case workflows of the model and the processes attached to them{% endcomment %}
+
+![The Where used section of the integrity check with a map of the case workflows of the model and the processes attached to them](models-model-integrity-where-used.png)
+
 ## What is waiting for approval
 
 The section presents the changes to the entities of this model that are waiting for approval, grouped by kind, with the columns Kind, Waiting (entities and values) and Of which deletions. Expanding a kind presents the Entities awaiting approval, with the Name, the Change, the Version, who it was Made by, any Values, and the actions, which a user holding the approval permission can use to Approve or Reject here, as described in [Maker Checker](../../../Concepts/MakerChecker/index.html) and [Child Objects](../../../Navigation/ChildObjects/index.html). Where nothing is waiting, the section reads "Nothing is awaiting approval in this model."
@@ -102,6 +116,8 @@ The Change of an entity reads Edit for a new or changed entity and Deletion for 
 | The approval or rejection is refused by the server.                 | The reasons given by the server, as described in [Child Objects](../../../Navigation/ChildObjects/index.html), or The Approve was refused. where none is given. |
 | The values could not be approved.                                   | The values could not be approved.                        |
 | The section could not be fetched.                                   | The pending approvals could not be loaded.               |
+
+Beneath the table the section holds the Approval process panel, for a user holding permission 85, Administer Process Hooks. It lists the process bindings of the model, being the processes that decide the approval of the changes of the model, and it has the controls to add one, to open one and to change what it does, as described in [Letting a process decide an action](../../../Process/DesignersGuide/index.html). The Approve and Reject buttons above keep working beside such a process unless the binding says otherwise. The panel was formerly a Processes card at the end of the cards of the pipeline, and it is kept here because it acts on the approval of the model and is not a step of its invocation.
 
 Upon a decision being made here, the counts of changes awaiting upon the hub cards, the record steps and the table of models follow, and the verdict is brought up to date upon Check being clicked.
 
@@ -123,7 +139,7 @@ Each finding has a severity: Error means something does not work, Warning means 
 | Search key keeps no history for the rule window | Warning | Configuration | The search key has no TTL, so the window of the abstraction rule collapses to the reference date of the transaction. |
 | Engine state is unavailable | Information | Engine | No engine runs alongside this instance and none has recorded what it loaded, so only the heartbeats of the engine instances can be checked. |
 | No engine instance has synchronised | Warning | Engine | No engine instance has synchronised the models of the tenant. |
-| Engine instance has stopped reporting | Error | Engine | An engine instance has not reported for more than 2 minutes but less than 60. After 60 minutes it drops out of the findings and is removed at the next synchronisation. |
+| Engine instance has stopped reporting | Error | Engine | An engine instance has not reported for more than 2 minutes but less than 60. After 60 minutes it drops out of the findings and is removed at the next synchronisation. An instance that is stopped cleanly retires its own heartbeat as it stops and is not reported at all; one that crashed, or was killed, cannot, and so stays an error until it has been silent for an hour. |
 | Model is not loaded by an engine instance | Warning | Engine | An engine instance that is reporting has not loaded the (active) model. An instance that has stopped reporting is shown as stopped instead. |
 | Model is loaded but not started | Warning | Engine | An engine instance has loaded the model but not started it. |
 | Not loaded by an engine instance | Warning | Engine | An active entity is not loaded by an engine instance: it is waiting for synchronisation, did not compile or, for an activation rule, is not approved. |
@@ -149,7 +165,7 @@ The table above says what each check is. The table as follows says what the engi
 | The search key X keeps history for 7 Days, which is shorter than the rule's 30 Days, so the engine silently uses the shorter window. | The Abstraction Rule aggregates over 7 days and not 30.             | Lengthen the TTL of the search key on its Request XPath, or shorten the Search interval of the rule to what is kept. |
 | The search key X has no TTL, so the engine limits the abstraction rule's window to the reference date alone and it aggregates almost nothing. | The Abstraction Rule sees little beyond the transaction itself. | Switch on Search key for the field, with a TTL of at least the window of the rule.                                   |
 | No engine instance has synchronised this tenant's models.                                                       | Nothing is being run, or the engine has yet to start.                                        | Confirm that an engine is running, then synchronise.                                                                 |
-| Engine instance X last reported at a given time and is not running.                                             | That instance processes nothing.                                                             | Restart the instance. It leaves the list of its own accord after an hour.                                            |
+| Engine instance X last reported at a given time and is not running.                                             | That instance processes nothing.                                                             | Restart the instance. It leaves the list of its own accord after an hour, unless it was stopped cleanly, when it leaves at once.                                            |
 | Engine instance X has not loaded the model; synchronise it.                                                     | That instance answers invocations of the model as Not Found.                                 | Synchronise the model.                                                                                               |
 | Engine instance X has loaded the model but not started it.                                                      | That instance is not yet processing the model.                                               | Wait a cycle and check again, then synchronise should it persist.                                                    |
 | X is approved and active but engine instance Y has not loaded it: synchronise the model, and check that it compiles. | That instance processes without the entity.                                             | Synchronise, and look for a Did not compile in the engine finding beside it.                                         |

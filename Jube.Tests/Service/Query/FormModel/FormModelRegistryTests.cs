@@ -28,20 +28,20 @@ namespace Jube.Test.Service.Query.FormModel
     [Trait("Category", "Unit")]
     public sealed class FormModelRegistryTests
     {
-        private static readonly FormModelRegistry Registry =
+        private static readonly FormModelRegistry registry =
             FormModelRegistry.Build(typeof(FormEndpointAttribute).Assembly,
                 typeof(EntityAnalysisModelTagDtoValidator).Assembly);
 
         private static FormModelDto Tag()
         {
-            Registry.TryGet("EntityAnalysisModelTag", out var model).Should().BeTrue();
+            registry.TryGet("EntityAnalysisModelTag", out var model).Should().BeTrue();
 
             return model!;
         }
 
         public static IEnumerable<object[]> Areas()
         {
-            return Registry.Areas.Order().Select(area => new object[] { area });
+            return registry.Areas.Order().Select(area => new object[] { area });
         }
 
         [Fact]
@@ -52,13 +52,13 @@ namespace Jube.Test.Service.Query.FormModel
                 .Where(attribute => attribute != null)
                 .Select(attribute => attribute!.Area);
 
-            Registry.Areas.Should().BeEquivalentTo(expected);
+            registry.Areas.Should().BeEquivalentTo(expected);
         }
 
         [Fact]
         public void AnAreaIsFoundWhateverTheCase()
         {
-            Registry.TryGet("entityanalysismodeltag", out var model).Should().BeTrue();
+            registry.TryGet("entityanalysismodeltag", out var model).Should().BeTrue();
 
             model!.Area.Should().Be("EntityAnalysisModelTag");
         }
@@ -66,7 +66,7 @@ namespace Jube.Test.Service.Query.FormModel
         [Fact]
         public void AnUnknownAreaIsNotFound()
         {
-            Registry.TryGet("Nope", out var model).Should().BeFalse();
+            registry.TryGet("Nope", out var model).Should().BeFalse();
 
             model.Should().BeNull();
         }
@@ -88,13 +88,13 @@ namespace Jube.Test.Service.Query.FormModel
         {
             Tag().Operations.Should().Equal("list", "read", "create", "update", "delete");
 
-            Registry.TryGet("PermissionSpecification", out var catalogue).Should().BeTrue();
+            registry.TryGet("PermissionSpecification", out var catalogue).Should().BeTrue();
             catalogue!.Operations.Should().Equal("list");
 
-            Registry.TryGet("EntityAnalysisModelSynchronisationSchedule", out var schedule).Should().BeTrue();
+            registry.TryGet("EntityAnalysisModelSynchronisationSchedule", out var schedule).Should().BeTrue();
             schedule!.Operations.Should().Equal("create");
 
-            Registry.TryGet("ExhaustiveSearchInstancePromotedTrialInstance", out var promotion).Should().BeTrue();
+            registry.TryGet("ExhaustiveSearchInstancePromotedTrialInstance", out var promotion).Should().BeTrue();
             promotion!.Operations.Should().Equal("update");
         }
 
@@ -114,7 +114,7 @@ namespace Jube.Test.Service.Query.FormModel
             var fields = Tag().Fields;
 
             fields.Select(field => field.Name).Should().Equal(
-                "name", "active", "locked", "id", "createdUser", "createdDate", "updatedUser",
+                "name", "description", "active", "locked", "id", "createdUser", "createdDate", "updatedUser",
                 "updatedDate", "version", "deletedUser", "deletedDate");
             fields.Should().NotContain(field => field.Name == "entityAnalysisModelId");
         }
@@ -165,7 +165,7 @@ namespace Jube.Test.Service.Query.FormModel
         [Fact]
         public void ALookupIsDescribedWithItsSourceAndFields()
         {
-            Registry.TryGet("RoleRegistryPermission", out var model).Should().BeTrue();
+            registry.TryGet("RoleRegistryPermission", out var model).Should().BeTrue();
 
             var lookup = model!.Fields.Single(field => field.Name == "permissionSpecificationId").Lookup;
 
@@ -179,7 +179,7 @@ namespace Jube.Test.Service.Query.FormModel
         [MemberData(nameof(Areas))]
         public void EveryFieldNamesAGroupThatIsDeclared(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             var declared = model!.Groups.Select(group => group.Path).ToHashSet();
 
@@ -192,7 +192,7 @@ namespace Jube.Test.Service.Query.FormModel
         [MemberData(nameof(Areas))]
         public void NoFieldNameOrListColumnIsDuplicated(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             model!.Fields.Select(field => field.Name).Should().OnlyHaveUniqueItems();
             model.ListColumns.Select(column => column.Field).Should().OnlyHaveUniqueItems();
@@ -202,7 +202,7 @@ namespace Jube.Test.Service.Query.FormModel
         [MemberData(nameof(Areas))]
         public void EveryConditionAndKeyNamesAFieldOfTheSameRecord(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             var type = typeof(FormEndpointAttribute).Assembly.GetTypes()
                 .Single(candidate => candidate.GetCustomAttribute<FormEndpointAttribute>()?.Area == area);
@@ -223,10 +223,10 @@ namespace Jube.Test.Service.Query.FormModel
         [Fact]
         public void AConditionKeepsItsOperatorValuesAndMatchMode()
         {
-            var conditioned = Registry.Areas
+            var conditioned = registry.Areas
                 .Select(area =>
                 {
-                    Registry.TryGet(area, out var model);
+                    registry.TryGet(area, out var model);
 
                     return model!;
                 })
@@ -249,7 +249,7 @@ namespace Jube.Test.Service.Query.FormModel
         [MemberData(nameof(Areas))]
         public void NoFieldLabelShowsAnIdentifierWordTheUserHasNoUseFor(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             var offending = model!.Fields
                 .Where(field => !(field.ReadOnly && field.Label == "Guid"))
@@ -266,7 +266,7 @@ namespace Jube.Test.Service.Query.FormModel
         [MemberData(nameof(Areas))]
         public void EveryFieldLabelIsUniqueWithinItsArea(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             var duplicated = model!.Fields.GroupBy(field => field.Label, StringComparer.OrdinalIgnoreCase)
                 .Where(group => group.Count() > 1)
@@ -281,7 +281,7 @@ namespace Jube.Test.Service.Query.FormModel
         [MemberData(nameof(Areas))]
         public void NoRadioSetOffersMoreThanFourChoicesAndEverySpanIsOneOrTwo(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             model!.Fields.Where(field => field.Widget == "radio" && field.Options.Count > 4)
                 .Select(field => field.Name).Should().BeEmpty(
@@ -292,22 +292,22 @@ namespace Jube.Test.Service.Query.FormModel
         [Fact]
         public void ARadioSetWithMoreThanFourChoicesIsDrawnAsASelectAndFourOrFewerStayRadios()
         {
-            Registry.TryGet("EntityAnalysisModelTtlCounter", out var counter).Should().BeTrue();
+            registry.TryGet("EntityAnalysisModelTtlCounter", out var counter).Should().BeTrue();
 
             counter!.Fields.Single(field => field.Name == "ttlCounterInterval").Widget.Should().Be("select");
 
-            Registry.TryGet("EntityAnalysisModelActivationRule", out var model).Should().BeTrue();
+            registry.TryGet("EntityAnalysisModelActivationRule", out var model).Should().BeTrue();
 
             model!.Fields.Single(field => field.Name == "bypassSuspendInterval").Widget.Should().Be("radio");
 
-            Registry.TryGet("EntityAnalysisModelResponseElevationRange", out var range).Should().BeTrue();
+            registry.TryGet("EntityAnalysisModelResponseElevationRange", out var range).Should().BeTrue();
             range!.Fields.Single(field => field.Name == "notificationTypeId").Widget.Should().Be("radio");
         }
 
         [Fact]
         public void AFieldAskingForTwoColumnsKeepsThemAndTheDefaultIsOne()
         {
-            Registry.TryGet("EntityAnalysisModelResponseElevationRange", out var model).Should().BeTrue();
+            registry.TryGet("EntityAnalysisModelResponseElevationRange", out var model).Should().BeTrue();
 
             model!.Fields.Single(field => field.Name == "notificationTypeId").Span.Should().Be(2);
             model.Fields.Single(field => field.Name == "name").Span.Should().Be(1);
@@ -315,19 +315,19 @@ namespace Jube.Test.Service.Query.FormModel
 
         private static FormModelDto Hook()
         {
-            Registry.TryGet("ProcessHook", out var model).Should().BeTrue();
+            registry.TryGet("ProcessHook", out var model).Should().BeTrue();
 
             return model!;
         }
 
         [Fact]
-        public void AProcessHookIsATenantLevelFormAreaLockedWhenABindingManagesIt()
+        public void AProcessHookIsAFormAreaKeyedToItsCaseWorkflowScopeAndLockedWhenABindingManagesIt()
         {
             var model = Hook();
 
             model.Endpoint.Should().Be("/api/ProcessHook");
             model.Keys.Id.Should().Be("id");
-            model.Keys.Parent.Should().BeNull();
+            model.Keys.Parent.Should().Be("scopeId");
             model.Keys.NaturalKey.Should().Be("name");
             model.LockFields.Should().Equal("managedByBinding");
             model.Operations.Should().Equal("list", "read", "create", "update", "delete");

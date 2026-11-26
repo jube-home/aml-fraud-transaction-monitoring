@@ -18,7 +18,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
     using System.IO;
     using System.Text;
     using System.Threading.Tasks;
-    using AutoMapper.Internal;
     using Data.Repository;
     using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
     using Jube.Engine.EntityAnalysisModelManager.Helpers;
@@ -351,7 +350,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                             $"Entity Start: Model {key} and Calculation {entityAnalysisModelAbstractionCalculation.Id} has been added to a shadow list of Abstraction Calculations.");
                                     }
 
-                                    context.Services.Parser.EntityAnalysisModelAbstractionCalculations.TryAdd(
+                                    context.Services.Parser.EntityAnalysisModelAbstractionCalculations.AddIfMissing(
                                         entityAnalysisModelAbstractionCalculation.Name);
 
                                     if (context.Services.Log.IsDebugEnabled)

@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
+using Jube.Service.Exceptions.Repository.EntityRiskRating;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -26,7 +28,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
 
 namespace Jube.App.Endpoints.Repository
 {
@@ -38,7 +39,8 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base).RequireAuthorization().WithTags("EntityRiskRating");
 
-            group.MapGet("ByKey", GetAsync)
+            group.MapPost("ByKey", GetAsync)
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces<EntityRiskRatingHistoryDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -96,67 +98,77 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("EntityRiskRatingImport");
         }
 
-        private static Task<IResult> GetAsync(string keyName, string keyValue, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus, CancellationToken token)
+        private static Task<IResult> GetAsync([FromBody] EntityRiskRatingByKeyRequestDto request,
+            HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
-                async service => TypedResults.Ok(await service.GetAsync(keyName, keyValue, token)), token);
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.GetAsync(request.KeyName, request.KeyValue, token)), token);
         }
 
         private static Task<IResult> RequestsAsync(HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.ListPendingAsync(token)), token);
         }
 
         private static Task<IResult> ApproveAsync([FromBody] EntityRiskRatingDecisionDto model,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.ApproveAsync(model, token)), token);
         }
 
         private static Task<IResult> RejectAsync([FromBody] EntityRiskRatingDecisionDto model,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.RejectAsync(model, token)), token);
         }
 
         private static Task<IResult> RetractAsync(Guid guid, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.RetractAsync(guid, token)), token);
         }
 
         private static Task<IResult> DueAsync(HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.ListDueAsync(token)), token);
         }
 
         private static Task<IResult> SetAsync([FromBody] EntityRiskRatingDto model, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.SetAsync(model, token)), token);
         }
 
         private static Task<IResult> ImportAsync([FromBody] EntityRiskRatingImportDto model, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus,
             CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.ImportAsync(model, token)), token);
         }
 
         private static async Task<IResult> ExecuteAsync(HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus,
             Func<EntityRiskRatingService, Task<IResult>> action, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
@@ -166,24 +178,29 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                return await action(await EntityRiskRatingService.CreateAsync(dbContext, user, log, bus, token));
+                return await action(await EntityRiskRatingService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, bus, token));
             }
-            catch (Exception ex) when (ex is CaseExceptions.NotAuthenticatedException
-                                           or CaseExceptions.ForbiddenException)
+            catch (Exception ex) when (ex is NotAuthenticatedException
+                                           or ForbiddenException)
             {
                 return TypedResults.Forbid();
             }
-            catch (CaseExceptions.NotFoundException)
+            catch (NotFoundException)
             {
                 return TypedResults.NotFound();
             }
-            catch (CaseExceptions.ConflictException ex)
+            catch (ConflictException ex)
             {
                 return TypedResults.Conflict(ex.Message);
             }
-            catch (ArgumentException ex)
+            catch (DtoValidationException ex)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (ArgumentNullException)
+            {
+                return TypedResults.BadRequest();
             }
         }
     }

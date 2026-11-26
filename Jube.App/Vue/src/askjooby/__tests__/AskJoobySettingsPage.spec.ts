@@ -11,8 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness, type StubRoute} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  mountWith,
+  stubApi,
+  type Harness,
+  type StubRoute,
+} from '../../cases/checklist/__tests__/support'
 import {
   draftIssue,
   groupByCategory,
@@ -27,7 +32,7 @@ const me = vi.fn()
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: {queryKey: ['me-askjooby-settings-test'], queryFn: () => me()},
+  meQueryOptions: { queryKey: ['me-askjooby-settings-test'], queryFn: () => me() },
 }))
 
 let harness: Harness | undefined
@@ -44,10 +49,10 @@ afterEach(() => {
 function setting(patch: Partial<AskJoobySetting> = {}): AskJoobySetting {
   return {
     key: 'AskJoobyRootWallClockSeconds',
-    category: 'TurnLimits',
+    categoryId: 1,
     label: 'Time allowed for one turn',
     description: 'The longest a single message may take.',
-    type: 'Int',
+    typeId: 1,
     unit: 'seconds',
     min: '10',
     max: '3600',
@@ -57,7 +62,7 @@ function setting(patch: Partial<AskJoobySetting> = {}): AskJoobySetting {
     tenantValue: null,
     globalValue: null,
     environmentValue: null,
-    overrideMode: 'TenantTighten',
+    overrideModeId: 2,
     restartRequired: false,
     secret: false,
     isSet: false,
@@ -73,7 +78,7 @@ function setting(patch: Partial<AskJoobySetting> = {}): AskJoobySetting {
 const wall = setting()
 const topK = setting({
   key: 'AskJoobyRagTopK',
-  category: 'Retrieval',
+  categoryId: 2,
   label: 'Documents returned',
   min: '1',
   max: '20',
@@ -83,14 +88,14 @@ const topK = setting({
   globalValue: '7',
   version: 2,
   latestVersion: 2,
-  overrideMode: 'TenantFree',
+  overrideModeId: 3,
   unit: 'documents',
 })
 const apiKey = setting({
   key: 'AskJoobyApiKey',
-  category: 'Infrastructure',
+  categoryId: 8,
   label: 'Chat model key',
-  type: 'String',
+  typeId: 4,
   min: null,
   max: null,
   unit: '',
@@ -99,21 +104,21 @@ const apiKey = setting({
   source: 'Environment',
   secret: true,
   isSet: true,
-  overrideMode: 'EnvironmentOnly',
+  overrideModeId: 4,
   restartRequired: true,
   editable: false,
 })
 const model = setting({
   key: 'AskJoobyModel',
-  category: 'Infrastructure',
+  categoryId: 8,
   label: 'Chat model',
-  type: 'String',
+  typeId: 4,
   min: null,
   max: null,
   unit: '',
   default: 'deepseek-v4.1-flash',
   effectiveValue: 'deepseek-v4.1-flash',
-  overrideMode: 'EnvironmentOnly',
+  overrideModeId: 4,
   restartRequired: true,
   editable: false,
 })
@@ -131,7 +136,10 @@ function list(patch: Partial<AskJoobySettingList> = {}): AskJoobySettingList {
 }
 
 function routes(body: AskJoobySettingList = list(), extra: StubRoute[] = []): StubRoute[] {
-  return [...extra, ['GET', /\/api\/AskJoobySetting(\?.*)?$/, () => ({status: 200, body})]]
+  return [
+    ...extra,
+    ['GET', /\/api\/AskJoobySetting(\/ByTenantRegistryId\/\d+)?$/, () => ({ status: 200, body })],
+  ]
 }
 
 async function click(testId: string): Promise<void> {
@@ -147,13 +155,13 @@ async function type(testId: string, value: string): Promise<void> {
 
   expect(input, testId).not.toBeNull()
   input.value = value
-  input.dispatchEvent(new Event('input', {bubbles: true}))
+  input.dispatchEvent(new Event('input', { bubbles: true }))
   await harness!.settle()
 }
 
 describe('AskJoobySettingsPage', () => {
   it('denies someone without permission 87 or 88 and loads nothing', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
     api = stubApi(routes())
     harness = await mountWith(AskJoobySettingsPage, {})
 
@@ -162,14 +170,18 @@ describe('AskJoobySettingsPage', () => {
   })
 
   it('shows each setting in its category with its source chip, the overridden dot and the differ count', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [88], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [88], landlord: false })
     api = stubApi(routes())
     harness = await mountWith(AskJoobySettingsPage, {})
 
     expect(harness.byTestId('settings-group-TurnLimits')).not.toBeNull()
     expect(harness.byTestId('settings-group-Retrieval')).not.toBeNull()
-    expect(harness.byTestId('settings-source-AskJoobyRootWallClockSeconds')?.textContent).toContain('Default')
-    expect(harness.byTestId('settings-source-AskJoobyRagTopK')?.textContent).toContain('Every tenant')
+    expect(harness.byTestId('settings-source-AskJoobyRootWallClockSeconds')?.textContent).toContain(
+      'Default',
+    )
+    expect(harness.byTestId('settings-source-AskJoobyRagTopK')?.textContent).toContain(
+      'Every tenant',
+    )
     expect(harness.byTestId('settings-dot-AskJoobyRagTopK')).not.toBeNull()
     expect(harness.byTestId('settings-dot-AskJoobyRootWallClockSeconds')).toBeNull()
     expect(harness.byTestId('settings-differ')?.textContent).toContain('1')
@@ -177,19 +189,23 @@ describe('AskJoobySettingsPage', () => {
   })
 
   it('shows a secret only as set, never its value, and marks environment settings as locked and needing a restart', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [88], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [88], landlord: false })
     api = stubApi(routes())
     harness = await mountWith(AskJoobySettingsPage, {})
 
-    expect(harness.byTestId('settings-value-AskJoobyApiKey')?.textContent).toContain('set (never shown)')
+    expect(harness.byTestId('settings-value-AskJoobyApiKey')?.textContent).toContain(
+      'set (never shown)',
+    )
     expect(harness.byTestId('settings-lock-AskJoobyApiKey')).not.toBeNull()
     expect(harness.byTestId('settings-restart-AskJoobyModel')).not.toBeNull()
     expect(harness.byTestId('settings-input-AskJoobyModel')).toBeNull()
-    expect(harness.byTestId('settings-value-AskJoobyModel')?.textContent).toContain('deepseek-v4.1-flash')
+    expect(harness.byTestId('settings-value-AskJoobyModel')?.textContent).toContain(
+      'deepseek-v4.1-flash',
+    )
   })
 
   it('filters by name, label or description', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [88], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [88], landlord: false })
     api = stubApi(routes())
     harness = await mountWith(AskJoobySettingsPage, {})
 
@@ -200,8 +216,12 @@ describe('AskJoobySettingsPage', () => {
   })
 
   it('saves the typed value with the note and the version the editor saw', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [88], landlord: false})
-    api = stubApi(routes(list(), [['PUT', /\/api\/AskJoobySetting\/AskJoobyRagTopK$/, () => ({status: 200, body: topK})]]))
+    me.mockResolvedValue({ userName: 'x', permissions: [88], landlord: false })
+    api = stubApi(
+      routes(list(), [
+        ['PUT', /\/api\/AskJoobySetting\/AskJoobyRagTopK$/, () => ({ status: 200, body: topK })],
+      ]),
+    )
     harness = await mountWith(AskJoobySettingsPage, {})
 
     await type('settings-input-AskJoobyRagTopK', '9')
@@ -210,15 +230,24 @@ describe('AskJoobySettingsPage', () => {
 
     const put = api.calls.find((c) => c.method === 'PUT')
 
-    expect(put?.body).toEqual({value: '9', changeNote: 'try nine', expectedVersion: 2})
+    expect(put?.body).toEqual({ value: '9', changeNote: 'try nine', expectedVersion: 2 })
   })
 
   it('refuses locally a value outside the range, zero, and a tenant value above the ceiling, without calling the server', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [88], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [88], landlord: false })
     const tenantList = list({
       scope: 'Tenant',
       tenantRegistryId: 5,
-      settings: [setting({ceiling: '200', effectiveValue: '200', source: 'Global', globalValue: '200', version: 1, latestVersion: 1})],
+      settings: [
+        setting({
+          ceiling: '200',
+          effectiveValue: '200',
+          source: 'Global',
+          globalValue: '200',
+          version: 1,
+          latestVersion: 1,
+        }),
+      ],
     })
     api = stubApi(routes(tenantList))
     harness = await mountWith(AskJoobySettingsPage, {})
@@ -226,65 +255,123 @@ describe('AskJoobySettingsPage', () => {
     await type('settings-input-AskJoobyRootWallClockSeconds', '0')
     await click('settings-save-AskJoobyRootWallClockSeconds')
 
-    expect(harness.byTestId('settings-issue-AskJoobyRootWallClockSeconds')?.textContent).toContain('Zero does not mean unlimited')
+    expect(harness.byTestId('settings-issue-AskJoobyRootWallClockSeconds')?.textContent).toContain(
+      'Zero does not mean unlimited',
+    )
 
     await type('settings-input-AskJoobyRootWallClockSeconds', '300')
     await click('settings-save-AskJoobyRootWallClockSeconds')
 
-    expect(harness.byTestId('settings-issue-AskJoobyRootWallClockSeconds')?.textContent).toContain('cannot be above 200')
+    expect(harness.byTestId('settings-issue-AskJoobyRootWallClockSeconds')?.textContent).toContain(
+      'cannot be above 200',
+    )
     expect(api.calls.some((c) => c.method === 'PUT')).toBe(false)
   })
 
   it('shows the ceiling on a tenant view', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [88], landlord: false})
-    api = stubApi(routes(list({scope: 'Tenant', tenantRegistryId: 5, settings: [setting({ceiling: '600'})]})))
+    me.mockResolvedValue({ userName: 'x', permissions: [88], landlord: false })
+    api = stubApi(
+      routes(
+        list({ scope: 'Tenant', tenantRegistryId: 5, settings: [setting({ ceiling: '600' })] }),
+      ),
+    )
     harness = await mountWith(AskJoobySettingsPage, {})
 
-    expect(harness.byTestId('settings-ceiling-AskJoobyRootWallClockSeconds')?.textContent).toContain('600')
+    expect(
+      harness.byTestId('settings-ceiling-AskJoobyRootWallClockSeconds')?.textContent,
+    ).toContain('600')
     expect(harness.byTestId('settings-scope')?.textContent).toContain('tenant 5')
   })
 
   it('shows the server refusal text beside the setting when a save is rejected', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [88], landlord: false})
-    api = stubApi(routes(list(), [
-      ['PUT', /\/api\/AskJoobySetting\/AskJoobyRagTopK$/, () => ({status: 400, body: 'A tenant may only tighten this limit.'})],
-    ]))
+    me.mockResolvedValue({ userName: 'x', permissions: [88], landlord: false })
+    api = stubApi(
+      routes(list(), [
+        [
+          'PUT',
+          /\/api\/AskJoobySetting\/AskJoobyRagTopK$/,
+          () => ({
+            status: 400,
+            body: {
+              errors: [
+                { propertyName: 'Value', errorMessage: 'A tenant may only tighten this limit.' },
+              ],
+            },
+          }),
+        ],
+      ]),
+    )
     harness = await mountWith(AskJoobySettingsPage, {})
 
     await type('settings-input-AskJoobyRagTopK', '9')
     await click('settings-save-AskJoobyRagTopK')
 
-    expect(harness.byTestId('settings-error-AskJoobyRagTopK')?.textContent).toContain('only tighten')
+    expect(harness.byTestId('settings-error-AskJoobyRagTopK')?.textContent).toContain(
+      'only tighten',
+    )
   })
 
   it('offers reset only for an overridden setting and posts it with the latest version', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [88], landlord: false})
-    api = stubApi(routes(list(), [['POST', /\/api\/AskJoobySetting\/AskJoobyRagTopK\/Reset$/, () => ({status: 200, body: topK})]]))
+    me.mockResolvedValue({ userName: 'x', permissions: [88], landlord: false })
+    api = stubApi(
+      routes(list(), [
+        [
+          'POST',
+          /\/api\/AskJoobySetting\/AskJoobyRagTopK\/Reset$/,
+          () => ({ status: 200, body: topK }),
+        ],
+      ]),
+    )
     harness = await mountWith(AskJoobySettingsPage, {})
 
     expect(harness.byTestId('settings-reset-AskJoobyRootWallClockSeconds')).toBeNull()
 
     await click('settings-reset-AskJoobyRagTopK')
 
-    expect(api.calls.find((c) => c.method === 'POST')?.body).toEqual({changeNote: '', expectedVersion: 2})
+    expect(api.calls.find((c) => c.method === 'POST')?.body).toEqual({
+      changeNote: '',
+      expectedVersion: 2,
+    })
   })
 
   it('opens the version history and reverts to an earlier value', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [88], landlord: false})
-    api = stubApi(routes(list(), [
-      [
-        'GET',
-        /\/api\/AskJoobySetting\/AskJoobyRagTopK\/Versions$/,
-        () => ({
-          status: 200,
-          body: [
-            {version: 2, action: 'Set', value: '7', revertedFromVersion: null, changeNote: 'wider', createdUser: 'ann', createdDate: '2026-11-19T10:00:00Z'},
-            {version: 1, action: 'Set', value: '4', revertedFromVersion: null, changeNote: null, createdUser: 'ann', createdDate: '2026-11-18T10:00:00Z'},
-          ],
-        }),
-      ],
-      ['POST', /\/api\/AskJoobySetting\/AskJoobyRagTopK\/Revert$/, () => ({status: 200, body: topK})],
-    ]))
+    me.mockResolvedValue({ userName: 'x', permissions: [88], landlord: false })
+    api = stubApi(
+      routes(list(), [
+        [
+          'GET',
+          /\/api\/AskJoobySetting\/AskJoobyRagTopK\/Versions$/,
+          () => ({
+            status: 200,
+            body: [
+              {
+                version: 2,
+                actionId: 1,
+                value: '7',
+                revertedFromVersion: null,
+                changeNote: 'wider',
+                createdUser: 'ann',
+                createdDate: '2026-11-19T10:00:00Z',
+              },
+              {
+                version: 1,
+                actionId: 1,
+                value: '4',
+                revertedFromVersion: null,
+                changeNote: null,
+                createdUser: 'ann',
+                createdDate: '2026-11-18T10:00:00Z',
+              },
+            ],
+          }),
+        ],
+        [
+          'POST',
+          /\/api\/AskJoobySetting\/AskJoobyRagTopK\/Revert$/,
+          () => ({ status: 200, body: topK }),
+        ],
+      ]),
+    )
     harness = await mountWith(AskJoobySettingsPage, {})
 
     await click('settings-history-AskJoobyRagTopK')
@@ -294,12 +381,18 @@ describe('AskJoobySettingsPage', () => {
 
     await click('settings-revert-AskJoobyRagTopK-1')
 
-    expect(api.calls.find((c) => c.method === 'POST')?.body).toEqual({version: 1, changeNote: '', expectedVersion: 2})
+    expect(api.calls.find((c) => c.method === 'POST')?.body).toEqual({
+      version: 1,
+      changeNote: '',
+      expectedVersion: 2,
+    })
   })
 
   it('shows a read only view without edit controls to someone with permission 87 only', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [87], landlord: false})
-    api = stubApi(routes(list({canWrite: false, settings: [setting({editable: false}), model]})))
+    me.mockResolvedValue({ userName: 'x', permissions: [87], landlord: false })
+    api = stubApi(
+      routes(list({ canWrite: false, settings: [setting({ editable: false }), model] })),
+    )
     harness = await mountWith(AskJoobySettingsPage, {})
 
     expect(harness.byTestId('settings-row-AskJoobyRootWallClockSeconds')).not.toBeNull()
@@ -308,19 +401,21 @@ describe('AskJoobySettingsPage', () => {
   })
 
   it('lets a landlord pick a tenant and asks for that tenant only', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [88], landlord: true})
-    api = stubApi(routes(list({landlord: true})))
+    me.mockResolvedValue({ userName: 'x', permissions: [88], landlord: true })
+    api = stubApi(routes(list({ landlord: true })))
     harness = await mountWith(AskJoobySettingsPage, {})
 
     expect(harness.byTestId('settings-tenant')).not.toBeNull()
 
     await type('settings-tenant', '12')
 
-    expect(api.calls.some((c) => c.path.includes('tenantRegistryId=12'))).toBe(true)
+    expect(api.calls.some((c) => c.path === '/api/AskJoobySetting/ByTenantRegistryId/12')).toBe(
+      true,
+    )
   })
 
   it('does not show the tenant box to anyone but a landlord', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [88], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [88], landlord: false })
     api = stubApi(routes())
     harness = await mountWith(AskJoobySettingsPage, {})
 
@@ -328,17 +423,22 @@ describe('AskJoobySettingsPage', () => {
   })
 
   it('flags a stored value that is ignored', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [88], landlord: false})
-    api = stubApi(routes(list({settings: [setting({note: 'InvalidIgnored'})]})))
+    me.mockResolvedValue({ userName: 'x', permissions: [88], landlord: false })
+    api = stubApi(routes(list({ settings: [setting({ note: 'InvalidIgnored' })] })))
     harness = await mountWith(AskJoobySettingsPage, {})
 
-    expect(harness.byTestId('settings-note-AskJoobyRootWallClockSeconds')?.textContent).toContain('ignored')
+    expect(harness.byTestId('settings-note-AskJoobyRootWallClockSeconds')?.textContent).toContain(
+      'ignored',
+    )
   })
 })
 
 describe('askJoobySettingsApi helpers', () => {
   it('groups by category in catalogue order and drops empty groups', () => {
-    expect(groupByCategory([topK, wall]).map((g) => g.category)).toEqual(['TurnLimits', 'Retrieval'])
+    expect(groupByCategory([topK, wall]).map((g) => g.category)).toEqual([
+      'TurnLimits',
+      'Retrieval',
+    ])
   })
 
   it('knows an override from a default and an environment value', () => {
@@ -362,8 +462,8 @@ describe('askJoobySettingsApi helpers', () => {
     expect(draftIssue(wall, '0')).toBe('low')
     expect(draftIssue(wall, '4000')).toBe('high')
     expect(draftIssue(wall, '300')).toBeNull()
-    expect(draftIssue(setting({ceiling: '200'}), '300')).toBe('ceiling')
-    expect(draftIssue(setting({type: 'Bool', min: null, max: null}), 'True')).toBeNull()
-    expect(draftIssue(setting({type: 'Bool', min: null, max: null}), 'yes')).toBe('empty')
+    expect(draftIssue(setting({ ceiling: '200' }), '300')).toBe('ceiling')
+    expect(draftIssue(setting({ typeId: 3, min: null, max: null }), 'True')).toBeNull()
+    expect(draftIssue(setting({ typeId: 3, min: null, max: null }), 'yes')).toBe('empty')
   })
 })

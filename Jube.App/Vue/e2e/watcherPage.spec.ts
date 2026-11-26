@@ -12,10 +12,10 @@
  */
 
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {me} from './hierarchyStub'
-import {setLanguage, setTheme, settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { me } from './hierarchyStub'
+import { setLanguage, setTheme, settleAnimations } from './support'
 
 const activation = (overrides: Record<string, unknown> = {}) => ({
   id: 1,
@@ -43,7 +43,7 @@ const sydney = activation({
 const style = {
   version: 8,
   sources: {},
-  layers: [{id: 'background', type: 'background', paint: {'background-color': '#dde3e8'}}],
+  layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#dde3e8' } }],
 }
 
 interface Options {
@@ -57,13 +57,13 @@ async function stub(page: Page, options: Options = {}) {
   const replays: URLSearchParams[] = []
 
   await page.route('**/api/Me', (route) =>
-    route.fulfill({json: {...me, permissions: options.permissions ?? [30]}}),
+    route.fulfill({ json: { ...me, permissions: options.permissions ?? [30] } }),
   )
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
-  await page.route('https://tiles.openfreemap.org/**', (route) => route.fulfill({json: style}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
+  await page.route('https://tiles.openfreemap.org/**', (route) => route.fulfill({ json: style }))
   await page.route('**/api/Watcher/Stream', (route) =>
     route.fulfill({
       contentType: 'text/event-stream',
@@ -78,8 +78,8 @@ async function stub(page: Page, options: Options = {}) {
     replays.push(new URL(route.request().url()).searchParams)
 
     return options.replayStatus
-      ? route.fulfill({status: options.replayStatus, json: {}})
-      : route.fulfill({json: options.replayed ?? []})
+      ? route.fulfill({ status: options.replayStatus, json: {} })
+      : route.fulfill({ json: options.replayed ?? [] })
   })
   await page.route('**/api/Chart/Watcher/ActivationSummary', (route) =>
     route.fulfill({
@@ -88,19 +88,19 @@ async function stub(page: Page, options: Options = {}) {
     }),
   )
 
-  return {replays}
+  return { replays }
 }
 
 test.describe('Watcher page', () => {
-  test.use({viewport: {width: 1500, height: 1100}})
+  test.use({ viewport: { width: 1500, height: 1100 } })
 
-  test('is the Watcher entry in the menu and plots the stream', async ({page}) => {
+  test('is the Watcher entry in the menu and plots the stream', async ({ page }) => {
     await stub(page)
     await page.goto('/watcher')
 
     const link = page
-      .getByRole('navigation', {name: 'Main navigation'})
-      .getByRole('link', {name: 'Watcher'})
+      .getByRole('navigation', { name: 'Main navigation' })
+      .getByRole('link', { name: 'Watcher' })
 
     await expect(link).toHaveAttribute('href', '/watcher')
     await link.click()
@@ -111,7 +111,7 @@ test.describe('Watcher page', () => {
     await expect(page.getByTestId('activation-map')).toHaveAttribute('data-points', '1')
   })
 
-  test('keeps the view in the address and restores it from a link', async ({page}) => {
+  test('keeps the view in the address and restores it from a link', async ({ page }) => {
     await stub(page)
     await page.goto('/watcher')
     await page.getByTestId('watcher-mode-all').check()
@@ -132,7 +132,7 @@ test.describe('Watcher page', () => {
     await expect(page.getByTestId('watcher-heat')).toBeChecked()
   })
 
-  test('a filter goes in the address, back removes it, forward restores it', async ({page}) => {
+  test('a filter goes in the address, back removes it, forward restores it', async ({ page }) => {
     await stub(page)
     await page.goto('/watcher')
     await page.getByTestId('watcher-page-key').fill('AccountId')
@@ -158,9 +158,9 @@ test.describe('Watcher page', () => {
   })
 
   test('a replay window in the address is replayed on arrival and written back by Replay', async ({
-                                                                                                    page,
-                                                                                                  }) => {
-    const seen = await stub(page, {streamed: [], replayed: [london]})
+    page,
+  }) => {
+    const seen = await stub(page, { streamed: [], replayed: [london] })
 
     await page.goto('/watcher?live=0&from=2026-10-21T10:00&to=2026-10-21T11:00')
 
@@ -177,11 +177,11 @@ test.describe('Watcher page', () => {
   })
 
   test('shows the not permitted state without the permission and never opens the stream', async ({
-                                                                                                   page,
-                                                                                                 }) => {
+    page,
+  }) => {
     let streams = 0
 
-    await stub(page, {permissions: []})
+    await stub(page, { permissions: [] })
     await page.route('**/api/Watcher/Stream', (route) => {
       streams += 1
 
@@ -195,10 +195,10 @@ test.describe('Watcher page', () => {
   })
 
   test('never reports streaming when the server refuses the stream, and keeps the page usable', async ({
-                                                                                                         page,
-                                                                                                       }) => {
+    page,
+  }) => {
     await stub(page)
-    await page.route('**/api/Watcher/Stream', (route) => route.fulfill({status: 403, json: {}}))
+    await page.route('**/api/Watcher/Stream', (route) => route.fulfill({ status: 403, json: {} }))
     await page.goto('/watcher')
 
     await expect(page.getByTestId('watcher-status')).toContainText('Connecting')
@@ -206,18 +206,18 @@ test.describe('Watcher page', () => {
     await expect(page.getByTestId('watcher-counts')).toBeVisible()
   })
 
-  test('says so when a replay fails and keeps the page usable', async ({page}) => {
-    await stub(page, {replayStatus: 500})
+  test('says so when a replay fails and keeps the page usable', async ({ page }) => {
+    await stub(page, { replayStatus: 500 })
     await page.goto('/watcher?from=2026-10-21T10:00&to=2026-10-21T11:00')
 
     await expect(
-      page.getByRole('alert').filter({hasText: 'replay could not be loaded'}),
+      page.getByRole('alert').filter({ hasText: 'replay could not be loaded' }),
     ).toBeVisible()
     await expect(page.getByTestId('watcher-counts')).toBeVisible()
   })
 
-  test('has no page-level horizontal scroll at phone width', async ({page}) => {
-    await page.setViewportSize({width: 390, height: 800})
+  test('has no page-level horizontal scroll at phone width', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 })
     await stub(page)
     await page.goto('/watcher')
     await expect(page.getByTestId('watcher-counts')).toBeVisible()
@@ -236,7 +236,7 @@ test.describe('Watcher page', () => {
   }
 
   for (const [mode, apply] of Object.entries(appearances)) {
-    test(`has no accessibility violations in ${mode}`, async ({page}) => {
+    test(`has no accessibility violations in ${mode}`, async ({ page }) => {
       await stub(page)
       await page.goto('/watcher')
       await page.getByTestId('account-button').click()
@@ -247,7 +247,7 @@ test.describe('Watcher page', () => {
       await expect(page.getByTestId('watcher-counts')).toBeVisible()
       await settleAnimations(page)
 
-      const result = await new AxeBuilder({page})
+      const result = await new AxeBuilder({ page })
         .include('[data-testid="watcher-page"]')
         .exclude('[data-testid="activation-map"]')
         .analyze()

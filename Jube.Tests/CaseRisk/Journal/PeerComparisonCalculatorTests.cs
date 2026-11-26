@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using Jube.CaseRisk.Journal;
+using Jube.Dto.Query.CaseKeyJournal;
 using Xunit;
 
 namespace Jube.Test.CaseRisk.Journal
@@ -23,7 +24,7 @@ namespace Jube.Test.CaseRisk.Journal
     [Trait("Category", "Unit")]
     public sealed class PeerComparisonCalculatorTests
     {
-        private static readonly PeerDistribution Peer = PeerDistributionCalculator.Build("Amount", null,
+        private static readonly PeerDistribution peerDistribution = PeerDistributionCalculator.Build("Amount", null,
             Enumerable.Range(1, 40).Select(value => (IReadOnlyList<double>)new[] { (double)value }).ToList())!;
 
         private static double[] Values(double value, int count = 25)
@@ -34,7 +35,7 @@ namespace Jube.Test.CaseRisk.Journal
         [Fact]
         public void AKeyAtThePeerMedianIsTypicalAtTheMiddlePercentile()
         {
-            var comparison = PeerComparisonCalculator.Compare(Peer, Values(Peer.Median))!;
+            var comparison = PeerComparisonCalculator.Compare(peerDistribution, Values(peerDistribution.Median))!;
 
             comparison.Direction.Should().Be(PeerComparisonCalculator.Typical);
             comparison.Z.Should().BeApproximately(0, 1e-9);
@@ -47,8 +48,8 @@ namespace Jube.Test.CaseRisk.Journal
         [Fact]
         public void AKeyFarAboveOrBelowThePeersIsMarkedAndClampedAtFive()
         {
-            var above = PeerComparisonCalculator.Compare(Peer, Values(1000))!;
-            var below = PeerComparisonCalculator.Compare(Peer, Values(-1000))!;
+            var above = PeerComparisonCalculator.Compare(peerDistribution, Values(1000))!;
+            var below = PeerComparisonCalculator.Compare(peerDistribution, Values(-1000))!;
 
             above.Direction.Should().Be(PeerComparisonCalculator.Above);
             above.Z.Should().Be(5);
@@ -61,18 +62,18 @@ namespace Jube.Test.CaseRisk.Journal
         [Fact]
         public void TheThresholdDecidesWhenAKeyStandsOut()
         {
-            var value = Peer.Median + 2.5 * Peer.Scale;
+            var value = peerDistribution.Median + 2.5 * peerDistribution.Scale;
 
-            PeerComparisonCalculator.Compare(Peer, Values(value))!.Direction.Should()
+            PeerComparisonCalculator.Compare(peerDistribution, Values(value))!.Direction.Should()
                 .Be(PeerComparisonCalculator.Typical);
-            PeerComparisonCalculator.Compare(Peer, Values(value), 2)!.Direction.Should()
+            PeerComparisonCalculator.Compare(peerDistribution, Values(value), 2)!.Direction.Should()
                 .Be(PeerComparisonCalculator.Above);
         }
 
         [Fact]
         public void TheKeyIsComparedByItsMedianAndFewRowsAreLowConfidence()
         {
-            var comparison = PeerComparisonCalculator.Compare(Peer, [1, 2, 3, 100, 200])!;
+            var comparison = PeerComparisonCalculator.Compare(peerDistribution, [1, 2, 3, 100, 200])!;
 
             comparison.KeyMedian.Should().Be(3);
             comparison.LowConfidence.Should().BeTrue();
@@ -81,14 +82,14 @@ namespace Jube.Test.CaseRisk.Journal
         [Fact]
         public void NothingToCompareGivesNoComparison()
         {
-            PeerComparisonCalculator.Compare(Peer, []).Should().BeNull();
-            PeerComparisonCalculator.Compare(Peer, [double.NaN]).Should().BeNull();
+            PeerComparisonCalculator.Compare(peerDistribution, []).Should().BeNull();
+            PeerComparisonCalculator.Compare(peerDistribution, [double.NaN]).Should().BeNull();
         }
 
         [Fact]
         public void TooFewPeerKeysAreNotJudged()
         {
-            var thin = Peer with { KeyCount = 3 };
+            var thin = peerDistribution with { KeyCount = 3 };
 
             var comparison = PeerComparisonCalculator.Compare(thin, Values(1000))!;
 
@@ -100,7 +101,7 @@ namespace Jube.Test.CaseRisk.Journal
         public void ThePercentileInterpolatesWithinABinAndStopsAtTheEnds()
         {
             var bins = new[] { new DistributionBin(0, 10, 10), new DistributionBin(10, 20, 30) };
-            var peer = Peer with { Minimum = 0, Maximum = 20, Bins = bins };
+            var peer = peerDistribution with { Minimum = 0, Maximum = 20, Bins = bins };
 
             PeerComparisonCalculator.Percentile(peer, -1).Should().Be(0);
             PeerComparisonCalculator.Percentile(peer, 0).Should().Be(0);
@@ -114,7 +115,7 @@ namespace Jube.Test.CaseRisk.Journal
         [Fact]
         public void ABinOfNoWidthCountsOnceTheValueIsPastIt()
         {
-            var peer = Peer with { Minimum = 5, Maximum = 9, Bins = [new DistributionBin(5, 5, 4)] };
+            var peer = peerDistribution with { Minimum = 5, Maximum = 9, Bins = [new DistributionBin(5, 5, 4)] };
 
             PeerComparisonCalculator.Percentile(peer, 6).Should().Be(1);
             PeerComparisonCalculator.Percentile(peer, 5).Should().Be(0);

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Exceptions.Repository.CaseLink;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -26,7 +27,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Endpoints.Repository
 {
@@ -63,16 +64,18 @@ namespace Jube.App.Endpoints.Repository
         }
 
         private static Task<IResult> ListAsync(int caseId, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.ListAsync(caseId, token)), token);
         }
 
         private static Task<IResult> LinkAsync([FromBody] CaseLinkRequestDto model, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus, async service =>
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus, async service =>
             {
                 await service.LinkAsync(model, token);
 
@@ -81,10 +84,10 @@ namespace Jube.App.Endpoints.Repository
         }
 
         private static Task<IResult> UnlinkAsync([FromBody] CaseLinkRequestDto model, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus,
-            CancellationToken token)
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus, async service =>
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus, async service =>
             {
                 await service.UnlinkAsync(model, token);
 
@@ -93,8 +96,8 @@ namespace Jube.App.Endpoints.Repository
         }
 
         private static async Task<IResult> ExecuteAsync(HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus,
-            Func<CaseLinkService, Task<IResult>> action, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, Func<CaseLinkService, Task<IResult>> action, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
 
@@ -103,24 +106,29 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                return await action(await CaseLinkService.CreateAsync(dbContext, user, log, bus, token));
+                return await action(await CaseLinkService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, bus, token));
             }
-            catch (Exception ex) when (ex is CaseExceptions.NotAuthenticatedException
-                                           or CaseExceptions.ForbiddenException)
+            catch (Exception ex) when (ex is NotAuthenticatedException
+                                           or ForbiddenException)
             {
                 return TypedResults.Forbid();
             }
-            catch (CaseExceptions.NotFoundException)
+            catch (NotFoundException)
             {
                 return TypedResults.NotFound();
             }
-            catch (CaseExceptions.ConflictException ex)
+            catch (ConflictException ex)
             {
                 return TypedResults.Conflict(ex.Message);
             }
-            catch (ArgumentException ex)
+            catch (DtoValidationException ex)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (ArgumentNullException)
+            {
+                return TypedResults.BadRequest();
             }
             catch (OperationCanceledException)
             {

@@ -26,6 +26,7 @@ using Jube.Dictionary;
 using Jube.Engine.EntityAnalysisModelInvoke.Simulation;
 using Jube.Engine.EntityAnalysisModelInvoke.Simulation.Models;
 using Jube.Engine.GraphRecall;
+using Jube.Engine.GraphRecall.Models;
 using Jube.GraphRecallProtocol;
 using Jube.Parser;
 using Jube.Service.Query.Graph.Jobs;
@@ -80,7 +81,7 @@ namespace Jube.Test.Engine.GraphRecall
             var b1 = await dbContext.GraphNode.FirstAsync(n => n.Key == seed.BeneficiaryKey && n.Value == "B1");
             tag = $"{DatabaseFixture.Prefix}Mule{Guid.NewGuid():N}"[..24];
 
-            await new GraphNodeTagRepository(dbContext).ReplaceTagAsync(seed.TenantRegistryId, tag,
+            await new GraphNodeTagRepository(dbContext, seed.TenantRegistryId).ReplaceTagAsync(tag,
             [
                 new GraphNodeTag { GraphNodeId = a3.Id, Distance = 0, Within1 = 1, Within2 = 1, Within3 = 1 },
                 new GraphNodeTag { GraphNodeId = a1.Id, Distance = 2, Within1 = 0, Within2 = 1, Within3 = 1 }
@@ -346,7 +347,7 @@ namespace Jube.Test.Engine.GraphRecall
             await seed.CaseAsync(dbContext, anchor, "A1", false);
             await seed.CaseAsync(dbContext, anchor, "A3", true);
             var definitions = (await new GraphRegistryEdgeRepository(dbContext, seed.TenantRegistryId)
-                    .GetActiveByGraphRegistryGuidAsync(seed.Registry))
+                    .GetByGraphRegistryGuidOrderByIdActiveOnlyAsync(seed.Registry))
                 .Select(d => new GraphBuildDefinition(d.Guid, d.KindId!.Value, d.HalfLifeDays ?? 90, d.KindPrior ?? 1,
                     d.Restricted ?? 0)).ToList();
             var connectionString = fx.ConnectionString;

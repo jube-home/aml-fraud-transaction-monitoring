@@ -67,7 +67,7 @@ export const svirfdRecord = {
     ptrInference: false,
     prior: null,
     corroboration: null,
-    evidence: [{source: 'registry', detail: 'arin lists 8.8.8.0/24'}],
+    evidence: [{ source: 'registry', detail: 'arin lists 8.8.8.0/24' }],
     snap: null,
   },
   org: 'AS15169 Google LLC',
@@ -123,7 +123,7 @@ export const svirfdRecord = {
   observed: null,
   bogon: false,
   special: null,
-  asOf: {routing: null, registry: null, indexLoaded: '2026-11-06T05:30:14Z'},
+  asOf: { routing: null, registry: null, indexLoaded: '2026-11-06T05:30:14Z' },
   density: null,
 }
 
@@ -132,12 +132,12 @@ export const svirfdLookup = {
   recordJson: JSON.stringify(svirfdRecord),
   headline: 'Google LLC, United States',
   narrative: [
-    {id: 'identity', title: 'Identity', paragraphs: ['8.8.8.8 belongs to Google LLC.']},
+    { id: 'identity', title: 'Identity', paragraphs: ['8.8.8.8 belongs to Google LLC.'] },
   ],
   narrativeVersion: 4,
   attribution: 'Data: svirfd.com, built from RIR delegated statistics.',
   licenceUrl: 'https://svirfd.com/terms',
-  mode: 'Remote',
+  modeId: 2,
   seq: 0,
 }
 
@@ -145,13 +145,13 @@ export const svirfdFreshLookup = {
   ...svirfdLookup,
   recordJson: JSON.stringify({
     ...svirfdRecord,
-    asn: {...svirfdRecord.asn, name: 'Google Cloud'},
+    asn: { ...svirfdRecord.asn, name: 'Google Cloud' },
   }),
 }
 
 export const wireSchema = {
   hash: 'e2e',
-  mode: 'Json',
+  modeId: 1,
   generatedDecoders: false,
   encryption: false,
   types: {},

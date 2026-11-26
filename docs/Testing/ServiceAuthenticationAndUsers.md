@@ -30,7 +30,7 @@ Tests of authentication, login and logout, role grants and the user-facing secur
 | `UserWithNoTenantMembership_CanStillAuthenticateAsync`                                             | Fact   | User with no tenant membership can still authenticate.                                                   |
 | `UserInBothTenants_AuthenticatesOnceAsync`                                                         | Fact   | User in both tenants authenticates once.                                                                 |
 | `UserOfTenantB_AuthenticatesWithoutTenantContextAsync`                                             | Fact   | User of tenant b authenticates without tenant context.                                                   |
-| `UserOfALockedTenant_CanStillAuthenticateAsync`                                                    | Fact   | User of a locked (not inactive or deleted) tenant can still authenticate.                                |
+| `UserOfALockedTenantCanStillAuthenticateAsync`                                                     | Fact   | User of a locked (not inactive or deleted) tenant can still authenticate.                                |
 | `UserWhoseRoleIsDeleted_CanStillAuthenticateAsync`                                                 | Fact   | User whose role is deleted can still authenticate.                                                       |
 | `ACorruptOrMissingStoredHash_NeverAuthenticates_UnderTheRealArgon2SchemeAsync`                     | Theory | A corrupt or missing stored hash never authenticates under the real argon2 scheme.                       |
 | `TwoUsersWithDifferentPasswords_CannotUseEachOthersPasswordAsync`                                  | Fact   | Two users with different passwords cannot use each others password.                                      |
@@ -77,11 +77,11 @@ Tests of authentication, login and logout, role grants and the user-facing secur
 
 ### AuthenticationEndpointTests
 
-`Jube.Test.Service.Authentication.AuthenticationEndpointTests` — 54 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Authentication.AuthenticationEndpointTests` — 56 tests. Category: Service. Collection: Database.
 
 | Test                                                                                     | Kind   | Verifies                                                                                        |
 |------------------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------|
-| `ExactlyTheLegacyRoutesLogoutAndTheTwoSingleSignOnRoutes_AreMapped_WithTheirVerbsAsync`  | Fact   | Exactly the legacy routes logout and the two single sign on routes are mapped with their verbs. |
+| `ExactlyTheLegacyRoutesLogoutAndTheTwoSingleSignOnRoutesAreMappedWithTheirVerbsAsync`    | Fact   | Exactly the legacy routes logout and the two single sign on routes are mapped with their verbs. |
 | `AnonymousEndpointsStayAnonymous_AndTheOthersStayProtectedAsync`                         | Theory | Anonymous endpoints stay anonymous and the others stay protected.                               |
 | `TheNegotiateRoutes_AreBoundToTheNegotiateSchemeOnlyAsync`                               | Theory | The negotiate routes are bound to the negotiate scheme only.                                    |
 | `ChangePassword_UsesTheDefaultSchemeAuthorisationAsync`                                  | Fact   | Change password uses the default scheme authorisation.                                          |
@@ -103,10 +103,10 @@ Tests of authentication, login and logout, role grants and the user-facing secur
 | `AWeakNewPassword_Is400_WithTheErrorsArrayTheUiReadsAsync`                               | Fact   | A weak new password is400 with the errors array the ui reads.                                   |
 | `ValidationFailures_Are400_WithABodyMatchingTheLegacyNewtonsoftShapeAsync`               | Theory | Validation failures are400 with a body matching the legacy newtonsoft shape.                    |
 | `TheSuccessBody_MatchesTheLegacyNewtonsoftShapeAsync`                                    | Fact   | The success body matches the legacy newtonsoft shape.                                           |
-| `Methods_ReportsNoSingleSignOnByDefaultAsync`                                            | Fact   | Methods reports no single sign on by default.                                                   |
-| `Methods_ReportsTheSchemeThatIsOn_AndNeedsNoSessionAsync`                                | Theory | Methods reports the scheme that is on and needs no session.                                     |
-| `OAuthChallenge_IsNotFoundWhenOAuthIsOffAsync`                                           | Fact   | O auth challenge is not found when o auth is off.                                               |
-| `OAuthChallenge_RefusesWhenOAuthAndNegotiateAreBothOnAsync`                              | Fact   | O auth challenge refuses when o auth and negotiate are both on.                                 |
+| `MethodsReportsNoSingleSignOnByDefaultAsync`                                             | Fact   | Methods reports no single sign on by default.                                                   |
+| `MethodsReportsTheSchemeThatIsOnAndNeedsNoSessionAsync`                                  | Theory | Methods reports the scheme that is on and needs no session.                                     |
+| `OAuthChallengeIsNotFoundWhenOAuthIsOffAsync`                                            | Fact   | O auth challenge is not found when o auth is off.                                               |
+| `OAuthChallengeRefusesWhenOAuthAndNegotiateAreBothOnAsync`                               | Fact   | O auth challenge refuses when o auth and negotiate are both on.                                 |
 | `WhenAnotherSchemeIsActive_LoginAndTheWireProbe_Are404Async`                             | Theory | When another scheme is active login and the wire probe are404.                                  |
 | `AnAlreadyAuthenticatedCaller_GetsATokenForTheCredentialsSubmitted_NotForTheCallerAsync` | Fact   | An already authenticated caller gets a token for the credentials submitted not for the caller.  |
 | `ParallelLoginsOverHttp_AllGetTheirAnswers_AndWrongOnesNeverSucceedAsync`                | Fact   | Parallel logins over http all get their answers and wrong ones never succeed.                   |
@@ -135,6 +135,8 @@ Tests of authentication, login and logout, role grants and the user-facing secur
 | `WhenTheNegotiateSchemeIsNotRegistered_TheRoutesFailWith500NotAnAccidentalOpenAsync`     | Fact   | When the negotiate scheme is not registered the routes fail with500 not an accidental open.     |
 | `UserNamePassword_WithMfa_RightCode200_WrongCode401_MissingCode400Async`                 | Fact   | User name password with mfa right code200 wrong code401 missing code400.                        |
 | `AProviderOutage_DuringMfa_Is500_AndNeverAnAuthenticationAsync`                          | Fact   | A provider outage during mfa is500 and never an authentication.                                 |
+| `MethodsServesNoPasswordPublicKeyWhenPasswordEncryptionIsOffAsync` | Fact | Methods serves no password public key when password encryption is off. |
+| `MethodsServesThePublicKeyAndNeedsNoSessionWhenPasswordEncryptionIsOnAsync` | Fact | Methods serves the public key and needs no session when password encryption is on. |
 
 ### AuthenticationLockoutTests
 
@@ -392,17 +394,17 @@ Database.
 
 | Test                                                                                 | Kind   | Verifies                                                                           |
 |--------------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------|
-| `SignIn_ForADisabledTenant_IsTheSameUnauthorisedOutcomeAsBadCredentialsAsync`        | Theory | Sign-in for an inactive or deleted tenant is the plain Unauthorized outcome.       |
-| `SignIn_ForADisabledTenant_DoesDummyHashWorkOnly_SoTimingDoesNotRevealTheStateAsync` | Theory | Same single dummy hash verification and failure type as an inactive user.          |
-| `NegotiateSignIn_ForADisabledTenant_IsRefusedAsync`                                  | Theory | Negotiate sign-in is refused for an inactive or deleted tenant.                    |
-| `SignIn_ReturnsOnceTheTenantIsReactivatedAsync`                                      | Fact   | Sign-in works again after reactivation.                                            |
-| `SignIn_IsUnaffectedForAUserOfAnotherTenantAsync`                                    | Fact   | A user of another tenant is unaffected.                                            |
-| `SignIn_IsNeverRefusedForALandlordTenantAsync`                                       | Theory | A landlord tenant is never locked out by this rule.                                |
-| `AnExistingSession_IsBlockedTheMomentTheTenantIsDisabledAsync`                       | Theory | The per-request revocation check and the sweeper state report blocked immediately. |
-| `AnExistingSession_IsLiveAgainOnceTheTenantIsReactivatedAsync`                       | Fact   | The session is live again after reactivation.                                      |
-| `AnExistingSession_OfAnotherTenantOrALandlordIsNeverBlockedAsync`                    | Fact   | Other tenants and landlord sessions are never blocked.                             |
-| `Permissions_AreEmptyAndTheUserInactive_WhileTheTenantIsDisabledAsync`               | Theory | Permission lookup returns nothing and ActiveUser false for a disabled tenant.      |
-| `Permissions_AreKeptForALandlordTenantAndForAnotherTenantAsync`                      | Fact   | Landlord and other tenant keep their permissions.                                  |
+| `SignInForADisabledTenantIsTheSameUnauthorisedOutcomeAsBadCredentialsAsync`          | Theory | Sign-in for an inactive or deleted tenant is the plain Unauthorized outcome.       |
+| `SignInForADisabledTenantDoesDummyHashWorkOnlySoTimingDoesNotRevealTheStateAsync`    | Theory | Same single dummy hash verification and failure type as an inactive user.          |
+| `NegotiateSignInForADisabledTenantIsRefusedAsync`                                    | Theory | Negotiate sign-in is refused for an inactive or deleted tenant.                    |
+| `SignInReturnsOnceTheTenantIsReactivatedAsync`                                       | Fact   | Sign-in works again after reactivation.                                            |
+| `SignInIsUnaffectedForAUserOfAnotherTenantAsync`                                     | Fact   | A user of another tenant is unaffected.                                            |
+| `SignInIsNeverRefusedForALandlordTenantAsync`                                        | Theory | A landlord tenant is never locked out by this rule.                                |
+| `AnExistingSessionIsBlockedTheMomentTheTenantIsDisabledAsync`                        | Theory | The per-request revocation check and the sweeper state report blocked immediately. |
+| `AnExistingSessionIsLiveAgainOnceTheTenantIsReactivatedAsync`                        | Fact   | The session is live again after reactivation.                                      |
+| `AnExistingSessionOfAnotherTenantOrALandlordIsNeverBlockedAsync`                     | Fact   | Other tenants and landlord sessions are never blocked.                             |
+| `PermissionsAreEmptyAndTheUserInactiveWhileTheTenantIsDisabledAsync`                 | Theory | Permission lookup returns nothing and ActiveUser false for a disabled tenant.      |
+| `PermissionsAreKeptForALandlordTenantAndForAnotherTenantAsync`                       | Fact   | Landlord and other tenant keep their permissions.                                  |
 
 ### PermissionValidationTenantTests
 
@@ -437,6 +439,18 @@ Database.
 | `Resolve_AppliesTheConfiguredPromptWhenNoneIsAlreadySet`    | Theory | Resolve applies the configured prompt when none is already set.    |
 | `Resolve_LeavesThePromptUnsetWhenNothingIsConfigured`       | Theory | Resolve leaves the prompt unset when nothing is configured.        |
 | `Resolve_NeverOverwritesAPromptAlreadyOnTheProtocolMessage` | Fact   | Resolve never overwrites a prompt already on the protocol message. |
+
+### OAuthUserNameResolverTests
+
+`Jube.Test.Service.Authentication.OAuthUserNameResolverTests` — 5 tests. Category: Unit.
+
+| Test                                                                        | Kind   | Verifies                                                                                          |
+|-----------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------------------|
+| `ADisplayNameTheUserCanEditIsNeverTakenAsTheUserName`                       | Fact   | A name or display-name claim of Administrator is ignored in favour of preferred_username.         |
+| `AProviderThatSendsOnlyADisplayNameYieldsNoUserName`                        | Fact   | A provider that sends only a display name gives no user name, so the sign-in is refused.          |
+| `TheStableClaimsAreTriedInOrderOfHowLikelyTheyAreToNameTheUser`             | Theory | preferred_username, upn, email and sub each name the user when they are the only stable claim.    |
+| `APreferredUserNameWinsOverEveryOtherStableClaim`                           | Fact   | preferred_username wins over email and sub.                                                       |
+| `ANullPrincipalYieldsNoUserName`                                            | Fact   | A null principal yields no user name.                                                             |
 
 ### OAuthSignInInterstitialTests
 
@@ -629,7 +643,7 @@ Category: Service. Collection: Database.
 
 ### TotpAuthenticatorTests
 
-`Jube.Test.Mfa.TotpAuthenticatorTests` — 11 tests. Category: Unit.
+`Jube.Test.Mfa.TotpAuthenticatorTests` — 16 tests. Category: Unit.
 
 | Test                                                           | Kind   | Verifies                                                                 |
 |----------------------------------------------------------------|--------|--------------------------------------------------------------------------|
@@ -637,6 +651,11 @@ Category: Service. Collection: Database.
 | `ACodeFromTheNeighbouringStepIsAcceptedToAllowForClockDrift`   | Fact   | A code from the neighbouring step is accepted to allow for clock drift.  |
 | `ACodeFurtherAwayThanOneStepIsRefused`                         | Fact   | A code further away than one step is refused.                            |
 | `ACodeCanNeverBeUsedTwice`                                     | Fact   | A code can never be used twice.                                          |
+| `TheDriftWindowIsExactlyOneStepEitherSideOfTheCodesOwnStep`    | Theory | The drift window is exactly one step either side of the step the code belongs to, at both ends of each step, and the step reported is the code's own. |
+| `TheCodeOfTheStepBeforeTheLastAcceptedOneIsRefusedEvenInsideTheWindow` | Fact | The code of a step before the last accepted one is refused even inside the window, and the code of a later step is accepted. |
+| `ACodeFromADifferentSecretIsRefused`                           | Fact   | A code from a different secret is refused.                               |
+| `TheCodeVerifiedFollowsTheParametersTheProvisioningUriDeclares` | Fact  | A code made with the algorithm, digits and period the provisioning URI declares verifies. |
+| `TheDefaultsAreTheOnesRfc6238NamesAndTheDriftIsOneStep`        | Fact   | The defaults are SHA-1 parameters of six digits and 30 seconds, and the drift is one step. |
 | `ACodeThatIsNotSixAsciiDigitsIsRefusedWithoutCalculating`      | Theory | A code that is not six ASCII digits is refused without calculating.      |
 | `AGeneratedSecretIsTwentyRandomBytes`                          | Fact   | A generated secret is twenty random bytes.                               |
 | `TheProvisioningUriCarriesTheIssuerAccountSecretAndParameters` | Fact   | The provisioning URI carries the issuer, account, secret and parameters. |
@@ -647,28 +666,50 @@ Category: Service. Collection: Database.
 
 ### AuthenticationTotpTests
 
-`Jube.Test.Service.Authentication.AuthenticationTotpTests` — 9 tests. Category: Service.
+`Jube.Test.Service.Authentication.AuthenticationTotpTests` — 26 tests. Category: Service.
 
 | Test                                                                         | Kind   | Verifies                                                                           |
 |------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------|
 | `ACorrectPasswordReturnsAnOtpauthLinkAndStoresAnEncryptedPendingSecretAsync` | Fact   | A correct password returns an otpauth link and stores an encrypted pending secret. |
 | `AWrongPasswordRevealsNothingAndStoresNothingAsync`                          | Fact   | A wrong password reveals nothing and stores nothing.                               |
 | `EnrolmentCountsWrongPasswordsTowardsTheAccountLockoutAsync`                 | Fact   | Enrolment counts wrong passwords towards the account lockout.                      |
-| `ASecondEnrolmentBeforeTheFirstCodeReplacesThePendingSecretAsync`            | Fact   | A second enrolment before the first code replaces the pending secret.              |
-| `AUserWhoHasProvedTheirAuthenticatorCannotEnrolAgainWithJustAPasswordAsync`  | Fact   | A user who has proved their authenticator cannot enrol again with just a password. |
+| `ANewEnrolmentCodeBeforeTheFirstCodeReplacesThePendingSecretAsync`           | Fact   | A new enrolment code before the first code replaces the pending secret.            |
+| `AUserWhoHasProvedTheirAuthenticatorCannotEnrolAgainWithoutAResetAsync`      | Fact   | A user who has proved their authenticator cannot enrol again without a reset.      |
 | `EnrolmentIsNotFoundUnlessMfaWithTotpIsOnAsync`                              | Theory | Enrolment is not found unless MFA with Totp is on.                                 |
 | `EnrolmentWithNoEncryptionKeyConfiguredFailsAndStoresNothingAsync`           | Fact   | Enrolment with no encryption key configured fails and stores nothing.              |
-| `TheRepositoryAcceptsAStepOnceAndMarksTheUserEnrolledAsync`                  | Fact   | The repository accepts a step once and marks the user enrolled.                    |
+| `TheRepositoryAcceptsAStepOnceAndMarksTheUserEnrolledAsync`                  | Fact   | The repository confirms an authenticator once, and accepts a later step once, never for an unconfirmed secret. |
 | `ResettingClearsTheSecretSoTheUserCanEnrolAgainAsync`                        | Fact   | Resetting clears the secret so the user can enrol again.                           |
+| `EnrolmentWithNoCodeOrAWrongCodeIsRefusedAndStoresNothingAsync`              | Fact   | Enrolment with no code or a wrong code is refused and stores nothing.              |
+| `AnEnrolmentCodeLetsAUserStartAgainUntilTheAuthenticatorIsConfirmedAndNeverAfterwardsAsync` | Fact | An enrolment code is kept while the set up is pending so the user can start again, is consumed by confirming the authenticator, and cannot then start another enrolment. |
+| `AReplacedEnrolmentCodeStopsWorkingAndTheNewOneEnrolsAsync`                  | Fact   | A replaced enrolment code stops working and the new one enrols.                    |
+| `ACodeIsAcceptedWhateverTheCaseOrGroupingTheUserTypesAsync`                  | Fact   | A code is accepted whatever the case or grouping the user types.                   |
+| `TheFirstValidCodeConfirmsTheSecretSignsTheUserInAndTheSameCodeIsNotReusableAsync` | Fact | The first valid code confirms the secret, signs the user in, and cannot confirm twice. |
+| `AWrongCodeLeavesTheSecretUnconfirmedAndSignsNobodyInAsync` | Fact | A wrong code leaves the secret unconfirmed and signs nobody in. |
+| `ConfirmingWithAWrongPasswordOrWithNothingPendingIsRefusedAndConfirmsNothingAsync` | Fact | A wrong password, or nothing pending, is refused and confirms nothing. |
+| `ConfirmIsNotFoundUnlessMfaWithTotpIsOnAsync` | Fact | The confirm step is not found unless MFA with Totp is on. |
+| `ConfirmingWithTheCodeOfAnotherUsersPendingSecretIsRefusedAndConfirmsNeitherAsync` | Fact | A code from another user's pending secret confirms neither user, and each user's own code still confirms their own. |
+| `ConfirmationAttemptsCountTowardsTheAccountLockoutLikeLoginCodesAsync` | Fact | Wrong confirmation codes lock the account like wrong login codes, and a locked account confirms nothing. |
+| `ConfirmationFailuresCountTowardsTheSourceAddressRateLimitAsync` | Fact | Wrong confirmation codes count towards the source address rate limit, after which even the right code is refused. |
+| `AnExpiredEnrolmentCodeRefusesStartingAndConfirmingAndAnAdministratorResetRecoversAsync` | Fact | An expired enrolment code refuses both starting and confirming with the reason logged, and a reset issues a code that works. |
+| `TheEnrolmentCodeLifetimeIsASettingAndDefaultsToSeventyTwoHoursAsync` | Fact | The lifetime comes from MfaTotpEnrolmentCodeLifetimeHours and is 72 hours when unset. |
+| `AMalformedConfirmationIsRejectedWithTheValidationResultAndCountsNoAttemptAsync` | Fact | A confirmation with a missing field or a code that is not six digits is a validation failure that counts no password attempt. |
+| `EveryRefusedConfirmationLooksTheSameOutsideAndLogsItsOwnReasonAsync` | Fact | A confirmation with nothing pending and one with a wrong code give the same plain refusal and log different reasons. |
+| `AnAdministratorResetRecoversAUserWhoWasLeftWithAPendingSecretAsync` | Fact | A reset clears an abandoned pending secret and the user then enrols and confirms with the new code. |
+| `AnAdministratorResetRecoversAConfirmedUserWhoLostTheirDeviceAsync` | Fact | A reset clears a confirmed authenticator and the user then enrols and confirms again. |
 
 ### TotpMfaVerifierTests
 
-`Jube.Test.Service.Authentication.TotpMfaVerifierTests` — 5 tests. Category: Service.
+`Jube.Test.Service.Authentication.TotpMfaVerifierTests` — 10 tests. Category: Service.
 
 | Test                                                                  | Kind | Verifies                                                                      |
 |-----------------------------------------------------------------------|------|-------------------------------------------------------------------------------|
 | `AUserWithNoAuthenticatorCannotPassAsync`                             | Fact | A user with no authenticator cannot pass.                                     |
-| `TheFirstValidCodeCompletesSetUpAndTheSameCodeCannotBeUsedAgainAsync` | Fact | The first valid code completes set up and the same code cannot be used again. |
+| `AValidCodeIsAcceptedOnceForAConfirmedAuthenticatorAndNeverTwiceAsync` | Fact | A valid code is accepted once for a confirmed authenticator and never twice. |
+| `AnUnconfirmedSecretIsRefusedEvenForTheRightCodeAndStaysUnconfirmedAsync` | Fact | An unconfirmed secret is refused even for the right code and stays unconfirmed. |
+| `APendingSecretIsRefusedWithTheReasonLoggedOnTheServerAsync` | Fact | A pending secret is refused for the right code and the reason, naming the user, is logged as a warning. |
+| `AUserWithNoSecretIsRefusedWithTheReasonLoggedOnTheServerAsync` | Fact | A user with no secret is refused and the reason is logged as a warning. |
+| `OrdinaryLoginWithTheCorrectCodeOfAPendingSecretIsRefusedAndDoesNotEnrolAsync` | Fact | Ordinary sign-in with the correct code of a pending secret is refused like a wrong code and sets neither the enrolled date nor a step. |
+| `TheCodeThatConfirmedTheAuthenticatorCannotBeReplayedAtLoginButTheNextOneWorksAsync` | Fact | The code that confirmed the authenticator is refused at sign-in, and the next code is accepted. |
 | `AWrongCodeIsRefusedAndDoesNotCompleteSetUpAsync`                     | Fact | A wrong code is refused and does not complete set up.                         |
 | `ACodeForAnotherUsersSecretIsRefusedAsync`                            | Fact | A code for another user secret is refused.                                    |
 | `AWrongEncryptionKeyFailsClosedWithoutThrowingAsync`                  | Fact | A wrong or blank encryption key fails closed without throwing.                |

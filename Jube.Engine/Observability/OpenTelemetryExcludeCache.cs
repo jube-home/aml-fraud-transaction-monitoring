@@ -17,12 +17,19 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Repository;
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.Interfaces;
 using log4net;
 
 namespace Jube.Engine.Observability
 {
-    public sealed class OpenTelemetryExcludeCache(string connectionString, ILog log)
+    public sealed class OpenTelemetryExcludeCache(
+        string connectionString,
+        ILog log,
+        IBackgroundJobRegistry backgroundJobs = null)
     {
+        private readonly IBackgroundJobRegistry jobs = backgroundJobs ?? new BackgroundJobRegistry();
+
         public bool IsExcluded(string name)
         {
             return !string.IsNullOrEmpty(name) && excludedNames.Contains(name);
@@ -64,11 +71,17 @@ namespace Jube.Engine.Observability
 
         public async Task StartAsync(CancellationToken token)
         {
+            var job = jobs.Register("OpenTelemetryExcludeCacheTask");
+
             while (!token.IsCancellationRequested)
             {
+                BackgroundJobRun run = null;
+
                 try
                 {
+                    run = job.Start();
                     await RefreshAsync(token).ConfigureAwait(false);
+                    run.Dispose();
                     await Task.Delay(PollIntervalMilliseconds, token).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException)
@@ -77,6 +90,9 @@ namespace Jube.Engine.Observability
                 }
                 catch (Exception ex)
                 {
+                    run?.Failed(ex);
+                    run?.Dispose();
+
                     log.Error($"OpenTelemetryExcludeCache: Could not refresh exclude list: {ex}. Waiting for retry.");
 
                     try
@@ -87,6 +103,10 @@ namespace Jube.Engine.Observability
                     {
                         break;
                     }
+                }
+                finally
+                {
+                    run?.Dispose();
                 }
             }
         }

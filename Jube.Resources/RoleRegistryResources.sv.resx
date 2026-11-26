@@ -57,4 +57,7 @@
     <data name="InsufficientPrivilege" xml:space="preserve">
     <value>Du har inte tillräcklig behörighet för att utföra den här åtgärden.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Beskrivningen får vara högst {0} tecken.</value>
+  </data>
 </root>

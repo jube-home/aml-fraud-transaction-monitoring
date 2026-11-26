@@ -18,9 +18,13 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using Context;
     using Data.Context;
     using Erasure;
+    using Jube.BackgroundJobs;
+    using Jube.TaskCancellation;
 
     public class ErasureExecutionStarter(Context context)
     {
+        private static readonly TimeSpan failureRetryWait = TimeSpan.FromSeconds(30);
+
         public static bool IsEnabled(DynamicEnvironment.DynamicEnvironment environment)
         {
             return environment.AppSettings("EnableErasureExecution")
@@ -32,13 +36,19 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             var token = context.Services.TaskCoordinator.CancellationToken;
             var environment = context.Services.DynamicEnvironment;
             var log = context.Services.Log;
+            var job = context.Services.BackgroundJobs.Register("ErasureExecutionTask");
+            var wait = failureRetryWait;
 
             try
             {
                 while (!token.IsCancellationRequested)
                 {
+                    using var run = job.Start();
+
                     try
                     {
+                        wait = TimeSpan.FromMilliseconds(int.Parse(environment.AppSettings("WaitErasureExecution")));
+
                         var purgeConnection = environment.AppSettings("PurgeConnectionString");
 
                         await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
@@ -50,6 +60,13 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                             int.Parse(environment.AppSettings("ErasureRetentionMinimumDays")), DateTime.UtcNow, token)
                             .ConfigureAwait(false);
 
+                        run.Items(result.Executed + result.Refused);
+
+                        if (result.Executed + result.Refused == 0)
+                        {
+                            run.Skipped();
+                        }
+
                         if (result.Executed + result.Refused > 0)
                         {
                             log.Info(
@@ -58,11 +75,13 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
-                        log.Error($"Erasure: has created an error inside the loop {ex.GetType().Name}");
+                        run.Failed(ex);
+                        log.Error("Erasure: has created an error inside the loop.", ex);
                     }
 
-                    await Task.Delay(int.Parse(environment.AppSettings("WaitErasureExecution")), token)
-                        .ConfigureAwait(false);
+                    run.Dispose();
+
+                    await Task.Delay(wait, token).ConfigureAwait(false);
                 }
             }
             catch (OperationCanceledException ex)

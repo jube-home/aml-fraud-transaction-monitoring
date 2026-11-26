@@ -84,4 +84,7 @@
     <data name="JsonInvalid" xml:space="preserve">
     <value>اصول بلڈر کی تعریف درست ⁦JSON⁩ ہونی چاہیے اور 1 ⁦MB⁩ سے زیادہ نہیں ہونی چاہیے۔</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
+  </data>
 </root>

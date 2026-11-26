@@ -11,37 +11,71 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Agent.Models;
+using System.ComponentModel;
+using Jube.Service.Exceptions.Query.CaseBulk;
+using Jube.Validations.Query.CaseBulk;
+using FluentValidation.Results;
+using Jube.Resources;
+using Microsoft.Extensions.Localization;
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseBulk;
 using Jube.Dto.Query.CaseSupervision;
 using Jube.Service.Query.CaseSupervision;
 using Jube.Service.Repository.Case;
+using Jube.Data.Context;
+using Jube.Service.Reactivity.Interfaces;
 using log4net;
 using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
+using EngineJsonSerializationHelper = Jube.Engine.Helpers.JsonSerializationHelper;
 using SupervisionExceptions = Jube.Service.Exceptions.Query.CaseSupervision;
 
 namespace Jube.Service.Query.CaseBulk
 {
-    public sealed class CaseBulkService(CaseService caseService, CaseSupervisionService supervisionService, ILog log)
+    public sealed class CaseBulkService(CaseService caseService, CaseSupervisionService supervisionService, ILog log,
+        IStringLocalizerFactory stringLocalizerFactory)
     {
-        public const int MaximumCases = 500;
-        private const int MaximumNote = 1000;
+        public const int MaximumCases = CaseBulkLimits.MaximumCases;
+        private static readonly int[] permissions =
+            [.. CaseService.RequiredPermissions, .. CaseSupervisionService.RequiredPermissions];
 
-        private static List<int> Distinct(List<int>? ids)
+        private readonly IStringLocalizer strings = stringLocalizerFactory.Create(typeof(CaseBulkResources));
+
+        public static IReadOnlyList<int> RequiredPermissions => permissions;
+
+        public static async Task<CaseBulkService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            EngineJsonSerializationHelper jsonSerializationHelper, CancellationToken token = default)
         {
-            if (ids == null || ids.Count == 0)
+            var caseService = await CaseService.CreateAsync(dbContext, userName, log, stringLocalizerFactory,
+                serviceChangeBus, dynamicEnvironment, jsonSerializationHelper, token).ConfigureAwait(false);
+
+            var supervisionService = await CaseSupervisionService.CreateAsync(dbContext, userName, log,
+                stringLocalizerFactory, serviceChangeBus, token).ConfigureAwait(false);
+
+            return new CaseBulkService(caseService, supervisionService, log, stringLocalizerFactory);
+        }
+
+        private static List<int> Distinct(List<int> ids)
+        {
+            return ids.Where(i => i > 0).Distinct().ToList();
+        }
+
+        private void EnsureValid(string op, ValidationResult results)
+        {
+            if (results.IsValid)
             {
-                throw new ArgumentException("At least one case is required.");
+                return;
             }
 
-            var distinct = ids.Where(i => i > 0).Distinct().ToList();
-
-            if (distinct.Count == 0 || distinct.Count > MaximumCases)
+            if (log.IsWarnEnabled)
             {
-                throw new ArgumentException($"Between 1 and {MaximumCases} cases are required.");
+                log.Warn($"CaseBulk.{op}: validation failed " +
+                         $"props=[{string.Join(",", results.Errors.Select(e => e.PropertyName).Distinct())}]");
             }
 
-            return distinct;
+            throw new DtoValidationException(results);
         }
 
         private static CaseBulkResultDto Result(List<CaseBulkItemDto> items)
@@ -64,21 +98,22 @@ namespace Jube.Service.Query.CaseBulk
             return new CaseBulkItemDto { CaseId = caseId, SkipReasonId = (byte)reason };
         }
 
-        public async Task<CaseBulkResultDto> CloseAsync(CaseBulkCloseDto? model, CancellationToken token = default)
+        [Description("Closes up to 500 cases at once with one closing reason, and reports for each case " +
+                     "whether it was closed or skipped (not found, already closed, still has open checklist " +
+                     "items or steps, or not permitted). A repeat skips the cases already closed. Use " +
+                     "CaseUpdate to close a single case with its own note.")]
+        [ServiceOperation("CaseBulkClose", OperationKind.Write, Idempotent = true)]
+        public async Task<CaseBulkResultDto> CloseAsync(
+            [Description("The bulk close request: the list of numeric case ids (1 to 500), the numeric CaseCloseReason, and an optional note recorded on every case.")]
+            CaseBulkCloseDto? model,
+            CancellationToken token = default)
         {
             ArgumentNullException.ThrowIfNull(model);
 
+            EnsureValid("Close", await new CaseBulkCloseDtoValidator(strings).ValidateAsync(model, token)
+                .ConfigureAwait(false));
+
             var ids = Distinct(model.CaseIds);
-
-            if (model.ClosedReasonId > 8)
-            {
-                throw new ArgumentException("The close reason is not recognised.");
-            }
-
-            if (model.ClosedReasonNote is { Length: > MaximumNote })
-            {
-                throw new ArgumentException($"The note must be at most {MaximumNote} characters.");
-            }
 
             var items = new List<CaseBulkItemDto>(ids.Count);
 
@@ -154,17 +189,21 @@ namespace Jube.Service.Query.CaseBulk
             return Result(items);
         }
 
-        public async Task<CaseBulkResultDto> ReassignAsync(CaseBulkReassignDto? model,
+        [Description("Locks up to 500 open cases to one analyst at once, and reports for each case whether it " +
+                     "was reassigned or skipped (not found, conflict or invalid). A repeat reassigns nothing " +
+                     "more. Use CaseSupervisionReassign for a single case.")]
+        [ServiceOperation("CaseBulkReassign", OperationKind.Write, Idempotent = true)]
+        public async Task<CaseBulkResultDto> ReassignAsync(
+            [Description("The bulk reassignment request: the list of numeric case ids and the user name of the analyst who takes them.")]
+            CaseBulkReassignDto? model,
             CancellationToken token = default)
         {
             ArgumentNullException.ThrowIfNull(model);
 
-            var ids = Distinct(model.CaseIds);
+            EnsureValid("Reassign", await new CaseBulkReassignDtoValidator(strings).ValidateAsync(model, token)
+                .ConfigureAwait(false));
 
-            if (string.IsNullOrWhiteSpace(model.ToUser))
-            {
-                throw new ArgumentException("The analyst is required.");
-            }
+            var ids = Distinct(model.CaseIds);
 
             var items = new List<CaseBulkItemDto>(ids.Count);
 

@@ -19,11 +19,9 @@ namespace Jube.Data.Repository
     using System.Reflection;
     using System.Threading;
     using System.Threading.Tasks;
-    using AutoMapper;
     using Context;
     using LinqToDB;
     using LinqToDB.Async;
-    using Microsoft.Extensions.Logging.Abstractions;
     using Models;
     using Poco;
     using Query;
@@ -44,10 +42,6 @@ namespace Jube.Data.Repository
         private const string GuidPropertyName = "Guid";
         private const string CreatedDatePropertyName = "CreatedDate";
         private const string CreatedUserPropertyName = "CreatedUser";
-
-        private static readonly IMapper archiveMapper = new Mapper(new MapperConfiguration(
-            cfg => { cfg.CreateMap<TEntity, TVersion>(); },
-            NullLoggerFactory.Instance));
 
         protected readonly DbContext DbContext = dbContext;
         protected readonly EntityApprovalKind Kind = kind;
@@ -174,7 +168,7 @@ namespace Jube.Data.Repository
 
         protected Task ArchiveAsync(TEntity existing, CancellationToken token)
         {
-            var audit = archiveMapper.Map<TVersion>(existing);
+            var audit = VersionMappers.ToVersion<TEntity, TVersion>(existing);
             SetValue(typeof(TVersion).GetProperty(versionParentIdPropertyName), audit, IdOf(existing));
             return DbContext.InsertAsync(audit, token: token);
         }

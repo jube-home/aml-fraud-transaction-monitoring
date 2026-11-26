@@ -12,6 +12,7 @@
  */
 
 using Jube.Data.Poco;
+using Jube.Data.Query.ListAskJoobyConversationsQuery;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Dto.AskJoobyConversation;
@@ -51,6 +52,20 @@ namespace Jube.Service.AskJoobyConversation
                     UpdatedUser = conversation.UpdatedUser,
                     UpdatedDate = ToOffset(conversation.UpdatedDate)
                 };
+        }
+
+        public static AskJoobyConversationDto ToDto(ListAskJoobyConversationsQueryDto conversation)
+        {
+            return new AskJoobyConversationDto
+            {
+                Id = conversation.Id,
+                Guid = conversation.Guid,
+                Title = conversation.Title,
+                CreatedUser = conversation.CreatedUser,
+                CreatedDate = ToOffset(conversation.CreatedDate),
+                UpdatedUser = conversation.UpdatedUser,
+                UpdatedDate = ToOffset(conversation.UpdatedDate)
+            };
         }
 
         public static List<AskJoobyConversationDto> ToDto(IEnumerable<ConversationPoco>? source)

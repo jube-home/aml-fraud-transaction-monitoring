@@ -17,13 +17,15 @@ export interface RegistrationEnvironment {
   serviceWorker: Pick<ServiceWorkerContainer, 'register'> | undefined
 }
 
-export async function registerServiceWorker(environment: RegistrationEnvironment): Promise<boolean> {
+export async function registerServiceWorker(
+  environment: RegistrationEnvironment,
+): Promise<boolean> {
   if (!environment.production || !environment.secureContext || !environment.serviceWorker) {
     return false
   }
 
   try {
-    await environment.serviceWorker.register('/sw.js', {scope: '/', updateViaCache: 'none'})
+    await environment.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
     return true
   } catch {
     return false

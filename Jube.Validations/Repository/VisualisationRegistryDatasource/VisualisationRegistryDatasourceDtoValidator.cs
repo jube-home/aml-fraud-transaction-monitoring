@@ -23,6 +23,7 @@ namespace Jube.Validations.Repository.VisualisationRegistryDatasource
     public sealed class
         VisualisationRegistryDatasourceDtoValidator : AbstractValidator<VisualisationRegistryDatasourceDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
         public const int MaxCommandLength = 65536;
         private const int MaxTemplateTextLength = 65536;
@@ -43,6 +44,12 @@ namespace Jube.Validations.Repository.VisualisationRegistryDatasource
             VisualisationRegistryRepository visualisationRegistryRepository,
             IStringLocalizer localiser)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[VisualisationRegistryDatasourceResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.VisualisationRegistryId)
                 .Cascade(CascadeMode.Stop)
                 .GreaterThan(0)

@@ -126,4 +126,7 @@
     <data name="TemplateInvalid" xml:space="preserve">
     <value>Templat formulir tidak dapat dikompilasi: {0}</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
 </root>

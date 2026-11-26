@@ -87,4 +87,7 @@
     <data name="ReprocessingIntervalInvalid" xml:space="preserve">
     <value>دوبارہ پروسیسنگ کا وقفہ منٹ، گھنٹے، دن یا مہینے ہونا چاہیے۔</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
+  </data>
 </root>

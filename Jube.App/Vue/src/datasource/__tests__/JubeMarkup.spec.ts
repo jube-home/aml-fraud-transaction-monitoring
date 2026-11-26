@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {mountVapor, type MountedVapor} from '../../test-support/mountVapor'
+import { afterEach, describe, expect, it } from 'vitest'
+import { mountVapor, type MountedVapor } from '../../test-support/mountVapor'
 import JubeMarkup from '../JubeMarkup.vue'
 
 let mounted: MountedVapor | undefined
@@ -20,7 +20,7 @@ let mounted: MountedVapor | undefined
 afterEach(() => mounted?.unmount())
 
 function render(html: string): HTMLElement {
-  mounted = mountVapor(JubeMarkup, {props: {html, label: 'Template'}})
+  mounted = mountVapor(JubeMarkup, { props: { html, label: 'Template' } })
 
   return mounted.root.querySelector('[data-testid="datasource-markup"]') as HTMLElement
 }
@@ -31,6 +31,12 @@ describe('JubeMarkup', () => {
 
     expect(host.querySelectorAll('li')).toHaveLength(2)
     expect(host.querySelector('ul')?.getAttribute('class')).toBe('x')
+  })
+
+  it('drops the classes that lift markup out of the page and keeps the rest', () => {
+    const host = render('<div class="stat fixed inset-0 z-50 text-sm">a</div>')
+
+    expect(host.querySelector('div')?.getAttribute('class')).toBe('stat text-sm')
   })
 
   it('removes scripts and unlisted tags even when the server should never send them', () => {

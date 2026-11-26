@@ -11,19 +11,19 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../../checklist/__tests__/support'
 import CaseDecisions from '../CaseDecisions.vue'
-import {progressMarkers, type DecisionDetail} from '../decisionApi'
+import { progressMarkers, type DecisionDetail } from '../decisionApi'
 
 vi.mock('../../../process/BpmnPreview.vue', async () => {
-  const {h} = await import('vue')
+  const { h } = await import('vue')
 
   return {
     default: {
       props: ['xml', 'markers'],
-      render(this: {xml: string}) {
-        return h('div', {'data-testid': 'diagram'}, this.xml)
+      render(this: { xml: string }) {
+        return h('div', { 'data-testid': 'diagram' }, this.xml)
       },
     },
   }
@@ -52,24 +52,29 @@ const request = {
 
 function detail(overrides: Partial<DecisionDetail> = {}): DecisionDetail {
   return {
-    request: {...request, decidedUser: 'ben', decidedDate: '2026-11-18T10:00:00Z', errorCode: null},
+    request: {
+      ...request,
+      decidedUser: 'ben',
+      decidedDate: '2026-11-18T10:00:00Z',
+      errorCode: null,
+    },
     definitionKey: 'close-review',
     versionNumber: 1,
     diagramXml: '<x/>',
     activities: [],
     engineReachable: true,
-    reviewers: [{user: 'ben', date: '2026-11-18T10:00:00Z'}],
+    reviewers: [{ user: 'ben', date: '2026-11-18T10:00:00Z' }],
     ...overrides,
   }
 }
 
 describe('progressMarkers', () => {
   it('marks ended steps done and the open one active, and ignores cancelled ones', () => {
-    const at = (activityId: string, endTime: string | null, canceled = false) => ({
+    const at = (activityId: string, endTime: string | null, cancelled = false) => ({
       activityId,
       name: null,
       type: 'userTask',
-      canceled,
+      cancelled,
       startTime: null,
       endTime,
     })
@@ -84,29 +89,37 @@ describe('progressMarkers', () => {
 
 describe('CaseDecisions', () => {
   it('shows nothing for a case with no decision requests', async () => {
-    api = stubApi([['GET', /\/api\/CaseDecisionRequest\?/, () => ({status: 200, body: []})]])
-    harness = await mountWith(CaseDecisions, {caseId: 12})
+    api = stubApi([
+      ['POST', /\/api\/CaseDecisionRequest\/Search$/, () => ({ status: 200, body: [] })],
+    ])
+    harness = await mountWith(CaseDecisions, { caseId: 12 })
 
     expect(harness.byTestId('case-decisions')).toBeNull()
   })
 
   it('lists every request of the case whatever its state', async () => {
     api = stubApi([
-      ['GET', /\/api\/CaseDecisionRequest\?/, () => ({status: 200, body: [request, {...request, id: 8, state: 3}]})],
+      [
+        'POST',
+        /\/api\/CaseDecisionRequest\/Search$/,
+        () => ({ status: 200, body: [request, { ...request, id: 8, state: 3 }] }),
+      ],
     ])
-    harness = await mountWith(CaseDecisions, {caseId: 12})
+    harness = await mountWith(CaseDecisions, { caseId: 12 })
 
     expect(harness.byTestId('decision-row-7')).not.toBeNull()
     expect(harness.byTestId('decision-row-8')).not.toBeNull()
-    expect(api.calls.find((c) => c.path.startsWith('/api/CaseDecisionRequest'))?.path).not.toContain('state=')
+    expect(api.calls.find((c) => c.path.startsWith('/api/CaseDecisionRequest'))?.body).toEqual({
+      caseId: 12,
+    })
   })
 
   it('shows the process and who reviewed it when a request is opened', async () => {
     api = stubApi([
-      ['GET', /\/api\/CaseDecisionRequest\?/, () => ({status: 200, body: [request]})],
-      ['GET', /\/api\/CaseDecisionRequest\/7\/Detail$/, () => ({status: 200, body: detail()})],
+      ['POST', /\/api\/CaseDecisionRequest\/Search$/, () => ({ status: 200, body: [request] })],
+      ['GET', /\/api\/CaseDecisionRequest\/7\/Detail$/, () => ({ status: 200, body: detail() })],
     ])
-    harness = await mountWith(CaseDecisions, {caseId: 12})
+    harness = await mountWith(CaseDecisions, { caseId: 12 })
 
     expect(harness.byTestId('decision-detail-7')).toBeNull()
     ;(harness.byTestId('decision-toggle-7') as HTMLButtonElement).click()
@@ -119,14 +132,17 @@ describe('CaseDecisions', () => {
 
   it('says so when no process was started and when the engine could not be asked', async () => {
     api = stubApi([
-      ['GET', /\/api\/CaseDecisionRequest\?/, () => ({status: 200, body: [request]})],
+      ['POST', /\/api\/CaseDecisionRequest\/Search$/, () => ({ status: 200, body: [request] })],
       [
         'GET',
         /\/api\/CaseDecisionRequest\/7\/Detail$/,
-        () => ({status: 200, body: detail({diagramXml: null, definitionKey: null, reviewers: []})}),
+        () => ({
+          status: 200,
+          body: detail({ diagramXml: null, definitionKey: null, reviewers: [] }),
+        }),
       ],
     ])
-    harness = await mountWith(CaseDecisions, {caseId: 12})
+    harness = await mountWith(CaseDecisions, { caseId: 12 })
     ;(harness.byTestId('decision-toggle-7') as HTMLButtonElement).click()
     await harness.settle()
 
@@ -136,14 +152,14 @@ describe('CaseDecisions', () => {
 
   it('warns that progress is not shown while the engine is unreachable', async () => {
     api = stubApi([
-      ['GET', /\/api\/CaseDecisionRequest\?/, () => ({status: 200, body: [request]})],
+      ['POST', /\/api\/CaseDecisionRequest\/Search$/, () => ({ status: 200, body: [request] })],
       [
         'GET',
         /\/api\/CaseDecisionRequest\/7\/Detail$/,
-        () => ({status: 200, body: detail({engineReachable: false})}),
+        () => ({ status: 200, body: detail({ engineReachable: false }) }),
       ],
     ])
-    harness = await mountWith(CaseDecisions, {caseId: 12})
+    harness = await mountWith(CaseDecisions, { caseId: 12 })
     ;(harness.byTestId('decision-toggle-7') as HTMLButtonElement).click()
     await harness.settle()
 

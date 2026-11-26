@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Jube.Test.Analytics
 {
+    [Trait("Category", "Unit")]
     public class PreprocessingTests
     {
         private static readonly double[] values = [1, 2, 2, 3, double.NaN, 10, 4];

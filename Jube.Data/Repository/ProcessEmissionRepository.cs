@@ -23,7 +23,7 @@ using LinqToDB.Async;
 
 namespace Jube.Data.Repository
 {
-    public class ProcessEmissionRepository(DbContext dbContext)
+    public class ProcessEmissionRepository(DbContext dbContext, int? tenantRegistryId = null)
     {
         public async Task<long> InsertAsync(ProcessEmission model, CancellationToken token = default)
         {
@@ -33,7 +33,7 @@ namespace Jube.Data.Repository
             return model.Id;
         }
 
-        public Task<List<ProcessEmission>> ListAsync(int tenantRegistryId, short? statusId, bool problemsOnly,
+        public Task<List<ProcessEmission>> GetByStatusIdBusinessKeyOrderByIdDescAsync(short? statusId, bool problemsOnly,
             string businessKey, int limit, CancellationToken token = default)
         {
             return dbContext.ProcessEmission
@@ -46,8 +46,7 @@ namespace Jube.Data.Repository
                 .ToListAsync(token);
         }
 
-        public async Task<Dictionary<short, int>> CountByStatusAsync(int tenantRegistryId,
-            CancellationToken token = default)
+        public async Task<Dictionary<short, int>> CountByStatusAsync(CancellationToken token = default)
         {
             var rows = await dbContext.ProcessEmission.Where(w => w.TenantRegistryId == tenantRegistryId)
                 .GroupBy(g => g.StatusId).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(token);

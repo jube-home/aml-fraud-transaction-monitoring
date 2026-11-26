@@ -20,18 +20,20 @@ namespace Jube.Data.Query.GetCaseNarrativeCandidatesQuery
     using Dto.Options;
     using LinqToDB;
     using LinqToDB.Async;
+    using Jube.Data.Helpers;
 
     public class GetCaseNarrativeCandidatesQuery(DbContext dbContext)
     {
-        public Task<List<GetCaseNarrativeCandidatesQueryDto>> ExecuteAsync(int tenantRegistryId, int skip, int take,
-            CancellationToken token = default)
+        public Task<List<GetCaseNarrativeCandidatesQueryDto>> ExecuteAsync(int tenantRegistryId, string userName, int skip,
+            int take, CancellationToken token = default, int? caseId = null)
         {
             var narrative = (int)CaseNoteKind.Narrative;
 
-            return (from c in dbContext.Case
+            return (from c in dbContext.Case.VisibleTo(dbContext, userName)
                 from w in dbContext.CaseWorkflow.InnerJoin(w => w.Guid == c.CaseWorkflowGuid)
                 from m in dbContext.EntityAnalysisModel.InnerJoin(m => m.Id == w.EntityAnalysisModelId)
-                where (c.ClosedStatusId == 0 || c.ClosedStatusId == 1)
+                where (caseId == null || c.Id == caseId)
+                      && (c.ClosedStatusId == 0 || c.ClosedStatusId == 1)
                       && c.CaseKey != null && c.CaseKeyValue != null
                       && w.EnableNarrative == 1 && (w.Deleted == 0 || w.Deleted == null)
                       && (m.Deleted == 0 || m.Deleted == null) && m.TenantRegistryId == tenantRegistryId

@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {claimedNames, editorOf, firstClaimed} from './editors'
-import type {FormField, FormGroup, FormModel} from './types'
+import { claimedNames, editorOf, firstClaimed } from './editors'
+import type { FormField, FormGroup, FormModel } from './types'
 
 export interface GroupNode {
   path: string
@@ -55,7 +55,7 @@ export function groupTree(model: FormModel): GroupNode[] {
 
   for (const group of model.groups) nodeFor(group.path, group)
 
-  const ungrouped: GroupNode = {path: '', label: '', collapsed: false, fields: [], children: []}
+  const ungrouped: GroupNode = { path: '', label: '', collapsed: false, fields: [], children: [] }
 
   const claimed = claimedNames(model)
 

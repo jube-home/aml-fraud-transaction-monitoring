@@ -111,4 +111,16 @@
     <data name="ProcessStepsUnavailable" xml:space="preserve">
     <value>Jube n'a pas pu joindre le moteur de processus et ne peut donc pas savoir si ce dossier a encore des prochaines étapes ouvertes. Réessayez dans un instant.</value>
   </data>
+    <data name="ClosedStatusIdMinimum" xml:space="preserve">
+    <value>Le statut de clôture doit être un entier positif ou nul.</value>
+  </data>
+    <data name="ClosedStatusIdRange" xml:space="preserve">
+    <value>Le statut de clôture doit être un entier de 0 à 4.</value>
+  </data>
+    <data name="ClosedReasonIdRange" xml:space="preserve">
+    <value>Le motif de clôture doit être un entier de 0 à 8.</value>
+  </data>
+    <data name="ClosedReasonNoteLength" xml:space="preserve">
+    <value>La note du motif de clôture ne doit pas dépasser 1000 caractères.</value>
+  </data>
 </root>

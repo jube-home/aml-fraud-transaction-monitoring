@@ -72,7 +72,7 @@ The alternative `Jube.Cluster/docker-compose.redis.yml` runs Redis master and re
 |-------------------------------------------------------|------------------|---------|----------------------------------------------------------------------------------------------------------|
 | `redis-master`, `redis-replica1`-`3`, `sentinel1`-`5` | `redis:7-alpine` | 7.x     | Major version pinned; patch floats with the alpine tag. Same image serves both Redis and Sentinel roles. |
 
-> **Dev-only comparison**: the repo-root `docker-compose.yml` runs the same Garnet image, pinned by the same digest, as a single node. The repo-root `docker-compose.redis.yml` instead runs `redis/redis-stack:latest`, a different image family, fully unpinned.
+> **Dev-only comparison**: the repo-root `docker-compose.yml` runs the same Garnet image, pinned by the same digest, as a single node. The repo-root `docker-compose.redis.yml` instead runs `redis/redis-stack:7.4.0-v8`, a different image family, pinned by digest.
 
 ## Edge & load balancing
 

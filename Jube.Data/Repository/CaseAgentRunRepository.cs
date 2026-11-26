@@ -24,10 +24,11 @@ namespace Jube.Data.Repository
     using LinqToDB.Async;
     using Poco;
     using Query.GetCaseNarrativeCandidatesQuery;
+    using Jube.Data.Helpers;
 
     public class CaseAgentRunRepository(DbContext dbContext)
     {
-        public Task<List<CaseAgentRun>> ListForCaseAsync(int caseId, int take, CancellationToken token = default)
+        public Task<List<CaseAgentRun>> GetByCaseIdOrderByIdDescAsync(int caseId, int take, CancellationToken token = default)
         {
             return dbContext.CaseAgentRun.Where(w => w.CaseId == caseId)
                 .OrderByDescending(o => o.Id).Take(take).ToListAsync(token);
@@ -38,34 +39,10 @@ namespace Jube.Data.Repository
             return dbContext.CaseAgentRun.FirstOrDefaultAsync(w => w.Guid == guid, token);
         }
 
-        public Task<string> LatestFactsHashAsync(int caseId, CancellationToken token = default)
+        public Task<string> GetLastFactsHashByCaseIdAsync(int caseId, CancellationToken token = default)
         {
             return dbContext.CaseAgentRun.Where(w => w.CaseId == caseId)
                 .OrderByDescending(o => o.Id).Select(s => s.FactsHash).FirstOrDefaultAsync(token);
-        }
-
-        public Task<List<GetCaseNarrativeCandidatesQueryDto>> ListCandidatesAsync(int tenantRegistryId,
-            IReadOnlyCollection<Guid> workflowGuids, int take, CancellationToken token = default)
-        {
-            return (from c in dbContext.Case
-                from w in dbContext.CaseWorkflow.InnerJoin(w => w.Guid == c.CaseWorkflowGuid)
-                from m in dbContext.EntityAnalysisModel.InnerJoin(m => m.Id == w.EntityAnalysisModelId)
-                where (c.ClosedStatusId == 0 || c.ClosedStatusId == 1)
-                      && c.CaseKey != null && c.CaseKeyValue != null
-                      && workflowGuids.Contains(w.Guid) && (w.Deleted == 0 || w.Deleted == null)
-                      && (m.Deleted == 0 || m.Deleted == null) && m.TenantRegistryId == tenantRegistryId
-                orderby dbContext.CaseAgentRun.Where(r => r.CaseId == c.Id).Max(r => (DateTime?)r.CreatedDate)
-                        ?? DateTime.MinValue, c.Id
-                select new GetCaseNarrativeCandidatesQueryDto
-                {
-                    CaseId = c.Id,
-                    CaseKey = c.CaseKey,
-                    CaseKeyValue = c.CaseKeyValue,
-                    CaseWorkflowGuid = c.CaseWorkflowGuid,
-                    CaseWorkflowStatusGuid = c.CaseWorkflowStatusGuid,
-                    EntityAnalysisModelId = m.Id,
-                    TenantRegistryId = m.TenantRegistryId.GetValueOrDefault()
-                }).Take(take).ToListAsync(token);
         }
 
         public async Task InsertSupersedingAsync(CaseAgentRun run, CancellationToken token = default)

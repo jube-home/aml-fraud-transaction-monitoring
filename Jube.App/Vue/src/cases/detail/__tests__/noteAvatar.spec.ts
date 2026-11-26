@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {avatarOf, firstLetter} from '../noteAvatar'
-import type {CaseNoteEntry} from '../types'
+import { describe, expect, it } from 'vitest'
+import { avatarOf, firstLetter } from '../noteAvatar'
+import type { CaseNoteEntry } from '../types'
 
 function note(over: Partial<CaseNoteEntry>): CaseNoteEntry {
   return {
@@ -45,12 +45,12 @@ describe('noteAvatar', () => {
   })
 
   it('shows a letter for a user note and the full name for its label', () => {
-    expect(avatarOf(note({}))).toEqual({kind: 'user', letter: 'A', name: 'alex'})
-    expect(avatarOf(note({sourceId: 1, createdUser: 'sam'}))).toMatchObject({letter: 'S'})
+    expect(avatarOf(note({}))).toEqual({ kind: 'user', letter: 'A', name: 'alex' })
+    expect(avatarOf(note({ sourceId: 1, createdUser: 'sam' }))).toMatchObject({ letter: 'S' })
   })
 
   it('shows the AskJooby mark for an AskJooby note, whoever the calling user was', () => {
-    expect(avatarOf(note({sourceId: 3, createdUser: 'alex'}))).toEqual({
+    expect(avatarOf(note({ sourceId: 3, createdUser: 'alex' }))).toEqual({
       kind: 'askJooby',
       letter: '',
       name: null,
@@ -58,10 +58,10 @@ describe('noteAvatar', () => {
   })
 
   it('shows the system mark for a system note', () => {
-    expect(avatarOf(note({sourceId: 2})).kind).toBe('system')
+    expect(avatarOf(note({ sourceId: 2 })).kind).toBe('system')
   })
 
   it('reads a note without a source as a user note', () => {
-    expect(avatarOf(note({sourceId: undefined})).kind).toBe('user')
+    expect(avatarOf(note({ sourceId: undefined })).kind).toBe('user')
   })
 })

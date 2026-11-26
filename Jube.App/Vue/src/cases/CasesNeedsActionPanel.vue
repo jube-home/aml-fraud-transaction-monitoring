@@ -12,33 +12,42 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useRouter} from 'vue-router'
-import {useQuery, useQueryClient} from '@tanstack/vue-query'
-import {hasPermission, meQueryOptions} from '../auth/me'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { hasPermission, meQueryOptions } from '../auth/me'
 import WaitingPanel from '../components/WaitingPanel.vue'
-import {instruction, instructionTitle, ordered, processName, taskHolder, type WaitingItem} from '../components/waitingGrid'
-import {completePermission, taskApi, taskListKey, type ProcessTask} from '../process/taskApi'
+import {
+  instruction,
+  instructionTitle,
+  ordered,
+  processName,
+  taskHolder,
+  type WaitingItem,
+} from '../components/waitingGrid'
+import { completePermission, taskApi, taskListKey, type ProcessTask } from '../process/taskApi'
+import { useProcessEngine } from '../process/useProcessEngine'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
 const client = useQueryClient()
 const refreshing = ref(false)
+const engine = useProcessEngine()
 const allowed = computed(() => hasPermission(me.data.value, completePermission))
 
 const tasks = useQuery({
   queryKey: taskListKey,
   queryFn: () => taskApi.list(),
-  enabled: allowed,
+  enabled: computed(() => allowed.value && engine.on.value),
   refetchInterval: 30_000,
   staleTime: 15_000,
   retry: false,
 })
 
 function caseRoute(task: ProcessTask) {
-  return {name: 'caseDetail', params: {caseId: task.caseId as number}}
+  return { name: 'caseDetail', params: { caseId: task.caseId as number } }
 }
 
 const rows = computed<WaitingItem[]>(() =>
@@ -68,7 +77,7 @@ async function refresh(): Promise<void> {
   refreshing.value = true
 
   try {
-    await client.invalidateQueries({queryKey: taskListKey}, {cancelRefetch: false})
+    await client.invalidateQueries({ queryKey: taskListKey }, { cancelRefetch: false })
   } finally {
     refreshing.value = false
   }
@@ -82,8 +91,17 @@ function open(item: WaitingItem): void {
 </script>
 
 <template>
-  <WaitingPanel v-if="visible" :title="t('cases.needsAction.title')" mode="cases" :rows="rows"
-                count-testid="cases-needs-action-count" grid-testid="cases-needs-action"
-                toggle-testid="cases-needs-action-toggle" refresh-testid="cases-needs-action-refresh"
-                :refreshing="refreshing" @open="open" @refresh="refresh"/>
+  <WaitingPanel
+    v-if="visible"
+    :title="t('cases.needsAction.title')"
+    mode="cases"
+    :rows="rows"
+    count-testid="cases-needs-action-count"
+    grid-testid="cases-needs-action"
+    toggle-testid="cases-needs-action-toggle"
+    refresh-testid="cases-needs-action-refresh"
+    :refreshing="refreshing"
+    @open="open"
+    @refresh="refresh"
+  />
 </template>

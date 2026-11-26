@@ -30,8 +30,11 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Xunit;
-using ValidationException = Jube.Service.Exceptions.Repository.ProcessDefinition.ValidationException;
+using DtoValidationException = Jube.Service.Exceptions.Repository.Process.DtoValidationException;
 
 namespace Jube.Test.Process
 {
@@ -54,7 +57,7 @@ namespace Jube.Test.Process
 
         public override async Task DisposeAsync()
         {
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.ProcessTaskClaim.Where(w => tenantIds.Contains(w.TenantRegistryId)).DeleteAsync();
                 await dbContext.ProcessTaskCompletion.Where(w => tenantIds.Contains(w.TenantRegistryId)).DeleteAsync();
@@ -64,13 +67,13 @@ namespace Jube.Test.Process
             await base.DisposeAsync();
         }
 
-        private async Task<World> PreparedAsync()
+        private async Task<GovernedDecisionWorld> PreparedAsync()
         {
             var world = await SeedAsync();
 
             await RequestCloseAsync(world);
 
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             await dbContext.ProcessDefinitionVersion
                 .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
@@ -83,7 +86,7 @@ namespace Jube.Test.Process
             return world;
         }
 
-        private void AddTask(World world, string id, string key, string role)
+        private void AddTask(GovernedDecisionWorld world, string id, string key, string role)
         {
             engine.Tasks.Add((new Jube.Process.Abstractions.Models.ProcessTask(id, "Review the request", null, key,
                 "engine-1", new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null, DateTimeOffset.UtcNow),
@@ -92,7 +95,7 @@ namespace Jube.Test.Process
 
         private async Task<string> RoleOfAsync(string user)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             return await (from u in dbContext.UserRegistry
                           join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
@@ -100,10 +103,10 @@ namespace Jube.Test.Process
                           select r.Name).FirstAsync();
         }
 
-        private async Task<ProcessTaskService> ServiceAsync(string user)
+        private Task<ProcessTaskService> ServiceAsync(string user)
         {
-            return await ProcessTaskService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
-                new NullServiceChangeBus(), engine, new ProcessTenantMapper());
+            return ProcessTaskService.CreateAsync(Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp,
+                localizers, new NullServiceChangeBus(), engine, new ProcessTenantMapper());
         }
 
         [Fact]
@@ -149,17 +152,17 @@ namespace Jube.Test.Process
             Func<string?, string?, Task> complete = (outcome, reason) => service.CompleteAsync("t-review", null,
                 _ => throw new InvalidOperationException(), null, default, outcome, reason);
 
-            (await Record.ExceptionAsync(() => complete(null, null))).Should().BeOfType<ValidationException>()
+            (await Record.ExceptionAsync(() => complete(null, null))).Should().BeOfType<DtoValidationException>()
                 .Which.Message.Should().Contain("provided").And.Contain("escalate");
-            (await Record.ExceptionAsync(() => complete("approve", null))).Should().BeOfType<ValidationException>()
+            (await Record.ExceptionAsync(() => complete("approve", null))).Should().BeOfType<DtoValidationException>()
                 .Which.Message.Should().Contain("not one this step offers");
-            (await Record.ExceptionAsync(() => complete("escalate", null))).Should().BeOfType<ValidationException>()
+            (await Record.ExceptionAsync(() => complete("escalate", null))).Should().BeOfType<DtoValidationException>()
                 .Which.Message.Should().Contain("needs a reason");
-            (await Record.ExceptionAsync(() => complete("escalate", "   "))).Should().BeOfType<ValidationException>();
+            (await Record.ExceptionAsync(() => complete("escalate", "   "))).Should().BeOfType<DtoValidationException>();
 
             engine.CompletedTasks.Should().BeEmpty("nothing reaches the engine for a refused outcome");
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 (await dbContext.ProcessTaskCompletion.CountAsync(w => w.TenantRegistryId == world.Tenant))
                     .Should().Be(0, "a refused outcome must leave no half-finished completion behind");
@@ -216,7 +219,7 @@ namespace Jube.Test.Process
         {
             var world = await PreparedAsync();
 
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var versionId = await dbContext.ProcessDefinitionVersion
                 .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
@@ -237,8 +240,8 @@ namespace Jube.Test.Process
                 StateId = 1
             });
 
-            var instances = await ProcessInstanceService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Administrator,
-                TestLog.NoOp, new NullServiceChangeBus(), engine, new ProcessTenantMapper());
+            var instances = await ProcessInstanceService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Administrator,
+                TestLog.NoOp, localizers, new NullServiceChangeBus(), engine, new ProcessTenantMapper());
 
             var listed = await instances.ListAsync(null, null);
 
@@ -251,13 +254,13 @@ namespace Jube.Test.Process
                 .And.OnlyContain(b => b.DefinitionName == DisplayName);
 
             var names = await new ProcessDefinitionRepository(dbContext, world.Tenant, "t")
-                .NamesByKeysAsync([ProcessKey, "nobody-has-this-key", string.Empty, ProcessKey]);
+                .GetNamesByDefinitionKeysAsync([ProcessKey, "nobody-has-this-key", string.Empty, ProcessKey]);
 
             names.Should().ContainSingle().Which.Should().Be(new KeyValuePair<string, string>(ProcessKey, DisplayName));
 
             (await new ProcessDefinitionRepository(dbContext, world.Tenant + 1000000, "t")
-                .NamesByKeysAsync([ProcessKey])).Should().BeEmpty("another tenant's names are never read");
-            (await new ProcessDefinitionRepository(dbContext, world.Tenant, "t").NamesByKeysAsync([]))
+                .GetNamesByDefinitionKeysAsync([ProcessKey])).Should().BeEmpty("another tenant's names are never read");
+            (await new ProcessDefinitionRepository(dbContext, world.Tenant, "t").GetNamesByDefinitionKeysAsync([]))
                 .Should().BeEmpty();
         }
 
@@ -266,15 +269,15 @@ namespace Jube.Test.Process
         {
             var world = await PreparedAsync();
 
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var modelGuid = await dbContext.EntityAnalysisModel.Where(w => w.Id == world.ModelId)
                 .Select(s => s.Guid).FirstAsync();
 
-            var map = await (await ProcessMapService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Administrator,
-                TestLog.NoOp)).GetAsync(modelGuid);
+            var map = await (await ProcessMapService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Administrator,
+                TestLog.NoOp, localizers, new NullServiceChangeBus())).GetAsync(modelGuid);
 
-            var node = map.Nodes.Single(n => n.Kind == "process");
+            var node = map.Nodes.Single(n => n.KindId == (int)ProcessMapKind.Process);
 
             node.Name.Should().Be(DisplayName);
             node.Detail.Should().Be(ProcessKey);
@@ -288,12 +291,12 @@ namespace Jube.Test.Process
 
             AddTask(world, "t-plain", "plain", role);
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await new ProcessTaskNotifier(dbContext, engine, new ProcessTenantMapper(), TestLog.NoOp).SweepOnceAsync();
             }
 
-            await using var check = fx.GetDbContext();
+            await using var check = Fixture.GetDbContext();
 
             var notice = await check.UserNotification.Where(w => w.TenantRegistryId == world.Tenant
                                                                && w.KindId == (short)NotificationKind.ProcessTaskWaiting

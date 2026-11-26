@@ -26,6 +26,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Library
 {
+    [Trait("Category", "Unit")]
     public class LearningLibraryFixesTests
     {
         [Fact]

@@ -30,9 +30,12 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Xunit;
-using ConflictException = Jube.Service.Exceptions.Repository.ProcessDefinition.ConflictException;
-using NotFoundException = Jube.Service.Exceptions.Repository.ProcessDefinition.NotFoundException;
+using ConflictException = Jube.Service.Exceptions.Repository.Process.ConflictException;
+using NotFoundException = Jube.Service.Exceptions.Repository.Process.NotFoundException;
 
 namespace Jube.Test.Process
 {
@@ -40,12 +43,12 @@ namespace Jube.Test.Process
     [Collection("Database")]
     public sealed class ProcessCaseScopeAndCapTests(DatabaseFixture fx) : GovernedDecisionTestBase(fx)
     {
-        private async Task<ProcessInstanceService> InstanceServiceAsync(
+        private Task<ProcessInstanceService> InstanceServiceAsync(
             string user, string? perMinute = null, string? concurrent = null)
         {
             var settings = new Dictionary<string, string>
             {
-                ["ConnectionString"] = fx.ConnectionString,
+                ["ConnectionString"] = Fixture.ConnectionString,
                 [ProcessOfferService.AnyWhenNoneSetting] = "True"
             };
 
@@ -59,8 +62,8 @@ namespace Jube.Test.Process
                 settings[ProcessInstanceService.ManualConcurrentInstancesSetting] = concurrent;
             }
 
-            return await ProcessInstanceService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
-                new NullServiceChangeBus(), engine, new ProcessTenantMapper(), CancellationToken.None,
+            return ProcessInstanceService.CreateAsync(Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp,
+                localizers, new NullServiceChangeBus(), engine, new ProcessTenantMapper(), CancellationToken.None,
                 TestDynamicEnvironment.Create(settings));
         }
 
@@ -75,9 +78,9 @@ namespace Jube.Test.Process
             });
         }
 
-        private async Task<long> InsertInstanceAsync(World world, string businessKey, short state = 1)
+        private async Task<long> InsertInstanceAsync(GovernedDecisionWorld world, string businessKey, short state = 1)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var version = await (from v in dbContext.ProcessDefinitionVersion
                                  join d in dbContext.ProcessDefinition on v.ProcessDefinitionId equals d.Id
@@ -101,7 +104,7 @@ namespace Jube.Test.Process
             });
         }
 
-        private async Task<string> OutsiderAsync(World world)
+        private async Task<string> OutsiderAsync(GovernedDecisionWorld world)
         {
             return (await SeedUserAsync(world.Tenant, null, 82)).User;
         }
@@ -133,11 +136,13 @@ namespace Jube.Test.Process
             var world = await SeedAsync(bind: false);
             var outsider = await OutsiderAsync(world);
 
-            var hidden = await ProcessOfferService.CreateAsync(Track(fx.GetApplicationDbContext()), outsider, TestLog.NoOp);
+            var hidden = await ProcessOfferService.CreateAsync(Track(Fixture.GetApplicationDbContext()), outsider, TestLog.NoOp,
+                localizers, new NullServiceChangeBus());
 
             (await Record.ExceptionAsync(() => hidden.ForCaseAsync(world.CaseId))).Should().BeOfType<NotFoundException>();
 
-            var seen = await ProcessOfferService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Administrator, TestLog.NoOp);
+            var seen = await ProcessOfferService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Administrator, TestLog.NoOp,
+                localizers, new NullServiceChangeBus());
 
             (await Record.ExceptionAsync(() => seen.ForCaseAsync(world.CaseId))).Should().BeNull();
         }
@@ -150,14 +155,14 @@ namespace Jube.Test.Process
 
             await InsertInstanceAsync(world, world.CaseId.ToString());
 
-            var outsiderStates = await (await ProcessMapService.CreateAsync(Track(fx.GetApplicationDbContext()), outsider,
-                TestLog.NoOp)).CaseStatesAsync([world.CaseId], new HashSet<int> { world.CaseId });
+            var outsiderStates = await (await ProcessMapService.CreateAsync(Track(Fixture.GetApplicationDbContext()), outsider,
+                TestLog.NoOp, localizers, new NullServiceChangeBus())).CaseStatesAsync([world.CaseId], new HashSet<int> { world.CaseId });
 
             outsiderStates.Single().Running.Should().Be(0);
             outsiderStates.Single().WaitingOnMe.Should().BeFalse();
 
-            var adminStates = await (await ProcessMapService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Administrator,
-                TestLog.NoOp)).CaseStatesAsync([world.CaseId], new HashSet<int>());
+            var adminStates = await (await ProcessMapService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Administrator,
+                TestLog.NoOp, localizers, new NullServiceChangeBus())).CaseStatesAsync([world.CaseId], new HashSet<int>());
 
             adminStates.Single().Running.Should().Be(1);
         }
@@ -171,20 +176,21 @@ namespace Jube.Test.Process
             var onCase = await InsertInstanceAsync(world, world.CaseId.ToString());
             var plain = await InsertInstanceAsync(world, "not-a-case");
 
-            var seeing = await (await ProcessSearchService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Administrator,
-                TestLog.NoOp)).SearchAsync(new ProcessSearchQuery());
+            var seeing = await (await ProcessSearchService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Administrator,
+                TestLog.NoOp, localizers, new NullServiceChangeBus())).SearchAsync(new ProcessSearchRequestDto());
 
             seeing.Rows.Select(r => r.InstanceId).Should().Contain([onCase, plain]);
             seeing.Rows.Single(r => r.InstanceId == onCase).CaseKeyValue.Should().NotBeNull();
 
-            var blind = await (await ProcessSearchService.CreateAsync(Track(fx.GetApplicationDbContext()), outsider,
-                TestLog.NoOp)).SearchAsync(new ProcessSearchQuery());
+            var blind = await (await ProcessSearchService.CreateAsync(Track(Fixture.GetApplicationDbContext()), outsider,
+                TestLog.NoOp, localizers, new NullServiceChangeBus())).SearchAsync(new ProcessSearchRequestDto());
 
             blind.Rows.Select(r => r.InstanceId).Should().Equal(plain);
             blind.Rows.Should().OnlyContain(r => r.CaseKeyValue == null);
 
-            var byKey = await (await ProcessSearchService.CreateAsync(Track(fx.GetApplicationDbContext()), outsider, TestLog.NoOp))
-                .SearchAsync(new ProcessSearchQuery
+            var byKey = await (await ProcessSearchService.CreateAsync(Track(Fixture.GetApplicationDbContext()), outsider, TestLog.NoOp,
+                    localizers, new NullServiceChangeBus()))
+                .SearchAsync(new ProcessSearchRequestDto
                 {
                     CaseKeyValue = await CaseKeyValueAsync(world)
                 });
@@ -243,9 +249,9 @@ namespace Jube.Test.Process
             (await StartAsync(service, "default-1")).AlreadyStarted.Should().BeFalse();
         }
 
-        private async Task<string> CaseKeyValueAsync(World world)
+        private async Task<string> CaseKeyValueAsync(GovernedDecisionWorld world)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             return await dbContext.Case.Where(w => w.Id == world.CaseId).Select(s => s.CaseKeyValue).FirstAsync();
         }

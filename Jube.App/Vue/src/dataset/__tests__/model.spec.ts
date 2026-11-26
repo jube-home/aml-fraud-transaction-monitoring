@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   canInclude,
   confirmBody,
@@ -49,8 +49,8 @@ const mapped = (overrides: Partial<ColumnMapping> = {}): ColumnMapping => ({
 
 describe('reference', () => {
   it('round trips a dataset through its picker value', () => {
-    expect(reference({kind: 'Json', id: 7})).toBe('Json:7')
-    expect(parseReference('Json:7')).toEqual({kind: 'Json', id: 7})
+    expect(reference({ kind: 'Json', id: 7 })).toBe('Json:7')
+    expect(parseReference('Json:7')).toEqual({ kind: 'Json', id: 7 })
   })
 
   it.each(['', 'Csv', 'Xml:1', 'Csv:0', 'Csv:x', 'Csv:1.5'])('rejects %j', (value) => {
@@ -77,39 +77,39 @@ describe('canInclude', () => {
     ['Empty', true, false],
     [null, false, false],
   ] as const)('%s categorical=%s gives %s', (kind, isCategorical, expected) => {
-    expect(canInclude({kind, isCategorical})).toBe(expected)
+    expect(canInclude({ kind, isCategorical })).toBe(expected)
   })
 })
 
 describe('initialMapping', () => {
   it('starts from what the server inferred, defaulting a missing type to Payload', () => {
-    expect(initialMapping([column({processingTypeId: 0, name: null, include: false})])).toEqual([
-      {index: 0, include: false, name: '', processingTypeId: 1},
+    expect(initialMapping([column({ processingTypeId: 0, name: null, include: false })])).toEqual([
+      { index: 0, include: false, name: '', processingTypeId: 1 },
     ])
   })
 })
 
 describe('mappingProblems', () => {
   it('accepts a sound mapping', () => {
-    expect(mappingProblems([mapped(), mapped({index: 1, name: 'Risk_2'})])).toEqual([])
+    expect(mappingProblems([mapped(), mapped({ index: 1, name: 'Risk_2' })])).toEqual([])
   })
 
   it('asks for at least one included column', () => {
-    expect(mappingProblems([mapped({include: false})])).toEqual([{code: 'none'}])
-    expect(mappingProblems([])).toEqual([{code: 'none'}])
+    expect(mappingProblems([mapped({ include: false })])).toEqual([{ code: 'none' }])
+    expect(mappingProblems([])).toEqual([{ code: 'none' }])
   })
 
   it.each(['', '1abc', 'has space', 'dash-ed', 'ünï'])('rejects the name %j', (name) => {
-    expect(mappingProblems([mapped({name})])).toEqual([{code: 'name', index: 0}])
+    expect(mappingProblems([mapped({ name })])).toEqual([{ code: 'name', index: 0 }])
   })
 
   it('ignores the name of a column that is left out', () => {
-    expect(mappingProblems([mapped(), mapped({index: 1, include: false, name: '!'})])).toEqual([])
+    expect(mappingProblems([mapped(), mapped({ index: 1, include: false, name: '!' })])).toEqual([])
   })
 
   it('reports a repeated name whatever its case, on the later column', () => {
-    expect(mappingProblems([mapped(), mapped({index: 1, name: 'AMOUNT'})])).toEqual([
-      {code: 'duplicate', index: 1},
+    expect(mappingProblems([mapped(), mapped({ index: 1, name: 'AMOUNT' })])).toEqual([
+      { code: 'duplicate', index: 1 },
     ])
   })
 })
@@ -117,10 +117,10 @@ describe('mappingProblems', () => {
 describe('confirmBody', () => {
   it('sends the mapping with numeric processing types', () => {
     expect(
-      confirmBody({id: 4}, [mapped({processingTypeId: '3' as unknown as number})]),
+      confirmBody({ id: 4 }, [mapped({ processingTypeId: '3' as unknown as number })]),
     ).toEqual({
       id: 4,
-      columns: [{index: 0, include: true, name: 'Amount', processingTypeId: 3}],
+      columns: [{ index: 0, include: true, name: 'Amount', processingTypeId: 3 }],
     })
   })
 })
@@ -129,8 +129,8 @@ describe('pickable', () => {
   it('offers only confirmed datasets', () => {
     expect(
       pickable([
-        {id: 1, name: 'a', kind: 'Csv', statusId: 0},
-        {id: 2, name: 'b', kind: 'Csv', statusId: 1},
+        { id: 1, name: 'a', kind: 'Csv', statusId: 0 },
+        { id: 2, name: 'b', kind: 'Csv', statusId: 1 },
       ]).map((dataset) => dataset.id),
     ).toEqual([2])
   })

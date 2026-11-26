@@ -63,4 +63,7 @@
     <data name="RowHeightInvalid" xml:space="preserve">
     <value>Tinggi baris harus lebih besar dari 0.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
 </root>

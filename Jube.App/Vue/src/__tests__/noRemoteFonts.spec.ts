@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {readdirSync, readFileSync, statSync} from 'node:fs'
-import {join} from 'node:path'
-import {describe, expect, it} from 'vitest'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
 
 const srcDirectory = join(import.meta.dirname, '..')
 const projectDirectory = join(srcDirectory, '..')
@@ -50,7 +50,7 @@ describe('assets are bundled, never fetched from a remote host', () => {
   })
 
   it('keeps an inline font family on the chat element so the chat library never injects its Google font link', () => {
-    const chat = readFileSync(join(srcDirectory, 'components', 'askjooby', 'JoobyChat.vue'), 'utf8')
+    const chat = readFileSync(join(srcDirectory, 'askjooby', 'JoobyChat.vue'), 'utf8')
 
     expect(chat).toMatch(/<deep-chat[^>]*style="font-family: inherit"/s)
   })

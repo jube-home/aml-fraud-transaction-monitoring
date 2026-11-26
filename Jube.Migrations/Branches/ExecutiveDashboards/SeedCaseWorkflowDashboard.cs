@@ -14,28 +14,35 @@
 namespace Jube.Migrations.Branches.ExecutiveDashboards
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026111793000000)]
     public class SeedCaseWorkflowDashboard : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
             Execute.Sql("""
                         DO $seed$
                         DECLARE
                             v_tenant integer;
                             v_role uuid;
                             v_registry_id integer;
-                            v_registry_guid uuid := gen_random_uuid();
+                            v_registry_guid uuid := pg_temp.seed_guid('VisualisationRegistry', 'Case: Workflow Dashboard');
                             v_datasource_id integer;
                             v_datasource_guid uuid;
                             v_parameter_guid uuid;
                             v_now timestamp := now() at time zone 'utc';
                         BEGIN
-                            SELECT "Id" INTO v_tenant FROM "TenantRegistry" WHERE "Id" = 1 AND coalesce("Deleted", 0) = 0;
-                            SELECT "Guid" INTO v_role FROM "RoleRegistry" WHERE "Id" = 1 AND coalesce("Deleted", 0) = 0;
+                            IF pg_temp.seed_skip('jube-seed:Seed:SeedCaseWorkflowDashboard') THEN
+                                RETURN;
+                            END IF;
+
+                            v_tenant := pg_temp.seed_tenant();
+                            v_role := pg_temp.seed_role_guid();
 
                             IF v_tenant IS NULL OR v_role IS NULL THEN
+                                PERFORM pg_temp.seed_not_applied('jube-seed:Seed:SeedCaseWorkflowDashboard', 'v_tenant or v_role could not be resolved.');
                                 RETURN;
                             END IF;
 
@@ -48,9 +55,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                             RETURNING "Id" INTO v_registry_id;
 
                             INSERT INTO "VisualisationRegistryRole" ("Guid", "VisualisationRegistryGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_registry_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryRole', v_registry_guid::text || '/Administrator'), v_registry_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Case: Workflow Dashboard/Case at a glance');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Case at a glance', 1, 0, v_now, 'Administrator', 0, 1, $cmd$SELECT c."Id" AS "Case", c."CaseKey" AS "Key", c."CaseKeyValue" AS "Value", coalesce(st."Name", 'Unknown') AS "Status", coalesce(wf."Name", 'Unknown') AS "Workflow",
                                CASE WHEN c."ClosedStatusId" = 3 THEN 'Closed' ELSE 'Open' END AS "State",
@@ -91,9 +98,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Quality review', 1, 14, NULL, NULL),
                                 (v_datasource_id, 'Close reason', 1, 15, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Case: Workflow Dashboard/Service levels of the workflow');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Service levels of the workflow', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH ev AS (
                             SELECT min(e."CreatedDate") FILTER (WHERE e."CaseEventTypeId" IN (2, 4, 16)) AS fv, min(e."CreatedDate") FILTER (WHERE e."CaseEventTypeId" IN (2, 3, 6, 14)) AS own
@@ -136,9 +143,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Rag', 1, 6, NULL, NULL),
                                 (v_datasource_id, 'Bar', 1, 7, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Case: Workflow Dashboard/Where the case is on the workflow');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Where the case is on the workflow', 1, 0, v_now, 'Administrator', 0, 1, $cmd$SELECT s."Name" AS "Status", CASE WHEN s."Guid" = c."CaseWorkflowStatusGuid" THEN 1 ELSE 0 END AS "Current",
                                CASE s."OutcomeId" WHEN 1 THEN 'Confirmed' WHEN 2 THEN 'Not confirmed' ELSE '' END AS "Outcome", s."MaxDwellMinutes" AS "Dwell limit minutes"
@@ -158,9 +165,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Outcome', 1, 3, NULL, NULL),
                                 (v_datasource_id, 'Dwell limit minutes', 2, 4, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Case: Workflow Dashboard/Time in the status and what escalates it');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Time in the status and what escalates it', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH lm AS (SELECT max(e."CreatedDate") AS at FROM "CaseEvent" e WHERE e."CaseId" = @Id AND e."CaseEventTypeId" IN (8, 9, 17))
                         SELECT st."Name" AS "Status", round(extract(epoch FROM (coalesce(c."ClosedDate", now() at time zone 'utc') - coalesce(lm.at, c."CreatedDate"))) / 60)::integer AS "Minutes in status", st."MaxDwellMinutes" AS "Dwell limit",
@@ -188,9 +195,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Escalates to', 1, 6, NULL, NULL),
                                 (v_datasource_id, 'Rag', 1, 7, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Case: Workflow Dashboard/Queue position');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Queue position', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH me AS (SELECT c."CaseWorkflowGuid" AS wf, c."CaseWorkflowStatusGuid" AS st, c."RiskPriority" AS pr, c."CreatedDate" AS cd FROM "Case" c WHERE c."Id" = @Id)
                         SELECT count(*) AS "Open in this status", count(*) FILTER (WHERE coalesce(p."RiskPriority", 0) > coalesce(me.pr, 0) OR (coalesce(p."RiskPriority", 0) = coalesce(me.pr, 0) AND p."CreatedDate" < me.cd)) + 1 AS "Position",
@@ -207,9 +214,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Oldest hours', 2, 3, NULL, NULL),
                                 (v_datasource_id, 'Unassigned', 2, 4, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Case: Workflow Dashboard/Rule that opened the case');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Rule that opened the case', 1, 0, v_now, 'Administrator', 0, 1, $cmd$SELECT r."Name" AS "Rule", r."ResponseElevation" AS "Response elevation", r."Version" AS "Version", CASE WHEN r."Shadow" = 1 THEN 'Shadow' WHEN r."Active" = 1 THEN 'Live' ELSE 'Inactive' END AS "State",
                                ap."CreatedUser" AS "Approved by", ap."CreatedDate" AS "Approved on", r."ResponseElevationContent" AS "Advice"
@@ -233,9 +240,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Approved on', 4, 6, NULL, NULL),
                                 (v_datasource_id, 'Advice', 1, 7, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Case: Workflow Dashboard/Transaction that opened the case');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Transaction that opened the case', 1, 0, v_now, 'Administrator', 0, 1, $cmd$SELECT c."Json"->'payload'->>'TxnId' AS "Transaction", c."Json"->'payload'->>'AmountEUR' AS "Amount", c."Json"->'payload'->>'BillingCountry' AS "Country", c."Json"->'payload'->>'ChannelId' AS "Channel",
                                c."Json"->'responseElevation'->>'value' AS "Response elevation",
@@ -262,9 +269,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Tags', 1, 7, NULL, NULL),
                                 (v_datasource_id, 'Sanction matches', 1, 8, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Case: Workflow Dashboard/What happened to the case');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'What happened to the case', 1, 0, v_now, 'Administrator', 0, 1, $cmd$SELECT e."CreatedDate" AS "When", CASE e."CaseEventTypeId" WHEN 1 THEN 'Automatic unlock' WHEN 2 THEN 'Skim' WHEN 3 THEN 'Automatic lock' WHEN 4 THEN 'Full open' WHEN 5 THEN 'Closed' WHEN 6 THEN 'Manual lock' WHEN 7 THEN 'Diary'
                             WHEN 8 THEN 'Workflow change' WHEN 9 THEN 'Status change' WHEN 10 THEN 'Diary date change' WHEN 11 THEN 'Rating change' WHEN 12 THEN 'Suspend closed' WHEN 13 THEN 'Suspend open' WHEN 14 THEN 'Allocation'
@@ -287,9 +294,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Before', 1, 4, NULL, NULL),
                                 (v_datasource_id, 'After', 1, 5, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Case: Workflow Dashboard/Notes');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Notes', 1, 0, v_now, 'Administrator', 0, 1, $cmd$SELECT n."CreatedDate" AS "When", n."CreatedUser" AS "By", CASE n."KindId" WHEN 2 THEN 'Narrative' WHEN 4 THEN 'Document' ELSE 'Note' END AS "Kind", n."Note" AS "Note", n."IsFinding" AS "Finding"
                         FROM "CaseNote" n WHERE n."CaseId" = @Id ORDER BY n."CreatedDate" DESC LIMIT 20$cmd$, 90, 0, 6, 2, v_datasource_guid, 29, $tpl$<ul class="list">
@@ -307,9 +314,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Note', 1, 4, NULL, NULL),
                                 (v_datasource_id, 'Finding', 5, 5, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Case: Workflow Dashboard/History of this key');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'History of this key', 1, 0, v_now, 'Administrator', 0, 1, $cmd$WITH k0 AS (SELECT c."CaseKey" AS key, c."CaseKeyValue" AS val FROM "Case" c WHERE c."Id" = @Id)
                         SELECT to_char(date_trunc('month', a."CreatedDate"), 'YYYY-MM') AS "Month", count(*) AS "Transactions", count(*) FILTER (WHERE a."ActivationRuleCount" > 0) AS "Alerts"
@@ -323,9 +330,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Transactions', 2, 2, 2, 1),
                                 (v_datasource_id, 'Alerts', 2, 3, 2, 2);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Case: Workflow Dashboard/Fields shown by the workflow');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Fields shown by the workflow', 1, 0, v_now, 'Administrator', 0, 1, $cmd$SELECT x."Name" AS "Field", c."Json"->'payload'->>x."Name" AS "Value"
                         FROM "Case" c JOIN "CaseWorkflow" w ON w."Guid" = c."CaseWorkflowGuid" JOIN "CaseWorkflowXPath" x ON x."CaseWorkflowId" = w."Id" AND (x."Deleted" = 0 OR x."Deleted" IS NULL) AND x."Active" = 1
@@ -338,9 +345,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Field', 1, 1, NULL, NULL),
                                 (v_datasource_id, 'Value', 1, 2, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Case: Workflow Dashboard/Other cases for this key');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Other cases for this key', 1, 0, v_now, 'Administrator', 0, 1, $cmd$SELECT o."Id" AS "Case", coalesce(st."Name", 'Unknown') AS "Status", o."CreatedDate" AS "Opened", CASE WHEN o."ClosedStatusId" = 3 THEN o."ClosedDate" END AS "Closed",
                                CASE o."ClosedReasonId" WHEN 1 THEN 'False positive: known activity' WHEN 2 THEN 'False positive: rule too broad' WHEN 3 THEN 'Duplicate' WHEN 4 THEN 'Insufficient evidence' WHEN 5 THEN 'Reported' WHEN 6 THEN 'Fraud confirmed' WHEN 7 THEN 'Customer explained' WHEN 8 THEN 'Other' ELSE '' END AS "Outcome"
@@ -356,9 +363,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Closed', 4, 4, NULL, NULL),
                                 (v_datasource_id, 'Outcome', 1, 5, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Case: Workflow Dashboard/Network signals for this key');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Network signals for this key', 1, 0, v_now, 'Administrator', 0, 1, $cmd$SELECT n."Degree" AS "Connections", n."ComponentSize" AS "Component size", round(n."PageRank"::numeric, 6) AS "PageRank", n."DistanceToConfirmed" AS "Distance to a confirmed case", n."ConfirmedWithin2" AS "Confirmed within 2 hops"
                         FROM "Case" c JOIN "GraphNode" n ON n."Key" = c."CaseKey" AND n."Value" = c."CaseKeyValue" WHERE c."Id" = @Id LIMIT 1$cmd$, 130, 1, 4, 3, v_datasource_guid, NULL, NULL)
@@ -371,9 +378,9 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Distance to a confirmed case', 5, 4, NULL, NULL),
                                 (v_datasource_id, 'Confirmed within 2 hops', 2, 5, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
 
-                            v_datasource_guid := gen_random_uuid();
+                            v_datasource_guid := pg_temp.seed_guid('VisualisationRegistryDatasource', 'Case: Workflow Dashboard/Suppressions on this case');
                             INSERT INTO "VisualisationRegistryDatasource" ("VisualisationRegistryId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Command", "Priority", "IncludeGrid", "ColumnSpan", "RowSpan", "Guid", "DisplayKindId", "TemplateText")
                             VALUES (v_registry_id, 'Suppressions on this case', 1, 0, v_now, 'Administrator', 0, 1, $cmd$SELECT s."Id" AS "Request", CASE s."StateId" WHEN 1 THEN 'Pending' WHEN 2 THEN 'Approved' WHEN 3 THEN 'Rejected' ELSE 'Retracted' END AS "State", s."OverrideKey" AS "Key", s."OverrideKeyValue" AS "Value",
                                s."CreatedUser" AS "Requested by", s."DecidedUser" AS "Decided by", s."ExpiryDate" AS "Expires", s."Reason" AS "Reason"
@@ -390,10 +397,11 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 (v_datasource_id, 'Expires', 4, 7, NULL, NULL),
                                 (v_datasource_id, 'Reason', 1, 8, NULL, NULL);
                             INSERT INTO "VisualisationRegistryDatasourceRole" ("Guid", "VisualisationRegistryDatasourceGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                            VALUES (gen_random_uuid(), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
+                            VALUES (pg_temp.seed_guid('VisualisationRegistryDatasourceRole', v_datasource_guid::text || '/Administrator'), v_datasource_guid, v_role, v_now, 'Administrator', 0, 1);
                         END
                         $seed$;
                         """);
+            Execute.Sql(SeedAnchors.Done(nameof(SeedCaseWorkflowDashboard)));
         }
 
         public override void Down()

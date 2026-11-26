@@ -20,6 +20,7 @@ using Jube.AskJooby.Rag.Models;
 using Jube.AskJooby.Tools.Rag;
 using Jube.AskJooby.Tools.Rag.Interfaces;
 using Xunit;
+using Jube.Test.AskJooby.Relevance.Models;
 
 namespace Jube.Test.AskJooby.Relevance
 {
@@ -95,16 +96,6 @@ namespace Jube.Test.AskJooby.Relevance
         public void TheCodeFallbackForTheNumberOfBitesIsTheCatalogueDefault()
         {
             RagDefaults.TopK.Should().Be(3);
-        }
-
-        private sealed class FakeRagClient(IReadOnlyList<RagChunk> hits) : IRagClient
-        {
-            public Task<IReadOnlyList<RagChunk>> SearchAsync(
-                string query, int topK = 3, double minScore = 0, int candidates = 0,
-                CancellationToken token = default)
-            {
-                return Task.FromResult(hits);
-            }
         }
     }
 }

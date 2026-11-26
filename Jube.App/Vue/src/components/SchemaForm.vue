@@ -12,14 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {History} from 'lucide-vue-next'
-import {useFormat} from '../composables/useFormat'
-import {groupTree} from '../formModel/groups'
-import type {FormModel, RecordValues} from '../formModel/types'
-import {bodyOf, featureBody, groupFeature} from '../formModel/features'
-import type {GroupNode} from '../formModel/groups'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { History } from 'lucide-vue-next'
+import { useFormat } from '../composables/useFormat'
+import { fieldState } from '../formModel/conditions'
+import { groupTree } from '../formModel/groups'
+import type { FormModel, RecordValues } from '../formModel/types'
+import { bodyOf, featureBody, groupFeature } from '../formModel/features'
+import type { GroupNode } from '../formModel/groups'
 import FeatureSwitch from './FeatureSwitch.vue'
 import PanelCard from './PanelCard.vue'
 import SchemaGroupBody from './SchemaGroupBody.vue'
@@ -35,10 +36,14 @@ const props = defineProps<{
 
 const emit = defineEmits<{ change: [name: string, value: unknown] }>()
 
-const {t} = useI18n()
-const {dateTime} = useFormat()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 
-const tree = computed(() => groupTree(props.model))
+const hasVisible = (node: GroupNode): boolean =>
+  node.fields.some((field) => fieldState(field, props.values).visible) ||
+  node.children.some(hasVisible)
+
+const tree = computed(() => groupTree(props.model).filter(hasVisible))
 
 const features = computed(
   () => new Map(tree.value.map((node) => [node.path, groupFeature(node)] as const)),
@@ -51,7 +56,7 @@ function stamp(user: string, date: string): { user: string; date: string } | und
   const when = props.values[date]
 
   return typeof who === 'string' && who !== '' && typeof when === 'string' && when !== ''
-    ? {user: who, date: dateTime(when)}
+    ? { user: who, date: dateTime(when) }
     : undefined
 }
 
@@ -119,14 +124,14 @@ function auditLine(node: GroupNode): string {
             aria-hidden="true"
             class="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-primary-content"
           >
-            <History class="size-3.5"/>
+            <History class="size-3.5" />
           </span>
           <span class="text-primary">{{ node.label }}</span>
           <span
             v-if="auditLine(node)"
             class="font-mono text-xs font-normal text-secondary"
             :data-testid="`audit-line-${node.path}`"
-          >{{ auditLine(node) }}</span
+            >{{ auditLine(node) }}</span
           >
         </summary>
         <div class="collapse-content">

@@ -25,15 +25,15 @@ namespace Jube.Test.Case
     [Trait("Category", "Unit")]
     public sealed class GuardedHttpEndpointTests
     {
-        private static readonly IPAddress[] Loopback = [IPAddress.Loopback];
+        private static readonly IPAddress[] loopback = [IPAddress.Loopback];
 
         private static OutboundHostPolicy AllowLoopback => new(null, ["127.0.0.0/8"]);
 
         [Fact]
-        public async Task ANamedHostIsConnectedToTheAddressTheResolverReturnedAndNoOther()
+        public async Task ANamedHostIsConnectedToTheAddressTheResolverReturnedAndNoOtherAsync()
         {
-            using var listener = new LoopbackListener();
-            var resolver = new StubHostResolver(_ => Loopback);
+            await using var listener = new LoopbackListener();
+            var resolver = new StubHostResolver(_ => loopback);
             var endpoint = new GuardedHttpEndpoint(AllowLoopback, resolver);
 
             var result = await endpoint.PostAsync($"http://payments.example.test:{listener.Port}/release", "{}",
@@ -45,10 +45,10 @@ namespace Jube.Test.Case
         }
 
         [Fact]
-        public async Task ANameThatResolvesToAnInternalAddressIsRefusedAndNeverConnected()
+        public async Task ANameThatResolvesToAnInternalAddressIsRefusedAndNeverConnectedAsync()
         {
-            using var listener = new LoopbackListener();
-            var resolver = new StubHostResolver(_ => Loopback);
+            await using var listener = new LoopbackListener();
+            var resolver = new StubHostResolver(_ => loopback);
             var endpoint = new GuardedHttpEndpoint(OutboundHostPolicy.Default, resolver);
 
             var result = await endpoint.PostAsync($"http://payments.example.test:{listener.Port}/release", "{}",
@@ -67,7 +67,7 @@ namespace Jube.Test.Case
         [InlineData("::ffff:127.0.0.1")]
         [InlineData("fd00::1")]
         [InlineData("100.64.0.1")]
-        public async Task EveryInternalAnswerFromTheResolverIsRefused(string answer)
+        public async Task EveryInternalAnswerFromTheResolverIsRefusedAsync(string answer)
         {
             var resolver = new StubHostResolver(_ => [IPAddress.Parse(answer)]);
             var endpoint = new GuardedHttpEndpoint(OutboundHostPolicy.Default, resolver);
@@ -78,7 +78,7 @@ namespace Jube.Test.Case
         }
 
         [Fact]
-        public async Task ANameThatResolvesToNothingIsRefused()
+        public async Task ANameThatResolvesToNothingIsRefusedAsync()
         {
             var resolver = new StubHostResolver(_ => []);
             var endpoint = new GuardedHttpEndpoint(OutboundHostPolicy.Default, resolver);
@@ -89,11 +89,11 @@ namespace Jube.Test.Case
         }
 
         [Fact]
-        public async Task ARebindingAnswerIsCheckedAtConnectTimeNotJustAtSaveTime()
+        public async Task ARebindingAnswerIsCheckedAtConnectTimeNotJustAtSaveTimeAsync()
         {
-            using var listener = new LoopbackListener();
+            await using var listener = new LoopbackListener();
             var calls = 0;
-            var resolver = new StubHostResolver(_ => ++calls == 1 ? [IPAddress.Parse("93.184.216.34")] : Loopback);
+            var resolver = new StubHostResolver(_ => ++calls == 1 ? [IPAddress.Parse("93.184.216.34")] : loopback);
             var endpoint = new GuardedHttpEndpoint(OutboundHostPolicy.Default, resolver);
 
             var save = OutboundHostPolicy.Default.CheckTemplate($"http://rebind.example.test:{listener.Port}/release");
@@ -108,9 +108,9 @@ namespace Jube.Test.Case
         }
 
         [Fact]
-        public async Task AMixedAnswerIsPinnedToThePermittedAddressOnly()
+        public async Task AMixedAnswerIsPinnedToThePermittedAddressOnlyAsync()
         {
-            using var listener = new LoopbackListener();
+            await using var listener = new LoopbackListener();
             var resolver = new StubHostResolver(_ => [IPAddress.Parse("10.0.0.5"), IPAddress.Loopback]);
             var endpoint = new GuardedHttpEndpoint(AllowLoopback, resolver);
 
@@ -128,9 +128,9 @@ namespace Jube.Test.Case
         [InlineData("http://localhost/x")]
         [InlineData("ftp://payments.example.test/x")]
         [InlineData("https://user:pass@payments.example.test/x")]
-        public async Task ALiteralInternalOrDisallowedTargetIsRefusedBeforeAnySocketIsOpened(string url)
+        public async Task ALiteralInternalOrDisallowedTargetIsRefusedBeforeAnySocketIsOpenedAsync(string url)
         {
-            var resolver = new StubHostResolver(_ => Loopback);
+            var resolver = new StubHostResolver(_ => loopback);
             var endpoint = new GuardedHttpEndpoint(OutboundHostPolicy.Default, resolver);
 
             var result = await endpoint.PostAsync(url, "{}", TestLog.NoOp);
@@ -141,9 +141,9 @@ namespace Jube.Test.Case
         }
 
         [Fact]
-        public async Task ARelativeAddressIsRefused()
+        public async Task ARelativeAddressIsRefusedAsync()
         {
-            var endpoint = new GuardedHttpEndpoint(OutboundHostPolicy.Default, new StubHostResolver(_ => Loopback));
+            var endpoint = new GuardedHttpEndpoint(OutboundHostPolicy.Default, new StubHostResolver(_ => loopback));
 
             var result = await endpoint.GetAsync("payments.example.test/release", TestLog.NoOp);
 
@@ -156,12 +156,12 @@ namespace Jube.Test.Case
         [InlineData(303)]
         [InlineData(307)]
         [InlineData(308)]
-        public async Task ARedirectIsRefusedAndTheLocationIsNeverFollowed(int status)
+        public async Task ARedirectIsRefusedAndTheLocationIsNeverFollowedAsync(int status)
         {
-            using var listener = new LoopbackListener(path => path == "/release"
+            await using var listener = new LoopbackListener(path => path == "/release"
                 ? (status, $"/followed")
                 : (200, null));
-            var endpoint = new GuardedHttpEndpoint(AllowLoopback, new StubHostResolver(_ => Loopback));
+            var endpoint = new GuardedHttpEndpoint(AllowLoopback, new StubHostResolver(_ => loopback));
 
             var result = await endpoint.PostAsync($"http://127.0.0.1:{listener.Port}/release", "{}", TestLog.NoOp);
 
@@ -172,10 +172,10 @@ namespace Jube.Test.Case
         }
 
         [Fact]
-        public async Task ARedirectToTheMetadataAddressIsNotFollowedEither()
+        public async Task ARedirectToTheMetadataAddressIsNotFollowedEitherAsync()
         {
-            using var listener = new LoopbackListener(_ => (302, "http://169.254.169.254/latest/meta-data/"));
-            var resolver = new StubHostResolver(_ => Loopback);
+            await using var listener = new LoopbackListener(_ => (302, "http://169.254.169.254/latest/meta-data/"));
+            var resolver = new StubHostResolver(_ => loopback);
             var endpoint = new GuardedHttpEndpoint(AllowLoopback, resolver);
 
             var result = await endpoint.GetAsync($"http://127.0.0.1:{listener.Port}/release", TestLog.NoOp);
@@ -186,9 +186,9 @@ namespace Jube.Test.Case
         }
 
         [Fact]
-        public async Task AnAllowListedCidrPermitsALoopbackReceiverAndASuccessIsReported()
+        public async Task AnAllowListedCidrPermitsALoopbackReceiverAndASuccessIsReportedAsync()
         {
-            using var listener = new LoopbackListener();
+            await using var listener = new LoopbackListener();
             var endpoint = GuardedHttpEndpoint.For(LoopbackAllowed.Environment);
 
             var result = await endpoint.PostAsync($"http://127.0.0.1:{listener.Port}/release", "{}", TestLog.NoOp);
@@ -199,10 +199,10 @@ namespace Jube.Test.Case
         }
 
         [Fact]
-        public async Task ANon2xxFromAPermittedHostIsAFailureNotARefusal()
+        public async Task ANon2xxFromAPermittedHostIsAFailureNotARefusalAsync()
         {
-            using var listener = new LoopbackListener(_ => (500, null));
-            var endpoint = new GuardedHttpEndpoint(AllowLoopback, new StubHostResolver(_ => Loopback));
+            await using var listener = new LoopbackListener(_ => (500, null));
+            var endpoint = new GuardedHttpEndpoint(AllowLoopback, new StubHostResolver(_ => loopback));
 
             var result = await endpoint.PostAsync($"http://127.0.0.1:{listener.Port}/release", "{}", TestLog.NoOp);
 
@@ -212,9 +212,9 @@ namespace Jube.Test.Case
         }
 
         [Fact]
-        public async Task TheSharedEndpointForAnEnvironmentWithNoAllowListRefusesLoopback()
+        public async Task TheSharedEndpointForAnEnvironmentWithNoAllowListRefusesLoopbackAsync()
         {
-            using var listener = new LoopbackListener();
+            await using var listener = new LoopbackListener();
             var endpoint = GuardedHttpEndpoint.For(TestDynamicEnvironment.Create(new Dictionary<string, string>()));
 
             var result = await endpoint.PostAsync($"http://127.0.0.1:{listener.Port}/release", "{}", TestLog.NoOp);

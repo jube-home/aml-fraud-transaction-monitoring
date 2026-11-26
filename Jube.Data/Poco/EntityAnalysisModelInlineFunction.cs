@@ -54,5 +54,6 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(21)] public byte? Compiled { get; set; }
         [Column] [Nullable] [Key(22)] public string CompileError { get; set; }
         [Column] [Nullable] [Key(23)] public byte? EncryptionId { get; set; }
+        [Column] [Nullable] [Key(24)] public string Description { get; set; }
     }
 }

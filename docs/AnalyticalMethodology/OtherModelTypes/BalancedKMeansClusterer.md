@@ -50,7 +50,7 @@ is a genuine "R/script-runner has no equivalent behaviour" case, not merely a mi
 ## Code audit
 
 `SubmitTrainingAsync`
-(`Jube.Service/Repository/AnalyticsTrainingRun/AdvancedAnalyticsBalancedKMeansClustererTrainingService.cs:76-143`)
+(`Jube.Service/Repository/AdvancedAnalyticsTrainingRun/AdvancedAnalyticsBalancedKMeansClustererTrainingService.cs:76-143`)
 only validates the request and inserts a queued `AdvancedAnalyticsTrainingRun` row; it does no training itself.
 `AdvancedAnalyticsTrainingWorker` constructs a `BalancedKMeansClustererTrainingExecutor`
 (`Jube.Engine/AdvancedAnalytics/Training/AdvancedAnalyticsTrainingWorker.cs:542-543`) and calls its

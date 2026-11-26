@@ -23,6 +23,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class DecisionTreeClassifierRecallTests
     {
         private static SliceDataset ClearlySeparableData(int n, int seed)

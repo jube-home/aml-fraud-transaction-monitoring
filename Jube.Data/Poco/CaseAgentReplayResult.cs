@@ -27,5 +27,10 @@ namespace Jube.Data.Poco
         [Column] [Key(3)] public short HumanOutcomeId { get; set; }
         [Column] [Nullable] [Key(4)] public short? RecommendedOutcomeId { get; set; }
         [Column] [Key(5)] public DateTime AsOfDate { get; set; }
+        [Column] [Nullable] [Key(6)] public string Rationale { get; set; }
+        [Column] [Nullable] [Key(7)] public string Evidence { get; set; }
+        [Column] [Nullable] [Key(8)] public short? DispositionId { get; set; }
+        [Column] [Nullable] [Key(9)] public string DispositionUser { get; set; }
+        [Column] [Nullable] [Key(10)] public DateTime? DispositionDate { get; set; }
     }
 }

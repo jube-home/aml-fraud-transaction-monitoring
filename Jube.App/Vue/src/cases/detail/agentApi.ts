@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../../api/useApi'
+import { useApi } from '../../api/useApi'
 
 export interface CaseAgentRun {
   guid: string
@@ -37,7 +37,7 @@ export const overriddenState = 3
 export const agentApi = {
   list: (caseId: number) => useApi<CaseAgentRun[]>(`/api/CaseAgentRun/ByCaseId/${caseId}`),
   decide: (guid: string, accept: boolean, reason: string | null) =>
-    useApi('/api/CaseAgentRun/Decide', {method: 'POST', body: {guid, accept, reason}}),
+    useApi('/api/CaseAgentRun/Decide', { method: 'POST', body: { guid, accept, reason } }),
 }
 
 export function currentRun(runs: CaseAgentRun[] | undefined): CaseAgentRun | null {

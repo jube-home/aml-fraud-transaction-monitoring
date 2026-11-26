@@ -28,6 +28,7 @@ namespace Jube.Service.Repository.CaseWorkflowChecklist
                 CaseWorkflowStatusId = rulePoco.CaseWorkflowStatusId,
                 CaseWorkflowStatusGuid = rulePoco.CaseWorkflowStatusGuid,
                 Name = rulePoco.Name,
+                Description = rulePoco.Description,
                 Priority = rulePoco.Priority,
                 Active = rulePoco.Active == 1,
                 Guid = rulePoco.Guid,
@@ -50,6 +51,7 @@ namespace Jube.Service.Repository.CaseWorkflowChecklist
             CaseWorkflowStatusId = dto.CaseWorkflowStatusId,
             CaseWorkflowStatusGuid = dto.CaseWorkflowStatusGuid,
             Name = dto.Name,
+            Description = dto.Description,
             Priority = dto.Priority ?? 0,
             Active = (byte)(dto.Active ? 1 : 0)
         };

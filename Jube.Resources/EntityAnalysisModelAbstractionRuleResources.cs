@@ -37,5 +37,6 @@ namespace Jube.Resources
         public const string JsonInvalid = nameof(JsonInvalid);
         public const string IterationOrderIdInvalid = nameof(IterationOrderIdInvalid);
         public const string SearchFunctionParametersInvalid = nameof(SearchFunctionParametersInvalid);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

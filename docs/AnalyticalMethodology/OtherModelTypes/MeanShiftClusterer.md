@@ -54,7 +54,7 @@ told it.
 ## Code audit
 
 `SubmitTrainingAsync`
-(`Jube.Service/Repository/AnalyticsTrainingRun/AdvancedAnalyticsMeanShiftClustererTrainingService.cs`)
+(`Jube.Service/Repository/AdvancedAnalyticsTrainingRun/AdvancedAnalyticsMeanShiftClustererTrainingService.cs`)
 queues the run; `AdvancedAnalyticsTrainingWorker` constructs a `MeanShiftClustererTrainingExecutor`
 (`Jube.Engine/AdvancedAnalytics/Training/AdvancedAnalyticsTrainingWorker.cs:605-606`) and calls its
 `ExecuteAsync` (line 615), which runs `MeanShiftClustererTrainer.TrainWithSplit`/`Train`

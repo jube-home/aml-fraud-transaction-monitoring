@@ -15,7 +15,6 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Accord.Neuro;
-using AutoMapper.Internal;
 using Jube.Analytics.Categorical;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
@@ -136,7 +135,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                         $"Entity Start: Exhaustive GUID {exhaustive.Id} has added {exhaustive.Name} to shadow collection.");
                                 }
 
-                                context.Services.Parser.EntityAnalysisModelsExhaustiveAdaptations.TryAdd(
+                                context.Services.Parser.EntityAnalysisModelsExhaustiveAdaptations.AddIfMissing(
                                     exhaustive.Name);
 
                                 if (context.Services.Log.IsDebugEnabled)

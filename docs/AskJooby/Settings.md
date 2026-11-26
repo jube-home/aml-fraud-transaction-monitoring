@@ -11,7 +11,7 @@ Every knob that governs how long Ask Jooby may think, how far it may go, how muc
 
 ## Where it is and who may use it
 
-Navigate to Administration, then Platform, then the card named Ask Jooby settings. The page is at `/administration/ask-jooby-settings`.
+Navigate to Administration, then Ask Jooby, then the card named Ask Jooby settings. The page is at `/administration/ask-jooby-settings`.
 
 Two permissions govern it, both granted to the Administrator role by the migration that created them. Permission 87, Read Ask Jooby Settings, shows the page and every value, its source and its history, and changes nothing. Permission 88, Write Ask Jooby Settings, additionally allows a value to be saved, reset to its default or reverted. A person who holds either is shown the card; a person who holds neither is not shown it and, if they are sent the address, is told they do not have permission. A landlord holds every permission, as elsewhere.
 
@@ -24,6 +24,8 @@ Two permissions govern it, both granted to the Administrator role by the migrati
      alt=The Ask Jooby settings page listing settings by group with the effective value and a source chip on each{% endcomment %}
 
 ![The Ask Jooby settings page listing settings by group with the effective value and a source chip on each](ask-jooby-settings-page.png)
+
+The page has a second tab, Prompt additions, where an administrator adds standing guidance to what the agents are told. It is versioned in the same way and is described in [Prompt Additions](PromptAdditions.html).
 
 ## How the value in force is chosen
 
@@ -232,6 +234,7 @@ How the model is asked to think and what the answer is allowed to show. Changing
 | `AskJoobyUtilityThinkingEffort` | 0 | 0 to 3 level | Landlord only | **Reasoning effort of routing and summaries.** 0 to 3, used only when utility reasoning is on. |
 | `AskJoobyRecordPromptPrefixHash` | False | True or False | Landlord only | **Record a fingerprint of each prompt prefix.** When True each model call stores a hash of the start of its prompt so prompt cache misses can be investigated. It is diagnostic and can be left off. |
 | `AskJoobyShowPromptCacheShare` | True | True or False | Tenant may change within the range | **Show the cached share of the prompt in the cost banner.** When True the cost banner states how much of the input was served from the prompt cache. |
+| `AskJoobyNarrativeLengthSlippage` | 0.2 | 0 to 1 ratio | Tenant may change within the range | **Slippage allowed on the length of a narrative.** A case narrative is asked for in under 350 words. This is the share over that length which is still accepted, so 0.2 accepts up to 420 words. A narrative beyond it is sent back once with the reason and, if it is still too long, is not written. At 0 the length asked for is enforced exactly, which costs a second model turn for every near miss. |
 | `EnableAskJoobyCostBanner` | True | True or False | Tenant may change within the range | **Show a cost banner under each answer.** When True each answer shows its token use and cost. |
 | `AskJoobyPlanningCallThinking` | False | True or False | Landlord only | **Let the first call think, to plan.** When True the main agent's first model call, the one that writes the plan, uses the model's reasoning mode at the effort set for agents, and every later call does not. It is an experiment to see whether thinking once at the start keeps a turn on trail for less than thinking throughout. Off by default. |
 
@@ -304,6 +307,9 @@ Shown with their source so an administrator can see what the service is running,
 | `AskJoobyWebSearchApiEndpoint` | https://api.tavily.com/search | Set in the environment | Environment only | **Web search endpoint.** The address of the web search provider. |
 | `AskJoobyOpenCorporatesApiKey` | not set | Set in the environment | Environment only | **Company registry key.** The key for the company registry service. Never shown. |
 | `AskJoobyOpenCorporatesApiEndpoint` | https://api.opencorporates.com/v0.4 | Set in the environment | Environment only | **Company registry endpoint.** The address of the company registry service. |
+| `AskJoobyRunRetentionDays` | 365 | Set in the environment | Environment only | **Run record retention.** Subject to EnableInfrastructureHealthMetricsPurge being True, the number of days of Ask Jooby run records kept, with their routing decisions and guard rejections, where the conversation is not evidence of a case. 365 by default; 0 keeps them for ever. Runs of a conversation that a case narrative or triage recommendation recorded follow AskJoobyEvidentialRunRetentionDays instead. |
+| `AskJoobyEvidentialRunRetentionDays` | 2190 | Set in the environment | Environment only | **Evidential run retention.** Subject to EnableInfrastructureHealthMetricsPurge being True, the number of days of Ask Jooby run records kept, with their routing decisions and guard rejections, where the conversation is evidence of a case because a case narrative or triage recommendation recorded it. 2190, six years, by default; 0 keeps them for ever. Never removed while the case is under legal hold. Set to the period the jurisdiction requires. |
+| `AskJoobyConversationRetentionDays` | 2190 | Set in the environment | Environment only | **Conversation message retention.** Subject to EnableInfrastructureHealthMetricsPurge being True, the number of days of Ask Jooby conversation messages kept. 2190, six years, by default; 0 keeps them for ever. Messages of a conversation tied to a case under legal hold are never removed. Only messages are removed; the conversation rows remain. |
 ### Pricing the calls
 
 The cost of a turn on the runs monitor and in the chat is worked out from rates held in the database, not in the environment. Chat calls are priced from rows of `AskJoobyEndpointFee` with an `EndpointKindId` of 1, embedding calls from rows with an `EndpointKindId` of 2, and each row gives the days of the week and the time of day it applies to and a rate per million input, cached input and output tokens. A turn's total cost is shown only when every call in it found a rate, so one missing band makes the total empty rather than a confident partial figure.
@@ -330,7 +336,7 @@ The practice that matters more than any individual value is to change one settin
 
 ### Comparing before and after
 
-Because every top level run records the settings stamp, the effect of a change can be measured rather than argued about. The SQL below, run against the reporting connection or through the Ask Jooby SQL tools, groups turns by stamp and shows how each stopped and how long it took. A turn ended by a limit has a stop reason on its top level run; 1 is a normal finish and 3, 4, 5, 6, 7, 8, 9, 10, 11 and 13 are the early stops described in the column comment on `AskJoobyRun.StopReasonId`.
+Because every top level run records the settings stamp, the effect of a change can be measured rather than argued about. The SQL below, run against the reporting connection or through the Ask Jooby SQL tools, groups turns by stamp and shows how each stopped and how long it took. A turn ended by a limit has a stop reason on its top level run; 1 is a normal finish and 14 is a turn cancelled by the application. Every other code is an early stop: 2 soft steer, 3 to 11 the limits (iteration cap, wall clock, idle, budget, spawn cap, tool cap, depth, loop detected and hand back cap), 12 guard block, 13 error, 15 stopped by the user, 16 drift and 17 abandoned. The query counts all of them as stopped early.
 
 ```sql
 SELECT "SettingsStamp",
@@ -347,17 +353,15 @@ ORDER BY MIN("CreatedDate");
 
 Each row is a stretch during which the settings were the same. Read the History panel alongside it to see which edit began each stretch. A change that lowers the average without raising the share stopped early is a good one; one that raises the share stopped early has tightened beyond what the work needs, and Revert is one click.
 
-{% comment %}TODO(verify): the stop reason codes quoted come from the column comment on AskJoobyRun.StopReasonId at the time of writing and should be re-read if reasons are added by the later turn management slices.{% endcomment %}
-
 ## A worked example
 
 A landlord wants every tenant limited to five minutes for a turn, and one tenant, whose analysts run long investigations, to keep the default.
 
-1. Navigate to Administration, then Platform, then Ask Jooby settings. Leave the Tenant number box empty. In the Turn limits group, on Time allowed for one turn, type 300, write in the note box that the platform is capping turns at five minutes while the turn behaviour is measured, and choose Save. The chip changes to Every tenant, the dot appears, and the line at the top counts one more setting that differs from the default.
+1. Navigate to Administration, then Ask Jooby, then Ask Jooby settings. Leave the Tenant number box empty. In the Turn limits group, on Time allowed for one turn, type 300, write in the note box that the platform is capping turns at five minutes while the turn behaviour is measured, and choose Save. The chip changes to Every tenant, the dot appears, and the line at the top counts one more setting that differs from the default.
 2. Navigate to the same page as the tenant administrator of the other tenant. The setting shows 300 with the chip Every tenant, and beneath it, in the tenant view, the line that a tenant may not exceed 300. Typing 600 and choosing Save is refused with a message that the value cannot be above 300 and that 300 comes from the global override. A tenant that wanted to be stricter could type 120 and save.
 3. To let the long running tenant keep a larger allowance, the landlord does not edit the tenant's row, because a tenant row can only tighten. The landlord instead leaves the global value at the larger figure and tightens the other tenants individually, using the Tenant number box. That is the cost of making limits tighten only.
 
-The same change through the interface of the service is a single request. The tenant number is passed as a query parameter only by a landlord, and is omitted otherwise.
+The same change through the interface of the service is a single request. The tenant number is sent as `tenantRegistryId` in the body only by a landlord, and is omitted otherwise. A landlord reads the settings of one tenant from `GET /api/AskJoobySetting/ByTenantRegistryId/{tenantRegistryId}`.
 
 ```
 PUT /api/AskJoobySetting/AskJoobyRootWallClockSeconds
@@ -366,12 +370,12 @@ Content-Type: application/json
 { "value": "300", "changeNote": "cap turns at five minutes while behaviour is measured", "expectedVersion": 0 }
 ```
 
-The response is the setting as it now stands.
+The response is the setting as it now stands, here cut to the members that matter. A category, a type and an override mode travel as numbers, `categoryId` (1 Turn limits, 2 Retrieval, 3 Validation, 4 Model behaviour, 5 Rate limits, 6 Tools, 7 Chat audit, 8 Infrastructure, 9 Routing and context, 10 Staying on trail), `typeId` (1 whole number, 2 decimal, 3 true or false, 4 text) and `overrideModeId` (1 landlord only to 4 environment only); the version history carries `actionId` (1 set, 2 reset, 3 revert).
 
 ```json
 {
   "key": "AskJoobyRootWallClockSeconds",
-  "category": "TurnLimits",
+  "categoryId": 1,
   "effectiveValue": "300",
   "source": "Global",
   "default": "600",
@@ -383,12 +387,21 @@ The response is the setting as it now stands.
 }
 ```
 
-A value that is not acceptable is answered with status 400 and a sentence in plain words, and a save over someone else's change with status 409. No message from the database is ever returned. The other routes are `GET /api/AskJoobySetting` for the list, `GET /api/AskJoobySetting/{key}/Versions` for the history, `POST /api/AskJoobySetting/{key}/Reset` and `POST /api/AskJoobySetting/{key}/Revert` with a body naming the version to restore.
+A value that is not acceptable is answered with status 400 and a body that names each fault with the field it concerns (`Value`, `ChangeNote` or `Version`), a code such as `ValueBelowMinimum` or `EnvironmentOnly` and a sentence in plain words in the language of the user, and a save over someone else's change with status 409. No message from the database is ever returned. The other routes are `GET /api/AskJoobySetting` for the list, `GET /api/AskJoobySetting/{key}/Versions` for the history, `POST /api/AskJoobySetting/{key}/Reset` and `POST /api/AskJoobySetting/{key}/Revert` with a body naming the version to restore.
+
+## Seeing it in the demonstration data
+
+A new installation carries a short version history on two settings of the demonstration tenant, so that History and Revert have something to show. The changes were made through this page's own API on a copy of the demonstration data and captured (see [Demonstration Data Captured from Real Use](../Testing/ExecutedSeedData.html)). Both settings finish on the platform default, so nothing about how Ask Jooby behaves is altered by the demonstration data.
+
+| Setting                                              | What was done, each step with its change note                                                              |
+|------------------------------------------------------|------------------------------------------------------------------------------------------------------------|
+| Time allowed for one turn (AskJoobyRootWallClockSeconds) | Set to 300, set to 420, reverted to version 1 (300 again), then reset to the default of 600. Four versions. |
+| Searches allowed in one turn (AskJoobyMaxSearchesPerTurn) | Set to 10, then reset to the default of 16. Two versions.                                                  |
+
+Open the page for the tenant, find either setting and open its history: each row states who made the change, when, the value and the note. Reverting to any version writes a new version; it never rewrites an old one.
 
 ## Behind the page
 
 The settings are stored in two tables. `AskJoobySetting` holds one row per override per scope, with a null tenant meaning every tenant, and a partial unique index guarantees there is at most one live row per scope and key. `AskJoobySettingVersion` is the append only history, one row for every set, reset and revert. The application database role has no DELETE grant, so a reset closes the row logically by setting Deleted, DeletedDate and DeletedUser, which is also what keeps a later override of the same key from reusing a version number. Both tables carry comments on every column that the retrieval pipeline reads, so Ask Jooby can explain them to a person who asks.
 
 The code reads every Ask Jooby setting through one resolver rather than from the environment directly, and a convention test fails the build if a direct read of an Ask Jooby setting reappears. The values read once when the service starts, such as the endpoints, go through a single startup reader that refuses a name the catalogue does not know, so a setting cannot exist without being seen, versioned and documented here.
-
-{% comment %}TODO(verify): the later turn management slices add settings for the remaining controls to the same catalogue. They will appear on this page without any change to it, and the tables above should be regenerated from the catalogue when they do.{% endcomment %}

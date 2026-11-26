@@ -19,7 +19,8 @@ using Jube.App.Code;
 using Jube.Data.Context;
 using Jube.Dto.Repository.ProcessDryRun;
 using Jube.Process.Abstractions.Interfaces;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
+using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessDryRun;
 using log4net;
 using Microsoft.AspNetCore.Builder;
@@ -27,6 +28,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Endpoints.Repository
 {
@@ -52,7 +54,8 @@ namespace Jube.App.Endpoints.Repository
         }
 
         private static async Task<IResult> RunAsync([FromBody] ProcessDryRunRequestDto request, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, CancellationToken token)
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             var guard = httpContext.RequestServices.GetService<IProcessDefinitionGuard>();
 
@@ -68,7 +71,8 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await ProcessDryRunService.CreateAsync(dbContext, user, log, guard, null, token);
+                var service = await ProcessDryRunService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, guard, null, token);
 
                 return TypedResults.Ok(await service.RunAsync(request, token));
             }
@@ -84,8 +88,8 @@ namespace Jube.App.Endpoints.Repository
                         }
 
                         return TypedResults.Forbid();
-                    case ValidationException v:
-                        return TypedResults.BadRequest(v.Message);
+                    case DtoValidationException v:
+                        return TypedResults.BadRequest(v.Result);
                     default:
                         log.Error($"POST {Base}: 500 user={user}", e);
 

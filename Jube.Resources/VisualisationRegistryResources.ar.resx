@@ -63,4 +63,7 @@
     <data name="RowHeightInvalid" xml:space="preserve">
     <value>يجب أن يكون ارتفاع الصف أكبر من 0.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
+  </data>
 </root>

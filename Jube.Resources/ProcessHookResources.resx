@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>You are not authenticated.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>You do not have permission to do this.</value>
+  </data>
+    <data name="ManagedByBindingChange" xml:space="preserve">
+    <value>This hook is managed by a process binding on a form, macro or status. Change the binding instead.</value>
+  </data>
+    <data name="ManagedByBindingRemove" xml:space="preserve">
+    <value>This hook is managed by a process binding on a form, macro or status. Remove the binding instead.</value>
+  </data>
+    <data name="NameLength" xml:space="preserve">
+    <value>Name must be 1 to {0} characters.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Description must be {0} characters or fewer.</value>
+  </data>
+    <data name="EventKindInvalid" xml:space="preserve">
+    <value>EventKind is not a declared event.</value>
+  </data>
+    <data name="ModeInvalid" xml:space="preserve">
+    <value>Mode must be 1 to start or 2 to correlate a message.</value>
+  </data>
+    <data name="MessageNameRequired" xml:space="preserve">
+    <value>A correlating hook needs a MessageName of up to {0} characters.</value>
+  </data>
+    <data name="MaxStartsPerMinuteRange" xml:space="preserve">
+    <value>MaxStartsPerMinute must be from 1 to {0}.</value>
+  </data>
+    <data name="MaxConcurrentInstancesRange" xml:space="preserve">
+    <value>MaxConcurrentInstances must be from 1 to {0}.</value>
+  </data>
+    <data name="CompletionPolicyInvalid" xml:space="preserve">
+    <value>CompletionPolicy must be 0 (nothing) or 1 (the case may not be closed while it runs).</value>
+  </data>
+    <data name="CompletionPolicyStartOnly" xml:space="preserve">
+    <value>Only a hook that starts a process can hold a case until it completes.</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>The mapped variable name '{0}' is not allowed.</value>
+  </data>
+    <data name="VariableSourceNotExposed" xml:space="preserve">
+    <value>The event does not expose '{0}'. It exposes: {1}.</value>
+  </data>
+    <data name="DefinitionKeyNotFound" xml:space="preserve">
+    <value>There is no process with the key '{0}'.</value>
+  </data>
+    <data name="DefinitionNotApproved" xml:space="preserve">
+    <value>The process '{0}' has no approved version, so a hook cannot name it.</value>
+  </data>
+    <data name="HookNotFound" xml:space="preserve">
+    <value>There is no process hook {0}.</value>
+  </data>
+</root>

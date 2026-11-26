@@ -24,6 +24,8 @@ using Jube.Service.Reactivity.Interfaces;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
+using LinqToDB.Data;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -114,6 +116,59 @@ namespace Jube.Test.Service.ApplicationLogEntry
             var result = await service.ListAsync(500000);
 
             result.Rows.Count.Should().BeLessOrEqualTo(100000);
+        }
+
+        [Fact]
+        public async Task ListCutsLongMessageAndExceptionTextWithAnEllipsisAndLeavesShortTextAndTheStoredRowAloneAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var loggerName = $"{DatabaseFixture.Prefix}Long.Class{Guid.NewGuid():N}";
+            var id = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.ApplicationLogEntry
+            {
+                OccurredDate = DateTime.UtcNow, Level = "ERROR", LoggerName = loggerName, ThreadContext = "1",
+                Message = new string('m', 4090), Exception = new string('e', 4090), CreatedDate = DateTime.UtcNow,
+                Instance = $"{DatabaseFixture.Prefix}Instance"
+            });
+            createdIds.Add(id);
+            await CreateEntryAsync(dbContext, "WARN", loggerName, "short");
+
+            var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
+            var mine = (await service.ListAsync()).Rows.Where(r => r.LoggerName == loggerName).ToList();
+
+            var cut = mine.Single(r => r.Level == "ERROR");
+            cut.Message.Should().HaveLength(4001).And.EndWith("…");
+            cut.Exception.Should().HaveLength(4001).And.EndWith("…");
+            mine.Single(r => r.Level == "WARN").Message.Should().Be("short");
+            (await dbContext.ApplicationLogEntry.FirstAsync(w => w.Id == id)).Exception.Should().HaveLength(4090,
+                "what is stored is never changed");
+        }
+
+        [Fact]
+        public async Task ListStopsAtTheTextBudgetSoAWideRequestCannotProduceAnUnboundedResponseAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var instance = $"{DatabaseFixture.Prefix}Budget{Guid.NewGuid():N}";
+            var when = DateTime.UtcNow.AddMinutes(-30);
+
+            await dbContext.BulkCopyAsync(Enumerable.Range(0, 2200).Select(i => new Data.Poco.ApplicationLogEntry
+            {
+                OccurredDate = when.AddMilliseconds(i * 100), Level = "ERROR", LoggerName = instance, ThreadContext = "1",
+                Message = "m", Exception = new string('e', 4000), CreatedDate = when, Instance = instance
+            }));
+
+            try
+            {
+                var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
+                var result = await service.ListAsync(100000, when.AddMinutes(-1), DateTime.UtcNow.AddMinutes(1));
+
+                result.Total.Should().BeGreaterThanOrEqualTo(2200, "the total still counts every row in the window");
+                ((long)result.Rows.Count).Should().BeLessThan(result.Total, "the text budget omits the oldest rows").And.BeGreaterThan(1000);
+                result.Rows.Sum(r => (r.Exception?.Length ?? 0) + (r.Message?.Length ?? 0)).Should().BeLessThan(8_100_000);
+            }
+            finally
+            {
+                await dbContext.ApplicationLogEntry.Where(w => w.Instance == instance).DeleteAsync();
+            }
         }
 
         [Fact]

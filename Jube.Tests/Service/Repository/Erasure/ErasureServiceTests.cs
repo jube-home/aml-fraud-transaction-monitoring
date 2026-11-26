@@ -11,6 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using Jube.Service.Exceptions.Repository.Erasure;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,7 +34,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
+using System.Threading;
 
 namespace Jube.Test.Service.Repository.Erasure
 {
@@ -38,6 +42,10 @@ namespace Jube.Test.Service.Repository.Erasure
     [Collection("Database")]
     public sealed class ErasureServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         private static readonly DateTime now = DateTime.UtcNow;
         private readonly CaseRiskSeeder seeder = new(fx);
         private readonly List<Guid> entries = [];
@@ -64,8 +72,9 @@ namespace Jube.Test.Service.Repository.Erasure
             await dbContext.EntityAnalysisModel.Where(w => models.Contains(w.Id)).DeleteAsync();
         }
 
-        private static Task<ErasureService> BuildAsync(DbContext dbContext, string user, int minimumDays = 0) =>
-            ErasureService.CreateAsync(dbContext, user, TestLog.NoOp, new NullServiceChangeBus(), minimumDays);
+        private static Task<ErasureService> BuildAsync(DbContext dbContext, string? user, int minimumDays = 0) =>
+            ErasureService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus(),
+                minimumDays);
 
         private static async Task<int> TenantAsync(DbContext dbContext, string user) =>
             (await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, user))!.Value;
@@ -190,7 +199,7 @@ namespace Jube.Test.Service.Repository.Erasure
             var caseRow = await dbContext.Case.FirstAsync(w => w.Id == closedCase);
             caseRow.Json.Should().BeNull();
 
-            var record = await new ErasureRequestRepository(dbContext).GetAsync(tenant, approved.Guid);
+            var record = await new ErasureRequestRepository(dbContext, tenant).GetByGuidAsync(approved.Guid);
             record.StateId.Should().Be((short)ErasureState.Executed);
             record.ArchiveRowsRemoved.Should().Be(1);
             record.GraphNodesRemoved.Should().Be(1);
@@ -285,9 +294,36 @@ namespace Jube.Test.Service.Repository.Erasure
             await ErasureExecutor.RunAsync(dbContext, 0, now);
 
             (await dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == guid)).Should().BeTrue();
-            var record = await new ErasureRequestRepository(dbContext).GetAsync(tenant, approved.Guid);
+            var record = await new ErasureRequestRepository(dbContext, tenant).GetByGuidAsync(approved.Guid);
             record.StateId.Should().Be((short)ErasureState.Refused);
             record.RefusalReasonId.Should().Be((short)ErasureRefusalReason.LegalHold);
+        }
+
+        [Fact]
+        public async Task ASubjectUnderLegalHoldIsRefusedWithNothingDeletedAndTheSameErasureExecutesOnceTheHoldIsReleasedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var tenant = await TenantAsync(dbContext, Requester);
+            var model = await ModelAsync(dbContext, tenant);
+            var guid = await TransactionAsync(dbContext, model, "hold-1");
+            var caseId = await CaseForAsync(dbContext, guid, 3, 1);
+
+            var refused = await (await BuildAsync(dbContext, Requester)).RequestAsync(
+                new ErasureRequestCreateDto { KeyName = keyName, KeyValue = "hold-1", Reason = "DSR-HOLD" });
+
+            refused.StateId.Should().Be((int)ErasureState.Refused);
+            refused.RefusalReasonId.Should().Be((int)ErasureRefusalReason.LegalHold);
+            (await dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == guid)).Should().BeTrue(
+                "nothing is erased while a case of the subject is under legal hold");
+            (await dbContext.ArchiveKey.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == guid)).Should().BeTrue();
+
+            await dbContext.Case.Where(w => w.Id == caseId).Set(s => s.LegalHold, (byte)0).UpdateAsync();
+
+            await ApprovedAsync(dbContext, "hold-1");
+            var run = await ErasureExecutor.RunAsync(dbContext, 0, now);
+
+            run.Executed.Should().BeGreaterThanOrEqualTo(1, "once the hold is released the erasure executes");
+            (await dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == guid)).Should().BeFalse();
         }
 
         [Fact]
@@ -301,10 +337,10 @@ namespace Jube.Test.Service.Repository.Erasure
                 new ErasureRequestCreateDto { KeyName = keyName, KeyValue = "own-1", Reason = "DSR" });
 
             await FluentActions.Awaiting(() => service.ApproveAsync(new ErasureDecisionDto { Guid = request.Guid }))
-                .Should().ThrowAsync<CaseExceptions.ConflictException>();
+                .Should().ThrowAsync<ConflictException>();
             await FluentActions.Awaiting(() => service.RejectAsync(
                 new ErasureDecisionDto { Guid = request.Guid, Note = "no" }))
-                .Should().ThrowAsync<CaseExceptions.ConflictException>();
+                .Should().ThrowAsync<ConflictException>();
         }
 
         [Fact]
@@ -318,17 +354,17 @@ namespace Jube.Test.Service.Repository.Erasure
 
             await FluentActions.Awaiting(async () => await (await BuildAsync(dbContext, Requester))
                     .ApproveAsync(new ErasureDecisionDto { Guid = request.Guid }))
-                .Should().ThrowAsync<CaseExceptions.ForbiddenException>();
+                .Should().ThrowAsync<ForbiddenException>();
 
             var approver = await BuildAsync(dbContext, Approver);
             await FluentActions.Awaiting(() => approver.RejectAsync(new ErasureDecisionDto { Guid = request.Guid }))
-                .Should().ThrowAsync<ArgumentException>();
+                .Should().ThrowAsync<DtoValidationException>();
 
             var rejected = await approver.RejectAsync(new ErasureDecisionDto { Guid = request.Guid, Note = "no" });
             rejected.StateId.Should().Be((int)ErasureState.Rejected);
 
             await FluentActions.Awaiting(() => approver.ApproveAsync(new ErasureDecisionDto { Guid = request.Guid }))
-                .Should().ThrowAsync<CaseExceptions.ConflictException>();
+                .Should().ThrowAsync<ConflictException>();
         }
 
         [Fact]
@@ -342,9 +378,9 @@ namespace Jube.Test.Service.Repository.Erasure
             var request = await service.RequestAsync(create);
 
             await FluentActions.Awaiting(() => service.RequestAsync(create))
-                .Should().ThrowAsync<CaseExceptions.ConflictException>();
+                .Should().ThrowAsync<ConflictException>();
             await FluentActions.Awaiting(async () => await (await BuildAsync(dbContext, Approver))
-                    .RetractAsync(request.Guid)).Should().ThrowAsync<CaseExceptions.ConflictException>();
+                    .RetractAsync(request.Guid)).Should().ThrowAsync<ConflictException>();
 
             var retracted = await service.RetractAsync(request.Guid);
             retracted.StateId.Should().Be((int)ErasureState.Retracted);
@@ -372,13 +408,13 @@ namespace Jube.Test.Service.Repository.Erasure
 
             await FluentActions.Awaiting(() => service.RequestAsync(
                 new ErasureRequestCreateDto { KeyName = "", KeyValue = "v", Reason = "r" }))
-                .Should().ThrowAsync<ArgumentException>();
+                .Should().ThrowAsync<DtoValidationException>();
             await FluentActions.Awaiting(() => service.RequestAsync(
                 new ErasureRequestCreateDto { KeyName = keyName, KeyValue = new string('v', 501), Reason = "r" }))
-                .Should().ThrowAsync<ArgumentException>();
+                .Should().ThrowAsync<DtoValidationException>();
             await FluentActions.Awaiting(() => service.RequestAsync(
                 new ErasureRequestCreateDto { KeyName = keyName, KeyValue = "v", Reason = " " }))
-                .Should().ThrowAsync<ArgumentException>();
+                .Should().ThrowAsync<DtoValidationException>();
         }
 
         [Fact]
@@ -388,14 +424,14 @@ namespace Jube.Test.Service.Repository.Erasure
             var service = await BuildAsync(dbContext, fx.Seed.UserWithoutPermission);
 
             await FluentActions.Awaiting(() => service.ListAsync()).Should()
-                .ThrowAsync<CaseExceptions.ForbiddenException>();
+                .ThrowAsync<ForbiddenException>();
             await FluentActions.Awaiting(() => service.PreviewAsync(Subject(keyName, "a"))).Should()
-                .ThrowAsync<CaseExceptions.ForbiddenException>();
+                .ThrowAsync<ForbiddenException>();
             await FluentActions.Awaiting(() => service.ExportAsync(Subject(keyName, "a"))).Should()
-                .ThrowAsync<CaseExceptions.ForbiddenException>();
+                .ThrowAsync<ForbiddenException>();
             await FluentActions.Awaiting(() => service.RequestAsync(
                 new ErasureRequestCreateDto { KeyName = keyName, KeyValue = "a", Reason = "r" })).Should()
-                .ThrowAsync<CaseExceptions.ForbiddenException>();
+                .ThrowAsync<ForbiddenException>();
         }
 
         [Fact]
@@ -430,6 +466,27 @@ namespace Jube.Test.Service.Repository.Erasure
             bundle.Transactions[0].Json.Should().NotContain("secret");
             bundle.GeneratedUser.Should().Be(Requester);
             bundle.Truncated.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task APreCancelledTokenStopsListWithOperationCancelledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildAsync(dbContext, fx.Seed.UserWithPermission);
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.ListAsync(cancellation.Token));
+        }
+
+        [Fact]
+        public async Task ASignedOutOrTenantlessCallerIsNotAuthenticatedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, null));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, fx.Seed.UserNoTenant));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, fx.Seed.UnknownUser));
         }
     }
 }

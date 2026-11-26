@@ -31,6 +31,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
+using System.Threading;
 
 namespace Jube.Test.Service.Repository.CaseTag
 {
@@ -102,6 +103,27 @@ namespace Jube.Test.Service.Repository.CaseTag
 
             (await service.MergeAsync(new CaseTagMergeRequestDto { CaseId = mine, Tags = [] })).Should().BeEmpty();
             (await service.MergeAsync(new CaseTagMergeRequestDto { CaseId = free, Tags = [] })).Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task APreCancelledTokenStopsGetByCaseIdWithOperationCancelledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildAsync(dbContext, fx.Seed.UserWithPermission);
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetByCaseIdAsync(int.MaxValue, cancellation.Token));
+        }
+
+        [Fact]
+        public async Task ASignedOutOrTenantlessCallerIsNotAuthenticatedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, null));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, fx.Seed.UserNoTenant));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, fx.Seed.UnknownUser));
         }
     }
 }

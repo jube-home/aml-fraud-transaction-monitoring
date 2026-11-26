@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.Interfaces;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Reactivity.Models;
 
@@ -20,8 +22,10 @@ namespace Jube.Service.Reactivity
     using System.Threading;
     using System.Threading.Tasks;
 
-    public sealed class NullServiceChangeBus : IServiceChangeBus
+    public sealed class NullServiceChangeBus(IBackgroundJobRegistry? backgroundJobs = null) : IServiceChangeBus
     {
+        public IBackgroundJobRegistry BackgroundJobs { get; } = backgroundJobs ?? new BackgroundJobRegistry();
+
         public Task PublishAsync(ServiceChangeEvent change, CancellationToken token = default) => Task.CompletedTask;
         public IDisposable Subscribe(Func<ServiceChangeEvent, Task> handler) => NullSubscription.Instance;
 

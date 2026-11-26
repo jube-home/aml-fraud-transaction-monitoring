@@ -48,7 +48,7 @@ namespace Jube.Dto.EntityAnalysisModelGatewayRule
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Free-text description of what this Gateway Rule filters for.")]
+        [Description("Optional free-text description of what this Gateway Rule is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 20, Widget = "textarea", Placeholder = "e.g. Only evaluate card-present transactions.")]
         [Key(2)]
         public string? Description { get; set; }
@@ -88,14 +88,6 @@ namespace Jube.Dto.EntityAnalysisModelGatewayRule
         [NewDefault(1)]
         [Key(7)]
         public double GatewaySample { get; set; }
-
-        [Description("Whether the response payload is returned for a match on this Gateway Rule. Accepted by the " +
-                     "API but not currently persisted -- always False when read back (pre-existing quirk, see " +
-                     "migration report).")]
-        [FormField(Group = "Gateway", Order = 30, Widget = "switch")]
-        [NewDefault(false)]
-        [Key(8)]
-        public bool ResponsePayload { get; set; }
 
         [Description("Running count of transactions that matched this Gateway Rule. Server-maintained; reset via " +
                      "the dedicated reset operation. Read-only.")]

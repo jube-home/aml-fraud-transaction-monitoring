@@ -44,7 +44,7 @@ namespace Jube.Test.Svirfd
             return host;
         }
 
-        private static Task<HttpResponseMessage> Json(string body, HttpStatusCode status = HttpStatusCode.OK)
+        private static Task<HttpResponseMessage> JsonAsync(string body, HttpStatusCode status = HttpStatusCode.OK)
         {
             return Task.FromResult(new HttpResponseMessage(status)
             {
@@ -53,14 +53,14 @@ namespace Jube.Test.Svirfd
         }
 
         [Fact]
-        public async Task RemoteLookupsAreCachedAndFreshLookupsBypassTheCache()
+        public async Task RemoteLookupsAreCachedAndFreshLookupsBypassTheCacheAsync()
         {
             var json = SvirfdJson.Serialize(await SvirfdFixture.RecordAsync("37.30.56.54"));
             var handler = new StubSvirfdHandler((request, _) =>
             {
                 request.RequestUri!.ToString().Should().Be("https://svirfd.test/8.8.8.8");
 
-                return Json(json);
+                return JsonAsync(json);
             });
 
             await using var host = await StartAsync(handler);
@@ -80,9 +80,9 @@ namespace Jube.Test.Svirfd
         }
 
         [Fact]
-        public async Task RateLimitOpensTheCircuitAndLookupsAnswerNullMeanwhile()
+        public async Task RateLimitOpensTheCircuitAndLookupsAnswerNullMeanwhileAsync()
         {
-            var handler = new StubSvirfdHandler((_, _) => Json("", HttpStatusCode.TooManyRequests));
+            var handler = new StubSvirfdHandler((_, _) => JsonAsync("", HttpStatusCode.TooManyRequests));
 
             await using var host = await StartAsync(handler);
 
@@ -95,7 +95,7 @@ namespace Jube.Test.Svirfd
         }
 
         [Fact]
-        public async Task RetryAfterFromTheServiceSetsTheExactPause()
+        public async Task RetryAfterFromTheServiceSetsTheExactPauseAsync()
         {
             var handler = new StubSvirfdHandler((_, _) =>
             {
@@ -116,7 +116,7 @@ namespace Jube.Test.Svirfd
         }
 
         [Fact]
-        public async Task EveryRequestNamesJubeInTheUserAgent()
+        public async Task EveryRequestNamesJubeInTheUserAgentAsync()
         {
             var json = SvirfdJson.Serialize(await SvirfdFixture.RecordAsync("37.30.56.54"));
             string? agent = null;
@@ -124,7 +124,7 @@ namespace Jube.Test.Svirfd
             {
                 agent = request.Headers.UserAgent.ToString();
 
-                return Json(json);
+                return JsonAsync(json);
             });
 
             await using var host = await StartAsync(handler);
@@ -134,13 +134,13 @@ namespace Jube.Test.Svirfd
         }
 
         [Fact]
-        public async Task AutoModeFallsBackToTheServiceWhenTheSnapshotIsRefusedAndKeepsRetrying()
+        public async Task AutoModeFallsBackToTheServiceWhenTheSnapshotIsRefusedAndKeepsRetryingAsync()
         {
             var json = SvirfdJson.Serialize(await SvirfdFixture.RecordAsync("37.30.56.54"));
             var handler = new StubSvirfdHandler((request, _) =>
                 request.RequestUri!.AbsolutePath == "/8.8.8.8"
-                    ? Json(json)
-                    : Json("{\"error\":\"slow down\"}", HttpStatusCode.TooManyRequests));
+                    ? JsonAsync(json)
+                    : JsonAsync("{\"error\":\"slow down\"}", HttpStatusCode.TooManyRequests));
 
             await using var host = await StartAsync(handler, new SvirfdSettings
             {
@@ -163,9 +163,38 @@ namespace Jube.Test.Svirfd
         }
 
         [Fact]
-        public async Task RefusedKeyOpensTheCircuitUntilRestart()
+        public async Task TheLastErrorIsACategoryAndAStableReferenceAndNeverTheRawExceptionTextAsync()
         {
-            var handler = new StubSvirfdHandler((_, _) => Json("{\"error\":\"API key not valid.\"}",
+            var json = SvirfdJson.Serialize(await SvirfdFixture.RecordAsync("37.30.56.54"));
+            var handler = new StubSvirfdHandler((request, _) =>
+                request.RequestUri!.AbsolutePath == "/8.8.8.8"
+                    ? JsonAsync(json)
+                    : JsonAsync("{\"error\":\"slow down\"}", HttpStatusCode.TooManyRequests));
+
+            await using var host = await StartAsync(handler, new SvirfdSettings
+            {
+                Mode = SvirfdMode.Auto,
+                ApiKey = "test-key",
+                BaseUrl = "https://svirfd.test",
+                LocalRetryPause = TimeSpan.FromMinutes(5)
+            });
+
+            for (var i = 0; i < 100 && host.State != SvirfdState.FellBackToRemote; i++)
+            {
+                await Task.Delay(50);
+            }
+
+            var first = host.LastError;
+
+            first.Should().MatchRegex(@"^[A-Za-z]+ \(ref [0-9a-f]{8}\)$");
+            first.Should().NotContain("slow down").And.NotContain("Exception").And.NotContain(":");
+            host.LastError.Should().Be(first, "the same error keeps the same reference, which is also the one logged");
+        }
+
+        [Fact]
+        public async Task RefusedKeyOpensTheCircuitUntilRestartAsync()
+        {
+            var handler = new StubSvirfdHandler((_, _) => JsonAsync("{\"error\":\"API key not valid.\"}",
                 HttpStatusCode.Unauthorized));
 
             await using var host = await StartAsync(handler);
@@ -177,20 +206,50 @@ namespace Jube.Test.Svirfd
         }
 
         [Fact]
-        public async Task IndexLoadingPausesBriefly()
+        public async Task IndexLoadingPausesBrieflyAsync()
         {
-            var handler = new StubSvirfdHandler((_, _) => Json("{\"error\":\"index loading\"}",
+            var handler = new StubSvirfdHandler((_, _) => JsonAsync("{\"error\":\"index loading\"}",
                 HttpStatusCode.ServiceUnavailable));
 
             await using var host = await StartAsync(handler);
 
+            var before = DateTime.UtcNow;
             (await host.LookupAsync("8.8.8.8", CancellationToken.None)).Should().BeNull();
-            host.CircuitOpenUntil.Should().BeBefore(DateTime.UtcNow.AddSeconds(6));
-            host.CircuitOpenUntil.Should().BeAfter(DateTime.UtcNow.AddSeconds(3));
+            var after = DateTime.UtcNow;
+            host.CircuitOpenUntil.Should().BeBefore(after.AddSeconds(6));
+            host.CircuitOpenUntil.Should().BeAfter(before.AddSeconds(3));
         }
 
         [Fact]
-        public async Task SlowServiceIsCutOffByTheLookupTimeout()
+        public async Task SlowServiceIsCutOffByTheLookupTimeoutAsync()
+        {
+            var cutOff = false;
+            var handler = new StubSvirfdHandler(async (_, token) =>
+            {
+                try
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(10), token);
+                }
+                catch (OperationCanceledException)
+                {
+                    cutOff = true;
+
+                    throw;
+                }
+
+                return new HttpResponseMessage(HttpStatusCode.OK);
+            });
+
+            await using var host = await StartAsync(handler, Remote(TimeSpan.FromMilliseconds(200)));
+
+            var started = DateTime.UtcNow;
+            (await host.LookupAsync("8.8.8.8", CancellationToken.None)).Should().BeNull();
+            cutOff.Should().BeTrue("the lookup timeout cancels the request rather than waiting for the answer");
+            host.CircuitOpenUntil.Should().BeAfter(started.AddSeconds(3));
+        }
+
+        [Fact]
+        public async Task TimeoutOpensTheCircuitSoTheNextLookupDoesNotWaitAgainAsync()
         {
             var handler = new StubSvirfdHandler(async (_, token) =>
             {
@@ -201,36 +260,16 @@ namespace Jube.Test.Svirfd
 
             await using var host = await StartAsync(handler, Remote(TimeSpan.FromMilliseconds(200)));
 
-            var started = DateTime.UtcNow;
-            (await host.LookupAsync("8.8.8.8", CancellationToken.None)).Should().BeNull();
-            (DateTime.UtcNow - started).Should().BeLessThan(TimeSpan.FromSeconds(5));
-            host.CircuitOpenUntil.Should().BeAfter(DateTime.UtcNow.AddSeconds(3));
-        }
-
-        [Fact]
-        public async Task TimeoutOpensTheCircuitSoTheNextLookupDoesNotWaitAgain()
-        {
-            var handler = new StubSvirfdHandler(async (_, token) =>
-            {
-                await Task.Delay(TimeSpan.FromSeconds(10), token);
-
-                return new HttpResponseMessage(HttpStatusCode.OK);
-            });
-
-            await using var host = await StartAsync(handler, Remote(TimeSpan.FromMilliseconds(200)));
-
             (await host.LookupAsync("8.8.8.8", CancellationToken.None)).Should().BeNull();
 
-            var started = DateTime.UtcNow;
             (await host.LookupAsync("8.8.4.4", CancellationToken.None)).Should().BeNull();
-            (DateTime.UtcNow - started).Should().BeLessThan(TimeSpan.FromMilliseconds(100));
-            handler.Calls.Should().Be(1);
+            handler.Calls.Should().Be(1, "the open circuit answers without asking the service again");
         }
 
         [Fact]
-        public async Task NonAddressesNeverReachTheService()
+        public async Task NonAddressesNeverReachTheServiceAsync()
         {
-            var handler = new StubSvirfdHandler((_, _) => Json("{}"));
+            var handler = new StubSvirfdHandler((_, _) => JsonAsync("{}"));
 
             await using var host = await StartAsync(handler);
 

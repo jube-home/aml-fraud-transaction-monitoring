@@ -41,5 +41,6 @@ namespace Jube.Data.Poco
         [Column] [Key(12)] public byte Deleted { get; set; }
         [Column] [Nullable] [Key(13)] public DateTime? DeletedDate { get; set; }
         [Column] [Nullable] [Key(14)] public string DeletedUser { get; set; }
+        [Column] [Nullable] [Key(15)] public string Description { get; set; }
     }
 }

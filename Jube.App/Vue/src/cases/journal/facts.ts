@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {Adaptation, ContributionItem} from './types'
+import { adaptationSource, type Adaptation, type ContributionItem } from './types'
 
 export const staleDays = 365
 
@@ -54,5 +54,9 @@ export function unlabelled(item: ContributionItem): boolean {
 }
 
 export function sourceKey(adaptation: Adaptation): 'exhaustive' | 'advanced' | 'http' {
-  return adaptation.source
+  if (adaptation.sourceId === adaptationSource.advanced) return 'advanced'
+
+  if (adaptation.sourceId === adaptationSource.http) return 'http'
+
+  return 'exhaustive'
 }

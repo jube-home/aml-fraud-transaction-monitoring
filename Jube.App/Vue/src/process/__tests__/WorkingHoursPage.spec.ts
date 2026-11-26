@@ -11,16 +11,21 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness, type StubRoute} from '../../cases/checklist/__tests__/support'
-import {minutesOf, newPeriod, workingHoursIssues, type WorkingCalendar} from '../workingHoursApi'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  mountWith,
+  stubApi,
+  type Harness,
+  type StubRoute,
+} from '../../cases/checklist/__tests__/support'
+import { minutesOf, newPeriod, workingHoursIssues, type WorkingCalendar } from '../workingHoursApi'
 import WorkingHoursPage from '../WorkingHoursPage.vue'
 
 const me = vi.fn()
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: {queryKey: ['me-hours-test'], queryFn: () => me()},
+  meQueryOptions: { queryKey: ['me-hours-test'], queryFn: () => me() },
 }))
 
 let harness: Harness | undefined
@@ -38,15 +43,15 @@ const saved: WorkingCalendar = {
   timeZoneId: 'Europe/London',
   isDefault: false,
   days: [
-    {dayOfWeek: 1, start: '08:30', end: '12:30'},
-    {dayOfWeek: 1, start: '13:30', end: '17:30'},
-    {dayOfWeek: 2, start: '09:00', end: '17:00'},
+    { dayOfWeek: 1, start: '08:30', end: '12:30' },
+    { dayOfWeek: 1, start: '13:30', end: '17:30' },
+    { dayOfWeek: 2, start: '09:00', end: '17:00' },
   ],
-  holidays: [{date: '2026-12-25', name: 'Christmas Day'}],
+  holidays: [{ date: '2026-12-25', name: 'Christmas Day' }],
 }
 
 function routes(calendar: WorkingCalendar = saved, extra: StubRoute[] = []): StubRoute[] {
-  return [...extra, ['GET', /\/api\/WorkingCalendar$/, () => ({status: 200, body: calendar})]]
+  return [...extra, ['GET', /\/api\/WorkingCalendar$/, () => ({ status: 200, body: calendar })]]
 }
 
 async function click(testId: string): Promise<void> {
@@ -61,13 +66,13 @@ async function type(element: Element, value: string): Promise<void> {
   const input = element as HTMLInputElement
 
   input.value = value
-  input.dispatchEvent(new Event('input', {bubbles: true}))
+  input.dispatchEvent(new Event('input', { bubbles: true }))
   await harness!.settle()
 }
 
 describe('WorkingHoursPage', () => {
   it('denies someone without permission 85 and loads nothing', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
     api = stubApi(routes())
     harness = await mountWith(WorkingHoursPage, {})
 
@@ -76,29 +81,37 @@ describe('WorkingHoursPage', () => {
   })
 
   it('shows the saved zone, periods by weekday and holidays', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [85], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [85], landlord: false })
     api = stubApi(routes())
     harness = await mountWith(WorkingHoursPage, {})
 
     expect((harness.byTestId('hours-zone') as HTMLInputElement).value).toBe('Europe/London')
-    expect(harness.byTestId('hours-day-1')?.querySelectorAll('[data-testid="hours-start"]').length).toBe(2)
-    expect(harness.byTestId('hours-day-2')?.querySelectorAll('[data-testid="hours-start"]').length).toBe(1)
+    expect(
+      harness.byTestId('hours-day-1')?.querySelectorAll('[data-testid="hours-start"]').length,
+    ).toBe(2)
+    expect(
+      harness.byTestId('hours-day-2')?.querySelectorAll('[data-testid="hours-start"]').length,
+    ).toBe(1)
     expect(harness.byTestId('hours-day-0')?.textContent).toContain('Not a working day')
     expect((harness.byTestId('hours-holiday-name') as HTMLInputElement).value).toBe('Christmas Day')
     expect(harness.byTestId('hours-default')).toBeNull()
   })
 
   it('says so when the tenant is still on the built in calendar', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [85], landlord: false})
-    api = stubApi(routes({...saved, timeZoneId: 'UTC', isDefault: true}))
+    me.mockResolvedValue({ userName: 'x', permissions: [85], landlord: false })
+    api = stubApi(routes({ ...saved, timeZoneId: 'UTC', isDefault: true }))
     harness = await mountWith(WorkingHoursPage, {})
 
-    expect(harness.byTestId('hours-default')?.textContent).toContain('Monday to Friday 09:00 to 17:00 UTC')
+    expect(harness.byTestId('hours-default')?.textContent).toContain(
+      'Monday to Friday 09:00 to 17:00 UTC',
+    )
   })
 
   it('adds a period with the usual hours and a holiday, and saves the calendar as drawn', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [85], landlord: false})
-    api = stubApi(routes(saved, [['PUT', /\/api\/WorkingCalendar$/, () => ({status: 200, body: saved})]]))
+    me.mockResolvedValue({ userName: 'x', permissions: [85], landlord: false })
+    api = stubApi(
+      routes(saved, [['PUT', /\/api\/WorkingCalendar$/, () => ({ status: 200, body: saved })]]),
+    )
     harness = await mountWith(WorkingHoursPage, {})
 
     await click('hours-add-3')
@@ -113,16 +126,25 @@ describe('WorkingHoursPage', () => {
 
     const put = api.calls.find((c) => c.method === 'PUT')
 
-    expect(put?.body).toMatchObject({timeZoneId: 'Europe/London'})
-    expect((put?.body as WorkingCalendar).days).toContainEqual({dayOfWeek: 3, start: '09:00', end: '17:00'})
-    expect((put?.body as WorkingCalendar).holidays.map((h) => h.date)).toEqual(['2026-12-25', '2026-12-28'])
+    expect(put?.body).toMatchObject({ timeZoneId: 'Europe/London' })
+    expect((put?.body as WorkingCalendar).days).toContainEqual({
+      dayOfWeek: 3,
+      start: '09:00',
+      end: '17:00',
+    })
+    expect((put?.body as WorkingCalendar).holidays.map((h) => h.date)).toEqual([
+      '2026-12-25',
+      '2026-12-28',
+    ])
   })
 
   it('removes a period and refuses to save when it leaves nothing, an overlap, a bad time or a repeated holiday', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [85], landlord: false})
-    api = stubApi(routes({...saved, days: [{dayOfWeek: 1, start: '09:00', end: '17:00'}]}, [
-      ['PUT', /\/api\/WorkingCalendar$/, () => ({status: 200, body: saved})],
-    ]))
+    me.mockResolvedValue({ userName: 'x', permissions: [85], landlord: false })
+    api = stubApi(
+      routes({ ...saved, days: [{ dayOfWeek: 1, start: '09:00', end: '17:00' }] }, [
+        ['PUT', /\/api\/WorkingCalendar$/, () => ({ status: 200, body: saved })],
+      ]),
+    )
     harness = await mountWith(WorkingHoursPage, {})
 
     await click('hours-remove-period')
@@ -152,20 +174,30 @@ describe('WorkingHoursPage', () => {
 })
 
 describe('workingHoursIssues', () => {
-  const good: WorkingCalendar = {...saved, holidays: []}
+  const good: WorkingCalendar = { ...saved, holidays: [] }
 
   it('accepts a sound calendar and the end of day', () => {
     expect(workingHoursIssues(good)).toEqual([])
-    expect(workingHoursIssues({...good, days: [{dayOfWeek: 2, start: '08:30', end: '24:00'}]})).toEqual([])
+    expect(
+      workingHoursIssues({ ...good, days: [{ dayOfWeek: 2, start: '08:30', end: '24:00' }] }),
+    ).toEqual([])
   })
 
   it('reports each kind of problem once', () => {
-    expect(workingHoursIssues({...good, timeZoneId: ' '})).toEqual(['zone'])
-    expect(workingHoursIssues({...good, days: []})).toEqual(['none'])
-    expect(workingHoursIssues({...good, days: [{dayOfWeek: 1, start: '17:00', end: '09:00'}]})).toEqual(['time'])
-    expect(workingHoursIssues({...good, days: [newPeriod(1), newPeriod(1)]})).toEqual(['overlap'])
+    expect(workingHoursIssues({ ...good, timeZoneId: ' ' })).toEqual(['zone'])
+    expect(workingHoursIssues({ ...good, days: [] })).toEqual(['none'])
     expect(
-      workingHoursIssues({...good, holidays: [{date: '25/12/2026', name: ''}, {date: '25/12/2026', name: 'x'}]}).sort(),
+      workingHoursIssues({ ...good, days: [{ dayOfWeek: 1, start: '17:00', end: '09:00' }] }),
+    ).toEqual(['time'])
+    expect(workingHoursIssues({ ...good, days: [newPeriod(1), newPeriod(1)] })).toEqual(['overlap'])
+    expect(
+      workingHoursIssues({
+        ...good,
+        holidays: [
+          { date: '25/12/2026', name: '' },
+          { date: '25/12/2026', name: 'x' },
+        ],
+      }).sort(),
     ).toEqual(['holidayDate', 'holidayName', 'holidayRepeat'])
   })
 

@@ -33,7 +33,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
     [Trait("Category", "Unit")]
     public sealed class EntityAnalysisModelJsonExtractorFastPathParityTests
     {
-        private static readonly string[] Literals =
+        private static readonly string[] valueLiterals =
         [
             "42", "-7", "0", "-0", "-0.0", "1", "1.0", "1.5", "1e3", "1E-7", "0.1", "3000000000", "-3000000000",
             "2147483647", "2147483648", "-2147483648", "-2147483649", "9007199254740993", "12345678901234567890",
@@ -41,17 +41,19 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             "\"2026-11-07T10:11:12Z\"", "\"07/11/2026\"", "\" 42 \"", "\"1,5\"", "[1]", "{\"x\":1}", "NaN", "Infinity"
         ];
 
-        private static readonly (string Name, int Type, string DefaultValue)[] Fields =
+        private static readonly (string Name, int Type, string? DefaultValue)[] Fields =
         [
             ("I", 2, null), ("I2", 2, "5"), ("D", 3, null), ("L", 6, null), ("G", 7, "2.5"), ("B", 5, null), ("B2", 5, "true"),
             ("S", 1, null), ("S2", 1, "dflt"), ("T", 4, null), ("T2", 4, "3"), ("P", 8, null), ("U", 99, null)
         ];
 
+        private static readonly EntityAnalysisModelRequestXPath complexPath =
+            new() { Name = "ForcesEagerParse", XPath = "$.items[?(@.k == 1)].v", DataTypeId = 1 };
+
         private static EntityAnalysisModel NewModel(bool eager)
         {
             var model = new EntityAnalysisModel
             {
-                Flags = { EnablePayloadJObject = eager },
                 References =
                 {
                     EntryXPath = "$.TxnId",
@@ -73,7 +75,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
                         DataTypeId = f.Type,
                         ReportTable = true,
                         DefaultValue = f.DefaultValue
-                    })
+                    }),
+                    .. eager ? [complexPath] : Array.Empty<EntityAnalysisModelRequestXPath>()
                 ]
             }.Build());
 
@@ -91,6 +94,11 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             foreach (var kv in payload.Payload)
             {
+                if (kv.Key == complexPath.Name)
+                {
+                    continue;
+                }
+
                 var rendered = kv.Value.Type switch
                 {
                     InternalValue.ValueType.String => "S:" + kv.Value.AsString(),
@@ -149,7 +157,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
                     continue;
                 }
 
-                members.Add("\"" + field.Name + "\":" + Literals[random.Next(Literals.Length)]);
+                members.Add("\"" + field.Name + "\":" + valueLiterals[random.Next(valueLiterals.Length)]);
             }
 
             return "{" + string.Join(",", members) + "}";
@@ -197,7 +205,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             foreach (var field in Fields)
             {
-                foreach (var literal in Literals)
+                foreach (var literal in valueLiterals)
                 {
                     var json = "{\"TxnId\":\"T-1\",\"TxnDateTime\":\"2026-01-02T03:04:05Z\",\"" + field.Name + "\":" + literal + "}";
 
@@ -207,7 +215,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         }
 
         [Fact]
-        public void TheSwitchOnMeansEagerParsingAndNoPlanWhateverThePaths()
+        public void AComplexPathInTheModelMeansEagerParsingAndNoPlan()
         {
             var model = NewModel(true);
 
@@ -215,7 +223,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         }
 
         [Fact]
-        public void TheSwitchOffWithOnlySimplePathsGivesAPlanCoveringEveryRequestEntryAndReferenceDatePath()
+        public void OnlySimplePathsGiveAPlanCoveringEveryRequestEntryAndReferenceDatePath()
         {
             var model = NewModel(false);
 
@@ -223,34 +231,6 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             plan.Should().NotBeNull();
             plan.Should().BeSameAs(FastPathEligibility.PlanFor(model.Snapshot, model));
-        }
-
-        [Fact]
-        public void TheSwitchOffWithAComplexPathStillParsesEagerly()
-        {
-            var model = NewModel(false);
-
-            model.PublishSnapshot(new ModelSnapshotBuilder(model.Snapshot)
-            {
-                EntityAnalysisModelRequestXPaths =
-                [
-                    new EntityAnalysisModelRequestXPath { Name = "C", XPath = "$.items[?(@.k == 1)].v", DataTypeId = 1 }
-                ]
-            }.Build());
-
-            FastPathEligibility.PlanFor(model.Snapshot, model).Should().BeNull();
-        }
-
-        [Fact]
-        public void FlippingTheSwitchAtRuntimeIsHonouredWithoutANewSnapshot()
-        {
-            var model = NewModel(false);
-
-            FastPathEligibility.PlanFor(model.Snapshot, model).Should().NotBeNull();
-
-            model.Flags.EnablePayloadJObject = true;
-
-            FastPathEligibility.PlanFor(model.Snapshot, model).Should().BeNull();
         }
 
         [Fact]

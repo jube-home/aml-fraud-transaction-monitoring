@@ -10,8 +10,6 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-
-using Jube.Data.Concurrency;
 using Jube.Data.Query.GetApprovedEntityQuery;
 using Jube.Data.Repository.Models;
 
@@ -22,13 +20,11 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using AutoMapper;
     using Context;
     using Extensions;
     using Jube.Data.Helpers;
     using LinqToDB;
     using LinqToDB.Async;
-    using Microsoft.Extensions.Logging.Abstractions;
     using Poco;
     using Query;
 
@@ -219,11 +215,7 @@ namespace Jube.Data.Repository
                 throw new InvalidOperationException("A live key with this text already exists.", ex);
             }
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<EntityAnalysisModelDictionaryKvp, EntityAnalysisModelDictionaryKvpVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelDictionaryKvpVersion>(existing);
+            var audit = EntityAnalysisModelDictionaryKvpVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelDictionaryKvpId = existing.Id;
 
             if (existing.Deleted != 1)
@@ -292,11 +284,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<EntityAnalysisModelDictionaryKvp, EntityAnalysisModelDictionaryKvpVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelDictionaryKvpVersion>(existing);
+            var audit = EntityAnalysisModelDictionaryKvpVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelDictionaryKvpId = existing.Id;
 
             await dbContext.InsertAsync(audit, token: token);
@@ -319,7 +307,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var deletedState = mapper.Map<EntityAnalysisModelDictionaryKvpVersion>(existing);
+            var deletedState = EntityAnalysisModelDictionaryKvpVersionMapper.ToVersion(existing);
             deletedState.EntityAnalysisModelDictionaryKvpId = existing.Id;
             deletedState.Deleted = Convert.ToByte(1);
             deletedState.DeletedDate = DateTime.UtcNow;

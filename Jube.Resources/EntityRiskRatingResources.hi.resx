@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>आप प्रमाणित नहीं हैं।</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>आपके पास इकाई जोखिम रेटिंग प्रबंधित करने की अनुमति नहीं है।</value>
+  </data>
+    <data name="KeyNameRequired" xml:space="preserve">
+    <value>कुंजी का नाम आवश्यक है।</value>
+  </data>
+    <data name="KeyNameMaxLength" xml:space="preserve">
+    <value>कुंजी का नाम {0} वर्णों या उससे कम का होना चाहिए।</value>
+  </data>
+    <data name="KeyValueRequired" xml:space="preserve">
+    <value>कुंजी का मान आवश्यक है।</value>
+  </data>
+    <data name="KeyValueMaxLength" xml:space="preserve">
+    <value>कुंजी का मान {0} वर्णों या उससे कम का होना चाहिए।</value>
+  </data>
+    <data name="TierIdInvalid" xml:space="preserve">
+    <value>स्तर 1 (निम्न), 2 (मध्यम) या 3 (उच्च) होना चाहिए।</value>
+  </data>
+    <data name="ScoreInvalid" xml:space="preserve">
+    <value>स्कोर एक परिमित संख्या होनी चाहिए।</value>
+  </data>
+    <data name="ReasonRequired" xml:space="preserve">
+    <value>जब रेटिंग हाथ से निर्धारित की जाती है तो कारण आवश्यक है।</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>कारण {0} वर्णों या उससे कम का होना चाहिए।</value>
+  </data>
+    <data name="NoteRequired" xml:space="preserve">
+    <value>परिवर्तन को अस्वीकार करने के लिए कारण आवश्यक है।</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>टिप्पणी {0} वर्णों या उससे कम की होनी चाहिए।</value>
+  </data>
+    <data name="RatingsMaxCount" xml:space="preserve">
+    <value>एक बार में अधिकतम {0} रेटिंग आयात की जा सकती हैं।</value>
+  </data>
+    <data name="RequestAlreadyPending" xml:space="preserve">
+    <value>इस रेटिंग में एक परिवर्तन पहले से अनुमोदन की प्रतीक्षा में है।</value>
+  </data>
+    <data name="RequestNotFound" xml:space="preserve">
+    <value>अनुरोध नहीं मिला।</value>
+  </data>
+    <data name="RequestNotPending" xml:space="preserve">
+    <value>केवल लंबित अनुरोध पर ही निर्णय लिया जा सकता है।</value>
+  </data>
+    <data name="RetractByAnotherUser" xml:space="preserve">
+    <value>केवल परिवर्तन का प्रस्ताव करने वाला व्यक्ति ही उसे वापस ले सकता है।</value>
+  </data>
+    <data name="DecideOwnRequest" xml:space="preserve">
+    <value>परिवर्तन का प्रस्ताव करने वाला व्यक्ति स्वयं उस पर निर्णय नहीं ले सकता।</value>
+  </data>
+    <data name="RatingChangedSinceProposed" xml:space="preserve">
+    <value>इस प्रस्ताव के बाद रेटिंग बदल गई है; इसे फिर से प्रस्तावित करें।</value>
+  </data>
+    <data name="RatingChangedByAnotherUser" xml:space="preserve">
+    <value>रेटिंग किसी और ने बदल दी थी; इसे फिर से भेजें।</value>
+  </data>
+</root>

@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Creating Case Workflow Checklist
-nav_order: 38
+nav_order: 2.5
 parent: Case Management
 grand_parent: Configuration
 ---
@@ -63,6 +63,7 @@ A checklist is brought up to date when it is read (by the case page, by Ask Joob
 | Value    | Description                                                                                                                                                                                                             | Example        |
 |----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------|
 | Name     | The name of the checklist, shown to the analyst as the heading above its items. Required, limited to 100 characters.                                                                                                    | Initial Triage |
+| Description | Optional free text on what the checklist is for, limited to 500 characters. | Steps for the first look at a case |
 | Priority | The order of the checklist among the checklists of the status. A lower number is presented first, and where two checklists share a number they are presented in order of name. Left blank, it is stored as 0.          | 1              |
 | Active   | Whether the checklist is carried by the status. The items of an inactive checklist are not shown on cases.                                                                                                              | True           |
 
@@ -83,6 +84,7 @@ The fields are arranged in the groups Identity, Show, Validation and Service Lev
 | Value             | Description                                                                                                                                                                                                                                             | Example                                                      |
 |-------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------|
 | Name              | The name of the item, shown to the analyst beside the box to be ticked. Required, limited to 100 characters.                                                                                                                                            | Record an investigation note                                 |
+| Description | Optional free text on what the item is for, limited to 500 characters. | The note is the working record of the review |
 | Priority          | The order of the item within its checklist. A lower number is presented first, and where two items share a number they are presented in order of name. Zero or more, and 0 for a new item.                                                             | 2                                                            |
 | Active            | Whether the item is carried by its checklist. An inactive item is not shown on cases.                                                                                                                                                                   | True                                                         |
 | Enable show       | Whether the show condition is evaluated. When off, the item is always shown on a case in the status, and any Show SQL is retained yet not run, such that it can be switched back on.                                                                   | False                                                        |
@@ -134,7 +136,7 @@ Upon a checklist item being saved with SQL in either condition, the statement is
 
 ## The item test facility
 
-A saved item can be tried against a real case without ticking anything, for the purposes of confirming that a condition returns what was intended before analysts meet it. The facility is an operation of the API, and is available to Ask Jooby as the operation CaseWorkflowChecklistItemTest:
+A saved item can be tried against a real case without ticking anything, for the purposes of confirming that a condition returns what was intended before analysts meet it. The facility is presented on the record of a saved item, in the Try this item panel beneath its properties, where the condition (Show SQL or Validate SQL) and the Case Id are chosen and Run the test shows the verdict, code, message and milliseconds. It is an operation of the API, and is available to Ask Jooby as the operation CaseWorkflowChecklistItemTest:
 
 ```http
 POST /api/CaseWorkflowChecklistItem/Test
@@ -173,7 +175,7 @@ The response states whether the condition passed, and if not, why:
 
 The test runs the SQL as saved, whether or not the switch of the condition is on, which allows a condition to be written, saved with its switch off, tried, and only then switched on. Nothing is recorded against the case.
 
-{% comment %}TODO(verify): the item form has no control to run the test facility; it is reachable only as POST /api/CaseWorkflowChecklistItem/Test and as the Ask Jooby operation. Owner to decide whether a Run control beside Show SQL and Validate SQL, in the manner of the SQL for the case editor, is to be added, at which point this section should describe it.{% endcomment %}
+The panel makes the same request as the API, as above, which can also be made by asking Ask Jooby.
 
 ## Validation
 
@@ -185,6 +187,7 @@ A checklist is refused where:
 | The status does not exist.                              | The status was not found.                  |
 | The Name is blank.                                      | A name is required.                        |
 | The Name is longer than 100 characters.                 | The name must be 100 characters or fewer.  |
+| The Description is longer than 500 characters. | The description must be 500 characters or fewer. |
 | The Priority is less than zero.                         | The priority must be zero or greater.      |
 
 An item is refused where:
@@ -195,6 +198,7 @@ An item is refused where:
 | The checklist does not exist.                               | The checklist was not found.                                                          |
 | The Name is blank.                                          | A name is required.                                                                   |
 | The Name is longer than 100 characters.                     | The name must be 100 characters or fewer.                                             |
+| The Description is longer than 500 characters. | The description must be 500 characters or fewer. |
 | The Priority is less than zero.                             | The priority must be zero or more.                                                    |
 | Sla minutes is given and is not greater than zero.          | The SLA must be a whole number of minutes greater than zero, or blank.                |
 | The Validate message is longer than 500 characters.         | The validation message must be 500 characters or fewer.                               |

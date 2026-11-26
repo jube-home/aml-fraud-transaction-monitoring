@@ -378,7 +378,7 @@ namespace Jube.Test.Service.Security
             var created = await service.InsertAsync(UserDto(lower.Guid, UniqueName("EscMove")));
             createdUserIds.Add(created.Id);
 
-            var dto = UserDto(higher.Guid, created.Name);
+            var dto = UserDto(higher.Guid, created.Name ?? throw new InvalidOperationException("The created user has no name."));
             dto.Id = created.Id;
 
             await Assert.ThrowsAsync<UserForbiddenException>(() => service.UpdateAsync(dto));
@@ -399,7 +399,7 @@ namespace Jube.Test.Service.Security
             var created = await service.InsertAsync(UserDto(start.Guid, UniqueName("EscMoveOk")));
             createdUserIds.Add(created.Id);
 
-            var dto = UserDto(lower.Guid, created.Name);
+            var dto = UserDto(lower.Guid, created.Name ?? throw new InvalidOperationException("The created user has no name."));
             dto.Id = created.Id;
 
             var saved = await service.UpdateAsync(dto);

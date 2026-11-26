@@ -69,4 +69,7 @@
     <data name="ProcessTaskEmailSettingInvalid" xml:space="preserve">
         <value>ამოცანების ელფოსტის პარამეტრი უნდა იყოს შემოთავაზებული ვარიანტებიდან ერთ-ერთი.</value>
     </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

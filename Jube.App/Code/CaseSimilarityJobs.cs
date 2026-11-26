@@ -11,79 +11,76 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
+
 using System;
 using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Service.Query.CaseSimilarity;
+using Jube.Service.Query.CaseSimilarity.Models;
 using log4net;
 using Microsoft.Extensions.Hosting;
 
 namespace Jube.App.Code
 {
-    public sealed class CaseSimilarityJobs(DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log)
-        : BackgroundService
+    public sealed class CaseSimilarityJobs(DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log, IBackgroundJobRegistry backgroundJobs)
+        : HostedJobService(dynamicEnvironment, log, "CaseSimilarityJobs", backgroundJobs)
     {
-        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        protected override Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            if (!"True".Equals(dynamicEnvironment.AppSettings("EnableCaseSimilarity"),
+            if (!"True".Equals(JobEnvironment.AppSettings("EnableCaseSimilarity"),
                     StringComparison.OrdinalIgnoreCase))
             {
-                return;
+                return Task.CompletedTask;
             }
 
-            var wait = TimeSpan.FromMilliseconds(Setting("WaitCaseSimilarity"));
-
-            var job = new CaseSimilarityJob(dynamicEnvironment.AppSettings("ConnectionString"), dynamicEnvironment,
-                log, new CaseSimilarityJobSettings
+            var job = new CaseSimilarityJob(JobEnvironment.AppSettings("ConnectionString"), JobEnvironment,
+                JobLog, new CaseSimilarityJobSettings
                 {
-                    RefreshAfter = TimeSpan.FromMinutes(Setting("CaseSimilarityRefreshMinutes")),
-                    WindowDays = (int)Setting("CaseSimilarityWindowDays"),
-                    MaximumRows = (int)Setting("CaseSimilarityMaximumRows"),
-                    MaximumCases = (int)Setting("CaseSimilarityMaximumCases")
+                    RefreshAfter = TimeSpan.FromMinutes(Setting("CaseSimilarityRefreshMinutes", 30)),
+                    WindowDays = (int)Setting("CaseSimilarityWindowDays", 90),
+                    MaximumRows = (int)Setting("CaseSimilarityMaximumRows", 500),
+                    MaximumCases = (int)Setting("CaseSimilarityMaximumCases", 500)
                 });
 
             if (!job.HasHashingKey)
             {
-                log.Warn("CaseSimilarityJobs: CaseSimilarityHashingKey is not set, so no similarity vector is built.");
-
-                return;
-            }
-
-            try
-            {
-                await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken).ConfigureAwait(false);
-
-                while (!stoppingToken.IsCancellationRequested)
+                if (JobLog.IsWarnEnabled)
                 {
-                    try
-                    {
-                        var result = await job.RunOnceAsync(stoppingToken).ConfigureAwait(false);
-
-                        if (log.IsInfoEnabled && result.Checked > 0)
-                        {
-                            log.Info($"CaseSimilarityJobs: checked {result.Checked}, changed {result.Changed}, " +
-                                     $"failed {result.Failed}.");
-                        }
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        log.Error("CaseSimilarityJobs: the sweep failed.", ex);
-                    }
-
-                    await Task.Delay(wait, stoppingToken).ConfigureAwait(false);
+                    JobLog.Warn("CaseSimilarityJobs: CaseSimilarityHashingKey is not set, so no similarity vector is built.");
                 }
+
+                return Task.CompletedTask;
             }
-            catch (OperationCanceledException)
+
+            return RunAsync("Sweep", null, "WaitCaseSimilarity", 60000, async (run, token) =>
             {
-                log.Info("Graceful Cancellation CaseSimilarityJobs.");
-            }
+                var result = await job.RunOnceAsync(token).ConfigureAwait(false);
+
+                run.Items(result.Checked);
+
+                if (result.Checked == 0)
+                {
+                    run.Skipped();
+                }
+
+                if (result.Failed > 0)
+                {
+                    run.Failed(new InvalidOperationException($"{result.Failed} similarity vectors failed to build."));
+                }
+
+                if (JobLog.IsInfoEnabled && result.Checked > 0)
+                {
+                    JobLog.Info($"CaseSimilarityJobs: checked {result.Checked}, changed {result.Changed}, " +
+                             $"failed {result.Failed}.");
+                }
+            }, stoppingToken);
         }
 
-        private long Setting(string name)
+        private long Setting(string name, long fallback)
         {
-            return long.Parse(dynamicEnvironment.AppSettings(name), NumberStyles.Integer,
-                CultureInfo.InvariantCulture);
+            return HostedServiceSettings.Number(JobEnvironment, JobLog, name, fallback);
         }
     }
 }

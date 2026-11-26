@@ -23,6 +23,7 @@ using Jube.AskJooby.Routing.Interfaces;
 using Jube.AskJooby.Routing.Models;
 using Jube.Test.AskJooby.Scenario;
 using Xunit;
+using Jube.Test.AskJooby.RoutingAndContext.Models;
 
 namespace Jube.Test.AskJooby.RoutingAndContext
 {
@@ -40,24 +41,12 @@ namespace Jube.Test.AskJooby.RoutingAndContext
             return new ConversationRoutingContext(agent, reply, true, 60, 0.6);
         }
 
-        private sealed class Ledger : IAgentRoutingLedger
-        {
-            public AgentRoutingDecision? Last { get; private set; }
-
-            public Task RecordAsync(AgentRoutingDecision decision, System.Threading.CancellationToken token = default)
-            {
-                Last = decision;
-
-                return Task.CompletedTask;
-            }
-        }
-
         [Fact]
         public async Task AFollowUpStaysWithTheLastAgentAndNoModelIsAskedAsync()
         {
             var embedder = new ScriptedEmbeddingGenerator().Toward("yes, do that", "model-risk", 0.2);
             var chat = new ScriptedModelClient((_, _) => new ScriptStep.Text("unused"));
-            var ledger = new Ledger();
+            var ledger = new ConversationRouterLedger();
 
             var agent = await AgentRouter.RouteAsync("yes, do that", chat, embedder, agents, default, null, null,
                 ledger, null, After("model-risk"), new ExemplarEmbeddingCache());
@@ -73,7 +62,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
         {
             var ask = "Pull the cases from last week";
             var embedder = new ScriptedEmbeddingGenerator().Toward(ask, "case-analyst", 0.92);
-            var ledger = new Ledger();
+            var ledger = new ConversationRouterLedger();
 
             var agent = await AgentRouter.RouteAsync(ask, new ScriptedModelClient((_, _) => new ScriptStep.Text("x")),
                 embedder, agents, default, null, null, ledger, null, After("model-risk"),
@@ -88,7 +77,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
         {
             var embedder = new ScriptedEmbeddingGenerator().Toward("yes, do that", "model-risk", 0.2);
             var chat = new ScriptedModelClient((_, _) => new ScriptStep.Text("unused"), utilityText: "model-risk");
-            var ledger = new Ledger();
+            var ledger = new ConversationRouterLedger();
             var off = After("model-risk") with { StickyEnabled = false };
 
             var agent = await AgentRouter.RouteAsync("yes, do that", chat, embedder, agents, default, null, null,
@@ -131,7 +120,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
         [Fact]
         public async Task ADomainAgentCanHandBackToTheGeneralistSoAGeneralFollowUpIsNotKeptAsync()
         {
-            var ledger = new Ledger();
+            var ledger = new ConversationRouterLedger();
 
             var agent = await AgentRouter.RouteAsync("yes", new ScriptedModelClient((_, _) => new ScriptStep.Text("x")),
                 null, agents, default, null, null, ledger, null, After("general"), new ExemplarEmbeddingCache());

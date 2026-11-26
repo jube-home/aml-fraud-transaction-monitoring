@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.ComponentModel;
 using MessagePack;
 
 // ReSharper disable ClassNeverInstantiated.Global
@@ -24,20 +25,33 @@ namespace Jube.Dto.Repository.ProcessTool
 
     [MessagePackObject]
     public sealed record ProcessToolParameterDto(
-        [property: Key(0)] string Name,
-        [property: Key(1)] string Description,
-        [property: Key(2)] string JsonType,
-        [property: Key(3)] bool Required,
-        [property: Key(4)] IReadOnlyList<string> Values);
+        [property: Key(0)] [property: Description("Name of the input.")]
+        string Name,
+        [property: Key(1)] [property: Description("What the input is.")]
+        string Description,
+        [property: Key(2)] [property: Description("The JSON type of the input, such as string, integer or boolean.")]
+        string JsonType,
+        [property: Key(3)] [property: Description("True when the input must be given.")]
+        bool Required,
+        [property: Key(4)] [property: Description("The values the input may take. Empty when it is not limited to a list.")]
+        IReadOnlyList<string> Values);
 
     [MessagePackObject]
     public sealed record ProcessToolDto(
-        [property: Key(0)] string Name,
-        [property: Key(1)] string Group,
-        [property: Key(2)] string Title,
-        [property: Key(3)] string Description,
-        [property: Key(4)] string Kind,
-        [property: Key(5)] IReadOnlyList<int> RequiredPermissions,
-        [property: Key(6)] IReadOnlyList<ProcessToolParameterDto> Parameters,
-        [property: Key(7)] string Output);
+        [property: Key(0)] [property: Description("The name a process step calls the tool by.")]
+        string Name,
+        [property: Key(1)] [property: Description("The group the tool is listed under.")]
+        string Group,
+        [property: Key(2)] [property: Description("Short title for display.")]
+        string Title,
+        [property: Key(3)] [property: Description("What the tool does.")]
+        string Description,
+        [property: Key(4)] [property: Description("What the tool does as an integer: 1 Read when the tool only reads, 2 Write when it changes data.")]
+        int KindId,
+        [property: Key(5)] [property: Description("The permission identifiers the process needs for the tool to run.")]
+        IReadOnlyList<int> RequiredPermissions,
+        [property: Key(6)] [property: Description("The inputs the tool takes.")]
+        IReadOnlyList<ProcessToolParameterDto> Parameters,
+        [property: Key(7)] [property: Description("What the tool returns.")]
+        string Output);
 }

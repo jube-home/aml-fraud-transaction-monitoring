@@ -18,6 +18,7 @@ using FluentAssertions;
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseKeyJournal;
 using Jube.Service.Charts;
+using Jube.Service.Exceptions.Query.Charts;
 using Xunit;
 
 namespace Jube.Test.Service.Query.CaseKeyJournal
@@ -38,7 +39,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             return new JournalAdaptationDto
             {
-                Source = "exhaustive",
+                SourceId = (int)JournalAdaptationSource.Exhaustive,
                 Name = "StructNet",
                 Value = 0.9,
                 Contribution = new JournalContributionDto
@@ -119,7 +120,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var act = () => CaseKeyJournalTransactionChartRenderer.Render(kind,
                 new JournalAdaptationDto { Name = "None" }, false);
 
-            act.Should().Throw<ArgumentException>().WithMessage("There is no * to chart.");
+            act.Should().Throw<NothingToChartException>().WithMessage("There is no * to chart.");
         }
 
         [Fact]

@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {modelOf, stubFormModels} from './formModels'
-import {settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { identityModelOf, stubFormModels } from './formModels'
+import { settleAnimations } from './support'
 
 const me = {
   userName: 'alex',
@@ -29,65 +29,50 @@ const me = {
 const guid = '11111111-1111-1111-1111-111111111111'
 
 const roles = [
-  {id: 1, guid: 'aaaaaaaa-0000-0000-0000-000000000001', name: 'Analyst', active: true},
-  {id: 2, guid: 'aaaaaaaa-0000-0000-0000-000000000002', name: 'Auditor', active: true},
-  {id: 3, guid: 'aaaaaaaa-0000-0000-0000-000000000003', name: 'Manager', active: true},
+  { id: 1, guid: 'aaaaaaaa-0000-0000-0000-000000000001', name: 'Analyst', active: true },
+  { id: 2, guid: 'aaaaaaaa-0000-0000-0000-000000000002', name: 'Auditor', active: true },
+  { id: 3, guid: 'aaaaaaaa-0000-0000-0000-000000000003', name: 'Manager', active: true },
 ]
-
-function withIdentity(model: ReturnType<typeof modelOf>): ReturnType<typeof modelOf> {
-  return {
-    ...model,
-    groups: [
-      {path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: 'default'},
-    ],
-    fields: model.fields.map((field) => ({...field, group: 'Identity'})),
-    listColumns: [
-      {field: 'name', title: 'Name', order: 10, sortable: true, filterable: true, hidden: false},
-    ],
-  } as unknown as ReturnType<typeof modelOf>
-}
 
 async function stub(page: Page, calls: string[] = []) {
   await stubFormModels(page, [
-    withIdentity(
-      modelOf({
-        area: 'OpenTelemetryLogCounter',
-        roles: {endpoint: '/api/CaseWorkflowStatusRole', parentKey: 'caseWorkflowStatusGuid'},
-        fields: [{name: 'name', type: 'string'}],
-      }),
-    ),
+    identityModelOf({
+      area: 'OpenTelemetryLogCounter',
+      roles: { endpoint: '/api/CaseWorkflowStatusRole', parentKey: 'caseWorkflowStatusGuid' },
+      fields: [{ name: 'name', type: 'string' }],
+    }),
   ])
-  await page.route('**/api/Me', (route) => route.fulfill({json: me}))
+  await page.route('**/api/Me', (route) => route.fulfill({ json: me }))
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/TenantRegistry/ByFilter*', (route) =>
-    route.fulfill({json: [{id: 1, name: 'Tenant one'}]}),
+    route.fulfill({ json: [{ id: 1, name: 'Tenant one' }] }),
   )
   await page.route('**/api/TenantRegistry/1', (route) =>
-    route.fulfill({json: {id: 1, name: 'Tenant one'}}),
+    route.fulfill({ json: { id: 1, name: 'Tenant one' } }),
   )
   await page.route('**/api/OpenTelemetryLogCounter', (route) =>
-    route.fulfill({json: [{id: 5, guid, name: 'counter'}]}),
+    route.fulfill({ json: [{ id: 5, guid, name: 'counter' }] }),
   )
   await page.route('**/api/OpenTelemetryLogCounter/5', (route) =>
-    route.fulfill({json: {id: 5, guid, name: 'counter'}}),
+    route.fulfill({ json: { id: 5, guid, name: 'counter' } }),
   )
-  await page.route('**/api/RoleRegistry', (route) => route.fulfill({json: roles}))
+  await page.route('**/api/RoleRegistry', (route) => route.fulfill({ json: roles }))
   await page.route('**/api/CaseWorkflowStatusRole**', (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname
 
     if (request.method() === 'GET') {
       return route.fulfill({
-        json: [{id: 40, caseWorkflowStatusGuid: guid, roleRegistryGuid: roles[0]!.guid}],
+        json: [{ id: 40, caseWorkflowStatusGuid: guid, roleRegistryGuid: roles[0]!.guid }],
       })
     }
 
     calls.push(`${request.method()} ${path} ${request.postData() ?? ''}`)
 
-    return route.fulfill({json: {}})
+    return route.fulfill({ json: {} })
   })
 }
 
@@ -98,9 +83,9 @@ async function open(page: Page) {
 }
 
 test.describe('RoleAllocation', () => {
-  test.use({viewport: {width: 1440, height: 1000}})
+  test.use({ viewport: { width: 1440, height: 1000 } })
 
-  test('splits the roles into available and assigned', async ({page}) => {
+  test('splits the roles into available and assigned', async ({ page }) => {
     await stub(page)
     await open(page)
 
@@ -112,7 +97,7 @@ test.describe('RoleAllocation', () => {
     await expect(page.getByTestId('role-save')).toBeDisabled()
   })
 
-  test('saves only the differences', async ({page}) => {
+  test('saves only the differences', async ({ page }) => {
     const calls: string[] = []
 
     await stub(page, calls)
@@ -136,7 +121,7 @@ test.describe('RoleAllocation', () => {
     )
   })
 
-  test('moves everything and discards back', async ({page}) => {
+  test('moves everything and discards back', async ({ page }) => {
     await stub(page)
     await open(page)
 
@@ -149,12 +134,12 @@ test.describe('RoleAllocation', () => {
     await expect(page.getByTestId('role-save')).toBeDisabled()
   })
 
-  test('has no accessibility violations', async ({page}) => {
+  test('has no accessibility violations', async ({ page }) => {
     await stub(page)
     await open(page)
     await settleAnimations(page)
 
-    const results = await new AxeBuilder({page}).analyze()
+    const results = await new AxeBuilder({ page }).analyze()
 
     expect(results.violations).toEqual([])
   })

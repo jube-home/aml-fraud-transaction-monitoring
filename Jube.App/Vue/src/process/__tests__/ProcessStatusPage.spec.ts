@@ -11,25 +11,33 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {defineComponent, h} from 'vue'
-import {mountWith, stubApi, type Harness, type StubRoute} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
+import {
+  mountWith,
+  stubApi,
+  type Harness,
+  type StubRoute,
+} from '../../cases/checklist/__tests__/support'
 import ProcessStatusPage from '../ProcessStatusPage.vue'
-import {duration, engineHealthy, keepingUp} from '../statusApi'
+import { duration, engineHealthy, keepingUp } from '../statusApi'
 
 const me = vi.fn()
 
 vi.mock('vue-router', () => ({
   RouterLink: defineComponent({
-    props: {to: {type: [Object, String], default: ''}},
-    setup: (props, {slots}) => () => h('a', {'data-to': JSON.stringify(props.to)}, slots.default?.()),
+    props: { to: { type: [Object, String], default: '' } },
+    setup:
+      (props, { slots }) =>
+      () =>
+        h('a', { 'data-to': JSON.stringify(props.to) }, slots.default?.()),
   }),
-  useRouter: () => ({resolve: () => ({href: '/cases/1'}), push: vi.fn()}),
+  useRouter: () => ({ resolve: () => ({ href: '/cases/1' }), push: vi.fn() }),
 }))
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: {queryKey: ['me-status-test'], queryFn: () => me()},
+  meQueryOptions: { queryKey: ['me-status-test'], queryFn: () => me() },
 }))
 
 let harness: Harness | undefined
@@ -44,32 +52,73 @@ afterEach(() => {
 })
 
 const emissionRoute: StubRoute = [
-  'GET',
-  /\/Emissions\?problems=true$/,
+  'POST',
+  /\/Emissions\/Search$/,
   () => ({
     status: 200,
     body: [
-      {id: 5, eventKind: 1, businessKey: '42', status: 3, outboxId: null, reasonCode: 'TenantUnresolved', eventJson: '{}', createdDate: '2026-11-17T09:00:00Z'},
+      {
+        id: 5,
+        eventKind: 1,
+        businessKey: '42',
+        status: 3,
+        outboxId: null,
+        reasonCode: 'TenantUnresolved',
+        eventJson: '{}',
+        createdDate: '2026-11-17T09:00:00Z',
+      },
     ],
   }),
 ]
 
 function status(patch: Record<string, unknown> = {}): Record<string, unknown> {
   return {
-    engine: {reachable: true, authenticated: true, version: '3.2.0', roundTripMilliseconds: 12, problem: null},
-    load: {activeInstances: 4, completedLastDay: 9, openIncidents: 2},
+    engine: {
+      reachable: true,
+      authenticated: true,
+      version: '3.2.0',
+      roundTripMilliseconds: 12,
+      problem: null,
+    },
+    load: { activeInstances: 4, completedLastDay: 9, openIncidents: 2 },
     backlog: [
-      {topic: 'jube.step.a', waiting: 3, locked: 1, oldestWaiting: '2026-11-17T09:00:00Z', oldestWaitingSeconds: 90},
-      {topic: 'jube.step.b', waiting: 0, locked: 0, oldestWaiting: null, oldestWaitingSeconds: null},
+      {
+        topic: 'jube.step.a',
+        waiting: 3,
+        locked: 1,
+        oldestWaiting: '2026-11-17T09:00:00Z',
+        oldestWaitingSeconds: 90,
+      },
+      {
+        topic: 'jube.step.b',
+        waiting: 0,
+        locked: 0,
+        oldestWaiting: null,
+        oldestWaitingSeconds: null,
+      },
     ],
-    outbox: {pending: 1, processing: 0, done: 8, dead: 2, oldestPendingSeconds: 30},
-    steps: {completed: 5, modelledErrors: 1, failed: 2, running: 1, unacknowledged: 0},
-    emissions: {recorded: 11, failed: 1, skipped: 2},
+    outbox: { pending: 1, processing: 0, done: 8, dead: 2, oldestPendingSeconds: 30 },
+    steps: { completed: 5, modelledErrors: 1, failed: 2, running: 1, unacknowledged: 0 },
+    emissions: { recorded: 11, failed: 1, skipped: 2 },
     enabledHooks: 3,
-    definitions: [{definitionKey: 'review', approvedVersion: 2, instancesStarted: 7, lastStarted: '2026-11-17T09:00:00Z'}],
+    definitions: [
+      {
+        definitionKey: 'review',
+        approvedVersion: 2,
+        instancesStarted: 7,
+        lastStarted: '2026-11-17T09:00:00Z',
+      },
+    ],
     metrics: {
-      since: '2026-11-17T08:00:00Z', instancesStarted: 7, stepsCompleted: 5, stepsModelledError: 1, stepsFailed: 2,
-      eventsDone: 8, eventsDeferred: 1, eventsRetried: 0, eventsDead: 2,
+      since: '2026-11-17T08:00:00Z',
+      instancesStarted: 7,
+      stepsCompleted: 5,
+      stepsModelledError: 1,
+      stepsFailed: 2,
+      eventsDone: 8,
+      eventsDeferred: 1,
+      eventsRetried: 0,
+      eventsDead: 2,
     },
     ...patch,
   }
@@ -98,7 +147,7 @@ async function click(testId: string): Promise<void> {
 
 describe('ProcessStatusPage', () => {
   it('denies someone without permission 86 and loads nothing', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
     api = stubApi([])
     harness = await mountWith(ProcessStatusPage, {})
 
@@ -107,11 +156,11 @@ describe('ProcessStatusPage', () => {
   })
 
   it('shows the engine, load, backlog, queue, steps, definitions and counters', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [86], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [86], landlord: false })
     api = stubApi([
-      ['GET', /\/Status$/, () => ({status: 200, body: status()})],
+      ['GET', /\/Status$/, () => ({ status: 200, body: status() })],
       emissionRoute,
-      ['GET', /\/Outbox\?status=4$/, () => ({status: 200, body: [dead]})],
+      ['GET', /\/Outbox\/ByStatusId\/4$/, () => ({ status: 200, body: [dead] })],
     ])
     harness = await mountWith(ProcessStatusPage, {})
 
@@ -128,11 +177,11 @@ describe('ProcessStatusPage', () => {
   })
 
   it('lists the decisions waiting for approval for someone who can read cases and asks nothing without that', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [86, 1], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [86, 1], landlord: false })
     api = stubApi([
-      ['GET', /\/Status$/, () => ({status: 200, body: status()})],
+      ['GET', /\/Status$/, () => ({ status: 200, body: status() })],
       emissionRoute,
-      ['GET', /\/api\/CaseDecisionRequest\/Waiting$/, () => ({status: 200, body: []})],
+      ['GET', /\/api\/CaseDecisionRequest\/Waiting$/, () => ({ status: 200, body: [] })],
     ])
     harness = await mountWith(ProcessStatusPage, {})
 
@@ -143,11 +192,8 @@ describe('ProcessStatusPage', () => {
     harness = undefined
     api.restore()
 
-    me.mockResolvedValue({userName: 'x', permissions: [86], landlord: false})
-    api = stubApi([
-      ['GET', /\/Status$/, () => ({status: 200, body: status()})],
-      emissionRoute,
-    ])
+    me.mockResolvedValue({ userName: 'x', permissions: [86], landlord: false })
+    api = stubApi([['GET', /\/Status$/, () => ({ status: 200, body: status() })], emissionRoute])
     harness = await mountWith(ProcessStatusPage, {})
 
     expect(harness.byTestId('decision-waiting-count')).toBeNull()
@@ -155,18 +201,24 @@ describe('ProcessStatusPage', () => {
   })
 
   it('names each approved process by its display name in the definitions list and falls back to its key', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [86], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [86], landlord: false })
 
     const named = status()
 
     named.definitions = [
-      {definitionKey: 'review', definitionName: 'Approve a change', approvedVersion: 2, instancesStarted: 7, lastStarted: null},
-      {definitionKey: 'bare-key', approvedVersion: 1, instancesStarted: 1, lastStarted: null},
+      {
+        definitionKey: 'review',
+        definitionName: 'Approve a change',
+        approvedVersion: 2,
+        instancesStarted: 7,
+        lastStarted: null,
+      },
+      { definitionKey: 'bare-key', approvedVersion: 1, instancesStarted: 1, lastStarted: null },
     ]
     api = stubApi([
-      ['GET', /\/Status$/, () => ({status: 200, body: named})],
+      ['GET', /\/Status$/, () => ({ status: 200, body: named })],
       emissionRoute,
-      ['GET', /\/Outbox\?status=4$/, () => ({status: 200, body: [dead]})],
+      ['GET', /\/Outbox\/ByStatusId\/4$/, () => ({ status: 200, body: [dead] })],
     ])
     harness = await mountWith(ProcessStatusPage, {})
 
@@ -177,9 +229,9 @@ describe('ProcessStatusPage', () => {
   })
 
   it('lists each process with its steps and links the counts to the search page', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [86, 82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [86, 82], landlord: false })
     api = stubApi([
-      ['GET', /\/Status$/, () => ({status: 200, body: status()})],
+      ['GET', /\/Status$/, () => ({ status: 200, body: status() })],
       emissionRoute,
       [
         'GET',
@@ -187,8 +239,26 @@ describe('ProcessStatusPage', () => {
         () => ({
           status: 200,
           body: [
-            {definitionKey: 'review', definitionName: 'Review', stepName: '', running: 3, completedLast24Hours: 4, overdue: 1, incidents: 0, averageMinutesInStep: null},
-            {definitionKey: 'review', definitionName: 'Review', stepName: 'Approve', running: 2, completedLast24Hours: 0, overdue: 1, incidents: 0, averageMinutesInStep: 12.4},
+            {
+              definitionKey: 'review',
+              definitionName: 'Review',
+              stepName: '',
+              running: 3,
+              completedLast24Hours: 4,
+              overdue: 1,
+              incidents: 0,
+              averageMinutesInStep: null,
+            },
+            {
+              definitionKey: 'review',
+              definitionName: 'Review',
+              stepName: 'Approve',
+              running: 2,
+              completedLast24Hours: 0,
+              overdue: 1,
+              incidents: 0,
+              averageMinutesInStep: 12.4,
+            },
           ],
         }),
       ],
@@ -201,19 +271,24 @@ describe('ProcessStatusPage', () => {
     expect(section.textContent).toContain('Approve')
     expect(section.textContent).toContain('12 min')
 
-    const links = [...section.querySelectorAll('a')].map((a) => JSON.parse(a.getAttribute('data-to')!))
+    const links = [...section.querySelectorAll('a')].map((a) =>
+      JSON.parse(a.getAttribute('data-to')!),
+    )
 
-    expect(links).toContainEqual({name: 'adminProcessInstances', query: {definitionKey: 'review', stepKey: 'Approve', overdue: 'true'}})
-    expect(links).toContainEqual({name: 'adminProcessInstances', query: {definitionKey: 'review', stepKey: 'Approve'}})
+    expect(links).toContainEqual({
+      name: 'adminProcessInstances',
+      query: { definitionKey: 'review', stepKey: 'Approve', overdue: 'true' },
+    })
+    expect(links).toContainEqual({
+      name: 'adminProcessInstances',
+      query: { definitionKey: 'review', stepKey: 'Approve' },
+    })
     expect(section.querySelectorAll('a').length).toBe(4)
   })
 
   it('does not ask for the statistics without permission 82', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [86], landlord: false})
-    api = stubApi([
-      ['GET', /\/Status$/, () => ({status: 200, body: status()})],
-      emissionRoute,
-    ])
+    me.mockResolvedValue({ userName: 'x', permissions: [86], landlord: false })
+    api = stubApi([['GET', /\/Status$/, () => ({ status: 200, body: status() })], emissionRoute])
     harness = await mountWith(ProcessStatusPage, {})
 
     expect(harness.byTestId('status-processes')).toBeNull()
@@ -221,11 +296,11 @@ describe('ProcessStatusPage', () => {
   })
 
   it('offers requeue only to someone who also holds permission 84', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [86], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [86], landlord: false })
     api = stubApi([
-      ['GET', /\/Status$/, () => ({status: 200, body: status()})],
+      ['GET', /\/Status$/, () => ({ status: 200, body: status() })],
       emissionRoute,
-      ['GET', /\/Outbox\?status=4$/, () => ({status: 200, body: [dead]})],
+      ['GET', /\/Outbox\/ByStatusId\/4$/, () => ({ status: 200, body: [dead] })],
     ])
     harness = await mountWith(ProcessStatusPage, {})
 
@@ -233,21 +308,23 @@ describe('ProcessStatusPage', () => {
   })
 
   it('requeues a dead event for an administrator', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [86, 84], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [86, 84], landlord: false })
     api = stubApi([
-      ['GET', /\/Status$/, () => ({status: 200, body: status()})],
+      ['GET', /\/Status$/, () => ({ status: 200, body: status() })],
       emissionRoute,
-      ['GET', /\/Outbox\?status=4$/, () => ({status: 200, body: [dead]})],
-      ['POST', /\/Outbox\/41\/Requeue$/, () => ({status: 204})],
+      ['GET', /\/Outbox\/ByStatusId\/4$/, () => ({ status: 200, body: [dead] })],
+      ['POST', /\/Outbox\/41\/Requeue$/, () => ({ status: 204 })],
     ])
     harness = await mountWith(ProcessStatusPage, {})
     await click('requeue-41')
 
-    expect(api.calls.some((c) => c.method === 'POST' && c.path.endsWith('/Outbox/41/Requeue'))).toBe(true)
+    expect(
+      api.calls.some((c) => c.method === 'POST' && c.path.endsWith('/Outbox/41/Requeue')),
+    ).toBe(true)
   })
 
   it('says so in words when the engine is down and shows no load', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [86], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [86], landlord: false })
     api = stubApi([
       [
         'GET',
@@ -255,13 +332,19 @@ describe('ProcessStatusPage', () => {
         () => ({
           status: 200,
           body: status({
-            engine: {reachable: false, authenticated: false, version: null, roundTripMilliseconds: 5, problem: 'The engine could not be reached.'},
+            engine: {
+              reachable: false,
+              authenticated: false,
+              version: null,
+              roundTripMilliseconds: 5,
+              problem: 'The engine could not be reached.',
+            },
             load: null,
             backlog: [],
           }),
         }),
       ],
-      ['GET', /\/Outbox/, () => ({status: 200, body: []})],
+      ['GET', /\/Outbox/, () => ({ status: 200, body: [] })],
     ])
     harness = await mountWith(ProcessStatusPage, {})
 
@@ -270,8 +353,8 @@ describe('ProcessStatusPage', () => {
   })
 
   it('shows a plain failure when the status cannot be loaded', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [86], landlord: false})
-    api = stubApi([['GET', /\/Status$/, () => ({status: 500})]])
+    me.mockResolvedValue({ userName: 'x', permissions: [86], landlord: false })
+    api = stubApi([['GET', /\/Status$/, () => ({ status: 500 })]])
     harness = await mountWith(ProcessStatusPage, {})
 
     expect(harness.byTestId('status-failed')).not.toBeNull()
@@ -280,24 +363,34 @@ describe('ProcessStatusPage', () => {
 
 describe('status helpers', () => {
   it('expresses waits in the largest sensible unit', () => {
-    expect(duration(45)).toEqual({unit: 'seconds', value: 45})
-    expect(duration(600)).toEqual({unit: 'minutes', value: 10})
-    expect(duration(7200)).toEqual({unit: 'hours', value: 2})
-    expect(duration(400000)).toEqual({unit: 'days', value: 5})
-    expect(duration(-3)).toEqual({unit: 'seconds', value: 0})
+    expect(duration(45)).toEqual({ unit: 'seconds', value: 45 })
+    expect(duration(600)).toEqual({ unit: 'minutes', value: 10 })
+    expect(duration(7200)).toEqual({ unit: 'hours', value: 2 })
+    expect(duration(400000)).toEqual({ unit: 'days', value: 5 })
+    expect(duration(-3)).toEqual({ unit: 'seconds', value: 0 })
   })
 
   it('needs both reachability and accepted credentials to call the engine healthy', () => {
-    const base = {reachable: true, authenticated: true, version: null, roundTripMilliseconds: 1, problem: null}
+    const base = {
+      reachable: true,
+      authenticated: true,
+      version: null,
+      roundTripMilliseconds: 1,
+      problem: null,
+    }
 
     expect(engineHealthy(base)).toBe(true)
-    expect(engineHealthy({...base, authenticated: false})).toBe(false)
-    expect(engineHealthy({...base, reachable: false})).toBe(false)
+    expect(engineHealthy({ ...base, authenticated: false })).toBe(false)
+    expect(engineHealthy({ ...base, reachable: false })).toBe(false)
   })
 
   it('judges whether the worker keeps up by the oldest wait', () => {
     const row = (oldestWaitingSeconds: number | null) => ({
-      topic: 't', waiting: 1, locked: 0, oldestWaiting: null, oldestWaitingSeconds,
+      topic: 't',
+      waiting: 1,
+      locked: 0,
+      oldestWaiting: null,
+      oldestWaitingSeconds,
     })
 
     expect(keepingUp([row(10), row(null)], 60)).toBe(true)

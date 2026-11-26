@@ -96,6 +96,16 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
+        public Task<int> RetireInstanceAsync(string instance, DateTime now, CancellationToken token = default)
+        {
+            return dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry
+                .Where(w => w.Instance == instance && w.Deleted == 0)
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, now)
+                .Set(s => s.DeletedUser, instance)
+                .UpdateAsync(token);
+        }
+
         private static void Revive(EntityAnalysisModelSynchronisationNodeStatusEntry entry)
         {
             entry.Deleted = 0;

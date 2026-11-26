@@ -267,4 +267,7 @@
     <data name="ChangesOfOwner" xml:space="preserve">
         <value>Ägarbyten</value>
     </data>
+    <data name="NothingToChart" xml:space="preserve">
+        <value>Det finns inget att visa i diagram för den här vyn.</value>
+    </data>
 </root>

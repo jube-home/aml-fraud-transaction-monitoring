@@ -12,13 +12,12 @@
  */
 
 using System.Globalization;
+using Jube.Service.Query.CaseKeyJournal.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace Jube.Service.Query.CaseKeyJournal
 {
-    public sealed record ArchiveFilterField(string Name, string Sql, string Type);
-
     public sealed class ArchiveFilter
     {
         public const int MaximumLength = 20000;
@@ -30,9 +29,9 @@ namespace Jube.Service.Query.CaseKeyJournal
 
         private static readonly HashSet<string> textOperators = [..orderOperators, "like", "not_like"];
 
-        private readonly Node root;
+        private readonly ArchiveFilterNode root;
 
-        private ArchiveFilter(Node root, string text)
+        private ArchiveFilter(ArchiveFilterNode root, string text)
         {
             this.root = root;
             Text = text;
@@ -76,7 +75,7 @@ namespace Jube.Service.Query.CaseKeyJournal
             return root.Sql(tokens);
         }
 
-        private static Node ParseGroup(JToken? token, int depth, IReadOnlyDictionary<string, ArchiveFilterField> fields,
+        private static ArchiveFilterNode ParseGroup(JToken? token, int depth, IReadOnlyDictionary<string, ArchiveFilterField> fields,
             ref int count)
         {
             if (token is not JObject group || depth > MaximumDepth)
@@ -91,7 +90,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 throw new ArgumentException("The filter group is not valid.");
             }
 
-            var children = new List<Node>();
+            var children = new List<ArchiveFilterNode>();
 
             foreach (var child in rules)
             {
@@ -117,10 +116,10 @@ namespace Jube.Service.Query.CaseKeyJournal
                 children.Add(ParseRule(child, fields));
             }
 
-            return new Node(condition, children, null, null, null);
+            return new ArchiveFilterNode(condition, children, null, null, null);
         }
 
-        private static Node ParseRule(JToken token, IReadOnlyDictionary<string, ArchiveFilterField> fields)
+        private static ArchiveFilterNode ParseRule(JToken token, IReadOnlyDictionary<string, ArchiveFilterField> fields)
         {
             if (token is not JObject rule)
             {
@@ -160,7 +159,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 throw new ArgumentException($"The value for {id} is missing.");
             }
 
-            return new Node(null, [], id, op, new Leaf(field, op, Typed(field, value)));
+            return new ArchiveFilterNode(null, [], id, op, new ArchiveFilterLeaf(field, op, Typed(field, value)));
         }
 
         private static object Typed(ArchiveFilterField field, string value)
@@ -183,61 +182,6 @@ namespace Jube.Service.Query.CaseKeyJournal
                         : value;
                 default:
                     throw new ArgumentException($"The value for {field.Name} is not a valid {field.Type}.");
-            }
-        }
-
-        private sealed record Leaf(ArchiveFilterField Field, string Operator, object Value);
-
-        private sealed record Node(string? Condition, List<Node> Children, string? Id, string? Operator, Leaf? Leaf)
-        {
-            public JToken ToToken()
-            {
-                if (Leaf is null)
-                {
-                    return new JObject
-                    {
-                        ["condition"] = Condition,
-                        ["rules"] = new JArray(Children.Select(child => child.ToToken()))
-                    };
-                }
-
-                var raw = Leaf.Value switch
-                {
-                    DateTime moment => moment.ToString("yyyy-MM-ddTHH:mm:ss.fffffff", CultureInfo.InvariantCulture),
-                    bool flag => flag ? "True" : "False",
-                    IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
-                    var other => other.ToString()
-                };
-
-                return new JObject { ["id"] = Id, ["operator"] = Operator, ["value"] = raw };
-            }
-
-            public string Sql(List<object> tokens)
-            {
-                if (Leaf is null)
-                {
-                    var parts = Children.Select(child => child.Sql(tokens)).ToList();
-
-                    return parts.Count == 0 ? "1 = 1" : "(" + string.Join(Condition == "OR" ? " or " : " and ", parts) + ")";
-                }
-
-                tokens.Add(Leaf.Value);
-
-                var position = $"(@{tokens.Count})";
-                var path = Leaf.Field.Sql;
-
-                return Leaf.Operator switch
-                {
-                    "equal" => $"{path} = {position}",
-                    "not_equal" => $"{path} <> {position}",
-                    "less" => $"{path} < {position}",
-                    "less_or_equal" => $"{path} <= {position}",
-                    "greater" => $"{path} > {position}",
-                    "greater_or_equal" => $"{path} >= {position}",
-                    "like" => $"{path} like {position}",
-                    "not_like" => $"{path} not like {position}",
-                    _ => throw new InvalidOperationException("The operator is not supported.")
-                };
             }
         }
     }

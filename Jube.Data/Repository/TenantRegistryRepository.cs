@@ -1,4 +1,4 @@
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
 /* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
@@ -19,11 +19,9 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using AutoMapper;
     using Context;
     using LinqToDB;
     using LinqToDB.Async;
-    using Microsoft.Extensions.Logging.Abstractions;
     using Poco;
 
     public class TenantRegistryRepository(DbContext dbContext, string userName)
@@ -45,6 +43,12 @@ namespace Jube.Data.Repository
         {
             return dbContext.TenantRegistry.FirstOrDefaultAsync(w => w.Id == id
                                                                      && (w.Deleted == 0 || w.Deleted == null), token);
+        }
+
+        public Task<List<TenantRegistry>> GetByIdsIncludingDeletedAsync(IReadOnlyCollection<int> ids,
+            CancellationToken token = default)
+        {
+            return dbContext.TenantRegistry.Where(w => ids.Contains(w.Id)).ToListAsync(token);
         }
 
         public async Task<IEnumerable<TenantRegistry>> GetByFilterAsync(string filter,
@@ -91,10 +95,7 @@ namespace Jube.Data.Repository
 
             await dbContext.UpdateAsync(model, token: token);
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<TenantRegistry, TenantRegistryVersion>(); }, NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<TenantRegistryVersion>(existing);
+            var audit = TenantRegistryVersionMapper.ToVersion(existing);
             audit.TenantRegistryId = existing.Id;
 
             await dbContext.InsertAsync(audit, token: token);

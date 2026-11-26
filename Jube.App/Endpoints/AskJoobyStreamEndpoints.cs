@@ -67,6 +67,12 @@ namespace Jube.App.Endpoints
                 .Produces<string>()
                 .WithName("AskJoobyConversationFlagAnswer");
 
+            group.MapGet("{id:int}/Approvals", ListApprovalsAsync)
+                .Produces<List<AskJoobyPendingApprovalDto>>()
+                .Produces(StatusCodes.Status403Forbidden)
+                .Produces(StatusCodes.Status404NotFound)
+                .WithName("AskJoobyConversationListApprovals");
+
             group.MapPost("{id:int}/Approvals/{approvalId}", DecideApprovalAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces(StatusCodes.Status204NoContent)
@@ -76,6 +82,50 @@ namespace Jube.App.Endpoints
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces(StatusCodes.Status202Accepted)
                 .WithName("AskJoobyConversationSendGuidance");
+        }
+
+        private static async Task<IResult> ListApprovalsAsync(HttpContext httpContext, int id, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            [FromServices] IChatClient chatClient, [FromKeyedServices("validation")] IChatClient validationChatClient,
+            [FromServices] IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
+            [FromServices] IServiceProvider serviceProvider, CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            if (log.IsDebugEnabled)
+            {
+                log.Debug($"GET {Base}/{id}/Approvals: entry user={user}");
+            }
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await AskJoobyConversationServiceFactory.CreateAsync(dbContext, user,
+                    dynamicEnvironment, log, stringLocalizerFactory, serviceChangeBus, chatClient,
+                    validationChatClient, embeddingGenerator, serviceProvider, token);
+
+                return Results.Ok(await service.ListApprovalsAsync(id, token).ConfigureAwait(false));
+            }
+            catch (NotAuthenticatedException)
+            {
+                return Results.Forbid();
+            }
+            catch (ForbiddenException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"GET {Base}/{id}/Approvals: 403 user={user}");
+                }
+
+                return Results.Forbid();
+            }
+            catch (NotFoundException)
+            {
+                return Results.NotFound();
+            }
         }
 
         private static async Task<IResult> DecideApprovalAsync(HttpContext httpContext, int id, string approvalId,

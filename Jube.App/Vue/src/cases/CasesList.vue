@@ -12,17 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import {mapApi, mapKey, mapPermission, type CaseState} from '../process/mapApi'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import { mapApi, mapKey, mapPermission, type CaseState } from '../process/mapApi'
 import DataGrid from '../components/DataGrid.vue'
 import GridExportButtons from '../components/GridExportButtons.vue'
-import type {GridActionEvent, GridColumn} from '../components/dataGridTypes'
-import {useFormat} from '../composables/useFormat'
-import {useToasts} from '../stores/toasts'
-import {usePagerLabels} from '../composables/usePagerLabels'
+import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
+import { useFormat } from '../composables/useFormat'
+import { useToasts } from '../stores/toasts'
+import { useHotkey } from '../hotkeys/useHotkey'
+import { usePagerLabels } from '../composables/usePagerLabels'
 import {
   caseCell,
   dueCell,
@@ -32,12 +33,16 @@ import {
   whyCell,
   type CellContext,
 } from './cells'
-import {sortKeys} from './labels'
+import { asFilterSort, sortKeys } from './labels'
+import { buildFilterColumns } from './filterColumns'
 import BulkCloseDialog from './BulkCloseDialog.vue'
 import BulkReassignDialog from './BulkReassignDialog.vue'
-import {bulkApi, bulkReassignPermission, skipSummary, type BulkResult} from './bulkApi'
-import {useCaseSelection} from './caseSelection'
-import type {CasePage, CaseRow} from './types'
+import { bulkApi, bulkReassignPermission, skipSummary, type BulkResult } from './bulkApi'
+import { useCaseSelection } from './caseSelection'
+import { onInteractive, stepCursor } from './rowCursor'
+import { defaultSort } from './pageState'
+import type { CasePage, CaseRow } from './types'
+import { queryKeys } from '../api/queryKeys'
 
 const props = defineProps<{
   page: CasePage
@@ -57,8 +62,8 @@ const emit = defineEmits<{
   more: []
 }>()
 
-const {t} = useI18n()
-const {number, percent} = useFormat()
+const { t } = useI18n()
+const { dateTime, number, percent } = useFormat()
 const pagerLabels = usePagerLabels()
 const toasts = useToasts()
 const client = useQueryClient()
@@ -80,7 +85,8 @@ const states = useQuery({
 const stateOf = computed(() => {
   const map = new Map<number, CaseState>()
 
-  for (const state of Array.isArray(states.data.value) ? states.data.value : []) map.set(state.caseId, state)
+  for (const state of Array.isArray(states.data.value) ? states.data.value : [])
+    map.set(state.caseId, state)
 
   return map
 })
@@ -92,14 +98,15 @@ const visibleRows = computed(() => {
     const state = stateOf.value.get((row as CaseRow).caseId)
 
     if (processFilter.value === 'waitingOnMe') return state?.waitingOnMe === true
-    if (processFilter.value === 'waitingOnOthers') return (state?.running ?? 0) > 0 && state?.waitingOnMe !== true
+    if (processFilter.value === 'waitingOnOthers')
+      return (state?.running ?? 0) > 0 && state?.waitingOnMe !== true
 
     return (state?.running ?? 0) > 0
   })
 })
 
-function processCell(row: CaseRow): HTMLElement {
-  const state = stateOf.value.get(row.caseId)
+function processCell(row: CaseRow, known: ReadonlyMap<number, CaseState>): HTMLElement {
+  const state = known.get(row.caseId)
   const chip = document.createElement('span')
 
   if (!state || (state.running === 0 && !state.waitingOnMe)) return chip
@@ -135,13 +142,22 @@ function selectCell(row: CaseRow): HTMLElement {
   return box
 }
 
+function clearSelection(): void {
+  selection.clear()
+
+  for (const box of document.querySelectorAll<HTMLInputElement>(
+    '[data-testid="cases-list"] [data-testid="cases-select"]',
+  ))
+    box.checked = false
+}
+
 function report(result: BulkResult): void {
   panel.value = null
-  selection.clear()
-  void client.invalidateQueries({queryKey: ['service', 'Case']})
+  clearSelection()
+  void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
 
   if (result.skipped === 0) {
-    toasts.success(t('cases.bulk.done', {done: number(result.done)}))
+    toasts.success(t('cases.bulk.done', { done: number(result.done) }))
 
     return
   }
@@ -181,84 +197,95 @@ const context = computed<CellContext>(() => ({
   percent,
 }))
 
-const columns = computed<GridColumn[]>(() => [
-  {
-    field: 'select',
-    title: t('cases.bulk.select'),
-    hiddenTitle: t('cases.bulk.select'),
-    width: 52,
-    draw: (row) => selectCell(row as CaseRow),
-  },
-  {
-    field: 'risk',
-    title: t('cases.column.risk'),
-    width: 230,
-    draw: (row) => riskCell(row as CaseRow, context.value),
-  },
-  {
-    field: 'caseId',
-    title: t('cases.column.case'),
-    width: 190,
-    draw: (row) => caseCell(row as CaseRow, context.value),
-  },
-  {
-    field: 'attention',
-    title: t('cases.column.why'),
-    minWidth: 260,
-    draw: (row) => whyCell(row as CaseRow, context.value),
-  },
-  {
-    field: 'value',
-    title: t('cases.column.value'),
-    align: 'end',
-    mono: true,
-    width: 110,
-    draw: (row) => {
-      const cell = document.createElement('span')
+const columns = computed<GridColumn[]>(() => {
+  const chips = stateOf.value
 
-      cell.className = 'font-mono text-sm tabular-nums'
-      cell.textContent = valueText(row as CaseRow, context.value)
-
-      return cell
+  return [
+    {
+      field: 'select',
+      title: t('cases.bulk.select'),
+      hiddenTitle: t('cases.bulk.select'),
+      width: 52,
+      draw: (row) => selectCell(row as CaseRow),
     },
-  },
-  {
-    field: 'serviceLevel',
-    title: t('cases.column.due'),
-    width: 200,
-    draw: (row) => dueCell(row as CaseRow, context.value),
-  },
-  {
-    field: 'statusName',
-    title: t('cases.column.status'),
-    width: 160,
-    draw: (row) => lockCell(row as CaseRow, context.value),
-  },
-  ...(showsProcess.value
-    ? [
-        {
-          field: 'process',
-          title: t('cases.column.process'),
-          width: 140,
-          draw: (row: unknown) => processCell(row as CaseRow),
-        },
-      ]
-    : []),
-  {
-    field: 'actions',
-    title: t('cases.column.actions'),
-    hiddenTitle: t('cases.column.actions'),
-    width: 150,
-    pinned: true,
-    actions: () => [
-      {id: 'peek', label: t('cases.action.peek')},
-      {id: 'open', label: t('cases.action.open'), tone: 'primary'},
-    ],
-  },
-])
+    {
+      field: 'risk',
+      title: t('cases.column.risk'),
+      width: 230,
+      draw: (row) => riskCell(row as CaseRow, context.value),
+    },
+    {
+      field: 'caseId',
+      title: t('cases.column.case'),
+      width: 190,
+      draw: (row) => caseCell(row as CaseRow, context.value),
+    },
+    {
+      field: 'attention',
+      title: t('cases.column.why'),
+      minWidth: 260,
+      draw: (row) => whyCell(row as CaseRow, context.value),
+    },
+    {
+      field: 'value',
+      title: t('cases.column.value'),
+      align: 'end',
+      mono: true,
+      width: 110,
+      draw: (row) => {
+        const cell = document.createElement('span')
+
+        cell.className = 'font-mono text-sm tabular-nums'
+        cell.textContent = valueText(row as CaseRow, context.value)
+
+        return cell
+      },
+    },
+    {
+      field: 'serviceLevel',
+      title: t('cases.column.due'),
+      width: 200,
+      draw: (row) => dueCell(row as CaseRow, context.value),
+    },
+    {
+      field: 'statusName',
+      title: t('cases.column.status'),
+      width: 160,
+      draw: (row) => lockCell(row as CaseRow, context.value),
+    },
+    ...(showsProcess.value
+      ? [
+          {
+            field: 'process',
+            title: t('cases.column.process'),
+            width: 140,
+            draw: (row: unknown) => processCell(row as CaseRow, chips),
+          },
+        ]
+      : []),
+    ...buildFilterColumns(props.page.columns, { t, number, dateTime }),
+    {
+      field: 'actions',
+      title: t('cases.column.actions'),
+      hiddenTitle: t('cases.column.actions'),
+      width: 150,
+      pinned: true,
+      actions: () => [
+        { id: 'peek', label: t('cases.action.peek') },
+        { id: 'open', label: t('cases.action.open') },
+      ],
+    },
+  ]
+})
 
 const sorts = computed(() =>
-  Object.entries(sortKeys).map(([value, key]) => ({value: Number(value), label: t(key)})),
+  Object.entries(sortKeys)
+    .filter(([value]) => Number(value) !== asFilterSort || props.page.filterSorted)
+    .map(([value, key]) => ({ value: Number(value), label: t(key) })),
+)
+
+const shownSort = computed(() =>
+  props.sort === asFilterSort && !props.page.filterSorted ? defaultSort : props.sort,
 )
 
 function act(event: GridActionEvent): void {
@@ -267,6 +294,93 @@ function act(event: GridActionEvent): void {
   if (event.id === 'peek') emit('peek', caseId)
   else emit('open', caseId)
 }
+
+const cursor = ref<number | null>(null)
+const cursorMark = computed(() => ({
+  field: 'caseId',
+  values: cursor.value === null ? [] : [cursor.value],
+}))
+const visibleIds = computed(() => visibleRows.value.map((row) => (row as CaseRow).caseId))
+
+watch(visibleIds, (ids) => {
+  if (cursor.value !== null && !ids.includes(cursor.value)) cursor.value = null
+})
+
+function move(delta: 1 | -1): void {
+  cursor.value = stepCursor(visibleIds.value, cursor.value, delta)
+}
+
+function selectUnderCursor(): void {
+  document
+    .querySelector<HTMLInputElement>(
+      '[data-testid="cases-list"] .tabulator-row[aria-current] [data-testid="cases-select"]',
+    )
+    ?.click()
+}
+
+const rowKeysFree = (): boolean =>
+  visibleIds.value.length > 0 && !onInteractive(document.activeElement)
+const enterFree = (): boolean =>
+  visibleIds.value.length > 0 && !onInteractive(document.activeElement)
+const anyRows = (): boolean => visibleIds.value.length > 0
+const group = 'hotkeys.group.cases'
+
+useHotkey({
+  id: 'cases.row.next',
+  spec: 'j',
+  labelKey: 'hotkeys.cases.rowNext',
+  groupKey: group,
+  handler: () => move(1),
+  enabled: anyRows,
+})
+useHotkey({
+  id: 'cases.row.previous',
+  spec: 'k',
+  labelKey: 'hotkeys.cases.rowPrevious',
+  groupKey: group,
+  handler: () => move(-1),
+  enabled: anyRows,
+})
+useHotkey({
+  id: 'cases.row.down',
+  spec: 'down',
+  labelKey: 'hotkeys.cases.rowNext',
+  groupKey: group,
+  handler: () => move(1),
+  enabled: rowKeysFree,
+})
+useHotkey({
+  id: 'cases.row.up',
+  spec: 'up',
+  labelKey: 'hotkeys.cases.rowPrevious',
+  groupKey: group,
+  handler: () => move(-1),
+  enabled: rowKeysFree,
+})
+useHotkey({
+  id: 'cases.row.open',
+  spec: 'enter',
+  labelKey: 'hotkeys.cases.rowOpen',
+  groupKey: group,
+  handler: () => cursor.value !== null && emit('open', cursor.value),
+  enabled: enterFree,
+})
+useHotkey({
+  id: 'cases.row.peek',
+  spec: 'p',
+  labelKey: 'hotkeys.cases.rowPeek',
+  groupKey: group,
+  handler: () => cursor.value !== null && emit('peek', cursor.value),
+  enabled: anyRows,
+})
+useHotkey({
+  id: 'cases.row.select',
+  spec: 'x',
+  labelKey: 'hotkeys.cases.rowSelect',
+  groupKey: group,
+  handler: selectUnderCursor,
+  enabled: anyRows,
+})
 
 function pick(event: Event): void {
   emit('sort', Number((event.target as HTMLSelectElement).value))
@@ -279,8 +393,8 @@ function pick(event: Event): void {
       <p class="font-mono text-xs tabular-nums text-base-content/70" data-testid="cases-total">
         {{
           page.total > page.rows.length
-            ? t('cases.list.firstOf', {n: number(page.rows.length), total: number(page.total)})
-            : t('cases.list.all', {total: number(page.total)})
+            ? t('cases.list.firstOf', { n: number(page.rows.length), total: number(page.total) })
+            : t('cases.list.all', { total: number(page.total) })
         }}
       </p>
       <button
@@ -309,7 +423,7 @@ function pick(event: Event): void {
       </label>
       <label class="flex items-center gap-2">
         <span class="text-xs">{{ t('cases.sort.label') }}</span>
-        <select class="select select-sm" :value="sort" data-testid="cases-sort" @change="pick">
+        <select class="select select-sm" :value="shownSort" data-testid="cases-sort" @change="pick">
           <option v-for="option in sorts" :key="option.value" :value="option.value">
             {{ option.label }}
           </option>
@@ -324,8 +438,8 @@ function pick(event: Event): void {
       data-testid="cases-bulk-bar"
     >
       <span class="font-mono text-xs tabular-nums" data-testid="cases-bulk-count">{{
-          t('cases.bulk.selected', {count: number(selection.count.value)})
-        }}</span>
+        t('cases.bulk.selected', { count: number(selection.count.value) })
+      }}</span>
       <button
         type="button"
         class="btn btn-sm"
@@ -347,7 +461,7 @@ function pick(event: Event): void {
         type="button"
         class="btn btn-sm btn-ghost"
         data-testid="cases-bulk-clear"
-        @click="selection.clear()"
+        @click="clearSelection()"
       >
         {{ t('cases.bulk.clear') }}
       </button>
@@ -379,6 +493,7 @@ function pick(event: Event): void {
         :page-size="100"
         :pager-labels="pagerLabels"
         row-key="caseId"
+        :mark="cursorMark"
         @action="act"
       />
     </div>
@@ -391,7 +506,7 @@ function pick(event: Event): void {
         data-testid="cases-load-more"
         @click="emit('more')"
       >
-        {{ t('cases.list.loadMore', {n: number(page.total - page.rows.length)}) }}
+        {{ t('cases.list.loadMore', { n: number(page.total - page.rows.length) }) }}
       </button>
     </div>
   </section>

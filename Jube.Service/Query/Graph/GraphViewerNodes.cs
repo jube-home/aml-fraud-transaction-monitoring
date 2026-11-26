@@ -22,18 +22,18 @@ namespace Jube.Service.Query.Graph
 {
     internal sealed class GraphViewerNodes(DbContext dbContext, int tenantRegistryId, string userName)
     {
-        private readonly GraphNodeRepository nodes = new(dbContext);
+        private readonly GraphNodeRepository nodes = new(dbContext, tenantRegistryId);
 
         public async Task<GraphNode?> GetAsync(int tenant, string key, string value, CancellationToken token = default)
         {
-            var node = await nodes.GetAsync(tenant, key, value, token).ConfigureAwait(false);
+            var node = await nodes.GetByKeyValueAsync(key, value, token).ConfigureAwait(false);
 
             return await VisibleOrNullAsync(node, token).ConfigureAwait(false);
         }
 
         public async Task<GraphNode?> GetByIdAsync(int tenant, long id, CancellationToken token = default)
         {
-            var node = await nodes.GetByIdAsync(tenant, id, token).ConfigureAwait(false);
+            var node = await nodes.GetByIdAsync(id, token).ConfigureAwait(false);
 
             return await VisibleOrNullAsync(node, token).ConfigureAwait(false);
         }
@@ -41,7 +41,7 @@ namespace Jube.Service.Query.Graph
         public async Task<List<GraphNode>> GetByIdsAsync(int tenant, IReadOnlyCollection<long> ids,
             CancellationToken token = default)
         {
-            var rows = await nodes.GetByIdsAsync(tenant, ids, token).ConfigureAwait(false);
+            var rows = await nodes.GetByIdsAsync(ids, token).ConfigureAwait(false);
 
             return await VisibleAsync(dbContext, tenant, userName, rows, token).ConfigureAwait(false);
         }

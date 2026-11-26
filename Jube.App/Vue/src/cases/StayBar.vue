@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {CircleDot} from 'lucide-vue-next'
-import {useFormat} from '../composables/useFormat'
-import {durationText} from './duration'
-import {isolate} from './isolate'
-import {enterReasonKeys, exitReasonKeys} from './labels'
-import {layoutStays, orderStays} from './stayBar'
-import type {CaseStay} from './types'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { CircleDot } from 'lucide-vue-next'
+import { useFormat } from '../composables/useFormat'
+import { durationText } from './duration'
+import { isolate } from './isolate'
+import { enterReasonKeys, exitReasonKeys } from './labels'
+import { layoutStays, orderStays } from './stayBar'
+import type { CaseStay } from './types'
 
 const props = defineProps<{ stays: CaseStay[] }>()
 
-const {t} = useI18n()
-const {number, dateTime} = useFormat()
+const { t } = useI18n()
+const { number, dateTime } = useFormat()
 
 const active = ref<number | null>(null)
 
@@ -57,14 +57,14 @@ function reasonsText(stay: CaseStay): string {
 function enteredText(stay: CaseStay): string {
   return stay.enteredUser
     ? t('cases.stay.enteredBy', {
-      date: dateTime(stay.enteredDate),
-      user: isolate(stay.enteredUser),
-    })
-    : t('cases.stay.enteredAt', {date: dateTime(stay.enteredDate)})
+        date: dateTime(stay.enteredDate),
+        user: isolate(stay.enteredUser),
+      })
+    : t('cases.stay.enteredAt', { date: dateTime(stay.enteredDate) })
 }
 
 function overText(minutes: number): string {
-  return t('cases.stay.overBy', {duration: minutesText(minutes)})
+  return t('cases.stay.overBy', { duration: minutesText(minutes) })
 }
 
 function segmentLabel(entry: (typeof rows.value)[number]): string {
@@ -132,7 +132,7 @@ function clear(index: number) {
           @focus="show(index)"
           @blur="clear(index)"
         >
-          <CircleDot v-if="entry.segment.current" :size="12" class="shrink-0" aria-hidden="true"/>
+          <CircleDot v-if="entry.segment.current" :size="12" class="shrink-0" aria-hidden="true" />
           <span class="truncate" aria-hidden="true">{{ nameText(entry.stay) }}</span>
         </button>
       </li>
@@ -156,8 +156,8 @@ function clear(index: number) {
           </div>
           <div class="flex flex-wrap items-center gap-1">
             <span class="font-mono text-sm tabular-nums">{{
-                minutesText(entry.segment.minutes)
-              }}</span>
+              minutesText(entry.segment.minutes)
+            }}</span>
             <span v-if="entry.segment.breach" key="over" class="badge badge-sm badge-error">
               {{ overText(entry.segment.overMinutes) }}
             </span>

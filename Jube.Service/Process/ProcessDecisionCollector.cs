@@ -13,7 +13,7 @@
 
 using System.Globalization;
 using Jube.Data.Context;
-using Jube.Data.Query.GetProcessCaseScopeQuery;
+using Jube.Data.Query.GetProcessCaseByIdQuery;
 using Jube.Data.Repository;
 using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Interfaces;
@@ -119,14 +119,13 @@ namespace Jube.Service.Process
 
             if (int.TryParse(instance.BusinessKey, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed))
             {
-                var found = await new GetProcessCaseScopeQuery(dbContext, tenant, instance.StartedUser).TenantCases()
-                    .Where(c => c.Id == parsed).Select(c => c.CaseKeyValue).Take(1).ToListAsync(token)
+                var found = await new GetProcessCaseByIdQuery(dbContext, tenant).ExecuteAsync(parsed, token)
                     .ConfigureAwait(false);
 
-                if (found.Count > 0)
+                if (found is not null)
                 {
                     caseId = parsed;
-                    caseKeyValue = found[0];
+                    caseKeyValue = found.CaseKeyValue;
                 }
             }
 

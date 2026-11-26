@@ -16,7 +16,7 @@ using Poco = Jube.Data.Poco.CaseDecisionRequest;
 
 namespace Jube.Service.Repository.CaseDecisionRequest
 {
-    public static class CaseDecisionRequestMapper
+    internal static class CaseDecisionRequestMapper
     {
         public static CaseDecisionRequestDto ToDto(Poco row)
         {
@@ -36,6 +36,18 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                 CreatedDate = row.CreatedDate,
                 ExpiresDate = row.ExpiresDate
             };
+        }
+
+        public static List<CaseDecisionReviewerDto> ToReviewerDtos(IEnumerable<Data.Poco.ProcessTaskCompletion> completions)
+        {
+            return
+            [
+                .. completions.Select(s => new CaseDecisionReviewerDto
+                {
+                    User = s.CompletedUser,
+                    Date = s.AcknowledgedDate ?? s.StartedDate
+                })
+            ];
         }
     }
 }

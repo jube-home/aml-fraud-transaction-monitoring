@@ -14,10 +14,10 @@
 using Jube.AskJooby.Control;
 using Jube.AskJooby.Governance.Models;
 using Jube.Data.Context;
-using Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery;
+using Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery;
 using Jube.Data.Repository;
 using Jube.Service.AskJoobyConversation.Models;
-using Jube.Service.AskJoobyRunMonitor;
+using Jube.Service.Query.AskJoobyRunMonitor;
 
 namespace Jube.Service.AskJoobyTurnControl
 {
@@ -26,7 +26,7 @@ namespace Jube.Service.AskJoobyTurnControl
         public static async Task<int> WriteAsync(DbContext dbContext, int rootRunId, TurnStopReason? reason,
             CancellationToken token = default)
         {
-            var facts = await new AskJoobyRunMonitorTurnFactsQuery(dbContext)
+            var facts = await new GetAskJoobyRunMonitorTurnFactsQuery(dbContext)
                 .ExecuteAsync([rootRunId], false, token).ConfigureAwait(false);
 
             var root = facts.Runs.First(f => f.Id == rootRunId);

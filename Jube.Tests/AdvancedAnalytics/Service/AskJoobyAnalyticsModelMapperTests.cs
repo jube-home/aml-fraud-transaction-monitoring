@@ -52,7 +52,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
         }
 
         [Fact]
-        public void ReadEvidence_ReturnsTheLogisticEvidenceForALogisticKind()
+        public void ReadEvidenceReturnsTheLogisticEvidenceForALogisticKind()
         {
             var json = AdvancedAnalyticsEvidenceJson.Serialise(LogisticEvidence());
 
@@ -65,7 +65,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
         }
 
         [Fact]
-        public void ReadEvidence_SaysNothingRatherThanOverreachForAnUnknownKind()
+        public void ReadEvidenceSaysNothingRatherThanOverreachForAnUnknownKind()
         {
             var json = AdvancedAnalyticsEvidenceJson.Serialise(new { kind = "SomeFutureModelKind", seed = 1 });
 
@@ -73,7 +73,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
         }
 
         [Fact]
-        public void ToPromotionEvidence_DispatchesLogisticEvidenceToTheLogisticDto()
+        public void ToPromotionEvidenceDispatchesLogisticEvidenceToTheLogisticDto()
         {
             var model = new AskJoobyAnalyticsTrainedModel { Id = 1, Name = "M", ActiveVersionId = 9 };
             var version = new AskJoobyAnalyticsTrainedModelVersion { Id = 9, VersionNumber = 1 };
@@ -97,7 +97,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
         }
 
         [Fact]
-        public void TransformedVariableCountLabel_CountsOnlyRowsWithATransformationOtherThanNone()
+        public void TransformedVariableCountLabelCountsOnlyRowsWithATransformationOtherThanNone()
         {
             var json =
                 "[{\"name\":\"A\",\"processingTypeId\":1,\"transformationId\":\"log\"}," +
@@ -109,7 +109,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
         }
 
         [Fact]
-        public void TransformedVariableCountLabel_TreatsAnAbsentTransformationIdPropertyAsNone()
+        public void TransformedVariableCountLabelTreatsAnAbsentTransformationIdPropertyAsNone()
         {
             var json = "[{\"name\":\"A\",\"processingTypeId\":1},{\"name\":\"B\",\"processingTypeId\":1}]";
 
@@ -118,7 +118,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
         }
 
         [Fact]
-        public void TransformedVariableCountLabel_AllVariablesTransformedIsReportedInFull()
+        public void TransformedVariableCountLabelAllVariablesTransformedIsReportedInFull()
         {
             var json =
                 "[{\"name\":\"A\",\"processingTypeId\":1,\"transformationId\":\"log\"}," +

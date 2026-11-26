@@ -88,19 +88,17 @@ The sanction check of the default model, FuzzyMatchDistance2JoinedName, targets 
 Upon a sanction check being approved, and taken up by the engine at its next cycle, an HTTP POST to the endpoint [https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc](https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc), with a billing name of Robert Mugabe in the transaction JSON, returns the value in the sanction element of the response:
 
 ```json
-"sanction": {
+"Sanction": {
   "FuzzyMatchDistance2JoinedName": 0.0
 }
 ```
-
-{% comment %}TODO(verify): confirm on a running system the casing of the sanction element in the response of the model invocation, and correct the two listings on this page if it differs.{% endcomment %}
 
 A value for a sanction check will only be available if there is a match on the sanctions within the distance specified in the configuration entry, and only where Response payload is on. In the example above, the return of 0 means an absolute match, otherwise a distance value is produced by combining the distance of every matching entry according to the Aggregation type of the sanction check, keeping in mind that several matches might be returned from several lists. Model invocation cannot make use of individual match records, as only the single aggregated value is available for evaluation. Keep in mind also that the maximum allowable distance specified to be returned is 2, so if the distance is any greater than 2 characters of change, it will not be included in the match at all, being judged to be unmatched.
 
 For completeness, and to show the aggregation concept with the Average setting, changing the billing last name in the transaction JSON to "Mugaby" and repeating the HTTP POST returns the following:
 
 ```json
-"sanction": {
+"Sanction": {
   "FuzzyMatchDistance2JoinedName": 1.0
 }
 ```

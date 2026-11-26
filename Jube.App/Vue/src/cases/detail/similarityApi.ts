@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../../api/useApi'
+import { useApi } from '../../api/useApi'
 
 export interface CaseSimilarReason {
   kindId: number
@@ -55,7 +55,9 @@ export const similarityApi = {
 
 export type SimilarOutcome = 'confirmed' | 'notConfirmed' | 'closed' | 'open'
 
-export function outcomeOf(neighbour: Pick<CaseSimilarNeighbour, 'closedStatusId' | 'outcomeId'>): SimilarOutcome {
+export function outcomeOf(
+  neighbour: Pick<CaseSimilarNeighbour, 'closedStatusId' | 'outcomeId'>,
+): SimilarOutcome {
   if (neighbour.closedStatusId !== 3) return 'open'
   if (neighbour.outcomeId === 1) return 'confirmed'
   if (neighbour.outcomeId === 2) return 'notConfirmed'
@@ -87,13 +89,7 @@ export function reasonKey(kindId: number): string {
 }
 
 export type SimilarHeadline =
-  | 'failed'
-  | 'loading'
-  | 'pending'
-  | 'off'
-  | 'none'
-  | 'headline'
-  | 'tooFew'
+  'failed' | 'loading' | 'pending' | 'off' | 'none' | 'headline' | 'tooFew'
 
 export function headlineOf(data: CaseSimilarity | undefined, failed: boolean): SimilarHeadline {
   if (failed) return 'failed'

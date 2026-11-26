@@ -11,6 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -20,10 +23,11 @@ using Jube.AskJooby.Settings;
 using Jube.AskJooby.Settings.Interfaces;
 using Jube.Data.Context;
 using Jube.Data.Repository.Models;
-using Jube.Service.AskJoobyRunMonitor;
+using Jube.Service.Query.AskJoobyRunMonitor;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Xunit;
+using Jube.Test.AskJooby.RunMonitor.Models;
 
 namespace Jube.Test.AskJooby.RunMonitor
 {
@@ -31,6 +35,10 @@ namespace Jube.Test.AskJooby.RunMonitor
     [Collection("Database")]
     public sealed class AskJoobyRunMonitorTenantHealthTests(DatabaseFixture fx) : IAsyncLifetime
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         private const int Read = 89;
         private const int Searches = 3;
 
@@ -52,19 +60,6 @@ namespace Jube.Test.AskJooby.RunMonitor
             await seed.DisposeAsync();
         }
 
-        private sealed class OverrideSettings(IReadOnlyDictionary<string, string> overrides) : IAskJoobySettings
-        {
-            public Task<AskJoobySettingsSnapshot> SnapshotAsync(int tenantRegistryId, CancellationToken token = default)
-            {
-                return Task.FromResult(AskJoobySettingsSnapshot.FromEnvironment(key =>
-                    overrides.TryGetValue(key, out var value) ? value : null));
-            }
-
-            public void Invalidate()
-            {
-            }
-        }
-
         private async Task<(int Root, string User)> TurnWithSearchesAsync()
         {
             var tenant = await seed.TenantAsync();
@@ -84,12 +79,12 @@ namespace Jube.Test.AskJooby.RunMonitor
             return (root, user);
         }
 
-        private async Task<AskJoobyRunMonitorService> ServiceAsync(string user, IAskJoobySettings? settings)
+        private Task<AskJoobyRunMonitorService> ServiceAsync(string user, IAskJoobySettings? settings)
         {
             var context = fx.GetApplicationDbContext();
             opened.Add(context);
 
-            return await AskJoobyRunMonitorService.CreateAsync(context, user, TestLog.NoOp, audit: TestLog.NoOp,
+            return AskJoobyRunMonitorService.CreateAsync(context, user, TestLog.NoOp, localizers, audit: TestLog.NoOp,
                 settings: settings);
         }
 
@@ -107,7 +102,7 @@ namespace Jube.Test.AskJooby.RunMonitor
         public async Task TheHistoryGradesATurnAgainstTheTenantsOwnThresholdsWhenSettingsAreGivenAsync()
         {
             var (root, user) = await TurnWithSearchesAsync();
-            var settings = new OverrideSettings(new Dictionary<string, string> { ["AskJoobyEffortHeavyRagSearches"] = "2" });
+            var settings = new AskJoobyRunMonitorTenantHealthOverrideSettings(new Dictionary<string, string> { ["AskJoobyEffortHeavyRagSearches"] = "2" });
 
             var detail = await (await ServiceAsync(user, settings)).GetAsync(root);
 

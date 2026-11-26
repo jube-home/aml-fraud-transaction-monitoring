@@ -30,7 +30,10 @@ namespace Jube.AskJooby.Routing.Models
                     "Add a gateway rule that blocks transactions over ten thousand",
                     "How is the request payload mapped for this model",
                     "Set up a TTL counter on card number",
-                    "What abstraction rules does the fraud model have"
+                    "What abstraction rules does the fraud model have",
+                    "Who changed the structuring rule last week and what did it say before",
+                    "Unlock the fraud model so I can edit it",
+                    "Save a threshold of 9500 as a shadow copy of the structuring rule"
                 ],
                 "Authoring Jube's own rule-based detection model (an entity analysis model) and the " +
                 "material it is built from: the request payload contract and XPath mapping, abstraction " +
@@ -39,7 +42,8 @@ namespace Jube.AskJooby.Routing.Models
                 "or machine-learning model fitted from data -- building, training or fitting a classifier, " +
                 "regressor, clusterer or anomaly detector (logistic regression, decision tree, random " +
                 "forest, neural network, k-means and the like) belongs to model-risk even when the caller " +
-                "calls it a \"model\"."),
+                "calls it a \"model\". Also the saved versions of any of these, who changed them and what they " +
+                "said before, unlocking a locked model, and saving a tuned threshold as a Shadow rule."),
 
             new(
                 "model-risk",
@@ -54,7 +58,10 @@ namespace Jube.AskJooby.Routing.Models
                     "Make me a logistic regression model using this dataset",
                     "Build a classifier from this data",
                     "Train a decision tree on these columns",
-                    "Fit a clustering model over this demo dataset"
+                    "Fit a clustering model over this demo dataset",
+                    "Which models have no governance statement",
+                    "Who is accountable for this model and when is it next reviewed",
+                    "What did this Svirfd IP entry say before it was changed"
                 ],
                 "Building, training, validating, promoting and explaining a STATISTICAL OR " +
                 "MACHINE-LEARNING model fitted from a dataset: Exhaustive search, and Advanced Analytics " +
@@ -62,7 +69,8 @@ namespace Jube.AskJooby.Routing.Models
                 "clustering, anomaly detection, and more), plus backtesting, model performance and " +
                 "sensitivity, variable importance, integrity checks and HTTP adaptation. Anything about " +
                 "MAKING a model out of data, or whether a model is any GOOD, rather than Jube's own " +
-                "rule-based detection model."),
+                "rule-based detection model. Also the governance statement of any model: owner, intended " +
+                "purpose, risk tier and human oversight."),
 
             new(
                 "model-support",
@@ -99,11 +107,23 @@ namespace Jube.AskJooby.Routing.Models
                     "Which money-flow patterns did the detectors find this week",
                     "Follow the money out of this account",
                     "Is there a path between these two accounts",
-                    "Add a graph recall entity to this model so rules can read Graph.AccountId"
+                    "Add a graph recall entity to this model so rules can read Graph.AccountId",
+                    "Link this case to the other open case on the same account",
+                    "Start a suspicious activity report on this case",
+                    "Which suppression requests are still waiting for approval",
+                    "Close these twenty cases with the same reason",
+                    "Put this case under legal hold",
+                    "Which entity risk ratings are due for review",
+                    "Replay the triage prompt over last month's closed cases"
                 ],
                 "Working live alert and case material as an investigator would: individual cases, their " +
                 "notes, files, events and transaction journal, the activation watcher, and sanctions " +
-                "screening results. The case CONTENT, not the rules that shape case behaviour."),
+                "screening results; also what people record about a case: links to related cases, the analyst's " +
+                "own assessment and quality review, regulatory reports and the FIU's feedback, suppression " +
+                "requests, legal hold, bulk closing and reassignment, entity risk ratings and sanction " +
+                "exemptions, and replays of the triage prompt. Fixing a case narrative version and authorising " +
+                "its refresh are acts only a person can perform on the case page. The case CONTENT, not the " +
+                "rules that shape case behaviour."),
 
             new(
                 "case-workflow-admin",
@@ -123,7 +143,13 @@ namespace Jube.AskJooby.Routing.Models
                     "Is the process engine healthy",
                     "Which versions of the payment hold process are approved",
                     "What starts a process when a case is closed",
-                    "Is the process definition waiting for approval"
+                    "Is the process definition waiting for approval",
+                    "Cancel this process instance and say why",
+                    "Retry the incident on this process instance",
+                    "Which working days are process deadlines counted in",
+                    "Offer the payment hold process on this status",
+                    "Rehearse this process on last month's cases before I submit it",
+                    "Who changed this case status and what did it look like before"
                 ],
                 "The definitions that SHAPE how cases behave, rather than the cases themselves: case " +
                 "workflows, statuses, routing filters, XPath extraction, forms, actions, macros and the role " +
@@ -132,7 +158,10 @@ namespace Jube.AskJooby.Routing.Models
                 "process, started process instances, the tasks they leave waiting for people, and the process " +
                 "engine's own health, backlog and stuck instances. Anything about a PROCESS, a process " +
                 "INSTANCE or a process TASK belongs here, not to platform-ops, even when it mentions the " +
-                "engine or something stuck."),
+                "engine or something stuck. Also designing and recovering them: submitting or retiring a " +
+                "definition, hooks and bindings, the processes offered on a status, the working calendar, a " +
+                "dry run or backtest, and cancelling or retrying an instance. Also the saved versions of any " +
+                "case workflow definition, who changed it and what it said before."),
 
             new(
                 "data-analyst",
@@ -142,10 +171,13 @@ namespace Jube.AskJooby.Routing.Models
                     "What visualisations exist",
                     "Add a datasource to this report",
                     "Change the parameters on this visualisation",
-                    "Chart activations by day"
+                    "Chart activations by day",
+                    "Is the SQL on this datasource valid",
+                    "What did this visualisation look like before the last change"
                 ],
                 "The visualisation registry: dashboards and reports, their datasources, series and " +
-                "parameters, and the role grants over them."),
+                "parameters, and the role grants over them. Also checking a datasource's SQL without running it, and " +
+                "the saved versions of a visualisation, datasource or parameter."),
 
             new(
                 "access-admin",
@@ -156,9 +188,15 @@ namespace Jube.AskJooby.Routing.Models
                     "Create an API key",
                     "Which tenant is this user in",
                     "Lock this account out",
-                    "Who can see the preservation page"
+                    "Who can see the preservation page",
+                    "What would erasing this customer's data meet",
+                    "Ask for the data subject request ACC-1 to be erased",
+                    "How big would an export of our configuration be",
+                    "Who changed this role's permissions and when"
                 ],
-                "Identity and access: users, roles, permissions, API keys, tenancy and user observability."),
+                "Identity and access: users, roles, permissions, API keys, tenancy and user observability, and " +
+                "the erasure requests for a data subject. Also what an export of the tenant's configuration would " +
+                "carry, and the saved versions of a user, role, role permission or tenant, who changed it and when."),
 
             new(
                 "platform-ops",
@@ -170,11 +208,14 @@ namespace Jube.AskJooby.Routing.Models
                     "Show me the Postgres connection count",
                     "Is Patroni failing over",
                     "What do the logs say about errors in the last hour",
-                    "How many transactions is the engine processing"
+                    "How many transactions is the engine processing",
+                    "How many transactions are dead in the inbound queue",
+                    "Put the dead queue rows back to be retried"
                 ],
                 "The operational health of the platform itself: Postgres, RESP, etcd and Patroni, Docker and " +
                 "the overlay network, OpenTelemetry, logs, and engine throughput counters of the transaction " +
-                "detection engine. Infrastructure, not configuration. NOT the BPMN process engine's " +
+                "detection engine, including the inbound transaction queue and its dead rows. Infrastructure, not " +
+                "configuration. NOT the BPMN process engine's " +
                 "processes, instances, tasks or definitions, which belong to case-workflow-admin."),
 
             new(

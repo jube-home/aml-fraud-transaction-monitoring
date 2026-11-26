@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {UserCheck} from 'lucide-vue-next'
-import {useFormat} from '../../composables/useFormat'
-import {isolate} from '../isolate'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { UserCheck } from 'lucide-vue-next'
+import { useFormat } from '../../composables/useFormat'
+import { isolate } from '../isolate'
 import {
   analystLikelihoodKeys,
   assessmentApi,
@@ -28,8 +28,8 @@ import {
 
 const props = defineProps<{ caseId: number }>()
 
-const {t} = useI18n()
-const {dateTime, percent} = useFormat()
+const { t } = useI18n()
+const { dateTime, percent } = useFormat()
 
 const state = useQuery({
   queryKey: computed(() => assessmentKey(props.caseId)),
@@ -62,7 +62,7 @@ function byline(item: AnalystAssessment): string {
     <h4
       class="flex items-center gap-2 border-b border-base-300 bg-base-200/50 px-4 py-2 text-sm font-semibold"
     >
-      <UserCheck class="size-4" aria-hidden="true"/>
+      <UserCheck class="size-4" aria-hidden="true" />
       {{ t('caseDetail.assessment.canvasTitle') }}
     </h4>
 

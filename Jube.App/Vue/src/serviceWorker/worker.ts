@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {buildCacheName, staleCacheNames} from './cacheNames'
-import {isCacheable, shellMatchesBuild, shellPath} from './precacheManifest'
-import {decideRoute} from './routing'
+import { buildCacheName, staleCacheNames } from './cacheNames'
+import { isCacheable, shellMatchesBuild, shellPath } from './precacheManifest'
+import { decideRoute } from './routing'
 
 export interface WorkerEvent {
   waitUntil(promise: Promise<unknown>): void
@@ -25,12 +25,12 @@ export interface FetchWorkerEvent extends WorkerEvent {
 }
 
 export interface WorkerScope {
-  location: {origin: string}
+  location: { origin: string }
   caches: CacheStorage
   fetch: typeof fetch
   skipWaiting(): Promise<void>
-  clients: {claim(): Promise<void>}
-  registration: {update(): Promise<unknown>}
+  clients: { claim(): Promise<void> }
+  registration: { update(): Promise<unknown> }
   addEventListener(type: 'install' | 'activate', listener: (event: WorkerEvent) => void): void
   addEventListener(type: 'fetch', listener: (event: FetchWorkerEvent) => void): void
 }
@@ -47,7 +47,9 @@ export function installWorker(scope: WorkerScope, config: WorkerConfig): void {
   async function precacheBuild(): Promise<void> {
     const cache = await scope.caches.open(cacheName)
 
-    const shell = await scope.fetch(new Request(scope.location.origin + shellPath, {cache: 'reload'}))
+    const shell = await scope.fetch(
+      new Request(scope.location.origin + shellPath, { cache: 'reload' }),
+    )
     const html = await shell.clone().text()
 
     if (!shell.ok || !shellMatchesBuild(html, config.buildId)) {
@@ -57,7 +59,9 @@ export function installWorker(scope: WorkerScope, config: WorkerConfig): void {
     await cache.put(shellPath, shell)
 
     for (const path of config.precache) {
-      const response = await scope.fetch(new Request(scope.location.origin + path, {cache: 'reload'}))
+      const response = await scope.fetch(
+        new Request(scope.location.origin + path, { cache: 'reload' }),
+      )
       if (!isCacheable(response.status, response.headers.get('Vary'), response.type)) {
         throw new Error('Could not precache ' + path + ' as status ' + response.status)
       }
@@ -67,13 +71,15 @@ export function installWorker(scope: WorkerScope, config: WorkerConfig): void {
 
   async function removeStaleCaches(): Promise<void> {
     const names = await scope.caches.keys()
-    await Promise.all(staleCacheNames(names, config.buildId).map((name) => scope.caches.delete(name)))
+    await Promise.all(
+      staleCacheNames(names, config.buildId).map((name) => scope.caches.delete(name)),
+    )
     await scope.clients.claim()
   }
 
   async function checkServerBuild(): Promise<void> {
     try {
-      const response = await scope.fetch('/build-id.txt', {cache: 'no-store'})
+      const response = await scope.fetch('/build-id.txt', { cache: 'no-store' })
       if (!response.ok) return
       const serverBuild = (await response.text()).trim()
       if (serverBuild && serverBuild !== config.buildId) await scope.registration.update()

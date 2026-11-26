@@ -56,19 +56,6 @@ namespace Jube.Data.Repository
                 && w.TenantRegistryId == tenantRegistryId, token);
         }
 
-        public Task<AskJoobyAnalyticsTrainedModelVersion> GetActiveByModelIdAsync(int trainedModelId,
-            CancellationToken token = default)
-        {
-            return (from v in dbContext.AskJoobyAnalyticsTrainedModelVersion
-                    join m in dbContext.AskJoobyAnalyticsTrainedModel on v.Id equals m.ActiveVersionId
-                    where m.Id == trainedModelId
-                          && m.TenantRegistryId == tenantRegistryId
-                          && m.Deleted == 0
-                          && v.TenantRegistryId == tenantRegistryId
-                    select v)
-                .FirstOrDefaultAsync(token);
-        }
-
         public async Task<IEnumerable<AskJoobyAnalyticsTrainedModelVersion>> ListByModelIdAsync(int trainedModelId,
             CancellationToken token = default)
         {

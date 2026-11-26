@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {CheckCheck, Plus} from 'lucide-vue-next'
-import {queryKeys} from '../api/queryKeys'
-import {ApiError} from '../api/useApi'
-import {directionFor} from '../i18n'
-import {useFormat} from '../composables/useFormat'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {useToasts} from '../stores/toasts'
-import {validationReasons} from '../api/problems'
-import {valueGridApi} from '../valueGrid/api'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { CheckCheck, Download, Plus } from 'lucide-vue-next'
+import { queryKeys } from '../api/queryKeys'
+import { ApiError } from '../api/useApi'
+import { directionFor } from '../i18n'
+import { useFormat } from '../composables/useFormat'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { useToasts } from '../stores/toasts'
+import { validationReasons } from '../api/problems'
+import { valueGridApi } from '../valueGrid/api'
 import {
   buildRows,
   draftOf,
@@ -37,15 +37,16 @@ import {
   type ValueState,
 } from '../valueGrid/model'
 import DataGrid from './DataGrid.vue'
+import FileUpload from './FileUpload.vue'
 import ProblemAlert from './ProblemAlert.vue'
-import type {GridActionEvent, GridBadge, GridColumn, GridInputEvent} from './dataGridTypes'
+import type { GridActionEvent, GridBadge, GridColumn, GridInputEvent } from './dataGridTypes'
 
 const props = defineProps<{ config: ValueConfig; parentId: number }>()
 
 const emit = defineEmits<{ changed: [] }>()
 
-const {t, locale} = useI18n()
-const {dateTime} = useFormat()
+const { t, locale } = useI18n()
+const { dateTime } = useFormat()
 const toasts = useToasts()
 const queryClient = useQueryClient()
 
@@ -118,11 +119,11 @@ const columns = computed<GridColumn[]>(() => [
     input: (row) =>
       (row as ValueRow).editing
         ? {
-          placeholder: field.title,
-          label: field.title,
-          value: draft.value[field.field] ?? '',
-          type: field.type === 'number' ? 'number' : 'text',
-        }
+            placeholder: field.title,
+            label: field.title,
+            value: draft.value[field.field] ?? '',
+            type: field.type === 'number' ? 'number' : 'text',
+          }
         : null,
   })),
   {
@@ -134,11 +135,11 @@ const columns = computed<GridColumn[]>(() => [
     input: (row) =>
       (row as ValueRow).editing
         ? {
-          placeholder: t('valueGrid.col.expiry'),
-          label: t('valueGrid.col.expiry'),
-          value: draft.value.deleteExpiryDate ?? '',
-          type: 'datetime-local',
-        }
+            placeholder: t('valueGrid.col.expiry'),
+            label: t('valueGrid.col.expiry'),
+            value: draft.value.deleteExpiryDate ?? '',
+            type: 'datetime-local',
+          }
         : null,
   },
   {
@@ -150,8 +151,8 @@ const columns = computed<GridColumn[]>(() => [
       tone: stateTone[value as ValueState],
     }),
   },
-  {field: 'progress', title: t('valueGrid.col.approvals'), width: 110, mono: true},
-  {field: 'maker', title: t('valueGrid.col.madeBy'), width: 130},
+  { field: 'progress', title: t('valueGrid.col.approvals'), width: 110, mono: true },
+  { field: 'maker', title: t('valueGrid.col.madeBy'), width: 130 },
   {
     field: 'note',
     title: t('valueGrid.col.checkerNote'),
@@ -161,10 +162,10 @@ const columns = computed<GridColumn[]>(() => [
 
       return value.pending && value.canApprove && !value.editing
         ? {
-          placeholder: t('valueGrid.notePlaceholder'),
-          label: t('valueGrid.col.checkerNote'),
-          value: approvalNotes.value[value.id] ?? '',
-        }
+            placeholder: t('valueGrid.notePlaceholder'),
+            label: t('valueGrid.col.checkerNote'),
+            value: approvalNotes.value[value.id] ?? '',
+          }
         : null
     },
   },
@@ -177,11 +178,11 @@ const columns = computed<GridColumn[]>(() => [
 
       return value.rejected && !value.editing
         ? {
-          placeholder: t('valueGrid.notePlaceholder'),
-          label: t('valueGrid.col.returnNote'),
-          value: returnNotes.value[value.id] ?? '',
-          prefix: value.returnNote || undefined,
-        }
+            placeholder: t('valueGrid.notePlaceholder'),
+            label: t('valueGrid.col.returnNote'),
+            value: returnNotes.value[value.id] ?? '',
+            prefix: value.returnNote || undefined,
+          }
         : null
     },
   },
@@ -195,8 +196,8 @@ const columns = computed<GridColumn[]>(() => [
 
       if (value.editing) {
         return [
-          {id: 'save', label: t('valueGrid.save'), tone: 'primary'},
-          {id: 'cancel', label: t('valueGrid.cancel')},
+          { id: 'save', label: t('valueGrid.save') },
+          { id: 'cancel', label: t('valueGrid.cancel') },
         ]
       }
 
@@ -210,21 +211,21 @@ const columns = computed<GridColumn[]>(() => [
 
       if (value.pending && value.canApprove) {
         buttons.push(
-          {id: 'approve', label: t('valueGrid.approve'), tone: 'success'},
-          {id: 'reject', label: t('valueGrid.reject'), tone: 'error'},
+          { id: 'approve', label: t('valueGrid.approve') },
+          { id: 'reject', label: t('valueGrid.reject') },
         )
       }
 
       if (value.rejected) {
-        buttons.push({id: 'resubmit', label: t('valueGrid.resubmit'), tone: 'primary'})
+        buttons.push({ id: 'resubmit', label: t('valueGrid.resubmit') })
 
-        if (value.hasBaseline) buttons.push({id: 'retract', label: t('valueGrid.retract')})
+        if (value.hasBaseline) buttons.push({ id: 'retract', label: t('valueGrid.retract') })
       }
 
-      buttons.push({id: 'edit', label: t('valueGrid.edit'), disabled: busy})
+      buttons.push({ id: 'edit', label: t('valueGrid.edit'), disabled: busy })
 
       if (!value.deleted)
-        buttons.push({id: 'delete', label: t('valueGrid.delete'), disabled: busy})
+        buttons.push({ id: 'delete', label: t('valueGrid.delete'), disabled: busy })
 
       return buttons
     },
@@ -255,7 +256,7 @@ function failure(error: unknown): void {
 }
 
 async function refresh(): Promise<void> {
-  await queryClient.invalidateQueries({queryKey: base.value})
+  await queryClient.invalidateQueries({ queryKey: base.value })
   emit('changed')
 }
 
@@ -329,6 +330,13 @@ const act = useMutation({
   onError: failure,
 })
 
+async function uploadCsv(file: File): Promise<void> {
+  reasons.value = []
+  await valueGridApi.uploadCsv(props.config.csv!, props.parentId, file)
+  toasts.success(t('valueGrid.csv.uploaded'))
+  await refresh()
+}
+
 const approveAll = useMutation({
   mutationFn: () => valueGridApi.approveAll(props.config, props.parentId),
   onSuccess: async (result) => {
@@ -341,19 +349,21 @@ const approveAll = useMutation({
 function startEdit(row: ValueRow): void {
   reasons.value = []
   draft.value = draftOf(row, props.config.valueFields)
-  editing.value = {id: row.id}
+  editing.value = { id: row.id }
 }
 
 function startAdd(): void {
   reasons.value = []
   draft.value = draftOf(
-    buildRows([], [], false, {id: 'new'}, props.config.valueFields)[0]!,
+    buildRows([], [], false, { id: 'new' }, props.config.valueFields)[0]!,
     props.config.valueFields,
   )
-  editing.value = {id: 'new'}
+  editing.value = { id: 'new' }
 }
 
 function commit(): void {
+  if (save.isPending.value) return
+
   const problems = draftProblems(draft.value, props.config.valueFields)
 
   if (problems.length > 0) {
@@ -372,6 +382,9 @@ function commit(): void {
 
 function onAction(event: GridActionEvent): void {
   const row = event.row as ValueRow
+  const sent =
+    (decide.isPending.value && decide.variables.value?.row.id === row.id) ||
+    (act.isPending.value && act.variables.value?.row.id === row.id)
 
   if (event.id === 'edit') startEdit(row)
   else if (event.id === 'delete') pendingDelete.value = row
@@ -379,10 +392,10 @@ function onAction(event: GridActionEvent): void {
   else if (event.id === 'cancel') {
     reasons.value = []
     editing.value = null
-  } else if (event.id === 'approve') decide.mutate({row, action: 'Approve'})
-  else if (event.id === 'reject') decide.mutate({row, action: 'Reject'})
-  else if (event.id === 'resubmit') act.mutate({row, action: 'Resubmit'})
-  else if (event.id === 'retract') act.mutate({row, action: 'Retract'})
+  } else if (event.id === 'approve' && !sent) decide.mutate({ row, action: 'Approve' })
+  else if (event.id === 'reject' && !sent) decide.mutate({ row, action: 'Reject' })
+  else if (event.id === 'resubmit' && !sent) act.mutate({ row, action: 'Resubmit' })
+  else if (event.id === 'retract' && !sent) act.mutate({ row, action: 'Retract' })
 }
 
 function onInput(event: GridInputEvent): void {
@@ -390,7 +403,7 @@ function onInput(event: GridInputEvent): void {
 
   if (event.field === 'note') approvalNotes.value[row.id] = event.value
   else if (event.field === 'returnNote') returnNotes.value[row.id] = event.value
-  else draft.value = {...draft.value, [event.field]: event.value}
+  else draft.value = { ...draft.value, [event.field]: event.value }
 }
 
 function confirmDelete(): void {
@@ -421,7 +434,7 @@ function confirmDelete(): void {
         data-testid="value-add"
         @click="startAdd"
       >
-        <Plus aria-hidden="true" class="size-4"/>
+        <Plus aria-hidden="true" class="size-4" />
         {{ t('valueGrid.add') }}
       </button>
       <button
@@ -431,16 +444,34 @@ function confirmDelete(): void {
         data-testid="value-approve-all"
         @click="approveAll.mutate()"
       >
-        <CheckCheck aria-hidden="true" class="size-4"/>
+        <CheckCheck aria-hidden="true" class="size-4" />
         {{ t('valueGrid.approveAll') }}
       </button>
+    </div>
+
+    <div v-if="config.csv" key="csv" class="flex flex-wrap items-end gap-3" data-testid="value-csv">
+      <FileUpload
+        :label="t('valueGrid.csv.file')"
+        :extensions="['.csv']"
+        :upload="uploadCsv"
+        @failed="failure"
+      />
+      <a
+        class="btn btn-sm btn-ghost"
+        :href="config.csv.template"
+        download
+        data-testid="value-csv-template"
+      >
+        <Download aria-hidden="true" class="size-4" />
+        {{ t('valueGrid.csv.template') }}
+      </a>
     </div>
 
     <p v-if="unavailable" role="status" class="text-sm" data-testid="value-status-unavailable">
       {{ t('valueGrid.statusUnavailable') }}
     </p>
 
-    <ProblemAlert v-if="reasons.length > 0" :reasons="reasons" data-testid="value-reasons"/>
+    <ProblemAlert v-if="reasons.length > 0" :reasons="reasons" data-testid="value-reasons" />
 
     <p v-if="values.isError.value" role="alert" class="alert alert-error">
       {{ t('valueGrid.loadFailed') }}

@@ -32,6 +32,7 @@ namespace Jube.DynamicEnvironment
     {
         private readonly Dictionary<string, string> appSettings;
         private readonly HashSet<string> explicitKeys = new(StringComparer.Ordinal);
+        private readonly List<string> legacySettingMessages = [];
 
         public DynamicEnvironment()
         {
@@ -170,6 +171,24 @@ namespace Jube.DynamicEnvironment
                 },
                 {
                     "WaitCaseTriageReplay", "30000"
+                },
+                {
+                    "CaseTriageReplayMinimumScored", "30"
+                },
+                {
+                    "CaseTriageReplayMaximumUnusableRate", "0.1"
+                },
+                {
+                    "CaseTriageReplayMaximumMissedRiskRate", "0"
+                },
+                {
+                    "CaseTriageReplayMaximumOverEscalationRate", "0.2"
+                },
+                {
+                    "CaseTriageReplayMaximumInconclusiveRate", "0.25"
+                },
+                {
+                    "CaseTriageReplayMinimumAgreementRate", "0.8"
                 },
                 {
                     "WaitCaseTriage", "600000"
@@ -445,6 +464,12 @@ namespace Jube.DynamicEnvironment
                     "PreservationImportMaxDecompressedBytes", "1073741824"
                 },
                 {
+                    "PreservationSalt", null
+                },
+                {
+                    "JempFileLegacyEncryptionFallback", "True"
+                },
+                {
                     "PreservationSnapshotMaxPerTenant", "200"
                 },
                 {
@@ -472,6 +497,12 @@ namespace Jube.DynamicEnvironment
                     "EnableInlineScriptExecution", "False"
                 },
                 {
+                    "ResponseScriptTimeoutMilliseconds", "2000"
+                },
+                {
+                    "EnableInlineScriptEvents", "True"
+                },
+                {
                     "ProcessOfferAnyWhenNoneConfigured", "False"
                 },
                 {
@@ -491,6 +522,24 @@ namespace Jube.DynamicEnvironment
                 },
                 {
                     "ReportMaximumResultBytes", "33554432"
+                },
+                {
+                    "DynamicSqlSlowStatementSeconds", "5"
+                },
+                {
+                    "BackgroundJobRunningWarnMinutes", "10"
+                },
+                {
+                    "ExhaustiveTrainingMaxRunMinutes", "360"
+                },
+                {
+                    "GraphArchiveKeyIndexCommandTimeoutSeconds", "3600"
+                },
+                {
+                    "HostedServiceFaultStopsHost", "False"
+                },
+                {
+                    "DynamicSqlJit", "False"
                 },
                 {
                     "ApprovalsRequired", "1"
@@ -661,9 +710,6 @@ namespace Jube.DynamicEnvironment
                     "AdvancedAnalyticsCacheMaxTenantBytes", "1073741824"
                 },
                 {
-                    "EnableCallback", "True"
-                },
-                {
                     "CallbackTimeout", "1000"
                 },
                 {
@@ -805,6 +851,9 @@ namespace Jube.DynamicEnvironment
                     "ApiHmacKey", null
                 },
                 {
+                    "ApiKeyUserStateCacheSeconds", "5"
+                },
+                {
                     "RespHsetOffloadToPostgres", "False"
                 },
                 {
@@ -866,6 +915,9 @@ namespace Jube.DynamicEnvironment
                 },
                 {
                     "MfaTotpIssuer", "Jube"
+                },
+                {
+                    "MfaTotpEnrolmentCodeLifetimeHours", "72"
                 },
                 {
                     "EnableMultifactorAuthentication", "False"
@@ -1270,6 +1322,48 @@ namespace Jube.DynamicEnvironment
                     "InfrastructureHealthMetricsPurgeDeleteLimit", "1000"
                 },
                 {
+                    "OperationalLogRetentionDays", "30"
+                },
+                {
+                    "BackgroundQueueDepthWarnThreshold", "10000"
+                },
+                {
+                    "CaseHistoryRetentionDays", "2190"
+                },
+                {
+                    "SecurityEventRetentionDays", "2190"
+                },
+                {
+                    "UserNotificationRetentionDays", "2190"
+                },
+                {
+                    "ProcessRecordRetentionDays", "2190"
+                },
+                {
+                    "AskJoobyRunRetentionDays", "365"
+                },
+                {
+                    "AskJoobyConversationRetentionDays", "2190"
+                },
+                {
+                    "ModelActivityHistoryRetentionDays", "2190"
+                },
+                {
+                    "CaseKeyJournalJobRetentionDays", "90"
+                },
+                {
+                    "WafAttackRetentionDays", "365"
+                },
+                {
+                    "AskJoobyEvidentialRunRetentionDays", "2190"
+                },
+                {
+                    "ActivationWatcherRetentionDays", "2190"
+                },
+                {
+                    "RuleCounterHistoryRetentionDays", "2190"
+                },
+                {
                     "OpenTelemetryMetricCaptureSamplePercentage", "100"
                 },
                 {
@@ -1624,6 +1718,9 @@ namespace Jube.DynamicEnvironment
                     "EnableAskJoobyCostBanner", "True"
                 },
                 {
+                    "AskJoobyNarrativeLengthSlippage", "0.2"
+                },
+                {
                     "RServerUrl", "http://localhost:8080"
                 },
                 {
@@ -1726,6 +1823,12 @@ namespace Jube.DynamicEnvironment
                     "ProcessManualMaxConcurrentInstances", "200"
                 },
                 {
+                    "ProcessActivationRuleMaxStartsPerMinute", "600"
+                },
+                {
+                    "ProcessActivationRuleMaxConcurrentInstances", "1000"
+                },
+                {
                     "JUBE_HOOK_ALLOWED_HOSTS", ""
                 },
                 {
@@ -1746,16 +1849,33 @@ namespace Jube.DynamicEnvironment
 
             foreach (var environmentVariable in from DictionaryEntry environmentVariable in
                          Environment.GetEnvironmentVariables()
-                                                where appSettings.ContainsKey(Convert.ToString(environmentVariable.Key) ?? string.Empty)
-                                                where Convert.ToString(environmentVariable.Value) !=
-                                                      appSettings[environmentVariable.Key.ToString() ?? string.Empty]
+                                                let name = Convert.ToString(environmentVariable.Key) ?? string.Empty
+                                                let target = LegacyRespSettingAliases.CurrentName(name) ?? name
+                                                where appSettings.ContainsKey(target)
+                                                where Convert.ToString(environmentVariable.Value) != appSettings[target]
                                                 select environmentVariable)
             {
+                var variableName = Convert.ToString(environmentVariable.Key) ?? string.Empty;
+                var settingName = LegacyRespSettingAliases.CurrentName(variableName) ?? variableName;
                 var replaced = Convert.ToString(environmentVariable.Value);
 
                 if (string.IsNullOrEmpty(replaced))
                 {
                     continue;
+                }
+
+                if (settingName != variableName)
+                {
+                    if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable(settingName)))
+                    {
+                        legacySettingMessages.Add(
+                            $"Environment Variable {variableName} is ignored because its replacement {settingName} is also set; remove {variableName}.");
+
+                        continue;
+                    }
+
+                    legacySettingMessages.Add(
+                        $"Environment Variable {variableName} is the former name of {settingName}; its value is used for {settingName} in this release, but the old name will stop working. Rename it to {settingName}.");
                 }
 
                 foreach (var token in Tokenisation.Tokenisation.ReturnTokens(replaced))
@@ -1795,11 +1915,17 @@ namespace Jube.DynamicEnvironment
                     replaced = replaced.Replace($"[@{token}@]", secret);
                 }
 
-                appSettings[environmentVariable.Key.ToString() ?? string.Empty] = replaced;
-                explicitKeys.Add(environmentVariable.Key.ToString() ?? string.Empty);
+                appSettings[settingName] = replaced;
+                explicitKeys.Add(settingName);
             }
 
             InstantiateLog4Net();
+
+            foreach (var message in legacySettingMessages)
+            {
+                Log?.Warn(message);
+            }
+
             ValidateConnectionString();
             ValidateJwtKey();
             ValidatePasswordHashingKey();
@@ -1811,6 +1937,8 @@ namespace Jube.DynamicEnvironment
         }
 
         public ILog Log { get; set; }
+
+        public IReadOnlyList<string> LegacySettingMessages => legacySettingMessages;
 
         private void InstantiateLog4Net()
         {
@@ -2116,7 +2244,7 @@ namespace Jube.DynamicEnvironment
         {
             string value = null;
 
-            if (appSettings.TryGetValue(key, out var setting))
+            if (appSettings.TryGetValue(LegacyRespSettingAliases.CurrentName(key) ?? key, out var setting))
             {
                 value = setting;
             }

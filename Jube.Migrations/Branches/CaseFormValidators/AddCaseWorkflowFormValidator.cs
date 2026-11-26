@@ -15,12 +15,25 @@ namespace Jube.Migrations.Branches.CaseFormValidators
 {
     using System;
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(20263108130000)]
     public class AddCaseWorkflowFormValidator : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
+
+            Execute.Sql("""
+                        UPDATE public."CaseWorkflowForm" f
+                        SET "Html" = '<form><label for="ExampleTextboxElement">Example textbox element</label><input name="ExampleTextboxElement"></form>'
+                        WHERE f."Name" = 'ExampleForm' AND f."CaseWorkflowId" = pg_temp.seed_workflow_id()
+                          AND f."Html" LIKE '%ExampleTextboxElement%' AND f."Html" LIKE '%<input id=%'
+                          AND pg_temp.seed_is_as_seeded('CaseWorkflowForm', f."Guid");
+                        """);
+
+            Execute.Sql(SeedAnchors.Refresh("CaseWorkflowForm", "Html"));
+
             Create.Table("CaseWorkflowFormValidator")
                 .WithColumn("Id").AsInt64().PrimaryKey().Identity()
                 .WithColumn("Guid").AsGuid().Nullable()
@@ -79,22 +92,17 @@ namespace Jube.Migrations.Branches.CaseFormValidators
                 Name = "Author Case Workflow Form SQL Validators"
             });
 
-            Insert.IntoTable("RoleRegistryPermission").Row(new
-            {
-                RoleRegistryId = 1,
-                PermissionSpecificationId = 67,
-                Active = 1,
-                CreatedDate = DateTime.UtcNow,
-                CreatedUser = "Administrator",
-                Version = 1,
-                Guid = Guid.NewGuid()
-            });
+            Execute.Sql("""
+                        INSERT INTO public."RoleRegistryPermission" ("RoleRegistryId", "PermissionSpecificationId", "Active", "CreatedDate", "CreatedUser", "Version", "Guid")
+                        SELECT r."Id", 67, 1, now() at time zone 'utc', 'Administrator', 1,
+                               md5('jube-seed:RoleRegistryPermission:' || coalesce((SELECT t."Name" FROM public."TenantRegistry" t WHERE t."Id" = r."TenantRegistryId"), '') || '/' || r."Name" || '/' || 67)::uuid
+                        FROM public."RoleRegistry" r
+                        WHERE r."Name" = 'Administrator' AND (r."Deleted" = 0 OR r."Deleted" IS NULL)
+                          AND NOT EXISTS (SELECT 1 FROM public."RoleRegistryPermission" x WHERE x."RoleRegistryId" = r."Id"
+                              AND x."PermissionSpecificationId" = 67 AND (x."Deleted" = 0 OR x."Deleted" IS NULL));
+                        """);
 
             Execute.Sql("""
-                        UPDATE public."CaseWorkflowForm"
-                        SET "Html" = '<form><label for="ExampleTextboxElement">Example textbox element</label><input name="ExampleTextboxElement"></form>'
-                        WHERE "Name" = 'ExampleForm' AND "Html" LIKE '%ExampleTextboxElement%' AND "Html" LIKE '%<input id=%';
-
                         COMMENT ON TABLE public."CaseWorkflowFormValidator" IS 'One server-side validation rule for one field of a CaseWorkflowForm, paired to the HTML element by FieldName. The rules run, in order of Id, when a form entry is submitted and only for fields the template shows for the submitted values. Joins CaseWorkflowForm by CaseWorkflowFormGuid on Guid rather than on Id so that a configuration export carries the rule with the form. A KindId of 9 holds SQL in Sql that must return exactly one row and one column that is boolean true to pass.';
                         COMMENT ON TABLE public."CaseWorkflowFormValidatorVersion" IS 'The earlier state of a CaseWorkflowFormValidator recorded each time it is updated; the live row is in CaseWorkflowFormValidator.';
                         COMMENT ON COLUMN public."CaseWorkflowFormValidator"."FieldName" IS 'The name attribute of the form element the rule validates, matched ignoring case. A rule whose field is no longer in the template is ignored when the form is submitted.';

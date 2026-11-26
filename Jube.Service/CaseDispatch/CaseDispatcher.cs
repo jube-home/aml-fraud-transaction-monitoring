@@ -18,7 +18,9 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
+using Jube.Service.CaseDispatch.Exceptions;
 using Jube.Service.CaseDispatch.Models;
+using Jube.Service.Charts.Datasource.Exceptions;
 using Jube.Service.Charts.Datasource;
 using Jube.Service.Charts.Datasource.Template;
 using log4net;
@@ -91,8 +93,8 @@ namespace Jube.Service.CaseDispatch
                              dynamicEnvironment.AppSettings("ConnectionString");
 
             return tenantScoped
-                ? CaseSqlRunner.ForTenant(connection, tenantRegistryId, log)
-                : new CaseSqlRunner(connection, userName, log);
+                ? CaseSqlRunner.ForTenant(connection, tenantRegistryId, log, "CaseDispatch")
+                : new CaseSqlRunner(connection, userName, log, "CaseDispatch");
         }
 
         internal async Task<string?> NotifyPlanAsync(DispatchPlan plan, CancellationToken token)

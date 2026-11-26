@@ -126,4 +126,19 @@
     <data name="XPathRegexNotPermitted" xml:space="preserve">
     <value>Le XPath ne doit pas utiliser l'opérateur d'expression régulière (=~).</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La description ne doit pas dépasser {0} caractères.</value>
+  </data>
+  <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
+    <value>Le format de la charge utile doit être JSON ou XML.</value>
+  </data>
+  <data name="XPathInvalid" xml:space="preserve">
+    <value>Le chemin n'est pas une expression XPath valide.</value>
+  </data>
+  <data name="JsonPathInvalid" xml:space="preserve">
+    <value>Le chemin n'est pas une expression JSONPath valide.</value>
+  </data>
+  <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
+    <value>Le format de la charge utile ne peut pas être modifié tant que {0} chemin(s) de requête actif(s) ne sont pas valides pour le nouveau format : {1}. Désactivez-les ou réécrivez-les d'abord.</value>
+  </data>
 </root>

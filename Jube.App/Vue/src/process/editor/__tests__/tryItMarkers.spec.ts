@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it, vi} from 'vitest'
-import {ref} from 'vue'
-import {countOverlayType, createMarkers, frequencyBucket, frequencyClass} from '../tryItMarkers'
-import type {BacktestResult, DryRunResult} from '../tryItApi'
+import { describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
+import { countOverlayType, createMarkers, frequencyBucket, frequencyClass } from '../tryItMarkers'
+import type { BacktestResult, DryRunResult } from '../tryItApi'
 
 vi.mock('../tryIt.css', () => ({}))
 
@@ -28,26 +28,45 @@ function fakeHandle(known: string[]) {
     get: (name: string) => {
       switch (name) {
         case 'canvas':
-          return {addMarker, removeMarker}
+          return { addMarker, removeMarker }
         case 'elementRegistry':
-          return {get: (id: string) => (known.includes(id) ? {id, businessObject: {}} : undefined)}
+          return {
+            get: (id: string) => (known.includes(id) ? { id, businessObject: {} } : undefined),
+          }
         default:
-          return {add, remove}
+          return { add, remove }
       }
     },
   }
 
-  return {handle: {modeler: ref(modeler)} as never, addMarker, removeMarker, add, remove}
+  return { handle: { modeler: ref(modeler) } as never, addMarker, removeMarker, add, remove }
 }
 
 function dry(patch: Partial<DryRunResult> = {}): DryRunResult {
   return {
-    ran: true, findings: [], completed: true, outcome: 'Done', outcomeElementId: 'end', problem: null,
+    ran: true,
+    findings: [],
+    completed: true,
+    outcome: 'Done',
+    outcomeElementId: 'end',
+    problem: null,
     steps: [
-      {sequence: 1, elementId: 'start', name: 's', kind: 'startEvent', sentence: 'x', flowId: null},
-      {sequence: 2, elementId: 'end', name: 'e', kind: 'endEvent', sentence: 'y', flowId: null},
+      {
+        sequence: 1,
+        elementId: 'start',
+        name: 's',
+        kind: 'startEvent',
+        sentence: 'x',
+        flowId: null,
+      },
+      { sequence: 2, elementId: 'end', name: 'e', kind: 'endEvent', sentence: 'y', flowId: null },
     ],
-    flowsTaken: ['f1', 'f1'], variables: [], decisions: [], simulated: [], unreached: [], ...patch,
+    flowsTaken: ['f1', 'f1'],
+    variables: [],
+    decisions: [],
+    simulated: [],
+    unreached: [],
+    ...patch,
   }
 }
 
@@ -65,7 +84,9 @@ describe('tryItMarkers', () => {
   it('marks the visited steps, each flow once, and the step the walk stopped at', () => {
     const fake = fakeHandle(['start', 'end', 'f1', 'bad'])
 
-    createMarkers(fake.handle).dryRun(dry({problem: {elementId: 'bad', code: 'x', message: 'm'}}))
+    createMarkers(fake.handle).dryRun(
+      dry({ problem: { elementId: 'bad', code: 'x', message: 'm' } }),
+    )
 
     expect(fake.addMarker.mock.calls).toEqual([
       ['start', 'jube-try-visited'],
@@ -91,7 +112,7 @@ describe('tryItMarkers', () => {
     markers.dryRun(dry())
 
     expect(fake.removeMarker).toHaveBeenCalledWith('start', 'jube-try-visited')
-    expect(fake.remove).toHaveBeenCalledWith({type: countOverlayType})
+    expect(fake.remove).toHaveBeenCalledWith({ type: countOverlayType })
 
     fake.removeMarker.mockClear()
     markers.clear()
@@ -108,13 +129,19 @@ describe('tryItMarkers', () => {
     const fake = fakeHandle(['a', 'b', 'c', 'g'])
 
     const result: BacktestResult = {
-      ran: true, findings: [], sampled: 10, completed: 9, stopped: 1, outcomes: [],
+      ran: true,
+      findings: [],
+      sampled: 10,
+      completed: 9,
+      stopped: 1,
+      outcomes: [],
       branches: [
-        {flowId: 'a', name: 'A', fromElementId: 'g', fromName: 'G', count: 9},
-        {flowId: 'b', name: 'B', fromElementId: 'g', fromName: 'G', count: 1},
-        {flowId: 'c', name: 'C', fromElementId: 'g', fromName: 'G', count: 0},
+        { flowId: 'a', name: 'A', fromElementId: 'g', fromName: 'G', count: 9 },
+        { flowId: 'b', name: 'B', fromElementId: 'g', fromName: 'G', count: 1 },
+        { flowId: 'c', name: 'C', fromElementId: 'g', fromName: 'G', count: 0 },
       ],
-      neverReached: [], stoppedCases: [{caseId: 1, caseKeyValue: 'k', elementId: 'g', code: 'x', message: 'm'}],
+      neverReached: [],
+      stoppedCases: [{ caseId: 1, caseKeyValue: 'k', elementId: 'g', code: 'x', message: 'm' }],
     }
 
     createMarkers(fake.handle).backtest(result)
@@ -126,11 +153,15 @@ describe('tryItMarkers', () => {
       ['g', 'jube-try-problem'],
     ])
     expect(fake.add).toHaveBeenCalledTimes(3)
-    expect(fake.add.mock.calls[0]).toEqual(['a', countOverlayType, expect.objectContaining({position: {left: 0, top: 0}})])
+    expect(fake.add.mock.calls[0]).toEqual([
+      'a',
+      countOverlayType,
+      expect.objectContaining({ position: { left: 0, top: 0 } }),
+    ])
   })
 
   it('does nothing when the modeller is not built yet', () => {
-    const markers = createMarkers({modeler: ref(null)} as never)
+    const markers = createMarkers({ modeler: ref(null) } as never)
 
     expect(() => {
       markers.dryRun(dry())

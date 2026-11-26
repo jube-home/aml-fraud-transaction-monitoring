@@ -94,6 +94,9 @@
     <data name="LayoutInvalid" xml:space="preserve">
     <value>التخطيط غير معروف.</value>
   </data>
+    <data name="RenderTooLarge" xml:space="preserve">
+    <value>الشبكة أكبر من أن تُرسم بوضوح ({0} مقابل حد أقصى قدره {1}). خفّض حد الرسم أو عدد القفزات.</value>
+  </data>
     <data name="CaseNotFound" xml:space="preserve">
     <value>لم يتم العثور على القضية أو أنها غير متاحة لك.</value>
   </data>
@@ -177,5 +180,17 @@
   </data>
     <data name="SentenceCommunityNoRate" xml:space="preserve">
     <value>المجتمع {0} من {1} عقدة: {2} مؤكدة من {3} قضية مغلقة.</value>
+  </data>
+    <data name="MatchDecisionInvalid" xml:space="preserve">
+    <value>يجب أن يكون القرار 1 أو 2 أو 3.</value>
+  </data>
+    <data name="MatchNoteMaxLength" xml:space="preserve">
+    <value>يجب ألا تتجاوز الملاحظة {0} حرفًا.</value>
+  </data>
+    <data name="MatchNotFound" xml:space="preserve">
+    <value>لم يتم العثور على المرشح.</value>
+  </data>
+    <data name="MatchAlreadyDecided" xml:space="preserve">
+    <value>المرشح لديه هذا القرار بالفعل.</value>
   </data>
 </root>

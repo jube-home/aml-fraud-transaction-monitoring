@@ -17,14 +17,16 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
+using Jube.Engine.Sanctions.Models;
 using Newtonsoft.Json;
 using System.Threading.Tasks;
 using Jube.Cache;
 using Jube.Cache.Resp.Models;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
+using Jube.Engine.Attributes.Events;
+using Jube.Engine.InlineScriptEvents;
 using Jube.Engine.Sanctions;
-using Jube.Engine.Sanctions.Models;
 using Jube.TaskCancellation.TaskHelper;
 using Jube.TaskCancellation.TaskHelper.Models;
 
@@ -74,73 +76,24 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
                 try
                 {
-                    if (context.EntityAnalysisModelInstanceEntryPayload.Payload.ContainsKey(entityAnalysisModelSanction
-                            .MultipartStringDataName))
+                    var before = await context.RaiseBeforeAsync<double?>(InlineScriptEventKind.Sanction,
+                        entityAnalysisModelSanction.EntityAnalysisModelSanctionsId, null,
+                        entityAnalysisModelSanction.Name).ConfigureAwait(false);
+
+                    if (before.Cancel)
                     {
-                        context.TraceLog($"is about to look for Sanctions Match in the Cache.");
-
-                        var multiPartStringValue = context.EntityAnalysisModelInstanceEntryPayload.Payload
-                            [entityAnalysisModelSanction.MultipartStringDataName].AsString();
-
-                        var sanction =
-                            await LookupFromCacheAsync(context, cacheService, multiPartStringValue,
-                                entityAnalysisModelSanction).ConfigureAwait(false);
-
-                        var foundCacheSanctionsAndNotExpired = false;
-
-                        if (sanction != null)
+                        if (before.Value.HasValue)
                         {
-                            foundCacheSanctionsAndNotExpired = TestIfSanctionHasExpiredAndFound(context, sanction,
-                                multiPartStringValue, entityAnalysisModelSanction);
+                            AddToResponses(context, entityAnalysisModelSanction, before.Value.Value, string.Empty);
                         }
-                        else
-                        {
-                            context.TraceLog(
-                                $"has extracted multi part string name value as {multiPartStringValue} cache is not available.");
-                        }
-
-                        if (foundCacheSanctionsAndNotExpired)
-                        {
-                            if (sanction.Value.HasValue)
-                            {
-                                AddToResponses(context, entityAnalysisModelSanction, sanction.Value.Value,
-                                    multiPartStringValue);
-
-                                AddCachedMatchDetail(context, entityAnalysisModelSanction, sanction.MatchesJson);
-
-                                context.TraceLog(
-                                    $"has extracted multi part string name value as {multiPartStringValue} from cache and is continuing to the next configured Sanctions check.");
-
-                                continue;
-                            }
-
-                            context.TraceLog(
-                                $"has extracted multi part string name value as {multiPartStringValue} from cache but the value is null.");
-                        }
-
-                        var aggregateLevenshteinDistance = CalculateSanctionAndUpsertCache(context, cacheService,
-                            entityAnalysisModelSanction, multiPartStringValue,
-                            entityAnalysisModelSanction.AggregationTypeId);
-
-                        if (!aggregateLevenshteinDistance.HasValue)
-                        {
-                            context.TraceLog(
-                                $"has extracted multi part string name value as {multiPartStringValue} does not have a value which means no match.");
-
-                            continue;
-                        }
-
-                        AddToResponses(context, entityAnalysisModelSanction, aggregateLevenshteinDistance.Value,
-                            multiPartStringValue);
-
-                        context.TraceLog(
-                            $"has extracted multi part string name value as {multiPartStringValue} recalculated as {aggregateLevenshteinDistance} and is continuing to the next configured Sanctions check.");
-
-                        continue;
+                    }
+                    else
+                    {
+                        await EvaluateAsync(context, cacheService, entityAnalysisModelSanction)
+                            .ConfigureAwait(false);
                     }
 
-                    context.TraceLog(
-                        $"is evaluating Sanctions {entityAnalysisModelSanction.Name} but could not find it in the payload.");
+                    await ApplyAfterEventAsync(context, entityAnalysisModelSanction).ConfigureAwait(false);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -157,6 +110,108 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                         Math.Max(allocated, 0));
                 }
             }
+        }
+
+        private static async Task EvaluateAsync(Context context, CacheService cacheService,
+            EntityAnalysisModelSanction entityAnalysisModelSanction)
+        {
+            if (context.EntityAnalysisModelInstanceEntryPayload.Payload.ContainsKey(entityAnalysisModelSanction
+                    .MultipartStringDataName))
+            {
+                context.TraceLog($"is about to look for Sanctions Match in the Cache.");
+
+                var multiPartStringValue = context.EntityAnalysisModelInstanceEntryPayload.Payload
+                    [entityAnalysisModelSanction.MultipartStringDataName].AsString();
+
+                var sanction =
+                    await LookupFromCacheAsync(context, cacheService, multiPartStringValue,
+                        entityAnalysisModelSanction).ConfigureAwait(false);
+
+                var foundCacheSanctionsAndNotExpired = false;
+
+                if (sanction != null)
+                {
+                    foundCacheSanctionsAndNotExpired = TestIfSanctionHasExpiredAndFound(context, sanction,
+                        multiPartStringValue, entityAnalysisModelSanction);
+                }
+                else
+                {
+                    context.TraceLog(
+                        $"has extracted multi part string name value as {multiPartStringValue} cache is not available.");
+                }
+
+                if (foundCacheSanctionsAndNotExpired)
+                {
+                    if (sanction.Value.HasValue)
+                    {
+                        AddToResponses(context, entityAnalysisModelSanction, sanction.Value.Value,
+                            multiPartStringValue);
+
+                        AddCachedMatchDetail(context, entityAnalysisModelSanction, sanction.MatchesJson);
+
+                        context.TraceLog(
+                            $"has extracted multi part string name value as {multiPartStringValue} from cache and is continuing to the next configured Sanctions check.");
+
+                        return;
+                    }
+
+                    context.TraceLog(
+                        $"has extracted multi part string name value as {multiPartStringValue} from cache but the value is null.");
+                }
+
+                var aggregateLevenshteinDistance = CalculateSanctionAndUpsertCache(context, cacheService,
+                    entityAnalysisModelSanction, multiPartStringValue,
+                    entityAnalysisModelSanction.AggregationTypeId);
+
+                if (!aggregateLevenshteinDistance.HasValue)
+                {
+                    context.TraceLog(
+                        $"has extracted multi part string name value as {multiPartStringValue} does not have a value which means no match.");
+
+                    return;
+                }
+
+                AddToResponses(context, entityAnalysisModelSanction, aggregateLevenshteinDistance.Value,
+                    multiPartStringValue);
+
+                context.TraceLog(
+                    $"has extracted multi part string name value as {multiPartStringValue} recalculated as {aggregateLevenshteinDistance} and is continuing to the next configured Sanctions check.");
+
+                return;
+            }
+
+            context.TraceLog(
+                $"is evaluating Sanctions {entityAnalysisModelSanction.Name} but could not find it in the payload.");
+        }
+
+        private static async ValueTask ApplyAfterEventAsync(Context context,
+            EntityAnalysisModelSanction entityAnalysisModelSanction)
+        {
+            if (!context.HasEvent(InlineScriptEventKind.Sanction, EventPhase.After))
+            {
+                return;
+            }
+
+            var sanctions = context.EntityAnalysisModelInstanceEntryPayload.Sanction;
+
+            double? computed = sanctions.TryGetValue(entityAnalysisModelSanction.Name, out var existing)
+                ? existing
+                : null;
+
+            var after = await context.RaiseAfterAsync(InlineScriptEventKind.Sanction,
+                    entityAnalysisModelSanction.EntityAnalysisModelSanctionsId, null,
+                    entityAnalysisModelSanction.Name, computed)
+                .ConfigureAwait(false);
+
+            if (after.Cancel || !after.Value.HasValue)
+            {
+                sanctions.Remove(entityAnalysisModelSanction.Name);
+                context.EntityAnalysisModelInstanceEntryPayload.SanctionMatch?.Remove(entityAnalysisModelSanction.Name);
+
+                return;
+            }
+
+            sanctions[entityAnalysisModelSanction.Name] = after.Value.Value;
         }
 
         private static double? CalculateSanctionAndUpsertCache(Context context, CacheService cacheService,
@@ -226,15 +281,20 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
         {
             context.TraceLog($"is about to insert cache payload.");
 
-            context.PendingWriteTasks.Add(TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(
+            var write = TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(
                 TaskType.CacheSanctionInsertAsync, async () => await cacheService.CacheSanctionRepository.InsertAsync(
-                    context.EntityAnalysisModel.Instance.TenantRegistryId,
-                    context.EntityAnalysisModel.Instance.Guid,
-                    BuildCacheVariant(context, entityAnalysisModelSanction),
-                    multiPartStringValue,
-                    entityAnalysisModelSanction.Distance, aggregateLevenshteinDistance, matchesJson)
+                        context.EntityAnalysisModel.Instance.TenantRegistryId,
+                        context.EntityAnalysisModel.Instance.Guid,
+                        BuildCacheVariant(context, entityAnalysisModelSanction),
+                        multiPartStringValue,
+                        entityAnalysisModelSanction.Distance, aggregateLevenshteinDistance, matchesJson)
                     .ConfigureAwait(false),
-                context.Log));
+                context.Log);
+
+            lock (context.PendingWriteTasks)
+            {
+                context.PendingWriteTasks.Add(write);
+            }
 
             context.TraceLog($"has inserted cache payload.");
         }

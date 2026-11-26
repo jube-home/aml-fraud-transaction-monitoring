@@ -25,6 +25,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class PrincipalComponentRecallTests
     {
         private static double[][] Correlated(int n, int seed, double correlation, int noiseColumns = 0)

@@ -21,6 +21,7 @@ using FluentAssertions;
 using Jube.Data.Reporting;
 using Jube.Service.DynamicSql;
 using Xunit;
+using Jube.Data.Reporting.Models;
 
 namespace Jube.Test.Reporting
 {

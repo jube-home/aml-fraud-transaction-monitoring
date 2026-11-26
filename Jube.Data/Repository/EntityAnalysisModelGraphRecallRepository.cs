@@ -18,13 +18,11 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using AutoMapper;
-    using Concurrency;
+    using Jube.Data.Helpers;
     using Context;
     using Extensions;
     using LinqToDB;
     using LinqToDB.Async;
-    using Microsoft.Extensions.Logging.Abstractions;
     using Models;
     using Poco;
     using Query.GetApprovedEntityQuery;
@@ -182,7 +180,7 @@ namespace Jube.Data.Repository
 
             await dbContext.UpdateAsync(model, token: token);
 
-            var audit = ArchiveMapper().Map<EntityAnalysisModelGraphRecallVersion>(existing);
+            var audit = EntityAnalysisModelGraphRecallVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelGraphRecallId = existing.Id;
 
             if (existing.Deleted != 1)
@@ -196,13 +194,6 @@ namespace Jube.Data.Repository
         public Task DeleteAsync(int id, CancellationToken token = default)
         {
             return dbContext.InTransactionAsync(() => DeleteVersionedAsync(id, token), token);
-        }
-
-        private static Mapper ArchiveMapper()
-        {
-            return new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<EntityAnalysisModelGraphRecall, EntityAnalysisModelGraphRecallVersion>(); },
-                NullLoggerFactory.Instance));
         }
 
         private async Task DeleteVersionedAsync(int id, CancellationToken token)
@@ -219,9 +210,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var mapper = ArchiveMapper();
-
-            var audit = mapper.Map<EntityAnalysisModelGraphRecallVersion>(existing);
+            var audit = EntityAnalysisModelGraphRecallVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelGraphRecallId = existing.Id;
 
             await dbContext.InsertAsync(audit, token: token);
@@ -243,7 +232,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var deletedState = mapper.Map<EntityAnalysisModelGraphRecallVersion>(existing);
+            var deletedState = EntityAnalysisModelGraphRecallVersionMapper.ToVersion(existing);
             deletedState.EntityAnalysisModelGraphRecallId = existing.Id;
             deletedState.Deleted = Convert.ToByte(1);
             deletedState.DeletedDate = DateTime.UtcNow;

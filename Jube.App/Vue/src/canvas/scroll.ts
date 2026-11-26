@@ -19,7 +19,7 @@ export function scrollToSection(id: string): void {
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const target = () => document.getElementById(id)
 
-  target()?.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'})
+  target()?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
 
   let interrupted = false
   const interrupt = () => {
@@ -27,12 +27,12 @@ export function scrollToSection(id: string): void {
   }
 
   for (const name of interruptions) {
-    window.addEventListener(name, interrupt, {once: true, passive: true})
+    window.addEventListener(name, interrupt, { once: true, passive: true })
   }
 
   const timers = realignDelays.map((delay) =>
     setTimeout(() => {
-      if (!interrupted) target()?.scrollIntoView({behavior: 'auto', block: 'start'})
+      if (!interrupted) target()?.scrollIntoView({ behavior: 'auto', block: 'start' })
     }, delay),
   )
 

@@ -40,6 +40,13 @@ namespace Jube.Data.Repository
                 .FirstOrDefaultAsync(token);
         }
 
+        public Task<List<ProcessBinding>> ListByEntityGuidAsync(Guid entityGuid, CancellationToken token = default)
+        {
+            return dbContext.ProcessBinding.Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
+                                                       && w.EntityGuid == entityGuid)
+                .OrderBy(o => o.DecisionKindId).ThenBy(o => o.Id).ToListAsync(token);
+        }
+
         public Task<List<ProcessBinding>> ListAsync(CancellationToken token = default)
         {
             return dbContext.ProcessBinding.Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
@@ -87,6 +94,23 @@ namespace Jube.Data.Repository
                 .Set(s => s.DeletedUser, userName)
                 .Set(s => s.ImportId, importId)
                 .UpdateAsync(token);
+        }
+
+        public Task<List<ProcessBinding>> GetByDefinitionKeyOrderByIdAsync(string definitionKey,
+            CancellationToken token = default)
+        {
+            return dbContext.ProcessBinding
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
+                                                                   && w.DefinitionKey == definitionKey)
+                .OrderBy(o => o.Id)
+                .ToListAsync(token);
+        }
+
+        public Task<bool> ExistsByDefinitionKeyReEntrantAsync(string definitionKey, CancellationToken token = default)
+        {
+            return dbContext.ProcessBinding.AnyAsync(w =>
+                w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.DefinitionKey == definitionKey
+                && w.ReEntrant, token);
         }
     }
 }

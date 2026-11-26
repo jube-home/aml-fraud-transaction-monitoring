@@ -22,6 +22,7 @@ namespace Jube.Validations.Repository.CaseWorkflowStatus
 {
     public sealed class CaseWorkflowStatusDtoValidator : AbstractValidator<CaseWorkflowStatusDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
         private const int MaxDwellMinutes = 525_600;
         private static readonly int[] priorityValues = [1, 2, 3, 4, 5];
@@ -30,6 +31,12 @@ namespace Jube.Validations.Repository.CaseWorkflowStatus
 
         public CaseWorkflowStatusDtoValidator(CaseWorkflowStatusRepository repository, IStringLocalizer localiser)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[CaseWorkflowStatusResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.CaseWorkflowId)
                 .Cascade(CascadeMode.Stop)
                 .GreaterThan(0)

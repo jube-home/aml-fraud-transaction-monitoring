@@ -151,7 +151,7 @@ export function controlsOf(variables: SliderVariable[]): Control[] {
           kind: 'category',
           name: variable.categoricalSourceName,
           reference,
-          options: [{text: reference, value: reference}],
+          options: [{ text: reference, value: reference }],
         }
         groups.set(variable.categoricalSourceName, group)
         controls.push(group)
@@ -190,32 +190,32 @@ export function performanceCharts(
   variableId: number | null,
 ): { key: string; route: string; narrative: string | null; valueBased: boolean }[] {
   const all = [
-    {key: 'measures', route: 'Measures', narrative: 'Performance', valueBased: false},
-    {key: 'confusion', route: 'PerformanceConfusion', narrative: 'Confusion', valueBased: false},
+    { key: 'measures', route: 'Measures', narrative: 'Performance', valueBased: false },
+    { key: 'confusion', route: 'PerformanceConfusion', narrative: 'Confusion', valueBased: false },
     {
       key: 'scoreDistribution',
       route: 'ScoreDistribution',
       narrative: 'ScoreDistribution',
       valueBased: true,
     },
-    {key: 'roc', route: 'PerformanceRoc', narrative: 'Discrimination', valueBased: true},
+    { key: 'roc', route: 'PerformanceRoc', narrative: 'Discrimination', valueBased: true },
     {
       key: 'precisionRecall',
       route: 'PrecisionRecall',
       narrative: 'PrecisionRecall',
       valueBased: false,
     },
-    {key: 'calibration', route: 'Calibration', narrative: 'Calibration', valueBased: false},
-    {key: 'gains', route: 'Gains', narrative: 'Gains', valueBased: true},
-    {key: 'lift', route: 'Lift', narrative: 'Lift', valueBased: true},
-    {key: 'ks', route: 'Ks', narrative: 'Ks', valueBased: true},
+    { key: 'calibration', route: 'Calibration', narrative: 'Calibration', valueBased: false },
+    { key: 'gains', route: 'Gains', narrative: 'Gains', valueBased: true },
+    { key: 'lift', route: 'Lift', narrative: 'Lift', valueBased: true },
+    { key: 'ks', route: 'Ks', narrative: 'Ks', valueBased: true },
     {
       key: 'thresholdSweep',
       route: 'ThresholdSweep',
       narrative: 'ThresholdSweep',
       valueBased: false,
     },
-    {key: 'valueCaptured', route: 'ValueCaptured', narrative: null, valueBased: true},
+    { key: 'valueCaptured', route: 'ValueCaptured', narrative: null, valueBased: true },
   ]
 
   return all.filter((chart) => chart.key !== 'valueCaptured' || variableId !== null)

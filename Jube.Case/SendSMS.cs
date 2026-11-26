@@ -21,10 +21,10 @@ namespace Jube.Case
     {
         private static readonly HttpClient httpClient = new();
 
-        public async Task SendAsync(string notificationDestination, string notificationBody,
+        public Task SendAsync(string notificationDestination, string notificationBody,
             CancellationToken token = default)
         {
-            await TrySendAsync(notificationDestination, notificationBody, token).ConfigureAwait(false);
+            return TrySendAsync(notificationDestination, notificationBody, token);
         }
 
         public async Task<DispatchResult> TrySendAsync(string notificationDestination, string notificationBody,

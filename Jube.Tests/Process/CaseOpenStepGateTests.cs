@@ -17,7 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Poco;
-using Jube.Data.Process;
+using Jube.Data.Helpers;
 using Jube.Dto.Query.CaseChecklist;
 using Jube.Dto.Repository.Case;
 using Jube.Process;
@@ -46,7 +46,7 @@ namespace Jube.Test.Process
 
         public override async Task DisposeAsync()
         {
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.CaseChecklistEvent.Where(w => caseIds.Contains(w.CaseId)).DeleteAsync();
                 await dbContext.CaseChecklistOverride.Where(w => caseIds.Contains(w.CaseId)).DeleteAsync();
@@ -73,7 +73,7 @@ namespace Jube.Test.Process
             refusal.Message.Should().Contain(StepName).And.Contain(ProcessKey);
             (await ReadCaseAsync(world)).ClosedStatusId.Should().Be(0);
 
-            await using var dbContext = fx.GetApplicationDbContext();
+            await using var dbContext = Fixture.GetApplicationDbContext();
 
             (await dbContext.CaseChecklistEvent.CountAsync(w => w.CaseId == world.CaseId
                                                                && w.ActionId == (byte)Jube.Dto.Options.CaseChecklistAction.GateBlocked))
@@ -221,12 +221,12 @@ namespace Jube.Test.Process
 
             var instance = engine.Instances[0].Id;
 
-            var closer = new ServiceOperationStepExecutor(() => Track(fx.GetApplicationDbContext()),
+            var closer = new ServiceOperationStepExecutor(() => Track(Fixture.GetApplicationDbContext()),
                 new ServiceAgentServiceProvider(TestLog.NoOp, localizers, new NullServiceChangeBus(), null,
                     TestDynamicEnvironment.Create(new Dictionary<string, string>
                     {
-                        ["ConnectionString"] = fx.ConnectionString
-                    })), fx.ApplicationConnectionString, TestLog.NoOp);
+                        ["ConnectionString"] = Fixture.ConnectionString
+                    })), Fixture.ApplicationConnectionString, TestLog.NoOp);
 
             async Task<StepOutcome> CloseAsync(string engineInstance)
             {
@@ -331,7 +331,7 @@ namespace Jube.Test.Process
             view.OpenSteps.Should().BeEmpty();
             view.OpenStepsUnavailable.Should().BeFalse();
 
-            await using var dbContext = fx.GetApplicationDbContext();
+            await using var dbContext = Fixture.GetApplicationDbContext();
 
             (await dbContext.CaseChecklistEvent.CountAsync(w => w.CaseId == world.CaseId)).Should().Be(0);
         }
@@ -393,7 +393,7 @@ namespace Jube.Test.Process
 
             (await ReadCaseAsync(world)).ClosedStatusId.Should().Be(3);
 
-            await using var dbContext = fx.GetApplicationDbContext();
+            await using var dbContext = Fixture.GetApplicationDbContext();
 
             (await dbContext.CaseChecklistOverride.FirstAsync(w => w.CaseId == world.CaseId)).ConsumedDate
                 .Should().NotBeNull();
@@ -417,11 +417,11 @@ namespace Jube.Test.Process
 
         }
 
-        private async Task<string> SeeingUserAsync(World world, params int[] permissions)
+        private async Task<string> SeeingUserAsync(GovernedDecisionWorld world, params int[] permissions)
         {
             var (user, role) = await SeedUserAsync(world.Tenant, null, permissions);
 
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             await dbContext.InsertAsync(new CaseWorkflowRole
             {
@@ -446,11 +446,11 @@ namespace Jube.Test.Process
             return user;
         }
 
-        private async Task<Jube.Service.Query.CaseChecklist.CaseChecklistService> ChecklistAsync(string user)
+        private Task<Jube.Service.Query.CaseChecklist.CaseChecklistService> ChecklistAsync(string user)
         {
-            return await Jube.Service.Query.CaseChecklist.CaseChecklistService.CreateAsync(
-                Track(fx.GetApplicationDbContext()), user, TestLog.NoOp, localizers, new NullServiceChangeBus(),
-                TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ConnectionString"] = fx.ConnectionString }));
+            return Jube.Service.Query.CaseChecklist.CaseChecklistService.CreateAsync(
+                Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp, localizers, new NullServiceChangeBus(),
+                TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ConnectionString"] = Fixture.ConnectionString }));
         }
 
         private async Task<CaseChecklistOverrideDto> ChecklistOverrideAsync(string user, int caseId, string reason)
@@ -459,9 +459,9 @@ namespace Jube.Test.Process
                 new CaseChecklistOverrideRequestDto { Reason = reason });
         }
 
-        private async Task<string> OpenStepAsync(World world, string? assignee = null, bool withTask = true)
+        private async Task<string> OpenStepAsync(GovernedDecisionWorld world, string? assignee = null, bool withTask = true)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var version = await dbContext.ProcessDefinitionVersion
                 .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
@@ -499,9 +499,9 @@ namespace Jube.Test.Process
             return withTask ? taskId : string.Empty;
         }
 
-        private async Task<Guid> AddStatusAsync(World world)
+        private async Task<Guid> AddStatusAsync(GovernedDecisionWorld world)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var guid = Guid.NewGuid();
 
@@ -535,7 +535,7 @@ namespace Jube.Test.Process
             return guid;
         }
 
-        private static CaseDto StatusModel(World world, Guid status)
+        private static CaseDto StatusModel(GovernedDecisionWorld world, Guid status)
         {
             var model = CloseModel(world);
 

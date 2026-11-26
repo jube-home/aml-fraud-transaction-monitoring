@@ -53,6 +53,9 @@ namespace Jube.ResilientRespConnection.Interfaces
         IAsyncEnumerable<HashEntry> HashScanAsync(RedisKey key, RedisValue pattern = default, int pageSize = 250,
             long cursor = 0, int pageOffset = 0, CommandFlags flags = CommandFlags.None);
 
+        IAsyncEnumerable<RedisKey> KeyScanAsync(RedisValue pattern, int pageSize = 250,
+            CommandFlags flags = CommandFlags.None);
+
         IEnumerable<HashEntry> HashScan(RedisKey key, RedisValue pattern = default, int pageSize = 250, long cursor = 0,
             int pageOffset = 0, CommandFlags flags = CommandFlags.None);
 
@@ -95,6 +98,7 @@ namespace Jube.ResilientRespConnection.Interfaces
 
         bool StringSet(RedisKey key, RedisValue value, TimeSpan? expiry = null, CommandFlags flags = CommandFlags.None);
         Task<RedisValue> StringGetAsync(RedisKey key, CommandFlags flags = CommandFlags.None);
+        Task<RedisValue> StringGetSetAsync(RedisKey key, RedisValue value, CommandFlags flags = CommandFlags.None);
         Task<long> PublishAsync(RedisChannel channel, RedisValue message, CommandFlags flags = CommandFlags.None);
     }
 }

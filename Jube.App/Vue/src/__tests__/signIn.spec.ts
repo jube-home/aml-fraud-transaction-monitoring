@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {nextTick} from 'vue'
-import {createPinia} from 'pinia'
-import {createMemoryHistory} from 'vue-router'
-import {VueQueryPlugin} from '@tanstack/vue-query'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+import { createPinia } from 'pinia'
+import { createMemoryHistory } from 'vue-router'
+import { VueQueryPlugin } from '@tanstack/vue-query'
 import App from '../App.vue'
-import {createAppRouter} from '../router'
-import {createI18nInstance, loadLocale} from '../i18n'
-import {createQueryClient} from '../api/queryClient'
-import {resetAntiforgeryToken, setApiHandlers} from '../api/useApi'
-import {mountVapor, type MountedVapor} from '../test-support/mountVapor'
+import { createAppRouter } from '../router'
+import { createI18nInstance, loadLocale } from '../i18n'
+import { createQueryClient } from '../api/queryClient'
+import { resetAntiforgeryToken, setApiHandlers } from '../api/useApi'
+import { mountVapor, type MountedVapor } from '../test-support/mountVapor'
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -44,7 +44,7 @@ async function settle(): Promise<void> {
 
 function reply(status: number, body?: unknown): void {
   fetchMock.mockResolvedValueOnce(
-    new Response(body === undefined ? null : JSON.stringify(body), {status}),
+    new Response(body === undefined ? null : JSON.stringify(body), { status }),
   )
 }
 
@@ -58,23 +58,23 @@ async function mountSignIn(path = '/') {
   await router.isReady()
 
   mounted = mountVapor(App, {
-    plugins: [createPinia(), router, i18n, [VueQueryPlugin, {queryClient: createQueryClient()}]],
+    plugins: [createPinia(), router, i18n, [VueQueryPlugin, { queryClient: createQueryClient() }]],
   })
   await settle()
 
-  return {router, root: mounted.root}
+  return { router, root: mounted.root }
 }
 
 function type(root: HTMLElement, selector: string, value: string): void {
   const input = root.querySelector(selector) as HTMLInputElement
 
   input.value = value
-  input.dispatchEvent(new Event('input', {bubbles: true}))
+  input.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
 async function submit(root: HTMLElement): Promise<void> {
   ;(root.querySelector('form') as HTMLFormElement).dispatchEvent(
-    new Event('submit', {bubbles: true, cancelable: true}),
+    new Event('submit', { bubbles: true, cancelable: true }),
   )
   await vi.waitFor(() => expect(root.querySelector('button[type="submit"][disabled]')).toBeNull())
   await settle()
@@ -107,9 +107,9 @@ afterEach(() => {
 
 describe('the sign-in wizard', () => {
   it('signs straight in when no further step is needed and goes to the return address', async () => {
-    const {root, router} = await mountSignIn('/?redirect=/svirfd')
+    const { root, router } = await mountSignIn('/?redirect=/svirfd')
 
-    reply(200, {wirePasswordHash: false})
+    reply(200, { wirePasswordHash: false })
     reply(200)
     reply(200, me)
     type(root, '#login-user-name', 'alex')
@@ -122,12 +122,12 @@ describe('the sign-in wizard', () => {
   })
 
   it('walks credentials, verification and the forced password change', async () => {
-    const {root, router} = await mountSignIn('/?redirect=/sanctions')
+    const { root, router } = await mountSignIn('/?redirect=/sanctions')
 
     expect(stepNames(root)).toEqual(['Credentials'])
 
-    reply(200, {wirePasswordHash: true})
-    reply(400, {errors: [{propertyName: 'Mfa', errorMessage: 'required'}]})
+    reply(200, { wirePasswordHash: true })
+    reply(400, { errors: [{ propertyName: 'Mfa', errorMessage: 'required' }] })
     type(root, '#login-user-name', 'alex')
     type(root, '#login-password', 'secret')
     await submit(root)
@@ -153,7 +153,7 @@ describe('the sign-in wizard', () => {
     )!
     const body = JSON.parse(signInCall[1]!.body as string) as Record<string, unknown>
 
-    expect(body).toMatchObject({mfa: '123456', passwordChangeState: true})
+    expect(body).toMatchObject({ mfa: '123456', passwordChangeState: true })
     expect(body.newPassword).toHaveLength(64)
     await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/sanctions'), {
       timeout: 45_000,
@@ -161,9 +161,9 @@ describe('the sign-in wizard', () => {
   }, 60_000)
 
   it('stays on the password step and explains a mismatch without calling the server', async () => {
-    const {root} = await mountSignIn()
+    const { root } = await mountSignIn()
 
-    reply(200, {wirePasswordHash: false})
+    reply(200, { wirePasswordHash: false })
     reply(403)
     type(root, '#login-user-name', 'alex')
     type(root, '#login-password', 'secret')
@@ -183,9 +183,9 @@ describe('the sign-in wizard', () => {
   })
 
   it('shows a generic message on invalid credentials and clears the password', async () => {
-    const {root} = await mountSignIn()
+    const { root } = await mountSignIn()
 
-    reply(200, {wirePasswordHash: false})
+    reply(200, { wirePasswordHash: false })
     reply(401)
     type(root, '#login-user-name', 'alex')
     type(root, '#login-password', 'wrong')
@@ -199,19 +199,27 @@ describe('the sign-in wizard', () => {
   })
 
   it('asks the server for the wire password scheme again on every credentials attempt', async () => {
-    const {root} = await mountSignIn()
+    const { root } = await mountSignIn()
 
-    reply(200, {wirePasswordHash: false})
+    reply(200, { wirePasswordHash: false })
     reply(401)
     type(root, '#login-user-name', 'alex')
     type(root, '#login-password', 'wrong')
     await submit(root)
+    await vi.waitFor(() =>
+      expect(root.querySelector('[data-testid="login-problem"]')).not.toBeNull(),
+    )
 
-    reply(200, {wirePasswordHash: true})
+    reply(200, { wirePasswordHash: true })
     reply(401)
     type(root, '#login-user-name', 'sam')
     type(root, '#login-password', 'right')
     await submit(root)
+    await vi.waitFor(() =>
+      expect(
+        fetchMock.mock.calls.filter(([url]) => url === '/api/Authentication/ByUserNamePassword'),
+      ).toHaveLength(2),
+    )
 
     const urls = fetchMock.mock.calls.map(([url]) => url)
 
@@ -226,10 +234,10 @@ describe('the sign-in wizard', () => {
   })
 
   it('starts again from the verification step', async () => {
-    const {root} = await mountSignIn()
+    const { root } = await mountSignIn()
 
-    reply(200, {wirePasswordHash: false})
-    reply(400, {errors: [{propertyName: 'Mfa', errorMessage: 'required'}]})
+    reply(200, { wirePasswordHash: false })
+    reply(400, { errors: [{ propertyName: 'Mfa', errorMessage: 'required' }] })
     type(root, '#login-user-name', 'alex')
     type(root, '#login-password', 'secret')
     await submit(root)

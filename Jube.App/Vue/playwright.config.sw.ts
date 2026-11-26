@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {join} from 'node:path'
+import { join } from 'node:path'
 import process from 'node:process'
-import {defineConfig, devices} from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test'
 
 const builds = join(process.cwd(), 'test-results', 'sw-builds')
 const port = 4179
@@ -22,11 +22,11 @@ export default defineConfig({
   testDir: './e2e-sw',
   outputDir: 'test-results/sw',
   timeout: 90 * 1000,
-  expect: {timeout: 15 * 1000},
+  expect: { timeout: 15 * 1000 },
   workers: 1,
   reporter: 'list',
-  use: {baseURL: `http://localhost:${port}`, headless: true},
-  projects: [{name: 'chromium', use: {...devices['Desktop Chrome']}}],
+  use: { baseURL: `http://localhost:${port}`, headless: true },
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: `node scripts/serveBuild.mjs ${join(builds, 'a')} ${join(builds, 'b')} ${port}`,
     url: `http://localhost:${port}/__state`,

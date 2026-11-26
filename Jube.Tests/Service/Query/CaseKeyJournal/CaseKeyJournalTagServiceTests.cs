@@ -159,10 +159,10 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             return guid;
         }
 
-        private async Task CreateTagAsync(DbContext dbContext, int modelId, string name, bool active = true,
+        private Task CreateTagAsync(DbContext dbContext, int modelId, string name, bool active = true,
             bool deleted = false)
         {
-            await dbContext.InsertAsync(new Data.Poco.EntityAnalysisModelTag
+            return dbContext.InsertAsync(new Data.Poco.EntityAnalysisModelTag
             {
                 EntityAnalysisModelId = modelId,
                 Name = name,
@@ -197,10 +197,10 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             return guid;
         }
 
-        private async Task CreateCaseAsync(DbContext dbContext, Guid workflow, Guid transaction, string lockedUser,
+        private Task CreateCaseAsync(DbContext dbContext, Guid workflow, Guid transaction, string lockedUser,
             bool locked = true)
         {
-            await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.Case
+            return dbContext.InsertWithInt32IdentityAsync(new Data.Poco.Case
             {
                 EntityAnalysisModelInstanceEntryGuid = transaction,
                 CaseWorkflowGuid = workflow,

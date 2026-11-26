@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>آپ کی تصدیق نہیں ہوئی ہے۔</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>آپ کو یہ کرنے کی اجازت نہیں ہے۔</value>
+  </data>
+    <data name="ManagedByBindingChange" xml:space="preserve">
+    <value>یہ ہک کسی فارم، میکرو یا حالت پر عمل کی بائنڈنگ کے ذریعے منظم ہے۔ اس کے بجائے بائنڈنگ تبدیل کریں۔</value>
+  </data>
+    <data name="ManagedByBindingRemove" xml:space="preserve">
+    <value>یہ ہک کسی فارم، میکرو یا حالت پر عمل کی بائنڈنگ کے ذریعے منظم ہے۔ اس کے بجائے بائنڈنگ ہٹائیں۔</value>
+  </data>
+    <data name="NameLength" xml:space="preserve">
+    <value>Name 1 سے {0} حروف کا ہونا چاہیے۔</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Description {0} یا اس سے کم حروف کا ہونا چاہیے۔</value>
+  </data>
+    <data name="EventKindInvalid" xml:space="preserve">
+    <value>EventKind کوئی اعلان شدہ واقعہ نہیں ہے۔</value>
+  </data>
+    <data name="ModeInvalid" xml:space="preserve">
+    <value>Mode شروع کرنے کے لیے 1 یا پیغام مربوط کرنے کے لیے 2 ہونا چاہیے۔</value>
+  </data>
+    <data name="MessageNameRequired" xml:space="preserve">
+    <value>مربوط کرنے والے ہک کے لیے زیادہ سے زیادہ {0} حروف کا MessageName درکار ہے۔</value>
+  </data>
+    <data name="MaxStartsPerMinuteRange" xml:space="preserve">
+    <value>MaxStartsPerMinute 1 سے {0} تک ہونا چاہیے۔</value>
+  </data>
+    <data name="MaxConcurrentInstancesRange" xml:space="preserve">
+    <value>MaxConcurrentInstances 1 سے {0} تک ہونا چاہیے۔</value>
+  </data>
+    <data name="CompletionPolicyInvalid" xml:space="preserve">
+    <value>CompletionPolicy 0 (کچھ نہیں) یا 1 (اس کے چلنے کے دوران کیس بند نہیں کیا جا سکتا) ہونا چاہیے۔</value>
+  </data>
+    <data name="CompletionPolicyStartOnly" xml:space="preserve">
+    <value>صرف عمل شروع کرنے والا ہک ہی کیس کو مکمل ہونے تک روک سکتا ہے۔</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>میپ کیے گئے متغیر کا نام '{0}' قابل قبول نہیں ہے۔</value>
+  </data>
+    <data name="VariableSourceNotExposed" xml:space="preserve">
+    <value>واقعہ '{0}' فراہم نہیں کرتا۔ یہ فراہم کرتا ہے: {1}۔</value>
+  </data>
+    <data name="DefinitionKeyNotFound" xml:space="preserve">
+    <value>'{0}' کلید والا کوئی عمل نہیں ہے۔</value>
+  </data>
+    <data name="DefinitionNotApproved" xml:space="preserve">
+    <value>عمل '{0}' کا کوئی منظور شدہ ورژن نہیں ہے، اس لیے ہک اس کا نام نہیں لے سکتا۔</value>
+  </data>
+    <data name="HookNotFound" xml:space="preserve">
+    <value>کوئی عمل ہک {0} نہیں ہے۔</value>
+  </data>
+</root>

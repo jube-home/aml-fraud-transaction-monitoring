@@ -42,7 +42,7 @@ namespace Jube.Data.Repository
             this.tenantRegistryId = tenantRegistryId;
         }
 
-        public Task<List<CaseChecklistEvent>> ListForCaseAsync(int caseId, CancellationToken token = default)
+        public Task<List<CaseChecklistEvent>> GetByCaseIdOrderByCreatedDateAsync(int caseId, CancellationToken token = default)
         {
             return (from e in dbContext.CaseChecklistEvent
                 join c in dbContext.Case on e.CaseId equals c.Id
@@ -53,7 +53,7 @@ namespace Jube.Data.Repository
                 select e).ToListAsync(token);
         }
 
-        public Task<List<CaseChecklistEvent>> ListRecentForCaseAsync(int caseId, int limit,
+        public Task<List<CaseChecklistEvent>> GetByCaseIdOrderByCreatedDateDescAsync(int caseId, int limit,
             CancellationToken token = default)
         {
             return (from e in dbContext.CaseChecklistEvent

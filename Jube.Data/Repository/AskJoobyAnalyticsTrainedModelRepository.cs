@@ -60,7 +60,7 @@ namespace Jube.Data.Repository
                 .ToListAsync(token).ConfigureAwait(false);
         }
 
-        public async Task<IEnumerable<AskJoobyAnalyticsTrainedModel>> ListActiveAsync(
+        public async Task<IEnumerable<AskJoobyAnalyticsTrainedModel>> GetOrderByIdActiveOnlyAsync(
             CancellationToken token = default)
         {
             return await dbContext.AskJoobyAnalyticsTrainedModel
@@ -72,7 +72,7 @@ namespace Jube.Data.Repository
                 .ToListAsync(token).ConfigureAwait(false);
         }
 
-        public async Task<IEnumerable<AskJoobyAnalyticsTrainedModel>> ListActiveByEntityAnalysisModelIdOrderByIdAsync(
+        public async Task<IEnumerable<AskJoobyAnalyticsTrainedModel>> GetByEntityAnalysisModelIdOrderByIdActiveOnlyAsync(
             int entityAnalysisModelId, CancellationToken token = default)
         {
             return await (from trainedModel in dbContext.AskJoobyAnalyticsTrainedModel

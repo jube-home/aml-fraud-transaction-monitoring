@@ -21,6 +21,7 @@ using Jube.Dto.Repository.Preservation;
 using Jube.Preservation.Exceptions;
 using Jube.Preservation.Models;
 using Jube.Resources;
+using Jube.Service.Agent.Models;
 using Jube.Service.Exceptions.Repository.Preservation;
 using Jube.Service.Observability;
 using Jube.Service.Process;
@@ -41,6 +42,8 @@ namespace Jube.Service.Repository.Preservation
 
         private static readonly string[] importedAreas =
             ["Preservation", "EntityAnalysisModel", "RoleRegistry", "VisualisationRegistry", "CaseWorkflow"];
+
+        public static IReadOnlyList<int> RequiredPermissions => permissions;
 
         private readonly ILog auditLog;
         private readonly DbContext dbContext;
@@ -147,7 +150,9 @@ namespace Jube.Service.Repository.Preservation
                 {
                     Password = password,
                     SkipInvalidProcessDefinitions = skipInvalidProcessDefinitions,
-                    MaximumDecompressedBytes = limits.MaximumDecompressedBytes
+                    MaximumDecompressedBytes = limits.MaximumDecompressedBytes,
+                    LegacySalt = limits.LegacyPackageSalt,
+                    LegacyFixedInitialisationVectorEnabled = limits.LegacyFixedInitialisationVectorEnabled
                 }, token).ConfigureAwait(false);
 
                 op.Rows(1);
@@ -343,7 +348,10 @@ namespace Jube.Service.Repository.Preservation
         }
 
         [Description("Describes what an export of the caller's own tenant would carry, section by section, with how " +
-                     "many entities and how many bytes each include switch adds. Nothing is changed.")]
+                     "many entities and how many bytes each include switch adds, the total size, and the fewest " +
+                     "characters an export password may have. Nothing is exported or changed, and it can be " +
+                     "repeated freely. Exporting and importing take a password or a file and are not tools.")]
+        [ServiceOperation("PreservationSummary", OperationKind.Read, Idempotent = true)]
         public async Task<PreservationSummaryDto> SummaryAsync(CancellationToken token = default)
         {
             using var op = OperationScope.Start("Preservation", "Summary", userName, tenantRegistryId,
@@ -458,7 +466,7 @@ namespace Jube.Service.Repository.Preservation
                     throw new PackageTooLargeException(strings[PreservationResources.PackageTooLarge]);
                 }
 
-                ms.Write(buffer, 0, read);
+                await ms.WriteAsync(buffer.AsMemory(0, read), token).ConfigureAwait(false);
             }
 
             return ms.ToArray();
@@ -467,7 +475,7 @@ namespace Jube.Service.Repository.Preservation
         private PreservationComparer Comparer()
         {
             return new PreservationComparer(dbContext, userName, tenantRegistryId, strings, log,
-                limits.MaximumDecompressedBytes);
+                limits);
         }
 
         private async Task ReconcileProcessDefinitionsAsync(CancellationToken token)

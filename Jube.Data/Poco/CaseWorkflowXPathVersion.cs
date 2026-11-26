@@ -57,5 +57,6 @@ namespace Jube.Data.Poco
         [Column] [Key(28)] public byte Segment { get; set; }
         [Column] [Nullable] [Key(29)] public byte? SourceKindId { get; set; }
         [Column] [Nullable] [Key(30)] public Guid? SourceGuid { get; set; }
+        [Column] [Nullable] [Key(31)] public string Description { get; set; }
     }
 }

@@ -39,6 +39,8 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Xunit;
 using Jube.Data.Repository;
+using Jube.Data.Helpers;
+using System.Threading;
 
 namespace Jube.Test.Service.Query.CaseHold
 {
@@ -46,12 +48,12 @@ namespace Jube.Test.Service.Query.CaseHold
     [Collection("Database")]
     public sealed class CaseHoldServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
-        private const string Secret = "JUBE_HOOK_CASEHOLDTEST";
-
         private static readonly IStringLocalizerFactory localizers =
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
+        private string secret = string.Empty;
+        private string otherTenantSecret = string.Empty;
         private readonly List<int> caseIds = [];
         private readonly List<Guid> entryGuids = [];
         private readonly List<int> hookIds = [];
@@ -59,16 +61,26 @@ namespace Jube.Test.Service.Query.CaseHold
         private readonly List<int> statusIds = [];
         private readonly List<int> workflowIds = [];
 
-        public Task InitializeAsync()
+        public async Task InitializeAsync()
         {
-            Environment.SetEnvironmentVariable(Secret, "key-1");
+            await using var dbContext = fx.GetDbContext();
 
-            return Task.CompletedTask;
+            var tenant = await dbContext.UserInTenant.Where(w => w.User == fx.Seed.UserWithPermission)
+                .Select(s => s.TenantRegistryId).FirstAsync();
+            var otherTenant = await dbContext.UserInTenant.Where(w => w.User == fx.Seed.UserTenantB)
+                .Select(s => s.TenantRegistryId).FirstAsync();
+
+            secret = $"JUBE_HOOK_T{tenant}_CASEHOLDTEST";
+            otherTenantSecret = $"JUBE_HOOK_T{otherTenant}_CASEHOLDTEST";
+
+            Environment.SetEnvironmentVariable(secret, "key-1");
+            Environment.SetEnvironmentVariable(otherTenantSecret, "key-of-another-tenant");
         }
 
         public async Task DisposeAsync()
         {
-            Environment.SetEnvironmentVariable(Secret, null);
+            Environment.SetEnvironmentVariable(secret, null);
+            Environment.SetEnvironmentVariable(otherTenantSecret, null);
 
             await using var dbContext = fx.GetDbContext();
 
@@ -214,8 +226,10 @@ namespace Jube.Test.Service.Query.CaseHold
 
         private async Task HookAsync(DbContext dbContext, Guid workflowGuid, string name, string releaseUrl,
             string? refuseUrl = null, string? sourceField = null, string? sourceValue = null,
-            string? secretVariable = Secret, byte method = 1, string? body = null, bool active = true)
+            string? secretVariable = null, byte method = 1, string? body = null, bool active = true)
         {
+            secretVariable ??= secret;
+
             var id = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.CaseWorkflowReleaseHook
             {
                 Guid = Guid.NewGuid(), CaseWorkflowGuid = workflowGuid, Name = name, Active = (byte)(active ? 1 : 0),
@@ -556,7 +570,7 @@ namespace Jube.Test.Service.Query.CaseHold
         public async Task AHookWhoseCredentialVariableIsNotSetIsNotCalledAsync()
         {
             using var receiver = new Receiver();
-            Environment.SetEnvironmentVariable(Secret, null);
+            Environment.SetEnvironmentVariable(secret, null);
             await using var dbContext = fx.GetDbContext();
             var seeded = await SeedAsync(dbContext, fx.Seed.UserWithPermission, Held());
             await HookAsync(dbContext, seeded.WorkflowGuid, "Faster payments", receiver.BaseUrl + "/release");
@@ -578,6 +592,22 @@ namespace Jube.Test.Service.Query.CaseHold
             var seeded = await SeedAsync(dbContext, fx.Seed.UserWithPermission, Held());
             await HookAsync(dbContext, seeded.WorkflowGuid, "Sneaky", receiver.BaseUrl + "/release",
                 secretVariable: "PATH");
+
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            await Assert.ThrowsAsync<HoldHookException>(() => service.ReleaseAsync(Decision(seeded)));
+
+            receiver.Calls().Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task ACredentialVariableScopedToAnotherTenantIsNeverReadAsync()
+        {
+            using var receiver = new Receiver();
+            await using var dbContext = fx.GetDbContext();
+            var seeded = await SeedAsync(dbContext, fx.Seed.UserWithPermission, Held());
+            await HookAsync(dbContext, seeded.WorkflowGuid, "Borrowed", receiver.BaseUrl + "/release",
+                secretVariable: otherTenantSecret);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
@@ -766,6 +796,17 @@ namespace Jube.Test.Service.Query.CaseHold
             tools["CaseHoldRelease"].RequiredPermissions.Should().Equal(68);
             tools["CaseHoldRefuse"].RequiredPermissions.Should().Equal(68);
             tools["CaseHoldList"].RequiredPermissions.Should().Equal(1);
+        }
+
+        [Fact]
+        public async Task APreCancelledTokenStopsListWithOperationCancelledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.ListAsync(int.MaxValue, cancellation.Token));
         }
     }
 }

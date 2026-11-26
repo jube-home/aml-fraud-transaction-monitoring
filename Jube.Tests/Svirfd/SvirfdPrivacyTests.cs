@@ -42,7 +42,7 @@ namespace Jube.Test.Svirfd
         }
 
         [Fact]
-        public async Task AnInsecureBaseUrlTurnsLookupsOffAndSendsNothing()
+        public async Task AnInsecureBaseUrlTurnsLookupsOffAndSendsNothingAsync()
         {
             var handler = new StubSvirfdHandler((_, _) => throw new InvalidOperationException("nothing may be sent"));
             var settings = new SvirfdSettings
@@ -96,7 +96,7 @@ namespace Jube.Test.Svirfd
         }
 
         [Fact]
-        public async Task ARemoteLookupSendsOnlyThePublicAddressAndNeverAPrivateOne()
+        public async Task ARemoteLookupSendsOnlyThePublicAddressAndNeverAPrivateOneAsync()
         {
             var json = SvirfdJson.Serialize(await SvirfdFixture.RecordAsync("37.30.56.54"));
             var seen = new System.Collections.Generic.List<string>();

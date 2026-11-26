@@ -12,22 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {RouterLink, useRoute, useRouter} from 'vue-router'
-import {ArrowLeft} from 'lucide-vue-next'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { ArrowLeft } from 'lucide-vue-next'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
 import StorySpine from '../components/StorySpine.vue'
-import type {Beat} from '../story/model'
+import type { Beat } from '../story/model'
 import VisualisationDashboard from './VisualisationDashboard.vue'
 import VisualisationDirectory from './VisualisationDirectory.vue'
-import {dashboardApi} from './api'
-import {listedEntries, parametersFromQuery, sameValues} from './url'
+import { dashboardApi } from './api'
+import { listedEntries, parametersFromQuery, sameValues } from './url'
 
-const props = withDefaults(defineProps<{ guid?: string }>(), {guid: ''})
+const props = withDefaults(defineProps<{ guid?: string }>(), { guid: '' })
 
-const {t} = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
@@ -67,7 +67,7 @@ const beats = computed<Beat[]>(() => {
     id: 'directory',
     title: t('visualisation.directory.title'),
     facts:
-      listed === undefined ? [] : [{text: t('visualisation.directory.count', {count: listed})}],
+      listed === undefined ? [] : [{ text: t('visualisation.directory.count', { count: listed }) }],
   }
 
   if (props.guid === '') return [first]
@@ -75,12 +75,12 @@ const beats = computed<Beat[]>(() => {
   const facts: Beat['facts'] = []
 
   if (tiles.data.value) {
-    facts.push({text: t('visualisation.story.tiles', {count: tiles.data.value.length})})
+    facts.push({ text: t('visualisation.story.tiles', { count: tiles.data.value.length }) })
   }
 
   if (definitions.data.value) {
     facts.push({
-      text: t('visualisation.story.parameters', {count: definitions.data.value.length}),
+      text: t('visualisation.story.parameters', { count: definitions.data.value.length }),
     })
   }
 
@@ -96,24 +96,24 @@ const beats = computed<Beat[]>(() => {
 })
 
 function open(guid: string): void {
-  void router.push({name: 'visualisationView', params: {guid}})
+  void router.push({ name: 'visualisationView', params: { guid } })
 }
 
 function reopen(index: number): void {
-  if (index === 0) void router.push({name: 'visualisation'})
+  if (index === 0) void router.push({ name: 'visualisation' })
 }
 
 function remember(values: Record<string, string>): void {
   if (sameValues(values, parameters.value)) return
 
-  void router.push({name: 'visualisationView', params: {guid: props.guid}, query: values})
+  void router.push({ name: 'visualisationView', params: { guid: props.guid }, query: values })
 }
 </script>
 
 <template>
   <StorySpine :beats="beats" @reopen="reopen">
     <template #default="{ index }">
-      <VisualisationDirectory v-if="index === 0" key="directory" @open="open"/>
+      <VisualisationDirectory v-if="index === 0" key="directory" @open="open" />
       <VisualisationDashboard
         v-else
         key="dashboard"
@@ -129,7 +129,7 @@ function remember(values: Record<string, string>): void {
         class="btn btn-sm w-fit"
         data-testid="visualisation-back"
       >
-        <ArrowLeft aria-hidden="true" class="size-4 rtl:rotate-180"/>
+        <ArrowLeft aria-hidden="true" class="size-4 rtl:rotate-180" />
         {{ t('visualisation.directory.back') }}
       </RouterLink>
     </template>

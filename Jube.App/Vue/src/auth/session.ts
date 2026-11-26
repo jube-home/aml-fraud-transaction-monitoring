@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useQueryClient} from '@tanstack/vue-query'
-import {useRouter} from 'vue-router'
-import {useI18n} from 'vue-i18n'
-import {resetAntiforgeryToken, useApi} from '../api/useApi'
-import {useToasts} from '../stores/toasts'
-import {forgetSessionExpiry} from './sessionExpiry'
+import { useQueryClient } from '@tanstack/vue-query'
+import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { resetAntiforgeryToken, useApi } from '../api/useApi'
+import { useToasts } from '../stores/toasts'
+import { forgetSessionExpiry } from './sessionExpiry'
 
 let signingOut = false
 
@@ -24,21 +24,21 @@ export function useSessionActions() {
   const router = useRouter()
   const client = useQueryClient()
   const toasts = useToasts()
-  const {t} = useI18n()
+  const { t } = useI18n()
 
   function leave(redirect?: string): Promise<unknown> {
     client.clear()
     resetAntiforgeryToken()
     forgetSessionExpiry()
 
-    return router.push({name: 'login', query: redirect ? {redirect} : {}})
+    return router.push({ name: 'login', query: redirect ? { redirect } : {} })
   }
 
   async function signOut(): Promise<void> {
     signingOut = true
 
     try {
-      await useApi('/api/Authentication/Logout', {method: 'POST', anonymous: true})
+      await useApi('/api/Authentication/Logout', { method: 'POST', anonymous: true })
       toasts.success(t('shell.signedOut'))
       await leave()
     } catch {
@@ -57,5 +57,5 @@ export function useSessionActions() {
     await leave(here)
   }
 
-  return {signOut, expire}
+  return { signOut, expire }
 }

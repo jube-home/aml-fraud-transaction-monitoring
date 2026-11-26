@@ -215,10 +215,10 @@ namespace Jube.Test.AskJooby
                 + "in the query rather than anything the chart can do about it");
         }
 
-        private static readonly string[] OriginalEight =
+        private static readonly string[] originalEight =
             ["column", "bar", "line", "area", "pie", "donut", "scatter", "histogram"];
 
-        private static readonly string[] RegistryKinds =
+        private static readonly string[] registryKinds =
         [
             "stackedcolumn", "stackedbar", "percentstackedcolumn", "percentstackedbar", "stackedarea",
             "percentstackedarea", "heatmap", "combo", "boxplot", "candlestick", "waterfall", "funnel", "radar",
@@ -230,7 +230,7 @@ namespace Jube.Test.AskJooby
         {
             var advertised = new AskJoobyChartRenderer().SupportedChartTypes;
 
-            advertised.Should().BeEquivalentTo([.. OriginalEight, .. RegistryKinds],
+            advertised.Should().BeEquivalentTo([.. originalEight, .. registryKinds],
                 "the description the model reads and the list the renderer accepts have to be the "
                 + "same list, or it will be told to choose something that cannot be drawn");
 

@@ -100,7 +100,7 @@ The Add research lightbox takes the following:
 | Findings                     | What was found, of up to 4,000 characters in the lightbox, with a count of the characters used shown beneath in the form 120 of 4000. Required.                                                                                       | Incorporated in March, one director.   |
 | Source 1 title               | Optionally, a title for the Source, of up to 300 characters. Where it is left blank the address is shown in its place.                                                                                                                | Companies register                     |
 | Source 1 address (https://)  | The http or https address of the Source, of up to 2,000 characters.                                                                                                                                                                   | https://example.org/company/northgate  |
-| Source 1 retrieved           | The date upon which the address was retrieved, being the present day unless changed. The date is stored as midnight UTC of the day chosen.                                                                                            | 16/11/2026                             |
+| Source 1 retrieved           | The date upon which the address was retrieved, being today by the calendar of the person adding it unless changed. The date is stored as midnight UTC of the day chosen, and is shown as that same day to a viewer in any time zone.                                                                                            | 16/11/2026                             |
 | Attach files                 | Optionally, one or more files, with the hint Optional. Each file is kept with this research as evidence.                                                                                                                              |                                        |
 
 The Sources are numbered as they are presented, hence Source 2 title, Source 2 address (https://) and so on. The controls of the lightbox are as follows:
@@ -225,7 +225,7 @@ A Visualisation Registry may still declare parameters of its own, as described i
 | A tile refused                | The name of the tile with the reasons returned, or This tile could not be drawn, and a Retry control that runs that tile again.                                       |
 | A tile no longer available    | This datasource is no longer available, with Retry.                                                                                                                   |
 
-{% comment %}TODO(verify): where the Visualisation Registry chosen in the Case Workflow is inactive, or is not allocated to a role of the user, GET /api/VisualisationRegistry/GetByGuidActiveOnly/{guid} returns 200 with an empty body rather than 404 (VisualisationRegistryEndpoints.cs, VisualisationRegistryRepository.GetByGuidActiveOnlyAsync). Confirm on a running system what the Dashboard section then shows: the Not found wording, the Could not be loaded wording, or an empty section. The description of Shown in on the Visualisation Registry states that a Case registry is seen by whoever can see the case, whereas the code requires the role allocation; owner to decide which is intended.{% endcomment %}
+Where the Visualisation Registry chosen in the Case Workflow is inactive, or is not allocated to a role of the user, the server answers with an empty body and not with an error. The page reads the empty answer as not found, and the Dashboard section is drawn with its heading and the Not found wording, That visualisation could not be found, or it is not active. The Could not be loaded wording is kept for an answer with an error status.
 
 The tiles are fetched once upon the section being presented and are not refreshed thereafter. To draw the Dashboard afresh, the case page is reloaded.
 
@@ -234,10 +234,12 @@ The tiles are fetched once upon the section being presented and are not refreshe
 The API underlying research is as follows:
 
 ```http
-GET /api/CaseResearch/ByCaseKeyValue?key=AccountId&value=Test1
+POST /api/CaseResearch/ByCaseKeyValue
 POST /api/CaseResearch
 POST /api/CaseFile/Upload
 ```
+
+The research of a case key is read by sending the key and the value in the body, as in `{"key": "AccountId", "value": "Test1"}`.
 
 Research is recorded with the Case Id, the Topic, the Findings and the Sources. Where the date retrieved is omitted for a Source, it is taken to be the moment of recording:
 

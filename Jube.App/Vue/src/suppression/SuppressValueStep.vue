@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridActionEvent, GridColumn} from '../components/dataGridTypes'
-import {useFormat} from '../composables/useFormat'
-import {isWide, isolate, laneNames, otherKeys, widerKnown, widerNumber} from './state'
-import type {CandidateValue} from './types'
+import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
+import { useFormat } from '../composables/useFormat'
+import { isWide, isolate, laneNames, otherKeys, widerKnown, widerNumber } from './state'
+import type { CandidateValue } from './types'
 
 const props = defineProps<{
   values: CandidateValue[]
@@ -29,8 +29,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{ select: [value: string] }>()
 
-const {t, locale} = useI18n()
-const {date} = useFormat()
+const { t, locale } = useI18n()
+const { date } = useFormat()
 
 const columns = computed<GridColumn[]>(() => [
   {
@@ -40,7 +40,7 @@ const columns = computed<GridColumn[]>(() => [
     mono: true,
     format: (value) => isolate(value == null ? '' : String(value)),
   },
-  {field: 'count', title: t('suppression.value.inCase'), width: 130, align: 'end', mono: true},
+  { field: 'count', title: t('suppression.value.inCase'), width: 130, align: 'end', mono: true },
   {
     field: 'firstSeenDate',
     title: t('suppression.value.first'),
@@ -68,16 +68,16 @@ const columns = computed<GridColumn[]>(() => [
     badge: (value) => {
       const row = value as { known: boolean; others: number; capped: boolean; wide: boolean }
 
-      if (!row.known) return {label: t('suppression.value.notIndexed'), tone: 'neutral'}
+      if (!row.known) return { label: t('suppression.value.notIndexed'), tone: 'neutral' }
 
       const label = t(
         'suppression.value.otherKeys',
-        {n: widerNumber(row.others, row.capped, locale.value)},
+        { n: widerNumber(row.others, row.capped, locale.value) },
         row.others,
       )
 
       return {
-        label: row.wide ? t('suppression.value.wide', {label}) : label,
+        label: row.wide ? t('suppression.value.wide', { label }) : label,
         tone: row.wide ? 'warning' : 'neutral',
       }
     },
@@ -87,7 +87,7 @@ const columns = computed<GridColumn[]>(() => [
     title: '',
     hiddenTitle: t('suppression.value.actions'),
     width: 110,
-    actions: () => [{id: 'review', label: t('suppression.value.review')}],
+    actions: () => [{ id: 'review', label: t('suppression.value.review') }],
   },
 ])
 
@@ -112,7 +112,7 @@ function act(event: GridActionEvent): void {
 
 <template>
   <div class="flex min-w-0 flex-col gap-2" data-testid="suppress-values">
-    <p class="text-sm">{{ t('suppression.value.help', {key: isolate(overrideKey)}) }}</p>
+    <p class="text-sm">{{ t('suppression.value.help', { key: isolate(overrideKey) }) }}</p>
     <div v-if="loading" key="loading" class="skeleton h-40 w-full" role="status">
       <span class="sr-only">{{ t('cases.loading') }}</span>
     </div>

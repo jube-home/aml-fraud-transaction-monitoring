@@ -76,4 +76,7 @@
     <data name="ReportTableAndResponsePayloadExclusive" xml:space="preserve">
     <value>Arkivnyckel och svarsnyttolast utesluter varandra: en entitet lagras antingen med den arkiverade transaktionen eller returneras i svaret, inte båda.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Beskrivningen får vara högst {0} tecken.</value>
+  </data>
 </root>

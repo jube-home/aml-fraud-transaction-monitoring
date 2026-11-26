@@ -13,23 +13,22 @@
 namespace Jube.Migrations.Branches.InlineScriptOtpResponsePayload
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026111610000000)]
     public class AddResponsePayloadToIssueOtpInlineScript : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
             Execute.Sql("""
                         UPDATE "EntityAnalysisInlineScript"
                         SET "Code" = replace("Code", 'Public Property OTP As String',
-                                '<ResponsePayload> Public Property OTP As String'),
-                            "CreatedDate" = now() at time zone 'utc'
-                        WHERE "Id" = 1
-                          AND "Code" LIKE '%Public Class IssueOTP%'
-                          AND "Code" LIKE '%Imports Jube.Engine.Attributes.Properties%'
-                          AND "Code" LIKE '%Public Property OTP As String%'
-                          AND "Code" NOT LIKE '%ResponsePayload%';
+                                '<ResponsePayload> Public Property OTP As String')
+                        WHERE "Name" = 'Issue OTP'
+                          AND md5("Code") = '468d4f9e2cc1e737f376d5c65dd5006a';
                         """);
+            Execute.Sql(SeedAnchors.Done(nameof(AddResponsePayloadToIssueOtpInlineScript)));
         }
 
         public override void Down()

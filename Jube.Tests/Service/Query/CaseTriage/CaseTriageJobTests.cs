@@ -14,9 +14,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Dto.Options;
+using Jube.Service.Query.CaseNarrative;
 using Jube.Service.Query.CaseTriage;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
@@ -36,19 +38,38 @@ namespace Jube.Test.Service.Query.CaseTriage
             "{\"outcome\":\"confirmed\",\"reason\":\"Funds moved through three new payees.\",\"evidence\":[\"Three new payees in one day\"]}";
 
         private CaseTriageJob Job(FakeCaseNarrativeAgent agent, params Guid[] workflows) =>
+            JobWith(agent, "25", null, workflows);
+
+        private CaseTriageJob JobWith(FakeCaseNarrativeAgent agent, string maximum, AttemptBackoff? backoff,
+            params Guid[] workflows) =>
             new(fx.ConnectionString, TestDynamicEnvironment.Create(new Dictionary<string, string>
             {
                 ["ConnectionString"] = fx.ConnectionString,
                 ["CaseTriageUsers"] = fx.Seed.UserWithPermission,
                 ["CaseTriageWorkflows"] = string.Join(",", workflows),
-                ["CaseTriageMaximumCases"] = "25"
-            }), agent, TestLog.NoOp);
+                ["CaseTriageMaximumCases"] = maximum
+            }), agent, TestLog.NoOp, backoff);
 
         private async Task CleanAsync(int caseId)
         {
             await using var dbContext = fx.GetDbContext();
             await dbContext.CaseAgentRun.Where(w => w.CaseId == caseId).DeleteAsync();
             await dbContext.CaseEvent.Where(w => w.CaseId == caseId && w.CaseEventTypeId == 29).DeleteAsync();
+        }
+
+        [Fact]
+        public async Task TheCycleIsSteppedOverWhenAskJoobyIsNotAvailableAsync()
+        {
+            await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
+            var agent = new FakeCaseNarrativeAgent { Reply = Reply, Available = false };
+
+            var written = await Job(agent, seed.CaseWorkflowGuid).RunAsync();
+
+            written.Should().Be(0);
+            agent.Calls.Should().BeEmpty();
+
+            await using var dbContext = fx.GetDbContext();
+            (await dbContext.CaseAgentRun.AnyAsync(w => w.CaseId == seed.CaseId)).Should().BeFalse();
         }
 
         [Fact]
@@ -69,8 +90,8 @@ namespace Jube.Test.Service.Query.CaseTriage
                 run.Evidence.Should().Contain("Three new payees");
                 run.AskJoobyConversationId.Should().Be(77);
                 run.FactsHash.Should().HaveLength(64);
-                run.AgentDefinitionHash.Should().Be(CaseTriagePrompt.DefinitionHash());
-                agent.Calls.Should().ContainSingle(c => c.Prompt == CaseTriagePrompt.Triage
+                run.AgentDefinitionHash.Should().Be(CaseTriagePrompt.DefinitionHash(CaseTriagePrompt.ForCase(seed.CaseKey, seed.CaseKeyValue, seed.CaseId)));
+                agent.Calls.Should().ContainSingle(c => c.Prompt == CaseTriagePrompt.ForCase(seed.CaseKey, seed.CaseKeyValue, seed.CaseId)
                                                         && c.PageContext.Contains("triage"));
 
                 var recommended = await dbContext.CaseEvent.SingleAsync(w => w.CaseId == seed.CaseId
@@ -92,6 +113,27 @@ namespace Jube.Test.Service.Query.CaseTriage
             await Job(agent, Guid.NewGuid()).RunAsync();
             await Job(agent).RunAsync();
 
+            agent.Calls.Should().NotContain(c => c.PageContext.Contains(seed.CaseKeyValue));
+            await using var dbContext = fx.GetDbContext();
+            (await dbContext.CaseAgentRun.CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(0);
+        }
+
+        [Fact]
+        public async Task ACaseTheJobUserHoldsNoRoleGrantForIsNeverTriagedAsync()
+        {
+            await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
+
+            await using (var db = fx.GetDbContext())
+            {
+                await db.CaseWorkflowStatusRole.Where(w => w.CaseWorkflowStatusGuid == seed.CaseWorkflowStatusGuid)
+                    .DeleteAsync();
+            }
+
+            var agent = new FakeCaseNarrativeAgent { Reply = Reply };
+
+            var written = await Job(agent, seed.CaseWorkflowGuid).RunAsync();
+
+            written.Should().Be(0);
             agent.Calls.Should().NotContain(c => c.PageContext.Contains(seed.CaseKeyValue));
             await using var dbContext = fx.GetDbContext();
             (await dbContext.CaseAgentRun.CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(0);
@@ -154,6 +196,109 @@ namespace Jube.Test.Service.Query.CaseTriage
 
             await using var dbContext = fx.GetDbContext();
             (await dbContext.CaseAgentRun.CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(0);
+        }
+
+        [Fact]
+        public async Task ATurnCancelledByTheProviderIsSteppedOverAndTheCycleGoesOnToTheNextCaseAsync()
+        {
+            await using var cancelled = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
+            await using var answered = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
+            var agent = new FakeCaseNarrativeAgent { Reply = Reply, CancelWhenContextContains = cancelled.CaseKeyValue };
+
+            try
+            {
+                var written = await Job(agent, cancelled.CaseWorkflowGuid, answered.CaseWorkflowGuid).RunAsync();
+
+                written.Should().Be(1);
+                agent.Calls.Should().Contain(c => c.PageContext.Contains(cancelled.CaseKeyValue));
+
+                await using var dbContext = fx.GetDbContext();
+                (await dbContext.CaseAgentRun.AnyAsync(w => w.CaseId == cancelled.CaseId)).Should().BeFalse();
+                (await dbContext.CaseAgentRun.CountAsync(w => w.CaseId == answered.CaseId)).Should().Be(1);
+            }
+            finally
+            {
+                await CleanAsync(cancelled.CaseId);
+                await CleanAsync(answered.CaseId);
+            }
+        }
+
+        [Fact]
+        public async Task AnAnswerFromATurnInWhichARunFailedStoresNothingHoweverWellFormedItIsAsync()
+        {
+            await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
+            const string ungrounded =
+                "{\"outcome\":\"inconclusive\",\"reason\":\"No case facts could be retrieved.\",\"evidence\":[]}";
+
+            var agent = new FakeCaseNarrativeAgent { Reply = ungrounded, Incomplete = true };
+
+            try
+            {
+                var written = await Job(agent, seed.CaseWorkflowGuid).RunAsync();
+
+                written.Should().Be(0);
+                agent.Calls.Should().ContainSingle(c => c.PageContext.Contains(seed.CaseKeyValue));
+
+                await using (var dbContext = fx.GetDbContext())
+                {
+                    (await dbContext.CaseAgentRun.AnyAsync(w => w.CaseId == seed.CaseId)).Should().BeFalse();
+                    (await dbContext.CaseEvent.AnyAsync(w => w.CaseId == seed.CaseId && w.CaseEventTypeId == 29))
+                        .Should().BeFalse();
+                }
+
+                agent.Reply = Reply;
+                agent.Incomplete = false;
+
+                (await Job(agent, seed.CaseWorkflowGuid).RunAsync()).Should().Be(1, "the case is tried again next cycle");
+            }
+            finally
+            {
+                await CleanAsync(seed.CaseId);
+            }
+        }
+
+        [Fact]
+        public async Task AFailedTriageIsNotAskedAgainUntilTheBackOffPassesAndEveryAttemptCountsTowardTheMaximumAsync()
+        {
+            await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
+            var agent = new FakeCaseNarrativeAgent { Silent = true };
+            var clock = DateTime.UtcNow;
+            var job = JobWith(agent, "1", new AttemptBackoff(clock: () => clock), seed.CaseWorkflowGuid);
+
+            try
+            {
+                await job.RunAsync();
+                agent.Calls.Should().ContainSingle(c => c.PageContext.Contains(seed.CaseKeyValue));
+
+                var asked = agent.Calls.Count;
+                agent.Silent = false;
+                agent.Reply = Reply;
+                await job.RunAsync();
+                agent.Calls.Should().HaveCount(asked, "a failed attempt is not repeated every sweep");
+
+                clock = clock.AddHours(25);
+                (await job.RunAsync()).Should().Be(1);
+            }
+            finally
+            {
+                await CleanAsync(seed.CaseId);
+            }
+        }
+
+        [Fact]
+        public async Task AStoppingHostStillEndsTheCycleAsync()
+        {
+            await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
+            using var stopping = new CancellationTokenSource();
+            await stopping.CancelAsync();
+
+            var run = async () => await Job(new FakeCaseNarrativeAgent { Reply = Reply }, seed.CaseWorkflowGuid)
+                .RunAsync(stopping.Token);
+
+            await run.Should().ThrowAsync<OperationCanceledException>();
+
+            await using var dbContext = fx.GetDbContext();
+            (await dbContext.CaseAgentRun.AnyAsync(w => w.CaseId == seed.CaseId)).Should().BeFalse();
         }
     }
 }

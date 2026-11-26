@@ -57,6 +57,30 @@ namespace Jube.App.Endpoints
             MapPayloadStatistics(endpoints);
         }
 
+        private static IResult BacktestFunnel(BacktestChartRequest request, HttpContext httpContext,
+            ILog log, IStringLocalizerFactory stringLocalizerFactory)
+        {
+            return BacktestSvg(request, httpContext, log, stringLocalizerFactory, BacktestChartRenderer.Funnel, "Funnel");
+        }
+
+        private static IResult BacktestConfusion(BacktestChartRequest request, HttpContext httpContext,
+            ILog log, IStringLocalizerFactory stringLocalizerFactory)
+        {
+            return BacktestSvg(request, httpContext, log, stringLocalizerFactory, BacktestChartRenderer.Confusion, "Confusion");
+        }
+
+        private static IResult BacktestRates(BacktestChartRequest request, HttpContext httpContext, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory)
+        {
+            return BacktestSvg(request, httpContext, log, stringLocalizerFactory, BacktestChartRenderer.Rates, "Rates");
+        }
+
+        private static IResult BacktestTags(BacktestChartRequest request, HttpContext httpContext, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory)
+        {
+            return BacktestSvg(request, httpContext, log, stringLocalizerFactory, BacktestChartRenderer.Tags, "Tags");
+        }
+
         private static void MapExhaustive(IEndpointRouteBuilder endpoints)
         {
             var group = endpoints.MapGroup(ExhaustiveBase)
@@ -185,24 +209,16 @@ namespace Jube.App.Endpoints
                 .RequireAuthorization()
                 .WithTags("BacktestChart");
 
-            backtest.MapPost("Funnel", (BacktestChartRequest request, HttpContext httpContext, ILog log,
-                    IStringLocalizerFactory stringLocalizerFactory) =>
-                    BacktestSvg(request, httpContext, log, stringLocalizerFactory, BacktestChartRenderer.Funnel, "Funnel"))
+            backtest.MapPost("Funnel", BacktestFunnel)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
                 .WithName("BacktestChartFunnelPost");
-            backtest.MapPost("Confusion", (BacktestChartRequest request, HttpContext httpContext, ILog log,
-                    IStringLocalizerFactory stringLocalizerFactory) =>
-                    BacktestSvg(request, httpContext, log, stringLocalizerFactory, BacktestChartRenderer.Confusion, "Confusion"))
+            backtest.MapPost("Confusion", BacktestConfusion)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
                 .WithName("BacktestChartConfusionPost");
-            backtest.MapPost("Rates", (BacktestChartRequest request, HttpContext httpContext, ILog log,
-                    IStringLocalizerFactory stringLocalizerFactory) =>
-                    BacktestSvg(request, httpContext, log, stringLocalizerFactory, BacktestChartRenderer.Rates, "Rates"))
+            backtest.MapPost("Rates", BacktestRates)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
                 .WithName("BacktestChartRatesPost");
-            backtest.MapPost("Tags", (BacktestChartRequest request, HttpContext httpContext, ILog log,
-                    IStringLocalizerFactory stringLocalizerFactory) =>
-                    BacktestSvg(request, httpContext, log, stringLocalizerFactory, BacktestChartRenderer.Tags, "Tags"))
+            backtest.MapPost("Tags", BacktestTags)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
                 .WithName("BacktestChartTagsPost");
 
@@ -216,7 +232,7 @@ namespace Jube.App.Endpoints
 
         private static IResult BacktestSvg(BacktestChartRequest request, HttpContext httpContext, ILog log,
             IStringLocalizerFactory stringLocalizerFactory,
-            Func<BacktestChartRequest, IStringLocalizer?, string> render, string kind)
+            Func<BacktestChartRequest, IStringLocalizer, string> render, string kind)
         {
             try
             {

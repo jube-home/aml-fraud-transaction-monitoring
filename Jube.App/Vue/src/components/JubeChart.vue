@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import {onMounted, useTemplateRef, watch} from 'vue'
-import {useUiStore} from '../stores/ui'
-import {chartThemeOf} from './chartTheme'
+import { onMounted, useTemplateRef, watch } from 'vue'
+import { useUiStore } from '../stores/ui'
+import { chartThemeOf } from './chartTheme'
 
 const props = defineProps<{
   svg: string

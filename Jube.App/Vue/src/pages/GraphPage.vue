@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {RouterLink, useRoute, useRouter} from 'vue-router'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {ArrowLeft, PanelRightOpen, Search} from 'lucide-vue-next'
-import {queryKeys} from '../api/queryKeys'
-import {ApiError} from '../api/useApi'
-import {hasPermission, meQueryOptions} from '../auth/me'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { PanelRightOpen, Search } from 'lucide-vue-next'
+import { queryKeys } from '../api/queryKeys'
+import { ApiError } from '../api/useApi'
+import { hasPermission, meQueryOptions } from '../auth/me'
 import {
   graphAddressText,
   mergeGraphAddress,
@@ -27,16 +27,17 @@ import {
   parseGraphAddressText,
   type GraphAddress,
 } from '../graph/address'
-import {graphApi} from '../graph/api'
+import { graphApi } from '../graph/api'
 import GraphExplorer from '../graph/GraphExplorer.vue'
 import GraphRail from '../graph/GraphRail.vue'
-import {resolvePermission, seedKeyChoices} from '../graph/state'
-import type {GraphCommunity, GraphExploration, GraphNode, GraphPattern} from '../graph/types'
-import {useGraphDiscoveryQueries} from '../graph/useGraphQueries'
-import {useToasts} from '../stores/toasts'
-import {useJoobyPageContext} from '../composables/useJoobyPageContext'
+import { resolvePermission, seedKeyChoices } from '../graph/state'
+import type { GraphCommunity, GraphExploration, GraphNode, GraphPattern } from '../graph/types'
+import { useGraphDiscoveryQueries } from '../graph/useGraphQueries'
+import { useToasts } from '../stores/toasts'
+import { useJoobyPageContext } from '../composables/useJoobyPageContext'
+import BackLink from '../components/BackLink.vue'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const toasts = useToasts()
@@ -77,7 +78,7 @@ watch(
     keyDraft.value = value.seedKey
     valueDraft.value = value.seedValue
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 watch(keyChoices, (choices) => {
@@ -130,11 +131,11 @@ const save = useMutation({
       id: 0,
       name,
       graphRegistryGuid: guid.value,
-      address: graphAddressText({...address.value, registry: guid.value}),
+      address: graphAddressText({ ...address.value, registry: guid.value }),
       pinned: null,
     }),
   onSuccess: async () => {
-    await queryClient.invalidateQueries({queryKey: queryKeys.graphExplorations()})
+    await queryClient.invalidateQueries({ queryKey: queryKeys.graphExplorations() })
     toasts.success(t('graph.rail.saved'))
   },
   onError: (error) => toasts.apiError(error),
@@ -142,7 +143,7 @@ const save = useMutation({
 
 const remove = useMutation({
   mutationFn: (id: number) => graphApi.deleteExploration(id),
-  onSuccess: () => queryClient.invalidateQueries({queryKey: queryKeys.graphExplorations()}),
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.graphExplorations() }),
   onError: (error) => toasts.apiError(error),
 })
 
@@ -150,7 +151,7 @@ function restore(exploration: GraphExploration): void {
   const restored = parseGraphAddressText(exploration.address ?? '')
 
   void router.replace({
-    query: mergeGraphAddress(route.query, {...restored, registry: guid.value}),
+    query: mergeGraphAddress(route.query, { ...restored, registry: guid.value }),
   })
 }
 
@@ -168,8 +169,8 @@ const decide = useMutation({
       caseId: change.caseId ?? undefined,
     }),
   onSuccess: async () => {
-    await queryClient.invalidateQueries({queryKey: ['graph', 'patterns']})
-    await queryClient.invalidateQueries({queryKey: ['graph', 'pattern']})
+    await queryClient.invalidateQueries({ queryKey: ['graph', 'patterns'] })
+    await queryClient.invalidateQueries({ queryKey: ['graph', 'pattern'] })
     toasts.success(t('graph.rail.decided'))
   },
   onError: (error) => toasts.apiError(error),
@@ -177,10 +178,10 @@ const decide = useMutation({
 
 const override = useMutation({
   mutationFn: (change: { node: GraphNode; overrideId: number }) =>
-    graphApi.hubOverride({nodeId: change.node.id, overrideId: change.overrideId}),
+    graphApi.hubOverride({ nodeId: change.node.id, overrideId: change.overrideId }),
   onSuccess: async () => {
-    await queryClient.invalidateQueries({queryKey: queryKeys.graphHubs()})
-    await queryClient.invalidateQueries({queryKey: ['graph', 'render']})
+    await queryClient.invalidateQueries({ queryKey: queryKeys.graphHubs() })
+    await queryClient.invalidateQueries({ queryKey: ['graph', 'render'] })
     toasts.success(t('graph.rail.overridden'))
   },
   onError: (error) => toasts.apiError(error),
@@ -195,7 +196,7 @@ function openPattern(pattern: GraphPattern): void {
     return
   }
 
-  reseed(anchor.key, anchor.value, {pattern: String(pattern.id), selected: String(anchor.id)})
+  reseed(anchor.key, anchor.value, { pattern: String(pattern.id), selected: String(anchor.id) })
 }
 
 async function openCommunity(community: GraphCommunity | number): Promise<void> {
@@ -214,7 +215,7 @@ async function openCommunity(community: GraphCommunity | number): Promise<void> 
       return
     }
 
-    reseed(member.key, member.value, {community: String(id), selected: String(member.id)})
+    reseed(member.key, member.value, { community: String(id), selected: String(member.id) })
   } catch (error) {
     toasts.apiError(error)
   }
@@ -228,7 +229,7 @@ const registryError = computed(() => {
   return error instanceof ApiError ? error.kind : error ? 'server' : null
 })
 
-useJoobyPageContext(() => ({pageName: 'Graph', state: 'readonly', record: {guid: guid.value}}))
+useJoobyPageContext(() => ({ pageName: 'Graph', state: 'readonly', record: { guid: guid.value } }))
 </script>
 
 <template>
@@ -236,10 +237,9 @@ useJoobyPageContext(() => ({pageName: 'Graph', state: 'readonly', record: {guid:
     <h1 class="sr-only">{{ t('nav.graph') }}</h1>
 
     <header class="flex flex-wrap items-center gap-3">
-      <RouterLink :to="{ name: 'graph' }" class="btn btn-sm" data-testid="graph-back">
-        <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true"/>
-        {{ t('graph.page.back') }}
-      </RouterLink>
+      <BackLink :to="{ name: 'graph' }" data-testid="graph-back">{{
+        t('graph.page.back')
+      }}</BackLink>
       <h2 class="text-lg font-semibold" data-testid="graph-registry-name">
         {{ registry.data.value?.name ?? t('graph.page.registry') }}
       </h2>
@@ -276,7 +276,7 @@ useJoobyPageContext(() => ({pageName: 'Graph', state: 'readonly', record: {guid:
           />
         </label>
         <button type="submit" class="btn btn-sm btn-primary" data-testid="graph-seed-go">
-          <Search class="size-4" aria-hidden="true"/>
+          <Search class="size-4" aria-hidden="true" />
           {{ t('graph.page.go') }}
         </button>
       </form>
@@ -290,8 +290,8 @@ useJoobyPageContext(() => ({pageName: 'Graph', state: 'readonly', record: {guid:
       data-testid="graph-registry-failed"
     >
       <span>{{
-          registryError === 'forbidden' ? t('graph.explorer.forbidden') : t('graph.page.notFound')
-        }}</span>
+        registryError === 'forbidden' ? t('graph.explorer.forbidden') : t('graph.page.notFound')
+      }}</span>
     </div>
 
     <div
@@ -300,7 +300,7 @@ useJoobyPageContext(() => ({pageName: 'Graph', state: 'readonly', record: {guid:
       data-testid="graph-workspace"
       @keydown.esc="railOpen = false"
     >
-      <input id="graph-rail-drawer" v-model="railOpen" type="checkbox" class="drawer-toggle"/>
+      <input id="graph-rail-drawer" v-model="railOpen" type="checkbox" class="drawer-toggle" />
       <div class="drawer-content flex min-w-0 flex-col gap-3">
         <div class="flex items-center justify-end gap-2 2xl:hidden">
           <label
@@ -308,7 +308,7 @@ useJoobyPageContext(() => ({pageName: 'Graph', state: 'readonly', record: {guid:
             class="btn btn-sm drawer-button"
             data-testid="graph-rail-toggle"
           >
-            <PanelRightOpen class="size-4 rtl:rotate-180" aria-hidden="true"/>
+            <PanelRightOpen class="size-4 rtl:rotate-180" aria-hidden="true" />
             {{ t('graph.page.rail') }}
             <span
               v-if="discovery.patterns.data.value"

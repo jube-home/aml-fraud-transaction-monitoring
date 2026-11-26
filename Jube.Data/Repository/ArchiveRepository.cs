@@ -27,6 +27,7 @@ namespace Jube.Data.Repository
     using Models.Hold;
     using Jube.Dto.Hold;
     using Poco;
+    using Jube.Data.Helpers;
 
     public class ArchiveRepository(DbContext dbContext)
     {
@@ -122,7 +123,7 @@ namespace Jube.Data.Repository
             }
             catch
             {
-                await dbContext.RollbackTransactionAsync(token).ConfigureAwait(false);
+                await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
 
                 throw;
             }
@@ -216,6 +217,31 @@ namespace Jube.Data.Repository
         public Task BulkCopyAsync(List<Archive> models, CancellationToken token = default)
         {
             return dbContext.BulkCopyAsync(models, token);
+        }
+
+        public Task<List<Guid>> ListEntityAnalysisModelInstanceEntryGuidByEntityAnalysisModelIdAsync(
+            int entityAnalysisModelId, IReadOnlyCollection<Guid> entityAnalysisModelInstanceEntryGuids,
+            CancellationToken token = default)
+        {
+            return dbContext.Archive
+                .Where(w => w.EntityAnalysisModelId == entityAnalysisModelId
+                            && entityAnalysisModelInstanceEntryGuids.Contains(w.EntityAnalysisModelInstanceEntryGuid))
+                .Select(s => s.EntityAnalysisModelInstanceEntryGuid)
+                .ToListAsync(token);
+        }
+
+        public Task<List<Archive>> GetJsonByEntityAnalysisModelIdEntityAnalysisModelInstanceEntryGuidsAsync(
+            int entityAnalysisModelId, IReadOnlyCollection<Guid> entityAnalysisModelInstanceEntryGuids,
+            CancellationToken token = default)
+        {
+            return dbContext.Archive
+                .Where(w => w.EntityAnalysisModelId == entityAnalysisModelId
+                            && entityAnalysisModelInstanceEntryGuids.Contains(w.EntityAnalysisModelInstanceEntryGuid))
+                .Select(s => new Archive
+                {
+                    EntityAnalysisModelInstanceEntryGuid = s.EntityAnalysisModelInstanceEntryGuid, Json = s.Json
+                })
+                .ToListAsync(token);
         }
     }
 }

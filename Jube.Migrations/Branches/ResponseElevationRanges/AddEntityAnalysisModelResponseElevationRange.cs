@@ -118,11 +118,26 @@ namespace Jube.Migrations.Branches.ResponseElevationRanges
                             END LOOP;
                         END $$;
 
+                        DO $$
+                        DECLARE notifying record;
+                        BEGIN
+                            FOR notifying IN
+                                SELECT "EntityAnalysisModelId" AS model, count(*) AS rules
+                                FROM public."EntityAnalysisModelActivationRule"
+                                WHERE coalesce("Deleted", 0) = 0 AND "EnableNotification" = 1
+                                GROUP BY "EntityAnalysisModelId"
+                            LOOP
+                                RAISE NOTICE 'Model % has % activation rules with a notification enabled; notifications are now sent by response elevation ranges and must be set up on a range by hand.',
+                                    notifying.model, notifying.rules;
+                            END LOOP;
+                        END $$;
+
                         INSERT INTO public."EntityAnalysisModelResponseElevationRange"
                             ("Guid", "EntityAnalysisModelId", "Name", "Minimum", "Maximum", "Decline", "Hold", "Locked",
                              "Active", "Content", "Redirect", "ForeColor", "BackColor", "EnableHttpEndpoint",
                              "EnableNotification", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                        SELECT gen_random_uuid(), r."EntityAnalysisModelId", 'Level ' || r."Level", r."Level", r."Level",
+                        SELECT md5('jube-seed:EntityAnalysisModelResponseElevationRange:' || (SELECT mm."Guid" FROM public."EntityAnalysisModel" mm WHERE mm."Id" = r."EntityAnalysisModelId") || '/Level ' || r."Level")::uuid,
+                               r."EntityAnalysisModelId", 'Level ' || r."Level", r."Level", r."Level",
                                0, 0, 0, 1, r."ResponseElevationContent", r."ResponseElevationRedirect",
                                r."ResponseElevationForeColor", r."ResponseElevationBackColor", 0, 0,
                                now() at time zone 'utc', 'Administrator', 0, 1
@@ -140,9 +155,20 @@ namespace Jube.Migrations.Branches.ResponseElevationRanges
                         INSERT INTO public."EntityApproval" ("TenantRegistryId", "EntityApprovalKindId", "EntityId",
                             "EntityVersion", "StateId", "CreatedDate", "CreatedUser", "Guid")
                         SELECT m."TenantRegistryId", 19, r."Id", coalesce(r."Version", 1), 1,
-                               now() at time zone 'utc', 'Administrator', gen_random_uuid()
+                               now() at time zone 'utc',
+                               CASE WHEN s.n = 1 THEN 'Administrator' ELSE 'Administrator' || s.n::text END,
+                               md5('jube-seed:EntityApproval:19/' || r."Guid" || '/' || coalesce(r."Version", 1) || '/' || s.n)::uuid
                         FROM public."EntityAnalysisModelResponseElevationRange" r
                         JOIN public."EntityAnalysisModel" m ON m."Id" = r."EntityAnalysisModelId"
+                        CROSS JOIN generate_series(1, greatest(5, (
+                            SELECT coalesce(max(a."Approvers"), 0)
+                            FROM (
+                                SELECT count(DISTINCT lower("CreatedUser")) AS "Approvers"
+                                FROM public."EntityApproval"
+                                WHERE "StateId" = 1
+                                GROUP BY "EntityApprovalKindId", "EntityId", "EntityVersion"
+                            ) a
+                        ))::integer) AS s(n)
                         WHERE coalesce(r."Deleted", 0) = 0 AND m."TenantRegistryId" IS NOT NULL;
 
                         ALTER TABLE public."EntityAnalysisModelActivationRule"

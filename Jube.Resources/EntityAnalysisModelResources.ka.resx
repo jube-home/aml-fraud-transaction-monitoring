@@ -127,4 +127,19 @@
     <data name="XPathRegexNotPermitted" xml:space="preserve">
     <value>XPath არ უნდა იყენებდეს რეგულარული გამოსახულების ოპერატორს (=~).</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
+  <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
+    <value>მონაცემთა ფორმატი უნდა იყოს JSON ან XML.</value>
+  </data>
+  <data name="XPathInvalid" xml:space="preserve">
+    <value>გზა არ არის სწორი XPath გამოსახულება.</value>
+  </data>
+  <data name="JsonPathInvalid" xml:space="preserve">
+    <value>გზა არ არის სწორი JSONPath გამოსახულება.</value>
+  </data>
+  <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
+    <value>მონაცემთა ფორმატის შეცვლა შეუძლებელია, სანამ {0} აქტიური მოთხოვნის გზა არასწორია ახალი ფორმატისთვის: {1}. ჯერ გათიშეთ ან გადაწერეთ ისინი.</value>
+  </data>
 </root>

@@ -97,7 +97,7 @@
     <value>La variable d'identification est requise lorsqu'un nom d'en-tête d'identification est indiqué.</value>
   </data>
     <data name="CredentialInvalid" xml:space="preserve">
-    <value>La variable d'identification doit être un nom de variable d'environnement commençant par JUBE_HOOK_ suivi de lettres majuscules, de chiffres ou de traits de soulignement.</value>
+    <value>La variable d'identification doit être un nom de variable d'environnement commençant par JUBE_HOOK_T, suivi du numéro du locataire et d'un trait de soulignement, puis de lettres majuscules, de chiffres ou de traits de soulignement.</value>
   </data>
     <data name="BodyTooLong" xml:space="preserve">
     <value>Le corps ne doit pas dépasser 8000 caractères.</value>
@@ -107,5 +107,8 @@
   </data>
     <data name="TokenUnknown" xml:space="preserve">
     <value>Le jeton {0} ne peut pas être utilisé par ce point d'accroche de libération.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La description ne doit pas dépasser {0} caractères.</value>
   </data>
 </root>

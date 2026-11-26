@@ -51,9 +51,8 @@ namespace Jube.Dto.Repository.RoleRegistry
         [Key(2)]
         public bool Locked { get; set; }
 
-        [Description("Present on the API contract for backward compatibility, but not backed by any column -- " +
-                     "the server never persists a submitted value and always returns null. The legacy edit form " +
-                     "never exposed an input for it either.")]
+        [Description("Optional free-text description of what this Role Registry is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(3)]
         public string? Description { get; set; }
 

@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
 
@@ -17,13 +17,13 @@ using Jube.AskJooby.Agents.Exceptions;
 using Jube.AskJooby.Agents.Models;
 using Jube.AskJooby.DataCache.Interfaces;
 using Jube.AskJooby.Drift;
+using Jube.AskJooby.Prompts;
 using Jube.AskJooby.Tools.Export.Interfaces;
 using Jube.AskJooby.Governance;
 using Jube.AskJooby.Guidance;
 using Jube.AskJooby.Observability;
 using Jube.AskJooby.Planning;
 using Jube.AskJooby.Planning.Models;
-using Jube.AskJooby.Prompts;
 using Jube.AskJooby.Reasoning;
 using Jube.AskJooby.Security;
 using Jube.AskJooby.Tools.Cache;
@@ -235,18 +235,18 @@ namespace Jube.AskJooby.Agents
                     .ToList();
             }
 
+            if (context.RepeatedTools is not null)
+            {
+                tools = tools.Select(tool =>
+                        (AIFunction)new RepeatSuppressingAiFunction(tool, context.RepeatedTools))
+                    .ToList();
+            }
+
             if (planning.Mode == PlanMode.Required && depth == 0 && context.TurnActivity is { } requiredLedger
                 && hasPlanTool)
             {
                 tools = tools.Select(tool =>
                         (AIFunction)new PlanRequiringAiFunction(tool, requiredLedger, context.Recorder, runId))
-                    .ToList();
-            }
-
-            if (context.RepeatedTools is not null)
-            {
-                tools = tools.Select(tool =>
-                        (AIFunction)new RepeatSuppressingAiFunction(tool, context.RepeatedTools))
                     .ToList();
             }
 
@@ -264,13 +264,13 @@ namespace Jube.AskJooby.Agents
             var specialistDescriptions = availableSpecialists.ToDictionary(
                 pair => pair.Key, pair => DescribeSpecialist(pair.Value));
 
-            var errata = context.Errata?
-                .Where(erratum => erratum.Affects is null || erratum.Affects == agentType)
-                .Select(erratum => erratum.Body)
+            var promptAdditions = context.PromptAdditions?
+                .Where(addition => PromptAdditionScopes.AppliesToAgent(addition.Scope, agentType))
+                .Select(addition => addition.Body)
                 .ToList();
 
             var instructions =
-                InstructionsBuilder.Build(definition.Instructions, depth, specialistDescriptions, errata,
+                InstructionsBuilder.Build(definition.Instructions, depth, specialistDescriptions, promptAdditions,
                     reachedSpawnDepthCeiling ? context.MaxDepth : null, context.PageContext, canPlan);
 
             var options = new HarnessAgentOptions

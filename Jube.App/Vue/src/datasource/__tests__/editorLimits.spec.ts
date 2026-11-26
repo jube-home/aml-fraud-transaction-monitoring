@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {EditorState} from '@codemirror/state'
-import {editorLimit, maximumEditorCharacters} from '../editorLimits'
+import { describe, expect, it } from 'vitest'
+import { EditorState } from '@codemirror/state'
+import { editorLimit, maximumEditorCharacters } from '../editorLimits'
 
 describe('editorLimit', () => {
   it('matches the server limit for SQL and template text', () => {
@@ -21,22 +21,22 @@ describe('editorLimit', () => {
   })
 
   it('accepts a change that stays within the limit', () => {
-    const state = EditorState.create({doc: 'abc', extensions: [editorLimit(10)]})
-    const next = state.update({changes: {from: 3, insert: 'defg'}}).state
+    const state = EditorState.create({ doc: 'abc', extensions: [editorLimit(10)] })
+    const next = state.update({ changes: { from: 3, insert: 'defg' } }).state
 
     expect(next.doc.toString()).toBe('abcdefg')
   })
 
   it('rejects a paste that would take the document over the limit', () => {
-    const state = EditorState.create({doc: 'abc', extensions: [editorLimit(10)]})
-    const next = state.update({changes: {from: 3, insert: 'x'.repeat(20)}}).state
+    const state = EditorState.create({ doc: 'abc', extensions: [editorLimit(10)] })
+    const next = state.update({ changes: { from: 3, insert: 'x'.repeat(20) } }).state
 
     expect(next.doc.toString()).toBe('abc')
   })
 
   it('still allows deleting from a document that is already at the limit', () => {
-    const state = EditorState.create({doc: 'x'.repeat(10), extensions: [editorLimit(10)]})
-    const next = state.update({changes: {from: 0, to: 4}}).state
+    const state = EditorState.create({ doc: 'x'.repeat(10), extensions: [editorLimit(10)] })
+    const next = state.update({ changes: { from: 0, to: 4 } }).state
 
     expect(next.doc.length).toBe(6)
   })

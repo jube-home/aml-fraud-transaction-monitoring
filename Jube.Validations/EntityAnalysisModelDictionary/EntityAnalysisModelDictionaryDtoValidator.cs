@@ -21,12 +21,19 @@ namespace Jube.Validations.EntityAnalysisModelDictionary
 {
     public sealed class EntityAnalysisModelDictionaryDtoValidator : AbstractValidator<EntityAnalysisModelDictionaryDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
         private const int MaxDataNameLength = 256;
 
         public EntityAnalysisModelDictionaryDtoValidator(EntityAnalysisModelDictionaryRepository repository,
             IStringLocalizer localiser)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelDictionaryResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.EntityAnalysisModelGuid)
                 .NotEmpty()
                 .WithMessage(_ => localiser[EntityAnalysisModelDictionaryResources.EntityAnalysisModelGuidInvalid])

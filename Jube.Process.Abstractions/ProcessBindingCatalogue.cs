@@ -71,6 +71,24 @@ namespace Jube.Process.Abstractions
             };
         }
 
+        public static string DecisionName(int decision)
+        {
+            return decision switch
+            {
+                0 => "Start a process when it is used",
+                1 => "Decide closing a case",
+                2 => "Decide moving a case into the status",
+                3 => "Decide reopening a case",
+                4 => "Decide releasing a held payment",
+                5 => "Decide refusing a held payment",
+                6 => "Decide submitting the form",
+                7 => "Decide running the macro",
+                8 => "Decide adding a note with the action",
+                9 => "Decide approval of the model's changes",
+                _ => decision.ToString()
+            };
+        }
+
         public static string Name(ProcessBindingEntityKind kind)
         {
             return kind switch

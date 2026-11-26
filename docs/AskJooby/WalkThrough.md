@@ -32,7 +32,7 @@ Where an administrator sees it afterwards:
 | Surface | What it shows |
 |---------|---------------|
 | Process instance page | The agent step in *Steps run by Jube*, the variables `assess_answer`, `assess_verdict`, `assess_agentStatus`, `assess_conversationId` and `assess_rootRunId`, and a link *Open the Ask Jooby run of this step* above the variables. |
-| Ask Jooby runs monitor (Governance) | One row for the turn, whose question begins *You are running as the step of a business process*, with a link *Started by process instance N* back to the instance. The row shows the stop reason, duration, tokens, the number of agents and tool calls, and the health chip. The run page has the same link. |
+| Ask Jooby runs monitor (Ask Jooby hub) | One row for the turn, whose question begins *You are running as the step of a business process*, with a link *Started by process instance N* back to the instance. The row shows the stop reason, duration, tokens, the number of agents and tool calls, and the health chip. The run page has the same link. |
 | Turn health | The grade of the turn, on track, watching or off track, and its effort, proportionate, heavy or extreme. See [Turn health](TurnHealth.md). |
 
 The case page has a separate card for the recommendation of the case agent, which belongs to the Case agent feature and is not written by a process. A process agent step reaches the case through its **Next step** card and the **Processes** panel only. This is deliberate for now and is listed under what is not done.

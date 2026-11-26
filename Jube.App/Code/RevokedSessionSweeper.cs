@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -20,6 +22,7 @@ using System.Threading.Tasks;
 using Jube.App.Code.Interfaces;
 using Jube.Data.Context;
 using Jube.Data.Security;
+using Jube.BackgroundJobs;
 using log4net;
 using Microsoft.Extensions.Hosting;
 
@@ -28,7 +31,8 @@ namespace Jube.App.Code
     public sealed class RevokedSessionSweeper(
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ILog log,
-        IEnumerable<IRevocableConnectionRegistry> registries) : BackgroundService
+        IEnumerable<IRevocableConnectionRegistry> registries,
+        IBackgroundJobRegistry backgroundJobs) : BackgroundService
     {
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
@@ -38,23 +42,51 @@ namespace Jube.App.Code
                 return;
             }
 
-            using var timer = new PeriodicTimer(ComputeWindow(
-                dynamicEnvironment.AppSettings("RevokedSessionCheckInterval"), intervalValue));
+            var job = backgroundJobs.Register("RevokedSessionSweeper:Sweep");
+            job.Started();
 
-            while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
+            Exception ended = null;
+
+            try
             {
-                try
+                using var timer = new PeriodicTimer(ComputeWindow(
+                    dynamicEnvironment.AppSettings("RevokedSessionCheckInterval"), intervalValue));
+
+                while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
                 {
-                    await SweepAsync(stoppingToken).ConfigureAwait(false);
+                    using var run = job.Start();
+
+                    try
+                    {
+                        var aborted = await SweepAsync(stoppingToken).ConfigureAwait(false);
+
+                        run.Items(aborted);
+
+                        if (aborted == 0)
+                        {
+                            run.Skipped();
+                        }
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        throw;
+                    }
+                    catch (Exception ex)
+                    {
+                        run.Failed(ex);
+                        log.Error("RevokedSessionSweeper: could not check open connections.", ex);
+                    }
                 }
-                catch (OperationCanceledException)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    log.Error("RevokedSessionSweeper: could not check open connections.", ex);
-                }
+            }
+            catch (Exception ex)
+            {
+                ended = ex;
+
+                throw;
+            }
+            finally
+            {
+                job.Ended(ended, stoppingToken.IsCancellationRequested);
             }
         }
 

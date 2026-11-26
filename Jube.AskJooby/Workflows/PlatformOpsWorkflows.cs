@@ -385,7 +385,9 @@ namespace Jube.AskJooby.Workflows
                         Queues,
                         [
                             "EntityAnalysisAsynchronousQueueBalanceList",
-                            "EntityAnalysisModelAsynchronousQueueBalanceList", "CaptureQueueHealthList"
+                            "EntityAnalysisModelAsynchronousQueueBalanceList", "CaptureQueueHealthList",
+                            "BackgroundJobPerformanceCounterList", "BackgroundQueuePerformanceCounterList",
+                            "DynamicSqlPerformanceCounterList", "VisualisationRegistryDatasourceExecutionLogList"
                         ],
                         ["ArchiveBacklog", "CaseCreationBacklog"],
                         ["ActiveConnectionTrend"],
@@ -989,7 +991,8 @@ namespace Jube.AskJooby.Workflows
                             "EntityAnalysisAsynchronousQueueBalanceList",
                             "EntityAnalysisModelAsynchronousQueueBalanceList",
                             "EntityAnalysisModelStagePerformanceCounterList",
-                            "EntityAnalysisModelResponseTimePipelineCounterList", "CaptureQueueHealthList"
+                            "EntityAnalysisModelResponseTimePipelineCounterList", "CaptureQueueHealthList",
+                            "BackgroundJobPerformanceCounterList"
                         ],
                         [
                             "EngineThroughput", "ArchiveBacklog", "CaseCreationBacklog", "StageLatency",

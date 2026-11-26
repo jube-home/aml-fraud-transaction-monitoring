@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {explain, inputFromXmlElement, type Explanation} from './diagramExplain'
-import type {ProcessActivity, ProcessInstanceDetail} from './instanceApi'
+import { explain, inputFromXmlElement, type Explanation } from './diagramExplain'
+import type { ProcessActivity, ProcessInstanceDetail } from './instanceApi'
 
 export type PathState = 'done' | 'current' | 'next'
 export type PathKind = 'person' | 'automatic' | 'wait' | 'decision' | 'end' | 'other'
@@ -47,9 +47,22 @@ interface ModelNode {
 
 const maximumUpcoming = 3
 
-const gateways = new Set(['exclusiveGateway', 'parallelGateway', 'inclusiveGateway', 'eventBasedGateway'])
+const gateways = new Set([
+  'exclusiveGateway',
+  'parallelGateway',
+  'inclusiveGateway',
+  'eventBasedGateway',
+])
 const persons = new Set(['userTask', 'manualTask'])
-const automatics = new Set(['serviceTask', 'sendTask', 'scriptTask', 'businessRuleTask', 'callActivity', 'subProcess', 'transaction'])
+const automatics = new Set([
+  'serviceTask',
+  'sendTask',
+  'scriptTask',
+  'businessRuleTask',
+  'callActivity',
+  'subProcess',
+  'transaction',
+])
 const waits = new Set(['intermediateCatchEvent', 'receiveTask'])
 
 function kindOf(type: string): PathKind {
@@ -80,7 +93,10 @@ function parseModel(xml: string): Map<string, ModelNode> {
     const source = element.getAttribute('sourceRef') ?? ''
     const list = flows.get(source) ?? []
 
-    list.push({name: element.getAttribute('name')?.trim() || null, target: element.getAttribute('targetRef') ?? ''})
+    list.push({
+      name: element.getAttribute('name')?.trim() || null,
+      target: element.getAttribute('targetRef') ?? '',
+    })
     flows.set(source, list)
   }
 
@@ -104,11 +120,22 @@ function parseModel(xml: string): Map<string, ModelNode> {
   return nodes
 }
 
-function step(node: ModelNode, state: PathState, model: Map<string, ModelNode>, locale: string): PathStep {
+function step(
+  node: ModelNode,
+  state: PathState,
+  model: Map<string, ModelNode>,
+  locale: string,
+): PathStep {
   const input = inputFromXmlElement(node.element)
 
   const explanation = explain(
-    {...input, outgoing: node.outgoing.map((flow) => ({flow: flow.name, target: model.get(flow.target)?.name ?? flow.target}))},
+    {
+      ...input,
+      outgoing: node.outgoing.map((flow) => ({
+        flow: flow.name,
+        target: model.get(flow.target)?.name ?? flow.target,
+      })),
+    },
     locale,
   )
 
@@ -119,7 +146,10 @@ function step(node: ModelNode, state: PathState, model: Map<string, ModelNode>, 
     kind: kindOf(node.type),
     documentation: explanation.instruction,
     explanation,
-    branches: node.outgoing.map((flow) => ({flow: flow.name, target: model.get(flow.target)?.name ?? flow.target})),
+    branches: node.outgoing.map((flow) => ({
+      flow: flow.name,
+      target: model.get(flow.target)?.name ?? flow.target,
+    })),
   }
 }
 
@@ -127,7 +157,12 @@ function ordered(activities: ProcessActivity[]): ProcessActivity[] {
   return [...activities].sort((a, b) => (a.startTime ?? '').localeCompare(b.startTime ?? ''))
 }
 
-function upcoming(from: ModelNode, model: Map<string, ModelNode>, locale: string, seen: Set<string>): PathStep[] {
+function upcoming(
+  from: ModelNode,
+  model: Map<string, ModelNode>,
+  locale: string,
+  seen: Set<string>,
+): PathStep[] {
   const found: PathStep[] = []
   let cursor = from
 
@@ -149,13 +184,17 @@ function upcoming(from: ModelNode, model: Map<string, ModelNode>, locale: string
   return found
 }
 
-export function buildPath(xml: string | null, detail: ProcessInstanceDetail, locale: string): PathStep[] {
+export function buildPath(
+  xml: string | null,
+  detail: ProcessInstanceDetail,
+  locale: string,
+): PathStep[] {
   const model = parseModel(xml ?? '')
 
   if (model.size === 0) return []
 
   const seen = new Set<string>()
-  const live = detail.activities.filter((activity) => !activity.canceled)
+  const live = detail.activities.filter((activity) => !activity.cancelled)
 
   const current = ordered(live.filter((activity) => activity.endTime === null))
     .map((activity) => model.get(activity.activityId))

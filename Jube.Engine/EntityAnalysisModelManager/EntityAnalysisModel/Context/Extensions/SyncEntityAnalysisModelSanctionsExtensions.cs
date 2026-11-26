@@ -16,7 +16,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using AutoMapper.Internal;
     using Data.Repository;
     using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 
@@ -301,7 +300,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                     $"Entity Start: Model {key} and Sanctions {entityAnalysisModelSanctions.EntityAnalysisModelSanctionsId} has been added to a shadow list of Sanctions.");
                             }
 
-                            context.Services.Parser.EntityAnalysisModelsSanctions.TryAdd(entityAnalysisModelSanctions
+                            context.Services.Parser.EntityAnalysisModelsSanctions.AddIfMissing(entityAnalysisModelSanctions
                                 .Name);
 
                             if (context.Services.Log.IsDebugEnabled)

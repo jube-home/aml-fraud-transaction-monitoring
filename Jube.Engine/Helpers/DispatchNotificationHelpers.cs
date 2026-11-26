@@ -26,10 +26,10 @@ namespace Jube.Engine.Helpers
 
     public static class DispatchNotificationHelpers
     {
-        private static readonly HttpClient HttpClient = new();
+        internal static HttpClient HttpClient = new();
 
         public static async Task DispatchNotificationAsync(Context context, Notification notification,
-            CancellationToken token = default)
+            CancellationToken token = default, Action<Exception> onFailed = null)
         {
             try
             {
@@ -83,11 +83,13 @@ namespace Jube.Engine.Helpers
                         context.Services.Log.Info($"Clickatell response: {content}");
                     }
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (ex is not OperationCanceledException || !token.IsCancellationRequested)
                 {
+                    onFailed?.Invoke(ex);
+
                     RecordLeg(context, notification, ResponseHoldLegKind.Sms, false);
 
-                    if (context.Services.Log.IsInfoEnabled)
+                    if (context.Services.Log.IsErrorEnabled)
                     {
                         context.Services.Log.Error(
                             $"Notification Dispatch: Failed to send Clickatell message to {destination}. Error: {ex}");
@@ -96,7 +98,9 @@ namespace Jube.Engine.Helpers
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                if (context.Services.Log.IsInfoEnabled)
+                onFailed?.Invoke(ex);
+
+                if (context.Services.Log.IsErrorEnabled)
                 {
                     context.Services.Log.Error($"DispatchNotificationAsync: Unexpected error: {ex}");
                 }

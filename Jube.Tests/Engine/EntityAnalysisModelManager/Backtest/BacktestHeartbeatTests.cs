@@ -16,6 +16,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.BackgroundJobs;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Engine.EntityAnalysisModelInvoke.Simulation;
@@ -84,7 +85,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.Backtest
 
         private BacktestHeartbeat Start()
         {
-            return new BacktestHeartbeat(fx.GetDbContext, instanceId, interval, TestLog.NoOp);
+            return new BacktestHeartbeat(fx.GetDbContext, instanceId, interval, TestLog.NoOp,
+                new BackgroundJobRegistry());
         }
 
         [Theory]
@@ -205,7 +207,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.Backtest
                              }
 
                              return fx.GetDbContext();
-                         }, instanceId, interval, TestLog.NoOp))
+                         }, instanceId, interval, TestLog.NoOp, new BackgroundJobRegistry()))
             {
                 await Task.Delay(interval * 3);
             }

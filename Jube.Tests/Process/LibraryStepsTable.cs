@@ -20,8 +20,8 @@ namespace Jube.Test.Process
 {
     public static class LibraryStepsTable
     {
-        private static readonly XNamespace Bpmn = "http://www.omg.org/spec/BPMN/20100524/MODEL";
-        private static readonly XNamespace Camunda = "http://camunda.org/schema/1.0/bpmn";
+        private static readonly XNamespace bpmn = "http://www.omg.org/spec/BPMN/20100524/MODEL";
+        private static readonly XNamespace camunda = "http://camunda.org/schema/1.0/bpmn";
 
         public static string BeginMarker(string key)
         {
@@ -37,9 +37,9 @@ namespace Jube.Test.Process
 
         public static string Render(string xml)
         {
-            var process = XDocument.Parse(xml).Descendants(Bpmn + "process").Single();
-            var flows = process.Elements(Bpmn + "sequenceFlow").ToList();
-            var nodes = process.Elements().Where(e => e.Name != Bpmn + "sequenceFlow" && e.Attribute("id") is not null)
+            var process = XDocument.Parse(xml).Descendants(bpmn + "process").Single();
+            var flows = process.Elements(bpmn + "sequenceFlow").ToList();
+            var nodes = process.Elements().Where(e => e.Name != bpmn + "sequenceFlow" && e.Attribute("id") is not null)
                 .Where(e => e.Name.LocalName is not ("boundaryEvent" or "documentation" or "extensionElements"))
                 .ToDictionary(e => (string)e.Attribute("id")!);
 
@@ -52,11 +52,11 @@ namespace Jube.Test.Process
                 queue.Enqueue(start);
             }
 
-            foreach (var boundary in process.Elements(Bpmn + "boundaryEvent"))
+            foreach (var boundary in process.Elements(bpmn + "boundaryEvent"))
             {
                 var host = (string?)boundary.Attribute("attachedToRef");
 
-                if (host is not null && boundary.Element(Bpmn + "timerEventDefinition") is not null)
+                if (host is not null && boundary.Element(bpmn + "timerEventDefinition") is not null)
                 {
                     nodes[(string)boundary.Attribute("id")!] = boundary;
                 }
@@ -83,9 +83,9 @@ namespace Jube.Test.Process
                     }
                 }
 
-                foreach (var boundary in process.Elements(Bpmn + "boundaryEvent")
+                foreach (var boundary in process.Elements(bpmn + "boundaryEvent")
                              .Where(b => (string?)b.Attribute("attachedToRef") == id
-                                         && b.Element(Bpmn + "timerEventDefinition") is not null))
+                                         && b.Element(bpmn + "timerEventDefinition") is not null))
                 {
                     queue.Enqueue((string)boundary.Attribute("id")!);
                 }
@@ -111,7 +111,7 @@ namespace Jube.Test.Process
         private static (string Kind, string What) Describe(
             XElement node, List<XElement> outgoing, Dictionary<string, XElement> nodes)
         {
-            var documentation = Single((string?)node.Element(Bpmn + "documentation") ?? string.Empty);
+            var documentation = Single((string?)node.Element(bpmn + "documentation") ?? string.Empty);
             var name = (string?)node.Attribute("name") ?? string.Empty;
 
             switch (node.Name.LocalName)
@@ -121,9 +121,9 @@ namespace Jube.Test.Process
                 case "userTask":
                     return ("Person", documentation);
                 case "serviceTask":
-                    return ("Jube", documentation + " (" + (string?)node.Attribute(Camunda + "topic") + ")");
+                    return ("Jube", documentation + " (" + (string?)node.Attribute(camunda + "topic") + ")");
                 case "businessRuleTask":
-                    return ("Decision table", "Applies the decision table " + (string?)node.Attribute(Camunda + "decisionRef") + ".");
+                    return ("Decision table", "Applies the decision table " + (string?)node.Attribute(camunda + "decisionRef") + ".");
                 case "exclusiveGateway":
                 case "inclusiveGateway":
                 case "eventBasedGateway":

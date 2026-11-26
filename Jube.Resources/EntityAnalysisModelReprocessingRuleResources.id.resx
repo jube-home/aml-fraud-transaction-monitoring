@@ -87,4 +87,7 @@
     <data name="ReprocessingIntervalInvalid" xml:space="preserve">
     <value>Interval pemrosesan ulang harus Menit, Jam, Hari, atau Bulan.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
 </root>

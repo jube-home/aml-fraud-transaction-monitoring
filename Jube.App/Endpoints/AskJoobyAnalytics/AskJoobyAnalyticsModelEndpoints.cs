@@ -66,6 +66,40 @@ namespace Jube.App.Endpoints.AskJoobyAnalytics
                 .Produces<AdvancedAnalyticsVersionComparisonDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("AskJoobyAnalyticsModelCompareVersions");
+
+            var legacy = endpoints.MapGroup("/api/AdvancedAnalyticsModel")
+                .RequireAuthorization()
+                .WithTags("AskJoobyAnalyticsModel");
+
+            legacy.MapGet("", ListAsync)
+                .Produces<List<AskJoobyAnalyticsTrainedModelDto>>()
+                .ExcludeFromDescription().WithName("AdvancedAnalyticsModelList");
+
+            legacy.MapGet("{id:int}", GetAsync)
+                .Produces<AskJoobyAnalyticsTrainedModelDto>()
+                .Produces((int)HttpStatusCode.NotFound)
+                .ExcludeFromDescription().WithName("AdvancedAnalyticsModelGet");
+
+            legacy.MapGet("{id:int}/versions", ListVersionsAsync)
+                .Produces<List<AskJoobyAnalyticsModelVersionDto>>()
+                .Produces((int)HttpStatusCode.NotFound)
+                .ExcludeFromDescription().WithName("AdvancedAnalyticsModelListVersions");
+
+            legacy.MapGet("Version/{versionId:int}", GetVersionAsync)
+                .Produces<AskJoobyAnalyticsModelVersionDto>()
+                .Produces((int)HttpStatusCode.NotFound)
+                .ExcludeFromDescription().WithName("AdvancedAnalyticsModelGetVersion");
+
+            legacy.MapGet("Version/{versionId:int}/PromotionEvidence", GetPromotionEvidenceAsync)
+                .Produces<AdvancedAnalyticsPromotionEvidenceDto>()
+                .Produces((int)HttpStatusCode.NotFound)
+                .Produces((int)HttpStatusCode.Conflict)
+                .ExcludeFromDescription().WithName("AdvancedAnalyticsModelGetPromotionEvidence");
+
+            legacy.MapGet("Compare/{versionIdA:int}/{versionIdB:int}", CompareAsync)
+                .Produces<AdvancedAnalyticsVersionComparisonDto>()
+                .Produces((int)HttpStatusCode.NotFound)
+                .ExcludeFromDescription().WithName("AdvancedAnalyticsModelCompareVersions");
         }
 
         private static Task<IResult> RunAsync(string verb, string route, HttpContext httpContext, ILog log,

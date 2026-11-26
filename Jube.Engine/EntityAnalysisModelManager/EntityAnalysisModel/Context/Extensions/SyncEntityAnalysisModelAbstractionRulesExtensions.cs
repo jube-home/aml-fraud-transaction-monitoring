@@ -18,7 +18,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
     using System.IO;
     using System.Text;
     using System.Threading.Tasks;
-    using AutoMapper.Internal;
     using Analytics.Aggregation;
     using Data.Repository;
     using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
@@ -728,7 +727,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                     $"Entity Start: Entity Model {key} and Abstraction Rule Model {modelAbstractionRule.Id} hash {modelAbstractionRule.LogicHash} has been attached to the rule to avoid duplication in execution of abstraction rules.");
                             }
 
-                            context.Services.Parser.EntityAnalysisModelsAbstractionRule.TryAdd(
+                            context.Services.Parser.EntityAnalysisModelsAbstractionRule.AddIfMissing(
                                 modelAbstractionRule.Name);
 
                             if (context.Services.Log.IsDebugEnabled)

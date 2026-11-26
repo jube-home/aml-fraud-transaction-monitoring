@@ -22,6 +22,7 @@ using Jube.Engine.AdvancedAnalytics.Regression.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class LogisticRegressionLeakageAndDeterminismTests
     {
         private static readonly LogisticRegressionOptions options = new() { Seed = 12 };

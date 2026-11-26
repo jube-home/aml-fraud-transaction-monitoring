@@ -16,6 +16,7 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code;
+using Jube.App.Endpoints.AskJoobyAnalytics.Models;
 using Jube.Dto.EntityApproval;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.AskJoobyAnalyticsInstance;
@@ -73,6 +74,42 @@ namespace Jube.App.Endpoints.AskJoobyAnalytics
                 .Produces((int)HttpStatusCode.Conflict)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("AskJoobyAnalyticsInstanceRetract");
+
+            var legacy = endpoints.MapGroup("/api/AdvancedAnalyticsInstance")
+                .RequireAuthorization()
+                .WithTags("AskJoobyAnalyticsInstance");
+
+            legacy.MapGet("", ListAsync)
+                .Produces<List<AskJoobyAnalyticsInstanceDto>>()
+                .ExcludeFromDescription().WithName("AdvancedAnalyticsInstanceList");
+
+            legacy.MapGet("{id:int}", GetByIdAsync)
+                .Produces<AskJoobyAnalyticsInstanceDto>()
+                .Produces((int)HttpStatusCode.NotFound)
+                .ExcludeFromDescription().WithName("AdvancedAnalyticsInstanceGetById");
+
+            legacy.MapDelete("{id:int}", DeleteAsync).ValidateAntiforgeryForCookieSessions()
+                .Produces((int)HttpStatusCode.OK)
+                .Produces((int)HttpStatusCode.NotFound)
+                .ExcludeFromDescription().WithName("AdvancedAnalyticsInstanceDelete");
+
+            legacy.MapPut("{id:int}/active", SetActiveAsync).ValidateAntiforgeryForCookieSessions()
+                .Produces<AskJoobyAnalyticsInstanceDto>()
+                .Produces((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.NotFound)
+                .ExcludeFromDescription().WithName("AdvancedAnalyticsInstanceSetActive");
+
+            legacy.MapPost("{id:int}/Resubmit", ResubmitAsync).ValidateAntiforgeryForCookieSessions()
+                .Produces<AskJoobyAnalyticsInstanceDto>()
+                .Produces((int)HttpStatusCode.Conflict)
+                .Produces((int)HttpStatusCode.NotFound)
+                .ExcludeFromDescription().WithName("AdvancedAnalyticsInstanceResubmit");
+
+            legacy.MapPost("{id:int}/Retract", RetractAsync).ValidateAntiforgeryForCookieSessions()
+                .Produces<AskJoobyAnalyticsInstanceDto>()
+                .Produces((int)HttpStatusCode.Conflict)
+                .Produces((int)HttpStatusCode.NotFound)
+                .ExcludeFromDescription().WithName("AdvancedAnalyticsInstanceRetract");
         }
 
         private static Task<IResult> ListAsync(HttpContext httpContext, ILog log,
@@ -180,7 +217,5 @@ namespace Jube.App.Endpoints.AskJoobyAnalytics
                     return TypedResults.Ok(result);
                 });
         }
-
-        public sealed record SetActiveRequest(bool? Active);
     }
 }

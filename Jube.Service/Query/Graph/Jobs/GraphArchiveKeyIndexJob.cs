@@ -11,60 +11,61 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Context;
+using Jube.Data.Query.CreateArchiveKeyEntryGuidIndexConcurrentlyQuery;
+using Jube.Data.Query.DropIndexConcurrentlyQuery;
+using Jube.Data.Query.GetIndexValidByNameQuery;
+using Jube.Data.Query.ReleaseAdvisoryLockByKeyQuery;
+using Jube.Data.Query.TryAcquireAdvisoryLockByKeyQuery;
 using Jube.Service.Query.Graph.Jobs.Models;
 using log4net;
-using Npgsql;
 
 namespace Jube.Service.Query.Graph.Jobs
 {
-    public sealed class GraphArchiveKeyIndexJob(string connectionString, string? migrationConnectionString, ILog log)
+    public sealed class GraphArchiveKeyIndexJob(string connectionString, string? migrationConnectionString, ILog log,
+        int commandTimeoutSeconds = 3600, string indexName = GraphBuildJob.ArchiveKeyIndexName,
+        string tableName = "ArchiveKey")
     {
         public const long AdvisoryLock = 7304021;
-
-        private const string CreateStatement =
-            "create index concurrently if not exists \"" + GraphBuildJob.ArchiveKeyIndexName + "\" on \"ArchiveKey\" " +
-            "(\"EntityAnalysisModelInstanceEntryGuid\") include (\"Key\", \"KeyValueString\", \"KeyValueInteger\", " +
-            "\"KeyValueFloat\", \"KeyValueLong\", \"Version\")";
+        public const int DefaultCommandTimeoutSeconds = 3600;
+        public const int CleanupTimeoutSeconds = 120;
 
         public async Task<GraphIndexResult> RunOnceAsync(CancellationToken token = default)
         {
-            await using var connection = new NpgsqlConnection(string.IsNullOrWhiteSpace(migrationConnectionString)
-                ? connectionString
-                : migrationConnectionString);
-            await connection.OpenAsync(token).ConfigureAwait(false);
+            await using var dbContext = DataConnectionDbContext.GetNgpsqlDbContextDataConnection(
+                string.IsNullOrWhiteSpace(migrationConnectionString) ? connectionString : migrationConnectionString);
 
-            if (await IsValidAsync(connection, token).ConfigureAwait(false))
+            var validity = new GetIndexValidByNameQuery(dbContext);
+
+            if (await validity.ExecuteAsync(indexName, token).ConfigureAwait(false))
             {
                 return new GraphIndexResult(true, false, null);
             }
 
-            await using (var attempt = new NpgsqlCommand("select pg_try_advisory_lock(@key)", connection))
+            if (!await new TryAcquireAdvisoryLockByKeyQuery(dbContext).ExecuteAsync(AdvisoryLock, token)
+                    .ConfigureAwait(false))
             {
-                attempt.Parameters.AddWithValue("key", AdvisoryLock);
-
-                if (await attempt.ExecuteScalarAsync(token).ConfigureAwait(false) is not true)
-                {
-                    return new GraphIndexResult(false, false, "AnotherNodeIsIndexing");
-                }
+                return new GraphIndexResult(false, false, "AnotherNodeIsIndexing");
             }
 
             try
             {
-                await using (var drop = new NpgsqlCommand(
-                                 "drop index concurrently if exists \"" + GraphBuildJob.ArchiveKeyIndexName + "\"",
-                                 connection))
+                await new DropIndexConcurrentlyQuery(dbContext).ExecuteAsync(indexName, commandTimeoutSeconds, token)
+                    .ConfigureAwait(false);
+
+                try
                 {
-                    drop.CommandTimeout = 0;
-                    await drop.ExecuteNonQueryAsync(token).ConfigureAwait(false);
+                    await new CreateArchiveKeyEntryGuidIndexConcurrentlyQuery(dbContext)
+                        .ExecuteAsync(indexName, tableName, commandTimeoutSeconds, token).ConfigureAwait(false);
+                }
+                catch
+                {
+                    await DropInvalidIndexAsync(dbContext).ConfigureAwait(false);
+
+                    throw;
                 }
 
-                await using (var create = new NpgsqlCommand(CreateStatement, connection))
-                {
-                    create.CommandTimeout = 0;
-                    await create.ExecuteNonQueryAsync(token).ConfigureAwait(false);
-                }
-
-                var valid = await IsValidAsync(connection, token).ConfigureAwait(false);
+                var valid = await validity.ExecuteAsync(indexName, token).ConfigureAwait(false);
 
                 return new GraphIndexResult(valid, valid, valid ? null : "IndexInvalidAfterBuild");
             }
@@ -72,18 +73,43 @@ namespace Jube.Service.Query.Graph.Jobs
             {
                 log.Error("GraphArchiveKeyIndexJob: building the ArchiveKey entry guid index failed.", ex);
 
-                return new GraphIndexResult(false, false, ex.Message);
+                return new GraphIndexResult(false, false, "IndexBuildFailed");
+            }
+            finally
+            {
+                await UnlockAsync(dbContext).ConfigureAwait(false);
             }
         }
 
-        private static async Task<bool> IsValidAsync(NpgsqlConnection connection, CancellationToken token)
+        private async Task DropInvalidIndexAsync(DbContext dbContext)
         {
-            await using var command = new NpgsqlCommand(
-                "select i.indisvalid from pg_index i join pg_class c on c.oid = i.indexrelid where c.relname = @name",
-                connection);
-            command.Parameters.AddWithValue("name", GraphBuildJob.ArchiveKeyIndexName);
+            log.Warn($"GraphArchiveKeyIndexJob: creating the index {indexName} failed, timed out (command timeout " +
+                     $"{(commandTimeoutSeconds > 0 ? commandTimeoutSeconds + " s" : "unlimited")}) or was cancelled, " +
+                     "so the invalid index is being dropped before the advisory lock is released.");
 
-            return await command.ExecuteScalarAsync(token).ConfigureAwait(false) is true;
+            try
+            {
+                await new DropIndexConcurrentlyQuery(dbContext)
+                    .ExecuteAsync(indexName, CleanupTimeoutSeconds, CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                log.Warn($"GraphArchiveKeyIndexJob: dropping the invalid index {indexName} failed within " +
+                         $"{CleanupTimeoutSeconds} s, so it must be dropped by hand.", ex);
+            }
+        }
+
+        private async Task UnlockAsync(DbContext dbContext)
+        {
+            try
+            {
+                await new ReleaseAdvisoryLockByKeyQuery(dbContext).ExecuteAsync(AdvisoryLock, CancellationToken.None)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                log.Warn("GraphArchiveKeyIndexJob: releasing the ArchiveKey index advisory lock failed.", ex);
+            }
         }
     }
 }

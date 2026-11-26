@@ -21,14 +21,18 @@ using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Dto.Query.ModelGovernance;
+using Jube.Service.Exceptions.Query.ModelGovernance;
 using Jube.Service.Query.ModelGovernance;
+using Jube.Service.Query.ModelGovernance.Models;
 using Jube.Service.Reactivity;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Xunit;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
 
 namespace Jube.Test.Service.Query.ModelGovernance
 {
@@ -36,6 +40,10 @@ namespace Jube.Test.Service.Query.ModelGovernance
     [Collection("Database")]
     public sealed class ModelGovernanceServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         private readonly List<int> models = [];
         private readonly List<Guid> guids = [];
 
@@ -52,7 +60,7 @@ namespace Jube.Test.Service.Query.ModelGovernance
         }
 
         private static Task<ModelGovernanceService> BuildAsync(DbContext dbContext, string user) =>
-            ModelGovernanceService.CreateAsync(dbContext, user, TestLog.NoOp, new NullServiceChangeBus());
+            ModelGovernanceService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus());
 
         private async Task<(int Id, Guid Guid)> ModelAsync(DbContext dbContext, string name = "<b>Governed</b> model")
         {
@@ -109,13 +117,13 @@ namespace Jube.Test.Service.Query.ModelGovernance
                          new ModelGovernanceRecordDto { KindId = 9, ModelGuid = guid, OwnerUser = "o", IntendedPurpose = "p", RiskTierId = 1, HumanOversight = "h" }
                      })
             {
-                await FluentActions.Awaiting(() => service.SetAsync(bad)).Should().ThrowAsync<ArgumentException>();
+                await FluentActions.Awaiting(() => service.SetAsync(bad)).Should().ThrowAsync<DtoValidationException>();
             }
 
             await FluentActions.Awaiting(() => service.SetAsync(Statement(Guid.NewGuid())))
-                .Should().ThrowAsync<CaseExceptions.NotFoundException>();
+                .Should().ThrowAsync<NotFoundException>();
             await FluentActions.Awaiting(() => service.GetAsync(1, Guid.NewGuid()))
-                .Should().ThrowAsync<CaseExceptions.NotFoundException>();
+                .Should().ThrowAsync<NotFoundException>();
         }
 
         [Fact]
@@ -125,13 +133,13 @@ namespace Jube.Test.Service.Query.ModelGovernance
             var (_, guid) = await ModelAsync(dbContext);
             var without = await BuildAsync(dbContext, fx.Seed.UserWithoutPermission);
 
-            await FluentActions.Awaiting(() => without.InventoryAsync()).Should().ThrowAsync<CaseExceptions.ForbiddenException>();
-            await FluentActions.Awaiting(() => without.GetAsync(1, guid)).Should().ThrowAsync<CaseExceptions.ForbiddenException>();
-            await FluentActions.Awaiting(() => without.CardAsync(1, guid)).Should().ThrowAsync<CaseExceptions.ForbiddenException>();
-            await FluentActions.Awaiting(() => without.SetAsync(Statement(guid))).Should().ThrowAsync<CaseExceptions.ForbiddenException>();
+            await FluentActions.Awaiting(() => without.InventoryAsync()).Should().ThrowAsync<ForbiddenException>();
+            await FluentActions.Awaiting(() => without.GetAsync(1, guid)).Should().ThrowAsync<ForbiddenException>();
+            await FluentActions.Awaiting(() => without.CardAsync(1, guid)).Should().ThrowAsync<ForbiddenException>();
+            await FluentActions.Awaiting(() => without.SetAsync(Statement(guid))).Should().ThrowAsync<ForbiddenException>();
 
             var other = await BuildAsync(dbContext, fx.Seed.UserTenantB);
-            await FluentActions.Awaiting(() => other.GetAsync(1, guid)).Should().ThrowAsync<CaseExceptions.NotFoundException>();
+            await FluentActions.Awaiting(() => other.GetAsync(1, guid)).Should().ThrowAsync<NotFoundException>();
             (await other.InventoryAsync()).Should().NotContain(r => r.ModelGuid == guid);
         }
 

@@ -14,6 +14,7 @@
 using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
+using Jube.Process.Fluxnova.Models;
 using Newtonsoft.Json.Linq;
 
 namespace Jube.Process.Fluxnova
@@ -87,7 +88,7 @@ namespace Jube.Process.Fluxnova
                 return tasks;
             }
 
-            foreach (var id in leaked)
+            foreach (var id in leaked.Concat(tasks.Select(task => task.Id)))
             {
                 await client.SendAsync(HttpMethod.Post, $"external-task/{Uri.EscapeDataString(id)}/unlock", null,
                     token).ConfigureAwait(false);
@@ -95,7 +96,7 @@ namespace Jube.Process.Fluxnova
 
             throw new ProcessEngineException(
                 $"The engine returned {leaked.Count} task(s) for a tenant or topic that was not asked for. They " +
-                "have been unlocked and not executed.");
+                "have been unlocked and not executed, as were the others locked in the same response.");
         }
 
         public Task<ExternalTaskCompletion> CompleteAsync(

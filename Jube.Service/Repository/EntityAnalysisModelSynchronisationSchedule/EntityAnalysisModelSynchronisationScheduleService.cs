@@ -609,7 +609,7 @@ namespace Jube.Service.Repository.EntityAnalysisModelSynchronisationSchedule
             EntityAnalysisModelSynchronisationScheduleDto model, CancellationToken token)
         {
             if (!model.EntityAnalysisModelId.HasValue || await repository
-                    .ModelExistsInTenantAsync(model.EntityAnalysisModelId.Value, token).ConfigureAwait(false))
+                    .ExistsEntityAnalysisModelAsync(model.EntityAnalysisModelId.Value, token).ConfigureAwait(false))
             {
                 return null;
             }

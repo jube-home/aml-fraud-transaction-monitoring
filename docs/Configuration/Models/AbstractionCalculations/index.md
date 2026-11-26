@@ -54,11 +54,12 @@ The form is arranged in the groups Identity, Calculation, Output and Audit (coll
 | Value | Description | Example |
 |-------|-------------|---------|
 | Name | The name the result is stored under, and read by as `AbstractionCalculation.Name`. Unique within the Model. | DeclineRate24h |
+| Description | An optional free text description of what the Abstraction Calculation is for, of up to 500 characters, shown to investigators and read by Ask Jooby. | The share of payments declined in the day |
 | Active | Whether the calculation runs on invocation. Active is off for a new Abstraction Calculation and must be switched on. | True |
 | Locked | Prevents the calculation being edited or deleted. | False |
 | Function script | A VB .Net function fragment that assigns the result to `Matched`, and can read any of the values in [Values Available to a Calculation](#values-available-to-a-calculation). Required. | `Matched = TTLCounter.Declined.RatioOf(TTLCounter.Total)` |
 | Archive Key | Archives the value for SQL reporting and threshold analysis. | True |
-| Response payload | Returns the value in the response payload under `abstractionCalculation`. | True |
+| Response payload | Returns the value in the response payload under `AbstractionCalculation`. | True |
 
 ## Validation
 
@@ -73,6 +74,7 @@ Each failure is written beneath the field it relates to and counted in the summa
 | Field           | Message                                                                                                   |
 |-----------------|-----------------------------------------------------------------------------------------------------------|
 | Name            | A name is required. The name must be 256 characters or fewer. This name already exists.                   |
+| Description     | The description must be 500 characters or fewer.                                                          |
 | Function script | A function script is required. The function script must be 65536 characters or fewer. Where the function does not compile, the errors of the compiler with their positions. |
 
 A new Abstraction Calculation is presented with Active, Archive Key and Response payload off, such that its value is computed only upon Active being switched on and the change approved, and returned in the response only upon Response payload being switched on. An Abstraction Calculation named in the text of an Activation Rule or of a later calculation cannot be deleted while it is so used, as described under Deleting an entity that is in use in [Child Objects](../../../Navigation/ChildObjects/index.html).
@@ -85,13 +87,13 @@ For example, to provide the square of an Abstraction Rule named Sum, an Abstract
 Matched = Abstraction.Sum.Times(Abstraction.Sum)
 ```
 
-Upon the Abstraction Calculation being approved, and taken up by the engine at its next cycle, repeating the HTTP POST to the endpoint [https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc](https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc) returns a response in which the result of the Abstraction Rule has been squared and presented in the abstractionCalculation element, the values here being illustrative:
+Upon the Abstraction Calculation being approved, and taken up by the engine at its next cycle, repeating the HTTP POST to the endpoint [https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc](https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc) returns a response in which the result of the Abstraction Rule has been squared and presented in the AbstractionCalculation element, the values here being illustrative:
 
 ```json
-"abstraction": {
+"Abstraction": {
   "Sum": 12.0
 },
-"abstractionCalculation": {
+"AbstractionCalculation": {
   "SumSquared": 144.0
 }
 ```
@@ -147,7 +149,7 @@ Abstraction Calculations run after every value they can read has been produced, 
 | 1 | Inline Functions, Inline Scripts, Gateway Rules | Adds derived values to the payload |
 | 2 | Sanctions, TTL Counters, Abstraction Rules | Produces the counters, aggregates and sanction distances |
 | 3 | **Abstraction Calculations** | Produces the ratios and other derived numbers |
-| 4 | Exhaustive Adaptation | Recalls the in-process neural network models |
+| 4 | Exhaustive Adaptation and Advanced Analytics Adaptation | Recalls the in-process models |
 | 5 | HTTP Adaptations | Recalls remote models, in ascending Priority |
 | 6 | Activation Rules | Evaluates rules, in Priority order, over everything above |
 

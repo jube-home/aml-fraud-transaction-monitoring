@@ -19,6 +19,7 @@ using Jube.Cache.Observability;
 using Jube.Test.Infrastructure;
 using StackExchange.Redis;
 using Xunit;
+using Jube.Test.Cache.Models;
 
 namespace Jube.Test.Cache
 {
@@ -84,22 +85,6 @@ namespace Jube.Test.Cache
             record.TransactionsImpacted.Should().BeGreaterThanOrEqualTo(1,
                 "ShouldRetry ran inside our own CacheDiagnostics.Record wrapper, which guarantees at least " +
                 "one in-flight call for its whole duration");
-        }
-
-        private sealed class FakeInnerRetryPolicy(bool shouldRetry) : IReconnectRetryPolicy
-        {
-            public int CallCount { get; private set; }
-            public long LastCurrentRetryCount { get; private set; }
-            public int LastTimeElapsedMilliseconds { get; private set; }
-
-            public bool ShouldRetry(long currentRetryCount, int timeElapsedMillisecondsSinceLastRetry)
-            {
-                CallCount++;
-                LastCurrentRetryCount = currentRetryCount;
-                LastTimeElapsedMilliseconds = timeElapsedMillisecondsSinceLastRetry;
-
-                return shouldRetry;
-            }
         }
     }
 }

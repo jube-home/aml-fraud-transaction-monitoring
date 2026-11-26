@@ -16,8 +16,10 @@
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
 
+using Jube.Service.Process.Models;
+
 namespace Jube.Service.Process.DryRun.Models
 {
     public sealed record ProcessDryRunPlan(
-        ProcessDiagramModel Model, IReadOnlyDictionary<string, ProcessTaskPolicies.TaskPolicy> Policies);
+        ProcessDiagramModel Model, IReadOnlyDictionary<string, TaskPolicy> Policies);
 }

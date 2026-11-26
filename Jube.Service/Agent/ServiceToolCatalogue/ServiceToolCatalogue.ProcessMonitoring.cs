@@ -23,24 +23,29 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
             tools.AddRange(
             [
                 new ServiceToolDescriptor(
-                    "ProcessEngineStatusGet", OperationKind.Read, true, false,
+                    "ProcessMonitoringGetEngineStatus", OperationKind.Read, true, false,
                     "Reports the process engine's health and load, the external task backlog, the event queue and dead letters, step outcomes, hooks and per-process counts in one view.",
                     ProcessMonitoringService.RequiredPermissions),
                 new ServiceToolDescriptor(
-                    "ProcessBacklogGet", OperationKind.Read, true, false,
+                    "ProcessMonitoringGetBacklog", OperationKind.Read, true, false,
                     "Lists the external task backlog per topic with tasks waiting, tasks held by a worker and the oldest wait in seconds.",
                     ProcessMonitoringService.RequiredPermissions),
                 new ServiceToolDescriptor(
-                    "ProcessOutboxList", OperationKind.Read, true, false,
+                    "ProcessMonitoringListOutbox", OperationKind.Read, true, false,
                     "Lists the events waiting to be matched to process hooks, optionally by status, with attempts, reason codes and hooks fired; dead rows need a person.",
                     ProcessMonitoringService.RequiredPermissions),
                 new ServiceToolDescriptor(
-                    "ProcessEmissionList", OperationKind.Read, true, false,
+                    "ProcessMonitoringListEmission", OperationKind.Read, true, false,
                     "Lists the attempts to hand platform events to the process machinery, optionally only failures or one business key, each with the event as it was.",
                     ProcessMonitoringService.RequiredPermissions),
                 new ServiceToolDescriptor(
-                    "ProcessMetricsGet", OperationKind.Read, true, false,
+                    "ProcessMonitoringGetMetrics", OperationKind.Read, true, false,
                     "Returns this node's process counters since it started: instances started, steps by outcome and events handled, held back, retried or dead.",
+                    ProcessMonitoringService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "ProcessMonitoringRequeueOutbox", OperationKind.Write, true, false,
+                    "Puts one dead process outbox row (an event that gave up after its attempts) back to be " +
+                    "sent again.",
                     ProcessMonitoringService.RequiredPermissions)
             ]);
         }

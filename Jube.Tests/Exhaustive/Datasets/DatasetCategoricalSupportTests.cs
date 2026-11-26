@@ -21,6 +21,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive.Datasets
 {
+    [Trait("Category", "Unit")]
     public class DatasetCategoricalSupportTests
     {
         private static (DatasetColumnDefinition Column, DatasetColumnAccumulator Accumulator) BuildTextColumn(

@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {reactive} from 'vue'
-import {ApiError} from '../api/useApi'
-import {pickOfflineWelcome, pickUnpermittedWelcome} from './offlineWelcome'
-import {formatTimestamp, joinWithAnd} from './format'
+import { reactive } from 'vue'
+import { ApiError } from '../api/useApi'
+import { pickOfflineWelcome, pickUnpermittedWelcome } from './offlineWelcome'
+import { formatTimestamp, joinWithAnd } from './format'
 import {
   activityHtml,
   activityRoles,
@@ -30,9 +30,9 @@ import {
   unwrapMarkdownBlocks,
   withoutSvgBlocks,
 } from './render'
-import type {PlanLabels} from './render'
-import type {JoobyApi} from './api'
-import type {TurnHealth} from './turnHealth'
+import type { PlanLabels } from './render'
+import type { JoobyApi } from './api'
+import type { TurnHealth } from './turnHealth'
 import type {
   ActivityKind,
   ConversationSummary,
@@ -90,6 +90,7 @@ export interface JoobyState {
 
 interface StreamRun {
   abort: AbortController
+  context: ReplyContext
 }
 
 interface ReplyContext {
@@ -103,6 +104,21 @@ interface ReplyContext {
   messageId: number | null
   stats: Partial<MessageStats> | undefined
   thinkingPasses: Map<string, { index: number; text: string }>
+  rejoining: boolean
+  rejoined: boolean
+}
+
+function restartReply(context: ReplyContext): void {
+  context.assistantIndex = null
+  context.assistantText = ''
+  context.streamedIndex = null
+  context.streamedText = ''
+  context.metaIndex = null
+  context.messageId = null
+  context.stats = undefined
+  context.thinkingPasses.clear()
+  context.rejoining = false
+  context.rejoined = true
 }
 
 const allowedExtensions = ['.txt', '.md', '.csv', '.json', '.log']
@@ -193,7 +209,7 @@ export function createJoobyController(options: JoobyOptions) {
     lastAgent = agent
 
     if (kind === 'Thought' || kind === 'Thinking') {
-      show({role: activityRoles[kind], text})
+      show({ role: activityRoles[kind], text })
       return
     }
 
@@ -207,9 +223,10 @@ export function createJoobyController(options: JoobyOptions) {
     return {
       title: say('planTitle', defaultPlanLabels.title),
       progress: (done, total) =>
-        say('planProgress', defaultPlanLabels.progress(done, total), {done, total}),
-      revision: (revision) => say('planRevision', defaultPlanLabels.revision(revision), {revision}),
-      reason: (reason) => say('planReason', defaultPlanLabels.reason(reason), {reason}),
+        say('planProgress', defaultPlanLabels.progress(done, total), { done, total }),
+      revision: (revision) =>
+        say('planRevision', defaultPlanLabels.revision(revision), { revision }),
+      reason: (reason) => say('planReason', defaultPlanLabels.reason(reason), { reason }),
       status: {
         pending: say('planPending', defaultPlanLabels.status.pending),
         in_progress: say('planInProgress', defaultPlanLabels.status.in_progress),
@@ -230,12 +247,12 @@ export function createJoobyController(options: JoobyOptions) {
     }
 
     if (planIndex !== null) {
-      surface?.update(planIndex, {html})
+      surface?.update(planIndex, { html })
       surface?.scrollToBottom()
       return
     }
 
-    planIndex = show({role: activityRoles.Plan, html})
+    planIndex = show({ role: activityRoles.Plan, html })
   }
 
   function addMessage(
@@ -275,7 +292,7 @@ export function createJoobyController(options: JoobyOptions) {
         }),
       })
     } else if (extras.timestamp) {
-      show({role: 'meta', html: metaHtml({timestamp: extras.timestamp})})
+      show({ role: 'meta', html: metaHtml({ timestamp: extras.timestamp }) })
     }
 
     return index
@@ -289,7 +306,7 @@ export function createJoobyController(options: JoobyOptions) {
     extractSvgBlocks(text).forEach((source, index) => {
       const html = svgDiagramHtml(`diagram-${index + 1}`, source)
 
-      if (html) show({role: 'files', html})
+      if (html) show({ role: 'files', html })
     })
   }
 
@@ -298,14 +315,14 @@ export function createJoobyController(options: JoobyOptions) {
     const files = attachments.filter((attachment) => !/\.svg$/i.test(attachment.name))
 
     if (files.length > 0) {
-      show({role: 'files', html: attachmentsHtml(files, options.api.fileUrl)})
+      show({ role: 'files', html: attachmentsHtml(files, options.api.fileUrl) })
     }
 
     for (const image of images) {
       try {
         const html = svgDiagramHtml(image.name, await options.api.fileText(image.id))
 
-        if (html) show({role: 'files', html})
+        if (html) show({ role: 'files', html })
       } catch {
         continue
       }
@@ -365,8 +382,8 @@ export function createJoobyController(options: JoobyOptions) {
       messageId: context.messageId,
     })
 
-    if (context.metaIndex === null) context.metaIndex = show({role: 'meta', html})
-    else surface?.update(context.metaIndex, {html})
+    if (context.metaIndex === null) context.metaIndex = show({ role: 'meta', html })
+    else surface?.update(context.metaIndex, { html })
   }
 
   function handle(conversationId: number, item: StreamItem, context: ReplyContext): void {
@@ -375,7 +392,7 @@ export function createJoobyController(options: JoobyOptions) {
       return
     }
 
-    if (!current(conversationId)) return
+    if (!current(conversationId) || context.rejoining) return
 
     const closePass = (label: string | undefined): void => {
       context.thinkingPasses.delete(thinkingLabel(label) ?? '')
@@ -398,7 +415,11 @@ export function createJoobyController(options: JoobyOptions) {
         context.thinkingPasses.clear()
         state.thinking = false
 
-        if (context.assistantIndex === null && context.streamedIndex !== null && (item.replace || !item.text)) {
+        if (
+          context.assistantIndex === null &&
+          context.streamedIndex !== null &&
+          (item.replace || !item.text)
+        ) {
           context.assistantIndex = context.streamedIndex
           context.assistantText = context.streamedText
         }
@@ -442,13 +463,13 @@ export function createJoobyController(options: JoobyOptions) {
         if (!pass) {
           state.thinking = false
 
-          if (key) show({role: 'who', html: activityHtml('Thinking', key, null, null, null)})
+          if (key) show({ role: 'who', html: activityHtml('Thinking', key, null, null, null) })
 
-          pass = {index: show({role: 'thinking', text: item.text}), text: item.text}
+          pass = { index: show({ role: 'thinking', text: item.text }), text: item.text }
           context.thinkingPasses.set(key, pass)
         } else {
           pass.text += item.text
-          surface?.update(pass.index, {text: pass.text})
+          surface?.update(pass.index, { text: pass.text })
         }
 
         surface?.scrollToBottom()
@@ -495,7 +516,7 @@ export function createJoobyController(options: JoobyOptions) {
         showSelection(item.suggestions, '')
         break
       case 'Resume':
-        state.resume = {runId: item.resumeFromRunId}
+        state.resume = { runId: item.resumeFromRunId }
         break
       case 'Health':
         state.health = item.health
@@ -551,9 +572,11 @@ export function createJoobyController(options: JoobyOptions) {
       messageId: null,
       stats: undefined,
       thinkingPasses: new Map(),
+      rejoining: false,
+      rejoined: false,
     }
 
-    runs.set(conversationId, {abort})
+    runs.set(conversationId, { abort, context })
     state.thinking = current(conversationId)
     setBusy(conversationId, true, allowStop)
 
@@ -582,6 +605,8 @@ export function createJoobyController(options: JoobyOptions) {
       if (current(conversationId)) {
         state.thinking = false
         state.stopping = false
+
+        if (context.rejoined) void openConversation(conversationId, false)
       }
     }
   }
@@ -590,12 +615,29 @@ export function createJoobyController(options: JoobyOptions) {
     if (options.offline) {
       const stats = await options.api.startupStats().catch(() => null)
 
-      addMessage('Assistant', pickOfflineWelcome(stats), {timestamp: now(), greeting: true})
+      addMessage('Assistant', pickOfflineWelcome(stats), { timestamp: now(), greeting: true })
 
       return
     }
 
-    await run(conversationId, 'Start', {pageContext: options.pageContext()}, true, false)
+    await run(conversationId, 'Start', { pageContext: options.pageContext() }, true, false)
+  }
+
+  async function restoreApprovals(id: number): Promise<void> {
+    try {
+      const waiting = await options.api.approvals(id)
+
+      if (!current(id)) return
+
+      state.approvals = waiting.map((approval) => ({
+        id: approval.id,
+        tool: approval.toolName,
+        summary: approval.summary,
+        detail: approval.argumentsJson,
+      }))
+    } catch {
+      if (current(id)) state.approvals = []
+    }
   }
 
   async function openConversation(id: number, allowGreeting = true): Promise<void> {
@@ -604,11 +646,21 @@ export function createJoobyController(options: JoobyOptions) {
     state.busy = busyConversations.has(id)
     state.thinking = false
 
+    const rerun = runs.get(id)
+
+    if (rerun) rerun.context.rejoining = true
+
     const entries = await options.api.messages(id)
 
     if (!current(id)) return
 
     renderTranscript(entries)
+    await restoreApprovals(id)
+
+    if (!current(id)) return
+
+    if (rerun && runs.get(id) === rerun) restartReply(rerun.context)
+    else if (rerun) void openConversation(id, false)
 
     state.empty = entries.length === 0 && !runs.has(id)
 
@@ -624,7 +676,7 @@ export function createJoobyController(options: JoobyOptions) {
   async function newConversation(allowGreeting = true): Promise<number> {
     if (options.unpermitted) {
       state.conversationId = null
-      addMessage('Assistant', pickUnpermittedWelcome(), {timestamp: now(), greeting: true})
+      addMessage('Assistant', pickUnpermittedWelcome(), { timestamp: now(), greeting: true })
 
       return -1
     }
@@ -700,12 +752,12 @@ export function createJoobyController(options: JoobyOptions) {
     state.resume = null
     state.pending = state.pending.filter((attachment) => attachment.uploading)
 
-    if (!displayed) addMessage('User', text, {timestamp: now()})
+    if (!displayed) addMessage('User', text, { timestamp: now() })
     else state.hasExchange = true
 
     if (ready.length > 0) {
       await addAttachments(
-        ready.map((attachment) => ({id: attachment.id!, name: attachment.name})),
+        ready.map((attachment) => ({ id: attachment.id!, name: attachment.name })),
       )
     }
 
@@ -739,7 +791,7 @@ export function createJoobyController(options: JoobyOptions) {
     void run(
       conversationId,
       'SendMessage',
-      {text, pageContext: options.pageContext(), attachmentFileIds: attachmentIds},
+      { text, pageContext: options.pageContext(), attachmentFileIds: attachmentIds },
       false,
       true,
     )
@@ -760,7 +812,7 @@ export function createJoobyController(options: JoobyOptions) {
 
     const text = say('continueMessage', 'Continue')
 
-    addMessage('User', text, {timestamp: now()})
+    addMessage('User', text, { timestamp: now() })
 
     void run(
       conversationId,
@@ -790,7 +842,9 @@ export function createJoobyController(options: JoobyOptions) {
     } catch (error) {
       options.notify(
         'error',
-        say('errorFlag', `Couldn't record that: ${messageOf(error)}`, {message: messageOf(error)}),
+        say('errorFlag', `Couldn't record that: ${messageOf(error)}`, {
+          message: messageOf(error),
+        }),
       )
 
       return undefined
@@ -803,6 +857,9 @@ export function createJoobyController(options: JoobyOptions) {
     if (id === null) return
 
     const run = runs.get(id)
+
+    const stopRequestedFallback =
+      'Stopping: Jooby is wrapping up from what it has. Press Stop again to force it.'
 
     const abortLocally = (): void => {
       run?.abort.abort()
@@ -833,7 +890,7 @@ export function createJoobyController(options: JoobyOptions) {
         'Step',
         result.outcome === 'Forced'
           ? say('stopForced', 'Forcing the stop.')
-          : say('stopRequested', 'Stopping: Jooby is wrapping up from what it has. Press Stop again to force it.'),
+          : say('stopRequested', stopRequestedFallback),
       )
     } catch {
       abortLocally()
@@ -853,7 +910,7 @@ export function createJoobyController(options: JoobyOptions) {
 
     const key = `pending-${(pendingKey += 1)}`
 
-    state.pending.push({key, name: file.name, uploading: true})
+    state.pending.push({ key, name: file.name, uploading: true })
 
     try {
       const conversationId = await ensureConversation()
@@ -869,7 +926,7 @@ export function createJoobyController(options: JoobyOptions) {
       state.pending = state.pending.filter((attachment) => attachment.key !== key)
       addActivity(
         'Error',
-        say('errorAttach', `"${file.name}" could not be attached.`, {name: file.name}),
+        say('errorAttach', `"${file.name}" could not be attached.`, { name: file.name }),
       )
     }
   }
@@ -931,12 +988,12 @@ export function createJoobyController(options: JoobyOptions) {
 
     await send(
       approve
-        ? say('approvedMessage', `I approve that change (${approval.tool}). Please go ahead.`, {
-          tool: approval.tool,
-        })
+        ? `${say('approvedMessage', `I approve that change (${approval.tool}). Please go ahead.`, {
+            tool: approval.tool,
+          })}\n${approval.detail}`
         : say('declinedMessage', `I decline that change (${approval.tool}). Do not make it.`, {
-          tool: approval.tool,
-        }),
+            tool: approval.tool,
+          }),
       false,
     )
   }

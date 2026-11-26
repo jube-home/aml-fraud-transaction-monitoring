@@ -217,7 +217,7 @@ namespace Jube.App.Middlewares
                        || contentType.Contains("+json", StringComparison.OrdinalIgnoreCase));
         }
 
-        private static bool IsExemptFromNullCheck(HttpRequest request)
+        internal static bool IsExemptFromNullCheck(HttpRequest request)
         {
             var path = request.Path.Value;
 

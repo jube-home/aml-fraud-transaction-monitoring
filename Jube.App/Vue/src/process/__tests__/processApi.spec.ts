@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   availableActions,
   canRetire,
@@ -57,16 +57,16 @@ function version(patch: Partial<ProcessVersion> = {}): ProcessVersion {
   }
 }
 
-const author = {userName: 'alice', permissions: [81]}
-const approver = {userName: 'bob', permissions: [44]}
+const author = { userName: 'alice', permissions: [81] }
+const approver = { userName: 'bob', permissions: [44] }
 
 describe('permission ids', () => {
   it('reads a comma or space separated list, sorted and without duplicates', () => {
-    expect(parsePermissionIds('82, 81 82\n44')).toEqual({ids: [44, 81, 82], valid: true})
+    expect(parsePermissionIds('82, 81 82\n44')).toEqual({ ids: [44, 81, 82], valid: true })
   })
 
   it('accepts nothing at all as an empty, valid list', () => {
-    expect(parsePermissionIds('  ')).toEqual({ids: [], valid: true})
+    expect(parsePermissionIds('  ')).toEqual({ ids: [], valid: true })
   })
 
   it('refuses anything that is not a whole positive number', () => {
@@ -77,7 +77,7 @@ describe('permission ids', () => {
   })
 
   it('refuses more ids than a definition can require', () => {
-    const many = Array.from({length: maximumRequiredPermissions + 1}, (_, i) => i + 1).join(',')
+    const many = Array.from({ length: maximumRequiredPermissions + 1 }, (_, i) => i + 1).join(',')
 
     expect(parsePermissionIds(many).valid).toBe(false)
   })
@@ -90,33 +90,40 @@ describe('which actions a person is offered', () => {
   })
 
   it('offers the submitter retract but never approve or reject their own work', () => {
-    const pending = version({status: statusPending, createdUser: 'alice', submittedUser: 'alice'})
-    const both = {userName: 'alice', permissions: [81, 44]}
+    const pending = version({ status: statusPending, createdUser: 'alice', submittedUser: 'alice' })
+    const both = { userName: 'alice', permissions: [81, 44] }
 
     expect(availableActions(pending, both)).toEqual(['retract'])
   })
 
   it('offers a different approver approve and reject', () => {
-    const pending = version({status: statusPending, createdUser: 'alice', submittedUser: 'alice'})
+    const pending = version({ status: statusPending, createdUser: 'alice', submittedUser: 'alice' })
 
     expect(availableActions(pending, approver)).toEqual(['approve', 'reject'])
   })
 
   it('hides approval from someone who only uploaded or only submitted it', () => {
-    const pending = version({status: statusPending, createdUser: 'carol', submittedUser: 'bob'})
+    const pending = version({ status: statusPending, createdUser: 'carol', submittedUser: 'bob' })
 
     expect(availableActions(pending, approver)).toEqual([])
-    expect(availableActions(version({status: statusPending, createdUser: 'bob'}), approver)).toEqual([])
+    expect(
+      availableActions(version({ status: statusPending, createdUser: 'bob' }), approver),
+    ).toEqual([])
   })
 
   it('compares names without regard to case', () => {
-    const pending = version({status: statusPending, createdUser: 'ALICE', submittedUser: 'ALICE'})
+    const pending = version({ status: statusPending, createdUser: 'ALICE', submittedUser: 'ALICE' })
 
-    expect(availableActions(pending, {userName: 'alice', permissions: [44]})).toEqual([])
+    expect(availableActions(pending, { userName: 'alice', permissions: [44] })).toEqual([])
   })
 
   it('offers nothing for a version that is already decided', () => {
-    expect(availableActions(version({status: statusApproved}), {userName: 'x', permissions: [44, 81]})).toEqual([])
+    expect(
+      availableActions(version({ status: statusApproved }), {
+        userName: 'x',
+        permissions: [44, 81],
+      }),
+    ).toEqual([])
   })
 })
 
@@ -137,11 +144,11 @@ describe('retiring', () => {
   it('needs the approval permission and an approved process', () => {
     expect(canRetire(definition(), approver)).toBe(true)
     expect(canRetire(definition(), author)).toBe(false)
-    expect(canRetire(definition({approvedVersionNumber: null}), approver)).toBe(false)
+    expect(canRetire(definition({ approvedVersionNumber: null }), approver)).toBe(false)
   })
 
   it('is never offered for a decision table, which the engine cannot suspend', () => {
-    expect(canRetire(definition({kind: 2}), approver)).toBe(false)
+    expect(canRetire(definition({ kind: 2 }), approver)).toBe(false)
   })
 })
 

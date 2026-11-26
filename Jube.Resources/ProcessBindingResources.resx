@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>You are not authenticated.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>You do not have permission to do this.</value>
+  </data>
+    <data name="BindingNotFound" xml:space="preserve">
+    <value>There is no such binding.</value>
+  </data>
+    <data name="BindingIdentityFixed" xml:space="preserve">
+    <value>A binding cannot move to another entity or change what it decides: remove it and add another.</value>
+  </data>
+    <data name="EntityNotFound" xml:space="preserve">
+    <value>There is no form, macro, status, case workflow, action or model with that guid in this tenant.</value>
+  </data>
+    <data name="CompletionPolicyDeciding" xml:space="preserve">
+    <value>A process that decides cannot also hold the case: CompletionPolicy must be 0.</value>
+  </data>
+    <data name="RequiredApproversRange" xml:space="preserve">
+    <value>RequiredApprovers must be from 1 to 10.</value>
+  </data>
+    <data name="ApprovalDoesNotExpire" xml:space="preserve">
+    <value>An approval does not expire: ExpireAfterHours must be empty.</value>
+  </data>
+    <data name="RefuseButtonsModelOnly" xml:space="preserve">
+    <value>Only the approval of a model's changes can refuse the ordinary Approve and Reject buttons.</value>
+  </data>
+    <data name="ExpireAfterHoursRange" xml:space="preserve">
+    <value>ExpireAfterHours must be from 1 to 8760 (one year), or empty.</value>
+  </data>
+    <data name="RequiredApproversDecidingOnly" xml:space="preserve">
+    <value>Only a process that decides needs approvers: RequiredApprovers must be 1.</value>
+  </data>
+    <data name="ExpireDecidingOnly" xml:space="preserve">
+    <value>Only a process that decides can expire: ExpireAfterHours must be empty.</value>
+  </data>
+    <data name="CompletionPolicyInvalid" xml:space="preserve">
+    <value>CompletionPolicy must be 0 (nothing) or 1 (the case may not be closed while the process runs); a status binding may also use 2 (the case may not leave the status).</value>
+  </data>
+    <data name="DefinitionKeyLength" xml:space="preserve">
+    <value>DefinitionKey must be 1 to 64 characters.</value>
+  </data>
+    <data name="EntityOfKindNotFound" xml:space="preserve">
+    <value>There is no such {0} in this tenant.</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>The mapped variable name '{0}' is not allowed.</value>
+  </data>
+    <data name="VariableSourceNotExposed" xml:space="preserve">
+    <value>The event does not expose '{0}'. It exposes: {1}.</value>
+  </data>
+    <data name="DefinitionKeyNotFound" xml:space="preserve">
+    <value>There is no process with the key '{0}'.</value>
+  </data>
+    <data name="DefinitionNotApproved" xml:space="preserve">
+    <value>The process '{0}' has no approved version, so it cannot be attached.</value>
+  </data>
+    <data name="ClosingStepMissing" xml:space="preserve">
+    <value>The process '{0}' never reaches a {1} step, so a request sent to it could never be carried out.</value>
+  </data>
+    <data name="BindingAlreadyExists" xml:space="preserve">
+    <value>This entity already has a binding for that decision: open it to change it.</value>
+  </data>
+    <data name="EntityKindInvalid" xml:space="preserve">
+    <value>EntityKind must be 1 (form), 2 (macro), 3 (status), 4 (case workflow), 5 (action) or 6 (model).</value>
+  </data>
+    <data name="DecisionNotAvailable" xml:space="preserve">
+    <value>Decision {0} is not available for this kind of entity. A workflow takes 1, 3, 4 or 5; a status 0 or 2; a form 0 or 6; a macro 0 or 7.</value>
+  </data>
+    <data name="ModeDeciding" xml:space="preserve">
+    <value>Mode 2 is the only mode for a process that decides: set Decision to the action it decides.</value>
+  </data>
+    <data name="ModeStarting" xml:space="preserve">
+    <value>Mode 1 is the only mode for a process that starts when the entity is used.</value>
+  </data>
+</root>

@@ -31,6 +31,7 @@ using Jube.Data.Query.GetNextExhaustiveSearchInstanceQuery;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Service")]
     [Collection("Database")]
     public class DemoDataSourceTests(DatabaseFixture fx)
     {

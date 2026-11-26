@@ -12,25 +12,25 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {joobyApi} from '../askjooby/api'
-import {welcomeFor} from '../askjooby/welcome'
-import {pickUnpermittedWelcome} from '../askjooby/offlineWelcome'
-import {useJoobyContextStore} from '../stores/joobyContext'
-import ConversationList from '../components/askjooby/ConversationList.vue'
-import JoobyChat from '../components/askjooby/JoobyChat.vue'
-import {useJooby} from '../components/askjooby/useJooby'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { joobyApi } from '../askjooby/api'
+import { welcomeFor } from '../askjooby/welcome'
+import { pickUnpermittedWelcome } from '../askjooby/offlineWelcome'
+import { useJoobyContextStore } from '../stores/joobyContext'
+import ConversationList from '../askjooby/ConversationList.vue'
+import JoobyChat from '../askjooby/JoobyChat.vue'
+import { useJooby } from '../askjooby/useJooby'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const context = useJoobyContextStore()
 
-context.set({pageName: 'AskJooby'})
+context.set({ pageName: 'AskJooby' })
 
-const {controller, offline, unpermitted, landlord, guard} = useJooby(() => '', 'static')
+const { controller, offline, unpermitted, landlord, guard } = useJooby(() => '', 'static')
 
-const {data: stats} = useQuery({
+const { data: stats } = useQuery({
   queryKey: ['askjooby', 'startupStats'],
   queryFn: () => joobyApi.startupStats(),
   staleTime: 5 * 60_000,

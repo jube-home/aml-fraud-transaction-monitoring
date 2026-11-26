@@ -1,4 +1,4 @@
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
 /* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
@@ -172,6 +172,7 @@ namespace Jube.Data.Repository
             {
                 VisualisationRegistryId = existing.Id,
                 Name = existing.Name,
+                Description = existing.Description,
                 Active = existing.Active,
                 Locked = existing.Locked,
                 ContextKindId = existing.ContextKindId,

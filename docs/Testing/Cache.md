@@ -21,7 +21,7 @@ Tests of the cache layer: Redis serialisation, callbacks, observability and cach
 
 ### CacheServiceTests
 
-`Jube.Test.Cache.CacheServiceTests` — 6 tests. Category: Unit. Collection: JubeCache.
+`Jube.Test.Cache.CacheServiceTests` — 7 tests. Category: Unit. Collection: JubeCache.
 
 | Test                                                                              | Kind | Verifies                                                                                   |
 |-----------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------|
@@ -31,6 +31,7 @@ Tests of the cache layer: Redis serialisation, callbacks, observability and cach
 | `HandleInternalErrorIncrementsCounterCapturesEventAndLogsError`                   | Fact | Handle internal error increments counter captures event and logs error.                    |
 | `HandleConfigurationChangedIncrementsCounterCapturesEventAndLogsWarning`          | Fact | Handle configuration changed increments counter captures event and logs warning.           |
 | `HandleConfigurationChangedBroadcastIncrementsCounterCapturesEventAndLogsWarning` | Fact | Handle configuration changed broadcast increments counter captures event and logs warning. |
+| `TheRateLimitCounterStaysInTheRespServerAndExpiresEvenWhenHashesAreOffloadedToPostgresAsync` | Fact | The rate limit counter stays in the resp server and expires even when hashes are offloaded to postgres. |
 
 ### RespConnectionDiagnosticsCountersTests
 
@@ -139,6 +140,22 @@ Tests of the cache layer: Redis serialisation, callbacks, observability and cach
 | `DeleteAsyncRemovesFromCallbacksAndPublishesToCallbackRemoveChannelAsync`                  | Fact | Delete async removes from callbacks and publishes to callback remove channel.                             |
 | `PublishAsyncSwallowsExceptionsAndLogsThemInsteadAsync`                                    | Fact | Publish async swallows exceptions and logs them instead.                                                  |
 
+### CacheCallbackContentTypeTests
+
+`Jube.Test.Cache.Resp.CacheCallbackContentTypeTests` — 9 tests. Category: Unit. Collection: JubeCache.
+
+| Test                                                                           | Kind   | Verifies                                                                               |
+|--------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------|
+| `ACallbackIsJsonByDefault`                                                     | Fact   | A callback is json by default.                                                         |
+| `APublishWithNoContentTypeKeepsTheOriginalChannelShapeAndJsonAsync`            | Fact   | A publish with no content type keeps the original channel shape and json.              |
+| `AnExplicitJsonContentTypeAlsoKeepsTheOriginalChannelShapeAsync`               | Fact   | An explicit json content type also keeps the original channel shape.                   |
+| `AnXmlContentTypeIsStoredLocallyAndAppendedEscapedToTheChannelAsync`           | Fact   | An xml content type is stored locally and appended escaped to the channel.             |
+| `AChannelFromAnotherInstanceCarriesTheContentTypeAcrossTheClusterIntactAsync`  | Theory | A channel from another instance carries the content type across the cluster intact.    |
+| `AChannelWithoutAContentTypeSegmentFromAnOlderNodeIsTreatedAsJsonAsync`        | Fact   | A channel without a content type segment from an older node is treated as json.        |
+| `AnEmptyContentTypeSegmentIsTreatedAsJsonAsync`                                | Fact   | An empty content type segment is treated as json.                                      |
+| `ATypeWithColonsAndGlobCharactersCannotBreakTheChannelFieldsOrThePatternAsync` | Fact   | A type with colons and glob characters cannot break the channel fields or the pattern. |
+| `TheRemoveChannelIsUnaffectedByContentTypeAsync`                               | Fact   | The remove channel is unaffected by content type.                                      |
+
 ### CachePayloadLatestRepositoryDeleteByReferenceDateAsyncPostgresBackedTests
 
 `Jube.Test.Cache.Resp.CachePayloadLatestRepositoryDeleteByReferenceDateAsyncPostgresBackedTests` — 1 test. Category: Service. Collection: Database.
@@ -246,7 +263,7 @@ Tests of the cache layer: Redis serialisation, callbacks, observability and cach
 
 ### CacheActivationWatcherLastLocationRepositoryTests
 
-`Jube.Test.Cache.Resp.CacheActivationWatcherLastLocationRepositoryTests` — 5 tests. Category: Unit. Collection:
+`Jube.Test.Cache.Resp.CacheActivationWatcherLastLocationRepositoryTests` — 6 tests. Category: Unit. Collection:
 JubeCache.
 
 | Test                                                           | Kind | Verifies                                                            |
@@ -256,6 +273,7 @@ JubeCache.
 | `TheLocationIsKeptUnderTheDocumentedKeyWithARetentionAsync`    | Fact | The location is kept under the documented key with a retention.     |
 | `AMalformedStoredValueIsTreatedAsNoPreviousAndIsReplacedAsync` | Fact | A malformed stored value is treated as no previous and is replaced. |
 | `AVeryLongKeyValueIsCappedSoTheKeyStaysBoundedAsync`           | Fact | A very long key value is capped so the key stays bounded.           |
+| `ConcurrentSightingsOfOneEntityEachFindADifferentPreviousSoNoLegIsLostAsync` | Fact | Concurrent sightings of one entity each find a different previous so no leg is lost. |
 
 ### CacheSanctionRepositoryTests
 

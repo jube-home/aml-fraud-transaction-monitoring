@@ -20,6 +20,7 @@
     <ItemGroup>
         <ProjectReference Include="..\Jube.Dictionary\Jube.Dictionary.csproj"/>
         <ProjectReference Include="..\Jube.ResilientHttp\Jube.ResilientHttp.csproj"/>
+        <ProjectReference Include="..\Jube.TaskCancellation\Jube.TaskCancellation.csproj"/>
     </ItemGroup>
 
 </Project>

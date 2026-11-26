@@ -97,7 +97,7 @@
     <value>Autentiseringsvariabeln krävs när ett rubriknamn för autentisering anges.</value>
   </data>
     <data name="CredentialInvalid" xml:space="preserve">
-    <value>Autentiseringsvariabeln måste vara ett miljövariabelnamn som börjar med JUBE_HOOK_ följt av versaler, siffror eller understreck.</value>
+    <value>Autentiseringsvariabeln måste vara ett miljövariabelnamn som börjar med JUBE_HOOK_T följt av tenantens nummer och ett understreck, därefter versaler, siffror eller understreck.</value>
   </data>
     <data name="BodyTooLong" xml:space="preserve">
     <value>Brödtexten får vara högst 8000 tecken.</value>
@@ -107,5 +107,8 @@
   </data>
     <data name="TokenUnknown" xml:space="preserve">
     <value>Token {0} är inte en som den här frisläppningskroken kan använda.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Beskrivningen får vara högst {0} tecken.</value>
   </data>
 </root>

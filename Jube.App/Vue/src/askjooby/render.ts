@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {escapeHtml, formatStatParts, formatTimestamp} from './format'
-import {toolIconSvg} from './toolIcons'
-import type {ActivityKind, Attachment, MessageStats, PlanStepStatus, PlanView} from './types'
+import { escapeHtml, formatStatParts, formatTimestamp } from './format'
+import { toolIconSvg } from './toolIcons'
+import type { ActivityKind, Attachment, MessageStats, PlanStepStatus, PlanView } from './types'
 
 const glyph = (body: string): string =>
   `<svg class="jooby-banner-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`
@@ -118,7 +118,14 @@ const planMarks: Record<PlanStepStatus, string> = {
   returned: '\u223C',
 }
 
-const planStatuses: PlanStepStatus[] = ['pending', 'in_progress', 'done', 'blocked', 'skipped', 'returned']
+const planStatuses: PlanStepStatus[] = [
+  'pending',
+  'in_progress',
+  'done',
+  'blocked',
+  'skipped',
+  'returned',
+]
 
 export function parsePlan(detail: string | null | undefined): PlanView | undefined {
   if (!detail) return undefined
@@ -186,17 +193,17 @@ export function metaHtml(options: {
   const labels = options.labels ?? defaultFeedbackLabels
   const feedback = options.messageId
     ? [
-      [true, thumbsUp, labels.good],
-      [false, thumbsDown, labels.bad],
-    ]
-      .map(([positive, icon, label]) => {
-        const chosen = options.chosen === positive
-        const disabled =
-          options.chosen === null || options.chosen === undefined ? '' : ' disabled'
+        [true, thumbsUp, labels.good],
+        [false, thumbsDown, labels.bad],
+      ]
+        .map(([positive, icon, label]) => {
+          const chosen = options.chosen === positive
+          const disabled =
+            options.chosen === null || options.chosen === undefined ? '' : ' disabled'
 
-        return `<button type="button" class="jooby-feedback${chosen ? ' jooby-feedback-chosen' : ''}" data-message-id="${options.messageId}" data-positive="${String(positive)}" aria-label="${escapeHtml(String(label))}"${disabled}>${String(icon)}</button>`
-      })
-      .join('')
+          return `<button type="button" class="jooby-feedback${chosen ? ' jooby-feedback-chosen' : ''}" data-message-id="${options.messageId}" data-positive="${String(positive)}" aria-label="${escapeHtml(String(label))}"${disabled}>${String(icon)}</button>`
+        })
+        .join('')
     : ''
 
   const flag = options.messageId

@@ -16,6 +16,9 @@ using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Query.GetGraphRecallTenantsQuery;
 using Jube.Engine.GraphRecall;
+using Jube.Engine.GraphRecall.Models;
+using Jube.BackgroundJobs;
+using Jube.TaskCancellation;
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters
 {
@@ -25,10 +28,14 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("GraphRecallTask");
+
             try
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    using var run = job.Start();
+
                     var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
                         context.Services.DynamicEnvironment.AppSettings("ConnectionString"), context.Services.Log);
 
@@ -49,6 +56,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     }
                     catch (Exception ex)
                     {
+                        run.Failed(ex);
                         context.Services.Log.Error($"Graph Recall Loader: Error {ex}");
                     }
                     finally
@@ -62,6 +70,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                             await dbContext.DisposeAsync().ConfigureAwait(false);
                         }
                     }
+
+                    run.Dispose();
 
                     var wait = ResolveWait(context.Services.DynamicEnvironment.AppSettings("GraphRecallLoaderWait"));
 

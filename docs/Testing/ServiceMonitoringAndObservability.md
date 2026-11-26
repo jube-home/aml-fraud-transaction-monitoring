@@ -14,13 +14,15 @@ OpenTelemetry health to the interface.
 
 ### ApplicationLogEntryServiceTests
 
-`Jube.Test.Service.ApplicationLogEntry.ApplicationLogEntryServiceTests` — 18 tests. Category: Service. Collection:
+`Jube.Test.Service.ApplicationLogEntry.ApplicationLogEntryServiceTests` — 20 tests. Category: Service. Collection:
 Database.
 
 | Test                                                           | Kind   | Verifies                                                           |
 |----------------------------------------------------------------|--------|--------------------------------------------------------------------|
 | `ListReturnsMostRecentFirstAndProjectsAllFieldsAsync`          | Fact   | List returns most recent first and projects all fields.            |
 | `ListClampsTakeToOneHundredThousandAsync`                      | Fact   | List clamps take to one hundred thousand.                          |
+| `ListCutsLongMessageAndExceptionTextWithAnEllipsisAndLeavesShortTextAndTheStoredRowAloneAsync` | Fact   | Message and exception text over 4000 characters is cut with an ellipsis in the list, short text is untouched and the stored row is unchanged. |
+| `ListStopsAtTheTextBudgetSoAWideRequestCannotProduceAnUnboundedResponseAsync` | Fact   | A wide request over rows with long exceptions stops at the text budget, most recent first, while Total still counts every row. |
 | `ListWithoutPermissionThrowsForbiddenAsync`                    | Fact   | List without permission throws forbidden.                          |
 | `NonLandlordHoldingEverySpecificationIsForbiddenAsync`         | Fact   | Non landlord holding every specification is forbidden.             |
 | `CreateWithNullUserNameThrowsNotAuthenticatedAsync`            | Fact   | Create with null user name throws not authenticated.               |
@@ -329,7 +331,7 @@ Database.
 
 ### EntityAnalysisAsynchronousQueueBalanceServiceTests
 
-`Jube.Test.Service.EntityAnalysisAsynchronousQueueBalance.EntityAnalysisAsynchronousQueueBalanceServiceTests` — 20
+`Jube.Test.Service.EntityAnalysisAsynchronousQueueBalance.EntityAnalysisAsynchronousQueueBalanceServiceTests` — 21
 tests. Category: Service. Collection: Database.
 
 | Test                                                                         | Kind   | Verifies                                                                           |
@@ -347,10 +349,12 @@ tests. Category: Service. Collection: Database.
 | `ListDefaultsToLastHourWhenFromAndToOmittedAsync`                            | Fact   | List defaults to last hour when from and to omitted.                               |
 | `ListSortsByCaseCreationAscendingAndDescendingAsync`                         | Fact   | List sorts by case creation ascending and descending.                              |
 | `ListSortsByInstanceAscendingAndDescendingAsync`                             | Fact   | List sorts by instance ascending and descending.                                   |
+| `ListCarriesTheProcessColumnAndSortsByItAsync` | Fact | List carries the process column, sorts by it ascending and descending, and includes it in the column statistics. |
 | `ListSortDirectionIsCaseInsensitiveForAscendingAsync`                        | Theory | List sort direction is case insensitive for ascending.                             |
 | `ListWithGarbageSortDirectionFallsBackToDescendingAsync`                     | Fact   | List with garbage sort direction falls back to descending.                         |
 | `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`               | Fact   | List with unrecognised sort field falls back to most recent first.                 |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`               | Fact   | List total reflects full filtered count even when take is smaller.                 |
+| `ListShowsTheThreeColumnsThatWereStoredButHiddenAsync`          | Fact   | List shows the three columns that were stored but hidden.          |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`                   | Fact   | List statistics includes every continuous measured column.                         |
 | `ListNameIsAlwaysNullAsync`                                                  | Fact   | List name is always null.                                                          |
 | `ListAsynchronousEntityInvokeIsAlwaysZeroEvenWhenUnderlyingColumnIsSetAsync` | Fact   | List asynchronous entity invoke is always zero even when underlying column is set. |
@@ -1144,7 +1148,7 @@ Collection: Database.
 
 ### RespCallCounterServiceTests
 
-`Jube.Test.Service.RespCallCounter.RespCallCounterServiceTests` — 19 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.RespCallCounter.RespCallCounterServiceTests` — 22 tests. Category: Service. Collection: Database.
 
 | Test                                                           | Kind   | Verifies                                                           |
 |----------------------------------------------------------------|--------|--------------------------------------------------------------------|
@@ -1167,12 +1171,15 @@ Collection: Database.
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForCountAsync`               | Fact   | List statistics computes exact values for count.                   |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
 
 ## Redis connection event
 
 ### RespConnectionEventServiceTests
 
-`Jube.Test.Service.RespConnectionEvent.RespConnectionEventServiceTests` — 19 tests. Category: Service. Collection:
+`Jube.Test.Service.RespConnectionEvent.RespConnectionEventServiceTests` — 22 tests. Category: Service. Collection:
 Database.
 
 | Test                                                           | Kind   | Verifies                                                           |
@@ -1196,12 +1203,15 @@ Database.
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForRetryCountAsync`          | Fact   | List statistics computes exact values for retry count.             |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
 
 ## Redis connection multiplexer metric
 
 ### RespConnectionMultiplexerMetricServiceTests
 
-`Jube.Test.Service.RespConnectionMultiplexerMetric.RespConnectionMultiplexerMetricServiceTests` — 19 tests. Category:
+`Jube.Test.Service.RespConnectionMultiplexerMetric.RespConnectionMultiplexerMetricServiceTests` — 22 tests. Category:
 Service. Collection: Database.
 
 | Test                                                           | Kind   | Verifies                                                           |
@@ -1225,6 +1235,9 @@ Service. Collection: Database.
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForTotalOutstandingAsync`    | Fact   | List statistics computes exact values for total outstanding.       |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
 
 ## Redis key activity
 
@@ -1241,7 +1254,7 @@ Service. Collection: Database.
 
 ### RespMetricServiceTests
 
-`Jube.Test.Service.RespMetric.RespMetricServiceTests` — 22 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.RespMetric.RespMetricServiceTests` — 25 tests. Category: Service. Collection: Database.
 
 | Test                                                                     | Kind   | Verifies                                                                        |
 |--------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------|
@@ -1267,12 +1280,15 @@ Service. Collection: Database.
 | `ListProjectsNullLastAofRewriteAndLastBgSaveDatesWhenNeverObservedAsync` | Fact   | List projects null last aof rewrite and last bg save dates when never observed. |
 | `ListSortsByLastBgSaveDateAscendingAndDescendingAsync`                   | Fact   | List sorts by last bg save date ascending and descending.                       |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`               | Fact   | List statistics includes every continuous measured column.                      |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
 
 ## Redis sentinel event
 
 ### RespSentinelEventServiceTests
 
-`Jube.Test.Service.RespSentinelEvent.RespSentinelEventServiceTests` — 18 tests. Category: Service. Collection:
+`Jube.Test.Service.RespSentinelEvent.RespSentinelEventServiceTests` — 21 tests. Category: Service. Collection:
 Database.
 
 | Test                                                           | Kind   | Verifies                                                           |
@@ -1295,12 +1311,15 @@ Database.
 | `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsIsEmptyForThisDtoAsync`                         | Fact   | List statistics is empty for this dto.                             |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
 
 ## Redis sentinel status
 
 ### RespSentinelStatusServiceTests
 
-`Jube.Test.Service.RespSentinelStatus.RespSentinelStatusServiceTests` — 20 tests. Category: Service. Collection:
+`Jube.Test.Service.RespSentinelStatus.RespSentinelStatusServiceTests` — 23 tests. Category: Service. Collection:
 Database.
 
 | Test                                                             | Kind   | Verifies                                                           |
@@ -1325,12 +1344,25 @@ Database.
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`   | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForReplicationLagSecondsAsync` | Fact   | List statistics computes exact values for replication lag seconds. |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`       | Fact   | List statistics includes every continuous measured column.         |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
 
 ## Redis slow operation
 
+### RespSentinelClientTests
+
+`Jube.Test.Service.RespSentinel.RespSentinelClientTests` — 3 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AConnectionStringWithNoServiceNameIsReportedAsNotConfiguredAndEveryOperationAnswersEmptyAsync` | Theory | A connection string with no service name leaves every operation answering its empty value and names the missing service name in the last error. |
+| `AConnectionStringThatCannotBeParsedIsReportedInLastErrorAndNeverThrownAsync` | Fact | A connection string that cannot be parsed is reported in the last error and never thrown. |
+| `ANewClientHasNoErrorAndDisposingItBeforeAnyConnectionIsSafe` | Fact | A new client has no error and disposing it before any connection, twice, is safe. |
+
 ### RespSlowOperationServiceTests
 
-`Jube.Test.Service.RespSlowOperation.RespSlowOperationServiceTests` — 21 tests. Category: Service. Collection:
+`Jube.Test.Service.RespSlowOperation.RespSlowOperationServiceTests` — 24 tests. Category: Service. Collection:
 Database.
 
 | Test                                                            | Kind   | Verifies                                                           |
@@ -1356,6 +1388,9 @@ Database.
 | `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`  | Fact   | List total reflects full filtered count even when take is smaller. |
 | `ListStatisticsComputesExactValuesForDurationMicrosecondsAsync` | Fact   | List statistics computes exact values for duration microseconds.   |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`      | Fact   | List statistics includes every continuous measured column.         |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
 
 ### LogCounterRuleCacheTests
 
@@ -1411,3 +1446,334 @@ Database.
 | `OrdinaryTextIncludingUnicodeLettersIsUnchanged`                        | Fact   | Ordinary text including unicode letters is unchanged.                           |
 | `NullAndEmptyBecomeEmpty`                                               | Fact   | Null and empty become empty.                                                    |
 | `EscapedProtobufStringsKeepTheirValuesButLoseTheirLineBreaks`           | Fact   | Escaped protobuf strings keep their values but lose their line breaks.          |
+
+### ObservedChangePublishTests
+
+`Jube.Test.Observability.ObservedChangePublishTests` — 3 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `APublishThatCompletesIsCountedAsAnItemAndNotAFailure` | Fact | A change event publish that completes is counted as a run and an item. |
+| `APublishThatFaultsAfterItStartedIsCountedAsAFailureWithACategoryAndAReferenceAndNotItsMessageAsync` | Fact | A publish that faults after it has started is counted as a failure once it finishes, and its last error is a category and a reference, never the message of the exception. |
+| `APublishThatThrowsStraightAwayIsCountedAsAFailureAndDoesNotThrowIntoTheCaller` | Fact | A publish that throws at once is counted as a failure and never throws into the caller. |
+
+### BackgroundJobErrorsTests
+
+`Jube.Test.TaskCancellation.BackgroundJobErrorsTests` — 14 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `HostileExceptionsAreReducedToTheVocabularyAndAReferenceWhateverTheirMessageHolds` | Fact | Hostile exceptions are reduced to the vocabulary and a reference whatever their message holds. |
+| `TheErrorNeverContainsAnythingFromTheMessageOrTheTypeName` | Fact | The error never contains anything from the message or the type name. |
+| `TheClassifierMapsTheKnownShapesIncludingNestedInnerExceptions` | Fact | The classifier maps the known shapes including nested inner exceptions. |
+| `AStatementTimeoutCaughtAsAnInnerExceptionOfAWrapperIsStillADatabaseTimeout` | Fact | A statement timeout caught as an inner exception of a wrapper is still a database timeout. |
+| `TheSqlStateRefinesTheDatabaseCategories` | Fact | The SQL state of a database exception refines the database categories without any reader being set. |
+| `ASqlStateReaderThatThrowsNeverBreaksClassification` | Fact | A SQL state reader that throws never breaks classification. |
+| `AReaderSuppliedThroughTheOptionsReplacesTheDefaultSqlStateReader` | Fact | A reader given through the registry options replaces the default SQL state reader. |
+| `TwoRegistriesKeepTheirOwnJobsAndOptions` | Fact | Two registries keep their own jobs, sinks and logged lines. |
+| `TheSinkReceivesTheReferenceTheCategoryAndTheFullException` | Fact | The sink receives the reference, the category and the full exception. |
+| `AWorkerThatEndsWithAnExceptionAlsoReachesTheSinkWithTheSameReference` | Fact | A worker that ends with an exception also reaches the sink with the same reference. |
+| `AHotLoopWritesOneLogLinePerJobAndCategoryAndKeepsTheSameResolvableReference` | Fact | A hot loop writes one log line per job and category and keeps the same resolvable reference. |
+| `TwoJobsFailingWithTheSameMessageGetDifferentReferences` | Fact | Two jobs failing with the same message get different references. |
+| `ASinkThatThrowsNeverReachesTheJob` | Fact | A sink that throws never reaches the job. |
+| `WithNoSinkTheJobStillGetsACategoryAndReference` | Fact | With no sink the job still gets a category and reference. |
+
+### BackgroundJobRegistryTests
+
+`Jube.Test.TaskCancellation.BackgroundJobRegistryTests` — 17 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `RunsItemsSkippedAndFailuresAreCountedThenReset` | Fact | Runs items skipped and failures are counted then reset. |
+| `TheSlowestRunAndTheTotalAreKept` | Fact | The slowest run and the total are kept. |
+| `ConsecutiveFailuresResetOnASuccessAndOnASkip` | Fact | Consecutive failures reset on a success and on a skip, because a cycle that found nothing to do is a successful cycle. |
+| `AJobThatDidNothingStillProducesASampleSoItIsVisible` | Fact | Ajob that did nothing still produces asample so it is visible. |
+| `RunningMillisecondsShowsTheOldestRunInFlightAndIsZeroOnceItCompletes` | Fact | Running milliseconds shows the oldest run in flight and is zero once it completes. |
+| `AWorkerThatEndsWithAnExceptionIsDeadWithItsError` | Fact | Aworker that ends with an exception is dead with its error. |
+| `AGracefulEndAndACancellationAreNotUnexpectedAndAOneShotMayReturnButNotFault` | Fact | Agraceful end and acancellation are not unexpected and aone shot may return but not fault. |
+| `SeveralWorkersOnOneNameStayAliveUntilTheLastEnds` | Fact | Several workers on one name stay alive until the last ends. |
+| `RegisterIsIdempotentPerNameAndTheFirstOptionsWin` | Fact | Register is idempotent per name and the first options win. |
+| `TheErrorIsOneLineAndTruncated` | Fact | The error is one line and truncated. |
+| `ARunDisposedTwiceIsCountedOnce` | Fact | Arun disposed twice is counted once. |
+| `ManyThreadsCountExactlyAsync` | Fact | Many threads count exactly. |
+| `TaskCoordinatorMarksAFaultedTaskNotAliveWithItsErrorAsync` | Fact | Task coordinator marks afaulted task not alive with its error. |
+| `TaskCoordinatorKeepsATaskAliveWhileItRunsAndEndsItGracefullyOnCancellationAsync` | Fact | Task coordinator keeps atask alive while it runs and ends it gracefully on cancellation. |
+| `TaskCoordinatorFlagsATaskThatReturnsWithoutBeingCancelledAsync` | Fact | Task coordinator flags atask that returns without being cancelled. |
+| `TwoRegistriesDoNotShareJobsOrOptions` | Fact | Two registries do not share jobs or options. |
+| `TheQueueRegistryBelongsToTheJobRegistryThatOwnsIt` | Fact | The queue registry belongs to the job registry that owns it. |
+
+### JobAndSqlCounterFlushWarnTests
+
+`Jube.Test.Engine.Observability.JobAndSqlCounterFlushWarnTests` — 5 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ADeadJobIsWarnedAboutNamingTheJobInstanceAndLastError` | Fact | Adead job is warned about naming the job instance and last error. |
+| `AStuckCycleIsWarnedAboutOnceItExceedsItsThresholdAndNotBefore` | Fact | Astuck cycle is warned about once it exceeds its threshold and not before. |
+| `ThreeConsecutiveFailuresAreWarnedAboutButTwoAreNot` | Fact | Three consecutive failures are warned about but two are not. |
+| `AHealthyJobAndAFinishedOneShotAreNeverWarnedAbout` | Fact | Ahealthy job and afinished one shot are never warned about. |
+| `ARepeatedConditionIsThrottledToOneLine` | Fact | Arepeated condition is throttled to one line. |
+
+### JobAndSqlCounterFlushTests
+
+`Jube.Test.Engine.Observability.JobAndSqlCounterFlushTests` — 4 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryRegisteredJobGetsARowEvenWhenItDidNothingAndTheCountersResetAsync` | Fact | Every registered job gets arow even when it did nothing and the counters reset. |
+| `OnlyConsumersThatRanSomethingGetADynamicSqlRowAndTheAccumulatorResetsAsync` | Fact | Only consumers that ran something get adynamic sql row and the accumulator resets. |
+| `TheInfrastructureHealthFlusherWritesTheJobRowsInItsFirstCycleAsync` | Fact | The infrastructure health flusher writes the job rows in its first cycle. |
+| `ThePurgeRemovesOldRowsOfBothTablesAndKeepsRecentOnesAsync` | Fact | The purge removes old rows of both tables and keeps recent ones. |
+
+### DynamicSqlPerformanceCountersTests
+
+`Jube.Test.DynamicSqlCounters.DynamicSqlPerformanceCountersTests` — 8 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ASuccessfulStatementIsCountedWithItsRowsAndTimeAsync` | Fact | Asuccessful statement is counted with its rows and time. |
+| `AFailedStatementIsCountedAsAFailureNotATimeoutAsync` | Fact | Afailed statement is counted as afailure not atimeout. |
+| `AStatementOverTheOneSecondLimitIsCountedAsATimeoutAndWarnedAboutWithoutItsTextAsync` | Fact | Astatement over the one second limit is counted as atimeout and warned about without its text. |
+| `ACancelledStatementIsCountedAsACancellationAsync` | Fact | Acancelled statement is counted as acancellation. |
+| `AResultTruncatedByTheRowCapIsCountedAsARowLimitHitAsync` | Fact | Aresult truncated by the row cap is counted as arow limit hit. |
+| `AFastStatementIsNotWarnedAboutAsync` | Fact | Afast statement is not warned about. |
+| `ACallerThatNamesNoConsumerIsCountedAsOtherAsync` | Fact | Acaller that names no consumer is counted as other. |
+| `AConsumerThatRanNothingProducesNoSampleAndTheCountersResetOnDrain` | Fact | Aconsumer that ran nothing produces no sample and the counters reset on drain. |
+
+### BackgroundJobPerformanceCounterServiceTests
+
+`Jube.Test.Service.BackgroundJobPerformanceCounter.BackgroundJobPerformanceCounterServiceTests` — 9 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
+| `ListFiltersBySearchTextMatchingTheKeyOrTheInstanceIgnoringCaseAsync` | Fact | List filters by the contains text of the key and of the instance ignoring case. |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
+| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by acolumn. |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | Anon landlord is forbidden even with every permission. |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+
+### DynamicSqlPerformanceCounterServiceTests
+
+`Jube.Test.Service.DynamicSqlPerformanceCounter.DynamicSqlPerformanceCounterServiceTests` — 9 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
+| `ListFiltersBySearchTextMatchingTheKeyOrTheInstanceIgnoringCaseAsync` | Fact | List filters by the contains text of the key and of the instance ignoring case. |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
+| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by acolumn. |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | Anon landlord is forbidden even with every permission. |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+
+### BackgroundQueueRegistryTests
+
+`Jube.Test.TaskCancellation.BackgroundQueueRegistryTests` — 6 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ARegisteredQueueIsSampledWithItsCounts` | Fact | A registered queue is sampled with its counts. |
+| `TheMaximumDefaultsToTheDepthAndIsNeverBelowIt` | Fact | The maximum defaults to the depth and is never below it. |
+| `ASamplerThatThrowsIsContainedLoggedAndSkippedWhileTheOthersStillReport` | Fact | A sampler that throws is contained logged and skipped while the others still report. |
+| `ASamplerThatThrowsDoesNotEscapeEvenWithoutALogger` | Fact | A sampler that throws does not escape even without a logger. |
+| `RegisteringTheSameNameAgainReplacesTheSampler` | Fact | Registering the same name again replaces the sampler. |
+| `ABlankNameOrANullSamplerIsRefused` | Fact | A blank name or a null sampler is refused. |
+
+### BackgroundQueueFlushTests
+
+`Jube.Test.Engine.Observability.BackgroundQueueFlushTests` — 12 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryRegisteredQueueGetsARowEvenWhenEmptyAndTheValuesAreStoredAsync` | Fact | Every registered queue gets a row even when empty and the values are stored. |
+| `AThrowingSamplerLeavesNoRowAndDoesNotStopTheOtherRowsAsync` | Fact | A throwing sampler leaves no row and does not stop the other rows. |
+| `TheOutboxBacklogIsCountedPerStatusWithTheAgeOfTheOldestRowAsync` | Fact | The outbox backlog is counted per status with the age of the oldest row. |
+| `TheOutboxSamplerUsesTheStatusIndexAndNotASequentialScanAsync` | Fact | The outbox sampler uses the status index and not a sequential scan. |
+| `ADeadOutboxRowAlwaysWarnsAndTheThresholdWarnsOnlyWhenSetAndReached` | Fact | A dead outbox row always warns and the threshold warns only when set and reached. |
+| `ADroppingQueueWarnsAndAnAmqpQueueWithNoConsumerWarns` | Fact | A dropping queue warns and an amqp queue with no consumer warns. |
+| `TheDepthWarnThresholdParsesAndFallsBackToTheDefault` | Theory | The depth warn threshold parses and falls back to the default. |
+| `AClosedAmqpConnectionIsAThrottledWarnAndNoRowsNeverAnException` | Fact | A closed amqp connection is a throttled warn and no rows never an exception. |
+| `AnAmqpConnectionThatCannotOpenAChannelIsContainedForEveryQueue` | Fact | An amqp connection that cannot open a channel is contained for every queue. |
+| `ThePoolGaugeSumsEveryPoolAndReadsEachMaximumFromTheCounterName` | Fact | The pool gauge sums every pool and reads each maximum from the counter name. |
+| `TheInfrastructureHealthFlusherWritesTheQueueRowsInItsFirstCycleAsync` | Fact | The infrastructure health flusher writes the queue rows in its first cycle. |
+| `ThePurgeRemovesOldQueueRowsAndKeepsRecentOnesAsync` | Fact | The purge removes old queue rows and keeps recent ones. |
+
+### BackgroundQueueInstrumentationTests
+
+`Jube.Test.Engine.Observability.BackgroundQueueInstrumentationTests` — 5 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheCaseNarrativeRefreshQueueReportsDepthMaximumEnqueuedDequeuedAndDroppedThenResetsAsync` | Fact | The case narrative refresh queue reports depth maximum enqueued dequeued and dropped then resets. |
+| `TheCaseNarrativeRefreshQueueRegistersItselfWithTheRegistry` | Fact | The case narrative refresh queue registers itself with the registry. |
+| `TheGraphBuildQueueCountsWhatWasEnqueuedAndDrainedAndRegisters` | Fact | The graph build queue counts what was enqueued and drained and registers. |
+| `TheWafAttackBufferCountsWhatWasEnqueuedAndDrainedAndRegisters` | Fact | The waf attack buffer counts what was enqueued and drained and registers. |
+| `TheApplicationLogBufferCountsWhatWasEnqueuedAndDrainedAndRegisters` | Fact | The application log buffer counts what was enqueued and drained and registers. |
+
+### DynamicSqlQueryLogServiceTests
+
+`Jube.Test.Service.Repository.DynamicSqlQueryLog.DynamicSqlQueryLogServiceTests` — 11 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
+| `ListFiltersBySearchTextIgnoringCaseAsync` | Fact | List filters by search text ignoring case. |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
+| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by a column. |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | A non landlord is forbidden even with every permission. |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
+| `TheOutcomeIsSucceededFailedOrTimedOutAndTheErrorTextNeverLeavesTheDatabaseAsync` | Fact | The outcome is succeeded failed or timed out and the error text never leaves the database. |
+| `TheDtoCarriesNeitherTheSqlNorTheParametersNorTheErrorMessageOfTheStatement` | Fact | The dto carries neither the sql nor the parameters nor the error message of the statement. |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+
+### BackgroundQueuePerformanceCounterServiceTests
+
+`Jube.Test.Service.BackgroundQueuePerformanceCounter.BackgroundQueuePerformanceCounterServiceTests` — 9 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
+| `ListFiltersBySearchTextIgnoringCaseAsync` | Fact | List filters by search text ignoring case. |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
+| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by a column. |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | A non landlord is forbidden even with every permission. |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+
+### CachePayloadLatestRemovalBatchServiceTests
+
+`Jube.Test.Service.CachePayloadLatestRemovalBatch.CachePayloadLatestRemovalBatchServiceTests` — 9 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
+| `ListFiltersBySearchTextIgnoringCaseAsync` | Fact | List filters by search text ignoring case. |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
+| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by a column. |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | A non landlord is forbidden even with every permission. |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+
+### CachePayloadRemovalBatchServiceTests
+
+`Jube.Test.Service.CachePayloadRemovalBatch.CachePayloadRemovalBatchServiceTests` — 9 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
+| `ASoftDeletedTwinOfTheModelNeitherMultipliesTheRowNorNamesItAndADeletedModelStillListsAsync` | Fact | A soft-deleted twin of the model that shares its Guid neither multiplies the batch row nor names it, and a batch whose model was deleted still lists with no name. |
+| `ListFiltersBySearchTextIgnoringCaseAsync` | Fact | List filters by search text ignoring case. |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
+| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by a column. |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | A non landlord is forbidden even with every permission. |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+
+### CacheTtlCounterEntryRemovalBatchServiceTests
+
+`Jube.Test.Service.CacheTtlCounterEntryRemovalBatch.CacheTtlCounterEntryRemovalBatchServiceTests` — 9 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
+| `ListFiltersBySearchTextIgnoringCaseAsync` | Fact | List filters by search text ignoring case. |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
+| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by a column. |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | A non landlord is forbidden even with every permission. |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+
+### VisualisationRegistryDatasourceExecutionLogServiceTests
+
+`Jube.Test.Service.Repository.VisualisationRegistryDatasourceExecutionLog.VisualisationRegistryDatasourceExecutionLogServiceTests` — 12 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
+| `ListFiltersBySearchTextIgnoringCaseAsync` | Fact | List filters by search text ignoring case. |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
+| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by a column. |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | A non landlord is forbidden even with every permission. |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
+| `TheOutcomeIsSucceededFailedOrTimedOutAndTheErrorTextNeverLeavesTheDatabaseAsync` | Fact | The outcome is succeeded failed or timed out and the error text never leaves the database. |
+| `TheErrorColumnIsACategoryAndNeverTheStoredHostileTextAsync` | Fact | The error column is a category and never the stored hostile text. |
+| `TheDtoCarriesNeitherTheSqlNorTheParametersNorTheErrorMessageOfTheStatement` | Fact | The dto carries neither the sql nor the parameters nor the error message of the statement. |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+
+### HashCacheAssemblyInstanceJournalServiceTests
+
+`Jube.Test.Service.HashCacheAssemblyInstanceJournal.HashCacheAssemblyInstanceJournalServiceTests` — 9 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
+| `ListFiltersBySearchTextIgnoringCaseAsync` | Fact | List filters by search text ignoring case. |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
+| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by a column. |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | A non landlord is forbidden even with every permission. |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+
+### LocalCacheInstanceKeyServiceTests
+
+`Jube.Test.Service.LocalCacheInstanceKey.LocalCacheInstanceKeyServiceTests` — 9 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
+| `ListFiltersBySearchTextIgnoringCaseAsync` | Fact | List filters by search text ignoring case. |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
+| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by a column. |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | A non landlord is forbidden even with every permission. |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+
+### LocalCacheInstanceLruServiceTests
+
+`Jube.Test.Service.LocalCacheInstanceLru.LocalCacheInstanceLruServiceTests` — 9 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
+| `ListFiltersBySearchTextIgnoringCaseAsync` | Fact | List filters by search text ignoring case. |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
+| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by a column. |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | A non landlord is forbidden even with every permission. |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+
+### StatisticsBoundTests
+
+`Jube.Test.Observability.StatisticsBoundTests` — 5 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheMedianOfAColumnOfEqualValuesIsLinearithmicNotQuadratic` | Fact | The summary statistics of 100000 equal values are computed in seconds, not tens of seconds. |
+| `TheMedianIsUnchangedForOrdinaryColumns` | Theory | The median of odd, even and duplicated columns is what it was. |
+| `TheRowCapNeverExceedsTheMaximumAndNeverRaisesARequest` | Fact | The statistics row cap clamps to 100000 and never raises a smaller request. |
+| `BelowTheCapTheStatisticsAreOverEveryRowAndAboveItOverTheMostRecentOnlyAsync` | Fact | Statistics over fewer rows than the cap equal the statistics of all of them, and a smaller cap reads only the most recent rows. |
+| `AReadThatRunsPastItsTimeoutGivesNoRowsAndEmptyStatisticsAsync` | Fact | A statistics read past its command timeout yields no rows and empty well formed statistics, and an ordinary read is untouched. |

@@ -14,6 +14,8 @@ This is a real, working runbook, not a conceptual overview - the commands here a
 
 The cache of the cluster is Garnet, as defined in `Jube.Cluster/docker-compose.yml`. The topology that preceded it, Redis master and replicas under Sentinel, is kept as `Jube.Cluster/docker-compose.redis.yml` for the purposes of a deployment that prefers Redis, and wherever this page refers to Redis or Sentinel it is that alternative file which is meant.
 
+The cluster does not deploy the Fluxnova process engine behind [Processes](../../../Process/index.html). `EnableProcess` is left at its default of False on every service, so Processes are off in a cluster as installed.
+
 ## Architecture Overview
 
 Five-node Docker Swarm (four plus a tiebreaker) cluster, quorum-based throughout so the cluster keeps making progress after losing any single node.
@@ -83,7 +85,7 @@ This matters because Sentinel's failover promotion happens at the Redis protocol
 
 ## Why background processing runs on one instance
 
-`jube-jobs` is the only service with `EnableMigration`, `EnableReprocessing`, `EnableSanctionLoader`, `CachePruneServer`, `EnableTtlCounter`, `EnableSearchKeyCache`, `EnableCasesAutomation` and `EnableCallback` all set to `True`; `jube-api` and `jube-ui` have every one of those `False`. This isn't an oversight - several of these are documented as safe to run on only one instance at a time (see [Environment Variables](../../../Concepts/EnvironmentVariables/index.html)), and letting every scaled `jube-api`/`jube-ui` replica also run background processing would mean N copies of the same job racing each other. `jube-jobs` is deployed as a singleton for exactly this reason; `jube-api`/`jube-ui` are the stateless, horizontally-scaled request handlers.
+`jube-jobs` is the only service with `EnableMigration`, `EnableReprocessing`, `EnableSanctionLoader`, `CachePruneServer`, `EnableTtlCounter`, `EnableSearchKeyCache` and `EnableCasesAutomation` all set to `True`; `jube-api` and `jube-ui` have every one of those `False`. This isn't an oversight - several of these are documented as safe to run on only one instance at a time (see [Environment Variables](../../../Concepts/EnvironmentVariables/index.html)), and letting every scaled `jube-api`/`jube-ui` replica also run background processing would mean N copies of the same job racing each other. `jube-jobs` is deployed as a singleton for exactly this reason; `jube-api`/`jube-ui` are the stateless, horizontally-scaled request handlers. `EnableNotification` is not in that list: it stays `True` on every service, so `jube-api` and `jube-ui` also consume the RabbitMQ notification queue alongside `jube-jobs`, and the consumers share the queue safely. Set it to `False` on a service that must not consume notifications.
 
 ## Building and Distributing Images
 
@@ -131,13 +133,14 @@ docker save -o Jube.Cluster/Images/jube.opentelemetrylistener:<sha>.tar jube.ope
 docker save -o Jube.Cluster/Images/jube.r:<sha>.tar jube.r:<sha>
 docker save -o Jube.Cluster/Images/redis.tar redis:7-alpine
 docker save -o Jube.Cluster/Images/haproxy.tar haproxy:2.8
+docker save -o Jube.Cluster/Images/garnet.tar ghcr.io/microsoft/garnet:latest
 ```
 
 `build-images.sh` covers the six images it builds; `redis` and `haproxy` are still pulled, not built, so they always need saving manually like this regardless of which path you took above. `redis:7-alpine` is needed whichever cache is deployed, as `garnet-cluster-manager` runs on that image for the `redis-cli` it carries.
 
 The Garnet image, `ghcr.io/microsoft/garnet`, is likewise pulled and not built, and `docker-compose.yml` refers to it by digest.
 
-{% comment %}TODO(verify): the manner of distributing the Garnet image to nodes that cannot reach ghcr.io is not settled by the repository. docker-compose.yml refers to it as ghcr.io/microsoft/garnet:latest@sha256:..., and an image loaded from a tar file does not carry its repository digest, so a reference by digest may not resolve on an air-gapped node. Confirm the docker save and docker load commands that work, and add them to the two lists on this page.{% endcomment %}
+An image loaded from a tar file carries its tag and not its repository digest, so on a node that cannot reach `ghcr.io` the `@sha256:` part of each `garnet` service's `image:` in `docker-compose.yml` is the part that does not match what `docker load` produced, and the reference is to be reduced to `ghcr.io/microsoft/garnet:latest` on those nodes before the deploy. A node that can reach `ghcr.io` pulls by the digest and needs none of this.
 
 Zip the whole `Jube.Cluster/Images/` directory (after resetting permissions - see [File System](#file-system) below, and removing any `.git`/IDE directories) with a date, name or version in the archive name, and distribute it to every node.
 
@@ -233,6 +236,7 @@ docker load -i Images/jube.opentelemetrylistener:<sha>.tar
 docker load -i Images/jube.r:<sha>.tar
 docker load -i Images/redis.tar
 docker load -i Images/haproxy.tar
+docker load -i Images/garnet.tar
 ```
 
 Verify the images are present, and that no stale images/volumes remain from a previous version:
@@ -346,7 +350,7 @@ sudo chmod +x secrets-init.sh
 
 `secrets-init.sh` is destructive by design - it prompts for confirmation, then recreates every secret from scratch (random passwords, a random `ENCRYPTION_KEY` for `ElementSymmetricEncryptionKey`, plus a fresh 4096-bit RSA keypair for `PasswordAsymmetricEncryptionPrivateKey`/`PasswordAsymmetricEncryptionPublicKey`) and loads them into Docker Swarm. Nothing it generates is written to disk in plaintext - every credential goes straight into a Docker secret, and `database.sh` (below) reads back the handful it needs from a running container's `/run/secrets/` mount rather than from a bootstrap record on disk. Because a Docker secret can never be read back out of the Swarm store once created, `secrets-init.sh` prints every generated value to the console in one labelled block at the end of the run - this is the only opportunity to capture them into a password manager or vault, so do that now, then clear the terminal's scrollback so the values don't linger in shell history either.
 
-The public half of the RSA keypair is printed in that same block (it is not itself sensitive - only the private key needs to stay secret, and that travels through Swarm secrets/tokenisation automatically) and needs to be copied into the `PasswordAsymmetricEncryptionPublicKey` Environment Variable for `jube-api`/`jube-ui` in `docker-compose.yml` (the `CHANGE-ME-paste-public-key-printed-by-secrets-init.sh` placeholder) before the first deploy - this is the one manual step. Without it, `PasswordAsymmetricEncryption=True` (set by default in the compose file for `jube-api`/`jube-ui`) will fail to start, since [Jube refuses to start with RSA password encryption enabled and either key missing](../../../Concepts/EnvironmentVariables/index.html). `ENCRYPTION_KEY` and `PASSWORD_ASYMMETRIC_ENCRYPTION_PRIVATE_KEY` require no such manual step - both flow into `jube-api`/`jube-jobs`/`jube-ui` automatically via the `[@Key@]` Docker Secrets tokenisation pattern (see [Environment Variables](../../../Concepts/EnvironmentVariables/index.html)), the same as the passwords and `JWT_KEY`/`API_HMAC_KEY` above.
+The public half of the RSA keypair is printed in that same block (it is not itself sensitive - only the private key needs to stay secret, and that travels through Swarm secrets/tokenisation automatically) and needs to be copied into the `PasswordAsymmetricEncryptionPublicKey` Environment Variable for `jube-api`/`jube-ui` in `docker-compose.yml` (the `CHANGE-ME-paste-public-key-printed-by-secrets-init.sh` placeholder) before the first deploy - this is the one manual step. Without it, `PasswordAsymmetricEncryption=True` (set by default in the compose file for `jube-api`/`jube-ui`) will fail to start, since [Jube refuses to start with RSA password encryption enabled and either key missing](../../../Concepts/EnvironmentVariables/index.html). The sign-in page of the user interface does not encrypt the password with that key, as [Authentication](../../../Concepts/Authentication/index.html#password-transport-hardening) describes, so with the setting True as the compose file ships it a sign-in through the user interface is refused as bad credentials, and `PasswordAsymmetricEncryption` is set to `False` on `jube-api` and `jube-ui` for the user interface to be used. `ENCRYPTION_KEY` and `PASSWORD_ASYMMETRIC_ENCRYPTION_PRIVATE_KEY` require no such manual step - both flow into `jube-api`/`jube-jobs`/`jube-ui` automatically via the `[@Key@]` Docker Secrets tokenisation pattern (see [Environment Variables](../../../Concepts/EnvironmentVariables/index.html)), the same as the passwords and `JWT_KEY`/`API_HMAC_KEY` above.
 
 `secrets-init.sh` also prompts for the one credential it cannot generate, your inference provider's API key, and stores it as the `ASK_JOOBY_API_KEY` secret (set `AskJoobyApiKey` in the shell beforehand to skip the prompt; the answer is not echoed and is not printed in the closing block). A blank answer stores the placeholder `not-needed`, because Docker refuses empty secrets and that is what Jube sends to a keyless endpoint anyway. The secret reaches `jube-ui`, `jube-api` and `jube-jobs` as `AskJoobyApiKey=[@ASK_JOOBY_API_KEY@]`. Ask Jooby itself stays off until `EnableAskJooby` is exported as `True` before the stack deploy (`EnableAskJooby=${EnableAskJooby}` in the compose file). The embedding, reranker, validation and AI analysis keys all inherit this one key when unset, so they are overrides for a role served by a different provider and need no entry here.
 
@@ -601,13 +605,11 @@ docker stack deploy -c docker-compose.yml jube-cluster
 
 | Port   | Service        | Reachable via            | Exposed?    | Reason                               |
 |--------|----------------|--------------------------|-------------|--------------------------------------|
-| `5432` | PostgreSQL R/W | HAProxy → patroni1/2/3/4 | ⚠️ Dev only | Remove in production                 |
-| `5433` | PostgreSQL R/O | HAProxy → patroni1/2/3/4 | ⚠️ Dev only | Remove in production                 |
 | `7000` | HAProxy Stats  | haproxy                  | ✅ Always   | Ops monitoring dashboard             |
 | `5001` | Jube UI        | jube-ui                  | ✅ Always   | Web interface                        |
 | `5002` | Jube API       | jube-api                 | ✅ Always   | Public API (maps to 5001 internally) |
 
-> In production, remove the two dev-only Postgres entries from the compose file's `ports:` block entirely. Application services on the Swarm network reach Postgres via `haproxy:5432`/`haproxy:5433` regardless.
+HAProxy listens on `5432` (PostgreSQL read-write, routed to the Patroni leader) and `5433` (read-only, routed to the replicas), yet the compose file publishes neither to the host: application services on the Swarm network reach Postgres via `haproxy:5432` and `haproxy:5433`, and an operator reaches it with `docker exec` into a Patroni container, as in the sections above.
 
 Unlike Postgres, the cache has no host-published port and no HAProxy entry at all in this topology - clients (including Jube itself) reach the Garnet nodes exclusively on their own port, from inside the overlay network, matching the connection pattern described in [Architecture Overview](#architecture-overview). In the Redis alternative it is the Sentinel port through which clients enter.
 
@@ -637,7 +639,7 @@ The compose files in `Jube.Cluster` set `EnableMockEndpoints=False` on jube-ui, 
 - Anything else → marked down after 3 consecutive failures; existing sessions on that server are terminated immediately on mark-down, rather than left to drain, since a demoted primary must stop taking writes at once.
 - 2 consecutive successes → marked back up.
 
-**Patroni container health** (Docker Swarm's own healthcheck) - polls `/liveness` on port 8008 every 10s, 10 retries. `/liveness` returns 200 as long as the Patroni process itself is alive, regardless of replication state - it answers "is this container worth restarting", not "is this node the primary".
+**Patroni container health** (Docker Swarm's own healthcheck) - polls `/health` on port 8008 every 10s with a 5s timeout, failing after 3 retries (the `HEALTHCHECK` of `Jube.Cluster/patroni/Dockerfile`). `/health` returns 200 as long as the Patroni process is running, regardless of replication state - it answers "is this container worth restarting", not "is this node the primary".
 
 **Garnet** - `garnet-cluster-manager` checks each node directly (not via HAProxy, per the architecture above) with `PING` every five seconds, and promotes the most caught-up replica once the primary has been absent for three consecutive checks. Its decisions are written to its log, prefixed `bootstrap:`, `failover:` and `reconcile:`:
 

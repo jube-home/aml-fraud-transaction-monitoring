@@ -19,6 +19,7 @@ using Jube.Engine.Sanctions;
 using Jube.Test.Infrastructure;
 using Microsoft.VisualBasic.FileIO;
 using Xunit;
+using Jube.Test.Engine.Sanctions.Models;
 
 namespace Jube.Test.Engine.Sanctions
 {
@@ -55,35 +56,6 @@ namespace Jube.Test.Engine.Sanctions
                 (_, _) => Task.CompletedTask, null, TestLog.NoOp);
 
             result.Completed.Should().BeTrue();
-        }
-
-        private sealed class FaultAfterFirstReadStream(byte[] content) : MemoryStream(content)
-        {
-            private bool served;
-
-            public override int Read(byte[] buffer, int offset, int count)
-            {
-                ThrowWhenAlreadyServed();
-
-                return base.Read(buffer, offset, count);
-            }
-
-            public override int Read(Span<byte> buffer)
-            {
-                ThrowWhenAlreadyServed();
-
-                return base.Read(buffer);
-            }
-
-            private void ThrowWhenAlreadyServed()
-            {
-                if (served)
-                {
-                    throw new IOException("The connection was closed before the end of the list.");
-                }
-
-                served = true;
-            }
         }
     }
 }

@@ -11,10 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
 using Jube.DynamicEnvironment.Logging.Models;
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.Interfaces;
+using Jube.BackgroundJobs.Models;
 
 namespace Jube.DynamicEnvironment.Logging
 {
@@ -23,7 +27,27 @@ namespace Jube.DynamicEnvironment.Logging
         private const int MaxQueueLength = 20000;
         private static readonly ConcurrentQueue<ApplicationLogCaptureRecord> queue = new();
         private static long droppedCount;
+        private static long dequeued;
+        private static long droppedReported;
+        private static long enqueued;
+        private static long maximumDepth;
         public static long DroppedCount => Interlocked.Read(ref droppedCount);
+
+        public static void RegisterBackgroundQueue(IBackgroundQueueRegistry queues)
+        {
+            queues.Register("ApplicationLogCapture", Sample);
+        }
+
+        public static BackgroundQueueSample Sample()
+        {
+            var depth = queue.Count;
+            var maximum = Interlocked.Exchange(ref maximumDepth, depth);
+            var droppedTotal = Interlocked.Read(ref droppedCount);
+            var droppedSinceLast = droppedTotal - Interlocked.Exchange(ref droppedReported, droppedTotal);
+
+            return new BackgroundQueueSample(depth, Math.Max(maximum, depth), Interlocked.Exchange(ref enqueued, 0),
+                Interlocked.Exchange(ref dequeued, 0), droppedSinceLast);
+        }
 
         public static void Enqueue(ApplicationLogCaptureRecord record)
         {
@@ -35,6 +59,15 @@ namespace Jube.DynamicEnvironment.Logging
             }
 
             queue.Enqueue(record);
+            Interlocked.Increment(ref enqueued);
+
+            var depth = queue.Count;
+            long current;
+
+            do
+            {
+                current = Interlocked.Read(ref maximumDepth);
+            } while (depth > current && Interlocked.CompareExchange(ref maximumDepth, depth, current) != current);
         }
 
         public static List<ApplicationLogCaptureRecord> DrainAll()
@@ -44,6 +77,11 @@ namespace Jube.DynamicEnvironment.Logging
             while (queue.TryDequeue(out var record))
             {
                 drained.Add(record);
+            }
+
+            if (drained.Count > 0)
+            {
+                Interlocked.Add(ref dequeued, drained.Count);
             }
 
             return drained;

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>You are not authenticated.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>You do not have permission to do this.</value>
+  </data>
+    <data name="DefinitionKeyLength" xml:space="preserve">
+    <value>DefinitionKey must be 1 to 64 characters.</value>
+  </data>
+    <data name="BusinessKeyMaxLength" xml:space="preserve">
+    <value>BusinessKey must be at most {0} characters.</value>
+  </data>
+    <data name="CancelReasonRequired" xml:space="preserve">
+    <value>A reason of 1 to 2000 characters is needed to cancel an instance.</value>
+  </data>
+    <data name="InstanceNotFound" xml:space="preserve">
+    <value>There is no such process instance.</value>
+  </data>
+    <data name="InstanceNotRunning" xml:space="preserve">
+    <value>The instance is no longer running, so it cannot be cancelled.</value>
+  </data>
+    <data name="InstanceNotConfirmed" xml:space="preserve">
+    <value>The engine has not confirmed this instance, so it has no incident.</value>
+  </data>
+    <data name="IncidentNotFound" xml:space="preserve">
+    <value>There is no such incident on this instance.</value>
+  </data>
+    <data name="IncidentNotRetryable" xml:space="preserve">
+    <value>Only an open incident on a failed step can be retried.</value>
+  </data>
+    <data name="CaseClosed" xml:space="preserve">
+    <value>The case is closed, so Ask Jooby will not start a process on it.</value>
+  </data>
+    <data name="CaseLockedToAnother" xml:space="preserve">
+    <value>The case is locked to {0}, so Ask Jooby will not start a process on it for someone else.</value>
+  </data>
+    <data name="AlreadyRunning" xml:space="preserve">
+    <value>'{0}' is already running for this business key, and it does not allow a second one to run at the same time.</value>
+  </data>
+    <data name="StartLimitReached" xml:space="preserve">
+    <value>This process has reached the number of instances that can be started by hand or by a tool, so no more can be started for now. Try again shortly.</value>
+  </data>
+    <data name="StartFormNotTaken" xml:space="preserve">
+    <value>This process does not take a start form.</value>
+  </data>
+    <data name="StartFormWrongCase" xml:space="preserve">
+    <value>The start form can only be submitted for the case the process is started on.</value>
+  </data>
+    <data name="StartFormMismatch" xml:space="preserve">
+    <value>The submission is not for the start form of this process.</value>
+  </data>
+    <data name="StartFormNotSubmittable" xml:space="preserve">
+    <value>A start form cannot be submitted in this way.</value>
+  </data>
+    <data name="VariablesMaxCount" xml:space="preserve">
+    <value>At most {0} variables can be supplied.</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>A variable name is not allowed: use a letter then letters, digits or underscores, up to 64 characters, and not a name starting with 'jube'.</value>
+  </data>
+    <data name="VariableValueMaxLength" xml:space="preserve">
+    <value>The variable '{0}' is longer than {1} characters.</value>
+  </data>
+</root>

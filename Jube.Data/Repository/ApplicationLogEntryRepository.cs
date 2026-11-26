@@ -28,6 +28,8 @@ namespace Jube.Data.Repository
 {
     public class ApplicationLogEntryRepository(DbContext dbContext)
     {
+        public const int ListTextLimit = 4000;
+
         public Task BulkCopyAsync(List<ApplicationLogEntry> models, CancellationToken token = default)
         {
             return dbContext.BulkCopyAsync(models, token);
@@ -41,6 +43,13 @@ namespace Jube.Data.Repository
 
             return await ApplySort(query, sortField, sortDirection)
                 .Take(take)
+                .Select(s => new ApplicationLogEntry
+                {
+                    Id = s.Id, OccurredDate = s.OccurredDate, Level = s.Level, LoggerName = s.LoggerName,
+                    ThreadContext = s.ThreadContext, Message = Sql.Left(s.Message, ListTextLimit + 1),
+                    Exception = Sql.Left(s.Exception, ListTextLimit + 1), CreatedDate = s.CreatedDate,
+                    Instance = s.Instance
+                })
                 .ToListAsync(token).ConfigureAwait(false);
         }
 

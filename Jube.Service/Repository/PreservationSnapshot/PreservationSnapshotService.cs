@@ -756,7 +756,7 @@ namespace Jube.Service.Repository.PreservationSnapshot
         private PreservationComparer Comparer()
         {
             return new PreservationComparer(dbContext, userName, tenantRegistryId, strings, log,
-                limits.MaximumDecompressedBytes);
+                limits);
         }
 
         private void EnsurePermitted(string op)

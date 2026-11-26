@@ -11,6 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Agent.Models;
+using System.ComponentModel;
+using FluentValidation.Results;
+using Jube.Resources;
+using Microsoft.Extensions.Localization;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Query.GetErasureSubjectBlockersQuery;
@@ -18,11 +23,11 @@ using Jube.Data.Query.GetSubjectArchiveExportQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.Erasure;
+using Jube.Service.Exceptions.Repository.Erasure;
 using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using log4net;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
 
 namespace Jube.Service.Repository.Erasure
 {
@@ -48,10 +53,13 @@ namespace Jube.Service.Repository.Erasure
         private readonly ILog log;
         private readonly ILog auditLog;
         private readonly IServiceChangeBus serviceChangeBus;
+        private readonly IStringLocalizer strings;
 
         private ErasureService(DbContext dbContext, string userName, int tenantRegistryId, int retentionMinimumDays,
-            PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus)
+            PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
+            IStringLocalizer strings)
         {
+            this.strings = strings;
             this.dbContext = dbContext;
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
@@ -62,70 +70,55 @@ namespace Jube.Service.Repository.Erasure
             this.serviceChangeBus = serviceChangeBus;
         }
 
-        public static async Task<ErasureService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IServiceChangeBus serviceChangeBus, int retentionMinimumDays, CancellationToken token = default)
+        public static IReadOnlyList<int> RequiredPermissions => viewPermissions;
+
+        public static Task<ErasureService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, int retentionMinimumDays,
+            CancellationToken token = default)
         {
+            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus, retentionMinimumDays,
+                LogManager.GetLogger("Jube.Audit"), token);
+        }
+
+        internal static async Task<ErasureService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, int retentionMinimumDays, ILog auditLog,
+            CancellationToken token = default)
+        {
+            var strings = stringLocalizerFactory.Create(typeof(ErasureResources));
+
             if (string.IsNullOrWhiteSpace(userName))
             {
-                throw new CaseExceptions.NotAuthenticatedException("Not authenticated.");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("Erasure.Create: no authenticated user; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[ErasureResources.NotAuthenticated]);
             }
 
-            var tenant = await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, userName, token)
+            var resolvedTenantRegistryId = await UserInTenantRepository
+                .GetTenantRegistryIdAsync(dbContext, userName, token).ConfigureAwait(false);
+
+            if (resolvedTenantRegistryId is null)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"Erasure.Create: user '{userName}' resolves to no tenant; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[ErasureResources.NotAuthenticated]);
+            }
+
+            var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            if (tenant is null)
-            {
-                throw new CaseExceptions.NotAuthenticatedException("Not authenticated.");
-            }
-
-            var validation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
-                .ConfigureAwait(false);
-
-            return new ErasureService(dbContext, userName, tenant.Value, retentionMinimumDays, validation, log,
-                LogManager.GetLogger("Jube.Audit"), serviceChangeBus);
+            return new ErasureService(dbContext, userName, resolvedTenantRegistryId.Value, retentionMinimumDays,
+                permissionValidation, log, auditLog, serviceChangeBus, strings);
         }
 
-        private void Ensure(int[] required)
-        {
-            if (!permissionValidation.Validate(required))
-            {
-                throw new CaseExceptions.ForbiddenException("Permission denied.", required);
-            }
-        }
-
-        private static (string Name, string Value) Subject(string? keyName, string? keyValue)
-        {
-            var name = keyName?.Trim();
-            var value = keyValue?.Trim();
-
-            if (string.IsNullOrEmpty(name) || name.Length > MaximumKeyName)
-            {
-                throw new ArgumentException($"The key name is required and at most {MaximumKeyName} characters.");
-            }
-
-            if (string.IsNullOrEmpty(value) || value.Length > MaximumKeyValue)
-            {
-                throw new ArgumentException($"The key value is required and at most {MaximumKeyValue} characters.");
-            }
-
-            return (name, value);
-        }
-
-        private Task<GetErasureSubjectBlockersQueryDto> BlockersAsync(string name, string value,
-            CancellationToken token)
-        {
-            return new GetErasureSubjectBlockersQuery(dbContext).ExecuteAsync(tenantRegistryId, name, value,
-                retentionMinimumDays, DateTime.UtcNow, token);
-        }
-
-        private async Task<ErasureRequest> RequireAsync(Guid guid, CancellationToken token)
-        {
-            var request = await new ErasureRequestRepository(dbContext).GetAsync(tenantRegistryId, guid, token)
-                .ConfigureAwait(false);
-
-            return request ?? throw new CaseExceptions.NotFoundException("The erasure request was not found.");
-        }
-
+        [Description("Lists the erasure requests of the caller's tenant with their state, the subject and who " +
+                     "asked.")]
+        [ServiceOperation("ErasureList", OperationKind.Read, Idempotent = true)]
         public async Task<List<ErasureRequestDto>> ListAsync(CancellationToken token = default)
         {
             using var op = OperationScope.Start("Erasure", "List", userName, tenantRegistryId, auditLog, log,
@@ -133,24 +126,56 @@ namespace Jube.Service.Repository.Erasure
 
             try
             {
-                Ensure(viewPermissions);
+                EnsurePermitted("Erasure.List", viewPermissions);
 
-                var rows = await new ErasureRequestRepository(dbContext).ListAsync(tenantRegistryId, 200, token)
+                var rows = await new ErasureRequestRepository(dbContext, tenantRegistryId).GetOrderByIdDescAsync(200, token)
                     .ConfigureAwait(false);
 
                 op.Rows(rows.Count);
 
-                return rows.Select(ToDto).ToList();
+                return ErasureMapper.ToDto(rows);
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
             }
             catch (Exception ex)
             {
                 op.Error(ex);
-
+                log.Error($"Erasure.List: unexpected failure user={userName}", ex);
                 throw;
             }
         }
 
-        public async Task<ErasurePreviewDto> PreviewAsync(ErasureSubjectDto? model, CancellationToken token = default)
+        [Description("Counts what an erasure of one subject would meet, without erasing or recording anything, " +
+                     "and says whether it would be refused: under legal hold, an open case, inside the " +
+                     "retention minimum, or nothing found. Use it before ErasureRequest.")]
+        [ServiceOperation("ErasurePreview", OperationKind.Read, Idempotent = true)]
+        public async Task<ErasurePreviewDto> PreviewAsync(
+            [Description("The subject: the archive key name and the key value.")]
+            ErasureSubjectDto? model,
+            CancellationToken token = default)
         {
             ArgumentNullException.ThrowIfNull(model);
 
@@ -159,9 +184,9 @@ namespace Jube.Service.Repository.Erasure
 
             try
             {
-                Ensure(requestPermissions);
+                EnsurePermitted("Erasure.Preview", requestPermissions);
 
-                var (name, value) = Subject(model.KeyName, model.KeyValue);
+                var (name, value) = Subject("Erasure.Preview", model.KeyName, model.KeyValue);
                 var blockers = await BlockersAsync(name, value, token).ConfigureAwait(false);
 
                 return new ErasurePreviewDto
@@ -169,15 +194,46 @@ namespace Jube.Service.Repository.Erasure
                     ArchiveRows = (int)blockers.ArchiveRows, RefusalReasonId = (int?)blockers.Refusal()
                 };
             }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
             catch (Exception ex)
             {
                 op.Error(ex);
-
+                log.Error($"Erasure.Preview: unexpected failure user={userName}", ex);
                 throw;
             }
         }
 
-        public async Task<ErasureRequestDto> RequestAsync(ErasureRequestCreateDto? model,
+        [Description("Asks for the archived data of one subject to be erased, with the reason (for example a " +
+                     "data subject request reference). Nothing is erased until a second person approves it, " +
+                     "which is a human act no tool performs.")]
+        [ServiceOperation("ErasureRequest", OperationKind.Write)]
+        public async Task<ErasureRequestDto> RequestAsync(
+            [Description("The request: archive key name, key value and the reason.")]
+            ErasureRequestCreateDto? model,
             CancellationToken token = default)
         {
             ArgumentNullException.ThrowIfNull(model);
@@ -187,22 +243,29 @@ namespace Jube.Service.Repository.Erasure
 
             try
             {
-                Ensure(requestPermissions);
+                EnsurePermitted("Erasure.Request", requestPermissions);
 
-                var (name, value) = Subject(model.KeyName, model.KeyValue);
+                var (name, value) = Subject("Erasure.Request", model.KeyName, model.KeyValue);
                 var reason = model.Reason?.Trim();
 
-                if (string.IsNullOrEmpty(reason) || reason.Length > MaximumReason)
+                if (string.IsNullOrEmpty(reason))
                 {
-                    throw new ArgumentException($"A reason is required, at most {MaximumReason} characters.");
+                    throw Invalid("Erasure.Request", nameof(ErasureRequestCreateDto.Reason),
+                        ErasureResources.ReasonRequired, "ReasonNotEmpty");
                 }
 
-                var repository = new ErasureRequestRepository(dbContext);
+                if (reason.Length > MaximumReason)
+                {
+                    throw Invalid("Erasure.Request", nameof(ErasureRequestCreateDto.Reason),
+                        ErasureResources.ReasonMaxLength, "ReasonMaximumLength", MaximumReason);
+                }
 
-                if (await repository.CountOpenForSubjectAsync(tenantRegistryId, name, value, token)
+                var repository = new ErasureRequestRepository(dbContext, tenantRegistryId);
+
+                if (await repository.CountByKeyNameKeyValueOpenOnlyAsync(name, value, token)
                         .ConfigureAwait(false) > 0)
                 {
-                    throw new CaseExceptions.ConflictException("There is already an open erasure request for this subject.");
+                    throw new ConflictException(strings[ErasureResources.RequestAlreadyOpen]);
                 }
 
                 var blockers = await BlockersAsync(name, value, token).ConfigureAwait(false);
@@ -218,12 +281,37 @@ namespace Jube.Service.Repository.Erasure
 
                 op.Created();
 
-                return ToDto(created);
+                return ErasureMapper.ToDto(created);
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
             }
             catch (Exception ex)
             {
                 op.Error(ex);
-
+                log.Error($"Erasure.Request: unexpected failure user={userName}", ex);
                 throw;
             }
         }
@@ -244,7 +332,12 @@ namespace Jube.Service.Repository.Erasure
                 token);
         }
 
-        public Task<ErasureRequestDto> RetractAsync(Guid guid, CancellationToken token = default)
+        [Description("Withdraws the caller's own pending erasure request before it is decided.")]
+        [ServiceOperation("ErasureRetract", OperationKind.Write)]
+        public Task<ErasureRequestDto> RetractAsync(
+            [Description("Guid of the pending request, from ErasureList.")]
+            Guid guid,
+            CancellationToken token = default)
         {
             return DecideAsync("Retract", guid, requestPermissions, ErasureState.Retracted, null, false, token);
         }
@@ -257,18 +350,20 @@ namespace Jube.Service.Repository.Erasure
 
             try
             {
-                Ensure(required);
+                EnsurePermitted($"Erasure.{operation}", required);
 
                 var note = string.IsNullOrWhiteSpace(noteText) ? null : noteText.Trim();
 
                 if (noteRequired && note is null)
                 {
-                    throw new ArgumentException("A reason is required to reject an erasure request.");
+                    throw Invalid($"Erasure.{operation}", nameof(ErasureDecisionDto.Note), ErasureResources.NoteRequired,
+                        "NoteNotEmpty");
                 }
 
                 if (note is { Length: > MaximumReason })
                 {
-                    throw new ArgumentException($"The note must be at most {MaximumReason} characters.");
+                    throw Invalid($"Erasure.{operation}", nameof(ErasureDecisionDto.Note), ErasureResources.NoteMaxLength,
+                        "NoteMaximumLength", MaximumReason);
                 }
 
                 var request = await RequireAsync(guid, token).ConfigureAwait(false);
@@ -276,31 +371,56 @@ namespace Jube.Service.Repository.Erasure
 
                 if (request.StateId != (short)ErasureState.Pending)
                 {
-                    throw new CaseExceptions.ConflictException("Only a pending request can be decided.");
+                    throw new ConflictException(strings[ErasureResources.RequestNotPending]);
                 }
 
                 if (to == ErasureState.Retracted ? !own : own)
                 {
-                    throw new CaseExceptions.ConflictException(to == ErasureState.Retracted
-                        ? "Only the person who asked can retract a request."
-                        : "A request cannot be decided by the person who made it.");
+                    throw new ConflictException(strings[to == ErasureState.Retracted
+                        ? ErasureResources.RetractByAnotherUser
+                        : ErasureResources.DecideOwnRequest]);
                 }
 
-                if (await new ErasureRequestRepository(dbContext)
+                if (await new ErasureRequestRepository(dbContext, tenantRegistryId)
                         .DecideAsync(request.Id, ErasureState.Pending, to, userName, note, token)
                         .ConfigureAwait(false) == 0)
                 {
-                    throw new CaseExceptions.ConflictException("The request is no longer pending.");
+                    throw new ConflictException(strings[ErasureResources.RequestNotPending]);
                 }
 
                 op.Updated();
 
-                return ToDto(await RequireAsync(guid, token).ConfigureAwait(false));
+                return ErasureMapper.ToDto(await RequireAsync(guid, token).ConfigureAwait(false));
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
             }
             catch (Exception ex)
             {
                 op.Error(ex);
-
+                log.Error($"Erasure.{operation}: unexpected failure user={userName}", ex);
                 throw;
             }
         }
@@ -314,9 +434,9 @@ namespace Jube.Service.Repository.Erasure
 
             try
             {
-                Ensure(requestPermissions);
+                EnsurePermitted("Erasure.Export", requestPermissions);
 
-                var (name, value) = Subject(model.KeyName, model.KeyValue);
+                var (name, value) = Subject("Erasure.Export", model.KeyName, model.KeyValue);
                 var rows = await new GetSubjectArchiveExportQuery(dbContext)
                     .ExecuteAsync(tenantRegistryId, name, value, ExportLimit + 1, token).ConfigureAwait(false);
 
@@ -351,27 +471,116 @@ namespace Jube.Service.Repository.Erasure
                     Truncated = truncated, Transactions = transactions
                 };
             }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
             catch (Exception ex)
             {
                 op.Error(ex);
-
+                log.Error($"Erasure.Export: unexpected failure user={userName}", ex);
                 throw;
             }
         }
 
-        private static ErasureRequestDto ToDto(ErasureRequest request)
+        private void EnsurePermitted(string op, int[] required)
         {
-            return new ErasureRequestDto
+            if (permissionValidation.Validate(required))
             {
-                Guid = request.Guid, KeyName = request.KeyName, KeyValue = request.KeyValue, Reason = request.Reason,
-                StateId = request.StateId, RefusalReasonId = request.RefusalReasonId,
-                ArchiveRowsFound = request.ArchiveRowsFound, ArchiveRowsRemoved = request.ArchiveRowsRemoved,
-                GraphNodesRemoved = request.GraphNodesRemoved, GraphEdgesRemoved = request.GraphEdgesRemoved,
-                CasePayloadsNulled = request.CasePayloadsNulled, RequestedUser = request.RequestedUser,
-                RequestedDate = request.RequestedDate, DecidedUser = request.DecidedUser,
-                DecidedDate = request.DecidedDate, DecisionNote = request.DecisionNote,
-                ExecutedDate = request.ExecutedDate
-            };
+                return;
+            }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: permission denied user={userName} specs=[{string.Join(",", required)}]");
+            }
+
+            throw new ForbiddenException(strings[ErasureResources.PermissionDenied], required);
+        }
+
+        private DtoValidationException Invalid(string op, string propertyName, string resourceKey, string errorCode,
+            params object[] arguments)
+        {
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: validation failed user={userName} props=[{propertyName}] code={errorCode}");
+            }
+
+            return new DtoValidationException(new ValidationResult(
+            [
+                new ValidationFailure(propertyName, string.Format(strings[resourceKey], arguments))
+                {
+                    ErrorCode = errorCode
+                }
+            ]));
+        }
+
+        private (string Name, string Value) Subject(string op, string? keyName, string? keyValue)
+        {
+            var name = keyName?.Trim();
+            var value = keyValue?.Trim();
+
+            if (string.IsNullOrEmpty(name))
+            {
+                throw Invalid(op, nameof(ErasureSubjectDto.KeyName), ErasureResources.KeyNameRequired,
+                    "KeyNameNotEmpty");
+            }
+
+            if (name.Length > MaximumKeyName)
+            {
+                throw Invalid(op, nameof(ErasureSubjectDto.KeyName), ErasureResources.KeyNameMaxLength,
+                    "KeyNameMaximumLength", MaximumKeyName);
+            }
+
+            if (string.IsNullOrEmpty(value))
+            {
+                throw Invalid(op, nameof(ErasureSubjectDto.KeyValue), ErasureResources.KeyValueRequired,
+                    "KeyValueNotEmpty");
+            }
+
+            if (value.Length > MaximumKeyValue)
+            {
+                throw Invalid(op, nameof(ErasureSubjectDto.KeyValue), ErasureResources.KeyValueMaxLength,
+                    "KeyValueMaximumLength", MaximumKeyValue);
+            }
+
+            return (name, value);
+        }
+
+        private Task<GetErasureSubjectBlockersQueryDto> BlockersAsync(string name, string value,
+            CancellationToken token)
+        {
+            return new GetErasureSubjectBlockersQuery(dbContext).ExecuteAsync(tenantRegistryId, name, value,
+                retentionMinimumDays, DateTime.UtcNow, token);
+        }
+
+        private async Task<ErasureRequest> RequireAsync(Guid guid, CancellationToken token)
+        {
+            var request = await new ErasureRequestRepository(dbContext, tenantRegistryId).GetByGuidAsync(guid, token)
+                .ConfigureAwait(false);
+
+            return request ?? throw new NotFoundException(strings[ErasureResources.RequestNotFound]);
         }
     }
 }

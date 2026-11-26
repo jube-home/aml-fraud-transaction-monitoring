@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {useFormat} from '../../composables/useFormat'
-import {channelText, kindText, modeText, outcomeText, prettyRows} from './dispatchText'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { useFormat } from '../../composables/useFormat'
+import { channelText, kindText, modeText, outcomeText, prettyRows } from './dispatchText'
 import HoldLegs from './HoldLegs.vue'
-import {operationsApi} from './operationsApi'
+import { operationsApi } from './operationsApi'
 
 const props = defineProps<{ caseId: number }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const format = useFormat()
 
 const dispatches = useQuery({
@@ -94,7 +94,7 @@ const holdMessages = computed(() => (holds.data.value ?? []).filter((hold) => ho
             class="badge badge-sm"
             :class="item.outcomeId === 1 ? 'badge-success' : 'badge-error'"
             :data-testid="`case-message-outcome-${item.id}`"
-          >{{ outcomeText(t, item.outcomeId) }}</span
+            >{{ outcomeText(t, item.outcomeId) }}</span
           >
           <span class="badge badge-sm badge-ghost">{{ channelText(t, item.channelId) }}</span>
           <h4 class="min-w-0 text-sm font-semibold">
@@ -142,13 +142,13 @@ const holdMessages = computed(() => (holds.data.value ?? []).filter((hold) => ho
           <summary class="cursor-pointer text-xs">{{ t('caseDetail.messages.body') }}</summary>
           <pre
             class="mt-1 max-h-64 overflow-auto rounded-field bg-base-200 p-2 font-mono text-xs whitespace-pre-wrap"
-          >{{ item.body }}</pre>
+            >{{ item.body }}</pre>
         </details>
         <details v-if="item.rows" key="rows" class="text-sm">
           <summary class="cursor-pointer text-xs">{{ t('caseDetail.messages.rows') }}</summary>
           <pre
             class="mt-1 max-h-64 overflow-auto rounded-field bg-base-200 p-2 font-mono text-xs"
-          >{{ prettyRows(item.rows) }}</pre>
+            >{{ prettyRows(item.rows) }}</pre>
         </details>
       </li>
     </ol>

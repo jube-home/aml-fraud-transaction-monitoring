@@ -49,7 +49,7 @@
     <value>पुनः प्रसंस्करण नियम नहीं मिला।</value>
   </data>
     <data name="StatusIdInvalid" xml:space="preserve">
-    <value>स्थिति अनावंटित, आवंटित, प्रारंभिक गणना, प्रसंस्करण या पूर्ण में से एक होनी चाहिए।</value>
+    <value>स्थिति अनावंटित, आवंटित, प्रारंभिक गणना, प्रसंस्करण, पूर्ण या विफल में से एक होनी चाहिए।</value>
   </data>
     <data name="AvailableCountRange" xml:space="preserve">
     <value>उपलब्ध गणना ऋणात्मक नहीं हो सकती।</value>

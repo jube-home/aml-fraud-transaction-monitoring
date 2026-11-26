@@ -35,6 +35,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
 using RoleRegistryPermissionService = Jube.Service.Repository.RoleRegistryPermission.RoleRegistryPermissionService;
+using Jube.Data.Helpers.Exceptions;
 
 namespace Jube.Test.Service.Repository.RoleRegistryPermission
 {
@@ -317,7 +318,7 @@ namespace Jube.Test.Service.Repository.RoleRegistryPermission
             created.Version = 999;
             created.Active = false;
 
-            await Assert.ThrowsAsync<Jube.Data.Concurrency.VersionConflictException>(() =>
+            await Assert.ThrowsAsync<Jube.Data.Helpers.Exceptions.VersionConflictException>(() =>
                 service.UpdateAsync(created));
 
             (await dbContext.RoleRegistryPermission.FirstAsync(w => w.Id == created.Id)).Active.Should().Be(1);

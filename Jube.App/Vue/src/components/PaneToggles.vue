@@ -12,19 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen} from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import HotkeyHint from '../hotkeys/HotkeyHint.vue'
+import { PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from 'lucide-vue-next'
 
 defineProps<{
   left?: boolean
   right?: boolean
   leftName?: string
   rightName?: string
+  leftHotkey?: string
+  rightHotkey?: string
 }>()
 
 const emit = defineEmits<{ toggleLeft: []; toggleRight: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 </script>
 
 <template>
@@ -38,9 +41,10 @@ const {t} = useI18n()
       :data-testid="'pane-toggle-left'"
       @click="emit('toggleLeft')"
     >
-      <PanelLeftClose v-if="left" key="close" class="size-4" aria-hidden="true"/>
-      <PanelLeftOpen v-else key="open" class="size-4" aria-hidden="true"/>
-      {{ left ? t('panes.hide', {name: leftName}) : t('panes.show', {name: leftName}) }}
+      <PanelLeftClose v-if="left" key="close" class="size-4" aria-hidden="true" />
+      <PanelLeftOpen v-else key="open" class="size-4" aria-hidden="true" />
+      {{ left ? t('panes.hide', { name: leftName }) : t('panes.show', { name: leftName }) }}
+      <HotkeyHint v-if="leftHotkey" :id="leftHotkey" />
     </button>
     <span v-else key="spacer"></span>
     <button
@@ -52,9 +56,10 @@ const {t} = useI18n()
       :data-testid="'pane-toggle-right'"
       @click="emit('toggleRight')"
     >
-      {{ right ? t('panes.hide', {name: rightName}) : t('panes.show', {name: rightName}) }}
-      <PanelRightClose v-if="right" key="close" class="size-4" aria-hidden="true"/>
-      <PanelRightOpen v-else key="open" class="size-4" aria-hidden="true"/>
+      {{ right ? t('panes.hide', { name: rightName }) : t('panes.show', { name: rightName }) }}
+      <HotkeyHint v-if="rightHotkey" :id="rightHotkey" />
+      <PanelRightClose v-if="right" key="close" class="size-4" aria-hidden="true" />
+      <PanelRightOpen v-else key="open" class="size-4" aria-hidden="true" />
     </button>
   </div>
 </template>

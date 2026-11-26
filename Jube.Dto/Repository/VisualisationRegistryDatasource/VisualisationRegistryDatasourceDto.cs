@@ -73,8 +73,8 @@ namespace Jube.Dto.Repository.VisualisationRegistryDatasource
         [Key(5)]
         public bool Active { get; set; }
 
-        [Description("Legacy free-text description field. Not surfaced on the current page and not populated " +
-                     "by it -- see the migration report.")]
+        [Description("Optional free-text description of what this Visualisation Registry Datasource is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(6)]
         public string? Description { get; set; }
 

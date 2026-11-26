@@ -22,6 +22,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class TrainShuffleSymmetryTests
     {
         private static (double[][] Data, double[] Outputs) Rows(int count, Func<int, double> label)

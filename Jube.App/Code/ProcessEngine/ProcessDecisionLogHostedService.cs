@@ -11,12 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
+
 using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Service.Process;
+using Jube.BackgroundJobs;
 using log4net;
 using Microsoft.Extensions.Hosting;
 
@@ -26,37 +29,62 @@ namespace Jube.App.Code.ProcessEngine
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ILog log,
         IProcessEngine engine,
-        IProcessTenantMapper tenantMapper) : BackgroundService
+        IProcessTenantMapper tenantMapper,
+        IBackgroundJobRegistry backgroundJobs) : BackgroundService
     {
         private static readonly TimeSpan interval = TimeSpan.FromSeconds(5);
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            using var timer = new PeriodicTimer(interval);
+            var job = backgroundJobs.Register("ProcessDecisionLog:Collect");
+            job.Started();
 
-            while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
+            Exception ended = null;
+
+            try
             {
-                try
-                {
-                    int handled;
+                using var timer = new PeriodicTimer(interval);
 
-                    do
+                while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
+                {
+                    using var run = job.Start();
+
+                    try
                     {
-                        await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                            dynamicEnvironment.AppSettings("ConnectionString"), log);
+                        int handled;
 
-                        handled = await new ProcessDecisionCollector(dbContext, engine, tenantMapper, log)
-                            .SweepOnceAsync(stoppingToken).ConfigureAwait(false);
-                    } while (handled >= ProcessDecisionCollector.BatchSize);
+                        do
+                        {
+                            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+                            handled = await new ProcessDecisionCollector(dbContext, engine, tenantMapper, log)
+                                .SweepOnceAsync(stoppingToken).ConfigureAwait(false);
+                            run.Items(handled);
+                        } while (handled >= ProcessDecisionCollector.BatchSize);
+
+                        if (run.ItemCount == 0)
+                        {
+                            run.Skipped();
+                        }
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException ||
+                                               !stoppingToken.IsCancellationRequested)
+                    {
+                        run.Failed(ex);
+                        log.Error("ProcessDecisionLog: a collection pass failed.", ex);
+                    }
                 }
-                catch (OperationCanceledException)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    log.Error("ProcessDecisionLog: a collection pass failed.", ex);
-                }
+            }
+            catch (Exception ex)
+            {
+                ended = ex;
+
+                throw;
+            }
+            finally
+            {
+                job.Ended(ended, stoppingToken.IsCancellationRequested);
             }
         }
     }

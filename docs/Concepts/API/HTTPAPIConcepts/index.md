@@ -48,7 +48,7 @@ Content-Type: application/json
 }
 ```
 
-{% comment %}TODO(verify): replace the response above with one captured from a running system, confirming the casing of the token and expiration elements and the format of the expiration{% endcomment %}
+The names of the two elements are in camel case, and the expiration is a UTC instant 15 minutes after the sign in, written in ISO 8601 form with a trailing Z, with fractional seconds where the clock supplies them.
 
 As is standard, the HTTP header, which must be there on request, is named Authorization with the value being the string "Bearer " concatenated with the JSON Web Token. The HTTP cookie meanwhile is called "authentication-jwt" and contains only the JSON Web Token, although it is unlikely that an API led integration would choose to store or use a HTTP cookie, being more likely reserved for user interface page requests. Only the cookie is refreshed as it is used; a token sent in the header is valid for 15 minutes and is not replaced.
 
@@ -78,8 +78,8 @@ The following HTTP status codes are implemented by the API:
 |-------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 401         | Not authenticated.  JSON Web Token is either missing, expired or has been revoked (logout, password change or an administrator revoking the sessions).                                                                                                                                                                                                |
 | 403         | Not authorised.  The authenticated user does not have access to the resource as configured in the permissions functionality.  Also returned to a state changing request (POST, PUT, PATCH, DELETE) authenticated only by the cookie that is not provably same-origin (`CsrfOriginCheck`).                                                             |
-| 400         | Bad Request.  The request has not passed validation.  Error messages will be returned indicating the source of the failure in the JSON response body.  An empty, `null`, malformed or invalid UTF-8 JSON body, a NUL character, a number outside the range of a double and a value of the wrong type are all client errors and answered 400, not 500. |
-| 204         | Key Not Found. In the case of PUT or DELETE methods,  the data was not found for modification.  This is often an indication of tenancy problems, where an attempt has been made to update data in a tenant which has not been allocated to the user.                                                                                                  |
+| 400         | Bad Request.  The request has not passed validation.  The JSON response body is the validation result: for each fault the name of the property at fault, an error code and a message in the language of the caller, so that every fault is reported together and not only the first.  An empty, `null`, malformed or invalid UTF-8 JSON body, a NUL character, a number outside the range of a double and a value of the wrong type are all client errors and answered 400, not 500. |
+| 204         | Key Not Found. In the case of PUT or DELETE methods, and of the writes and reads of a row by its identifier on the same routes,  the data was not found, with no body.  This is often an indication of tenancy problems, where an attempt has been made to update data in a tenant which has not been allocated to the user.                                                                                                  |
 | 500         | Internal Error.  An error fatal to the request.  The error messages will only be written to logs server side and not communicated to the end user                                                                                                                                                                                                     |
 | 404         | Not Found.  The resource has not been found.  There are very few programmatic uses of Not Found,  except in the case of the Invoke APIs,  hence the first step should be to check the URL.                                                                                                                                                            |
 | 408         | Timeout.  The resource has not been found in a timeout threshold.  In the case of the Invoke APIs callback on asynchronous processing.  A callback that belongs to another tenant is indistinguishable from one that never arrived, and also ends as a 408 after the same wait.                                                                       |
@@ -180,6 +180,6 @@ All requests with the exception of Invoke endpoints are subject to validation. I
 }
 ```
 
-{% comment %}TODO(verify): the listing above was composed from the validation of the Case rating, which must be from 0 to 5, its message and its error code; replace it with a response captured from a running system{% endcomment %}
+The listing is the serialised result of FluentValidation for the rule on the Case rating (`CaseDtoValidator`, an inclusive range of 0 to 5 with the error code `RatingInclusiveBetween`), with the message in the language of the caller.
 
 In the above example validation has failed owing to the rating not being of a correct value.

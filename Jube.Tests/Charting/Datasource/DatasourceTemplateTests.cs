@@ -12,6 +12,7 @@
  */
 
 
+using Jube.Service.Charts.Datasource.Exceptions;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -37,16 +38,16 @@ namespace Jube.Test.Charting.Datasource
                 ], rows);
         }
 
-        private static readonly object?[][] Two = [["North", 10.5, 3], ["South", 20.0, 4]];
+        private static readonly object?[][] two = [["North", 10.5, 3], ["South", 20.0, 4]];
 
         private static string Render(string template, params object?[][] rows)
         {
-            return DatasourceTemplate.Render(template, Frame(rows.Length == 0 ? Two : rows), false);
+            return DatasourceTemplate.Render(template, Frame(rows.Length == 0 ? two : rows), false);
         }
 
         private static DatasourceChartException Fails(string template)
         {
-            var act = () => DatasourceTemplate.Render(template, Frame(Two), false);
+            var act = () => DatasourceTemplate.Render(template, Frame(two), false);
 
             return act.Should().Throw<DatasourceChartException>().Which;
         }
@@ -152,7 +153,7 @@ namespace Jube.Test.Charting.Datasource
         [Fact]
         public void ExposesTheRowCountAndTruncation()
         {
-            DatasourceTemplate.Render("[@ rowCount @] [@ truncated @]", Frame(Two), true).Should().Be("2 true");
+            DatasourceTemplate.Render("[@ rowCount @] [@ truncated @]", Frame(two), true).Should().Be("2 true");
         }
 
         [Fact]

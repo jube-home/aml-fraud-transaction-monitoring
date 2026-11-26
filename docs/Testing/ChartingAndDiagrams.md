@@ -13,7 +13,7 @@ Tests of the SVG charting library and the model diagram renderers built on it.
 
 ### ChartBehaviourTests
 
-`Jube.Test.Charting.ChartBehaviourTests` — 43 tests.
+`Jube.Test.Charting.ChartBehaviourTests` — 43 tests. Category: Unit.
 
 | Test                                                    | Kind   | Verifies                                                        |
 |---------------------------------------------------------|--------|-----------------------------------------------------------------|
@@ -63,7 +63,7 @@ Tests of the SVG charting library and the model diagram renderers built on it.
 
 ### ChartFamilyTests
 
-`Jube.Test.Charting.ChartFamilyTests` — 34 tests.
+`Jube.Test.Charting.ChartFamilyTests` — 34 tests. Category: Unit.
 
 | Test                                                    | Kind | Verifies                                                        |
 |---------------------------------------------------------|------|-----------------------------------------------------------------|
@@ -104,7 +104,7 @@ Tests of the SVG charting library and the model diagram renderers built on it.
 
 ### ChartGoldenTests
 
-`Jube.Test.Charting.ChartGoldenTests` — 2 tests.
+`Jube.Test.Charting.ChartGoldenTests` — 2 tests. Category: Unit.
 
 | Test                              | Kind   | Verifies                              |
 |-----------------------------------|--------|---------------------------------------|
@@ -113,7 +113,7 @@ Tests of the SVG charting library and the model diagram renderers built on it.
 
 ### ChartSafetyTests
 
-`Jube.Test.Charting.ChartSafetyTests` — 14 tests.
+`Jube.Test.Charting.ChartSafetyTests` — 14 tests. Category: Unit.
 
 | Test                                               | Kind   | Verifies                                                 |
 |----------------------------------------------------|--------|----------------------------------------------------------|
@@ -134,7 +134,7 @@ Tests of the SVG charting library and the model diagram renderers built on it.
 
 ### InjectionTests
 
-`Jube.Test.Charting.InjectionTests` — 8 tests.
+`Jube.Test.Charting.InjectionTests` — 8 tests. Category: Unit.
 
 | Test                                           | Kind   | Verifies                                               |
 |------------------------------------------------|--------|--------------------------------------------------------|
@@ -149,7 +149,7 @@ Tests of the SVG charting library and the model diagram renderers built on it.
 
 ### ScaleTests
 
-`Jube.Test.Charting.ScaleTests` — 9 tests.
+`Jube.Test.Charting.ScaleTests` — 9 tests. Category: Unit.
 
 | Test                                          | Kind   | Verifies                                            |
 |-----------------------------------------------|--------|-----------------------------------------------------|
@@ -165,7 +165,7 @@ Tests of the SVG charting library and the model diagram renderers built on it.
 
 ### TextMetricsTests
 
-`Jube.Test.Charting.TextMetricsTests` — 5 tests.
+`Jube.Test.Charting.TextMetricsTests` — 5 tests. Category: Unit.
 
 | Test                                            | Kind | Verifies                                             |
 |-------------------------------------------------|------|------------------------------------------------------|
@@ -177,7 +177,7 @@ Tests of the SVG charting library and the model diagram renderers built on it.
 
 ### ThemeTests
 
-`Jube.Test.Charting.ThemeTests` — 7 tests.
+`Jube.Test.Charting.ThemeTests` — 7 tests. Category: Unit.
 
 | Test                                           | Kind   | Verifies                                            |
 |------------------------------------------------|--------|-----------------------------------------------------|
@@ -191,7 +191,7 @@ Tests of the SVG charting library and the model diagram renderers built on it.
 
 ### TickTests
 
-`Jube.Test.Charting.TickTests` — 12 tests.
+`Jube.Test.Charting.TickTests` — 12 tests. Category: Unit.
 
 | Test                                    | Kind   | Verifies                                    |
 |-----------------------------------------|--------|---------------------------------------------|
@@ -396,7 +396,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### CoefficientDiagramTests
 
-`Jube.Test.Charting.Diagrams.CoefficientDiagramTests` — 13 tests.
+`Jube.Test.Charting.Diagrams.CoefficientDiagramTests` — 13 tests. Category: Unit.
 
 | Test                                                              | Kind | Verifies                                                                     |
 |-------------------------------------------------------------------|------|------------------------------------------------------------------------------|
@@ -416,7 +416,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### ComponentsDiagramTests
 
-`Jube.Test.Charting.Diagrams.ComponentsDiagramTests` — 9 tests.
+`Jube.Test.Charting.Diagrams.ComponentsDiagramTests` — 9 tests. Category: Unit.
 
 | Test                                                                  | Kind | Verifies                                                                        |
 |-----------------------------------------------------------------------|------|---------------------------------------------------------------------------------|
@@ -432,7 +432,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### DiagramGoldenTests
 
-`Jube.Test.Charting.Diagrams.DiagramGoldenTests` — 2 tests.
+`Jube.Test.Charting.Diagrams.DiagramGoldenTests` — 2 tests. Category: Unit.
 
 | Test                              | Kind   | Verifies                              |
 |-----------------------------------|--------|---------------------------------------|
@@ -441,7 +441,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### DiagramInjectionTests
 
-`Jube.Test.Charting.Diagrams.DiagramInjectionTests` — 5 tests.
+`Jube.Test.Charting.Diagrams.DiagramInjectionTests` — 5 tests. Category: Unit.
 
 | Test                                                                 | Kind   | Verifies                                                                     |
 |----------------------------------------------------------------------|--------|------------------------------------------------------------------------------|
@@ -453,7 +453,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### DiagramSafetyTests
 
-`Jube.Test.Charting.Diagrams.DiagramSafetyTests` — 7 tests.
+`Jube.Test.Charting.Diagrams.DiagramSafetyTests` — 7 tests. Category: Unit.
 
 | Test                                                            | Kind   | Verifies                                                                 |
 |-----------------------------------------------------------------|--------|--------------------------------------------------------------------------|
@@ -467,7 +467,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### DistributionPanelsTests
 
-`Jube.Test.Charting.Diagrams.DistributionPanelsTests` — 7 tests.
+`Jube.Test.Charting.Diagrams.DistributionPanelsTests` — 7 tests. Category: Unit.
 
 | Test                                                       | Kind | Verifies                                                             |
 |------------------------------------------------------------|------|----------------------------------------------------------------------|
@@ -481,7 +481,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### ForestOfTreesTests
 
-`Jube.Test.Charting.Diagrams.ForestOfTreesTests` — 6 tests.
+`Jube.Test.Charting.Diagrams.ForestOfTreesTests` — 6 tests. Category: Unit.
 
 | Test                                              | Kind | Verifies                                                 |
 |---------------------------------------------------|------|----------------------------------------------------------|
@@ -494,7 +494,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### GraphDiagramUnconnectedTests
 
-`Jube.Test.Charting.Diagrams.GraphDiagramUnconnectedTests` — 5 tests.
+`Jube.Test.Charting.Diagrams.GraphDiagramUnconnectedTests` — 5 tests. Category: Unit.
 
 | Test                                                                       | Kind | Verifies                                                                                 |
 |----------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------|
@@ -506,7 +506,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### GraphDiagramGroupTests
 
-`Jube.Test.Charting.Diagrams.GraphDiagramGroupTests` — 5 tests.
+`Jube.Test.Charting.Diagrams.GraphDiagramGroupTests` — 5 tests. Category: Unit.
 
 | Test                                                                   | Kind | Verifies                                                                            |
 |------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------|
@@ -518,7 +518,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### GraphIconTests
 
-`Jube.Test.Charting.Diagrams.GraphIconTests` — 5 tests.
+`Jube.Test.Charting.Diagrams.GraphIconTests` — 5 tests. Category: Unit.
 
 | Test                                                     | Kind   | Verifies                                                                                                                                              |
 |----------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -530,7 +530,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### GraphDiagramTests
 
-`Jube.Test.Charting.Diagrams.GraphDiagramTests` — 16 tests.
+`Jube.Test.Charting.Diagrams.GraphDiagramTests` — 16 tests. Category: Unit.
 
 | Test                                                                  | Kind | Verifies                                                                        |
 |-----------------------------------------------------------------------|------|---------------------------------------------------------------------------------|
@@ -551,9 +551,19 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 | `MalformedSpecificationsAndUnknownLayoutsAreRejected`                 | Fact | Malformed specifications and unknown layouts are rejected.                      |
 | `IsolatedNodesAndSingleNodeGraphsRender`                              | Fact | Isolated nodes and single node graphs render.                                   |
 
+### GraphChartRendererTests
+
+`Jube.Test.Charting.Diagrams.GraphChartRendererTests` — 2 tests.
+Category: Unit.
+
+| Test                                                                               | Kind | Verifies                                                                                           |
+|------------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------|
+| `ACollapsedClusterHungOnANodeTheCapDroppedIsLeftOutInsteadOfBreakingTheRender`     | Fact | A collapsed cluster hung on a node the cap dropped is left out instead of breaking the render.     |
+| `TwoDefinitionsLinkingTheSamePairOfNodesAreDrawnOnceInALayoutThatNeedsUniquePairs` | Theory | Two definitions linking the same pair of nodes are drawn once in a layout that needs unique pairs. |
+
 ### GraphDiagramDirectionTests
 
-`Jube.Test.Charting.Diagrams.GraphDiagramDirectionTests` — 7 tests.
+`Jube.Test.Charting.Diagrams.GraphDiagramDirectionTests` — 7 tests. Category: Unit.
 
 | Test                                                            | Kind | Verifies                                                                     |
 |-----------------------------------------------------------------|------|------------------------------------------------------------------------------|
@@ -567,7 +577,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### MembershipFunctionsTests
 
-`Jube.Test.Charting.Diagrams.MembershipFunctionsTests` — 8 tests.
+`Jube.Test.Charting.Diagrams.MembershipFunctionsTests` — 8 tests. Category: Unit.
 
 | Test                                                  | Kind   | Verifies                                                      |
 |-------------------------------------------------------|--------|---------------------------------------------------------------|
@@ -582,7 +592,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### NetworkDetailTests
 
-`Jube.Test.Charting.Diagrams.NetworkDetailTests` — 18 tests.
+`Jube.Test.Charting.Diagrams.NetworkDetailTests` — 18 tests. Category: Unit.
 
 | Test                                                                              | Kind   | Verifies                                                                                        |
 |-----------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------|
@@ -607,7 +617,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### NetworkDiagramTests
 
-`Jube.Test.Charting.Diagrams.NetworkDiagramTests` — 18 tests.
+`Jube.Test.Charting.Diagrams.NetworkDiagramTests` — 18 tests. Category: Unit.
 
 | Test                                                           | Kind | Verifies                                                                |
 |----------------------------------------------------------------|------|-------------------------------------------------------------------------|
@@ -632,7 +642,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### TreeDiagramTests
 
-`Jube.Test.Charting.Diagrams.TreeDiagramTests` — 14 tests.
+`Jube.Test.Charting.Diagrams.TreeDiagramTests` — 14 tests. Category: Unit.
 
 | Test                                                  | Kind | Verifies                                                 |
 |-------------------------------------------------------|------|----------------------------------------------------------|
@@ -655,7 +665,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### ChartStylesheetTests
 
-`Jube.Test.Charting.External.ChartStylesheetTests` — 12 tests.
+`Jube.Test.Charting.External.ChartStylesheetTests` — 12 tests. Category: Unit.
 
 | Test                                                            | Kind | Verifies                                                                                                                                                    |
 |-----------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -674,7 +684,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### ExternalGoldenTests
 
-`Jube.Test.Charting.External.ExternalGoldenTests` — 2 tests.
+`Jube.Test.Charting.External.ExternalGoldenTests` — 2 tests. Category: Unit.
 
 | Test                              | Kind   | Verifies                              |
 |-----------------------------------|--------|---------------------------------------|
@@ -683,7 +693,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### ExternalInjectionTests
 
-`Jube.Test.Charting.External.ExternalInjectionTests` — 3 tests.
+`Jube.Test.Charting.External.ExternalInjectionTests` — 3 tests. Category: Unit.
 
 | Test                                           | Kind   | Verifies                                             |
 |------------------------------------------------|--------|------------------------------------------------------|
@@ -693,7 +703,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### ExternalStyleTests
 
-`Jube.Test.Charting.External.ExternalStyleTests` — 16 tests.
+`Jube.Test.Charting.External.ExternalStyleTests` — 16 tests. Category: Unit.
 
 | Test                                                       | Kind   | Verifies                                                          |
 |------------------------------------------------------------|--------|-------------------------------------------------------------------|
@@ -718,7 +728,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### BandChartTests
 
-`Jube.Test.Charting.More.BandChartTests` — 11 tests.
+`Jube.Test.Charting.More.BandChartTests` — 11 tests. Category: Unit.
 
 | Test                                              | Kind   | Verifies                                                 |
 |---------------------------------------------------|--------|----------------------------------------------------------|
@@ -736,7 +746,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### CalendarTests
 
-`Jube.Test.Charting.More.CalendarTests` — 6 tests.
+`Jube.Test.Charting.More.CalendarTests` — 6 tests. Category: Unit.
 
 | Test                                                               | Kind | Verifies                                                                     |
 |--------------------------------------------------------------------|------|------------------------------------------------------------------------------|
@@ -749,7 +759,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### DistributionTests
 
-`Jube.Test.Charting.More.DistributionTests` — 13 tests.
+`Jube.Test.Charting.More.DistributionTests` — 13 tests. Category: Unit.
 
 | Test                                                       | Kind   | Verifies                                                             |
 |------------------------------------------------------------|--------|----------------------------------------------------------------------|
@@ -769,7 +779,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### DotSlopeTests
 
-`Jube.Test.Charting.More.DotSlopeTests` — 9 tests.
+`Jube.Test.Charting.More.DotSlopeTests` — 9 tests. Category: Unit.
 
 | Test                                                     | Kind | Verifies                                                         |
 |----------------------------------------------------------|------|------------------------------------------------------------------|
@@ -785,7 +795,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### FacetChartTests
 
-`Jube.Test.Charting.More.FacetChartTests` — 7 tests.
+`Jube.Test.Charting.More.FacetChartTests` — 7 tests. Category: Unit.
 
 | Test                                                      | Kind | Verifies                                                             |
 |-----------------------------------------------------------|------|----------------------------------------------------------------------|
@@ -799,7 +809,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### MatrixTests
 
-`Jube.Test.Charting.More.MatrixTests` — 9 tests.
+`Jube.Test.Charting.More.MatrixTests` — 9 tests. Category: Unit.
 
 | Test                                                                | Kind | Verifies                                                                      |
 |---------------------------------------------------------------------|------|-------------------------------------------------------------------------------|
@@ -815,7 +825,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### MoreChartTests
 
-`Jube.Test.Charting.More.MoreChartTests` — 4 tests.
+`Jube.Test.Charting.More.MoreChartTests` — 4 tests. Category: Unit.
 
 | Test                                         | Kind   | Verifies                                            |
 |----------------------------------------------|--------|-----------------------------------------------------|
@@ -826,7 +836,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### MoreGoldenTests
 
-`Jube.Test.Charting.More.MoreGoldenTests` — 2 tests.
+`Jube.Test.Charting.More.MoreGoldenTests` — 2 tests. Category: Unit.
 
 | Test                              | Kind   | Verifies                              |
 |-----------------------------------|--------|---------------------------------------|
@@ -835,7 +845,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### MoreInjectionTests
 
-`Jube.Test.Charting.More.MoreInjectionTests` — 5 tests.
+`Jube.Test.Charting.More.MoreInjectionTests` — 5 tests. Category: Unit.
 
 | Test                                                     | Kind   | Verifies                                                            |
 |----------------------------------------------------------|--------|---------------------------------------------------------------------|
@@ -847,7 +857,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### ParallelChartTests
 
-`Jube.Test.Charting.More.ParallelChartTests` — 6 tests.
+`Jube.Test.Charting.More.ParallelChartTests` — 6 tests. Category: Unit.
 
 | Test                                                 | Kind | Verifies                                                      |
 |------------------------------------------------------|------|---------------------------------------------------------------|
@@ -860,7 +870,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### SankeyTests
 
-`Jube.Test.Charting.More.SankeyTests` — 8 tests.
+`Jube.Test.Charting.More.SankeyTests` — 8 tests. Category: Unit.
 
 | Test                                                              | Kind | Verifies                                                                     |
 |-------------------------------------------------------------------|------|------------------------------------------------------------------------------|
@@ -875,7 +885,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### ScatterMatrixTests
 
-`Jube.Test.Charting.More.ScatterMatrixTests` — 7 tests.
+`Jube.Test.Charting.More.ScatterMatrixTests` — 7 tests. Category: Unit.
 
 | Test                                        | Kind | Verifies                                           |
 |---------------------------------------------|------|----------------------------------------------------|
@@ -889,7 +899,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### StreamLegendTests
 
-`Jube.Test.Charting.More.StreamLegendTests` — 10 tests.
+`Jube.Test.Charting.More.StreamLegendTests` — 10 tests. Category: Unit.
 
 | Test                                                          | Kind | Verifies                                                                   |
 |---------------------------------------------------------------|------|----------------------------------------------------------------------------|
@@ -906,7 +916,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### SurvivalTests
 
-`Jube.Test.Charting.More.SurvivalTests` — 10 tests.
+`Jube.Test.Charting.More.SurvivalTests` — 10 tests. Category: Unit.
 
 | Test                                                               | Kind   | Verifies                                                                   |
 |--------------------------------------------------------------------|--------|----------------------------------------------------------------------------|
@@ -925,7 +935,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### GainsChartAbsoluteModeTests
 
-`Jube.Test.Charting.Performance.GainsChartAbsoluteModeTests` — 3 tests.
+`Jube.Test.Charting.Performance.GainsChartAbsoluteModeTests` — 3 tests. Category: Unit.
 
 | Test                                                                   | Kind | Verifies                                                                          |
 |------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------|
@@ -935,7 +945,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### PerformanceChartTests
 
-`Jube.Test.Charting.Performance.PerformanceChartTests` — 25 tests.
+`Jube.Test.Charting.Performance.PerformanceChartTests` — 25 tests. Category: Unit.
 
 | Test                                                                    | Kind   | Verifies                                                                           |
 |-------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------|
@@ -967,7 +977,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### PerformanceGoldenTests
 
-`Jube.Test.Charting.Performance.PerformanceGoldenTests` — 2 tests.
+`Jube.Test.Charting.Performance.PerformanceGoldenTests` — 2 tests. Category: Unit.
 
 | Test                              | Kind   | Verifies                              |
 |-----------------------------------|--------|---------------------------------------|
@@ -976,7 +986,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### PerformanceMathTests
 
-`Jube.Test.Charting.Performance.PerformanceMathTests` — 16 tests.
+`Jube.Test.Charting.Performance.PerformanceMathTests` — 16 tests. Category: Unit.
 
 | Test                                                                        | Kind | Verifies                                                                                  |
 |-----------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------|
@@ -1001,7 +1011,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### AnalyticsPageModelDiagramTests
 
-`Jube.Test.ModelDiagrams.AnalyticsPageModelDiagramTests` — 7 tests.
+`Jube.Test.ModelDiagrams.AnalyticsPageModelDiagramTests` — 7 tests. Category: Unit.
 
 | Test                                                                               | Kind   | Verifies                                                                                      |
 |------------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------|
@@ -1015,7 +1025,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### BayesStructureAdapterTests
 
-`Jube.Test.ModelDiagrams.BayesStructureAdapterTests` — 21 tests.
+`Jube.Test.ModelDiagrams.BayesStructureAdapterTests` — 21 tests. Category: Unit.
 
 | Test                                                                                 | Kind | Verifies                                                                                          |
 |--------------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------------|
@@ -1043,7 +1053,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### CoefficientAdapterTests
 
-`Jube.Test.ModelDiagrams.CoefficientAdapterTests` — 12 tests.
+`Jube.Test.ModelDiagrams.CoefficientAdapterTests` — 12 tests. Category: Unit.
 
 | Test                                                        | Kind | Verifies                                                             |
 |-------------------------------------------------------------|------|----------------------------------------------------------------------|
@@ -1062,7 +1072,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### DistributionAndTreeAdapterTests
 
-`Jube.Test.ModelDiagrams.DistributionAndTreeAdapterTests` — 24 tests.
+`Jube.Test.ModelDiagrams.DistributionAndTreeAdapterTests` — 24 tests. Category: Unit.
 
 | Test                                                            | Kind | Verifies                                                                   |
 |-----------------------------------------------------------------|------|----------------------------------------------------------------------------|
@@ -1093,7 +1103,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### MarkovAndComponentsAdapterTests
 
-`Jube.Test.ModelDiagrams.MarkovAndComponentsAdapterTests` — 20 tests.
+`Jube.Test.ModelDiagrams.MarkovAndComponentsAdapterTests` — 20 tests. Category: Unit.
 
 | Test                                                            | Kind | Verifies                                                                 |
 |-----------------------------------------------------------------|------|--------------------------------------------------------------------------|
@@ -1120,7 +1130,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### ModelDiagramDetectionTests
 
-`Jube.Test.ModelDiagrams.ModelDiagramDetectionTests` — 20 tests.
+`Jube.Test.ModelDiagrams.ModelDiagramDetectionTests` — 20 tests. Category: Unit.
 
 | Test                                                       | Kind   | Verifies                                                            |
 |------------------------------------------------------------|--------|---------------------------------------------------------------------|
@@ -1147,7 +1157,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### ModelDiagramGoldenTests
 
-`Jube.Test.ModelDiagrams.ModelDiagramGoldenTests` — 3 tests.
+`Jube.Test.ModelDiagrams.ModelDiagramGoldenTests` — 3 tests. Category: Unit.
 
 | Test                              | Kind   | Verifies                              |
 |-----------------------------------|--------|---------------------------------------|
@@ -1157,7 +1167,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### ModelDiagramRenderingTests
 
-`Jube.Test.ModelDiagrams.ModelDiagramRenderingTests` — 15 tests.
+`Jube.Test.ModelDiagrams.ModelDiagramRenderingTests` — 15 tests. Category: Unit.
 
 | Test                                                   | Kind   | Verifies                                                       |
 |--------------------------------------------------------|--------|----------------------------------------------------------------|
@@ -1179,7 +1189,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### NetworkTopologyAdapterTests
 
-`Jube.Test.ModelDiagrams.NetworkTopologyAdapterTests` — 16 tests.
+`Jube.Test.ModelDiagrams.NetworkTopologyAdapterTests` — 16 tests. Category: Unit.
 
 | Test                                                     | Kind   | Verifies                                                         |
 |----------------------------------------------------------|--------|------------------------------------------------------------------|
@@ -1202,7 +1212,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### PipelineKindAdapterTests
 
-`Jube.Test.ModelDiagrams.PipelineKindAdapterTests` — 30 tests.
+`Jube.Test.ModelDiagrams.PipelineKindAdapterTests` — 30 tests. Category: Unit.
 
 | Test                                                                            | Kind   | Verifies                                                                                      |
 |---------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------|
@@ -1239,7 +1249,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### SnapshotEnvelopeAdapterTests
 
-`Jube.Test.ModelDiagrams.SnapshotEnvelopeAdapterTests` — 20 tests.
+`Jube.Test.ModelDiagrams.SnapshotEnvelopeAdapterTests` — 20 tests. Category: Unit.
 
 | Test                                                                   | Kind | Verifies                                                                        |
 |------------------------------------------------------------------------|------|---------------------------------------------------------------------------------|
@@ -1266,7 +1276,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### TrainedSnapshotDiagramTests
 
-`Jube.Test.ModelDiagrams.TrainedSnapshotDiagramTests` — 3 tests.
+`Jube.Test.ModelDiagrams.TrainedSnapshotDiagramTests` — 3 tests. Category: Unit.
 
 | Test                                                           | Kind   | Verifies                                                                 |
 |----------------------------------------------------------------|--------|--------------------------------------------------------------------------|
@@ -1278,7 +1288,7 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 
 ### GraphNetworkLayoutTests
 
-`Jube.Test.Charting.Diagrams.GraphNetworkLayoutTests` — 13 tests.
+`Jube.Test.Charting.Diagrams.GraphNetworkLayoutTests` — 13 tests. Category: Unit.
 Category: Unit.
 
 | Test                                                                 | Kind | Verifies                                                                            |
@@ -1299,7 +1309,7 @@ Category: Unit.
 
 ### TimeStripChartTests
 
-`Jube.Test.Charting.TimeStripChartTests` — 6 tests.
+`Jube.Test.Charting.TimeStripChartTests` — 6 tests. Category: Unit.
 Category: Unit.
 
 | Test                                                   | Kind | Verifies                                                        |

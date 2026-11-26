@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Vous n'êtes pas authentifié.</value>
+  </data>
+    <data name="ReadPermissionDenied" xml:space="preserve">
+    <value>L'autorisation nécessaire pour consulter les paramètres d'Ask Jooby n'est pas détenue.</value>
+  </data>
+    <data name="WritePermissionDenied" xml:space="preserve">
+    <value>L'autorisation nécessaire pour modifier les paramètres d'Ask Jooby n'est pas détenue.</value>
+  </data>
+    <data name="VersionRequired" xml:space="preserve">
+    <value>Une version à rétablir est requise.</value>
+  </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>Cette version n'existe pas.</value>
+  </data>
+    <data name="VersionWasReset" xml:space="preserve">
+    <value>Cette version était un retour à la valeur par défaut. Réinitialisez plutôt le paramètre.</value>
+  </data>
+    <data name="ChangeNoteMaxLength" xml:space="preserve">
+    <value>La note peut comporter au maximum {0} caractères.</value>
+  </data>
+    <data name="SettingNotFound" xml:space="preserve">
+    <value>Ce paramètre n'existe pas.</value>
+  </data>
+    <data name="ValueNotAWholeNumber" xml:space="preserve">
+    <value>La valeur doit être un nombre entier.</value>
+  </data>
+    <data name="ValueNotANumber" xml:space="preserve">
+    <value>La valeur doit être un nombre avec un point comme séparateur décimal.</value>
+  </data>
+    <data name="ValueNotTrueOrFalse" xml:space="preserve">
+    <value>La valeur doit être True ou False.</value>
+  </data>
+    <data name="ValueBelowMinimum" xml:space="preserve">
+    <value>La valeur doit être d'au moins {0}. Zéro ne signifie pas illimité.</value>
+  </data>
+    <data name="ValueAboveMaximum" xml:space="preserve">
+    <value>La valeur doit être au maximum de {0}, plafond que personne ne peut dépasser.</value>
+  </data>
+    <data name="ValueInvalid" xml:space="preserve">
+    <value>La valeur n'est pas acceptable.</value>
+  </data>
+    <data name="TenantNotFound" xml:space="preserve">
+    <value>Ce locataire n'existe pas.</value>
+  </data>
+    <data name="EnvironmentOnly" xml:space="preserve">
+    <value>Ce paramètre ne peut être modifié que dans l'environnement et prend effet au redémarrage du service.</value>
+  </data>
+    <data name="LandlordOnly" xml:space="preserve">
+    <value>Ce paramètre ne peut être modifié pour tous les locataires que par un propriétaire.</value>
+  </data>
+    <data name="TenantMayOnlyTighten" xml:space="preserve">
+    <value>Un locataire ne peut que resserrer cette limite. La valeur ne peut pas dépasser {0}, qui provient de {1}.</value>
+  </data>
+    <data name="SourceGlobal" xml:space="preserve">
+    <value>remplacement global</value>
+  </data>
+    <data name="SourceEnvironment" xml:space="preserve">
+    <value>environnement</value>
+  </data>
+    <data name="SourceDefault" xml:space="preserve">
+    <value>valeur par défaut intégrée</value>
+  </data>
+    <data name="ChangedBySomeoneElse" xml:space="preserve">
+    <value>Le paramètre a été modifié par quelqu'un d'autre. Rechargez-le et réessayez.</value>
+  </data>
+    <data name="NothingToReset" xml:space="preserve">
+    <value>Il n'y a aucun remplacement à réinitialiser à ce niveau.</value>
+  </data>
+</root>

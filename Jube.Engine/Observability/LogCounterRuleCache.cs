@@ -20,12 +20,20 @@ using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Helpers;
 using Jube.Data.Repository;
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.Interfaces;
 using log4net;
 
 namespace Jube.Engine.Observability
 {
-    public sealed class LogCounterRuleCache(string connectionString, ILog log)
+    public sealed class LogCounterRuleCache(
+        string connectionString,
+        ILog log,
+        TimeSpan? matchTimeout = null,
+        IBackgroundJobRegistry backgroundJobs = null)
     {
+        private readonly IBackgroundJobRegistry jobs = backgroundJobs ?? new BackgroundJobRegistry();
+
         public OpenTelemetryExcludeCache ExcludeCache { private get; set; }
 
         public void CheckAndIncrement(string text)
@@ -40,11 +48,17 @@ namespace Jube.Engine.Observability
 
         public async Task StartAsync(CancellationToken token)
         {
+            var job = jobs.Register("LogCounterRuleCacheTask");
+
             while (!token.IsCancellationRequested)
             {
+                BackgroundJobRun run = null;
+
                 try
                 {
+                    run = job.Start();
                     await RefreshAsync(token).ConfigureAwait(false);
+                    run.Dispose();
                     await Task.Delay(PollIntervalMilliseconds, token).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException)
@@ -53,6 +67,9 @@ namespace Jube.Engine.Observability
                 }
                 catch (Exception ex)
                 {
+                    run?.Failed(ex);
+                    run?.Dispose();
+
                     log.Error($"LogCounterRuleCache: Could not refresh rules: {ex}. Waiting for retry.");
 
                     try
@@ -64,13 +81,17 @@ namespace Jube.Engine.Observability
                         break;
                     }
                 }
+                finally
+                {
+                    run?.Dispose();
+                }
             }
         }
 
         private const int PollIntervalMilliseconds = 60000;
         private const int RetryDelayMilliseconds = 5000;
         private readonly ConcurrentDictionary<string, Counter<long>> counters = new(StringComparer.Ordinal);
-        private readonly LogCounterRuleSet ruleSet = new();
+        private readonly LogCounterRuleSet ruleSet = new(matchTimeout);
 
         private bool IsExcluded(string name)
         {

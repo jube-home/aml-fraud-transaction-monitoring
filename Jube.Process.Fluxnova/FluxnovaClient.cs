@@ -15,6 +15,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using Jube.Process.Abstractions.Exceptions;
+using Jube.Process.Fluxnova.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -72,13 +73,15 @@ namespace Jube.Process.Fluxnova
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token);
             linked.CancelAfter(timeout);
 
-            HttpResponseMessage response;
+            HttpResponseMessage? response = null;
             string text;
+            var completed = false;
 
             try
             {
                 response = await http.SendAsync(request, linked.Token).ConfigureAwait(false);
                 text = await response.Content.ReadAsStringAsync(linked.Token).ConfigureAwait(false);
+                completed = true;
             }
             catch (HttpRequestException exception)
             {
@@ -88,15 +91,35 @@ namespace Jube.Process.Fluxnova
             {
                 throw new ProcessEngineUnavailableException("The process engine did not answer in time.", exception);
             }
+            finally
+            {
+                if (!completed)
+                {
+                    response?.Dispose();
+                }
+            }
 
             using (response)
             {
                 if (response.IsSuccessStatusCode)
                 {
-                    return string.IsNullOrWhiteSpace(text) ? null : FluxnovaJson.Parse(text);
+                    return Body(text);
                 }
 
                 throw Failure(response.StatusCode, text);
+            }
+        }
+
+        private static JToken? Body(string text)
+        {
+            try
+            {
+                return string.IsNullOrWhiteSpace(text) ? null : FluxnovaJson.Parse(text);
+            }
+            catch (JsonException exception)
+            {
+                throw new ProcessEngineUnavailableException(
+                    "The process engine answered with something that is not JSON.", exception);
             }
         }
 

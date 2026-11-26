@@ -27,11 +27,12 @@ namespace Jube.Validations.EntityAnalysisModelResponseElevationRange
         EntityAnalysisModelResponseElevationRangeDtoValidator : AbstractValidator<
         EntityAnalysisModelResponseElevationRangeDto>
     {
-        private static readonly Regex HexColor = new(@"^#[0-9A-Fa-f]{6}\z",
+        private const int MaxDescriptionLength = 500;
+        private static readonly Regex hexColour = new(@"^#[0-9A-Fa-f]{6}\z",
             RegexOptions.Compiled | RegexOptions.CultureInvariant,
             TimeSpan.FromSeconds(1));
 
-        private static readonly Regex TokenPattern = new(@"\[@.*?@\]",
+        private static readonly Regex tokenPattern = new(@"\[@.*?@\]",
             RegexOptions.Compiled | RegexOptions.CultureInvariant,
             TimeSpan.FromSeconds(1));
 
@@ -43,15 +44,21 @@ namespace Jube.Validations.EntityAnalysisModelResponseElevationRange
 
         public EntityAnalysisModelResponseElevationRangeDtoValidator(
             EntityAnalysisModelResponseElevationRangeRepository repository, IStringLocalizer localiser,
-            OutboundHostPolicy policy)
+            OutboundHostPolicy policy, int tenantRegistryId)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelResponseElevationRangeResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.EntityAnalysisModelId)
                 .Cascade(CascadeMode.Stop)
                 .GreaterThan(0)
                 .WithMessage(_ =>
                     localiser[EntityAnalysisModelResponseElevationRangeResources.EntityAnalysisModelIdInvalid])
                 .WithErrorCode("EntityAnalysisModelIdInvalid")
-                .MustAsync(repository.ParentModelVisibleAsync)
+                .MustAsync(repository.ExistsEntityAnalysisModelAsync)
                 .WithMessage(_ =>
                     localiser[EntityAnalysisModelResponseElevationRangeResources.EntityAnalysisModelIdInvalid])
                 .WithErrorCode("EntityAnalysisModelIdInvalid");
@@ -126,13 +133,13 @@ namespace Jube.Validations.EntityAnalysisModelResponseElevationRange
                 .WithErrorCode("RedirectMaximumLength");
 
             RuleFor(p => p.ForeColor)
-                .Must(m => HexColor.IsMatch(m!))
+                .Must(m => hexColour.IsMatch(m!))
                 .When(w => !string.IsNullOrEmpty(w.ForeColor))
                 .WithMessage(_ => localiser[EntityAnalysisModelResponseElevationRangeResources.ColourInvalid])
                 .WithErrorCode("ForeColorInvalid");
 
             RuleFor(p => p.BackColor)
-                .Must(m => HexColor.IsMatch(m!))
+                .Must(m => hexColour.IsMatch(m!))
                 .When(w => !string.IsNullOrEmpty(w.BackColor))
                 .WithMessage(_ => localiser[EntityAnalysisModelResponseElevationRangeResources.ColourInvalid])
                 .WithErrorCode("BackColorInvalid");
@@ -180,7 +187,7 @@ namespace Jube.Validations.EntityAnalysisModelResponseElevationRange
                 .WithMessage(_ =>
                     localiser[EntityAnalysisModelResponseElevationRangeResources.HttpEndpointCredentialRequired])
                 .WithErrorCode("HttpEndpointCredentialVariableNotEmpty")
-                .Must(HookCredentials.IsAllowedSecretName)
+                .Must(m => HookCredentials.IsAllowedSecretName(m, tenantRegistryId))
                 .WithMessage(_ =>
                     localiser[EntityAnalysisModelResponseElevationRangeResources.HttpEndpointCredentialInvalid])
                 .WithErrorCode("HttpEndpointCredentialVariableInvalid")
@@ -226,7 +233,7 @@ namespace Jube.Validations.EntityAnalysisModelResponseElevationRange
 
         private static string ProbeTokens(string template)
         {
-            return TokenPattern.Replace(template, "x");
+            return tokenPattern.Replace(template, "x");
         }
     }
 }

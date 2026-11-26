@@ -12,30 +12,42 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {RouterLink} from 'vue-router'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {ListTodo} from 'lucide-vue-next'
-import {hasPermission, meQueryOptions} from '../auth/me'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { ClipboardCheck, Hand, ListTodo, ShieldAlert, Undo2, UserRoundCog } from 'lucide-vue-next'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import DataGrid from '../components/DataGrid.vue'
 import FieldHelp from '../components/FieldHelp.vue'
-import {useToasts} from '../stores/toasts'
+import PanelCard from '../components/PanelCard.vue'
+import RefreshButton from '../components/RefreshButton.vue'
+import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { directionFor } from '../i18n'
+import { useToasts } from '../stores/toasts'
 import BpmnPreview from './BpmnPreview.vue'
 import TaskActions from './TaskActions.vue'
-import {definitionLabel} from './definitionName'
-import {formatWhen, instanceApi, instanceDetailKey, startPermission} from './instanceApi'
-import {buildInstanceDetails, taskDetails} from './useDiagramDetails'
+import { gridLink, gridText } from './gridLink'
+import { instanceApi, instanceDetailKey, startPermission } from './instanceApi'
+import { taskColumns, taskRow, type TaskGridRow } from './taskGrid'
+import { buildInstanceDetails, taskDetails } from './useDiagramDetails'
 import {
   completePermission,
   reassignPermission,
-  heldByOther,
   taskApi,
   taskKey,
   taskListKey,
   type ProcessTask,
 } from './taskApi'
+import ApiAlert from '../components/ApiAlert.vue'
+import EmptyState from '../components/EmptyState.vue'
+import { queryKeys } from '../api/queryKeys'
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
+const router = useRouter()
+const pagerLabels = usePagerLabels()
+const direction = computed(() => directionFor(locale.value))
 const toasts = useToasts()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
@@ -49,7 +61,56 @@ const tasks = useQuery({
   retry: false,
 })
 
+const rows = computed<ProcessTask[]>(() =>
+  Array.isArray(tasks.data.value) ? tasks.data.value : [],
+)
+
 const selected = ref<ProcessTask | null>(null)
+
+function caseLink(row: TaskGridRow, text: string, className: string, testId?: string): Element {
+  const to = { name: 'caseDetail', params: { caseId: row.caseId } }
+
+  return gridLink({
+    text,
+    href: router.resolve(to).href,
+    className,
+    testId,
+    open: () => void router.push(to),
+  })
+}
+
+function taskCell(row: TaskGridRow): Element {
+  if (row.caseId === null) return gridText(row.name)
+
+  return caseLink(
+    row,
+    t('processTasks.openCaseTask', { task: row.name, key: row.caseKeyValue ?? row.caseId }),
+    'link link-hover text-start',
+    `task-case-${row.taskId}`,
+  )
+}
+
+function aboutCell(row: TaskGridRow): Element {
+  return row.caseId === null ? gridText(row.about) : caseLink(row, row.about, 'link')
+}
+
+const gridContext = computed(() => ({ t, locale: locale.value }))
+const gridRows = computed(() => rows.value.map((row) => taskRow(row, gridContext.value)))
+const gridColumns = computed<GridColumn[]>(() =>
+  taskColumns(gridContext.value, { task: taskCell, about: aboutCell }),
+)
+const mark = computed(() => ({
+  field: 'taskId',
+  values: selected.value === null ? [] : [selected.value.taskId],
+}))
+
+function onAction(event: GridActionEvent): void {
+  if (event.id !== 'open') return
+
+  const taskId = (event.row as ProcessTask).taskId
+
+  selected.value = rows.value.find((row) => row.taskId === taskId) ?? null
+}
 const diagram = useQuery({
   queryKey: computed(() => [...taskKey, 'diagram', selected.value?.taskId] as const),
   queryFn: () => taskApi.diagram(selected.value!.taskId),
@@ -79,47 +140,71 @@ const markers = computed(() => ({
   incident: [],
 }))
 
+function settled(taskId: string, task: ProcessTask): boolean {
+  if (selected.value?.taskId !== taskId) return false
+
+  selected.value = task
+
+  return true
+}
+
 const claim = useMutation({
-  mutationFn: () => taskApi.claim(selected.value!.taskId),
-  onSuccess: (task) => {
+  mutationFn: (taskId: string) => taskApi.claim(taskId),
+  onSuccess: (task, taskId) => {
     toasts.success(t('processTasks.claimedToast'))
-    selected.value = task
-    void client.invalidateQueries({queryKey: taskKey})
-    void client.invalidateQueries({queryKey: ['service', 'Case']})
+    settled(taskId, task)
+    void client.invalidateQueries({ queryKey: taskKey })
+    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
   },
   onError: (error) => {
     toasts.apiError(error)
-    void client.invalidateQueries({queryKey: taskKey})
+    void client.invalidateQueries({ queryKey: taskKey })
   },
 })
 
 const release = useMutation({
-  mutationFn: () => taskApi.release(selected.value!.taskId),
-  onSuccess: (task) => {
+  mutationFn: (taskId: string) => taskApi.release(taskId),
+  onSuccess: (task, taskId) => {
     toasts.success(t('processTasks.releasedToast'))
-    selected.value = task
-    void client.invalidateQueries({queryKey: taskKey})
-    void client.invalidateQueries({queryKey: ['service', 'Case']})
+    settled(taskId, task)
+    void client.invalidateQueries({ queryKey: taskKey })
+    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
   },
   onError: (error) => toasts.apiError(error),
 })
 
 const reassignUser = ref('')
 const reassignReason = ref('')
-const canReassign = computed(() => selected.value !== null && hasPermission(me.data.value, reassignPermission))
+const canReassign = computed(
+  () => selected.value !== null && hasPermission(me.data.value, reassignPermission),
+)
 
 const reassign = useMutation({
-  mutationFn: () => taskApi.reassign(selected.value!.taskId, reassignUser.value.trim(), reassignReason.value.trim()),
-  onSuccess: (task) => {
+  mutationFn: (request: { taskId: string; user: string; reason: string }) =>
+    taskApi.reassign(request.taskId, request.user, request.reason),
+  onSuccess: (task, request) => {
     toasts.success(t('processTasks.reassignedToast'))
-    selected.value = task
-    reassignUser.value = ''
-    reassignReason.value = ''
-    void client.invalidateQueries({queryKey: taskKey})
-    void client.invalidateQueries({queryKey: ['service', 'Case']})
+
+    if (settled(request.taskId, task)) {
+      reassignUser.value = ''
+      reassignReason.value = ''
+    }
+
+    void client.invalidateQueries({ queryKey: taskKey })
+    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
   },
   onError: (error) => toasts.apiError(error),
 })
+
+function submitReassign(): void {
+  if (selected.value === null) return
+
+  reassign.mutate({
+    taskId: selected.value.taskId,
+    user: reassignUser.value.trim(),
+    reason: reassignReason.value.trim(),
+  })
+}
 
 function finished(): void {
   selected.value = null
@@ -129,115 +214,191 @@ function finished(): void {
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="processTasks-page">
     <h1 class="flex items-center gap-2 text-lg font-semibold">
-      <ListTodo class="size-4" aria-hidden="true"/>
+      <ListTodo class="size-4" aria-hidden="true" />
       {{ t('processTasks.title') }}
-      <FieldHelp :label="t('processTasks.title')" :text="t('processTasks.hint')"/>
+      <FieldHelp :label="t('processTasks.title')" :text="t('processTasks.hint')" />
     </h1>
 
-    <p v-if="me.isSuccess.value && !allowed" role="alert" class="text-sm" data-testid="tasks-denied">
-      {{ t('processTasks.denied') }}
-    </p>
+    <div
+      v-if="me.isPending.value"
+      key="checking"
+      class="flex flex-col gap-3"
+      role="status"
+      data-testid="tasks-loading"
+    >
+      <span class="sr-only">{{ t('crud.loading') }}</span>
+      <div class="skeleton h-10 w-full"></div>
+      <div class="skeleton h-48 w-full"></div>
+    </div>
 
-    <template v-else-if="allowed">
-      <p v-if="tasks.isError.value" role="alert" class="alert alert-error text-sm" data-testid="tasks-failed">
-        {{ t('processTasks.failed') }}
-      </p>
+    <div
+      v-else-if="!allowed"
+      key="denied"
+      role="alert"
+      class="alert alert-error"
+      data-testid="tasks-denied"
+    >
+      <ShieldAlert class="size-5" aria-hidden="true" />
+      <span>{{ t('processTasks.denied') }}</span>
+    </div>
 
-      <p v-else-if="(tasks.data.value ?? []).length === 0 && !tasks.isPending.value"
-         class="text-base-content/70 text-sm" data-testid="tasks-empty">
-        {{ t('processTasks.none') }}
-      </p>
+    <template v-else>
+      <PanelCard :title="t('processTasks.title')" :level="2" data-testid="tasks-panel">
+        <template #icon>
+          <ListTodo class="size-4" />
+        </template>
+        <template #actions>
+          <span
+            class="badge badge-primary badge-sm font-mono tabular-nums"
+            data-testid="tasks-count"
+          >
+            {{ rows.length }}
+          </span>
+          <div class="ms-auto flex items-center gap-1">
+            <RefreshButton
+              :busy="tasks.isFetching.value"
+              testid="tasks-refresh"
+              @refresh="tasks.refetch()"
+            />
+          </div>
+        </template>
 
-      <div v-if="(tasks.data.value ?? []).length > 0" class="max-w-full min-w-0 overflow-x-auto">
-        <table class="table table-sm" data-testid="tasks-table">
-          <thead class="text-base-content">
-          <tr>
-            <th>{{ t('processTasks.task') }}</th>
-            <th>{{ t('processTasks.process') }}</th>
-            <th>{{ t('processTasks.about') }}</th>
-            <th>{{ t('processTasks.heldBy') }}</th>
-            <th>{{ t('processTasks.created') }}</th>
-            <th>{{ t('processTasks.due') }}</th>
-            <th><span class="sr-only">{{ t('processTasks.open') }}</span></th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr v-for="row in tasks.data.value" :key="row.taskId">
-            <td>
-              <RouterLink v-if="row.caseId !== null" class="link link-hover text-start"
-                          :to="{name: 'caseDetail', params: {caseId: row.caseId}}" :data-testid="`task-case-${row.taskId}`">
-                {{ t('processTasks.openCaseTask', {task: row.name, key: row.caseKeyValue ?? row.caseId}) }}
-              </RouterLink>
-              <template v-else>{{ row.name }}</template>
-            </td>
-            <td :title="row.definitionKey">{{ definitionLabel(row.definitionName, row.definitionKey) }}</td>
-            <td>
-              <RouterLink v-if="row.caseId !== null" class="link" :to="{name: 'caseDetail', params: {caseId: row.caseId}}">
-                {{ t('processTasks.caseNumber', {id: row.caseId}) }}
-              </RouterLink>
-              <span v-else>{{ row.subject ?? row.businessKey }}</span>
-            </td>
-            <td>{{ row.assignee ?? t('processTasks.unclaimed') }}</td>
-            <td>{{ formatWhen(row.created, locale) }}</td>
-            <td>
-              <span v-if="row.dueDate !== null" :class="row.overdue ? 'badge badge-error badge-sm' : ''"
-                    :data-testid="`task-due-${row.taskId}`">
-                {{ row.overdue ? t('processTasks.overdue') : formatWhen(row.dueDate, locale) }}
-              </span>
-            </td>
-            <td>
-              <button type="button" class="btn btn-xs" :data-testid="`task-open-${row.taskId}`" @click="selected = row">
-                {{ t('processTasks.open') }}
-              </button>
-            </td>
-          </tr>
-          </tbody>
-        </table>
-      </div>
+        <ApiAlert v-if="tasks.isError.value" key="failed" data-testid="tasks-failed">
+          {{ t('processTasks.failed') }}
+        </ApiAlert>
 
-      <section v-if="selected" class="flex min-w-0 flex-col gap-2" data-testid="task-panel">
-        <h2 class="text-base font-semibold">{{ selected.name }}</h2>
+        <div
+          v-else-if="tasks.isPending.value"
+          key="loading"
+          class="skeleton h-32 w-full"
+          role="status"
+          :aria-label="t('crud.loading')"
+        ></div>
 
-        <BpmnPreview v-if="diagram.data.value" :xml="diagram.data.value.diagramXml" :markers="markers"
-                     :details="details" :partial="!instance.data.value"/>
+        <EmptyState v-else-if="rows.length === 0" key="empty" data-testid="tasks-empty">
+          {{ t('processTasks.none') }}
+        </EmptyState>
 
-        <div class="flex flex-wrap items-center gap-2" data-testid="task-holder">
-          <p class="text-sm">
-            {{
-              selected.claimedByMe
-                ? t('processTasks.youHold')
-                : selected.assignee !== null
-                  ? t('processTasks.heldByOther', {name: selected.assignee})
-                  : t('processTasks.unclaimed')
-            }}
-          </p>
-          <button v-if="selected.assignee === null" type="button" class="btn btn-xs" :disabled="claim.isPending.value"
-                  data-testid="task-claim" @click="claim.mutate()">
-            {{ t('processTasks.claim') }}
-          </button>
-          <button v-else type="button" class="btn btn-xs" :disabled="release.isPending.value"
-                  data-testid="task-release" @click="release.mutate()">
-            {{ t('processTasks.release') }}
-          </button>
+        <div v-if="rows.length > 0" class="min-w-0" data-testid="tasks-table">
+          <DataGrid
+            auto-height
+            :columns="gridColumns"
+            :rows="gridRows"
+            :direction="direction"
+            :page-size="25"
+            :pager-labels="pagerLabels"
+            :empty-text="t('processTasks.none')"
+            :label="t('processTasks.title')"
+            :mark="mark"
+            row-key="taskId"
+            @action="onAction"
+          />
         </div>
+      </PanelCard>
 
-        <form v-if="canReassign" class="flex flex-wrap items-center gap-2" data-testid="task-reassign"
-              @submit.prevent="reassign.mutate()">
-          <input v-model="reassignUser" type="text" maxlength="100" class="input input-sm w-48"
-                 :placeholder="t('processTasks.reassignTo')" :aria-label="t('processTasks.reassignTo')"
-                 data-testid="task-reassign-user"/>
-          <input v-model="reassignReason" type="text" maxlength="1000" class="input input-sm w-64"
-                 :placeholder="t('processTasks.reassignReason')" :aria-label="t('processTasks.reassignReason')"
-                 data-testid="task-reassign-reason"/>
-          <button type="submit" class="btn btn-xs"
-                  :disabled="reassign.isPending.value || reassignUser.trim() === '' || reassignReason.trim() === ''"
-                  data-testid="task-reassign-submit">
-            {{ t('processTasks.reassign') }}
-          </button>
-        </form>
+      <PanelCard v-if="selected" :title="selected.name" :level="2" data-testid="task-panel">
+        <template #icon>
+          <ClipboardCheck class="size-4" />
+        </template>
+        <template #actions>
+          <div class="ms-auto flex flex-wrap items-center gap-2" data-testid="task-holder">
+            <span class="text-sm">
+              {{
+                selected.claimedByMe
+                  ? t('processTasks.youHold')
+                  : selected.assignee !== null
+                    ? t('processTasks.heldByOther', { name: selected.assignee })
+                    : t('processTasks.unclaimed')
+              }}
+            </span>
+            <button
+              v-if="selected.assignee === null"
+              key="claim"
+              type="button"
+              class="btn btn-xs btn-primary"
+              :disabled="claim.isPending.value"
+              data-testid="task-claim"
+              @click="claim.mutate(selected.taskId)"
+            >
+              <Hand class="size-3" aria-hidden="true" />
+              {{ t('processTasks.claim') }}
+            </button>
+            <button
+              v-else
+              key="release"
+              type="button"
+              class="btn btn-xs"
+              :disabled="release.isPending.value"
+              data-testid="task-release"
+              @click="release.mutate(selected.taskId)"
+            >
+              <Undo2 class="size-3" aria-hidden="true" />
+              {{ t('processTasks.release') }}
+            </button>
+          </div>
+        </template>
 
-        <TaskActions :task="selected" cancellable @done="finished" @cancel="selected = null"/>
-      </section>
+        <BpmnPreview
+          v-if="diagram.data.value"
+          :xml="diagram.data.value.diagramXml"
+          :markers="markers"
+          :details="details"
+          :partial="!instance.data.value"
+        />
+
+        <PanelCard v-if="canReassign" :title="t('processTasks.reassign')" compact>
+          <template #icon>
+            <UserRoundCog class="size-4" />
+          </template>
+          <form
+            class="flex flex-wrap items-end gap-3"
+            data-testid="task-reassign"
+            @submit.prevent="submitReassign"
+          >
+            <label class="flex flex-col gap-1">
+              <span class="label text-xs">{{ t('processTasks.reassignTo') }}</span>
+              <input
+                v-model="reassignUser"
+                type="text"
+                maxlength="100"
+                class="input input-sm w-48"
+                data-testid="task-reassign-user"
+              />
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="label text-xs">{{ t('processTasks.reassignReason') }}</span>
+              <input
+                v-model="reassignReason"
+                type="text"
+                maxlength="1000"
+                class="input input-sm w-64"
+                data-testid="task-reassign-reason"
+              />
+            </label>
+            <button
+              type="submit"
+              class="btn btn-sm"
+              :disabled="
+                reassign.isPending.value ||
+                reassignUser.trim() === '' ||
+                reassignReason.trim() === ''
+              "
+              data-testid="task-reassign-submit"
+            >
+              <UserRoundCog class="size-4" aria-hidden="true" />
+              {{ t('processTasks.reassign') }}
+            </button>
+          </form>
+        </PanelCard>
+
+        <TaskActions
+          :key="selected.taskId"
+          :task="selected"
+          cancellable
+          @done="finished"
+          @cancel="selected = null"
+        />
+      </PanelCard>
     </template>
   </section>
 </template>

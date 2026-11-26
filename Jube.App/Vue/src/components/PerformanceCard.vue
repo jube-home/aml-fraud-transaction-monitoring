@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import type {Component} from 'vue'
+import type { Component } from 'vue'
 import HubTile from './HubTile.vue'
 
 withDefaults(
@@ -24,7 +24,7 @@ withDefaults(
     icon: Component
     openLabel: string
   }>(),
-  {hint: '', pill: ''},
+  { hint: '', pill: '' },
 )
 
 const emit = defineEmits<{ open: [] }>()

@@ -13,6 +13,7 @@
 
 using System.Collections.Generic;
 using System.Text;
+using Jube.Data.Reporting.Check.Models;
 
 namespace Jube.Data.Reporting.Check
 {

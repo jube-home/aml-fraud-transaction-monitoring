@@ -19,6 +19,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using Context;
     using Data.Context;
     using Jube.Case;
+    using Jube.BackgroundJobs;
+    using Jube.TaskCancellation;
 
     public class CaseDigestStarter(Context context)
     {
@@ -33,11 +35,14 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             var environment = context.Services.DynamicEnvironment;
             var log = context.Services.Log;
             DateTime? lastRun = null;
+            var job = context.Services.BackgroundJobs.Register("CaseDigestTask");
 
             try
             {
                 while (!token.IsCancellationRequested)
                 {
+                    using var run = job.Start();
+
                     try
                     {
                         var now = DateTime.UtcNow;
@@ -59,13 +64,22 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                                 (to, subject, body) => mail.TrySend(to, subject, body, false).Ok, token)
                                 .ConfigureAwait(false);
 
+                            run.Items(result.Notified);
+
                             log.Info($"Case Digest: notified {result.Notified} and emailed {result.Emailed}.");
+                        }
+                        else
+                        {
+                            run.Skipped();
                         }
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
+                        run.Failed(ex);
                         log.Error($"Case Digest: has created an error inside the loop {ex}");
                     }
+
+                    run.Dispose();
 
                     await Task.Delay(TimeSpan.FromSeconds(60), token).ConfigureAwait(false);
                 }

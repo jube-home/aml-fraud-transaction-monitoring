@@ -49,6 +49,11 @@ namespace Jube.Dto.EntityAnalysisModelSanction
         [Key(1)]
         public string? Name { get; set; }
 
+        [Description("Optional free-text description of what this Sanction is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(25)]
+        public string? Description { get; set; }
+
         [Description("Name of the data element on the parent Model supplying the multi-part string (a full name " +
                      "separated by spaces only) to check against the sanctions lists.")]
         [FormField(Group = "Matching", Order = 10, Widget = "select")]

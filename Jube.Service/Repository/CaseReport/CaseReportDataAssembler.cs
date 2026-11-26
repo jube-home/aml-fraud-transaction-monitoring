@@ -46,26 +46,35 @@ namespace Jube.Service.Repository.CaseReport
             };
         }
 
-        public static JsonObject ParseFields(string? json)
+        public static bool TryParseFields(string? json, out JsonObject fields)
         {
+            fields = [];
+
             if (string.IsNullOrWhiteSpace(json))
             {
-                return [];
+                return true;
             }
 
             if (json.Length > MaximumFieldsCharacters)
             {
-                throw new ArgumentException("The fields are too large.");
+                return false;
             }
 
             try
             {
-                return JsonNode.Parse(json, documentOptions: new System.Text.Json.JsonDocumentOptions { MaxDepth = 32 })
-                    as JsonObject ?? throw new ArgumentException("The fields must be a JSON object.");
+                if (JsonNode.Parse(json, documentOptions: new System.Text.Json.JsonDocumentOptions { MaxDepth = 32 })
+                    is not JsonObject parsed)
+                {
+                    return false;
+                }
+
+                fields = parsed;
+
+                return true;
             }
             catch (System.Text.Json.JsonException)
             {
-                throw new ArgumentException("The fields are not valid JSON.");
+                return false;
             }
         }
     }

@@ -11,16 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {me} from './hierarchyStub'
-import {svirfdLookup, wireSchema} from './svirfdStub'
-import {setLanguage, setTheme, settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { me } from './hierarchyStub'
+import { svirfdLookup, wireSchema } from './svirfdStub'
+import { setLanguage, setTheme, settleAnimations } from './support'
 
 const style = {
   version: 8,
   sources: {},
-  layers: [{id: 'background', type: 'background', paint: {'background-color': '#dde3e8'}}],
+  layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#dde3e8' } }],
 }
 
 async function stub(
@@ -30,7 +30,7 @@ async function stub(
     enabled?: boolean
     status?: number
     body?: unknown
-    state?: string
+    state?: number
     tenantRemote?: boolean
   } = {},
 ) {
@@ -38,7 +38,7 @@ async function stub(
 
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
-    (route) => route.fulfill({status: 404, json: {}}),
+    (route) => route.fulfill({ status: 404, json: {} }),
   )
   await page.route('**/api/Me', (route) =>
     route.fulfill({
@@ -49,24 +49,24 @@ async function stub(
       },
     }),
   )
-  await page.route('**/api/WireSchema**', (route) => route.fulfill({json: wireSchema}))
+  await page.route('**/api/WireSchema**', (route) => route.fulfill({ json: wireSchema }))
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
-  await page.route('https://tiles.openfreemap.org/**', (route) => route.fulfill({json: style}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
+  await page.route('https://tiles.openfreemap.org/**', (route) => route.fulfill({ json: style }))
   await page.route('**/api/Svirfd/Status', (route) =>
     route.fulfill({
       json: {
         enabled: true,
         ready: true,
-        mode: 'Remote',
+        modeId: 2,
         seq: -1,
         remoteEngineLookup: true,
         tenantRemoteLookupsEnabled: options.tenantRemote ?? true,
         attribution: 'Data: svirfd.com',
         licenceUrl: 'https://svirfd.com/licence',
-        state: options.state ?? 'LocalReady',
+        stateId: options.state ?? 3,
         lastError: 'SvirfdRateLimitedException: slow down',
         nextRetryAt: new Date(Date.now() + 5 * 60_000).toISOString(),
         stalenessSeconds: null,
@@ -76,20 +76,20 @@ async function stub(
   await page.route('**/api/Svirfd/Lookup/**', (route) => {
     requests.push(decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop()!))
 
-    return route.fulfill({status: options.status ?? 200, json: options.body ?? svirfdLookup})
+    return route.fulfill({ status: options.status ?? 200, json: options.body ?? svirfdLookup })
   })
 
   return requests
 }
 
 test.describe('Svirfd page', () => {
-  test.use({viewport: {width: 1400, height: 1000}})
+  test.use({ viewport: { width: 1400, height: 1000 } })
 
-  test('is reached from the menu and asks nothing until there is an address', async ({page}) => {
+  test('is reached from the menu and asks nothing until there is an address', async ({ page }) => {
     const requests = await stub(page)
 
     await page.goto('/sanctions')
-    const link = page.getByRole('link', {name: 'Svirfd'}).first()
+    const link = page.getByRole('link', { name: 'Svirfd' }).first()
 
     await expect(link).toHaveAttribute('href', '/svirfd')
     await link.dispatchEvent('click')
@@ -101,7 +101,7 @@ test.describe('Svirfd page', () => {
     expect(requests).toHaveLength(0)
   })
 
-  test('looks up from the form and writes the address to the location', async ({page}) => {
+  test('looks up from the form and writes the address to the location', async ({ page }) => {
     const requests = await stub(page)
 
     await page.goto('/svirfd')
@@ -115,8 +115,8 @@ test.describe('Svirfd page', () => {
   })
 
   test('looks up on load from a deep link and shows the record, map and credit', async ({
-                                                                                          page,
-                                                                                        }) => {
+    page,
+  }) => {
     const requests = await stub(page)
 
     await page.goto('/svirfd?ip=8.8.8.8')
@@ -134,7 +134,7 @@ test.describe('Svirfd page', () => {
     expect(requests).toEqual(['8.8.8.8'])
   })
 
-  test('refuses an address that is not an address without asking the server', async ({page}) => {
+  test('refuses an address that is not an address without asking the server', async ({ page }) => {
     const requests = await stub(page)
 
     await page.goto('/svirfd')
@@ -145,25 +145,35 @@ test.describe('Svirfd page', () => {
     expect(requests).toHaveLength(0)
   })
 
-  test('says so when the service is rate limiting', async ({page}) => {
-    await stub(page, {status: 429, body: {}})
+  test('says so when the service is rate limiting', async ({ page }) => {
+    await stub(page, { status: 429, body: {} })
     await page.goto('/svirfd?ip=8.8.8.8')
 
     await expect(page.getByTestId('svirfd-error')).toContainText('rate limiting')
     await expect(page.getByTestId('svirfd-record')).toHaveCount(0)
   })
 
-  test('says so when the server forbids the lookup', async ({page}) => {
-    await stub(page, {status: 403, body: {}})
+  test('says the lookup failed when the server errors, not that the address has no record', async ({
+    page,
+  }) => {
+    await stub(page, { status: 500, body: {} })
+    await page.goto('/svirfd?ip=8.8.8.8')
+
+    await expect(page.getByTestId('svirfd-error')).toContainText('The lookup failed.')
+    await expect(page.getByTestId('svirfd-record')).toHaveCount(0)
+  })
+
+  test('says so when the server forbids the lookup', async ({ page }) => {
+    await stub(page, { status: 403, body: {} })
     await page.goto('/svirfd?ip=8.8.8.8')
 
     await expect(page.getByTestId('svirfd-error')).toContainText('do not have permission')
   })
 
   test('says when it is answering from the public API while the local index retries', async ({
-                                                                                               page,
-                                                                                             }) => {
-    await stub(page, {state: 'FellBackToRemote'})
+    page,
+  }) => {
+    await stub(page, { state: 4 })
     await page.goto('/svirfd?ip=8.8.8.8')
 
     await expect(page.getByTestId('svirfd-state')).toContainText('public API')
@@ -171,9 +181,9 @@ test.describe('Svirfd page', () => {
   })
 
   test('tells a tenant its remote lookups are switched off and blocks the check', async ({
-                                                                                           page,
-                                                                                         }) => {
-    const requests = await stub(page, {tenantRemote: false})
+    page,
+  }) => {
+    const requests = await stub(page, { tenantRemote: false })
     await page.goto('/svirfd?ip=8.8.8.8')
 
     await expect(page.getByTestId('svirfd-tenant-remote-off')).toBeVisible()
@@ -182,7 +192,7 @@ test.describe('Svirfd page', () => {
     expect(requests).toHaveLength(0)
   })
 
-  test('shows no switched-off notice when the tenant allows remote lookups', async ({page}) => {
+  test('shows no switched-off notice when the tenant allows remote lookups', async ({ page }) => {
     await stub(page)
     await page.goto('/svirfd?ip=8.8.8.8')
 
@@ -191,8 +201,8 @@ test.describe('Svirfd page', () => {
     await expect(page.getByTestId('svirfd-status-tenant-remote')).toHaveText('Yes')
   })
 
-  test('shows no state notice when the local index is ready', async ({page}) => {
-    await stub(page, {state: 'LocalReady'})
+  test('shows no state notice when the local index is ready', async ({ page }) => {
+    await stub(page, { state: 3 })
     await page.goto('/svirfd?ip=8.8.8.8')
 
     await expect(page.getByTestId('svirfd-record')).toBeVisible()
@@ -200,9 +210,9 @@ test.describe('Svirfd page', () => {
   })
 
   test('shows a not-permitted state and sends no lookup without the permission', async ({
-                                                                                          page,
-                                                                                        }) => {
-    const requests = await stub(page, {permissions: []})
+    page,
+  }) => {
+    const requests = await stub(page, { permissions: [] })
 
     await page.goto('/svirfd?ip=8.8.8.8')
 
@@ -211,8 +221,8 @@ test.describe('Svirfd page', () => {
     expect(requests).toHaveLength(0)
   })
 
-  test('explains that Svirfd is turned off and sends no lookup', async ({page}) => {
-    const requests = await stub(page, {enabled: false})
+  test('explains that Svirfd is turned off and sends no lookup', async ({ page }) => {
+    const requests = await stub(page, { enabled: false })
 
     await page.goto('/svirfd?ip=8.8.8.8')
 
@@ -221,9 +231,9 @@ test.describe('Svirfd page', () => {
     expect(requests).toHaveLength(0)
   })
 
-  test('has no page-level horizontal scroll on a phone', async ({page}) => {
+  test('has no page-level horizontal scroll on a phone', async ({ page }) => {
     await stub(page)
-    await page.setViewportSize({width: 390, height: 800})
+    await page.setViewportSize({ width: 390, height: 800 })
     await page.goto('/svirfd?ip=8.8.8.8')
     await expect(page.getByTestId('svirfd-record')).toBeVisible()
 
@@ -235,7 +245,7 @@ test.describe('Svirfd page', () => {
   })
 
   for (const mode of ['light', 'dark', 'arabic'] as const) {
-    test(`has no accessibility violations with a record showing in ${mode}`, async ({page}) => {
+    test(`has no accessibility violations with a record showing in ${mode}`, async ({ page }) => {
       await stub(page)
       await page.goto('/svirfd?ip=8.8.8.8')
       await expect(page.getByTestId('svirfd-record')).toBeVisible()
@@ -253,7 +263,7 @@ test.describe('Svirfd page', () => {
       await expect(page.getByTestId('svirfd-record')).toBeVisible()
       await settleAnimations(page)
 
-      expect((await new AxeBuilder({page}).analyze()).violations).toEqual([])
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
     })
   }
 })

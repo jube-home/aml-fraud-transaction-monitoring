@@ -11,30 +11,36 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.ComponentModel;
+using MessagePack;
+
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
-
-using MessagePack;
 
 namespace Jube.Dto.Query.Graph
 {
     [MessagePackObject]
     public class GraphNodeTagDto
     {
+        [Description("The tag name.")]
         [Key(0)]
         public string? Tag { get; set; }
 
+        [Description("Hops from the node to the nearest node carrying the tag; 0 when the node itself carries it.")]
         [Key(1)]
         public int Distance { get; set; }
 
+        [Description("Number of nodes carrying the tag within one hop.")]
         [Key(2)]
         public int Within1 { get; set; }
 
+        [Description("Number of nodes carrying the tag within two hops.")]
         [Key(3)]
         public int Within2 { get; set; }
 
+        [Description("Number of nodes carrying the tag within three hops.")]
         [Key(4)]
         public int Within3 { get; set; }
     }

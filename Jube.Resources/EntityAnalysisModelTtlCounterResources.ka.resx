@@ -75,4 +75,7 @@
     <data name="TtlCounterDataValueMaxLength" xml:space="preserve">
     <value>მონაცემთა მნიშვნელობა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

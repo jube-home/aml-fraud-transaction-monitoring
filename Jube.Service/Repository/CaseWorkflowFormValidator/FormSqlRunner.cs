@@ -19,7 +19,8 @@ using log4net;
 
 namespace Jube.Service.Repository.CaseWorkflowFormValidator
 {
-    public sealed class FormSqlRunner(string connectionString, string userName, ILog log) : IFormSqlRunner
+    public sealed class FormSqlRunner(string connectionString, string userName, ILog log,
+        string consumer = "FormValidator") : IFormSqlRunner
     {
         public async Task<bool> PassesAsync(string sql, IReadOnlyDictionary<string, object> parameters,
             CancellationToken token)
@@ -30,7 +31,7 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
 
             await SqlPreflight.AssertAsync(sql, connectionString, allowed, bound, token).ConfigureAwait(false);
 
-            using var postgres = new Postgres(connectionString, log);
+            using var postgres = new Postgres(connectionString, log, consumer: consumer);
 
             var result = await postgres
                 .ExecuteLimitedByNamedParametersAsync(sql, bound, allowed, 2, token).ConfigureAwait(false);

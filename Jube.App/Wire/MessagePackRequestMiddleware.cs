@@ -16,6 +16,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Jube.App.Wire.Models;
 using MessagePack;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
@@ -99,8 +100,19 @@ namespace Jube.App.Wire
                 return;
             }
 
-            var json = JsonSerializer.SerializeToUtf8Bytes(body, accepts.RequestType,
-                jsonOptions.Value.SerializerOptions);
+            byte[] json;
+
+            try
+            {
+                json = JsonSerializer.SerializeToUtf8Bytes(body, accepts.RequestType,
+                    jsonOptions.Value.SerializerOptions);
+            }
+            catch (ArgumentException)
+            {
+                context.Response.StatusCode = StatusCodes.Status400BadRequest;
+
+                return;
+            }
 
             request.Body = new MemoryStream(json);
             request.ContentLength = json.Length;

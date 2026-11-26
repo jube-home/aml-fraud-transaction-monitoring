@@ -32,6 +32,10 @@ namespace Jube.Data.Query.ExecuteVisualisationRegistryDatasourceCardQuery
 {
     public class ExecuteVisualisationRegistryDatasourceCardQuery(DbContext dbContext, int tenantRegistryId)
     {
+        public const string ElapsedMillisecondsDataKey = "Jube.CardQuery.ElapsedMilliseconds";
+
+        public const string StatementTimeoutSecondsDataKey = "Jube.CardQuery.StatementTimeoutSeconds";
+
         public async Task<ExecuteVisualisationRegistryDatasourceCardQueryDto> ExecuteAsync(
             int visualisationRegistryId, string sql, IReadOnlyDictionary<int, string> suppliedByParameterId,
             bool assumeLocalDates, string reportConnectionString, ILog log,
@@ -94,7 +98,8 @@ namespace Jube.Data.Query.ExecuteVisualisationRegistryDatasourceCardQuery
                 await SqlPreflight.AssertAsync(sql, reportConnectionString, allowedTables, values, token)
                     .ConfigureAwait(false);
 
-                using var postgres = new Postgres(reportConnectionString, log, allowedTables == null, limits: limits);
+                using var postgres = new Postgres(reportConnectionString, log, allowedTables == null, limits: limits,
+                    consumer: "DashboardCard");
 
                 var result = await postgres
                     .ExecuteLimitedByNamedParametersAsync(sql, values, allowedTables, maximumRows, token)
@@ -114,19 +119,39 @@ namespace Jube.Data.Query.ExecuteVisualisationRegistryDatasourceCardQuery
             }
             catch (Exception e)
             {
-                log.Info("VisualisationRegistryDatasource: the card query failed: " + e.Message);
-                throw PostgresErrorDescriber.ToException(e);
+                clock.Stop();
+
+                var elapsed = (int)clock.ElapsedMilliseconds;
+                var timedOut = PostgresErrorDescriber.IsStatementTimeout(e);
+                var timeoutSeconds = limits?.StatementTimeoutSeconds ?? Postgres.StatementTimeoutSeconds;
+
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn(timedOut
+                        ? $"VisualisationRegistryDatasource: the card query failed after {elapsed} ms: statement timeout after {timeoutSeconds} s."
+                        : $"VisualisationRegistryDatasource: the card query failed after {elapsed} ms: {e.Message}");
+                }
+
+                var described = PostgresErrorDescriber.ToException(e);
+                described.Data[ElapsedMillisecondsDataKey] = elapsed;
+
+                if (timedOut)
+                {
+                    described.Data[StatementTimeoutSecondsDataKey] = timeoutSeconds;
+                }
+
+                throw described;
             }
         }
 
-        private async Task<bool> CaseInTenantAsync(int caseId, CancellationToken token)
+        private Task<bool> CaseInTenantAsync(int caseId, CancellationToken token)
         {
-            return await (from c in dbContext.Case
+            return (from c in dbContext.Case
                 join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
                 join m in dbContext.EntityAnalysisModel on w.EntityAnalysisModelId equals m.Id
                 where c.Id == caseId && (w.Deleted == 0 || w.Deleted == null)
                       && m.TenantRegistryId == tenantRegistryId
-                select c.Id).AnyAsync(token).ConfigureAwait(false);
+                select c.Id).AnyAsync(token);
         }
 
         private static object ValueOf(VisualisationRegistryParameter parameter, string supplied,

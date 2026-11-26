@@ -16,6 +16,7 @@ using FluentAssertions;
 using Jube.Data.Poco;
 using Jube.Dictionary;
 using Jube.Engine.GraphRecall;
+using Jube.Engine.GraphRecall.Models;
 using Jube.GraphRecallProtocol;
 using Xunit;
 

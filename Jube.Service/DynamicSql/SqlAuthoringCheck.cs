@@ -12,15 +12,17 @@
  */
 
 using Jube.Data.Reporting.Check;
+using Jube.Data.Reporting.Check.Models;
 
 namespace Jube.Service.DynamicSql
 {
     public static class SqlAuthoringCheck
     {
-        public static string? Describe(string sql, IReadOnlyDictionary<string, string>? tables,
-            IReadOnlyDictionary<string, SqlTypeCategory>? parameterCategories = null)
+        public static async Task<string?> DescribeAsync(string sql, IReadOnlyDictionary<string, string>? tables,
+            IReadOnlyDictionary<string, SqlTypeCategory>? parameterCategories = null,
+            CancellationToken token = default)
         {
-            var snapshot = SqlSchemaSnapshotCache.GetDefault();
+            var snapshot = await SqlSchemaSnapshotCache.GetDefaultAsync(token).ConfigureAwait(false);
 
             if (snapshot == null)
             {

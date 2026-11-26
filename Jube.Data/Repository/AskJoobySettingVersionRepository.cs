@@ -25,7 +25,7 @@ namespace Jube.Data.Repository
 {
     public class AskJoobySettingVersionRepository(DbContext dbContext)
     {
-        public Task<List<AskJoobySettingVersion>> ListAsync(int? tenantRegistryId, string key, int limit,
+        public Task<List<AskJoobySettingVersion>> GetByTenantRegistryIdKeyOrderByVersionDescAsync(int? tenantRegistryId, string key, int limit,
             CancellationToken token = default)
         {
             return dbContext.AskJoobySettingVersion
@@ -35,7 +35,7 @@ namespace Jube.Data.Repository
                 .ToListAsync(token);
         }
 
-        public Task<AskJoobySettingVersion> GetAsync(int? tenantRegistryId, string key, int version,
+        public Task<AskJoobySettingVersion> GetByTenantRegistryIdKeyVersionAsync(int? tenantRegistryId, string key, int version,
             CancellationToken token = default)
         {
             return dbContext.AskJoobySettingVersion
@@ -44,7 +44,7 @@ namespace Jube.Data.Repository
                 .FirstOrDefaultAsync(token);
         }
 
-        public async Task<int> LatestVersionAsync(int? tenantRegistryId, string key, CancellationToken token = default)
+        public async Task<int> GetLastVersionByTenantRegistryIdKeyAsync(int? tenantRegistryId, string key, CancellationToken token = default)
         {
             var latest = await dbContext.AskJoobySettingVersion
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.Key == key && w.Deleted == 0)
@@ -54,7 +54,7 @@ namespace Jube.Data.Repository
             return latest ?? 0;
         }
 
-        public async Task<Dictionary<string, int>> LatestVersionsAsync(int? tenantRegistryId,
+        public async Task<Dictionary<string, int>> GetLastVersionsByTenantRegistryIdAsync(int? tenantRegistryId,
             CancellationToken token = default)
         {
             var rows = await dbContext.AskJoobySettingVersion

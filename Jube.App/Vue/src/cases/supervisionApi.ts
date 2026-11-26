@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export interface AnalystWorkload {
   user: string
@@ -66,22 +66,23 @@ export const supervisionApi = {
   workload: (caseWorkflowGuid: string, from: string) =>
     useApi<Supervision>('/api/CaseSupervision/Workload', {
       method: 'POST',
-      body: {caseWorkflowGuid, from},
+      body: { caseWorkflowGuid, from },
     }),
   stuck: (caseWorkflowGuid: string, idleMinutes: number) =>
     useApi<StuckLock[]>('/api/CaseSupervision/StuckLocks', {
-      query: {caseWorkflowGuid, idleMinutes},
+      method: 'POST',
+      body: { caseWorkflowGuid, idleMinutes },
     }),
   breakLock: (caseId: number, reason: string) =>
     useApi('/api/CaseSupervision/BreakLock', {
       method: 'POST',
-      body: {caseId, reason: reason.trim() === '' ? null : reason.trim()},
+      body: { caseId, reason: reason.trim() === '' ? null : reason.trim() },
     }),
   takeOver: (caseId: number, reason: string) =>
     useApi<TakeOverResult>('/api/CaseSupervision/TakeOver', {
       method: 'POST',
-      body: {caseId, reason: reason.trim()},
+      body: { caseId, reason: reason.trim() },
     }),
   reassign: (caseId: number, toUser: string) =>
-    useApi('/api/CaseSupervision/Reassign', {method: 'POST', body: {caseId, toUser}}),
+    useApi('/api/CaseSupervision/Reassign', { method: 'POST', body: { caseId, toUser } }),
 }

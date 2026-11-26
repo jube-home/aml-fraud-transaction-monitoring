@@ -12,9 +12,9 @@
  */
 
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {setLanguage, setTheme, settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { setLanguage, setTheme, settleAnimations } from './support'
 
 const me = {
   userName: 'alex',
@@ -36,20 +36,20 @@ const registry = {
 }
 
 const parameters = [
-  {id: 11, name: 'Region', dataTypeId: 1, defaultValue: 'North', required: true},
-  {id: 12, name: 'Since', dataTypeId: 4, defaultValue: '7', required: false},
-  {id: 13, name: 'Include refunds', dataTypeId: 5, defaultValue: '0', required: false},
+  { id: 11, name: 'Region', dataTypeId: 1, defaultValue: 'North', required: true },
+  { id: 12, name: 'Since', dataTypeId: 4, defaultValue: '7', required: false },
+  { id: 13, name: 'Include refunds', dataTypeId: 5, defaultValue: '0', required: false },
 ]
 
 const tiles = [
-  {id: 21, name: 'Totals', columnSpan: 1, rowSpan: 1, priority: 2, displayKindId: 2},
-  {id: 22, name: 'Table', columnSpan: 2, rowSpan: 1, priority: 1, displayKindId: 7},
+  { id: 21, name: 'Totals', columnSpan: 1, rowSpan: 1, priority: 2, displayKindId: 2 },
+  { id: 22, name: 'Table', columnSpan: 2, rowSpan: 1, priority: 1, displayKindId: 7 },
 ]
 
 const directory = [
-  {id: 5, guid: 'reg-guid', name: 'Sales overview', contextKindId: 1},
-  {id: 6, guid: 'other-guid', name: 'Case volumes', contextKindId: 1},
-  {id: 7, guid: 'hidden-guid', name: 'Hidden board', contextKindId: 2},
+  { id: 5, guid: 'reg-guid', name: 'Sales overview', contextKindId: 1 },
+  { id: 6, guid: 'other-guid', name: 'Case volumes', contextKindId: 1 },
+  { id: 7, guid: 'hidden-guid', name: 'Hidden board', contextKindId: 2 },
 ]
 
 const summary = [
@@ -80,8 +80,8 @@ const summary = [
 ]
 
 const chartKinds = [
-  {kindId: 2, name: 'Bar chart', description: '', roles: []},
-  {kindId: 7, name: 'Map', description: '', roles: []},
+  { kindId: 2, name: 'Bar chart', description: '', roles: [] },
+  { kindId: 7, name: 'Map', description: '', roles: [] },
 ]
 
 const svg =
@@ -99,21 +99,21 @@ const card = (id: number) => ({
   rowCount: 2,
   truncated: false,
   executionMilliseconds: 4,
-  display: id === 21 ? {kindId: 2, markupKindId: 1, markup: svg} : null,
+  display: id === 21 ? { kindId: 2, markupKindId: 1, markup: svg } : null,
   grid:
     id === 22
       ? {
-        columns: [
-          {name: 'region', ordinal: 1, dataTypeId: 1},
-          {name: 'total', ordinal: 2, dataTypeId: 3},
-        ],
-        rows: [
-          ['North', 10.5],
-          ['South', 20],
-        ],
-      }
+          columns: [
+            { name: 'region', ordinal: 1, dataTypeId: 1 },
+            { name: 'total', ordinal: 2, dataTypeId: 3 },
+          ],
+          rows: [
+            ['North', 10.5],
+            ['South', 20],
+          ],
+        }
       : null,
-  style: {modeId: 1, version: 'v1', css: null},
+  style: { modeId: 1, version: 'v1', css: null },
 })
 
 interface Options {
@@ -131,56 +131,56 @@ async function stub(page: Page, calls: string[] = [], options: Options = {}) {
   let directoryCalls = 0
   let tileFailures = 0
 
-  await page.route('**/api/Me', (route) => route.fulfill({json: me}))
+  await page.route('**/api/Me', (route) => route.fulfill({ json: me }))
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/VisualisationRegistry/Summary', (route) =>
     options.summaryStatus
-      ? route.fulfill({status: options.summaryStatus, body: ''})
-      : route.fulfill({json: summary}),
+      ? route.fulfill({ status: options.summaryStatus, body: '' })
+      : route.fulfill({ json: summary }),
   )
   await page.route('**/api/VisualisationRegistryDatasource/ChartKinds', (route) =>
-    route.fulfill({json: chartKinds}),
+    route.fulfill({ json: chartKinds }),
   )
   await page.route('**/api/VisualisationRegistry/GetByShowInDirectory', (route) => {
     directoryCalls += 1
 
-    if (options.directoryStatus) return route.fulfill({status: options.directoryStatus, body: ''})
+    if (options.directoryStatus) return route.fulfill({ status: options.directoryStatus, body: '' })
     if (directoryCalls <= (options.directoryFailures ?? 0)) {
-      return route.fulfill({status: 500, body: ''})
+      return route.fulfill({ status: 500, body: '' })
     }
 
-    return route.fulfill({json: options.entries ?? directory})
+    return route.fulfill({ json: options.entries ?? directory })
   })
   await page.route('**/api/VisualisationRegistry/GetByGuidActiveOnly/*', (route) =>
     options.registryStatus
-      ? route.fulfill({status: options.registryStatus, body: ''})
-      : route.fulfill({json: registry}),
+      ? route.fulfill({ status: options.registryStatus, body: '' })
+      : route.fulfill({ json: registry }),
   )
   await page.route(
     '**/api/VisualisationRegistryParameter/ByVisualisationRegistryIdActiveOnly/5',
-    (route) => route.fulfill({json: options.noParameters ? [] : parameters}),
+    (route) => route.fulfill({ json: options.noParameters ? [] : parameters }),
   )
   await page.route(
     '**/api/VisualisationRegistryDatasource/ByVisualisationRegistryIdActiveOnly/5',
-    (route) => route.fulfill({json: tiles}),
+    (route) => route.fulfill({ json: tiles }),
   )
   await page.route('**/api/VisualisationRegistryDatasource/*/Card', (route) => {
     const id = Number(new URL(route.request().url()).pathname.split('/').slice(-2)[0])
 
     calls.push(`${id} ${route.request().postData() ?? ''}`)
 
-    if (options.failTile === id) return route.fulfill({status: 500, body: ''})
+    if (options.failTile === id) return route.fulfill({ status: 500, body: '' })
 
     if (options.failTileOnce === id && tileFailures === 0) {
       tileFailures += 1
 
-      return route.fulfill({status: 500, body: ''})
+      return route.fulfill({ status: 500, body: '' })
     }
 
-    return route.fulfill({json: card(id)})
+    return route.fulfill({ json: card(id) })
   })
 }
 
@@ -192,9 +192,9 @@ const valueOf = (call: string, parameter: number) =>
   )?.value
 
 test.describe('visualisation directory', () => {
-  test.use({viewport: {width: 1440, height: 900}})
+  test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('lists only the entries shown in the directory and filters by name', async ({page}) => {
+  test('lists only the entries shown in the directory and filters by name', async ({ page }) => {
     await stub(page)
     await page.goto('/visualisation')
 
@@ -211,28 +211,28 @@ test.describe('visualisation directory', () => {
     await expect(list).not.toContainText('Sales overview')
   })
 
-  test('shows what each dashboard holds and how it has been used', async ({page}) => {
+  test('shows what each dashboard holds and how it has been used', async ({ page }) => {
     await stub(page)
     await page.goto('/visualisation')
 
-    const sales = page.locator('.tabulator-row', {hasText: 'Sales overview'})
+    const sales = page.locator('.tabulator-row', { hasText: 'Sales overview' })
 
     await expect(sales).toContainText('42')
     await expect(sales).toContainText('alex')
     await expect(sales).toContainText('123 ms')
-    await expect(sales.locator('.badge', {hasText: '3'})).toBeVisible()
+    await expect(sales.locator('.badge', { hasText: '3' })).toBeVisible()
 
-    const quiet = page.locator('.tabulator-row', {hasText: 'Case volumes'})
+    const quiet = page.locator('.tabulator-row', { hasText: 'Case volumes' })
 
     await expect(quiet).toContainText('Never run')
     await expect(page.getByTestId('directory-window-note')).toContainText('30 days')
   })
 
-  test('expands a row to list its tiles with their kinds and its parameters', async ({page}) => {
+  test('expands a row to list its tiles with their kinds and its parameters', async ({ page }) => {
     await stub(page)
     await page.goto('/visualisation')
     await page
-      .locator('.tabulator-row', {hasText: 'Sales overview'})
+      .locator('.tabulator-row', { hasText: 'Sales overview' })
       .getByTestId('grid-expand')
       .click()
 
@@ -244,30 +244,30 @@ test.describe('visualisation directory', () => {
     await expect(detail).toContainText('Map')
     await expect(detail).toContainText('Region')
     await expect(detail).toContainText('Date and time')
-    await expect(detail.locator('.badge', {hasText: 'Required'})).toHaveCount(1)
+    await expect(detail.locator('.badge', { hasText: 'Required' })).toHaveCount(1)
   })
 
-  test('still lists the dashboards when the usage summary cannot be loaded', async ({page}) => {
-    await stub(page, [], {summaryStatus: 500})
+  test('still lists the dashboards when the usage summary cannot be loaded', async ({ page }) => {
+    await stub(page, [], { summaryStatus: 500 })
     await page.goto('/visualisation')
 
-    const sales = page.locator('.tabulator-row', {hasText: 'Sales overview'})
+    const sales = page.locator('.tabulator-row', { hasText: 'Sales overview' })
 
     await expect(sales).toBeVisible()
     await expect(sales).toContainText('n/a')
     await expect(page.getByTestId('directory-open-failed')).toHaveCount(0)
   })
 
-  test('says so when the directory is empty', async ({page}) => {
-    await stub(page, [], {entries: []})
+  test('says so when the directory is empty', async ({ page }) => {
+    await stub(page, [], { entries: [] })
     await page.goto('/visualisation')
 
     await expect(page.getByTestId('directory-empty')).toBeVisible()
     await expect(page.getByTestId('directory-count')).toHaveText('no visualisations')
   })
 
-  test('reports a failed load and recovers on retry', async ({page}) => {
-    await stub(page, [], {directoryFailures: 1})
+  test('reports a failed load and recovers on retry', async ({ page }) => {
+    await stub(page, [], { directoryFailures: 1 })
     await page.goto('/visualisation')
 
     await expect(page.getByTestId('directory-failed')).toContainText('could not be loaded')
@@ -277,8 +277,8 @@ test.describe('visualisation directory', () => {
     await expect(page.getByTestId('directory-list')).toContainText('Sales overview')
   })
 
-  test('says so when the user may not see the directory', async ({page}) => {
-    await stub(page, [], {directoryStatus: 403})
+  test('says so when the user may not see the directory', async ({ page }) => {
+    await stub(page, [], { directoryStatus: 403 })
     await page.goto('/visualisation')
 
     await expect(page.getByTestId('directory-failed')).toContainText('not permitted')
@@ -287,23 +287,23 @@ test.describe('visualisation directory', () => {
 })
 
 test.describe('visualisation dashboard page', () => {
-  test.use({viewport: {width: 1440, height: 900}})
+  test.use({ viewport: { width: 1440, height: 900 } })
 
   test('opens a dashboard as the next beat and goes back to the directory from its receipt', async ({
-                                                                                                      page,
-                                                                                                    }) => {
-    await stub(page, [], {noParameters: true})
+    page,
+  }) => {
+    await stub(page, [], { noParameters: true })
     await page.goto('/visualisation')
     await page
-      .getByRole('row', {name: /Sales overview/})
-      .getByRole('button', {name: 'Open'})
+      .getByRole('row', { name: /Sales overview/ })
+      .getByRole('button', { name: 'Open' })
       .click()
 
     await expect(page).toHaveURL(/\/visualisation\/reg-guid$/)
     await expect(page.getByTestId('beat-dashboard-reg-guid')).toContainText('Sales overview')
     await expect(page.getByTestId('beat-dashboard-reg-guid')).toContainText('2 tiles')
     await expect(
-      page.getByTestId('tile-21').getByRole('img', {name: 'Totals chart'}),
+      page.getByTestId('tile-21').getByRole('img', { name: 'Totals chart' }),
     ).toBeVisible()
 
     await page.getByTestId('receipt-directory').click()
@@ -313,8 +313,8 @@ test.describe('visualisation dashboard page', () => {
   })
 
   test('keeps the parameters in the address so a link and back and forward reproduce the dashboard', async ({
-                                                                                                              page,
-                                                                                                            }) => {
+    page,
+  }) => {
     const calls: string[] = []
 
     await stub(page, calls)
@@ -352,7 +352,7 @@ test.describe('visualisation dashboard page', () => {
     expect(valueOf(calls[calls.length - 1]!, 11)).toBe('South')
   })
 
-  test('re-requests every tile with the new value when a parameter changes', async ({page}) => {
+  test('re-requests every tile with the new value when a parameter changes', async ({ page }) => {
     const calls: string[] = []
 
     await stub(page, calls)
@@ -369,20 +369,20 @@ test.describe('visualisation dashboard page', () => {
     await expect(page).toHaveURL(/Region=East/)
   })
 
-  test('has no refresh button, because running is what draws the tiles again', async ({page}) => {
+  test('has no refresh button, because running is what draws the tiles again', async ({ page }) => {
     const calls: string[] = []
 
-    await stub(page, calls, {noParameters: true})
+    await stub(page, calls, { noParameters: true })
     await page.goto('/visualisation/reg-guid')
     await expect.poll(() => calls.length).toBe(2)
 
     await expect(page.getByTestId('dashboard-refresh')).toHaveCount(0)
   })
 
-  test('a failing tile says so and retries alone while the others stay drawn', async ({page}) => {
+  test('a failing tile says so and retries alone while the others stay drawn', async ({ page }) => {
     const calls: string[] = []
 
-    await stub(page, calls, {noParameters: true, failTileOnce: 21})
+    await stub(page, calls, { noParameters: true, failTileOnce: 21 })
     await page.goto('/visualisation/reg-guid')
 
     await expect(page.getByTestId('tile-21-failure')).toContainText('could not be drawn')
@@ -392,16 +392,16 @@ test.describe('visualisation dashboard page', () => {
     await page.getByTestId('tile-21-retry').click()
 
     await expect(
-      page.getByTestId('tile-21').getByRole('img', {name: 'Totals chart'}),
+      page.getByTestId('tile-21').getByRole('img', { name: 'Totals chart' }),
     ).toBeVisible()
     expect(cardCalls(calls, 21)).toHaveLength(2)
     expect(cardCalls(calls, 22)).toHaveLength(1)
   })
 
   test('says so when the visualisation is forbidden or missing and offers the way back', async ({
-                                                                                                  page,
-                                                                                                }) => {
-    await stub(page, [], {registryStatus: 403})
+    page,
+  }) => {
+    await stub(page, [], { registryStatus: 403 })
     await page.goto('/visualisation/reg-guid')
 
     await expect(page.getByTestId('dashboard-unavailable')).toContainText('not permitted')
@@ -411,8 +411,8 @@ test.describe('visualisation dashboard page', () => {
     await expect(page).toHaveURL(/\/visualisation$/)
   })
 
-  test('does not scroll the page sideways at phone width', async ({page}) => {
-    await page.setViewportSize({width: 390, height: 800})
+  test('does not scroll the page sideways at phone width', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 })
     await stub(page)
     await page.goto('/visualisation')
     await expect(page.getByTestId('directory-list')).toContainText('Sales overview')
@@ -431,12 +431,12 @@ test.describe('visualisation dashboard page', () => {
 })
 
 test.describe('visualisation pages accessibility', () => {
-  test.use({viewport: {width: 1440, height: 900}})
+  test.use({ viewport: { width: 1440, height: 900 } })
 
   async function audit(page: Page) {
     await settleAnimations(page)
 
-    const results = await new AxeBuilder({page})
+    const results = await new AxeBuilder({ page })
       .include('[data-testid="visualisation-page"]')
       .analyze()
 
@@ -448,7 +448,7 @@ test.describe('visualisation pages accessibility', () => {
   }
 
   for (const theme of ['light', 'dark'] as const) {
-    test(`has no violations in the ${theme} theme`, async ({page}) => {
+    test(`has no violations in the ${theme} theme`, async ({ page }) => {
       await stub(page)
       await page.goto('/visualisation')
       await page.getByTestId('account-button').click()
@@ -463,7 +463,7 @@ test.describe('visualisation pages accessibility', () => {
     })
   }
 
-  test('has no violations in Arabic', async ({page}) => {
+  test('has no violations in Arabic', async ({ page }) => {
     await stub(page)
     await page.goto('/visualisation')
     await page.getByTestId('account-button').click()

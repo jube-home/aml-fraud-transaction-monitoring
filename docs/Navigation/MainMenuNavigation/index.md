@@ -38,7 +38,7 @@ The Menu is presented in the order as follows, with a Menu item being presented 
 | Sanctions      | Sanctions allows the manual lookup of names against multi part strings (e.g. ROBERT MUGABE) stored in Jube. Sanctions are supported on a real-time basis, direct API and manual basis.                                                                                                                                  | `/sanctions`     | 29, View Sanction.                                                            |
 | Svirfd         | The manual lookup of an IP address for IP intelligence, as described in [Svirfd](../../Configuration/Svirfd/index.html).                                                                                                                                                                                                | `/svirfd`        | 72, View Svirfd.                                                              |
 | Watcher        | The Watcher is a real-time streaming interface showing instances of transactions or events having matched upon an Activation Rule. If a Latitude and Longitude is configured and available in Request XPath, the event will be plotted to the map using the colours specified in the rule.                              | `/watcher`       | 30, View Watcher.                                                             |
-| Administration | Access to the administrative functions such as Authentication (Users), Authorisation (Roles and Permissions), Visualisation, Tenants, performance monitoring and the processes. It is the only Menu item to expand into sub menu items, being the four hubs set out below.                                                                              |                  | Any of 6, 18, 31 to 36, 38, 44, 49 to 51, 78 to 82, 85 and 86, or the user being landlord. |
+| Administration | Access to the administrative functions such as Authentication (Users), Authorisation (Roles and Permissions), Visualisation, Tenants, performance monitoring and the processes. It is the only Menu item to expand into sub menu items, being the five hubs set out below.                                                                              |                  | Any of 6, 18, 31 to 36, 38, 44, 49 to 51, 78 to 82 and 85 to 91, or the user being landlord. |
 
 Lists and Dictionary are no longer items in the Menu, being child objects of a model, and they are reached by navigating to Models, opening the model, then the Lists or Dictionary hub card. The purpose that positioning served, the delegating of this otherwise administrative function to customer service orientated roles, is retained by permission instead, keeping in mind that permission 3, Read Write List, or permission 4, Read Write Dictionary, is sufficient on its own to reveal the Models menu item.
 
@@ -71,6 +71,7 @@ The Models menu item is revealed by any one of the permissions as follows:
 | 25         | Read Write Cases Workflow Filter        |
 | 26         | Read Write Reprocessing Rule            |
 | 37         | Read Write Tags                         |
+| 40         | View Entity Analysis Model Sampling     |
 | 45         | View Pending Approvals                  |
 | 46         | Advanced Analytics Recall               |
 | 47         | Advanced Analytics Promote Model        |
@@ -79,11 +80,11 @@ The Models menu item is revealed by any one of the permissions as follows:
 | 73         | Trigger Reprocessing Run                |
 | 74         | Stop or Delete Reprocessing Run         |
 
-{% comment %}TODO(verify): the Models menu item is revealed by permissions 5, 45 to 48, 60, 73 and 74, yet the table of models is served only to a user holding one of 1, 3, 4, 6 to 26, 37 or 40 (listPermissions in Jube.Service/EntityAnalysisModel/EntityAnalysisModelService.cs). Confirm on a running system that a role holding only, say, 60 is presented with the Models item and then with "You do not have permission to see models.", and conversely that a role holding only 40, View Entity Analysis Model Sampling, has no Models item at all. Owner to decide which list is to change.{% endcomment %}
+The table of models is served to a holder of any of the permissions that reveal the Models item: 1, 3 to 26, 37, 40, 45 to 48, 60, 73 and 74. The menu item and the table are held to the same list, so a user is not shown the item and then refused the table.
 
 ## The Administration sub menu
 
-The Administration menu item is expanded by clicking upon it, and it remains expanded while any of its pages is open. It holds four hubs and nothing else. A hub is one Menu item that opens a page of cards, the cards being grouped under Records, Reports and monitors, and Tools, and each card opening one of the administrative pages. A card is presented only where the user is permitted to open its page, a hub is presented only where at least one of its cards is, and the Administration menu item itself is not presented where none of its hubs would be. The find box at the head of a hub narrows the cards by title or description.
+The Administration menu item is expanded by clicking upon it, and it remains expanded while any of its pages is open. It holds five hubs and nothing else. A hub is one Menu item that opens a page of cards, the cards being grouped under Records, Reports and monitors, and Tools, and each card opening one of the administrative pages. A card is presented only where the user is permitted to open its page, a hub is presented only where at least one of its cards is, and the Administration menu item itself is not presented where none of its hubs would be. The find box at the head of a hub narrows the cards by title or description.
 
 Jube is multi-tenanted, and a user of the tenant that is landlord has charge of the installation as a whole, as described in [Multi Tenancy](../../Concepts/MultiTenancy/index.html). It follows that several of the cards are a matter for the landlord only and cannot be granted by permission.
 
@@ -91,18 +92,61 @@ Jube is multi-tenanted, and a user of the tenant that is landlord has charge of 
      route=/administration/hubs/processes
      steps=none
      frame=page
-     state=the Processes hub of Administration, with the cards of the process pages grouped under Records, Reports and monitors, and Tools, and the find box above them
+     state=the Processes hub of Administration, with the cards of the process pages grouped under Records and Reports and monitors, and the find box above them
      conveys=an Administration hub is one page of grouped cards, each of which opens one administrative page, rather than a long list of Menu items
-     alt=The Processes hub with a find box above cards for Process hooks, Process instances, Process status, Process map, Process definitions and New process{% endcomment %}
+     alt=The Processes hub with a find box above cards for Process definitions, Process hooks, Working hours, Process instances, Process status and Process map{% endcomment %}
 
-![The Processes hub with a find box above cards for Process hooks, Process instances, Process status, Process map, Process definitions and New process](navigation-processes-hub.png)
+![The Processes hub with a find box above cards for Process definitions, Process hooks, Working hours, Process instances, Process status and Process map](navigation-processes-hub.png)
+
+The other four hubs are laid out in the same way.
+
+{% comment %}SHOT id=navigation-platform-hub
+     route=/administration/hubs/platform
+     steps=none
+     frame=page
+     state=the Platform hub of Administration, with the cards Tenants, Security, Telemetry settings and Performance, and the find box above them
+     conveys=the Platform hub is laid out as the Processes hub is, one card for each administrative page of the platform
+     alt=The Platform hub with a find box above cards for Tenants, Security, Telemetry settings and Performance{% endcomment %}
+
+![The Platform hub with a find box above cards for Tenants, Security, Telemetry settings and Performance](navigation-platform-hub.png)
+
+{% comment %}SHOT id=navigation-data-hub
+     route=/administration/hubs/data
+     steps=none
+     frame=page
+     state=the Data and integration hub of Administration, with the cards Visualisation setup, Graph setup, Inbound queue, Sanctions loader and Entity resolution, and the find box above them
+     conveys=the Data and integration hub is laid out as the Processes hub is, one card for each page that sets up or watches the movement of data
+     alt=The Data and integration hub with a find box above cards for Visualisation setup, Graph setup, Inbound queue, Sanctions loader and Entity resolution{% endcomment %}
+
+![The Data and integration hub with a find box above cards for Visualisation setup, Graph setup, Inbound queue, Sanctions loader and Entity resolution](navigation-data-hub.png)
+
+{% comment %}SHOT id=navigation-governance-hub
+     route=/administration/hubs/governance
+     steps=none
+     frame=page
+     state=the Governance hub of Administration, with the cards Model governance, Preservation, Erasure and subject access, Entity risk ratings and Agent replay, and the find box above them
+     conveys=the Governance hub is laid out as the Processes hub is, one card for each page of oversight, retention and review
+     alt=The Governance hub with a find box above cards for Model governance, Preservation, Erasure and subject access, Entity risk ratings and Agent replay{% endcomment %}
+
+![The Governance hub with a find box above cards for Model governance, Preservation, Erasure and subject access, Entity risk ratings and Agent replay](navigation-governance-hub.png)
+
+{% comment %}SHOT id=navigation-ask-jooby-hub
+     route=/administration/hubs/askJooby
+     steps=none
+     frame=page
+     state=the Ask Jooby hub of Administration, with the cards Ask Jooby settings, Ask Jooby conversations and Ask Jooby runs, and the find box above them
+     conveys=the Ask Jooby hub is laid out as the Processes hub is, one card for each page that governs or watches Ask Jooby
+     alt=The Ask Jooby hub with a find box above cards for Ask Jooby settings, Ask Jooby conversations and Ask Jooby runs{% endcomment %}
+
+![The Ask Jooby hub with a find box above cards for Ask Jooby settings, Ask Jooby conversations and Ask Jooby runs](navigation-ask-jooby-hub.png)
 
 | Hub                  | Address                              | Description                                                                                                                  |
 |----------------------|--------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
-| Platform             | `/administration/hubs/platform`      | Tenants, security, telemetry settings and the performance of the platform.                                                   |
-| Data and integration | `/administration/hubs/data`          | Visualisation setup, graph setup, the inbound queue, the sanctions loader, entity resolution and entity risk ratings.        |
-| Governance           | `/administration/hubs/governance`    | Model governance, preservation, erasure and subject access, and agent replay.                                                |
-| Processes            | `/administration/hubs/processes`     | Process definitions and the process editor, hooks, instances, status and the map, as described in [Processes](../../Process/index.html). |
+| Platform             | `/administration/hubs/platform`      | Tenants, security, telemetry settings and the performance of the platform.                                                |
+| Data and integration | `/administration/hubs/data`          | Visualisation setup, graph setup, the inbound queue, the sanctions loader and entity resolution.                             |
+| Governance           | `/administration/hubs/governance`    | Model governance, preservation, erasure and subject access, entity risk ratings, and agent replay.                           |
+| Processes            | `/administration/hubs/processes`     | Process definitions and the process editor, hooks, the working hours that due times are counted in, instances, status and the map, as described in [Processes](../../Process/index.html). |
+| Ask Jooby            | `/administration/hubs/askJooby`      | The settings of Ask Jooby, the search of its conversations and the monitor of its runs.                                      |
 
 The cards of each hub are as follows. The address of every page is unchanged, so a bookmark or a link made before the hubs existed continues to work.
 
@@ -112,24 +156,25 @@ The cards of each hub are as follows. The address of every page is unchanged, so
 | Platform             | Security                   | Records            | Users, Roles and Permissions, together with the audit of sign-in and sign-out, as described in [Administration](../../Configuration/Administration/index.html).                          | `/administration/security`         | Landlord, or any of 34, Read Write Security Role, 35, Read Write Security User, and 36, Read Write Security Role User Permission. |
 | Platform             | Telemetry settings         | Records            | The configuration of what is sent to OpenTelemetry, as described in [OpenTelemetry Log Counter](../../Concepts/API/OpenTelemetryLogCounter/index.html) and [OpenTelemetry Exclude](../../Concepts/API/OpenTelemetryExclude/index.html). | `/administration/telemetry`        | Landlord only.                                                                            |
 | Platform             | Performance                | Reports            | The monitoring of the performance of the engine, the database, the cache and the infrastructure, presented in [Data Grids](../DataGrid/index.html).                                      | `/administration/performance`      | Landlord only.                                                                            |
-| Platform             | Ask Jooby settings         | Records            | The limits, retrieval, validation and model settings of Ask Jooby, with the value in force, its source and a version history that can be reverted, as described in [Settings and Turn Limits](../../AskJooby/Settings.html). Permissions 87 and 88.|
 | Data and integration | Visualisation setup        | Records            | The configuration of the reports presented in Visualisation, as described in [Visualisations](../../Configuration/Visualisations/index.html).                                            | `/administration/visualisations`   | Any of 31, Read Write Visualisation Administration, 32, Read Write Visualisation Parameter Administration, and 33, Read Write Visualisation Datasource. |
 | Data and integration | Graph setup                | Records            | The configuration of the graphs presented in Graph, and of the edges derived from the Archive Keys.                                                                                      | `/administration/graphs`           | 50, Author Graph.                                                                         |
 | Data and integration | Inbound queue              | Reports            | The transactions waiting to be processed, and those set aside having failed too often, as described in [Ingestion](../../Concepts/Ingestion/index.html).                                 | `/administration/queue`            | 6, Read Write Model.                                                                      |
 | Data and integration | Sanctions loader           | Tools              | The loading of sanctions lists, as described in [Sanctions Loader](../../Configuration/Sanctions/SanctionsLoader/index.html).                                                            | `/administration/sanctions-loader` | Landlord only.                                                                            |
 | Data and integration | Entity resolution          | Tools              | The confirming or rejecting of pairs of graph nodes that may be the same real-world entity, as described in [Entity Resolution](../../Concepts/EntityResolution/index.html).             | `/administration/resolution`       | Either of 49, View Graph, and 51, Resolve Graph Entities and Patterns.                    |
-| Data and integration | Entity risk ratings        | Tools              | The review and approval of the risk ratings of entities, as described in [Entity Risk Rating](../../Concepts/EntityRiskRating/index.html).                                               | `/administration/entity-risk`      | Either of 18, Read Write Case Workflow, and 80, Approve Entity Risk Ratings.              |
 | Governance           | Model governance           | Reports            | Every model with its owner, purpose, risk tier and human oversight, as described in [Model Governance](../../Concepts/ModelGovernance/index.html).                                       | `/administration/governance`       | 6, Read Write Model.                                                                      |
 | Governance           | Preservation               | Tools              | Snapshots, and the import and export of configuration, as described in [Preservation](../../Configuration/Preservation/index.html).                                                      | `/administration/preservation`     | 38, Allow Preservation Import and Export.                                                 |
 | Governance           | Erasure and subject access | Tools              | The erasure and the export of the data held for a subject, as described in [Retention](../../Concepts/Retention/index.html).                                                             | `/administration/erasure`          | Either of 78, Request Erasure and Export Subject Data, and 79, Approve Erasure.           |
+| Governance           | Entity risk ratings        | Tools              | The review and approval of the risk ratings of entities, as described in [Entity Risk Rating](../../Concepts/EntityRiskRating/index.html).                                               | `/administration/entity-risk`      | Either of 18, Read Write Case Workflow, and 80, Approve Entity Risk Ratings.              |
 | Governance           | Agent replay               | Tools              | The running of the case triage agent over closed cases, without the outcome being revealed to it, for the purposes of comparing versions of the agent by how often they agreed with the analyst. | `/administration/replay`           | 18, Read Write Case Workflow.                                                             |
-| Governance           | Ask Jooby runs             | Reports            | Every turn Ask Jooby has taken across all sessions, with how it ended, what it cost, its health badges, the tree of specialists it sent out and the path it took against its plan, as described in [The Ask Jooby runs monitor](../../AskJooby/RunMonitor.html). | `/administration/ask-jooby/runs`   | 89, Read Ask Jooby Runs, or 90, Control Ask Jooby Runs.                                   |
+| Processes            | Process definitions        | Records            | Upload, version and approve the definitions of processes.                                                                                                                                | `/administration/processes`        | Either of 44 and 81.                                                                      |
 | Processes            | Process hooks              | Records            | The rules that start a process, or wake a waiting one, when a platform event happens.                                                                                                    | `/administration/processes/hooks`  | 85, Administer Process Hooks.                                                             |
+| Processes            | Working hours              | Records            | The working days, hours and holidays that due times in working hours are counted in, as described in [Working hours](../../Process/OperatorsGuide/index.html#working-hours). | `/administration/working-hours` | 85, Administer Process Hooks. |
 | Processes            | Process instances          | Reports            | The search page for every process Jube has started, running or finished.                                                                                                                 | `/administration/processes/instances` | 82.                                                                                    |
 | Processes            | Process status             | Reports            | The health of the process engine, the backlog and the emissions.                                                                                                                         | `/administration/processes/status` | 86, View Process Monitoring.                                                              |
 | Processes            | Process map                | Reports            | Every status, form, macro, action and hook of each case workflow with the process attached.                                                                                              | `/administration/processes/map`    | 82.                                                                                       |
-| Processes            | Process definitions        | Tools              | Upload, version and approve the definitions of processes.                                                                                                                                | `/administration/processes`        | Either of 44 and 81.                                                                      |
-| Processes            | New process                | Tools              | The editor in which a process is drawn.                                                                                                                                                  | `/administration/processes/editor` | 81.                                                                                       |
+| Ask Jooby            | Ask Jooby settings         | Records            | The limits, retrieval, validation and model settings of Ask Jooby, with the value in force, its source and a version history that can be reverted, as described in [Settings and Turn Limits](../../AskJooby/Settings.html). The page has a second tab, Prompt additions, described in [Prompt Additions](../../AskJooby/PromptAdditions.html). | `/administration/ask-jooby-settings` | 87 or 88. |
+| Ask Jooby            | Ask Jooby conversations    | Reports            | Every conversation held with Ask Jooby in the tenant, whoever started it, including the conversations a user has deleted and those started by the case narrative, the case triage and the agent steps of processes, searched by the words used and opened to be read, as described in [Searching Ask Jooby conversations](../../AskJooby/ConversationSearch.html). | `/administration/ask-jooby/conversations` | 91, Read Ask Jooby Conversations. |
+| Ask Jooby            | Ask Jooby runs             | Reports            | Every turn Ask Jooby has taken across all sessions, with how it ended, what it cost, its health badges, the tree of specialists it sent out and the path it took against its plan, as described in [The Ask Jooby runs monitor](../../AskJooby/RunMonitor.html). | `/administration/ask-jooby/runs`   | 89, Read Ask Jooby Runs, or 90, Control Ask Jooby Runs.                                   |
 
 A page opened from a card shows the Administration path above it, as Administration, then the hub, then the page, and the hub is highlighted in the Menu.
 
@@ -145,6 +190,8 @@ The bar across the head of the page is common to every page, and it is presented
 | Jube                | The Jube wordmark, which navigates to Ask Jooby.                                                                                                                                                        |
 | Page label          | The title of the page that is open, for example Models, which is also the title of the browser tab.                                                                                                      |
 | Ask Jooby           | Opens the Ask Jooby assistant alongside the page that is open, such that a question can be asked in the context of that page. It is not presented on the Ask Jooby page itself.                          |
+| Command palette     | The search bar to the left of the Ask Jooby button, in which the name of any action or page is typed and run with Enter. The keys that reach it, Control and K, are shown inside it. See [Keyboard Shortcuts](../KeyboardShortcuts/index.html). |
+| Keyboard shortcuts  | The keyboard button, which opens the list of the keys that work on the page that is open. Its tooltip states the key, the question mark. See [Keyboard Shortcuts](../KeyboardShortcuts/index.html). |
 | Notifications       | The notification bell, described below.                                                                                                                                                                 |
 | Resources           | A menu offering Documentation, which opens www.jube.io in a new tab.                                                                                                                                    |
 | Account             | The account menu, described below, which also holds the theme switcher and the language switcher.                                                                                                       |

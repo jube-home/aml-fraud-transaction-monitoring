@@ -34,6 +34,7 @@ using Jube.Engine.Exhaustive.Extensions;
 using Jube.Engine.Helpers;
 using Jube.Preservation.Exceptions;
 using Jube.Preservation.Models;
+using Jube.Service.Agent.Models;
 using Jube.Service.Agent.ServiceToolCatalogue;
 using Jube.Service.Exceptions.Repository.Preservation;
 using Jube.Service.Exceptions.Repository.PreservationSnapshot;
@@ -1837,7 +1838,11 @@ namespace Jube.Test.Service.Repository.Preservation
         public void ToolCatalogueDoesNotExposeWholeTenantExportOrImport()
         {
             ServiceToolCatalogue.All.Select(t => t.Name)
-                .Should().NotContain(n => n.Contains("Preservation", StringComparison.OrdinalIgnoreCase));
+                .Where(n => n.Contains("Preservation", StringComparison.OrdinalIgnoreCase))
+                .Should().Equal("PreservationSummary");
+
+            ServiceToolCatalogue.All.Single(t => t.Name == "PreservationSummary").Kind
+                .Should().Be(OperationKind.Read);
         }
 
         [Fact]

@@ -12,28 +12,11 @@
  */
 
 
+using Jube.Dto.Query.CaseKeyJournal;
 using MessagePack;
 
 namespace Jube.CaseRisk.Journal
 {
-    [MessagePackObject]
-    public sealed record CounterpartyEntry(
-        [property: Key(0)] string Value,
-        [property: Key(1)] int Count,
-        [property: Key(2)] double Share,
-        [property: Key(3)] double? Amount,
-        [property: Key(4)] DateTime FirstSeen,
-        [property: Key(5)] DateTime LastSeen,
-        [property: Key(6)] bool New);
-
-    [MessagePackObject]
-    public sealed record CounterpartyProfile(
-        [property: Key(0)] string Field,
-        [property: Key(1)] int Distinct,
-        [property: Key(2)] double Concentration,
-        [property: Key(3)] int NewCount,
-        [property: Key(4)] IReadOnlyList<CounterpartyEntry> Top);
-
     public static class CounterpartyCalculator
     {
         public const int Top = 10;

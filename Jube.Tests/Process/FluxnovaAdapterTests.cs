@@ -17,6 +17,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text;
+using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -24,6 +25,7 @@ using Jube.Process;
 using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Models;
 using Jube.Process.Fluxnova;
+using Jube.Process.Fluxnova.Models;
 using Jube.Process.Guard;
 using Newtonsoft.Json.Linq;
 using Xunit;
@@ -33,12 +35,12 @@ namespace Jube.Test.Process
     [Trait("Category", "Unit")]
     public sealed class FluxnovaAdapterTests
     {
-        private static readonly FakeClock clock = new();
+        private static readonly FluxnovaAdapterFakeClock clock = new();
 
-        private static (FluxnovaProcessEngine Engine, FluxnovaExternalTaskSource Tasks, StubHandler Handler) Create(
+        private static (FluxnovaProcessEngine Engine, FluxnovaExternalTaskSource Tasks, FluxnovaAdapterStubHandler Handler) Create(
             Func<HttpRequestMessage, HttpResponseMessage>? respond = null, TimeSpan? timeout = null)
         {
-            var handler = new StubHandler(respond ?? (_ => Json(HttpStatusCode.OK, "{}")));
+            var handler = new FluxnovaAdapterStubHandler(respond ?? (_ => Json(HttpStatusCode.OK, "{}")));
 
             var options = new FluxnovaOptions
             {
@@ -106,7 +108,7 @@ namespace Jube.Test.Process
         }
 
         [Fact]
-        public async Task ASlowEngineIsReportedAsUnavailableNotAsAHangAsync()
+        public Task ASlowEngineIsReportedAsUnavailableNotAsAHangAsync()
         {
             var options = new FluxnovaOptions
             {
@@ -117,11 +119,11 @@ namespace Jube.Test.Process
             };
 
             var engine = new FluxnovaProcessEngine(
-                new FluxnovaClient(new HttpClient(new HangingHandler()), options, clock), new ProcessTenantMapper());
+                new FluxnovaClient(new HttpClient(new FluxnovaAdapterHangingHandler()), options, clock), new ProcessTenantMapper());
 
             var act = async () => await engine.ListDefinitionsAsync("jube-1", null);
 
-            await act.Should().ThrowAsync<ProcessEngineUnavailableException>();
+            return act.Should().ThrowAsync<ProcessEngineUnavailableException>();
         }
 
         [Fact]
@@ -265,8 +267,40 @@ namespace Jube.Test.Process
             handler.Requests.Select(r => r.Uri.AbsolutePath).Should().Contain(
                 "/engine-rest/external-task/t-leak/unlock");
 
-            handler.Requests.Select(r => r.Uri.AbsolutePath).Should().NotContain(
-                "/engine-rest/external-task/t-ok/unlock");
+            handler.Requests.Select(r => r.Uri.AbsolutePath).Should().Contain(
+                "/engine-rest/external-task/t-ok/unlock", "a legitimate task locked in the same response is not held until its lock expires");
+        }
+
+        [Fact]
+        public Task AnAnswerThatIsNotJsonIsReportedAsTheEngineBeingUnavailableAsync()
+        {
+            var (engine, _, _) = Create(_ => new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("<html><body>Welcome to the proxy</body></html>", Encoding.UTF8,
+                    "text/html")
+            });
+
+            var act = async () => await engine.FindInstancesAsync("jube-7", null, null, 5);
+
+            return act.Should().ThrowAsync<ProcessEngineUnavailableException>();
+        }
+
+        [Fact]
+        public async Task ADateAndOtherNonJsonVariablesComeBackAsTextAndNotAsBrokenJsonAsync()
+        {
+            var (_, tasks, _) = Create(_ => Json(HttpStatusCode.OK,
+                "[{\"id\":\"t1\",\"topicName\":\"jube.step.demo\",\"tenantId\":\"jube-7\","
+                + "\"variables\":{\"due\":{\"type\":\"Date\",\"value\":\"2026-11-26T09:30:00.000+0000\"},"
+                + "\"blob\":{\"type\":\"Bytes\",\"value\":\"SGVsbG8=\"},"
+                + "\"doc\":{\"type\":\"Json\",\"value\":\"{\\\"a\\\":1}\"}}}]"));
+
+            var task = (await tasks.FetchAndLockAsync(Fetch("jube-7"))).Single();
+
+            task.Variables["due"].Type.Should().Be(ProcessVariableType.Text);
+            DateTimeOffset.Parse(task.Variables["due"].Raw!, CultureInfo.InvariantCulture).Should()
+                .Be(new DateTimeOffset(2026, 11, 26, 9, 30, 0, TimeSpan.Zero));
+            task.Variables["blob"].Should().Be(ProcessVariable.FromWire(ProcessVariableType.Text, "SGVsbG8="));
+            task.Variables["doc"].Type.Should().Be(ProcessVariableType.Json);
         }
 
         [Fact]
@@ -337,14 +371,14 @@ namespace Jube.Test.Process
         }
 
         [Fact]
-        public async Task ATaskAlreadyClaimedIsAConflictNotAGenericServerErrorAsync()
+        public Task ATaskAlreadyClaimedIsAConflictNotAGenericServerErrorAsync()
         {
             var (engine, _, _) = Create(_ => Json(HttpStatusCode.InternalServerError,
                 "{\"type\":\"TaskAlreadyClaimedException\",\"message\":\"Task is already claimed by someone else.\"}"));
 
             var act = async () => await engine.ClaimTaskAsync("task-1", "jube:alice");
 
-            await act.Should().ThrowAsync<ProcessEngineConflictException>();
+            return act.Should().ThrowAsync<ProcessEngineConflictException>();
         }
 
         [Fact]
@@ -372,13 +406,13 @@ namespace Jube.Test.Process
         }
 
         [Fact]
-        public async Task CancellingAnInstanceThatHasAlreadyEndedIsNotAnErrorAsync()
+        public Task CancellingAnInstanceThatHasAlreadyEndedIsNotAnErrorAsync()
         {
             var (engine, _, _) = Create(_ => Json(HttpStatusCode.NotFound, "{\"message\":\"gone\"}"));
 
             var act = () => engine.CancelInstanceAsync("instance-1", "withdrawn");
 
-            await act.Should().NotThrowAsync();
+            return act.Should().NotThrowAsync();
         }
 
         [Fact]
@@ -396,6 +430,30 @@ namespace Jube.Test.Process
             instances[0].StartTime.Should().Be(new DateTimeOffset(2026, 11, 17, 9, 53, 9, 840, TimeSpan.Zero));
             instances[1].EndTime.Should().BeNull();
             instances[0].DurationMilliseconds.Should().Be(5);
+        }
+
+        [Fact]
+        public async Task AnInstanceIsFoundByTheValueOfAVariableInOneQueryAndNeverByScanningCandidatesAsync()
+        {
+            var (engine, _, handler) = Create(_ => Json(HttpStatusCode.OK, "[{\"id\":\"found-1\"}]"));
+
+            var id = await engine.FindInstanceIdByVariableAsync("jube-7", "review", "jubeProcessInstance",
+                "0b9f1f10-0000-4000-8000-000000000001");
+
+            id.Should().Be("found-1");
+            var request = handler.Requests.Should().ContainSingle().Subject;
+            request.Uri.AbsolutePath.Should().Be("/engine-rest/history/process-instance");
+            request.Uri.Query.Should().Contain("variables=jubeProcessInstance_eq_0b9f1f10-0000-4000-8000-000000000001")
+                .And.Contain("processDefinitionKey=review").And.Contain("tenantIdIn=jube-7");
+        }
+
+        [Fact]
+        public async Task AnInstanceNoVariableMatchesIsNullAsync()
+        {
+            var (engine, _, _) = Create(_ => Json(HttpStatusCode.OK, "[]"));
+
+            (await engine.FindInstanceIdByVariableAsync("jube-7", "review", "jubeProcessInstance", "x"))
+                .Should().BeNull();
         }
 
         [Fact]
@@ -464,30 +522,19 @@ namespace Jube.Test.Process
                 .Should().Equal("d1");
         }
 
-        private sealed class FakeClock : TimeProvider
+        [Fact]
+        public async Task CountingUnfinishedInstancesAsksTheEngineForACountScopedToTheTenantAndDefinitionAsync()
         {
-            private DateTimeOffset now = new(2026, 11, 17, 12, 0, 0, TimeSpan.Zero);
+            var (engine, _, handler) = Create(_ => Json(HttpStatusCode.OK, "{\"count\":7}"));
 
-            public override DateTimeOffset GetUtcNow()
-            {
-                return now;
-            }
+            (await engine.CountUnfinishedInstancesAsync("jube-7", "review")).Should().Be(7);
 
-            public void Advance(TimeSpan by)
-            {
-                now += by;
-            }
-        }
+            var request = handler.Requests.Should().ContainSingle().Which;
 
-        private sealed class HangingHandler : HttpMessageHandler
-        {
-            protected override async Task<HttpResponseMessage> SendAsync(
-                HttpRequestMessage request, CancellationToken cancellationToken)
-            {
-                await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
-
-                return new HttpResponseMessage(HttpStatusCode.OK);
-            }
+            request.Method.Should().Be("GET");
+            request.Uri.AbsolutePath.Should().Be("/engine-rest/history/process-instance/count");
+            request.Uri.Query.Should().Contain("tenantIdIn=jube-7").And.Contain("processDefinitionKey=review")
+                .And.Contain("unfinished=true");
         }
 
         [Fact]
@@ -537,8 +584,6 @@ namespace Jube.Test.Process
             handler.Requests.Should().NotContain(r => r.Uri.AbsolutePath == "/engine-rest/external-task");
         }
 
-        private sealed record Recorded(string Method, Uri Uri, string? Body, string? Authorization);
-
         [Fact]
         public async Task InstanceVariablesAreReadFromHistoryAsTypedValuesWithoutDeserialisationAsync()
         {
@@ -569,24 +614,6 @@ namespace Jube.Test.Process
             request.Method.Should().Be("PUT");
             request.Uri.AbsolutePath.Should().Be("/engine-rest/external-task/ext%201/retries");
             request.Body.Should().Contain("\"retries\":3");
-        }
-
-        private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
-        {
-            public List<Recorded> Requests { get; } = [];
-
-            protected override async Task<HttpResponseMessage> SendAsync(
-                HttpRequestMessage request, CancellationToken cancellationToken)
-            {
-                var body = request.Content is null
-                    ? null
-                    : await request.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-
-                Requests.Add(new Recorded(request.Method.Method, request.RequestUri!, body,
-                    request.Headers.Authorization?.ToString()));
-
-                return respond(request);
-            }
         }
     }
 }

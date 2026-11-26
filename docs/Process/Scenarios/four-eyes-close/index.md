@@ -23,7 +23,7 @@ The demonstration seed adds all of this to every tenant that has the demonstrati
 - `Administrator`
 - `Reviewer`
 
-The accounts and their passwords are described in the [Analyst's guide](../../AnalystsGuide/index.md). `Supervisor` and `Analyst` are seeded in the same way as `Reviewer`, with the same arrangements for the first sign-in.
+The seeded `Reviewer`, `Supervisor` and `Analyst` users have a password that nobody knows. Before signing in as one of them, sign in as `Administrator`, open Administration, then Platform, then Security, then Users, choose the user and choose Temporary password on the Sign-in tile; the one time password shown is the one to sign in with, and it must be changed at the first sign-in (see the [Analyst's guide](../../AnalystsGuide/index.md#trying-it-with-the-demonstration-data)).
 
 ## The steps
 
@@ -71,7 +71,7 @@ What you will see: After the request, the case page carries the review banner an
 
 ## What to look at afterwards
 
-- Open **Administration**, then **Process instances**. Search for the case key and filter on the process *Review and decide*: the approved one ends as *Applied* and the rejected one as *Rejected*.
+- Open **Administration**, then **Processes**, then **Process instances**. Search for the case key and filter on the process *Review and decide*: the approved one ends as *Applied* and the rejected one as *Rejected*.
 - Open an instance to see the diagram with the path taken, the steps Jube ran (*Apply* or *Reject*) and the variables, including the reviewer's outcome.
 - On the case, the decisions card lists each request, who asked, who reviewed and **Show process**.
 

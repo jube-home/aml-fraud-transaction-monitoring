@@ -43,20 +43,12 @@ namespace Jube.App.Endpoints.Query
                 .RequireAuthorization()
                 .WithTags("CaseHold");
 
-            group.MapGet("ByCaseId/{caseId:int}", (int caseId, HttpContext httpContext, ILog log,
-                        DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
-                        IServiceChangeBus bus, CancellationToken token) =>
-                    RunAsync("GET ByCaseId", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                        async service => TypedResults.Ok(await service.ListAsync(caseId, token))))
+            group.MapGet("ByCaseId/{caseId:int}", ListByCaseIdAsync)
                 .Produces<List<CaseHoldDto>>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("CaseHoldListByCaseId");
 
-            group.MapPost("Release", ([FromBody] CaseHoldDecisionDto model, HttpContext httpContext, ILog log,
-                        DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
-                        IServiceChangeBus bus, CancellationToken token) =>
-                    RunAsync("POST Release", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                        async service => TypedResults.Ok(await service.ReleaseAsync(model, token))))
+            group.MapPost("Release", ReleaseAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .WithMetadata(new RequestSizeLimitAttribute(MaxJsonBodyBytes))
                 .Produces<CaseHoldDecisionResultDto>()
@@ -65,11 +57,7 @@ namespace Jube.App.Endpoints.Query
                 .Produces((int)HttpStatusCode.BadGateway)
                 .WithName("CaseHoldRelease");
 
-            group.MapPost("Refuse", ([FromBody] CaseHoldDecisionDto model, HttpContext httpContext, ILog log,
-                        DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
-                        IServiceChangeBus bus, CancellationToken token) =>
-                    RunAsync("POST Refuse", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                        async service => TypedResults.Ok(await service.RefuseAsync(model, token))))
+            group.MapPost("Refuse", RefuseAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .WithMetadata(new RequestSizeLimitAttribute(MaxJsonBodyBytes))
                 .Produces<CaseHoldDecisionResultDto>()
@@ -77,6 +65,30 @@ namespace Jube.App.Endpoints.Query
                 .Produces((int)HttpStatusCode.Conflict)
                 .Produces((int)HttpStatusCode.BadGateway)
                 .WithName("CaseHoldRefuse");
+        }
+
+        private static Task<IResult> ListByCaseIdAsync(int caseId, HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
+            IServiceChangeBus bus, CancellationToken token)
+        {
+            return RunAsync("GET ByCaseId", httpContext, log, dynamicEnvironment, localizers, bus, token,
+                async service => TypedResults.Ok(await service.ListAsync(caseId, token)));
+        }
+
+        private static Task<IResult> ReleaseAsync([FromBody] CaseHoldDecisionDto model, HttpContext httpContext,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
+            IServiceChangeBus bus, CancellationToken token)
+        {
+            return RunAsync("POST Release", httpContext, log, dynamicEnvironment, localizers, bus, token,
+                async service => TypedResults.Ok(await service.ReleaseAsync(model, token)));
+        }
+
+        private static Task<IResult> RefuseAsync([FromBody] CaseHoldDecisionDto model, HttpContext httpContext,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
+            IServiceChangeBus bus, CancellationToken token)
+        {
+            return RunAsync("POST Refuse", httpContext, log, dynamicEnvironment, localizers, bus, token,
+                async service => TypedResults.Ok(await service.RefuseAsync(model, token)));
         }
 
         private static async Task<IResult> RunAsync(string what, HttpContext httpContext, ILog log,
@@ -145,6 +157,11 @@ namespace Jube.App.Endpoints.Query
             catch (Jube.Service.Exceptions.Repository.Case.DecisionGateUnavailableException ex)
             {
                 return Jube.App.Code.DecisionResults.Unavailable(ex, what, user, log);
+            }
+            catch (Jube.Service.Exceptions.Repository.Case.ConflictException ex)
+            {
+                return Refused(log, what, user, "409 (decision conflict)",
+                    TypedResults.Conflict(new { code = "CaseConflict", message = ex.Message }));
             }
             catch (OperationCanceledException)
             {

@@ -72,6 +72,12 @@ namespace Jube.Data.Reporting
             "pg_typeof", "pg_size_pretty"
         };
 
+        private static readonly HashSet<string> deniedTypeNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "regclass", "regproc", "regprocedure", "regoper", "regoperator", "regtype", "regrole", "regnamespace",
+            "regconfig", "regdictionary", "regcollation"
+        };
+
         private static readonly HashSet<string> deniedSchemas = new(StringComparer.OrdinalIgnoreCase)
         {
             "pg_catalog", "information_schema", "pg_toast", "pg_temp", "pg_global"
@@ -86,7 +92,7 @@ namespace Jube.Data.Reporting
             "ExhaustiveInstanceCsv", "ExhaustiveInstanceCsvRow", "ExhaustiveInstanceJson",
             "ExhaustiveInstanceJsonRow",
             "ApplicationLogEntry", "AskJoobyAgentGuardRejection", "AskJoobyAgentGuardRule",
-            "AskJoobySetting", "AskJoobySettingVersion", "AskJoobyTurnEvent", "AskJoobyTurnCommand", "AskJoobySeedProvenance",
+            "AskJoobySetting", "AskJoobySettingVersion", "AskJoobyPromptAddition", "AskJoobyPromptAdditionVersion", "AskJoobyTurnEvent", "AskJoobyTurnCommand", "AskJoobySeedProvenance", "SeedProvenance",
             "ProcessDefinition", "ProcessDefinitionVersion", "ProcessHook", "ProcessOutbox", "ProcessInstance",
             "ProcessStepLedger", "ProcessTaskCompletion", "ProcessTaskEmail", "ProcessTaskClaim", "ProcessEmission", "ProcessDecisionLog", "CaseDecisionRequest", "ProcessBinding",
             "ProcessOffer", "WorkingCalendar", "WorkingCalendarDay", "WorkingCalendarHoliday",
@@ -99,14 +105,15 @@ namespace Jube.Data.Reporting
             "CacheSetHash_3", "CacheTtlCounter", "CacheTtlCounterEntry",
             "CacheTtlCounterEntryRemovalBatch", "CacheTtlCounterEntryRemovalBatchEntry",
             "CacheTtlCounterEntryRemovalBatchResponseTime",
+            "BackgroundJobPerformanceCounter", "BackgroundQueuePerformanceCounter", "DynamicSqlPerformanceCounter",
             "CaptureQueueHealth", "CaseCreationStagePerformanceCounter", "CaseExecutionLog",
-            "CaseSearchFilter", "CaseRiskAssessment", "CaseView", "CaseStatusTransition", "UserNotification",
+            "CaseSearchFilter", "CaseRiskAssessment", "CaseView", "CaseStatusTransition", "UserNotification", "UserPreference",
             "CaseServiceLevelBreach", "SanctionExemption", "SanctionRescreenRun", "SanctionRescreenHit", "CaseLink",
             "CaseSimilarityComponent", "CaseSimilarityComponentFrequency",
             "ModelDriftObservation", "CaseAgentRun", "CaseQaReview", "CaseAnalystAssessment", "GraphEntityMatch", "TransactionInboundQueue",
             "CaseReportProfile", "CaseReport", "CaseReportVersion", "CaseReportApproval", "CaseReportFeedback",
             "ErasureRequest", "EntityRiskRatingRequest", "ModelGovernanceRecord", "CaseAgentReplay",
-            "CaseAgentReplayResult", "EntityRiskRating",
+            "CaseAgentReplayResult", "CaseAgentReplayResultNote", "EntityRiskRating",
             "CaseKeyJournalPin", "CaseKeyJournalReplay", "CaseKeyJournalPeer", "CaseKeyJournalKeyIndex",
             "CaseKeyJournalTagJob",
             "CaseKeyJournalTagJobRow", "CaseWorkflowFormValidator", "CaseWorkflowFormValidatorVersion",
@@ -468,6 +475,9 @@ namespace Jube.Data.Reporting
                     case "RangeVar":
                         AssertRelationAllowed(message, blockProtectedRelations, allowCatalogueRelations);
                         break;
+                    case "TypeName":
+                        AssertTypeAllowed(message);
+                        break;
                     default:
                         if (descriptor.Name.EndsWith("Stmt", StringComparison.Ordinal))
                         {
@@ -557,6 +567,28 @@ namespace Jube.Data.Reporting
             {
                 throw new InvalidOperationException(
                     "Only SELECT statements are permitted. A blocked function was detected in the query.");
+            }
+        }
+
+        private static void AssertTypeAllowed(IMessage typeName)
+        {
+            var names = StringValues(typeName, "names").ToList();
+
+            if (names.Count == 0)
+            {
+                return;
+            }
+
+            var name = names[^1];
+            var schema = names.Count > 1 ? names[^2] : null;
+
+            if (deniedTypeNames.Contains(name) || deniedRelations.Contains(name) ||
+                name.StartsWith("pg_", StringComparison.OrdinalIgnoreCase) ||
+                (schema is not null && !string.Equals(schema, "pg_catalog", StringComparison.OrdinalIgnoreCase) &&
+                 (deniedSchemas.Contains(schema) || schema.StartsWith("pg_", StringComparison.OrdinalIgnoreCase))))
+            {
+                throw new InvalidOperationException(
+                    "Only SELECT statements are permitted. A protected table was detected in the query.");
             }
         }
 

@@ -38,5 +38,6 @@ namespace Jube.Resources
         public const string MaxDwellMinutesOutOfRange = nameof(MaxDwellMinutesOutOfRange);
         public const string EscalationTargetNotFound = nameof(EscalationTargetNotFound);
         public const string EscalationTargetNotStronger = nameof(EscalationTargetNotStronger);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

@@ -11,29 +11,32 @@
  * see <https://www.gnu.org/licenses/>.
  -->
 
-
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import type {FormField, RecordValues} from '../formModel/types'
-import {eventsKey, hookApi, toMapping, toRows, type MappingRow} from './hookApi'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import type { FormField, RecordValues } from '../formModel/types'
+import { eventsKey, hookApi, toMapping, toRows, type MappingRow } from './hookApi'
 
 const props = defineProps<{ field: FormField; values: RecordValues; disabled?: boolean }>()
 const emit = defineEmits<{ change: [name: string, value: unknown] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
-const events = useQuery({queryKey: eventsKey, queryFn: () => hookApi.events(), retry: false})
+const events = useQuery({ queryKey: eventsKey, queryFn: () => hookApi.events(), retry: false })
 
 function mappingOf(value: unknown): Record<string, string> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, string>) : {}
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, string>)
+    : {}
 }
 
 const rows = ref<MappingRow[]>(toRows(mappingOf(props.values[props.field.name])))
 
 const exposed = computed(
-  () => events.data.value?.find((event) => event.kind === Number(props.values.eventKind))?.variables ?? [],
+  () =>
+    events.data.value?.find((event) => event.kind === Number(props.values.eventKind))?.variables ??
+    [],
 )
 
 watch(
@@ -41,7 +44,8 @@ watch(
   (next) => {
     const incoming = mappingOf(next)
 
-    if (JSON.stringify(incoming) !== JSON.stringify(toMapping(rows.value))) rows.value = toRows(incoming)
+    if (JSON.stringify(incoming) !== JSON.stringify(toMapping(rows.value)))
+      rows.value = toRows(incoming)
   },
 )
 
@@ -50,7 +54,7 @@ function publish(): void {
 }
 
 function add(): void {
-  rows.value.push({target: '', source: exposed.value[0] ?? ''})
+  rows.value.push({ target: '', source: exposed.value[0] ?? '' })
   publish()
 }
 
@@ -72,8 +76,15 @@ function remove(index: number): void {
 
 <template>
   <div class="flex flex-col gap-2" :data-testid="`field-${field.name}`">
-    <p class="text-xs text-secondary">{{ t('processHooks.mappingNote', {variables: exposed.join(', ')}) }}</p>
-    <div v-for="(row, index) in rows" :key="index" class="flex gap-2" data-testid="hook-mapping-row">
+    <p class="text-xs text-secondary">
+      {{ t('processHooks.mappingNote', { variables: exposed.join(', ') }) }}
+    </p>
+    <div
+      v-for="(row, index) in rows"
+      :key="index"
+      class="flex gap-2"
+      data-testid="hook-mapping-row"
+    >
       <input
         type="text"
         :value="row.target"
@@ -93,14 +104,28 @@ function remove(index: number): void {
         data-testid="hook-mapping-source"
         @change="setSource(index, $event)"
       >
-        <option v-for="name in exposed" :key="name" :value="name" :selected="name === row.source">{{ name }}</option>
+        <option v-for="name in exposed" :key="name" :value="name" :selected="name === row.source">
+          {{ name }}
+        </option>
       </select>
-      <button type="button" class="btn btn-xs" :disabled="disabled" data-testid="hook-mapping-remove" @click="remove(index)">
+      <button
+        type="button"
+        class="btn btn-xs"
+        :disabled="disabled"
+        data-testid="hook-mapping-remove"
+        @click="remove(index)"
+      >
         {{ t('processHooks.remove') }}
       </button>
     </div>
     <div>
-      <button type="button" class="btn btn-xs" :disabled="disabled" data-testid="hook-add-mapping" @click="add">
+      <button
+        type="button"
+        class="btn btn-xs"
+        :disabled="disabled"
+        data-testid="hook-add-mapping"
+        @click="add"
+      >
         {{ t('processHooks.addMapping') }}
       </button>
     </div>

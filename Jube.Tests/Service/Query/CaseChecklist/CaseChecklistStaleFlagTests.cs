@@ -48,7 +48,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ADecideEventMarksTheCaseStale()
+        public async Task ADecideEventMarksTheCaseStaleAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100);
@@ -61,7 +61,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task EveryChecklistEventTypeLeavesTheCaseNotStale()
+        public async Task EveryChecklistEventTypeLeavesTheCaseNotStaleAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100);
@@ -78,7 +78,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task TheNeighbouringEventTypesStillMarkTheCaseStale()
+        public async Task TheNeighbouringEventTypesStillMarkTheCaseStaleAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var below = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100);
@@ -93,7 +93,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ABulkInsertAcrossTwoCasesMarksBothAndNoOtherCase()
+        public async Task ABulkInsertAcrossTwoCasesMarksBothAndNoOtherCaseAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var first = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100);
@@ -112,7 +112,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ABatchOfOnlyChecklistEventsMarksNothingEvenAcrossCases()
+        public async Task ABatchOfOnlyChecklistEventsMarksNothingEvenAcrossCasesAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var first = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100);
@@ -128,7 +128,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AnEventWithNoCaseIsStoredAndMarksNothing()
+        public async Task AnEventWithNoCaseIsStoredAndMarksNothingAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100);
@@ -143,7 +143,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ReconcilingWritesItsOwnTimelineEventsWithoutLeavingTheCaseStale()
+        public async Task ReconcilingWritesItsOwnTimelineEventsWithoutLeavingTheCaseStaleAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100);
@@ -156,7 +156,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ADecideActionThroughTheCaseServiceMarksTheCaseStale()
+        public async Task ADecideActionThroughTheCaseServiceMarksTheCaseStaleAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100, Users.Holder);

@@ -87,4 +87,7 @@
     <data name="ReprocessingIntervalInvalid" xml:space="preserve">
     <value>ხელახალი დამუშავების ინტერვალი უნდა იყოს წუთებში, საათებში, დღეებში ან თვეებში.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

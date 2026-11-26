@@ -22,20 +22,7 @@
     <span>Loading client application artifacts&hellip;</span>
     <div class="bar"></div>
 </div>
-<script>
-    addEventListener('error', function (e) {
-        if (!e.target || e.target.tagName !== 'SCRIPT') return;
-        var key = 'jube.boot-retry', now = Date.now(), last = 0;
-        try { last = Number(sessionStorage.getItem(key)) || 0; } catch (x) {}
-        if (now - last > 60000) {
-            try { sessionStorage.setItem(key, String(now)); } catch (x) {}
-            location.reload();
-            return;
-        }
-        var s = document.querySelector('#boot-status span');
-        if (s) s.textContent = 'The client application failed to load. Check your connection and reload.';
-    }, true);
-</script>
+<script src="/boot-retry.js"></script>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

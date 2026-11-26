@@ -166,10 +166,7 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task EveryScenarioInTheCatalogueHasExactlyTheCasesItPromisesAsync()
         {
-            if (!seeded)
-            {
-                return;
-            }
+            seeded.Should().BeTrue("SeedSmokeTestConfiguration seeds the smoke workflows on every database");
 
             var catalogue = CatalogueCounts();
             catalogue.Count.Should().BeGreaterThan(150, "the catalogue page lists every scenario of the seed");
@@ -213,10 +210,7 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task EverySmokeCaseHasItsTransactionAndKeysExceptTheOneThatMustNotAsync()
         {
-            if (!seeded)
-            {
-                return;
-            }
+            seeded.Should().BeTrue("SeedSmokeTestConfiguration seeds the smoke workflows on every database");
 
             var withoutArchive = await Db.QueryToListAsync<string>(
                 "select k.\"CaseKeyValue\" from \"Case\" k where k.\"CaseKeyValue\" like 'SMK-%' " +
@@ -239,10 +233,7 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task TheVisibilityScenariosHideAndShowTheCasesTheyAreMeantToAsync()
         {
-            if (!seeded)
-            {
-                return;
-            }
+            seeded.Should().BeTrue("SeedSmokeTestConfiguration seeds the smoke workflows on every database");
 
             const string role = "(select \"Guid\" from \"RoleRegistry\" where \"Id\" = 1)";
             const string analyst = "(select \"Guid\" from \"RoleRegistry\" where \"Name\" = 'Smoke: Case Analyst')";
@@ -270,10 +261,7 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task TheChecklistScenariosCarryTheItemsAndOverridesThatDriveTheGateAsync()
         {
-            if (!seeded)
-            {
-                return;
-            }
+            seeded.Should().BeTrue("SeedSmokeTestConfiguration seeds the smoke workflows on every database");
 
             const string definitions =
                 "(select count(*) from \"CaseWorkflowChecklistItem\" i join \"CaseWorkflowChecklist\" c on c.\"Guid\" = i.\"CaseWorkflowChecklistGuid\" " +
@@ -305,10 +293,7 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task TheLockCloseHoldAndDiaryScenariosHaveTheShapeTheCatalogueDescribesAsync()
         {
-            if (!seeded)
-            {
-                return;
-            }
+            seeded.Should().BeTrue("SeedSmokeTestConfiguration seeds the smoke workflows on every database");
 
             (await ViolationsAsync("LOCK-ORPHAN", "k.\"Locked\" is distinct from 1 or coalesce(k.\"LockedUser\", '') <> ''")).Should().Be(0);
             (await ViolationsAsync("LOCK-NULL", "k.\"Locked\" is not null")).Should().Be(0);
@@ -358,10 +343,7 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task TheDatabaseRefusesTheStatesTheCatalogueSaysItRefusesAsync()
         {
-            if (!seeded)
-            {
-                return;
-            }
+            seeded.Should().BeTrue("SeedSmokeTestConfiguration seeds the smoke workflows on every database");
 
             var fresh = await CaseIdAsync("OPEN-FRESH");
             var viewed = await CaseIdAsync("RT-NEW-EVENT");

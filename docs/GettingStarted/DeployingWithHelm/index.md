@@ -48,6 +48,7 @@ The chart deploys Jube and the R sandbox only, and the following are absent from
 * Garnet or Redis.
 * jube-monitoring, as it reads the Docker socket, which Kubernetes does not offer.
 * The OpenTelemetry listener. `EnableOpenTelemetry` is False for the api and jobs roles, as in the swarm, and with no listener deployed it should be left so.
+* The Fluxnova process engine behind [Processes](../../Process/index.html). `EnableProcess` is left at its default of False, so Processes are off in a chart install.
 * A HorizontalPodAutoscaler and a PodDisruptionBudget.
 * Kerberos keytab mounts for Negotiate sign-in.
 * Pod anti-affinity.
@@ -55,10 +56,7 @@ The chart deploys Jube and the R sandbox only, and the following are absent from
 ## Points to keep in mind
 
 * **Secrets.** With `secrets.create` the secrets sit in the values file and in the Helm release history. An existing Secret named in `secrets.existingSecret` is to be preferred, ideally one maintained by an external secrets operator.
-* **The jobs role stays at one replica.** The migration runs in the jobs pod at start, such that scaling jobs above one starts a second migrator racing the first.
+* **The jobs role stays at one replica.** The migration runs in the jobs pod at start, and nothing in the application takes a leader election or an advisory lock around it, such that scaling jobs above one starts a second migrator racing the first.
 * **The R sandbox relies on NetworkPolicy.** The network policy of `jube-r` denies all egress and allows ingress only from the Jube pods, which holds only where the CNI in use enforces NetworkPolicy, and this should be confirmed for the cluster in question.
 * **The image is not pinned.** The image reference defaults to `jube.app:latest`, and a version or a digest should be pinned in its place.
 
-{% comment %}TODO(verify): the templates under Jube.Helm/templates as committed have their template delimiters written with spaces between the braces, in the manner of an editor reformat, and Helm is unlikely to lint or render them as they stand. Run helm lint and helm template (the helm workflow) and correct the templates if so.{% endcomment %}
-
-{% comment %}TODO(verify): the chart had been linted and rendered with Helm 3.15, by the helm workflow on every change, but had never been installed on a cluster. Confirm whether a real install has since taken place, and whether a leader election or an advisory lock around the migration now allows the jobs role to scale beyond one.{% endcomment %}

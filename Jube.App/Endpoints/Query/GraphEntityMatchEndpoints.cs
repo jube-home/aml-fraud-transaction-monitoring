@@ -12,6 +12,7 @@
  */
 
 
+using Microsoft.Extensions.Localization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -27,7 +28,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
+using GraphExceptions = Jube.Service.Exceptions.Query.Graph;
 
 namespace Jube.App.Endpoints.Query
 {
@@ -39,7 +40,8 @@ namespace Jube.App.Endpoints.Query
         {
             var group = endpoints.MapGroup(Base).RequireAuthorization().WithTags("GraphEntityMatch");
 
-            group.MapGet("", ListAsync)
+            group.MapPost("", ListAsync)
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<GraphEntityMatchDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -60,30 +62,34 @@ namespace Jube.App.Endpoints.Query
                 .WithName("GraphEntityMatchDecide");
         }
 
-        private static Task<IResult> ListAsync(int? decisionId, int? limit, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus, CancellationToken token)
+        private static Task<IResult> ListAsync([FromBody] GraphEntityMatchListRequestDto request,
+            HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
-                async service => TypedResults.Ok(await service.ListAsync(decisionId, limit, token)), token);
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.ListAsync(request.DecisionId, request.Limit, token)), token);
         }
 
         private static Task<IResult> ByNodeAsync(long nodeId, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.ListForNodeAsync(nodeId, token)), token);
         }
 
         private static Task<IResult> DecideAsync([FromBody] GraphEntityMatchDecideDto model, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus,
-            CancellationToken token)
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.DecideAsync(model, token)), token);
         }
 
         private static async Task<IResult> ExecuteAsync(HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus bus,
             Func<GraphEntityMatchService, Task<IResult>> action, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
@@ -93,24 +99,29 @@ namespace Jube.App.Endpoints.Query
 
             try
             {
-                return await action(await GraphEntityMatchService.CreateAsync(dbContext, user, log, bus, token));
+                return await action(await GraphEntityMatchService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, bus, token));
             }
-            catch (Exception ex) when (ex is CaseExceptions.NotAuthenticatedException
-                                           or CaseExceptions.ForbiddenException)
+            catch (Exception ex) when (ex is GraphExceptions.NotAuthenticatedException
+                                           or GraphExceptions.ForbiddenException)
             {
                 return TypedResults.Forbid();
             }
-            catch (CaseExceptions.NotFoundException)
+            catch (GraphExceptions.NotFoundException)
             {
                 return TypedResults.NotFound();
             }
-            catch (CaseExceptions.ConflictException ex)
+            catch (GraphExceptions.ConflictException ex)
             {
                 return TypedResults.Conflict(ex.Message);
             }
-            catch (ArgumentException ex)
+            catch (GraphExceptions.DtoValidationException ex)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (ArgumentNullException)
+            {
+                return TypedResults.BadRequest();
             }
         }
     }

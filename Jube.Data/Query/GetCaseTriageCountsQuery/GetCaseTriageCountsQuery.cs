@@ -21,6 +21,7 @@ namespace Jube.Data.Query.GetCaseTriageCountsQuery
     using log4net;
     using Models;
     using Reporting;
+    using Jube.Data.Helpers;
 
     public class GetCaseTriageCountsQuery(string connectionString, ILog log)
     {
@@ -36,7 +37,7 @@ namespace Jube.Data.Query.GetCaseTriageCountsQuery
             var resolved = extraConditions.Select(condition => CaseTriageSql.Resolve(condition, parameters.Count))
                 .ToList();
 
-            using var postgres = new Postgres(connectionString, log);
+            using var postgres = new Postgres(connectionString, log, consumer: "CaseTriage");
 
             var rows = await postgres.ExecuteByOrderedParametersAsync(CaseTriageSql.Counts(whereSql, resolved),
                 parameters, token).ConfigureAwait(false);

@@ -53,6 +53,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Uti
                     PendingTagging = context.ConcurrentQueues.PendingTagging,
                     PendingNotifications = context.ConcurrentQueues.PendingNotifications,
                     PendingWebhooks = context.ConcurrentQueues.PendingWebhooks,
+                    PendingProcesses = context.ConcurrentQueues.PendingProcesses,
                     Callbacks = context.ConcurrentQueues.Callbacks,
                     PendingEntityInvoke = context.ConcurrentQueues.PendingEntityInvoke
                 },
@@ -663,25 +664,15 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Uti
                 }
             }
 
-            if (record.EnablePayloadJObject.HasValue)
-            {
-                entityAnalysisModel.Flags.EnablePayloadJObject = record.EnablePayloadJObject.Value == 1;
+            entityAnalysisModel.Flags.PayloadFormat =
+                record.EntryPayloadLocationTypeId == (byte)Jube.Dto.Options.PayloadFormat.Xml
+                    ? Jube.Dto.Options.PayloadFormat.Xml
+                    : Jube.Dto.Options.PayloadFormat.Json;
 
-                if (log.IsDebugEnabled)
-                {
-                    log.Debug(
-                        $"Entity Start: Model {entityAnalysisModel.Instance.Id} with Enable Payload JObject value {entityAnalysisModel.Flags.EnablePayloadJObject}.");
-                }
-            }
-            else
+            if (log.IsDebugEnabled)
             {
-                entityAnalysisModel.Flags.EnablePayloadJObject = true;
-
-                if (log.IsDebugEnabled)
-                {
-                    log.Debug(
-                        $"Entity Start: Model {entityAnalysisModel.Instance.Id} with DEFAULT Enable Payload JObject value {entityAnalysisModel.Flags.EnablePayloadJObject}.");
-                }
+                log.Debug(
+                    $"Entity Start: Model {entityAnalysisModel.Instance.Id} has Payload Format {entityAnalysisModel.Flags.PayloadFormat}.");
             }
         }
     }

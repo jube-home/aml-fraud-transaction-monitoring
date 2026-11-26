@@ -37,7 +37,7 @@ export function scrollParent(element: Element | null): Element | null {
   let node = element?.parentElement ?? null
 
   while (node) {
-    const {overflowY} = getComputedStyle(node)
+    const { overflowY } = getComputedStyle(node)
 
     if (/(auto|scroll)/.test(overflowY) && node.scrollHeight > node.clientHeight) return node
 

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Threading.Tasks;
 using FluentAssertions;
 using FluentValidation.Results;
 using Jube.Data.Query.GetPostgresSchemaSnapshotQuery.Models;
@@ -33,11 +34,11 @@ namespace Jube.Test.Reporting.Check
             ["int4", "jsonb"]));
 
         [Fact]
-        public void AFilterOverAColumnThatDoesNotExistIsRefusedAtSaveTime()
+        public async Task AFilterOverAColumnThatDoesNotExistIsRefusedAtSaveTimeAsync()
         {
             var results = new ValidationResult();
 
-            ExhaustiveFilterSqlSchemaCheck.Append(results, "\"Nope\" = 1", snapshot);
+            await ExhaustiveFilterSqlSchemaCheck.AppendAsync(results, "\"Nope\" = 1", snapshot);
 
             var failure = results.Errors.Should().ContainSingle().Subject;
             failure.PropertyName.Should().Be("FilterSql");
@@ -46,22 +47,22 @@ namespace Jube.Test.Reporting.Check
         }
 
         [Fact]
-        public void AFilterOverTheArchiveColumnsIsAccepted()
+        public async Task AFilterOverTheArchiveColumnsIsAcceptedAsync()
         {
             var results = new ValidationResult();
 
-            ExhaustiveFilterSqlSchemaCheck.Append(results, "\"EntityAnalysisModelId\" = @1 and \"Json\"->>'a' = 'x'",
+            await ExhaustiveFilterSqlSchemaCheck.AppendAsync(results, "\"EntityAnalysisModelId\" = @1 and \"Json\"->>'a' = 'x'",
                 snapshot);
 
             results.Errors.Should().BeEmpty();
         }
 
         [Fact]
-        public void AFilterAlreadyRefusedByTheStructuralRulesIsNotCheckedAgain()
+        public async Task AFilterAlreadyRefusedByTheStructuralRulesIsNotCheckedAgainAsync()
         {
             var results = new ValidationResult([new ValidationFailure("FilterSql", "x")]);
 
-            ExhaustiveFilterSqlSchemaCheck.Append(results, "\"Nope\" = 1", snapshot);
+            await ExhaustiveFilterSqlSchemaCheck.AppendAsync(results, "\"Nope\" = 1", snapshot);
 
             results.Errors.Should().ContainSingle();
         }

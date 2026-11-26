@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Process;
+using Jube.Data.Helpers.Interfaces;
 using Jube.Process.Abstractions.Interfaces;
 
 namespace Jube.Service.Process

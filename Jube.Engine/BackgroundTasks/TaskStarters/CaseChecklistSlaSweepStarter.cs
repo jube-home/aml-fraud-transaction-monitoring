@@ -17,9 +17,13 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using CaseEscalation;
     using Context;
     using Data.Context;
+    using Jube.BackgroundJobs;
+    using Jube.TaskCancellation;
 
     public class CaseChecklistSlaSweepStarter(Context context)
     {
+        private static readonly TimeSpan failureRetryWait = TimeSpan.FromSeconds(30);
+
         public static bool IsEnabled(DynamicEnvironment.DynamicEnvironment environment)
         {
             return environment.AppSettings("EnableCaseChecklistSlaSweep")
@@ -31,19 +35,32 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             var token = context.Services.TaskCoordinator.CancellationToken;
             var environment = context.Services.DynamicEnvironment;
             var log = context.Services.Log;
+            var job = context.Services.BackgroundJobs.Register("CaseChecklistSlaSweepTask");
+            var wait = failureRetryWait;
 
             try
             {
                 while (!token.IsCancellationRequested)
                 {
+                    using var run = job.Start();
+
                     try
                     {
+                        wait = TimeSpan.FromSeconds(int.Parse(environment.AppSettings("CaseChecklistSlaSweepSeconds")));
+
                         await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
                             environment.AppSettings("ConnectionString"), log);
 
                         var recorded = await CaseChecklistSlaSweepSignal.RunAsync(dbContext,
                             int.Parse(environment.AppSettings("CaseChecklistSlaSweepBatchSize")), token)
                             .ConfigureAwait(false);
+
+                        run.Items(recorded);
+
+                        if (recorded == 0)
+                        {
+                            run.Skipped();
+                        }
 
                         if (recorded > 0 && log.IsInfoEnabled)
                         {
@@ -52,12 +69,13 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
+                        run.Failed(ex);
                         log.Error($"Case Checklist SLA Sweep: has created an error inside the loop {ex}");
                     }
 
-                    await Task.Delay(
-                        TimeSpan.FromSeconds(int.Parse(environment.AppSettings("CaseChecklistSlaSweepSeconds"))),
-                        token).ConfigureAwait(false);
+                    run.Dispose();
+
+                    await Task.Delay(wait, token).ConfigureAwait(false);
                 }
             }
             catch (OperationCanceledException ex)

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Charts.Datasource.Exceptions;
 using System;
 using System.Collections.Generic;
 using FluentAssertions;
@@ -24,7 +25,7 @@ namespace Jube.Test.Service.CaseDispatch
     [Trait("Category", "Unit")]
     public sealed class TemplateTextTests
     {
-        private static readonly Dictionary<string, object?> Roots = new(StringComparer.OrdinalIgnoreCase)
+        private static readonly Dictionary<string, object?> roots = new(StringComparer.OrdinalIgnoreCase)
         {
             ["rows"] = new List<object?>
             {
@@ -40,10 +41,10 @@ namespace Jube.Test.Service.CaseDispatch
         [Fact]
         public void RendersTokensAndFiltersFromTheRowsWithTheChosenEncoding()
         {
-            TemplateText.Render("Hi [@ rows[0].name @], [@ rows[0].amount | number(1) @]", Roots, TemplateText.Plain)
+            TemplateText.Render("Hi [@ rows[0].name @], [@ rows[0].amount | number(1) @]", roots, TemplateText.Plain)
                 .Should().Be("Hi A <b>&</b> B, 1,234.5");
-            TemplateText.Render("[@ rows[0].name @]", Roots, TemplateText.Html).Should().Be("A &lt;b&gt;&amp;&lt;/b&gt; B");
-            TemplateText.Render("[@ rows[0].id @]", Roots, TemplateText.Url).Should().Be("x%20y%2Fz");
+            TemplateText.Render("[@ rows[0].name @]", roots, TemplateText.Html).Should().Be("A &lt;b&gt;&amp;&lt;/b&gt; B");
+            TemplateText.Render("[@ rows[0].id @]", roots, TemplateText.Url).Should().Be("x%20y%2Fz");
         }
 
         [Fact]
@@ -68,14 +69,14 @@ namespace Jube.Test.Service.CaseDispatch
         [Fact]
         public void LeavesPlainTextAndAnEmptyTemplateAlone()
         {
-            TemplateText.Render("No tokens here.", Roots, TemplateText.Html).Should().Be("No tokens here.");
-            TemplateText.Render(null, Roots, TemplateText.Html).Should().BeEmpty();
+            TemplateText.Render("No tokens here.", roots, TemplateText.Html).Should().Be("No tokens here.");
+            TemplateText.Render(null, roots, TemplateText.Html).Should().BeEmpty();
         }
 
         [Fact]
         public void TreatsAMissingRowAsEmptyRatherThanAnError()
         {
-            TemplateText.Render("[@ rows[5].name @]|", Roots, TemplateText.Plain).Should().Be("|");
+            TemplateText.Render("[@ rows[5].name @]|", roots, TemplateText.Plain).Should().Be("|");
         }
 
         [Fact]
@@ -108,7 +109,7 @@ namespace Jube.Test.Service.CaseDispatch
         [Fact]
         public void DrawsAFormFromTheRowsInTheSqlDialect()
         {
-            var render = DatasourceTemplate.RenderForm("<p>[@ rows[0].name @]</p><input name=\"a\" value=\"[@ rows[0].id @]\">", Roots,
+            var render = DatasourceTemplate.RenderForm("<p>[@ rows[0].name @]</p><input name=\"a\" value=\"[@ rows[0].id @]\">", roots,
                 new Dictionary<string, string?>(), false, TemplateDialect.FormSql);
 
             render.Html.Should().Contain("<p>A &lt;b&gt;&amp;&lt;/b&gt; B</p>").And.Contain("value=\"x y/z\"");

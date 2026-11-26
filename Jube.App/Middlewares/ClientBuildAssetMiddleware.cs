@@ -23,7 +23,7 @@ namespace Jube.App.Middlewares
     public class ClientBuildAssetMiddleware(RequestDelegate next, ClientAssetStore store,
         IWebHostEnvironment webHostEnvironment)
     {
-        private static readonly FileExtensionContentTypeProvider ContentTypes = new();
+        private static readonly FileExtensionContentTypeProvider contentTypes = new();
 
         public async Task InvokeAsync(HttpContext context)
         {
@@ -42,7 +42,7 @@ namespace Jube.App.Middlewares
 
             var path = request.Path.Value?.TrimStart('/') ?? string.Empty;
 
-            if (!ContentTypes.TryGetContentType(path, out var contentType))
+            if (!contentTypes.TryGetContentType(path, out var contentType))
             {
                 await next(context);
 

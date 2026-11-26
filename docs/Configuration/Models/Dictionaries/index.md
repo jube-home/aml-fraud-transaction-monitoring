@@ -35,6 +35,7 @@ There will always be a value added to the payload, even if it is zero in the cas
 | Value            | Description                                                                                                                                                                                 | Example     |
 |------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------|
 | Name             | The name of the Dictionary, by which rules refer to it. Required, limited to 256 characters, and unique within the Model without regard to case.                                            | CreditLimit |
+| Description      | An optional free text description of what the Dictionary is for, of up to 500 characters, shown to investigators and read by Ask Jooby.                                                     | Customer risk ratings, read by the account number |
 | Active           | Whether the Dictionary is available for lookup during model invocation. Active is off for a new Dictionary and must be switched on.                                                         | True        |
 | Locked           | Whether the Dictionary is protected from change.                                                                                                                                            | False       |
 | Data name        | The field from the data payload to pair to the Dictionary during model invocation, for the purpose of looking for a value from the key. Required, limited to 256 characters, and selected from the fields of the model. | AccountId   |
@@ -116,9 +117,7 @@ Approve all pending approves every pair awaiting approval in the Dictionary in o
 
 ## Uploading Key Value Pairs
 
-Key Value Pairs can be loaded in bulk from a CSV file through the API, by a multipart POST of the file to `/api/EntityAnalysisModelDictionaryCsvFileUpload/{dictionaryId}`.
-
-{% comment %}TODO(verify): the Vue user interface has no control to upload a CSV file to a Dictionary (no component calls EntityAnalysisModelDictionaryCsvFileUpload), and the Download CSV Template link was removed with the Razor pages. Owner to decide whether the upload control is to be restored; this section then needs the name of the control.{% endcomment %}
+Key Value Pairs can be loaded in bulk from a CSV file. On the Values panel of a saved Dictionary, choose the file under CSV file of values and press Upload; Download CSV template saves an example file. Only a file with the extension .csv is accepted, and an empty file is refused before it is sent. The upload is a multipart POST of the file to `/api/EntityAnalysisModelDictionaryCsvFileUpload/{dictionaryId}`, which the API also takes directly. The Values grid reloads when the upload finishes.
 
 There is no column header in the file. Each line follows the format Key,Value, optionally followed by a comma and a Delete Expiry Date. The Delete Expiry Date must be in .NET's round-trip ("O") format, which is enforced strictly, with no other date format accepted, to avoid the day/month ambiguity inherent in free-form date parsing of a text file. For example, a Key Value Pair with no expiry and one with a Delete Expiry Date:
 
@@ -156,8 +155,6 @@ The value is returned in the Dictionary element of the response, abbreviated her
   }
 }
 ```
-
-{% comment %}TODO(verify): replace the abbreviated response above with one captured from a running system{% endcomment %}
 
 Keep in mind that the AccountId in the POST body was of key Test1, and the value of 123456.78 has been returned by matching during processing. The value is henceforth available to rules as `Dictionary.CreditLimit`, as in the Coder:
 

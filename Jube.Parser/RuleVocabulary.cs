@@ -22,6 +22,7 @@ namespace Jube.Parser
     using GraphRecallProtocol;
     using log4net;
     using Models;
+    using Jube.GraphRecallProtocol.Models;
 
     public sealed record RuleWordParameter(
         string Name,

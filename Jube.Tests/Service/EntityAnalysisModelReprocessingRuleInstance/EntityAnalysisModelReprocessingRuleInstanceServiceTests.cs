@@ -463,7 +463,7 @@ namespace Jube.Test.Service.EntityAnalysisModelReprocessingRuleInstance
 
         [Theory]
         [InlineData(-1)]
-        [InlineData(5)]
+        [InlineData(6)]
         public async Task InvalidStatusIdIsRejectedAsync(int statusId)
         {
             await using var dbContext = fx.GetDbContext();

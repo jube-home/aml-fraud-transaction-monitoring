@@ -11,6 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
+using Jube.Resources;
+using FluentValidation.Results;
 using System.Globalization;
 using Jube.AskJooby.Control;
 using Jube.AskJooby.Control.Interfaces;
@@ -19,14 +22,15 @@ using Jube.AskJooby.Security;
 using Jube.AskJooby.Security.Models;
 using Jube.Data.Context;
 using Jube.Data.Poco;
-using Jube.Data.Query.AskJoobyRunMonitorListQuery;
+using Jube.Data.Query.GetAskJoobyRunMonitorListQuery;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
-using Jube.Dto.AskJoobyRunMonitor;
-using Jube.Service.Exceptions.AskJoobyRunMonitor;
+using Jube.Dto.Query.AskJoobyRunMonitor;
+using Jube.Service.Exceptions.Query.AskJoobyRunMonitor;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using log4net;
+using Jube.Data.Query.GetAskJoobyRunMonitorListQuery.Models;
 
 namespace Jube.Service.AskJoobyTurnControl
 {
@@ -39,6 +43,7 @@ namespace Jube.Service.AskJoobyTurnControl
         private static readonly int[] controlPermissions = [ControlPermission];
 
         private readonly ILog audit;
+        private readonly IStringLocalizer strings;
         private readonly IServiceChangeBus? bus;
         private readonly DbContext dbContext;
         private readonly ILog log;
@@ -50,8 +55,9 @@ namespace Jube.Service.AskJoobyTurnControl
 
         private AskJoobyTurnControlService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log, ILog audit, ILiveTurnRegistry? registry,
-            IServiceChangeBus? bus, TimeProvider? time)
+            IServiceChangeBus? bus, TimeProvider? time, IStringLocalizer strings)
         {
+            this.strings = strings;
             this.dbContext = dbContext;
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
@@ -64,20 +70,39 @@ namespace Jube.Service.AskJoobyTurnControl
         }
 
         public static async Task<AskJoobyTurnControlService> CreateAsync(DbContext dbContext, string? userName,
-            ILog log, ILiveTurnRegistry? registry = null, IServiceChangeBus? bus = null, TimeProvider? time = null,
+            ILog log, IStringLocalizerFactory stringLocalizerFactory, ILiveTurnRegistry? registry = null, IServiceChangeBus? bus = null, TimeProvider? time = null,
             ILog? audit = null, CancellationToken token = default)
         {
+            var strings = stringLocalizerFactory.Create(typeof(AskJoobyTurnControlResources));
+
             if (string.IsNullOrWhiteSpace(userName))
             {
-                throw new NotAuthenticatedException("The request is not authenticated.");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("AskJoobyTurnControl.Create: no authenticated user; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[AskJoobyTurnControlResources.NotAuthenticated]);
             }
 
-            var tenant = await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, userName, token)
-                .ConfigureAwait(false) ?? throw new NotAuthenticatedException("The request is not authenticated.");
+            var resolvedTenantRegistryId = await UserInTenantRepository
+                .GetTenantRegistryIdAsync(dbContext, userName, token).ConfigureAwait(false);
 
-            return new AskJoobyTurnControlService(dbContext, userName, tenant,
-                await PermissionValidation.CreateAsync(dbContext, userName, log, token).ConfigureAwait(false), log,
-                audit ?? LogManager.GetLogger("Jube.Audit"), registry, bus, time);
+            if (resolvedTenantRegistryId is null)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"AskJoobyTurnControl.Create: user '{userName}' resolves to no tenant; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[AskJoobyTurnControlResources.NotAuthenticated]);
+            }
+
+            var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
+                .ConfigureAwait(false);
+
+            return new AskJoobyTurnControlService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
+                log, audit ?? LogManager.GetLogger("Jube.Audit"), registry, bus, time, strings);
         }
 
         public async Task<AskJoobyRunMonitorControlResultDto> StopAsync(int rootRunId,
@@ -106,7 +131,7 @@ namespace Jube.Service.AskJoobyTurnControl
 
             return new AskJoobyRunMonitorControlResultDto
             {
-                RootRunId = run.Id, Outcome = forced ? "Forced" : "Accepted", State = state.ToString()
+                RootRunId = run.Id, Outcome = forced ? "Forced" : "Accepted", StateId = (int)state
             };
         }
 
@@ -121,7 +146,8 @@ namespace Jube.Service.AskJoobyTurnControl
 
             if (trimmed.Length == 0 || trimmed.Length > MaximumSteerCharacters)
             {
-                throw new ValidationException("The guidance must be between 1 and 2000 characters.");
+                throw Invalid("AskJoobyTurnControl.Steer", nameof(text), AskJoobyTurnControlResources.TextLength, "TextLength",
+                    MaximumSteerCharacters);
             }
 
             var state = await StateAsync(run, token).ConfigureAwait(false);
@@ -145,7 +171,8 @@ namespace Jube.Service.AskJoobyTurnControl
                     log.Warn($"AskJoobyTurnControl: steer refused by the guard user={userName} run={run.Id}");
                 }
 
-                throw new ValidationException("That guidance was refused by the Ask Jooby guard.");
+                throw Invalid("AskJoobyTurnControl.Steer", nameof(text), AskJoobyTurnControlResources.TextRefusedByGuard,
+                    "TextRefusedByGuard");
             }
 
             var byOwner = IsOwner(run);
@@ -172,7 +199,7 @@ namespace Jube.Service.AskJoobyTurnControl
 
             return new AskJoobyRunMonitorControlResultDto
             {
-                RootRunId = run.Id, Outcome = "Accepted", State = state.ToString()
+                RootRunId = run.Id, Outcome = "Accepted", StateId = (int)state
             };
         }
 
@@ -181,16 +208,16 @@ namespace Jube.Service.AskJoobyTurnControl
         {
             if (!permissionValidation.ActiveUser || !permissionValidation.Validate([AskJoobyPermissions.Access]))
             {
-                throw new ForbiddenException("The permission needed to use Ask Jooby is not held.",
+                throw Refused("AskJoobyTurnControl.StopConversation", AskJoobyTurnControlResources.AccessPermissionDenied,
                     [AskJoobyPermissions.Access]);
             }
 
             var conversation = await new AskJoobyConversationRepository(dbContext, tenantRegistryId, userName, true)
                 .GetByIdAsync(conversationId, token).ConfigureAwait(false)
-                ?? throw new NotFoundException("That conversation does not exist.");
+                ?? throw new NotFoundException(strings[AskJoobyTurnControlResources.ConversationNotFound]);
 
             var run = await new AskJoobyRunRepository(dbContext)
-                .GetLatestRootByConversationAsync(conversation.Id, tenantRegistryId, token).ConfigureAwait(false);
+                .GetLastRootByAskJoobyConversationIdAsync(conversation.Id, tenantRegistryId, token).ConfigureAwait(false);
 
             var state = run is null ? AskJoobyRunMonitorState.Completed : await StateAsync(run, token).ConfigureAwait(false);
 
@@ -200,14 +227,14 @@ namespace Jube.Service.AskJoobyTurnControl
             }
 
             var held = conversation.TurnClaimToken is not null
-                         && conversation.TurnClaimDate >= (await Now(token).ConfigureAwait(false))
+                         && conversation.TurnClaimDate >= (await NowAsync(token).ConfigureAwait(false))
                          .AddSeconds(-TurnLiveness.StaleSeconds);
 
             if (!held)
             {
                 return new AskJoobyRunMonitorControlResultDto
                 {
-                    RootRunId = run?.Id ?? 0, Outcome = "AlreadyFinished", State = state.ToString()
+                    RootRunId = run?.Id ?? 0, Outcome = "AlreadyFinished", StateId = (int)state
                 };
             }
 
@@ -216,7 +243,7 @@ namespace Jube.Service.AskJoobyTurnControl
 
             return new AskJoobyRunMonitorControlResultDto
             {
-                RootRunId = 0, Outcome = "Accepted", State = AskJoobyRunMonitorState.Live.ToString()
+                RootRunId = 0, Outcome = "Accepted", StateId = (int)AskJoobyRunMonitorState.Live
             };
         }
 
@@ -234,18 +261,17 @@ namespace Jube.Service.AskJoobyTurnControl
         {
             if (!permissionValidation.ActiveUser)
             {
-                throw new ForbiddenException("The permission needed to control Ask Jooby runs is not held.",
-                    controlPermissions);
+                throw Refused("AskJoobyTurnControl.Control", AskJoobyTurnControlResources.ControlPermissionDenied, controlPermissions);
             }
 
             var scope = permissionValidation.Landlord ? (int?)null : tenantRegistryId;
 
-            var run = await new AskJoobyRunRepository(dbContext).GetRootAsync(rootRunId, scope, token)
+            var run = await new AskJoobyRunRepository(dbContext).GetRootByIdAsync(rootRunId, scope, token)
                 .ConfigureAwait(false);
 
             if (run?.AskJoobyConversationId is null)
             {
-                throw new NotFoundException("That turn does not exist.");
+                throw new NotFoundException(strings[AskJoobyTurnControlResources.TurnNotFound]);
             }
 
             return run;
@@ -264,20 +290,19 @@ namespace Jube.Service.AskJoobyTurnControl
                 return;
             }
 
-            throw new ForbiddenException("The permission needed to control Ask Jooby runs is not held.",
-                controlPermissions);
+            throw Refused("AskJoobyTurnControl.Control", AskJoobyTurnControlResources.ControlPermissionDenied, controlPermissions);
         }
 
-        private async Task<DateTime> Now(CancellationToken token)
+        private async Task<DateTime> NowAsync(CancellationToken token)
         {
             return time is null
-                ? await new AskJoobyRunRepository(dbContext).DatabaseNowAsync(token).ConfigureAwait(false)
+                ? await new AskJoobyRunRepository(dbContext).GetDatabaseNowAsync(token).ConfigureAwait(false)
                 : time.GetUtcNow().UtcDateTime;
         }
 
         private async Task<AskJoobyRunMonitorState> StateAsync(AskJoobyRun run, CancellationToken token)
         {
-            var liveSince = (await Now(token).ConfigureAwait(false)).AddSeconds(-TurnLiveness.StaleSeconds);
+            var liveSince = (await NowAsync(token).ConfigureAwait(false)).AddSeconds(-TurnLiveness.StaleSeconds);
 
             return AskJoobyRunMonitorStates.Of(run.StatusId, run.StopReasonId, run.LastActivityDate ?? run.CreatedDate,
                 liveSince);
@@ -289,7 +314,7 @@ namespace Jube.Service.AskJoobyTurnControl
             {
                 RootRunId = run.Id,
                 Outcome = "AlreadyFinished",
-                State = state.ToString(),
+                StateId = (int)state,
                 StopReason = run.StopReasonId is { } stop && Enum.IsDefined(typeof(TurnStopReason), (int)stop)
                     ? ((TurnStopReason)stop).ToString()
                     : null
@@ -303,6 +328,33 @@ namespace Jube.Service.AskJoobyTurnControl
                 audit.Info($"area=AskJoobyRunMonitor op={operation} actor={userName} tenant={run.TenantRegistryId} " +
                            $"entityId={run.Id.ToString(CultureInfo.InvariantCulture)}");
             }
+        }
+
+        private ForbiddenException Refused(string op, string resourceKey, int[] required)
+        {
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: permission denied user={userName} specs=[{string.Join(",", required)}]");
+            }
+
+            return new ForbiddenException(strings[resourceKey], required);
+        }
+
+        private DtoValidationException Invalid(string op, string propertyName, string resourceKey, string errorCode,
+            params object[] arguments)
+        {
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: validation failed user={userName} props=[{propertyName}] code={errorCode}");
+            }
+
+            return new DtoValidationException(new ValidationResult(
+            [
+                new ValidationFailure(propertyName, string.Format(strings[resourceKey], arguments))
+                {
+                    ErrorCode = errorCode
+                }
+            ]));
         }
     }
 }

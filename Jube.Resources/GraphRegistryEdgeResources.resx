@@ -91,4 +91,7 @@
     <data name="MinimumAmountNegative" xml:space="preserve">
     <value>The minimum amount cannot be negative.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>The description must be {0} characters or fewer.</value>
+  </data>
 </root>

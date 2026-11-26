@@ -57,7 +57,7 @@ Above the list, the pulse panel summarises the queues the user can see: the numb
 
 ### The list
 
-The list is headed by a count of the cases matching the filter. The first 100 cases matching are listed, and where there are more the count reads First 100 of, followed by the total. There is no paging beyond the first 100, henceforth a case further down is reached by working the queue from the top, by changing the Order, or by narrowing the filter. Where the filter matches nothing, the list states No cases in this view, and where it cannot be read, The cases could not be loaded.
+The list is headed by a count of the cases matching the filter. The first 100 cases matching are listed, and where there are more the count reads First 100 of, followed by the total, and Load more, followed by the number not shown, beneath the list adds the next 100. Working the queue from the top with Take next, changing the Order or narrowing the filter reach a case further down more directly. Where the filter matches nothing, the list states No cases in this view, and where it cannot be read, The cases could not be loaded.
 
 | Column         | Description                                                                                                                                             |
 |----------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -70,7 +70,9 @@ The list is headed by a count of the cases matching the filter. The first 100 ca
 | Status         | The Cases Workflow Status, and whether the case is Held by you, Held by another user, or Free to take.                                                  |
 | Actions        | Peek and Open case.                                                                                                                                     |
 
-The Order control sorts the list as Triage (the default), Highest priority, Oldest first, Due soonest, Highest value, Most likely first or Newest first. The list can be exported to CSV or Excel, in which case the first 5,000 cases matching the filter are exported rather than only those listed.
+Where the filter chosen stores columns, they follow the Status column, and the Process column where it is shown, before Actions, one column each in the order the filter stores them and headed by the names the filter builder gives the fields. A stored column that the list already shows, such as the case key and its value, the status or the lock, is not repeated. The columns are described in [Case Workflow Filter](../CreatingCaseWorkflowFilter/index.html).
+
+The Order control sorts the list as Triage (the default for a view), Highest priority, Oldest first, Due soonest, Highest value, Most likely first or Newest first. Where the filter chosen stores a sort, the Order control offers As filter as well and has it selected whenever the filter is chosen, so that the list is sorted by the columns of the filter in the order stored, the case number settling any tie. Choosing another order sorts the list by that order until the filter is chosen again or changed, and the columns of the filter stay. The list can be exported to CSV or Excel, with the columns the filter stores after the list's own columns, in which case the first 5,000 cases matching the filter are exported rather than only those listed.
 
 ### Peek
 
@@ -99,7 +101,7 @@ Where no case qualifies, the page states Nothing left to take in this queue, bes
 
 The Take next control carries the letter W as a reminder of its key. The key acts only while the Cases page is in view and a Workflow is chosen, it is ignored while typing in a box or a selection and while Ctrl, Alt or the command key is held, and neither the key nor the control acts again while a case is already being taken. Take next is disabled until a Workflow has been chosen.
 
-By way of illustration, on the demonstration Case Workflow with All cases selected, an analyst pressing W is taken to whichever of the two open demonstration cases, on ACC-441 and ACC-778, stands first in triage order, and finds it Held by you. The closed case on ACC-915 is never taken. A second analyst pressing W a moment later is taken to the other case, and a third is told Nothing left to take in this queue.
+By way of illustration, on the demonstration Case Workflow with All cases selected, an analyst pressing W is taken to whichever open case stands first in triage order, and finds it Held by you. A closed case, such as the one on ACC-915, is never taken. A second analyst pressing W a moment later is taken to the next free case and never to the same one, and in a queue narrowed to two free cases a third is told Nothing left to take in this queue.
 
 Upon the presentation of the case, the header of the case page shows the lock as Held by, followed by the user, and the Decide pane shows Held by you.
 

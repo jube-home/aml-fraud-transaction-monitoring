@@ -14,6 +14,7 @@
 using System.Globalization;
 using Jube.Data.Context;
 using Jube.Data.Poco;
+using Jube.Data.Query.AcquireTransactionAdvisoryLockQuery;
 using Jube.Data.Query.GetCaseChecklistSlaBreachCandidatesQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
@@ -39,7 +40,7 @@ namespace Jube.Service.Query.CaseChecklist
             }
 
             var items = new CaseChecklistItemRepository(dbContext, tenantRegistryId);
-            var due = await items.ListOpenPastDueAsync(caseRow.Id, now, token).ConfigureAwait(false);
+            var due = await items.GetByCaseIdOpenPastDueOrderByDueDateAsync(caseRow.Id, now, token).ConfigureAwait(false);
             var recorded = 0;
 
             foreach (var item in due.Where(w => w.CaseWorkflowStatusGuid == caseRow.CaseWorkflowStatusGuid))
@@ -83,13 +84,12 @@ namespace Jube.Service.Query.CaseChecklist
 
             try
             {
-                await dbContext.ExecuteAsync("select pg_advisory_xact_lock(@lockNamespace, @lockCaseId)", token,
-                    new DataParameter("lockNamespace", AdvisoryLockNamespace, DataType.Int32),
-                    new DataParameter("lockCaseId", caseId, DataType.Int32)).ConfigureAwait(false);
+                await new AcquireTransactionAdvisoryLockQuery(dbContext)
+                    .ExecuteAsync(AdvisoryLockNamespace, caseId, token).ConfigureAwait(false);
 
                 var now = clock.GetUtcNow().UtcDateTime;
 
-                var caseRow = await dbContext.Case.FirstOrDefaultAsync(w => w.Id == caseId, token)
+                var caseRow = await new CaseRepository(dbContext).GetByIdAsync(caseId, token)
                     .ConfigureAwait(false);
 
                 var recorded = false;
@@ -97,7 +97,7 @@ namespace Jube.Service.Query.CaseChecklist
                 if (caseRow != null && caseRow.ClosedStatusId != ClosedStatusId)
                 {
                     var items = new CaseChecklistItemRepository(dbContext, tenantRegistryId);
-                    var item = await items.GetAsync(caseId, itemId, token).ConfigureAwait(false);
+                    var item = await items.GetByCaseIdIdAsync(caseId, itemId, token).ConfigureAwait(false);
 
                     if (item != null
                         && item.StateId == (byte)CaseChecklistItemState.Shown

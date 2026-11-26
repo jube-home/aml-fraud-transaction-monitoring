@@ -59,7 +59,7 @@ The endpoint accepts the following parameters in the querystring, each of which 
 
 As `from` and `to` each default independently, a plain call without either returns the entries of the last hour rather than the whole table, and the range is useful once a deployment has been running long enough that the last 100,000 rows no longer cover the incident being looked for.
 
-{% comment %}TODO(verify): this page formerly stated that from and to default to the last 24 hours; Jube.Service/ApplicationLogEntry/ApplicationLogEntryService.cs defaults from to one hour before the present. Confirm on a running system the range with which the Application log page in the user interface is opened, and the names of its filters.{% endcomment %}
+In the user interface the grid headed Application log opens on the last hour, with From and To (date and time boxes), a search box labelled Message contains, then Apply, Clear, Refresh and the CSV and Excel exports. The rows are sorted on the server by clicking the header of a column, and `samplePercentage` is not offered.
 
 It follows from `samplePercentage` being applied to each row independently that `samplePercentage=10` returns roughly a random one-tenth of the matching rows rather than the newest tenth. It exists for the purposes of an agent drawing an unbiased random baseline sample of logged problems early on, to be compared against recent activity later, which the normal most-recent-first ordering of the endpoint cannot provide by itself.
 

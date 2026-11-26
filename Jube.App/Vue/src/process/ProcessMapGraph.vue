@@ -12,16 +12,16 @@
   see <https://www.gnu.org/licenses/>.
 -->
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {layoutMap, nodeHeight, nodeWidth, type ProcessMap} from './mapApi'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { layoutMap, mapKind, mapKindNames, nodeHeight, nodeWidth, type ProcessMap } from './mapApi'
 
 const props = defineProps<{ map: ProcessMap }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const layout = computed(() => layoutMap(props.map))
 
-function path(from: {x: number; y: number}, to: {x: number; y: number}): string {
+function path(from: { x: number; y: number }, to: { x: number; y: number }): string {
   const x1 = from.x + nodeWidth
   const y1 = from.y + nodeHeight / 2
   const x2 = to.x
@@ -56,24 +56,35 @@ function clip(text: string): string {
       >
         <title>{{ edge.label ?? '' }}</title>
       </path>
-      <g v-for="node in layout.nodes" :key="node.id" :data-testid="`map-node-${node.id}`"
-         :opacity="node.enabled ? 1 : 0.5">
+      <g
+        v-for="node in layout.nodes"
+        :key="node.id"
+        :data-testid="`map-node-${node.id}`"
+        :opacity="node.enabled ? 1 : 0.5"
+      >
         <rect
           :x="node.x"
           :y="node.y"
           :width="nodeWidth"
           :height="nodeHeight"
           rx="6"
-          :class="node.kind === 'process' ? 'fill-primary/15 stroke-primary' : 'fill-base-200 stroke-base-300'"
+          :class="
+            node.kindId === mapKind.process
+              ? 'fill-primary/15 stroke-primary'
+              : 'fill-base-200 stroke-base-300'
+          "
         />
         <text :x="node.x + 8" :y="node.y + 17" class="fill-base-content text-xs font-semibold">
           {{ clip(node.name) }}
         </text>
         <text :x="node.x + 8" :y="node.y + 34" class="fill-base-content/70 text-[10px]">
-          <template v-if="node.kind === 'process'">
-            {{ t('processMap.runs', {running: node.running, runs: node.runs24Hours}) }}
+          <template v-if="node.kindId === mapKind.process">
+            {{ t('processMap.runs', { running: node.running, runs: node.runs24Hours }) }}
           </template>
-          <template v-else>{{ t(`processMap.kinds.${node.kind}`) }}{{ node.detail ? ` · ${node.detail}` : '' }}</template>
+          <template v-else>
+            {{ t(`processMap.kinds.${mapKindNames[node.kindId]}`)
+            }}{{ node.detail ? ` · ${node.detail}` : '' }}
+          </template>
         </text>
         <title>{{ node.name }}</title>
       </g>

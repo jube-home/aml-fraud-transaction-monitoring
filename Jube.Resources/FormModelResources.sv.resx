@@ -814,4 +814,615 @@
     <data name="option.ProcessHookCompletionPolicy.NoClose" xml:space="preserve">
         <value>Ärendet kan inte stängas</value>
     </data>
+    <data name="EntityAnalysisModelActivationRule.enableProcess.description" xml:space="preserve">
+        <value>När sant startas en BPMN-process som en följd av att denna aktiveringsregel matchar. Processen körs utan ärende och identifieras av matchningens Entity Analysis Model Instance Entry Guid. En regel i skuggläge startar aldrig en process.</value>
+        <comment>dbe34b64</comment>
+    </data>
+    <data name="EntityAnalysisModelActivationRule.processDefinitionKey.description" xml:space="preserve">
+        <value>Definitionsnyckeln för den BPMN-process som ska startas. Krävs när EnableProcess är sant, högst 64 tecken, och processen måste ha en godkänd version.</value>
+        <comment>59294d28</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när radens enminutersprov skrevs.</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.job.description" xml:space="preserve">
+        <value>Stabilt namn på bakgrundsjobbet, till exempel CachePruneTask, GraphJobs:Build eller Purge:OpenTelemetryMetric. En rad skrivs varje minut även om jobbet inte gjorde något.</value>
+        <comment>14c6b9fa</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.instance.description" xml:space="preserve">
+        <value>Värdnamn för den nod som skrev denna rad.</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.alive.description" xml:space="preserve">
+        <value>1 medan jobbets loop eller tjänst körs, 0 när den har avslutats eller havererat. Ett 0 för ett jobb som borde köras för alltid är ett dött jobb: se LastError och LastFailedDate för orsaken.</value>
+        <comment>253b5f46</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.workers.description" xml:space="preserve">
+        <value>Hur många loopar eller uppgifter med detta jobbnamn som fortfarande körs vid provtagningen.</value>
+        <comment>ecc67976</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runs.description" xml:space="preserve">
+        <value>Cykler eller objekt som slutfördes under denna minut, lyckade eller inte.</value>
+        <comment>232a566e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.failures.description" xml:space="preserve">
+        <value>Körningar under denna minut som misslyckades.</value>
+        <comment>74182185</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.skipped.description" xml:space="preserve">
+        <value>Körningar under denna minut som inte hade något att göra eller sköt upp sitt arbete.</value>
+        <comment>a2345640</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.items.description" xml:space="preserve">
+        <value>Saker som bearbetades under denna minut, till exempel rensade rader, tömda händelser eller vidarebefordrade meddelanden.</value>
+        <comment>fd4cbecb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>Total tid i millisekunder som lagts på körningar som slutfördes under denna minut; dela med Runs för genomsnittet.</value>
+        <comment>50579029</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>Den långsammaste enskilda körningen som slutfördes under denna minut, i millisekunder.</value>
+        <comment>f19e1a91</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runningMilliseconds.description" xml:space="preserve">
+        <value>Hur länge den äldsta körningen som fortfarande pågick hade kört vid provtagningen, i millisekunder; 0 när ingen pågår. Ett värde långt över jobbets normala maximum betyder att jobbet har fastnat.</value>
+        <comment>0039e5d8</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.consecutiveFailures.description" xml:space="preserve">
+        <value>Hur många körningar i rad som hade misslyckats fram till provtagningen; nollställs vid nästa lyckade körning. Ett jobb på 3 eller fler varnas det för i loggen.</value>
+        <comment>b38b236a</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastStartedDate.description" xml:space="preserve">
+        <value>UTC-tid då den senaste körningen startade, om någon sedan noden startade.</value>
+        <comment>e06a696e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastCompletedDate.description" xml:space="preserve">
+        <value>UTC-tid då den senaste körningen avslutades, om någon sedan noden startade.</value>
+        <comment>42577da3</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastFailedDate.description" xml:space="preserve">
+        <value>UTC-tid för det senaste felet eller oväntade avslutet, om något sedan noden startade.</value>
+        <comment>2fa9fcbb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastError.description" xml:space="preserve">
+        <value>Kategori för det senaste felet följt av en referens, till exempel DatabaseTimeout (ref 1a2b3c4d); aldrig undantagets text. Sök efter referensen i applikationsloggen för att hitta hela felet.</value>
+        <comment>7d90a0d0</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när radens enminutersintervall skrevs.</value>
+        <comment>7e891410</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.consumer.description" xml:space="preserve">
+        <value>Stabilt namn på anroparen som körde satserna, till exempel AskJooby, DashboardCard, CaseForm eller Other. Rader finns bara för intervall då konsumenten körde något.</value>
+        <comment>e8d17a0d</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.instance.description" xml:space="preserve">
+        <value>Värdnamn för den nod som skrev denna rad.</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.executions.description" xml:space="preserve">
+        <value>Satser som kördes under intervallet, oavsett utfall.</value>
+        <comment>d037f693</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.failures.description" xml:space="preserve">
+        <value>Satser som misslyckades av annan orsak än tidsgräns eller avbrott.</value>
+        <comment>bfac4b67</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.timeouts.description" xml:space="preserve">
+        <value>Satser som stoppades av satstidsgränsen (SQLSTATE 57014) eller av klientens kommandotidsgräns.</value>
+        <comment>2a27a7bd</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.cancellations.description" xml:space="preserve">
+        <value>Satser som avbröts av anroparen, till exempel på grund av en stängd webbläsarflik eller en nedstängning.</value>
+        <comment>d6848c30</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rowLimitHits.description" xml:space="preserve">
+        <value>Satser vars resultat trunkerades eller avvisades av en radgräns.</value>
+        <comment>4e6f990f</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rows.description" xml:space="preserve">
+        <value>Rader som returnerades av satserna under intervallet.</value>
+        <comment>05327ec6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>Total tid i millisekunder som lagts på att köra satserna; dela med Executions för genomsnittet.</value>
+        <comment>f2118a86</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>Den långsammaste enskilda satsen under intervallet, i millisekunder.</value>
+        <comment>4aea7cb3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när radens enminutersprov skrevs.</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.queue.description" xml:space="preserve">
+        <value>Stabilt namn på kön, bufferten, kön av väntande arbete eller mätaren, till exempel CaseNarrativeRefreshQueue, GraphBuildQueue, WafAttackCapture, ApplicationLogCapture, ProcessOutbox:Dead, AMQP:jubeProcesses eller ConnectionPool:Busy. En rad skrivs varje minut även om kön är tom.</value>
+        <comment>472c40ca</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.instance.description" xml:space="preserve">
+        <value>Värdnamn för den nod som skrev raden.</value>
+        <comment>2dcd087d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.depth.description" xml:space="preserve">
+        <value>Objekt som väntade vid provtagningen: rader för ProcessOutbox-köerna, meddelanden för AMQP-köerna. För AMQP-mätarna :Consumers och ConnectionPool är det själva mätarvärdet.</value>
+        <comment>dcbcd17d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.maximumDepth.description" xml:space="preserve">
+        <value>Det högsta djupet som sågs under minuten där kön håller reda på det till låg kostnad; annars lika med Depth.</value>
+        <comment>94eb75da</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.enqueued.description" xml:space="preserve">
+        <value>Objekt som lades till under minuten, där kön redan räknar dem; annars 0.</value>
+        <comment>0769651c</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dequeued.description" xml:space="preserve">
+        <value>Objekt som togs ut under minuten, där kön redan räknar dem; annars 0.</value>
+        <comment>9e1740b3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dropped.description" xml:space="preserve">
+        <value>Objekt som avvisades eller kastades under minuten eftersom kön var full, där kön redan räknar dem; annars 0. Ett värde över 0 betyder att arbete gick förlorat.</value>
+        <comment>9b899dc9</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.oldestMilliseconds.description" xml:space="preserve">
+        <value>Ålder på det äldsta väntande objektet vid provtagningen i millisekunder, där den är känd; tom där kön inte kan ange den.</value>
+        <comment>9396f15a</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när rensningskörningen började och dess rad skrevs.</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.modelName.description" xml:space="preserve">
+        <value>Namn på den Entitetsanalysmodell vars nyttolastcache rensades; tomt om modellen inte längre finns.</value>
+        <comment>658f16ac</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>Det referensdatum som rensningskörningen använde som sitt "nu" när den avgjorde vilka poster som hade löpt ut.</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>Hur många utgångna poster i sorterade mängder (sorted set) som denna körning tog bort från nyttolastcachen.</value>
+        <comment>8b5e56c0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>Referensdatum för den äldsta posten som körningen tog bort.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>Referensdatum för den nyaste posten som körningen tog bort.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>UTC-tid då körningen avslutades; tom medan den pågår eller om den tog slut utan att slutföras.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>Hur länge batchen tog, i millisekunder, från att raden skapades till att batchen slutfördes; tom medan batchen inte är slutförd eller om den aldrig slutfördes.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>Identifierare för den Entitetsanalysmodell vars nyttolastcache rensades.</value>
+        <comment>ba8ff3b7</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när rensningskörningen började och dess rad skrevs.</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.modelName.description" xml:space="preserve">
+        <value>Namn på den Entitetsanalysmodell vars cache för senaste nyttolast rensades; tomt om modellen inte längre finns.</value>
+        <comment>7a5b97ee</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.key.description" xml:space="preserve">
+        <value>Namn på den senaste-räknare som körningen rensade. Detta är det konfigurerade räknarnamnet, aldrig ett värde hämtat från en transaktion.</value>
+        <comment>0c64175f</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>Det referensdatum som rensningskörningen använde som sitt "nu" när den avgjorde vilka poster som hade löpt ut.</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>Hur många utgångna poster i sorterade mängder (sorted set) som denna körning tog bort från cachen för senaste nyttolast.</value>
+        <comment>50937478</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>Referensdatum för den äldsta posten som körningen tog bort.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>Referensdatum för den nyaste posten som körningen tog bort.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>UTC-tid då körningen avslutades; tom medan den pågår eller om den tog slut utan att slutföras.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>Hur länge batchen tog, i millisekunder, från att raden skapades till att batchen slutfördes; tom medan batchen inte är slutförd eller om den aldrig slutfördes.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>Identifierare för den Entitetsanalysmodell vars cache för senaste nyttolast rensades.</value>
+        <comment>6070271f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när borttagningskörningen började och dess rad skrevs.</value>
+        <comment>5d08a28d</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.counterName.description" xml:space="preserve">
+        <value>Namn på den TTL-räknare vars utgångna poster togs bort; tomt om räknaren inte längre finns.</value>
+        <comment>94cf0b2a</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.modelName.description" xml:space="preserve">
+        <value>Namn på den Entitetsanalysmodell som TTL-räknaren tillhör; tomt om den inte längre finns.</value>
+        <comment>03908da1</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>Det referensdatum som borttagningskörningen använde som sitt "nu" när den avgjorde vilka poster som hade löpt ut.</value>
+        <comment>19949268</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.expiredHashSetCount.description" xml:space="preserve">
+        <value>Hur många utgångna poster i hashmängder (hash set) som denna körning tog bort från cachen.</value>
+        <comment>cef8990f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.firstExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>Referensdatum för den äldsta posten som körningen tog bort.</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.lastExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>Referensdatum för den nyaste posten som körningen tog bort.</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>UTC-tid då körningen avslutades; tom medan den pågår eller om den tog slut utan att slutföras.</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>Hur länge batchen tog, i millisekunder, från att raden skapades till att batchen slutfördes; tom medan batchen inte är slutförd eller om den aldrig slutfördes.</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.entityAnalysisModelTtlCounterGuid.description" xml:space="preserve">
+        <value>Identifierare för den TTL-räknare vars utgångna poster togs bort.</value>
+        <comment>031d7efb</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när räknarna för denna nyckel tömdes.</value>
+        <comment>1f0dd8c3</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.instance.description" xml:space="preserve">
+        <value>Värdnamn för den nod vars lokala cache dessa räknare tillhör; tomt om cacheinstansens rad är borta.</value>
+        <comment>ed65e0ed</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.key.description" xml:space="preserve">
+        <value>Strukturell cachenyckel som räknarna tillhör, till exempel Payload:&lt;model id&gt;:&lt;identifier&gt;. Aldrig ett transaktionsvärde.</value>
+        <comment>55e06f51</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.requests.description" xml:space="preserve">
+        <value>Förfrågningar för denna nyckel sedan föregående tömning.</value>
+        <comment>7211ca6c</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.misses.description" xml:space="preserve">
+        <value>Förfrågningar för denna nyckel som missade den lokala cachen och gick till fjärrcachen sedan föregående tömning.</value>
+        <comment>25154f8e</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.unpackResponseTime.description" xml:space="preserve">
+        <value>Total tid som lagts på att packa upp cachade värden för denna nyckel sedan föregående tömning, i mikrosekunder.</value>
+        <comment>3e6db1b0</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashSetSubscriptions.description" xml:space="preserve">
+        <value>Prenumerationshändelser för hashmängder som tillämpats på denna nyckels lokala cache sedan föregående tömning.</value>
+        <comment>f0fd5f57</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemove.description" xml:space="preserve">
+        <value>Hashborttagningar som tillämpats på denna nyckel sedan föregående tömning.</value>
+        <comment>c8165cc4</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveMiss.description" xml:space="preserve">
+        <value>Hashborttagningar som inte hittade något i den lokala cachen sedan föregående tömning.</value>
+        <comment>e43b552d</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscription.description" xml:space="preserve">
+        <value>Hashborttagningar som tagits emot via en prenumeration sedan föregående tömning.</value>
+        <comment>6408bfd5</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscriptionMiss.description" xml:space="preserve">
+        <value>Hashborttagningar via prenumeration som inte hittade något i den lokala cachen sedan föregående tömning.</value>
+        <comment>f01348f7</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.dualMiss.description" xml:space="preserve">
+        <value>Förfrågningar som missade både den lokala cachen och fjärrcachen sedan föregående tömning.</value>
+        <comment>6b887a71</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när dessa siffror för den lokala cachen tömdes.</value>
+        <comment>8b8052cf</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.instance.description" xml:space="preserve">
+        <value>Värdnamn för den nod vars lokala cache dessa siffror tillhör; tomt om cacheinstansens rad är borta.</value>
+        <comment>72a31444</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.bytes.description" xml:space="preserve">
+        <value>Den lokala cachens storlek vid tömningen, i byte.</value>
+        <comment>ebd5b97b</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.count.description" xml:space="preserve">
+        <value>Antal poster i den lokala cachen vid tömningen.</value>
+        <comment>d11ebb07</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestBytes.description" xml:space="preserve">
+        <value>Byte som lästs från den lokala cachen sedan föregående tömning.</value>
+        <comment>950a44ed</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestCount.description" xml:space="preserve">
+        <value>Läsningar från den lokala cachen sedan föregående tömning.</value>
+        <comment>c5a39c84</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addBytes.description" xml:space="preserve">
+        <value>Byte som lagts till i den lokala cachen sedan föregående tömning.</value>
+        <comment>c0638ff6</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addCount.description" xml:space="preserve">
+        <value>Poster som lagts till i den lokala cachen sedan föregående tömning.</value>
+        <comment>9f21e293</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeBytes.description" xml:space="preserve">
+        <value>Byte som tagits bort från den lokala cachen sedan föregående tömning.</value>
+        <comment>9f7c4277</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeCount.description" xml:space="preserve">
+        <value>Poster som tagits bort från den lokala cachen sedan föregående tömning.</value>
+        <comment>590aa3b3</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionBytes.description" xml:space="preserve">
+        <value>Byte som avlägsnats av LRU-principen (least recently used) sedan föregående tömning eftersom cachen var full.</value>
+        <comment>85aca5d4</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionCount.description" xml:space="preserve">
+        <value>Poster som avlägsnats av LRU-principen (least recently used) sedan föregående tömning eftersom cachen var full.</value>
+        <comment>2632cade</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateBytes.description" xml:space="preserve">
+        <value>Byte som ersatts genom uppdateringar sedan föregående tömning.</value>
+        <comment>70d75f02</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateCount.description" xml:space="preserve">
+        <value>Poster som ersatts genom uppdateringar sedan föregående tömning.</value>
+        <comment>fd509844</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när denna observation skrevs.</value>
+        <comment>13832abb</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.instance.description" xml:space="preserve">
+        <value>Värdnamn för den nod vars hashcache-assemblies dessa siffror beskriver; tomt om instansens rad är borta.</value>
+        <comment>ebe61850</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.count.description" xml:space="preserve">
+        <value>Antal kompilerade hashcache-assemblies som noden höll vid denna observation.</value>
+        <comment>d75eadaf</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.bytes.description" xml:space="preserve">
+        <value>Total storlek på dessa assemblies i byte.</value>
+        <comment>f4c13288</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när körningen registrerades.</value>
+        <comment>42eb8241</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.datasourceName.description" xml:space="preserve">
+        <value>Namn på den instrumentpanelsdatakälla som kördes; tomt om datakällan inte längre finns.</value>
+        <comment>db02e847</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.dashboardName.description" xml:space="preserve">
+        <value>Namn på den instrumentpanel som datakällan tillhör; tomt om den inte längre finns.</value>
+        <comment>8faccbff</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdUser.description" xml:space="preserve">
+        <value>Användare för vars räkning datakällan kördes.</value>
+        <comment>a6c4d88f</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.outcome.description" xml:space="preserve">
+        <value>Succeeded när inget fel registrerades, Timed out när felet är en tidsgräns för sats eller kommando, annars Failed.</value>
+        <comment>4bd8fc59</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.records.description" xml:space="preserve">
+        <value>Antal poster som körningen returnerade, 0 vid ett misslyckande.</value>
+        <comment>a6a3972a</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.responseTime.description" xml:space="preserve">
+        <value>Hur länge körningen tog, i millisekunder, även för en som misslyckades eller översteg tidsgränsen.</value>
+        <comment>b06b02ac</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.error.description" xml:space="preserve">
+        <value>Kategori för en misslyckad körning: Timeout när satstimeout stoppade den, RowLimit när resultatet eller ett värde översteg storleksgränsen, annars Failed; tomt vid lyckad körning. Feltexten returneras aldrig här och parametervärden registreras aldrig.</value>
+        <comment>c12cbd2c</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.id.description" xml:space="preserve">
+        <value>Serverstilldelad identifierare för raden, senaste först vid listning.</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) för när satsen avslutades och dess rad skrevs.</value>
+        <comment>217b40eb</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdUser.description" xml:space="preserve">
+        <value>Användare vars Ask Jooby-konversation körde satsen.</value>
+        <comment>68ee7b5b</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.outcome.description" xml:space="preserve">
+        <value>Succeeded när satsen kördes, Timed out när databasen eller klienten gav upp väntan, annars Failed. Själva feltexten visas inte.</value>
+        <comment>5a764a25</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.rowCount.description" xml:space="preserve">
+        <value>Antal rader som satsen returnerade, 0 vid ett misslyckande.</value>
+        <comment>8c9c0aaa</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.durationMs.description" xml:space="preserve">
+        <value>Hur länge satsen tog, i millisekunder, även för en som misslyckades eller översteg tidsgränsen.</value>
+        <comment>3853ff20</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.asynchronousInvoke.description" xml:space="preserve">
+        <value>Antal asynkrona modellanrop som väntade i den minnesbaserade anropskön när den här raden provtogs.</value>
+        <comment>73d75497</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.callback.description" xml:space="preserve">
+        <value>Antal asynkrona återanrop som fortfarande väntade på sitt svar när den här raden provtogs.</value>
+        <comment>5d23e80d</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.implicitAsyncOverdue.description" xml:space="preserve">
+        <value>Antal implicita asynkrona anrop vars återhämtning var försenad när den här raden provtogs.</value>
+        <comment>f383732e</comment>
+    </data>
+    <data name="UserLogin.title" xml:space="preserve">
+        <value>Användarinloggning</value>
+    </data>
+    <data name="UserLogin.column.id" xml:space="preserve">
+        <value>Id</value>
+    </data>
+    <data name="UserLogin.column.createdDate" xml:space="preserve">
+        <value>Skapad</value>
+    </data>
+    <data name="UserLogin.column.createdUser" xml:space="preserve">
+        <value>Användare</value>
+    </data>
+    <data name="UserLogin.column.failed" xml:space="preserve">
+        <value>Misslyckades</value>
+    </data>
+    <data name="UserLogin.column.authenticationTypeId" xml:space="preserve">
+        <value>Autentiseringstyp</value>
+    </data>
+    <data name="UserLogin.column.authenticationScheme" xml:space="preserve">
+        <value>Schema</value>
+    </data>
+    <data name="UserLogin.column.failureTypeId" xml:space="preserve">
+        <value>Feltyp</value>
+    </data>
+    <data name="UserLogin.column.failureReason" xml:space="preserve">
+        <value>Felorsak</value>
+    </data>
+    <data name="UserLogin.column.failureMessage" xml:space="preserve">
+        <value>Felmeddelande</value>
+    </data>
+    <data name="UserLogin.column.remoteIp" xml:space="preserve">
+        <value>Fjärr-IP</value>
+    </data>
+    <data name="UserLogin.column.localIp" xml:space="preserve">
+        <value>Lokal IP</value>
+    </data>
+    <data name="UserLogin.column.userAgent" xml:space="preserve">
+        <value>Användaragent</value>
+    </data>
+    <data name="UserLogin.filter.search" xml:space="preserve">
+        <value>Användare, IP, användaragent, felmeddelande innehåller</value>
+    </data>
+    <data name="UserLogout.title" xml:space="preserve">
+        <value>Användarutloggning</value>
+    </data>
+    <data name="UserLogout.column.id" xml:space="preserve">
+        <value>Id</value>
+    </data>
+    <data name="UserLogout.column.createdDate" xml:space="preserve">
+        <value>Utloggad</value>
+    </data>
+    <data name="UserLogout.column.createdUser" xml:space="preserve">
+        <value>Användare</value>
+    </data>
+    <data name="UserLogout.column.tenantRegistryId" xml:space="preserve">
+        <value>Hyresgäst</value>
+    </data>
+    <data name="UserLogout.column.reasonId" xml:space="preserve">
+        <value>Orsak</value>
+    </data>
+    <data name="UserLogout.column.reason" xml:space="preserve">
+        <value>Orsak</value>
+    </data>
+    <data name="UserLogout.column.outcomeId" xml:space="preserve">
+        <value>Utfall</value>
+    </data>
+    <data name="UserLogout.column.outcome" xml:space="preserve">
+        <value>Utfall</value>
+    </data>
+    <data name="UserLogout.column.remoteIp" xml:space="preserve">
+        <value>Fjärr-IP</value>
+    </data>
+    <data name="UserLogout.column.localIp" xml:space="preserve">
+        <value>Lokal IP</value>
+    </data>
+    <data name="UserLogout.column.userAgent" xml:space="preserve">
+        <value>Användaragent</value>
+    </data>
+    <data name="UserLogout.column.sessionStartDate" xml:space="preserve">
+        <value>Session startad</value>
+    </data>
+    <data name="UserLogout.column.sessionSeconds" xml:space="preserve">
+        <value>Session</value>
+    </data>
+    <data name="UserLogout.column.cutByUser" xml:space="preserve">
+        <value>Avbruten av</value>
+    </data>
+    <data name="UserLogout.column.message" xml:space="preserve">
+        <value>Meddelande</value>
+    </data>
+    <data name="UserLogout.filter.search" xml:space="preserve">
+        <value>Användare, avbruten av, IP, användaragent, meddelande innehåller</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.NotAllocated" xml:space="preserve">
+        <value>Ej tilldelad</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Allocated" xml:space="preserve">
+        <value>Tilldelad</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.InitialCount" xml:space="preserve">
+        <value>Inledande räkning</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Processing" xml:space="preserve">
+        <value>Bearbetas</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Completed" xml:space="preserve">
+        <value>Slutförd</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Failed" xml:space="preserve">
+        <value>Misslyckad</value>
+    </data>
 </root>

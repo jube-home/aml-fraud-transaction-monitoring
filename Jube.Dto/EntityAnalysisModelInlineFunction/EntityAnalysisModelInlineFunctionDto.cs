@@ -47,6 +47,11 @@ namespace Jube.Dto.EntityAnalysisModelInlineFunction
         [Key(1)]
         public string? Name { get; set; }
 
+        [Description("Optional free-text description of what this Inline Function is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(18)]
+        public string? Description { get; set; }
+
         [Description("The datatype of the value returned by the Function Script, so that Abstraction and " +
                      "Activation Rules use the right functions against it: String, Integer, Float, Date or " +
                      "Boolean.")]

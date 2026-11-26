@@ -24,6 +24,7 @@ using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Engine.InboundQueue;
+using Jube.Engine.InboundQueue.Models;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
@@ -117,15 +118,15 @@ namespace Jube.Test.InboundQueue
             await EnqueueAsync(60);
             var seen = new ConcurrentBag<string>();
 
-            Task<bool> Handle(Guid _, byte[] bytes, CancellationToken __)
+            Task<bool> HandleAsync(Guid _, byte[] bytes, CancellationToken __)
             {
                 seen.Add(Encoding.UTF8.GetString(bytes));
 
                 return Task.FromResult(true);
             }
 
-            var a = Consumer(Handle, batch: 10, node: "a");
-            var b = Consumer(Handle, batch: 10, node: "b");
+            var a = Consumer(HandleAsync, batch: 10, node: "a");
+            var b = Consumer(HandleAsync, batch: 10, node: "b");
 
             for (var round = 0; round < 8; round++)
             {
@@ -145,8 +146,10 @@ namespace Jube.Test.InboundQueue
             await Consumer((_, _, _) => Task.FromResult(false), attempts: 3).RunOnceAsync(CancellationToken.None);
 
             var first = (await RowsAsync()).Single();
-            (first.StatusId, first.Attempts, first.LastError, first.LockedBy)
-                .Should().Be(((short)TransactionInboundQueueStatus.Pending, 1, "NoResponse", null));
+            first.StatusId.Should().Be((short)TransactionInboundQueueStatus.Pending);
+            first.Attempts.Should().Be(1);
+            first.LastError.Should().Be("NoResponse");
+            first.LockedBy.Should().BeNull();
             first.AvailableDate.Should().BeAfter(DateTime.UtcNow.AddSeconds(2));
 
             await using (var dbContext = fx.GetDbContext())
@@ -291,7 +294,7 @@ namespace Jube.Test.InboundQueue
 
             var consumer = Consumer(async (_, _, token) =>
             {
-                source.Cancel();
+                await source.CancelAsync();
                 await Task.Delay(Timeout.Infinite, token);
 
                 return true;
@@ -302,6 +305,39 @@ namespace Jube.Test.InboundQueue
             var rows = await RowsAsync();
             rows.Should().HaveCount(4).And.OnlyContain(r => r.StatusId == (short)TransactionInboundQueueStatus.Pending
                                                           && r.LockedBy == null && r.LastError == "Cancelled");
+        }
+
+        [Fact]
+        public async Task ANodeThatLostTheClaimOfARowCannotCompleteOrReleaseItAfterAnotherNodeTookItAsync()
+        {
+            var ids = await EnqueueAsync(1);
+            var id = ids.Single();
+            await using var dbContext = fx.GetDbContext();
+            var repository = new TransactionInboundQueueRepository(dbContext);
+
+            var first = (await repository.ClaimAsync("node-a", 100, 120)).Single(c => c.Id == id);
+
+            await dbContext.TransactionInboundQueue.Where(w => w.Id == id)
+                .Set(s => s.LockedUntil, DateTime.UtcNow.AddSeconds(-5)).UpdateAsync();
+
+            var second = (await repository.ClaimAsync("node-b", 100, 120)).Single(c => c.Id == id);
+
+            second.Attempts.Should().Be(first.Attempts + 1);
+
+            (await repository.CompleteAsync(id, "node-a", first.Attempts)).Should().Be(0);
+            (await repository.RetryAsync(id, "node-a", first.Attempts, 0, "Late")).Should().Be(0);
+            (await repository.KillAsync(id, "node-a", first.Attempts, "Late")).Should().Be(0);
+            (await repository.CompleteAsync(id, "node-b", second.Attempts)).Should().Be(1);
+
+            (await repository.RetryAsync(id, "node-a", first.Attempts, 0, "Late")).Should().Be(0,
+                "a row the other node completed must not return to Pending");
+
+            (await repository.RetryAsync(id, "node-b", first.Attempts, 0, "Late")).Should().Be(0,
+                "a settle from an earlier attempt of the same node must not return a completed row to Pending");
+
+            var row = (await CompletedAsync()).Single(r => r.Id == id);
+
+            row.StatusId.Should().Be((short)TransactionInboundQueueStatus.Completed);
         }
     }
 }

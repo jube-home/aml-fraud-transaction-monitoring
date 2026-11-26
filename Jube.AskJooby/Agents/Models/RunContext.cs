@@ -83,7 +83,7 @@ namespace Jube.AskJooby.Agents.Models
         WebSearchRawContentMode WebSearchRawContentMode = WebSearchRawContentMode.Markdown,
         IOpenCorporatesClient? OpenCorporates = null,
         int OpenCorporatesMaxResults = 5,
-        IReadOnlyList<AgentErratum>? Errata = null,
+        IReadOnlyList<AgentPromptAddition>? PromptAdditions = null,
         int? MaxIterationsPerRequest = null,
         ILoggerFactory? LoggerFactory = null,
         IAgentGuardRejectionLedger? GuardRejectionLedger = null,

@@ -13,5 +13,5 @@
 
 namespace Jube.Service.Query.Graph.Jobs.Models
 {
-    public sealed record GraphPatternResult(int Tenants, int Events, int Patterns);
+    public sealed record GraphPatternResult(int Tenants, int Events, int Patterns, Exception? Failure = null);
 }

@@ -40,19 +40,21 @@
     "adminHubData": "Data and integration",
     "adminHubGovernance": "Governance",
     "adminHubProcesses": "Processes",
-    "adminProcessNew": "New process",
     "adminWorkingHours": "Working hours",
     "adminAskJoobySettings": "Ask Jooby settings",
-    "adminAskJoobyRuns": "Ask Jooby runs"
+    "adminAskJoobyRuns": "Ask Jooby runs",
+    "adminHubAskJooby": "Ask Jooby",
+    "adminAskJoobyConversations": "Ask Jooby conversations"
   },
   "adminHub": {
     "breadcrumb": "Breadcrumb",
     "denied": "You do not have permission to open any page in this group.",
     "hubs": {
       "platform": "Tenants, users and roles, telemetry settings and the performance of the platform.",
-      "data": "Where data comes in and is set up for use: visualisations, graphs, the inbound queue, sanctions lists, entity resolution and entity risk.",
-      "governance": "Approval, retention and accountability: model governance, preservation, erasure and subject access, and agent replay.",
-      "processes": "Draw, approve, hook up, search and monitor processes."
+      "data": "Where data comes in and is set up for use: visualisations, graphs, the inbound queue, sanctions lists and entity resolution.",
+      "governance": "Approval, retention and accountability: model governance, preservation, erasure and subject access, entity risk ratings, and agent replay.",
+      "processes": "Draw, approve, hook up, search and monitor processes.",
+      "askJooby": "Settings, conversations and runs of Ask Jooby: how it is set up, what was asked of it and how each turn went."
     },
     "kinds": {
       "records": "Records",
@@ -79,10 +81,10 @@
       "processStatus": "Health of the process engine, emissions and requeues.",
       "processMap": "Where processes are used across the platform.",
       "processDefinitions": "Upload, version and approve process definitions.",
-      "processEditor": "Draw a new process in the editor.",
       "workingHours": "The working days, hours and holidays that due times in working hours are counted in.",
       "askJoobySettings": "The turn limits, retrieval, validation and model settings that keep Ask Jooby on trail, with the value in force, where it comes from, and a version history you can revert.",
-      "askJoobyRuns": "Every turn Ask Jooby has taken: who asked, how it ended, what it cost and whether it stayed on its plan, with the tree of specialists and the path of each turn."
+      "askJoobyRuns": "Every turn Ask Jooby has taken: who asked, how it ended, what it cost and whether it stayed on its plan, with the tree of specialists and the path of each turn.",
+      "askJoobyConversations": "Every Ask Jooby conversation in the tenant, including the ones started by the case narrative, case triage and process steps: search what was said, by whom and when, and read any of them."
     }
   },
   "prefs": {
@@ -144,10 +146,13 @@
       "submit": "Verify and continue",
       "totp": {
         "setUp": "Set up an authenticator app",
-        "explain": "Scan this code with an authenticator app, then type the six digit code it shows into the box above.",
+        "explain": "Scan this code with an authenticator app, then type the six digit code it shows into the box above. The authenticator only starts to count once this code is accepted; until then it cannot be used to sign in. If you leave now, enter the same enrolment code again to start over, until it expires.",
         "qrAlt": "QR code for your authenticator app",
         "secretLabel": "Or type this key into the app",
-        "already": "An authenticator has already been set up for this account. Enter the code it shows, or ask an administrator to reset it."
+        "already": "An authenticator has already been set up for this account. Enter the code it shows, or ask an administrator to reset it.",
+        "codeLabel": "Enrolment code",
+        "codeHint": "An administrator issues this code. If you do not have one, ask them to reset your authenticator.",
+        "codeRefused": "The enrolment code is missing, wrong, expired or already used. Ask an administrator to reset your authenticator for a new one."
       }
     },
     "change": {
@@ -279,7 +284,9 @@
     "planDone": "Done",
     "planBlocked": "Blocked",
     "planSkipped": "Skipped",
-    "planReturned": "Reported, to check"
+    "planReturned": "Reported, to check",
+    "olderConversations": "Older conversations",
+    "noConversationsFound": "No conversations match."
   },
   "turnHealth": {
     "title": "Turn health",
@@ -334,7 +341,9 @@
       "EffortWastedCalls": "{value} calls repeated an earlier one or added nothing.",
       "EffortCallsAfterEvidence": "{value} calls were made after there was enough evidence to answer.",
       "EffortTokensPerEvidence": "{value} tokens were spent for each piece of evidence found.",
-      "EffortSpawnsOverPlan": "{value} more specialists were sent out than the plan has steps for."
+      "EffortSpawnsOverPlan": "{value} more specialists were sent out than the plan has steps for.",
+      "RouteUncertain": "The turn was routed by asking a model or by default, not by a rule or by meaning, so the route is the first thing to check if the answer missed.",
+      "RouteDeclined": "The specialist that answered said the request was outside its scope, so the next message is routed afresh."
     },
     "observeOnly": "This only informs. It does not stop or steer the turn.",
     "steerLabel": "Guidance for Jooby",
@@ -359,7 +368,8 @@
       "unknown": "A notification",
       "10": "{action} on case {id}: {outcome}. {detail}",
       "11": "A step is overdue: {task}",
-      "12": "{user} took over case {id}: {reason}"
+      "12": "{user} took over case {id}: {reason}",
+      "13": "{user} asked for a sanction exemption for {name}, which awaits your decision"
     },
     "dimensions": {
       "0": "unknown",
@@ -711,7 +721,8 @@
       "87": "Read Ask Jooby Settings",
       "88": "Write Ask Jooby Settings",
       "89": "Read Ask Jooby Runs",
-      "90": "Control Ask Jooby Runs"
+      "90": "Control Ask Jooby Runs",
+      "91": "Read Ask Jooby Conversations"
     }
   },
   "roleAllocation": {
@@ -838,6 +849,11 @@
       "checkerNote": "Checker note",
       "returnNote": "Return note",
       "actions": "Actions"
+    },
+    "csv": {
+      "file": "CSV file of values",
+      "template": "Download CSV template",
+      "uploaded": "The CSV file was uploaded."
     }
   },
   "statistics": {
@@ -1076,7 +1092,18 @@
         "version": "Version",
         "madeBy": "Made by",
         "values": "Values",
-        "actions": "Actions"
+        "actions": "Actions",
+        "step": "Step"
+      },
+      "step": {
+        "waitingTitle": "Waiting in the approval process",
+        "waiting": "This change is with the process {process}, started by {user}. The next step is not waiting on you.",
+        "due": "Due {when}",
+        "overdue": "Overdue",
+        "sendTitle": "Send for approval",
+        "sendHint": "This model's approvals run through a process. Send the change to it to have it reviewed.",
+        "send": "Send for approval",
+        "sent": "Sent for approval"
       }
     },
     "verdict": {
@@ -1656,6 +1683,7 @@
   "exhaustive": {
     "anomaly": "Anomaly detection:",
     "band": {
+      "active": "Active",
       "best": "Best score",
       "completed": "Completed",
       "models": "Models trained",
@@ -1835,7 +1863,8 @@
       "on": "on",
       "off": "off",
       "summary": "{source}, class definition {filter}, bootstrap {bootstrap}, anomaly detection {anomaly}. Open to change."
-    }
+    },
+    "activateFailed": "The Active flag could not be changed."
   },
   "analytics": {
     "band": {
@@ -2412,7 +2441,7 @@
       },
       "infrastructure": {
         "title": "Infrastructure",
-        "hint": "Etcd and Patroni clusters, Docker, HAProxy and the overlay network."
+        "hint": "Etcd and Patroni clusters, Docker, HAProxy and the overlay network. The three Docker areas are filled only on a single host with the monitoring sidecar set up for it, and stay empty in the Swarm cluster."
       }
     },
     "area": {
@@ -2426,6 +2455,17 @@
       "EntityAnalysisModelTaskPerformanceCounter": "Model task performance counter",
       "ArchiverStagePerformanceCounter": "Archiver stage performance counter",
       "CaseCreationStagePerformanceCounter": "Case creation stage performance counter",
+      "BackgroundJobPerformanceCounter": "Background job performance counter",
+      "DynamicSqlPerformanceCounter": "Dynamic SQL performance counter",
+      "BackgroundQueuePerformanceCounter": "Background queue performance counter",
+      "CachePayloadRemovalBatch": "Cache payload removal batch",
+      "CachePayloadLatestRemovalBatch": "Cache payload latest removal batch",
+      "CacheTtlCounterEntryRemovalBatch": "Cache TTL counter entry removal batch",
+      "LocalCacheInstanceKey": "Local cache key counter",
+      "LocalCacheInstanceLru": "Local cache LRU counter",
+      "HashCacheAssemblyInstanceJournal": "Hash cache assembly journal",
+      "VisualisationRegistryDatasourceExecutionLog": "Dashboard datasource execution log",
+      "DynamicSqlQueryLog": "Ask Jooby SQL query log",
       "ArchiverWarning": "Archiver warnings",
       "CaseCreationWarning": "Case creation warnings",
       "ApplicationLogEntry": "Application log",
@@ -2562,9 +2602,13 @@
       "revokeBody": "Browser and bearer sessions end at once and they must sign in again. API keys are not affected. Revoke those from the API keys list.",
       "reset": "Reset authenticator",
       "resetTitle": "Reset the authenticator of {name}?",
-      "resetBody": "They will be asked to set up an authenticator app again the next time they sign in. Use this when the phone is lost or replaced.",
+      "resetBody": "Any authenticator they have stops working. You are shown a single use enrolment code, which they need to set up an authenticator app again at their next sign-in. Use this when the phone is lost or replaced.",
       "resetDone": "Authenticator reset",
-      "revoked": "Sessions revoked. API keys are not affected."
+      "revoked": "Sessions revoked. API keys are not affected.",
+      "codeTitle": "Give {name} this enrolment code",
+      "codeBody": "{name} needs it to set up an authenticator app at the next sign-in. It is shown here once and works once. Pass it on by a different route to their password.",
+      "codeLabel": "Enrolment code",
+      "codeCopyFailed": "The code could not be copied. Select it and copy it yourself."
     }
   },
   "adminTenants": {
@@ -2700,7 +2744,10 @@
       "assessmentWithdrawn": "Analyst assessment withdrawn",
       "caseLinked": "Case linked",
       "caseUnlinked": "Case unlinked",
-      "caseTakenOver": "Case taken over"
+      "caseTakenOver": "Case taken over",
+      "narrativeFixed": "Narrative approved and fixed",
+      "narrativeUnfixed": "Narrative unfixed",
+      "narrativeRefreshRequested": "Narrative refresh requested"
     },
     "headline": {
       "atRisk": "{n} at risk",
@@ -2777,7 +2824,8 @@
         "raised": "Raised one band",
         "notRaised": "Not raised",
         "rule": "The higher of typology and money, raised by exposure and breadth, and never below the minimum."
-      }
+      },
+      "narrative": "Narrative"
     },
     "rail": {
       "failed": "Failed",
@@ -2813,6 +2861,7 @@
     "sort": {
       "age": "Oldest first",
       "due": "Due soonest",
+      "filter": "As filter",
       "label": "Order",
       "likelihood": "Most likely first",
       "newest": "Newest first",
@@ -2889,7 +2938,9 @@
       "close": "Close the editor",
       "loading": "Loading the filter",
       "loadFailed": "The filter could not be loaded.",
-      "invalid": "The filter has problems to fix before it can be saved."
+      "invalid": "The filter has problems to fix before it can be saved.",
+      "sharedKept": "Shared with a role",
+      "shareRefused": "Roles can be listed only by a user holding permission 34, so sharing can be changed only by one. The filter keeps its present sharing."
     },
     "analytics": {
       "period": "Period",
@@ -3031,6 +3082,16 @@
         "customerResponse": "Customer response",
         "regulatoryDeadline": "Regulatory deadline",
         "paymentHold": "Payment hold"
+      },
+      "suspend": {
+        "action": "Suspend",
+        "current": "{status} until {when}.",
+        "hint": "Hide the case until the diary date above, then return it to the queue as Open or close it.",
+        "modeLabel": "On the diary date",
+        "resume": "Resume now",
+        "resumed": "The case is open again.",
+        "saved": "The case is suspended.",
+        "title": "Suspend the case"
       }
     },
     "qa": {
@@ -3109,7 +3170,7 @@
       }
     },
     "help": {
-      "open": "How many cases are open now across the queues you can see.\nThe urgent figure is the number that are overdue or at risk of their deadline. The small line is the number of open cases over the last 14 days, so you can tell a backlog that is growing from one that is shrinking.",
+      "open": "How many cases are open now across the queues you can see.\nThe urgent figure is the number in the most pressing lanes: live money, mandatory action or a deadline near. The small line is the number of open cases over the last 14 days, so you can tell a backlog that is growing from one that is shrinking.",
       "closed": "How many cases have been closed today, with how many were opened today.\nThe small line shows the cases closed on each of the last 14 days. Closed above opened means the backlog is falling.",
       "overdue": "Cases that have passed their service level deadline.\nAt risk are the open cases close to it. First look is the median time from a case being created to someone first touching it, which shows how quickly work is picked up.",
       "mine": "Your own day against your own daily goal.\nThe ring is the cases you closed today against the goal, and the streak counts consecutive days you met it. The comparison is with your own typical day, not with anyone else. The bars show your last 14 days, and best is your highest day."
@@ -3122,8 +3183,9 @@
       "waitingOnOthers": "Waiting on others"
     },
     "find": {
-      "label": "Find a case by case key",
-      "placeholder": "Find a case by key"
+      "label": "Find a case",
+      "placeholder": "Find a case: a key value, Key:value, Field=exact",
+      "help": "Type part of a case key value to find it, for example ACC-441.\nType Key:value to look in one field, for example AccountId:ACC-441 or BillingCountry:GB. Key=value matches the whole value exactly.\nSeveral terms must all match. Put quotes round a value that has spaces. Press Tab to complete a field name."
     }
   },
   "caseDetail": {
@@ -3150,7 +3212,8 @@
       "events": "Events",
       "forms": "Forms",
       "messages": "Messages",
-      "dashboard": "Dashboard"
+      "dashboard": "Dashboard",
+      "keyHint": "Press G, then 1 to 8, to jump to a section."
     },
     "details": {
       "empty": "No payload fields are configured for this workflow.",
@@ -3180,7 +3243,33 @@
         "written": "Written {date}",
         "readOnly": "Written by AskJooby from the facts of the case at the time. It cannot be edited; a new version is written when the facts change.",
         "earlier": "Earlier versions ({n})",
-        "run": "Run {n}"
+        "run": "Run {n}",
+        "source": {
+          "askJooby": "Ask Jooby",
+          "demonstration": "Demonstration text"
+        },
+        "readOnlyDemonstration": "Entered as demonstration text from the facts of the case, not written by a model. It cannot be edited; Ask Jooby writes a new version when the facts change.",
+        "status": {
+          "off": "Narrative is off for this Case Workflow. Turn on Enable narrative in the Case Workflow, with Ask Jooby enabled, to have a narrative written and kept up to date.",
+          "closed": "No narrative was written before this case closed. Narratives are written for open cases only.",
+          "waiting": "No narrative has been written yet. Ask Jooby writes one on its next cycle, about hourly, and a new version whenever the facts of the case change."
+        },
+        "fix": "Approve and fix",
+        "unfix": "Unfix",
+        "fixThis": "Fix this version",
+        "fixedBy": "Fixed by {user} on {date}",
+        "notApproved": "Not yet approved",
+        "fixedDone": "The narrative is fixed. No new version will be written and the report will use it.",
+        "unfixedDone": "The narrative is unfixed. A new version is written when the facts change.",
+        "refresh": "Refresh narrative now",
+        "refreshing": "Refreshing",
+        "refreshQueued": "A new narrative has been queued for this case.",
+        "refreshStillRunning": "The refresh is still in progress or did not produce a new narrative. Reload the page later to check.",
+        "refreshRefused": {
+          "fixed": "The narrative is fixed. Unfix it before asking for a new one.",
+          "busy": "A new narrative is already being written for this case.",
+          "unavailable": "Ask Jooby is not available, so a new narrative cannot be written now."
+        }
       },
       "avatar": {
         "askJooby": "AskJooby",
@@ -3275,7 +3364,10 @@
     "decide": {
       "group": {
         "actions": "Actions",
-        "record": "On this case"
+        "record": "On this case",
+        "start": "Start",
+        "formsMacros": "Forms and macros ({count})",
+        "more": "More on the record"
       },
       "title": "Decide",
       "heldByYou": "Held by you",
@@ -3287,6 +3379,7 @@
       "addNote": "Add note",
       "close": "Close case",
       "cancel": "Cancel",
+      "submitKey": "to submit",
       "closeTitle": "Close {id}?",
       "closeBody": "The case closes for everyone and leaves the queue. You can reopen it afterwards.",
       "closeReason": "Reason for closing",
@@ -3404,7 +3497,9 @@
         "heldHint": "Held by {user}",
         "heldTip": "Held by {user}. Take it over to do this.",
         "stepAssigned": "Assigned to {user}"
-      }
+      },
+      "rating": "Rating",
+      "ratingStars": "{count} stars"
     },
     "agent": {
       "title": "Triage recommendation",
@@ -3800,11 +3895,16 @@
         "start_failed": "The process that decides it could not be started. Ask an administrator to check it.",
         "decision_stale": "The case changed after the request was made, so it was not applied. Ask again if it is still wanted.",
         "other": "The action was refused when it was applied. Ask an administrator."
-      }
+      },
+      "details": "Details"
     },
     "policy": {
       "blockedClose": "This case cannot be closed while a process it started is still running: {processes}. Let it finish, or ask an administrator to cancel it.",
       "blockedLeave": "This case cannot leave its status while a process it started is still running: {processes}. Let it finish, or ask an administrator to cancel it."
+    },
+    "narrativeBand": {
+      "label": "Case narrative",
+      "fixed": "Approved and fixed"
     }
   },
   "journal": {
@@ -4851,6 +4951,12 @@
     "tenantRemoteOff": "Remote Svirfd lookups are switched off for your tenant by the platform operator. Local and directory lookups still work.",
     "status": {
       "tenantRemoteLookups": "Remote lookups for this tenant"
+    },
+    "mode": {
+      "auto": "automatic",
+      "remote": "remotely",
+      "local": "locally",
+      "directory": "from the directory"
     }
   },
   "aggregationParameters": {
@@ -4904,6 +5010,7 @@
     }
   },
   "processHooks": {
+    "unscoped": "These hooks apply to every case workflow. A hook for one case workflow is kept under that case workflow in Models.",
     "title": "Process hooks",
     "hint": "A hook starts an approved process, or sends a message to a waiting one, when something happens on the platform, such as a case being created. Only variables the event exposes can be passed on.",
     "denied": "You do not have permission to manage process hooks.",
@@ -5054,44 +5161,6 @@
     "averageInStep": "Average time in step"
   },
   "processBinding": {
-    "title": "Start a process",
-    "hint": {
-      "1": "When this form is submitted, start the process below. Nothing happens until a process is named.",
-      "2": "When this macro is run, start the process below. Nothing happens until a process is named.",
-      "3": "When a case moves into this status, start the process below. Nothing happens until a process is named.",
-      "5": "When a note is filed under this action, start the process below. Nothing happens until a process is named.",
-      "6": "The process that takes the approvals of this model’s changes. Switch off the buttons to make the process the only way."
-    },
-    "process": "Process key",
-    "enabled": "Enabled",
-    "reEntrant": "Also react when a process step caused this",
-    "save": "Save",
-    "remove": "Remove",
-    "saved": "Process attached.",
-    "removed": "Process removed.",
-    "decideTitle": "Decide with a process",
-    "decideHint": "When {action}, a process decides it. It is held and nothing changes until the process approves it; if the process is unavailable it is refused.",
-    "decideAction": {
-      "1": "a case of this workflow is closed",
-      "2": "a case is moved into this status",
-      "3": "a closed case of this workflow is reopened",
-      "4": "a held payment of this workflow is released",
-      "5": "a held payment of this workflow is refused",
-      "6": "this form is submitted",
-      "7": "this macro is run",
-      "8": "a note is filed under this action",
-      "9": "approving a change to this model"
-    },
-    "policyLabel": "While the process runs",
-    "policy": {
-      "0": "Nothing",
-      "1": "The case cannot be closed",
-      "2": "The case cannot leave this status"
-    },
-    "expireLabel": "Expire a request after (hours)",
-    "expireHint": "Empty: never expires by itself",
-    "requiredLabel": "Reviewers needed",
-    "outsideLabel": "Leave the ordinary Approve and Reject buttons usable beside the process",
     "choose": "Choose a process"
   },
   "processInstances": {
@@ -5171,7 +5240,15 @@
     "startTitle": "Start a process",
     "startFormMissing": "This process asks for a form that this case's workflow does not have, so it cannot be started from here.",
     "startFormFailed": "The form could not be drawn.",
-    "doFromDecide": "Do it from Decide: choose Next step."
+    "doFromDecide": "Do it from Decide: choose Next step.",
+    "variableTypes": {
+      "text": "Text",
+      "integer": "Integer",
+      "decimal": "Decimal",
+      "boolean": "Boolean",
+      "json": "JSON",
+      "null": "Empty"
+    }
   },
   "caseProcess": {
     "pathTitle": "Where this process is up to",
@@ -5191,7 +5268,10 @@
     "preparing": "Started, preparing the first step",
     "agentFindingTitle": "What Ask Jooby found",
     "agentFindingUnavailable": "Ask Jooby was not available, so nothing has checked this for you. Review it yourself.",
-    "agentFindingIncomplete": "Ask Jooby did not finish ({status}). Read what it had with care."
+    "agentFindingIncomplete": "Ask Jooby did not finish ({status}). Read what it had with care.",
+    "decidedInDecide": "{process} is the decision waiting in Decide.",
+    "goDecide": "Go to Decide",
+    "groupRunning": "{count} running"
   },
   "processDiagram": {
     "hint": "Hover over or focus a step for a short explanation. Select a step, or choose one below, to pin its details.",
@@ -5293,7 +5373,7 @@
     "hint": "Process diagrams and decision tables that run on the process engine. Every upload is checked by a deployment guard before anything is stored, and an approved version is deployed to the engine by a second person.",
     "denied": "You do not have permission to view process definitions.",
     "failed": "The process definitions could not be loaded.",
-    "none": "No process definitions yet. Upload one below.",
+    "none": "No process definitions yet.",
     "pending": "Waiting for approval: {count}",
     "kind": "Kind",
     "kinds": {
@@ -5322,13 +5402,11 @@
     "templates": "Download element templates",
     "uploaded": "The definition passed the guard and is saved as a draft.",
     "refused": "The deployment guard refused this document:",
-    "versions": "Versions",
     "version": "Version",
     "versionLabel": "v{version}",
     "status": "Status",
     "uploadedBy": "Uploaded by",
     "submittedBy": "Submitted by",
-    "decidedBy": "Decided by",
     "runAs": "Run as user",
     "actions": "Actions",
     "view": "View",
@@ -5341,7 +5419,6 @@
     "submitTitle": "Submit version {version} for approval",
     "requiredPermissions": "Permission ids required to start (comma separated)",
     "authorityNote": "The approver approves the run-as user's authority along with the document.",
-    "rejectTitle": "Reject version {version}",
     "reason": "Reason",
     "cancel": "Cancel",
     "done": {
@@ -5413,31 +5490,173 @@
   },
   "replay": {
     "title": "Agent replay",
-    "hint": "Run the triage agent over closed cases without letting it see the outcome, and compare agent versions by how often they agreed with the analyst.",
+    "one": "Replay",
+    "hint": "Run the triage agent over closed cases without letting it see the outcome, then audit where it differed from the analyst and compare one prompt or model with another.",
     "from": "From",
+    "fromHelp": "Cases closed on or after this day are replayed.",
     "to": "To",
+    "toHelp": "Cases closed up to the end of this day are replayed. The window may be at most 366 days.",
     "maximum": "Most cases",
+    "maximumHelp": "The newest closed cases are taken first, up to 200. Thirty scored cases is the least that supports a conclusion.",
     "asOf": "Hide events after (minutes)",
+    "asOfHelp": "The agent sees only what existed this many minutes after the case was created, so it cannot read the investigation that followed.",
     "start": "Start replay",
+    "startGuide": "A replay asks the model one question for each closed case and costs one model call per case. It changes nothing on the cases. Replay the same window twice, with a different prompt or model, to compare the two.",
     "started": "Replay started.",
-    "none": "No replays yet.",
+    "cancel": "Cancel",
+    "none": "No replays yet. Start one over a window of closed cases to see how the agent would have decided.",
     "failed": "Could not load the replays.",
+    "recordFailed": "Could not load this replay.",
     "select": "Select for comparison",
+    "requested": "Requested",
     "status": "Status",
-    "agent": "Agent",
+    "prompt": "Prompt",
+    "builtIn": "Built in",
+    "custom": "Under test",
+    "promptBuiltIn": "The built in prompt, word for word",
+    "promptCustom": "The prompt under test, word for word",
+    "model": "Model",
+    "modelUnknown": "Not reported yet",
+    "window": "Cases closed between",
+    "ran": "Ran",
     "selected": "Cases",
     "scored": "Scored",
     "agreed": "Agreed",
     "missed": "Missed risk",
     "over": "Over-escalated",
+    "inconclusive": "Inconclusive",
+    "unusable": "Unusable answers",
     "rate": "Agreement",
+    "of": "{count} of {total} scored",
+    "all": "All",
+    "what": "What was run",
+    "whatHint": "The prompt, the model and the window this replay measured. Two replays are comparable only when the window and the cut-off are the same.",
+    "cases": "Cases to audit",
+    "casesHint": "Every case of the replay with what the analyst decided and what the agent recommended. Disagreements are listed first, missed risk before all else. Open a case to read the agent's reason and record the audit.",
+    "casesNone": "No cases match.",
+    "withheld": "Left out: {count}, belonging to a Case Workflow you cannot access. The figures above still count them.",
     "compare": "Compare selected",
+    "comparing": "Comparison",
+    "compareHint": "Only the cases both replays scored are compared, so the figures here can differ from each replay's own.",
+    "compareFailed": "Could not compare the replays.",
     "comparison": "{common} cases in common; the same recommendation on {same}; the first agreed with the analyst on {first} and the second on {second}.",
+    "first": "First",
+    "second": "Second",
+    "agreedCommon": "Agreed, cases in common",
+    "better": {
+      "none": "The two replays share no scored case, so they cannot be compared. Replay the same window with both.",
+      "same": "Neither agreed with the analyst more often than the other. Read the differences below to choose between them.",
+      "first": "The first agreed with the analyst more often on the cases in common.",
+      "second": "The second agreed with the analyst more often on the cases in common."
+    },
+    "differences": "Where the two differ",
+    "differencesHint": "The cases the two replays answered differently. Select an answer to read that replay's reason for it.",
+    "differencesNone": "The two gave the same recommendation on every case in common that you can access.",
     "states": {
       "1": "Pending",
       "2": "Running",
       "3": "Completed",
       "4": "Failed"
+    },
+    "verdicts": {
+      "1": "Agreed",
+      "2": "Missed risk",
+      "3": "Over-escalated",
+      "4": "Inconclusive",
+      "5": "Unusable"
+    },
+    "outcomes": {
+      "0": "Inconclusive",
+      "1": "Confirmed",
+      "2": "Not confirmed",
+      "none": "No usable answer"
+    },
+    "dispositions": {
+      "1": "The agent was right",
+      "2": "The analyst was right",
+      "3": "Unclear"
+    },
+    "help": {
+      "rate": "The share of scored cases where the agent recommended the outcome the analyst reached.",
+      "missed": "Cases the analyst confirmed and the agent did not. This is the costly error: suspicious activity the agent would have let pass.",
+      "over": "Cases the agent would have confirmed and the analyst did not. This is the wasteful error: work raised for nothing.",
+      "inconclusive": "Cases where the agent said the facts supported neither outcome. One on a confirmed case is also counted as missed risk.",
+      "selected": "The closed cases the replay chose from the window.",
+      "scored": "The cases the agent answered in a form that could be read as an outcome.",
+      "unusable": "Answers that could not be read as an outcome. Many of these point at the model, not at the cases.",
+      "audited": "The results a person has opened and given a finding."
+    },
+    "advice": {
+      "title": "What the figures suggest",
+      "hint": "Worked out from the figures against fixed thresholds, not written by a model. The thresholds are set by the CaseTriageReplay Environment Variables.",
+      "finding": {
+        "1": "Too few cases scored to judge: {value}, where {threshold} are needed.",
+        "2": "Unusable answers: {cases}, which is {value} of the answers, where up to {threshold} is tolerated.",
+        "3": "Missed risk: {cases}, which is {value} of the cases scored, where up to {threshold} is tolerated.",
+        "4": "Over-escalated: {cases}, which is {value} of the cases scored, where up to {threshold} is tolerated.",
+        "5": "Inconclusive: {cases}, which is {value} of the cases scored, where up to {threshold} is tolerated.",
+        "6": "Agreement with the analyst is {value}, where at least {threshold} is expected.",
+        "7": "Every figure is within its threshold: agreement is {value} over the {cases} cases scored.",
+        "8": "Disagreements not yet audited: {cases}.",
+        "9": "Cases where the audit found the agent right and the analyst wrong: {cases}."
+      },
+      "action": {
+        "1": "Do not draw a conclusion from this replay. Widen the window or raise Most cases and run it again.",
+        "2": "The model is not keeping to the reply format. Try a more capable model, and check that a prompt under test still asks for the same reply.",
+        "3": "Audit every missed case before the agent's recommendation is given any weight. Until each is explained, treat its recommendations as advice only and never let one shorten a review.",
+        "4": "Each of these would have cost an analyst's time. Audit a sample: where the evidence cited is thin, tighten the prompt on cases resting on a single fact and replay the same window to compare.",
+        "5": "The agent probably saw too little. Raise Hide events after, so that more of the case exists at the cut-off, and replay the same window.",
+        "6": "This prompt and model are not ready to guide analysts. Change one thing, the prompt or the model, replay the same window and use Compare selected to see whether it helped.",
+        "7": "This prompt and model are fit to advise. Audit a sample of the disagreements all the same, and replay after any change of prompt or model.",
+        "8": "Open each one, read the agent's reason against the case, and record who was right. The figures say how often the two differed; only the audit says why.",
+        "9": "Pass these cases to quality assurance. They are closed cases whose outcome may be wrong."
+      }
+    },
+    "guide": {
+      "1": "The agent recommended the outcome the analyst reached. An audit is optional here: sample a few to check that it agreed for the right reasons.",
+      "2": "The analyst confirmed this case and the agent did not. Read the agent's reason against the case: if it overlooked a fact that existed at the cut-off, the prompt is at fault; if the deciding fact arrived later, a longer cut-off is the fairer test; if the agent's reading holds, the analyst's outcome deserves a second look.",
+      "3": "The agent would have confirmed a case the analyst cleared. Check whether the evidence it cites is enough on its own, or whether the analyst had an explanation the agent could not have seen at the cut-off.",
+      "4": "The agent could not decide on a case the analyst cleared. Check whether the facts at the cut-off really supported neither outcome, or whether the agent was too cautious.",
+      "5": "The model's answer could not be read as an outcome, so there is no recommendation to audit. Record a finding only if the case itself is worth a note."
+    },
+    "result": {
+      "title": "Case",
+      "case": "Case",
+      "caseTitle": "The case",
+      "openCase": "Open the case",
+      "key": "Key",
+      "workflow": "Case Workflow",
+      "created": "Created",
+      "cutOff": "Agent saw nothing after",
+      "closed": "Closed",
+      "outcomes": "Analyst and agent",
+      "verdict": "Verdict",
+      "human": "Analyst decided",
+      "agent": "Agent recommended",
+      "reason": "The agent's reason",
+      "evidence": "Facts the agent said it relied on",
+      "noReason": "The reason was not kept for this replay. Replays started from now on keep it.",
+      "noAnswer": "The model gave no answer that could be read.",
+      "failed": "Could not load this case of the replay, or it belongs to a Case Workflow you cannot access."
+    },
+    "audit": {
+      "title": "Audit finding",
+      "hint": "Record who was right once you have read the agent's reason against the case. The finding can be changed later, and the name and time of whoever set it last are kept.",
+      "column": "Audit",
+      "disposition": "Who was right?",
+      "by": "Set by {user}, {when}.",
+      "none": "Not audited",
+      "waiting": "{count} to audit",
+      "done": "{count} audited",
+      "notes": "Notes: {count}",
+      "onlyWaiting": "Only those waiting for an audit",
+      "next": "Next to audit",
+      "notesTitle": "Audit notes",
+      "notesNone": "No notes yet.",
+      "notesFailed": "Could not load the notes.",
+      "note": "Add a note",
+      "addNote": "Add note",
+      "noteAdded": "Note added."
     }
   },
   "resolution": {
@@ -5527,7 +5746,8 @@
       "hook": "Hooks"
     },
     "nothingAttached": "Nothing attached",
-    "emptyWorkflow": "This workflow has no statuses, forms, macros, actions or hooks to show."
+    "emptyWorkflow": "This workflow has no statuses, forms, macros, actions or hooks to show.",
+    "tile": "Where used"
   },
   "processSearch": {
     "title": "Process instances",
@@ -5619,7 +5839,8 @@
     "saved": "Offered processes saved.",
     "moveUp": "Move {name} up",
     "moveDown": "Move {name} down",
-    "remove": "Remove {name}"
+    "remove": "Remove {name}",
+    "tile": "Offered processes"
   },
   "editor": {
     "titleNew": "Draw a process",
@@ -5633,17 +5854,13 @@
     "processName": "Process name",
     "processKey": "Key",
     "toolbar": "Process editor actions",
-    "save": "Save as new version",
     "download": "Download BPMN",
     "undo": "Undo",
     "redo": "Redo",
     "fit": "Fit view",
-    "back": "Back to process definitions",
-    "lockedNote": "This saves a new version of the process {key}. Its name and key stay as they are.",
     "startFrom": "Start from",
     "startBlank": "A blank diagram",
     "startFromFailed": "That process could not be copied.",
-    "more": "More",
     "stateNew": "Not saved yet",
     "stateVersion": "Version {version}",
     "keyTaken": "A process with this key already exists. Open it on the Process definitions page and edit one of its versions instead.",
@@ -5661,7 +5878,6 @@
     "savedWithWarnings": "Saved as version {version} with {count} warning(s). A version cannot be approved while a person step has no instruction.",
     "exportFailed": "The drawing could not be turned into a document.",
     "newProcess": "New process",
-    "editInJube": "Edit in Jube",
     "downloadBpmn": "Download BPMN",
     "downloadDmn": "Download DMN",
     "kinds": {
@@ -6017,8 +6233,48 @@
       "holidayRepeat": "A date can be a holiday only once."
     }
   },
+  "promptAdditions": {
+    "tab": "Prompt additions",
+    "ownTenant": "Your own tenant",
+    "title": "Prompt additions",
+    "note": "Prompt additions are guidance your organisation adds to what Ask Jooby is told, in your own words. They are appended to a prompt and never replace or relax the platform's own rules: its scope, its write safety, the checks on its answers, how it routes a question and the format a recommendation must take. Where an addition seems to conflict with those, those win. Text is screened for attempts to override the platform before it is saved, every change is versioned, and a short fingerprint of the additions in force is recorded on every turn.",
+    "failed": "The prompt additions could not be loaded. Refresh the page to try again.",
+    "used": "Characters in use: {used} of {total}",
+    "hash": "Fingerprint of the additions in force:",
+    "noneActive": "No addition is in force.",
+    "add": "Add an addition",
+    "edit": "Edit the addition",
+    "scope": "Applies to",
+    "scopeAll": "Every agent",
+    "scopeNarrative": "Case narrative",
+    "scopeTriage": "Case triage",
+    "body": "Guidance",
+    "count": "{used} of {total} characters",
+    "description": "What it is for (optional, never sent to the model)",
+    "active": "In force",
+    "cancel": "Cancel edit",
+    "issueNoBody": "Enter the guidance to add.",
+    "issueLongBody": "The guidance can be at most {max} characters.",
+    "issueLongDescription": "The description can be at most {max} characters.",
+    "saved": "The addition was saved.",
+    "deleted": "The addition was deleted.",
+    "reverted": "The earlier content was restored.",
+    "retired": "The addition was retired.",
+    "activated": "The addition is in force again.",
+    "empty": "There are no prompt additions.",
+    "stateActive": "In force",
+    "stateRetired": "Retired",
+    "retire": "Retire",
+    "activate": "Bring back",
+    "delete": "Delete",
+    "confirmDelete": "Delete this addition? Its history is kept.",
+    "actionSet": "Saved",
+    "actionDelete": "Deleted",
+    "actionRevert": "Reverted"
+  },
   "askJoobySettings": {
     "title": "Ask Jooby settings",
+    "tabSettings": "Settings",
     "hint": "Every Ask Jooby setting with the value in force, where that value comes from (the built in default, the environment, an override for every tenant, or an override for this tenant), the range it may take, and a history of every change that you can revert. A saved change reaches every node within the time shown. A turn that is already running keeps the settings it started with.",
     "denied": "You do not have permission to see Ask Jooby settings.",
     "failed": "The settings could not be loaded. Refresh the page to try again.",
@@ -6101,7 +6357,8 @@
     "inputs": "Inputs",
     "outputs": "Outputs",
     "statusTitle": "Decision history in the engine",
-    "statusOutstanding": "{count} decision evaluations still have a copy in the engine that has not been deleted ({exhausted} have used every attempt and need an operator)."
+    "statusOutstanding": "{count} decision evaluations still have a copy in the engine that has not been deleted ({exhausted} have used every attempt and need an operator).",
+    "byProcess": "Decisions this process made"
   },
   "askJoobyRuns": {
     "title": "Ask Jooby runs",
@@ -6175,7 +6432,9 @@
       "Conversation": "follow up",
       "Model": "model",
       "Default": "default",
-      "NoCandidates": "no candidates"
+      "NoCandidates": "no candidates",
+      "Pinned": "pinned by name",
+      "Safeguard": "safeguard"
     },
     "health": {
       "RetryLoop": "Retry loop",
@@ -6229,6 +6488,7 @@
       "failed": "This turn could not be loaded. It may not exist or you may not be allowed to see it.",
       "tree": "Runs in this turn",
       "stamp": "Settings stamp",
+      "promptAdditions": "Prompt additions fingerprint",
       "noFlags": "No health badges were raised for this turn.",
       "noToolCalls": "No tool calls.",
       "showFull": "Show in full",
@@ -6350,6 +6610,13 @@
         "AlreadyFinished": "That turn had already finished.",
         "steered": "Guidance sent to the turn."
       }
+    },
+    "outcomes": {
+      "running": "Running",
+      "completed": "Completed",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "refused": "Refused"
     }
   },
   "decisionWaiting": {
@@ -6381,5 +6648,183 @@
       "stuck": "Process stuck",
       "expiresSoon": "Expires soon"
     }
+  },
+  "processHub": {
+    "tile": "Processes",
+    "tileMeta": "What starts by itself, what analysts may start, and what decides an action.",
+    "hooksTitle": "Starts by itself",
+    "hooksHint": "A hook starts a process when something happens on the platform, such as a case being created.",
+    "offersTitle": "Offered to analysts",
+    "offersHint": "The processes an analyst may start by hand on a case.",
+    "decidesTitle": "Decides an action",
+    "decidesHint": "A process that decides closing, reopening, releasing or refusing a case of this workflow. Statuses, forms, macros and actions have their own.",
+    "show": "Show",
+    "hide": "Hide",
+    "add": "Add",
+    "edit": "Edit",
+    "off": "Off",
+    "none": "Nothing set up yet.",
+    "startsWhenUsed": "Starts when used",
+    "hookStarts": "When {event}, start {process}",
+    "hookWakes": "When {event}, wake {process} waiting for {message}",
+    "decideSentence": "{decision}: {process}"
+  },
+  "hotkeys": {
+    "title": "Keyboard shortcuts",
+    "close": "Close",
+    "filter": "Find a shortcut",
+    "none": "No shortcut matches.",
+    "then": "then",
+    "help": "Show the keyboard shortcuts",
+    "group": {
+      "global": "Everywhere",
+      "cases": "Cases",
+      "case": "A case",
+      "slots": "Your quick slots"
+    },
+    "cases": {
+      "skim": "Open the next case in the queue",
+      "rowNext": "Move to the next case in the list",
+      "rowPrevious": "Move to the previous case in the list",
+      "rowOpen": "Open the case under the cursor",
+      "rowPeek": "Peek at the case under the cursor",
+      "rowSelect": "Select or clear the case under the cursor",
+      "find": "Go to the find box"
+    },
+    "case": {
+      "next": "Next case",
+      "back": "Back to the cases",
+      "section": "Go to {name}",
+      "decide": "Go to the Decide pane",
+      "toggleLeft": "Show or hide the sections index",
+      "toggleRight": "Show or hide the Decide pane"
+    },
+    "palette": "Open the command palette",
+    "slot": "Run a pinned command"
+  },
+  "palette": {
+    "title": "Command palette",
+    "label": "Find a command",
+    "placeholder": "Type to find an action, a page or a shortcut",
+    "none": "Nothing matches.",
+    "move": "move",
+    "run": "run",
+    "close": "close",
+    "goTo": "Go to {name}",
+    "startProcess": "Start the process {name}",
+    "openForm": "Open the form {name}",
+    "runMacro": "Run the macro {name}",
+    "nextStep": "Next step: {name}",
+    "group": {
+      "recent": "Recent",
+      "navigate": "Go to a page",
+      "decide": "Decide on this case"
+    },
+    "pinHint": "Press Ctrl+Shift+1 to 9 to pin the highlighted command to a quick slot, or Ctrl+Shift+0 to clear it."
+  },
+  "slots": {
+    "run": "Run {title}",
+    "unavailable": "“{title}” is not available here."
+  },
+  "askJoobyConversations": {
+    "title": "Ask Jooby conversations",
+    "hint": "Every conversation held with Ask Jooby in this tenant, whoever started it, including conversations their owner has deleted and the ones started automatically by the case narrative, case triage and process steps. Search the words used in a title or in anything said. Opening a conversation shows all of it and is recorded in the audit log.",
+    "denied": "You do not have permission to search Ask Jooby conversations.",
+    "failed": "The conversations could not be loaded. Refresh the page to try again.",
+    "empty": "No conversations match these filters.",
+    "newer": "Newer",
+    "older": "Older",
+    "deletedBy": "Deleted by {user} on {when}",
+    "filters": {
+      "text": "Words in the title or the conversation",
+      "user": "User",
+      "origin": "Started by",
+      "state": "Kept or deleted",
+      "tenant": "Tenant number",
+      "from": "From",
+      "to": "To",
+      "flagged": "Marked not what was asked",
+      "guard": "Refused by a guard",
+      "apply": "Apply",
+      "clear": "Clear",
+      "any": "Any"
+    },
+    "col": {
+      "started": "Started",
+      "conversation": "Conversation",
+      "origin": "Started by",
+      "lastActivity": "Last activity",
+      "messages": "Messages",
+      "turns": "Turns",
+      "marks": "Marks",
+      "runAs": "Run as"
+    },
+    "origins": {
+      "User": "A person",
+      "CaseNarrative": "Case narrative",
+      "CaseTriage": "Case triage",
+      "ProcessStep": "Process step"
+    },
+    "states": {
+      "Active": "Kept",
+      "Deleted": "Deleted",
+      "Both": "Both"
+    },
+    "marks": {
+      "deleted": "Deleted",
+      "flagged": "Not what was asked",
+      "guard": "Guard refusal"
+    },
+    "record": {
+      "title": "Conversation",
+      "transcript": "What was said",
+      "hint": "The conversation as it was written, oldest first, shown as plain text. Nothing here can be changed.",
+      "failed": "This conversation could not be loaded. It may not exist, or you may not be allowed to see it.",
+      "empty": "Nothing was said in this conversation.",
+      "working": "Show the working ({count})",
+      "case": "Case {id}",
+      "process": "Process instance {id}",
+      "lastActivity": "Last activity {when}",
+      "turns": "Turns: {count}",
+      "person": "Person",
+      "jooby": "Ask Jooby",
+      "kinds": {
+        "Step": "Step",
+        "Thought": "Thought",
+        "Thinking": "Thinking",
+        "Delegation": "Delegation",
+        "Handoff": "Hand over",
+        "Validation": "Validation",
+        "Revision": "Revision",
+        "Guard": "Guard",
+        "Plan": "Plan"
+      }
+    },
+    "runAs": "Run as {user}"
+  },
+  "caseTest": {
+    "addValue": "Add a value",
+    "caseId": "Case Id (0 for none)",
+    "failed": "Failed",
+    "milliseconds": "{count} ms",
+    "name": "Field name",
+    "passed": "Passed",
+    "run": "Run the test",
+    "value": "Value",
+    "validator": {
+      "hint": "Try the saved validator against values without submitting a form. Nothing is stored. Give the value of the field it checks, and any other fields the rule reads.",
+      "title": "Try this validator"
+    },
+    "item": {
+      "condition": "Condition",
+      "hint": "Try a condition of the saved item against a real case without ticking anything. Nothing is recorded against the case.",
+      "show": "Show SQL",
+      "title": "Try this item",
+      "validate": "Validate SQL"
+    }
+  },
+  "processEngineOff": {
+    "title": "The process engine is off",
+    "body": "This installation was started without the process engine, so there are no process definitions, hooks, instances or tasks to show here. Cases, forms and approvals work as they always have. To turn it on, set EnableProcess to True, give it the engine address and password, and restart."
   }
 }

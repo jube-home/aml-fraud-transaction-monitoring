@@ -70,7 +70,7 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 new ServiceToolDescriptor(
                     "GraphPatternList", OperationKind.Read, true, false,
                     "Lists detected money-flow patterns (fan-in, fan-out, cycles, pass-through, smurfing, structuring, " +
-                    "dense blocks) with anchor, score, window and evidence.",
+                    "dense blocks) with anchor, score, window, evidence and the first 25 members of each with their roles.",
                     GraphAnalyticsService.RequiredPermissions),
                 new ServiceToolDescriptor(
                     "GraphPatternGet", OperationKind.Read, true, false,

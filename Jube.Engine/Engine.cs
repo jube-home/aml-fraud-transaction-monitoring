@@ -23,6 +23,7 @@ using Jube.Engine.EntityAnalysisModelInvoke.ImplicitAsync.Interfaces;
 using Jube.Engine.Exhaustive;
 using Jube.Engine.Helpers;
 using Jube.Engine.Observability;
+using Jube.Engine.Retention;
 using Jube.TaskCancellation.Interfaces;
 using log4net;
 using RabbitMQ.Client;
@@ -86,11 +87,13 @@ namespace Jube.Engine
                     StartAmqp();
                     StartNotificationsViaAmqp();
                     StartWebhooksViaAmqp();
+                    StartProcessesViaAmqp();
                 }
                 else
                 {
                     StartNotificationsViaConcurrentQueue();
                     StartWebhooksViaConcurrentQueue();
+                    StartProcessesViaConcurrentQueue();
                 }
 
                 StartInboundQueue();
@@ -203,7 +206,8 @@ namespace Jube.Engine
 
             var starter = new InboundQueueTaskStarter(Context);
 
-            Context.Services.TaskCoordinator.RunAsync("InboundQueueTask", _ => starter.StartAsync());
+            Context.Tasks.InboundQueueTask =
+                Context.Services.TaskCoordinator.RunAsync("InboundQueueTask", _ => starter.StartAsync());
         }
 
         private void StartAmqp()
@@ -216,7 +220,7 @@ namespace Jube.Engine
 
         private void StartNotificationsViaAmqp()
         {
-            if (!Context.Services.DynamicEnvironment.AppSettings("EnableCallback")
+            if (!Context.Services.DynamicEnvironment.AppSettings("EnableNotification")
                     .Equals("True", StringComparison.OrdinalIgnoreCase))
             {
                 return;
@@ -228,9 +232,23 @@ namespace Jube.Engine
                 _ => notificationsViaAmqpStarter.StartAsync());
         }
 
+        private void StartProcessesViaAmqp()
+        {
+            if (!Context.Services.DynamicEnvironment.AppSettings("EnableProcess")
+                    .Equals("True", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            var processesViaAmqpStarter = new ProcessesViaAmqpStarter(Context);
+
+            Context.Tasks.ProcessesViaAmqp = Context.Services.TaskCoordinator.RunAsync("ProcessesViaAmqpTask",
+                _ => processesViaAmqpStarter.StartAsync());
+        }
+
         private void StartWebhooksViaAmqp()
         {
-            if (!Context.Services.DynamicEnvironment.AppSettings("EnableCallback")
+            if (!Context.Services.DynamicEnvironment.AppSettings("EnableNotification")
                     .Equals("True", StringComparison.OrdinalIgnoreCase))
             {
                 return;
@@ -306,7 +324,7 @@ namespace Jube.Engine
             }
 
             var exhaustiveTrainingStarter = new Training(Context.Services.Log, Context.Services.DynamicEnvironment,
-                Context.JsonSerializationHelper);
+                Context.JsonSerializationHelper, Context.Services.BackgroundJobs);
 
             Context.Tasks.ExhaustiveTrainingTask = Context.Services.TaskCoordinator.RunAsync("ExhaustiveTrainingTask",
                 token => exhaustiveTrainingStarter.StartAsync(token));
@@ -338,7 +356,8 @@ namespace Jube.Engine
             var advancedAnalyticsTrainingWorker = new AdvancedAnalyticsTrainingWorker(Context.Services.Log,
                 AdvancedAnalyticsTrainingSettings.Current,
                 () => DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString,
-                    Context.Services.Log));
+                    Context.Services.Log),
+                backgroundJobs: Context.Services.BackgroundJobs);
 
             Context.Tasks.AdvancedAnalyticsTrainingTask = Context.Services.TaskCoordinator.RunAsync(
                 "AdvancedAnalyticsTrainingTask", advancedAnalyticsTrainingWorker.StartAsync);
@@ -597,6 +616,8 @@ namespace Jube.Engine
 
         private void StartRetentionPurgeWorker()
         {
+            CacheHashRetentionAdvisory.WarnWhenApplicable(Context.Services.DynamicEnvironment, Context.Services.Log);
+
             if (!RetentionPurgeStarter.IsEnabled(Context.Services.DynamicEnvironment))
             {
                 return;
@@ -625,6 +646,25 @@ namespace Jube.Engine
 
             Context.Tasks.WebhooksViaConcurrentQueueTask = Context.Services.TaskCoordinator.RunAsync(
                 "WebhookRelayFromConcurrentQueueTask", _ => webhooksViaConcurrentQueueStarter.StartAsync());
+        }
+
+        private void StartProcessesViaConcurrentQueue()
+        {
+            if (!Context.Services.DynamicEnvironment.AppSettings("EnableProcess")
+                    .Equals("True", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            if (Context.Services.Log.IsDebugEnabled)
+            {
+                Context.Services.Log.Debug("Entity Start: Starting the Processes Thread.");
+            }
+
+            var processesViaConcurrentQueueStarter = new ProcessesViaConcurrentQueueStarter(Context);
+
+            Context.Tasks.ProcessesViaConcurrentQueueTask = Context.Services.TaskCoordinator.RunAsync(
+                "ProcessRelayFromConcurrentQueueTask", _ => processesViaConcurrentQueueStarter.StartAsync());
         }
 
         private void StartNotificationsViaConcurrentQueue()

@@ -11,23 +11,34 @@
  * see <https://www.gnu.org/licenses/>.
  -->
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {RefreshCw} from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import { RefreshCw } from 'lucide-vue-next'
 
-defineProps<{ busy: boolean, testid: string }>()
+defineProps<{ busy: boolean; testid: string }>()
 
 defineEmits<{ refresh: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 </script>
 
 <template>
   <div class="tooltip tooltip-bottom" :data-tip="t('processTasks.refreshTip')">
-    <button type="button" class="btn btn-ghost btn-xs btn-square" :data-testid="testid"
-            :aria-label="t('processTasks.refresh')" :aria-busy="busy" :disabled="busy" @click="$emit('refresh')">
-      <span v-if="busy" class="loading loading-spinner loading-xs" :data-testid="`${testid}-spinner`"
-            aria-hidden="true"></span>
-      <RefreshCw v-else class="size-4" aria-hidden="true"/>
+    <button
+      type="button"
+      class="btn btn-ghost btn-xs btn-square"
+      :data-testid="testid"
+      :aria-label="t('processTasks.refresh')"
+      :aria-busy="busy"
+      :disabled="busy"
+      @click="$emit('refresh')"
+    >
+      <span
+        v-if="busy"
+        class="loading loading-spinner loading-xs"
+        :data-testid="`${testid}-spinner`"
+        aria-hidden="true"
+      ></span>
+      <RefreshCw v-else class="size-4" aria-hidden="true" />
     </button>
   </div>
 </template>

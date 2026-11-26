@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {ElementDetail, Message} from './diagramExplain'
-import {formatWhen} from './instanceApi'
-import {waitingDuration} from './waiting'
+import type { ElementDetail, Message } from './diagramExplain'
+import { formatWhen } from './instanceApi'
+import { waitingDuration } from './waiting'
 
 export type Translate = (key: string, params?: Record<string, unknown>) => string
 
@@ -27,7 +27,12 @@ export function renderMessage(t: Translate, message: Message): string {
   return t(message.key, params)
 }
 
-export function stateLine(t: Translate, detail: ElementDetail, locale: string, withOverdue = false): string {
+export function stateLine(
+  t: Translate,
+  detail: ElementDetail,
+  locale: string,
+  withOverdue = false,
+): string {
   if (detail.state === 'pending') return t('processDiagram.states.pending')
 
   if (detail.state === 'skipped') return t('processDiagram.states.skipped')
@@ -35,12 +40,14 @@ export function stateLine(t: Translate, detail: ElementDetail, locale: string, w
   if (detail.state === 'done') {
     const ago = waitingDuration(detail.endedAt ?? null, locale)
 
-    return ago === '' ? t('processDiagram.states.doneNow') : t('processDiagram.states.done', {duration: ago})
+    return ago === ''
+      ? t('processDiagram.states.doneNow')
+      : t('processDiagram.states.done', { duration: ago })
   }
 
   if (detail.state === 'failed') {
     return detail.failure
-      ? t('processDiagram.states.failed', {message: detail.failure})
+      ? t('processDiagram.states.failed', { message: detail.failure })
       : t('processDiagram.states.failedPlain')
   }
 
@@ -48,9 +55,9 @@ export function stateLine(t: Translate, detail: ElementDetail, locale: string, w
 
   const base =
     detail.waitingKind === 'role' && name !== ''
-      ? t('processDiagram.states.waitingRole', {name})
+      ? t('processDiagram.states.waitingRole', { name })
       : detail.waitingKind === 'person' && name !== ''
-        ? t('processDiagram.states.waitingPerson', {name})
+        ? t('processDiagram.states.waitingPerson', { name })
         : detail.waitingKind === 'timer'
           ? t('processDiagram.states.waitingTimer')
           : detail.waitingKind === 'message'
@@ -59,9 +66,11 @@ export function stateLine(t: Translate, detail: ElementDetail, locale: string, w
 
   const parts = [base]
 
-  if (detail.since) parts.push(t('processDiagram.states.since', {when: formatWhen(detail.since, locale)}))
+  if (detail.since)
+    parts.push(t('processDiagram.states.since', { when: formatWhen(detail.since, locale) }))
 
-  if (detail.due) parts.push(t('processDiagram.states.due', {when: formatWhen(detail.due, locale)}))
+  if (detail.due)
+    parts.push(t('processDiagram.states.due', { when: formatWhen(detail.due, locale) }))
 
   if (withOverdue && detail.overdue) parts.push(t('processDiagram.states.overdue'))
 

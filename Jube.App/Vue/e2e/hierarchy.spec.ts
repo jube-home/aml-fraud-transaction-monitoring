@@ -10,24 +10,24 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {expect} from '@playwright/test'
-import {test} from './fixtures'
-import {stubHierarchy} from './hierarchyStub'
+import { expect } from '@playwright/test'
+import { test } from './fixtures'
+import { stubHierarchy } from './hierarchyStub'
 
 test.describe('Hierarchy', () => {
-  test.use({viewport: {width: 1500, height: 1200}})
+  test.use({ viewport: { width: 1500, height: 1200 } })
 
   test('each kind shows how many children there are and how many are active or locked', async ({
-                                                                                                 page,
-                                                                                               }) => {
+    page,
+  }) => {
     await page.route(
       (url) => url.pathname.startsWith('/api/'),
-      (route) => route.fulfill({status: 404, json: {}}),
+      (route) => route.fulfill({ status: 404, json: {} }),
     )
     await stubHierarchy(page)
     await page.goto('/models')
     await page
-      .locator('.tabulator-row', {hasText: 'Fraud model'})
+      .locator('.tabulator-row', { hasText: 'Fraud model' })
       .getByTestId('grid-action-open')
       .click()
 

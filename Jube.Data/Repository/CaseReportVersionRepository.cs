@@ -27,13 +27,13 @@ namespace Jube.Data.Repository
 
     public class CaseReportVersionRepository(DbContext dbContext)
     {
-        public Task<List<CaseReportVersion>> ListAsync(long caseReportId, CancellationToken token = default)
+        public Task<List<CaseReportVersion>> GetByCaseReportIdOrderByVersionDescAsync(long caseReportId, CancellationToken token = default)
         {
             return dbContext.CaseReportVersion.Where(w => w.CaseReportId == caseReportId)
                 .OrderByDescending(o => o.Version).ToListAsync(token);
         }
 
-        public Task<CaseReportVersion> GetAsync(long caseReportId, int version, CancellationToken token = default)
+        public Task<CaseReportVersion> GetByCaseReportIdVersionAsync(long caseReportId, int version, CancellationToken token = default)
         {
             return dbContext.CaseReportVersion.FirstOrDefaultAsync(w => w.CaseReportId == caseReportId
                                                                          && w.Version == version, token);

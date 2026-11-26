@@ -135,6 +135,7 @@ namespace Jube.Test.Service.Repository.CaseNote
             await db.CaseResearchCitation.Where(c => db.CaseResearch.Where(r => r.CaseId == CaseId)
                 .Select(r => r.Id).Contains(c.CaseResearchId)).DeleteAsync().ConfigureAwait(false);
             await db.CaseResearch.Where(w => w.CaseId == CaseId).DeleteAsync().ConfigureAwait(false);
+            await db.CaseEvent.Where(w => w.CaseId == CaseId).DeleteAsync().ConfigureAwait(false);
             await db.CaseNote.Where(w => w.CaseId == CaseId).DeleteAsync().ConfigureAwait(false);
             await db.Case.Where(w => w.Id == CaseId).DeleteAsync().ConfigureAwait(false);
 

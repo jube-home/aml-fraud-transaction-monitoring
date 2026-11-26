@@ -63,4 +63,7 @@
     <data name="SampleTooLarge" xml:space="preserve">
     <value>L'échantillon dépasse {0} Mio. Réduisez la période ou diminuez le taux d'échantillonnage.</value>
   </data>
+    <data name="SampleTooManyRows" xml:space="preserve">
+    <value>L'échantillon contient plus de {0} lignes. Réduisez la période ou diminuez le taux d'échantillonnage, afin que l'échantillon soit complet.</value>
+  </data>
 </root>

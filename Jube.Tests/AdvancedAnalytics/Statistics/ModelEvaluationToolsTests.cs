@@ -20,6 +20,7 @@ using Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class ModelEvaluationToolsTests
     {
         private readonly ModelEvaluationTools tools = new();

@@ -19,6 +19,19 @@ namespace Jube.Data.Reporting
 {
     public static class PostgresErrorDescriber
     {
+        public static bool IsStatementTimeout(Exception e)
+        {
+            for (var inner = e; inner != null; inner = inner.InnerException)
+            {
+                if (inner is PostgresException { SqlState: PostgresErrorCodes.QueryCanceled } or TimeoutException)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         public static SqlValidationFailedException ToException(Exception e)
         {
             if (e is SqlValidationFailedException { Code: not null } coded)

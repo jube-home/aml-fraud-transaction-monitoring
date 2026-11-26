@@ -14,29 +14,37 @@
 namespace Jube.Migrations.Branches.SmokeTesting
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026111794000003)]
     public class SeedSmokeTestQueueVolume : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
+
             Execute.Sql("""
                         DO $seed$
                         DECLARE
                             v_model integer;
-                            v_model_guid uuid := '90c425fd-101a-420b-91d1-cb7a24a969cc';
+                            v_model_guid uuid := pg_temp.seed_model_guid();
                             v_wf3 uuid;
                             v_queue uuid;
                             v_done uuid;
                             v_now timestamp := date_trunc('minute', now() at time zone 'utc');
                             v_analysts text[] := ARRAY['Amara Okafor', 'Tomasz Kowalski', 'Priya Raman', 'Jonas Berg', 'Mei Lin', 'Carlos Mendes', 'Administrator'];
                         BEGIN
-                            SELECT m."Id" INTO v_model FROM "EntityAnalysisModel" m WHERE m."Guid" = v_model_guid AND coalesce(m."Deleted", 0) = 0;
-                            SELECT w."Guid" INTO v_wf3 FROM "CaseWorkflow" w WHERE w."Name" = 'Smoke: Queue Volume' AND coalesce(w."Deleted", 0) = 0;
+                            IF pg_temp.seed_skip('jube-seed:Seed:SeedSmokeTestQueueVolume') THEN
+                                RETURN;
+                            END IF;
+
+                            v_model := pg_temp.seed_model_id();
+                            SELECT w."Guid" INTO v_wf3 FROM "CaseWorkflow" w WHERE w."EntityAnalysisModelId" = v_model AND w."Name" = 'Smoke: Queue Volume' AND coalesce(w."Deleted", 0) = 0 ORDER BY w."Id" LIMIT 1;
                             SELECT s."Guid" INTO v_queue FROM "CaseWorkflowStatus" s JOIN "CaseWorkflow" w ON w."Id" = s."CaseWorkflowId" WHERE w."Guid" = v_wf3 AND s."Name" = 'Queue' AND coalesce(s."Deleted", 0) = 0;
                             SELECT s."Guid" INTO v_done FROM "CaseWorkflowStatus" s JOIN "CaseWorkflow" w ON w."Id" = s."CaseWorkflowId" WHERE w."Guid" = v_wf3 AND s."Name" = 'Resolved' AND coalesce(s."Deleted", 0) = 0;
 
                             IF v_model IS NULL OR v_wf3 IS NULL OR v_queue IS NULL OR v_done IS NULL THEN
+                                PERFORM pg_temp.seed_not_applied('jube-seed:Seed:SeedSmokeTestQueueVolume', 'v_model, v_wf3, v_queue or v_done could not be resolved.');
                                 RETURN;
                             END IF;
 
@@ -48,7 +56,7 @@ namespace Jube.Migrations.Branches.SmokeTesting
                             INSERT INTO vol_centroid VALUES ('GB', 51.5074, -0.1278), ('DE', 52.52, 13.405), ('FR', 48.8566, 2.3522), ('NL', 52.3676, 4.9041), ('ES', 40.4168, -3.7038), ('IT', 41.9028, 12.4964), ('PL', 52.2297, 21.0122), ('EG', 30.0444, 31.2357), ('TR', 41.0082, 28.9784), ('AE', 25.2048, 55.2708);
 
                             CREATE TEMP TABLE vol ON COMMIT DROP AS
-                            SELECT n, gen_random_uuid() AS guid, 'SMK-VOL-' || lpad(n::text, 4, '0') AS kv,
+                            SELECT n, md5('jube-seed:Archive:SMK-TXN-VOL-' || n)::uuid AS guid, 'SMK-VOL-' || lpad(n::text, 4, '0') AS kv,
                                    CASE WHEN n <= 480 THEN 'open' WHEN n <= 600 THEN 'closed' ELSE 'stuck' END AS kind,
                                    abs(hashtext('v' || n)) AS h,
                                    (ARRAY['GB','DE','FR','NL','ES','IT','PL','EG','TR','AE'])[1 + (abs(hashtext('vc' || n)) % 10)] AS country,
@@ -81,7 +89,7 @@ namespace Jube.Migrations.Branches.SmokeTesting
                                 'tag', '[]'::jsonb, 'activation', jsonb_build_object(v.rule_name, jsonb_build_object('visible', true, 'forced', false)), 'shadowActivation', '{}'::jsonb, 'abstraction', '{}'::jsonb, 'ttlCounter', '{}'::jsonb,
                                 'responseElevation', jsonb_build_object('value', 1 + (v.h % 400) / 100.0, 'name', 'Level 2', 'createdDate', to_char(v.created, 'YYYY-MM-DD"T"HH24:MI:SS"Z"')),
                                 'prevailingEntityAnalysisModelActivationRuleName', v.rule_name, 'entityAnalysisModelActivationRuleCount', 1, 'entityAnalysisModelGuid', v_model_guid::text,
-                                'entityAnalysisModelName', 'Detailed Account Financial Transactions', 'entityAnalysisModelInstanceEntryGuid', v.guid::text,
+                                'entityAnalysisModelName', pg_temp.seed_model_name(), 'entityAnalysisModelInstanceEntryGuid', v.guid::text,
                                 'createdDate', to_char(v.created, 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), 'referenceDate', to_char(v.created, 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), 'createCase', true)
                             FROM vol_centroid m WHERE m.country = v.country;
 
@@ -133,6 +141,8 @@ namespace Jube.Migrations.Branches.SmokeTesting
                         ANALYZE "CaseNote";
                         ANALYZE "CaseChecklistItem";
                         """);
+
+            Execute.Sql(SeedAnchors.Done(nameof(SeedSmokeTestQueueVolume)));
         }
 
         public override void Down()

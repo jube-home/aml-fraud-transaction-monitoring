@@ -13,5 +13,5 @@
 
 namespace Jube.Service.Query.Graph.Jobs.Models
 {
-    public sealed record GraphRetentionResult(int PartitionsCreated, int PartitionsDropped);
+    public sealed record GraphRetentionResult(int PartitionsCreated, int PartitionsDropped, Exception? Failure);
 }

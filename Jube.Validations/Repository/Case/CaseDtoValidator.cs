@@ -29,18 +29,22 @@ namespace Jube.Validations.Repository.Case
 
             RuleFor(p => p.ClosedStatusId)
                 .GreaterThanOrEqualTo((byte)0)
+                .WithMessage(_ => localiser[CaseResources.ClosedStatusIdMinimum])
                 .WithErrorCode("ClosedStatusIdGreaterThanOrEqualTo");
 
             RuleFor(p => p.ClosedStatusId)
                 .InclusiveBetween((byte)0, (byte)4)
+                .WithMessage(_ => localiser[CaseResources.ClosedStatusIdRange])
                 .WithErrorCode("ClosedStatusIdInclusiveBetween");
 
             RuleFor(p => p.ClosedReasonId)
                 .InclusiveBetween((byte)0, (byte)8)
+                .WithMessage(_ => localiser[CaseResources.ClosedReasonIdRange])
                 .WithErrorCode("ClosedReasonIdInclusiveBetween");
 
             RuleFor(p => p.ClosedReasonNote)
                 .MaximumLength(1000)
+                .WithMessage(_ => localiser[CaseResources.ClosedReasonNoteLength])
                 .WithErrorCode("ClosedReasonNoteMaximumLength");
 
             RuleFor(p => p.LockedUser)

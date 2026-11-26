@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -15,6 +15,7 @@ using System;
 using System.Linq;
 using FluentAssertions;
 using Jube.CaseRisk;
+using Jube.CaseRisk.Models;
 using Xunit;
 
 namespace Jube.Test.CaseRisk

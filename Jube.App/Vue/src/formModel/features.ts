@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {GroupNode} from './groups'
-import type {FormCondition, FormField} from './types'
+import type { GroupNode } from './groups'
+import type { FormCondition, FormField } from './types'
 
 export interface FeatureNode {
   switchField: FormField
@@ -88,7 +88,7 @@ export function featureLayout(fields: FormField[]): {
   const nodes = new Map<string, FeatureNode>()
 
   for (const name of controllers) {
-    nodes.set(name, {switchField: byName.get(name)!, fields: [], features: []})
+    nodes.set(name, { switchField: byName.get(name)!, fields: [], features: [] })
   }
 
   const plain: FormField[] = []
@@ -108,17 +108,17 @@ export function featureLayout(fields: FormField[]): {
     }
   }
 
-  return {plain, features}
+  return { plain, features }
 }
 
 export function bodyOf(node: GroupNode): GroupBody {
-  const {plain, features} = featureLayout(node.fields)
+  const { plain, features } = featureLayout(node.fields)
 
-  return {fields: plain, features, children: node.children}
+  return { fields: plain, features, children: node.children }
 }
 
 export function groupFeature(node: GroupNode): FeatureNode | undefined {
-  const {plain, features} = featureLayout(node.fields)
+  const { plain, features } = featureLayout(node.fields)
 
   return plain.length === 0 && features.length === 1 && node.children.length === 0
     ? features[0]
@@ -126,7 +126,7 @@ export function groupFeature(node: GroupNode): FeatureNode | undefined {
 }
 
 export function featureBody(feature: FeatureNode): GroupBody {
-  return {fields: feature.fields, features: feature.features, children: []}
+  return { fields: feature.fields, features: feature.features, children: [] }
 }
 
 export function featureTitle(feature: FeatureNode): string {

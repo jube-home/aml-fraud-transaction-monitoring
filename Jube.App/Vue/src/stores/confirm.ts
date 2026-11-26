@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ref} from 'vue'
-import {defineStore} from 'pinia'
+import { ref } from 'vue'
+import { defineStore } from 'pinia'
 
 export interface ConfirmRequest {
   title: string
@@ -42,5 +42,5 @@ export const useConfirmStore = defineStore('confirm', () => {
     })
   }
 
-  return {request, ask, answer}
+  return { request, ask, answer }
 })

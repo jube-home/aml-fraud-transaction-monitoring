@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Text;
 using MessagePack;
 
@@ -19,9 +18,9 @@ namespace Jube.Dto.Wire
 {
     public static class StrictUtf8String
     {
-        private static readonly UTF8Encoding Strict = new(false, true);
+        private static readonly UTF8Encoding strict = new(false, true);
 
-        public static string Read(ref MessagePackReader reader)
+        public static string? Read(ref MessagePackReader reader)
         {
             var sequence = reader.ReadStringSequence();
 
@@ -32,7 +31,7 @@ namespace Jube.Dto.Wire
 
             try
             {
-                return Strict.GetString(sequence.Value);
+                return strict.GetString(sequence.Value);
             }
             catch (DecoderFallbackException)
             {

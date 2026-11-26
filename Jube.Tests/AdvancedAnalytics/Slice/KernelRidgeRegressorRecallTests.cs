@@ -24,6 +24,7 @@ using Jube.Engine.AdvancedAnalytics.Regression.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class KernelRidgeRegressorRecallTests
     {
         private static (double[][] Inputs, double[] Outputs) Sinusoid(int n, int seed, double noise = 0.05)

@@ -11,13 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
-import type {GridModel, GridState, PayloadResult} from './types'
-import {requestParams} from './state'
+import { useApi } from '../api/useApi'
+import type { GridModel, GridState, PayloadResult } from './types'
+import { requestParams } from './state'
 
 export const gridModelApi = {
-  areas: () => useApi<string[]>('/api/GridModel'),
   model: (area: string) => useApi<GridModel>(`/api/GridModel/${encodeURIComponent(area)}`),
   rows: (model: GridModel, state: GridState) =>
-    useApi<PayloadResult>(model.endpoint, {query: requestParams(model, state)}),
+    useApi<PayloadResult>(model.endpoint, { query: requestParams(model, state) }),
 }

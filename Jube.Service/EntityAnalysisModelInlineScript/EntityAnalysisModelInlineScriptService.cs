@@ -11,7 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
+using LinqToDB;
+using LinqToDB.Async;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -773,8 +775,12 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
                 var binaryPath = Path.GetDirectoryName(typeof(InlineScriptRunner).Assembly.Location) ?? string.Empty;
                 var frameworkPath = Path.GetDirectoryName(typeof(object).Assembly.Location) ?? string.Empty;
 
+                var modelFormat = (await new EntityAnalysisModelRepository(dbContext, tenantRegistryId)
+                    .GetByIdAsync(model.EntityAnalysisModelId, token).ConfigureAwait(false))?.EntryPayloadLocationTypeId;
+
                 var run = await InlineScriptRunner.RunAsync(script.Code, script.LanguageId ?? 1, script.Dependency,
-                        binaryPath, frameworkPath, inputs, context.ReferenceDate, TimeSpan.FromSeconds(5), log, token)
+                        binaryPath, frameworkPath, inputs, context.ReferenceDate, TimeSpan.FromSeconds(5), log, token,
+                        modelFormat == 2)
                     .ConfigureAwait(false);
 
                 op.Rows(run.Properties.Count);
@@ -809,7 +815,11 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
                     DurationMicroseconds = run.DurationMicroseconds,
                     EngineBehaviour = run.Error != null || (run.Compiled && !run.Succeeded)
                         ? "The engine catches this, logs it and adds none of the script's properties to the payload."
-                        : null
+                        : run.ResponseRejectedReason != null
+                            ? $"The engine would not use the response of a Response Inline Script, and would send the platform response, because {run.ResponseRejectedReason}."
+                            : null,
+                    ResponseBody = run.ResponseBody,
+                    ResponseContentType = run.ResponseContentType
                 };
             }
             catch (ForbiddenException)

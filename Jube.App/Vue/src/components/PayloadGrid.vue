@@ -12,28 +12,29 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, useTemplateRef} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {RefreshCw, Search} from 'lucide-vue-next'
-import {queryKeys} from '../api/queryKeys'
-import {directionFor} from '../i18n'
-import {useFormat} from '../composables/useFormat'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {gridModelApi} from '../gridModel/api'
-import {defaultState, requestParams, withRatios} from '../gridModel/state'
-import type {GridModel, GridModelColumn, GridState} from '../gridModel/types'
+import { computed, ref, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { RefreshCw, Search } from 'lucide-vue-next'
+import { queryKeys } from '../api/queryKeys'
+import { directionFor } from '../i18n'
+import { useFormat } from '../composables/useFormat'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { gridModelApi } from '../gridModel/api'
+import { useGridModel } from '../gridModel/useGridModel'
+import { defaultState, requestParams, withRatios } from '../gridModel/state'
+import type { GridModel, GridModelColumn, GridState } from '../gridModel/types'
 import DataGrid from './DataGrid.vue'
-import type {GridColumn, GridSort} from './dataGridTypes'
+import type { GridColumn, GridSort } from './dataGridTypes'
 import GridExportButtons from './GridExportButtons.vue'
-import GridStatistics from './GridStatistics.vue'
+import GridStatistics from '../statistics/GridStatistics.vue'
 import PanelCard from './PanelCard.vue'
 import PayloadFilterSelect from './PayloadFilterSelect.vue'
 
 const props = defineProps<{ area: string }>()
 
-const {t, locale} = useI18n()
-const {dateTime, fixed, number} = useFormat()
+const { t, locale } = useI18n()
+const { dateTime, fixed, number } = useFormat()
 const pagerLabels = usePagerLabels()
 const grid = useTemplateRef<{
   downloadCsv: (filename: string) => void
@@ -42,11 +43,7 @@ const grid = useTemplateRef<{
 
 const direction = computed(() => directionFor(locale.value))
 
-const model = useQuery({
-  queryKey: computed(() => queryKeys.gridModel(props.area)),
-  queryFn: () => gridModelApi.model(props.area),
-  retry: false,
-})
+const model = useGridModel(() => props.area)
 
 const modelValue = computed(() => model.data.value)
 
@@ -56,7 +53,7 @@ const applied = ref<GridState>()
 function start(next: GridModel): GridState {
   if (!draft.value) {
     draft.value = defaultState(next)
-    applied.value = {...draft.value, filters: {...draft.value.filters}}
+    applied.value = { ...draft.value, filters: { ...draft.value.filters } }
   }
 
   return applied.value!
@@ -129,7 +126,7 @@ function apply(): void {
 
   applied.value = {
     ...draft.value,
-    filters: {...draft.value.filters},
+    filters: { ...draft.value.filters },
     sort: applied.value?.sort ?? draft.value.sort,
   }
 }
@@ -140,7 +137,7 @@ function clear(): void {
   const fresh = defaultState(modelValue.value)
 
   draft.value = fresh
-  applied.value = {...fresh, filters: {}}
+  applied.value = { ...fresh, filters: {} }
 }
 
 function onSort(next: GridSort | undefined): void {
@@ -150,13 +147,13 @@ function onSort(next: GridSort | undefined): void {
 
   if (same) return
 
-  applied.value = {...applied.value, sort: next}
-  draft.value = {...draft.value, sort: next}
+  applied.value = { ...applied.value, sort: next }
+  draft.value = { ...draft.value, sort: next }
 }
 
 function setFilter(param: string, value: string): void {
   if (draft.value)
-    draft.value = {...draft.value, filters: {...draft.value.filters, [param]: value}}
+    draft.value = { ...draft.value, filters: { ...draft.value.filters, [param]: value } }
 }
 
 function exportCsv(): void {
@@ -222,7 +219,7 @@ function exportExcel(): void {
       <label v-if="modelValue.search && draft" class="flex flex-col gap-1">
         <span class="label text-xs font-medium text-secondary">{{ modelValue.search.label }}</span>
         <span class="input input-sm min-w-56">
-          <Search aria-hidden="true" class="size-4 shrink-0 opacity-70"/>
+          <Search aria-hidden="true" class="size-4 shrink-0 opacity-70" />
           <input
             v-model="draft.search"
             type="search"
@@ -257,7 +254,7 @@ function exportExcel(): void {
             :class="['size-4', result.isFetching.value ? 'animate-spin' : '']"
           />
         </button>
-        <GridExportButtons :disabled="rows.length === 0" @csv="exportCsv" @excel="exportExcel"/>
+        <GridExportButtons :disabled="rows.length === 0" @csv="exportCsv" @excel="exportExcel" />
       </div>
     </form>
 
@@ -289,8 +286,8 @@ function exportExcel(): void {
         >
           {{
             total > rows.length
-              ? t('payloadGrid.capped', {count: number(rows.length), total: number(total)})
-              : t('payloadGrid.rows', {count: number(rows.length), total: number(total)})
+              ? t('payloadGrid.capped', { count: number(rows.length), total: number(total) })
+              : t('payloadGrid.rows', { count: number(rows.length), total: number(total) })
           }}
         </p>
 
@@ -306,7 +303,7 @@ function exportExcel(): void {
             {{ t('payloadGrid.statistics') }}
           </summary>
           <div class="collapse-content">
-            <GridStatistics :statistics="result.data.value?.statistics" :labels="labels"/>
+            <GridStatistics :statistics="result.data.value?.statistics" :labels="labels" />
           </div>
         </details>
 

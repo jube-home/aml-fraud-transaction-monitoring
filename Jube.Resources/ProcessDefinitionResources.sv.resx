@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Du är inte autentiserad.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Du har inte behörighet att göra detta.</value>
+  </data>
+    <data name="KindInvalid" xml:space="preserve">
+    <value>Kind måste vara 1 för en BPMN-process eller 2 för en DMN-beslutstabell.</value>
+  </data>
+    <data name="DuplicateVersion" xml:space="preserve">
+    <value>Det här dokumentet är identiskt med version {0}, som redan finns i katalogen och inte har avvisats eller tagits bort.</value>
+  </data>
+    <data name="RetractOwnOnly" xml:space="preserve">
+    <value>Bara användaren som skickade in en version kan dra tillbaka den.</value>
+  </data>
+    <data name="GuardNoLongerPasses" xml:space="preserve">
+    <value>Dokumentet klarar inte längre driftsättningskontrollen ({0}). Ladda upp en rättad version.</value>
+  </data>
+    <data name="PurposeMissing" xml:space="preserve">
+    <value>En process kan inte tas i drift utan en syftesbeskrivning. {0} Ladda sedan upp det rättade dokumentet som en ny version.</value>
+  </data>
+    <data name="InstructionMissing" xml:space="preserve">
+    <value>En process kan inte tas i drift så länge ett personsteg inte säger vad som ska göras. Lägg till dokumentation i: {0} Ladda sedan upp det rättade dokumentet som en ny version.</value>
+  </data>
+    <data name="HashMismatch" xml:space="preserve">
+    <value>Det lagrade dokumentet stämmer inte med hashen som registrerades vid uppladdningen, så det kan inte godkännas.</value>
+  </data>
+    <data name="RejectReasonRequired" xml:space="preserve">
+    <value>Ett avslag kräver ett skäl på högst {0} tecken.</value>
+  </data>
+    <data name="DecisionTableNotDeletable" xml:space="preserve">
+    <value>En beslutstabell kan inte pausas i motorn, så den kan inte tas bort. Godkänn en ersättningsversion i stället.</value>
+  </data>
+    <data name="NoApprovedVersionToDelete" xml:space="preserve">
+    <value>Definitionen har ingen godkänd version att ta bort.</value>
+  </data>
+    <data name="RequiredPermissionsMaxCount" xml:space="preserve">
+    <value>En definition kan kräva högst {0} behörigheter.</value>
+  </data>
+    <data name="RequiredPermissionsUnknown" xml:space="preserve">
+    <value>Dessa är inte behörighets-id:n: {0}.</value>
+  </data>
+    <data name="RunAsUserRequired" xml:space="preserve">
+    <value>En process måste ange den Jube-användare som dess tjänsteuppgifter körs som.</value>
+  </data>
+    <data name="RunAsUserInvalid" xml:space="preserve">
+    <value>Kör-som-användaren måste vara en aktiv användare hos samma hyresgäst som definitionen.</value>
+  </data>
+    <data name="RunAsUserExceedsSubmitter" xml:space="preserve">
+    <value>Kör-som-användaren har behörigheter som personen som skickar in processen saknar, så den kan inte köras som den användaren.</value>
+  </data>
+    <data name="ReferenceNotApproved" xml:space="preserve">
+    <value>Det hänvisar till {0} '{1}', som inte har någon godkänd version i den här hyresgästens katalog. Godkänn den först.</value>
+  </data>
+    <data name="DecideOwnVersion" xml:space="preserve">
+    <value>En version kan inte godkännas eller avvisas av den person som laddade upp eller skickade in den.</value>
+  </data>
+    <data name="StatusNotExpected" xml:space="preserve">
+    <value>Bara en version som är {0} kan bli {1}; den här är {2}.</value>
+  </data>
+    <data name="DefinitionNotFound" xml:space="preserve">
+    <value>Definitionen finns inte.</value>
+  </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>Versionen finns inte.</value>
+  </data>
+</root>

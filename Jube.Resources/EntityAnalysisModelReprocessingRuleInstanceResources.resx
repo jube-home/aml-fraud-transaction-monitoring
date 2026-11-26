@@ -49,7 +49,7 @@
     <value>The Reprocessing Rule was not found.</value>
   </data>
     <data name="StatusIdInvalid" xml:space="preserve">
-    <value>The status must be Not Allocated, Allocated, Initial Count, Processing or Completed.</value>
+    <value>The status must be Not Allocated, Allocated, Initial Count, Processing, Completed or Failed.</value>
   </data>
     <data name="AvailableCountRange" xml:space="preserve">
     <value>The available count cannot be negative.</value>

@@ -21,6 +21,7 @@ using Jube.Engine.AdvancedAnalytics.Anomaly.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class IsolationForestAnomalyExplainToAdaptationTests
     {
         private static IsolationForestAnomalyExplain Explain(bool calibrated = false)

@@ -84,7 +84,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public void ANullMapStaysNull()
         {
-            Unpack<Dictionary<Guid, string>>(Pack<Dictionary<Guid, string>>(null)).Should().BeNull();
+            Unpack<Dictionary<Guid, string>?>(Pack<Dictionary<Guid, string>?>(null)).Should().BeNull();
         }
 
         [Theory]

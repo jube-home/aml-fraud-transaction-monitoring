@@ -31,7 +31,8 @@ namespace Jube.Service.AskJoobyConversation
         int tenantRegistryId,
         string userName,
         string? settingsStamp = null,
-        AskJoobyTurnEventRepository? turnEventRepository = null) : IRunRecorder
+        AskJoobyTurnEventRepository? turnEventRepository = null,
+        string? promptAdditionsHash = null) : IRunRecorder
     {
         private int? askJoobyRoutingId;
 
@@ -53,6 +54,7 @@ namespace Jube.Service.AskJoobyConversation
                 Task = task,
                 AskJoobyRoutingId = depth == 0 ? askJoobyRoutingId : null,
                 SettingsStamp = depth == 0 ? settingsStamp : null,
+                PromptAdditionsHash = depth == 0 ? promptAdditionsHash : null,
                 CreatedUser = userName
             }, token).ConfigureAwait(false);
 

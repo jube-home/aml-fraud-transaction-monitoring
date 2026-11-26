@@ -16,6 +16,7 @@ using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Service.Exceptions.Repository.Case;
 using log4net;
+using Jube.Data.Query.GetRunningProcessInstancePoliciesByBusinessKeyQuery;
 
 namespace Jube.Service.Process
 {
@@ -27,6 +28,7 @@ namespace Jube.Service.Process
         public const short Completed = 2;
         public const short Terminated = 3;
         public const short Cancelled = 4;
+        public const int MaximumInstancesListed = 50;
 
         public async Task EnsureAllowedAsync(
             int caseId, Guid currentStatusGuid, bool closing, bool leavingStatus, CancellationToken token = default)
@@ -38,7 +40,7 @@ namespace Jube.Service.Process
 
             var instances = new ProcessInstanceRepository(dbContext, tenantRegistryId);
 
-            var blocking = (await instances.ListRunningWithPolicyAsync(caseId.ToString(), token).ConfigureAwait(false))
+            var blocking = (await new GetRunningProcessInstancePoliciesByBusinessKeyQuery(dbContext, tenantRegistryId).ExecuteAsync(caseId.ToString(), token).ConfigureAwait(false))
                 .Where(r => (closing && r.Policy == BlocksClosing)
                             || (leavingStatus && r.Policy == BlocksLeavingStatus && r.StatusGuid == currentStatusGuid))
                 .ToList();
@@ -88,11 +90,18 @@ namespace Jube.Service.Process
 
             try
             {
-                var found = (await engine.FindInstancesAsync(mapper.ToEngineTenantId(tenantRegistryId),
-                    candidate.BusinessKey, candidate.DefinitionKey, 50, token).ConfigureAwait(false))
-                    .FirstOrDefault(f => f.Id == candidate.EngineInstanceId);
+                var listed = await engine.FindInstancesAsync(mapper.ToEngineTenantId(tenantRegistryId),
+                    candidate.BusinessKey, candidate.DefinitionKey, MaximumInstancesListed, token)
+                    .ConfigureAwait(false);
+
+                var found = listed.FirstOrDefault(f => f.Id == candidate.EngineInstanceId);
 
                 if (found is not null && found.State is "ACTIVE" or "SUSPENDED")
+                {
+                    return true;
+                }
+
+                if (found is null && listed.Count >= MaximumInstancesListed)
                 {
                     return true;
                 }

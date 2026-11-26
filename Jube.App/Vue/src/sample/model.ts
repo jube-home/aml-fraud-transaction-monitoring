@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {fromLocalInput, toLocalInput} from '../composables/localDateTime'
+import { fromLocalInput, toLocalInput } from '../composables/localDateTime'
 
 export interface SampleDraft {
   modelGuid: string

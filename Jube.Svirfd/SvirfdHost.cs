@@ -16,6 +16,8 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.ResilientHttp;
+using Jube.ResilientHttp.Models;
+using Jube.BackgroundJobs;
 using Jube.Svirfd.Interfaces;
 using Microsoft.Extensions.Logging;
 using Polly.CircuitBreaker;
@@ -34,6 +36,9 @@ namespace Jube.Svirfd
         private readonly ResilientHttpExecutor executor;
         private readonly string breakerKey;
         private readonly HttpResilienceOptions resilience;
+        private readonly object lastErrorGate = new();
+        private Exception? lastErrorSource;
+        private string lastErrorText = string.Empty;
         private long seq = -1;
         private bool createFailed;
 
@@ -80,7 +85,35 @@ namespace Jube.Svirfd
         public long Seq => client?.Seq ?? Interlocked.Read(ref seq);
         public bool StartFailed => createFailed || client is { State: SvirfdState.Failed };
         public SvirfdState State => client?.State ?? SvirfdState.Failed;
-        public string LastError => client?.LastError is { } error ? $"{error.GetType().Name}: {error.Message}" : string.Empty;
+        public string LastError
+        {
+            get
+            {
+                var error = client?.LastError;
+
+                if (error == null)
+                {
+                    return string.Empty;
+                }
+
+                lock (lastErrorGate)
+                {
+                    if (!ReferenceEquals(error, lastErrorSource))
+                    {
+                        var category = BackgroundJobErrors.Classify(error);
+                        var reference = BackgroundJobErrors.NewReference();
+
+                        logger.LogWarning(error, "Svirfd: last error (ref {Reference}), category {Category}.", reference,
+                            category);
+
+                        lastErrorSource = error;
+                        lastErrorText = BackgroundJobErrors.Format(category, reference);
+                    }
+
+                    return lastErrorText;
+                }
+            }
+        }
         public DateTime? NextRetryAt => client?.NextRetryAt?.UtcDateTime;
         public TimeSpan? Staleness => client?.Staleness;
         public DateTime CircuitOpenUntil => circuit.OpenUntil;

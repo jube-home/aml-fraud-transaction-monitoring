@@ -38,6 +38,7 @@ namespace Jube.App.Middlewares
         ILoggerFactory logger,
         UrlEncoder encoder,
         ApiTokensCache apiTokensCache,
+        ApiKeyUserStateCache apiKeyUserStateCache,
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ILog log)
         : AuthenticationHandler<HybridAuthOptions>(options, logger, encoder)
@@ -85,11 +86,14 @@ namespace Jube.App.Middlewares
                     return Fail("API Key Not Found.");
                 }
 
-                await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                    dynamicEnvironment.AppSettings("ConnectionString"), log);
+                var blocked = await apiKeyUserStateCache.IsBlockedAsync(userName, async () =>
+                {
+                    await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                        dynamicEnvironment.AppSettings("ConnectionString"), log);
 
-                var (_, blocked) = await TokenValidity.GetSessionStateAsync(dbContext, userName)
-                    .ConfigureAwait(false);
+                    return (await TokenValidity.GetSessionStateAsync(dbContext, userName).ConfigureAwait(false))
+                        .Blocked;
+                }).ConfigureAwait(false);
 
                 if (blocked)
                 {

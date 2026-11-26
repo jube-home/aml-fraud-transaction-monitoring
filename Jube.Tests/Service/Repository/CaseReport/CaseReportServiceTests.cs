@@ -11,6 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using Jube.Service.Exceptions.Repository.CaseReport;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,6 +23,7 @@ using System.Text;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Data.Query.AppendCaseReportVersionQuery;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
@@ -31,7 +36,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
+using System.Threading;
 
 namespace Jube.Test.Service.Repository.CaseReport
 {
@@ -39,6 +44,10 @@ namespace Jube.Test.Service.Repository.CaseReport
     [Collection("Database")]
     public sealed class CaseReportServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         private const string Schema = """
             <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:example:report"
                        xmlns="urn:example:report" elementFormDefault="qualified">
@@ -79,12 +88,12 @@ namespace Jube.Test.Service.Repository.CaseReport
             await dbContext.CaseReport.Where(w => ids.Contains(w.Id)).DeleteAsync();
             await dbContext.CaseReportProfile.Where(w => w.Name == profileName).DeleteAsync();
             await dbContext.UserNotification.Where(w => w.DedupeKey.StartsWith("case-report-")
-                                                        && seeder.CaseIds.Contains(w.CaseId.Value)).DeleteAsync();
+                                                        && w.CaseId != null && seeder.CaseIds.Contains(w.CaseId.Value)).DeleteAsync();
             await seeder.CleanAsync(dbContext);
         }
 
-        private static Task<CaseReportService> BuildAsync(DbContext dbContext, string user) =>
-            CaseReportService.CreateAsync(dbContext, user, TestLog.NoOp, new NullServiceChangeBus());
+        private static Task<CaseReportService> BuildAsync(DbContext dbContext, string? user) =>
+            CaseReportService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus());
 
         private async Task<int> VisibleCaseAsync(DbContext dbContext)
         {
@@ -97,7 +106,7 @@ namespace Jube.Test.Service.Repository.CaseReport
         private async Task ImportProfileAsync(DbContext dbContext)
         {
             var profiles = await CaseReportProfileService.CreateAsync(dbContext, Approver, TestLog.NoOp,
-                new NullServiceChangeBus());
+                localizers, new NullServiceChangeBus());
 
             var result = await profiles.ImportAsync(new CaseReportProfileDto
             {
@@ -185,6 +194,33 @@ namespace Jube.Test.Service.Repository.CaseReport
         }
 
         [Fact]
+        public async Task AVersionIsNeverLeftBehindWhenTheReportMovedOnAndALaterSaveStillWorksAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (filer, _, caseId) = await ArrangeAsync(dbContext);
+            var validated = await ValidatedAsync(filer, caseId);
+
+            var stale = await dbContext.CaseReport.SingleAsync(w => w.Guid == validated.Guid);
+
+            await dbContext.CaseReport.Where(w => w.Id == stale.Id)
+                .Set(s => s.StateId, (short)CaseReportState.PendingApproval).UpdateAsync();
+
+            (await new AppendCaseReportVersionQuery(dbContext, stale.TenantRegistryId, Filer)
+                .ExecuteAsync(stale, "{\"fields\":{}}")).Should().BeFalse();
+
+            (await dbContext.CaseReportVersion.CountAsync(w => w.CaseReportId == stale.Id)).Should().Be(1,
+                "the version written before the state compare failed is rolled back");
+
+            await dbContext.CaseReport.Where(w => w.Id == stale.Id)
+                .Set(s => s.StateId, (short)CaseReportState.Validated).UpdateAsync();
+
+            var edited = await filer.SaveAsync(new CaseReportSaveDto
+                { Guid = validated.Guid, FieldsJson = "{\"reason\":\"Changed\"}" });
+
+            edited.CurrentVersion.Should().Be(2);
+        }
+
+        [Fact]
         public async Task ASecondPersonApprovesNeverTheAuthorAndOnlyAPendingReportAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -192,12 +228,12 @@ namespace Jube.Test.Service.Repository.CaseReport
             var validated = await ValidatedAsync(filer, caseId);
 
             await ((Func<Task>)(() => approver.ApproveAsync(new CaseReportDecisionDto { Guid = validated.Guid })))
-                .Should().ThrowAsync<CaseExceptions.ConflictException>();
+                .Should().ThrowAsync<ConflictException>();
 
             await filer.RequestApprovalAsync(validated.Guid);
 
             await ((Func<Task>)(() => filer.ApproveAsync(new CaseReportDecisionDto { Guid = validated.Guid })))
-                .Should().ThrowAsync<CaseExceptions.ForbiddenException>();
+                .Should().ThrowAsync<ForbiddenException>();
 
             var selfApprover = await BuildAsync(dbContext, Approver);
             var own = await StartAsync(selfApprover, caseId);
@@ -205,7 +241,7 @@ namespace Jube.Test.Service.Repository.CaseReport
             await selfApprover.ValidateAsync(own.Guid);
             await selfApprover.RequestApprovalAsync(own.Guid);
             await ((Func<Task>)(() => selfApprover.ApproveAsync(new CaseReportDecisionDto { Guid = own.Guid })))
-                .Should().ThrowAsync<CaseExceptions.ConflictException>();
+                .Should().ThrowAsync<ConflictException>();
 
             var approved = await approver.ApproveAsync(new CaseReportDecisionDto { Guid = validated.Guid, Note = "Fine." });
             approved.StateId.Should().Be((int)CaseReportState.Approved);
@@ -221,7 +257,7 @@ namespace Jube.Test.Service.Repository.CaseReport
             await filer.RequestApprovalAsync(validated.Guid);
 
             await ((Func<Task>)(() => approver.RejectAsync(new CaseReportDecisionDto { Guid = validated.Guid })))
-                .Should().ThrowAsync<ArgumentException>();
+                .Should().ThrowAsync<DtoValidationException>();
 
             var rejected = await approver.RejectAsync(new CaseReportDecisionDto { Guid = validated.Guid, Note = "Wrong amount." });
             rejected.StateId.Should().Be((int)CaseReportState.Draft);
@@ -236,7 +272,7 @@ namespace Jube.Test.Service.Repository.CaseReport
             var validated = await ValidatedAsync(filer, caseId);
 
             await ((Func<Task>)(() => filer.DownloadAsync(validated.Guid))).Should()
-                .ThrowAsync<CaseExceptions.ConflictException>();
+                .ThrowAsync<ConflictException>();
 
             await filer.RequestApprovalAsync(validated.Guid);
             await approver.ApproveAsync(new CaseReportDecisionDto { Guid = validated.Guid });
@@ -260,7 +296,7 @@ namespace Jube.Test.Service.Repository.CaseReport
             await approver.ApproveAsync(new CaseReportDecisionDto { Guid = validated.Guid });
 
             await ((Func<Task>)(() => filer.RecordSubmissionAsync(new CaseReportSubmissionDto { Guid = validated.Guid })))
-                .Should().ThrowAsync<ArgumentException>();
+                .Should().ThrowAsync<DtoValidationException>();
 
             var submitted = await filer.RecordSubmissionAsync(new CaseReportSubmissionDto
                 { Guid = validated.Guid, FiuReference = " FIU-123 " });
@@ -271,7 +307,7 @@ namespace Jube.Test.Service.Repository.CaseReport
             (theCase.LegalHold, theCase.LegalHoldReason).Should().Be(((byte?)1, CaseReportService.HoldReason));
 
             await ((Func<Task>)(() => filer.RecordSubmissionAsync(new CaseReportSubmissionDto { Guid = validated.Guid, FiuReference = "again" })))
-                .Should().ThrowAsync<CaseExceptions.ConflictException>();
+                .Should().ThrowAsync<ConflictException>();
         }
 
         [Fact]
@@ -303,14 +339,14 @@ namespace Jube.Test.Service.Repository.CaseReport
             var validated = await ValidatedAsync(filer, caseId);
 
             await ((Func<Task>)(() => filer.RecordFeedbackAsync(new CaseReportFeedbackRequestDto { Guid = validated.Guid, KindId = 1 })))
-                .Should().ThrowAsync<CaseExceptions.ConflictException>();
+                .Should().ThrowAsync<ConflictException>();
 
             await filer.RequestApprovalAsync(validated.Guid);
             await approver.ApproveAsync(new CaseReportDecisionDto { Guid = validated.Guid });
             await filer.RecordSubmissionAsync(new CaseReportSubmissionDto { Guid = validated.Guid, FiuReference = "R2" });
 
             await ((Func<Task>)(() => filer.RecordFeedbackAsync(new CaseReportFeedbackRequestDto { Guid = validated.Guid, KindId = 9 })))
-                .Should().ThrowAsync<ArgumentException>();
+                .Should().ThrowAsync<DtoValidationException>();
 
             var acknowledged = await filer.RecordFeedbackAsync(new CaseReportFeedbackRequestDto { Guid = validated.Guid, KindId = 1 });
             acknowledged.StateId.Should().Be((int)CaseReportState.Acknowledged);
@@ -326,7 +362,7 @@ namespace Jube.Test.Service.Repository.CaseReport
 
             (await filer.WithdrawAsync(one.Guid)).StateId.Should().Be((int)CaseReportState.Withdrawn);
             (await approver.WithdrawAsync(two.Guid)).StateId.Should().Be((int)CaseReportState.Withdrawn);
-            await ((Func<Task>)(() => filer.WithdrawAsync(one.Guid))).Should().ThrowAsync<CaseExceptions.ConflictException>();
+            await ((Func<Task>)(() => filer.WithdrawAsync(one.Guid))).Should().ThrowAsync<ConflictException>();
         }
 
         [Fact]
@@ -337,14 +373,14 @@ namespace Jube.Test.Service.Repository.CaseReport
             var report = await ValidatedAsync(filer, caseId);
 
             var without = await BuildAsync(dbContext, fx.Seed.UserWithoutPermission);
-            await ((Func<Task>)(() => without.ListAsync(caseId))).Should().ThrowAsync<CaseExceptions.ForbiddenException>();
-            await ((Func<Task>)(() => without.GetAsync(report.Guid))).Should().ThrowAsync<CaseExceptions.ForbiddenException>();
+            await ((Func<Task>)(() => without.ListAsync(caseId))).Should().ThrowAsync<ForbiddenException>();
+            await ((Func<Task>)(() => without.GetAsync(report.Guid))).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => without.StartAsync(new CaseReportStartDto { CaseId = caseId, ProfileName = profileName, ReportCode = "X" })))
-                .Should().ThrowAsync<CaseExceptions.ForbiddenException>();
+                .Should().ThrowAsync<ForbiddenException>();
 
             var other = await BuildAsync(dbContext, fx.Seed.UserTenantB);
-            await ((Func<Task>)(() => other.GetAsync(report.Guid))).Should().ThrowAsync<CaseExceptions.NotFoundException>();
-            await ((Func<Task>)(() => other.ListAsync(caseId))).Should().ThrowAsync<CaseExceptions.NotFoundException>();
+            await ((Func<Task>)(() => other.GetAsync(report.Guid))).Should().ThrowAsync<NotFoundException>();
+            await ((Func<Task>)(() => other.ListAsync(caseId))).Should().ThrowAsync<NotFoundException>();
 
             var viewOnly = await BuildAsync(dbContext, Approver);
             (await viewOnly.ListAsync(caseId)).Should().ContainSingle(r => r.Guid == report.Guid);
@@ -360,7 +396,7 @@ namespace Jube.Test.Service.Repository.CaseReport
             await filer.RequestApprovalAsync(report.Guid);
 
             (await approver.ListAwaitingApprovalAsync()).Select(r => r.Guid).Should().Contain(report.Guid);
-            await ((Func<Task>)(() => filer.ListAwaitingApprovalAsync())).Should().ThrowAsync<CaseExceptions.ForbiddenException>();
+            await ((Func<Task>)(() => filer.ListAwaitingApprovalAsync())).Should().ThrowAsync<ForbiddenException>();
         }
 
         [Fact]
@@ -388,7 +424,7 @@ namespace Jube.Test.Service.Repository.CaseReport
         {
             await using var dbContext = fx.GetDbContext();
             await ImportProfileAsync(dbContext);
-            var profiles = await CaseReportProfileService.CreateAsync(dbContext, Approver, TestLog.NoOp, new NullServiceChangeBus());
+            var profiles = await CaseReportProfileService.CreateAsync(dbContext, Approver, TestLog.NoOp, localizers, new NullServiceChangeBus());
 
             var second = await profiles.ImportAsync(new CaseReportProfileDto
                 { Name = profileName, TemplateXml = Template, SchemaDocuments = new Dictionary<string, string> { ["example.xsd"] = Schema } });
@@ -409,15 +445,15 @@ namespace Jube.Test.Service.Repository.CaseReport
             await using var dbContext = fx.GetDbContext();
             await ImportProfileAsync(dbContext);
 
-            var filerProfiles = await CaseReportProfileService.CreateAsync(dbContext, Filer, TestLog.NoOp, new NullServiceChangeBus());
+            var filerProfiles = await CaseReportProfileService.CreateAsync(dbContext, Filer, TestLog.NoOp, localizers, new NullServiceChangeBus());
             await ((Func<Task>)(() => filerProfiles.ImportAsync(new CaseReportProfileDto { Name = "x" }))).Should()
-                .ThrowAsync<CaseExceptions.ForbiddenException>();
-            await ((Func<Task>)(() => filerProfiles.GetAsync(profileName))).Should().ThrowAsync<CaseExceptions.ForbiddenException>();
+                .ThrowAsync<ForbiddenException>();
+            await ((Func<Task>)(() => filerProfiles.GetAsync(profileName))).Should().ThrowAsync<ForbiddenException>();
             (await filerProfiles.ListAsync()).Should().Contain(p => p.Name == profileName);
 
-            var other = await CaseReportProfileService.CreateAsync(dbContext, fx.Seed.UserTenantB, TestLog.NoOp, new NullServiceChangeBus());
+            var other = await CaseReportProfileService.CreateAsync(dbContext, fx.Seed.UserTenantB, TestLog.NoOp, localizers, new NullServiceChangeBus());
             (await other.ListAsync()).Should().NotContain(p => p.Name == profileName);
-            await ((Func<Task>)(() => other.GetAsync(profileName))).Should().ThrowAsync<CaseExceptions.NotFoundException>();
+            await ((Func<Task>)(() => other.GetAsync(profileName))).Should().ThrowAsync<NotFoundException>();
         }
 
         [Fact]
@@ -434,17 +470,38 @@ namespace Jube.Test.Service.Repository.CaseReport
                          new CaseReportStartDto { CaseId = caseId, ProfileName = profileName, ReportCode = new string('x', 51) }
                      })
             {
-                await ((Func<Task>)(() => filer.StartAsync(bad))).Should().ThrowAsync<ArgumentException>();
+                await ((Func<Task>)(() => filer.StartAsync(bad))).Should().ThrowAsync<DtoValidationException>();
             }
 
             await ((Func<Task>)(() => filer.StartAsync(new CaseReportStartDto { CaseId = caseId, ProfileName = "nope", ReportCode = "A" })))
-                .Should().ThrowAsync<CaseExceptions.NotFoundException>();
+                .Should().ThrowAsync<NotFoundException>();
 
             foreach (var fields in new[] { "[1]", "not json", "{\"a\":", new string('x', 200_001) })
             {
                 await ((Func<Task>)(() => filer.SaveAsync(new CaseReportSaveDto { Guid = report.Guid, FieldsJson = fields })))
-                    .Should().ThrowAsync<ArgumentException>();
+                    .Should().ThrowAsync<DtoValidationException>();
             }
+        }
+
+        [Fact]
+        public async Task APreCancelledTokenStopsListAwaitingApprovalWithOperationCancelledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildAsync(dbContext, fx.Seed.UserWithPermission);
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.ListAwaitingApprovalAsync(cancellation.Token));
+        }
+
+        [Fact]
+        public async Task ASignedOutOrTenantlessCallerIsNotAuthenticatedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, null));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, fx.Seed.UserNoTenant));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, fx.Seed.UnknownUser));
         }
     }
 }

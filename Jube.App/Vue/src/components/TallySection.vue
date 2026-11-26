@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, useId} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useFormat} from '../composables/useFormat'
+import { computed, useId } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useFormat } from '../composables/useFormat'
 
 const props = defineProps<{
   label: string
@@ -25,8 +25,8 @@ const props = defineProps<{
   testid: string
 }>()
 
-const {t} = useI18n()
-const {number} = useFormat()
+const { t } = useI18n()
+const { number } = useFormat()
 const headingId = useId()
 
 const filled = computed(() => !props.loading && !props.failed && props.count > 0)
@@ -41,7 +41,7 @@ const filled = computed(() => !props.loading && !props.failed && props.count > 0
   >
     <div class="flex min-w-0 items-center gap-2">
       <span class="flex shrink-0 text-base-content/70" aria-hidden="true">
-        <slot name="icon"/>
+        <slot name="icon" />
       </span>
       <h4
         :id="headingId"
@@ -66,6 +66,6 @@ const filled = computed(() => !props.loading && !props.failed && props.count > 0
     <div v-if="failed" key="failed" role="alert" class="alert alert-error">
       <span>{{ failedText }}</span>
     </div>
-    <slot v-else-if="filled" key="body"/>
+    <slot v-else-if="filled" key="body" />
   </section>
 </template>

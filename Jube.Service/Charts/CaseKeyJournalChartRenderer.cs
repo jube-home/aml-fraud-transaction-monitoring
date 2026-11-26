@@ -12,11 +12,13 @@
  */
 
 
+using Jube.Dto.Query.CaseKeyJournal;
 using System.Globalization;
 using Jube.Charting;
 using Jube.Charting.Core.Models;
 using Jube.Dto.Options;
 using Jube.Resources;
+using Jube.Service.Exceptions.Query.Charts;
 using Jube.Service.Query.CaseKeyJournal;
 using Microsoft.Extensions.Localization;
 
@@ -71,7 +73,7 @@ namespace Jube.Service.Charts
         {
             if (!any)
             {
-                throw new ArgumentException("There is no " + what + " to chart.");
+                throw new NothingToChartException("There is no " + what + " to chart.");
             }
         }
 

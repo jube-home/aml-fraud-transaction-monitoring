@@ -18,13 +18,15 @@ using System.Threading.Tasks;
 using Jube.App.Code;
 using Jube.Data.Context;
 using Jube.Dto.Repository.WorkingCalendar;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
+using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.WorkingCalendar;
 using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Endpoints.Repository
 {
@@ -38,18 +40,12 @@ namespace Jube.App.Endpoints.Repository
                 .RequireAuthorization()
                 .WithTags("WorkingCalendar");
 
-            group.MapGet("", (HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment,
-                    CancellationToken token) =>
-                    ExecuteAsync("GET", Base, context, log, environment,
-                        async service => TypedResults.Ok(await service.GetAsync(token)), token))
+            group.MapGet("", GetAsync)
                 .Produces<WorkingCalendarDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("WorkingCalendarGet");
 
-            group.MapPut("", ([FromBody] WorkingCalendarDto request, HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, CancellationToken token) =>
-                    ExecuteAsync("PUT", Base, context, log, environment,
-                        async service => TypedResults.Ok(await service.ReplaceAsync(request, token)), token))
+            group.MapPut("", ReplaceAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<WorkingCalendarDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -57,8 +53,25 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("WorkingCalendarReplace");
         }
 
+        private static Task<IResult> GetAsync(HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            return ExecuteAsync("GET", Base, context, log, environment, stringLocalizerFactory, serviceChangeBus,
+                async service => TypedResults.Ok(await service.GetAsync(token)), token);
+        }
+
+        private static Task<IResult> ReplaceAsync([FromBody] WorkingCalendarDto request, HttpContext context,
+            ILog log, DynamicEnvironment.DynamicEnvironment environment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            return ExecuteAsync("PUT", Base, context, log, environment, stringLocalizerFactory, serviceChangeBus,
+                async service => TypedResults.Ok(await service.ReplaceAsync(request, token)), token);
+        }
+
         private static async Task<IResult> ExecuteAsync(string method, string route, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             Func<WorkingCalendarService, Task<IResult>> action, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
@@ -68,7 +81,8 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await WorkingCalendarService.CreateAsync(dbContext, user, log, token);
+                var service = await WorkingCalendarService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, token);
 
                 return await action(service);
             }
@@ -85,9 +99,9 @@ namespace Jube.App.Endpoints.Repository
 
                 return TypedResults.Forbid();
             }
-            catch (ValidationException ex)
+            catch (DtoValidationException ex)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest(ex.Result);
             }
             catch (OperationCanceledException)
             {

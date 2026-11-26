@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {formModelApi} from '../formModel/api'
-import {iconForArea} from '../formModel/areaIcons'
-import {summariseChildren} from '../formModel/hierarchy'
-import type {FormChild, FormModel} from '../formModel/types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { formModelApi } from '../formModel/api'
+import { iconForArea } from '../formModel/areaIcons'
+import { summariseChildren } from '../formModel/hierarchy'
+import type { FormChild, FormModel } from '../formModel/types'
 import HubTile from './HubTile.vue'
 
 const props = defineProps<{
@@ -32,7 +32,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ open: []; add: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const rows = useQuery({
   queryKey: computed(() => queryKeys.formRecords(props.child.area, props.parentValue)),
@@ -53,10 +53,10 @@ const meta = computed(() => {
   const parts: string[] = []
 
   if (summary.value.active !== null)
-    parts.push(t('hierarchy.active', {count: summary.value.active}))
+    parts.push(t('hierarchy.active', { count: summary.value.active }))
 
   if (summary.value.locked !== null && summary.value.locked > 0) {
-    parts.push(t('hierarchy.locked', {count: summary.value.locked}))
+    parts.push(t('hierarchy.locked', { count: summary.value.locked }))
   }
 
   return parts.join(', ')
@@ -64,7 +64,7 @@ const meta = computed(() => {
 
 const pill = computed(() =>
   props.awaiting !== undefined && props.awaiting > 0
-    ? t('hierarchy.awaiting', {count: props.awaiting})
+    ? t('hierarchy.awaiting', { count: props.awaiting })
     : undefined,
 )
 </script>
@@ -85,6 +85,6 @@ const pill = computed(() =>
     @open="emit('open')"
     @add="emit('add')"
   >
-    <slot/>
+    <slot />
   </HubTile>
 </template>

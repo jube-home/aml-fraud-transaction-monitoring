@@ -121,6 +121,8 @@ The counts are exact numbers, whereas the rates shown are worked out from them o
      conveys=the result reads from how many transactions were read down to why a single transaction fired or was missed
      alt=The result of a backtest showing a funnel from transactions read to fired, a shaded confusion matrix, the rates, and the examples{% endcomment %}
 
+![The result of a backtest showing a funnel from transactions read to fired, a shaded confusion matrix, the rates, and the examples](models-backtest-result.png)
+
 ## What a backtest reads, and what it leaves alone
 
 Nothing is changed by a backtest. The archive and its tags are only read, and the rule is run as it is in the editor, without being saved. The only thing written is the record of the backtest itself: its status, progress and result.
@@ -171,6 +173,8 @@ The messages of the part are as follows: The rule text has no placeholder. Write
 
 Nothing is stored and nothing is changed, in that the rule on the model is untouched. To act on a result, the chosen variant is saved as a new Activation Rule marked Shadow (see Shadow Mode in [Basic Activation Rules](../BasicActivationRules/index.html)), watched against live traffic, and promoted through approval. Save as shadow rule on a row calls `POST /api/EntityAnalysisModelActivationRule/SaveShadowVariant`, which creates a new Activation Rule named `<rule> shadow <value>` as a hand-written (Coder) rule with the number filled in and the Shadow switch on, copying the other settings from the rule in hand. Like any new rule it has no effect until a checker approves it, and a shadow rule has none even then, being promoted by switching Shadow off through approval. A rule built in the Builder is copied as hand-written text, because the sweep works on text.
 
+Ask Jooby can save a chosen variant the same way: the `EntityAnalysisModelActivationRuleSaveShadowVariant` tool, held by the Shadow Variant agent beneath Detection Model Authoring, takes the base rule, the tuned text, the placeholder and the value, applies the same checks and the permission to write rules (17), and creates the same Shadow rule that needs approval before it runs. It is a write, so the person is asked to confirm first, and calling it twice creates two rules.
+
 At most two sweeps run at once for a tenant, and a further request is refused with a busy message until one finishes. The sweep replaces one placeholder with plain numbers only, which is to say that sweeping several thresholds together is not available. AskJooby can run the sweep through the same permission (61) and propose a variant, but it cannot apply one.
 
 ## Backtest instances
@@ -187,6 +191,19 @@ A backtest runs on the backtest threads of whichever engine node claims it first
 | Cancelled | Stopped, or its engine shut down while it ran. |
 
 A failed or cancelled backtest is never started again automatically, and must be run again. The statuses are shown in the language of the user interface.
+
+## Seeing it in the demonstration data
+
+A new installation carries two finished backtests on the MuleRingFanOut Activation Rule of the demonstration model, so that the history beneath Rule tools is not empty and a result can be read before one is run. They were run by the backtest engine itself over the demonstration transactions and captured (see [Demonstration Data Captured from Real Use](../../../Testing/ExecutedSeedData.html)). Both were measured against the outcome Tag.ConfirmedFraud equal True, over the twelve months before they were run, in which 26,535 transactions were read and 332 carried that tag:
+
+| Rule text tested                  | Fired | Right (true positives) | Wrong (false positives) | Missed (false negatives) |
+|-----------------------------------|-------|------------------------|-------------------------|--------------------------|
+| Payload.AmountEUR > 9000, the rule as it stands | 172   | 85                     | 87                      | 247                      |
+| Payload.AmountEUR > 5000, an edited threshold   | 652   | 85                     | 567                     | 247                      |
+
+The pair is the lesson a backtest exists to teach. Lowering the threshold from 9,000 to 5,000 nearly quadrupled how often the rule fired and found not one more confirmed fraud: every additional match was a false positive, so the change would have cost analysts 480 more cases for nothing. Open the model, open Activation Rules, open MuleRingFanOut and look beneath Rule tools to find both, the second being marked Edited since, its text differing from the rule as saved.
+
+Run the same backtest yourself and the counts should match these while the demonstration data is untouched. Should a backtest of StructuringTuned or RapidVelocity be run instead, it fires on nothing: both rules depend upon an Abstraction that the demonstration transactions were not stored with, which a backtest reports faithfully.
 
 ## Limits
 

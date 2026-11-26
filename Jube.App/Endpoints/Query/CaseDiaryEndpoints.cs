@@ -128,9 +128,9 @@ namespace Jube.App.Endpoints.Query
             {
                 return TypedResults.Conflict(ex.Message);
             }
-            catch (ArgumentException ex)
+            catch (ArgumentNullException)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest();
             }
             catch (OperationCanceledException)
             {

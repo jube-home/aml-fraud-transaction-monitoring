@@ -12,29 +12,29 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ServerChart from '../components/ServerChart.vue'
 import RiskTimeline from './RiskTimeline.vue'
 import StayBar from './StayBar.vue'
-import {useUiStore} from '../stores/ui'
-import {useFormat} from '../composables/useFormat'
-import {eventKeys, impactKeys, laneKeys, laneTone, toneClass} from './labels'
-import {riskText, type CellContext} from './cells'
-import {isolate, joinIsolated} from './isolate'
-import type {CaseEventSummary, CaseSummary} from './types'
+import { useUiStore } from '../stores/ui'
+import { useFormat } from '../composables/useFormat'
+import { eventKeys, impactKeys, laneKeys, laneTone, toneClass } from './labels'
+import { riskText, type CellContext } from './cells'
+import { isolate, joinIsolated } from './isolate'
+import type { CaseEventSummary, CaseSummary } from './types'
 
 const props = withDefaults(
   defineProps<{ caseId: number; data: CaseSummary; part?: 'all' | 'brief' | 'story' | 'record' }>(),
-  {part: 'all'},
+  { part: 'all' },
 )
 
-const {t} = useI18n()
+const { t } = useI18n()
 const ui = useUiStore()
 const dark = computed(() => ui.resolvedTheme === 'jube-dark')
-const {number, percent, dateTime, fixed} = useFormat()
+const { number, percent, dateTime, fixed } = useFormat()
 
-const context = computed<CellContext>(() => ({t, number, percent, nowMs: Date.now()}))
+const context = computed<CellContext>(() => ({ t, number, percent, nowMs: Date.now() }))
 
 function bandText(band: number): string {
   return t(impactKeys[band] ?? 'cases.impact.moderate')
@@ -75,14 +75,14 @@ function eventText(event: CaseEventSummary): string {
         {{
           data.checklist.breached > 0
             ? t('caseDetail.checklist.progressBreached', {
-              done: number(data.checklist.done),
-              required: number(data.checklist.required),
-              n: number(data.checklist.breached),
-            })
+                done: number(data.checklist.done),
+                required: number(data.checklist.required),
+                n: number(data.checklist.breached),
+              })
             : t('caseDetail.checklist.progress', {
-              done: number(data.checklist.done),
-              required: number(data.checklist.required),
-            })
+                done: number(data.checklist.done),
+                required: number(data.checklist.required),
+              })
         }}
       </p>
     </section>
@@ -148,7 +148,8 @@ function eventText(event: CaseEventSummary): string {
       <ServerChart
         v-else
         key="chart"
-        :url="`/api/CaseSummary/${props.caseId}/Waterfall?dark=${dark}`"
+        :url="'/api/CaseSummary/Waterfall'"
+        :body="{ caseId: props.caseId, dark }"
         :label="t('cases.peek.waterfall')"
         :version="`${data.riskHistory[0]?.sequence ?? 0}`"
         :stale-seconds="60"
@@ -170,7 +171,7 @@ function eventText(event: CaseEventSummary): string {
         </li>
       </ul>
       <p v-if="data.baseRate !== null" key="base" class="font-mono text-xs text-base-content/70">
-        {{ t('cases.peek.baseRate', {rate: percent(data.baseRate)}) }}
+        {{ t('cases.peek.baseRate', { rate: percent(data.baseRate) }) }}
       </p>
     </section>
 
@@ -200,7 +201,10 @@ function eventText(event: CaseEventSummary): string {
         </div>
         <div class="flex items-baseline justify-between gap-3 border-b border-base-200 py-1">
           <dt class="text-sm">{{ t('cases.peek.impactWorking.exposure') }}</dt>
-          <dd class="text-xs" :class="data.impact.exposureUplift > 0 ? 'font-semibold' : 'text-base-content/70'">
+          <dd
+            class="text-xs"
+            :class="data.impact.exposureUplift > 0 ? 'font-semibold' : 'text-base-content/70'"
+          >
             {{
               data.impact.exposureUplift > 0
                 ? t('cases.peek.impactWorking.raised')
@@ -210,7 +214,10 @@ function eventText(event: CaseEventSummary): string {
         </div>
         <div class="flex items-baseline justify-between gap-3 border-b border-base-200 py-1">
           <dt class="text-sm">{{ t('cases.peek.impactWorking.breadth') }}</dt>
-          <dd class="text-xs" :class="data.impact.breadthUplift > 0 ? 'font-semibold' : 'text-base-content/70'">
+          <dd
+            class="text-xs"
+            :class="data.impact.breadthUplift > 0 ? 'font-semibold' : 'text-base-content/70'"
+          >
             {{
               data.impact.breadthUplift > 0
                 ? t('cases.peek.impactWorking.raised')
@@ -237,7 +244,7 @@ function eventText(event: CaseEventSummary): string {
       data-testid="cases-peek-stays"
     >
       <h3 class="text-sm font-semibold">{{ t('cases.peek.stays') }}</h3>
-      <StayBar :stays="data.stays"/>
+      <StayBar :stays="data.stays" />
     </section>
 
     <section
@@ -246,7 +253,7 @@ function eventText(event: CaseEventSummary): string {
       class="flex flex-col gap-1"
     >
       <h3 class="text-sm font-semibold">{{ t('cases.peek.history') }}</h3>
-      <RiskTimeline :items="data.riskHistory"/>
+      <RiskTimeline :items="data.riskHistory" />
     </section>
   </div>
 </template>

@@ -35,14 +35,15 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Xunit;
+using Jube.Test.App.Wire.Models;
 
 namespace Jube.Test.App.Wire
 {
     [Trait("Category", "Unit")]
     public sealed class WireEndToEndTests : IAsyncLifetime
     {
-        private WebApplication app;
-        private HttpClient client;
+        private WebApplication app = null!;
+        private HttpClient client = null!;
 
         public async Task InitializeAsync()
         {
@@ -51,7 +52,7 @@ namespace Jube.Test.App.Wire
             builder.Logging.ClearProviders();
             builder.Services.AddSingleton<WireTypeRegistry>();
             builder.Services.AddAuthentication("Test")
-                .AddScheme<AuthenticationSchemeOptions, AllowEveryone>("Test", _ => { });
+                .AddScheme<AuthenticationSchemeOptions, WireEndToEndAllowEveryone>("Test", _ => { });
             builder.Services.AddAuthorization();
 
             app = builder.Build();
@@ -59,24 +60,21 @@ namespace Jube.Test.App.Wire
             app.UseAuthentication();
             app.UseAuthorization();
             app.UseMiddleware<MessagePackRequestMiddleware>();
-            app.UseEndpoints(endpoints =>
-            {
-                var wire = endpoints.MapGroup(string.Empty)
-                    .AddEndpointFilter<MessagePackResponseFilter>()
-                    .AllowMessagePack();
+            var wire = app.MapGroup(string.Empty)
+                .AddEndpointFilter<MessagePackResponseFilter>()
+                .AllowMessagePack();
 
-                wire.MapWireSchemaEndpoints();
+            wire.MapWireSchemaEndpoints();
 
-                var group = wire.MapGroup("/api/Rows").RequireAuthorization();
+            var group = wire.MapGroup("/api/Rows").RequireAuthorization();
 
-                group.MapGet("", GetAll).Produces<List<WireRouteDto>>();
-                group.MapPost("", Echo).Produces<WireRouteDto>();
-                group.MapPut("{id:int}", EchoWithId).Produces<WireRouteDto>();
-                group.MapPost("Reject", Reject);
-                group.MapGet("Anonymous", Anonymous);
+            group.MapGet("", GetAll).Produces<List<WireRouteDto>>();
+            group.MapPost("", Echo).Produces<WireRouteDto>();
+            group.MapPut("{id:int}", EchoWithId).Produces<WireRouteDto>();
+            group.MapPost("Reject", Reject);
+            group.MapGet("Anonymous", Anonymous);
 
-                app.Services.GetRequiredService<WireTypeRegistry>().Attach(endpoints.DataSources);
-            });
+            app.Services.GetRequiredService<WireTypeRegistry>().Attach(((IEndpointRouteBuilder)app).DataSources);
 
             await app.StartAsync();
 
@@ -121,7 +119,7 @@ namespace Jube.Test.App.Wire
             return TypedResults.Ok(new { Anonymous = true });
         }
 
-        private static HttpRequestMessage Msgpack(HttpMethod method, string path, object body = null)
+        private static HttpRequestMessage Msgpack(HttpMethod method, string path, object? body = null)
         {
             var request = new HttpRequestMessage(method, path);
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(WireMediaType.MessagePack));
@@ -241,7 +239,8 @@ namespace Jube.Test.App.Wire
             var schema = (await schemaResponse.Content.ReadFromJsonAsync<WireSchemaDto>())!;
 
             schemaResponse.Content.Headers.ContentType!.MediaType.Should().Be("application/json");
-            schemaResponse.Headers.CacheControl!.ToString().Should().Contain("immutable");
+            schemaResponse.Headers.CacheControl!.NoCache.Should().BeTrue();
+            schemaResponse.Headers.CacheControl!.ToString().Should().NotContain("immutable");
             schema.Hash.Should().Be(hash);
             schema.Types.Should().ContainKey(typeof(WireRouteDto).FullName!);
             schema.Routes.Should().Contain(r => r.Method == "POST" && r.Template == "api/Rows"
@@ -270,20 +269,6 @@ namespace Jube.Test.App.Wire
 
             second.StatusCode.Should().Be(System.Net.HttpStatusCode.NotModified);
             (await second.Content.ReadAsStringAsync()).Should().BeEmpty();
-        }
-
-        private sealed class AllowEveryone(
-            IOptionsMonitor<AuthenticationSchemeOptions> options,
-            ILoggerFactory logger,
-            UrlEncoder encoder) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
-        {
-            protected override Task<AuthenticateResult> HandleAuthenticateAsync()
-            {
-                var identity = new ClaimsIdentity([new Claim(ClaimTypes.Name, "t")], "Test");
-
-                return Task.FromResult(AuthenticateResult.Success(
-                    new AuthenticationTicket(new ClaimsPrincipal(identity), "Test")));
-            }
         }
     }
 }

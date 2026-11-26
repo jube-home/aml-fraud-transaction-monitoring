@@ -13,5 +13,5 @@
 
 namespace Jube.Service.Query.Graph.Jobs.Models
 {
-    public sealed record GraphHubResult(int Tenants, int Hubs, int EdgesReweighted);
+    public sealed record GraphHubResult(int Tenants, int Hubs, int EdgesReweighted, Exception? Failure = null);
 }

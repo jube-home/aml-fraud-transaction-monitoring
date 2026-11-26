@@ -93,4 +93,7 @@
     <data name="MappingColumnDuplicate" xml:space="preserve">
     <value>एक कॉलम केवल एक चार्ट भूमिका भर सकता है।</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
+  </data>
 </root>

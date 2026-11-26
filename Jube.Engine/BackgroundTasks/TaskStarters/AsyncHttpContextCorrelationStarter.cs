@@ -17,12 +17,15 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using System.Threading.Tasks;
     using Context;
     using EntityAnalysisModelInvoke;
-    using EntityAnalysisModelInvoke.Exceptions;
+    using Jube.BackgroundJobs;
+    using Jube.TaskCancellation;
 
     public class AsyncHttpContextCorrelationStarter(Context context)
     {
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("AsyncHttpContextCorrelationTask");
+
             try
             {
                 while (true)
@@ -35,6 +38,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                     if (context.ConcurrentQueues.PendingEntityInvoke.TryDequeue(out var callbackContext))
                     {
+                        using var run = job.Start();
+
                         if (context.Services.Log.IsInfoEnabled)
                         {
                             context.Services.Log.Info(
@@ -44,6 +49,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                         try
                         {
                             await EntityAnalysisModelInvoke.InvokeAsync(callbackContext).ConfigureAwait(false);
+                            run.Items(1);
 
                             if (context.Services.Log.IsInfoEnabled)
                             {
@@ -51,8 +57,9 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                                     $"Async Http Context Correlation: Finished Async with guid of {callbackContext.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid}.");
                             }
                         }
-                        catch (Exception ex) when (ex is not OperationCanceledException && ex is not ReferenceDateInFutureException)
+                        catch (Exception ex) when (ex is not OperationCanceledException)
                         {
+                            run.Failed(ex);
                             context.Services.Log.Error($"Async Http Context Correlation: Error processing payload {ex}");
                         }
                     }

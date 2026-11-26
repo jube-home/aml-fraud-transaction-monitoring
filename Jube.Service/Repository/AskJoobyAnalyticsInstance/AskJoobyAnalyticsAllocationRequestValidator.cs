@@ -13,6 +13,7 @@
 
 using FluentValidation;
 using Jube.Resources;
+using Jube.Service.Repository.AskJoobyAnalyticsInstance.Models;
 using Microsoft.Extensions.Localization;
 
 namespace Jube.Service.Repository.AskJoobyAnalyticsInstance

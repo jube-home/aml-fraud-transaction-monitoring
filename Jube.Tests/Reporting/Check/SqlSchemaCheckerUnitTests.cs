@@ -18,6 +18,7 @@ using FluentAssertions;
 using Jube.Data.Query.GetPostgresSchemaSnapshotQuery.Models;
 using Jube.Data.Reporting.Check;
 using Xunit;
+using Jube.Data.Reporting.Check.Models;
 
 namespace Jube.Test.Reporting.Check
 {

@@ -29,6 +29,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
+using System.Threading;
 
 namespace Jube.Test.Service.Query.CaseWorkflowReleaseHookVersionHistory
 {
@@ -164,7 +165,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowReleaseHookVersionHistory
         }
 
         [Fact]
-        public async Task ABlankUserIsNotAuthenticatedAsync()
+        public Task ABlankUserIsNotAuthenticatedAsync()
         {
             var act = async () =>
             {
@@ -173,7 +174,18 @@ namespace Jube.Test.Service.Query.CaseWorkflowReleaseHookVersionHistory
                 await HistoryAsync(dbContext, " ");
             };
 
-            await act.Should().ThrowAsync<NotAuthenticatedException>();
+            return act.Should().ThrowAsync<NotAuthenticatedException>();
+        }
+
+        [Fact]
+        public async Task APreCancelledTokenStopsGetByIdWithOperationCancelledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await HistoryAsync(dbContext, fx.Seed.UserWithPermission);
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetByIdAsync(int.MaxValue, cancellation.Token));
         }
     }
 }

@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Creating Case Workflow Form Validator
-nav_order: 40
+nav_order: 6.5
 parent: Case Management
 grand_parent: Configuration
 ---
@@ -35,6 +35,8 @@ Creating, changing and deleting a Form validator follows the common manner descr
      conveys=a Form validator is one rule for one named field of one form, and the arguments shown depend on the kind of rule
      alt=A Form validator record showing the form it belongs to, its name, the field name it checks, the kind of rule, two arguments and the message shown on failure{% endcomment %}
 
+![A Form validator record showing the form it belongs to, its name, the field name it checks, the kind of rule, two arguments and the message shown on failure](case-workflow-form-validator-record.png)
+
 ## Fields
 
 The form is arranged in the groups Identity, Rule and Audit, the latter being collapsed and read only. For a new validator Active is off and the Kind is Required, and it follows that a validator has no effect upon submissions until Active has been switched on and saved. The arguments presented follow the Kind as it is chosen, as tabulated under The kinds of rule.
@@ -43,6 +45,7 @@ The form is arranged in the groups Identity, Rule and Audit, the latter being co
 |------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------|
 | Form       | The Case Workflow Form whose submissions the validator checks, chosen from the forms of the Case Workflow. Required. The form cannot be changed once the validator has been created.                                                                     | SAR                                       |
 | Name       | The name of the validator, as shown in the list. Required and limited to 100 characters.                                                                                                                                                                 | Last is not before first                  |
+| Description | Optional free text on what the validator is for, limited to 500 characters. | Keeps the dates of the form in order |
 | Active     | Whether the validator is run upon the form being submitted. A validator that is not active is ignored.                                                                                                                                                   | True                                      |
 | Field name | The `name` attribute of the element in the form template that the validator checks. The pairing is by name, without regard to case, and the name must be that of a field in the template.                                                                | last                                      |
 | Kind       | The kind of rule, as described below. Required is the default for a new validator.                                                                                                                                                                       | Compare with another field                |
@@ -127,6 +130,7 @@ Validation of the Form validator itself takes place in the server upon saving. A
 | The Form does not exist within the tenant.                                                                    | The form was not found.                                                                             |
 | The Name is empty.                                                                                            | A name is required.                                                                                 |
 | The Name is longer than 100 characters.                                                                       | The name is longer than 100 characters.                                                             |
+| The Description is longer than 500 characters. | The description must be 500 characters or fewer. |
 | The Field name is empty.                                                                                      | The field name is required.                                                                         |
 | The Field name, or the name of another field given as an argument, is not a letter followed by up to 63 letters, digits and underscores. | The field name must start with a letter and use only letters, digits and underscores. |
 | The Kind is not one of the nine.                                                                              | The kind of rule is not one of the kinds offered.                                                   |
@@ -182,7 +186,7 @@ SELECT EXISTS (
 
 ## Testing a validator
 
-A saved validator can be tried against values without submitting a form, and without anything being stored. The facility is not presented in the user interface: it is available through the API as `POST /api/CaseWorkflowFormValidator/Test`, and to Ask Jooby as the operation CaseWorkflowFormValidatorTest.
+A saved validator can be tried against values without submitting a form, and without anything being stored. The facility is presented on the record of a saved validator, in the Try this validator panel beneath its properties, where the name of the field the validator checks is already entered: give its value, add the other values the rule reads, give a Case Id where a SQL validator reads the case (0 for none), and press Run the test. The verdict, the code, the message and the milliseconds taken are shown. It is also available through the API as `POST /api/CaseWorkflowFormValidator/Test`, and to Ask Jooby as the operation CaseWorkflowFormValidatorTest.
 
 ```http
 POST /api/CaseWorkflowFormValidator/Test
@@ -224,9 +228,24 @@ The response states whether the value passed, and where it did not, why:
 
 Only the one validator is tried. The template checks, and the other validators of the form, take no part. Where the template of the form does not compile, the request is refused as a validation failure stating as much, and where the validator does not exist, nothing is returned.
 
-{% comment %}TODO(verify): where the field of the validator is no longer in the template, Test returns passed false with no code, zero milliseconds and the message The value did not pass the check. (FormValidatorEngine.TestAsync with FormValidatorMessages.For), which misleads. Owner to decide whether a distinct code and message are wanted.{% endcomment %}
+Where the field of the validator is no longer in the template of the form, the result is passed false with no code, a time of 0 milliseconds and the message The value did not pass the check.
 
-{% comment %}TODO(verify): the Form validators record has no control to test a validator, the facility being API and Ask Jooby only. Owner to confirm whether a Test control is to be added to the record, at which point this section should describe it.{% endcomment %}
+The panel makes the same request as the API, as above, which can also be made by asking Ask Jooby.
+
+## Seeing it in the demonstration data
+
+A new installation carries two validators on ExampleForm, the one form of the example Case Workflow, both checking its single field, ExampleTextboxElement. They were created through the API of this page, as Administrator, on a copy of the demonstration data, and captured (see [Demonstration Data Captured from Real Use](../../../Testing/ExecutedSeedData.html)):
+
+| Name                                 | Kind     | Arguments | Message                                   |
+|--------------------------------------|----------|-----------|-------------------------------------------|
+| Example textbox is filled in         | Required |           | Please fill in the example textbox.       |
+| Example textbox is a sensible length | Length   | 3 and 50  | Please enter between 3 and 50 characters. |
+
+The following may be tried with them:
+
+* **Read them.** Open the example Case Workflow in the Case Workflows configuration and open the Form validators hub card, upon which both are listed against ExampleForm.
+* **See one refuse.** On a case of that Case Workflow open ExampleForm and submit it empty, and then with two characters, each being refused with the message above. With three characters or more it is accepted.
+* **Switch one off.** Clear Active on the Length validator and submit two characters again, upon which the form is accepted.
 
 ## Permissions and security
 

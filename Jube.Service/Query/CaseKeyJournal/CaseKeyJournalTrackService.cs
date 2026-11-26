@@ -21,6 +21,7 @@ using Jube.Resources;
 using Jube.Service.Agent.Models;
 using Jube.Service.Exceptions.Query.CaseKeyJournal;
 using Jube.Service.Observability;
+using Jube.Service.Query.CaseKeyJournal.Models;
 using Jube.Service.Query.CaseSearch;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
@@ -103,7 +104,8 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             return new CaseKeyJournalTrackService(dbContext, userName, resolvedTenantRegistryId.Value,
                 permissionValidation, log, auditLog, serviceChangeBus, strings, search,
-                dynamicEnvironment.AppSettings("ReportConnectionString") ?? dbContext.Connection.ConnectionString);
+                dynamicEnvironment.AppSettings("ReportConnectionString") ?? dbContext.ConnectionString
+                ?? throw new InvalidOperationException("No report or primary connection string is available."));
         }
 
         [Description("Reads the transactions of a journal view in time order, up to 20,000, with their location " +
@@ -149,10 +151,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                 var limit = request.LimitKmh ?? JournalTravel.LimitKmh;
                 var minimum = request.MinimumKilometres ?? JournalTravel.MinimumKilometres;
 
-                var modelId = await dbContext.CaseWorkflow
-                                  .Where(w => w.Guid == request.CaseWorkflowGuid &&
-                                              (w.Deleted == null || w.Deleted == 0))
-                                  .Select(w => w.EntityAnalysisModelId).FirstOrDefaultAsync(token).ConfigureAwait(false)
+                var modelId = (await new CaseWorkflowRepository(dbContext, tenantRegistryId)
+                    .GetByGuidAsync(request.CaseWorkflowGuid, token).ConfigureAwait(false))?.EntityAnalysisModelId
                               ?? throw new NotFoundException(strings[CaseKeyJournalResources.WorkflowNotFound]);
 
                 var xPaths = (await new GetCaseWorkflowXPathByCaseWorkflowIdQuery(dbContext, userName)
@@ -196,7 +196,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                     ? (await JournalMatcher.GuidsAsync(reportConnectionString, log, modelId, userName, view,
                         MaximumPoints, token).ConfigureAwait(false)).ToHashSet()
                     : [];
-                var travel = new List<JournalTravel.Point>();
+                var travel = new List<JournalTravelPoint>();
                 var read = 0;
                 var matched = 0;
                 var drawn = 0;
@@ -237,7 +237,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
                     if (located && isMatch)
                     {
-                        travel.Add(new JournalTravel.Point(guid,
+                        travel.Add(new JournalTravelPoint(guid,
                             new DateTimeOffset(record.ReferenceDate ?? record.CreatedDate ?? DateTime.UtcNow,
                                 TimeSpan.Zero), latitude!.Value, longitude!.Value,
                             lane is { Length: > 0 } ? lane[..1] : "A"));
@@ -352,13 +352,12 @@ namespace Jube.Service.Query.CaseKeyJournal
                 return new HashSet<Guid>();
             }
 
-            var onWorkflow = await dbContext.Case.AnyAsync(
-                    c => c.Id == request.CaseId.Value && c.CaseWorkflowGuid == request.CaseWorkflowGuid, token)
-                .ConfigureAwait(false);
+            var onWorkflow = (await new CaseRepository(dbContext, tenantRegistryId)
+                .GetByIdAsync(request.CaseId.Value, token).ConfigureAwait(false))?.CaseWorkflowGuid == request.CaseWorkflowGuid;
 
             return onWorkflow
                 ? (await new CaseKeyJournalPinRepository(dbContext, userName)
-                    .GetPinnedAsync(request.CaseId.Value, token).ConfigureAwait(false)).ToHashSet()
+                    .ListEntityAnalysisModelInstanceEntryGuidByCaseIdPinnedOnlyAsync(request.CaseId.Value, token).ConfigureAwait(false)).ToHashSet()
                 : new HashSet<Guid>();
         }
 

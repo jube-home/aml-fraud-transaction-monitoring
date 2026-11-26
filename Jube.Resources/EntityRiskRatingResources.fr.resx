@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Vous n'êtes pas authentifié.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Vous n'avez pas l'autorisation de gérer les notations de risque des entités.</value>
+  </data>
+    <data name="KeyNameRequired" xml:space="preserve">
+    <value>Le nom de la clé est obligatoire.</value>
+  </data>
+    <data name="KeyNameMaxLength" xml:space="preserve">
+    <value>Le nom de la clé doit comporter {0} caractères ou moins.</value>
+  </data>
+    <data name="KeyValueRequired" xml:space="preserve">
+    <value>La valeur de la clé est obligatoire.</value>
+  </data>
+    <data name="KeyValueMaxLength" xml:space="preserve">
+    <value>La valeur de la clé doit comporter {0} caractères ou moins.</value>
+  </data>
+    <data name="TierIdInvalid" xml:space="preserve">
+    <value>Le niveau doit être 1 (Faible), 2 (Moyen) ou 3 (Élevé).</value>
+  </data>
+    <data name="ScoreInvalid" xml:space="preserve">
+    <value>Le score doit être un nombre fini.</value>
+  </data>
+    <data name="ReasonRequired" xml:space="preserve">
+    <value>Un motif est obligatoire lorsqu'une notation est définie manuellement.</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>Le motif doit comporter {0} caractères ou moins.</value>
+  </data>
+    <data name="NoteRequired" xml:space="preserve">
+    <value>Un motif est obligatoire pour rejeter une modification.</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>La note doit comporter {0} caractères ou moins.</value>
+  </data>
+    <data name="RatingsMaxCount" xml:space="preserve">
+    <value>Au plus {0} notations peuvent être importées à la fois.</value>
+  </data>
+    <data name="RequestAlreadyPending" xml:space="preserve">
+    <value>Une modification de cette notation est déjà en attente d'approbation.</value>
+  </data>
+    <data name="RequestNotFound" xml:space="preserve">
+    <value>La demande est introuvable.</value>
+  </data>
+    <data name="RequestNotPending" xml:space="preserve">
+    <value>Seule une demande en attente peut faire l'objet d'une décision.</value>
+  </data>
+    <data name="RetractByAnotherUser" xml:space="preserve">
+    <value>Seule la personne qui a proposé une modification peut la retirer.</value>
+  </data>
+    <data name="DecideOwnRequest" xml:space="preserve">
+    <value>Une modification ne peut pas faire l'objet d'une décision par la personne qui l'a proposée.</value>
+  </data>
+    <data name="RatingChangedSinceProposed" xml:space="preserve">
+    <value>La notation a changé depuis cette proposition ; proposez-la de nouveau.</value>
+  </data>
+    <data name="RatingChangedByAnotherUser" xml:space="preserve">
+    <value>La notation a été modifiée par quelqu'un d'autre ; envoyez-la de nouveau.</value>
+  </data>
+</root>

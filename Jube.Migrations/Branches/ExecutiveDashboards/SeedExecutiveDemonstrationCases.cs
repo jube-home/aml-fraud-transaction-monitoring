@@ -14,12 +14,15 @@
 namespace Jube.Migrations.Branches.ExecutiveDashboards
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026111790000002)]
     public class SeedExecutiveDemonstrationCases : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
+
             Execute.Sql("""
                         DO $seed$
                         DECLARE
@@ -30,27 +33,27 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                             v_super uuid;
                             v_fraud uuid;
                             v_reported uuid;
-                            v_now timestamp := date_trunc('minute', now() at time zone 'utc');
+                            v_now timestamp := date_trunc('hour', now() at time zone 'utc');
                             v_analysts text[] := ARRAY['Amara Okafor', 'Tomasz Kowalski', 'Priya Raman', 'Jonas Berg', 'Mei Lin', 'Carlos Mendes'];
                             v_supervisors text[] := ARRAY['Lena Fischer', 'Daniel Brooks'];
                         BEGIN
-                            SELECT m."Id" INTO v_model FROM "EntityAnalysisModel" m
-                            WHERE m."Guid" = '90c425fd-101a-420b-91d1-cb7a24a969cc' AND coalesce(m."Deleted", 0) = 0;
-
-                            IF v_model IS NULL THEN
+                            IF pg_temp.seed_skip('jube-seed:Seed:SeedExecutiveDemonstrationCases') THEN
                                 RETURN;
                             END IF;
 
-                            IF NOT EXISTS (SELECT 1 FROM "Archive" WHERE "EntryKeyValue" LIKE 'EXE-%' LIMIT 1) THEN
+                            v_model := pg_temp.seed_model_id();
+
+                            IF NOT EXISTS (SELECT 1 FROM "Archive" WHERE "EntityAnalysisModelId" = v_model AND "EntryKeyValue" LIKE 'EXE-%' LIMIT 1) THEN
+                                PERFORM pg_temp.seed_not_applied('jube-seed:Seed:SeedExecutiveDemonstrationCases', 'The executive demonstration transactions (archive rows EXE-) of the target model were not found.');
                                 RETURN;
                             END IF;
 
-                            IF EXISTS (SELECT 1 FROM "Case" c JOIN "Archive" a ON a."EntityAnalysisModelInstanceEntryGuid" = c."EntityAnalysisModelInstanceEntryGuid" WHERE a."EntryKeyValue" LIKE 'EXE-%' LIMIT 1) THEN
+                            IF EXISTS (SELECT 1 FROM "Case" c JOIN "Archive" a ON a."EntityAnalysisModelInstanceEntryGuid" = c."EntityAnalysisModelInstanceEntryGuid"
+                                       WHERE a."EntityAnalysisModelId" = v_model AND a."EntryKeyValue" LIKE 'EXE-%' LIMIT 1) THEN
                                 RETURN;
                             END IF;
 
-                            SELECT "Id", "Guid" INTO v_workflow_id, v_workflow FROM "CaseWorkflow"
-                            WHERE "EntityAnalysisModelId" = v_model AND coalesce("Deleted", 0) = 0 ORDER BY "Id" LIMIT 1;
+                            SELECT pg_temp.seed_workflow_id(), pg_temp.seed_workflow_guid() INTO v_workflow_id, v_workflow;
 
                             SELECT "Guid" INTO v_first FROM "CaseWorkflowStatus" WHERE "CaseWorkflowId" = v_workflow_id AND "Name" = 'First Line Review' AND coalesce("Deleted", 0) = 0 LIMIT 1;
                             SELECT "Guid" INTO v_super FROM "CaseWorkflowStatus" WHERE "CaseWorkflowId" = v_workflow_id AND "Name" = 'Supervisor Review' AND coalesce("Deleted", 0) = 0 LIMIT 1;
@@ -58,6 +61,7 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                             SELECT "Guid" INTO v_reported FROM "CaseWorkflowStatus" WHERE "CaseWorkflowId" = v_workflow_id AND "Name" = 'Reported' AND coalesce("Deleted", 0) = 0 LIMIT 1;
 
                             IF v_first IS NULL OR v_super IS NULL OR v_fraud IS NULL OR v_reported IS NULL THEN
+                                PERFORM pg_temp.seed_not_applied('jube-seed:Seed:SeedExecutiveDemonstrationCases', 'v_first, v_super, v_fraud or v_reported could not be resolved.');
                                 RETURN;
                             END IF;
 
@@ -75,7 +79,7 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                    a."Json" AS json
                             FROM "Archive" a
                             JOIN "EntityAnalysisModelActivationRule" r ON r."Id" = a."EntityAnalysisModelActivationRuleId"
-                            WHERE a."EntryKeyValue" LIKE 'EXE-%' AND a."ActivationRuleCount" > 0 AND r."EnableCaseWorkflow" = 1;
+                            WHERE a."EntityAnalysisModelId" = v_model AND a."EntryKeyValue" LIKE 'EXE-%' AND a."ActivationRuleCount" > 0 AND r."EnableCaseWorkflow" = 1;
 
                             CREATE TEMP TABLE exe_c2 ON COMMIT DROP AS
                             SELECT c.*,
@@ -275,6 +279,8 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                         END
                         $seed$;
                         """);
+
+            Execute.Sql(SeedAnchors.Done(nameof(SeedExecutiveDemonstrationCases)));
         }
 
         public override void Down()

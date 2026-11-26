@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Agent.Models;
+using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Dto.Query.InboundQueue;
@@ -20,6 +22,9 @@ using Jube.Service.Security;
 using log4net;
 using LinqToDB.Async;
 using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
+using Jube.Data.Query.GetTransactionInboundQueueDepthQuery;
+using Jube.Data.Query.GetDeadTransactionInboundQueueQuery;
+using Jube.Data.Query.ExistsDeadTransactionInboundQueueByIdQuery;
 
 namespace Jube.Service.Query.InboundQueue
 {
@@ -48,6 +53,8 @@ namespace Jube.Service.Query.InboundQueue
             this.auditLog = auditLog;
             this.serviceChangeBus = serviceChangeBus;
         }
+
+        public static IReadOnlyList<int> RequiredPermissions => permissions;
 
         public static async Task<InboundQueueAdminService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IServiceChangeBus serviceChangeBus, CancellationToken token = default)
@@ -80,43 +87,71 @@ namespace Jube.Service.Query.InboundQueue
             }
         }
 
+        [Description("Counts the transactions in the inbound queue by state: waiting (including those delayed " +
+                     "for a retry), being processed by an engine node, and dead.")]
+        [ServiceOperation("InboundQueueAdminGetDepth", OperationKind.Read, Idempotent = true)]
         public async Task<InboundQueueDepthDto> DepthAsync(CancellationToken token = default)
         {
             Ensure();
 
-            var depth = await new TransactionInboundQueueRepository(dbContext).DepthForTenantAsync(tenantRegistryId, token).ConfigureAwait(false);
+            var depth = await new GetTransactionInboundQueueDepthQuery(dbContext, tenantRegistryId).ExecuteAsync(token).ConfigureAwait(false);
 
             return new InboundQueueDepthDto { Pending = depth.Pending, Processing = depth.Processing, Dead = depth.Dead };
         }
 
+        [Description("Lists the queued transactions that gave up after the maximum attempts and wait for an " +
+                     "operator, with the model, the attempts made and a short reason. The payload is never " +
+                     "returned.")]
+        [ServiceOperation("InboundQueueAdminListDead", OperationKind.Read, Idempotent = true)]
         public async Task<List<InboundQueueDeadDto>> ListDeadAsync(CancellationToken token = default)
         {
             Ensure();
 
             return
             [
-                .. (await new TransactionInboundQueueRepository(dbContext)
-                    .ListDeadForTenantAsync(tenantRegistryId, MaximumDead, token).ConfigureAwait(false))
+                .. (await new GetDeadTransactionInboundQueueQuery(dbContext, tenantRegistryId)
+                    .ExecuteAsync(MaximumDead, token).ConfigureAwait(false))
                 .Select(r => new InboundQueueDeadDto
                 {
                     Id = r.Id,
                     EntityAnalysisModelGuid = r.EntityAnalysisModelGuid,
                     Attempts = r.Attempts,
-                    LastError = r.LastError,
+                    LastError = SafeLastError(r.LastError),
                     EnqueuedBy = r.EnqueuedBy,
                     CreatedDate = new DateTimeOffset(DateTime.SpecifyKind(r.CreatedDate, DateTimeKind.Utc))
                 })
             ];
         }
 
-        public Task RequeueAsync(long id, CancellationToken token = default) =>
-            ActAsync("Requeue", id, (repository, row) => repository.RequeueDeadAsync(row, token), token);
+        private static readonly HashSet<string> knownReasons = new(StringComparer.Ordinal)
+        {
+            "ModelNotFound", "ModelNotStarted", "NoResponse", "Cancelled",
+            "Gave up after the node stopped while processing it."
+        };
 
-        public Task DeleteAsync(long id, CancellationToken token = default) =>
-            ActAsync("Delete", id, (repository, row) => repository.DeleteDeadAsync(row, token), token);
+        internal static string? SafeLastError(string? stored)
+        {
+            if (string.IsNullOrEmpty(stored))
+            {
+                return stored;
+            }
 
-        private async Task ActAsync(string operation, long id,
-            Func<TransactionInboundQueueRepository, long, Task<int>> action, CancellationToken token)
+            if (knownReasons.Contains(stored))
+            {
+                return stored;
+            }
+
+            return stored.StartsWith("Exception", StringComparison.Ordinal) ? "Exception" : "Failed";
+        }
+
+        [Description("Puts one dead queued transaction back in the queue to be tried again. Requeuing a row " +
+                     "that is no longer dead is refused.")]
+        [ServiceOperation("InboundQueueAdminRequeue", OperationKind.Write, Idempotent = true)]
+        public Task RequeueAsync(
+            [Description("Numeric identifier of the dead row, from InboundQueueListDead.")]
+            long id,
+            CancellationToken token = default) => ActAsync("Requeue", id, (repository,
+            row) => repository.RequeueDeadAsync(row, token), token);  [Description("Permanently discards one dead queued transaction, which is then never processed. This " + "cannot be undone.")] [ServiceOperation("InboundQueueAdminDelete", OperationKind.Delete, Destructive = true)] public Task DeleteAsync([Description("Numeric identifier of the dead row, from InboundQueueListDead.")] long id, CancellationToken token = default) => ActAsync("Delete", id, (repository, row) => repository.DeleteDeadAsync(row, token), token);  private async Task ActAsync(string operation, long id, Func<TransactionInboundQueueRepository, long, Task<int>> action, CancellationToken token)
         {
             using var op = OperationScope.Start("InboundQueue", operation, userName, tenantRegistryId, auditLog, log,
                 serviceChangeBus);
@@ -126,7 +161,7 @@ namespace Jube.Service.Query.InboundQueue
                 Ensure();
 
                 var repository = new TransactionInboundQueueRepository(dbContext);
-                var inTenant = await repository.DeadBelongsToTenantAsync(tenantRegistryId, id, token)
+                var inTenant = await new ExistsDeadTransactionInboundQueueByIdQuery(dbContext, tenantRegistryId).ExecuteAsync(id, token)
                     .ConfigureAwait(false);
 
                 if (!inTenant || await action(repository, id).ConfigureAwait(false) == 0)

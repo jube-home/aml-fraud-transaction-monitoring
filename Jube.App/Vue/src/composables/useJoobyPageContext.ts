@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {onScopeDispose, watch} from 'vue'
-import {useJoobyContextStore, type JoobyPageContext} from '../stores/joobyContext'
+import { onScopeDispose, watch } from 'vue'
+import { useJoobyContextStore, type JoobyPageContext } from '../stores/joobyContext'
 
 export function useJoobyPageContext(source: () => JoobyPageContext | undefined): void {
   const store = useJoobyContextStore()
@@ -26,7 +26,7 @@ export function useJoobyPageContext(source: () => JoobyPageContext | undefined):
       current = next
       if (next) store.set(next)
     },
-    {immediate: true},
+    { immediate: true },
   )
 
   onScopeDispose(() => store.clear(current))

@@ -12,7 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import {useTemplateRef, watch} from 'vue'
+import { useTemplateRef, watch } from 'vue'
+import HotkeyHint from '../hotkeys/HotkeyHint.vue'
+import { isSubmitKey } from '../hotkeys/submitKey'
 
 const props = defineProps<{
   open: boolean
@@ -22,11 +24,19 @@ const props = defineProps<{
   cancelLabel: string
   id: string
   confirmDisabled?: boolean
+  submitKey?: boolean
 }>()
 
 const emit = defineEmits<{ confirm: []; cancel: [] }>()
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
+
+function onKeydown(event: KeyboardEvent): void {
+  if (props.submitKey !== true || props.confirmDisabled === true || !isSubmitKey(event)) return
+
+  event.preventDefault()
+  emit('confirm')
+}
 
 watch(
   () => props.open,
@@ -34,12 +44,18 @@ watch(
     if (open) dialog.value?.showModal()
     else dialog.value?.close?.()
   },
-  {flush: 'post'},
+  { flush: 'post' },
 )
 </script>
 
 <template>
-  <dialog ref="dialog" class="modal" :data-testid="`${id}-dialog`" @cancel.prevent="emit('cancel')">
+  <dialog
+    ref="dialog"
+    class="modal"
+    :data-testid="`${id}-dialog`"
+    @cancel.prevent="emit('cancel')"
+    @keydown="onKeydown"
+  >
     <div class="modal-box">
       <h3 class="text-lg font-bold">{{ title }}</h3>
       <p class="py-4">{{ body }}</p>
@@ -61,6 +77,7 @@ watch(
           @click="emit('confirm')"
         >
           {{ confirmLabel }}
+          <HotkeyHint v-if="submitKey && !confirmDisabled" spec="mod+enter" />
         </button>
       </div>
     </div>

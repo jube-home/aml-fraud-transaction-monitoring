@@ -16,6 +16,7 @@ using System.Text.Json;
 using FluentAssertions;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Process.Tools;
+using Jube.Service.Process.Tools.Models;
 using Xunit;
 
 namespace Jube.Test.Process

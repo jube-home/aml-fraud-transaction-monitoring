@@ -11,8 +11,6 @@ Jube ships a content-level Web Application Firewall (WAF), being a small, table-
 
 It is enabled by default, the `WafEnabled` Environment Variable being True unless set otherwise. Keeping in mind that a dropping signature rejects matching requests with `403 Forbidden`, and that a fraud or AML payload can legitimately contain text that looks like an attack (a transaction narrative or a name containing an apostrophe, angle brackets or SQL-looking words), the seeded signatures should be reviewed, and any needed exceptions added, as part of a deployment.
 
-{% comment %}TODO(verify): this page formerly stated that the WAF is disabled by default (WafEnabled defaulting to False) and should be enabled deliberately. Jube.DynamicEnvironment/DynamicEnvironment.cs and the Environment Variables page both give the default as True. Owner to confirm that enabled by default is intended, given the caution about legitimate payloads being refused.{% endcomment %}
-
 ## What is inspected
 
 A single rule set, polled from the database and swapped in atomically, is evaluated against three request surfaces, each having a scope flag such that a signature can be limited to one of them:

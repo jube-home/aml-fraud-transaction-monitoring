@@ -96,4 +96,7 @@
     <data name="SqlFailed" xml:space="preserve">
     <value>Le SQL n'a pas pu être exécuté.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La description ne doit pas dépasser {0} caractères.</value>
+  </data>
 </root>

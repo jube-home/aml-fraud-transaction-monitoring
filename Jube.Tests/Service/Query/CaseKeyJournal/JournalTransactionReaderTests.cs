@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery;
+using Jube.Dto.Options;
 using Jube.Service.Query.CaseKeyJournal;
 using Newtonsoft.Json.Linq;
 using Xunit;
@@ -83,9 +84,10 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         {
             var adaptations = JournalTransactionReader.Adaptations(archived, visible);
 
-            adaptations.Select(a => (a.Source, a.Name)).Should().BeEquivalentTo(new[]
+            adaptations.Select(a => (a.SourceId, a.Name)).Should().BeEquivalentTo(new[]
             {
-                ("exhaustive", "StructNet"), ("advanced", "Gradient"), ("http", "Bureau")
+                ((int)JournalAdaptationSource.Exhaustive, "StructNet"), ((int)JournalAdaptationSource.Advanced, "Gradient"),
+                ((int)JournalAdaptationSource.Http, "Bureau")
             });
             adaptations.Single(a => a.Name == "Bureau").Value.Should().Be(640);
             adaptations.Single(a => a.Name == "Gradient").Error.Should().Be("partial");

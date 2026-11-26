@@ -12,16 +12,30 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {Inbox} from 'lucide-vue-next'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { Inbox, TriangleAlert } from 'lucide-vue-next'
+import DataGrid from '../components/DataGrid.vue'
 import FieldHelp from '../components/FieldHelp.vue'
-import {useToasts} from '../stores/toasts'
-import {queueApi, queueKey} from './queueApi'
+import PanelCard from '../components/PanelCard.vue'
+import StatCard from '../components/StatCard.vue'
+import { useFormat } from '../composables/useFormat'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { directionFor } from '../i18n'
+import { useToasts } from '../stores/toasts'
+import { queueApi, queueKey } from './queueApi'
+import { deadColumns } from './queueGrid'
 
-const {t} = useI18n()
+const { t, locale } = useI18n()
+const { dateTime } = useFormat()
 const toasts = useToasts()
 const client = useQueryClient()
+const pagerLabels = usePagerLabels()
+const expandLabels = useGridExpandLabels()
+
+const direction = computed(() => directionFor(locale.value))
 
 const depth = useQuery({
   queryKey: [...queueKey, 'depth'],
@@ -41,7 +55,7 @@ const act = useMutation({
   mutationFn: (work: () => Promise<unknown>) => work(),
   onSuccess: () => {
     toasts.success(t('queue.done'))
-    void client.invalidateQueries({queryKey: queueKey})
+    void client.invalidateQueries({ queryKey: queueKey })
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -53,86 +67,79 @@ function requeue(id: number): void {
 function remove(id: number): void {
   act.mutate(() => queueApi.remove(id))
 }
+
+const columns = computed(() => deadColumns({ t, dateTime, requeue, remove }))
 </script>
 
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminQueue-page">
     <h1 class="flex items-center gap-2 text-lg font-semibold">
-      <Inbox class="size-4" aria-hidden="true"/>
+      <Inbox class="size-4" aria-hidden="true" />
       {{ t('queue.title') }}
-      <FieldHelp :label="t('queue.title')" :text="t('queue.hint')"/>
+      <FieldHelp :label="t('queue.title')" :text="t('queue.hint')" />
     </h1>
 
-    <p v-if="depth.isError.value" role="alert" class="text-sm">{{ t('queue.failed') }}</p>
-    <div v-else-if="depth.data.value" class="stats stats-horizontal" data-testid="queue-depth">
-      <div class="stat">
-        <div class="stat-title">{{ t('queue.pending') }}</div>
-        <div class="stat-value text-2xl" data-testid="queue-pending">
-          {{ depth.data.value.pending }}
-        </div>
-      </div>
-      <div class="stat">
-        <div class="stat-title">{{ t('queue.processing') }}</div>
-        <div class="stat-value text-2xl">{{ depth.data.value.processing }}</div>
-      </div>
-      <div class="stat">
-        <div class="stat-title">{{ t('queue.dead') }}</div>
-        <div class="stat-value text-2xl" data-testid="queue-dead-count">
-          {{ depth.data.value.dead }}
-        </div>
-      </div>
+    <div v-if="depth.isError.value" role="alert" class="alert alert-error">
+      <TriangleAlert class="size-5" aria-hidden="true" />
+      <span>{{ t('queue.failed') }}</span>
+    </div>
+    <div v-else-if="depth.isPending.value" class="skeleton h-24 w-full" role="status">
+      <span class="sr-only">{{ t('crud.loading') }}</span>
+    </div>
+    <div
+      v-else-if="depth.data.value"
+      class="grid grid-cols-1 gap-3 sm:grid-cols-3"
+      data-testid="queue-depth"
+    >
+      <StatCard :title="t('queue.pending')" value-testid="queue-pending">{{
+        depth.data.value.pending
+      }}</StatCard>
+      <StatCard :title="t('queue.processing')">{{ depth.data.value.processing }}</StatCard>
+      <StatCard :title="t('queue.dead')" value-testid="queue-dead-count">
+        <span :class="depth.data.value.dead > 0 ? 'text-error' : ''">{{
+          depth.data.value.dead
+        }}</span>
+      </StatCard>
     </div>
 
-    <h2 class="text-sm font-semibold">{{ t('queue.dead') }}</h2>
-    <p
-      v-if="(dead.data.value ?? []).length === 0"
-      class="text-base-content/70 text-sm"
-      data-testid="queue-empty"
-    >
-      {{ t('queue.none') }}
-    </p>
-    <div v-else class="min-w-0 overflow-auto">
-      <table class="table table-sm" data-testid="queue-table">
-        <thead class="text-base-content">
-        <tr>
-          <th>{{ t('queue.model') }}</th>
-          <th>{{ t('queue.attempts') }}</th>
-          <th>{{ t('queue.error') }}</th>
-          <th>{{ t('queue.by') }}</th>
-          <th>{{ t('queue.created') }}</th>
-          <th>
-            <span class="sr-only">{{ t('queue.requeue') }}</span>
-          </th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr v-for="row in dead.data.value" :key="row.id">
-          <td class="font-mono text-xs">{{ row.entityAnalysisModelGuid }}</td>
-          <td>{{ row.attempts }}</td>
-          <td>{{ row.lastError ?? '' }}</td>
-          <td>{{ row.enqueuedBy }}</td>
-          <td>{{ row.createdDate.slice(0, 19).replace('T', ' ') }}</td>
-          <td class="flex gap-1">
-            <button
-              type="button"
-              class="btn btn-xs"
-              :data-testid="`queue-requeue-${row.id}`"
-              @click="requeue(row.id)"
-            >
-              {{ t('queue.requeue') }}
-            </button>
-            <button
-              type="button"
-              class="btn btn-xs"
-              :data-testid="`queue-delete-${row.id}`"
-              @click="remove(row.id)"
-            >
-              {{ t('queue.delete') }}
-            </button>
-          </td>
-        </tr>
-        </tbody>
-      </table>
-    </div>
+    <PanelCard :title="t('queue.dead')" :level="2" :flush="(dead.data.value ?? []).length > 0">
+      <template #icon>
+        <Inbox class="size-4" />
+      </template>
+      <template #actions>
+        <span
+          class="badge badge-sm font-mono tabular-nums"
+          :class="(dead.data.value ?? []).length > 0 ? 'badge-error' : 'badge-ghost'"
+        >
+          {{ (dead.data.value ?? []).length }}
+        </span>
+      </template>
+
+      <div v-if="dead.isError.value" role="alert" class="alert alert-error">
+        <TriangleAlert class="size-5" aria-hidden="true" />
+        <span>{{ t('queue.failed') }}</span>
+      </div>
+      <p
+        v-else-if="(dead.data.value ?? []).length === 0"
+        class="text-base-content/70 py-6 text-center text-sm"
+        data-testid="queue-empty"
+      >
+        {{ t('queue.none') }}
+      </p>
+      <div v-else class="min-w-0" data-testid="queue-table">
+        <DataGrid
+          :columns="columns"
+          :rows="dead.data.value ?? []"
+          :direction="direction"
+          :pager-labels="pagerLabels"
+          :page-size="25"
+          :empty-text="t('queue.none')"
+          :label="t('queue.dead')"
+          :expand-labels="expandLabels"
+          auto-height
+          row-key="id"
+        />
+      </div>
+    </PanelCard>
   </section>
 </template>

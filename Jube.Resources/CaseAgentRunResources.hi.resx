@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>आप प्रमाणित नहीं हैं।</value>
+  </data>
+    <data name="CaseNotFound" xml:space="preserve">
+    <value>केस नहीं मिला।</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>आपके पास ट्राइएज अनुशंसाओं पर निर्णय लेने की अनुमति नहीं है।</value>
+  </data>
+    <data name="ReasonRequired" xml:space="preserve">
+    <value>अनुशंसा को ओवरराइड करने के लिए कारण आवश्यक है।</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>कारण {0} वर्णों या उससे कम का होना चाहिए।</value>
+  </data>
+    <data name="RecommendationNotFound" xml:space="preserve">
+    <value>अनुशंसा नहीं मिली।</value>
+  </data>
+    <data name="RecommendationAlreadyDecided" xml:space="preserve">
+    <value>अनुशंसा पर पहले ही निर्णय लिया जा चुका है या उसे बदल दिया गया है।</value>
+  </data>
+</root>

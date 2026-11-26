@@ -18,6 +18,7 @@ using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Resources;
+using Jube.Service.Process.Models;
 using log4net;
 
 namespace Jube.Service.Process
@@ -44,8 +45,11 @@ namespace Jube.Service.Process
                 return 0;
             }
 
-            var addresses = await new CaseDigestRepository(dbContext).ListEmailsAsync(users, token)
-                .ConfigureAwait(false);
+            var addresses = (await new UserRegistryRepository(dbContext).GetByNamesAsync(users, token)
+                    .ConfigureAwait(false))
+                .Where(w => !string.IsNullOrEmpty(w.Email))
+                .GroupBy(g => g.Name)
+                .ToDictionary(k => k.Key, v => v.First().Email);
 
             var repository = new ProcessTaskEmailRepository(dbContext, tenantRegistryId);
             var subject = Subject(kind, taskName);

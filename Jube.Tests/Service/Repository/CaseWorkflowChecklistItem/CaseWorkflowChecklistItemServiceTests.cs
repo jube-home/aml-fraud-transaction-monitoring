@@ -16,7 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
 using Jube.Dto.Repository.CaseWorkflowChecklistItem;
 using Jube.Service.Exceptions.Repository.CaseWorkflowChecklistItem;
@@ -31,6 +31,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
 using JubeDynamicEnvironment = Jube.DynamicEnvironment.DynamicEnvironment;
+using System.Threading;
 
 namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
 {
@@ -272,7 +273,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
             var (checklist, _) = await CreateChecklistAsync(dbContext, fx.Seed.UserWithPermission);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            async Task<string[]> Codes(Action<CaseWorkflowChecklistItemDto> shape)
+            async Task<string[]> CodesAsync(Action<CaseWorkflowChecklistItemDto> shape)
             {
                 var model = Item(checklist);
 
@@ -284,15 +285,15 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
                     .Select(e => e.ErrorCode).ToArray();
             }
 
-            (await Codes(m => m.Name = null)).Should().Contain("NameNotEmpty");
-            (await Codes(m => m.Name = new string('x', 101))).Should().Contain("NameMaximumLength");
-            (await Codes(m => m.Priority = -1)).Should().Contain("PriorityInvalid");
-            (await Codes(m => m.SlaMinutes = 0)).Should().Contain("SlaMinutesInvalid");
-            (await Codes(m => m.SlaMinutes = -5)).Should().Contain("SlaMinutesInvalid");
-            (await Codes(m => m.ValidateMessage = new string('x', 501))).Should().Contain("ValidateMessageMaximumLength");
-            (await Codes(m => m.CaseWorkflowChecklistGuid = Guid.Empty)).Should()
+            (await CodesAsync(m => m.Name = null)).Should().Contain("NameNotEmpty");
+            (await CodesAsync(m => m.Name = new string('x', 101))).Should().Contain("NameMaximumLength");
+            (await CodesAsync(m => m.Priority = -1)).Should().Contain("PriorityInvalid");
+            (await CodesAsync(m => m.SlaMinutes = 0)).Should().Contain("SlaMinutesInvalid");
+            (await CodesAsync(m => m.SlaMinutes = -5)).Should().Contain("SlaMinutesInvalid");
+            (await CodesAsync(m => m.ValidateMessage = new string('x', 501))).Should().Contain("ValidateMessageMaximumLength");
+            (await CodesAsync(m => m.CaseWorkflowChecklistGuid = Guid.Empty)).Should()
                 .Contain("CaseWorkflowChecklistGuidNotEmpty");
-            (await Codes(m => m.CaseWorkflowChecklistGuid = Guid.NewGuid())).Should()
+            (await CodesAsync(m => m.CaseWorkflowChecklistGuid = Guid.NewGuid())).Should()
                 .Contain("CaseWorkflowChecklistGuidNotFound");
         }
 
@@ -765,6 +766,17 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
             var result = await service.TestAsync(new CaseWorkflowChecklistItemTestDto { Id = saved.Id, ConditionId = 1 });
 
             result.Passed.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task APreCancelledTokenStopsGetWithOperationCancelledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetAsync(cancellation.Token));
         }
     }
 }

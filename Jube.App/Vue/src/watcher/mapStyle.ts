@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {StyleSpecification} from 'maplibre-gl'
+import type { StyleSpecification } from 'maplibre-gl'
 import world from './world.json'
 
 const env = import.meta.env as Record<string, string | undefined>
@@ -30,15 +30,15 @@ export const remoteStyles = {
 function localStyle(land: string, line: string, sea: string): StyleSpecification {
   return {
     version: 8,
-    sources: {world: {type: 'geojson', data: world as never}},
+    sources: { world: { type: 'geojson', data: world as never } },
     layers: [
-      {id: 'sea', type: 'background', paint: {'background-color': sea}},
-      {id: 'land', type: 'fill', source: 'world', paint: {'fill-color': land}},
+      { id: 'sea', type: 'background', paint: { 'background-color': sea } },
+      { id: 'land', type: 'fill', source: 'world', paint: { 'fill-color': land } },
       {
         id: 'borders',
         type: 'line',
         source: 'world',
-        paint: {'line-color': line, 'line-width': 0.6},
+        paint: { 'line-color': line, 'line-width': 0.6 },
       },
     ],
   }

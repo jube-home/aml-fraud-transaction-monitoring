@@ -13,6 +13,7 @@
 
 using FluentValidation;
 using Jube.CaseRisk;
+using Jube.CaseRisk.Models;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.CaseWorkflow;
 using Jube.Resources;
@@ -23,7 +24,7 @@ namespace Jube.Validations.Repository.CaseWorkflow
     public sealed class CaseWorkflowDtoValidator : AbstractValidator<CaseWorkflowDto>
     {
         private const int MaxNameLength = 256;
-        private const int MaxDescriptionLength = 1024;
+        private const int MaxDescriptionLength = 500;
         private const int MaxRiskSettingLength = 200;
         private const int MaxDailyGoal = 1000;
         private const int MaxServiceLevelMinutes = 525_600;

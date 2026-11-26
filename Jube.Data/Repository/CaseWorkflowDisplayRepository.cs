@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -184,7 +184,7 @@ namespace Jube.Data.Repository
                 .FirstOrDefaultAsync(token);
         }
 
-        public Task<CaseWorkflowDisplay> GetByIdActiveForCaseWorkflowGuidAsync(int id, Guid caseWorkflowGuid,
+        public Task<CaseWorkflowDisplay> GetByIdCaseWorkflowGuidActiveOnlyAsync(int id, Guid caseWorkflowGuid,
             CancellationToken token = default)
         {
             return dbContext.CaseWorkflowDisplay
@@ -260,6 +260,7 @@ namespace Jube.Data.Repository
                 CaseWorkflowDisplayId = existing.Id,
                 CaseWorkflowId = existing.CaseWorkflowId,
                 Name = existing.Name,
+                Description = existing.Description,
                 Active = existing.Active,
                 Locked = existing.Locked,
                 CreatedDate = existing.CreatedDate,

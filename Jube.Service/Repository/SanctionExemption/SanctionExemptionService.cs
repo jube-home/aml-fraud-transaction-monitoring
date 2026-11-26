@@ -11,13 +11,21 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Agent.Models;
+using System.ComponentModel;
+using Jube.Validations.Repository.SanctionExemption;
+using FluentValidation.Results;
+using Jube.Resources;
+using Microsoft.Extensions.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Poco;
+using Jube.Data.Query.GetUserNamesByTenantRegistryIdAndPermissionSpecificationIdQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.SanctionExemption;
@@ -29,6 +37,7 @@ using Jube.Service.Security;
 using log4net;
 using LinqToDB;
 using LinqToDB.Async;
+using UserNotificationPoco = Jube.Data.Poco.UserNotification;
 
 namespace Jube.Service.Repository.SanctionExemption
 {
@@ -36,8 +45,8 @@ namespace Jube.Service.Repository.SanctionExemption
     {
         public const int RequestPermission = 29;
         public const int DecisionPermission = 44;
-        public const int MaximumName = 500;
-        public const int MaximumReason = 1000;
+        public const int MaximumName = SanctionExemptionRequestDtoValidator.MaxNameLength;
+        public const int MaximumReason = SanctionExemptionRequestDtoValidator.MaxReasonLength;
         private const int PageSize = 500;
 
         private static readonly int[] requestPermissions = [RequestPermission];
@@ -52,10 +61,17 @@ namespace Jube.Service.Repository.SanctionExemption
         private readonly ILog auditLog;
         private readonly IServiceChangeBus serviceChangeBus;
         private readonly SanctionExemptionRepository repository;
+        private readonly IStringLocalizer strings;
+        private readonly SanctionExemptionRequestDtoValidator requestValidator;
+        private readonly SanctionExemptionDecisionDtoValidator decisionValidator;
 
         private SanctionExemptionService(DbContext dbContext, string userName, int tenantRegistryId,
-            PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus)
+            PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
+            IStringLocalizer strings)
         {
+            this.strings = strings;
+            requestValidator = new SanctionExemptionRequestDtoValidator(strings);
+            decisionValidator = new SanctionExemptionDecisionDtoValidator(strings);
             this.dbContext = dbContext;
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
@@ -63,72 +79,102 @@ namespace Jube.Service.Repository.SanctionExemption
             this.log = log;
             this.auditLog = auditLog;
             this.serviceChangeBus = serviceChangeBus;
-            repository = new SanctionExemptionRepository(dbContext);
+            repository = new SanctionExemptionRepository(dbContext, tenantRegistryId);
         }
 
-        public static async Task<SanctionExemptionService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IServiceChangeBus serviceChangeBus, CancellationToken token = default)
+        public static IReadOnlyList<int> RequiredPermissions => readPermissions;
+
+        public static Task<SanctionExemptionService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token = default)
         {
+            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
+                LogManager.GetLogger("Jube.Audit"), token);
+        }
+
+        internal static async Task<SanctionExemptionService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
+            CancellationToken token = default)
+        {
+            var strings = stringLocalizerFactory.Create(typeof(SanctionExemptionResources));
+
             if (string.IsNullOrWhiteSpace(userName))
             {
-                throw new NotAuthenticatedException("Not authenticated.");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("SanctionExemption.Create: no authenticated user; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[SanctionExemptionResources.NotAuthenticated]);
             }
 
-            var tenant = await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, userName, token)
+            var resolvedTenantRegistryId = await UserInTenantRepository
+                .GetTenantRegistryIdAsync(dbContext, userName, token).ConfigureAwait(false);
+
+            if (resolvedTenantRegistryId is null)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"SanctionExemption.Create: user '{userName}' resolves to no tenant; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[SanctionExemptionResources.NotAuthenticated]);
+            }
+
+            var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            if (tenant is null)
+            return new SanctionExemptionService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log,
+                auditLog, serviceChangeBus, strings);
+        }
+
+        [Description("Lists the sanction exemptions (a screened name judged not to match a list entry), " +
+                     "optionally only those in one state.")]
+        [ServiceOperation("SanctionExemptionList", OperationKind.Read, Idempotent = true)]
+        public async Task<List<SanctionExemptionDto>> ListAsync(
+            [Description("Optional state to filter by: 1 Pending, 2 Approved, 3 Rejected, 4 Retracted. Omit for all.")]
+            short? stateId,
+            CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("SanctionExemption", "List", userName, tenantRegistryId, auditLog,
+                log, serviceChangeBus);
+
+            try
             {
-                throw new NotAuthenticatedException("Not authenticated.");
+                EnsurePermitted("SanctionExemption.List", readPermissions);
+
+                var dtos = SanctionExemptionMapper.ToDto(await repository
+                    .GetByStateIdOrderByIdDescAsync(stateId, PageSize, token).ConfigureAwait(false));
+
+                op.Rows(dtos.Count);
+
+                return dtos;
             }
-
-            var permissions = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
-                .ConfigureAwait(false);
-
-            return new SanctionExemptionService(dbContext, userName, tenant.Value, permissions, log,
-                LogManager.GetLogger("Jube.Audit"), serviceChangeBus);
-        }
-
-        private void Ensure(int[] required)
-        {
-            if (!permissionValidation.Validate(required))
+            catch (ForbiddenException)
             {
-                throw new ForbiddenException("Permission denied.", required);
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"SanctionExemption.List: unexpected failure user={userName}", ex);
+                throw;
             }
         }
 
-        private static SanctionExemptionDto ToDto(Jube.Data.Poco.SanctionExemption row)
-        {
-            return new SanctionExemptionDto
-            {
-                Id = row.Id,
-                ScreenedName = row.ScreenedName,
-                SanctionEntrySourceId = row.SanctionEntrySourceId,
-                SanctionEntryReference = row.SanctionEntryReference,
-                Reason = row.Reason,
-                ExpiryDate = row.ExpiryDate.HasValue
-                    ? new DateTimeOffset(DateTime.SpecifyKind(row.ExpiryDate.Value, DateTimeKind.Utc))
-                    : null,
-                StateId = row.StateId,
-                RequestedUser = row.RequestedUser,
-                RequestedDate = new DateTimeOffset(DateTime.SpecifyKind(row.RequestedDate, DateTimeKind.Utc)),
-                DecidedUser = row.DecidedUser,
-                DecidedDate = row.DecidedDate.HasValue
-                    ? new DateTimeOffset(DateTime.SpecifyKind(row.DecidedDate.Value, DateTimeKind.Utc))
-                    : null,
-                DecisionNote = row.DecisionNote
-            };
-        }
-
-        public async Task<List<SanctionExemptionDto>> ListAsync(short? stateId, CancellationToken token = default)
-        {
-            Ensure(readPermissions);
-
-            return (await repository.ListAsync(tenantRegistryId, stateId, PageSize, token).ConfigureAwait(false))
-                .Select(ToDto).ToList();
-        }
-
-        public async Task<SanctionExemptionDto> RequestAsync(SanctionExemptionRequestDto? model,
+        [Description("Requests that one sanction list entry be treated as not matching one screened name. It " +
+                     "takes effect only when a second person approves it, and an exemption may be given an " +
+                     "expiry.")]
+        [ServiceOperation("SanctionExemptionRequest", OperationKind.Write)]
+        public async Task<SanctionExemptionDto> RequestAsync(
+            [Description("The request: the screened name, the numeric sanction list id, the entry reference, the reason (at most 1000 characters) and an optional future expiry in UTC.")]
+            SanctionExemptionRequestDto? model,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("SanctionExemption", "Request", userName, tenantRegistryId, auditLog,
@@ -137,55 +183,50 @@ namespace Jube.Service.Repository.SanctionExemption
             try
             {
                 ArgumentNullException.ThrowIfNull(model);
-                Ensure(requestPermissions);
+                EnsurePermitted("SanctionExemption.Request", requestPermissions);
+
+                var results = await requestValidator.ValidateAsync(model, token).ConfigureAwait(false);
+
+                if (!results.IsValid)
+                {
+                    if (log.IsWarnEnabled)
+                    {
+                        log.Warn($"SanctionExemption.Request: validation failed user={userName} " +
+                                 $"props=[{string.Join(",", results.Errors.Select(e => e.PropertyName).Distinct())}]");
+                    }
+
+                    throw new DtoValidationException(results);
+                }
 
                 var name = model.ScreenedName?.Trim();
                 var reference = model.SanctionEntryReference?.Trim();
                 var reason = model.Reason?.Trim();
 
-                if (string.IsNullOrEmpty(name) || name.Length > MaximumName)
-                {
-                    throw new ArgumentException($"The screened name is required and at most {MaximumName} characters.");
-                }
-
-                if (string.IsNullOrEmpty(reference) || reference.Length > MaximumName)
-                {
-                    throw new ArgumentException(
-                        $"The entry reference is required and at most {MaximumName} characters.");
-                }
-
-                if (string.IsNullOrEmpty(reason) || reason.Length > MaximumReason)
-                {
-                    throw new ArgumentException($"The reason is required and at most {MaximumReason} characters.");
-                }
-
-                var nameKey = SanctionExemptionSet.NameKey(name);
+                var nameKey = SanctionExemptionSet.NameKey(name!);
 
                 if (nameKey.Length == 0)
                 {
-                    throw new ArgumentException("The screened name has nothing to match on.");
+                    throw Invalid("SanctionExemption.Request", nameof(SanctionExemptionRequestDto.ScreenedName),
+                        SanctionExemptionResources.ScreenedNameNothingToMatch, "ScreenedNameNothingToMatch");
                 }
 
-                if (model.ExpiryDate.HasValue && model.ExpiryDate.Value.UtcDateTime <= DateTime.UtcNow)
+                if (await new SanctionEntrySourceRepository(dbContext)
+                        .GetByIdAsync(model.SanctionEntrySourceId, token).ConfigureAwait(false) is null)
                 {
-                    throw new ArgumentException("The expiry date must be in the future.");
-                }
-
-                if (!await dbContext.SanctionEntrySource.AnyAsync(w => w.Id == model.SanctionEntrySourceId, token)
-                        .ConfigureAwait(false))
-                {
-                    throw new ArgumentException("The sanction list does not exist.");
+                    throw Invalid("SanctionExemption.Request",
+                        nameof(SanctionExemptionRequestDto.SanctionEntrySourceId),
+                        SanctionExemptionResources.SanctionEntrySourceIdInvalid, "SanctionEntrySourceIdInvalid");
                 }
 
                 var inserted = await repository.InsertAsync(new Jube.Data.Poco.SanctionExemption
                 {
                     Guid = Guid.NewGuid(),
                     TenantRegistryId = tenantRegistryId,
-                    ScreenedName = name,
+                    ScreenedName = name!,
                     NameKey = nameKey,
                     SanctionEntrySourceId = model.SanctionEntrySourceId,
-                    SanctionEntryReference = reference,
-                    Reason = reason,
+                    SanctionEntryReference = reference!,
+                    Reason = reason!,
                     ExpiryDate = model.ExpiryDate?.UtcDateTime,
                     StateId = SanctionExemptionRepository.Pending,
                     RequestedUser = userName,
@@ -194,19 +235,78 @@ namespace Jube.Service.Repository.SanctionExemption
 
                 if (inserted == null)
                 {
-                    throw new ConflictException("An exemption for this name and entry is already pending or approved.");
+                    throw new ConflictException(strings[SanctionExemptionResources.ExemptionAlreadyExists]);
                 }
+
+                await NotifyApproversAsync(inserted, token).ConfigureAwait(false);
 
                 op.Entity(inserted.Id);
                 op.Created();
 
-                return ToDto(inserted);
+                return SanctionExemptionMapper.ToDto(inserted);
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
             }
             catch (Exception ex)
             {
                 op.Error(ex);
-
+                log.Error($"SanctionExemption.Request: unexpected failure user={userName}", ex);
                 throw;
+            }
+        }
+
+        private async Task NotifyApproversAsync(Jube.Data.Poco.SanctionExemption exemption, CancellationToken token)
+        {
+            var notifications = new UserNotificationRepository(dbContext);
+
+            foreach (var approver in await new GetUserNamesByTenantRegistryIdAndPermissionSpecificationIdQuery(dbContext)
+                         .ExecuteAsync(tenantRegistryId, DecisionPermission, token).ConfigureAwait(false))
+            {
+                if (string.Equals(approver, userName, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                await notifications.InsertIfNewAsync(new UserNotificationPoco
+                {
+                    Guid = Guid.NewGuid(),
+                    TenantRegistryId = tenantRegistryId,
+                    RecipientUser = approver,
+                    KindId = (short)NotificationKind.SanctionExemptionAwaitingApproval,
+                    PriorityId = (short)NotificationPriority.Normal,
+                    ArgumentsJson = JsonSerializer.Serialize(new
+                    {
+                        user = userName,
+                        name = exemption.ScreenedName,
+                        id = exemption.Id
+                    }),
+                    ActorUser = userName,
+                    DedupeKey = $"sanction-exemption:{exemption.Guid:N}:{approver}",
+                    CreatedDate = DateTime.UtcNow
+                }, token).ConfigureAwait(false);
             }
         }
 
@@ -224,92 +324,181 @@ namespace Jube.Service.Repository.SanctionExemption
             try
             {
                 ArgumentNullException.ThrowIfNull(model);
-                Ensure(decisionPermissions);
+                EnsurePermitted(approve ? "SanctionExemption.Approve" : "SanctionExemption.Reject", decisionPermissions);
 
-                if (model.Note is { Length: > MaximumReason })
+                var results = await decisionValidator.ValidateAsync(model, token).ConfigureAwait(false);
+
+                if (!results.IsValid)
                 {
-                    throw new ArgumentException($"The note must be at most {MaximumReason} characters.");
+                    if (log.IsWarnEnabled)
+                    {
+                        log.Warn($"SanctionExemption.Decide: validation failed user={userName} " +
+                                 $"props=[{string.Join(",", results.Errors.Select(e => e.PropertyName).Distinct())}]");
+                    }
+
+                    throw new DtoValidationException(results);
                 }
 
-                var existing = await repository.GetAsync(tenantRegistryId, model.Id, token).ConfigureAwait(false)
-                               ?? throw new NotFoundException("The exemption was not found.");
+                var existing = await repository.GetByIdAsync(model.Id, token).ConfigureAwait(false)
+                               ?? throw new NotFoundException(strings[SanctionExemptionResources.ExemptionNotFound]);
 
                 if (existing.StateId != SanctionExemptionRepository.Pending)
                 {
-                    throw new ConflictException("The exemption has already been decided.");
+                    throw new ConflictException(strings[SanctionExemptionResources.ExemptionAlreadyDecided]);
                 }
 
                 if (string.Equals(existing.RequestedUser, userName, StringComparison.OrdinalIgnoreCase))
                 {
-                    throw new ForbiddenException("Nobody can decide their own request.", decisionPermissions);
+                    throw new ForbiddenException(strings[SanctionExemptionResources.DecideOwnRequestDenied],
+                        decisionPermissions);
                 }
 
-                var decided = await repository.DecideAsync(tenantRegistryId, existing.Id,
+                var decided = await repository.DecideAsync(existing.Id,
                     SanctionExemptionRepository.Pending,
                     approve ? SanctionExemptionRepository.Approved : SanctionExemptionRepository.Rejected, userName,
                     model.Note?.Trim(), token).ConfigureAwait(false);
 
                 if (decided == 0)
                 {
-                    throw new ConflictException("The exemption was decided meanwhile.");
+                    throw new ConflictException(strings[SanctionExemptionResources.ExemptionAlreadyDecided]);
                 }
 
                 op.Entity(existing.Id);
                 op.Updated();
             }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
             catch (Exception ex)
             {
                 op.Error(ex);
-
+                log.Error($"SanctionExemption.Decide: unexpected failure user={userName}", ex);
                 throw;
             }
         }
 
-        public async Task RetractAsync(int id, CancellationToken token = default)
+        [Description("Withdraws the caller's own pending exemption request before it is decided.")]
+        [ServiceOperation("SanctionExemptionRetract", OperationKind.Write)]
+        public async Task RetractAsync(
+            [Description("Numeric identifier of the exemption request.")]
+            int id,
+            CancellationToken token = default)
         {
             using var op = OperationScope.Start("SanctionExemption", "Retract", userName, tenantRegistryId, auditLog,
                 log, serviceChangeBus);
 
             try
             {
-                Ensure(readPermissions);
+                EnsurePermitted("SanctionExemption.Retract", readPermissions);
 
-                var existing = await repository.GetAsync(tenantRegistryId, id, token).ConfigureAwait(false)
-                               ?? throw new NotFoundException("The exemption was not found.");
+                var existing = await repository.GetByIdAsync(id, token).ConfigureAwait(false)
+                               ?? throw new NotFoundException(strings[SanctionExemptionResources.ExemptionNotFound]);
 
                 var mayRetract = string.Equals(existing.RequestedUser, userName, StringComparison.OrdinalIgnoreCase)
                                  || permissionValidation.Holds(DecisionPermission);
 
                 if (!mayRetract)
                 {
-                    throw new ForbiddenException("Only the requester or an approver can retract.", decisionPermissions);
+                    throw new ForbiddenException(strings[SanctionExemptionResources.RetractDenied], decisionPermissions);
                 }
 
-                var retracted = await repository.DecideAsync(tenantRegistryId, id,
-                    SanctionExemptionRepository.Pending, SanctionExemptionRepository.Retracted, userName, null, token)
+                var retracted = await repository.RetractAsync(id, SanctionExemptionRepository.Pending, userName, token)
                     .ConfigureAwait(false);
 
                 if (retracted == 0)
                 {
-                    retracted = await repository.DecideAsync(tenantRegistryId, id,
-                        SanctionExemptionRepository.Approved, SanctionExemptionRepository.Retracted, userName, null,
+                    retracted = await repository.RetractAsync(id, SanctionExemptionRepository.Approved, userName,
                         token).ConfigureAwait(false);
                 }
 
                 if (retracted == 0)
                 {
-                    throw new ConflictException("The exemption is no longer pending or approved.");
+                    throw new ConflictException(strings[SanctionExemptionResources.ExemptionNotPendingOrApproved]);
                 }
 
                 op.Entity(id);
                 op.Updated();
             }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
             catch (Exception ex)
             {
                 op.Error(ex);
-
+                log.Error($"SanctionExemption.Retract: unexpected failure id={id} user={userName}", ex);
                 throw;
             }
+        }
+
+        private void EnsurePermitted(string op, int[] required)
+        {
+            if (permissionValidation.Validate(required))
+            {
+                return;
+            }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: permission denied user={userName} specs=[{string.Join(",", required)}]");
+            }
+
+            throw new ForbiddenException(strings[SanctionExemptionResources.PermissionDenied], required);
+        }
+
+        private DtoValidationException Invalid(string op, string propertyName, string resourceKey, string errorCode,
+            params object[] arguments)
+        {
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: validation failed user={userName} props=[{propertyName}] code={errorCode}");
+            }
+
+            return new DtoValidationException(new ValidationResult(
+            [
+                new ValidationFailure(propertyName, string.Format(strings[resourceKey], arguments))
+                {
+                    ErrorCode = errorCode
+                }
+            ]));
         }
     }
 }

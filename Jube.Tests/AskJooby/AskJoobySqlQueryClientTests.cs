@@ -201,6 +201,24 @@ namespace Jube.Test.AskJooby
         }
 
         [Fact]
+        public async Task AStatementTheDatabaseRejectsIsLoggedWithTheSqlStateAndNotTheValuesItsMessageEchoesAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var conversationId = await SeedConversationAsync(dbContext);
+
+            var client = new AskJoobySqlQueryClient(
+                connectionString, dbContext, TestLog.NoOp, NewUserName(), _ => true, conversationId);
+
+            var act = () => client.ExecuteAsync("SELECT CAST(chr(65 + g) AS integer) FROM generate_series(1, 1) g");
+            await act.Should().ThrowAsync<InvalidOperationException>();
+
+            var logRow = await dbContext.DynamicSqlQueryLog.SingleAsync(w => w.AskJoobyConversationId == conversationId);
+
+            logRow.Succeeded.Should().BeFalse();
+            logRow.ErrorMessage.Should().NotBeNull().And.EndWith("[22P02]").And.NotContain("\"B\"");
+        }
+
+        [Fact]
         public async Task ValidateOffersADidYouMeanDrawnFromThePermittedColumnsAsync()
         {
             await using var dbContext = fx.GetDbContext();

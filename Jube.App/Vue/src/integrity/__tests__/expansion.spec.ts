@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   clusterKind,
   decodeExpanded,
@@ -19,11 +19,11 @@ import {
   encodeExpanded,
   toggleKind,
 } from '../expansion'
-import type {ModelGraph} from '../types'
+import type { ModelGraph } from '../types'
 
 function graph(rules: number, collapseAbove = 40): ModelGraph {
   const nodes = [
-    ...Array.from({length: rules}, (_, i) => ({
+    ...Array.from({ length: rules }, (_, i) => ({
       id: `ActivationRule:${i}`,
       label: `Rule ${i}`,
       kind: 'ActivationRule',
@@ -61,16 +61,16 @@ function graph(rules: number, collapseAbove = 40): ModelGraph {
     },
   ]
   const edges = [
-    ...Array.from({length: rules}, (_, i) => ({
+    ...Array.from({ length: rules }, (_, i) => ({
       from: `ActivationRule:${i}`,
       to: 'TtlCounter:1',
       label: 'x',
       dashed: false,
     })),
-    {from: 'ActivationRule:0', to: 'Missing:Gone', label: 'y', dashed: false},
+    { from: 'ActivationRule:0', to: 'Missing:Gone', label: 'y', dashed: false },
   ]
 
-  return {nodes, edges, truncated: false, maxNodes: 150, focus: null, collapseAbove}
+  return { nodes, edges, truncated: false, maxNodes: 150, focus: null, collapseAbove }
 }
 
 describe('dependency expansion', () => {
@@ -89,7 +89,7 @@ describe('dependency expansion', () => {
     const kinds = dependencyKinds(graph(5), null)
 
     expect(kinds.map((entry) => entry.kind)).toEqual(['ActivationRule', 'TtlCounter'])
-    expect(kinds[0]).toMatchObject({count: 5, flagged: 1})
+    expect(kinds[0]).toMatchObject({ count: 5, flagged: 1 })
   })
 
   it('opens every kind automatically on a small model and none on a large one', () => {

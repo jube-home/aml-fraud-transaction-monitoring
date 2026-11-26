@@ -18,7 +18,10 @@ namespace Jube.Cryptography
     using System.Text;
     using Exceptions;
 
-    public class JempAesEncryption(string password)
+    public class JempAesEncryption(
+        string password,
+        string? legacySalt = null,
+        bool legacyFixedInitialisationVectorEnabled = true)
     {
         public const int MinimumPasswordLength = 12;
 
@@ -36,7 +39,7 @@ namespace Jube.Cryptography
         private const int NonceOffset = SaltOffset + SaltLength;
         private const int HeaderLength = NonceOffset + NonceLength;
 
-        private static readonly byte[] Magic = "JEMP"u8.ToArray();
+        private static readonly byte[] magic = "JEMP"u8.ToArray();
 
         public static bool IsAcceptablePassword(string? candidate)
         {
@@ -54,7 +57,7 @@ namespace Jube.Cryptography
             {
                 var header = new byte[HeaderLength];
 
-                Magic.CopyTo(header, 0);
+                magic.CopyTo(header, 0);
                 header[MagicLength] = FormatVersion;
                 BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(IterationsOffset, 4), Iterations);
                 RandomNumberGenerator.Fill(header.AsSpan(SaltOffset, SaltLength));
@@ -79,11 +82,10 @@ namespace Jube.Cryptography
         {
             try
             {
-                if (encryptedData.Length < HeaderLength + TagLength
-                    || !encryptedData.AsSpan(0, MagicLength).SequenceEqual(Magic)
-                    || encryptedData[MagicLength] != FormatVersion)
+                if (!IsCurrentFormat(encryptedData))
                 {
-                    throw new InvalidDecryptionException("Not a supported Jube export package.");
+                    return new LegacyJempAesDecryption(password, legacySalt, legacyFixedInitialisationVectorEnabled)
+                        .Decrypt(encryptedData);
                 }
 
                 var iterations = BinaryPrimitives.ReadInt32BigEndian(encryptedData.AsSpan(IterationsOffset, 4));
@@ -111,6 +113,13 @@ namespace Jube.Cryptography
             {
                 throw new InvalidDecryptionException(ex.Message);
             }
+        }
+
+        private static bool IsCurrentFormat(byte[] encryptedData)
+        {
+            return encryptedData.Length >= HeaderLength + TagLength
+                   && encryptedData.AsSpan(0, MagicLength).SequenceEqual(magic)
+                   && encryptedData[MagicLength] == FormatVersion;
         }
 
         private byte[] DeriveKey(byte[] header)

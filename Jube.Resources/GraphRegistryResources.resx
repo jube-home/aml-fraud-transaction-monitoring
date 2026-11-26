@@ -73,4 +73,7 @@
     <data name="HubPolicyInvalid" xml:space="preserve">
     <value>The hub policy is not recognised.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>The description must be {0} characters or fewer.</value>
+  </data>
 </root>

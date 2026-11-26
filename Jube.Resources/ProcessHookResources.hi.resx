@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>आप प्रमाणित नहीं हैं।</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>आपके पास ऐसा करने की अनुमति नहीं है।</value>
+  </data>
+    <data name="ManagedByBindingChange" xml:space="preserve">
+    <value>यह हुक किसी फ़ॉर्म, मैक्रो या स्थिति पर प्रक्रिया बाइंडिंग द्वारा प्रबंधित है। इसके बजाय बाइंडिंग बदलें।</value>
+  </data>
+    <data name="ManagedByBindingRemove" xml:space="preserve">
+    <value>यह हुक किसी फ़ॉर्म, मैक्रो या स्थिति पर प्रक्रिया बाइंडिंग द्वारा प्रबंधित है। इसके बजाय बाइंडिंग हटाएँ।</value>
+  </data>
+    <data name="NameLength" xml:space="preserve">
+    <value>Name 1 से {0} वर्णों का होना चाहिए।</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Description {0} या उससे कम वर्णों का होना चाहिए।</value>
+  </data>
+    <data name="EventKindInvalid" xml:space="preserve">
+    <value>EventKind कोई घोषित घटना नहीं है।</value>
+  </data>
+    <data name="ModeInvalid" xml:space="preserve">
+    <value>Mode शुरू करने के लिए 1 या संदेश सहसंबद्ध करने के लिए 2 होना चाहिए।</value>
+  </data>
+    <data name="MessageNameRequired" xml:space="preserve">
+    <value>सहसंबद्ध करने वाले हुक के लिए अधिकतम {0} वर्णों का MessageName आवश्यक है।</value>
+  </data>
+    <data name="MaxStartsPerMinuteRange" xml:space="preserve">
+    <value>MaxStartsPerMinute 1 से {0} तक होना चाहिए।</value>
+  </data>
+    <data name="MaxConcurrentInstancesRange" xml:space="preserve">
+    <value>MaxConcurrentInstances 1 से {0} तक होना चाहिए।</value>
+  </data>
+    <data name="CompletionPolicyInvalid" xml:space="preserve">
+    <value>CompletionPolicy 0 (कुछ नहीं) या 1 (इसके चलते समय केस बंद नहीं किया जा सकता) होना चाहिए।</value>
+  </data>
+    <data name="CompletionPolicyStartOnly" xml:space="preserve">
+    <value>केवल प्रक्रिया शुरू करने वाला हुक ही केस को पूरा होने तक रोक सकता है।</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>मैप किए गए चर का नाम '{0}' अनुमत नहीं है।</value>
+  </data>
+    <data name="VariableSourceNotExposed" xml:space="preserve">
+    <value>घटना '{0}' उपलब्ध नहीं कराती। यह उपलब्ध कराती है: {1}।</value>
+  </data>
+    <data name="DefinitionKeyNotFound" xml:space="preserve">
+    <value>'{0}' कुंजी वाली कोई प्रक्रिया नहीं है।</value>
+  </data>
+    <data name="DefinitionNotApproved" xml:space="preserve">
+    <value>प्रक्रिया '{0}' का कोई स्वीकृत संस्करण नहीं है, इसलिए हुक इसका नाम नहीं ले सकता।</value>
+  </data>
+    <data name="HookNotFound" xml:space="preserve">
+    <value>कोई प्रक्रिया हुक {0} नहीं है।</value>
+  </data>
+</root>

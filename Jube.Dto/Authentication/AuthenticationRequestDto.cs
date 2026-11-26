@@ -42,5 +42,7 @@ namespace Jube.Dto.Authentication
         public bool PasswordChangeState { get; set; }
         [Key(8)]
         public string? Mfa { get; set; }
+        [Key(9)]
+        public string? EnrolmentCode { get; set; }
     }
 }

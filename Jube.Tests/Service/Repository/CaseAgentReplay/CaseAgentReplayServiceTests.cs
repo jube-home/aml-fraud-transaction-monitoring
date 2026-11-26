@@ -11,6 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using Jube.Service.Exceptions.Repository.CaseAgentReplay;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,7 +32,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
+using System.Threading;
 
 namespace Jube.Test.Service.Repository.CaseAgentReplay
 {
@@ -36,6 +40,10 @@ namespace Jube.Test.Service.Repository.CaseAgentReplay
     [Collection("Database")]
     public sealed class CaseAgentReplayServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         private readonly List<Guid> replays = [];
 
         private string User => fx.Seed.UserWithPermission;
@@ -49,8 +57,8 @@ namespace Jube.Test.Service.Repository.CaseAgentReplay
             await dbContext.CaseAgentReplay.Where(w => replays.Contains(w.Guid)).DeleteAsync();
         }
 
-        private static Task<CaseAgentReplayService> BuildAsync(DbContext dbContext, string user) =>
-            CaseAgentReplayService.CreateAsync(dbContext, user, TestLog.NoOp, new NullServiceChangeBus());
+        private static Task<CaseAgentReplayService> BuildAsync(DbContext dbContext, string? user) =>
+            CaseAgentReplayService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus());
 
         private static CaseAgentReplayRequestDto Request() => new()
         {
@@ -103,12 +111,12 @@ namespace Jube.Test.Service.Repository.CaseAgentReplay
             {
                 var request = Request();
                 bad(request);
-                await ((Func<Task>)(() => service.StartAsync(request))).Should().ThrowAsync<ArgumentException>();
+                await ((Func<Task>)(() => service.StartAsync(request))).Should().ThrowAsync<DtoValidationException>();
             }
 
             var unknown = Request();
             unknown.CaseWorkflowGuid = Guid.NewGuid();
-            await ((Func<Task>)(() => service.StartAsync(unknown))).Should().ThrowAsync<CaseExceptions.NotFoundException>();
+            await ((Func<Task>)(() => service.StartAsync(unknown))).Should().ThrowAsync<NotFoundException>();
         }
 
         [Fact]
@@ -149,14 +157,35 @@ namespace Jube.Test.Service.Repository.CaseAgentReplay
             var guid = await StartAsync(await BuildAsync(dbContext, User));
 
             var without = await BuildAsync(dbContext, fx.Seed.UserWithoutPermission);
-            await ((Func<Task>)(() => without.StartAsync(Request()))).Should().ThrowAsync<CaseExceptions.ForbiddenException>();
-            await ((Func<Task>)(() => without.ListAsync())).Should().ThrowAsync<CaseExceptions.ForbiddenException>();
-            await ((Func<Task>)(() => without.GetAsync(guid))).Should().ThrowAsync<CaseExceptions.ForbiddenException>();
+            await ((Func<Task>)(() => without.StartAsync(Request()))).Should().ThrowAsync<ForbiddenException>();
+            await ((Func<Task>)(() => without.ListAsync())).Should().ThrowAsync<ForbiddenException>();
+            await ((Func<Task>)(() => without.GetAsync(guid))).Should().ThrowAsync<ForbiddenException>();
 
             var other = await BuildAsync(dbContext, fx.Seed.UserTenantB);
-            await ((Func<Task>)(() => other.GetAsync(guid))).Should().ThrowAsync<CaseExceptions.NotFoundException>();
-            await ((Func<Task>)(() => other.CompareAsync(guid, guid))).Should().ThrowAsync<CaseExceptions.NotFoundException>();
+            await ((Func<Task>)(() => other.GetAsync(guid))).Should().ThrowAsync<NotFoundException>();
+            await ((Func<Task>)(() => other.CompareAsync(guid, guid))).Should().ThrowAsync<NotFoundException>();
             (await other.ListAsync()).Select(r => r.Guid).Should().NotContain(guid);
+        }
+
+        [Fact]
+        public async Task APreCancelledTokenStopsListWithOperationCancelledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildAsync(dbContext, fx.Seed.UserWithPermission);
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.ListAsync(cancellation.Token));
+        }
+
+        [Fact]
+        public async Task ASignedOutOrTenantlessCallerIsNotAuthenticatedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, null));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, fx.Seed.UserNoTenant));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, fx.Seed.UnknownUser));
         }
     }
 }

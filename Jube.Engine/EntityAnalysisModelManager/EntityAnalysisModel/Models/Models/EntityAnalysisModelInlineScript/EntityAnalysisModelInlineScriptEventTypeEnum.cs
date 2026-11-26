@@ -16,6 +16,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
     public enum EntityAnalysisModelInlineScriptEventTypeEnum
     {
         Payload = 1,
-        AbstractionRuleOverride = 2
+        AbstractionRuleOverride = 2,
+        Response = 3
     }
 }

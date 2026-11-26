@@ -57,4 +57,7 @@
     <data name="InsufficientPrivilege" xml:space="preserve">
     <value>ამ მოქმედების შესასრულებლად თქვენ არ გაქვთ საკმარისი პრივილეგია.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

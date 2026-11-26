@@ -69,4 +69,7 @@
     <data name="ProcessTaskEmailSettingInvalid" xml:space="preserve">
         <value>يجب أن يكون إعداد البريد الإلكتروني للمهام أحد الخيارات المعروضة.</value>
     </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
+  </data>
 </root>

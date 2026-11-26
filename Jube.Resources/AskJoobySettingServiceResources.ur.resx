@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>آپ کی تصدیق نہیں ہوئی ہے۔</value>
+  </data>
+    <data name="ReadPermissionDenied" xml:space="preserve">
+    <value>Ask Jooby کی ترتیبات دیکھنے کے لیے درکار اجازت حاصل نہیں ہے۔</value>
+  </data>
+    <data name="WritePermissionDenied" xml:space="preserve">
+    <value>Ask Jooby کی ترتیبات تبدیل کرنے کے لیے درکار اجازت حاصل نہیں ہے۔</value>
+  </data>
+    <data name="VersionRequired" xml:space="preserve">
+    <value>واپس جانے کے لیے ایک ورژن درکار ہے۔</value>
+  </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>وہ ورژن موجود نہیں ہے۔</value>
+  </data>
+    <data name="VersionWasReset" xml:space="preserve">
+    <value>وہ ورژن ڈیفالٹ پر ری سیٹ تھا۔ اس کے بجائے ترتیب کو ری سیٹ کریں۔</value>
+  </data>
+    <data name="ChangeNoteMaxLength" xml:space="preserve">
+    <value>نوٹ زیادہ سے زیادہ {0} حروف کا ہو سکتا ہے۔</value>
+  </data>
+    <data name="SettingNotFound" xml:space="preserve">
+    <value>وہ ترتیب موجود نہیں ہے۔</value>
+  </data>
+    <data name="ValueNotAWholeNumber" xml:space="preserve">
+    <value>قدر ایک مکمل عدد ہونی چاہیے۔</value>
+  </data>
+    <data name="ValueNotANumber" xml:space="preserve">
+    <value>قدر ایک عدد ہونی چاہیے جس میں اعشاریہ کے طور پر نقطہ ہو۔</value>
+  </data>
+    <data name="ValueNotTrueOrFalse" xml:space="preserve">
+    <value>قدر True یا False ہونی چاہیے۔</value>
+  </data>
+    <data name="ValueBelowMinimum" xml:space="preserve">
+    <value>قدر کم از کم {0} ہونی چاہیے۔ صفر کا مطلب لامحدود نہیں ہے۔</value>
+  </data>
+    <data name="ValueAboveMaximum" xml:space="preserve">
+    <value>قدر زیادہ سے زیادہ {0} ہونی چاہیے، جو وہ حد ہے جسے کوئی عبور نہیں کر سکتا۔</value>
+  </data>
+    <data name="ValueInvalid" xml:space="preserve">
+    <value>قدر قابل قبول نہیں ہے۔</value>
+  </data>
+    <data name="TenantNotFound" xml:space="preserve">
+    <value>وہ ٹیننٹ موجود نہیں ہے۔</value>
+  </data>
+    <data name="EnvironmentOnly" xml:space="preserve">
+    <value>وہ ترتیب صرف ماحول میں تبدیل کی جا سکتی ہے، اور سروس کے دوبارہ شروع ہونے پر نافذ ہوتی ہے۔</value>
+  </data>
+    <data name="LandlordOnly" xml:space="preserve">
+    <value>وہ ترتیب تمام ٹیننٹس کے لیے صرف لینڈلارڈ تبدیل کر سکتا ہے۔</value>
+  </data>
+    <data name="TenantMayOnlyTighten" xml:space="preserve">
+    <value>ٹیننٹ اس حد کو صرف سخت کر سکتا ہے۔ قدر {0} سے زیادہ نہیں ہو سکتی، جو {1} سے آتی ہے۔</value>
+  </data>
+    <data name="SourceGlobal" xml:space="preserve">
+    <value>عالمی اوور رائیڈ</value>
+  </data>
+    <data name="SourceEnvironment" xml:space="preserve">
+    <value>ماحول</value>
+  </data>
+    <data name="SourceDefault" xml:space="preserve">
+    <value>بلٹ اِن ڈیفالٹ</value>
+  </data>
+    <data name="ChangedBySomeoneElse" xml:space="preserve">
+    <value>ترتیب کسی اور نے تبدیل کر دی تھی۔ اسے دوبارہ لوڈ کریں اور پھر کوشش کریں۔</value>
+  </data>
+    <data name="NothingToReset" xml:space="preserve">
+    <value>اس دائرہ کار میں ری سیٹ کرنے کے لیے کوئی اوور رائیڈ نہیں ہے۔</value>
+  </data>
+</root>

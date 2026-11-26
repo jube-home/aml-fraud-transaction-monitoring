@@ -34,13 +34,15 @@ namespace Jube.Test.Service.Repository.CaseReport
     [Collection("Database")]
     public sealed class CaseReportCloseGateTests(DatabaseFixture fx) : CaseChecklistDemoTestBase(fx)
     {
-        private readonly CaseRiskSeeder seeder = new(fx);
+        private CaseRiskSeeder? seeder;
+
+        private CaseRiskSeeder Seeder => seeder ??= new CaseRiskSeeder(Fx);
         private readonly string plainUser = $"{DatabaseFixture.Prefix}Plain{Guid.NewGuid():N}"[..30];
         private int roleId;
 
         private async Task<(int CaseId, Guid Status, long ReportId)> ArrangeAsync(DbContext dbContext)
         {
-            var tenant = (await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, fx.Seed.UserWithPermission))!.Value;
+            var tenant = (await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, Fx.Seed.UserWithPermission))!.Value;
             var roleGuid = Guid.NewGuid();
 
             roleId = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.RoleRegistry
@@ -64,10 +66,10 @@ namespace Jube.Test.Service.Repository.CaseReport
 
             await dbContext.InsertAsync(new Data.Poco.UserInTenant { User = plainUser, TenantRegistryId = tenant });
 
-            var workflow = await seeder.SeedWorkflowAsync(dbContext);
-            await seeder.GrantAsync(dbContext, workflow, plainUser, fx.Seed.UserWithPermissionNoApproval,
-                fx.Seed.UserWithPermission);
-            var caseId = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral);
+            var workflow = await Seeder.SeedWorkflowAsync(dbContext);
+            await Seeder.GrantAsync(dbContext, workflow, plainUser, Fx.Seed.UserWithPermissionNoApproval,
+                Fx.Seed.UserWithPermission);
+            var caseId = await Seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral);
 
             var reportId = await dbContext.InsertWithInt64IdentityAsync(new Data.Poco.CaseReport
             {
@@ -81,9 +83,11 @@ namespace Jube.Test.Service.Repository.CaseReport
 
         private async Task CleanAsync(DbContext dbContext)
         {
-            await dbContext.CaseReport.Where(w => seeder.CaseIds.Contains(w.CaseId)).DeleteAsync();
-            await dbContext.CaseEvent.Where(w => w.CaseId != null && seeder.CaseIds.Contains(w.CaseId.Value)).DeleteAsync();
-            await seeder.CleanAsync(dbContext);
+            var seededCaseIds = Seeder.CaseIds;
+
+            await dbContext.CaseReport.Where(w => seededCaseIds.Contains(w.CaseId)).DeleteAsync();
+            await dbContext.CaseEvent.Where(w => w.CaseId != null && seededCaseIds.Contains(w.CaseId.Value)).DeleteAsync();
+            await Seeder.CleanAsync(dbContext);
             await dbContext.UserInTenant.Where(w => w.User == plainUser).DeleteAsync();
             await dbContext.UserRegistry.Where(w => w.Name == plainUser).DeleteAsync();
             await dbContext.RoleRegistryPermission.Where(w => w.RoleRegistryId == roleId).DeleteAsync();
@@ -93,7 +97,7 @@ namespace Jube.Test.Service.Repository.CaseReport
         [Fact]
         public async Task AnAwaitingReportBlocksClosingAndOnlyReportHoldersAreToldWhyAsync()
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fx.GetDbContext();
 
             try
             {
@@ -104,9 +108,9 @@ namespace Jube.Test.Service.Repository.CaseReport
                     .Should().ThrowAsync<ConflictException>();
                 refusal.Which.Message.Should().Be("This case cannot be closed yet. Ask a supervisor to review it.");
 
-                var filer = await CasesAsync(dbContext, fx.Seed.UserWithPermissionNoApproval);
+                var filer = await CasesAsync(dbContext, Fx.Seed.UserWithPermissionNoApproval);
                 var informed = await FluentActions.Awaiting(() => filer.UpdateAsync(
-                    Move(caseId, status, 3, fx.Seed.UserWithPermissionNoApproval))).Should().ThrowAsync<ConflictException>();
+                    Move(caseId, status, 3, Fx.Seed.UserWithPermissionNoApproval))).Should().ThrowAsync<ConflictException>();
                 informed.Which.Message.Should().Contain("awaiting approval or filing");
 
                 (await dbContext.Case.FirstAsync(w => w.Id == caseId)).ClosedStatusId.Should().NotBe((byte)3);
@@ -120,14 +124,14 @@ namespace Jube.Test.Service.Repository.CaseReport
         [Fact]
         public async Task AnApproverMayCloseAndASubmittedReportNoLongerBlocksAnyoneAsync()
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fx.GetDbContext();
 
             try
             {
                 var (caseId, status, reportId) = await ArrangeAsync(dbContext);
 
-                var approver = await CasesAsync(dbContext, fx.Seed.UserWithPermission);
-                await approver.UpdateAsync(Move(caseId, status, 3, fx.Seed.UserWithPermission));
+                var approver = await CasesAsync(dbContext, Fx.Seed.UserWithPermission);
+                await approver.UpdateAsync(Move(caseId, status, 3, Fx.Seed.UserWithPermission));
                 (await dbContext.Case.FirstAsync(w => w.Id == caseId)).ClosedStatusId.Should().Be((byte)3);
 
                 await dbContext.Case.Where(w => w.Id == caseId).Set(s => s.ClosedStatusId, (byte)0).Set(s => s.Locked, (byte?)0)

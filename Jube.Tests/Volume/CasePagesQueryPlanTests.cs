@@ -40,6 +40,9 @@ using Newtonsoft.Json;
 using Npgsql;
 using Xunit;
 using Xunit.Abstractions;
+using Jube.Test.Volume.Models;
+using Jube.Data.Query.GetCaseKeyJournalMatchCountQuery;
+using Jube.Data.Helpers;
 
 namespace Jube.Test.Volume
 {
@@ -51,7 +54,7 @@ namespace Jube.Test.Volume
         private const string EmptyRules = "{\"condition\":\"AND\",\"rules\":[]}";
         private const int Take = 50;
 
-        private static readonly string[] HotCaseTables = ["Case", "CaseEvent", "CaseRiskAssessment"];
+        private static readonly string[] hotCaseTables = ["Case", "CaseEvent", "CaseRiskAssessment"];
 
         private Task<CasePagesQueryPlanWorld> WorldAsync() => holder.GetAsync(fx);
 
@@ -89,7 +92,7 @@ namespace Jube.Test.Volume
 
             created.Should().NotBeEmpty();
 
-            var state = (await db.QueryToListAsync<IndexValidity>(
+            var state = (await db.QueryToListAsync<CasePagesQueryPlanIndexValidity>(
                 "select c.relname as \"Name\", i.indisvalid as \"Valid\" from pg_class c join pg_index i on i.indexrelid = c.oid " +
                 "where c.relname = any(@names)", new DataParameter("names", created.Append("IX_ArchiveKey_Entry_Request").ToArray())))
                 .ToDictionary(r => r.Name, r => r.Valid);
@@ -120,7 +123,7 @@ namespace Jube.Test.Volume
             var plan = await QueryPlan.ExplainAsync(fx.ConnectionString, sql, parameters);
             output.WriteLine(plan.Witness("triage page, triage order"));
 
-            NoSequentialScans(plan, HotCaseTables);
+            NoSequentialScans(plan, hotCaseTables);
             plan.Nodes[0].Rows.Should().BeLessOrEqualTo(Take);
 
             var candidates = Take + world.HeldCases + world.QaSamples;
@@ -147,7 +150,7 @@ namespace Jube.Test.Volume
             var plan = await QueryPlan.ExplainAsync(fx.ConnectionString, sql, parameters);
             output.WriteLine(plan.Witness("triage page, " + sort));
 
-            NoSequentialScans(plan, HotCaseTables);
+            NoSequentialScans(plan, hotCaseTables);
             plan.Nodes[0].Rows.Should().BeLessOrEqualTo(Take);
             plan.MaxLoops("IX_CaseRiskAssessment_CaseId_Sequence_Desc").Should().BeLessOrEqualTo(Take);
         }
@@ -262,7 +265,7 @@ namespace Jube.Test.Volume
         {
             var world = await WorldAsync();
             var tokens = new List<object>();
-            var sql = GetCaseKeyJournalMatchQuery.CountStatement(world.ModelId, world.User,
+            var sql = GetCaseKeyJournalMatchCountQuery.Statement(world.ModelId, world.User,
                 ArchiveKeyPredicate.RequestXPath("AccountId", ArchiveKeyValueColumn.String, world.HeavyAccount),
                 DateTime.UtcNow.AddYears(-5), DateTime.UtcNow.AddDays(1), 0, 0, 20000, tokens);
 
@@ -309,12 +312,6 @@ namespace Jube.Test.Volume
             plan.Uses("IX_Case_SimilarityDue").Should().BeTrue();
             NoSequentialScans(plan, "Case");
             plan.Nodes[0].Rows.Should().Be(500);
-        }
-
-        private sealed class IndexValidity
-        {
-            public string Name { get; set; } = null!;
-            public bool Valid { get; set; }
         }
         // ReSharper restore UnusedAutoPropertyAccessor.Local
     }

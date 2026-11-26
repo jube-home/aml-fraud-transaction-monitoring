@@ -12,31 +12,37 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, nextTick, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {useRouter, RouterLink, useRoute} from 'vue-router'
-import {ArrowLeft, FastForward, Files, Lock, LockOpen} from 'lucide-vue-next'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import {queryKeys} from '../api/queryKeys'
-import {useCanvasSections} from '../canvas/useCanvasSections'
+import { computed, nextTick, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { useRouter, useRoute } from 'vue-router'
+import { FastForward, Files, Lock, LockOpen } from 'lucide-vue-next'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import { queryKeys } from '../api/queryKeys'
+import { useCanvasSections } from '../canvas/useCanvasSections'
+import ApiAlert from '../components/ApiAlert.vue'
+import HotkeyHint from '../hotkeys/HotkeyHint.vue'
+import { useHotkey } from '../hotkeys/useHotkey'
+import BackLink from '../components/BackLink.vue'
 import CanvasIndex from '../components/CanvasIndex.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
 import PaneToggles from '../components/PaneToggles.vue'
-import {usePanes} from '../composables/usePanes'
+import { usePanes } from '../composables/usePanes'
 import CanvasSection from '../components/CanvasSection.vue'
-import {casesApi} from '../cases/api'
-import {statusStyle} from '../caseRecord/statusStyle'
+import { casesApi } from '../cases/api'
+import { statusStyle } from '../caseRecord/statusStyle'
 import CaseSummaryBody from '../cases/CaseSummaryBody.vue'
-import {caseDetailApi} from '../cases/detail/api'
+import { caseDetailApi } from '../cases/detail/api'
 import CaseKeyJournal from '../cases/journal/CaseKeyJournal.vue'
 import CaseSuppressionSection from '../suppression/CaseSuppressionSection.vue'
 import CaseDecide from '../cases/detail/CaseDecide.vue'
 import CaseViews from '../cases/detail/CaseViews.vue'
 import CaseHistorySection from '../cases/detail/CaseHistorySection.vue'
 import ChecklistHistoryList from '../cases/checklist/ChecklistHistoryList.vue'
-import {useCaseChecklistHistory} from '../cases/checklist/useCaseChecklist'
+import { useCaseChecklistHistory } from '../cases/checklist/useCaseChecklist'
 import CaseLede from '../cases/detail/CaseLede.vue'
 import TallyGroup from '../components/TallyGroup.vue'
+import CaseNarrativeBand from '../cases/detail/CaseNarrativeBand.vue'
 import CaseNotesSection from '../cases/detail/CaseNotesSection.vue'
 import CaseResearchSection from '../cases/detail/CaseResearchSection.vue'
 import CaseDispatches from '../cases/detail/CaseDispatches.vue'
@@ -48,13 +54,13 @@ import CaseNetwork from '../cases/detail/CaseNetwork.vue'
 import CaseDashboard from '../cases/detail/CaseDashboard.vue'
 import CaseAssessment from '../cases/detail/CaseAssessment.vue'
 import CaseSimilar from '../cases/detail/CaseSimilar.vue'
-import {similarityApi, similarityKey, similaritySectionId} from '../cases/detail/similarityApi'
-import {caseLabel, laneKeys} from '../cases/labels'
-import {loadLastUsed} from '../cases/lastUsed'
-import {defaultSort, defaultView, requestFor} from '../cases/pageState'
-import {checklistOverridePermission} from '../cases/checklist/types'
-import {useFormat} from '../composables/useFormat'
-import {useJoobyPageContext} from '../composables/useJoobyPageContext'
+import { similarityApi, similarityKey, similaritySectionId } from '../cases/detail/similarityApi'
+import { caseLabel, laneKeys } from '../cases/labels'
+import { loadLastUsed } from '../cases/lastUsed'
+import { defaultSort, defaultView, requestFor } from '../cases/pageState'
+import { checklistOverridePermission } from '../cases/checklist/types'
+import { useFormat } from '../composables/useFormat'
+import { useJoobyPageContext } from '../composables/useJoobyPageContext'
 
 const casesPermission = 1
 const overridePermission = 2
@@ -71,7 +77,7 @@ const ids = [
   'messages',
 ] as const
 
-const {t} = useI18n()
+const { t } = useI18n()
 const panes = usePanes('case')
 
 const columns = computed(() => {
@@ -82,7 +88,7 @@ const columns = computed(() => {
 
   return ''
 })
-const {number, dateTime} = useFormat()
+const { number, dateTime } = useFormat()
 const route = useRoute()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
@@ -136,6 +142,13 @@ const workflowSettings = useQuery({
   retry: false,
 })
 
+const narrativeEnabled = computed(() =>
+  workflowSettings.data.value === undefined
+    ? undefined
+    : (workflowSettings.data.value.find((choice) => choice.guid === workflow.value)
+        ?.enableNarrative ?? false),
+)
+
 const graphGuid = computed(() => {
   const found = workflowSettings.data.value?.find((choice) => choice.guid === workflow.value)
 
@@ -152,7 +165,7 @@ const statuses = useQuery({
 })
 
 const workflows = useQuery({
-  queryKey: ['service', 'Case', 'workflows'] as const,
+  queryKey: [...queryKeys.service('Case'), 'workflows'] as const,
   queryFn: casesApi.workflows,
   enabled: allowed,
   staleTime: 60_000,
@@ -222,7 +235,7 @@ const activationNames = computed(() =>
     .filter((name) => name !== ''),
 )
 
-const {opened, pick} = useCanvasSections<(typeof ids)[number]>(
+const { opened, pick } = useCanvasSections<(typeof ids)[number]>(
   ids,
   {
     dashboard: true,
@@ -253,8 +266,8 @@ async function showSimilar(): Promise<void> {
 
   const section = document.getElementById(similaritySectionId)
 
-  section?.scrollIntoView({block: 'start'})
-  section?.focus({preventScroll: true})
+  section?.scrollIntoView({ block: 'start' })
+  section?.focus({ preventScroll: true })
 }
 
 const checklistHistory = useCaseChecklistHistory(
@@ -302,12 +315,99 @@ const items = computed(() =>
   ids
     .filter((id) => id !== 'dashboard' || visualisationGuid.value !== null)
     .filter((id) => id !== 'network' || graphGuid.value !== null)
-    .map((id, index) => ({id, label: `${index + 1}  ${titleOf(id)}`})),
+    .map((id, index) => ({ id, label: `${index + 1}  ${titleOf(id)}` })),
 )
 
 function labelOf(id: (typeof ids)[number]): string {
   return items.value.find((item) => item.id === id)?.label ?? titleOf(id)
 }
+
+useHotkey({
+  id: 'case.next',
+  spec: 'w',
+  labelKey: 'hotkeys.case.next',
+  groupKey: 'hotkeys.group.case',
+  enabled: () => detail.data.value !== undefined,
+  handler: () => void next(),
+})
+
+useHotkey({
+  id: 'case.back',
+  spec: 'g c',
+  labelKey: 'hotkeys.case.back',
+  groupKey: 'hotkeys.group.case',
+  handler: () => void router.push({ name: 'cases' }),
+})
+
+async function jumpTo(id: (typeof ids)[number]): Promise<void> {
+  pick(id)
+  await nextTick()
+  document.getElementById(id)?.querySelector('summary')?.focus({ preventScroll: true })
+}
+
+for (let position = 1; position <= ids.length; position++) {
+  useHotkey({
+    id: `case.section.${position}`,
+    spec: `g ${position}`,
+    labelKey: 'hotkeys.case.section',
+    label: () =>
+      t('hotkeys.case.section', { name: titleOf(items.value[position - 1]?.id ?? ids[0]) }),
+    groupKey: 'hotkeys.group.case',
+    enabled: () => items.value[position - 1] !== undefined,
+    handler: () => {
+      const target = items.value[position - 1]
+
+      if (target) void jumpTo(target.id as (typeof ids)[number])
+    },
+  })
+}
+
+useHotkey({
+  id: 'case.decide',
+  spec: 'g d',
+  labelKey: 'hotkeys.case.decide',
+  groupKey: 'hotkeys.group.case',
+  handler: () => {
+    const root = document.querySelector<HTMLElement>('[data-testid="case-decide"]')
+
+    root?.scrollIntoView({ block: 'start' })
+    root
+      ?.querySelector<HTMLElement>('[data-testid="case-decide-actions"] button:not([disabled])')
+      ?.focus({ preventScroll: true })
+  },
+})
+
+useHotkey({
+  id: 'case.toggleLeft',
+  spec: '[',
+  labelKey: 'hotkeys.case.toggleLeft',
+  groupKey: 'hotkeys.group.case',
+  handler: () => panes.toggleLeft(),
+})
+
+useHotkey({
+  id: 'case.toggleRight',
+  spec: ']',
+  labelKey: 'hotkeys.case.toggleRight',
+  groupKey: 'hotkeys.group.case',
+  handler: () => panes.toggleRight(),
+})
+
+watch(
+  () => detail.data.value?.id,
+  async (id, before) => {
+    if (id === undefined) return
+
+    await nextTick()
+
+    const idle = document.activeElement === null || document.activeElement === document.body
+
+    if (before !== undefined || idle)
+      document
+        .querySelector<HTMLElement>('[data-testid="case-title"]')
+        ?.focus({ preventScroll: true })
+  },
+)
 
 async function next(): Promise<void> {
   nothingNext.value = false
@@ -316,13 +416,13 @@ async function next(): Promise<void> {
   try {
     const last = loadLastUsed(
       me.data.value
-        ? {userName: me.data.value.userName, tenantRegistryId: me.data.value.tenantRegistryId}
+        ? { userName: me.data.value.userName, tenantRegistryId: me.data.value.tenantRegistryId }
         : undefined,
     )
     const result = await casesApi.skim(
       requestFor({
         workflow: workflow.value,
-        source: last?.source ?? {kind: 'view', view: defaultView},
+        source: last?.source ?? { kind: 'view', view: defaultView },
         sort: last?.sort ?? defaultSort,
         caseId: null,
         tab: 'queue',
@@ -330,14 +430,14 @@ async function next(): Promise<void> {
     )
 
     if (result.case)
-      void router.push({name: 'caseDetail', params: {caseId: result.case.caseId}})
+      void router.push({ name: 'caseDetail', params: { caseId: result.case.caseId } })
     else nothingNext.value = true
   } catch {
     skimFailed.value = true
   }
 }
 
-useJoobyPageContext(() => ({pageName: 'Case', state: 'edit', record: {id: caseId.value}}))
+useJoobyPageContext(() => ({ pageName: 'Case', state: 'edit', record: { id: caseId.value } }))
 </script>
 
 <template>
@@ -345,40 +445,39 @@ useJoobyPageContext(() => ({pageName: 'Case', state: 'edit', record: {id: caseId
     class="flex min-h-[calc(100dvh-6rem)] min-w-0 flex-col gap-4 rounded-box border border-base-300 bg-base-100 p-4"
     data-testid="case-page"
   >
-    <div v-if="me.isPending.value" key="loading" class="flex flex-col gap-3" role="status">
-      <span class="sr-only">{{ t('cases.loading') }}</span>
-      <div class="skeleton h-16 w-full"></div>
-      <div class="skeleton h-64 w-full"></div>
-    </div>
+    <LoadingBlock
+      v-if="me.isPending.value"
+      key="loading"
+      :blocks="['h-16', 'h-64']"
+      :label="t('cases.loading')"
+    />
 
-    <div v-else-if="!allowed" key="refused" role="alert" class="alert alert-error">
-      <span>{{ t('cases.refused') }}</span>
-    </div>
+    <ApiAlert v-else-if="!allowed" key="refused" kind="denied">{{ t('cases.refused') }}</ApiAlert>
 
     <div v-else-if="!valid || detail.isError.value" key="failed" class="flex flex-col gap-3">
-      <div role="alert" class="alert alert-error" data-testid="case-failed">
-        <span>{{ t('caseDetail.failed') }}</span>
-      </div>
-      <RouterLink :to="{ name: 'cases' }" class="btn btn-sm w-fit">
-        <ArrowLeft class="size-4" aria-hidden="true"/>
-        {{ t('caseDetail.back') }}
-      </RouterLink>
+      <ApiAlert data-testid="case-failed">{{ t('caseDetail.failed') }}</ApiAlert>
+      <BackLink :to="{ name: 'cases' }">{{ t('caseDetail.back') }}</BackLink>
     </div>
 
-    <div v-else-if="detail.isPending.value" key="pending" class="flex flex-col gap-3" role="status">
-      <span class="sr-only">{{ t('cases.loading') }}</span>
-      <div class="skeleton h-16 w-full"></div>
-      <div class="skeleton h-64 w-full"></div>
-    </div>
+    <LoadingBlock
+      v-else-if="detail.isPending.value"
+      key="pending"
+      :blocks="['h-16', 'h-64']"
+      :label="t('cases.loading')"
+    />
 
     <template v-else-if="detail.data.value">
       <header class="flex flex-wrap items-center justify-between gap-3" data-testid="case-header">
         <div class="flex min-w-0 flex-wrap items-center gap-3">
-          <RouterLink :to="{ name: 'cases' }" class="btn btn-sm" data-testid="case-back">
-            <ArrowLeft class="size-4" aria-hidden="true"/>
+          <BackLink :to="{ name: 'cases' }" data-testid="case-back">
             {{ t('caseDetail.back') }}
-          </RouterLink>
-          <h1 class="font-mono text-xl font-semibold tabular-nums" data-testid="case-title">
+            <HotkeyHint id="case.back" />
+          </BackLink>
+          <h1
+            class="font-mono text-xl font-semibold tabular-nums focus:outline-none"
+            tabindex="-1"
+            data-testid="case-title"
+          >
             {{ caseLabel(detail.data.value.id) }}
           </h1>
           <span
@@ -390,8 +489,8 @@ useJoobyPageContext(() => ({pageName: 'Case', state: 'edit', record: {id: caseId
             {{ statusName }}
           </span>
           <span v-if="closed" class="badge badge-ghost badge-sm">{{
-              t('caseDetail.header.closed')
-            }}</span>
+            t('caseDetail.header.closed')
+          }}</span>
           <span
             v-if="risk && risk.assessed"
             class="badge badge-ghost badge-sm gap-2"
@@ -399,15 +498,15 @@ useJoobyPageContext(() => ({pageName: 'Case', state: 'edit', record: {id: caseId
           >
             <span>{{ t(laneKeys[risk.lane] ?? 'cases.lane.standard') }}</span>
             <span class="font-mono tabular-nums">
-              {{ t('caseDetail.header.priority', {n: number(risk.priority)}) }}
+              {{ t('caseDetail.header.priority', { n: number(risk.priority) }) }}
             </span>
           </span>
           <span class="badge badge-ghost badge-sm gap-1" data-testid="case-lock">
-            <Lock v-if="detail.data.value.locked" class="size-3" aria-hidden="true"/>
-            <LockOpen v-else class="size-3" aria-hidden="true"/>
+            <Lock v-if="detail.data.value.locked" class="size-3" aria-hidden="true" />
+            <LockOpen v-else class="size-3" aria-hidden="true" />
             {{
               detail.data.value.locked
-                ? t('caseDetail.header.heldBy', {user: detail.data.value.lockedUser ?? ''})
+                ? t('caseDetail.header.heldBy', { user: detail.data.value.lockedUser ?? '' })
                 : t('caseDetail.header.free')
             }}
           </span>
@@ -416,12 +515,12 @@ useJoobyPageContext(() => ({pageName: 'Case', state: 'edit', record: {id: caseId
             key="similar"
             type="button"
             class="badge badge-ghost badge-sm cursor-pointer gap-1"
-            :title="t('caseDetail.similar.jump', {n: number(similarCount)})"
+            :title="t('caseDetail.similar.jump', { n: number(similarCount) })"
             data-testid="case-similar-badge"
             @click="showSimilar()"
           >
-            <Files class="size-3" aria-hidden="true"/>
-            {{ t('caseDetail.similar.badge', {n: number(similarCount)}) }}
+            <Files class="size-3" aria-hidden="true" />
+            {{ t('caseDetail.similar.badge', { n: number(similarCount) }) }}
           </button>
         </div>
 
@@ -436,8 +535,9 @@ useJoobyPageContext(() => ({pageName: 'Case', state: 'edit', record: {id: caseId
             data-testid="case-next"
             @click="next()"
           >
-            <FastForward class="size-4" aria-hidden="true"/>
+            <FastForward class="size-4" aria-hidden="true" />
             {{ t('caseDetail.header.next') }}
+            <HotkeyHint id="case.next" />
           </button>
         </div>
       </header>
@@ -449,6 +549,8 @@ useJoobyPageContext(() => ({pageName: 'Case', state: 'edit', record: {id: caseId
         :right="panes.right.value"
         :left-name="t('caseDetail.panes.left')"
         :right-name="t('caseDetail.panes.right')"
+        left-hotkey="case.toggleLeft"
+        right-hotkey="case.toggleRight"
         @toggle-left="panes.toggleLeft"
         @toggle-right="panes.toggleRight"
       />
@@ -460,7 +562,8 @@ useJoobyPageContext(() => ({pageName: 'Case', state: 'edit', record: {id: caseId
           data-testid="case-left-pane"
         >
           <div class="hidden lg:block">
-            <CanvasIndex :items="items" :label="t('caseDetail.section.label')" @pick="pick"/>
+            <CanvasIndex :items="items" :label="t('caseDetail.section.label')" @pick="pick" />
+            <p class="text-base-content/70 mt-2 text-xs">{{ t('caseDetail.section.keyHint') }}</p>
           </div>
         </div>
 
@@ -494,9 +597,20 @@ useJoobyPageContext(() => ({pageName: 'Case', state: 'edit', record: {id: caseId
             </dl>
           </aside>
 
-          <CaseProcesses :case-id="detail.data.value.id"/>
+          <CaseNarrativeBand
+            :case-id="detail.data.value.id"
+            :closed="
+              detail.data.value.closedStatusId === 2 ||
+              detail.data.value.closedStatusId === 3 ||
+              detail.data.value.closedStatusId === 4
+            "
+            :narrative-enabled="narrativeEnabled"
+            :notes="notes.data.value ?? []"
+          />
 
-          <CaseDecisionLog :case-id="detail.data.value.id"/>
+          <CaseProcesses :case-id="detail.data.value.id" />
+
+          <CaseDecisionLog :case-id="detail.data.value.id" left-over />
 
           <CaseDecide
             v-if="!panes.right.value"
@@ -518,7 +632,7 @@ useJoobyPageContext(() => ({pageName: 'Case', state: 'edit', record: {id: caseId
             :hint="hintOf('dashboard')"
             :help="helpOf('dashboard')"
           >
-            <CaseDashboard :guid="visualisationGuid ?? ''" :case-id="detail.data.value.id"/>
+            <CaseDashboard :guid="visualisationGuid ?? ''" :case-id="detail.data.value.id" />
           </CanvasSection>
 
           <CanvasSection
@@ -535,10 +649,10 @@ useJoobyPageContext(() => ({pageName: 'Case', state: 'edit', record: {id: caseId
               :case-id="detail.data.value.id"
               :summary="summary.data.value"
             />
-            <p v-else key="failed" class="text-sm" role="alert">{{ t('cases.peek.failed') }}</p>
-            <CaseSimilar :case-id="detail.data.value.id"/>
-            <CaseViews :detail="detail.data.value"/>
-            <CaseAssessment :case-id="detail.data.value.id"/>
+            <ApiAlert v-else key="failed">{{ t('cases.peek.failed') }}</ApiAlert>
+            <CaseSimilar :case-id="detail.data.value.id" />
+            <CaseViews :detail="detail.data.value" />
+            <CaseAssessment :case-id="detail.data.value.id" />
           </CanvasSection>
 
           <CanvasSection
@@ -596,6 +710,13 @@ useJoobyPageContext(() => ({pageName: 'Case', state: 'edit', record: {id: caseId
               :note="nothingRecorded ? t('caseDetail.notes.nothing') : undefined"
             >
               <CaseNotesSection
+                :case-id="detail.data.value.id"
+                :closed="
+                  detail.data.value.closedStatusId === 2 ||
+                  detail.data.value.closedStatusId === 3 ||
+                  detail.data.value.closedStatusId === 4
+                "
+                :narrative-enabled="narrativeEnabled"
                 :notes="notes.data.value ?? []"
                 :loading="notes.isPending.value && hasKey"
                 :failed="notes.isError.value"
@@ -645,7 +766,7 @@ useJoobyPageContext(() => ({pageName: 'Case', state: 'edit', record: {id: caseId
             :hint="hintOf('forms')"
             :help="helpOf('forms')"
           >
-            <CaseFormEntries :case-id="detail.data.value.id"/>
+            <CaseFormEntries :case-id="detail.data.value.id" />
           </CanvasSection>
 
           <CanvasSection
@@ -655,8 +776,8 @@ useJoobyPageContext(() => ({pageName: 'Case', state: 'edit', record: {id: caseId
             :hint="hintOf('messages')"
             :help="helpOf('messages')"
           >
-            <CaseDispatches :case-id="detail.data.value.id"/>
-            <CaseDecisions :case-id="detail.data.value.id"/>
+            <CaseDispatches :case-id="detail.data.value.id" />
+            <CaseDecisions :case-id="detail.data.value.id" />
           </CanvasSection>
         </div>
 

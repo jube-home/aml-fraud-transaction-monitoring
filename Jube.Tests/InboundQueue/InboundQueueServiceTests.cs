@@ -208,8 +208,9 @@ namespace Jube.Test.InboundQueue
 
             await admin.RequeueAsync(row.Id);
             var requeued = await dbContext.TransactionInboundQueue.SingleAsync(w => w.Id == row.Id);
-            (requeued.StatusId, requeued.Attempts, requeued.LastError).Should()
-                .Be(((short)TransactionInboundQueueStatus.Pending, 0, null));
+            requeued.StatusId.Should().Be((short)TransactionInboundQueueStatus.Pending);
+            requeued.Attempts.Should().Be(0);
+            requeued.LastError.Should().BeNull();
             await ((Func<Task>)(() => admin.RequeueAsync(row.Id))).Should().ThrowAsync<CaseExceptions.NotFoundException>();
 
             await dbContext.TransactionInboundQueue.Where(w => w.Id == row.Id).Set(s => s.StatusId, (short)3).UpdateAsync();

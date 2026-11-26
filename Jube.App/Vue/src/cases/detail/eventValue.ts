@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {analystLikelihoodKeys} from './assessmentApi'
-import {closedStatusKeys, diaryTypeKeys, eventKeys, triageOutcomeKeys} from '../labels'
+import { analystLikelihoodKeys } from './assessmentApi'
+import { closedStatusKeys, diaryTypeKeys, eventKeys, triageOutcomeKeys } from '../labels'
 
 export type EventValueKind =
   | 'none'
@@ -53,6 +53,9 @@ const kinds: Record<number, [EventValueKind, EventValueKind]> = {
   31: ['triageOutcome', 'text'],
   34: ['analystLikelihood', 'analystLikelihood'],
   35: ['analystLikelihood', 'none'],
+  39: ['text', 'none'],
+  40: ['text', 'none'],
+  41: ['none', 'none'],
 }
 
 export function eventValueKind(typeId: number, side: EventSide): EventValueKind {

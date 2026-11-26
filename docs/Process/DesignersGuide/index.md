@@ -30,19 +30,19 @@ started; editing never changes what is already running.
 
 ## Drawing a process in Jube
 
-You can draw a process without leaving Jube. On the Process definitions page choose **New process**, or open a version and choose **Edit in Jube**, which opens that version's drawing so the next save becomes the next version of the same process. Both need the *Author Process Definitions* permission (81).
+You can draw a process without leaving Jube. Choose Administration, then Processes, then Process definitions. There, choose **New process**, or choose **Open** on a process, which opens the drawing of its latest version so that the next save becomes the next version of the same process. Both need the *Author Process Definitions* permission (81); without it, and for a decision table, Open shows the version read only, with **Download BPMN** or **Download DMN**.
 
 {% comment %}SHOT id=process-editor-page
      route=/administration/processes
      steps=click:New process
      frame=page
-     state=the Process editor for a new process, with the name, key and Start from fields, the Try it and Save as new version buttons and the More menu above a canvas with a palette on its left, a plain-language panel on its right and the Checks and Try it tabs underneath
+     state=the Process editor for a new process, with the name, key and Start from fields, the Try it button above a canvas with a palette on its left, a plain-language panel on its right and the Checks and Try it tabs underneath
      conveys=a process is drawn on a canvas with only the steps Jube can run, and each step is described in plain words in a panel beside it
-     alt=The Process editor for a new process with the canvas, the step panel, the Checks and Try it tabs and the More menu{% endcomment %}
+     alt=The Process editor for a new process with the canvas, the step panel, the Checks and Try it tabs and the toolbar{% endcomment %}
 
-![The Process editor for a new process with the canvas, the step panel, the Checks and Try it tabs and the More menu](process-editor-page.png)
+![The Process editor for a new process with the canvas, the step panel, the Checks and Try it tabs and the toolbar](process-editor-page.png)
 
-The page has the drawing on the left, a panel for the selected step on the right, and under the drawing a dock with the **Checks** and **Try it** tabs. The header always shows the state of the process (*Not saved yet* for a new one, or the state and version of the one you are editing) beside the **Try it** and **Save as new version** buttons. Everything else, including downloading the drawing, is under **More**.
+The page has the fields **Process name**, **Key** and **Start from** at the top, then the drawing with its palette on the left and a panel for the selected step on the right, and under the drawing a card with the **Checks** and **Try it** tabs. The toolbar above the drawing offers **Undo**, **Redo**, **Fit view**, the notes of the steps, **Try it** and **Download BPMN**. The state of the process shows beside the page title (*Not saved yet* for a new one, or *Version* and its number for the one you are editing), and the base of the page carries *Unsaved changes* or *Up to date*, **Close** and the save button: **Create** for a new process, **Save changes** for an existing one.
 
 **The palette offers only what the guard allows.** Start and end events, a wait for a time or for a message, a person step (user task), a Jube step (service task), a decision table step, another process (call activity), a group of steps (sub-process) and the exclusive, parallel and event-based gateways. Select a step and the icons beside it add the next step, attach a timer, message or error path to it, connect it or delete it. Nothing the guard refuses, such as script tasks, manual tasks, send and receive tasks, signals, data objects or pools, can be drawn. The small bpmn.io logo in the corner of the canvas is part of the drawing library's licence and stays.
 
@@ -57,11 +57,11 @@ The page has the drawing on the left, a panel for the selected step on the right
 - **A gateway** that chooses one way lists the arrows that leave it. Give each a condition, or make one the default. **Fill in a common condition** writes the condition for a person step's outcome, for example `${!empty review_outcome && review_outcome == 'reject'}`, or for the verdict of an agent step.
 - **A wait** takes a number and a unit, or the name of the message that wakes the process. **Another process** is chosen from the approved processes by name.
 
-**Checks and Try it.** Under the drawing a **Checks** tab and a **Try it** tab share one dock. The Checks tab is live: it names every step that is missing something, such as an instruction, a role, a duration, a topic or an error path, and clicking a check selects the step and brings it into view. **Save as new version** sends the drawing through the same guard as an upload. If the guard refuses it, its findings are listed under *What the deployment guard said*, errors before warnings, and a finding that is about a step selects that step when clicked. Nothing is stored when the guard refuses. When it accepts, the drawing is stored as a draft version and you are taken to the version list.
+**Checks and Try it.** Under the drawing a **Checks** tab and a **Try it** tab share one card. The Checks tab is live: it names every step that is missing something, such as an instruction, a role, a duration, a topic or an error path, and clicking a check selects the step and brings it into view. **Create** or **Save changes** sends the drawing through the same guard as an upload. If the guard refuses it, its findings are listed under *What the deployment guard said*, errors before warnings, and a finding that is about a step selects that step when clicked. Nothing is stored when the guard refuses. When it accepts, the drawing is stored as a draft version and you are taken to the version list.
 
-**Submit and approval are unchanged.** A saved drawing is a draft. Submit it for approval from the version list, choosing the run-as user and the permissions needed to start it. The run-as user may hold no permission that you, the person submitting, do not hold: a run-as user with wider rights is refused, so a process cannot be a way to act with more authority than its author has. The check is made again at approval against the person who submitted. Processes the library installs are exempt. A different person must approve it before it is deployed, and the guard runs again on approval. Saving never changes a version that is already running.
+**Submit and approval are unchanged.** A saved drawing is a draft. Submit it for approval from the Approval section beneath the editor (**Submit for approval**), choosing the run-as user and the permissions needed to start it. The run-as user may hold no permission that you, the person submitting, do not hold: a run-as user with wider rights is refused, so a process cannot be a way to act with more authority than its author has. The check is made again at approval against the person who submitted. Processes the library installs are exempt. A different person must approve it before it is deployed, and the guard runs again on approval. Saving never changes a version that is already running.
 
-**Moving a definition between systems.** Drawing, checking, trying and saving all happen in the editor, and nothing needs a file. To move a single definition to another system, **More**, then **Download BPMN** on the editor saves the drawing as `<key>.bpmn`; moving a whole environment is the job of Preservation. On the Process definitions page every version row and the version viewer have **Download BPMN** (or **Download DMN** for a decision table), which saves that version as `<key>-v<number>.bpmn`. A downloaded version can be uploaded again from the collapsed **Upload a definition** section of the same page, and with the same process id it is stored as the next version of that process. The Jube element templates (**Download element templates** in that section) are for anyone who opens a downloaded file in another BPMN tool.
+**Moving a definition between systems.** Drawing, checking, trying and saving all happen in the editor, and nothing needs a file. To move a single definition to another system, **Download BPMN** on the toolbar of the editor saves the drawing as `<key>.bpmn`; moving a whole environment is the job of Preservation. The read only viewer of a version has **Download BPMN** (or **Download DMN** for a decision table), which saves that version as `<key>-v<number>.bpmn`. A downloaded version can be uploaded again from the collapsed **Upload a definition** section of the same page, and with the same process id it is stored as the next version of that process. The Jube element templates (**Download element templates** in that section) are for anyone who opens a downloaded file in another BPMN tool.
 
 ## Calling a Jube tool
 
@@ -127,7 +127,7 @@ The result is the number of cases sampled, how many reached an end and how many 
 
 ### Example: request-information
 
-Open *Request information* with **Edit in Jube**, choose **Try it** and **Run**. With nothing chosen the walk takes the reply message and ends at *Reviewed*. Under **Choices along the path** choose the timer for *Reply?* and the walk becomes:
+Open *Request information* with **Open**, choose **Try it** and **Run**. With nothing chosen the walk takes the reply message and ends at *Reviewed*. Under **Choices along the path** choose the timer for *Reply?* and the walk becomes:
 
 | Step | What happens |
 |------|--------------|
@@ -161,7 +161,7 @@ Every ready-made process below passes with no warnings, and the tables of their 
 
 The engine can run scripts, Java classes and expressions. Jube never lets a definition do any of that. The guard
 works from an **allow-list**: anything not named below is refused. Each refusal carries a short code such as
-`ElementNotAllowed`, `ExpressionNotAllowed`, `FormKeyNotAllowed` or `ErrorBoundaryRequired`, and the line in the document.
+`ElementNotAllowed`, `ExpressionNotAllowed`, `FormKeyNotAllowed` or `ErrorBoundaryRequired`, and the line in the document. The text of an element is judged as a whole, so an expression cannot be got past the guard by splitting its `$` and its `{` between two pieces of character data, a CDATA section or either side of a comment inside the same element.
 
 **Allowed BPMN elements:** start, end, intermediate catch and throw events, boundary events, service tasks, user
 tasks, business rule tasks, call activities, exclusive, parallel, inclusive and event-based gateways, sub-processes,
@@ -224,8 +224,8 @@ The page is the same list and form as every other record in Jube (see [Child obj
 | Name                                     | Identity | A name to recognise the hook by, up to 100 characters. Required.                                                                     |
 | Enabled                                  | Identity | A paused hook does not queue events for later; events arriving meanwhile are not delivered to it. On for a new hook.                  |
 | Managed by a binding                     | Identity | Read-only. On when a process binding on a form, macro or status maintains the hook.                                                    |
-| Event                                    | Trigger  | One of the sixteen declared events (below), chosen from a list.                                                                       |
-| Only for this workflow id (empty for all) | Trigger  | Optional. Narrows the hook to one scope of the event, such as the id of one Case Workflow. Empty matches all.                           |
+| Event                                    | Trigger  | One of the seventeen declared events (below), chosen from a list.                                                                       |
+| Only for this workflow id (empty for all) | Trigger  | Optional. Narrows the hook to one scope of the event, such as the id of one Case Workflow, or the id of a Model for the Activation rule matched event. Empty matches all.                           |
 | Does                                     | Process  | **Starts a process** creates a new instance. **Sends a message to a waiting process** sends a message into the instance already waiting for the same business key. |
 | Process                                  | Process  | The process to start, picked by its name from the approved BPMN processes (the key is saved and shown as a tooltip). For a message it names the process the message is for. Required. |
 | Message to correlate                     | Process  | The message to send. Shown, and required, only when the hook sends a message; up to 100 characters.                                    |
@@ -260,25 +260,38 @@ A hook can map only these. Nothing else about a case is offered, so a diagram ne
 | 14 Case reopened        | caseId, caseWorkflowId, caseKeyValue, priority, status, previousStatus                                       |
 | 15 Case override decided | caseId, caseWorkflowId, caseKeyValue, overrideId, decision (approved or rejected)                           |
 | 16 Process task overdue | caseId, caseWorkflowId, caseKeyValue, taskName, taskKey, dueDate, processKey                                |
+| 17 Activation rule matched | entityAnalysisModelInstanceEntryGuid, entityAnalysisModelId, entityAnalysisModelGuid, entityAnalysisModelName, activationRuleId, activationRuleGuid, activationRuleName, processDefinitionKey, responseElevation, forced, referenceDate |
 
 (`caseWorkflowId` is the id of the case's Case Workflow.)
+
+### Starting a process from an Activation Rule
+
+An Activation Rule can start a process itself, with no hook: switch on **Start a process** in the Process group of the rule and choose the process (see [Basic Activation Rules](../../Configuration/Models/BasicActivationRules/index.md)). The event is **Activation rule matched** (17), and a standalone hook may subscribe to it as well, with its scope being the id of the Model.
+
+What the process receives:
+
+* The business key is the Entity Analysis Model Instance Entry Guid of the transaction, not a case id, and it is also the first variable, `entityAnalysisModelInstanceEntryGuid`. A process started this way is found on the Process instances page by typing that Guid.
+* The variables are those in the table above. `responseElevation` is the final value for the transaction, which may be higher than that of the rule that started the process, `forced` is true where an Override forced the match, and `referenceDate` is the date of the transaction.
+* The instance is shown as started by an activation rule, and has no hook and no case.
+
+There is no Case. Steps that act on a case, such as the case operation and notification topics, case-bound decisions and completion policies that hold a case, are not available to a process started this way, so design it from the variables above and the Jube tools that do not need a case.
 
 ## Attaching a process to a form, macro, status, action or model
 
 {% comment %}SHOT id=process-binding-panel
      route=/models
-     steps=open-default-model, open-hub:Cases Workflows, open-first-row, scroll-to:Decide with a process
+     steps=open-default-model, open-hub:Cases Workflows, open-first-row, open-hub:Processes, click:Decides an action > Show, scroll-to:Decides an action
      frame=page
-     state=the Cases Workflow record opened with the Decide with a process panels for closing, reopening, releasing a hold and refusing a hold, each with a process key, an Enabled switch, the completion policy or required reviewers and the expiry
-     conveys=a process is attached to an action on the entity itself, and each decision has its own panel
-     alt=A Cases Workflow record with Decide with a process panels showing process key, enabled switch, reviewers and expiry for each decision{% endcomment %}
+     state=the Processes card of a Cases Workflow record with its section Decides an action opened, listing the decisions for closing a case, reopening a case, releasing a held payment and refusing a held payment, each with the process that decides it and an Edit button, and an Add button
+     conveys=a process is attached to an action on the entity itself, and each decision of the workflow is one line naming the process that decides it
+     alt=The Processes card of a Cases Workflow record with Decides an action opened, listing the processes that decide closing a case, reopening a case, releasing a held payment and refusing a held payment, each with an Edit button{% endcomment %}
 
-![A Cases Workflow record with Decide with a process panels showing process key, enabled switch, reviewers and expiry for each decision](process-binding-panel.png)
+![The Processes card of a Cases Workflow record with Decides an action opened, listing the processes that decide closing a case, reopening a case, releasing a held payment and refusing a held payment, each with an Edit button](process-binding-panel.png)
 
 
 The process is set up **on the entity itself**, like a web hook, and is **elective**: nothing happens until a process is
-named and the binding is enabled. Open a Case Workflow form, macro, status or action in the Models page and find the **Start a
-process** panel below its settings (it needs permission 85, *Administer Process Hooks*). Below it are the *Decide with a process* panels, described under *Letting a process decide an action*:
+named and the binding is enabled. Open a Case Workflow form, macro, status or action in the Models page and find its **Processes** card among the cards of
+the record (it needs permission 85, *Administer Process Hooks*), which is a list of its bindings with a **New** button. Each binding is a form whose **What the process does** choice is either *Start a process when it is used* or one of the *Decide ...* choices, described under *Letting a process decide an action*:
 
 | Entity | The process starts when | Event used |
 |--------|-------------------------|------------|
@@ -287,10 +300,10 @@ process** panel below its settings (it needs permission 85, *Administer Process 
 | Status | a case moves into the status | 2 case status changed |
 | Action | a note is filed under the action | 4 case note added |
 
-- **Process.** The BPMN process to start, picked by name from a list of the approved processes; the key is saved behind the scenes. A key already saved that is no longer approved stays in the list, labelled with the key, so nothing is lost.
-- **Variables.** With no mapping the process receives every variable the event declares under the same name, so a step can
+- **Process.** (Group Process.) The BPMN process to start, picked by name from a list of the approved processes; the key is saved behind the scenes. A key already saved that is no longer approved stays in the list, labelled with the key, so nothing is lost.
+- **Variables passed to the process.** With no mapping the process receives every variable the event declares under the same name, so a step can
   read `caseId`, and for a form `formEntryId`. Only declared variables can be handed over.
-- **Enabled** switches the binding off without removing it. **Also react when a process step caused this** is off by
+- **Enabled** switches the binding off without removing it. **React to events caused by a process step (can loop)** is off by
   default, so a form submitted from a process task does not start a second instance from inside the first.
 - **One process per use.** A bound form starts a new instance for every submission, because each submission is separate
   work. The binding is by the entity's stable guid, so a new version of the form keeps its process.
@@ -299,13 +312,12 @@ process** panel below its settings (it needs permission 85, *Administer Process 
   with the process feature off the panel does not appear.
 
 Underneath, a binding maintains one hook that does the starting. That hook appears on the hooks page marked *Managed by a
-binding*, opens read-only, and can be changed only by changing the binding. Ordinary hooks, which start a process from any of the sixteen
+binding*, opens read-only, and can be changed only by changing the binding. Ordinary hooks, which start a process from any of the seventeen
 events regardless of which form, macro or status was involved, still exist for cases a binding does not fit.
 
 A **model** takes one binding, for approving a change to the model (see *Approving a model's changes with a process*
-below). A decision binding carries **Reviewers needed** (1 to 10, the number of different people other than the requester
-who must complete a task before the action is applied); the approval binding of a model also carries **Leave the ordinary
-Approve and Reject buttons usable beside the process**.
+below). A decision binding carries **People who must complete a task** (1 to 10, the number of different people other than the requester
+who must complete a task before the action is applied); the approval binding of a model also carries **Approve and Reject still work beside the process**.
 
 ## Offering processes from a status
 
@@ -313,12 +325,24 @@ A person with the permission to start processes can start one by hand from **Dec
 processes that tile offers is decided here, on the status the case is in, so an analyst sees only the processes that make
 sense at that point and not every approved process in the system.
 
-Open a Case Workflow status in the Models page. Beside the *Start a process* panels, the **Offered processes** panel lists the
+Open a Case Workflow status in the Models page. Among the cards of the record the **Offered processes** card opens a panel that lists the
 processes an analyst may launch from a case in that status, in the order they are shown. Use **Add a process** to pick from the
 approved BPMN processes that are not already listed, the arrow buttons to reorder and the cross to remove one, then **Save**
 (permission 85). Saving replaces the whole list.
 
-The Case Workflow record has the same panel, labelled **Default offered processes (used by statuses that offer none)**. A
+The Case Workflow record gathers everything about processes into one **Processes** card, in place of the separate cards for hooks, processes and offered processes that it once had. The card opens three rows, of which one is open at a time: **Starts by itself**, which lists the hooks of the workflow as sentences such as *When a case is created, start Decision review*, **Offered to analysts**, which is the panel described here, labelled **Default offered processes (used by statuses that offer none)**, and **Decides an action**, which lists the processes that decide closing, reopening, releasing or refusing a case of the workflow, by the name of the decision and not by a number. Each row shows how many it holds, a hook or a decision that is switched off is marked Off, and Add and Edit open the form in place. A hook that a binding manages is listed under the binding and not under Starts by itself. The statuses, forms, macros and actions of the workflow keep their own Processes cards.
+
+{% comment %}SHOT id=process-workflow-processes-card
+     route=/models?path=EntityAnalysisModel:1,CaseWorkflow:1
+     steps=wait-for:Processes, click:Processes
+     frame=record
+     state=the Case Workflow record with the Processes card opened beneath the cards, showing the three rows Starts by itself, Offered to analysts and Decides an action, each with its count and a Show button
+     conveys=everything a workflow does with processes is in one card, in plain sentences
+     alt=The Case Workflow record with the Processes card opened to its three rows, Starts by itself, Offered to analysts and Decides an action{% endcomment %}
+
+![The Case Workflow record with the Processes card opened to its three rows, Starts by itself, Offered to analysts and Decides an action](process-workflow-processes-card.png)
+
+A
 status that lists processes uses its own list; a status that lists none falls back to the default of its workflow; with
 neither, the tile is not shown. A tenant setting can make every approved process offered instead.
 
@@ -383,14 +407,14 @@ Eight actions on a case can be handed to a process, which then decides whether a
 
 | Decision | Bound on | Set in the panel | The action that is held |
 |----------|----------|------------------|-------------------------|
-| 1 Close | the Case Workflow | Decide with a process: a case of this workflow is closed | Closing a case of the workflow |
-| 2 Status move | the status moved *into* | Decide with a process: a case is moved into this status | Any change that puts a case into that status, including an escalation |
-| 3 Reopen | the Case Workflow | a closed case of this workflow is reopened | Reopening a closed case |
-| 4 Hold release | the Case Workflow | a held payment of this workflow is released | Releasing a held payment |
-| 5 Hold refusal | the Case Workflow | a held payment of this workflow is refused | Refusing a held payment |
-| 6 Form | the form | this form is submitted | Submitting the form |
-| 7 Macro | the macro | this macro is run | Running the macro |
-| 8 Note | the Case Workflow Action | a note is filed under this action | Adding a note under the action |
+| 1 Close | the Case Workflow | What the process does: *Decide closing a case* | Closing a case of the workflow |
+| 2 Status move | the status moved *into* | What the process does: *Decide moving a case into the status* | Any change that puts a case into that status, including an escalation |
+| 3 Reopen | the Case Workflow | What the process does: *Decide reopening a case* | Reopening a closed case |
+| 4 Hold release | the Case Workflow | What the process does: *Decide releasing a held payment* | Releasing a held payment |
+| 5 Hold refusal | the Case Workflow | What the process does: *Decide refusing a held payment* | Refusing a held payment |
+| 6 Form | the form | What the process does: *Decide submitting the form* | Submitting the form |
+| 7 Macro | the macro | What the process does: *Decide running the macro* | Running the macro |
+| 8 Note | the Case Workflow Action | What the process does: *Decide adding a note with the action* | Adding a note under the action |
 
 Each entity can have a decision and also a process that starts when it is used (a form can both start a process and be
 decided). A Case Workflow can have decisions 1, 3, 4 and 5 at the same time, each with its own process.
@@ -431,7 +455,7 @@ Long text is cut to 1,000 characters in a variable; the full request is kept on 
 - **`jube.decision.apply`** performs the action exactly as the person asked, as the requester, so the case history shows
   what a direct action would have shown. It does not trust the diagram. It checks that the request is still pending and
   was made by this process instance, that the case's status and closed state are unchanged since the request, and that
-  **at least one person other than the requester, holding the case permission, completed a task of this instance**. A
+  **at least one person other than the requester, holding the case permission, completed a task of this instance**, not counting anyone whose latest task outcome was `reject`. A
   diagram can ask for more by setting `requiredApprovers` (1 to 10) and can never ask for fewer. The action is then
   validated by its own service again (a payment already decided, a case now locked by someone else, a form that no longer
   validates) and a refusal fails the request with the service's reason.
@@ -462,7 +486,7 @@ than the requester completed it.
 
 A request that nobody decides can expire in two ways, and either or both can be used:
 
-- **In the binding.** *Expire a request after (hours)*, from 1 to 8,760, stamps each new request with the time it will
+- **In the binding.** *Expire a waiting request after (hours, empty never)*, from 1 to 8,760, stamps each new request with the time it will
   expire. A sweeper checks every minute; a request still waiting past its time is marked **Expired**, its process instance
   is cancelled in the engine, and the requester is told. Empty means it never expires by itself.
 - **In the diagram.** A timer boundary can lead to a **`jube.decision.expire`** service task, which marks the request
@@ -508,8 +532,8 @@ as `Administrator`, the house style for seeded rows. The library changes no beha
 
 Sixteen further library processes are worked examples of real compliance work, each with a seeded case and a walkthrough in the [Scenarios](../Scenarios/index.md) section: `sanctions-hit-adjudication`, `source-of-funds-request`, `enhanced-due-diligence`, `adverse-media-and-pep-review`, `periodic-kyc-refresh`, `suspicious-activity-report-filing`, `card-fraud-customer-confirmation`, `chargeback-handling`, `dormant-account-reactivation`, `model-change-control`, `rule-tuning-approval`, `case-qa-sampling`, `alert-backlog-escalation`, `payment-hold-decision`, `intake-form-routing` and `case-evidence-snapshot`. They are installed approved with the Administrator account as the run-as user, because their automatic steps are Jube tools, and their step tables are on the scenario pages.
 
-To use it, open the Case Workflow (or status, form or macro), find the *Decide with a process* panel for the action, choose
-*Review and decide* (key `decision-review`) from the process list and switch it on. In the demonstration workflow, *Detailed Account Financial
+To use it, open the Case Workflow (or status, form or macro), find its **Processes** card, choose **New**, set **What the process does** to the decision, choose
+*Review and decide* (key `decision-review`) as the **Process** and leave **Enabled** on. In the demonstration workflow, *Detailed Account Financial
 Transactions Cases*, a close binding to `decision-review` is already present and **switched on**, and the demonstration model has an approval binding to `approval-review` that is also switched on; the reopen, hold release and hold refusal bindings are present and **switched off**. Close case PRC-CLOSE-1 to see the feature end to end.
 
 The review task is offered to the role named `Administrator`, because a library process cannot know a tenant's role
@@ -653,8 +677,7 @@ These tables are generated from the documentation inside each diagram, so the fi
 ![The model record with a Case workflows and processes of this model panel showing the diagram and tables of case workflow items and the approval binding below](process-model-workflows.png)
 
 
-A model can hand the approval of its changes (maker-checker) to a process. Open the model and find the *Decide with a
-process* panel for approving a change to the model, choose *Approve a change* (key `approval-review`, or your own process) and switch it on. The process
+A model can hand the approval of its changes (maker-checker) to a process. Open the model and its **Processes** card, choose **New**, set **What the process does** to *Decide approval of the model's changes*, choose *Approve a change* (key `approval-review`, or your own process) as the **Process** and leave **Enabled** on. The process
 must reach a `jube.approval.approve` step, because a change sent to a process that could never approve it is refused when
 you save the binding, and every `jube.approval` step needs an error boundary like the other error-handled topics.
 
@@ -664,15 +687,16 @@ finds the instance already running). The process receives `approvalKind`, `entit
 `requester` and `requiredApprovers` as variables.
 
 - **`jube.approval.approve`** does not trust the diagram. It checks that the change belongs to this instance, then takes
-  the distinct people who completed a task of the instance, drops the maker and anyone without the approval permission
-  (44), and requires at least the binding's `RequiredApprovers` (and the tenant's `ApprovalsRequired`). It then records an
+  the distinct people who completed a task of the instance, drops the maker, anyone without the approval permission
+  (44) and anyone whose latest task outcome was `reject` (a rejection is never recorded as an approval, whatever the
+  diagram routed), and requires at least the binding's `RequiredApprovers` (and the tenant's `ApprovalsRequired`). It then records an
   approval **as each of those people** through the ordinary approval service, so every rule of ordinary approval still
   holds: a stale version is refused (`DecisionStale`), an approval already recorded is skipped, and a redelivered step
   finds nothing left to do.
 - **`jube.approval.reject`** records a rejection as the last qualifying reviewer, with the reason the reviewer typed
   (`<task>_reason`) as the note.
 
-**Allow the ordinary buttons beside the process** is the binding's `AllowOutside`, on by default. Switch it off and the
+**Approve and Reject still work beside the process** is the binding's `AllowOutside`, on by default. Switch it off and the
 ordinary Approve and Reject refuse with the name of the process, so the process is the only way. The overlay is only
 available to an approval binding. Approval tasks do not appear in *Needs your action*, which is for cases. They appear on the Models page in the **Waiting for you**
 panel, with the name of the change in place of a case number, and a person acts on one from a window there with Approve,
@@ -763,4 +787,4 @@ owner can read, for example "which role reviews a case of this priority and amou
 - In a process that decides a close, give the reviewers a task before `apply`; an `apply` with nobody else's approval raises `decision_not_approved`.
 - Use hooks with one instance per key unless you really want one per event.
 - Keep the diagram to what Jube can do; if you need a step that does not exist yet, ask for it to be added to the library rather than working around the guard.
-- Start with a hook that is **disabled**, test the process with Start on the instances page, then enable the hook.
+- Start with a hook that is **disabled**, test the process with **Start a process** on a case, then enable the hook.

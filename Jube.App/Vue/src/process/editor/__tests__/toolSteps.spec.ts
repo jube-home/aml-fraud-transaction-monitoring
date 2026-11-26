@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import type {ProcessTool} from '../../toolApi'
+import { describe, expect, it } from 'vitest'
+import type { ProcessTool } from '../../toolApi'
 import {
   bindingOf,
   bindingsFrom,
@@ -27,8 +27,23 @@ import {
   toolTopic,
 } from '../toolSteps'
 
-function tool(name: string, group: string, title: string, description: string, parameters: ProcessTool['parameters'] = []): ProcessTool {
-  return {name, group, title, description, kind: 'Read', requiredPermissions: [], parameters, output: ''}
+function tool(
+  name: string,
+  group: string,
+  title: string,
+  description: string,
+  parameters: ProcessTool['parameters'] = [],
+): ProcessTool {
+  return {
+    name,
+    group,
+    title,
+    description,
+    kindId: 1,
+    requiredPermissions: [],
+    parameters,
+    output: '',
+  }
 }
 
 const tools = [
@@ -54,27 +69,27 @@ describe('toolSteps', () => {
       ['Notifications', 1],
     ])
     expect(groupTools(tools, 'note').map((group) => group.name)).toEqual(['Notes'])
-    expect(groupTools(tools, 'CLOSES reopens').map((group) => group.tools.map((entry) => entry.name))).toEqual([
-      ['CaseUpdate'],
-    ])
-    expect(groupTools(tools, 'notifications').flatMap((group) => group.tools.map((entry) => entry.name))).toEqual([
-      'NotifyEmail',
-    ])
+    expect(
+      groupTools(tools, 'CLOSES reopens').map((group) => group.tools.map((entry) => entry.name)),
+    ).toEqual([['CaseUpdate']])
+    expect(
+      groupTools(tools, 'notifications').flatMap((group) => group.tools.map((entry) => entry.name)),
+    ).toEqual(['NotifyEmail'])
     expect(groupTools(tools, 'nothing like this')).toEqual([])
   })
 
   it('reads and writes the four parameter sources as plain text or expressions', () => {
-    expect(bindingOf('hello')).toEqual({source: 'value', value: 'hello'})
-    expect(bindingOf('${caseId}')).toEqual({source: 'case', value: ''})
-    expect(bindingOf('${ review_outcome }')).toEqual({source: 'choice', value: 'review'})
-    expect(bindingOf('${amount}')).toEqual({source: 'variable', value: 'amount'})
-    expect(bindingOf(undefined)).toEqual({source: 'value', value: ''})
+    expect(bindingOf('hello')).toEqual({ source: 'value', value: 'hello' })
+    expect(bindingOf('${caseId}')).toEqual({ source: 'case', value: '' })
+    expect(bindingOf('${ review_outcome }')).toEqual({ source: 'choice', value: 'review' })
+    expect(bindingOf('${amount}')).toEqual({ source: 'variable', value: 'amount' })
+    expect(bindingOf(undefined)).toEqual({ source: 'value', value: '' })
 
-    expect(rawOf({source: 'value', value: 'x'})).toBe('x')
-    expect(rawOf({source: 'case', value: ''})).toBe('${caseId}')
-    expect(rawOf({source: 'choice', value: 'ask-it'})).toBe('${ask_it_outcome}')
-    expect(rawOf({source: 'variable', value: ' amount '})).toBe('${amount}')
-    expect(rawOf({source: 'variable', value: ''})).toBe('')
+    expect(rawOf({ source: 'value', value: 'x' })).toBe('x')
+    expect(rawOf({ source: 'case', value: '' })).toBe('${caseId}')
+    expect(rawOf({ source: 'choice', value: 'ask-it' })).toBe('${ask_it_outcome}')
+    expect(rawOf({ source: 'variable', value: ' amount ' })).toBe('${amount}')
+    expect(rawOf({ source: 'variable', value: '' })).toBe('')
   })
 
   it('names the variables a step reads and writes as the worker does', () => {
@@ -84,22 +99,30 @@ describe('toolSteps', () => {
 
   it('turns bindings into inputs, leaving out empty optional values but keeping empty required ones', () => {
     const parameters = [
-      {name: 'caseId', description: '', jsonType: 'integer', required: true, values: []},
-      {name: 'text', description: '', jsonType: 'string', required: false, values: []},
+      { name: 'caseId', description: '', jsonType: 'integer', required: true, values: [] },
+      { name: 'text', description: '', jsonType: 'string', required: false, values: [] },
     ]
     const chosen = tool('X', 'Cases', 'X', 'Does x.', parameters)
 
     expect(
-      inputsFor(chosen, {caseId: {source: 'case', value: ''}, text: {source: 'value', value: ''}}),
-    ).toEqual([{name: 'caseId', value: '${caseId}'}])
-    expect(inputsFor(chosen, {caseId: {source: 'value', value: ''}})).toEqual([{name: 'caseId', value: ''}])
-    expect(bindingsFrom(chosen, [{name: 'caseId', value: '${caseId}'}]).caseId).toEqual({source: 'case', value: ''})
+      inputsFor(chosen, {
+        caseId: { source: 'case', value: '' },
+        text: { source: 'value', value: '' },
+      }),
+    ).toEqual([{ name: 'caseId', value: '${caseId}' }])
+    expect(inputsFor(chosen, { caseId: { source: 'value', value: '' } })).toEqual([
+      { name: 'caseId', value: '' },
+    ])
+    expect(bindingsFrom(chosen, [{ name: 'caseId', value: '${caseId}' }]).caseId).toEqual({
+      source: 'case',
+      value: '',
+    })
   })
 
   it('writes a plain sentence from the catalogue entry', () => {
     expect(firstSentence('Adds a note to a case. Append only.')).toBe('Adds a note to a case.')
     expect(firstSentence('No full stop')).toBe('No full stop')
-    expect(toolSentence(tools[0]!, [{name: 'model', value: '{}'}], 'note')).toBe(
+    expect(toolSentence(tools[0]!, [{ name: 'model', value: '{}' }], 'note')).toBe(
       'Adds a note to a case. It is given model. The result is saved as note.',
     )
     expect(toolSentence(tools[0]!, [], '')).toBe('Adds a note to a case.')

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {sanctionDefaults, type SanctionParams} from './types'
+import { sanctionDefaults, type SanctionParams } from './types'
 
 export interface SanctionInput {
   multiPartString?: string

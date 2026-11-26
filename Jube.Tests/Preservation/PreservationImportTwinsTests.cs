@@ -40,6 +40,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
 using JubeDynamicEnvironment = Jube.DynamicEnvironment.DynamicEnvironment;
+using Jube.Test.CaseRisk.Models;
 
 namespace Jube.Test.Preservation
 {
@@ -80,7 +81,7 @@ namespace Jube.Test.Preservation
             await seeder.CleanAsync(dbContext);
         }
 
-        private async Task<CaseRiskSeeder.Seeded> TwinnedWorkflowAsync(DbContext dbContext)
+        private async Task<CaseRiskSeeded> TwinnedWorkflowAsync(DbContext dbContext)
         {
             var workflow = await seeder.SeedWorkflowAsync(dbContext);
             await seeder.GrantAsync(dbContext, workflow, Me);
@@ -89,8 +90,8 @@ namespace Jube.Test.Preservation
             return workflow;
         }
 
-        private static async Task<int> TenantAsync(DbContext dbContext, CaseRiskSeeder.Seeded workflow) =>
-            await dbContext.CaseWorkflow
+        private static Task<int> TenantAsync(DbContext dbContext, CaseRiskSeeded workflow) =>
+dbContext.CaseWorkflow
                 .Where(w => w.Guid == workflow.WorkflowGuid && (w.Deleted == 0 || w.Deleted == null))
                 .Select(w => w.EntityAnalysisModel.TenantRegistryId ?? 0).FirstAsync();
 
@@ -102,7 +103,7 @@ namespace Jube.Test.Preservation
             CaseAnalyticsService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus(),
                 dynamicEnvironment, TestLog.NoOp);
 
-        private static CaseSearchRequestDto Request(CaseRiskSeeder.Seeded workflow, CaseSearchSort sort) => new()
+        private static CaseSearchRequestDto Request(CaseRiskSeeded workflow, CaseSearchSort sort) => new()
         {
             CaseWorkflowGuid = workflow.WorkflowGuid, View = CaseSearchView.All, Sort = sort, Take = 50, Skip = 0
         };
@@ -258,10 +259,10 @@ namespace Jube.Test.Preservation
                 CaseId = caseId, ActionId = 1, Actor = Me, CreatedDate = DateTime.UtcNow
             });
 
-            (await new CaseChecklistItemRepository(dbContext, tenant).ListForCaseAsync(caseId)).Should().ContainSingle();
-            (await new CaseChecklistEventRepository(dbContext, tenant).ListForCaseAsync(caseId)).Should()
+            (await new CaseChecklistItemRepository(dbContext, tenant).GetByCaseIdOrderByPriorityAsync(caseId)).Should().ContainSingle();
+            (await new CaseChecklistEventRepository(dbContext, tenant).GetByCaseIdOrderByCreatedDateAsync(caseId)).Should()
                 .ContainSingle();
-            (await new CaseChecklistEventRepository(dbContext, tenant).ListRecentForCaseAsync(caseId, 10)).Should()
+            (await new CaseChecklistEventRepository(dbContext, tenant).GetByCaseIdOrderByCreatedDateDescAsync(caseId, 10)).Should()
                 .ContainSingle();
         }
 

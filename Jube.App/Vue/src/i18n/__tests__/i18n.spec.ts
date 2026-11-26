@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {beforeEach, describe, expect, it} from 'vitest'
-import {createI18nInstance, createPluralRule, directionFor, loadLocale} from '..'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createI18nInstance, createPluralRule, directionFor, loadLocale } from '..'
 
 const noOriginalRule = () => 0
 
@@ -47,7 +47,7 @@ describe('locales', () => {
   })
 
   it('pluralises English messages', () => {
-    const {global} = createI18nInstance()
+    const { global } = createI18nInstance()
 
     expect(global.t('crud.changedCount', 0)).toBe('no fields changed')
     expect(global.t('crud.changedCount', 1)).toBe('1 field changed')
@@ -55,7 +55,7 @@ describe('locales', () => {
   })
 
   it('lazy-loads Polish, pluralises it and sets the document language', async () => {
-    const {global} = createI18nInstance()
+    const { global } = createI18nInstance()
 
     expect(global.availableLocales).toEqual(['en'])
 
@@ -70,7 +70,7 @@ describe('locales', () => {
   })
 
   it('loads Arabic, pluralises it and sets right-to-left on the document', async () => {
-    const {global} = createI18nInstance()
+    const { global } = createI18nInstance()
 
     await loadLocale(global, 'ar')
 
@@ -84,7 +84,7 @@ describe('locales', () => {
   })
 
   it('falls back to English for an unknown locale', async () => {
-    const {global} = createI18nInstance()
+    const { global } = createI18nInstance()
 
     await loadLocale(global, 'xx')
 

@@ -14,6 +14,7 @@
 using System.ComponentModel;
 using Jube.Dto.Forms;
 using Jube.Dto.Interfaces;
+using Jube.Dto.Options;
 using MessagePack;
 
 // ReSharper disable ClassNeverInstantiated.Global
@@ -23,7 +24,7 @@ using MessagePack;
 
 namespace Jube.Dto.EntityAnalysisModelReprocessingRuleInstance
 {
-    [FormEndpoint("EntityAnalysisModelReprocessingRuleInstance")]
+    [FormEndpoint("EntityAnalysisModelReprocessingRuleInstance", Operations = FormOperations.List | FormOperations.Read | FormOperations.Create | FormOperations.Delete)]
     [FormKeys(Id = nameof(Id), Parent = nameof(EntityAnalysisModelReprocessingRuleId))]
     [FormGroup("Status", Order = 10)]
     [FormGroup("Counts", Order = 20)]
@@ -39,7 +40,8 @@ namespace Jube.Dto.EntityAnalysisModelReprocessingRuleInstance
         [Description("Lifecycle status of this reprocessing run: 0 = Not Allocated, 1 = Allocated, 2 = Initial " +
                      "Count, 3 = Processing, 4 = Completed, 5 = Failed. Server-assigned by the reprocessing engine; " +
                      "a value supplied by a client is ignored.")]
-        [FormField(Group = "Status", Order = 10, ReadOnly = true)]
+        [FormField(Group = "Status", Order = 10, ReadOnly = true, Widget = "select")]
+        [Options(typeof(ReprocessingInstanceStatus))]
         [ListColumn(Order = 10, Title = "Status")]
         [Key(1)]
         public int StatusId { get; set; }

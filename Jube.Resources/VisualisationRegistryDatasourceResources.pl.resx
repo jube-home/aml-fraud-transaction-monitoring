@@ -93,4 +93,7 @@
     <data name="MappingColumnDuplicate" xml:space="preserve">
     <value>Kolumna może pełnić tylko jedną rolę wykresu.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Opis może mieć co najwyżej {0} znaków.</value>
+  </data>
 </root>

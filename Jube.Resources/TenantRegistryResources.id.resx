@@ -69,4 +69,7 @@
     <data name="ProcessTaskEmailSettingInvalid" xml:space="preserve">
         <value>Pengaturan email tugas harus salah satu pilihan yang tersedia.</value>
     </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
 </root>

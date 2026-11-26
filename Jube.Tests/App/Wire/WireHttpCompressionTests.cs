@@ -19,6 +19,7 @@ using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.App.Wire;
+using Jube.App.Wire.Models;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -34,9 +35,9 @@ namespace Jube.Test.App.Wire
     [Trait("Category", "Unit")]
     public sealed class WireHttpCompressionTests
     {
-        private static readonly string Large = new('x', 4000);
+        private static readonly string large = new('x', 4000);
 
-        private static async Task<HttpResponseMessage> Get(WireHttpCompressionKind kind, bool excludeMessagePack,
+        private static async Task<HttpResponseMessage> GetAsync(WireHttpCompressionKind kind, bool excludeMessagePack,
             string path, string acceptEncoding)
         {
             var builder = WebApplication.CreateBuilder();
@@ -46,12 +47,12 @@ namespace Jube.Test.App.Wire
 
             await using var app = builder.Build();
             app.UseResponseCompression();
-            app.MapGet("/json", () => Results.Text("{\"v\":\"" + Large + "\"}", "application/json"));
-            app.MapGet("/msgpack", () => Results.Bytes(System.Text.Encoding.UTF8.GetBytes(Large),
+            app.MapGet("/json", () => Results.Text("{\"v\":\"" + large + "\"}", "application/json"));
+            app.MapGet("/msgpack", () => Results.Bytes(System.Text.Encoding.UTF8.GetBytes(large),
                 WireMediaType.MessagePack));
-            app.MapGet("/sealed", () => Results.Bytes(System.Text.Encoding.UTF8.GetBytes(Large),
+            app.MapGet("/sealed", () => Results.Bytes(System.Text.Encoding.UTF8.GetBytes(large),
                 WireMediaType.Encrypted));
-            app.MapGet("/events", () => Results.Text(Large, "text/event-stream"));
+            app.MapGet("/events", () => Results.Text(large, "text/event-stream"));
 
             await app.StartAsync();
 
@@ -122,7 +123,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task BrotliCompressesWithBrotliAndNeverFallsBackToGzipAsync()
         {
-            var response = await Get(WireHttpCompressionKind.Brotli, true, "/json", "gzip, br");
+            var response = await GetAsync(WireHttpCompressionKind.Brotli, true, "/json", "gzip, br");
 
             response.Content.Headers.ContentEncoding.Should().Equal("br");
         }
@@ -130,16 +131,16 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task GzipCompressesAJsonResponseForAClientThatAcceptsItAsync()
         {
-            var response = await Get(WireHttpCompressionKind.Gzip, true, "/json", "gzip, br");
+            var response = await GetAsync(WireHttpCompressionKind.Gzip, true, "/json", "gzip, br");
 
             response.Content.Headers.ContentEncoding.Should().Equal("gzip");
-            response.Content.Headers.ContentLength.Should().BeLessThan(Large.Length / 4);
+            response.Content.Headers.ContentLength.Should().BeLessThan(large.Length / 4);
         }
 
         [Fact]
         public async Task GzipDoesNotUseBrotliEvenForAClientThatPrefersItAsync()
         {
-            var response = await Get(WireHttpCompressionKind.Gzip, true, "/json", "br, gzip;q=0.5");
+            var response = await GetAsync(WireHttpCompressionKind.Gzip, true, "/json", "br, gzip;q=0.5");
 
             response.Content.Headers.ContentEncoding.Should().Equal("gzip");
         }
@@ -147,16 +148,16 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task AClientThatAcceptsNoEncodingGetsThePlainBodyAsync()
         {
-            var response = await Get(WireHttpCompressionKind.Gzip, true, "/json", "identity");
+            var response = await GetAsync(WireHttpCompressionKind.Gzip, true, "/json", "identity");
 
             response.Content.Headers.ContentEncoding.Should().BeEmpty();
-            response.Content.Headers.ContentLength.Should().BeGreaterThan(Large.Length);
+            response.Content.Headers.ContentLength.Should().BeGreaterThan(large.Length);
         }
 
         [Fact]
         public async Task MessagePackIsNotCompressedASecondTimeWhileTheMessagePackCompressionIsOnAsync()
         {
-            var response = await Get(WireHttpCompressionKind.Gzip, true, "/msgpack", "gzip");
+            var response = await GetAsync(WireHttpCompressionKind.Gzip, true, "/msgpack", "gzip");
 
             response.Content.Headers.ContentEncoding.Should().BeEmpty();
         }
@@ -164,7 +165,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task MessagePackIsCompressedHereWhenTheMessagePackCompressionIsOffAsync()
         {
-            var response = await Get(WireHttpCompressionKind.Gzip, false, "/msgpack", "gzip");
+            var response = await GetAsync(WireHttpCompressionKind.Gzip, false, "/msgpack", "gzip");
 
             response.Content.Headers.ContentEncoding.Should().Equal("gzip");
         }
@@ -172,9 +173,9 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task ASealedEnvelopeAndAnEventStreamAreNeverCompressedAsync()
         {
-            (await Get(WireHttpCompressionKind.Gzip, false, "/sealed", "gzip")).Content.Headers.ContentEncoding
+            (await GetAsync(WireHttpCompressionKind.Gzip, false, "/sealed", "gzip")).Content.Headers.ContentEncoding
                 .Should().BeEmpty();
-            (await Get(WireHttpCompressionKind.Gzip, false, "/events", "gzip")).Content.Headers.ContentEncoding
+            (await GetAsync(WireHttpCompressionKind.Gzip, false, "/events", "gzip")).Content.Headers.ContentEncoding
                 .Should().BeEmpty();
         }
     }

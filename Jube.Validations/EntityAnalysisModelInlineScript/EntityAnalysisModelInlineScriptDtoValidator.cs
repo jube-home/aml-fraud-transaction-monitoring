@@ -22,6 +22,7 @@ namespace Jube.Validations.EntityAnalysisModelInlineScript
     public sealed class
         EntityAnalysisModelInlineScriptDtoValidator : AbstractValidator<EntityAnalysisModelInlineScriptDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
 
         public EntityAnalysisModelInlineScriptDtoValidator(
@@ -29,6 +30,12 @@ namespace Jube.Validations.EntityAnalysisModelInlineScript
             EntityAnalysisInlineScriptRepository entityAnalysisInlineScriptRepository, IStringLocalizer localiser,
             EntityAnalysisModelRepository entityAnalysisModelRepository)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelInlineScriptResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.EntityAnalysisModelId)
                 .Cascade(CascadeMode.Stop)
                 .GreaterThan(0)

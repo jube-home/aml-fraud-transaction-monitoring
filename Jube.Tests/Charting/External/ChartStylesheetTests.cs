@@ -26,6 +26,7 @@ using Xunit;
 
 namespace Jube.Test.Charting.External
 {
+    [Trait("Category", "Unit")]
     public class ChartStylesheetTests
     {
         public const string GenerateEnvironmentVariable = "CHARTING_EXTERNAL_GOLDEN_GENERATE_DIR";

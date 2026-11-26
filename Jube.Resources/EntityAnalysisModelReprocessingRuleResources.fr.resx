@@ -87,4 +87,7 @@
     <data name="ReprocessingIntervalInvalid" xml:space="preserve">
     <value>L'intervalle de retraitement doit être Minutes, Heures, Jours ou Mois.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La description ne doit pas dépasser {0} caractères.</value>
+  </data>
 </root>

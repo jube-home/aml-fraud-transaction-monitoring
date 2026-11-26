@@ -11,6 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -18,14 +21,15 @@ using FluentAssertions;
 using Jube.AskJooby.Governance.Models;
 using Jube.Data.Poco;
 using Jube.Data.Repository.Models;
-using Jube.Service.AskJoobyRunMonitor;
-using Jube.Service.AskJoobyRunMonitor.Models;
+using Jube.Service.Query.AskJoobyRunMonitor;
+using Jube.Service.Query.AskJoobyRunMonitor.Models;
 using Jube.Service.AskJoobyTurnControl;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
+using Jube.Data.Query.GetAskJoobyRunMonitorListQuery.Models;
 
 namespace Jube.Test.AskJooby.TurnControl
 {
@@ -33,6 +37,10 @@ namespace Jube.Test.AskJooby.TurnControl
     [Collection("Database")]
     public sealed class AskJoobyAbandonedTurnSweepTests(DatabaseFixture fx) : AskJoobyTurnControlFixtureBase(fx)
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         [Fact]
         public async Task ATurnWhoseHeartbeatLapsedIsClosedAsAbandonedWithItsChildrenAndOpenToolCallsAsync()
         {
@@ -92,12 +100,12 @@ namespace Jube.Test.AskJooby.TurnControl
             liveRow.StopReasonId.Should().BeNull();
 
             await using var monitorDb = Fixture.GetApplicationDbContext();
-            var monitor = await AskJoobyRunMonitorService.CreateAsync(monitorDb, administrator, TestLog.NoOp);
+            var monitor = await AskJoobyRunMonitorService.CreateAsync(monitorDb, administrator, TestLog.NoOp, localizers);
             var listed = await monitor.ListAsync(null);
-            var states = listed.Rows.ToDictionary(k => k.RootRunId, v => v.State);
+            var states = listed.Rows.ToDictionary(k => k.RootRunId, v => v.StateId);
 
-            states[dead].Should().Be("Abandoned");
-            states[alive].Should().Be("Live");
+            states[dead].Should().Be((int)AskJoobyRunMonitorState.Abandoned);
+            states[alive].Should().Be((int)AskJoobyRunMonitorState.Live);
         }
 
         [Fact]

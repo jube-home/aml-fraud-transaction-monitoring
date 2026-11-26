@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {fieldState} from '../formModel/conditions'
-import {editorOf} from '../formModel/editors'
-import {bodyOf, featureBody, featureTitle, type GroupBody} from '../formModel/features'
-import type {FormEditor, FormField, FormModel, RecordValues} from '../formModel/types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { fieldState } from '../formModel/conditions'
+import { editorOf } from '../formModel/editors'
+import { bodyOf, featureBody, featureTitle, type GroupBody } from '../formModel/features'
+import type { FormEditor, FormField, FormModel, RecordValues } from '../formModel/types'
 import EditorField from './EditorField.vue'
 import FeatureSwitch from './FeatureSwitch.vue'
 import PanelCard from './PanelCard.vue'
@@ -35,7 +35,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ change: [name: string, value: unknown] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 interface Entry {
   field: FormField
@@ -43,7 +43,7 @@ interface Entry {
 }
 
 const entries = computed<Entry[]>(() =>
-  props.body.fields.map((field) => ({field, editor: editorOf(props.model, field.name)})),
+  props.body.fields.map((field) => ({ field, editor: editorOf(props.model, field.name) })),
 )
 
 function isLockField(name: string): boolean {

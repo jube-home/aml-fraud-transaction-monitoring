@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Gauge, Maximize2} from 'lucide-vue-next'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Gauge, Maximize2 } from 'lucide-vue-next'
 import FieldHelp from '../../components/FieldHelp.vue'
-import {useFormat} from '../../composables/useFormat'
+import { useFormat } from '../../composables/useFormat'
 import {
   defaultLimitKmh,
   defaultMinimumKilometres,
@@ -29,15 +29,15 @@ const props = defineProps<{ state: JournalState }>()
 
 const emit = defineEmits<{ change: [state: JournalState]; fit: [] }>()
 
-const {t} = useI18n()
-const {number} = useFormat()
+const { t } = useI18n()
+const { number } = useFormat()
 
 const limited = computed(
   () => props.state.speed !== defaultLimitKmh || props.state.distance !== defaultMinimumKilometres,
 )
 
 function update(patch: Partial<JournalState>): void {
-  emit('change', {...props.state, ...patch})
+  emit('change', { ...props.state, ...patch })
 }
 
 function pickLimit(event: Event): void {
@@ -59,7 +59,7 @@ function pickDistance(event: Event): void {
 }
 
 function resetLimits(): void {
-  update({speed: defaultLimitKmh, distance: defaultMinimumKilometres})
+  update({ speed: defaultLimitKmh, distance: defaultMinimumKilometres })
 }
 </script>
 
@@ -73,7 +73,7 @@ function resetLimits(): void {
         style="anchor-name: --journal-map-limits"
         data-testid="journal-map-limits-open"
       >
-        <Gauge class="size-4" aria-hidden="true"/>
+        <Gauge class="size-4" aria-hidden="true" />
         {{ t('journal.map.limits.title') }}
         <span v-if="limited" key="limited" class="badge badge-soft badge-sm font-mono tabular-nums">
           {{
@@ -84,7 +84,7 @@ function resetLimits(): void {
           }}
         </span>
       </button>
-      <FieldHelp :label="t('journal.map.limits.title')" :text="t('journal.map.help.limits')"/>
+      <FieldHelp :label="t('journal.map.limits.title')" :text="t('journal.map.help.limits')" />
       <div
         id="journal-map-limits"
         class="dropdown card card-sm z-1 w-72 bg-base-100 shadow-md"
@@ -166,7 +166,7 @@ function resetLimits(): void {
         />
         <span class="text-sm">{{ t('journal.map.only.label') }}</span>
       </label>
-      <FieldHelp :label="t('journal.map.only.label')" :text="t('journal.map.help.only')"/>
+      <FieldHelp :label="t('journal.map.only.label')" :text="t('journal.map.help.only')" />
     </div>
 
     <div v-if="state.filter" key="all" class="flex items-center gap-1">
@@ -180,7 +180,7 @@ function resetLimits(): void {
         />
         <span class="text-sm">{{ t('journal.map.all.label') }}</span>
       </label>
-      <FieldHelp :label="t('journal.map.all.label')" :text="t('journal.map.help.all')"/>
+      <FieldHelp :label="t('journal.map.all.label')" :text="t('journal.map.help.all')" />
     </div>
 
     <button
@@ -189,7 +189,7 @@ function resetLimits(): void {
       data-testid="journal-map-fit"
       @click="emit('fit')"
     >
-      <Maximize2 class="size-4" aria-hidden="true"/>
+      <Maximize2 class="size-4" aria-hidden="true" />
       {{ t('watcher.fit') }}
     </button>
   </div>

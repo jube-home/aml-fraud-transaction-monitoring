@@ -13,12 +13,13 @@
 
 using Jube.Data.Context;
 using Jube.Data.Poco;
+using Jube.Data.Query.GetTenantRegistryIdByCaseWorkflowGuidQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Service.Query.CaseChecklist.Interfaces;
 using Jube.Service.Query.CaseChecklist.Models;
-using LinqToDB;
 using LinqToDB.Async;
+using LinqToDB;
 using log4net;
 using CaseRow = Jube.Data.Poco.Case;
 
@@ -32,7 +33,7 @@ namespace Jube.Service.Query.CaseChecklist
         {
             await reconciler.ReconcileAsync(caseId, actor, "Gate", token).ConfigureAwait(false);
 
-            var caseRow = await dbContext.Case.FirstOrDefaultAsync(w => w.Id == caseId, token).ConfigureAwait(false);
+            var caseRow = await new CaseRepository(dbContext).GetByIdAsync(caseId, token).ConfigureAwait(false);
 
             if (caseRow == null)
             {
@@ -47,7 +48,7 @@ namespace Jube.Service.Query.CaseChecklist
             }
 
             var rows = await new CaseChecklistItemRepository(dbContext, tenantRegistryId.Value)
-                .ListForCaseAsync(caseId, token).ConfigureAwait(false);
+                .GetByCaseIdOrderByPriorityAsync(caseId, token).ConfigureAwait(false);
 
             return rows.Where(w => w.CaseWorkflowStatusGuid == caseRow.CaseWorkflowStatusGuid
                                    && w.StateId == (byte)CaseChecklistItemState.Shown)
@@ -58,7 +59,7 @@ namespace Jube.Service.Query.CaseChecklist
         public async Task<CaseChecklistOverride?> FindLiveOverrideAsync(int caseId, Guid statusGuid, string mover,
             CancellationToken token = default)
         {
-            var caseRow = await dbContext.Case.FirstOrDefaultAsync(w => w.Id == caseId, token).ConfigureAwait(false);
+            var caseRow = await new CaseRepository(dbContext).GetByIdAsync(caseId, token).ConfigureAwait(false);
 
             if (caseRow == null || caseRow.CaseWorkflowStatusGuid != statusGuid)
             {
@@ -73,7 +74,7 @@ namespace Jube.Service.Query.CaseChecklist
             }
 
             var grant = await new CaseChecklistOverrideRepository(dbContext, tenantRegistryId.Value)
-                .GetOpenAsync(caseId, statusGuid, token).ConfigureAwait(false);
+                .GetByCaseIdCaseWorkflowStatusGuidOpenOnlyAsync(caseId, statusGuid, token).ConfigureAwait(false);
 
             if (grant == null || string.Equals(grant.GrantedUser, mover, StringComparison.Ordinal))
             {
@@ -82,8 +83,8 @@ namespace Jube.Service.Query.CaseChecklist
 
             var grantedDate = grant.GrantedDate;
 
-            var moved = await dbContext.CaseStatusTransition
-                .AnyAsync(w => w.CaseId == caseId && w.EnteredDate > grantedDate, token).ConfigureAwait(false);
+            var moved = await new CaseStatusTransitionRepository(dbContext)
+                .ExistsByCaseIdEnteredDateAfterAsync(caseId, grantedDate, token).ConfigureAwait(false);
 
             return moved ? null : grant;
         }
@@ -157,7 +158,7 @@ namespace Jube.Service.Query.CaseChecklist
         public async Task ConsumeOverrideAsync(CaseChecklistOverride grant, string mover,
             CancellationToken token = default)
         {
-            var caseRow = await dbContext.Case.FirstOrDefaultAsync(w => w.Id == grant.CaseId, token)
+            var caseRow = await new CaseRepository(dbContext).GetByIdAsync(grant.CaseId, token)
                 .ConfigureAwait(false);
 
             if (caseRow == null)
@@ -187,7 +188,7 @@ namespace Jube.Service.Query.CaseChecklist
                     return;
                 }
 
-                var caseRow = await dbContext.Case.FirstOrDefaultAsync(w => w.Id == caseId, token)
+                var caseRow = await new CaseRepository(dbContext).GetByIdAsync(caseId, token)
                     .ConfigureAwait(false);
 
                 var tenantRegistryId = caseRow == null
@@ -214,11 +215,7 @@ namespace Jube.Service.Query.CaseChecklist
 
         private static Task<int?> TenantAsync(DbContext context, CaseRow caseRow, CancellationToken token)
         {
-            var workflowGuid = caseRow.CaseWorkflowGuid;
-
-            return (from w in context.CaseWorkflow
-                where w.Guid == workflowGuid && (w.Deleted == 0 || w.Deleted == null)
-                select w.EntityAnalysisModel.TenantRegistryId).FirstOrDefaultAsync(token);
+            return new GetTenantRegistryIdByCaseWorkflowGuidQuery(context).ExecuteAsync(caseRow.CaseWorkflowGuid, token);
         }
     }
 }

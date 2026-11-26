@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -23,6 +25,7 @@ using Jube.Service.Process;
 using Jube.Service.Process.Tools;
 using Jube.Service.Process.Models;
 using Jube.Service.Reactivity.Interfaces;
+using Jube.BackgroundJobs;
 using log4net;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -36,7 +39,8 @@ namespace Jube.App.Code.ProcessEngine
         IExternalTaskSource source,
         IProcessTenantMapper tenantMapper,
         IEnumerable<IStepExecutor> executors,
-        IServiceProvider applicationServices) : BackgroundService
+        IServiceProvider applicationServices,
+        IBackgroundJobRegistry backgroundJobs) : BackgroundService
     {
         private static readonly TimeSpan failureDelay = TimeSpan.FromSeconds(5);
         private static readonly TimeSpan idleDelay = TimeSpan.FromSeconds(5);
@@ -49,6 +53,31 @@ namespace Jube.App.Code.ProcessEngine
                 return;
             }
 
+            var job = backgroundJobs.Register("ProcessWorker:Poll");
+            job.Started();
+
+            Exception ended = null;
+
+            try
+            {
+                var worker = BuildWorker();
+
+                await PollAsync(worker, job, stoppingToken).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                ended = ex;
+
+                throw;
+            }
+            finally
+            {
+                job.Ended(ended, stoppingToken.IsCancellationRequested);
+            }
+        }
+
+        private ProcessStepWorker BuildWorker()
+        {
             Func<DbContext> factory = () => DataConnectionDbContext.GetResilientDbContextDataConnection(
                 dynamicEnvironment.AppSettings("ConnectionString"), log);
 
@@ -88,24 +117,42 @@ namespace Jube.App.Code.ProcessEngine
 
             var worker = new ProcessStepWorker(factory, source, tenantMapper,
                 new ProcessIdentityResolver(factory, log), handlers, options, log,
-                ProcessChangeAnnouncer.For(applicationServices.GetRequiredService<IServiceChangeBus>()));
+                ProcessChangeAnnouncer.For(applicationServices.GetRequiredService<IServiceChangeBus>()),
+                backgroundJobs);
 
+            return worker;
+        }
+
+        private async Task PollAsync(ProcessStepWorker worker, BackgroundJob job, CancellationToken stoppingToken)
+        {
             while (!stoppingToken.IsCancellationRequested)
             {
+                using var run = job.Start();
+
                 try
                 {
-                    if (await worker.RunOnceAsync(stoppingToken).ConfigureAwait(false) == 0)
+                    var handled = await worker.RunOnceAsync(stoppingToken).ConfigureAwait(false);
+
+                    run.Items(handled);
+
+                    if (handled == 0)
                     {
+                        run.Skipped();
+                        run.Dispose();
+
                         await Task.Delay(idleDelay, stoppingToken).ConfigureAwait(false);
                     }
                 }
-                catch (OperationCanceledException)
+                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
                 {
                     break;
                 }
                 catch (Exception ex)
                 {
-                    log.Warn($"ProcessWorker: a poll failed ({ex.GetType().Name}); trying again shortly.");
+                    run.Failed(ex);
+                    run.Dispose();
+
+                    log.Warn($"ProcessWorker: a poll failed ({ex.GetType().Name}); trying again shortly.", ex);
 
                     await Task.Delay(failureDelay, stoppingToken).ConfigureAwait(false);
                 }

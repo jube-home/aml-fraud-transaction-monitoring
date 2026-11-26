@@ -124,5 +124,37 @@ namespace Jube.Data.Repository
 
             return model;
         }
+
+        public Task<List<CaseFile>> GetByCaseNoteIdsOrderByIdAsync(IReadOnlyCollection<int> caseNoteIds,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseFile
+                .Where(w => w.CaseNoteId != null && caseNoteIds.Contains(w.CaseNoteId.Value)
+                                                 && (w.Deleted == 0 || w.Deleted == null))
+                .Select(s => new CaseFile
+                {
+                    Id = s.Id, CaseNoteId = s.CaseNoteId, CaseResearchId = s.CaseResearchId, CaseId = s.CaseId,
+                    CaseKey = s.CaseKey, CaseKeyValue = s.CaseKeyValue, Name = s.Name, Extension = s.Extension,
+                    ContentType = s.ContentType, Size = s.Size, CreatedUser = s.CreatedUser, CreatedDate = s.CreatedDate
+                })
+                .OrderBy(o => o.Id)
+                .ToListAsync(token);
+        }
+
+        public Task<List<CaseFile>> GetByCaseResearchIdsOrderByIdAsync(IReadOnlyCollection<int> caseResearchIds,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseFile
+                .Where(w => w.CaseResearchId != null && caseResearchIds.Contains(w.CaseResearchId.Value)
+                                                     && (w.Deleted == 0 || w.Deleted == null))
+                .Select(s => new CaseFile
+                {
+                    Id = s.Id, CaseNoteId = s.CaseNoteId, CaseResearchId = s.CaseResearchId, CaseId = s.CaseId,
+                    CaseKey = s.CaseKey, CaseKeyValue = s.CaseKeyValue, Name = s.Name, Extension = s.Extension,
+                    ContentType = s.ContentType, Size = s.Size, CreatedUser = s.CreatedUser, CreatedDate = s.CreatedDate
+                })
+                .OrderBy(o => o.Id)
+                .ToListAsync(token);
+        }
     }
 }

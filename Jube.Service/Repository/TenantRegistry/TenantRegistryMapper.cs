@@ -26,6 +26,7 @@ namespace Jube.Service.Repository.TenantRegistry
             {
                 Id = rulePoco.Id,
                 Name = rulePoco.Name,
+                Description = rulePoco.Description,
                 Active = rulePoco.Active == 1,
                 Locked = rulePoco.Locked == 1,
                 CreatedDate = ToOffset(rulePoco.CreatedDate),
@@ -51,6 +52,7 @@ namespace Jube.Service.Repository.TenantRegistry
             Version = dto.Version,
             Id = dto.Id,
             Name = dto.Name,
+            Description = dto.Description,
             Active = (byte)(dto.Active ? 1 : 0),
             Locked = (byte)(dto.Locked ? 1 : 0),
             HttpAdaptationUrl = string.IsNullOrWhiteSpace(dto.HttpAdaptationUrl) ? null : dto.HttpAdaptationUrl.Trim(),

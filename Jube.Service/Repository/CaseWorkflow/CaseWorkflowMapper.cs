@@ -26,6 +26,7 @@ namespace Jube.Service.Repository.CaseWorkflow
             {
                 Id = rulePoco.Id,
                 Name = rulePoco.Name,
+                Description = rulePoco.Description,
                 Active = rulePoco.Active == 1,
                 Locked = rulePoco.Locked == 1,
                 EnableVisualisation = rulePoco.EnableVisualisation == 1,
@@ -67,6 +68,7 @@ namespace Jube.Service.Repository.CaseWorkflow
             Version = caseWorkflowDto.Version,
             Id = caseWorkflowDto.Id,
             Name = caseWorkflowDto.Name,
+            Description = caseWorkflowDto.Description,
             Active = (byte)(caseWorkflowDto.Active ? 1 : 0),
             Locked = (byte)(caseWorkflowDto.Locked ? 1 : 0),
             EnableVisualisation = (byte)(caseWorkflowDto.EnableVisualisation ? 1 : 0),

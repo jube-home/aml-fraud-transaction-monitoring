@@ -66,4 +66,7 @@
     <data name="DefaultValueFormatInvalid" xml:space="preserve">
     <value>القيمة الافتراضية غير صالحة لنوع البيانات المحدد.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
+  </data>
 </root>

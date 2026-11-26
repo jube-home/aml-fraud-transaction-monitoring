@@ -12,20 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {Plus, Tag, X} from 'lucide-vue-next'
-import {ApiError} from '../../api/useApi'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { Plus, Tag, X } from 'lucide-vue-next'
+import { ApiError } from '../../api/useApi'
+import { validationReasons } from '../../api/problems'
 import DecideCard from './DecideCard.vue'
-import {useToasts} from '../../stores/toasts'
-import {caseDetailApi} from './api'
-import {remainingChoices, sameTags, tagNames, withTag, withoutTag} from './caseTags'
-import type {CaseTag} from './types'
+import { useToasts } from '../../stores/toasts'
+import { caseDetailApi } from './api'
+import { remainingChoices, sameTags, tagNames, withTag, withoutTag } from './caseTags'
+import type { CaseTag } from './types'
+import { queryKeys } from '../../api/queryKeys'
 
 const props = defineProps<{ caseId: number }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -54,7 +56,7 @@ watch(
   (names) => {
     draft.value = [...names]
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 const remaining = computed(() => remainingChoices(choices.data.value ?? [], draft.value))
@@ -66,12 +68,16 @@ const merge = useMutation({
   onSuccess: (result: CaseTag[]) => {
     client.setQueryData(tagsKey.value, result)
     toasts.success(t('caseDetail.tags.saved'))
-    void client.invalidateQueries({queryKey: ['service', 'CaseTag']})
-    void client.invalidateQueries({queryKey: ['graph']})
+    void client.invalidateQueries({ queryKey: queryKeys.service('CaseTag') })
+    void client.invalidateQueries({ queryKey: ['graph'] })
   },
   onError: (error) => {
-    if (error instanceof ApiError && error.kind === 'validation' && typeof error.body === 'string')
-      toasts.error(error.body)
+    const reason =
+      error instanceof ApiError && error.kind === 'validation'
+        ? validationReasons(error, '')[0]
+        : ''
+
+    if (reason) toasts.error(reason)
     else toasts.apiError(error)
   },
 })
@@ -93,7 +99,7 @@ function remove(name: string): void {
     testid="case-tags"
   >
     <template #icon>
-      <Tag class="size-5"/>
+      <Tag class="size-5" />
     </template>
 
     <div
@@ -130,7 +136,7 @@ function remove(name: string): void {
             :data-testid="`case-tag-remove-${name}`"
             @click="remove(name)"
           >
-            <X class="size-3" aria-hidden="true"/>
+            <X class="size-3" aria-hidden="true" />
           </button>
         </span>
       </div>
@@ -165,7 +171,7 @@ function remove(name: string): void {
           data-testid="case-tags-add"
           @click="add"
         >
-          <Plus class="size-4" aria-hidden="true"/>
+          <Plus class="size-4" aria-hidden="true" />
           {{ t('caseDetail.tags.add') }}
         </button>
       </div>

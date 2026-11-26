@@ -20,7 +20,7 @@ namespace Jube.Test.Migrations
 {
     internal static class SqlScriptSteps
     {
-        private static readonly Regex Marker = new(@"^--\s*@jube:step\s+(?<name>\S+)\s*$",
+        private static readonly Regex marker = new(@"^--\s*@jube:step\s+(?<name>\S+)\s*$",
             RegexOptions.Multiline | RegexOptions.CultureInvariant);
 
         public static string SolutionDirectory()
@@ -38,7 +38,7 @@ namespace Jube.Test.Migrations
         public static List<(string Name, string Sql)> Split(string script)
         {
             var steps = new List<(string Name, string Sql)>();
-            var matches = Marker.Matches(script);
+            var matches = marker.Matches(script);
 
             for (var i = 0; i < matches.Count; i++)
             {

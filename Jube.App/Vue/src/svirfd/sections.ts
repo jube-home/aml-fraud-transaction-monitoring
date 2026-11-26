@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {IpRecord} from './types'
+import type { IpRecord } from './types'
 
 export type FactKind =
   'text' | 'claim' | 'rpki' | 'confidence' | 'date' | 'number' | 'list' | 'bool'
@@ -50,22 +50,22 @@ export const sectionLabels: Record<string, string> = {
 }
 
 export const facts: FactSpec[] = [
-  {section: 'identity', path: 'Hostname', label: 'svirfd.f.hostname', kind: 'text'},
+  { section: 'identity', path: 'Hostname', label: 'svirfd.f.hostname', kind: 'text' },
   {
     section: 'identity',
     path: 'HostnameSampledFrom',
     label: 'svirfd.f.hostnameSampledFrom',
     kind: 'text',
   },
-  {section: 'identity', path: 'Org', label: 'svirfd.f.org', kind: 'text'},
-  {section: 'identity', path: 'Asn.Domain', label: 'svirfd.f.asnDomain', kind: 'text'},
-  {section: 'network', path: 'Asn.Asn', label: 'svirfd.f.asnAsn', kind: 'text'},
-  {section: 'network', path: 'Asn.Name', label: 'svirfd.f.asnName', kind: 'text'},
-  {section: 'network', path: 'Asn.Handle', label: 'svirfd.f.asnHandle', kind: 'text'},
-  {section: 'network', path: 'Asn.Country', label: 'svirfd.f.asnCountry', kind: 'text'},
-  {section: 'network', path: 'Asn.Route', label: 'svirfd.f.asnRoute', kind: 'text'},
-  {section: 'network', path: 'Asn.Type', label: 'svirfd.f.asnType', kind: 'text'},
-  {section: 'network', path: 'Carrier.Name', label: 'svirfd.f.carrierName', kind: 'text'},
+  { section: 'identity', path: 'Org', label: 'svirfd.f.org', kind: 'text' },
+  { section: 'identity', path: 'Asn.Domain', label: 'svirfd.f.asnDomain', kind: 'text' },
+  { section: 'network', path: 'Asn.Asn', label: 'svirfd.f.asnAsn', kind: 'text' },
+  { section: 'network', path: 'Asn.Name', label: 'svirfd.f.asnName', kind: 'text' },
+  { section: 'network', path: 'Asn.Handle', label: 'svirfd.f.asnHandle', kind: 'text' },
+  { section: 'network', path: 'Asn.Country', label: 'svirfd.f.asnCountry', kind: 'text' },
+  { section: 'network', path: 'Asn.Route', label: 'svirfd.f.asnRoute', kind: 'text' },
+  { section: 'network', path: 'Asn.Type', label: 'svirfd.f.asnType', kind: 'text' },
+  { section: 'network', path: 'Carrier.Name', label: 'svirfd.f.carrierName', kind: 'text' },
   {
     section: 'network',
     path: 'Connection.NetworkType',
@@ -96,7 +96,7 @@ export const facts: FactSpec[] = [
     label: 'svirfd.f.connectionShared',
     kind: 'bool',
   },
-  {section: 'routing', path: 'Routing.Prefix', label: 'svirfd.f.routingPrefix', kind: 'text'},
+  { section: 'routing', path: 'Routing.Prefix', label: 'svirfd.f.routingPrefix', kind: 'text' },
   {
     section: 'routing',
     path: 'Routing.Origin.Asn',
@@ -127,23 +127,23 @@ export const facts: FactSpec[] = [
     label: 'svirfd.f.routingOriginRpki',
     kind: 'rpki',
   },
-  {section: 'routing', path: 'Routing.Moas', label: 'svirfd.f.routingMoas', kind: 'bool'},
+  { section: 'routing', path: 'Routing.Moas', label: 'svirfd.f.routingMoas', kind: 'bool' },
   {
     section: 'routing',
     path: 'Routing.FirstSeen',
     label: 'svirfd.f.routingFirstSeen',
     kind: 'date',
   },
-  {section: 'routing', path: 'Routing.LastSeen', label: 'svirfd.f.routingLastSeen', kind: 'date'},
-  {section: 'registry', path: 'Registry.Rir', label: 'svirfd.f.registryRir', kind: 'text'},
-  {section: 'registry', path: 'Registry.Status', label: 'svirfd.f.registryStatus', kind: 'text'},
+  { section: 'routing', path: 'Routing.LastSeen', label: 'svirfd.f.routingLastSeen', kind: 'date' },
+  { section: 'registry', path: 'Registry.Rir', label: 'svirfd.f.registryRir', kind: 'text' },
+  { section: 'registry', path: 'Registry.Status', label: 'svirfd.f.registryStatus', kind: 'text' },
   {
     section: 'registry',
     path: 'Registry.Country',
     label: 'svirfd.f.registryCountry',
     kind: 'text',
   },
-  {section: 'registry', path: 'Registry.Range', label: 'svirfd.f.registryRange', kind: 'text'},
+  { section: 'registry', path: 'Registry.Range', label: 'svirfd.f.registryRange', kind: 'text' },
   {
     section: 'registry',
     path: 'Registry.Allocated',
@@ -156,9 +156,9 @@ export const facts: FactSpec[] = [
     label: 'svirfd.f.locationCountry',
     kind: 'text',
   },
-  {section: 'location', path: 'Location.City', label: 'svirfd.f.locationCity', kind: 'text'},
-  {section: 'location', path: 'Timezone.Id', label: 'svirfd.f.timezoneId', kind: 'text'},
-  {section: 'location', path: 'Timezone.Basis', label: 'svirfd.f.timezoneBasis', kind: 'text'},
+  { section: 'location', path: 'Location.City', label: 'svirfd.f.locationCity', kind: 'text' },
+  { section: 'location', path: 'Timezone.Id', label: 'svirfd.f.timezoneId', kind: 'text' },
+  { section: 'location', path: 'Timezone.Basis', label: 'svirfd.f.timezoneBasis', kind: 'text' },
   {
     section: 'location',
     path: 'Location.CityConfidence',
@@ -171,9 +171,9 @@ export const facts: FactSpec[] = [
     label: 'svirfd.f.locationCitySource',
     kind: 'text',
   },
-  {section: 'location', path: 'Location.Kind', label: 'svirfd.f.locationKind', kind: 'text'},
-  {section: 'location', path: 'Location.Lat', label: 'svirfd.f.locationLat', kind: 'number'},
-  {section: 'location', path: 'Location.Lon', label: 'svirfd.f.locationLon', kind: 'number'},
+  { section: 'location', path: 'Location.Kind', label: 'svirfd.f.locationKind', kind: 'text' },
+  { section: 'location', path: 'Location.Lat', label: 'svirfd.f.locationLat', kind: 'number' },
+  { section: 'location', path: 'Location.Lon', label: 'svirfd.f.locationLon', kind: 'number' },
   {
     section: 'location',
     path: 'AccuracyRadiusKm',
@@ -186,23 +186,23 @@ export const facts: FactSpec[] = [
     label: 'svirfd.f.locationHubCity',
     kind: 'text',
   },
-  {section: 'privacy', path: 'Privacy.Vpn', label: 'svirfd.f.privacyVpn', kind: 'claim'},
-  {section: 'privacy', path: 'Privacy.Tor', label: 'svirfd.f.privacyTor', kind: 'claim'},
-  {section: 'privacy', path: 'Privacy.Relay', label: 'svirfd.f.privacyRelay', kind: 'claim'},
-  {section: 'privacy', path: 'Privacy.Hosting', label: 'svirfd.f.privacyHosting', kind: 'claim'},
-  {section: 'privacy', path: 'Privacy.Proxy', label: 'svirfd.f.privacyProxy', kind: 'claim'},
-  {section: 'privacy', path: 'Privacy.Service', label: 'svirfd.f.privacyService', kind: 'text'},
+  { section: 'privacy', path: 'Privacy.Vpn', label: 'svirfd.f.privacyVpn', kind: 'claim' },
+  { section: 'privacy', path: 'Privacy.Tor', label: 'svirfd.f.privacyTor', kind: 'claim' },
+  { section: 'privacy', path: 'Privacy.Relay', label: 'svirfd.f.privacyRelay', kind: 'claim' },
+  { section: 'privacy', path: 'Privacy.Hosting', label: 'svirfd.f.privacyHosting', kind: 'claim' },
+  { section: 'privacy', path: 'Privacy.Proxy', label: 'svirfd.f.privacyProxy', kind: 'claim' },
+  { section: 'privacy', path: 'Privacy.Service', label: 'svirfd.f.privacyService', kind: 'text' },
   {
     section: 'privacy',
     path: 'Privacy.ListsChecked',
     label: 'svirfd.f.privacyListsChecked',
     kind: 'list',
   },
-  {section: 'cloud', path: 'Cloud.Provider', label: 'svirfd.f.cloudProvider', kind: 'text'},
-  {section: 'cloud', path: 'Cloud.Region', label: 'svirfd.f.cloudRegion', kind: 'text'},
-  {section: 'cloud', path: 'Cloud.Service', label: 'svirfd.f.cloudService', kind: 'text'},
-  {section: 'cloud', path: 'Cloud.Range', label: 'svirfd.f.cloudRange', kind: 'text'},
-  {section: 'observed', path: 'Observed.Prefix', label: 'svirfd.f.observedPrefix', kind: 'text'},
+  { section: 'cloud', path: 'Cloud.Provider', label: 'svirfd.f.cloudProvider', kind: 'text' },
+  { section: 'cloud', path: 'Cloud.Region', label: 'svirfd.f.cloudRegion', kind: 'text' },
+  { section: 'cloud', path: 'Cloud.Service', label: 'svirfd.f.cloudService', kind: 'text' },
+  { section: 'cloud', path: 'Cloud.Range', label: 'svirfd.f.cloudRange', kind: 'text' },
+  { section: 'observed', path: 'Observed.Prefix', label: 'svirfd.f.observedPrefix', kind: 'text' },
   {
     section: 'observed',
     path: 'Observed.RouterAddresses',
@@ -227,7 +227,7 @@ export const facts: FactSpec[] = [
     label: 'svirfd.f.observedRegistryContradiction',
     kind: 'bool',
   },
-  {section: 'density', path: 'Density.Sampled', label: 'svirfd.f.densitySampled', kind: 'number'},
+  { section: 'density', path: 'Density.Sampled', label: 'svirfd.f.densitySampled', kind: 'number' },
   {
     section: 'density',
     path: 'Density.Answered',
@@ -240,7 +240,7 @@ export const facts: FactSpec[] = [
     label: 'svirfd.f.densityFraction',
     kind: 'number',
   },
-  {section: 'density', path: 'Density.Reading', label: 'svirfd.f.densityReading', kind: 'text'},
+  { section: 'density', path: 'Density.Reading', label: 'svirfd.f.densityReading', kind: 'text' },
   {
     section: 'density',
     path: 'Density.TtlReading',
@@ -271,12 +271,12 @@ export const facts: FactSpec[] = [
     label: 'svirfd.f.densityCityConsistent',
     kind: 'claim',
   },
-  {section: 'caveats', path: 'Bogon', label: 'svirfd.f.bogon', kind: 'bool'},
-  {section: 'caveats', path: 'Special', label: 'svirfd.f.special', kind: 'text'},
-  {section: 'caveats', path: 'AsOf.Routing', label: 'svirfd.f.asOfRouting', kind: 'date'},
-  {section: 'caveats', path: 'AsOf.Registry', label: 'svirfd.f.asOfRegistry', kind: 'date'},
-  {section: 'caveats', path: 'AsOf.IndexLoaded', label: 'svirfd.f.asOfIndexLoaded', kind: 'date'},
-  {section: 'caveats', path: 'RequestId', label: 'svirfd.f.requestId', kind: 'text'},
+  { section: 'caveats', path: 'Bogon', label: 'svirfd.f.bogon', kind: 'bool' },
+  { section: 'caveats', path: 'Special', label: 'svirfd.f.special', kind: 'text' },
+  { section: 'caveats', path: 'AsOf.Routing', label: 'svirfd.f.asOfRouting', kind: 'date' },
+  { section: 'caveats', path: 'AsOf.Registry', label: 'svirfd.f.asOfRegistry', kind: 'date' },
+  { section: 'caveats', path: 'AsOf.IndexLoaded', label: 'svirfd.f.asOfIndexLoaded', kind: 'date' },
+  { section: 'caveats', path: 'RequestId', label: 'svirfd.f.requestId', kind: 'text' },
 ]
 
 export function valueAt(record: IpRecord, path: string): unknown {
@@ -308,8 +308,8 @@ export interface Provenance {
 
 export function provenance(record: IpRecord, section: string): Provenance | null {
   const location = record.location
-  const plain = (label: string): Provenance => ({label, tone: 'plain'})
-  const measured = (label: string): Provenance => ({label, tone: 'measured'})
+  const plain = (label: string): Provenance => ({ label, tone: 'plain' })
+  const measured = (label: string): Provenance => ({ label, tone: 'measured' })
 
   switch (section) {
     case 'identity':
@@ -333,7 +333,7 @@ export function provenance(record: IpRecord, section: string): Provenance | null
     case 'caveats':
       return plain('published')
     case 'location': {
-      if (location?.prior) return {label: 'prior', tone: 'prior'}
+      if (location?.prior) return { label: 'prior', tone: 'prior' }
 
       const measuredSource = /measured|traceroute/.test(location?.citySource ?? '')
 

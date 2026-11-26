@@ -15,6 +15,8 @@ using Jube.Data.Query.ArchiveKeyLookup;
 using Jube.Data.Query.GetCaseKeyJournalMatchQuery;
 using Jube.Data.Query.GetCaseKeyJournalRowsQuery;
 using log4net;
+using Jube.Data.Query.GetCaseKeyJournalMatchCountQuery;
+using Jube.Data.Query.GetCaseKeyJournalMatchRowsQuery;
 
 namespace Jube.Service.Query.CaseKeyJournal
 {
@@ -69,12 +71,12 @@ namespace Jube.Service.Query.CaseKeyJournal
         public static async Task<int> CountAsync(string connectionString, ILog log, int modelId, string user,
             JournalMatchFilter filter, int maximum, CancellationToken token)
         {
-            var query = new GetCaseKeyJournalMatchQuery(connectionString, log);
+            var query = new GetCaseKeyJournalMatchCountQuery(connectionString, log);
             var total = 0;
 
             foreach (var lane in filter.Predicates)
             {
-                total += await query.CountAsync(modelId, user, lane, filter.From, filter.To,
+                total += await query.ExecuteAsync(modelId, user, lane, filter.From, filter.To,
                     filter.ResponseElevation, filter.ActivationsOnly ? 1 : 0, maximum, token,
                     filter.Predicate).ConfigureAwait(false);
 
@@ -92,6 +94,7 @@ namespace Jube.Service.Query.CaseKeyJournal
             [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken token)
         {
             var query = new GetCaseKeyJournalMatchQuery(connectionString, log);
+            var rowsQuery = new GetCaseKeyJournalMatchRowsQuery(connectionString, log);
             Dictionary<Guid, string>? letters = null;
 
             if (withLanes && filter.Merge.Count > 0)
@@ -118,7 +121,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 {
                     token.ThrowIfCancellationRequested();
 
-                    var page = await query.ExecuteRowsAsync(modelId, user, lane, filter.From, filter.To,
+                    var page = await rowsQuery.ExecuteAsync(modelId, user, lane, filter.From, filter.To,
                         filter.ResponseElevation, filter.ActivationsOnly ? 1 : 0, before, PageSize, token,
                         filter.Predicate).ConfigureAwait(false);
 

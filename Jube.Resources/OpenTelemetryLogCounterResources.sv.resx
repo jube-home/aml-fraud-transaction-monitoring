@@ -63,4 +63,7 @@
     <data name="NameDuplicate" xml:space="preserve">
     <value>En aktiv rad med det här namnet finns redan (namn jämförs utan hänsyn till skiftläge).</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Beskrivningen får vara högst {0} tecken.</value>
+  </data>
 </root>

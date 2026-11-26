@@ -37,6 +37,8 @@ using Microsoft.Extensions.Options;
 using Xunit;
 using EngineJsonSerializationHelper = Jube.Engine.Helpers.JsonSerializationHelper;
 using JubeDynamicEnvironment = Jube.DynamicEnvironment.DynamicEnvironment;
+using Jube.Test.CaseRisk.Models;
+using Jube.Data.Query.MarkCaseRiskRecheckByGraphNodeIdsQuery;
 
 namespace Jube.Test.CaseRisk
 {
@@ -74,7 +76,7 @@ namespace Jube.Test.CaseRisk
         private static Task<Jube.Data.Poco.Case> ReadAsync(DbContext dbContext, int caseId) =>
             dbContext.Case.FirstAsync(w => w.Id == caseId);
 
-        private Task<int> OpenCaseAsync(DbContext dbContext, CaseRiskSeeder.Seeded workflow, string keyValue,
+        private Task<int> OpenCaseAsync(DbContext dbContext, CaseRiskSeeded workflow, string keyValue,
             byte closedStatusId = 0) =>
             seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, closedStatusId, keyValue,
                 riskCheckedDate: DateTime.UtcNow);
@@ -139,7 +141,7 @@ namespace Jube.Test.CaseRisk
 
             (await new MarkCaseRiskRecheckQuery(dbContext).ExecuteAsync([], CaseRiskTrigger.PaymentHold))
                 .Should().Be(0);
-            (await new MarkCaseRiskRecheckQuery(dbContext).ForGraphNodesAsync(1, [], CaseRiskTrigger.NeighbourTagged))
+            (await new MarkCaseRiskRecheckByGraphNodeIdsQuery(dbContext).ExecuteAsync(1, [], CaseRiskTrigger.NeighbourTagged))
                 .Should().Be(0);
         }
 
@@ -333,7 +335,7 @@ namespace Jube.Test.CaseRisk
             var onStill = await OpenCaseAsync(dbContext, workflow, still);
             var onClosed = await OpenCaseAsync(dbContext, workflow, closedValue, 3);
 
-            var marked = await new MarkCaseRiskRecheckQuery(dbContext).ForGraphNodesAsync(movedNode.TenantRegistryId,
+            var marked = await new MarkCaseRiskRecheckByGraphNodeIdsQuery(dbContext).ExecuteAsync(movedNode.TenantRegistryId,
                 [movedNode.Id, closedNode.Id], CaseRiskTrigger.NeighbourTagged);
 
             marked.Should().Be(1);
@@ -351,7 +353,7 @@ namespace Jube.Test.CaseRisk
             var node = await NodeAsync(dbContext, value);
             var open = await OpenCaseAsync(dbContext, workflow, value);
 
-            var marked = await new MarkCaseRiskRecheckQuery(dbContext).ForGraphNodesAsync(
+            var marked = await new MarkCaseRiskRecheckByGraphNodeIdsQuery(dbContext).ExecuteAsync(
                 node.TenantRegistryId + 1_000_000, [node.Id], CaseRiskTrigger.NeighbourTagged);
 
             marked.Should().Be(0);

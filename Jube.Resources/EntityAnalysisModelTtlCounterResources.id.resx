@@ -75,4 +75,7 @@
     <data name="TtlCounterDataValueMaxLength" xml:space="preserve">
     <value>Nilai data tidak boleh melebihi {0} karakter.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
 </root>

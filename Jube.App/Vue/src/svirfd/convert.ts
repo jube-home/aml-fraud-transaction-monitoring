@@ -30,12 +30,12 @@ export function parseRecord(json: string | null | undefined): IpRecord | null {
 }
 
 export function lookupFrom(dto: SvirfdLookupDto): SvirfdLookup {
-  const {recordJson, ...rest} = dto
+  const { recordJson, ...rest } = dto
   const record = parseRecord(recordJson)
 
   if (!record) throw new Error('The Svirfd record could not be read.')
 
-  return {...rest, record}
+  return { ...rest, record }
 }
 
 export function journalFrom(dto: JournalSvirfdDto): JournalSvirfd {

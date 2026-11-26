@@ -14,6 +14,7 @@
 using System;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Jube.App.Wire.Models;
 using MessagePack;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;

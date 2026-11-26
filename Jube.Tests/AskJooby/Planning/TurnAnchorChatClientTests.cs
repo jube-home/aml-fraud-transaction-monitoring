@@ -21,6 +21,7 @@ using Jube.AskJooby.Planning.Models;
 using Jube.AskJooby.Tools.Delegation;
 using Microsoft.Extensions.AI;
 using Xunit;
+using Jube.Test.AskJooby.Planning.Models;
 
 namespace Jube.Test.AskJooby.Planning
 {
@@ -29,37 +30,9 @@ namespace Jube.Test.AskJooby.Planning
     {
         private const string Ask = "Why did model 7 stop scoring between March and April?";
 
-        private sealed class CapturingClient : IChatClient
+        private static Task PlanAsync(TurnActivityLedger ledger, string? owner = null)
         {
-            public List<List<ChatMessage>> Seen { get; } = [];
-
-            public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
-                CancellationToken cancellationToken = default)
-            {
-                Seen.Add([.. messages]);
-
-                return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, "ok")));
-            }
-
-            public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
-                ChatOptions? options = null, CancellationToken cancellationToken = default)
-            {
-                throw new System.NotSupportedException();
-            }
-
-            public object? GetService(System.Type serviceType, object? serviceKey = null)
-            {
-                return null;
-            }
-
-            public void Dispose()
-            {
-            }
-        }
-
-        private static async Task PlanAsync(TurnActivityLedger ledger, string? owner = null)
-        {
-            await new PlanTool(ledger, owner).WritePlan(
+            return new PlanTool(ledger, owner).WritePlan(
             [
                 new PlanStep("Find the model", null, "Its id comes back", Status: "in_progress"),
                 new PlanStep("Read its scores", null, "Scores come back")
@@ -89,7 +62,7 @@ namespace Jube.Test.AskJooby.Planning
         [Fact]
         public async Task NothingIsAddedWhenThereIsNoPlanAsync()
         {
-            var inner = new CapturingClient();
+            var inner = new TurnAnchorChatClientCapturingClient();
             var client = new TurnAnchorChatClient(inner, new TurnActivityLedger(), PlanningOptions.Default, null, true, Ask);
 
             await client.GetResponseAsync(History());
@@ -103,7 +76,7 @@ namespace Jube.Test.AskJooby.Planning
         {
             var ledger = new TurnActivityLedger();
             await PlanAsync(ledger);
-            var inner = new CapturingClient();
+            var inner = new TurnAnchorChatClientCapturingClient();
             var client = new TurnAnchorChatClient(inner, ledger, PlanningOptions.Default, null, true, Ask);
 
             await client.GetResponseAsync(History());
@@ -116,7 +89,7 @@ namespace Jube.Test.AskJooby.Planning
         {
             var ledger = new TurnActivityLedger();
             await PlanAsync(ledger);
-            var inner = new CapturingClient();
+            var inner = new TurnAnchorChatClientCapturingClient();
             var client = new TurnAnchorChatClient(inner, ledger, PlanningOptions.Default, null, true, Ask);
             var messages = History(ToolBatch("SearchRag"), ToolResult());
 
@@ -137,7 +110,7 @@ namespace Jube.Test.AskJooby.Planning
         {
             var ledger = new TurnActivityLedger();
             await PlanAsync(ledger);
-            var inner = new CapturingClient();
+            var inner = new TurnAnchorChatClientCapturingClient();
             var client = new TurnAnchorChatClient(inner, ledger, PlanningOptions.Default, null, true, Ask);
 
             var steer = new ChatMessage(ChatRole.User, GuidanceInjectingChatClient.Preamble + ", and it takes precedence:\n\nuse March");
@@ -157,7 +130,7 @@ namespace Jube.Test.AskJooby.Planning
         {
             var ledger = new TurnActivityLedger();
             await PlanAsync(ledger);
-            var inner = new CapturingClient();
+            var inner = new TurnAnchorChatClientCapturingClient();
 
             var client = new TurnAnchorChatClient(inner, ledger, new PlanningOptions(AnchorEveryModelCalls: 50), null,
                 true, Ask);
@@ -177,7 +150,7 @@ namespace Jube.Test.AskJooby.Planning
         {
             var ledger = new TurnActivityLedger();
             await PlanAsync(ledger);
-            var inner = new CapturingClient();
+            var inner = new TurnAnchorChatClientCapturingClient();
 
             var client = new TurnAnchorChatClient(inner, ledger, new PlanningOptions(AnchorMaxAskCharacters: 100), null,
                 true, new string('q', 500));
@@ -193,7 +166,7 @@ namespace Jube.Test.AskJooby.Planning
         {
             var ledger = new TurnActivityLedger();
             await PlanAsync(ledger, "model-risk");
-            var inner = new CapturingClient();
+            var inner = new TurnAnchorChatClientCapturingClient();
 
             var client = new TurnAnchorChatClient(inner, ledger, PlanningOptions.Default, "model-risk", false,
                 "Inspect model 7");
@@ -210,7 +183,7 @@ namespace Jube.Test.AskJooby.Planning
         {
             var ledger = new TurnActivityLedger();
             await PlanAsync(ledger);
-            var inner = new CapturingClient();
+            var inner = new TurnAnchorChatClientCapturingClient();
             var client = new TurnAnchorChatClient(inner, ledger, new PlanningOptions(Anchor: AnchorMode.Off), null, true, Ask);
 
             await client.GetResponseAsync(History());

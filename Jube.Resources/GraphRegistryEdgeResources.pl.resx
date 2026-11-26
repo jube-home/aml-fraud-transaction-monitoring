@@ -91,4 +91,7 @@
     <data name="MinimumAmountNegative" xml:space="preserve">
     <value>Kwota minimalna nie może być ujemna.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Opis może mieć co najwyżej {0} znaków.</value>
+  </data>
 </root>

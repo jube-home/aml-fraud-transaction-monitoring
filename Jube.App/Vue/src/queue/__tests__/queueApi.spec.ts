@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {backlog} from '../queueApi'
+import { describe, expect, it } from 'vitest'
+import { backlog } from '../queueApi'
 
 describe('inbound queue', () => {
   it('counts pending and processing as the backlog and not the dead rows', () => {
-    expect(backlog({pending: 3, processing: 2, dead: 9})).toBe(5)
+    expect(backlog({ pending: 3, processing: 2, dead: 9 })).toBe(5)
   })
 
   it('is empty before the depth has loaded', () => {

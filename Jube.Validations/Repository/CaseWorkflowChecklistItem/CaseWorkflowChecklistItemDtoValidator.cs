@@ -21,6 +21,7 @@ namespace Jube.Validations.Repository.CaseWorkflowChecklistItem
 {
     public sealed class CaseWorkflowChecklistItemDtoValidator : AbstractValidator<CaseWorkflowChecklistItemDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 100;
         private const int MaxMessageLength = 500;
         private const int MaxSqlLength = 8000;
@@ -28,6 +29,12 @@ namespace Jube.Validations.Repository.CaseWorkflowChecklistItem
         public CaseWorkflowChecklistItemDtoValidator(CaseWorkflowChecklistItemRepository repository,
             IStringLocalizer localiser)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[CaseWorkflowChecklistItemResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.CaseWorkflowChecklistGuid)
                 .Cascade(CascadeMode.Stop)
                 .NotEmpty()

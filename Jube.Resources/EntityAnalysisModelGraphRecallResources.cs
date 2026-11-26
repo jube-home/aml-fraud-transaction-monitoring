@@ -28,5 +28,6 @@ namespace Jube.Resources
         public const string CounterpartIsSelf = nameof(CounterpartIsSelf);
         public const string CounterpartNotFound = nameof(CounterpartNotFound);
         public const string ReportTableAndResponsePayloadExclusive = nameof(ReportTableAndResponsePayloadExclusive);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

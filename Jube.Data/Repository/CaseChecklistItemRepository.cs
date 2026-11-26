@@ -22,6 +22,7 @@ namespace Jube.Data.Repository
     using LinqToDB;
     using LinqToDB.Async;
     using Poco;
+    using Jube.Data.Helpers;
 
     public class CaseChecklistItemRepository
     {
@@ -60,18 +61,18 @@ namespace Jube.Data.Repository
                     select c.Id).AnyAsync(token);
         }
 
-        public Task<List<CaseChecklistItem>> ListForCaseAsync(int caseId, CancellationToken token = default)
+        public Task<List<CaseChecklistItem>> GetByCaseIdOrderByPriorityAsync(int caseId, CancellationToken token = default)
         {
             return Visible().Where(w => w.CaseId == caseId).OrderBy(o => o.Priority).ThenBy(o => o.ItemName)
                 .ThenBy(o => o.Id).ToListAsync(token);
         }
 
-        public Task<CaseChecklistItem> GetAsync(int caseId, long id, CancellationToken token = default)
+        public Task<CaseChecklistItem> GetByCaseIdIdAsync(int caseId, long id, CancellationToken token = default)
         {
             return Visible().Where(w => w.CaseId == caseId && w.Id == id).FirstOrDefaultAsync(token);
         }
 
-        public Task<List<CaseChecklistItem>> ListOpenPastDueAsync(int caseId, DateTime now,
+        public Task<List<CaseChecklistItem>> GetByCaseIdOpenPastDueOrderByDueDateAsync(int caseId, DateTime now,
             CancellationToken token = default)
         {
             return Visible().Where(w => w.CaseId == caseId && w.StateId == 1 && w.SlaBreachedDate == null
@@ -92,13 +93,13 @@ namespace Jube.Data.Repository
                 .Set(s => s.SlaBreachedDate, now)
                 .UpdateAsync(token).ConfigureAwait(false);
 
-            if (updated == 1 && Process.ProcessEventEmitter.Enabled)
+            if (updated == 1 && ProcessEventEmitter.Enabled)
             {
                 var item = await dbContext.CaseChecklistItem.Where(w => w.Id == id)
                     .Select(s => new { s.ItemName, s.ChecklistName, s.DueDate }).FirstOrDefaultAsync(token)
                     .ConfigureAwait(false);
 
-                await Process.ProcessEventEmitter.EmitCaseActivityAsync(dbContext, caseId,
+                await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, caseId,
                     Jube.Process.Abstractions.Models.ProcessEventKind.CaseChecklistBreached,
                     new Dictionary<string, object>
                     {
@@ -140,6 +141,14 @@ namespace Jube.Data.Repository
                 .Set(s => s.LastEvaluatedDate, model.LastEvaluatedDate)
                 .Set(s => s.UpdatedDate, model.UpdatedDate)
                 .UpdateAsync(token).ConfigureAwait(false);
+        }
+
+        public Task<int> UpdateLastEvaluatedDateAsync(IReadOnlyCollection<long> ids, DateTime lastEvaluatedDate,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseChecklistItem.Where(w => ids.Contains(w.Id))
+                .Set(s => s.LastEvaluatedDate, lastEvaluatedDate)
+                .UpdateAsync(token);
         }
     }
 }

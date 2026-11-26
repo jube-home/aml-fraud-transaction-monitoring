@@ -12,7 +12,7 @@
  */
 
 export function downloadText(filename: string, content: string, type = 'application/xml'): void {
-  const url = URL.createObjectURL(new Blob([content], {type}))
+  const url = URL.createObjectURL(new Blob([content], { type }))
   const anchor = document.createElement('a')
 
   anchor.href = url
@@ -24,6 +24,10 @@ export function downloadText(filename: string, content: string, type = 'applicat
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export function definitionFileName(definitionKey: string, versionNumber: number, kind: number): string {
+export function definitionFileName(
+  definitionKey: string,
+  versionNumber: number,
+  kind: number,
+): string {
   return `${definitionKey}-v${versionNumber}.${kind === 2 ? 'dmn' : 'bpmn'}`
 }

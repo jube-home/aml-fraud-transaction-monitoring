@@ -92,8 +92,9 @@ def collect_dates(capture):
 
 
 class Writer:
-    def __init__(self, capture):
+    def __init__(self, capture, seed_key):
         self.capture = capture
+        self.seed_key = seed_key
         dates = collect_dates(capture)
         self.origin = min(dates) if dates else datetime.datetime(2026, 1, 1)
         self.span = (max(dates) - self.origin).total_seconds() if dates else 0
@@ -183,12 +184,12 @@ class Writer:
         header = [
             "DO $seed$",
             "DECLARE",
-            "    v_tenant integer := %d;" % capture["tenantId"],
+            "    v_tenant integer := pg_temp.seed_tenant();",
             "    v_now timestamp := date_trunc('second', now() at time zone 'utc');",
             "    v_base timestamp := date_trunc('second', now() at time zone 'utc') - interval '%d seconds';" % (int(self.span) + 120),
         ] + ["    %s integer;" % v for v in self.variables] + [
             "BEGIN",
-            '    IF NOT EXISTS (SELECT 1 FROM "TenantRegistry" WHERE "Id" = v_tenant) THEN',
+            "    IF pg_temp.seed_skip('%s') THEN" % self.seed_key,
             "        RETURN;",
             "    END IF;",
             "",
@@ -239,6 +240,7 @@ def render_migration(version, class_name, namespace, blocks, comment):
  */
 
 using FluentMigrator;
+using Jube.Data.Seeding;
 
 namespace %s
 {
@@ -247,9 +249,11 @@ namespace %s
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
             Execute.Sql(%s
 %s
                     %s);
+            Execute.Sql(SeedAnchors.Done(nameof(%s)));
         }
 
         public override void Down()
@@ -257,7 +261,7 @@ namespace %s
         }
     }
 }
-""" % (namespace, version, class_name, quotes, indented, quotes)
+""" % (namespace, version, class_name, quotes, indented, quotes, class_name)
 
 
 def load_from_database(args):
@@ -350,7 +354,7 @@ def main():
             for p in problems:
                 print("REFUSED %s: %s" % (path, p), file=sys.stderr)
             continue
-        blocks.append(Writer(capture).render())
+        blocks.append(Writer(capture, "jube-seed:Seed:" + args.class_name).render())
 
     if failed:
         return 2

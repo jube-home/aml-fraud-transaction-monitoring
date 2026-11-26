@@ -11,16 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {Page} from '@playwright/test'
+import type { Page, Route } from '@playwright/test'
 
-const languageNames = {en: 'English', pl: 'Polski', ar: 'العربية'} as const
-const themeNames = {system: 'System', light: 'Light', dark: 'Dark'} as const
+const languageNames = { en: 'English', pl: 'Polski', ar: 'العربية' } as const
+const themeNames = { system: 'System', light: 'Light', dark: 'Dark' } as const
 
 export async function setTheme(page: Page, theme: keyof typeof themeNames): Promise<void> {
   await page
-    .getByRole('group', {name: 'Theme'})
+    .getByRole('group', { name: 'Theme' })
     .first()
-    .getByRole('button', {name: themeNames[theme]})
+    .getByRole('button', { name: themeNames[theme] })
     .click()
 }
 
@@ -41,10 +41,21 @@ export async function settleAnimations(page: Page): Promise<void> {
 }
 
 export async function stubRuleBuilder(page: Page): Promise<void> {
-  await page.route('**/api/RuleVocabulary*', (route) => route.fulfill({json: []}))
-  await page.route('**/api/QueryBuilder/Operators', (route) => route.fulfill({json: []}))
+  await page.route('**/api/RuleVocabulary/**', (route) => route.fulfill({ json: [] }))
+  await page.route('**/api/QueryBuilder/Operators', (route) => route.fulfill({ json: [] }))
   await page.route('**/api/Completions/ByEntityAnalysisModelIdParseTypeId**', (route) =>
-    route.fulfill({json: []}),
+    route.fulfill({ json: [] }),
   )
-  await page.route('**/api/Parser', (route) => route.fulfill({json: {message: 'Compiled'}}))
+  await page.route('**/api/Parser', (route) => route.fulfill({ json: { message: 'Compiled' } }))
+}
+
+export function bodyParams(route: Route): URLSearchParams {
+  const request = route.request()
+  const body = request.postData() ? (request.postDataJSON() as Record<string, unknown>) : {}
+  const params = new URLSearchParams()
+
+  for (const [name, value] of Object.entries(body))
+    if (value !== null && value !== undefined) params.set(name, String(value))
+
+  return params
 }

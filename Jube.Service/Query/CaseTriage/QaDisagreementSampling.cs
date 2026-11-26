@@ -34,17 +34,15 @@ namespace Jube.Service.Query.CaseTriage
         public static async Task<bool> ApplyAsync(DbContext dbContext, string userName, int caseId,
             CancellationToken token = default)
         {
-            var target = await dbContext.Case.Where(c => c.Id == caseId)
-                .Select(c => new { c.CaseWorkflowGuid, c.CaseKey, c.CaseKeyValue, c.QaSampleStatusId })
-                .FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var target = await new CaseRepository(dbContext).GetByIdAsync(caseId, token).ConfigureAwait(false);
 
             if (target is null || target.QaSampleStatusId == QaPicked)
             {
                 return false;
             }
 
-            var workflowRate = await dbContext.CaseWorkflow.Where(w => w.Guid == target.CaseWorkflowGuid && (w.Deleted == 0 || w.Deleted == null))
-                .Select(w => w.RiskQaSampleRate).FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var workflowRate = (await new CaseWorkflowRepository(dbContext, userName)
+                .GetByGuidAsync(target.CaseWorkflowGuid, token).ConfigureAwait(false))?.RiskQaSampleRate;
 
             var rate = BoostedRate(workflowRate ?? Number("CaseRiskQaSampleRate", DefaultRate),
                 Number("CaseTriageQaOverrideFactor", DefaultFactor));
@@ -54,9 +52,8 @@ namespace Jube.Service.Query.CaseTriage
                 return false;
             }
 
-            var changed = await dbContext.Case.Where(c => c.Id == caseId && c.QaSampleStatusId != QaPicked)
-                .Set(s => s.QaSampleStatusId, QaPicked).Set(s => s.QaSampleDate, DateTime.UtcNow)
-                .UpdateAsync(token).ConfigureAwait(false);
+            var changed = await new CaseRepository(dbContext)
+                .UpdateQaSampleStatusIdIfDifferentAsync(caseId, QaPicked, DateTime.UtcNow, token).ConfigureAwait(false);
 
             if (changed == 0)
             {

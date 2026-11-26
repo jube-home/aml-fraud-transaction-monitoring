@@ -18,7 +18,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentValidation.Results;
 using Jube.App.Code;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
 using Jube.Dto.EntityApproval;
 using Jube.Dto.Repository.EntityAnalysisModelGraphRecall;
@@ -59,7 +59,7 @@ namespace Jube.App.Endpoints.Repository
 
             group.MapGet("{id:int}", GetByIdAsync)
                 .Produces<EntityAnalysisModelGraphRecallDto>()
-                .Produces((int)HttpStatusCode.NotFound)
+                .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelGraphRecallGetById");
 
             group.MapPost("", InsertAsync)
@@ -72,7 +72,7 @@ namespace Jube.App.Endpoints.Repository
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<EntityAnalysisModelGraphRecallDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
-                .Produces((int)HttpStatusCode.NotFound)
+                .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.Conflict)
                 .WithName("EntityAnalysisModelGraphRecallUpdate");
 
@@ -127,7 +127,7 @@ namespace Jube.App.Endpoints.Repository
             return ExecuteAsync("GET", $"{Base}/{id}", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
                 serviceChangeBus, async service => await service.GetByIdAsync(id, token) is { } dto
                     ? TypedResults.Ok(dto)
-                    : TypedResults.NotFound(), token);
+                    : TypedResults.NoContent(), token);
         }
 
         private static Task<IResult> InsertAsync([FromBody] EntityAnalysisModelGraphRecallDto model, HttpContext httpContext, ILog log,
@@ -250,15 +250,15 @@ namespace Jube.App.Endpoints.Repository
             }
             catch (NotFoundException)
             {
-                return TypedResults.NotFound();
+                return TypedResults.NoContent();
             }
             catch (VersionConflictException ex)
             {
                 return TypedResults.Conflict(ex.Message);
             }
-            catch (ArgumentException ex)
+            catch (ArgumentNullException)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest();
             }
             catch (OperationCanceledException)
             {

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {globalIgnores} from 'eslint/config'
-import {defineConfigWithVueTs, vueTsConfigs} from '@vue/eslint-config-typescript'
+import { globalIgnores } from 'eslint/config'
+import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript'
 import pluginVue from 'eslint-plugin-vue'
 import pluginPlaywright from 'eslint-plugin-playwright'
 import pluginVitest from '@vitest/eslint-plugin'
@@ -61,12 +61,12 @@ export default defineConfigWithVueTs(
       'no-implied-eval': 'error',
       'vue/no-bare-strings-in-template': [
         'error',
-        {allowlist: ['.', ':', '(', ')', '-', '|', '/']},
+        { allowlist: ['.', ':', '(', ')', '-', '|', '/'] },
       ],
       'no-restricted-globals': [
         'error',
-        {name: 'fetch', message: 'Call the API through useApi in src/api.'},
-        {name: 'XMLHttpRequest', message: 'Call the API through useApi in src/api.'},
+        { name: 'fetch', message: 'Call the API through useApi in src/api.' },
+        { name: 'XMLHttpRequest', message: 'Call the API through useApi in src/api.' },
       ],
     },
   },
@@ -93,7 +93,7 @@ export default defineConfigWithVueTs(
   {
     name: 'jube/api-may-fetch',
     files: ['src/api/**/*.ts', 'src/**/__tests__/**'],
-    rules: {'no-restricted-globals': 'off'},
+    rules: { 'no-restricted-globals': 'off' },
   },
 
   {
@@ -109,7 +109,7 @@ export default defineConfigWithVueTs(
         'error',
         {
           patterns: [
-            {group: ['tabulator-tables'], message: 'Only DataGrid.vue imports Tabulator.'},
+            { group: ['tabulator-tables'], message: 'Only DataGrid.vue imports Tabulator.' },
           ],
         },
       ],

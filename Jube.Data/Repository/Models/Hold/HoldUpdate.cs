@@ -14,6 +14,11 @@
 using Jube.Dto.Hold;
 using Jube.Data.Poco;
 
+// ReSharper disable ClassNeverInstantiated.Global
+// ReSharper disable UnusedAutoPropertyAccessor.Global
+// ReSharper disable NotAccessedPositionalProperty.Global
+// ReSharper disable RedundantAttributeUsageProperty
+
 namespace Jube.Data.Repository.Models.Hold
 {
     public sealed record HoldUpdate(Archive Archive, ResponseHold Hold);

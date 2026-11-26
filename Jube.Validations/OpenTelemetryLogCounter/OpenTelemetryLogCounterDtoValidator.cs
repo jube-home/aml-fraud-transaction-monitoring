@@ -21,11 +21,18 @@ namespace Jube.Validations.OpenTelemetryLogCounter
 {
     public sealed class OpenTelemetryLogCounterDtoValidator : AbstractValidator<OpenTelemetryLogCounterDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 255;
         private const int MaxRegexLength = 2000;
 
         public OpenTelemetryLogCounterDtoValidator(IStringLocalizer localiser)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[OpenTelemetryLogCounterResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.Name)
                 .NotEmpty()
                 .WithMessage(_ => localiser[OpenTelemetryLogCounterResources.NameRequired])

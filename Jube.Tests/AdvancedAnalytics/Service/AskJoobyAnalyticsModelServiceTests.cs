@@ -26,6 +26,7 @@ using LinqToDB.Async;
 using Newtonsoft.Json.Linq;
 using Xunit;
 using Jube.Service.Repository.AskJoobyAnalyticsModel.Models;
+using Jube.Test.AdvancedAnalytics.Service.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Service
 {
@@ -35,19 +36,19 @@ namespace Jube.Test.AdvancedAnalytics.Service
     {
         private const string LogisticWarningCodesNoTest = "NoTestSet";
 
-        private async Task<Setup> AllocatedAsync()
+        private async Task<AskJoobyAnalyticsModelServiceSetup> AllocatedAsync()
         {
             var modelId = await NewEntityAnalysisModelAsync(TenantA);
             var instance = await NewInstanceAsync(TenantA, modelId);
 
-            return new Setup(instance.Id, modelId, UniqueName("Model"));
+            return new AskJoobyAnalyticsModelServiceSetup(instance.Id, modelId, UniqueName("Model"));
         }
 
-        private async Task<Setup> UnallocatedAsync()
+        private async Task<AskJoobyAnalyticsModelServiceSetup> UnallocatedAsync()
         {
             var instance = await NewInstanceAsync(TenantA);
 
-            return new Setup(instance.Id, 0, UniqueName("Model"));
+            return new AskJoobyAnalyticsModelServiceSetup(instance.Id, 0, UniqueName("Model"));
         }
 
         private async Task<AskJoobyAnalyticsModelVersionDto[]> ModelRowAsync(int trainedModelId)
@@ -583,7 +584,5 @@ namespace Jube.Test.AdvancedAnalytics.Service
             versions.Count(v => v.IsActive).Should().Be(1);
             (await Db.AskJoobyAnalyticsTrainedModel.FirstAsync(w => w.Id == modelId)).Active.Should().Be(1);
         }
-
-        private sealed record Setup(int InstanceId, int EntityAnalysisModelId, string ModelName);
     }
 }

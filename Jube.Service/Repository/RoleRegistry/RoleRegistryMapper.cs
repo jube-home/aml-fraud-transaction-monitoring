@@ -26,6 +26,7 @@ namespace Jube.Service.Repository.RoleRegistry
             {
                 Id = rulePoco.Id,
                 Name = rulePoco.Name,
+                Description = rulePoco.Description,
                 Active = rulePoco.Active == 1,
                 Locked = rulePoco.Locked == 1,
                 Guid = rulePoco.Guid,
@@ -46,6 +47,7 @@ namespace Jube.Service.Repository.RoleRegistry
             Version = dto.Version,
             Id = dto.Id,
             Name = dto.Name,
+            Description = dto.Description,
             Active = (byte)(dto.Active ? 1 : 0),
             Locked = (byte)(dto.Locked ? 1 : 0)
         };

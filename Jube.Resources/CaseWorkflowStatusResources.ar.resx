@@ -105,4 +105,7 @@
     <data name="MaxDwellMinutesOutOfRange" xml:space="preserve">
     <value>يجب أن تكون أقصى مدة للبقاء في الحالة بين 1 و525600 دقيقة، أو تُترك فارغة إن لم يكن هناك هدف.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
+  </data>
 </root>

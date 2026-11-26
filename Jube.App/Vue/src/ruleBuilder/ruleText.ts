@@ -158,12 +158,12 @@ export function validateRuleValue(
     const kind = argumentKind(argument, dataType)
     const items = argumentItems(argument, inputs[index])
 
-    if (items.length === 0) return {argument: argument.name, code: 'needed'}
+    if (items.length === 0) return { argument: argument.name, code: 'needed' }
 
     for (const item of items) {
       const code = itemError(context, kind, dataType, item)
 
-      if (code) return {argument: argument.name, code}
+      if (code) return { argument: argument.name, code }
     }
   }
 
@@ -305,5 +305,5 @@ export function dropUnknownFields(
     }
   }
 
-  return {group: strip(group), dropped}
+  return { group: strip(group), dropped }
 }

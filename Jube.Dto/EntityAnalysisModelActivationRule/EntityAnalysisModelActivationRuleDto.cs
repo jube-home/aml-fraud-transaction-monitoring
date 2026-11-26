@@ -35,6 +35,7 @@ namespace Jube.Dto.EntityAnalysisModelActivationRule
     [FormGroup("Rule", Order = 30)]
     [FormGroup("Override", Order = 40)]
     [FormGroup("Case Workflow", Order = 50)]
+    [FormGroup("Process", Order = 55)]
     [FormGroup("Response Elevation", Order = 60)]
     [FormGroup("TTL Counter", Order = 80, Collapsed = true)]
     [FormGroup("Output and Sampling", Order = 90)]
@@ -54,6 +55,11 @@ namespace Jube.Dto.EntityAnalysisModelActivationRule
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
+
+        [Description("Optional free-text description of what this Activation Rule is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(49)]
+        public string? Description { get; set; }
 
         [Description("The order of evaluation for this Activation Rule relative to the other Activation Rules on " +
                      "the Model, for the purpose of Activation Rule Chaining -- the outcome of a lower-Priority " +
@@ -138,6 +144,23 @@ namespace Jube.Dto.EntityAnalysisModelActivationRule
             ParentField = nameof(EntityAnalysisModelId))]
         [Key(11)]
         public string? CaseKey { get; set; }
+
+        [Description("When true, a BPMN process is started as a consequence of this Activation Rule matching. " +
+                     "The process runs without a Case and is identified by the match's Entity Analysis Model " +
+                     "Instance Entry Guid. A rule in shadow mode never starts a process.")]
+        [FormField(Group = "Process", Order = 10, Widget = "switch", Label = "Start a process")]
+        [NewDefault(false)]
+        [Key(50)]
+        public bool EnableProcess { get; set; }
+
+        [Description("The definition key of the BPMN process to start. Required when EnableProcess is true, " +
+                     "up to 64 characters, and the process must have an approved version.")]
+        [FormField(Group = "Process", Order = 20, Label = "Process", Widget = "select")]
+        [VisibleWhen(nameof(EnableProcess), true)]
+        [RequiredWhen(nameof(EnableProcess), true)]
+        [Lookup("/api/EntityAnalysisModelActivationRule/Processes", TextField = "name", ValueField = "definitionKey")]
+        [Key(51)]
+        public string? ProcessDefinitionKey { get; set; }
 
         [Description("When true, the percentage of Case creations given by BypassSuspendSample are set to a " +
                      "Bypass Suspend status rather than progressing normally.")]
@@ -291,7 +314,7 @@ namespace Jube.Dto.EntityAnalysisModelActivationRule
         [Description("When true, this Activation Rule runs in shadow mode: it is evaluated and every match is " +
                      "recorded in the archive and shown in the Case Key Journal as shadow, but a match has no " +
                      "effect. There is no Response Elevation, Case, hold, notification, webhook, TTL Counter " +
-                     "increment, Activation Watcher entry or chaining into later rules. Use it to observe a new or " +
+                     "increment, Activation Watcher entry, process started or chaining into later rules. Use it to observe a new or " +
                      "retuned rule against live traffic, then switch it off through approval to promote it.")]
         [FormField(Group = "Output and Sampling", Order = 25, Widget = "switch")]
         [NewDefault(false)]

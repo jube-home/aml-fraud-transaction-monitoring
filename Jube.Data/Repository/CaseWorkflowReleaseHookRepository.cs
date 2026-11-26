@@ -18,11 +18,12 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using Concurrency;
+    using Jube.Data.Helpers;
     using Context;
     using LinqToDB;
     using LinqToDB.Async;
     using Poco;
+    using Jube.Data.Repository.Models;
 
     public class CaseWorkflowReleaseHookRepository
     {
@@ -45,23 +46,17 @@ namespace Jube.Data.Repository
             this.tenantRegistryId = tenantRegistryId;
         }
 
-        private sealed class Visibility
-        {
-            public CaseWorkflowReleaseHook Row { get; init; }
-            public int WorkflowId { get; init; }
-        }
-
-        private IQueryable<Visibility> Visible()
+        private IQueryable<CaseWorkflowReleaseHookVisibility> Visible()
         {
             return from v in dbContext.CaseWorkflowReleaseHook
                 join w in dbContext.CaseWorkflow on v.CaseWorkflowGuid equals w.Guid
                 where w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                       && (w.Deleted == 0 || w.Deleted == null)
                       && (v.Deleted == 0 || v.Deleted == null)
-                select new Visibility { Row = v, WorkflowId = w.Id };
+                select new CaseWorkflowReleaseHookVisibility { Row = v, WorkflowId = w.Id };
         }
 
-        private static List<CaseWorkflowReleaseHook> Stamp(IEnumerable<Visibility> rows)
+        private static List<CaseWorkflowReleaseHook> Stamp(IEnumerable<CaseWorkflowReleaseHookVisibility> rows)
         {
             return rows.Select(r =>
             {
@@ -100,7 +95,7 @@ namespace Jube.Data.Repository
                 .ToListAsync(token));
         }
 
-        public async Task<List<CaseWorkflowReleaseHook>> GetActiveByCaseWorkflowGuidAsync(Guid caseWorkflowGuid,
+        public async Task<List<CaseWorkflowReleaseHook>> GetByCaseWorkflowGuidActiveOnlyAsync(Guid caseWorkflowGuid,
             CancellationToken token = default)
         {
             return Stamp(await Visible().Where(w => w.Row.CaseWorkflowGuid == caseWorkflowGuid && w.Row.Active == 1)
@@ -171,6 +166,7 @@ namespace Jube.Data.Repository
                 Guid = existing.Guid,
                 CaseWorkflowGuid = existing.CaseWorkflowGuid,
                 Name = existing.Name,
+                Description = existing.Description,
                 Active = existing.Active,
                 Locked = existing.Locked,
                 SourceField = existing.SourceField,

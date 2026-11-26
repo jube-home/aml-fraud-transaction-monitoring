@@ -11,12 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Diagnostics;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Jube.Dto.Options;
 using Jube.Service.Charts.Datasource.Template.Models;
 using Jube.Service.Repository.CaseWorkflowFormValidator.Interfaces;
 using Jube.Service.Repository.CaseWorkflowFormValidator.Models;
+using log4net;
+using Npgsql;
 
 namespace Jube.Service.Repository.CaseWorkflowFormValidator
 {
@@ -32,8 +35,9 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
         public const string Sql = "sql";
         public const string SqlFailed = "sqlFailed";
 
-        private static readonly TimeSpan PatternTimeout = TimeSpan.FromMilliseconds(250);
-        private static readonly TimeSpan SqlTimeout = TimeSpan.FromSeconds(3);
+        private static readonly ILog log = LogManager.GetLogger(typeof(FormValidatorEngine));
+        private static readonly TimeSpan patternTimeout = TimeSpan.FromMilliseconds(250);
+        private static readonly TimeSpan sqlTimeout = TimeSpan.FromSeconds(3);
 
         public static async Task<List<FormFieldError>> ValidateAsync(FormSchema schema,
             IReadOnlyCollection<string> visibleFields, IReadOnlyDictionary<string, string> values,
@@ -192,7 +196,7 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
             try
             {
                 return Regex.IsMatch(value, pattern ?? string.Empty,
-                    RegexOptions.NonBacktracking | RegexOptions.CultureInvariant, PatternTimeout);
+                    RegexOptions.NonBacktracking | RegexOptions.CultureInvariant, patternTimeout);
             }
             catch (Exception e) when (e is RegexMatchTimeoutException or ArgumentException)
             {
@@ -247,7 +251,9 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
 
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
 
-            limit.CancelAfter(SqlTimeout);
+            limit.CancelAfter(sqlTimeout);
+
+            var stopwatch = Stopwatch.StartNew();
 
             try
             {
@@ -258,11 +264,47 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
             }
             catch (OperationCanceledException) when (!token.IsCancellationRequested)
             {
+                LogSqlFailure(rule, stopwatch, true, "client cancellation after the SQL time limit");
+
                 return SqlFailed;
             }
             catch (Exception e) when (e is not OperationCanceledException)
             {
+                var timeout = IsStatementTimeout(e);
+
+                LogSqlFailure(rule, stopwatch, timeout,
+                    timeout ? "statement timeout (SQLSTATE 57014)" : Describe(e));
+
                 return SqlFailed;
+            }
+        }
+
+        private static bool IsStatementTimeout(Exception e)
+        {
+            for (var current = e; current != null; current = current.InnerException)
+            {
+                if (current is PostgresException { SqlState: PostgresErrorCodes.QueryCanceled })
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static string Describe(Exception e)
+        {
+            return e is PostgresException { SqlState: { } sqlState }
+                ? $"{e.GetType().Name} SQLSTATE {sqlState}"
+                : e.GetType().Name;
+        }
+
+        private static void LogSqlFailure(FormValidatorRule rule, Stopwatch stopwatch, bool timeout, string reason)
+        {
+            if (log.IsWarnEnabled)
+            {
+                log.Warn(
+                    $"FormValidatorEngine: the SQL validator {rule.Id} on field '{rule.FieldName}' failed after {stopwatch.ElapsedMilliseconds} ms (timeout={timeout}, reason={reason}); the field is reported as {SqlFailed}.");
             }
         }
     }

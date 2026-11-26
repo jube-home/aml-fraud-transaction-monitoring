@@ -84,4 +84,7 @@
     <data name="JsonInvalid" xml:space="preserve">
     <value>नियम बिल्डर की परिभाषा मान्य JSON होनी चाहिए, जो 1 MB से अधिक न हो।</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
+  </data>
 </root>

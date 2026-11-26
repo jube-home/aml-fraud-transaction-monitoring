@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -634,7 +634,7 @@ namespace Jube.Service.Repository.CaseWorkflowDisplay
                 }
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
-                sqlGuard.Append(results, model.Sql);
+                await sqlGuard.AppendAsync(results, model.Sql, token).ConfigureAwait(false);
                 templateGuard.Append(results, model.Html, model.Sql);
 
                 if (!results.IsValid)
@@ -710,7 +710,7 @@ namespace Jube.Service.Repository.CaseWorkflowDisplay
                 EnsurePermitted("CaseWorkflowDisplay.Validate", permissions);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
-                sqlGuard.Append(results, model.Sql);
+                await sqlGuard.AppendAsync(results, model.Sql, token).ConfigureAwait(false);
                 templateGuard.Append(results, model.Html, model.Sql);
                 op.Rows(results.Errors.Count);
 
@@ -761,7 +761,7 @@ namespace Jube.Service.Repository.CaseWorkflowDisplay
                 }
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
-                sqlGuard.Append(results, model.Sql);
+                await sqlGuard.AppendAsync(results, model.Sql, token).ConfigureAwait(false);
                 templateGuard.Append(results, model.Html, model.Sql);
 
                 if (!results.IsValid)

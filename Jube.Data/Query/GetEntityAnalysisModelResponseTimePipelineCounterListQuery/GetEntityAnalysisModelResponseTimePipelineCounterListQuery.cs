@@ -49,8 +49,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelResponseTimePipelineCounterListQ
 
             var statisticsRows = await BuildFilteredQuery(includeAllTenants, from, to, stageId, samplePercentage)
                 .OrderByDescending(o => o.Id)
-                .Take(statisticsCap)
-                .ToListAsync(token).ConfigureAwait(false);
+                .Take(SummaryStatistics.Cap(statisticsCap))
+                .ToBoundedListAsync(dbContext, token).ConfigureAwait(false);
 
             var totalMicroseconds = statisticsRows.Select(s => (double)s.TotalMicroseconds.GetValueOrDefault())
                 .ToArray();

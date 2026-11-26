@@ -41,7 +41,7 @@ export function planRoleChanges(
     if (!desired.has(assignment.roleRegistryGuid) || !first) unassign.push(assignment.id)
   }
 
-  return {assign: [...desired].filter((guid) => !stored.has(guid)), unassign}
+  return { assign: [...desired].filter((guid) => !stored.has(guid)), unassign }
 }
 
 export function changeCount(changes: RoleChanges): number {

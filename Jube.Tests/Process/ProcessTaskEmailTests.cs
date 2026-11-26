@@ -22,6 +22,7 @@ using Jube.Dto.Repository.TenantRegistry;
 using Jube.Process;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Process;
+using Jube.Service.Process.Models;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
@@ -48,7 +49,7 @@ namespace Jube.Test.Process
 
         public override async Task DisposeAsync()
         {
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.ProcessTaskEmail.Where(w => tenantIds.Contains(w.TenantRegistryId)).DeleteAsync();
                 await dbContext.UserNotification.Where(w => tenantIds.Contains(w.TenantRegistryId)).DeleteAsync();
@@ -69,11 +70,11 @@ namespace Jube.Test.Process
             return true;
         }
 
-        private async Task<World> StartAsync(string? address = "approver@example.invalid")
+        private async Task<GovernedDecisionWorld> StartAsync(string? address = "approver@example.invalid")
         {
             var world = await SeedAsync();
 
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             await dbContext.ProcessDefinitionVersion
                 .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
@@ -106,7 +107,7 @@ namespace Jube.Test.Process
 
         private async Task<string> RoleOfAsync(string user)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             return await (from u in dbContext.UserRegistry
                           join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
@@ -114,7 +115,7 @@ namespace Jube.Test.Process
                           select r.Name).FirstAsync();
         }
 
-        private async Task AddTaskAsync(World world, string? assignee, DateTimeOffset created, string id = "t1")
+        private async Task AddTaskAsync(GovernedDecisionWorld world, string? assignee, DateTimeOffset created, string id = "t1")
         {
             engine.Tasks.Add((new ProcessTask(id, "Review the request", assignee, "review", "engine-1",
                 new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null, created),
@@ -123,24 +124,24 @@ namespace Jube.Test.Process
 
         private async Task SweepAsync(bool enabled = true, string? baseUrl = null, string language = "en")
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             await new ProcessTaskNotifier(dbContext, engine, new ProcessTenantMapper(), TestLog.NoOp, null, null,
                 new ProcessTaskEmailOptions(enabled, baseUrl, Send, language)).SweepOnceAsync();
         }
 
-        private async Task SetTenantAsync(World world, ProcessTaskEmailMode mode, ProcessTaskEmailLanguage language)
+        private async Task SetTenantAsync(GovernedDecisionWorld world, ProcessTaskEmailMode mode, ProcessTaskEmailLanguage language)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             await dbContext.TenantRegistry.Where(w => w.Id == world.Tenant)
                 .Set(s => s.ProcessTaskEmailModeId, (byte?)mode)
                 .Set(s => s.ProcessTaskEmailLanguageId, (byte?)language).UpdateAsync();
         }
 
-        private async Task<List<ProcessTaskEmail>> RowsAsync(World world)
+        private async Task<List<ProcessTaskEmail>> RowsAsync(GovernedDecisionWorld world)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             return await dbContext.ProcessTaskEmail.Where(w => w.TenantRegistryId == world.Tenant).ToListAsync();
         }
@@ -405,7 +406,7 @@ namespace Jube.Test.Process
 
             sent.Clear();
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.ProcessTaskEmail.Where(w => w.TenantRegistryId == world.Tenant).DeleteAsync();
             }
@@ -428,7 +429,7 @@ namespace Jube.Test.Process
 
             sent.Clear();
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.ProcessTaskEmail.Where(w => w.TenantRegistryId == world.Tenant).DeleteAsync();
             }

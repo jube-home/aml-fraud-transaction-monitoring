@@ -18,6 +18,7 @@ using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.VisualisationRegistryDatasource;
 using Jube.Resources;
+using Jube.Service.Charts.Datasource.Exceptions;
 using Jube.Service.Charts.Datasource;
 using Jube.Service.Charts.Datasource.Template;
 using Jube.Service.Charts.Datasource.Models;
@@ -291,7 +292,7 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
 
             var introspected = await new IntrospectQuery(dbContext, tenantRegistryId)
                 .ExecuteAsync(model.VisualisationRegistryId, model.Command!,
-                    dynamicEnvironment.AppSettings("ReportConnectionString") ?? dbContext.Connection.ConnectionString,
+                    dynamicEnvironment.AppSettings("ReportConnectionString") ?? dbContext.ConnectionString,
                     log, allowedTables(), token).ConfigureAwait(false);
 
             var known = introspected.Select(c => c.Name).ToHashSet(StringComparer.Ordinal);

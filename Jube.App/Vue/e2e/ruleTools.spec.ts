@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {modelOf} from './formModels'
-import {setLanguage, settleAnimations, stubRuleBuilder} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { modelOf } from './formModels'
+import { setLanguage, settleAnimations, stubRuleBuilder } from './support'
 
 const field = (overrides: Record<string, unknown>) => ({
   name: 'name',
@@ -48,7 +48,7 @@ const field = (overrides: Record<string, unknown>) => ({
 })
 
 const claimed = (name: string, type = 'string', order = 50) =>
-  field({name, label: name, type, order, editor: 'ruleBuilder'})
+  field({ name, label: name, type, order, editor: 'ruleBuilder' })
 
 const rule = {
   id: 7,
@@ -68,7 +68,7 @@ const model = {
   area: 'EntityAnalysisModelActivationRule',
   endpoint: '/api/EntityAnalysisModelActivationRule',
   operations: ['list', 'read', 'create', 'update', 'delete'],
-  keys: {id: 'id', parent: 'entityAnalysisModelId', naturalKey: 'name'},
+  keys: { id: 'id', parent: 'entityAnalysisModelId', naturalKey: 'name' },
   approval: null,
   roles: null,
   values: null,
@@ -84,26 +84,26 @@ const model = {
       },
       reads: {},
     },
-    {kind: 'ruleTools', parseType: 1, roles: {}, reads: {}},
+    { kind: 'ruleTools', parseType: 1, roles: {}, reads: {} },
   ],
   children: [],
   lockFields: ['locked'],
-  groups: [{path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: 'default'}],
+  groups: [{ path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: 'default' }],
   fields: [
-    field({name: 'name', label: 'Name', required: true}),
+    field({ name: 'name', label: 'Name', required: true }),
     claimed('coderRuleScript'),
     claimed('builderRuleScript', 'string', 51),
     claimed('json', 'string', 52),
     claimed('ruleScriptTypeId', 'integer', 53),
   ],
   listColumns: [
-    {field: 'name', title: 'Name', order: 10, sortable: true, filterable: true, hidden: false},
+    { field: 'name', title: 'Name', order: 10, sortable: true, filterable: true, hidden: false },
   ],
 }
 
 const modelForm = modelOf({
   area: 'EntityAnalysisModel',
-  keys: {id: 'id', parent: null, naturalKey: 'name'},
+  keys: { id: 'id', parent: null, naturalKey: 'name' },
   children: [
     {
       area: 'EntityAnalysisModelActivationRule',
@@ -144,7 +144,7 @@ const operators = [
     type: 'equal',
     label: 'is equal to',
     group: 'Comparison',
-    arguments: [{name: 'Value', kind: 'value', many: false}],
+    arguments: [{ name: 'Value', kind: 'value', many: false }],
     applyTo: ['string', 'integer', 'double', 'datetime', 'boolean'],
     template: ' = ?',
   },
@@ -160,65 +160,57 @@ async function stub(
   page: Page,
   options: { permissions?: number[]; fieldsStatus?: number } = {},
 ): Promise<Sent> {
-  const sent: Sent = {submitted: [], tuned: [], shadowed: []}
+  const sent: Sent = { submitted: [], tuned: [], shadowed: [] }
 
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
-    (route) => route.fulfill({status: 404, json: {}}),
+    (route) => route.fulfill({ status: 404, json: {} }),
   )
   await stubRuleBuilder(page)
   await page.route('**/api/Me', (route) =>
-    route.fulfill({json: me(options.permissions ?? [61, 60, 26])}),
+    route.fulfill({ json: me(options.permissions ?? [61, 60, 26]) }),
   )
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
-  await page.route('**/api/QueryBuilder/Operators', (route) => route.fulfill({json: operators}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
+  await page.route('**/api/QueryBuilder/Operators', (route) => route.fulfill({ json: operators }))
   await page.route('**/api/Completions/ByEntityAnalysisModelIdParseTypeId**', (route) =>
-    route.fulfill({json: completions}),
+    route.fulfill({ json: completions }),
   )
-  await page.route('**/api/FormModel', (route) =>
-    route.fulfill({json: ['EntityAnalysisModel', 'EntityAnalysisModelActivationRule']}),
-  )
-  await page.route('**/api/FormModel/EntityAnalysisModel', (route) =>
-    route.fulfill({json: modelForm}),
-  )
-  await page.route('**/api/FormModel/EntityAnalysisModelActivationRule', (route) =>
-    route.fulfill({json: model}),
-  )
+  await page.route('**/api/FormModel', (route) => route.fulfill({ json: [modelForm, model] }))
   await page.route('**/api/EntityAnalysisModel', (route) =>
-    route.fulfill({json: [{id: 1, guid: 'g1', name: 'Fraud model'}]}),
+    route.fulfill({ json: [{ id: 1, guid: 'g1', name: 'Fraud model' }] }),
   )
   await page.route('**/api/EntityAnalysisModel/1', (route) =>
-    route.fulfill({json: {id: 1, guid: 'g1', name: 'Fraud model'}}),
+    route.fulfill({ json: { id: 1, guid: 'g1', name: 'Fraud model' } }),
   )
   await page.route('**/api/EntityAnalysisModelActivationRule/ByEntityAnalysisModelId/1', (route) =>
-    route.fulfill({json: [rule]}),
+    route.fulfill({ json: [rule] }),
   )
   await page.route('**/api/EntityAnalysisModelActivationRule/7', (route) =>
-    route.fulfill({json: rule}),
+    route.fulfill({ json: rule }),
   )
   await page.route('**/api/EntityApproval/Status**', (route) =>
-    route.fulfill({status: 404, body: ''}),
+    route.fulfill({ status: 404, body: '' }),
   )
   await page.route('**/api/EntityAnalysisModelBacktest/Fields/1', (route) =>
     options.fieldsStatus && options.fieldsStatus !== 200
-      ? route.fulfill({status: options.fieldsStatus, json: {}})
+      ? route.fulfill({ status: options.fieldsStatus, json: {} })
       : route.fulfill({
-        json: {
-          filterFields: [{name: 'Payload.Amount', dataType: 'Double'}],
-          classFields: [{name: 'Tag.Mule', dataType: 'Boolean'}],
-        },
-      }),
+          json: {
+            filterFields: [{ name: 'Payload.Amount', dataType: 'Double' }],
+            classFields: [{ name: 'Tag.Mule', dataType: 'Boolean' }],
+          },
+        }),
   )
   await page.route('**/api/EntityAnalysisModelBacktest/ByEntityAnalysisModelId/1**', (route) =>
-    route.fulfill({json: []}),
+    route.fulfill({ json: [] }),
   )
   await page.route('**/api/EntityAnalysisModelBacktest', (route) => {
     sent.submitted.push(route.request().postDataJSON())
 
-    return route.fulfill({json: {valid: false, instance: null, errors: []}})
+    return route.fulfill({ json: { valid: false, instance: null, errors: [] } })
   })
   await page.route('**/api/EntityAnalysisModelBacktest/Tune', (route) => {
     sent.tuned.push(route.request().postDataJSON())
@@ -259,14 +251,14 @@ async function stub(
   await page.route('**/api/EntityAnalysisModelActivationRule/SaveShadowVariant', (route) => {
     sent.shadowed.push(route.request().postDataJSON())
 
-    return route.fulfill({json: {id: 99, guid: 'g99', name: 'Large amount shadow 250.5'}})
+    return route.fulfill({ json: { id: 99, guid: 'g99', name: 'Large amount shadow 250.5' } })
   })
   await page.route(
     '**/api/EntityAnalysisModelDependency/Dependencies/1/ActivationRule/7',
-    (route) => route.fulfill({json: {entity: null, dependencies: []}}),
+    (route) => route.fulfill({ json: { entity: null, dependencies: [] } }),
   )
   await page.route('**/api/EntityAnalysisModelDependency/Dependents/1/ActivationRule/7', (route) =>
-    route.fulfill({json: {entity: null, dependents: []}}),
+    route.fulfill({ json: { entity: null, dependents: [] } }),
   )
   await page.route('**/api/EntityAnalysisModelIntegrity/1', (route) =>
     route.fulfill({
@@ -285,7 +277,7 @@ async function stub(
 async function openRule(page: Page) {
   await page.goto('/models')
   await page
-    .locator('.tabulator-row', {hasText: 'Fraud model'})
+    .locator('.tabulator-row', { hasText: 'Fraud model' })
     .getByTestId('grid-action-open')
     .click()
   await page.getByTestId('hub-open-EntityAnalysisModelActivationRule').click()
@@ -298,9 +290,9 @@ async function expand(page: Page, name: string) {
 }
 
 test.describe('Rule tools on an activation rule', () => {
-  test.use({viewport: {width: 1500, height: 1400}})
+  test.use({ viewport: { width: 1500, height: 1400 } })
 
-  test('offers the permitted tools on a saved rule, each loading when opened', async ({page}) => {
+  test('offers the permitted tools on a saved rule, each loading when opened', async ({ page }) => {
     await stub(page)
     await openRule(page)
 
@@ -318,7 +310,7 @@ test.describe('Rule tools on an activation rule', () => {
     await expect(page.getByTestId('backtest-panel')).toContainText('No backtests of this rule yet.')
   })
 
-  test('backtests the rule as it is in the editor', async ({page}) => {
+  test('backtests the rule as it is in the editor', async ({ page }) => {
     const sent = await stub(page)
     await openRule(page)
 
@@ -337,8 +329,8 @@ test.describe('Rule tools on an activation rule', () => {
   })
 
   test('backtests the unsaved text typed into the editor, not the stored rule', async ({
-                                                                                         page,
-                                                                                       }) => {
+    page,
+  }) => {
     const sent = await stub(page)
     await openRule(page)
 
@@ -352,11 +344,11 @@ test.describe('Rule tools on an activation rule', () => {
 
     await expect.poll(() => sent.submitted.length).toBe(1)
     expect(sent.submitted[0]).toMatchObject({
-      request: {ruleId: 7, ruleText: 'return Payload.Amount > 987'},
+      request: { ruleId: 7, ruleText: 'return Payload.Amount > 987' },
     })
   })
 
-  test('says a rule with no placeholder cannot be tuned', async ({page}) => {
+  test('says a rule with no placeholder cannot be tuned', async ({ page }) => {
     await stub(page)
     await openRule(page)
 
@@ -365,7 +357,7 @@ test.describe('Rule tools on an activation rule', () => {
     await expect(page.getByTestId('tune-run')).toHaveCount(0)
   })
 
-  test('sweeps candidate thresholds and saves one as a shadow rule', async ({page}) => {
+  test('sweeps candidate thresholds and saves one as a shadow rule', async ({ page }) => {
     const sent = await stub(page)
     await openRule(page)
 
@@ -383,7 +375,7 @@ test.describe('Rule tools on an activation rule', () => {
     expect(sent.tuned[0]).toMatchObject({
       placeholder: '{{threshold}}',
       candidates: ['100', '250.5'],
-      request: {ruleId: 7, ruleText: 'return Payload.Amount > {{threshold}}'},
+      request: { ruleId: 7, ruleText: 'return Payload.Amount > {{threshold}}' },
     })
 
     await page.getByTestId('tune-shadow-250.5').click()
@@ -396,7 +388,7 @@ test.describe('Rule tools on an activation rule', () => {
     })
   })
 
-  test('refuses candidates that are not plain numbers', async ({page}) => {
+  test('refuses candidates that are not plain numbers', async ({ page }) => {
     await stub(page)
     await openRule(page)
 
@@ -411,8 +403,8 @@ test.describe('Rule tools on an activation rule', () => {
     await expect(page.getByTestId('tune-run')).toBeDisabled()
   })
 
-  test('says so when the backtest fields cannot be loaded', async ({page}) => {
-    await stub(page, {fieldsStatus: 500})
+  test('says so when the backtest fields cannot be loaded', async ({ page }) => {
+    await stub(page, { fieldsStatus: 500 })
     await openRule(page)
 
     await expand(page, 'backtest')
@@ -422,9 +414,9 @@ test.describe('Rule tools on an activation rule', () => {
   })
 
   test('shows only the tools the user holds permission for, and says when there are none', async ({
-                                                                                                    page,
-                                                                                                  }) => {
-    await stub(page, {permissions: [60]})
+    page,
+  }) => {
+    await stub(page, { permissions: [60] })
     await openRule(page)
 
     await expect(page.getByTestId('rule-tools-integrity')).toBeVisible()
@@ -432,15 +424,15 @@ test.describe('Rule tools on an activation rule', () => {
     await expect(page.getByTestId('rule-tools-dependencies')).toHaveCount(0)
   })
 
-  test('is denied entirely without any of the permissions', async ({page}) => {
-    await stub(page, {permissions: []})
+  test('is denied entirely without any of the permissions', async ({ page }) => {
+    await stub(page, { permissions: [] })
     await openRule(page)
 
     await expect(page.getByTestId('rule-tools-denied')).toBeVisible()
     await expect(page.getByTestId('rule-tools-backtest')).toHaveCount(0)
   })
 
-  test('is hidden for a rule that is not saved yet', async ({page}) => {
+  test('is hidden for a rule that is not saved yet', async ({ page }) => {
     await stub(page)
     await openRule(page)
     await expect(page.getByTestId('crud-rule-tools')).toBeVisible()
@@ -452,7 +444,7 @@ test.describe('Rule tools on an activation rule', () => {
     await expect(page.getByTestId('crud-rule-tools')).toHaveCount(0)
   })
 
-  test('opens and closes with the keyboard', async ({page}) => {
+  test('opens and closes with the keyboard', async ({ page }) => {
     await stub(page)
     await openRule(page)
 
@@ -466,7 +458,7 @@ test.describe('Rule tools on an activation rule', () => {
   })
 
   for (const theme of ['light', 'dark'] as const) {
-    test(`has no accessibility violations in the ${theme} theme`, async ({page}) => {
+    test(`has no accessibility violations in the ${theme} theme`, async ({ page }) => {
       await stub(page)
       await page.addInitScript((stored) => localStorage.setItem('jube.theme', stored), theme)
       await openRule(page)
@@ -476,7 +468,7 @@ test.describe('Rule tools on an activation rule', () => {
       await expect(page.getByTestId('backtest-run')).toBeVisible()
       await settleAnimations(page)
 
-      const results = await new AxeBuilder({page})
+      const results = await new AxeBuilder({ page })
         .include('[data-testid="crud-rule-tools"]')
         .analyze()
 
@@ -484,7 +476,7 @@ test.describe('Rule tools on an activation rule', () => {
     })
   }
 
-  test('has no accessibility violations in Arabic and mirrors', async ({page}) => {
+  test('has no accessibility violations in Arabic and mirrors', async ({ page }) => {
     await stub(page)
     await openRule(page)
     await page.getByTestId('account-button').click()
@@ -496,7 +488,7 @@ test.describe('Rule tools on an activation rule', () => {
     await expect(page.getByTestId('backtest-run')).toBeVisible()
     await settleAnimations(page)
 
-    const results = await new AxeBuilder({page})
+    const results = await new AxeBuilder({ page })
       .include('[data-testid="crud-rule-tools"]')
       .analyze()
 

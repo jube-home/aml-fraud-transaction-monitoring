@@ -113,9 +113,9 @@ namespace Jube.ResilientNpgsqlConnection
             get { return UnderlyingConnection.State; }
         }
 
-        public override async Task OpenAsync(CancellationToken cancellationToken)
+        public override Task OpenAsync(CancellationToken cancellationToken)
         {
-            await FailoverPolicy.ExecuteAsync(async () =>
+            return FailoverPolicy.ExecuteAsync(async () =>
             {
                 if (UnderlyingConnection.State == ConnectionState.Broken)
                 {
@@ -126,7 +126,7 @@ namespace Jube.ResilientNpgsqlConnection
                 {
                     await UnderlyingConnection.OpenAsync(cancellationToken).ConfigureAwait(false);
                 }
-            }).ConfigureAwait(false);
+            });
         }
 
         public override void Open()

@@ -14,24 +14,15 @@
 namespace Jube.Migrations.Branches.DemonstrationSeed
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026111630000001)]
     public class SeedDemonstrationFraudScoreInputs : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
             Execute.Sql("""
-                        CREATE OR REPLACE FUNCTION pg_temp.seed_fraud_score_approval(p_tenant integer, p_kind integer, p_entity integer)
-                        RETURNS void LANGUAGE plpgsql AS $f$
-                        BEGIN
-                            INSERT INTO "EntityApproval" ("TenantRegistryId", "EntityApprovalKindId", "EntityId", "EntityVersion",
-                                "StateId", "CreatedDate", "CreatedUser", "Guid")
-                            SELECT p_tenant, p_kind, p_entity, 1, 1, now() at time zone 'utc', 'Administrator', gen_random_uuid()
-                            WHERE NOT EXISTS (SELECT 1 FROM "EntityApproval" a
-                                              WHERE a."EntityApprovalKindId" = p_kind AND a."EntityId" = p_entity AND a."EntityVersion" = 1);
-                        END
-                        $f$;
-
                         CREATE OR REPLACE FUNCTION pg_temp.seed_fraud_score_rule(p_tenant integer, p_model integer, p_name text, p_rule_type integer,
                             p_builder text, p_json text, p_coder text, p_search integer, p_search_key text, p_interval text, p_value integer,
                             p_function integer, p_function_key text, p_offset integer, p_offset_type integer, p_offset_value integer,
@@ -51,35 +42,37 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                                 "InheritedId", "Compiled", "CreatedDate", "CreatedUser", "Version", "Guid")
                             VALUES (p_model, p_name, p_rule_type, p_builder, p_json::jsonb, coalesce(p_coder, p_builder), p_search, p_search_key, p_interval,
                                 p_value, p_function, p_function_key, p_offset, p_offset_type, p_offset_value, 1, p_response_payload, 0, 1, 0, 0, 1,
-                                now() at time zone 'utc', 'Administrator', 1, gen_random_uuid())
+                                now() at time zone 'utc', 'Administrator', 1, pg_temp.seed_model_key('EntityAnalysisModelAbstractionRule', p_name))
                             RETURNING "Id" INTO v_id;
 
-                            PERFORM pg_temp.seed_fraud_score_approval(p_tenant, 11, v_id);
+                            PERFORM pg_temp.seed_approval(p_tenant, 11, v_id);
                         END
                         $f$;
 
                         DO $seed$
                         DECLARE
-                            v_model_guid constant uuid := '90c425fd-101a-420b-91d1-cb7a24a969cc';
+                            v_model_guid constant uuid := pg_temp.seed_model_guid();
                             v_model integer;
                             v_tenant integer;
                             v_list integer;
                             v_value text;
                             v_id integer;
                         BEGIN
-                            SELECT m."Id", m."TenantRegistryId" INTO v_model, v_tenant FROM "EntityAnalysisModel" m
-                            WHERE m."Id" = 1 AND m."Guid" = v_model_guid AND coalesce(m."Deleted", 0) = 0;
-
-                            IF v_model IS NULL THEN
+                            IF pg_temp.seed_skip('jube-seed:Seed:SeedDemonstrationFraudScoreInputs') THEN
                                 RETURN;
                             END IF;
 
+                            v_model := pg_temp.seed_model_id();
+                            v_tenant := pg_temp.seed_tenant();
+
                             UPDATE "EntityAnalysisModel" SET "CacheTtlIntervalValue" = 7
-                            WHERE "Id" = v_model AND "CacheTtlInterval" = 'd' AND "CacheTtlIntervalValue" < 7;
+                            WHERE "Id" = v_model AND "CacheTtlInterval" = 'd' AND "CacheTtlIntervalValue" < 7
+                              AND pg_temp.seed_is_as_seeded('EntityAnalysisModel', "Guid");
 
                             UPDATE "EntityAnalysisModelRequestXpath" SET "SearchKeyTtlIntervalValue" = 7
                             WHERE "EntityAnalysisModelId" = v_model AND "Name" = 'AccountId' AND "SearchKey" = 1 AND coalesce("Deleted", 0) = 0
-                              AND "SearchKeyTtlInterval" = 'd' AND "SearchKeyTtlIntervalValue" < 7;
+                              AND "SearchKeyTtlInterval" = 'd' AND "SearchKeyTtlIntervalValue" < 7
+                              AND pg_temp.seed_is_as_seeded('EntityAnalysisModelRequestXpath', "Guid");
 
                             SELECT l."Id" INTO v_list FROM "EntityAnalysisModelList" l
                             WHERE l."EntityAnalysisModelGuid" = v_model_guid AND lower(l."Name") = lower('HighRiskCountries') AND coalesce(l."Deleted", 0) = 0
@@ -88,20 +81,26 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                             IF v_list IS NULL THEN
                                 INSERT INTO "EntityAnalysisModelList" ("Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Version", "Guid",
                                     "EntityAnalysisModelGuid")
-                                VALUES ('HighRiskCountries', 1, 0, now() at time zone 'utc', 'Administrator', 1, gen_random_uuid(), v_model_guid)
+                                VALUES ('HighRiskCountries', 1, 0, now() at time zone 'utc', 'Administrator', 1,
+                                    pg_temp.seed_model_key('EntityAnalysisModelList', 'HighRiskCountries'), v_model_guid)
                                 RETURNING "Id" INTO v_list;
 
-                                PERFORM pg_temp.seed_fraud_score_approval(v_tenant, 2, v_list);
+                                PERFORM pg_temp.seed_approval(v_tenant, 2, v_list);
+                            END IF;
 
-                                FOREACH v_value IN ARRAY ARRAY['IR', 'KP', 'MM'] LOOP
+                            FOREACH v_value IN ARRAY ARRAY['IR', 'KP', 'MM'] LOOP
+                                IF NOT EXISTS (SELECT 1 FROM "EntityAnalysisModelListValue" lv
+                                               WHERE lv."EntityAnalysisModelListId" = v_list AND lv."ListValue" = v_value
+                                                 AND coalesce(lv."Deleted", 0) = 0) THEN
                                     INSERT INTO "EntityAnalysisModelListValue" ("EntityAnalysisModelListId", "ListValue", "CreatedDate", "CreatedUser",
                                         "Version", "Guid")
-                                    VALUES (v_list, v_value, now() at time zone 'utc', 'Administrator', 1, gen_random_uuid())
+                                    VALUES (v_list, v_value, now() at time zone 'utc', 'Administrator', 1,
+                                        pg_temp.seed_model_key('EntityAnalysisModelListValue', 'HighRiskCountries/' || v_value))
                                     RETURNING "Id" INTO v_id;
 
-                                    PERFORM pg_temp.seed_fraud_score_approval(v_tenant, 3, v_id);
-                                END LOOP;
-                            END IF;
+                                    PERFORM pg_temp.seed_approval(v_tenant, 3, v_id);
+                                END IF;
+                            END LOOP;
 
                             PERFORM pg_temp.seed_fraud_score_rule(v_tenant, v_model, 'IsChip', 1,
                                 $r$If (Payload.ServiceCode = "Chip") Then
@@ -265,8 +264,8 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
 
                         DROP FUNCTION IF EXISTS pg_temp.seed_fraud_score_rule(integer, integer, text, integer, text, text, text, integer, text, text, integer,
                             integer, text, integer, integer, integer, integer);
-                        DROP FUNCTION IF EXISTS pg_temp.seed_fraud_score_approval(integer, integer, integer);
                         """);
+            Execute.Sql(SeedAnchors.Done(nameof(SeedDemonstrationFraudScoreInputs)));
         }
 
         public override void Down()

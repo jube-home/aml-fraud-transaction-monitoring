@@ -23,6 +23,7 @@ using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Dto.EntityAnalysisModelActivationRule;
+using Jube.Process.Abstractions.Models;
 using Jube.Service.Agent.ServiceToolCatalogue;
 using Jube.Service.EntityAnalysisModelActivationRule;
 using Jube.Service.Exceptions.EntityAnalysisModelActivationRule;
@@ -59,6 +60,7 @@ namespace Jube.Test.Service.EntityAnalysisModelActivationRule
         private readonly List<int> createdModelIds = [];
         private readonly List<int> createdRangeIds = [];
         private readonly List<int> createdWorkflowIds = [];
+        private readonly List<int> createdProcessDefinitionIds = [];
         private int tenantRegistryId;
 
         public async Task InitializeAsync()
@@ -102,6 +104,13 @@ namespace Jube.Test.Service.EntityAnalysisModelActivationRule
             {
                 await dbContext.CaseWorkflowStatus.Where(w => w.CaseWorkflowId == workflowId).DeleteAsync();
                 await dbContext.CaseWorkflow.Where(w => w.Id == workflowId).DeleteAsync();
+            }
+
+            foreach (var definitionId in createdProcessDefinitionIds)
+            {
+                await dbContext.ProcessDefinitionVersion.Where(w => w.ProcessDefinitionId == definitionId)
+                    .DeleteAsync();
+                await dbContext.ProcessDefinition.Where(w => w.Id == definitionId).DeleteAsync();
             }
 
             foreach (var modelId in createdModelIds)
@@ -586,6 +595,139 @@ namespace Jube.Test.Service.EntityAnalysisModelActivationRule
 
             var saved = await service.InsertAsync(dto);
             createdIds.Add(saved.Id);
+        }
+
+        private async Task<string> CreateProcessAsync(DbContext dbContext, bool approved = true)
+        {
+            var key = $"zz{Guid.NewGuid():N}"[..24];
+
+            var definition = await new ProcessDefinitionRepository(dbContext, tenantRegistryId,
+                fx.Seed.UserWithPermission).InsertAsync(new ProcessDefinition
+            {
+                DefinitionKey = key,
+                KindId = (byte)ProcessDefinitionKind.Bpmn,
+                Name = key
+            });
+
+            createdProcessDefinitionIds.Add(definition.Id);
+
+            await new ProcessDefinitionVersionRepository(dbContext, fx.Seed.UserWithPermission).InsertAsync(
+                new ProcessDefinitionVersion
+                {
+                    ProcessDefinitionId = definition.Id,
+                    VersionNumber = 1,
+                    StatusId = (byte)(approved
+                        ? ProcessDefinitionVersionStatus.Approved
+                        : ProcessDefinitionVersionStatus.Draft),
+                    Content = "<x/>",
+                    ContentHash = Guid.NewGuid().ToString("N"),
+                    GuardVersion = 2,
+                    RunAsUser = "service-account",
+                    RequiredPermissionsJson = "[]"
+                });
+
+            return key;
+        }
+
+        [Fact]
+        public async Task ProcessKeyRequiredWhenEnableProcessTrueAndNotRequiredWhenFalseAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = NewDto(modelId, UniqueName("NoProcessKey"));
+            dto.EnableProcess = true;
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "ProcessDefinitionKeyNotEmpty");
+
+            dto.EnableProcess = false;
+            dto.ProcessDefinitionKey = null;
+
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+            saved.EnableProcess.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task ProcessKeyLongerThanSixtyFourCharactersIsRejectedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = NewDto(modelId, UniqueName("LongProcessKey"));
+            dto.EnableProcess = true;
+            dto.ProcessDefinitionKey = new string('a', 65);
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "ProcessDefinitionKeyMaximumLength");
+        }
+
+        [Fact]
+        public async Task ProcessKeyThatIsNotAnApprovedProcessInTheTenantIsRejectedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var draft = await CreateProcessAsync(dbContext, false);
+
+            foreach (var key in new[] { "zz-no-such-process", draft })
+            {
+                var dto = NewDto(modelId, UniqueName("UnapprovedProcess"));
+                dto.EnableProcess = true;
+                dto.ProcessDefinitionKey = key;
+
+                var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+                ex.Result.Errors.Should().Contain(e => e.ErrorCode == "ProcessDefinitionKeyNotApproved");
+            }
+        }
+
+        [Fact]
+        public async Task ProcessSettingsRoundTripAndAreCopiedToTheVersionRowOnUpdateAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var key = await CreateProcessAsync(dbContext);
+            var dto = NewDto(modelId, UniqueName("ProcessRoundTrip"));
+            dto.EnableProcess = true;
+            dto.ProcessDefinitionKey = $" {key} ";
+
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+
+            saved.EnableProcess.Should().BeTrue();
+            saved.ProcessDefinitionKey.Should().Be(key);
+
+            var stored = await dbContext.GetTable<Data.Poco.EntityAnalysisModelActivationRule>()
+                .FirstAsync(w => w.Id == saved.Id);
+            stored.EnableProcess.Should().Be(1);
+            stored.ProcessDefinitionKey.Should().Be(key);
+
+            saved.EnableProcess = false;
+            saved.ProcessDefinitionKey = null;
+            var updated = await service.UpdateAsync(saved);
+
+            updated.EnableProcess.Should().BeFalse();
+            updated.ProcessDefinitionKey.Should().BeNull();
+
+            var version = await dbContext.GetTable<EntityAnalysisModelActivationRuleVersion>()
+                .SingleAsync(w => w.EntityAnalysisModelActivationRuleId == saved.Id);
+            version.EnableProcess.Should().Be(1);
+            version.ProcessDefinitionKey.Should().Be(key);
+        }
+
+        [Fact]
+        public async Task TheProcessLookupListsOnlyApprovedProcessesOfTheTenantAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var approved = await CreateProcessAsync(dbContext);
+            var draft = await CreateProcessAsync(dbContext, false);
+
+            var listed = (await service.ProcessesAsync()).Select(s => s.DefinitionKey).ToList();
+
+            listed.Should().Contain(approved).And.NotContain(draft);
         }
 
         [Fact]

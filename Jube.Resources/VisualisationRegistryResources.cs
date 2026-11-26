@@ -24,5 +24,6 @@ namespace Jube.Resources
         public const string ColumnsInvalid = nameof(ColumnsInvalid);
         public const string ColumnWidthInvalid = nameof(ColumnWidthInvalid);
         public const string RowHeightInvalid = nameof(RowHeightInvalid);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

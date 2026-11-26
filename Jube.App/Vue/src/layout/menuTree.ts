@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {Component} from 'vue'
+import type { Component } from 'vue'
 import {
   BarChart3,
   Boxes,
@@ -24,7 +24,7 @@ import {
   SlidersHorizontal,
   Waypoints,
 } from 'lucide-vue-next'
-import {adminHubs, hubPermissions, type AdminHubKey} from './adminHubs'
+import { adminHubs, hubPermissions, type AdminHubKey } from './adminHubs'
 
 export type LandlordRule = 'any' | 'only'
 

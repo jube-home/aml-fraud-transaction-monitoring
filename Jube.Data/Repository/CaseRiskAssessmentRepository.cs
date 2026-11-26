@@ -18,7 +18,7 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using Concurrency;
+    using Jube.Data.Helpers;
     using Context;
     using LinqToDB;
     using LinqToDB.Async;
@@ -49,13 +49,13 @@ namespace Jube.Data.Repository
             }
         }
 
-        public Task<CaseRiskAssessment> GetLatestAsync(int caseId, CancellationToken token = default)
+        public Task<CaseRiskAssessment> GetLastByCaseIdAsync(int caseId, CancellationToken token = default)
         {
             return dbContext.CaseRiskAssessment.Where(w => w.CaseId == caseId)
                 .OrderByDescending(o => o.Sequence).FirstOrDefaultAsync(token);
         }
 
-        public async Task<Dictionary<int, CaseRiskAssessment>> GetLatestForCasesAsync(
+        public async Task<Dictionary<int, CaseRiskAssessment>> GetLastByCaseIdsAsync(
             IReadOnlyCollection<int> caseIds, CancellationToken token = default)
         {
             var ids = caseIds.ToList();
@@ -69,7 +69,7 @@ namespace Jube.Data.Repository
             return rows.ToDictionary(k => k.CaseId);
         }
 
-        public Task<List<CaseRiskAssessment>> ListHistoryAsync(int caseId, int take,
+        public Task<List<CaseRiskAssessment>> GetByCaseIdOrderBySequenceDescAsync(int caseId, int take,
             CancellationToken token = default)
         {
             return dbContext.CaseRiskAssessment.Where(w => w.CaseId == caseId)
@@ -91,14 +91,8 @@ namespace Jube.Data.Repository
                 {
                     model.Id = await dbContext.InsertWithInt64IdentityAsync(model, token: token);
 
-                    await dbContext.Case.Where(c => c.Id == model.CaseId)
-                        .Set(c => c.RiskLaneId, model.LaneId)
-                        .Set(c => c.RiskPriority, model.Priority)
-                        .Set(c => c.RiskLikelihoodProbability, model.LikelihoodProbability)
-                        .Set(c => c.RiskNextDeadlineDate, model.NextDeadlineDate)
-                        .Set(c => c.RiskValue, ImpactValue(model.ImpactComponentsJson))
-                        .Set(c => c.RiskSequence, model.Sequence)
-                        .UpdateAsync(token);
+                    await new CaseRepository(dbContext)
+                        .UpdateRiskAsync(model.CaseId, model, ImpactValue(model.ImpactComponentsJson), token);
 
                     return model;
                 }
@@ -106,6 +100,18 @@ namespace Jube.Data.Repository
                 {
                 }
             }
+        }
+
+        public Task<int?> GetLastSequenceByCaseIdAsync(int caseId, CancellationToken token = default)
+        {
+            return dbContext.CaseRiskAssessment.Where(w => w.CaseId == caseId).MaxAsync(m => (int?)m.Sequence, token);
+        }
+
+        public Task<CaseRiskAssessment> GetByCaseIdSequenceAsync(int caseId, int sequence,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseRiskAssessment.FirstOrDefaultAsync(w => w.CaseId == caseId && w.Sequence == sequence,
+                token);
         }
     }
 }

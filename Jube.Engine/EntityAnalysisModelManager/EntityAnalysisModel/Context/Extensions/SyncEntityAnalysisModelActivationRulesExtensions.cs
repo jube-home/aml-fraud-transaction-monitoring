@@ -228,6 +228,17 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                     $"Entity Start: Entity Model {key} and Activation Rule {modelActivationRule.Id} set Enable Override as {modelActivationRule.EnableOverride}, Enable Force as {modelActivationRule.EnableForce} and Override Key as {modelActivationRule.OverrideKey}.");
                             }
 
+                            modelActivationRule.ProcessDefinitionKey = record.ProcessDefinitionKey;
+                            modelActivationRule.EnableProcess = record.EnableProcess == 1 &&
+                                                                !string.IsNullOrWhiteSpace(
+                                                                    record.ProcessDefinitionKey);
+
+                            if (context.Services.Log.IsDebugEnabled)
+                            {
+                                context.Services.Log.Debug(
+                                    $"Entity Start: Entity Model {key} and Activation Rule {modelActivationRule.Id} set Enable Process as {modelActivationRule.EnableProcess} and Process Definition Key as {modelActivationRule.ProcessDefinitionKey}.");
+                            }
+
                             if (record.ResponseElevationForeColor != null)
                             {
                                 modelActivationRule.ResponseElevationForeColor = record.ResponseElevationForeColor;

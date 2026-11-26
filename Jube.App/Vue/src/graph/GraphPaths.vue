@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {MoveRight, Route, Search, X} from 'lucide-vue-next'
-import {useFormat} from '../composables/useFormat'
-import type {GraphPaths} from './types'
+import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { MoveRight, Route, Search, X } from 'lucide-vue-next'
+import { useFormat } from '../composables/useFormat'
+import type { GraphPaths } from './types'
 
 withDefaults(
   defineProps<{
@@ -27,7 +27,7 @@ withDefaults(
     notFound?: boolean
     selectedIndex: number | null
   }>(),
-  {pending: false, failed: false, notFound: false},
+  { pending: false, failed: false, notFound: false },
 )
 
 const emit = defineEmits<{
@@ -37,8 +37,8 @@ const emit = defineEmits<{
   target: [target: { key: string; value: string }]
 }>()
 
-const {t} = useI18n()
-const {fixed} = useFormat()
+const { t } = useI18n()
+const { fixed } = useFormat()
 
 const key = ref('')
 const value = ref('')
@@ -47,7 +47,7 @@ function find(): void {
   const k = key.value.trim()
   const v = value.value.trim()
 
-  if (k !== '' && v !== '') emit('target', {key: k, value: v})
+  if (k !== '' && v !== '') emit('target', { key: k, value: v })
 }
 </script>
 
@@ -57,7 +57,7 @@ function find(): void {
     data-testid="graph-paths"
   >
     <div class="flex flex-wrap items-center gap-2">
-      <Route class="size-4" aria-hidden="true"/>
+      <Route class="size-4" aria-hidden="true" />
       <h3 class="font-semibold">{{ t('graph.paths.title') }}</h3>
       <span
         v-if="data?.from && data?.to"
@@ -66,7 +66,7 @@ function find(): void {
         data-testid="graph-paths-ends"
       >
         <span dir="ltr">{{ data.from.value }}</span>
-        <MoveRight class="size-3 rtl:rotate-180" aria-hidden="true"/>
+        <MoveRight class="size-3 rtl:rotate-180" aria-hidden="true" />
         <span dir="ltr">{{ data.to.value }}</span>
       </span>
       <button
@@ -75,7 +75,7 @@ function find(): void {
         data-testid="graph-paths-close"
         @click="picking ? emit('cancel') : emit('clear')"
       >
-        <X class="size-4" aria-hidden="true"/>
+        <X class="size-4" aria-hidden="true" />
         {{ picking ? t('graph.paths.cancel') : t('graph.paths.clear') }}
       </button>
     </div>
@@ -87,14 +87,14 @@ function find(): void {
       <form class="flex flex-wrap items-end gap-2" @submit.prevent="find">
         <label class="input input-sm w-44">
           <span class="label">{{ t('graph.paths.key') }}</span>
-          <input v-model="key" type="text" class="font-mono" data-testid="graph-paths-key"/>
+          <input v-model="key" type="text" class="font-mono" data-testid="graph-paths-key" />
         </label>
         <label class="input input-sm w-56">
           <span class="label">{{ t('graph.paths.value') }}</span>
-          <input v-model="value" type="text" class="font-mono" data-testid="graph-paths-value"/>
+          <input v-model="value" type="text" class="font-mono" data-testid="graph-paths-value" />
         </label>
         <button type="submit" class="btn btn-sm" data-testid="graph-paths-find">
-          <Search class="size-4" aria-hidden="true"/>
+          <Search class="size-4" aria-hidden="true" />
           {{ t('graph.paths.find') }}
         </button>
       </form>
@@ -128,7 +128,7 @@ function find(): void {
             data-testid="graph-paths-all"
             @click="emit('pick', null)"
           >
-            {{ t('graph.paths.all', {count: data.paths.length}) }}
+            {{ t('graph.paths.all', { count: data.paths.length }) }}
           </button>
         </li>
         <li v-for="(path, index) in data.paths" :key="index">
@@ -140,7 +140,7 @@ function find(): void {
             @click="emit('pick', index)"
           >
             <span class="badge badge-ghost badge-xs font-mono tabular-nums">
-              {{ t('graph.paths.path', {hops: path.hops, weight: fixed(path.weight)}) }}
+              {{ t('graph.paths.path', { hops: path.hops, weight: fixed(path.weight) }) }}
             </span>
             <span dir="auto" class="text-xs">{{ path.sentence }}</span>
           </button>

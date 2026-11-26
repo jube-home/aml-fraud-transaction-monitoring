@@ -105,7 +105,8 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             return new CaseKeyJournalTagJobService(dbContext, userName, resolvedTenantRegistryId.Value,
                 permissionValidation, log, auditLog, serviceChangeBus, strings, search,
-                dynamicEnvironment.AppSettings("ReportConnectionString") ?? dbContext.Connection.ConnectionString);
+                dynamicEnvironment.AppSettings("ReportConnectionString") ?? dbContext.ConnectionString
+                ?? throw new InvalidOperationException("No report or primary connection string is available."));
         }
 
         [Description("Counts how many transactions a journal view matches, the view being a case key (or any " +
@@ -198,10 +199,9 @@ namespace Jube.Service.Query.CaseKeyJournal
 
                 if (add.Count > 0)
                 {
-                    var allowed = (await dbContext.EntityAnalysisModelTag
-                        .Where(t => t.EntityAnalysisModelId == modelId && t.Active == 1
-                                                                       && (t.Deleted == null || t.Deleted == 0))
-                        .Select(t => t.Name).ToListAsync(token).ConfigureAwait(false)).ToHashSet(StringComparer.Ordinal);
+                    var allowed = (await new EntityAnalysisModelTagRepository(dbContext)
+                            .GetByEntityAnalysisModelIdOrderByNameActiveOnlyAsync(modelId, token).ConfigureAwait(false))
+                        .Select(t => t.Name).ToHashSet(StringComparer.Ordinal);
 
                     if (add.Any(name => !allowed.Contains(name)))
                     {
@@ -310,7 +310,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 await ResolveModelAsync(caseWorkflowGuid, token).ConfigureAwait(false);
 
                 var repository = new CaseKeyJournalTagJobRepository(dbContext);
-                var jobs = await repository.ListAsync(userName, caseWorkflowGuid, ListLength, token)
+                var jobs = await repository.GetByRequestedUserCaseWorkflowGuidOrderByIdDescAsync(userName, caseWorkflowGuid, ListLength, token)
                     .ConfigureAwait(false);
                 var result = new List<CaseKeyJournalTagJobDto>();
 
@@ -448,7 +448,7 @@ namespace Jube.Service.Query.CaseKeyJournal
         private async Task<CaseKeyJournalTagJob> OwnAsync(CaseKeyJournalTagJobRepository repository, Guid guid,
             CancellationToken token)
         {
-            var job = await repository.GetAsync(guid, token).ConfigureAwait(false);
+            var job = await repository.GetByGuidAsync(guid, token).ConfigureAwait(false);
 
             if (job is null || !string.Equals(job.RequestedUser, userName, StringComparison.Ordinal))
             {
@@ -463,7 +463,7 @@ namespace Jube.Service.Query.CaseKeyJournal
         {
             return job.KindId == (byte)CaseKeyJournalTagJobKind.Tag
                    && job.StateId == (byte)CaseKeyJournalTagJobState.Done && job.Changed > 0
-                   && !await repository.HasLiveUndoAsync(job.Guid, token).ConfigureAwait(false);
+                   && !await repository.ExistsLiveByUndoOfGuidAsync(job.Guid, token).ConfigureAwait(false);
         }
 
         private async Task InsertWithinLimitAsync(CaseKeyJournalTagJobRepository repository,
@@ -507,8 +507,8 @@ namespace Jube.Service.Query.CaseKeyJournal
             {
                 Guid = job.Guid,
                 CaseWorkflowGuid = job.CaseWorkflowGuid,
-                Kind = ((CaseKeyJournalTagJobKind)job.KindId).ToString(),
-                State = ((CaseKeyJournalTagJobState)job.StateId).ToString(),
+                KindId = job.KindId,
+                StateId = job.StateId,
                 Key = job.CaseKey,
                 Value = job.KeyValue,
                 Add = Names(job.AddJson),
@@ -566,9 +566,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                 throw new NotFoundException(strings[CaseKeyJournalResources.WorkflowNotFound]);
             }
 
-            var modelId = await dbContext.CaseWorkflow
-                .Where(w => w.Guid == caseWorkflowGuid && (w.Deleted == null || w.Deleted == 0))
-                .Select(w => w.EntityAnalysisModelId).FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var modelId = (await new CaseWorkflowRepository(dbContext, tenantRegistryId)
+                .GetByGuidAsync(caseWorkflowGuid, token).ConfigureAwait(false))?.EntityAnalysisModelId;
 
             return modelId ?? throw new NotFoundException(strings[CaseKeyJournalResources.WorkflowNotFound]);
         }

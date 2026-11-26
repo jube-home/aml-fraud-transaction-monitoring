@@ -21,10 +21,17 @@ namespace Jube.Validations.Repository.GraphRegistry
 {
     public sealed class GraphRegistryDtoValidator : AbstractValidator<GraphRegistryDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
 
         public GraphRegistryDtoValidator(GraphRegistryRepository repository, IStringLocalizer localiser)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[GraphRegistryResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.Name)
                 .Cascade(CascadeMode.Stop)
                 .NotEmpty()

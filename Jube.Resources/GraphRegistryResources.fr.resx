@@ -73,4 +73,7 @@
     <data name="HubPolicyInvalid" xml:space="preserve">
     <value>La politique des concentrateurs n'est pas reconnue.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La description ne doit pas dépasser {0} caractères.</value>
+  </data>
 </root>

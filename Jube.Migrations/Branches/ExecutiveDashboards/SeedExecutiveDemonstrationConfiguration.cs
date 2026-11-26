@@ -14,12 +14,14 @@
 namespace Jube.Migrations.Branches.ExecutiveDashboards
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026111790000000)]
     public class SeedExecutiveDemonstrationConfiguration : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
             Execute.Sql("""
                         DO $seed$
                         DECLARE
@@ -38,14 +40,15 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                             v_maker text;
                             v_checker text;
                         BEGIN
-                            SELECT m."Id", m."TenantRegistryId" INTO v_model, v_tenant FROM "EntityAnalysisModel" m
-                            WHERE m."Guid" = '90c425fd-101a-420b-91d1-cb7a24a969cc' AND coalesce(m."Deleted", 0) = 0;
-
-                            IF v_model IS NULL THEN
+                            IF pg_temp.seed_skip('jube-seed:Seed:SeedExecutiveDemonstrationConfiguration') THEN
                                 RETURN;
                             END IF;
 
+                            v_model := pg_temp.seed_model_id();
+                            v_tenant := pg_temp.seed_tenant();
+
                             IF NOT EXISTS (SELECT 1 FROM "Case" WHERE "CaseKey" = 'AccountId' AND "CaseKeyValue" = 'ACC-441') THEN
+                                PERFORM pg_temp.seed_not_applied('jube-seed:Seed:SeedExecutiveDemonstrationConfiguration', 'The demonstration case for ACC-441 does not exist.');
                                 RETURN;
                             END IF;
 
@@ -53,17 +56,15 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 RETURN;
                             END IF;
 
-                            SELECT "Id", "Guid" INTO v_workflow_id, v_workflow FROM "CaseWorkflow"
-                            WHERE "EntityAnalysisModelId" = v_model AND coalesce("Deleted", 0) = 0 ORDER BY "Id" LIMIT 1;
+                            SELECT pg_temp.seed_workflow_id(), pg_temp.seed_workflow_guid() INTO v_workflow_id, v_workflow;
 
                             IF v_workflow IS NULL THEN
+                                PERFORM pg_temp.seed_not_applied('jube-seed:Seed:SeedExecutiveDemonstrationConfiguration', 'v_workflow could not be resolved.');
                                 RETURN;
                             END IF;
 
-                            SELECT "Guid" INTO v_status_first FROM "CaseWorkflowStatus"
-                            WHERE "CaseWorkflowId" = v_workflow_id AND "Name" = 'First Line Review' AND coalesce("Deleted", 0) = 0 LIMIT 1;
-
-                            SELECT "Guid" INTO v_role FROM "RoleRegistry" WHERE "Id" = 1;
+                            v_status_first := pg_temp.seed_status_guid('First Line Review');
+                            v_role := pg_temp.seed_role_guid();
 
                             UPDATE "CaseWorkflow" SET
                                 "FirstViewTargetMinutes" = coalesce("FirstViewTargetMinutes", 240),
@@ -71,22 +72,24 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 "ResolutionTargetMinutes" = coalesce("ResolutionTargetMinutes", 2880),
                                 "DailyGoal" = coalesce("DailyGoal", 15),
                                 "RiskQaSampleRate" = coalesce("RiskQaSampleRate", 0.10)
-                            WHERE "Id" = v_workflow_id;
+                            WHERE "Id" = v_workflow_id AND pg_temp.seed_is_as_seeded('CaseWorkflow', "Guid");
 
                             UPDATE "CaseWorkflowStatus" SET "MaxDwellMinutes" = CASE "Name" WHEN 'First Line Review' THEN 1440 WHEN 'Supervisor Review' THEN 2880 ELSE "MaxDwellMinutes" END
-                            WHERE "CaseWorkflowId" = v_workflow_id AND "Name" IN ('First Line Review', 'Supervisor Review') AND "MaxDwellMinutes" IS NULL;
+                            WHERE "CaseWorkflowId" = v_workflow_id AND "Name" IN ('First Line Review', 'Supervisor Review') AND "MaxDwellMinutes" IS NULL
+                              AND coalesce("Deleted", 0) = 0 AND pg_temp.seed_is_as_seeded('CaseWorkflowStatus', "Guid");
 
                             IF v_role IS NOT NULL THEN
                                 INSERT INTO "CaseWorkflowStatusRole" ("Guid", "CaseWorkflowStatusGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                                SELECT gen_random_uuid(), s."Guid", v_role, v_now, 'Administrator', 0, 1
+                                SELECT pg_temp.seed_model_key('CaseWorkflowStatusRole', pg_temp.seed_workflow_name() || '/' || s."Name" || '/Administrator'), s."Guid", v_role, v_now, 'Administrator', 0, 1
                                 FROM "CaseWorkflowStatus" s
                                 WHERE s."CaseWorkflowId" = v_workflow_id AND coalesce(s."Deleted", 0) = 0
                                   AND NOT EXISTS (SELECT 1 FROM "CaseWorkflowStatusRole" r WHERE r."CaseWorkflowStatusGuid" = s."Guid" AND r."RoleRegistryGuid" = v_role AND coalesce(r."Deleted", 0) = 0);
                             END IF;
 
-                            UPDATE "EntityAnalysisModelRequestXpath" SET "ReportTable" = 1, "UpdatedDate" = v_now, "UpdatedUser" = 'Administrator'
+                            UPDATE "EntityAnalysisModelRequestXpath" SET "ReportTable" = 1
                             WHERE "EntityAnalysisModelId" = v_model AND coalesce("Deleted", 0) = 0 AND coalesce("ReportTable", 0) = 0
-                              AND "Name" IN ('AccountId', 'AmountEUR', 'BillingCountry', 'ChannelId');
+                              AND "Name" IN ('AccountId', 'AmountEUR', 'BillingCountry', 'ChannelId')
+                              AND pg_temp.seed_is_as_seeded('EntityAnalysisModelRequestXpath', "Guid");
 
                             CREATE TEMP TABLE exe_rule_spec ON COMMIT DROP AS
                             SELECT * FROM (VALUES
@@ -110,7 +113,7 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                 VALUES (v_model, v_rule."Name", v_created, v_rule."Elevation", v_rule."OpensCase", v_rule."Active", v_rule."Version",
                                     v_maker, 0, 0, 0, 0, 0, 1, 0, 0,
                                     v_rule."Script", '2', 1, 'AccountId', 'AccountId', 0, v_rule."Visible", 0,
-                                    gen_random_uuid(), CASE WHEN v_rule."OpensCase" = 1 THEN v_status_first END, CASE WHEN v_rule."OpensCase" = 1 THEN v_workflow END, v_rule."Priority", v_rule."Shadow",
+                                    pg_temp.seed_model_key('EntityAnalysisModelActivationRule', v_rule."Name"), CASE WHEN v_rule."OpensCase" = 1 THEN v_status_first END, CASE WHEN v_rule."OpensCase" = 1 THEN v_workflow END, v_rule."Priority", v_rule."Shadow",
                                     'Return False', 0, 0);
                             END LOOP;
 
@@ -152,30 +155,35 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                              WHEN v_ver = 1 THEN 'Reviewed against the backtest and approved.'
                                              ELSE 'Change reviewed and approved.' END,
                                         v_created + interval '1 day' + make_interval(hours => (abs(hashtext(v_rule."Name")) + v_ver) % 9),
-                                        v_checker, gen_random_uuid());
+                                        v_checker, pg_temp.seed_guid('EntityApproval', 'EntityAnalysisModelActivationRule/' || v_rule."Guid"::text || '/' || v_ver));
                                 END LOOP;
                             END LOOP;
 
                             UPDATE "EntityApproval" SET "CreatedUser" = v_checkers[1 + (("EntityId" + 1) % 2)]
                             WHERE "EntityApprovalKindId" = 16 AND "CreatedUser" = 'Administrator'
-                              AND "EntityId" IN (SELECT r."Id" FROM "EntityAnalysisModelActivationRule" r WHERE r."EntityAnalysisModelId" = v_model AND r."CreatedUser" = 'Administrator');
+                              AND "EntityId" IN (SELECT r."Id" FROM "EntityAnalysisModelActivationRule" r
+                                                 JOIN seed_mark k ON k.table_name = 'EntityAnalysisModelActivationRule' AND r."Id" > k.max_id
+                                                 WHERE r."EntityAnalysisModelId" = v_model);
 
                             INSERT INTO "EntityAnalysisModelActivationRuleOverride" ("CreatedDate", "CreatedUser", "Version", "Deleted", "OverrideKey", "OverrideKeyValue", "EntityAnalysisModelActivationRuleName",
                                 "Guid", "EntityAnalysisModelGuid", "DeleteExpiryDate", "OverrideKind")
-                            SELECT v_now - make_interval(days => o."DaysAgo"), o."Maker", 1, 0, 'AccountId', o."Value", o."Rule", gen_random_uuid(),
-                                   '90c425fd-101a-420b-91d1-cb7a24a969cc', v_now + make_interval(days => o."Expires"), o."Kind"
+                            SELECT v_now - make_interval(days => o."DaysAgo"), o."Maker", 1, 0, 'AccountId', o."Value", o."Rule",
+                                   pg_temp.seed_model_key('EntityAnalysisModelActivationRuleOverride', o."Rule" || '/' || o."Value"),
+                                   pg_temp.seed_model_guid(), v_now + make_interval(days => o."Expires"), o."Kind"
                             FROM (VALUES ('ACC-S0042', 'RapidVelocity', 0, 5, 25, 'Lena Fischer'), ('ACC-S0099', 'ImpossibleTravel', 1, 3, 12, 'Daniel Brooks')) AS o("Value", "Rule", "Kind", "DaysAgo", "Expires", "Maker")
                             WHERE NOT EXISTS (SELECT 1 FROM "EntityAnalysisModelActivationRuleOverride" x WHERE x."OverrideKeyValue" = o."Value" AND x."EntityAnalysisModelActivationRuleName" = o."Rule");
 
                             INSERT INTO "EntityApproval" ("TenantRegistryId", "EntityApprovalKindId", "EntityId", "EntityVersion", "StateId", "Note", "CreatedDate", "CreatedUser", "Guid")
                             SELECT v_tenant, 23, x."Id", 1, 1, 'Override approved for the stated period.', x."CreatedDate" + interval '3 hours',
-                                   CASE x."CreatedUser" WHEN 'Lena Fischer' THEN 'Daniel Brooks' ELSE 'Lena Fischer' END, gen_random_uuid()
+                                   CASE x."CreatedUser" WHEN 'Lena Fischer' THEN 'Daniel Brooks' ELSE 'Lena Fischer' END,
+                                   pg_temp.seed_guid('EntityApproval', 'EntityAnalysisModelActivationRuleOverride/' || x."Guid"::text || '/1')
                             FROM "EntityAnalysisModelActivationRuleOverride" x
                             WHERE x."OverrideKeyValue" IN ('ACC-S0042', 'ACC-S0099')
                               AND NOT EXISTS (SELECT 1 FROM "EntityApproval" a WHERE a."EntityApprovalKindId" = 23 AND a."EntityId" = x."Id");
                         END
                         $seed$;
                         """);
+            Execute.Sql(SeedAnchors.Done(nameof(SeedExecutiveDemonstrationConfiguration)));
         }
 
         public override void Down()

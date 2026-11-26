@@ -63,9 +63,6 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>The description cannot exceed {0} characters.</value>
   </data>
-    <data name="JavascriptRequired" xml:space="preserve">
-    <value>The JavaScript is required.</value>
-  </data>
     <data name="HttpEndpointRequired" xml:space="preserve">
     <value>A webhook URL is required when the HTTP endpoint is enabled.</value>
   </data>

@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {durationText, relativeText, type Translate} from '../cases/duration'
-import {byUrgency, heldByOther, type ProcessTask} from '../process/taskApi'
-import type {GridColumn} from './dataGridTypes'
+import { durationText, relativeText, type Translate } from '../cases/duration'
+import { byUrgency, heldByOther, type ProcessTask } from '../process/taskApi'
+import type { GridColumn } from './dataGridTypes'
 
 export interface WaitingItem {
   rowId: string
@@ -41,7 +41,9 @@ export interface WaitingContext {
 export type WaitingMode = 'cases' | 'models'
 
 export function instruction(task: ProcessTask): string {
-  return task.description && task.description.trim() !== '' ? task.description : (task.subject ?? task.name)
+  return task.description && task.description.trim() !== ''
+    ? task.description
+    : (task.subject ?? task.name)
 }
 
 export function instructionTitle(task: ProcessTask): string | null {
@@ -53,15 +55,21 @@ export function ordered(tasks: ProcessTask[]): ProcessTask[] {
 }
 
 export function processName(task: ProcessTask): string {
-  return task.definitionName && task.definitionName.trim() !== '' ? task.definitionName : task.definitionKey
+  return task.definitionName && task.definitionName.trim() !== ''
+    ? task.definitionName
+    : task.definitionKey
 }
 
 export function taskHolder(task: ProcessTask, t: Translate): string | null {
-  return heldByOther(task) && task.assignee ? t('cases.needsAction.heldBy', {name: task.assignee}) : null
+  return heldByOther(task) && task.assignee
+    ? t('cases.needsAction.heldBy', { name: task.assignee })
+    : null
 }
 
 export function dueText(item: WaitingItem, context: WaitingContext): string {
-  return item.dueIso === null ? '' : relativeText(context.t, item.dueIso, context.nowMs, context.number)
+  return item.dueIso === null
+    ? ''
+    : relativeText(context.t, item.dueIso, context.nowMs, context.number)
 }
 
 export function sinceText(sinceIso: string | null, context: WaitingContext): string {
@@ -69,7 +77,11 @@ export function sinceText(sinceIso: string | null, context: WaitingContext): str
 
   const minutes = (context.nowMs - new Date(sinceIso).getTime()) / 60_000
 
-  return minutes < 1 ? context.t('cases.needsAction.justNow') : context.t('cases.needsAction.ago', {duration: durationText(context.t, minutes, context.number)})
+  return minutes < 1
+    ? context.t('cases.needsAction.justNow')
+    : context.t('cases.needsAction.ago', {
+        duration: durationText(context.t, minutes, context.number),
+      })
 }
 
 function element(tag: string, className: string, text?: string): HTMLElement {
@@ -81,7 +93,11 @@ function element(tag: string, className: string, text?: string): HTMLElement {
   return created
 }
 
-export function keyCell(item: WaitingItem, mode: WaitingMode, open: (item: WaitingItem) => void): HTMLElement {
+export function keyCell(
+  item: WaitingItem,
+  mode: WaitingMode,
+  open: (item: WaitingItem) => void,
+): HTMLElement {
   const link = document.createElement('a')
 
   link.className = 'link link-primary font-mono text-sm'
@@ -115,7 +131,11 @@ export function dueCell(item: WaitingItem, context: WaitingContext): HTMLElement
   const holder = element('div', 'flex flex-wrap items-center gap-1.5 py-0.5')
 
   if (item.overdue) {
-    const badge = element('span', 'badge badge-error badge-sm', context.t('cases.needsAction.overdue'))
+    const badge = element(
+      'span',
+      'badge badge-error badge-sm',
+      context.t('cases.needsAction.overdue'),
+    )
 
     badge.dataset.testid = `waiting-overdue-${item.rowId}`
     holder.append(badge)
@@ -137,7 +157,7 @@ export function waitingColumns(
   context: WaitingContext,
   open: (item: WaitingItem) => void,
 ): GridColumn[] {
-  const {t} = context
+  const { t } = context
   const models = mode === 'models'
 
   return [
@@ -147,10 +167,20 @@ export function waitingColumns(
       width: 170,
       draw: (row) => keyCell(row as WaitingItem, mode, open),
     },
-    ...(models ? [{field: 'kindLabel', title: t('models.waiting.column.kind'), width: 160}] : []),
-    {field: 'what', title: t('cases.needsAction.column.what'), minWidth: 260, draw: (row) => whatCell(row as WaitingItem)},
-    {field: 'process', title: t('cases.needsAction.column.process'), width: 170},
-    {field: 'dueIso', title: t('cases.needsAction.column.due'), width: 200, draw: (row) => dueCell(row as WaitingItem, context)},
+    ...(models ? [{ field: 'kindLabel', title: t('models.waiting.column.kind'), width: 160 }] : []),
+    {
+      field: 'what',
+      title: t('cases.needsAction.column.what'),
+      minWidth: 260,
+      draw: (row) => whatCell(row as WaitingItem),
+    },
+    { field: 'process', title: t('cases.needsAction.column.process'), width: 170 },
+    {
+      field: 'dueIso',
+      title: t('cases.needsAction.column.due'),
+      width: 200,
+      draw: (row) => dueCell(row as WaitingItem, context),
+    },
     {
       field: 'sinceIso',
       title: t('cases.needsAction.column.since'),
@@ -169,7 +199,12 @@ export function waitingColumns(
       hiddenTitle: t('cases.needsAction.column.actions'),
       width: 110,
       pinned: true,
-      actions: () => [{id: 'open', label: models ? t('models.waiting.review') : t('cases.needsAction.open'), tone: 'primary'}],
+      actions: () => [
+        {
+          id: 'open',
+          label: models ? t('models.waiting.review') : t('cases.needsAction.open'),
+        },
+      ],
     },
   ]
 }

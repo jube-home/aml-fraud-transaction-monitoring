@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import {onBeforeUnmount, onMounted, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import '../assets/ruleBuilder.css'
-import {inputHtml, isCustomised, type InputText} from '../ruleBuilder/customInputs'
+import { inputHtml, isCustomised, type InputText } from '../ruleBuilder/customInputs'
 import {
   loadQueryBuilder,
   type QueryBuilderEvent,
@@ -23,8 +23,8 @@ import {
   type QueryBuilderRule,
   type QueryBuilderSettings,
 } from '../ruleBuilder/queryBuilderPlugin'
-import {argumentLabel, groupLabel, operatorLabel} from '../ruleBuilder/labels'
-import {operatorOf, validateRuleValue, type ArgumentFailure} from '../ruleBuilder/ruleText'
+import { argumentLabel, groupLabel, operatorLabel } from '../ruleBuilder/labels'
+import { operatorOf, validateRuleValue, type ArgumentFailure } from '../ruleBuilder/ruleText'
 import type {
   BuilderFilter,
   BuilderGroup,
@@ -47,7 +47,7 @@ const emit = defineEmits<{
   loadFailed: []
 }>()
 
-const {t, te} = useI18n()
+const { t, te } = useI18n()
 const host = ref<HTMLElement>()
 const failed = ref(false)
 const loaded = ref(false)
@@ -56,35 +56,35 @@ let plugin: JQuery & QueryBuilderPlugin
 let instance: JQuery | undefined
 
 const inputText: InputText = {
-  label: (argument: OperatorArgument) => argumentLabel({t, te}, argument.name),
+  label: (argument: OperatorArgument) => argumentLabel({ t, te }, argument.name),
   placeholder: (argument: OperatorArgument, isDate: boolean) => {
-    const name = argumentLabel({t, te}, argument.name)
-    const base = argument.many ? t('ruleBuilder.placeholderMany', {name}) : name
+    const name = argumentLabel({ t, te }, argument.name)
+    const base = argument.many ? t('ruleBuilder.placeholderMany', { name }) : name
 
-    return isDate ? t('ruleBuilder.placeholderDate', {text: base}) : base
+    return isDate ? t('ruleBuilder.placeholderDate', { text: base }) : base
   },
   title: (placeholder: string, referable: boolean) =>
-    referable ? t('ruleBuilder.orAField', {text: placeholder}) : placeholder,
+    referable ? t('ruleBuilder.orAField', { text: placeholder }) : placeholder,
 }
 
 function failureMessage(failure: ArgumentFailure): string {
-  const argument = argumentLabel({t, te}, failure.argument)
+  const argument = argumentLabel({ t, te }, failure.argument)
 
   switch (failure.code) {
     case 'needed':
-      return t('ruleBuilder.error.needed', {argument})
+      return t('ruleBuilder.error.needed', { argument })
     case 'integer':
-      return t('ruleBuilder.error.integer', {argument})
+      return t('ruleBuilder.error.integer', { argument })
     case 'number':
-      return t('ruleBuilder.error.number', {argument})
+      return t('ruleBuilder.error.number', { argument })
     case 'date':
-      return t('ruleBuilder.error.date', {argument})
+      return t('ruleBuilder.error.date', { argument })
     case 'list':
-      return t('ruleBuilder.error.list', {argument})
+      return t('ruleBuilder.error.list', { argument })
     case 'field':
-      return t('ruleBuilder.error.field', {argument})
+      return t('ruleBuilder.error.field', { argument })
     default:
-      return t('ruleBuilder.error.controlCharacters', {argument})
+      return t('ruleBuilder.error.controlCharacters', { argument })
   }
 }
 
@@ -93,8 +93,8 @@ function settings(): QueryBuilderSettings {
   const groupLabels: Record<string, string> = {}
 
   const operators = props.operators.map((operator) => {
-    operatorLabels[operator.type] = operatorLabel({t, te}, operator.type, operator.label)
-    groupLabels[operator.group] = groupLabel({t, te}, operator.group)
+    operatorLabels[operator.type] = operatorLabel({ t, te }, operator.type, operator.label)
+    groupLabels[operator.group] = groupLabel({ t, te }, operator.group)
 
     return {
       type: operator.type,
@@ -124,7 +124,7 @@ function settings(): QueryBuilderSettings {
       delete_rule: t('ruleBuilder.deleteRule'),
       delete_group: t('ruleBuilder.deleteGroup'),
       invert: t('ruleBuilder.not'),
-      conditions: {AND: t('ruleBuilder.and'), OR: t('ruleBuilder.or')},
+      conditions: { AND: t('ruleBuilder.and'), OR: t('ruleBuilder.or') },
     },
   }
 }
@@ -195,7 +195,7 @@ function focusFirstError(): void {
     rule.querySelector<HTMLElement>('.rule-value-container :is(input, select)') ??
     rule.querySelector<HTMLElement>('select')
 
-  rule.scrollIntoView({block: 'nearest'})
+  rule.scrollIntoView({ block: 'nearest' })
   target?.focus()
 }
 
@@ -203,7 +203,7 @@ function getRules(lenient = false): BuilderGroup | null {
   if (!instance) return null
 
   return lenient
-    ? plugin.queryBuilder('getRules', {allow_invalid: true, skip_empty: true})
+    ? plugin.queryBuilder('getRules', { allow_invalid: true, skip_empty: true })
     : plugin.queryBuilder('getRules')
 }
 
@@ -300,7 +300,7 @@ onBeforeUnmount(() => {
   instance = undefined
 })
 
-defineExpose({getRules, validate, validationMessages, focusFirstError})
+defineExpose({ getRules, validate, validationMessages, focusFirstError })
 </script>
 
 <template>

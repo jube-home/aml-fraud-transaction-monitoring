@@ -19,6 +19,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class NumericsAndOptimisationMatrixDecompositionToolsTests
     {
         private static readonly double[][] threeByTwo = [[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]];

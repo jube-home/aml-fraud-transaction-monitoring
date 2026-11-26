@@ -73,4 +73,7 @@
     <data name="HubPolicyInvalid" xml:space="preserve">
     <value>Kebijakan hub tidak dikenali.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
 </root>

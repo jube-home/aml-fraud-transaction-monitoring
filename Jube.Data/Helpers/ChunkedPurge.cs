@@ -15,19 +15,22 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using LinqToDB;
 using LinqToDB.Async;
+using LinqToDB.Data;
+using Jube.Data.Helpers.Models;
 
 namespace Jube.Data.Helpers
 {
     public static class ChunkedPurge
     {
-        public static async Task<long> DeleteOlderThanAsync<T>(DbContext dbContext,
-            Expression<Func<T, bool>> olderThanPredicate, Expression<Func<T, int>> idSelector,
-            Func<List<int>, Expression<Func<T, bool>>> byIdsPredicate, int chunkSize,
+        public static async Task<long> DeleteOlderThanAsync<T, TKey>(DbContext dbContext,
+            Expression<Func<T, bool>> olderThanPredicate, Expression<Func<T, TKey>> idSelector,
+            Func<List<TKey>, Expression<Func<T, bool>>> byIdsPredicate, int chunkSize,
             CancellationToken token = default) where T : class
         {
             var totalDeleted = 0L;
@@ -59,6 +62,49 @@ namespace Jube.Data.Helpers
             }
 
             return totalDeleted;
+        }
+
+        public static async Task<long> DeleteFamilyOlderThanAsync(DbContext dbContext, string parentTable,
+            string whereSql, IReadOnlyList<PurgeChild> children, DateTime cutoff, int chunkSize,
+            CancellationToken token = default, bool orderById = true)
+        {
+            var totalDeleted = 0L;
+            var sql = FamilyChunkSql(parentTable, whereSql, children, chunkSize, orderById);
+
+            while (!token.IsCancellationRequested)
+            {
+                var deleted = await dbContext.QueryToListAsync<int>(sql, token, new DataParameter("cutoff", cutoff))
+                    .ConfigureAwait(false);
+
+                totalDeleted += deleted.Count;
+
+                if (deleted.Count == 0)
+                {
+                    break;
+                }
+            }
+
+            return totalDeleted;
+        }
+
+        public static string FamilyChunkSql(string parentTable, string whereSql, IReadOnlyList<PurgeChild> children,
+            int chunkSize, bool orderById = true)
+        {
+            var builder = new StringBuilder();
+            var order = orderById ? " ORDER BY p.\"Id\"" : string.Empty;
+
+            builder.Append(
+                $"WITH doomed AS (SELECT p.\"Id\" AS id FROM \"{parentTable}\" p WHERE {whereSql}{order} LIMIT {chunkSize})");
+
+            for (var i = 0; i < children.Count; i++)
+            {
+                builder.Append(
+                    $", c{i} AS (DELETE FROM \"{children[i].Table}\" WHERE \"{children[i].ForeignKeyColumn}\" IN (SELECT id FROM doomed))");
+            }
+
+            builder.Append($" DELETE FROM \"{parentTable}\" WHERE \"Id\" IN (SELECT id FROM doomed) RETURNING 1");
+
+            return builder.ToString();
         }
     }
 }

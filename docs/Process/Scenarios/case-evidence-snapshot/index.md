@@ -22,7 +22,7 @@ The demonstration seed adds all of this to every tenant that has the demonstrati
 
 - `Administrator`
 
-The accounts and their passwords are described in the [Analyst's guide](../../AnalystsGuide/index.md). `Supervisor` and `Analyst` are seeded in the same way as `Reviewer`, with the same arrangements for the first sign-in.
+The seeded `Reviewer`, `Supervisor` and `Analyst` users have a password that nobody knows. Before signing in as one of them, sign in as `Administrator`, open Administration, then Platform, then Security, then Users, choose the user and choose Temporary password on the Sign-in tile; the one time password shown is the one to sign in with, and it must be changed at the first sign-in (see the [Analyst's guide](../../AnalystsGuide/index.md#trying-it-with-the-demonstration-data)).
 
 ## The steps
 
@@ -40,7 +40,7 @@ This table is generated from the documentation inside the process diagram itself
 ## Walkthrough
 
 1. Sign in as `Administrator`.
-2. Open **Administration**, then **Process instances**.
+2. Open **Administration**, then **Processes**, then **Process instances**.
 3. Choose **Completed**, search for `PRC-SNAPSHOT-1` and open the row.
 4. Read the diagram: every step is marked as done. Under **Steps run by Jube** are *Read the case summary* and *Look for similar cases*, with topics `jube.tool.CaseSummaryGet` and `jube.tool.CaseSimilarityGet`.
 5. Start another one: open the case, choose **Start a process** under **Decide**, choose *Take an evidence snapshot* and press **Start**. It finishes within seconds.

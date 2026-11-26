@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {readFileSync} from 'node:fs'
-import type {Page} from '@playwright/test'
-import {me} from './hierarchyStub'
+import { readFileSync } from 'node:fs'
+import type { Page } from '@playwright/test'
+import { me } from './hierarchyStub'
 
 export const instance = (overrides: Record<string, unknown> = {}) => ({
   id: 1,
@@ -32,6 +32,7 @@ export const instance = (overrides: Record<string, unknown> = {}) => ({
   filter: true,
   anomaly: false,
   bootstrap: true,
+  active: false,
   ...overrides,
 })
 
@@ -159,6 +160,7 @@ export interface Seen {
   charts: { method: string; path: string; body: unknown }[]
   stops: string[]
   activations: Record<string, unknown>[]
+  instanceActivations: Record<string, unknown>[]
   recalls: Record<string, unknown>[]
   batches: number
 }
@@ -169,14 +171,23 @@ export async function stubExhaustive(
     statuses?: number[]
     instanceStatus?: number
     activateStatus?: number
+    instanceActivateStatus?: number
     batch?: { status: number; json: object }
   } = {},
 ) {
-  const seen: Seen = {charts: [], stops: [], activations: [], recalls: [], batches: 0}
+  const seen: Seen = {
+    charts: [],
+    stops: [],
+    activations: [],
+    instanceActivations: [],
+    recalls: [],
+    batches: 0,
+  }
   let statuses = options.statuses ?? [options.instanceStatus ?? 16]
+  let active = false
 
   await page.route('**/css/jube-charting.css', (route) =>
-    route.fulfill({contentType: 'text/css', body: chartStylesheet}),
+    route.fulfill({ contentType: 'text/css', body: chartStylesheet }),
   )
   await page.route('**/api/Chart/**', (route) => {
     const request = route.request()
@@ -187,63 +198,81 @@ export async function stubExhaustive(
       body: request.method() === 'POST' ? request.postDataJSON() : null,
     })
 
-    return route.fulfill({contentType: 'image/svg+xml', body: chart})
+    return route.fulfill({ contentType: 'image/svg+xml', body: chart })
   })
 
   await page.route('**/api/Me', (route) =>
-    route.fulfill({json: {...me, permissions: [14]}}),
+    route.fulfill({ json: { ...me, permissions: [14, 16] } }),
   )
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/EntityAnalysisModelIntegrity/Models', (route) =>
-    route.fulfill({json: [{id: 1, name: 'Payments', active: true}]}),
+    route.fulfill({ json: [{ id: 1, name: 'Payments', active: true }] }),
   )
   await page.route('**/api/ExhaustiveSearchInstance/ByEntityAnalysisModelId/1', (route) =>
-    route.fulfill({json: [{id: 1, name: 'Fraud v1'}]}),
+    route.fulfill({ json: [{ id: 1, name: 'Fraud v1' }] }),
   )
   await page.route('**/api/ExhaustiveSearchInstance/1', (route) => {
     const status = statuses.length > 1 ? statuses.shift()! : statuses[0]!
 
-    return route.fulfill({json: instance({statusId: status})})
+    return route.fulfill({ json: instance({ statusId: status, active }) })
+  })
+  await page.route('**/api/ExhaustiveSearchInstance/1/active', (route) => {
+    const body = route.request().postDataJSON()
+
+    seen.instanceActivations.push(body)
+
+    if (options.instanceActivateStatus && options.instanceActivateStatus !== 200) {
+      return route.fulfill({
+        status: options.instanceActivateStatus,
+        json: {
+          errors: [{ propertyName: 'Active', errorMessage: 'The instance cannot go live.' }],
+        },
+      })
+    }
+
+    active = body.active
+
+    return route.fulfill({ json: {} })
   })
   await page.route('**/api/ExhaustiveSearchInstance/stop/g-1', (route) => {
     seen.stops.push('g-1')
     statuses = [18]
 
-    return route.fulfill({json: {}})
+    return route.fulfill({ json: {} })
   })
   await page.route('**/api/GetExhaustiveSearchInstanceVariableQuery/1', (route) =>
-    route.fulfill({json: variables}),
+    route.fulfill({ json: variables }),
   )
   await page.route(
     '**/api/GetExhaustiveSearchInstanceTrialInstanceVariableVarianceQuery/*',
     (route) =>
-      route.fulfill({json: [{name: 'Velocity', correlation: 0.92, correlationAbsRank: 1}]}),
+      route.fulfill({ json: [{ name: 'Velocity', correlation: 0.92, correlationAbsRank: 1 }] }),
   )
   await page.route('**/api/GetExhaustiveSearchInstancePromotedTrialInstanceQuery/1', (route) =>
-    route.fulfill({json: promoted}),
+    route.fulfill({ json: promoted }),
   )
   await page.route('**/api/ExhaustiveSearchInstancePromotedTrialInstance', (route) => {
     seen.activations.push(route.request().postDataJSON())
 
     return options.activateStatus && options.activateStatus !== 200
       ? route.fulfill({
-        status: options.activateStatus,
-        json: {
-          errors: [{propertyName: 'Active', errorMessage: 'One model must stay active.'}],
-        },
-      })
-      : route.fulfill({json: {}})
+          status: options.activateStatus,
+          json: {
+            errors: [{ propertyName: 'Active', errorMessage: 'One model must stay active.' }],
+          },
+        })
+      : route.fulfill({ json: {} })
   })
   await page.route(
     '**/api/GetExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionQuery/*',
-    (route) => route.fulfill({json: prescriptions}),
+    (route) => route.fulfill({ json: prescriptions }),
   )
   await page.route(
     '**/api/GetExhaustiveSearchInstancePromotedTrialInstanceVariableQuery/1',
-    (route) => route.fulfill({json: sliders}),
+    (route) => route.fulfill({ json: sliders }),
   )
   await page.route('**/api/Invoke/ExhaustiveSearchInstance/g-1', (route) => {
     const body = route.request().postDataJSON()
@@ -263,23 +292,23 @@ export async function stubExhaustive(
     seen.batches += 1
 
     return options.batch
-      ? route.fulfill({status: options.batch.status, json: options.batch.json})
+      ? route.fulfill({ status: options.batch.status, json: options.batch.json })
       : route.fulfill({
-        json: {
-          rowCount: 2,
-          scoredCount: 1,
-          mappedVariables: ['Amount'],
-          unmappedVariables: ['Velocity'],
-          warnings: ['One row was empty.'],
-          rows: [
-            {rowNumber: 1, score: 0.7, baseValue: 0.1, relevance: [], error: null},
-            {rowNumber: 2, score: null, baseValue: null, relevance: [], error: 'No values'},
-          ],
-        },
-      })
+          json: {
+            rowCount: 2,
+            scoredCount: 1,
+            mappedVariables: ['Amount'],
+            unmappedVariables: ['Velocity'],
+            warnings: ['One row was empty.'],
+            rows: [
+              { rowNumber: 1, score: 0.7, baseValue: 0.1, relevance: [], error: null },
+              { rowNumber: 2, score: null, baseValue: null, relevance: [], error: 'No values' },
+            ],
+          },
+        })
   })
   await page.route('**/api/GetExhaustiveSearchInstanceTrialInstanceListQuery/1', (route) =>
-    route.fulfill({json: trials}),
+    route.fulfill({ json: trials }),
   )
   await page.route('**/api/GetExhaustiveSearchInstanceTrialInstanceDetail/*', (route) =>
     route.fulfill({
@@ -288,12 +317,12 @@ export async function stubExhaustive(
         kind: 'ExhaustiveTopologyNetwork',
         score: 0.9123,
         hasDiagram: true,
-        evidence: {layers: 3},
+        evidence: { layers: 3 },
       },
     }),
   )
   await page.route('**/api/Chart/Exhaustive/Narrative/1', (route) =>
-    route.fulfill({json: narrative}),
+    route.fulfill({ json: narrative }),
   )
   return seen
 }

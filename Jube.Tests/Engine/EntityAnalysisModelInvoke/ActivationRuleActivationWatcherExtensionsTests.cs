@@ -23,6 +23,7 @@ using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelIn
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 using Jube.Engine.Helpers;
 using Jube.Test.Infrastructure;
+using Jube.Test.Engine.InlineScriptEvents;
 using Xunit;
 using Context = Jube.Engine.EntityAnalysisModelInvoke.Context.Context;
 using EntityAnalysisModel = Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel;
@@ -337,6 +338,29 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
+        public async Task EveryRuleMatchingOneTransactionCarriesTheSamePreviousLocationAsync()
+        {
+            var cacheService = TestCacheService.Create(out _);
+            var firstRule = NewRule();
+            var secondRule = NewRule();
+            var firstContext = LocatedContext(51.5, -0.12);
+            var secondContext = LocatedContext(48.86, 2.35);
+
+            await firstContext.ActivationRuleActivationWatcherAsync(firstRule, false, cacheService);
+            await firstContext.ActivationRuleActivationWatcherAsync(secondRule, false, cacheService);
+            await secondContext.ActivationRuleActivationWatcherAsync(firstRule, false, cacheService);
+            await secondContext.ActivationRuleActivationWatcherAsync(secondRule, false, cacheService);
+
+            firstContext.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Should().HaveCount(2)
+                .And.OnlyContain(w => w.PreviousLatitude == null,
+                    "the second rule of the first transaction does not take the first rule as where the entity was before");
+
+            secondContext.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Should().HaveCount(2)
+                .And.OnlyContain(w => w.PreviousLatitude == 51.5 && w.PreviousLongitude == -0.12,
+                    "both rules of the second transaction show the journey from the first");
+        }
+
+        [Fact]
         public async Task RemembersTheLocationEvenWhenTheSampleDeclinesToRecordTheActivationAsync()
         {
             var cacheService = TestCacheService.Create(out _);
@@ -377,6 +401,37 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             (await resp.StringGetAsync("ActivationWatcherLastLocation:7:AccountId:Missing")).HasValue.Should()
                 .BeFalse();
             (await resp.StringGetAsync("ActivationWatcherLastLocation:7:AccountId:ACC-2")).HasValue.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanAlterTheActivationWatcherDispatchAsync()
+        {
+            var context = LocatedContext(51.50735, -0.12776);
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Coarse", """
+                    [ActivationWatcherEvent]
+                    public Task<bool> Run(Context context, InlineScriptEvent<Jube.Data.Poco.ActivationWatcher> e) { e.Value.Latitude = Math.Round(e.Value.Latitude.Value, 1); return Task.FromResult(true); }
+                """));
+
+            await context.ActivationRuleActivationWatcherAsync(NewRule(), false, TestCacheService.Create(out _));
+
+            context.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Should().ContainSingle()
+                .Which.Latitude.Should().Be(51.5);
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanVetoTheActivationWatcherDispatchAsync()
+        {
+            var context = LocatedContext(51.50735, -0.12776);
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Veto", """
+                    [ActivationWatcherEvent]
+                    public Task<bool> Run(Context context, InlineScriptEvent e) { e.Cancel = true; return Task.FromResult(true); }
+                """));
+
+            await context.ActivationRuleActivationWatcherAsync(NewRule(), false, TestCacheService.Create(out _));
+
+            context.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Should().BeEmpty();
         }
     }
 }

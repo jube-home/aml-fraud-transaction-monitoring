@@ -12,24 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {keepPreviousData, useMutation, useQuery} from '@tanstack/vue-query'
-import {Play} from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/vue-query'
+import { Play } from 'lucide-vue-next'
 import PanelCard from '../components/PanelCard.vue'
-import {queryKeys} from '../api/queryKeys'
-import {useDebounced} from '../composables/useDebounced'
+import { queryKeys } from '../api/queryKeys'
+import { useDebounced } from '../composables/useDebounced'
 import DatasourceCardView from './DatasourceCardView.vue'
 import DatasourceColumnStrip from './DatasourceColumnStrip.vue'
 import DatasourceDisplayPicker from './DatasourceDisplayPicker.vue'
 import DatasourceSqlEditor from './DatasourceSqlEditor.vue'
 import DatasourceSqlStatus from './DatasourceSqlStatus.vue'
 import VisualisationParameters from '../dashboard/VisualisationParameters.vue'
-import {dashboardApi} from '../dashboard/api'
-import {cardParameters, initialValues, missingRequired} from '../dashboard/state'
-import type {ParameterValues} from '../dashboard/types'
-import {cardRequest, datasourceApi} from './api'
-import {knownStylesheetVersion} from './chartStylesheet'
+import { dashboardApi } from '../dashboard/api'
+import { cardParameters, initialValues, missingRequired } from '../dashboard/state'
+import type { ParameterValues } from '../dashboard/types'
+import { cardRequest, datasourceApi } from './api'
+import { knownStylesheetVersion } from './chartStylesheet'
 import {
   columnRoles,
   dropMissingColumns,
@@ -38,7 +38,7 @@ import {
   sameMapping,
   sqlState,
 } from './state'
-import type {CardParameter, DatasourceValue, MappingEntry} from './types'
+import type { CardParameter, DatasourceValue, MappingEntry } from './types'
 
 const props = defineProps<{
   registryId: number
@@ -49,7 +49,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ change: [value: DatasourceValue] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const command = ref(props.initialValue?.command ?? '')
 const displayKindId = ref(props.initialValue?.displayKindId ?? 0)
@@ -75,11 +75,11 @@ watch(
     parameterValues.value = initialValues(loaded, new Date())
     appliedParameters.value = undefined
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 function changeParameter(id: number, value: string): void {
-  parameterValues.value = {...parameterValues.value, [id]: value}
+  parameterValues.value = { ...parameterValues.value, [id]: value }
 }
 
 function runParameters(): void {
@@ -112,7 +112,7 @@ const introspectQuery = useQuery({
       settledTemplate.value,
     ),
   ),
-  queryFn: ({signal}) =>
+  queryFn: ({ signal }) =>
     datasourceApi.introspect(
       {
         visualisationRegistryId: props.registryId,
@@ -130,9 +130,9 @@ const introspectQuery = useQuery({
 
 const checkQuery = useQuery({
   queryKey: computed(() => queryKeys.datasourceCheckSql(props.registryId, settled.value)),
-  queryFn: ({signal}) =>
+  queryFn: ({ signal }) =>
     datasourceApi.checkSql(
-      {visualisationRegistryId: props.registryId, command: settled.value},
+      { visualisationRegistryId: props.registryId, command: settled.value },
       signal,
     ),
   enabled: computed(() => settled.value.trim().length > 0),
@@ -170,7 +170,7 @@ const problem = computed(() => {
   const found = introspection.value
 
   return state.value === 'errors' && found?.errorLine && found.error
-    ? {line: found.errorLine, column: found.errorColumn ?? 1, message: found.error}
+    ? { line: found.errorLine, column: found.errorColumn ?? 1, message: found.error }
     : null
 })
 
@@ -192,7 +192,7 @@ const previewQuery = useQuery({
       previewParameters.value,
     ),
   ),
-  queryFn: ({signal}) =>
+  queryFn: ({ signal }) =>
     datasourceApi.preview(
       {
         visualisationRegistryId: props.registryId,
@@ -248,7 +248,7 @@ const value = computed<DatasourceValue>(() => ({
   valid: valid.value,
 }))
 
-watch(value, (next) => emit('change', next), {immediate: true})
+watch(value, (next) => emit('change', next), { immediate: true })
 
 watch(columns, (next) => {
   if (next.length === 0) return
@@ -270,7 +270,7 @@ function setKind(next: number): void {
   mapping.value = []
 }
 
-defineExpose({getValue: () => value.value})
+defineExpose({ getValue: () => value.value })
 </script>
 
 <template>
@@ -297,7 +297,7 @@ defineExpose({getValue: () => value.value})
           data-testid="datasource-run-sql"
           @click="runSql"
         >
-          <Play aria-hidden="true" class="size-4"/>
+          <Play aria-hidden="true" class="size-4" />
           {{ t('datasource.test.run') }}
         </button>
         <p
@@ -328,7 +328,7 @@ defineExpose({getValue: () => value.value})
     </PanelCard>
 
     <PanelCard :title="t('datasource.columns.title')" :step="2">
-      <DatasourceColumnStrip v-if="columns.length > 0" :columns="columns" :roles="roles"/>
+      <DatasourceColumnStrip v-if="columns.length > 0" :columns="columns" :roles="roles" />
       <p v-else key="none" class="text-sm text-secondary" data-testid="datasource-columns-empty">
         {{ t('datasource.columns.empty') }}
       </p>

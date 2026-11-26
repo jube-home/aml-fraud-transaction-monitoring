@@ -32,7 +32,7 @@ namespace Jube.Test.Process
     {
         private const string Workflow = "Detailed Account Financial Transactions Cases";
 
-        private static readonly string[] ClosedOnSeed = ["PRC-REOPEN-1", "PRC-REOPEN-2"];
+        private static readonly string[] closedOnSeed = ["PRC-REOPEN-1", "PRC-REOPEN-2"];
 
         private DbContext? context;
 
@@ -87,17 +87,15 @@ namespace Jube.Test.Process
         [MemberData(nameof(Slugs))]
         public async Task EveryCaseAScenarioPageNamesIsSeededInTheWorkflowAndInTheStateThePageStartsFromAsync(string slug)
         {
-            if (await PrepareAsync() is null)
-            {
-                return;
-            }
+            (await PrepareAsync()).Should().NotBeNull(
+                "the seed anchors resolve the example model's tenant on every database; none was found, so the seed was not applied");
 
             var keys = System.Text.RegularExpressions.Regex
                 .Matches(ProcessScenarioDocsTests.Page(slug), @"PRC-[A-Z]+-\d+").Select(m => m.Value).Distinct().ToArray();
 
             foreach (var key in keys)
             {
-                var closed = ClosedOnSeed.Contains(key);
+                var closed = closedOnSeed.Contains(key);
 
                 (await CountAsync("""
                     select count(*)::int from "Case" c join "CaseWorkflow" w on w."Guid" = c."CaseWorkflowGuid"
@@ -114,10 +112,8 @@ namespace Jube.Test.Process
         {
             var tenant = await PrepareAsync();
 
-            if (tenant is null)
-            {
-                return;
-            }
+            tenant.Should().NotBeNull(
+                "the seed anchors resolve the example model's tenant on every database; none was found, so the seed was not applied");
 
             foreach (var signer in ProcessScenarioCatalogue.All.Single(s => s.Slug == slug).Signers)
             {
@@ -139,10 +135,8 @@ namespace Jube.Test.Process
         {
             var tenant = await PrepareAsync();
 
-            if (tenant is null)
-            {
-                return;
-            }
+            tenant.Should().NotBeNull(
+                "the seed anchors resolve the example model's tenant on every database; none was found, so the seed was not applied");
 
             foreach (var key in ProcessScenarioCatalogue.All.Single(s => s.Slug == slug).Processes)
             {

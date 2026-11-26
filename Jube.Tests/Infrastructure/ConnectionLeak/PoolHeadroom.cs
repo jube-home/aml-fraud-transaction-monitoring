@@ -40,7 +40,7 @@ namespace Jube.Test.Infrastructure.ConnectionLeak
             return builder.ConnectionString;
         }
 
-        public static string ApplicationNameOf(string isolatedConnectionString)
+        public static string? ApplicationNameOf(string isolatedConnectionString)
         {
             return new NpgsqlConnectionStringBuilder(isolatedConnectionString).ApplicationName;
         }
@@ -105,7 +105,7 @@ namespace Jube.Test.Infrastructure.ConnectionLeak
                 "SELECT COUNT(*) FROM pg_stat_activity WHERE application_name = @name AND pid <> pg_backend_pid()",
                 connection);
 
-            command.Parameters.AddWithValue("name", ApplicationNameOf(isolatedConnectionString));
+            command.Parameters.AddWithValue("name", ApplicationNameOf(isolatedConnectionString) ?? string.Empty);
 
             return Convert.ToInt32(await command.ExecuteScalarAsync().ConfigureAwait(false));
         }

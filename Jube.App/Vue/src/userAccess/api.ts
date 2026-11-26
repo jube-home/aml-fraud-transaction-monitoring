@@ -10,14 +10,15 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {useApi} from '../api/useApi'
-import type {TemporaryPassword, TemporaryPasswordRequest} from './model'
+import { useApi } from '../api/useApi'
+import type { EnrolmentCode, TemporaryPassword, TemporaryPasswordRequest } from './model'
 
 const base = '/api/UserRegistry'
 
 export const userAccessApi = {
   temporaryPassword: (body: TemporaryPasswordRequest) =>
-    useApi<TemporaryPassword>(`${base}/SetPassword`, {method: 'POST', body}),
-  revokeSessions: (id: number) => useApi(`${base}/RevokeTokens/${id}`, {method: 'POST'}),
-  resetAuthenticator: (id: number) => useApi(`${base}/ResetTotp/${id}`, {method: 'POST'}),
+    useApi<TemporaryPassword>(`${base}/SetPassword`, { method: 'POST', body }),
+  revokeSessions: (id: number) => useApi(`${base}/RevokeTokens/${id}`, { method: 'POST' }),
+  resetAuthenticator: (id: number) =>
+    useApi<EnrolmentCode>(`${base}/ResetTotp/${id}`, { method: 'POST' }),
 }

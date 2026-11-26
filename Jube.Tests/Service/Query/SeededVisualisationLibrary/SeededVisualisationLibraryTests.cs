@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
@@ -46,6 +47,8 @@ namespace Jube.Test.Service.Query.SeededVisualisationLibrary
         private static readonly IStringLocalizerFactory localizers =
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
+
+        private static readonly TimeSpan slowDatasource = TimeSpan.FromSeconds(10);
 
         private DbContext? dbContext;
 
@@ -122,6 +125,7 @@ namespace Jube.Test.Service.Query.SeededVisualisationLibrary
 
             var service = await BuildServiceAsync(context);
             var failures = new List<string>();
+            var slow = new List<string>();
             var rendered = 0;
 
             foreach (var registry in registries)
@@ -152,7 +156,14 @@ namespace Jube.Test.Service.Query.SeededVisualisationLibrary
                         Height = 240
                     };
 
+                    var clock = Stopwatch.StartNew();
                     var card = await service.CardAsync(datasource.Id, request);
+                    clock.Stop();
+
+                    if (clock.Elapsed > slowDatasource)
+                    {
+                        slow.Add($"{registry.Name} / {datasource.Name}: {clock.Elapsed.TotalSeconds:F1} s");
+                    }
 
                     if (card.StateId == (int)DatasourceCardState.Error)
                     {
@@ -166,6 +177,10 @@ namespace Jube.Test.Service.Query.SeededVisualisationLibrary
             }
 
             failures.Should().BeEmpty();
+            slow.Should().BeEmpty(
+                "every row-secured table reference becomes its own subquery the planner estimates at one row, so a " +
+                "datasource that joins one secured table to another, or back to itself, degrades quickly as the data " +
+                "grows; the library renders in well under a second at this volume");
             rendered.Should().BeGreaterThan(0);
         }
 

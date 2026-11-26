@@ -16,6 +16,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using Jube.App.Wire.Models;
+using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Metadata;
@@ -28,19 +30,23 @@ namespace Jube.App.Wire
 {
     public static class WireEndpointCatalogue
     {
-        private static readonly Lazy<IReadOnlyList<Type>> Declared = new(() =>
+        private static readonly ILog log = LogManager.GetLogger(typeof(WireEndpointCatalogue));
+
+        private static readonly Lazy<IReadOnlyList<Type>> declared = new(() =>
         {
             try
             {
                 return PayloadTypesOf(Map([]));
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                log.Error("WireEndpointCatalogue: the endpoint payload types could not be read, so none is registered.", ex);
+
                 return [];
             }
         });
 
-        public static IReadOnlyList<Type> PayloadTypes => Declared.Value;
+        public static IReadOnlyList<Type> PayloadTypes => declared.Value;
 
         public static bool IsNotAPayload(Type type)
         {
@@ -91,9 +97,9 @@ namespace Jube.App.Wire
                 .OfType<RouteEndpoint>().ToList();
         }
 
-        public static IReadOnlyList<(string Route, Type Type, bool Request)> DeclaredPayloads(WebApplication app)
+        public static IReadOnlyList<WireDeclaredPayload> DeclaredPayloads(WebApplication app)
         {
-            var found = new List<(string, Type, bool)>();
+            var found = new List<WireDeclaredPayload>();
 
             foreach (var endpoint in EndpointsOf(app))
             {
@@ -105,7 +111,7 @@ namespace Jube.App.Wire
                     if (produces.StatusCode is >= 200 and < 300 && produces.Type != null
                         && produces.Type != typeof(void) && !IsNotAPayload(produces.Type))
                     {
-                        found.Add((route, produces.Type, false));
+                        found.Add(new WireDeclaredPayload(route, produces.Type, false));
                     }
                 }
 
@@ -115,7 +121,7 @@ namespace Jube.App.Wire
                     && accepts.ContentTypes.Any(c => c.Contains("json", StringComparison.OrdinalIgnoreCase))
                     && !IsNotAPayload(accepts.RequestType))
                 {
-                    found.Add((route, accepts.RequestType, true));
+                    found.Add(new WireDeclaredPayload(route, accepts.RequestType, true));
                 }
             }
 

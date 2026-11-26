@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Threading.Tasks;
 using System;
 using System.Diagnostics;
 using FluentAssertions;
@@ -63,7 +64,7 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         }
 
         [Fact]
-        public void AModelMixingUntransformedAndTransformedVariablesResolvesEverySlotIndependently()
+        public async Task AModelMixingUntransformedAndTransformedVariablesResolvesEverySlotIndependentlyAsync()
         {
             double[]? captured = null;
 
@@ -103,7 +104,7 @@ namespace Jube.Test.AdvancedAnalytics.Engine
             payload.Add("Country", "US");
             payload.Add("Limit", 250.0);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             captured.Should().NotBeNull();
             captured![0].Should().Be(3.0);
@@ -113,7 +114,7 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         }
 
         [Fact]
-        public void AOneHotExpandedVariableAlongsideOrdinaryVariablesKeepsEverySlotAtTheCorrectIndex()
+        public async Task AOneHotExpandedVariableAlongsideOrdinaryVariablesKeepsEverySlotAtTheCorrectIndexAsync()
         {
             double[]? captured = null;
 
@@ -158,7 +159,7 @@ namespace Jube.Test.AdvancedAnalytics.Engine
             payload.Add("Country", "US");
             payload.Add("Limit", 900.0);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             captured.Should().NotBeNull();
             captured!.Length.Should().Be(5);
@@ -170,7 +171,7 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         }
 
         [Fact]
-        public void AMalformedTransformationParametersJsonOnOneVariableDoesNotStopTheOtherVariablesOfTheSameModel()
+        public async Task AMalformedTransformationParametersJsonOnOneVariableDoesNotStopTheOtherVariablesOfTheSameModelAsync()
         {
             double[]? captured = null;
 
@@ -203,9 +204,9 @@ namespace Jube.Test.AdvancedAnalytics.Engine
             payload.Add("Broken", 99.0);
             payload.Add("AlsoGood", Math.E);
 
-            var act = () => context.ExecuteAdvancedAnalyticsAdaptation();
+            var act = async () => await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
-            act.Should().NotThrow();
+            await act.Should().NotThrowAsync();
             captured.Should().NotBeNull();
             captured![0].Should().Be(7.0);
             captured[1].Should().Be(99.0);
@@ -216,7 +217,7 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         }
 
         [Fact]
-        public void ATransformedVariableWithNoPayloadFieldAtAllReachesRecallAsNaNJustLikeUntransformedToday()
+        public async Task ATransformedVariableWithNoPayloadFieldAtAllReachesRecallAsNaNJustLikeUntransformedTodayAsync()
         {
             var none = EngineModelFactory.IdentityModel("None", new AdvancedAnalyticsModelVariable
             {
@@ -231,7 +232,7 @@ namespace Jube.Test.AdvancedAnalytics.Engine
 
             var context = NewContext(none, log);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             double.IsNaN(Recalled(context, "None")).Should().BeTrue();
             double.IsNaN(Recalled(context, "Log")).Should().BeTrue();
@@ -243,7 +244,7 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         [InlineData(VariableTransformationKind.TargetMean)]
         [InlineData(VariableTransformationKind.WeightOfEvidence)]
         [InlineData(VariableTransformationKind.Frequency)]
-        public void ACategoricalTransformationWithAnUnseenLiveCategoryNeverThrowsAndStillProducesAScore(
+        public async Task ACategoricalTransformationWithAnUnseenLiveCategoryNeverThrowsAndStillProducesAScoreAsync(
             VariableTransformationKind kind)
         {
             var parametersJson = kind switch
@@ -263,9 +264,9 @@ namespace Jube.Test.AdvancedAnalytics.Engine
             var context = NewContext(model);
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Country", "NeverSeenAtTrainingTime");
 
-            var act = () => context.ExecuteAdvancedAnalyticsAdaptation();
+            var act = async () => await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
-            act.Should().NotThrow();
+            await act.Should().NotThrowAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.AdvancedAnalyticsAdaptation.ContainsKey("M")
                 .Should().BeTrue();

@@ -28,9 +28,8 @@ Verification instructions are in `SECURITY.md` at the root of the repository.
 
 A release run ends by creating a draft GitHub release holding the signed tarballs, the SBOMs, `SHA256SUMS`, the cosign bundles and the provenance, for a person to review and publish. Nothing is pushed to any registry, as the project builds from master, and the pushing of signed images to a public registry (and verifying them with `cosign verify` against an image reference) is deliberately not done.
 
-{% comment %}TODO(verify): the jube.etcd, jube.patroni and jube-loadtest images are scanned daily but are not part of the signed release; owner to decide whether the cluster images belong in it{% endcomment %}
+The `jube.etcd`, `jube.patroni` and `jube.loadtest` images are scanned daily, as the table below shows, and are not part of the signed release, which holds the four images listed above.
 
-{% comment %}TODO(verify): the release job of the supply-chain workflow has not yet run; the first tag will show whether CycloneDX and cyclonedx-npm accept the solution layout and whether the 90 minute limit is enough for four image builds{% endcomment %}
 
 ## Vulnerability scanning
 
@@ -41,7 +40,7 @@ A release run ends by creating a draft GitHub release holding the signed tarball
 | OWASP ZAP         | A running stack through the API and the web application                                                      | Daily when the code or the scan is stale |
 | Dependency review | See the SBOM above                                                                                           | On demand                                |
 
-{% comment %}TODO(verify): Dependency review is listed as on demand; owner to decide whether the GitHub dependency review action is to be added to pull requests{% endcomment %}
+The GitHub dependency review action is not run on pull requests, and the dependency review of the table is done by feeding the SBOM to a consumer on demand.
 
 ## Pinned base images
 

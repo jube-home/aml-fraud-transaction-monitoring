@@ -18,6 +18,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.App.Wire;
+using Jube.App.Wire.Models;
 using Jube.Dto.Query.WireSchema;
 using MessagePack;
 using Microsoft.AspNetCore.Http;
@@ -42,7 +43,7 @@ namespace Jube.Test.App.Wire
             }).ToList();
         }
 
-        private static async Task<(object Result, DefaultHttpContext Context)> Respond(WireCompression compression,
+        private static async Task<(object Result, DefaultHttpContext Context)> RespondAsync(WireCompression compression,
             object endpointResult)
         {
             var registry = new WireTypeRegistry(new WireOptions(WireMode.MessagePack, compression: compression));
@@ -53,7 +54,7 @@ namespace Jube.Test.App.Wire
             context.Response.Body = new MemoryStream();
 
             var result = await new MessagePackResponseFilter(registry).InvokeAsync(
-                EndpointFilterInvocationContext.Create(context), _ => ValueTask.FromResult(endpointResult));
+                EndpointFilterInvocationContext.Create(context), _ => ValueTask.FromResult<object?>(endpointResult));
 
             await ((IResult)result).ExecuteAsync(context);
 
@@ -65,7 +66,7 @@ namespace Jube.Test.App.Wire
         {
             var rows = Rows(200);
 
-            var (_, context) = await Respond(WireCompression.Lz4, TypedResults.Ok(rows));
+            var (_, context) = await RespondAsync(WireCompression.Lz4, TypedResults.Ok(rows));
             var body = ((MemoryStream)context.Response.Body).ToArray();
 
             context.Response.Headers[WireMediaType.CompressionHeader].ToString().Should().Be("lz4");
@@ -79,7 +80,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task AResponseBelowTheThresholdIsLeftUncompressedAndNamesNoCompressionAsync()
         {
-            var (_, context) = await Respond(WireCompression.Lz4, TypedResults.Ok(Rows(2)));
+            var (_, context) = await RespondAsync(WireCompression.Lz4, TypedResults.Ok(Rows(2)));
             var body = ((MemoryStream)context.Response.Body).ToArray();
 
             context.Response.Headers.ContainsKey(WireMediaType.CompressionHeader).Should().BeFalse();
@@ -90,7 +91,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task NoneLeavesEveryResponseUncompressedWhateverItsSizeAsync()
         {
-            var (_, context) = await Respond(WireCompression.None, TypedResults.Ok(Rows(200)));
+            var (_, context) = await RespondAsync(WireCompression.None, TypedResults.Ok(Rows(200)));
 
             context.Response.Headers.ContainsKey(WireMediaType.CompressionHeader).Should().BeFalse();
             WireSerializer.IsLz4Block(((MemoryStream)context.Response.Body).ToArray()).Should().BeFalse();

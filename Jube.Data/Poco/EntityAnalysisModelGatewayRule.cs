@@ -66,5 +66,6 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(26)] public long? EvaluationCounter { get; set; }
         [Column] [Nullable] [Key(27)] public byte? Compiled { get; set; }
         [Column] [Nullable] [Key(28)] public string CompileError { get; set; }
+        [Column] [Nullable] [Key(29)] public string Description { get; set; }
     }
 }

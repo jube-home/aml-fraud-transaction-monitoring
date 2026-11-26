@@ -306,6 +306,12 @@
     <data name="AskJoobyShowPromptCacheShare.Description" xml:space="preserve">
         <value>När det är på anger kostnadsbannern hur stor del av indata som kom från promptcachen.</value>
     </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Label" xml:space="preserve">
+        <value>Tillåten avvikelse i en berättelses längd</value>
+    </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Description" xml:space="preserve">
+        <value>En ärendeberättelse begärs på under 350 ord. Detta är den andel över den längden som ändå godtas, så 0.2 godtar upp till 420 ord. En längre berättelse skickas tillbaka en gång med skälet och skrivs inte om den fortfarande är för lång. Vid 0 tillämpas den begärda längden exakt, vilket kostar en andra modellomgång för varje liten överskridning.</value>
+    </data>
     <data name="EnableAskJoobyCostBanner.Label" xml:space="preserve">
         <value>Visa en kostnadsbanner under varje svar</value>
     </data>
@@ -563,6 +569,24 @@
     </data>
     <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
         <value>Basadressen för företagsregistertjänsten.</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Label" xml:space="preserve">
+        <value>Lagring av körningsposter</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Description" xml:space="preserve">
+        <value>Under förutsättning att EnableInfrastructureHealthMetricsPurge är True, antalet dagar som Ask Jooby-körningsposter sparas, med sina routningsbeslut och skyddsavslag, när konversationen inte är bevis i ett ärende. 365 som standard; 0 sparar dem för alltid. Körningar i en konversation som en ärendenarrativ eller en triagerekommendation har registrerat följer i stället AskJoobyEvidentialRunRetentionDays.</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Label" xml:space="preserve">
+        <value>Lagring av bevisande körningar</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Description" xml:space="preserve">
+        <value>Under förutsättning att EnableInfrastructureHealthMetricsPurge är True, antalet dagar som Ask Jooby-körningsposter sparas, med sina routningsbeslut och skyddsavslag, när konversationen är bevis i ett ärende eftersom en ärendenarrativ eller en triagerekommendation har registrerat den. 2190, sex år, som standard; 0 sparar dem för alltid. Tas aldrig bort medan ärendet står under rättslig spärr. Ange den period som jurisdiktionen kräver.</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Label" xml:space="preserve">
+        <value>Lagring av konversationsmeddelanden</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Description" xml:space="preserve">
+        <value>Under förutsättning att EnableInfrastructureHealthMetricsPurge är True, antalet dagar som Ask Jooby-konversationsmeddelanden sparas. 2190, sex år, som standard; 0 sparar dem för alltid. Meddelanden i en konversation som hör till ett ärende under rättslig spärr tas aldrig bort. Endast meddelandena tas bort; konversationsraderna finns kvar.</value>
     </data>
     <data name="AskJoobyPlanMode.Label" xml:space="preserve">
         <value>Om en tur först måste skriva en plan</value>

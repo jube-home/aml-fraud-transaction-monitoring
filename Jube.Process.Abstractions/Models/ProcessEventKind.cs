@@ -30,6 +30,7 @@ namespace Jube.Process.Abstractions.Models
         CaseOverrideRequested = 13,
         CaseReopened = 14,
         CaseOverrideDecided = 15,
-        ProcessTaskOverdue = 16
+        ProcessTaskOverdue = 16,
+        ActivationRuleMatched = 17
     }
 }

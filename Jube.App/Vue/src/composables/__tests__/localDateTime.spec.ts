@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {fromLocalInput, isFuture, toLocalInput} from '../localDateTime'
+import { describe, expect, it } from 'vitest'
+import { fromLocalInput, isFuture, toLocalInput } from '../localDateTime'
 
 describe('isFuture', () => {
   const now = new Date('2026-10-21T12:00:00Z')

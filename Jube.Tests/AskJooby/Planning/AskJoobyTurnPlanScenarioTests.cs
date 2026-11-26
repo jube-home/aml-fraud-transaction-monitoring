@@ -325,6 +325,41 @@ namespace Jube.Test.AskJooby.Planning
         }
 
         [Fact]
+        public async Task RequiredModeARefusedRepeatableCallRunsForRealOnceAPlanExistsAsync()
+        {
+            static ScriptStep.ToolCall Tables()
+            {
+                return new ScriptStep.ToolCall("ListQueryableTables", new Dictionary<string, object?>
+                {
+                    ["nameContains"] = "entityanalysismodel"
+                });
+            }
+
+            var client = new ScriptedModelClient((index, _) => index switch
+            {
+                1 => ScriptedModelClient.Sql("SELECT 1 AS \"V\""),
+                2 => ScriptedModelClient.Sql("SELECT 2 AS \"V\""),
+                3 => Tables(),
+                4 => PlanScripts.WritePlanMixed(("List the tables", "in_progress", null), ("Report", "pending", null)),
+                5 => Tables(),
+                _ => new ScriptStep.Text("Final answer.")
+            });
+
+            var turn = await scenario.RunAsync(client, new Dictionary<string, string> { ["AskJoobyPlanMode"] = "2" },
+                PlanScripts.Ask);
+
+            client.Calls[3].ToolResultText.Should().Contain("No plan has been written for this turn, so this is not done yet");
+            System.Text.RegularExpressions.Regex.Matches(client.Calls[5].ToolResultText, "No plan has been written")
+                .Should().ContainSingle("the refusal is not remembered as the answer to the call it refused");
+
+            await using var db = fx.GetDbContext();
+
+            (await db.AskJoobyToolCall.CountAsync(w => w.AskJoobyRunId == turn.RootRunId!.Value
+                                                       && w.ToolName == "ListQueryableTables"))
+                .Should().Be(1, "the refused call never reached the tool and the one after the plan did");
+        }
+
+        [Fact]
         public async Task AdvisoryModeOnlyCountsAnUnplannedSpawnAsync()
         {
             var (tenant, user) = await SpawnCapableUserAsync();

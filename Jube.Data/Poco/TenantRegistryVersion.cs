@@ -46,5 +46,6 @@ namespace Jube.Data.Poco
         [Column][Nullable][Key(17)] public byte? SvirfdRemoteLookupsEnabled { get; set; }
         [Column][Nullable][Key(18)] public byte? ProcessTaskEmailModeId { get; set; }
         [Column][Nullable][Key(19)] public byte? ProcessTaskEmailLanguageId { get; set; }
+        [Column][Nullable][Key(20)] public string Description { get; set; }
     }
 }

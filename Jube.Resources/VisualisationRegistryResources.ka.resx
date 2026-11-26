@@ -63,4 +63,7 @@
     <data name="RowHeightInvalid" xml:space="preserve">
     <value>სტრიქონის სიმაღლე უნდა იყოს 0-ზე მეტი.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

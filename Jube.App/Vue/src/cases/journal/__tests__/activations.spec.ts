@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {bandKey, ownCards, parseSort, sortCards} from '../activations'
-import type {ActivationCard} from '../types'
+import { describe, expect, it } from 'vitest'
+import { bandKey, ownCards, parseSort, sortCards } from '../activations'
+import type { ActivationCard } from '../types'
 
 function card(overrides: Partial<ActivationCard>): ActivationCard {
   return {
-    kind: 'rule',
-    source: null,
+    kindId: 1,
+    sourceId: null,
     name: 'Velocity',
     humanLabel: null,
     fired: 1,
@@ -44,10 +44,10 @@ function card(overrides: Partial<ActivationCard>): ActivationCard {
 }
 
 const cards = [
-  card({name: 'Velocity', fired: 5, anchorDate: '2026-10-03T00:00:00Z'}),
-  card({name: 'Sanctioned', fired: 9, anchorDate: '2026-10-01T00:00:00Z'}),
-  card({kind: 'model', source: 'exhaustive', name: 'StructNet', value: 0.7, fired: 2}),
-  card({kind: 'model', source: 'advanced', name: 'Mule', value: 0.95, fired: 1}),
+  card({ name: 'Velocity', fired: 5, anchorDate: '2026-10-03T00:00:00Z' }),
+  card({ name: 'Sanctioned', fired: 9, anchorDate: '2026-10-01T00:00:00Z' }),
+  card({ kindId: 2, sourceId: 1, name: 'StructNet', value: 0.7, fired: 2 }),
+  card({ kindId: 2, sourceId: 2, name: 'Mule', value: 0.95, fired: 1 }),
 ]
 
 describe('activation cards', () => {

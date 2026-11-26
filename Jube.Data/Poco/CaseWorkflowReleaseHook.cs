@@ -56,5 +56,6 @@ namespace Jube.Data.Poco
         public CaseWorkflow CaseWorkflow { get; set; }
 
         [NotColumn] [IgnoreMember] public int CaseWorkflowId { get; set; }
+        [Column] [Nullable] [Key(25)] public string Description { get; set; }
     }
 }

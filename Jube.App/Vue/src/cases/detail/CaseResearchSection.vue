@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {Telescope} from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import { Telescope } from 'lucide-vue-next'
 import TallySection from '../../components/TallySection.vue'
 import CaseResearchItem from './CaseResearchItem.vue'
-import type {CaseResearchEntry} from './types'
+import type { CaseResearchEntry } from './types'
 
 defineProps<{ research: CaseResearchEntry[]; loading: boolean; failed: boolean }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 </script>
 
 <template>
@@ -33,10 +33,10 @@ const {t} = useI18n()
     testid="case-research-section"
   >
     <template #icon>
-      <Telescope class="size-4"/>
+      <Telescope class="size-4" />
     </template>
     <ul class="list rounded-box border border-base-300 bg-base-100">
-      <CaseResearchItem v-for="entry in research" :key="entry.id" :research="entry"/>
+      <CaseResearchItem v-for="entry in research" :key="entry.id" :research="entry" />
     </ul>
   </TallySection>
 </template>

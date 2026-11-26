@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
+using Jube.Service.Exceptions.Repository.Erasure;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -26,7 +28,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
 
 namespace Jube.App.Endpoints.Repository
 {
@@ -81,61 +82,69 @@ namespace Jube.App.Endpoints.Repository
         }
 
         private static Task<IResult> ListAsync(HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.ListAsync(token)), token);
         }
 
         private static Task<IResult> PreviewAsync([FromBody] ErasureSubjectDto model, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus,
             CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.PreviewAsync(model, token)), token);
         }
 
         private static Task<IResult> RequestAsync([FromBody] ErasureRequestCreateDto model, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus,
             CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.RequestAsync(model, token)), token);
         }
 
         private static Task<IResult> ApproveAsync([FromBody] ErasureDecisionDto model, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus,
             CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.ApproveAsync(model, token)), token);
         }
 
         private static Task<IResult> RejectAsync([FromBody] ErasureDecisionDto model, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus,
             CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.RejectAsync(model, token)), token);
         }
 
         private static Task<IResult> RetractAsync(Guid guid, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.RetractAsync(guid, token)), token);
         }
 
         private static Task<IResult> ExportAsync([FromBody] ErasureSubjectDto model, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus,
             CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.ExportAsync(model, token)), token);
         }
 
         private static async Task<IResult> ExecuteAsync(HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus,
             Func<ErasureService, Task<IResult>> action, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
@@ -147,24 +156,29 @@ namespace Jube.App.Endpoints.Repository
             {
                 var minimum = int.Parse(dynamicEnvironment.AppSettings("ErasureRetentionMinimumDays"));
 
-                return await action(await ErasureService.CreateAsync(dbContext, user, log, bus, minimum, token));
+                return await action(await ErasureService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, bus, minimum, token));
             }
-            catch (Exception ex) when (ex is CaseExceptions.NotAuthenticatedException
-                                           or CaseExceptions.ForbiddenException)
+            catch (Exception ex) when (ex is NotAuthenticatedException
+                                           or ForbiddenException)
             {
                 return TypedResults.Forbid();
             }
-            catch (CaseExceptions.NotFoundException)
+            catch (NotFoundException)
             {
                 return TypedResults.NotFound();
             }
-            catch (CaseExceptions.ConflictException ex)
+            catch (ConflictException ex)
             {
                 return TypedResults.Conflict(ex.Message);
             }
-            catch (ArgumentException ex)
+            catch (DtoValidationException ex)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (ArgumentNullException)
+            {
+                return TypedResults.BadRequest();
             }
         }
     }

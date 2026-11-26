@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -174,7 +175,7 @@ namespace Jube.Test.Exhaustive
         [InlineData("XX")]
         [InlineData("never seen")]
         [InlineData("")]
-        public void PipelineAndExternalRecallComputeIdenticalScoresForAChallengerModel(string country)
+        public async Task PipelineAndExternalRecallComputeIdenticalScoresForAChallengerModelAsync(string country)
         {
             var model = BuildChallengerModel();
             var json = "{\"Abstraction.A\":6,\"Payload.Country\":" + JsonConvert(country) + "}";
@@ -182,7 +183,7 @@ namespace Jube.Test.Exhaustive
             var context = NewContext(model);
             context.EntityAnalysisModelInstanceEntryPayload.Abstraction["A"] = 6;
             context.EntityAnalysisModelInstanceEntryPayload.Payload.TryAdd("Country", country);
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             var pipelineScore =
                 context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["ChallengerCategorical"];
@@ -224,12 +225,12 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void Pipeline_AbsentPayloadValueFallsBackToTheReferenceIndicatorAndTrainingMean()
+        public async Task Pipeline_AbsentPayloadValueFallsBackToTheReferenceIndicatorAndTrainingMeanAsync()
         {
             var model = BuildChallengerModel();
             var context = NewContext(model);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             var pipelineScore =
                 context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["ChallengerCategorical"];
@@ -240,7 +241,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void Pipeline_NumericPayloadValueBecomesItsInvariantStringForAChallengerModel()
+        public async Task Pipeline_NumericPayloadValueBecomesItsInvariantStringForAChallengerModelAsync()
         {
             var counter = CategoricalTestData.Count(("5411", 100), ("5812", 60), ("7995", 30), ("42", 25));
             var encoder = CategoricalFieldEncoder.Fit("Payload.Mcc", counter, CategoricalTestData.Options())!;
@@ -258,7 +259,7 @@ namespace Jube.Test.Exhaustive
             context.EntityAnalysisModelInstanceEntryPayload.Abstraction["A"] = 5;
             context.EntityAnalysisModelInstanceEntryPayload.Payload.TryAdd("Mcc", 5812);
 
-            context.ExecuteExhaustiveAdaptation();
+            await context.ExecuteExhaustiveAdaptationAsync();
 
             var pipelineScore =
                 context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["ChallengerCategorical"];
@@ -269,7 +270,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void HostileStringsNeverThrowOrProduceNonFiniteInputsForAChallengerModel()
+        public async Task HostileStringsNeverThrowOrProduceNonFiniteInputsForAChallengerModelAsync()
         {
             var model = BuildChallengerModel();
 
@@ -292,7 +293,7 @@ namespace Jube.Test.Exhaustive
                 var context = NewContext(model);
                 context.EntityAnalysisModelInstanceEntryPayload.Abstraction["A"] = 6;
                 context.EntityAnalysisModelInstanceEntryPayload.Payload.TryAdd("Country", value);
-                context.ExecuteExhaustiveAdaptation();
+                await context.ExecuteExhaustiveAdaptationAsync();
 
                 context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["ChallengerCategorical"]
                     .Should().Match(v => double.IsFinite(v));

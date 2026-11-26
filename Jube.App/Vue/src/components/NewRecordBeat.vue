@@ -14,10 +14,10 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {ArrowLeft} from 'lucide-vue-next'
-import {useBeatBack} from '../story/beatBack'
-import type {OpenedRecord} from '../formModel/hierarchy'
+import { useI18n } from 'vue-i18n'
+import { ArrowLeft } from 'lucide-vue-next'
+import { useBeatBack } from '../story/beatBack'
+import type { OpenedRecord } from '../formModel/hierarchy'
 import CrudPanel from './CrudPanel.vue'
 
 const props = defineProps<{
@@ -33,8 +33,12 @@ const emit = defineEmits<{
   dirty: [dirty: boolean]
 }>()
 
-const {t} = useI18n()
-const hosted = useBeatBack(() => ({label: props.backLabel, testid: 'new-back', run: () => emit('back')}))
+const { t } = useI18n()
+const hosted = useBeatBack(() => ({
+  label: props.backLabel,
+  testid: 'new-back',
+  run: () => emit('back'),
+}))
 </script>
 
 <template>
@@ -42,9 +46,15 @@ const hosted = useBeatBack(() => ({label: props.backLabel, testid: 'new-back', r
     <div
       class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-box border border-base-300 bg-base-200 px-4 py-3 text-sm"
     >
-      <button v-if="!hosted" type="button" class="btn btn-sm" data-testid="new-back" @click="emit('back')">
-        <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true"/>
-        {{ t('story.backTo', {label: backLabel}) }}
+      <button
+        v-if="!hosted"
+        type="button"
+        class="btn btn-sm"
+        data-testid="new-back"
+        @click="emit('back')"
+      >
+        <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true" />
+        {{ t('story.backTo', { label: backLabel }) }}
       </button>
       <span class="text-xs text-secondary">{{ t('story.newHint') }}</span>
     </div>

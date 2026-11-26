@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -21,6 +22,7 @@ using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelIn
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 using Jube.Test.Infrastructure;
+using Jube.Test.Engine.InlineScriptEvents;
 using Xunit;
 using Context = Jube.Engine.EntityAnalysisModelInvoke.Context.Context;
 using EntityAnalysisModel = Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel;
@@ -69,17 +71,17 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void TheRuleResultIsStoredUnderTheCalculationName()
+        public async Task TheRuleResultIsStoredUnderTheCalculationNameAsync()
         {
             var context = NewContext(NewCalculation("FromRule", (_, _, _, _, _, _, _, _, _) => 77));
 
-            context.ExecuteAbstractionCalculations();
+            await context.ExecuteAbstractionCalculationsAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.AbstractionCalculation["FromRule"].Should().Be(77);
         }
 
         [Fact]
-        public void TheRuleDelegateReceivesEveryUpstreamSource()
+        public async Task TheRuleDelegateReceivesEveryUpstreamSourceAsync()
         {
             var received = new Dictionary<string, object?>();
 
@@ -98,7 +100,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             var context = NewContext(calculation);
             var payload = context.EntityAnalysisModelInstanceEntryPayload;
 
-            context.ExecuteAbstractionCalculations();
+            await context.ExecuteAbstractionCalculationsAsync();
 
             received["Data"].Should().BeSameAs(payload.Payload);
             received["TTLCounter"].Should().BeSameAs(payload.TtlCounter);
@@ -109,7 +111,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void ALaterCalculationCanReadAnEarlierOneInTheSameInvocation()
+        public async Task ALaterCalculationCanReadAnEarlierOneInTheSameInvocationAsync()
         {
             var first = NewCalculation("First", (_, _, _, _, _, _, _, _, _) => 21, id: 1);
 
@@ -118,13 +120,13 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             var context = NewContext(first, second);
 
-            context.ExecuteAbstractionCalculations();
+            await context.ExecuteAbstractionCalculationsAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.AbstractionCalculation["Second"].Should().Be(42);
         }
 
         [Fact]
-        public void CalculationsRunInTheOrderTheyAreConfigured()
+        public async Task CalculationsRunInTheOrderTheyAreConfiguredAsync()
         {
             var order = new List<string>();
 
@@ -143,38 +145,38 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             var context = NewContext(first, second);
 
-            context.ExecuteAbstractionCalculations();
+            await context.ExecuteAbstractionCalculationsAsync();
 
             order.Should().Equal("First", "Second");
         }
 
         [Fact]
-        public void AFiniteNegativeResultIsStoredUnchanged()
+        public async Task AFiniteNegativeResultIsStoredUnchangedAsync()
         {
             var context = NewContext(NewCalculation("FromRule", (_, _, _, _, _, _, _, _, _) => -0.25));
 
-            context.ExecuteAbstractionCalculations();
+            await context.ExecuteAbstractionCalculationsAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.AbstractionCalculation["FromRule"].Should().Be(-0.25);
         }
 
         [Fact]
-        public void AnUndefinedResultIsStoredAsReturnedSoARuleThatWantsZeroUsesZeroIfUndefined()
+        public async Task AnUndefinedResultIsStoredAsReturnedSoARuleThatWantsZeroUsesZeroIfUndefinedAsync()
         {
             var context = NewContext(NewCalculation("FromRule", (_, _, _, _, _, _, _, _, _) => double.NaN));
 
-            context.ExecuteAbstractionCalculations();
+            await context.ExecuteAbstractionCalculationsAsync();
 
             double.IsNaN(context.EntityAnalysisModelInstanceEntryPayload.AbstractionCalculation["FromRule"])
                 .Should().BeTrue();
         }
 
         [Fact]
-        public void ReportTableAddsAnArchiveKeyWithProcessingTypeSix()
+        public async Task ReportTableAddsAnArchiveKeyWithProcessingTypeSixAsync()
         {
             var context = NewContext(NewCalculation("Result", (_, _, _, _, _, _, _, _, _) => 2, true));
 
-            context.ExecuteAbstractionCalculations();
+            await context.ExecuteAbstractionCalculationsAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Should().ContainSingle();
             var archiveKey = context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys[0];
@@ -184,17 +186,17 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void WithoutReportTableNoArchiveKeyIsAdded()
+        public async Task WithoutReportTableNoArchiveKeyIsAddedAsync()
         {
             var context = NewContext(NewCalculation("Result", (_, _, _, _, _, _, _, _, _) => 2));
 
-            context.ExecuteAbstractionCalculations();
+            await context.ExecuteAbstractionCalculationsAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Should().BeEmpty();
         }
 
         [Fact]
-        public void AnExceptionThrownByTheRuleDelegateIsCaughtAndTheCalculationIsSkipped()
+        public async Task AnExceptionThrownByTheRuleDelegateIsCaughtAndTheCalculationIsSkippedAsync()
         {
             var throwing = NewCalculation("Throws",
                 (_, _, _, _, _, _, _, _, _) => throw new InvalidOperationException("boom"),
@@ -203,9 +205,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             var second = NewCalculation("Second", (_, _, _, _, _, _, _, _, _) => 5, id: 2);
             var context = NewContext(throwing, second);
 
-            var act = context.ExecuteAbstractionCalculations;
+            var act = async () => await context.ExecuteAbstractionCalculationsAsync();
 
-            act.Should().NotThrow();
+            await act.Should().NotThrowAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.AbstractionCalculation.ContainsKey("Throws").Should()
                 .BeFalse();
@@ -214,15 +216,15 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void AnEntryWithNoCompiledDelegateIsSkippedWithoutThrowing()
+        public async Task AnEntryWithNoCompiledDelegateIsSkippedWithoutThrowingAsync()
         {
             var noDelegate = new EntityAnalysisModelAbstractionCalculation { Id = 1, Name = "NoScript" };
             var second = NewCalculation("Second", (_, _, _, _, _, _, _, _, _) => 5, id: 2);
             var context = NewContext(noDelegate, second);
 
-            var act = context.ExecuteAbstractionCalculations;
+            var act = async () => await context.ExecuteAbstractionCalculationsAsync();
 
-            act.Should().NotThrow();
+            await act.Should().NotThrowAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.AbstractionCalculation.ContainsKey("NoScript").Should()
                 .BeFalse();
@@ -231,11 +233,11 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void WhenSampledTheStageTimingRecordsOneItemPerCalculation()
+        public async Task WhenSampledTheStageTimingRecordsOneItemPerCalculationAsync()
         {
             var context = NewContext(NewCalculation("Result", (_, _, _, _, _, _, _, _, _) => 1));
 
-            context.ExecuteAbstractionCalculations();
+            await context.ExecuteAbstractionCalculationsAsync();
 
             var stages = context.EntityAnalysisModelInstanceEntryPayload.InvokeTaskPerformance.Stages;
             stages.Should().NotBeNull();
@@ -244,26 +246,67 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void WhenNotSampledNoStageTimingIsBuiltButBusinessLogicStillRuns()
+        public async Task WhenNotSampledNoStageTimingIsBuiltButBusinessLogicStillRunsAsync()
         {
             var context = NewContext(NewCalculation("Result", (_, _, _, _, _, _, _, _, _) => 10));
             context.LogSampled = false;
 
-            context.ExecuteAbstractionCalculations();
+            await context.ExecuteAbstractionCalculationsAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.InvokeTaskPerformance.Stages.Should().BeNull();
             context.EntityAnalysisModelInstanceEntryPayload.AbstractionCalculation["Result"].Should().Be(10);
         }
 
         [Fact]
-        public void WithNoCalculationsConfiguredNothingThrowsAndTheDictionaryStaysEmpty()
+        public async Task WithNoCalculationsConfiguredNothingThrowsAndTheDictionaryStaysEmptyAsync()
         {
             var context = NewContext();
 
-            var act = context.ExecuteAbstractionCalculations;
+            var act = async () => await context.ExecuteAbstractionCalculationsAsync();
 
-            act.Should().NotThrow();
+            await act.Should().NotThrowAsync();
             context.EntityAnalysisModelInstanceEntryPayload.AbstractionCalculation.Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanReplaceTheValueOfAnAbstractionCalculationAsync()
+        {
+            var context = NewContext(NewCalculation("Ratio", (_, _, _, _, _, _, _, _, _) => double.NaN,
+                reportTable: true));
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Guard", """
+                    [AbstractionCalculationEvent]
+                    public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value = 0; return Task.FromResult(true); }
+                """));
+
+            await context.ExecuteAbstractionCalculationsAsync();
+
+            context.EntityAnalysisModelInstanceEntryPayload.AbstractionCalculation["Ratio"].Should().Be(0);
+            context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Should().ContainSingle()
+                .Which.KeyValueFloat.Should().Be(0);
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanSupplyTheValueSoThatTheAbstractionCalculationIsNotRunAsync()
+        {
+            var runs = 0;
+
+            var context = NewContext(NewCalculation("Ratio", (_, _, _, _, _, _, _, _, _) =>
+            {
+                runs++;
+
+                return 77;
+            }));
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Supply", """
+                    [AbstractionCalculationEvent(Phase = EventPhase.Before)]
+                    public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value = 3; e.Cancel = true; return Task.FromResult(true); }
+                """));
+
+            await context.ExecuteAbstractionCalculationsAsync();
+
+            runs.Should().Be(0);
+            context.EntityAnalysisModelInstanceEntryPayload.AbstractionCalculation["Ratio"].Should().Be(3);
         }
     }
 }

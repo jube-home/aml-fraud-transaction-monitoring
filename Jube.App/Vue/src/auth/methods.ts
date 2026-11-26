@@ -11,15 +11,21 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export interface SignInMethods {
   negotiate: boolean
   oauth: boolean
   totp: boolean
+  passwordPublicKey: string | null
 }
 
-export const noSignInMethods: SignInMethods = {negotiate: false, oauth: false, totp: false}
+export const noSignInMethods: SignInMethods = {
+  negotiate: false,
+  oauth: false,
+  totp: false,
+  passwordPublicKey: null,
+}
 
 export async function readSignInMethods(): Promise<SignInMethods> {
   try {
@@ -31,6 +37,10 @@ export async function readSignInMethods(): Promise<SignInMethods> {
       negotiate: methods.negotiate === true,
       oauth: methods.oauth === true,
       totp: methods.totp === true,
+      passwordPublicKey:
+        typeof methods.passwordPublicKey === 'string' && methods.passwordPublicKey !== ''
+          ? methods.passwordPublicKey
+          : null,
     }
   } catch {
     return noSignInMethods

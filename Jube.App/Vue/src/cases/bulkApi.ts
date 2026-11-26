@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export interface BulkItem {
   caseId: number
@@ -32,10 +32,10 @@ export const bulkApi = {
   close: (caseIds: number[], closedReasonId: number, closedReasonNote: string | null) =>
     useApi<BulkResult>('/api/CaseBulk/Close', {
       method: 'POST',
-      body: {caseIds, closedReasonId, closedReasonNote},
+      body: { caseIds, closedReasonId, closedReasonNote },
     }),
   reassign: (caseIds: number[], toUser: string) =>
-    useApi<BulkResult>('/api/CaseBulk/Reassign', {method: 'POST', body: {caseIds, toUser}}),
+    useApi<BulkResult>('/api/CaseBulk/Reassign', { method: 'POST', body: { caseIds, toUser } }),
 }
 
 export function skipSummary(result: BulkResult): Map<number, number> {

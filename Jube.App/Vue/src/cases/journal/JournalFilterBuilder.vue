@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, useTemplateRef} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {Filter, TriangleAlert} from 'lucide-vue-next'
+import { computed, ref, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { Filter, TriangleAlert } from 'lucide-vue-next'
 import FieldHelp from '../../components/FieldHelp.vue'
 import FilterBuilderIsland from '../../components/FilterBuilderIsland.vue'
-import {filterBuilderApi} from '../../filterBuilder/api'
+import { filterBuilderApi } from '../../filterBuilder/api'
 import {
   caseWhereOperators,
   exhaustiveFilters,
   type FilterIslandApi,
 } from '../../filterBuilder/filters'
-import {prepareInitialRules} from '../../filterBuilder/initial'
-import type {BuilderGroup} from '../../ruleBuilder/types'
+import { prepareInitialRules } from '../../filterBuilder/initial'
+import type { BuilderGroup } from '../../ruleBuilder/types'
 
 const props = withDefaults(
   defineProps<{
@@ -34,12 +34,12 @@ const props = withDefaults(
     name?: string
     help?: string
   }>(),
-  {name: 'journal'},
+  { name: 'journal' },
 )
 
 const emit = defineEmits<{ apply: [filter: BuilderGroup | null] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const island = useTemplateRef<FilterIslandApi>('island')
@@ -49,7 +49,7 @@ const problems = ref<string[]>([])
 
 const completions = useQuery({
   queryKey: computed(() => ['service', 'Case', 'keyjournal', 'fields', props.workflow] as const),
-  queryFn: () => filterBuilderApi.caseCompletions({kind: 'guid', value: props.workflow}),
+  queryFn: () => filterBuilderApi.caseCompletions({ kind: 'guid', value: props.workflow }),
   enabled: requested,
   staleTime: 5 * 60_000,
   retry: false,
@@ -105,10 +105,10 @@ function clear(): void {
 <template>
   <div class="flex flex-wrap items-center gap-1" :data-testid="`${name}-filter`">
     <button type="button" class="btn btn-sm" :data-testid="`${name}-filter-open`" @click="show">
-      <Filter class="size-4" aria-hidden="true"/>
+      <Filter class="size-4" aria-hidden="true" />
       {{ t('journal.filter.addRule') }}
     </button>
-    <FieldHelp :label="t('journal.filter.label')" :text="help ?? t('journal.help.filter')"/>
+    <FieldHelp :label="t('journal.filter.label')" :text="help ?? t('journal.help.filter')" />
 
     <dialog
       ref="dialog"
@@ -137,7 +137,7 @@ function clear(): void {
             class="alert alert-error"
             :data-testid="`${name}-filter-failed`"
           >
-            <TriangleAlert aria-hidden="true" class="size-4"/>
+            <TriangleAlert aria-hidden="true" class="size-4" />
             <span>{{ t('journal.filter.failed') }}</span>
           </div>
           <p v-else-if="filters.length === 0" key="none" class="text-sm" role="status">
@@ -159,7 +159,7 @@ function clear(): void {
             class="mt-2 text-sm"
             :data-testid="`${name}-filter-dropped`"
           >
-            {{ t('filterBuilder.droppedFields', {fields: restored.dropped.join(', ')}) }}
+            {{ t('filterBuilder.droppedFields', { fields: restored.dropped.join(', ') }) }}
           </p>
         </div>
 

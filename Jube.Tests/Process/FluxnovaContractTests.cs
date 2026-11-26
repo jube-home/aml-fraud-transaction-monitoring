@@ -23,6 +23,7 @@ using Jube.Process;
 using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Models;
 using Jube.Process.Fluxnova;
+using Jube.Process.Fluxnova.Models;
 using Jube.Process.Guard;
 using Xunit;
 
@@ -69,10 +70,10 @@ namespace Jube.Test.Process
             return mapper.ToEngineTenantId(tenant);
         }
 
-        private static async Task<ProcessInstanceRef> StartAsync(
+        private static Task<ProcessInstanceRef> StartAsync(
             FluxnovaProcessEngine engine, string tenantId, string businessKey)
         {
-            return await engine.StartAsync(new StartProcessRequest(tenantId, "contract", businessKey,
+            return engine.StartAsync(new StartProcessRequest(tenantId, "contract", businessKey,
                 new Dictionary<string, ProcessVariable> { ["amount"] = ProcessVariable.Integer(250) }));
         }
 

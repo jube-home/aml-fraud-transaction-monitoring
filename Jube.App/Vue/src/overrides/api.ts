@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 import type {
   OverrideKey,
   OverrideKind,
@@ -30,21 +30,21 @@ export const overrideApi = {
   keys: () => useApi<OverrideKey[]>('/api/GetEntityAnalysisModelOverrideQuery/Keys'),
   values: (overrideKey: string) =>
     useApi<OverrideValue[]>('/api/GetEntityAnalysisModelOverrideQuery/Values', {
-      query: {overrideKey},
+      query: { overrideKey },
     }),
   models: (scope: OverrideScope) =>
-    useApi<OverrideModel[]>('/api/GetEntityAnalysisModelOverrideQuery', {query: {...scope}}),
+    useApi<OverrideModel[]>('/api/GetEntityAnalysisModelOverrideQuery', { query: { ...scope } }),
   rules: (scope: OverrideScope, entityAnalysisModelGuid: string) =>
     useApi<OverrideRule[]>('/api/GetEntityAnalysisModelActivationRuleOverrideQuery', {
-      query: {...scope, entityAnalysisModelGuid},
+      query: { ...scope, entityAnalysisModelGuid },
     }),
 
   setModel: (scope: OverrideScope, entityAnalysisModelGuid: string, active: boolean) =>
-    useApi(models, {method: 'PUT', body: {...scope, entityAnalysisModelGuid, active}}),
+    useApi(models, { method: 'PUT', body: { ...scope, entityAnalysisModelGuid, active } }),
   setModelExpiry: (scope: OverrideScope, entityAnalysisModelGuid: string, expiry: Date | null) =>
     useApi(`${models}/DeleteExpiryDate`, {
       method: 'PUT',
-      body: {...scope, entityAnalysisModelGuid, deleteExpiryDate: expiry?.toISOString() ?? null},
+      body: { ...scope, entityAnalysisModelGuid, deleteExpiryDate: expiry?.toISOString() ?? null },
     }),
 
   setRule: (scope: OverrideScope, entityAnalysisModelGuid: string, name: string, active: boolean) =>

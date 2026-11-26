@@ -20,6 +20,7 @@ namespace Jube.Data.Query.GetCaseTriageEnrichmentQuery
     using log4net;
     using Models;
     using Reporting;
+    using Jube.Data.Helpers;
 
     public class GetCaseTriageEnrichmentQuery(string connectionString, ILog log)
     {
@@ -53,7 +54,7 @@ namespace Jube.Data.Query.GetCaseTriageEnrichmentQuery
                       "order by e.\"Id\" desc limit 1) as \"LastEventDate\" " +
                       "from \"Case\" c where c.\"Id\" = any(@1)";
 
-            using var postgres = new Postgres(connectionString, log);
+            using var postgres = new Postgres(connectionString, log, consumer: "CaseTriage");
 
             var rows = await postgres.ExecuteByOrderedParametersAsync(sql, [caseIds.ToArray()], token)
                 .ConfigureAwait(false);

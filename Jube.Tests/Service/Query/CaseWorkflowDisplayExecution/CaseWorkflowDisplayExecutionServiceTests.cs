@@ -293,10 +293,10 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
             return formId;
         }
 
-        private async Task<int> CreateEntryAsync(DbContext dbContext, string userName, int caseId, int formId,
+        private Task<int> CreateEntryAsync(DbContext dbContext, string userName, int caseId, int formId,
             params (string Name, string Value)[] values)
         {
-            return await CreateSnapshotEntryAsync(dbContext, userName, caseId, formId, null, null, null, values);
+            return CreateSnapshotEntryAsync(dbContext, userName, caseId, formId, null, null, null, values);
         }
 
         private async Task<int> CreateSnapshotEntryAsync(DbContext dbContext, string userName, int caseId, int formId,
@@ -420,8 +420,13 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
             var before = () => service.ExecuteAsync(Req(scenario));
             (await before.Should().ThrowAsync<TemplateInvalidException>()).Which.Message.Should().Contain("style");
 
+            await dbContext.ExecuteAsync(Jube.Data.Seeding.SeedAnchors.Sql);
+            await dbContext.ExecuteAsync(
+                $"SELECT pg_temp.seed_record('jube-seed:Test:ConvertSeededDisplayInlineStyleToClass', 'CaseWorkflowDisplay', {scenario.DisplayId});");
             await dbContext.ExecuteAsync(Jube.Migrations.Branches.TemplateDialect
                 .ConvertSeededDisplayInlineStyleToClass.Sql);
+            await dbContext.ExecuteAsync(
+                "UPDATE \"SeedProvenance\" SET \"Deleted\" = 1 WHERE \"SeedKey\" = 'jube-seed:Test:ConvertSeededDisplayInlineStyleToClass' AND \"Deleted\" = 0");
 
             var html = await service.ExecuteAsync(Req(scenario));
 
@@ -739,13 +744,13 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
             var scenario = await CreateScenarioAsync(dbContext, fx.Seed.UserWithPermission);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            async Task<CaseWorkflowSqlTestResultDto> Try(string sql) =>
+            async Task<CaseWorkflowSqlTestResultDto> TryAsync(string sql) =>
                 await service.TestSqlAsync(new CaseWorkflowSqlTestDto { CaseId = scenario.CaseId, Sql = sql });
 
-            (await Try("select count(*) from \"UserRegistry\"")).Ok.Should().BeFalse();
-            (await Try("select @nothing")).Error.Should().Contain("@nothing");
-            (await Try("delete from \"Case\" returning 1")).Ok.Should().BeFalse();
-            (await Try("select 1/0 as boom from \"Case\" where \"Id\" = @Id")).Ok.Should().BeFalse();
+            (await TryAsync("select count(*) from \"UserRegistry\"")).Ok.Should().BeFalse();
+            (await TryAsync("select @nothing")).Error.Should().Contain("@nothing");
+            (await TryAsync("delete from \"Case\" returning 1")).Ok.Should().BeFalse();
+            (await TryAsync("select 1/0 as boom from \"Case\" where \"Id\" = @Id")).Ok.Should().BeFalse();
         }
 
         [Fact]

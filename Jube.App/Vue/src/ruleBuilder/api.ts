@@ -11,16 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
-import type {BuilderOperator, Completion, ParseResult, RuleWord} from './types'
+import { useApi } from '../api/useApi'
+import type { BuilderOperator, Completion, ParseResult, RuleWord } from './types'
 
 export const ruleBuilderApi = {
   vocabulary: (ruleParseTypeId: number) =>
-    useApi<RuleWord[]>('/api/RuleVocabulary', {query: {ruleParseTypeId}}),
+    useApi<RuleWord[]>(`/api/RuleVocabulary/ByRuleParseTypeId/${ruleParseTypeId}`),
   operators: () => useApi<BuilderOperator[]>('/api/QueryBuilder/Operators'),
   completions: (entityAnalysisModelId: number, parseTypeId: number) =>
     useApi<Completion[]>('/api/Completions/ByEntityAnalysisModelIdParseTypeId', {
-      query: {entityAnalysisModelId, parseTypeId},
+      query: { entityAnalysisModelId, parseTypeId },
     }),
   parse: (
     ruleParseType: number,
@@ -30,7 +30,7 @@ export const ruleBuilderApi = {
   ) =>
     useApi<ParseResult>('/api/Parser', {
       method: 'POST',
-      body: {ruleParseType, ruleText, entityAnalysisModelId},
+      body: { ruleParseType, ruleText, entityAnalysisModelId },
       signal,
     }),
 }

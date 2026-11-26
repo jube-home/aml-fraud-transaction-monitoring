@@ -25,6 +25,8 @@ namespace Jube.Resources
         public const string XPathRequired = nameof(XPathRequired);
         public const string XPathMaxLength = nameof(XPathMaxLength);
         public const string XPathRegexNotPermitted = nameof(XPathRegexNotPermitted);
+        public const string XPathInvalid = nameof(XPathInvalid);
+        public const string JsonPathInvalid = nameof(JsonPathInvalid);
         public const string DefaultValueRequired = nameof(DefaultValueRequired);
         public const string DefaultValueMaxLength = nameof(DefaultValueMaxLength);
         public const string DefaultValueDateOffsetInvalid = nameof(DefaultValueDateOffsetInvalid);
@@ -37,5 +39,6 @@ namespace Jube.Resources
         public const string SearchKeyCacheFetchLimitRange = nameof(SearchKeyCacheFetchLimitRange);
         public const string SearchKeyCacheTtlIntervalInvalid = nameof(SearchKeyCacheTtlIntervalInvalid);
         public const string SearchKeyCacheTtlValueRange = nameof(SearchKeyCacheTtlValueRange);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

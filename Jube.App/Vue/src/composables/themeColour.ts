@@ -27,7 +27,7 @@ export function cssColourHex(token: string): string | null {
   canvas.width = 1
   canvas.height = 1
 
-  const context = canvas.getContext('2d', {willReadFrequently: true})
+  const context = canvas.getContext('2d', { willReadFrequently: true })
 
   if (!context || !resolved) return null
 

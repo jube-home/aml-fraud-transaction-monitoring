@@ -21,7 +21,7 @@ namespace Jube.Service.CaseDispatch
     {
         public const int MaximumRecipients = 10;
 
-        private static readonly Regex Telephone = new(@"^\+?[0-9 ()\-]{5,32}$", RegexOptions.CultureInvariant,
+        private static readonly Regex telephone = new(@"^\+?[0-9 ()\-]{5,32}$", RegexOptions.CultureInvariant,
             TimeSpan.FromSeconds(1));
 
         public static IReadOnlyList<string>? Recipients(string? destination)
@@ -45,7 +45,7 @@ namespace Jube.Service.CaseDispatch
 
         public static string? Number(string? destination)
         {
-            return !string.IsNullOrWhiteSpace(destination) && Telephone.IsMatch(destination.Trim())
+            return !string.IsNullOrWhiteSpace(destination) && telephone.IsMatch(destination.Trim())
                 ? destination.Trim()
                 : null;
         }

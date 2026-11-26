@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {haversineKm, segmentOf} from '../geo'
-import {arcBetween, pointsGeoJson, trailsGeoJson} from '../geojson'
-import {parseActivation, safeColour} from '../parse'
+import { describe, expect, it } from 'vitest'
+import { haversineKm, segmentOf } from '../geo'
+import { arcBetween, pointsGeoJson, trailsGeoJson } from '../geojson'
+import { parseActivation, safeColour } from '../parse'
 import {
   ageOpacity,
   joinable,
@@ -26,9 +26,9 @@ import {
   trailsOf,
   withinWindow,
 } from '../state'
-import type {WatcherOptions} from '../types'
+import type { WatcherOptions } from '../types'
 
-const options: WatcherOptions = {mode: 'latest', maxRows: 3}
+const options: WatcherOptions = { mode: 'latest', maxRows: 3 }
 
 const raw = (overrides: Record<string, unknown> = {}) => ({
   key: 'AccountId',
@@ -45,7 +45,7 @@ const raw = (overrides: Record<string, unknown> = {}) => ({
 })
 
 const make = (overrides: Record<string, unknown> = {}, sequence = 0) =>
-  parseActivation(raw({id: sequence, ...overrides}))!
+  parseActivation(raw({ id: sequence, ...overrides }))!
 
 describe('parseActivation', () => {
   it('reads either casing, builds the entity and keeps only safe colours', () => {
@@ -64,27 +64,27 @@ describe('parseActivation', () => {
 
   it('marks an activation without a usable position as unlocated rather than dropping it', () => {
     expect(parseActivation(null)).toBeNull()
-    expect(parseActivation(raw({latitude: null}))!.located).toBe(false)
-    expect(parseActivation(raw({longitude: undefined}))!.located).toBe(false)
-    expect(parseActivation(raw({latitude: 91}))!.located).toBe(false)
-    expect(parseActivation(raw({longitude: -181}))!.located).toBe(false)
-    expect(parseActivation(raw({latitude: 'north'}))!.located).toBe(false)
-    expect(parseActivation(raw({latitude: 91}))!.latitude).toBe(0)
+    expect(parseActivation(raw({ latitude: null }))!.located).toBe(false)
+    expect(parseActivation(raw({ longitude: undefined }))!.located).toBe(false)
+    expect(parseActivation(raw({ latitude: 91 }))!.located).toBe(false)
+    expect(parseActivation(raw({ longitude: -181 }))!.located).toBe(false)
+    expect(parseActivation(raw({ latitude: 'north' }))!.located).toBe(false)
+    expect(parseActivation(raw({ latitude: 91 }))!.latitude).toBe(0)
   })
 
   it('treats zero zero as no location, which is what the engine writes when the model has none', () => {
-    const none = parseActivation(raw({latitude: 0, longitude: 0}))!
+    const none = parseActivation(raw({ latitude: 0, longitude: 0 }))!
 
     expect(none.located).toBe(false)
-    expect(parseActivation(raw({latitude: 0, longitude: 10}))!.located).toBe(true)
-    expect(parseActivation(raw({latitude: 10, longitude: 0}))!.located).toBe(true)
+    expect(parseActivation(raw({ latitude: 0, longitude: 10 }))!.located).toBe(true)
+    expect(parseActivation(raw({ latitude: 10, longitude: 0 }))!.located).toBe(true)
   })
 })
 
 describe('the identity of an activation', () => {
   it('is the same when the same thing arrives again, as after a stream reconnects', () => {
     expect(parseActivation(raw())!.id).toBe(parseActivation(raw())!.id)
-    expect(parseActivation(raw())!.id).not.toBe(parseActivation(raw({latitude: 40}))!.id)
+    expect(parseActivation(raw())!.id).not.toBe(parseActivation(raw({ latitude: 40 }))!.id)
   })
 })
 
@@ -100,8 +100,8 @@ describe('safeColour', () => {
 
 describe('haversineKm and segmentOf', () => {
   const london = make()
-  const paris = make({latitude: 48.86, longitude: 2.35, createdDate: '2026-10-21T10:30:00Z'})
-  const sydney = make({latitude: -33.87, longitude: 151.21, createdDate: '2026-10-21T10:30:00Z'})
+  const paris = make({ latitude: 48.86, longitude: 2.35, createdDate: '2026-10-21T10:30:00Z' })
+  const sydney = make({ latitude: -33.87, longitude: 151.21, createdDate: '2026-10-21T10:30:00Z' })
 
   it('measures great circle distance', () => {
     expect(haversineKm(london, paris)).toBeGreaterThan(330)
@@ -116,7 +116,7 @@ describe('haversineKm and segmentOf', () => {
   })
 
   it('does not flag a short hop even when it is instant', () => {
-    const near = make({latitude: 51.51, createdDate: '2026-10-21T10:00:00Z'}, 1)
+    const near = make({ latitude: 51.51, createdDate: '2026-10-21T10:00:00Z' }, 1)
 
     expect(segmentOf(london, near).impossible).toBe(false)
   })
@@ -124,7 +124,7 @@ describe('haversineKm and segmentOf', () => {
 
 describe('ingest', () => {
   it('keeps history in time order, newest first in the rows, and counts rules', () => {
-    const a = make({createdDate: '2026-10-21T10:00:00Z'}, 1)
+    const a = make({ createdDate: '2026-10-21T10:00:00Z' }, 1)
     const b = make(
       {
         createdDate: '2026-10-21T10:05:00Z',
@@ -137,7 +137,7 @@ describe('ingest', () => {
 
     expect(state.history.map((x) => x.id)).toEqual([a.id, b.id])
     expect(state.rows.map((x) => x.id)).toEqual([b.id, a.id])
-    expect(ruleList(state)[0]).toEqual({name: 'High value', frequency: 1, aggregate: 5})
+    expect(ruleList(state)[0]).toEqual({ name: 'High value', frequency: 1, aggregate: 5 })
     expect(state.ingested).toBe(2)
   })
 
@@ -149,8 +149,8 @@ describe('ingest', () => {
   })
 
   it('caps the rows and the history', () => {
-    const many = Array.from({length: 10}, (_, i) =>
-      make({createdDate: `2026-10-21T10:0${i}:00Z`}, i),
+    const many = Array.from({ length: 10 }, (_, i) =>
+      make({ createdDate: `2026-10-21T10:0${i}:00Z` }, i),
     )
     const state = ingest(emptyState(), many, options, 4)
 
@@ -160,8 +160,8 @@ describe('ingest', () => {
   })
 
   it('holds only the entity a host asks for', () => {
-    const mine = make({keyValue: 'ACC-1'}, 1)
-    const other = make({keyValue: 'ACC-2'}, 2)
+    const mine = make({ keyValue: 'ACC-1' }, 1)
+    const other = make({ keyValue: 'ACC-2' }, 2)
     const state = ingest(emptyState(), [mine, other], {
       ...options,
       keyFilter: 'AccountId',
@@ -173,9 +173,9 @@ describe('ingest', () => {
 })
 
 describe('selectors', () => {
-  const first = make({createdDate: '2026-10-21T10:00:00Z'}, 1)
-  const second = make({createdDate: '2026-10-21T10:10:00Z', latitude: 48.86, longitude: 2.35}, 2)
-  const stranger = make({keyValue: 'ACC-2', createdDate: '2026-10-21T10:02:00Z'}, 3)
+  const first = make({ createdDate: '2026-10-21T10:00:00Z' }, 1)
+  const second = make({ createdDate: '2026-10-21T10:10:00Z', latitude: 48.86, longitude: 2.35 }, 2)
+  const stranger = make({ keyValue: 'ACC-2', createdDate: '2026-10-21T10:02:00Z' }, 3)
 
   it('keeps the latest activation of each entity', () => {
     expect(
@@ -187,7 +187,7 @@ describe('selectors', () => {
 
   it('joins an entity events in time order and skips a repeat at the same place', () => {
     const repeat = make(
-      {createdDate: '2026-10-21T10:11:00Z', latitude: 48.86, longitude: 2.35},
+      { createdDate: '2026-10-21T10:11:00Z', latitude: 48.86, longitude: 2.35 },
       4,
     )
     const trails = trailsOf([second, first, stranger, repeat])
@@ -199,11 +199,11 @@ describe('selectors', () => {
 
   it('marks a leg impossible only by the speed and shortest leg it is given', () => {
     const london = make(
-      {latitude: 51.5074, longitude: -0.1278, createdDate: '2026-10-21T10:00:00Z'},
+      { latitude: 51.5074, longitude: -0.1278, createdDate: '2026-10-21T10:00:00Z' },
       20,
     )
     const paris = make(
-      {latitude: 48.8566, longitude: 2.3522, createdDate: '2026-10-21T11:00:00Z'},
+      { latitude: 48.8566, longitude: 2.3522, createdDate: '2026-10-21T11:00:00Z' },
       21,
     )
 
@@ -214,7 +214,7 @@ describe('selectors', () => {
   })
 
   it('leaves unlocated activations out of the pins and the trails', () => {
-    const nowhere = make({latitude: 0, longitude: 0, createdDate: '2026-10-21T10:05:00Z'}, 9)
+    const nowhere = make({ latitude: 0, longitude: 0, createdDate: '2026-10-21T10:05:00Z' }, 9)
 
     expect(locatedOnly([first, nowhere]).map((x) => x.id)).toEqual([first.id])
     expect(trailsOf([first, nowhere, second])).toHaveLength(1)
@@ -236,14 +236,14 @@ describe('selectors', () => {
 
 describe('map data', () => {
   const now = Date.parse('2026-10-21T10:00:30Z')
-  const recent = make({createdDate: '2026-10-21T10:00:28Z'}, 1)
+  const recent = make({ createdDate: '2026-10-21T10:00:28Z' }, 1)
   const old = make(
-    {createdDate: '2026-10-21T09:00:00Z', backColor: '#ffffff', keyValue: 'ACC-2'},
+    { createdDate: '2026-10-21T09:00:00Z', backColor: '#ffffff', keyValue: 'ACC-2' },
     2,
   )
 
   it('turns activations into points, colouring white as the accent and marking the new ones', () => {
-    const {features} = pointsGeoJson([recent, old], now, 3_600_000, '#005f7f')
+    const { features } = pointsGeoJson([recent, old], now, 3_600_000, '#005f7f')
 
     expect(features[0]!.geometry.coordinates).toEqual([-0.12, 51.5])
     expect(features[0]!.properties.color).toBe('#cc6e38')
@@ -254,12 +254,12 @@ describe('map data', () => {
   })
 
   it('turns trail segments into lines carrying the travel speed', () => {
-    const london = make({createdDate: '2026-10-21T10:00:00Z'}, 3)
+    const london = make({ createdDate: '2026-10-21T10:00:00Z' }, 3)
     const sydney = make(
-      {latitude: -33.87, longitude: 151.21, createdDate: '2026-10-21T10:30:00Z'},
+      { latitude: -33.87, longitude: 151.21, createdDate: '2026-10-21T10:30:00Z' },
       4,
     )
-    const {features} = trailsGeoJson(
+    const { features } = trailsGeoJson(
       [segmentOf(london, sydney)],
       Date.parse('2026-10-21T10:30:00Z'),
       900_000,
@@ -279,9 +279,9 @@ describe('map data', () => {
 describe('fading and joining', () => {
   it('fades newest to oldest so an overplotted map still reads', () => {
     const now = Date.parse('2026-10-21T10:30:00Z')
-    const fresh = make({createdDate: '2026-10-21T10:29:50Z'}, 1)
-    const stale = make({createdDate: '2026-10-21T10:05:00Z', keyValue: 'ACC-2'}, 2)
-    const {features} = pointsGeoJson([fresh, stale], now, 900_000, '#005f7f')
+    const fresh = make({ createdDate: '2026-10-21T10:29:50Z' }, 1)
+    const stale = make({ createdDate: '2026-10-21T10:05:00Z', keyValue: 'ACC-2' }, 2)
+    const { features } = pointsGeoJson([fresh, stale], now, 900_000, '#005f7f')
 
     expect(features[0]!.properties.opacity).toBeGreaterThan(0.95)
     expect(features[1]!.properties.opacity).toBeCloseTo(0.15, 6)
@@ -289,15 +289,15 @@ describe('fading and joining', () => {
 
   it('fades an arc by the age of the journey that ended it', () => {
     const now = Date.parse('2026-10-21T10:30:00Z')
-    const a = make({createdDate: '2026-10-21T10:00:00Z'}, 1)
-    const b = make({latitude: 48.86, longitude: 2.35, createdDate: '2026-10-21T10:29:00Z'}, 2)
-    const {features} = trailsGeoJson([segmentOf(a, b)], now, 900_000)
+    const a = make({ createdDate: '2026-10-21T10:00:00Z' }, 1)
+    const b = make({ latitude: 48.86, longitude: 2.35, createdDate: '2026-10-21T10:29:00Z' }, 2)
+    const { features } = trailsGeoJson([segmentOf(a, b)], now, 900_000)
 
     expect(features[0]!.properties.opacity).toBeGreaterThan(0.9)
   })
 
   it('does not join activations whose key value is missing, which would join strangers', () => {
-    const a = make({keyValue: 'Missing', createdDate: '2026-10-21T10:00:00Z'}, 1)
+    const a = make({ keyValue: 'Missing', createdDate: '2026-10-21T10:00:00Z' }, 1)
     const b = make(
       {
         keyValue: 'Missing',
@@ -308,7 +308,7 @@ describe('fading and joining', () => {
       2,
     )
     const c = make(
-      {keyValue: '', latitude: 40, longitude: -74, createdDate: '2026-10-21T10:20:00Z'},
+      { keyValue: '', latitude: 40, longitude: -74, createdDate: '2026-10-21T10:20:00Z' },
       3,
     )
 
@@ -319,7 +319,7 @@ describe('fading and joining', () => {
   })
 
   it('draws an arc along the great circle, unwrapped across the antimeridian', () => {
-    const arc = arcBetween({latitude: 35, longitude: 170}, {latitude: 35, longitude: -170})
+    const arc = arcBetween({ latitude: 35, longitude: 170 }, { latitude: 35, longitude: -170 })
 
     expect(arc).toHaveLength(33)
     expect(arc[0]).toEqual([170, 35])
@@ -332,7 +332,7 @@ describe('fading and joining', () => {
   })
 
   it('gives a single point for a journey of no distance', () => {
-    expect(arcBetween({latitude: 1, longitude: 1}, {latitude: 1, longitude: 1})).toEqual([
+    expect(arcBetween({ latitude: 1, longitude: 1 }, { latitude: 1, longitude: 1 })).toEqual([
       [1, 1],
     ])
   })
@@ -364,7 +364,7 @@ describe('journeys the engine already knows', () => {
       )!.previous,
     ).toBeNull()
     expect(
-      parseActivation(raw({previousLatitude: 48.86, previousLongitude: 2.35}))!.previous,
+      parseActivation(raw({ previousLatitude: 48.86, previousLongitude: 2.35 }))!.previous,
     ).toBeNull()
   })
 
@@ -397,9 +397,9 @@ describe('journeys the engine already knows', () => {
       },
       1,
     )
-    const older = make({createdDate: '2026-10-21T10:00:00Z', keyValue: 'ACC-9'}, 2)
+    const older = make({ createdDate: '2026-10-21T10:00:00Z', keyValue: 'ACC-9' }, 2)
     const newer = make(
-      {latitude: 48.86, longitude: 2.35, createdDate: '2026-10-21T10:20:00Z', keyValue: 'ACC-9'},
+      { latitude: 48.86, longitude: 2.35, createdDate: '2026-10-21T10:20:00Z', keyValue: 'ACC-9' },
       3,
     )
 

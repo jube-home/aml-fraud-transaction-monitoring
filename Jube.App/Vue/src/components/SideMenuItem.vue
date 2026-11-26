@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {RouterLink, useRoute} from 'vue-router'
-import {useI18n} from 'vue-i18n'
-import {containsRoute} from '../layout/menu'
-import type {MenuNode} from '../layout/menuTree'
-import {legacyUrl} from '../layout/legacyUrl'
+import { RouterLink, useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { containsRoute } from '../layout/menu'
+import type { MenuNode } from '../layout/menuTree'
+import { legacyUrl } from '../layout/legacyUrl'
 
 const props = defineProps<{ node: MenuNode }>()
-const {t} = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 
 const text = (node: MenuNode): string => (node.labelKey ? t(node.labelKey) : (node.label ?? ''))
@@ -27,29 +27,37 @@ const text = (node: MenuNode): string => (node.labelKey ? t(node.labelKey) : (no
 
 <template>
   <li>
-    <details v-if="props.node.children" :open="containsRoute(props.node, String(route.meta.menuRoute ?? route.name ?? ''))">
-      <summary>
-        <component :is="props.node.icon" v-if="props.node.icon" aria-hidden="true" class="size-4"/>
+    <details
+      v-if="props.node.children"
+      :open="containsRoute(props.node, String(route.meta.menuRoute ?? route.name ?? ''))"
+    >
+      <summary :data-testid="`menu-group-${props.node.key}`">
+        <component :is="props.node.icon" v-if="props.node.icon" aria-hidden="true" class="size-4" />
         {{ text(props.node) }}
       </summary>
       <ul>
-        <SideMenuItem v-for="child in props.node.children" :key="child.key" :node="child"/>
+        <SideMenuItem v-for="child in props.node.children" :key="child.key" :node="child" />
       </ul>
     </details>
     <RouterLink
       v-else-if="props.node.routeName"
       :to="{ name: props.node.routeName }"
+      :data-testid="`menu-link-${props.node.key}`"
       class="aria-[current=page]:bg-base-200! aria-[current=page]:font-semibold aria-[current=page]:text-base-content!"
       :class="{
         'bg-base-200! font-semibold text-base-content!':
           route.meta.menuRoute === props.node.routeName,
       }"
     >
-      <component :is="props.node.icon" v-if="props.node.icon" aria-hidden="true" class="size-4"/>
+      <component :is="props.node.icon" v-if="props.node.icon" aria-hidden="true" class="size-4" />
       {{ text(props.node) }}
     </RouterLink>
-    <a v-else :href="legacyUrl(props.node.legacyPath ?? '/')">
-      <component :is="props.node.icon" v-if="props.node.icon" aria-hidden="true" class="size-4"/>
+    <a
+      v-else
+      :href="legacyUrl(props.node.legacyPath ?? '/')"
+      :data-testid="`menu-link-${props.node.key}`"
+    >
+      <component :is="props.node.icon" v-if="props.node.icon" aria-hidden="true" class="size-4" />
       {{ text(props.node) }}
     </a>
   </li>

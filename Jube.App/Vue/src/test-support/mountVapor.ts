@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {createVaporApp, shallowReactive, vaporInteropPlugin, type App, type Plugin} from 'vue'
+import { createVaporApp, shallowReactive, vaporInteropPlugin, type App, type Plugin } from 'vue'
 
 type Handler = (...args: unknown[]) => void
 
@@ -30,7 +30,7 @@ export interface MountVaporOptions {
 }
 
 export function mountVapor(component: object, options: MountVaporOptions = {}): MountedVapor {
-  const state = shallowReactive<Record<string, unknown>>({...options.props})
+  const state = shallowReactive<Record<string, unknown>>({ ...options.props })
   const emitted: Record<string, unknown[][]> = {}
   const rawProps: Record<string, () => unknown> = {}
 

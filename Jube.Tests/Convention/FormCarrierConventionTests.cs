@@ -23,12 +23,12 @@ namespace Jube.Test.Convention
     [Trait("Category", "Convention")]
     public sealed class FormCarrierConventionTests
     {
-        private static readonly string[] FileCarrierMarkers =
+        private static readonly string[] fileCarrierMarkers =
         [
             "IFormFile", "IFormCollection", "ReadFormAsync", "HasFormContentType", "MultipartReader"
         ];
 
-        private static readonly Dictionary<string, string> AllowedFileOnlyCarriers = new(StringComparer.Ordinal)
+        private static readonly Dictionary<string, string> allowedFileOnlyCarriers = new(StringComparer.Ordinal)
         {
             ["Endpoints/AskJoobyFileEndpoints.cs"] =
                 "a conversation attachment is a binary file; the conversation is named by the route and the form carries only the file",
@@ -87,9 +87,9 @@ namespace Jube.Test.Convention
         public void EveryUseOfAFormOrFileCarrierIsOnTheAllowListOfFileOnlyEndpoints()
         {
             var offenders = AppSources()
-                .Where(source => FileCarrierMarkers.Any(marker => source.Text.Contains(marker, StringComparison.Ordinal)))
+                .Where(source => fileCarrierMarkers.Any(marker => source.Text.Contains(marker, StringComparison.Ordinal)))
                 .Select(source => source.Relative)
-                .Where(relative => !AllowedFileOnlyCarriers.ContainsKey(relative))
+                .Where(relative => !allowedFileOnlyCarriers.ContainsKey(relative))
                 .ToList();
 
             offenders.Should().BeEmpty(
@@ -101,13 +101,13 @@ namespace Jube.Test.Convention
         {
             var sources = AppSources().ToDictionary(source => source.Relative, source => source.Text);
 
-            var stale = AllowedFileOnlyCarriers.Keys
+            var stale = allowedFileOnlyCarriers.Keys
                 .Where(relative => !sources.TryGetValue(relative, out var text)
-                                   || !FileCarrierMarkers.Any(marker => text.Contains(marker, StringComparison.Ordinal)))
+                                   || !fileCarrierMarkers.Any(marker => text.Contains(marker, StringComparison.Ordinal)))
                 .ToList();
 
             stale.Should().BeEmpty("an allow list entry for a file that no longer uses a form or file carrier must be removed");
-            AllowedFileOnlyCarriers.Values.Should().OnlyContain(reason => !string.IsNullOrWhiteSpace(reason));
+            allowedFileOnlyCarriers.Values.Should().OnlyContain(reason => !string.IsNullOrWhiteSpace(reason));
         }
 
         [Fact]
@@ -116,7 +116,7 @@ namespace Jube.Test.Convention
             var scalarReads = new[] { "form.TryGetValue", "Form[\"", "Form.TryGetValue", ".Form.Keys", "form[\"" };
 
             var offenders = AppSources()
-                .Where(source => AllowedFileOnlyCarriers.ContainsKey(source.Relative))
+                .Where(source => allowedFileOnlyCarriers.ContainsKey(source.Relative))
                 .Where(source => scalarReads.Any(read => source.Text.Contains(read, StringComparison.Ordinal)))
                 .Select(source => source.Relative)
                 .ToList();

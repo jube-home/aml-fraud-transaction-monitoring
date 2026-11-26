@@ -22,7 +22,7 @@ namespace Jube.Test.Svirfd
     public sealed class SvirfdGeoExtensionsTests
     {
         [Fact]
-        public async Task DistanceUsesTheLocatedCoordinates()
+        public async Task DistanceUsesTheLocatedCoordinatesAsync()
         {
             var warsaw = await SvirfdFixture.RecordAsync("37.30.56.54");
 
@@ -35,7 +35,7 @@ namespace Jube.Test.Svirfd
         }
 
         [Fact]
-        public async Task UnlocatedRecordsAnswerNull()
+        public async Task UnlocatedRecordsAnswerNullAsync()
         {
             var tor = await SvirfdFixture.RecordAsync("185.220.101.151");
             var unlocated = tor with { Location = tor.Location with { Lat = null, Lon = null, Hub = null, Prior = null } };
@@ -46,7 +46,7 @@ namespace Jube.Test.Svirfd
         }
 
         [Fact]
-        public async Task HubCoordinatesStandInWhenTheCityIsNotClaimed()
+        public async Task HubCoordinatesStandInWhenTheCityIsNotClaimedAsync()
         {
             var record = await SvirfdFixture.RecordAsync("37.30.56.54");
 

@@ -12,6 +12,7 @@
  */
 
 using Jube.Data.Repository.Models;
+using Jube.Data.Repository;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.EntityApproval.Models;
 
@@ -122,8 +123,8 @@ namespace Jube.Service.EntityApproval
                 return;
             }
 
-            var guid = await dbContext.EntityAnalysisModel.Where(w => w.Id == subject.ModelId)
-                .Select(s => s.Guid).FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var guid = (await new EntityAnalysisModelRepository(dbContext, tenantRegistryId)
+                .GetByIdAsync(subject.ModelId, token).ConfigureAwait(false))?.Guid ?? Guid.Empty;
 
             if (guid == Guid.Empty)
             {

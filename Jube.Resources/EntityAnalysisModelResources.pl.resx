@@ -127,4 +127,19 @@
     <data name="XPathRegexNotPermitted" xml:space="preserve">
     <value>XPath nie może używać operatora wyrażeń regularnych (=~).</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Opis może mieć co najwyżej {0} znaków.</value>
+  </data>
+  <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
+    <value>Format danych musi być JSON lub XML.</value>
+  </data>
+  <data name="XPathInvalid" xml:space="preserve">
+    <value>Ścieżka nie jest prawidłowym wyrażeniem XPath.</value>
+  </data>
+  <data name="JsonPathInvalid" xml:space="preserve">
+    <value>Ścieżka nie jest prawidłowym wyrażeniem JSONPath.</value>
+  </data>
+  <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
+    <value>Nie można zmienić formatu danych, dopóki {0} aktywnych ścieżek żądania jest nieprawidłowych dla nowego formatu: {1}. Najpierw je dezaktywuj lub przepisz.</value>
+  </data>
 </root>

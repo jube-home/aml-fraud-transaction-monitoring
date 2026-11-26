@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import DurationField from './DurationField.vue'
 import GatewayFields from './GatewayFields.vue'
 import ProcessDocFields from './ProcessDocFields.vue'
@@ -21,8 +21,8 @@ import ServiceTaskFields from './ServiceTaskFields.vue'
 import StartFormFields from './StartFormFields.vue'
 import TriggersPanel from './TriggersPanel.vue'
 import UserTaskFields from './UserTaskFields.vue'
-import type {ProcessCaseForm} from '../processApi'
-import type {ProcessTool} from '../toolApi'
+import type { ProcessCaseForm } from '../processApi'
+import type { ProcessTool } from '../toolApi'
 import {
   kindOf,
   processBoOf,
@@ -43,7 +43,7 @@ import {
   type Services,
 } from './moddleAccess'
 
-export interface Choice {
+interface Choice {
   key: string
   name: string
 }
@@ -76,14 +76,16 @@ const props = withDefaults(
   },
 )
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const kind = computed(() => kindOf(props.element))
 
 function eventKind(): string {
   const definitions = props.element.businessObject.eventDefinitions
 
-  const first = Array.isArray(definitions) ? (definitions[0] as { $type?: string } | undefined) : undefined
+  const first = Array.isArray(definitions)
+    ? (definitions[0] as { $type?: string } | undefined)
+    : undefined
 
   return (first?.$type ?? '').replace(/^bpmn:|EventDefinition$/g, '')
 }
@@ -157,7 +159,7 @@ const historyStored = computed(() => {
   return process === undefined ? '' : readAttr(process, 'historyTimeToLive')
 })
 
-watch(historyStored, (value) => (history.value = value), {immediate: true})
+watch(historyStored, (value) => (history.value = value), { immediate: true })
 
 const historyText = computed(() => String(history.value ?? '').trim())
 
@@ -224,71 +226,154 @@ function chooseDecision(event: Event): void {
 }
 
 function commitResult(): void {
-  writeAttrs(props.services, props.element, {resultVariable: result.value.trim() === '' ? null : result.value.trim()})
+  writeAttrs(props.services, props.element, {
+    resultVariable: result.value.trim() === '' ? null : result.value.trim(),
+  })
 }
 
-const resultInvalid = computed(() => result.value.trim() !== '' && !/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(result.value.trim()))
+const resultInvalid = computed(
+  () => result.value.trim() !== '' && !/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(result.value.trim()),
+)
 </script>
 
 <template>
-  <section class="flex min-w-0 flex-col gap-3" :aria-label="t('editor.panel')" data-testid="editor-panel">
+  <section
+    class="flex min-w-0 flex-col gap-3"
+    :aria-label="t('editor.panel')"
+    data-testid="editor-panel"
+  >
     <h2 class="text-base font-semibold" data-testid="editor-panel-kind">{{ t(headingKey) }}</h2>
 
     <template v-if="isProcess">
       <p class="text-base-content/70 text-sm">{{ t('editor.processHint') }}</p>
       <label class="flex flex-col gap-1 text-sm">
         <span class="font-semibold">{{ t('editor.historyDays') }}</span>
-        <input v-model="history" type="number" min="1" max="3650" step="1" class="input input-sm w-32"
-               :aria-invalid="historyInvalid" data-testid="editor-history" @change="commitHistory"/>
+        <input
+          v-model="history"
+          type="number"
+          min="1"
+          max="3650"
+          step="1"
+          class="input input-sm w-32"
+          :aria-invalid="historyInvalid"
+          data-testid="editor-history"
+          @change="commitHistory"
+        />
         <span class="text-base-content/70 text-xs">{{ t('editor.historyHint') }}</span>
-        <span v-if="historyInvalid" role="alert" class="text-error text-xs">{{ t('editor.historyInvalid') }}</span>
+        <span v-if="historyInvalid" role="alert" class="text-error text-xs">{{
+          t('editor.historyInvalid')
+        }}</span>
       </label>
-      <StartFormFields :services="services" :element="element" :revision="revision" :forms="forms"/>
-      <ProcessDocFields :services="services" :element="element" :revision="revision" :elements="elements"
-                        :tools="tools"/>
-      <TriggersPanel :definition-key="definitionKey" :saved="saved" :can-add="canAddTriggers"/>
+      <StartFormFields
+        :services="services"
+        :element="element"
+        :revision="revision"
+        :forms="forms"
+      />
+      <ProcessDocFields
+        :services="services"
+        :element="element"
+        :revision="revision"
+        :elements="elements"
+        :tools="tools"
+      />
+      <TriggersPanel :definition-key="definitionKey" :saved="saved" :can-add="canAddTriggers" />
     </template>
 
     <template v-else>
       <label class="flex flex-col gap-1 text-sm">
-        <span class="font-semibold">{{ kind === 'SequenceFlow' ? t('editor.flowName') : t('editor.name') }}</span>
-        <input v-model="name" type="text" maxlength="100" class="input input-sm w-full"
-               :placeholder="kind === 'EndEvent' ? t('editor.endExample') : ''" data-testid="editor-element-name"
-               @change="commitName"/>
-        <span v-if="kind === 'EndEvent'" class="text-base-content/70 text-xs">{{ t('editor.endHint') }}</span>
+        <span class="font-semibold">{{
+          kind === 'SequenceFlow' ? t('editor.flowName') : t('editor.name')
+        }}</span>
+        <input
+          v-model="name"
+          type="text"
+          maxlength="100"
+          class="input input-sm w-full"
+          :placeholder="kind === 'EndEvent' ? t('editor.endExample') : ''"
+          data-testid="editor-element-name"
+          @change="commitName"
+        />
+        <span v-if="kind === 'EndEvent'" class="text-base-content/70 text-xs">{{
+          t('editor.endHint')
+        }}</span>
       </label>
 
       <label v-if="kind !== 'UserTask'" class="flex flex-col gap-1 text-sm">
         <span class="font-semibold">{{ t('editor.docs.note') }}</span>
-        <textarea v-model="note" class="textarea textarea-sm w-full" rows="2" data-testid="editor-note"
-                  @change="commitNote"></textarea>
+        <textarea
+          v-model="note"
+          class="textarea textarea-sm w-full"
+          rows="2"
+          data-testid="editor-note"
+          @change="commitNote"
+        ></textarea>
         <span class="text-base-content/70 text-xs">{{ t('editor.docs.noteHint') }}</span>
       </label>
 
-      <UserTaskFields v-if="kind === 'UserTask'" :services="services" :element="element" :revision="revision"
-                      :roles="roles" :forms="forms"/>
-      <ServiceTaskFields v-else-if="kind === 'ServiceTask'" :services="services" :element="element"
-                         :revision="revision" :tools="tools" :tools-loading="toolsLoading"
-                         :tools-failed="toolsFailed" :elements="elements"/>
-      <GatewayFields v-else-if="isGateway" :services="services" :element="element" :revision="revision"
-                     :elements="elements"/>
+      <UserTaskFields
+        v-if="kind === 'UserTask'"
+        :services="services"
+        :element="element"
+        :revision="revision"
+        :roles="roles"
+        :forms="forms"
+      />
+      <ServiceTaskFields
+        v-else-if="kind === 'ServiceTask'"
+        :services="services"
+        :element="element"
+        :revision="revision"
+        :tools="tools"
+        :tools-loading="toolsLoading"
+        :tools-failed="toolsFailed"
+        :elements="elements"
+      />
+      <GatewayFields
+        v-else-if="isGateway"
+        :services="services"
+        :element="element"
+        :revision="revision"
+        :elements="elements"
+      />
 
-      <DurationField v-if="hasTimer" :iso="timer" :label="t('editor.wait')" testid="editor-timer"
-                     @change="commitTimer"/>
+      <DurationField
+        v-if="hasTimer"
+        :iso="timer"
+        :label="t('editor.wait')"
+        testid="editor-timer"
+        @change="commitTimer"
+      />
 
       <label v-if="hasMessage" class="flex flex-col gap-1 text-sm">
         <span class="font-semibold">{{ t('editor.messageName') }}</span>
-        <input v-model="message" type="text" maxlength="100" class="input input-sm w-full"
-               data-testid="editor-message" @change="commitMessage"/>
+        <input
+          v-model="message"
+          type="text"
+          maxlength="100"
+          class="input input-sm w-full"
+          data-testid="editor-message"
+          @change="commitMessage"
+        />
         <span class="text-base-content/70 text-xs">{{ t('editor.messageHint') }}</span>
       </label>
 
       <label v-if="kind === 'CallActivity'" class="flex flex-col gap-1 text-sm">
         <span class="font-semibold">{{ t('editor.callProcess') }}</span>
-        <select class="select select-sm w-full" :value="called" data-testid="editor-called" @change="chooseCalled">
+        <select
+          class="select select-sm w-full"
+          :value="called"
+          data-testid="editor-called"
+          @change="chooseCalled"
+        >
           <option value="">{{ t('editor.chooseProcess') }}</option>
-          <option v-for="process in processes" :key="process.key" :value="process.key">{{ process.name }}</option>
-          <option v-if="called !== '' && !processes.some((process) => process.key === called)" :value="called">
+          <option v-for="process in processes" :key="process.key" :value="process.key">
+            {{ process.name }}
+          </option>
+          <option
+            v-if="called !== '' && !processes.some((process) => process.key === called)"
+            :value="called"
+          >
             {{ called }}
           </option>
         </select>
@@ -298,19 +383,35 @@ const resultInvalid = computed(() => result.value.trim() !== '' && !/^[A-Za-z_][
       <template v-if="kind === 'BusinessRuleTask'">
         <label class="flex flex-col gap-1 text-sm">
           <span class="font-semibold">{{ t('editor.decisionTable') }}</span>
-          <select class="select select-sm w-full" :value="decision" data-testid="editor-decision"
-                  @change="chooseDecision">
+          <select
+            class="select select-sm w-full"
+            :value="decision"
+            data-testid="editor-decision"
+            @change="chooseDecision"
+          >
             <option value="">{{ t('editor.chooseDecision') }}</option>
-            <option v-for="choice in decisions" :key="choice.key" :value="choice.key">{{ choice.name }}</option>
-            <option v-if="decision !== '' && !decisions.some((choice) => choice.key === decision)" :value="decision">
+            <option v-for="choice in decisions" :key="choice.key" :value="choice.key">
+              {{ choice.name }}
+            </option>
+            <option
+              v-if="decision !== '' && !decisions.some((choice) => choice.key === decision)"
+              :value="decision"
+            >
               {{ decision }}
             </option>
           </select>
         </label>
         <label class="flex flex-col gap-1 text-sm">
           <span class="font-semibold">{{ t('editor.resultVariable') }}</span>
-          <input v-model="result" type="text" maxlength="64" class="input input-sm w-full"
-                 :aria-invalid="resultInvalid" data-testid="editor-result" @change="commitResult"/>
+          <input
+            v-model="result"
+            type="text"
+            maxlength="64"
+            class="input input-sm w-full"
+            :aria-invalid="resultInvalid"
+            data-testid="editor-result"
+            @change="commitResult"
+          />
           <span class="text-base-content/70 text-xs">{{ t('editor.resultHint') }}</span>
         </label>
       </template>

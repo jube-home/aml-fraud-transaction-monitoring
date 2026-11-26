@@ -14,6 +14,7 @@
 
 using Jube.Data.Query.DynamicResultsSchema;
 using Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery;
+using Jube.Service.Query.CaseKeyJournal.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 

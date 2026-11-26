@@ -38,7 +38,7 @@ In the default model, open the Cases Workflow Status named First Line Review, no
 
 To demonstrate the status elevation, identify a Case Key and Case Key Value that is currently open in the status First Line Review, by navigating to the Cases page, choosing the Case Workflow and selecting the Cases Workflow Filter All Open. Open a case, for example the case with an id of 1, and make a note of the Case Key Value from the heading of the case, in this case AccountId = Test1.
 
-Open the existing Activation Rule named Case Creation, and in the Case Workflow group change the Case workflow status to Reported. The change to the Activation Rule is subject to approval, as described in [Child Objects](../../../Navigation/ChildObjects/index.html), and is taken up by the engine at its next cycle thereafter.
+Open the Activation Rule Volume1DayUSDForIPOver100 used in [Creating Case Entry With Activation Rule](../CreatingCaseEntryWithActivationRule/index.html), and in the Case Workflow group change the Case workflow status to Reported. The change to the Activation Rule is subject to approval, as described in [Child Objects](../../../Navigation/ChildObjects/index.html), and is taken up by the engine at its next cycle thereafter.
 
 Repeat the HTTP POST to endpoint [https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc](https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc), noting AccountId to be Test1.
 

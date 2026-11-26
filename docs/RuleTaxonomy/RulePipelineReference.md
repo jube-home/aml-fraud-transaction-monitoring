@@ -438,7 +438,7 @@ fuzzy ones.
 
 ### Reading an HTTP Adaptation without an exception
 
-`HttpAdaptation.Name.Value.OrNaN()` reads the adaptation's value as a number and is `NaN` when it was suppressed, so it
+`HttpAdaptation.Name.OrNaN()` reads the adaptation's value as a number and is `NaN` when it was suppressed, so it
 fails every comparison. `OrZero()` reads a suppressed value as zero instead. `GetValueOrDefault` is not a permitted
 token.
 

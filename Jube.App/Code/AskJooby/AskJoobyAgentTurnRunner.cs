@@ -60,7 +60,8 @@ namespace Jube.App.Code.AskJooby
                 dynamicEnvironment, log, localizers, serviceChangeBus, chatClient, validationChatClient,
                 embeddingGenerator, serviceProvider, token, true).ConfigureAwait(false);
 
-            var conversation = await service.CreateConversationAsync(token).ConfigureAwait(false);
+            var conversation = await service
+                .CreateAutomatedConversationAsync(AskJoobyConversationOrigin.ProcessStep, token).ConfigureAwait(false);
             var streamed = new StringBuilder();
             var guarded = false;
 
@@ -95,9 +96,9 @@ namespace Jube.App.Code.AskJooby
                     .ConfigureAwait(false))
                 .OrderByDescending(r => r.Id).Select(r => r.StopReasonId).FirstOrDefault();
 
-            var outputs = new Dictionary<string, object?> { ["conversationId"] = conversation.Id };
+            var outputs = new Dictionary<string, object> { ["conversationId"] = conversation.Id };
 
-            var root = await runRepository.GetLatestRootByConversationAsync(conversation.Id,
+            var root = await runRepository.GetLastRootByAskJoobyConversationIdAsync(conversation.Id,
                 request.TenantRegistryId, token).ConfigureAwait(false);
 
             if (root is not null)
@@ -122,7 +123,7 @@ namespace Jube.App.Code.AskJooby
             return new AgentTurnResult(StatusOf(guarded, stopReason), text, outputs);
         }
 
-        public static string? EngineInstanceIdOf(string correlationId)
+        public static string EngineInstanceIdOf(string correlationId)
         {
             const string prefix = "process:";
 
@@ -137,13 +138,6 @@ namespace Jube.App.Code.AskJooby
             var id = separator < 0 ? rest : rest[..separator];
 
             return id.Length == 0 ? null : id;
-        }
-
-        private static AgentTurnResult Unavailable()
-        {
-            return new AgentTurnResult(AgentTurnStatus.Unavailable,
-                "Ask Jooby is not switched on for this installation, so an agent step cannot run.",
-                new Dictionary<string, object?>());
         }
 
         public static string PromptOf(AgentTurnRequest request)
@@ -179,6 +173,13 @@ namespace Jube.App.Code.AskJooby
                     or (byte)AskJoobyRunStopReason.LoopDetected => AgentTurnStatus.WrapUp,
                 _ => AgentTurnStatus.Completed
             };
+        }
+
+        private static AgentTurnResult Unavailable()
+        {
+            return new AgentTurnResult(AgentTurnStatus.Unavailable,
+                "Ask Jooby is not switched on for this installation, so an agent step cannot run.",
+                new Dictionary<string, object>());
         }
     }
 }

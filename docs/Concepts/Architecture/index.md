@@ -27,10 +27,11 @@ The software is written in C# and is presented as a single binary application, a
 Jube is intended to run on a commodity Linux open source infrastructure and has the following software dependencies:
 
 * .Net 10 Runtime.
-* Postgres database version 13 onwards (tested on 15.4 but no significant database development to cause a breaking change). The Docker Compose file provides Postgres 17 by way of the pgvector image.
+* Postgres database version 17. The Docker Compose file provides it by way of the pgvector image, the cluster image of `Jube.Cluster` builds Postgres 17, and the tests of the repository run against it. The application does not check the version of the server, and no other version is tested.
 * A Resp server, RESP being the wire protocol made commonplace by Redis. The Docker Compose file provides Garnet, with an alternative Docker Compose file, docker-compose.redis.yml, providing Redis in its place. In the case of Redis, version 6 or above is suggested (it probably works fine on earlier versions, as the commands used are basic), and RESP wire compatibility implies that it is possible to use KeyDB, DragonflyDB or any database compliant with the RESP wire protocol.
 
-{% comment %}TODO(verify): the minimum Postgres version of 13 and the tested version of 15.4 predate this branch, which creates vector columns in its migrations and ships the pgvector/pgvector:pg17 image; confirm the minimum version supported and whether the pgvector extension is now a hard dependency.{% endcomment %}
+
+The migrations create the `vector` (pgvector) and `pg_trgm` extensions (`CREATE EXTENSION IF NOT EXISTS`), which Ask Jooby and the log searches rely on, so the Postgres server must offer both, as the pgvector image of the Docker Compose file does, and the credential that runs Migration must be allowed to create them.
 
 Jube will of course run on Windows, or indeed any platform that is supported by the .Net runtime, however, alternative platforms are not recommended for production use. Windows is not tested. Furthermore, Redis, KeyDB and DragonflyDB do not support Windows, so Cache options there are limited to Garnet (although there may well be other RESP wire compatible databases that have been overlooked that work on Windows). Unclear why Windows would be a first choice, however.
 
@@ -136,13 +137,13 @@ Arbitrary HTTP response headers can be injected into every response by inserting
 
 A baseline set, being `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Resource-Policy` and a `Content-Security-Policy`, is seeded by a FluentMigrator migration (`Jube.Migrations.Branches.PenTestGbkRemediation.SeedDefaultHttpResponseHeaders`), with `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` added by a later one, so a fresh instance already carries them without any intervention. `X-Content-Type-Options: nosniff` is set unconditionally by `RequestHardeningMiddleware` and `Strict-Transport-Security` by `UseHsts()`/`AddHsts()` (365 days, `IncludeSubDomains`), hence neither needs a row in this table.
 
-The `Content-Security-Policy` as it stands after all migrations is as follows, keeping in mind that it continues to allow `'unsafe-inline'` for script and style, and `'unsafe-eval'` for script:
+The `Content-Security-Policy` as it stands after all migrations is as follows, keeping in mind that it no longer allows inline script, and that it continues to allow `'unsafe-inline'` for style and `'unsafe-eval'` for script:
 
 ```text
-default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; child-src blob:; font-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; child-src blob:; font-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
 ```
 
-{% comment %}TODO(verify): the page formerly gave the remaining Razor pages as the reason for 'unsafe-inline'. The Razor pages are gone, yet the seeded policy still carries 'unsafe-inline' and 'unsafe-eval'; owner to confirm whether the Vue user interface still requires them or whether the policy can now be tightened.{% endcomment %}
+No Razor page remains, and the client shell, `index.html`, carries no inline script: the one small script that reloads the page once when the application bundle fails to load is the file `/boot-retry.js`. A later migration, `TightenContentSecurityPolicyScriptSource`, therefore removed `'unsafe-inline'` from `script-src` of the seeded policy, and only where the row still holds the policy as it was seeded: a policy that a person edited is left as it is. Two allowances remain, each because the user interface was exercised under the stricter policy and was found to need it. `'unsafe-eval'` for script, because the query builder of the rule editors and filter builders, a vendored library under `/vendor/query-builder`, compiles its templates with `new Function`, and removing it leaves those builders blank. `'unsafe-inline'` for style, because the client sets style attributes directly, which `style-src` governs, and a policy without it reported them as violations on the first page. Nothing in the application changes the policy, so a stricter one is applied by updating the row, as below, and the user interface is then to be exercised under it before it is relied upon.
 
 Anything beyond the baseline, such as a stricter `Content-Security-Policy` or a header specific to one deployment, is a matter of updating or inserting a row, for example:
 
@@ -158,7 +159,7 @@ To the extent that it is thought by the technical end user that Containerisation
 
 Environment Variables required by a Jube instance are passed as an operating system Environment Variable (the default way to pass invocation values to a container image).
 
-The Docker Compose file in the root of the repository provides a complete arrangement, comprising the Postgres database (postgres), the Resp cache (resp, being Garnet) and the Jube instance (jube), alongside supporting services for monitoring (jube-monitoring), the execution of R scripts (jube-r) and the receipt of OpenTelemetry (jube-otel-listener). The behaviour of a Jube instance under an orchestrator is described in [Orchestration](../Orchestration/index.html).
+The Docker Compose file in the root of the repository provides a complete arrangement, comprising the Postgres database (postgres), the Resp cache (resp, being Garnet) and the Jube instance (jube), alongside supporting services for monitoring (jube-monitoring), the execution of R scripts (jube-r), the receipt of OpenTelemetry (jube-otel-listener) and the Fluxnova process engine behind [Processes](../../Process/index.html) (fluxnova). The behaviour of a Jube instance under an orchestrator is described in [Orchestration](../Orchestration/index.html).
 
 ## Cache
 
@@ -229,8 +230,6 @@ The invocation HTTP API endpoints are intended for integration and, in the manne
 ```text
 EnablePublicInvokeController=False
 ```
-
-{% comment %}TODO(verify): the page formerly stated that the invocation endpoint carries no authentication and is restricted by network security alone, and the name EnablePublicInvokeController reflects that. On this branch the invocation endpoints require authorisation in all cases (Jube.App/Endpoints/InvokeEndpoints.cs) and the variable only decides between serving and returning 404. Owner to confirm that anonymous invocation is retired for good, as the description in Environment Variables still speaks of an open basis.{% endcomment %}
 
 Model processing relies on a complex set of background threads collectively referred to as the engine.
 

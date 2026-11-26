@@ -24,16 +24,16 @@ namespace Jube.Data.Repository
     using LinqToDB.Async;
     using Poco;
 
-    public class EntityRiskRatingRequestRepository(DbContext dbContext)
+    public class EntityRiskRatingRequestRepository(DbContext dbContext, int tenantRegistryId)
     {
-        public Task<EntityRiskRatingRequest> GetAsync(int tenantRegistryId, Guid guid,
+        public Task<EntityRiskRatingRequest> GetByGuidAsync(Guid guid,
             CancellationToken token = default)
         {
             return dbContext.EntityRiskRatingRequest.FirstOrDefaultAsync(w => w.TenantRegistryId == tenantRegistryId
                                                                               && w.Guid == guid, token);
         }
 
-        public Task<List<EntityRiskRatingRequest>> ListPendingAsync(int tenantRegistryId, int take,
+        public Task<List<EntityRiskRatingRequest>> GetPendingOrderByIdAsync(int take,
             CancellationToken token = default)
         {
             var pending = (short)EntityRiskRequestState.Pending;
@@ -43,7 +43,7 @@ namespace Jube.Data.Repository
                 .OrderBy(o => o.Id).Take(take).ToListAsync(token);
         }
 
-        public Task<int> CountPendingForKeyAsync(int tenantRegistryId, string keyName, string keyValue,
+        public Task<int> CountByKeyNameKeyValuePendingOnlyAsync(string keyName, string keyValue,
             CancellationToken token = default)
         {
             var pending = (short)EntityRiskRequestState.Pending;
@@ -66,7 +66,8 @@ namespace Jube.Data.Repository
 
         public Task<int> SetResultingVersionAsync(long id, int version, CancellationToken token = default)
         {
-            return dbContext.EntityRiskRatingRequest.Where(w => w.Id == id)
+            return dbContext.EntityRiskRatingRequest.Where(w => w.TenantRegistryId == tenantRegistryId
+                    && w.Id == id)
                 .Set(s => s.ResultingVersion, (int?)version).UpdateAsync(token);
         }
 
@@ -75,7 +76,8 @@ namespace Jube.Data.Repository
         {
             var pending = (short)EntityRiskRequestState.Pending;
 
-            return dbContext.EntityRiskRatingRequest.Where(w => w.Id == id && w.StateId == pending)
+            return dbContext.EntityRiskRatingRequest.Where(w => w.TenantRegistryId == tenantRegistryId
+                    && w.Id == id && w.StateId == pending)
                 .Set(s => s.StateId, (short)to)
                 .Set(s => s.DecidedUser, user)
                 .Set(s => s.DecidedDate, DateTime.UtcNow)

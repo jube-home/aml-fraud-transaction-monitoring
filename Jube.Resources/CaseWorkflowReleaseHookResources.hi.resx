@@ -97,7 +97,7 @@
     <value>क्रेडेंशियल हेडर का नाम दिए जाने पर क्रेडेंशियल वेरिएबल आवश्यक है।</value>
   </data>
     <data name="CredentialInvalid" xml:space="preserve">
-    <value>क्रेडेंशियल वेरिएबल पर्यावरण वेरिएबल का नाम होना चाहिए जो JUBE_HOOK_ से शुरू हो और उसके बाद बड़े अक्षर, अंक या अंडरस्कोर हों।</value>
+    <value>क्रेडेंशियल वेरिएबल पर्यावरण वेरिएबल का नाम होना चाहिए जो JUBE_HOOK_T से शुरू हो, उसके बाद टेनेंट की संख्या और एक अंडरस्कोर हो, फिर बड़े अक्षर, अंक या अंडरस्कोर हों।</value>
   </data>
     <data name="BodyTooLong" xml:space="preserve">
     <value>बॉडी 8000 वर्ण या उससे कम होनी चाहिए।</value>
@@ -107,5 +107,8 @@
   </data>
     <data name="TokenUnknown" xml:space="preserve">
     <value>टोकन {0} ऐसा नहीं है जिसे यह रिलीज़ हुक उपयोग कर सके।</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
   </data>
 </root>

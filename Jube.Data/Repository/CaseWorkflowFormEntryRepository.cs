@@ -19,6 +19,7 @@ namespace Jube.Data.Repository
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
+    using Helpers;
     using LinqToDB;
     using LinqToDB.Async;
     using Poco;
@@ -64,23 +65,8 @@ namespace Jube.Data.Repository
                    && w.Case.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                    && (w.Case.CaseWorkflow.EntityAnalysisModel.Deleted == 0 ||
                        w.Case.CaseWorkflow.EntityAnalysisModel.Deleted == null)
-                   && (w.Case.CaseWorkflow.Deleted == 0 || w.Case.CaseWorkflow.Deleted == null)
-                   && (w.Case.CaseWorkflowStatus.Deleted == 0 || w.Case.CaseWorkflowStatus.Deleted == null)
                    && w.CaseKey == key && w.CaseKeyValue == value
-                   && dbContext.CaseWorkflowRole
-                       .Where(r => r.CaseWorkflowGuid == w.Case.CaseWorkflow.Guid
-                                   && (r.Deleted == 0 || r.Deleted == null))
-                       .Any(r => dbContext.RoleRegistry
-                           .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
-                           .Any(rr => dbContext.UserRegistry
-                               .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
-                   && dbContext.CaseWorkflowStatusRole
-                       .Where(r => r.CaseWorkflowStatusGuid == w.Case.CaseWorkflowStatus.Guid
-                                   && (r.Deleted == 0 || r.Deleted == null))
-                       .Any(r => dbContext.RoleRegistry
-                           .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
-                           .Any(rr => dbContext.UserRegistry
-                               .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
+                   && dbContext.Case.VisibleInLiveWorkflowTo(dbContext, userName).Any(c => c.Id == w.CaseId)
                    && dbContext.CaseWorkflowFormRole
                        .Where(r => dbContext.CaseWorkflowForm
                                        .Any(f => f.Id == w.CaseWorkflowFormId && f.Guid == r.CaseWorkflowFormGuid)

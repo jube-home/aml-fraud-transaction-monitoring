@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Graph
-nav_order: 12
+nav_order: 7.5
 has_children: true
 parent: Configuration
 ---
@@ -49,7 +49,7 @@ For a reader arriving with a question in place of a term, the table that follows
 
 | Question                                                     | Control                                 | Read                                                                                    |
 |--------------------------------------------------------------|-----------------------------------------|-----------------------------------------------------------------------------------------|
-| What is this account connected to?                           | Draw, at 1 hop and then 2 hops          | Shapes for the kinds of thing, lines for the links.                                     |
+| What is this account connected to?                           | Draw, at 1 hop and then 2 hops          | Icons for the kinds of thing, lines for the links.                                     |
 | Which of all this matters most?                              | Relevance                               | The nodes outlined, and Interest in the Selected node panel, 1 being the seed.          |
 | Is anything nearby known to be bad?                          | Select a node                           | The star on a node, and Hops to confirmed, the lower the more pressing.                 |
 | How exactly are these two connected?                         | Paths to…                               | The fewest hops first.                                                                  |

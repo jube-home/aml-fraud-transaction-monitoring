@@ -94,6 +94,9 @@
     <data name="LayoutInvalid" xml:space="preserve">
     <value>The layout is not recognised.</value>
   </data>
+    <data name="RenderTooLarge" xml:space="preserve">
+    <value>The network is too large to draw legibly ({0} against a maximum of {1}). Lower the render cap or the number of hops.</value>
+  </data>
     <data name="CaseNotFound" xml:space="preserve">
     <value>The case was not found or is not open to you.</value>
   </data>
@@ -177,5 +180,17 @@
   </data>
     <data name="SentenceCommunityNoRate" xml:space="preserve">
     <value>Community {0} of {1} nodes: {2} confirmed of {3} closed cases.</value>
+  </data>
+    <data name="MatchDecisionInvalid" xml:space="preserve">
+    <value>The decision must be 1, 2 or 3.</value>
+  </data>
+    <data name="MatchNoteMaxLength" xml:space="preserve">
+    <value>The note must be at most {0} characters.</value>
+  </data>
+    <data name="MatchNotFound" xml:space="preserve">
+    <value>The candidate was not found.</value>
+  </data>
+    <data name="MatchAlreadyDecided" xml:space="preserve">
+    <value>The candidate already has that decision.</value>
   </data>
 </root>

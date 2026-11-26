@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {watch, type Ref} from 'vue'
-import {readDocumentation, type ElementLike} from './moddleAccess'
-import type {ModelerHandle} from './useBpmnModeler'
+import { watch, type Ref } from 'vue'
+import { readDocumentation, type ElementLike } from './moddleAccess'
+import type { ModelerHandle } from './useBpmnModeler'
 
 interface OverlaysLike {
   add: (element: ElementLike | string, type: string, config: Record<string, unknown>) => string
@@ -42,10 +42,14 @@ export function noteElement(text: string): HTMLElement {
   return note
 }
 
-export function refreshNotes(overlays: OverlaysLike, elements: ElementLike[], show: boolean): number {
+export function refreshNotes(
+  overlays: OverlaysLike,
+  elements: ElementLike[],
+  show: boolean,
+): number {
   if (typeof overlays?.remove !== 'function') return 0
 
-  overlays.remove({type: notesOverlayType})
+  overlays.remove({ type: notesOverlayType })
 
   if (!show) return 0
 
@@ -61,7 +65,7 @@ export function refreshNotes(overlays: OverlaysLike, elements: ElementLike[], sh
     if (text === '') continue
 
     overlays.add(element, notesOverlayType, {
-      position: {top: (element.height ?? 40) + 4, left: 0},
+      position: { top: (element.height ?? 40) + 4, left: 0 },
       html: noteElement(text),
     })
     added++
@@ -78,6 +82,6 @@ export function useNotesOverlay(handle: ModelerHandle, show: Ref<boolean>): void
 
       refreshNotes(modeler.get<OverlaysLike>('overlays'), handle.elements.value, visible)
     },
-    {flush: 'post'},
+    { flush: 'post' },
   )
 }

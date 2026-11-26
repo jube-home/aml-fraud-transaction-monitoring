@@ -13,6 +13,7 @@
 
 using Jube.Charting.Core.Models;
 using Jube.Charting.Maps;
+using Jube.Charting.Maps.Models;
 
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global

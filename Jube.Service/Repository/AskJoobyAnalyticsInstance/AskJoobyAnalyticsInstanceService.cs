@@ -421,6 +421,7 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsInstance
                      "instance that is not allocated to a Model cannot be switched on. Needs the Promote Model " +
                      "permission.")]
         [AdvancedAnalyticsRequiresPermission(AdvancedAnalyticsPermissions.PromoteModel)]
+        [ServiceOperation("AskJoobyAnalyticsInstanceSetActive", OperationKind.Write, Idempotent = true)]
         public Task<AskJoobyAnalyticsInstanceDto> SetActiveAsync(
             [Description("Numeric identifier of the instance to switch.")]
             int instanceId,

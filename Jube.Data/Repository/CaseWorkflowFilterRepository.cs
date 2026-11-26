@@ -1,4 +1,4 @@
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
 /* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
@@ -203,6 +203,7 @@ namespace Jube.Data.Repository
                 CaseWorkflowFilterId = existing.Id,
                 CaseWorkflowId = existing.CaseWorkflowId,
                 Name = existing.Name,
+                Description = existing.Description,
                 FilterJson = existing.FilterJson,
                 FilterSql = existing.FilterSql,
                 SelectJson = existing.SelectJson,

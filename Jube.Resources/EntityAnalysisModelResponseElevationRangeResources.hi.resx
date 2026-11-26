@@ -100,7 +100,7 @@
     <value>क्रेडेंशियल हेडर का नाम दिए जाने पर क्रेडेंशियल वेरिएबल आवश्यक है।</value>
   </data>
     <data name="HttpEndpointCredentialInvalid" xml:space="preserve">
-    <value>क्रेडेंशियल वेरिएबल एक पर्यावरण वेरिएबल नाम होना चाहिए जो JUBE_HOOK_ से शुरू हो और उसके बाद बड़े अक्षर, अंक या अंडरस्कोर हों।</value>
+    <value>क्रेडेंशियल वेरिएबल पर्यावरण वेरिएबल का नाम होना चाहिए जो JUBE_HOOK_T से शुरू हो, उसके बाद टेनेंट की संख्या और एक अंडरस्कोर हो, फिर बड़े अक्षर, अंक या अंडरस्कोर हों।</value>
   </data>
     <data name="NotificationTypeIdInvalid" xml:space="preserve">
     <value>अधिसूचना चैनल ईमेल या SMS होना चाहिए।</value>
@@ -116,5 +116,8 @@
   </data>
     <data name="NotificationBodyMaxLength" xml:space="preserve">
     <value>मुख्य भाग {0} वर्णों या उससे कम का होना चाहिए।</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
   </data>
 </root>

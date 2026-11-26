@@ -18,7 +18,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Poco;
-using Jube.Data.Process;
+using Jube.Data.Helpers;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Dto.Options;
@@ -91,7 +91,7 @@ namespace Jube.Test.Process
             await repository.EnterAsync(world.CaseId, world.WorkflowGuid, world.OpenGuid,
                 CaseTransitionEnterReason.Created, null, start);
 
-            var row = (await Outbox(world)).Should().ContainSingle().Which;
+            var row = (await OutboxAsync(world)).Should().ContainSingle().Which;
             var variables = JObject.Parse(row.VariablesJson);
 
             row.EventKindId.Should().Be((short)ProcessEventKind.CaseCreated);
@@ -119,7 +119,7 @@ namespace Jube.Test.Process
             await repository.EnterAsync(world.CaseId, world.WorkflowGuid, world.ReviewGuid,
                 CaseTransitionEnterReason.StatusChanged, null, start.AddMinutes(3));
 
-            var changes = (await Outbox(world)).Where(r => r.EventKindId == (short)ProcessEventKind.CaseStatusChanged)
+            var changes = (await OutboxAsync(world)).Where(r => r.EventKindId == (short)ProcessEventKind.CaseStatusChanged)
                 .OrderBy(r => r.Id).Select(r => JObject.Parse(r.VariablesJson)).ToList();
 
             changes.Should().HaveCount(3);
@@ -141,7 +141,7 @@ namespace Jube.Test.Process
             await repository.EnterAsync(world.CaseId, world.WorkflowGuid, world.OpenGuid,
                 CaseTransitionEnterReason.StatusChanged, "alice", start.AddMinutes(5));
 
-            (await Outbox(world)).Should().ContainSingle();
+            (await OutboxAsync(world)).Should().ContainSingle();
         }
 
         [Fact]
@@ -162,7 +162,7 @@ namespace Jube.Test.Process
             await repository.CloseAsync(world.CaseId, start.AddHours(1), "alice");
             await repository.CloseAsync(world.CaseId, start.AddHours(2), "alice");
 
-            var closed = (await Outbox(world)).Where(r => r.EventKindId == (short)ProcessEventKind.CaseClosed)
+            var closed = (await OutboxAsync(world)).Where(r => r.EventKindId == (short)ProcessEventKind.CaseClosed)
                 .Should().ContainSingle("the second close had no open stay to end").Which;
 
             var variables = JObject.Parse(closed.VariablesJson);
@@ -190,7 +190,7 @@ namespace Jube.Test.Process
             await repository.EnterAsync(world.CaseId, world.WorkflowGuid, world.OpenGuid,
                 CaseTransitionEnterReason.StatusChanged, "alice", start.AddMinutes(2));
 
-            var rows = (await Outbox(world)).OrderBy(r => r.Id).ToList();
+            var rows = (await OutboxAsync(world)).OrderBy(r => r.Id).ToList();
 
             rows.Select(r => r.OriginProcessInstanceId).Should().Equal(null, "instance-42", null);
             ProcessEventOrigin.Current.Should().BeNull("the scope ended");
@@ -206,7 +206,7 @@ namespace Jube.Test.Process
             await Transitions().EnterAsync(world.CaseId, world.WorkflowGuid, world.OpenGuid,
                 CaseTransitionEnterReason.Created, null, start);
 
-            (await Outbox(world)).Should().BeEmpty();
+            (await OutboxAsync(world)).Should().BeEmpty();
         }
 
         [Fact]
@@ -217,7 +217,7 @@ namespace Jube.Test.Process
             await Transitions().EnterAsync(world.CaseId, Guid.NewGuid(), Guid.NewGuid(),
                 CaseTransitionEnterReason.Created, null, start);
 
-            (await Outbox(world)).Should().BeEmpty();
+            (await OutboxAsync(world)).Should().BeEmpty();
         }
 
         [Fact]
@@ -234,7 +234,7 @@ namespace Jube.Test.Process
                 new Dictionary<string, object> { ["assignedTo"] = "bob", ["previousAssignee"] = "", ["locked"] = true },
                 "alice");
 
-            var rows = (await Outbox(world)).OrderBy(r => r.Id).ToList();
+            var rows = (await OutboxAsync(world)).OrderBy(r => r.Id).ToList();
 
             rows.Select(r => r.EventKindId).Should().Equal(
                 (short)ProcessEventKind.CaseNoteAdded, (short)ProcessEventKind.CaseFormSubmitted,
@@ -250,7 +250,7 @@ namespace Jube.Test.Process
         {
             ProcessEventCatalogue.Kinds.Should().BeEquivalentTo(Enum.GetValues<ProcessEventKind>());
 
-            foreach (var kind in ProcessEventCatalogue.Kinds)
+            foreach (var kind in ProcessEventCatalogue.Kinds.Where(k => k != ProcessEventKind.ActivationRuleMatched))
             {
                 ProcessEventCatalogue.Variables(kind).Should().Contain("caseId");
             }
@@ -267,7 +267,7 @@ namespace Jube.Test.Process
             await repository.EnterAsync(world.CaseId, world.WorkflowGuid, world.ReviewGuid,
                 CaseTransitionEnterReason.Escalated, "Administrator", start.AddHours(1));
 
-            var rows = (await Outbox(world)).OrderBy(r => r.Id).ToList();
+            var rows = (await OutboxAsync(world)).OrderBy(r => r.Id).ToList();
 
             rows.Select(r => r.EventKindId).Should().Equal(
                 (short)ProcessEventKind.CaseCreated, (short)ProcessEventKind.CaseStatusChanged,
@@ -314,7 +314,7 @@ namespace Jube.Test.Process
             (await repository.TryRecordSlaBreachAsync(itemId, world.CaseId, due.AddMinutes(1))).Should().BeTrue();
             (await repository.TryRecordSlaBreachAsync(itemId, world.CaseId, due.AddMinutes(2))).Should().BeFalse();
 
-            var row = (await Outbox(world)).Should().ContainSingle(r => r.EventKindId == (short)ProcessEventKind.CaseChecklistBreached).Which;
+            var row = (await OutboxAsync(world)).Should().ContainSingle(r => r.EventKindId == (short)ProcessEventKind.CaseChecklistBreached).Which;
             var variables = JObject.Parse(row.VariablesJson);
 
             row.ScopeId.Should().Be(world.WorkflowId);
@@ -340,7 +340,7 @@ namespace Jube.Test.Process
             var emissions = await dbContext.ProcessEmission.Where(w => w.TenantRegistryId == world.TenantId)
                 .OrderBy(o => o.Id).ToListAsync();
 
-            var outbox = (await Outbox(world)).OrderBy(r => r.Id).ToList();
+            var outbox = (await OutboxAsync(world)).OrderBy(r => r.Id).ToList();
 
             emissions.Should().HaveCount(2);
             emissions.Should().OnlyContain(e => e.StatusId == (short)ProcessEmissionStatus.Recorded);
@@ -363,7 +363,7 @@ namespace Jube.Test.Process
             await Transitions().EnterAsync(world.CaseId, Guid.NewGuid(), Guid.NewGuid(),
                 CaseTransitionEnterReason.Created, null, start);
 
-            (await Outbox(world)).Should().BeEmpty();
+            (await OutboxAsync(world)).Should().BeEmpty();
 
             await using var dbContext = fx.GetDbContext();
 
@@ -400,7 +400,7 @@ namespace Jube.Test.Process
                 await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, world.CaseId, kind, extra, "alice");
             }
 
-            var rows = (await Outbox(world)).OrderBy(r => r.Id).ToList();
+            var rows = (await OutboxAsync(world)).OrderBy(r => r.Id).ToList();
 
             rows.Select(r => r.EventKindId).Should().Equal(emitted.Select(e => (short)e.Kind));
             rows.Should().OnlyContain(r => !r.VariablesJson.Contains("undeclared"));
@@ -420,7 +420,7 @@ namespace Jube.Test.Process
             await repository.EnterAsync(world.CaseId, world.WorkflowGuid, world.ReviewGuid,
                 CaseTransitionEnterReason.Reopened, "alice", start.AddMinutes(1));
 
-            var kinds = (await Outbox(world)).OrderBy(r => r.Id).Select(r => r.EventKindId).ToList();
+            var kinds = (await OutboxAsync(world)).OrderBy(r => r.Id).Select(r => r.EventKindId).ToList();
 
             kinds.Should().Equal((short)ProcessEventKind.CaseCreated, (short)ProcessEventKind.CaseStatusChanged,
                 (short)ProcessEventKind.CaseReopened);
@@ -431,14 +431,14 @@ namespace Jube.Test.Process
             return new CaseStatusTransitionRepository(Track(fx.GetApplicationDbContext()));
         }
 
-        private async Task<List<ProcessOutbox>> Outbox(World world)
+        private async Task<List<ProcessOutbox>> OutboxAsync(CaseProcessEventWorld world)
         {
             await using var dbContext = fx.GetDbContext();
 
             return await dbContext.ProcessOutbox.Where(w => w.TenantRegistryId == world.TenantId).ToListAsync();
         }
 
-        private async Task<World> SeedAsync()
+        private async Task<CaseProcessEventWorld> SeedAsync()
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -525,10 +525,7 @@ namespace Jube.Test.Process
 
             caseIds.Add(caseId);
 
-            return new World(tenantId, workflowId, workflowGuid, open, review, caseId);
+            return new CaseProcessEventWorld(tenantId, workflowId, workflowGuid, open, review, caseId);
         }
-
-        private sealed record World(
-            int TenantId, int WorkflowId, Guid WorkflowGuid, Guid OpenGuid, Guid ReviewGuid, int CaseId);
     }
 }

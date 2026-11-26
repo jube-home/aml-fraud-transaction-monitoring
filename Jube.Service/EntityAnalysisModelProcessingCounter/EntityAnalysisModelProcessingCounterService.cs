@@ -30,7 +30,7 @@ namespace Jube.Service.EntityAnalysisModelProcessingCounter
 {
     public sealed class EntityAnalysisModelProcessingCounterService
     {
-        private const int MaxListTake = 100000;
+        private const int MaxListTake = 50000;
         private static readonly int[] permissions = [];
         private readonly ILog auditLog;
         private readonly DbContext dbContext;
@@ -106,7 +106,7 @@ namespace Jube.Service.EntityAnalysisModelProcessingCounter
         }
 
         [Description("Lists per-Model processing counter rows, most recent first when no sort is given, " +
-                     "capped at 'take' rows (max 100000, default 100000). Each row is a roughly one-minute " +
+                     "capped at 'take' rows (max 50000, default 50000). Each row is a roughly one-minute " +
                      "interval's counts for one Entity Analysis Model -- synchronous invocations, Gateway " +
                      "Rule matches, response-elevation triggers and their summed value, activation-watcher " +
                      "triggers, response times, and pending archive WAL entries. Each of from/to defaults " +
@@ -125,8 +125,8 @@ namespace Jube.Service.EntityAnalysisModelProcessingCounter
         [ServiceOperation("EntityAnalysisModelProcessingCounterList", OperationKind.Read, Idempotent = true)]
         public async Task<PayloadResult<EntityAnalysisModelProcessingCounterDto>> ListAsync(
             [Description(
-                "Maximum number of rows to return, most recent first when no sort is given; clamped to 100000.")]
-            int take = 100000,
+                "Maximum number of rows to return, most recent first when no sort is given; clamped to 50000.")]
+            int take = 50000,
             [Description(
                 "Only include rows with CreatedDate on or after this UTC timestamp; defaults to 1 hour before the current time when omitted.")]
             DateTime? from = null,

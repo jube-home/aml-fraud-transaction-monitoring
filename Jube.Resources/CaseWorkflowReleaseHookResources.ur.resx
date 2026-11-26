@@ -97,7 +97,7 @@
     <value>کریڈنشل ہیڈر کا نام دیے جانے پر کریڈنشل ویری ایبل درکار ہے۔</value>
   </data>
     <data name="CredentialInvalid" xml:space="preserve">
-    <value>کریڈنشل ویری ایبل ماحولیاتی ویری ایبل کا نام ہونا چاہیے جو ⁨JUBE_HOOK_⁩ سے شروع ہو اور اس کے بعد بڑے حروف، ہندسے یا انڈر اسکور ہوں۔</value>
+    <value>کریڈنشل ویری ایبل ماحولیاتی ویری ایبل کا نام ہونا چاہیے جو ⁨JUBE_HOOK_T⁩ سے شروع ہو، اس کے بعد ٹیننٹ کا نمبر اور انڈر اسکور ہو، پھر بڑے حروف، ہندسے یا انڈر اسکور ہوں۔</value>
   </data>
     <data name="BodyTooLong" xml:space="preserve">
     <value>باڈی 8000 حروف یا اس سے کم ہونی چاہیے۔</value>
@@ -107,5 +107,8 @@
   </data>
     <data name="TokenUnknown" xml:space="preserve">
     <value>ٹوکن ⁨{0}⁩ ایسا نہیں جسے یہ ریلیز ہک استعمال کر سکے۔</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
   </data>
 </root>

@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -19,32 +19,48 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using Context;
     using Data.Context;
     using Data.Poco;
-    using LinqToDB;
-    using LinqToDB.Async;
-    using System.Linq;
+    using Data.Query.GetTenantRegistryIdByCaseWorkflowGuidQuery;
     using EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
+    using Jube.BackgroundJobs;
+    using Jube.TaskCancellation;
     using Newtonsoft.Json;
+    using Jube.Engine.CaseEscalation.Models;
 
     public class CaseEscalationStarter(Context context)
     {
+        private static readonly TimeSpan failureRetryWait = TimeSpan.FromSeconds(30);
+
         public async Task StartAsync()
         {
             var token = context.Services.TaskCoordinator.CancellationToken;
             var environment = context.Services.DynamicEnvironment;
             var log = context.Services.Log;
+            var job = context.Services.BackgroundJobs.Register("CaseEscalationTask");
+            var wait = failureRetryWait;
 
             try
             {
                 while (!token.IsCancellationRequested)
                 {
+                    using var run = job.Start();
+
                     try
                     {
+                        wait = TimeSpan.FromMilliseconds(int.Parse(environment.AppSettings("CaseEscalationWait")));
+
                         await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
                             environment.AppSettings("ConnectionString"), log);
 
                         var result = await CaseEscalationSweep.RunAsync(dbContext, DateTime.UtcNow,
                             int.Parse(environment.AppSettings("CaseEscalationBatchSize")), log,
                             (caseModel, target) => NotifyAsync(dbContext, caseModel, target), token).ConfigureAwait(false);
+
+                        run.Items(result.Examined);
+
+                        if (result.Examined == 0)
+                        {
+                            run.Skipped();
+                        }
 
                         if (result.Examined > 0 && log.IsInfoEnabled)
                         {
@@ -54,11 +70,13 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
+                        run.Failed(ex);
                         log.Error($"Case Escalation: has created an error inside the loop {ex}");
                     }
 
-                    await Task.Delay(int.Parse(environment.AppSettings("CaseEscalationWait")), token)
-                        .ConfigureAwait(false);
+                    run.Dispose();
+
+                    await Task.Delay(wait, token).ConfigureAwait(false);
                 }
             }
             catch (OperationCanceledException ex)
@@ -83,9 +101,9 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                 caseModel.CaseWorkflowStatusGuid = target.Guid;
 
-                var tenantRegistryId = await dbContext.CaseWorkflow.Where(w => w.Guid == caseModel.CaseWorkflowGuid && (w.Deleted == 0 || w.Deleted == null))
-                    .Select(w => w.EntityAnalysisModel.TenantRegistryId.GetValueOrDefault())
-                    .FirstOrDefaultAsync(context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                var tenantRegistryId = (await new GetTenantRegistryIdByCaseWorkflowGuidQuery(dbContext)
+                    .ExecuteAsync(caseModel.CaseWorkflowGuid, context.Services.TaskCoordinator.CancellationToken)
+                    .ConfigureAwait(false)).GetValueOrDefault();
 
                 var dispatch = await CaseStatusNotifier.PrepareAsync(new CaseStatusDispatchRequest(dbContext,
                     tenantRegistryId, "Case escalation", context.Services.DynamicEnvironment, log, caseModel, target,

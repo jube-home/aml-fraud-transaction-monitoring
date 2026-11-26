@@ -23,14 +23,14 @@ export interface PasswordRule {
 }
 
 export const passwordRules: PasswordRule[] = [
-  {key: 'minLength', test: (p) => p.length >= passwordMinLength},
-  {key: 'maxLength', test: (p) => p.length <= passwordMaxLength},
-  {key: 'uppercase', test: (p) => /[A-Z]/.test(p)},
-  {key: 'lowercase', test: (p) => /[a-z]/.test(p)},
-  {key: 'number', test: (p) => /[0-9]/.test(p)},
-  {key: 'special', test: (p) => /[^A-Za-z0-9]/.test(p)},
-  {key: 'repeat', test: (p) => !/(.)\1{2,}/.test(p)},
-  {key: 'common', test: (p) => !/^(password|123456|qwerty)/i.test(p)},
+  { key: 'minLength', test: (p) => p.length >= passwordMinLength },
+  { key: 'maxLength', test: (p) => p.length <= passwordMaxLength },
+  { key: 'uppercase', test: (p) => /[A-Z]/.test(p) },
+  { key: 'lowercase', test: (p) => /[a-z]/.test(p) },
+  { key: 'number', test: (p) => /[0-9]/.test(p) },
+  { key: 'special', test: (p) => /[^A-Za-z0-9]/.test(p) },
+  { key: 'repeat', test: (p) => !/(.)\1{2,}/.test(p) },
+  { key: 'common', test: (p) => !/^(password|123456|qwerty)/i.test(p) },
 ]
 
 export function failedPasswordRules(password: string): PasswordRuleKey[] {

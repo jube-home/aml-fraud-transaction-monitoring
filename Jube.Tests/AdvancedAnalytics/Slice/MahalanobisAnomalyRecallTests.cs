@@ -25,6 +25,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class MahalanobisAnomalyRecallTests
     {
         private static readonly double[] mean = [10d, -5d];

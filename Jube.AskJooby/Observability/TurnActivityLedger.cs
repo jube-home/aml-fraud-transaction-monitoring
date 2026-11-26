@@ -27,6 +27,7 @@ namespace Jube.AskJooby.Observability
         private int unplannedHandovers;
         private int evidenceItems;
         private int planRefusalClaimed;
+        private int planlessToolCalls;
         private readonly TurnPlan rootPlan = new();
         private readonly ConcurrentDictionary<string, TurnPlan> stablePlans = new(StringComparer.OrdinalIgnoreCase);
         private static readonly IReadOnlySet<string> emptyStables = new HashSet<string>();
@@ -72,6 +73,11 @@ namespace Jube.AskJooby.Observability
         public bool TryClaimPlanRefusal()
         {
             return Interlocked.CompareExchange(ref planRefusalClaimed, 1, 0) == 0;
+        }
+
+        public int NotePlanlessToolCall()
+        {
+            return Interlocked.Increment(ref planlessToolCalls);
         }
 
         public int EvidenceItems => Volatile.Read(ref evidenceItems);

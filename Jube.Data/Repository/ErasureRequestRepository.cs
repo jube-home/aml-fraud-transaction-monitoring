@@ -25,21 +25,21 @@ namespace Jube.Data.Repository
     using LinqToDB.Data;
     using Poco;
 
-    public class ErasureRequestRepository(DbContext dbContext)
+    public class ErasureRequestRepository(DbContext dbContext, int? tenantRegistryId = null)
     {
-        public Task<ErasureRequest> GetAsync(int tenantRegistryId, Guid guid, CancellationToken token = default)
+        public Task<ErasureRequest> GetByGuidAsync(Guid guid, CancellationToken token = default)
         {
             return dbContext.ErasureRequest.FirstOrDefaultAsync(w => w.TenantRegistryId == tenantRegistryId
                                                                       && w.Guid == guid, token);
         }
 
-        public Task<List<ErasureRequest>> ListAsync(int tenantRegistryId, int take, CancellationToken token = default)
+        public Task<List<ErasureRequest>> GetOrderByIdDescAsync(int take, CancellationToken token = default)
         {
             return dbContext.ErasureRequest.Where(w => w.TenantRegistryId == tenantRegistryId)
                 .OrderByDescending(o => o.Id).Take(take).ToListAsync(token);
         }
 
-        public Task<int> CountOpenForSubjectAsync(int tenantRegistryId, string keyName, string keyValue,
+        public Task<int> CountByKeyNameKeyValueOpenOnlyAsync(string keyName, string keyValue,
             CancellationToken token = default)
         {
             var pending = (short)ErasureState.Pending;
@@ -64,7 +64,8 @@ namespace Jube.Data.Repository
         {
             var fromId = (short)from;
 
-            return dbContext.ErasureRequest.Where(w => w.Id == id && w.StateId == fromId)
+            return dbContext.ErasureRequest.Where(w => w.TenantRegistryId == tenantRegistryId
+                    && w.Id == id && w.StateId == fromId)
                 .Set(s => s.StateId, (short)to)
                 .Set(s => s.DecidedUser, user)
                 .Set(s => s.DecidedDate, DateTime.UtcNow)
@@ -72,11 +73,12 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public async Task<ErasureRequest> ClaimNextApprovedAsync(CancellationToken token = default)
+        public async Task<ErasureRequest> ClaimNextApprovedAsync(long afterId, CancellationToken token = default)
         {
             var ids = await dbContext.QueryToListAsync<long>(
-                "SELECT \"Id\" FROM \"ErasureRequest\" WHERE \"StateId\" = 2 ORDER BY \"Id\" LIMIT 1 FOR UPDATE SKIP LOCKED",
-                token).ConfigureAwait(false);
+                "SELECT \"Id\" FROM \"ErasureRequest\" WHERE \"StateId\" = 2 AND \"Id\" > @afterId " +
+                "ORDER BY \"Id\" LIMIT 1 FOR UPDATE SKIP LOCKED",
+                token, new DataParameter("afterId", afterId)).ConfigureAwait(false);
 
             if (ids.Count == 0)
             {

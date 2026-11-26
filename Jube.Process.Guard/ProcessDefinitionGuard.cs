@@ -17,6 +17,7 @@ using System.Xml;
 using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
+using Jube.Process.Guard.Models;
 
 namespace Jube.Process.Guard
 {
@@ -55,7 +56,7 @@ namespace Jube.Process.Guard
                 return new GuardResult(null, findings);
             }
 
-            var state = new WalkState();
+            var state = new GuardWalkState();
 
             try
             {
@@ -98,7 +99,7 @@ namespace Jube.Process.Guard
                 findings);
         }
 
-        private void Walk(ProcessDefinitionSubmission submission, List<GuardFinding> findings, WalkState state)
+        private void Walk(ProcessDefinitionSubmission submission, List<GuardFinding> findings, GuardWalkState state)
         {
             var settings = new XmlReaderSettings
             {
@@ -125,7 +126,19 @@ namespace Jube.Process.Guard
                         break;
                     case XmlNodeType.Text:
                     case XmlNodeType.CDATA:
-                        CheckText(reader.Value, findings, lineInfo, state);
+                    case XmlNodeType.SignificantWhitespace:
+                        if (state.Frames.Count > 0)
+                        {
+                            var frame = state.Frames[^1];
+
+                            if (frame.Text.Length == 0)
+                            {
+                                frame.TextLine = lineInfo.LineNumber;
+                                frame.TextColumn = lineInfo.LinePosition;
+                            }
+
+                            frame.Text.Append(reader.Value);
+                        }
 
                         if (state.CurrentUserTask is { } owner && state.Frames.Count >= 2
                             && state.Frames[^1].Namespace == GuardVocabulary.BpmnModel
@@ -159,6 +172,7 @@ namespace Jube.Process.Guard
                     case XmlNodeType.EndElement:
                         if (state.Frames.Count > 0)
                         {
+                            CheckText(state.Frames[^1], findings);
                             state.Frames.RemoveAt(state.Frames.Count - 1);
                         }
 
@@ -175,7 +189,7 @@ namespace Jube.Process.Guard
 
                         if (!isEmpty)
                         {
-                            state.Frames.Add(new Frame(ns, local, state.PendingAttachedTo, state.PendingElement));
+                            state.Frames.Add(new GuardFrame(ns, local, state.PendingAttachedTo, state.PendingElement));
                         }
 
                         state.PendingAttachedTo = null;
@@ -188,7 +202,7 @@ namespace Jube.Process.Guard
 
         private bool VisitElement(
             XmlReader reader, IXmlLineInfo lineInfo, ProcessDefinitionKind kind, List<GuardFinding> findings,
-            WalkState state)
+            GuardWalkState state)
         {
             state.Elements++;
 
@@ -389,7 +403,7 @@ namespace Jube.Process.Guard
 
         private static void CheckDueProperty(
             Dictionary<string, string> attributes, List<GuardFinding> findings, IXmlLineInfo lineInfo,
-            WalkState state)
+            GuardWalkState state)
         {
             var name = attributes.GetValueOrDefault("name");
 
@@ -466,7 +480,7 @@ namespace Jube.Process.Guard
 
         private static void CheckStartFormProperty(
             Dictionary<string, string> attributes, List<GuardFinding> findings, IXmlLineInfo lineInfo,
-            WalkState state)
+            GuardWalkState state)
         {
             var name = attributes.GetValueOrDefault("name");
 
@@ -542,7 +556,7 @@ namespace Jube.Process.Guard
 
         private static void CheckExtensionElement(
             string local, Dictionary<string, string> attributes, List<GuardFinding> findings, IXmlLineInfo lineInfo,
-            WalkState state)
+            GuardWalkState state)
         {
             if (local == "property")
             {
@@ -602,7 +616,7 @@ namespace Jube.Process.Guard
 
         private void CheckBpmnElement(
             string local, Dictionary<string, string> attributes, List<GuardFinding> findings, IXmlLineInfo lineInfo,
-            WalkState state)
+            GuardWalkState state)
         {
             switch (local)
             {
@@ -673,7 +687,7 @@ namespace Jube.Process.Guard
 
                     if (match.Groups["family"].Value == GuardVocabulary.ToolFamily)
                     {
-                        stepElement.Tool = new ToolStepState(stepId,
+                        stepElement.Tool = new GuardToolStepState(stepId,
                             topic![ProcessTopicCatalogue.ToolPrefix.Length..], lineInfo.LineNumber,
                             lineInfo.LinePosition);
 
@@ -706,7 +720,7 @@ namespace Jube.Process.Guard
 
                     break;
                 case "userTask":
-                    state.CurrentUserTask = new UserTaskState(
+                    state.CurrentUserTask = new GuardUserTaskState(
                         attributes.GetValueOrDefault("id") ?? string.Empty, attributes.GetValueOrDefault("name"),
                         lineInfo.LineNumber, lineInfo.LinePosition);
 
@@ -732,7 +746,7 @@ namespace Jube.Process.Guard
 
         private static void CheckBusinessRuleTask(
             Dictionary<string, string> attributes, List<GuardFinding> findings, IXmlLineInfo lineInfo,
-            WalkState state)
+            GuardWalkState state)
         {
             var mapping = attributes.GetValueOrDefault("ext:mapDecisionResult");
             var resultVariable = attributes.GetValueOrDefault("ext:resultVariable");
@@ -759,7 +773,7 @@ namespace Jube.Process.Guard
 
         private static void CheckHistoryTimeToLive(
             Dictionary<string, string> attributes, List<GuardFinding> findings, IXmlLineInfo lineInfo,
-            WalkState state)
+            GuardWalkState state)
         {
             if (attributes.TryGetValue("ext:historyTimeToLive", out var ttl)
                 && int.TryParse(ttl, NumberStyles.None, CultureInfo.InvariantCulture, out var days)
@@ -775,12 +789,15 @@ namespace Jube.Process.Guard
                 "from 1 to 3650, so that its history does not grow without bound.", lineInfo));
         }
 
-        private void CheckText(string text, List<GuardFinding> findings, IXmlLineInfo lineInfo, WalkState state)
+        private void CheckText(GuardFrame container, List<GuardFinding> findings)
         {
+            var text = container.Text.ToString();
+
             if (text.Length > limits.MaxTextLength)
             {
-                findings.Add(Finding("TextTooLong",
-                    $"A text node is longer than the {limits.MaxTextLength} characters allowed.", lineInfo));
+                findings.Add(new GuardFinding("TextTooLong",
+                    $"A text node is longer than the {limits.MaxTextLength} characters allowed.", container.TextLine,
+                    container.TextColumn));
 
                 return;
             }
@@ -790,33 +807,31 @@ namespace Jube.Process.Guard
                 return;
             }
 
-            var container = state.Frames.Count > 0 ? state.Frames[^1] : null;
-
-            var allowedPosition = container is not null
-                                  && ((container.Namespace == GuardVocabulary.BpmnModel
-                                       && container.Local == "conditionExpression")
-                                      || (container.Namespace is GuardVocabulary.Camunda or GuardVocabulary.Fluxnova
-                                          && container.Local is "inputParameter" or "outputParameter"));
+            var allowedPosition = (container.Namespace == GuardVocabulary.BpmnModel
+                                   && container.Local == "conditionExpression")
+                                  || (container.Namespace is GuardVocabulary.Camunda or GuardVocabulary.Fluxnova
+                                      && container.Local is "inputParameter" or "outputParameter");
 
             if (!allowedPosition)
             {
-                findings.Add(Finding("ExpressionNotAllowed",
+                findings.Add(new GuardFinding("ExpressionNotAllowed",
                     "An expression is permitted only in a sequence flow condition or an input or output " +
-                    "parameter.", lineInfo));
+                    "parameter.", container.TextLine, container.TextColumn));
 
                 return;
             }
 
             if (!ExpressionGrammar.TryValidate(text, out var reason))
             {
-                findings.Add(Finding("ExpressionNotAllowed", $"The expression is not permitted: {reason}.", lineInfo));
+                findings.Add(new GuardFinding("ExpressionNotAllowed", $"The expression is not permitted: {reason}.",
+                    container.TextLine, container.TextColumn));
             }
         }
 
-        private static Tracked Track(
-            WalkState state, string kind, Dictionary<string, string> attributes, IXmlLineInfo lineInfo)
+        private static GuardTracked Track(
+            GuardWalkState state, string kind, Dictionary<string, string> attributes, IXmlLineInfo lineInfo)
         {
-            var tracked = new Tracked(kind, attributes.GetValueOrDefault("id") ?? string.Empty,
+            var tracked = new GuardTracked(kind, attributes.GetValueOrDefault("id") ?? string.Empty,
                 attributes.GetValueOrDefault("name"), attributes.GetValueOrDefault("sourceRef"),
                 lineInfo.LineNumber, lineInfo.LinePosition);
 
@@ -826,7 +841,7 @@ namespace Jube.Process.Guard
             return tracked;
         }
 
-        private static IEnumerable<GuardFinding> DocumentationWarnings(WalkState state)
+        private static IEnumerable<GuardFinding> DocumentationWarnings(GuardWalkState state)
         {
             var gateways = state.Tracked
                 .Where(t => t.Kind is "exclusiveGateway" or "inclusiveGateway")
@@ -882,7 +897,7 @@ namespace Jube.Process.Guard
             }
         }
 
-        private void CheckTools(List<GuardFinding> findings, WalkState state)
+        private void CheckTools(List<GuardFinding> findings, GuardWalkState state)
         {
             foreach (var step in state.ToolSteps)
             {
@@ -938,7 +953,7 @@ namespace Jube.Process.Guard
         }
 
         private void Conclude(
-            ProcessDefinitionSubmission submission, List<GuardFinding> findings, WalkState state)
+            ProcessDefinitionSubmission submission, List<GuardFinding> findings, GuardWalkState state)
         {
             if (!state.RootChecked)
             {
@@ -980,64 +995,6 @@ namespace Jube.Process.Guard
         private static GuardFinding Finding(string code, string message, IXmlLineInfo lineInfo)
         {
             return new GuardFinding(code, message, lineInfo.LineNumber, lineInfo.LinePosition);
-        }
-
-        private sealed class UserTaskState(string id, string? name, int line, int column)
-        {
-            public string Id { get; } = id;
-            public string? Name { get; } = name;
-            public int Line { get; } = line;
-            public int Column { get; } = column;
-            public bool Documented { get; set; }
-            public bool HasDue { get; set; }
-            public bool HasDueBusiness { get; set; }
-        }
-
-        private sealed class ToolStepState(string id, string tool, int line, int column)
-        {
-            public string Id { get; } = id;
-            public string Tool { get; } = tool;
-            public int Line { get; } = line;
-            public int Column { get; } = column;
-            public List<(string Name, string Value)> Inputs { get; } = [];
-            public List<string> Outputs { get; } = [];
-        }
-
-        private sealed class Tracked(string kind, string id, string? name, string? sourceRef, int line, int column)
-        {
-            public string Kind { get; } = kind;
-            public string Id { get; } = id;
-            public string? Name { get; } = name;
-            public string? SourceRef { get; } = sourceRef;
-            public int Line { get; } = line;
-            public int Column { get; } = column;
-            public bool Documented { get; set; }
-            public bool IsTimer { get; set; }
-            public ToolStepState? Tool { get; set; }
-        }
-
-        private sealed record Frame(string Namespace, string Local, string? AttachedTo, Tracked? Element);
-
-        private sealed class WalkState
-        {
-            public bool RootChecked { get; set; }
-            public int Elements { get; set; }
-            public int Processes { get; set; }
-            public int Decisions { get; set; }
-            public string? DefinitionKey { get; set; }
-            public int? HistoryTimeToLiveDays { get; set; }
-            public string? PendingAttachedTo { get; set; }
-            public Tracked? PendingElement { get; set; }
-            public List<Tracked> Tracked { get; } = [];
-            public List<ToolStepState> ToolSteps { get; } = [];
-            public UserTaskState? CurrentUserTask { get; set; }
-            public List<UserTaskState> UserTasks { get; } = [];
-            public List<Frame> Frames { get; } = [];
-            public HashSet<string> Topics { get; } = new(StringComparer.Ordinal);
-            public HashSet<string> CalledKeys { get; } = new(StringComparer.Ordinal);
-            public HashSet<string> DecisionKeys { get; } = new(StringComparer.Ordinal);
-            public HashSet<string> ErrorCatches { get; } = new(StringComparer.Ordinal);
-            public List<(string Id, string Topic)> ErrorHandledTasks { get; } = [];
         }
     }
 }

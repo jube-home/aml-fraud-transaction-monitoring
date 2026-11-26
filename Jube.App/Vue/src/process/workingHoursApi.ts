@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export const workingHoursPermission = 85
 export const maximumPeriods = 28
@@ -36,7 +36,8 @@ export interface WorkingCalendar {
   isDefault: boolean
 }
 
-export type WorkingHoursIssue = 'zone' | 'none' | 'time' | 'overlap' | 'holidayDate' | 'holidayName' | 'holidayRepeat'
+export type WorkingHoursIssue =
+  'zone' | 'none' | 'time' | 'overlap' | 'holidayDate' | 'holidayName' | 'holidayRepeat'
 
 const base = '/api/WorkingCalendar'
 
@@ -47,7 +48,7 @@ export const workingHoursApi = {
   save: (calendar: WorkingCalendar) =>
     useApi<WorkingCalendar>(base, {
       method: 'PUT',
-      body: {timeZoneId: calendar.timeZoneId, days: calendar.days, holidays: calendar.holidays},
+      body: { timeZoneId: calendar.timeZoneId, days: calendar.days, holidays: calendar.holidays },
     }),
 }
 
@@ -62,7 +63,7 @@ export function minutesOf(text: string, allowMidnightEnd = false): number | null
 }
 
 export function newPeriod(dayOfWeek: number): WorkingPeriod {
-  return {dayOfWeek, start: '09:00', end: '17:00'}
+  return { dayOfWeek, start: '09:00', end: '17:00' }
 }
 
 export function workingHoursIssues(calendar: WorkingCalendar): WorkingHoursIssue[] {
@@ -98,7 +99,8 @@ export function workingHoursIssues(calendar: WorkingCalendar): WorkingHoursIssue
   const seen = new Set<string>()
 
   for (const holiday of calendar.holidays) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(holiday.date) || Number.isNaN(Date.parse(holiday.date))) issues.add('holidayDate')
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(holiday.date) || Number.isNaN(Date.parse(holiday.date)))
+      issues.add('holidayDate')
 
     if (holiday.name.trim() === '') issues.add('holidayName')
 
@@ -111,7 +113,8 @@ export function workingHoursIssues(calendar: WorkingCalendar): WorkingHoursIssue
 }
 
 export function knownTimeZones(): string[] {
-  const supported = (Intl as unknown as {supportedValuesOf?: (key: string) => string[]}).supportedValuesOf
+  const supported = (Intl as unknown as { supportedValuesOf?: (key: string) => string[] })
+    .supportedValuesOf
 
   const zones = typeof supported === 'function' ? supported('timeZone') : []
 

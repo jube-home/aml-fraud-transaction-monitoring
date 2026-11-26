@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>თქვენ არ ხართ ავთენტიფიცირებული.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>თქვენ არ გაქვთ ამის გაკეთების უფლება.</value>
+  </data>
+    <data name="DefinitionKeyLength" xml:space="preserve">
+    <value>DefinitionKey უნდა იყოს 1-დან 64 სიმბოლომდე.</value>
+  </data>
+    <data name="BusinessKeyMaxLength" xml:space="preserve">
+    <value>BusinessKey უნდა იყოს არაუმეტეს {0} სიმბოლო.</value>
+  </data>
+    <data name="CancelReasonRequired" xml:space="preserve">
+    <value>ეგზემპლარის გასაუქმებლად საჭიროა მიზეზი 1-დან 2000 სიმბოლომდე.</value>
+  </data>
+    <data name="InstanceNotFound" xml:space="preserve">
+    <value>პროცესის ასეთი ეგზემპლარი არ არსებობს.</value>
+  </data>
+    <data name="InstanceNotRunning" xml:space="preserve">
+    <value>ეგზემპლარი აღარ მიმდინარეობს, ამიტომ მისი გაუქმება შეუძლებელია.</value>
+  </data>
+    <data name="InstanceNotConfirmed" xml:space="preserve">
+    <value>ძრავას ეს ეგზემპლარი არ დაუდასტურებია, ამიტომ მას ინციდენტი არ აქვს.</value>
+  </data>
+    <data name="IncidentNotFound" xml:space="preserve">
+    <value>ამ ეგზემპლარზე ასეთი ინციდენტი არ არსებობს.</value>
+  </data>
+    <data name="IncidentNotRetryable" xml:space="preserve">
+    <value>ხელახლა ცდა შესაძლებელია მხოლოდ წარუმატებელი ეტაპის ღია ინციდენტისა.</value>
+  </data>
+    <data name="CaseClosed" xml:space="preserve">
+    <value>საქმე დახურულია, ამიტომ Ask Jooby მასზე პროცესს არ დაიწყებს.</value>
+  </data>
+    <data name="CaseLockedToAnother" xml:space="preserve">
+    <value>საქმე დაბლოკილია მომხმარებლისთვის {0}, ამიტომ Ask Jooby მასზე პროცესს სხვისთვის არ დაიწყებს.</value>
+  </data>
+    <data name="AlreadyRunning" xml:space="preserve">
+    <value>'{0}' უკვე მიმდინარეობს ამ ბიზნეს-გასაღებისთვის და არ უშვებს მეორის ერთდროულ გაშვებას.</value>
+  </data>
+    <data name="StartLimitReached" xml:space="preserve">
+    <value>ამ პროცესმა მიაღწია ეგზემპლარების რაოდენობას, რომელთა გაშვება შესაძლებელია ხელით ან ინსტრუმენტით, ამიტომ ამჟამად მეტის გაშვება შეუძლებელია. სცადეთ ცოტა ხანში.</value>
+  </data>
+    <data name="StartFormNotTaken" xml:space="preserve">
+    <value>ეს პროცესი საწყის ფორმას არ იღებს.</value>
+  </data>
+    <data name="StartFormWrongCase" xml:space="preserve">
+    <value>საწყისი ფორმის გაგზავნა შესაძლებელია მხოლოდ იმ საქმისთვის, რომელზეც პროცესი იწყება.</value>
+  </data>
+    <data name="StartFormMismatch" xml:space="preserve">
+    <value>გაგზავნილი მონაცემები არ ეკუთვნის ამ პროცესის საწყის ფორმას.</value>
+  </data>
+    <data name="StartFormNotSubmittable" xml:space="preserve">
+    <value>საწყისი ფორმის ამ გზით გაგზავნა შეუძლებელია.</value>
+  </data>
+    <data name="VariablesMaxCount" xml:space="preserve">
+    <value>შესაძლებელია არაუმეტეს {0} ცვლადის მიწოდება.</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>ცვლადის სახელი დაუშვებელია: გამოიყენეთ ასო, შემდეგ ასოები, ციფრები ან ქვედა ტირეები, 64 სიმბოლომდე, და არა სახელი, რომელიც იწყება 'jube'-ით.</value>
+  </data>
+    <data name="VariableValueMaxLength" xml:space="preserve">
+    <value>ცვლადი '{0}' {1} სიმბოლოზე გრძელია.</value>
+  </data>
+</root>

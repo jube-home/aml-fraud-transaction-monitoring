@@ -16,6 +16,7 @@ using Jube.Charting.Charts;
 using Jube.Charting.Core;
 using Jube.Data.Reporting;
 using Jube.Dto.Options;
+using Jube.Service.Charts.Datasource.Exceptions;
 using Jube.Service.Charts.Datasource.Models;
 using Jube.Service.Charts.Datasource.Template;
 using static Jube.Dto.Options.DatasourceChartRole;
@@ -28,10 +29,10 @@ namespace Jube.Service.Charts.Datasource
         private const DatasourceRoleAccepts Number = DatasourceRoleAccepts.Numeric;
         private const double MapAspect = 2.05;
 
-        private static readonly Spec CategoryRole = new(Category);
-        private static readonly Spec ValuesRole = new(Value, true, false, Number);
-        private static readonly Spec SeriesRole = new(Series, false, true);
-        private static readonly Spec ValueRole = new(Value, false, false, Number);
+        private static readonly Spec categoryRole = new(Category);
+        private static readonly Spec valuesRole = new(Value, true, false, Number);
+        private static readonly Spec seriesRole = new(Series, false, true);
+        private static readonly Spec valueRole = new(Value, false, false, Number);
 
         private static readonly IReadOnlyList<DatasourceChartKind> kinds = Build();
 
@@ -178,7 +179,7 @@ namespace Jube.Service.Charts.Datasource
 
         private static IReadOnlyList<DatasourceChartKind> Build()
         {
-            Spec[] categorical = [CategoryRole, ValuesRole, SeriesRole];
+            Spec[] categorical = [categoryRole, valuesRole, seriesRole];
 
             DatasourceChartKind Bar(DatasourceDisplayKind kind, string name, string description, bool horizontal,
                 bool stacked, bool percent)
@@ -203,64 +204,64 @@ namespace Jube.Service.Charts.Datasource
                     input => Present(FillXy(Chart.Area(), input).Stacked(), input.Presentation).Render(), SeriesNeedsOneValue),
                 new DatasourceChartKind(DatasourceDisplayKind.PercentStackedArea, "Percent stacked area chart", "Shows each series as a share of the total over an ordered axis.", categorical,
                     input => Present(FillXy(Chart.Area(), input).PercentStacked(), input.Presentation).Render(), SeriesNeedsOneValue),
-                new DatasourceChartKind(DatasourceDisplayKind.Pie, "Pie chart", "Shows parts of a whole. Best for a handful of categories.", [CategoryRole, ValueRole],
+                new DatasourceChartKind(DatasourceDisplayKind.Pie, "Pie chart", "Shows parts of a whole. Best for a handful of categories.", [categoryRole, valueRole],
                     input => Pie(input, false)),
-                new DatasourceChartKind(DatasourceDisplayKind.Donut, "Donut chart", "A pie chart with a hollow centre.", [CategoryRole, ValueRole],
+                new DatasourceChartKind(DatasourceDisplayKind.Donut, "Donut chart", "A pie chart with a hollow centre.", [categoryRole, valueRole],
                     input => Pie(input, true)),
                 new DatasourceChartKind(DatasourceDisplayKind.Scatter, "Scatter or bubble chart",
                     "Plots one numeric column against another; a size column turns the points into bubbles.",
                     [new Spec(X, false, false, Number),
                         new Spec(Y, true, false, Number),
                         new Spec(Size, false, true, Number),
-                        SeriesRole],
+                        seriesRole],
                     Scatter, mapping => mapping.Has(Series) && mapping.Many(Y).Count != 1
                         ? new DatasourceChartException(DatasourceMessages.SeriesNeedsOneVertical)
                         : null),
                 new DatasourceChartKind(DatasourceDisplayKind.Histogram, "Histogram", "Bins the raw values of each numeric column to show how they are distributed.",
-                    [ValuesRole],
+                    [valuesRole],
                     input => Present(Histogram(input), input.Presentation).Render()),
                 new DatasourceChartKind(DatasourceDisplayKind.Heatmap, "Heatmap", "Colours the cell where a row category meets a column category by a numeric value.",
-                    [new Spec(Row), new Spec(Column), ValueRole],
+                    [new Spec(Row), new Spec(Column), valueRole],
                     Heatmap),
                 new DatasourceChartKind(DatasourceDisplayKind.Combo, "Combination chart", "Draws columns and lines on the same categories, with an optional secondary axis.",
-                    [CategoryRole,
+                    [categoryRole,
                         new Spec(Value, true, false, Number, 1),
                         new Spec(Line, true, true, Number, 0, true),
                         new Spec(SecondaryLine, true, true, Number)],
                     Combo),
                 new DatasourceChartKind(DatasourceDisplayKind.BoxPlot, "Box plot", "Shows the spread of each category from its minimum to its maximum, around the median.",
-                    [CategoryRole, Numeric(Minimum), Numeric(FirstQuartile),
+                    [categoryRole, Numeric(Minimum), Numeric(FirstQuartile),
                         Numeric(Median), Numeric(ThirdQuartile), Numeric(Maximum)],
                     BoxPlot),
                 new DatasourceChartKind(DatasourceDisplayKind.Candlestick, "Candlestick chart", "Shows the open, high, low and close for each period.",
                     [new Spec(Category),
                         Numeric(Open), Numeric(High), Numeric(Low), Numeric(Close)],
                     Candlestick),
-                new DatasourceChartKind(DatasourceDisplayKind.Waterfall, "Waterfall chart", "Shows how a running total rises and falls with each step.", [CategoryRole, ValueRole],
+                new DatasourceChartKind(DatasourceDisplayKind.Waterfall, "Waterfall chart", "Shows how a running total rises and falls with each step.", [categoryRole, valueRole],
                     input => Present(Waterfall(input), input.Presentation).Render()),
-                new DatasourceChartKind(DatasourceDisplayKind.Funnel, "Funnel chart", "Shows how a value narrows through ordered stages.", [CategoryRole, ValueRole],
+                new DatasourceChartKind(DatasourceDisplayKind.Funnel, "Funnel chart", "Shows how a value narrows through ordered stages.", [categoryRole, valueRole],
                     input => Present(Funnel(input), input.Presentation).Render()),
                 new DatasourceChartKind(DatasourceDisplayKind.Radar, "Radar chart", "Compares series across several axes on a polar grid.", categorical,
                     Radar, SeriesNeedsOneValue),
                 new DatasourceChartKind(DatasourceDisplayKind.Polar, "Polar chart", "Plots a radius against an angle in degrees.",
-                    [new Spec(X, false, false, Number), new Spec(Y, false, false, Number), SeriesRole],
+                    [new Spec(X, false, false, Number), new Spec(Y, false, false, Number), seriesRole],
                     Polar),
                 new DatasourceChartKind(DatasourceDisplayKind.Gauge, "Gauge", "Shows a single value against a range and an optional target, from the first row.",
-                    [ValueRole, new Spec(Target, false, true, Number, 0, true),
+                    [valueRole, new Spec(Target, false, true, Number, 0, true),
                         new Spec(Minimum, false, true, Number), new Spec(Maximum, false, true, Number)],
                     Gauge),
                 new DatasourceChartKind(DatasourceDisplayKind.Bullet, "Bullet chart", "Shows each row's value against its target as a compact bar.",
-                    [new Spec(Category, false, true, DatasourceRoleAccepts.Any, 0, true), ValueRole,
+                    [new Spec(Category, false, true, DatasourceRoleAccepts.Any, 0, true), valueRole,
                         new Spec(Target, false, true, Number, 0, true)],
                     Bullet),
                 new DatasourceChartKind(DatasourceDisplayKind.Sparkline, "Sparkline", "A small word-sized line of ordered values.",
-                    [ValueRole, new Spec(Category, false, true)],
+                    [valueRole, new Spec(Category, false, true)],
                     Sparkline),
                 new DatasourceChartKind(DatasourceDisplayKind.Treemap, "Treemap", "Sizes rectangles by value, optionally grouped under a parent.",
-                    [CategoryRole, ValueRole, new Spec(Parent, false, true)],
+                    [categoryRole, valueRole, new Spec(Parent, false, true)],
                     Treemap),
                 new DatasourceChartKind(DatasourceDisplayKind.Gantt, "Gantt chart", "Shows tasks as bars between a start and an end time.",
-                    [CategoryRole, new Spec(Start, false, false, DatasourceRoleAccepts.Time),
+                    [categoryRole, new Spec(Start, false, false, DatasourceRoleAccepts.Time),
                         new Spec(End, false, false, DatasourceRoleAccepts.Time),
                         new Spec(Series, false, true)],
                     Gantt),
@@ -271,7 +272,7 @@ namespace Jube.Service.Charts.Datasource
                         new Spec(Country, false, true, DatasourceRoleAccepts.Any, 0, false, ["country", "iso", "iso2", "iso3", "nation"], true, [Latitude, Longitude]),
                         new Spec(Value, false, true, Number, 0, true),
                         new Spec(Label, false, true),
-                        SeriesRole],
+                        seriesRole],
                     Map, CheckMap),
                 new DatasourceChartKind(DatasourceDisplayKind.Template, "Template",
                     "Lays the rows out in your own markup, using a small Vue-style dialect: interpolation, v-for, v-if and bound classes over a fixed set of safe tags.",

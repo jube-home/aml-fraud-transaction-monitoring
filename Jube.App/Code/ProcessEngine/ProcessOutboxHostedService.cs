@@ -11,13 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
+
 using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Service.Process;
+using Jube.Service.Process.Models;
 using Jube.Service.Reactivity.Interfaces;
+using Jube.BackgroundJobs;
 using log4net;
 using Microsoft.Extensions.Hosting;
 
@@ -28,41 +32,83 @@ namespace Jube.App.Code.ProcessEngine
         ILog log,
         IProcessEngine engine,
         IProcessTenantMapper tenantMapper,
-        IServiceChangeBus serviceChangeBus) : BackgroundService
+        IServiceChangeBus serviceChangeBus,
+        IBackgroundJobRegistry backgroundJobs) : BackgroundService
     {
         private const int BatchSize = 50;
         private static readonly TimeSpan idleDelay = TimeSpan.FromSeconds(5);
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            using var timer = new PeriodicTimer(idleDelay);
+            var job = backgroundJobs.Register("ProcessOutbox");
+            Exception ended = null;
 
-            while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
+            job.Started();
+
+            try
             {
-                try
-                {
-                    int claimed;
+                using var timer = new PeriodicTimer(idleDelay);
 
-                    do
+                while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
+                {
+                    try
                     {
-                        await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                            dynamicEnvironment.AppSettings("ConnectionString"), log);
+                        int claimed;
 
-                        var result = await new ProcessOutboxDrainer(dbContext, engine, tenantMapper, log,
-                            ProcessChangeAnnouncer.For(serviceChangeBus))
-                            .DrainOnceAsync(BatchSize, stoppingToken).ConfigureAwait(false);
+                        do
+                        {
+                            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                                dynamicEnvironment.AppSettings("ConnectionString"), log);
 
-                        claimed = result.Claimed;
-                    } while (claimed >= BatchSize);
+                            using var run = job.Start();
+
+                            try
+                            {
+                                var result = await new ProcessOutboxDrainer(dbContext, engine, tenantMapper, log,
+                                        ProcessChangeAnnouncer.For(serviceChangeBus),
+                                        ActivationRuleProcessLimits.FromSettings(dynamicEnvironment.AppSettings))
+                                    .DrainOnceAsync(BatchSize, stoppingToken).ConfigureAwait(false);
+
+                                claimed = result.Claimed;
+
+                                run.Items(result.Claimed);
+
+                                if (result.Done == 0 && result.Retried == 0 && result.Dead == 0)
+                                {
+                                    run.Skipped();
+                                }
+
+                                if (result.Retried > 0 || result.Dead > 0)
+                                {
+                                    run.Failed(new InvalidOperationException(
+                                        $"{result.Retried} event(s) retried and {result.Dead} dead lettered in a pass of {result.Claimed}."));
+                                }
+                            }
+                            catch (Exception ex) when (ex is not OperationCanceledException ||
+                                                       !stoppingToken.IsCancellationRequested)
+                            {
+                                run.Failed(ex);
+
+                                throw;
+                            }
+                        } while (claimed >= BatchSize);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException ||
+                                               !stoppingToken.IsCancellationRequested)
+                    {
+                        log.Error("ProcessOutbox: a drain pass failed.", ex);
+                    }
                 }
-                catch (OperationCanceledException)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    log.Error("ProcessOutbox: a drain pass failed.", ex);
-                }
+            }
+            catch (Exception ex)
+            {
+                ended = ex;
+
+                throw;
+            }
+            finally
+            {
+                job.Ended(ended, stoppingToken.IsCancellationRequested);
             }
         }
     }

@@ -33,6 +33,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
 using JubeDynamicEnvironment = Jube.DynamicEnvironment.DynamicEnvironment;
+using Jube.Test.CaseRisk.Models;
+using System.Threading;
 
 namespace Jube.Test.CaseRisk
 {
@@ -71,7 +73,7 @@ namespace Jube.Test.CaseRisk
             CaseSummaryService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus(),
                 dynamicEnvironment, TestLog.NoOp);
 
-        private async Task<CaseRiskSeeder.Seeded> WorkflowAsync(DbContext dbContext, params string[] users)
+        private async Task<CaseRiskSeeded> WorkflowAsync(DbContext dbContext, params string[] users)
         {
             var workflow = await seeder.SeedWorkflowAsync(dbContext);
             await seeder.GrantAsync(dbContext, workflow, users.Length == 0 ? [Me] : users);
@@ -145,7 +147,7 @@ namespace Jube.Test.CaseRisk
             stored.LockedUser.Should().BeNull();
             (await dbContext.CaseEvent.CountAsync(w => w.CaseId == caseId && w.CaseEventTypeId == 16
                                                        && w.CreatedUser == Me)).Should().Be(1);
-            (await new CaseViewRepository(dbContext, Me).GetAsync(caseId)).Should().NotBeNull();
+            (await new CaseViewRepository(dbContext, Me).GetByCaseIdAsync(caseId)).Should().NotBeNull();
         }
 
         [Fact]
@@ -206,7 +208,7 @@ namespace Jube.Test.CaseRisk
                 .And.Contain("Base rate").And.Contain("Likelihood");
             (await service.WaterfallAsync(caseId, true)).Should().NotBe(svg);
 
-            await Assert.ThrowsAsync<ArgumentException>(() => service.WaterfallAsync(unassessed));
+            await Assert.ThrowsAsync<DtoValidationException>(() => service.WaterfallAsync(unassessed));
 
             var ungranted = await BuildAsync(dbContext, fx.Seed.UserWithPermissionNoApproval);
             await Assert.ThrowsAsync<NotFoundException>(() => ungranted.WaterfallAsync(caseId));
@@ -215,6 +217,27 @@ namespace Jube.Test.CaseRisk
 
             (await dbContext.CaseEvent.CountAsync(w => w.CaseId == caseId)).Should().Be(0);
             (await dbContext.CaseView.CountAsync(w => w.CaseId == caseId)).Should().Be(0);
+        }
+
+        [Theory]
+        [InlineData("[]")]
+        [InlineData(null)]
+        public async Task TheWaterfallOfAnAssessmentWithNoEvidenceIsARefusalNotAServerErrorAsync(string? contributions)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var workflow = await WorkflowAsync(dbContext, Me);
+            var caseId = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral);
+
+            await new CaseRiskAssessmentRepository(dbContext).InsertAsync(new CaseRiskAssessment
+            {
+                CaseId = caseId, TriggerId = 1, MethodId = 1, BaseRate = 0.08, LikelihoodProbability = 0.3,
+                LikelihoodBandId = 2, EvidenceCount = 0, ContributionsJson = contributions,
+                ImpactId = 4, LaneId = 4, LaneReason = "No deadline applies.", ExpectedHarm = 9, Priority = 40
+            });
+
+            var service = await BuildAsync(dbContext, Me);
+
+            await Assert.ThrowsAsync<DtoValidationException>(() => service.WaterfallAsync(caseId));
         }
 
         [Fact]
@@ -263,7 +286,18 @@ namespace Jube.Test.CaseRisk
                 new NullServiceChangeBus(), TestLog.NoOp);
             await service.GetAsync(caseId);
 
-            (await new CaseViewRepository(dbContext, Me).GetAsync(caseId)).Should().NotBeNull();
+            (await new CaseViewRepository(dbContext, Me).GetByCaseIdAsync(caseId)).Should().NotBeNull();
+        }
+
+        [Fact]
+        public async Task APreCancelledTokenStopsGetWithOperationCancelledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildAsync(dbContext, fx.Seed.UserWithPermission);
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetAsync(int.MaxValue, cancellation.Token));
         }
     }
 }

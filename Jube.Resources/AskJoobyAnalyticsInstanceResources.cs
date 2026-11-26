@@ -27,5 +27,6 @@ namespace Jube.Resources
         public const string ActiveRequiresAllocation = nameof(ActiveRequiresAllocation);
         public const string PromotePermissionRequired = nameof(PromotePermissionRequired);
         public const string InstanceIdInvalid = nameof(InstanceIdInvalid);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

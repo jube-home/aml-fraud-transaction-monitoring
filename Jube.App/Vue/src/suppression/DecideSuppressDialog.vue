@@ -12,28 +12,28 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {useRoute} from 'vue-router'
-import {ShieldOff} from 'lucide-vue-next'
-import OverrideManager from '../components/OverrideManager.vue'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useRoute } from 'vue-router'
+import { ShieldOff } from 'lucide-vue-next'
+import OverrideManager from '../overrides/OverrideManager.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
 import DecideDialog from '../cases/detail/DecideDialog.vue'
-import type {CaseDetail} from '../cases/detail/types'
-import {parseJournalState} from '../cases/journal/state'
-import {fromLocalInput, isFuture, toLocalInput} from '../composables/localDateTime'
-import {overrideApi} from '../overrides/api'
-import {createOverrideSelection} from '../overrides/selection'
-import {useToasts} from '../stores/toasts'
-import {suppressionApi} from './api'
+import type { CaseDetail } from '../cases/detail/types'
+import { parseJournalState } from '../cases/journal/state'
+import { fromLocalInput, isFuture, toLocalInput } from '../composables/localDateTime'
+import { overrideApi } from '../overrides/api'
+import { createOverrideSelection } from '../overrides/selection'
+import { useToasts } from '../stores/toasts'
+import { suppressionApi } from './api'
 import SuppressConfirmStep from './SuppressConfirmStep.vue'
 import SuppressContextStrip from './SuppressContextStrip.vue'
 import SuppressEvidence from './SuppressEvidence.vue'
 import SuppressKeyStep from './SuppressKeyStep.vue'
 import SuppressValueStep from './SuppressValueStep.vue'
-import {defaultExpiry, mergeParameter, path, refusalText} from './state'
-import type {SuppressionRequest} from './types'
+import { defaultExpiry, mergeParameter, path, refusalText } from './state'
+import type { SuppressionRequest } from './types'
 
 type Step = 'key' | 'values' | 'transactions' | 'targets' | 'confirm'
 
@@ -41,7 +41,7 @@ const props = defineProps<{ open: boolean; detail: CaseDetail; canForce: boolean
 
 const emit = defineEmits<{ close: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 const client = useQueryClient()
 const toasts = useToasts()
@@ -83,7 +83,7 @@ watch(
   (open) => {
     if (open) reset()
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 const keys = useQuery({
@@ -136,11 +136,11 @@ const models = useQuery({
       [
         'override',
         'models',
-        {overrideKey: keyName.value, overrideKeyValue: resolvedValue.value},
+        { overrideKey: keyName.value, overrideKeyValue: resolvedValue.value },
       ] as const,
   ),
   queryFn: () =>
-    overrideApi.models({overrideKey: keyName.value, overrideKeyValue: resolvedValue.value}),
+    overrideApi.models({ overrideKey: keyName.value, overrideKeyValue: resolvedValue.value }),
   enabled: computed(() => props.open && step.value === 'confirm'),
   retry: false,
 })
@@ -212,7 +212,7 @@ const save = useMutation({
   mutationFn: () => suppressionApi.request(request(reason.value.trim())),
   onSuccess: () => {
     toasts.success(t('suppression.requested'))
-    void client.invalidateQueries({queryKey: ['service']})
+    void client.invalidateQueries({ queryKey: ['service'] })
     emit('close')
   },
   onError: (error) => {

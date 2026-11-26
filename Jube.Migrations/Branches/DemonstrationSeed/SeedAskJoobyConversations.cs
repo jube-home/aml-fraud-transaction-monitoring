@@ -12,6 +12,7 @@
  */
 
 using FluentMigrator;
+using Jube.Data.Seeding;
 
 namespace Jube.Migrations.Branches.DemonstrationSeed
 {
@@ -20,10 +21,11 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
             Execute.Sql(""""""
                     DO $seed$
                     DECLARE
-                        v_tenant integer := 1;
+                        v_tenant integer := pg_temp.seed_tenant();
                         v_now timestamp := date_trunc('second', now() at time zone 'utc');
                         v_base timestamp := date_trunc('second', now() at time zone 'utc') - interval '120 seconds';
                         v_conversation integer;
@@ -40,7 +42,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         v_message_1088 integer;
                         v_message_1089 integer;
                     BEGIN
-                        IF NOT EXISTS (SELECT 1 FROM "TenantRegistry" WHERE "Id" = v_tenant) THEN
+                        IF pg_temp.seed_skip('jube-seed:Seed:SeedAskJoobyConversations') THEN
                             RETURN;
                         END IF;
 
@@ -81,7 +83,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
 
                     DO $seed$
                     DECLARE
-                        v_tenant integer := 1;
+                        v_tenant integer := pg_temp.seed_tenant();
                         v_now timestamp := date_trunc('second', now() at time zone 'utc');
                         v_base timestamp := date_trunc('second', now() at time zone 'utc') - interval '120 seconds';
                         v_conversation integer;
@@ -98,7 +100,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         v_message_1106 integer;
                         v_message_1107 integer;
                     BEGIN
-                        IF NOT EXISTS (SELECT 1 FROM "TenantRegistry" WHERE "Id" = v_tenant) THEN
+                        IF pg_temp.seed_skip('jube-seed:Seed:SeedAskJoobyConversations') THEN
                             RETURN;
                         END IF;
 
@@ -139,7 +141,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
 
                     DO $seed$
                     DECLARE
-                        v_tenant integer := 1;
+                        v_tenant integer := pg_temp.seed_tenant();
                         v_now timestamp := date_trunc('second', now() at time zone 'utc');
                         v_base timestamp := date_trunc('second', now() at time zone 'utc') - interval '121 seconds';
                         v_conversation integer;
@@ -154,7 +156,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         v_message_1114 integer;
                         v_message_1115 integer;
                     BEGIN
-                        IF NOT EXISTS (SELECT 1 FROM "TenantRegistry" WHERE "Id" = v_tenant) THEN
+                        IF pg_temp.seed_skip('jube-seed:Seed:SeedAskJoobyConversations') THEN
                             RETURN;
                         END IF;
 
@@ -191,7 +193,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
 
                     DO $seed$
                     DECLARE
-                        v_tenant integer := 1;
+                        v_tenant integer := pg_temp.seed_tenant();
                         v_now timestamp := date_trunc('second', now() at time zone 'utc');
                         v_base timestamp := date_trunc('second', now() at time zone 'utc') - interval '120 seconds';
                         v_conversation integer;
@@ -224,7 +226,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         v_message_1006 integer;
                         v_message_1007 integer;
                     BEGIN
-                        IF NOT EXISTS (SELECT 1 FROM "TenantRegistry" WHERE "Id" = v_tenant) THEN
+                        IF pg_temp.seed_skip('jube-seed:Seed:SeedAskJoobyConversations') THEN
                             RETURN;
                         END IF;
 
@@ -295,7 +297,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
 
                     DO $seed$
                     DECLARE
-                        v_tenant integer := 1;
+                        v_tenant integer := pg_temp.seed_tenant();
                         v_now timestamp := date_trunc('second', now() at time zone 'utc');
                         v_base timestamp := date_trunc('second', now() at time zone 'utc') - interval '120 seconds';
                         v_conversation integer;
@@ -312,7 +314,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         v_message_973 integer;
                         v_message_974 integer;
                     BEGIN
-                        IF NOT EXISTS (SELECT 1 FROM "TenantRegistry" WHERE "Id" = v_tenant) THEN
+                        IF pg_temp.seed_skip('jube-seed:Seed:SeedAskJoobyConversations') THEN
                             RETURN;
                         END IF;
 
@@ -353,7 +355,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
 
                     DO $seed$
                     DECLARE
-                        v_tenant integer := 1;
+                        v_tenant integer := pg_temp.seed_tenant();
                         v_now timestamp := date_trunc('second', now() at time zone 'utc');
                         v_base timestamp := date_trunc('second', now() at time zone 'utc') - interval '120 seconds';
                         v_conversation integer;
@@ -370,7 +372,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         v_message_983 integer;
                         v_message_984 integer;
                     BEGIN
-                        IF NOT EXISTS (SELECT 1 FROM "TenantRegistry" WHERE "Id" = v_tenant) THEN
+                        IF pg_temp.seed_skip('jube-seed:Seed:SeedAskJoobyConversations') THEN
                             RETURN;
                         END IF;
 
@@ -411,7 +413,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
 
                     DO $seed$
                     DECLARE
-                        v_tenant integer := 1;
+                        v_tenant integer := pg_temp.seed_tenant();
                         v_now timestamp := date_trunc('second', now() at time zone 'utc');
                         v_base timestamp := date_trunc('second', now() at time zone 'utc') - interval '120 seconds';
                         v_conversation integer;
@@ -428,7 +430,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         v_message_1078 integer;
                         v_message_1079 integer;
                     BEGIN
-                        IF NOT EXISTS (SELECT 1 FROM "TenantRegistry" WHERE "Id" = v_tenant) THEN
+                        IF pg_temp.seed_skip('jube-seed:Seed:SeedAskJoobyConversations') THEN
                             RETURN;
                         END IF;
 
@@ -469,7 +471,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
 
                     DO $seed$
                     DECLARE
-                        v_tenant integer := 1;
+                        v_tenant integer := pg_temp.seed_tenant();
                         v_now timestamp := date_trunc('second', now() at time zone 'utc');
                         v_base timestamp := date_trunc('second', now() at time zone 'utc') - interval '120 seconds';
                         v_conversation integer;
@@ -486,7 +488,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         v_message_1026 integer;
                         v_message_1027 integer;
                     BEGIN
-                        IF NOT EXISTS (SELECT 1 FROM "TenantRegistry" WHERE "Id" = v_tenant) THEN
+                        IF pg_temp.seed_skip('jube-seed:Seed:SeedAskJoobyConversations') THEN
                             RETURN;
                         END IF;
 
@@ -527,7 +529,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
 
                     DO $seed$
                     DECLARE
-                        v_tenant integer := 1;
+                        v_tenant integer := pg_temp.seed_tenant();
                         v_now timestamp := date_trunc('second', now() at time zone 'utc');
                         v_base timestamp := date_trunc('second', now() at time zone 'utc') - interval '120 seconds';
                         v_conversation integer;
@@ -544,7 +546,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         v_message_1016 integer;
                         v_message_1017 integer;
                     BEGIN
-                        IF NOT EXISTS (SELECT 1 FROM "TenantRegistry" WHERE "Id" = v_tenant) THEN
+                        IF pg_temp.seed_skip('jube-seed:Seed:SeedAskJoobyConversations') THEN
                             RETURN;
                         END IF;
 
@@ -585,7 +587,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
 
                     DO $seed$
                     DECLARE
-                        v_tenant integer := 1;
+                        v_tenant integer := pg_temp.seed_tenant();
                         v_now timestamp := date_trunc('second', now() at time zone 'utc');
                         v_base timestamp := date_trunc('second', now() at time zone 'utc') - interval '120 seconds';
                         v_conversation integer;
@@ -602,7 +604,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         v_message_1046 integer;
                         v_message_1047 integer;
                     BEGIN
-                        IF NOT EXISTS (SELECT 1 FROM "TenantRegistry" WHERE "Id" = v_tenant) THEN
+                        IF pg_temp.seed_skip('jube-seed:Seed:SeedAskJoobyConversations') THEN
                             RETURN;
                         END IF;
 
@@ -643,7 +645,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
 
                     DO $seed$
                     DECLARE
-                        v_tenant integer := 1;
+                        v_tenant integer := pg_temp.seed_tenant();
                         v_now timestamp := date_trunc('second', now() at time zone 'utc');
                         v_base timestamp := date_trunc('second', now() at time zone 'utc') - interval '120 seconds';
                         v_conversation integer;
@@ -660,7 +662,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         v_message_1036 integer;
                         v_message_1037 integer;
                     BEGIN
-                        IF NOT EXISTS (SELECT 1 FROM "TenantRegistry" WHERE "Id" = v_tenant) THEN
+                        IF pg_temp.seed_skip('jube-seed:Seed:SeedAskJoobyConversations') THEN
                             RETURN;
                         END IF;
 
@@ -701,7 +703,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
 
                     DO $seed$
                     DECLARE
-                        v_tenant integer := 1;
+                        v_tenant integer := pg_temp.seed_tenant();
                         v_now timestamp := date_trunc('second', now() at time zone 'utc');
                         v_base timestamp := date_trunc('second', now() at time zone 'utc') - interval '120 seconds';
                         v_conversation integer;
@@ -718,7 +720,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         v_message_1056 integer;
                         v_message_1057 integer;
                     BEGIN
-                        IF NOT EXISTS (SELECT 1 FROM "TenantRegistry" WHERE "Id" = v_tenant) THEN
+                        IF pg_temp.seed_skip('jube-seed:Seed:SeedAskJoobyConversations') THEN
                             RETURN;
                         END IF;
 
@@ -759,7 +761,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
 
                     DO $seed$
                     DECLARE
-                        v_tenant integer := 1;
+                        v_tenant integer := pg_temp.seed_tenant();
                         v_now timestamp := date_trunc('second', now() at time zone 'utc');
                         v_base timestamp := date_trunc('second', now() at time zone 'utc') - interval '125 seconds';
                         v_conversation integer;
@@ -774,7 +776,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         v_message_1096 integer;
                         v_message_1097 integer;
                     BEGIN
-                        IF NOT EXISTS (SELECT 1 FROM "TenantRegistry" WHERE "Id" = v_tenant) THEN
+                        IF pg_temp.seed_skip('jube-seed:Seed:SeedAskJoobyConversations') THEN
                             RETURN;
                         END IF;
 
@@ -811,7 +813,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
 
                     DO $seed$
                     DECLARE
-                        v_tenant integer := 1;
+                        v_tenant integer := pg_temp.seed_tenant();
                         v_now timestamp := date_trunc('second', now() at time zone 'utc');
                         v_base timestamp := date_trunc('second', now() at time zone 'utc') - interval '120 seconds';
                         v_conversation integer;
@@ -830,7 +832,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         v_message_1068 integer;
                         v_message_1069 integer;
                     BEGIN
-                        IF NOT EXISTS (SELECT 1 FROM "TenantRegistry" WHERE "Id" = v_tenant) THEN
+                        IF pg_temp.seed_skip('jube-seed:Seed:SeedAskJoobyConversations') THEN
                             RETURN;
                         END IF;
 
@@ -875,6 +877,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                     END
                     $seed$;
                     """""");
+            Execute.Sql(SeedAnchors.Done(nameof(SeedAskJoobyConversations)));
         }
 
         public override void Down()

@@ -51,6 +51,7 @@ namespace Jube.Engine.EntityAnalysisModelManager
             {
                 PendingNotifications = context.ConcurrentQueues.PendingNotifications,
                 PendingWebhooks = context.ConcurrentQueues.PendingWebhooks,
+                PendingProcesses = context.ConcurrentQueues.PendingProcesses,
                 PendingEntityInvoke = context.ConcurrentQueues.PendingEntityInvoke,
                 PendingCases = context.ConcurrentQueues.PendingCases
             }

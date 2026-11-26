@@ -175,7 +175,8 @@
 }
 
 html:lang(ar) {
-  --font-sans: 'IBM Plex Sans', 'Noto Sans Arabic', 'Segoe UI', Tahoma, ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    'IBM Plex Sans', 'Noto Sans Arabic', 'Segoe UI', Tahoma, ui-sans-serif, system-ui, sans-serif;
 }
 
 html:lang(ka) {
@@ -183,14 +184,16 @@ html:lang(ka) {
 }
 
 html:lang(hi) {
-  --font-sans: 'IBM Plex Sans', 'Noto Sans Devanagari', 'Nirmala UI', Mangal, ui-sans-serif, system-ui,
-  sans-serif;
+  --font-sans:
+    'IBM Plex Sans', 'Noto Sans Devanagari', 'Nirmala UI', Mangal, ui-sans-serif, system-ui,
+    sans-serif;
   line-height: 1.7;
 }
 
 html:lang(ur) {
-  --font-sans: 'IBM Plex Sans', 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Naskh Arabic',
-  ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    'IBM Plex Sans', 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Naskh Arabic',
+    ui-sans-serif, system-ui, sans-serif;
   line-height: 2;
 }
 
@@ -201,4 +204,20 @@ html:lang(ur) .badge {
   height: auto;
   min-height: var(--size);
   padding-block: 0.25em;
+}
+
+.jube-done .djs-visual > :nth-child(1) {
+  stroke: var(--color-success) !important;
+  stroke-width: 3px !important;
+}
+
+.jube-active .djs-visual > :nth-child(1) {
+  stroke: var(--color-info) !important;
+  stroke-width: 3px !important;
+  stroke-dasharray: 6 3;
+}
+
+.jube-incident .djs-visual > :nth-child(1) {
+  stroke: var(--color-error) !important;
+  stroke-width: 4px !important;
 }

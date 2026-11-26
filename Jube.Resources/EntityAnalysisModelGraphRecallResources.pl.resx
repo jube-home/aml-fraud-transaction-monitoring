@@ -76,4 +76,7 @@
     <data name="ReportTableAndResponsePayloadExclusive" xml:space="preserve">
     <value>Klucz archiwum i ładunek odpowiedzi wzajemnie się wykluczają: encja jest albo zapisywana z zarchiwizowaną transakcją, albo zwracana w odpowiedzi, nie jedno i drugie.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Opis może mieć co najwyżej {0} znaków.</value>
+  </data>
 </root>

@@ -16,9 +16,7 @@ Suppose that the quality of a case, which is to say the rules or machine learnin
 
 The rating is a property of the case record. In earlier versions the rating was presented as a row of stars in the status bar of the case page, and was set by floating over the stars and clicking to commit.
 
-The case page does not, at present, offer a control for the rating. The Status tile of the Decide pane, described in [Working Case Status](../WorkingCaseStatus/index.html), opens a lightbox titled Status, which is concerned with the status alone and contains no control for the rating. It follows that the rating is set only through the API, as an update of the case record, or by Ask Jooby through the operation CaseUpdate.
-
-{% comment %}TODO(verify): the Status and rating lightbox has no rating control on this branch (Jube.App/Vue/src/cases/detail/DecideStatusDialog.vue); confirm with the owner whether the star rating is to be restored there, and document the control once it exists{% endcomment %}
+The rating is set in the Status lightbox of the Decide pane, described in [Working Case Status](../WorkingCaseStatus/index.html), where a row of five stars sits under the list of statuses. Pressing a star chooses that rating, and pressing the chosen star again clears it to zero. The choice is saved with Save changes, together with any change of status, which becomes available as soon as either has changed. The stars are disabled where the case is closed. The rating can also be set through the API, as an update of the case record, or by Ask Jooby through the operation CaseUpdate.
 
 ## Behaviour
 

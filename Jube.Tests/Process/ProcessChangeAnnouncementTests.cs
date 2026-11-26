@@ -51,14 +51,14 @@ namespace Jube.Test.Process
         private ProcessStepWorker Worker(
             FakeExternalTaskSource source, ScriptedStepExecutor executor, ProcessChangeAnnouncer announcer)
         {
-            Func<DbContext> factory = () => fx.GetApplicationDbContext();
+            Func<DbContext> factory = () => Fixture.GetApplicationDbContext();
 
             return new ProcessStepWorker(factory, source, new ProcessTenantMapper(),
                 new ProcessIdentityResolver(factory, TestLog.NoOp), [executor], new ProcessWorkerOptions(),
                 TestLog.NoOp, announcer);
         }
 
-        private static ExternalTask TaskOf(World world, string topic, string id, string businessKey)
+        private static ExternalTask TaskOf(GovernedDecisionWorld world, string topic, string id, string businessKey)
         {
             return FakeExternalTaskSource.NewTask(id, topic, new ProcessTenantMapper().ToEngineTenantId(world.Tenant),
                 "Activity_1", FakeExternalTaskSource.Identities(null, world.Requester)) with { BusinessKey = businessKey };
@@ -134,7 +134,7 @@ namespace Jube.Test.Process
             var world = await SeedAsync();
             var bus = new RecordingServiceChangeBus();
 
-            await using var dbContext = fx.GetApplicationDbContext();
+            await using var dbContext = Fixture.GetApplicationDbContext();
 
             await new ProcessStarter(dbContext, world.Tenant, engine, new ProcessTenantMapper(), Announcer(bus))
                 .StartAsync(new StartProcessCommand(ProcessKey, world.CaseId.ToString(), $"live:{Guid.NewGuid():N}",
@@ -164,7 +164,7 @@ namespace Jube.Test.Process
             var world = await SeedAsync();
             var request = await RequestCloseAsync(world);
 
-            await using (var seeding = fx.GetDbContext())
+            await using (var seeding = Fixture.GetDbContext())
             {
                 await seeding.CaseDecisionRequest.Where(w => w.Id == request.Id)
                     .Set(s => s.ExpiresDate, DateTime.UtcNow.AddMinutes(-1)).UpdateAsync();
@@ -172,7 +172,7 @@ namespace Jube.Test.Process
 
             var bus = new RecordingServiceChangeBus();
 
-            await using var dbContext = fx.GetApplicationDbContext();
+            await using var dbContext = Fixture.GetApplicationDbContext();
 
             (await new CaseDecisionExpirySweeper(dbContext, engine, TestLog.NoOp, Announcer(bus)).SweepOnceAsync())
                 .Should().Be(1);
@@ -195,9 +195,9 @@ namespace Jube.Test.Process
             var world = await SeedAsync();
             var bus = new RecordingServiceChangeBus();
 
-            var cases = await CaseService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Requester,
+            var cases = await CaseService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Requester,
                 TestLog.NoOp, localizers, bus,
-                TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ConnectionString"] = fx.ConnectionString }),
+                TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ConnectionString"] = Fixture.ConnectionString }),
                 jsonSerializationHelper, TestLog.NoOp);
 
             (await Record.ExceptionAsync(() => cases.UpdateAsync(CloseModel(world))))

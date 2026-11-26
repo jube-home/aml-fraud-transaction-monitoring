@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, ref} from 'vue'
-import {defineStore} from 'pinia'
+import { computed, ref } from 'vue'
+import { defineStore } from 'pinia'
 
 export type ThemePreference = 'system' | 'light' | 'dark'
 
@@ -31,7 +31,7 @@ function writeStored(key: string, value: string): void {
   try {
     localStorage.setItem(key, value)
   } catch {
-    // Storage can be unavailable; the preference then lasts for the page only.
+    return
   }
 }
 

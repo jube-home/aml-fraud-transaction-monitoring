@@ -24,6 +24,7 @@ using Jube.Engine.AdvancedAnalytics.Clustering.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class KMedoidsClustererRecallTests
     {
         private static double[][] ThreeWellSeparatedBlobs(int perBlob, int seed)

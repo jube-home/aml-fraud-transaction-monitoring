@@ -32,8 +32,8 @@ namespace Jube.Data.Query.GetDockerHostMetricStatisticsQuery
         {
             var rows = await BuildFilteredQuery(from, to, search, samplePercentage)
                 .OrderByDescending(o => o.Id)
-                .Take(statisticsCap)
-                .ToListAsync(token).ConfigureAwait(false);
+                .Take(SummaryStatistics.Cap(statisticsCap))
+                .ToBoundedListAsync(dbContext, token).ConfigureAwait(false);
 
             return SummaryStatistics.Build(new Dictionary<string, double[]>
             {

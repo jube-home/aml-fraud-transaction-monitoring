@@ -171,6 +171,38 @@ namespace Jube.Process.Fluxnova
                 FluxnovaJson.Long(item, "durationInMillis"))).ToList();
         }
 
+        public async Task<string?> FindInstanceIdByVariableAsync(
+            string tenantId, string? definitionKey, string variableName, string variableValue,
+            CancellationToken token = default)
+        {
+            var query = FluxnovaJson.Query([
+                new KeyValuePair<string, string?>("tenantIdIn", tenantId),
+                new KeyValuePair<string, string?>("processDefinitionKey", definitionKey),
+                new KeyValuePair<string, string?>("variables", $"{variableName}_eq_{variableValue}"),
+                new KeyValuePair<string, string?>("maxResults", "1")
+            ]);
+
+            var response = await client.GetAsync("history/process-instance" + query, token).ConfigureAwait(false);
+
+            return (response as JArray ?? []).Select(item => FluxnovaJson.Text(item, "id"))
+                .FirstOrDefault(id => !string.IsNullOrEmpty(id));
+        }
+
+        public async Task<int> CountUnfinishedInstancesAsync(
+            string tenantId, string definitionKey, CancellationToken token = default)
+        {
+            var query = FluxnovaJson.Query([
+                new KeyValuePair<string, string?>("tenantIdIn", tenantId),
+                new KeyValuePair<string, string?>("processDefinitionKey", definitionKey),
+                new KeyValuePair<string, string?>("unfinished", "true")
+            ]);
+
+            var response = await client.GetAsync("history/process-instance/count" + query, token)
+                .ConfigureAwait(false);
+
+            return (int)(FluxnovaJson.Long(response, "count") ?? 0);
+        }
+
         public async Task<IReadOnlyList<ActivityHistoryItem>> GetActivityHistoryAsync(
             string processInstanceId, CancellationToken token = default)
         {

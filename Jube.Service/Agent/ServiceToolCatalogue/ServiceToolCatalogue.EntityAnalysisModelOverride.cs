@@ -65,6 +65,17 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelOverrideDelete", OperationKind.Delete, true, true,
                     "Soft-deletes a Override in the caller's tenant by id.",
+                    EntityAnalysisModelOverrideService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "EntityAnalysisModelOverrideResubmit", OperationKind.Write, false, false,
+                    "Resubmits a rejected Force Override for approval again, unchanged, opening a fresh " +
+                    "approval cycle without requiring an edit.",
+                    EntityAnalysisModelOverrideService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "EntityAnalysisModelOverrideRetract", OperationKind.Write, false, false,
+                    "Retracts a rejected Force Override, restoring it to its last approved version (including " +
+                    "bringing it back, if the rejected change was a removal) without opening a new approval " +
+                    "cycle.",
                     EntityAnalysisModelOverrideService.RequiredPermissions)
             ]);
         }

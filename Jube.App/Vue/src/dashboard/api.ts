@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
-import {cardRequest, datasourceApi} from '../datasource/api'
-import {knownStylesheetVersion} from '../datasource/chartStylesheet'
-import type {CardParameter} from '../datasource/types'
+import { useApi } from '../api/useApi'
+import { cardRequest, datasourceApi } from '../datasource/api'
+import { knownStylesheetVersion } from '../datasource/chartStylesheet'
+import type { CardParameter } from '../datasource/types'
 import type {
   DirectoryEntry,
   DirectorySummary,
@@ -26,10 +26,10 @@ import type {
 export const dashboardApi = {
   directory: () => useApi<DirectoryEntry[]>('/api/VisualisationRegistry/GetByShowInDirectory'),
 
-  registry: (guid: string) =>
-    useApi<VisualisationRegistry>(
+  registry: async (guid: string) =>
+    (await useApi<VisualisationRegistry | undefined>(
       `/api/VisualisationRegistry/GetByGuidActiveOnly/${encodeURIComponent(guid)}`,
-    ),
+    )) ?? null,
 
   summary: () => useApi<DirectorySummary[]>('/api/VisualisationRegistry/Summary'),
 
@@ -55,7 +55,7 @@ export const dashboardApi = {
       {
         ...cardRequest(parameters, knownStylesheetVersion()),
         ...size,
-        ...(contextId === undefined ? {} : {contextId}),
+        ...(contextId === undefined ? {} : { contextId }),
       },
       signal,
     ),

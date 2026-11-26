@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
   name: string
@@ -24,7 +24,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ change: [name: string, value: boolean] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const word = computed(() => (props.on ? t('rule.on') : t('rule.off')))
 
@@ -36,8 +36,8 @@ function toggled(event: Event): void {
 <template>
   <label class="ms-auto flex cursor-pointer items-center gap-3">
     <span :class="['badge badge-sm font-mono', on ? 'badge-accent' : 'badge-soft']">{{
-        word
-      }}</span>
+      word
+    }}</span>
     <input
       type="checkbox"
       class="toggle toggle-sm toggle-primary"

@@ -18,6 +18,7 @@ using Jube.Cache;
 using Jube.Dictionary;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
+using Jube.Engine.InlineScriptEvents;
 using Jube.Extensions;
 using Jube.TaskCancellation.TaskHelper;
 using Jube.TaskCancellation.TaskHelper.Models;
@@ -78,8 +79,20 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                     return;
                 }
 
-                var incrementValue = ResolveIncrementValue(foundTtlCounter,
-                    context.EntityAnalysisModelInstanceEntryPayload.Payload);
+                var incrementEvent = await context.RaiseBeforeAsync(InlineScriptEventKind.TtlCounterIncrement,
+                    evaluateActivationRule.Id, evaluateActivationRule.Guid, evaluateActivationRule.Name,
+                    ResolveIncrementValue(foundTtlCounter, context.EntityAnalysisModelInstanceEntryPayload.Payload))
+                    .ConfigureAwait(false);
+
+                if (incrementEvent.Cancel)
+                {
+                    context.TraceLog(
+                        $"will not increment TTL counter {foundTtlCounter.Name} as an Inline Script has vetoed it.");
+
+                    return;
+                }
+
+                var incrementValue = incrementEvent.Value;
 
                 if (foundTtlCounter.EnableSum && (!double.IsFinite(incrementValue) || incrementValue < 0))
                 {

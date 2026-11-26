@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Service.Reactivity.Interfaces;
 
 namespace Jube.App.Endpoints
@@ -349,7 +349,6 @@ namespace Jube.App.Endpoints
                     currentVersion = ex.CurrentVersion
                 });
             }
-
             catch (OperationCanceledException)
             {
                 if (log.IsDebugEnabled)

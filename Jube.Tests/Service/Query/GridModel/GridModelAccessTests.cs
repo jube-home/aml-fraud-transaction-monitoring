@@ -27,23 +27,27 @@ namespace Jube.Test.Service.Query.GridModel
     {
         private static readonly string[] landlordOnlyAreas =
         [
-            "ApplicationLogEntry", "ArchiverStagePerformanceCounter", "ArchiverWarning", "CaptureQueueHealth",
+            "ApplicationLogEntry", "ArchiverStagePerformanceCounter", "ArchiverWarning",
+            "BackgroundJobPerformanceCounter", "BackgroundQueuePerformanceCounter", "CachePayloadLatestRemovalBatch",
+            "CachePayloadRemovalBatch", "CacheTtlCounterEntryRemovalBatch", "CaptureQueueHealth",
             "CaseCreationStagePerformanceCounter", "CaseCreationWarning", "ContainerLogEntry", "DockerContainerMetric",
-            "DockerEvent", "DockerHostMetric", "DotNetRuntimeMetric", "EntityAnalysisAsynchronousQueueBalance",
+            "DockerEvent", "DockerHostMetric", "DotNetRuntimeMetric", "DynamicSqlPerformanceCounter", "DynamicSqlQueryLog", "EntityAnalysisAsynchronousQueueBalance",
             "EntityAnalysisModelAsynchronousQueueBalance", "EntityAnalysisModelProcessingCounter",
             "EntityAnalysisModelResponseTimePipelineCounter", "EntityAnalysisModelStagePerformanceCounter",
             "EntityAnalysisModelTaskPerformanceCounter", "EtcdClusterEvent", "EtcdMemberStatus",
-            "HaProxyReachabilityProbe", "HaProxyServerStatus", "HttpProcessingCounter", "ModelInvokeWarning",
+            "HashCacheAssemblyInstanceJournal", "HaProxyReachabilityProbe", "HaProxyServerStatus", "HttpProcessingCounter",
+            "LocalCacheInstanceKey", "LocalCacheInstanceLru", "ModelInvokeWarning",
             "OpenTelemetryMetric", "OtlpDispatchCounter", "OverlayNetworkTaskDrift", "PatroniClusterEvent",
             "PatroniMemberStatus", "PostgresActivity", "PostgresIndexStatistics", "PostgresLogEntry",
             "PostgresMetric", "PostgresReplicationStatus", "PostgresStatementStatistics", "PostgresTableStatistics",
             "RespCallCounter", "RespConnectionEvent", "RespConnectionMultiplexerMetric", "RespMetric",
-            "RespSentinelEvent", "RespSentinelStatus", "RespSlowOperation", "WafAttack"
+            "RespSentinelEvent", "RespSentinelStatus", "RespSlowOperation", "VisualisationRegistryDatasourceExecutionLog",
+            "WafAttack"
         ];
 
         private static readonly string[] permissionedAreas = ["UserLogin", "UserLogout"];
 
-        private static readonly GridModelRegistry Registry =
+        private static readonly GridModelRegistry registry =
             GridModelRegistry.Build(typeof(GridEndpointAttribute).Assembly);
 
         public static IEnumerable<object[]> LandlordAreas()
@@ -58,13 +62,13 @@ namespace Jube.Test.Service.Query.GridModel
 
         public static IEnumerable<object[]> RegistryAreas()
         {
-            return Registry.Areas.Order().Select(area => new object[] { area });
+            return registry.Areas.Order().Select(area => new object[] { area });
         }
 
         [Fact]
         public void EveryGridAreaIsPinnedHereSoANewAreaForcesADecisionAboutWhoMaySeeIt()
         {
-            Registry.Areas.Should().BeEquivalentTo(landlordOnlyAreas.Concat(permissionedAreas));
+            registry.Areas.Should().BeEquivalentTo(landlordOnlyAreas.Concat(permissionedAreas));
         }
 
         [Theory]

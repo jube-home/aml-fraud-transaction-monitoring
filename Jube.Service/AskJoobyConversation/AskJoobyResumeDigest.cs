@@ -14,8 +14,9 @@
 using System.Text;
 using Jube.AskJooby.Control;
 using Jube.Data.Context;
-using Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery;
-using Jube.Service.AskJoobyRunMonitor;
+using Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery;
+using Jube.Data.Repository.Models;
+using Jube.Service.Query.AskJoobyRunMonitor;
 
 namespace Jube.Service.AskJoobyConversation
 {
@@ -34,27 +35,27 @@ namespace Jube.Service.AskJoobyConversation
         public static async Task<string> BuildAsync(DbContext dbContext, int rootRunId, int maximumCharacters,
             CancellationToken token = default)
         {
-            var facts = await new AskJoobyRunMonitorTurnFactsQuery(dbContext)
+            var facts = await new GetAskJoobyRunMonitorTurnFactsQuery(dbContext)
                 .ExecuteAsync([rootRunId], true, token).ConfigureAwait(false);
 
             return Build(facts, rootRunId, maximumCharacters);
         }
 
-        public static string Build(AskJoobyRunMonitorTurnFactsDto facts, int rootRunId, int maximumCharacters)
+        public static string Build(GetAskJoobyRunMonitorTurnFactsQueryDto facts, int rootRunId, int maximumCharacters)
         {
             var lines = new List<string>();
 
             var calls = facts.ToolCalls
                 .Where(w => w.RunId == rootRunId
                             && !bookkeeping.Contains(w.ToolName ?? string.Empty)
-                            && AskJoobyRunPathBuilder.ToolStatus(w.StatusId) != "Running"
+                            && AskJoobyRunPathBuilder.ToolStatusId(w.StatusId) != (int)AskJoobyToolCallStatus.Running
                             && !string.IsNullOrWhiteSpace(w.Result))
                 .OrderBy(o => o.Id)
                 .Take(MaximumItems);
 
             foreach (var call in calls)
             {
-                var outcome = AskJoobyRunPathBuilder.ToolStatus(call.StatusId) == "Failed" ? "failed" : "returned";
+                var outcome = AskJoobyRunPathBuilder.ToolStatusId(call.StatusId) == (int)AskJoobyToolCallStatus.Failed ? "failed" : "returned";
 
                 lines.Add($"- {call.ToolName}({Head(call.Arguments, ArgumentCharacters)}) {outcome}: "
                           + Head(call.Result, ResultCharacters));

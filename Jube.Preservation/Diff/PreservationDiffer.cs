@@ -70,6 +70,13 @@ namespace Jube.Preservation.Diff
             };
         }
 
+        public static JObject PayloadOf(string wrapperJson)
+        {
+            var wrapper = JObject.Parse(wrapperJson);
+
+            return wrapper["Payload"] as JObject ?? [];
+        }
+
         private static HashSet<string> Exported()
         {
             var names = new HashSet<string>(StringComparer.Ordinal);
@@ -109,13 +116,6 @@ namespace Jube.Preservation.Diff
             Walk(typeof(Payload));
 
             return names;
-        }
-
-        public static JObject PayloadOf(string wrapperJson)
-        {
-            var wrapper = JObject.Parse(wrapperJson);
-
-            return wrapper["Payload"] as JObject ?? [];
         }
 
         private DiffSection Section(string name)

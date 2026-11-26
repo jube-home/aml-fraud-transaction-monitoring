@@ -42,7 +42,7 @@ namespace Jube.Data.Query.GetCaseWorkflowOutcomeCountsQuery
 
             var rules = await outcomes.Where(w => w.EntityAnalysisModelActivationRuleGuid != null)
                 .GroupBy(g => g.EntityAnalysisModelActivationRuleGuid)
-                .Select(g => new GetCaseWorkflowOutcomeCountsQueryDto.RuleOutcome
+                .Select(g => new GetCaseWorkflowOutcomeCountsQueryRuleOutcomeDto
                 {
                     RuleGuid = g.Key.Value,
                     Closed = g.Count(),

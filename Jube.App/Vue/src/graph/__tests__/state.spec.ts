@@ -29,6 +29,7 @@ import {
   emphasisForPattern,
   emphasisForTranche,
   followMoney,
+  includeHubsByPolicy,
   leaveFlow,
   mergeEmphasis,
   patternStateKey,
@@ -579,5 +580,18 @@ describe('the keys a graph can be seeded from', () => {
       'Case',
       'DeviceId',
     ])
+  })
+})
+
+describe('includeHubsByPolicy', () => {
+  it('starts the explorer with hubs left out for the Hidden policy and with them included for Shown', () => {
+    expect(includeHubsByPolicy(1)).toBe(false)
+    expect(includeHubsByPolicy(2)).toBe(true)
+  })
+
+  it('leaves hubs out when the policy is missing or unknown', () => {
+    expect(includeHubsByPolicy(null)).toBe(false)
+    expect(includeHubsByPolicy(undefined)).toBe(false)
+    expect(includeHubsByPolicy(9)).toBe(false)
   })
 })

@@ -20,6 +20,7 @@ using Jube.Analytics.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class DataPreparationAndResamplingToolsTests
     {
         private static readonly EncodingTools encoding = new();

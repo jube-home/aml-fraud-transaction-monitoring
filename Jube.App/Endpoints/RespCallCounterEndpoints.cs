@@ -42,6 +42,14 @@ namespace Jube.App.Endpoints
             group.MapGet("", GetAsync)
                 .Produces<PayloadResult<RespCallCounterDto>>()
                 .WithName("RespCallCounterGetAll");
+
+            endpoints.MapGroup("/api/RedisCallCounter")
+                .RequireAuthorization()
+                .WithTags("RespCallCounter")
+                .MapGet("", GetAsync)
+                .Produces<PayloadResult<RespCallCounterDto>>()
+                .ExcludeFromDescription()
+                .WithName("RedisCallCounterGetAll");
         }
 
         private static async Task<IResult> GetAsync(

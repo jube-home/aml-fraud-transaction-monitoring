@@ -25,13 +25,6 @@ namespace Jube.Data.Query.GetCaseWorkflowOutcomeCountsQuery
     {
         public int Confirmed { get; set; }
         public int Closed { get; set; }
-        public List<RuleOutcome> Rules { get; set; } = [];
-
-        public class RuleOutcome
-        {
-            public Guid RuleGuid { get; set; }
-            public int Confirmed { get; set; }
-            public int Closed { get; set; }
-        }
+        public List<GetCaseWorkflowOutcomeCountsQueryRuleOutcomeDto> Rules { get; set; } = [];
     }
 }

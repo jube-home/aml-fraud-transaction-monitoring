@@ -13,6 +13,7 @@
 
 using System.Globalization;
 using System.Text;
+using Jube.Service.Process.Library.Models;
 
 namespace Jube.Service.Process.Library
 {
@@ -256,10 +257,5 @@ namespace Jube.Service.Process.Library
                 _ => (100, 80)
             };
         }
-
-        private sealed record DiagramNode(
-            string Id, string Kind, int Column, int Row, string? Host, int Slot, string ElementXml);
-
-        private sealed record DiagramFlow(string Id, string From, string To, string? ConditionXml, string? Name);
     }
 }

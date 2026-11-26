@@ -20,7 +20,7 @@ using Jube.App.Code;
 using Jube.Data.Context;
 using Jube.Dto.Repository.ProcessMonitoring;
 using Jube.Process.Abstractions.Interfaces;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessMonitoring;
 using log4net;
@@ -29,6 +29,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Endpoints.Repository
 {
@@ -42,46 +43,35 @@ namespace Jube.App.Endpoints.Repository
                 .RequireAuthorization()
                 .WithTags("ProcessMonitoring");
 
-            group.MapGet("Status", (HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment,
-                    IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("GET", $"{Base}/Status", context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.GetStatusAsync(token)), token))
+            group.MapGet("Status", StatusAsync)
                 .Produces<ProcessStatusDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessMonitoringStatus");
 
-            group.MapGet("Outbox", ([FromQuery] int? status, HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("GET", $"{Base}/Outbox", context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.ListOutboxAsync(status, token)), token))
+            group.MapGet("Outbox", OutboxAsync)
                 .Produces<List<ProcessOutboxRowDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessMonitoringOutbox");
 
-            group.MapGet("Emissions", ([FromQuery] int? status, [FromQuery] bool? problems,
-                    [FromQuery] string? businessKey, HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("GET", $"{Base}/Emissions", context, log, environment, bus,
-                        async service => TypedResults.Ok(
-                            await service.ListEmissionsAsync(status, problems ?? false, businessKey, token)), token))
+            group.MapGet("Outbox/ByStatusId/{statusId:int}", OutboxByStatusIdAsync)
+                .Produces<List<ProcessOutboxRowDto>>()
+                .Produces((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.Forbidden)
+                .Produces((int)HttpStatusCode.NotFound)
+                .WithName("ProcessMonitoringOutboxByStatusId");
+
+            group.MapPost("Emissions/Search", EmissionsAsync)
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<ProcessEmissionDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessMonitoringEmissions");
 
-            group.MapPost("Outbox/{id:long}/Requeue", (long id, HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("POST", $"{Base}/Outbox/Requeue", context, log, environment, bus,
-                        async service =>
-                        {
-                            await service.RequeueOutboxAsync(id, token);
-
-                            return TypedResults.NoContent();
-                        }, token))
+            group.MapPost("Outbox/{id:long}/Requeue", RequeueAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.Conflict)
@@ -90,8 +80,56 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessMonitoringRequeue");
         }
 
+        private static Task<IResult> StatusAsync(HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/Status", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.GetStatusAsync(token)), token);
+        }
+
+        private static Task<IResult> OutboxAsync(HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/Outbox", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.ListOutboxAsync(null, token)), token);
+        }
+
+        private static Task<IResult> OutboxByStatusIdAsync(int statusId, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/Outbox/ByStatusId/{statusId}", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.ListOutboxAsync(statusId, token)), token);
+        }
+
+        private static Task<IResult> EmissionsAsync([FromBody] ProcessEmissionSearchDto request, HttpContext context,
+            ILog log, DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("POST", $"{Base}/Emissions/Search", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(
+                    await service.ListEmissionsAsync(request.StatusId, request.Problems, request.BusinessKey, token)),
+                token);
+        }
+
+        private static Task<IResult> RequeueAsync(long id, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("POST", $"{Base}/Outbox/Requeue", context, log, environment, stringLocalizerFactory, bus,
+                async service =>
+                {
+                    await service.RequeueOutboxAsync(id, token);
+
+                    return TypedResults.NoContent();
+                }, token);
+        }
+
         private static async Task<IResult> ExecuteAsync(string method, string route, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus serviceChangeBus,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             Func<ProcessMonitoringService, Task<IResult>> action, CancellationToken token)
         {
             var engine = httpContext.RequestServices.GetService<IProcessEngine>();
@@ -109,8 +147,8 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await ProcessMonitoringService.CreateAsync(dbContext, user, log, serviceChangeBus, engine,
-                    tenants, token);
+                var service = await ProcessMonitoringService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, engine, tenants, token);
 
                 return await action(service);
             }
@@ -135,9 +173,9 @@ namespace Jube.App.Endpoints.Repository
             {
                 return TypedResults.Conflict(ex.Message);
             }
-            catch (ValidationException ex)
+            catch (DtoValidationException ex)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest(ex.Result);
             }
             catch (OperationCanceledException)
             {

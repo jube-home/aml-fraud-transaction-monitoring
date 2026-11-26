@@ -54,4 +54,7 @@
     <data name="RequestJsonTooLarge" xml:space="preserve">
     <value>Begärans JSON är större än {0} tecken.</value>
   </data>
+  <data name="RequestJsonNotForXmlModel" xml:space="preserve">
+    <value>Förfrågningssökvägarna för en XML-modell är XPath, så en förfrågan kan inte läsas från JSON för den. Använd den arkiverade transaktionen i stället.</value>
+  </data>
 </root>

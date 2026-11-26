@@ -47,6 +47,11 @@ namespace Jube.Dto.EntityAnalysisModelDictionary
         [Key(1)]
         public string? Name { get; set; }
 
+        [Description("Optional free-text description of what this Dictionary is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(15)]
+        public string? Description { get; set; }
+
         [Description("Name of the data element on the parent Model supplying the key to pair against this " +
                      "Dictionary's Key Value Pairs during model invocation.")]
         [FormField(Group = "Lookup", Order = 10, Widget = "select")]

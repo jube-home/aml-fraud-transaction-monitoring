@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using FluentValidation.Results;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -77,6 +78,11 @@ namespace Jube.Service.Repository.CaseTag
 
             if (string.IsNullOrWhiteSpace(userName))
             {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("CaseTag.Create: no authenticated user; refusing.");
+                }
+
                 throw new NotAuthenticatedException(strings[CaseTagResources.NotAuthenticated]);
             }
 
@@ -85,6 +91,11 @@ namespace Jube.Service.Repository.CaseTag
 
             if (resolvedTenantRegistryId is null)
             {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"CaseTag.Create: user '{userName}' resolves to no tenant; refusing.");
+                }
+
                 throw new NotAuthenticatedException(strings[CaseTagResources.NotAuthenticated]);
             }
 
@@ -98,7 +109,9 @@ namespace Jube.Service.Repository.CaseTag
         [Description("Lists the tags applied to a case from the case manager. Case-level tags seed the graph's " +
                      "proximity-to-tag distances alongside transaction tags. Read-only.")]
         [ServiceOperation("CaseTagListByCaseId", OperationKind.Read, Idempotent = true)]
-        public async Task<List<CaseTagDto>> GetByCaseIdAsync([Description("The case id.")] int caseId,
+        public async Task<List<CaseTagDto>> GetByCaseIdAsync(
+            [Description("The case id.")]
+            int caseId,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseTag", "ListByCaseId", userName, tenantRegistryId, auditLog, log,
@@ -139,7 +152,9 @@ namespace Jube.Service.Repository.CaseTag
         [Description("Lists the tag names a case may carry: the active tags defined on the case workflow's model, " +
                      "the same vocabulary transactions are tagged with. Read-only.")]
         [ServiceOperation("CaseTagChoices", OperationKind.Read, Idempotent = true)]
-        public async Task<List<string>> GetChoicesAsync([Description("The case id.")] int caseId,
+        public async Task<List<string>> GetChoicesAsync(
+            [Description("The case id.")]
+            int caseId,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseTag", "Choices", userName, tenantRegistryId, auditLog, log,
@@ -192,11 +207,18 @@ namespace Jube.Service.Repository.CaseTag
                 EnsurePermitted();
                 var existing = await RequireCaseAsync(request.CaseId, token).ConfigureAwait(false);
 
+                if (request.Tags is null || request.Tags.Any(t => t is null))
+                {
+                    throw Invalid("CaseTag.Merge", nameof(CaseTagMergeRequestDto.Tags),
+                        CaseTagResources.TagNotInVocabulary, "TagsNotInVocabulary", string.Empty);
+                }
+
                 var tags = request.Tags.Select(t => t.Trim()).Where(t => t.Length > 0).Distinct(StringComparer.Ordinal).ToArray();
 
                 if (tags.Length > MaximumTags)
                 {
-                    throw new ArgumentException(strings[CaseTagResources.TooManyTags]);
+                    throw Invalid("CaseTag.Merge", nameof(CaseTagMergeRequestDto.Tags), CaseTagResources.TooManyTags,
+                        "TagsMaximumCount");
                 }
 
                 var choices = (await ChoicesAsync(existing, token).ConfigureAwait(false)).ToHashSet(StringComparer.Ordinal);
@@ -204,7 +226,8 @@ namespace Jube.Service.Repository.CaseTag
 
                 if (unknown != null)
                 {
-                    throw new ArgumentException(string.Format(strings[CaseTagResources.TagNotInVocabulary], unknown));
+                    throw Invalid("CaseTag.Merge", nameof(CaseTagMergeRequestDto.Tags),
+                        CaseTagResources.TagNotInVocabulary, "TagsNotInVocabulary", unknown);
                 }
 
                 var rows = CaseTagMapper.ToDto(await repository.MergeTagsAsync(request.CaseId, tags, token)
@@ -230,7 +253,7 @@ namespace Jube.Service.Repository.CaseTag
                 op.Outcome("conflict");
                 throw;
             }
-            catch (ArgumentException)
+            catch (DtoValidationException)
             {
                 op.Outcome("invalid");
                 throw;
@@ -256,8 +279,8 @@ namespace Jube.Service.Repository.CaseTag
 
         private async Task<List<string>> ChoicesAsync(Data.Poco.Case existing, CancellationToken token)
         {
-            var modelId = await dbContext.CaseWorkflow.Where(w => w.Guid == existing.CaseWorkflowGuid && (w.Deleted == 0 || w.Deleted == null))
-                .Select(w => w.EntityAnalysisModelId).FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var modelId = (await new CaseWorkflowRepository(dbContext, tenantRegistryId)
+                .GetByGuidAsync(existing.CaseWorkflowGuid, token).ConfigureAwait(false))?.EntityAnalysisModelId;
 
             if (modelId == null)
             {
@@ -285,6 +308,23 @@ namespace Jube.Service.Repository.CaseTag
             }
 
             throw new ForbiddenException(strings[CaseTagResources.PermissionDenied], permissions);
+        }
+
+        private DtoValidationException Invalid(string op, string propertyName, string resourceKey, string errorCode,
+            params object[] arguments)
+        {
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: validation failed user={userName} props=[{propertyName}] code={errorCode}");
+            }
+
+            return new DtoValidationException(new ValidationResult(
+            [
+                new ValidationFailure(propertyName, string.Format(strings[resourceKey], arguments))
+                {
+                    ErrorCode = errorCode
+                }
+            ]));
         }
     }
 }

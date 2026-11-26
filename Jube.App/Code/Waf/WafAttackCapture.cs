@@ -11,9 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Threading;
 using Jube.App.Code.Waf.Models;
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.Interfaces;
+using Jube.BackgroundJobs.Models;
 
 namespace Jube.App.Code.Waf
 {
@@ -21,15 +26,44 @@ namespace Jube.App.Code.Waf
     {
         private const int MaxQueueLength = 20000;
         private static readonly ConcurrentQueue<WafAttackCaptureEntry> queue = new();
+        private static long dequeued;
+        private static long dropped;
+        private static long enqueued;
+        private static long maximumDepth;
+
+        public static void RegisterBackgroundQueue(IBackgroundQueueRegistry queues)
+        {
+            queues.Register("WafAttackCapture", Sample);
+        }
+
+        public static BackgroundQueueSample Sample()
+        {
+            var depth = queue.Count;
+            var maximum = Interlocked.Exchange(ref maximumDepth, depth);
+
+            return new BackgroundQueueSample(depth, Math.Max(maximum, depth), Interlocked.Exchange(ref enqueued, 0),
+                Interlocked.Exchange(ref dequeued, 0), Interlocked.Exchange(ref dropped, 0));
+        }
 
         public static void Enqueue(WafAttackCaptureEntry entry)
         {
             if (queue.Count >= MaxQueueLength)
             {
+                Interlocked.Increment(ref dropped);
+
                 return;
             }
 
             queue.Enqueue(entry);
+            Interlocked.Increment(ref enqueued);
+
+            var depth = queue.Count;
+            long current;
+
+            do
+            {
+                current = Interlocked.Read(ref maximumDepth);
+            } while (depth > current && Interlocked.CompareExchange(ref maximumDepth, depth, current) != current);
         }
 
         public static List<WafAttackCaptureEntry> DrainAll()
@@ -39,6 +73,11 @@ namespace Jube.App.Code.Waf
             while (queue.TryDequeue(out var record))
             {
                 drained.Add(record);
+            }
+
+            if (drained.Count > 0)
+            {
+                Interlocked.Add(ref dequeued, drained.Count);
             }
 
             return drained;

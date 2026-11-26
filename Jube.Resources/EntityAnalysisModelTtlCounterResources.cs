@@ -28,5 +28,6 @@ namespace Jube.Resources
         public const string ResolutionIntervalInvalid = nameof(ResolutionIntervalInvalid);
         public const string TtlCounterDataValueRequired = nameof(TtlCounterDataValueRequired);
         public const string TtlCounterDataValueMaxLength = nameof(TtlCounterDataValueMaxLength);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

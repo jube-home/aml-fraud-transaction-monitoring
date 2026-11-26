@@ -70,4 +70,7 @@
     <data name="RequestXPathNotIp" xml:space="preserve">
     <value>يجب أن يكون الحقل XPath طلب لهذا النموذج بنوع بيانات IP.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
+  </data>
 </root>

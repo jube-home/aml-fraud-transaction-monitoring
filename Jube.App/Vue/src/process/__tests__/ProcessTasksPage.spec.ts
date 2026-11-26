@@ -11,37 +11,67 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {defineComponent, h} from 'vue'
-import {mountWith, stubApi, type Harness, type StubRoute} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
+import {
+  mountWith,
+  stubApi,
+  type Harness,
+  type StubRoute,
+} from '../../cases/checklist/__tests__/support'
 import ProcessTasksPage from '../ProcessTasksPage.vue'
-import {needsForm, submissionFor, type ProcessTask} from '../taskApi'
+import { needsForm, submissionFor, type ProcessTask } from '../taskApi'
 
 const me = vi.fn()
 
+const pushed = vi.hoisted(() => [] as unknown[])
+
 vi.mock('vue-router', () => ({
-  RouterLink: defineComponent({
-    props: {to: {type: [Object, String], default: ''}},
-    setup: (_props, {slots}) => () => h('a', slots.default?.()),
+  useRouter: () => ({
+    push: (to: unknown) => {
+      pushed.push(to)
+
+      return Promise.resolve()
+    },
+    resolve: (to: unknown) => ({ href: `#${JSON.stringify(to)}` }),
   }),
+  RouterLink: defineComponent({
+    props: { to: { type: [Object, String], default: '' } },
+    setup:
+      (_props, { slots }) =>
+      () =>
+        h('a', slots.default?.()),
+  }),
+}))
+
+vi.mock('../../components/DataGrid.vue', async () => ({
+  default: (await import('../../test-support/gridStub')).gridStub(
+    (action, row) => `task-${action}-${row.taskId}`,
+  ),
 }))
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: {queryKey: ['me-tasks-test'], queryFn: () => me()},
+  meQueryOptions: { queryKey: ['me-tasks-test'], queryFn: () => me() },
 }))
 
 vi.mock('../BpmnPreview.vue', () => ({
   default: defineComponent({
-    props: {xml: {type: String, default: ''}, markers: {type: Object, default: undefined}},
-    setup: (props) => () => h('div', {'data-testid': 'preview-stub', 'data-markers': JSON.stringify(props.markers)}),
+    props: { xml: { type: String, default: '' }, markers: { type: Object, default: undefined } },
+    setup: (props) => () =>
+      h('div', { 'data-testid': 'preview-stub', 'data-markers': JSON.stringify(props.markers) }),
   }),
 }))
 
 vi.mock('../../datasource/TemplateForm.vue', () => ({
   default: defineComponent({
-    props: {html: {type: String, default: ''}, errors: {type: Object, default: () => ({})}},
-    setup: (props) => () => h('div', {'data-testid': 'template-form', 'data-errors': JSON.stringify(props.errors)}, props.html),
+    props: { html: { type: String, default: '' }, errors: { type: Object, default: () => ({}) } },
+    setup: (props) => () =>
+      h(
+        'div',
+        { 'data-testid': 'template-form', 'data-errors': JSON.stringify(props.errors) },
+        props.html,
+      ),
   }),
 }))
 
@@ -53,6 +83,7 @@ afterEach(() => {
   harness = undefined
   api?.restore()
   api = undefined
+  pushed.length = 0
   vi.clearAllMocks()
 })
 
@@ -98,12 +129,15 @@ async function click(testId: string): Promise<void> {
 const diagramRoute: StubRoute = [
   'GET',
   /\/Diagram$/,
-  () => ({status: 200, body: {diagramXml: '<x/>', versionNumber: 2, activityId: 'Task_review'}}),
+  () => ({
+    status: 200,
+    body: { diagramXml: '<x/>', versionNumber: 2, activityId: 'Task_review' },
+  }),
 ]
 
 describe('ProcessTasksPage', () => {
   it('denies someone without permission 83 and loads nothing', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
     api = stubApi([])
     harness = await mountWith(ProcessTasksPage, {})
 
@@ -112,43 +146,61 @@ describe('ProcessTasksPage', () => {
   })
 
   it('lists the tasks and says so when none are waiting', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
-    api = stubApi([['GET', /\/api\/ProcessTask$/, () => ({status: 200, body: [formTask]})]])
+    me.mockResolvedValue({ userName: 'x', permissions: [83], landlord: false })
+    api = stubApi([['GET', /\/api\/ProcessTask$/, () => ({ status: 200, body: [formTask] })]])
     harness = await mountWith(ProcessTasksPage, {})
 
     expect(harness.byTestId('tasks-table')?.textContent).toContain('Review the case')
 
     harness.unmount()
     api.restore()
-    api = stubApi([['GET', /\/api\/ProcessTask$/, () => ({status: 200, body: []})]])
+    api = stubApi([['GET', /\/api\/ProcessTask$/, () => ({ status: 200, body: [] })]])
     harness = await mountWith(ProcessTasksPage, {})
 
     expect(harness.byTestId('tasks-empty')).not.toBeNull()
   })
 
   it('makes the case the primary action of a task with a case, named by the task and the case key', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [83], landlord: false })
     api = stubApi([
       [
         'GET',
         /\/api\/ProcessTask$/,
-        () => ({status: 200, body: [{...formTask, name: 'Ask for the information', caseKeyValue: 'PRC-CLOSE-3'}, plainTask]}),
+        () => ({
+          status: 200,
+          body: [
+            { ...formTask, name: 'Ask for the information', caseKeyValue: 'PRC-CLOSE-3' },
+            plainTask,
+          ],
+        }),
       ],
     ])
     harness = await mountWith(ProcessTasksPage, {})
 
-    expect(harness.byTestId('task-case-t-form')?.textContent?.trim()).toBe('Ask for the information on PRC-CLOSE-3')
+    expect(harness.byTestId('task-case-t-form')?.textContent?.trim()).toBe(
+      'Ask for the information on PRC-CLOSE-3',
+    )
     expect(harness.byTestId('task-case-t-plain')).toBeNull()
+
+    await click('task-case-t-form')
+
+    expect(pushed.at(-1)).toEqual({ name: 'caseDetail', params: { caseId: 42 } })
     expect(harness.byTestId('tasks-table')?.textContent).toContain('Acknowledge')
   })
 
   it('shows the display name of the process and falls back to its key', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [83], landlord: false })
     api = stubApi([
       [
         'GET',
         /\/api\/ProcessTask$/,
-        () => ({status: 200, body: [{...formTask, definitionName: 'Approve a change'}, {...plainTask, definitionKey: 'bare-key'}]}),
+        () => ({
+          status: 200,
+          body: [
+            { ...formTask, definitionName: 'Approve a change' },
+            { ...plainTask, definitionKey: 'bare-key' },
+          ],
+        }),
       ],
     ])
     harness = await mountWith(ProcessTasksPage, {})
@@ -160,15 +212,19 @@ describe('ProcessTasksPage', () => {
   })
 
   it('shows who holds a task and lets someone claim an unclaimed one and release it', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
-    const claimed = {...formTask, assignee: 'x', claimedByMe: true}
+    me.mockResolvedValue({ userName: 'x', permissions: [83], landlord: false })
+    const claimed = { ...formTask, assignee: 'x', claimedByMe: true }
 
     api = stubApi([
-      ['GET', /\/api\/ProcessTask$/, () => ({status: 200, body: [formTask]})],
+      ['GET', /\/api\/ProcessTask$/, () => ({ status: 200, body: [formTask] })],
       diagramRoute,
-      ['POST', /\/api\/ProcessTask\/t-form\/Claim$/, () => ({status: 200, body: claimed})],
-      ['POST', /\/api\/ProcessTask\/t-form\/Release$/, () => ({status: 200, body: formTask})],
-      ['POST', /\/CaseWorkflowDisplayExecution\/Form$/, () => ({status: 200, body: {html: '<input/>', visibleFields: [], fields: []}})],
+      ['POST', /\/api\/ProcessTask\/t-form\/Claim$/, () => ({ status: 200, body: claimed })],
+      ['POST', /\/api\/ProcessTask\/t-form\/Release$/, () => ({ status: 200, body: formTask })],
+      [
+        'POST',
+        /\/CaseWorkflowDisplayExecution\/Form$/,
+        () => ({ status: 200, body: { html: '<input/>', visibleFields: [], fields: [] } }),
+      ],
     ])
     harness = await mountWith(ProcessTasksPage, {})
     await click('task-open-t-form')
@@ -177,20 +233,65 @@ describe('ProcessTasksPage', () => {
 
     await click('task-claim')
 
-    expect(api.calls.some((c) => c.method === 'POST' && c.path.endsWith('/t-form/Claim'))).toBe(true)
+    expect(api.calls.some((c) => c.method === 'POST' && c.path.endsWith('/t-form/Claim'))).toBe(
+      true,
+    )
     expect(harness.byTestId('task-holder')?.textContent).toContain('You hold this task')
     expect(harness.byTestId('task-release')).not.toBeNull()
 
     await click('task-release')
 
-    expect(api.calls.some((c) => c.method === 'POST' && c.path.endsWith('/t-form/Release'))).toBe(true)
+    expect(api.calls.some((c) => c.method === 'POST' && c.path.endsWith('/t-form/Release'))).toBe(
+      true,
+    )
     expect(harness.byTestId('task-claim')).not.toBeNull()
   })
 
-  it('will not offer completion of a task someone else holds', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
+  it('keeps the task someone moved to when an earlier claim answers late', async () => {
+    me.mockResolvedValue({ userName: 'x', permissions: [83], landlord: false })
+    const claimed = { ...formTask, assignee: 'x', claimedByMe: true }
+
     api = stubApi([
-      ['GET', /\/api\/ProcessTask$/, () => ({status: 200, body: [{...plainTask, assignee: 'sam', claimedByMe: false}]})],
+      ['GET', /\/api\/ProcessTask$/, () => ({ status: 200, body: [formTask, plainTask] })],
+      diagramRoute,
+      ['POST', /\/api\/ProcessTask\/t-form\/Claim$/, () => ({ status: 200, body: claimed })],
+      [
+        'POST',
+        /\/CaseWorkflowDisplayExecution\/Form$/,
+        () => ({ status: 200, body: { html: '<input/>', visibleFields: [], fields: [] } }),
+      ],
+    ])
+
+    const stubbed = globalThis.fetch
+    let answer: (() => void) | undefined
+
+    globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) =>
+      String(input).endsWith('/t-form/Claim')
+        ? new Promise<Response>((resolve) => {
+            answer = () => resolve(stubbed(input, init))
+          })
+        : stubbed(input, init)) as typeof fetch
+
+    harness = await mountWith(ProcessTasksPage, {})
+    await click('task-open-t-form')
+    await click('task-claim')
+    await click('task-open-t-plain')
+
+    answer!()
+    await harness.settle()
+
+    expect(harness.byTestId('task-panel')?.textContent).toContain('Acknowledge')
+    expect(harness.byTestId('task-holder')?.textContent).toContain('Unclaimed')
+  })
+
+  it('will not offer completion of a task someone else holds', async () => {
+    me.mockResolvedValue({ userName: 'x', permissions: [83], landlord: false })
+    api = stubApi([
+      [
+        'GET',
+        /\/api\/ProcessTask$/,
+        () => ({ status: 200, body: [{ ...plainTask, assignee: 'sam', claimedByMe: false }] }),
+      ],
       diagramRoute,
     ])
     harness = await mountWith(ProcessTasksPage, {})
@@ -201,11 +302,19 @@ describe('ProcessTasksPage', () => {
   })
 
   it('draws the case form for a form task and submits it as the case form entry', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [83], landlord: false })
     api = stubApi([
-      ['GET', /\/api\/ProcessTask$/, () => ({status: 200, body: [formTask]})],
-      ['POST', /\/CaseWorkflowDisplayExecution\/Form$/, () => ({status: 200, body: {html: '<input/>', visibleFields: [], fields: []}})],
-      ['POST', /\/api\/ProcessTask\/t-form\/Complete$/, () => ({status: 200, body: {alreadyCompleted: false, formEntryId: 5}})],
+      ['GET', /\/api\/ProcessTask$/, () => ({ status: 200, body: [formTask] })],
+      [
+        'POST',
+        /\/CaseWorkflowDisplayExecution\/Form$/,
+        () => ({ status: 200, body: { html: '<input/>', visibleFields: [], fields: [] } }),
+      ],
+      [
+        'POST',
+        /\/api\/ProcessTask\/t-form\/Complete$/,
+        () => ({ status: 200, body: { alreadyCompleted: false, formEntryId: 5 } }),
+      ],
     ])
     harness = await mountWith(ProcessTasksPage, {})
     await click('task-open-t-form')
@@ -216,7 +325,7 @@ describe('ProcessTasksPage', () => {
 
     const call = api.calls.find((c) => c.path.endsWith('/t-form/Complete'))
 
-    expect((call?.body as {entry: unknown}).entry).toMatchObject({
+    expect((call?.body as { entry: unknown }).entry).toMatchObject({
       caseWorkflowFormId: 9,
       caseId: 42,
       caseKey: 'AccountId',
@@ -225,20 +334,51 @@ describe('ProcessTasksPage', () => {
     expect(harness.byTestId('task-panel')).toBeNull()
   })
 
-  it('completes a task with no form without a submission', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
+  it('starts the actions of a task afresh when another task is opened so nothing typed carries over', async () => {
+    me.mockResolvedValue({ userName: 'x', permissions: [83], landlord: false })
+    const second: ProcessTask = { ...formTask, taskId: 't-form-2', name: 'Review the other case' }
+
     api = stubApi([
-      ['GET', /\/api\/ProcessTask$/, () => ({status: 200, body: [plainTask]})],
+      ['GET', /\/api\/ProcessTask$/, () => ({ status: 200, body: [formTask, second] })],
+      [
+        'POST',
+        /\/CaseWorkflowDisplayExecution\/Form$/,
+        () => ({ status: 200, body: { html: '<input/>', visibleFields: [], fields: [] } }),
+      ],
+    ])
+    harness = await mountWith(ProcessTasksPage, {})
+    await click('task-open-t-form')
+
+    const first = harness.byTestId('template-form')
+
+    expect(first).not.toBeNull()
+
+    await click('task-open-t-form-2')
+
+    const next = harness.byTestId('template-form')
+
+    expect(next).not.toBeNull()
+    expect(next).not.toBe(first)
+  })
+
+  it('completes a task with no form without a submission', async () => {
+    me.mockResolvedValue({ userName: 'x', permissions: [83], landlord: false })
+    api = stubApi([
+      ['GET', /\/api\/ProcessTask$/, () => ({ status: 200, body: [plainTask] })],
       diagramRoute,
-      ['POST', /\/api\/ProcessTask\/t-plain\/Complete$/, () => ({status: 200, body: {alreadyCompleted: false, formEntryId: null}})],
+      [
+        'POST',
+        /\/api\/ProcessTask\/t-plain\/Complete$/,
+        () => ({ status: 200, body: { alreadyCompleted: false, formEntryId: null } }),
+      ],
     ])
     harness = await mountWith(ProcessTasksPage, {})
     await click('task-open-t-plain')
 
     expect(harness.byTestId('task-form')).toBeNull()
-    expect(JSON.parse(harness.byTestId('preview-stub')?.getAttribute('data-markers') ?? '{}').active).toEqual([
-      'Task_review',
-    ])
+    expect(
+      JSON.parse(harness.byTestId('preview-stub')?.getAttribute('data-markers') ?? '{}').active,
+    ).toEqual(['Task_review'])
 
     await click('task-complete')
 
@@ -250,7 +390,7 @@ describe('ProcessTasksPage', () => {
   })
 
   it('offers a task of a decision request approve and reject with a reason and sends the outcome', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [83], landlord: false })
 
     const decisionTask: ProcessTask = {
       ...plainTask,
@@ -262,9 +402,13 @@ describe('ProcessTasksPage', () => {
     }
 
     api = stubApi([
-      ['GET', /\/api\/ProcessTask$/, () => ({status: 200, body: [decisionTask]})],
+      ['GET', /\/api\/ProcessTask$/, () => ({ status: 200, body: [decisionTask] })],
       diagramRoute,
-      ['POST', /\/api\/ProcessTask\/t-decide\/Complete$/, () => ({status: 200, body: {alreadyCompleted: false, formEntryId: null}})],
+      [
+        'POST',
+        /\/api\/ProcessTask\/t-decide\/Complete$/,
+        () => ({ status: 200, body: { alreadyCompleted: false, formEntryId: null } }),
+      ],
     ])
     harness = await mountWith(ProcessTasksPage, {})
     await click('task-open-t-decide')
@@ -275,7 +419,7 @@ describe('ProcessTasksPage', () => {
     const reason = harness.byTestId('task-reason') as HTMLInputElement
 
     reason.value = '  Needs the invoice  '
-    reason.dispatchEvent(new Event('input', {bubbles: true}))
+    reason.dispatchEvent(new Event('input', { bubbles: true }))
     await harness.settle()
     await click('task-reject')
 
@@ -287,14 +431,25 @@ describe('ProcessTasksPage', () => {
   })
 
   it('approves a decision with no reason and says nothing about one', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [83], landlord: false })
 
-    const decisionTask: ProcessTask = {...plainTask, taskId: 't-ok', caseId: 42, decisionRequestId: 7, decisionKind: 2, offersOutcome: true}
+    const decisionTask: ProcessTask = {
+      ...plainTask,
+      taskId: 't-ok',
+      caseId: 42,
+      decisionRequestId: 7,
+      decisionKind: 2,
+      offersOutcome: true,
+    }
 
     api = stubApi([
-      ['GET', /\/api\/ProcessTask$/, () => ({status: 200, body: [decisionTask]})],
+      ['GET', /\/api\/ProcessTask$/, () => ({ status: 200, body: [decisionTask] })],
       diagramRoute,
-      ['POST', /\/api\/ProcessTask\/t-ok\/Complete$/, () => ({status: 200, body: {alreadyCompleted: false, formEntryId: null}})],
+      [
+        'POST',
+        /\/api\/ProcessTask\/t-ok\/Complete$/,
+        () => ({ status: 200, body: { alreadyCompleted: false, formEntryId: null } }),
+      ],
     ])
     harness = await mountWith(ProcessTasksPage, {})
     await click('task-open-t-ok')
@@ -308,7 +463,7 @@ describe('ProcessTasksPage', () => {
   })
 
   it('offers approve and reject on the approval of a change and names the change', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [83], landlord: false })
 
     const approvalTask: ProcessTask = {
       ...plainTask,
@@ -319,9 +474,13 @@ describe('ProcessTasksPage', () => {
     }
 
     api = stubApi([
-      ['GET', /\/api\/ProcessTask$/, () => ({status: 200, body: [approvalTask]})],
+      ['GET', /\/api\/ProcessTask$/, () => ({ status: 200, body: [approvalTask] })],
       diagramRoute,
-      ['POST', /\/api\/ProcessTask\/t-approval\/Complete$/, () => ({status: 200, body: {alreadyCompleted: false, formEntryId: null}})],
+      [
+        'POST',
+        /\/api\/ProcessTask\/t-approval\/Complete$/,
+        () => ({ status: 200, body: { alreadyCompleted: false, formEntryId: null } }),
+      ],
     ])
     harness = await mountWith(ProcessTasksPage, {})
 
@@ -341,14 +500,19 @@ describe('ProcessTasksPage', () => {
   })
 
   it('marks an overdue task and lets someone with permission 84 hand it on with a reason', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [83, 84], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [83, 84], landlord: false })
 
-    const lateTask: ProcessTask = {...plainTask, taskId: 't-late', dueDate: '2026-11-17T09:00:00Z', overdue: true}
+    const lateTask: ProcessTask = {
+      ...plainTask,
+      taskId: 't-late',
+      dueDate: '2026-11-17T09:00:00Z',
+      overdue: true,
+    }
 
     api = stubApi([
-      ['GET', /\/api\/ProcessTask$/, () => ({status: 200, body: [lateTask]})],
+      ['GET', /\/api\/ProcessTask$/, () => ({ status: 200, body: [lateTask] })],
       diagramRoute,
-      ['POST', /\/api\/ProcessTask\/t-late\/Reassign$/, () => ({status: 200, body: lateTask})],
+      ['POST', /\/api\/ProcessTask\/t-late\/Reassign$/, () => ({ status: 200, body: lateTask })],
     ])
     harness = await mountWith(ProcessTasksPage, {})
 
@@ -360,9 +524,9 @@ describe('ProcessTasksPage', () => {
     const reason = harness.byTestId('task-reassign-reason') as HTMLInputElement
 
     user.value = ' colleague '
-    user.dispatchEvent(new Event('input', {bubbles: true}))
+    user.dispatchEvent(new Event('input', { bubbles: true }))
     reason.value = 'On leave'
-    reason.dispatchEvent(new Event('input', {bubbles: true}))
+    reason.dispatchEvent(new Event('input', { bubbles: true }))
     await harness.settle()
     await click('task-reassign-submit')
 
@@ -373,10 +537,10 @@ describe('ProcessTasksPage', () => {
   })
 
   it('offers no reassign without permission 84', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [83], landlord: false })
 
     api = stubApi([
-      ['GET', /\/api\/ProcessTask$/, () => ({status: 200, body: [plainTask]})],
+      ['GET', /\/api\/ProcessTask$/, () => ({ status: 200, body: [plainTask] })],
       diagramRoute,
     ])
     harness = await mountWith(ProcessTasksPage, {})
@@ -386,14 +550,18 @@ describe('ProcessTasksPage', () => {
   })
 
   it('shows the validators field errors on the form and keeps the task open', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [83], landlord: false })
     api = stubApi([
-      ['GET', /\/api\/ProcessTask$/, () => ({status: 200, body: [formTask]})],
-      ['POST', /\/CaseWorkflowDisplayExecution\/Form$/, () => ({status: 200, body: {html: '<input/>', visibleFields: [], fields: []}})],
+      ['GET', /\/api\/ProcessTask$/, () => ({ status: 200, body: [formTask] })],
+      [
+        'POST',
+        /\/CaseWorkflowDisplayExecution\/Form$/,
+        () => ({ status: 200, body: { html: '<input/>', visibleFields: [], fields: [] } }),
+      ],
       [
         'POST',
         /\/api\/ProcessTask\/t-form\/Complete$/,
-        () => ({status: 400, body: {errors: {'Payload.note': ['A note is required.']}}}),
+        () => ({ status: 400, body: { errors: { 'Payload.note': ['A note is required.'] } } }),
       ],
     ])
     harness = await mountWith(ProcessTasksPage, {})
@@ -401,7 +569,9 @@ describe('ProcessTasksPage', () => {
     await click('task-submit')
 
     expect(harness.byTestId('task-panel')).not.toBeNull()
-    expect(harness.byTestId('template-form')?.getAttribute('data-errors')).toContain('A note is required.')
+    expect(harness.byTestId('template-form')?.getAttribute('data-errors')).toContain(
+      'A note is required.',
+    )
   })
 })
 
@@ -409,12 +579,16 @@ describe('task helpers', () => {
   it('needs a form only when both the case and the form are known', () => {
     expect(needsForm(formTask)).toBe(true)
     expect(needsForm(plainTask)).toBe(false)
-    expect(needsForm({...formTask, caseId: null})).toBe(false)
+    expect(needsForm({ ...formTask, caseId: null })).toBe(false)
   })
 
   it('builds the case form submission from the task and sends none for a plain task', () => {
-    expect(submissionFor(formTask, {note: 'ok'})).toEqual({
-      caseWorkflowFormId: 9, caseId: 42, caseKey: 'AccountId', caseKeyValue: 'A-1', payload: {note: 'ok'},
+    expect(submissionFor(formTask, { note: 'ok' })).toEqual({
+      caseWorkflowFormId: 9,
+      caseId: 42,
+      caseKey: 'AccountId',
+      caseKeyValue: 'A-1',
+      payload: { note: 'ok' },
     })
     expect(submissionFor(plainTask, {})).toBeNull()
   })

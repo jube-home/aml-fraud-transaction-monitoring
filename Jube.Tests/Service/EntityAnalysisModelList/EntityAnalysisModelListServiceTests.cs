@@ -952,5 +952,66 @@ namespace Jube.Test.Service.EntityAnalysisModelList
             var oversized = await service.ListAsync(10_000);
             oversized.Items.Count.Should().BeLessThanOrEqualTo(200);
         }
+
+        [Fact]
+        public async Task DescriptionRoundTripsThroughInsertUpdateAndTheVersionRowAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var model = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var dto = NewDto(model.Guid, UniqueName("Desc"));
+            dto.Description = "Merchants blocked after a chargeback review.";
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+
+            saved.Description.Should().Be("Merchants blocked after a chargeback review.");
+            (await service.GetByIdAsync(saved.Id))!.Description.Should().Be("Merchants blocked after a chargeback review.");
+            (await service.GetAsync()).Single(w => w.Id == saved.Id).Description.Should()
+                .Be("Merchants blocked after a chargeback review.");
+
+            var update = NewDto(model.Guid, saved.Name!);
+            update.Id = saved.Id;
+            update.Description = "Second description.";
+            (await service.UpdateAsync(update)).Description.Should().Be("Second description.");
+
+            var version = await dbContext.GetTable<EntityAnalysisModelListVersion>()
+                .Where(w => w.EntityAnalysisModelListId == saved.Id).SingleAsync();
+            version.Description.Should().Be("Merchants blocked after a chargeback review.");
+        }
+
+        [Fact]
+        public async Task ADescriptionOfFiveHundredAndOneCharactersIsRefusedWithTheLocalisedErrorAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var model = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var accepted = NewDto(model.Guid, UniqueName("DescMax"));
+            accepted.Description = new string('d', 500);
+            createdIds.Add((await service.InsertAsync(accepted)).Id);
+
+            var refused = NewDto(model.Guid, UniqueName("DescOver"));
+            refused.Description = new string('d', 501);
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(refused));
+            var error = ex.Result.Errors.Single(w => w.ErrorCode == "DescriptionMaximumLength");
+            error.ErrorMessage.Should().Be("The description must be 500 characters or fewer.");
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        public async Task AnEmptyOrNullDescriptionIsAcceptedAsync(string? description)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var model = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var dto = NewDto(model.Guid, UniqueName("DescEmpty"));
+            dto.Description = description;
+
+            createdIds.Add((await service.InsertAsync(dto)).Id);
+        }
     }
 }

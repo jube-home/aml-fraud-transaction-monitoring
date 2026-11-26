@@ -23,6 +23,7 @@ namespace Jube.Dto.Options
         [Description("Next deadline")] Due = 3,
         [Description("Value")] Value = 4,
         [Description("Likelihood")] Likelihood = 5,
-        [Description("Newest first")] Newest = 6
+        [Description("Newest first")] Newest = 6,
+        [Description("As the filter")] Filter = 7
     }
 }

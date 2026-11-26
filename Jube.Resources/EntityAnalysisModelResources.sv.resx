@@ -127,4 +127,19 @@
     <data name="XPathRegexNotPermitted" xml:space="preserve">
     <value>XPath får inte använda operatorn för reguljära uttryck (=~).</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Beskrivningen får vara högst {0} tecken.</value>
+  </data>
+  <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
+    <value>Nyttolastens format måste vara JSON eller XML.</value>
+  </data>
+  <data name="XPathInvalid" xml:space="preserve">
+    <value>Sökvägen är inte ett giltigt XPath-uttryck.</value>
+  </data>
+  <data name="JsonPathInvalid" xml:space="preserve">
+    <value>Sökvägen är inte ett giltigt JSONPath-uttryck.</value>
+  </data>
+  <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
+    <value>Nyttolastens format kan inte ändras så länge {0} aktiv(a) förfrågningssökväg(ar) inte är giltiga för det nya formatet: {1}. Inaktivera eller skriv om dem först.</value>
+  </data>
 </root>

@@ -23,6 +23,7 @@ using Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class HypothesisTestsToolsTests
     {
         private const double Exact = 1e-9;

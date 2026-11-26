@@ -20,6 +20,7 @@ using System.Threading.Tasks;
 using Jube.Cache;
 using Jube.Data.Poco;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
+using Jube.Engine.InlineScriptEvents;
 using Jube.TaskCancellation.TaskHelper;
 using Jube.TaskCancellation.TaskHelper.Models;
 
@@ -131,7 +132,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                                 .TtlCounterDataName))
                         {
                             AddToResponse(context, ttlCounter,
-                                await PerformOnlineAggregationFromCacheAsync(context, cacheService, ttlCounter)
+                                await ResolveWithEventsAsync(context, cacheService, ttlCounter, true)
                                     .ConfigureAwait(false));
 
                             context.TraceLog(
@@ -164,6 +165,26 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             {
                 context.TraceLog($"Does not have any online TTL Counters.");
             }
+        }
+
+        private static async ValueTask<double> ResolveWithEventsAsync(Context context, CacheService cacheService,
+            EntityAnalysisModelTtlCounter ttlCounter, bool online)
+        {
+            var before = await context.RaiseBeforeAsync<double>(InlineScriptEventKind.TtlCounter, ttlCounter.Id,
+                ttlCounter.Guid, ttlCounter.Name).ConfigureAwait(false);
+
+            var count = before.Value;
+
+            if (!before.Cancel)
+            {
+                count = online
+                    ? await PerformOnlineAggregationFromCacheAsync(context, cacheService, ttlCounter)
+                        .ConfigureAwait(false)
+                    : await GetCachedTtlCounterValueAsync(context, cacheService, ttlCounter).ConfigureAwait(false);
+            }
+
+            return (await context.RaiseAfterAsync(InlineScriptEventKind.TtlCounter, ttlCounter.Id, ttlCounter.Guid,
+                ttlCounter.Name, count).ConfigureAwait(false)).Value;
         }
 
         private static async Task<double> PerformOnlineAggregationFromCacheAsync(Context context,
@@ -208,15 +229,18 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                         return;
                     }
 
-                    context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
+                    lock (context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys)
                     {
-                        ProcessingTypeId = 5,
-                        Key = ttlCounter.Name,
-                        KeyValueLong = (int)count,
-                        EntityAnalysisModelInstanceEntryGuid =
-                            context.EntityAnalysisModelInstanceEntryPayload
-                                .EntityAnalysisModelInstanceEntryGuid
-                    });
+                        context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
+                        {
+                            ProcessingTypeId = 5,
+                            Key = ttlCounter.Name,
+                            KeyValueLong = (int)count,
+                            EntityAnalysisModelInstanceEntryGuid =
+                                context.EntityAnalysisModelInstanceEntryPayload
+                                    .EntityAnalysisModelInstanceEntryGuid
+                        });
+                    }
 
                     context.TraceLog(
                         $"TTL Counter {ttlCounter.Id} is missing, added this as name {ttlCounter.Name} with value of zero to the report payload also.");
@@ -244,7 +268,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                         try
                         {
                             AddToResponse(context, ttlCounter,
-                                await GetCachedTtlCounterValueAsync(context, cacheService, ttlCounter)
+                                await ResolveWithEventsAsync(context, cacheService, ttlCounter, false)
                                     .ConfigureAwait(false));
                         }
                         catch (Exception ex) when (ex is not OperationCanceledException)

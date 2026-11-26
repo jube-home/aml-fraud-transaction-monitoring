@@ -37,7 +37,7 @@
         </value>
     </resheader>
     <data name="StatusIdInvalid" xml:space="preserve">
-    <value>Le statut doit être Non alloué, Alloué, Comptage initial, En cours ou Terminé.</value>
+    <value>Le statut doit être Non alloué, Alloué, Comptage initial, En cours, Terminé ou Échec.</value>
   </data>
     <data name="PermissionDenied" xml:space="preserve">
     <value>Vous n'avez pas l'autorisation d'effectuer cette action.</value>

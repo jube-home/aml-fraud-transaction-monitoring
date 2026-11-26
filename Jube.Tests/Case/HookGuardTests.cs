@@ -93,34 +93,49 @@ namespace Jube.Test.Case
         }
 
         [Theory]
-        [InlineData("JUBE_HOOK_PAYMENTS", true)]
-        [InlineData("JUBE_HOOK_A", true)]
+        [InlineData("JUBE_HOOK_T1_PAYMENTS", true)]
+        [InlineData("JUBE_HOOK_T1_A", true)]
+        [InlineData("JUBE_HOOK_PAYMENTS", false)]
+        [InlineData("JUBE_HOOK_A", false)]
+        [InlineData("JUBE_HOOK_T2_PAYMENTS", false)]
+        [InlineData("JUBE_HOOK_T11_PAYMENTS", false)]
+        [InlineData("JUBE_HOOK_T1PAYMENTS", false)]
+        [InlineData("JUBE_HOOK_T1_", false)]
         [InlineData("ConnectionString", false)]
         [InlineData("JWTKey", false)]
         [InlineData("PasswordHashingKey", false)]
         [InlineData("jube_hook_payments", false)]
         [InlineData("JUBE_HOOK_", false)]
-        [InlineData("JUBE_HOOK_BAD NAME", false)]
+        [InlineData("JUBE_HOOK_T1_BAD NAME", false)]
         [InlineData("", false)]
         [InlineData(null, false)]
         public void OnlyAVariableWithTheHookPrefixCanBeNamedAsACredential(string? name, bool allowed)
         {
-            HookCredentials.IsAllowedSecretName(name).Should().Be(allowed);
+            HookCredentials.IsAllowedSecretName(name, 1).Should().Be(allowed);
         }
 
         [Fact]
         public void ACredentialIsReadOnlyFromAVariableWithTheHookPrefix()
         {
-            Environment.SetEnvironmentVariable("JUBE_HOOK_UNITTEST", "s3cret");
+            Environment.SetEnvironmentVariable("JUBE_HOOK_T1_UNITTEST", "s3cret");
+            Environment.SetEnvironmentVariable("JUBE_HOOK_T999_UNITTEST", "other-tenant");
+            Environment.SetEnvironmentVariable("JUBE_HOOK_UNITTEST", "unscoped");
 
             try
             {
-                HookCredentials.ReadSecret("JUBE_HOOK_UNITTEST").Should().Be("s3cret");
-                HookCredentials.ReadSecret("PATH").Should().BeNull("a variable without the prefix is never read");
-                HookCredentials.ReadSecret(null).Should().BeNull();
+                HookCredentials.ReadSecret("JUBE_HOOK_T1_UNITTEST", 1).Should().Be("s3cret");
+                HookCredentials.ReadSecret("JUBE_HOOK_T999_UNITTEST", 1).Should()
+                    .BeNull("a variable scoped to another tenant is never read");
+                HookCredentials.ReadSecret("JUBE_HOOK_UNITTEST", 1).Should()
+                    .BeNull("a variable that is not scoped to a tenant is never read");
+                HookCredentials.ReadSecret("JUBE_HOOK_T1_UNITTEST", 0).Should().BeNull();
+                HookCredentials.ReadSecret("PATH", 1).Should().BeNull("a variable without the prefix is never read");
+                HookCredentials.ReadSecret(null, 1).Should().BeNull();
             }
             finally
             {
+                Environment.SetEnvironmentVariable("JUBE_HOOK_T1_UNITTEST", null);
+                Environment.SetEnvironmentVariable("JUBE_HOOK_T999_UNITTEST", null);
                 Environment.SetEnvironmentVariable("JUBE_HOOK_UNITTEST", null);
             }
         }

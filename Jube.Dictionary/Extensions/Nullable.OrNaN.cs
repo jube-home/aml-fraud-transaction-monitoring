@@ -17,7 +17,7 @@ namespace Jube.Dictionary.Extensions
     {
         extension(double? @this)
         {
-            [Description("Reads a nullable number, NaN when it is null or not finite. For an HTTP Adaptation, HttpAdaptation.Name.Value.OrNaN().")]
+            [Description("Reads a nullable number, NaN when it is null or not finite. For an HTTP Adaptation, HttpAdaptation.Name.OrNaN(), without .Value, which does not compile.")]
             public double OrNaN()
             {
                 return @this.HasValue ? CalculationSupport.Finite(@this.Value) : double.NaN;

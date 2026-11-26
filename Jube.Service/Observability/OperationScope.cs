@@ -89,19 +89,9 @@ namespace Jube.Service.Observability
 
             if (outcome == "ok" && entityId is { } id && kind is { } k)
             {
-                try
-                {
-                    _ = serviceChangeBus.PublishAsync(new ServiceChangeEvent(
-                        area, tenantId ?? 0, k, id, version, actor, DateTimeOffset.UtcNow,
-                        activity?.TraceId.ToString() ?? "-"));
-                }
-                catch (Exception ex)
-                {
-                    if (log.IsWarnEnabled)
-                    {
-                        log.Warn($"{area}.{operation}: change-event publish failed", ex);
-                    }
-                }
+                ObservedChangePublish.FireAndForget(serviceChangeBus, new ServiceChangeEvent(
+                    area, tenantId ?? 0, k, id, version, actor, DateTimeOffset.UtcNow,
+                    activity?.TraceId.ToString() ?? "-"), log, $"{area}.{operation}");
             }
 
             activity?.Dispose();

@@ -40,19 +40,21 @@
     "adminHubData": "Dane i integracja",
     "adminHubGovernance": "Nadzór",
     "adminHubProcesses": "Procesy",
-    "adminProcessNew": "Nowy proces",
     "adminWorkingHours": "Godziny pracy",
     "adminAskJoobySettings": "Ustawienia Ask Jooby",
-    "adminAskJoobyRuns": "Przebiegi Ask Jooby"
+    "adminAskJoobyRuns": "Przebiegi Ask Jooby",
+    "adminHubAskJooby": "Ask Jooby",
+    "adminAskJoobyConversations": "Rozmowy Ask Jooby"
   },
   "adminHub": {
     "breadcrumb": "Ścieżka nawigacji",
     "denied": "Nie masz uprawnień do otwarcia żadnej strony w tej grupie.",
     "hubs": {
       "platform": "Najemcy, użytkownicy i role, ustawienia telemetrii oraz wydajność platformy.",
-      "data": "Skąd napływają dane i jak są przygotowywane: wizualizacje, grafy, kolejka przychodząca, listy sankcji, rozstrzyganie encji i ryzyko encji.",
-      "governance": "Zatwierdzanie, retencja i rozliczalność: zarządzanie modelami, zachowywanie, usuwanie i dostęp osoby, której dane dotyczą, oraz odtwarzanie agentów.",
-      "processes": "Rysuj, zatwierdzaj, podłączaj, przeszukuj i monitoruj procesy."
+      "data": "Skąd napływają dane i jak są przygotowywane: wizualizacje, grafy, kolejka przychodząca, listy sankcji i rozstrzyganie encji.",
+      "governance": "Zatwierdzanie, retencja i rozliczalność: zarządzanie modelami, zachowywanie, usuwanie i dostęp osoby, której dane dotyczą, ryzyko encji oraz odtwarzanie agentów.",
+      "processes": "Rysuj, zatwierdzaj, podłączaj, przeszukuj i monitoruj procesy.",
+      "askJooby": "Ustawienia, rozmowy i przebiegi Ask Jooby: jak jest skonfigurowany, o co go pytano i jak przebiegła każda tura."
     },
     "kinds": {
       "records": "Rekordy",
@@ -79,10 +81,10 @@
       "processStatus": "Kondycja silnika procesów, emisje i ponowne kolejkowanie.",
       "processMap": "Gdzie procesy są używane w platformie.",
       "processDefinitions": "Wczytywanie, wersjonowanie i zatwierdzanie definicji procesów.",
-      "processEditor": "Rysowanie nowego procesu w edytorze.",
       "workingHours": "Dni robocze, godziny i święta, w których liczone są terminy w godzinach pracy.",
       "askJoobySettings": "Limity tury, wyszukiwanie, walidacja i ustawienia modelu, które trzymają Ask Jooby na właściwym tropie, wraz z obowiązującą wartością, jej źródłem i historią wersji, do której można wrócić.",
-      "askJoobyRuns": "Każda tura Ask Jooby: kto zapytał, jak się skończyła, ile kosztowała i czy trzymała się planu, z drzewem specjalistów i ścieżką każdej tury."
+      "askJoobyRuns": "Każda tura Ask Jooby: kto zapytał, jak się skończyła, ile kosztowała i czy trzymała się planu, z drzewem specjalistów i ścieżką każdej tury.",
+      "askJoobyConversations": "Każda rozmowa Ask Jooby w najemcy, także te rozpoczęte przez narrację sprawy, wstępną ocenę sprawy i kroki procesu: wyszukaj, co powiedziano, kto i kiedy, i przeczytaj dowolną z nich."
     }
   },
   "prefs": {
@@ -144,10 +146,13 @@
       "submit": "Zweryfikuj i kontynuuj",
       "totp": {
         "setUp": "Skonfiguruj aplikację uwierzytelniającą",
-        "explain": "Zeskanuj ten kod aplikacją uwierzytelniającą, a następnie wpisz w polu powyżej sześciocyfrowy kod, który pokazuje.",
+        "explain": "Zeskanuj ten kod aplikacją uwierzytelniającą, a następnie wpisz w polu powyżej sześciocyfrowy kod, który pokazuje. Uwierzytelniacz zaczyna obowiązywać dopiero po przyjęciu tego kodu; do tego czasu nie można się nim zalogować. Jeśli teraz wyjdziesz, wpisz ponownie ten sam kod rejestracyjny, aby zacząć od nowa, dopóki nie wygaśnie.",
         "qrAlt": "Kod QR dla aplikacji uwierzytelniającej",
         "secretLabel": "Lub wpisz ten klucz w aplikacji",
-        "already": "Dla tego konta skonfigurowano już aplikację uwierzytelniającą. Wpisz kod, który pokazuje, albo poproś administratora o jej zresetowanie."
+        "already": "Dla tego konta skonfigurowano już aplikację uwierzytelniającą. Wpisz kod, który pokazuje, albo poproś administratora o jej zresetowanie.",
+        "codeLabel": "Kod rejestracyjny",
+        "codeHint": "Ten kod wydaje administrator. Jeśli go nie masz, poproś o zresetowanie uwierzytelniacza.",
+        "codeRefused": "Kod rejestracyjny jest pusty, błędny, wygasł lub został już użyty. Poproś administratora o zresetowanie uwierzytelniacza, aby otrzymać nowy."
       }
     },
     "change": {
@@ -279,7 +284,9 @@
     "planDone": "Gotowe",
     "planBlocked": "Zablokowane",
     "planSkipped": "Pominięto",
-    "planReturned": "Zgłoszono, do sprawdzenia"
+    "planReturned": "Zgłoszono, do sprawdzenia",
+    "olderConversations": "Starsze rozmowy",
+    "noConversationsFound": "Brak pasujących rozmów."
   },
   "turnHealth": {
     "title": "Kondycja tury",
@@ -334,7 +341,9 @@
       "EffortWastedCalls": "{value} wywołań powtórzyło wcześniejsze lub nic nie wniosło.",
       "EffortCallsAfterEvidence": "{value} wywołań wykonano, gdy dowodów do odpowiedzi było już dość.",
       "EffortTokensPerEvidence": "{value} tokenów wydano na każdy znaleziony dowód.",
-      "EffortSpawnsOverPlan": "Wysłano o {value} specjalistów więcej, niż plan ma kroków."
+      "EffortSpawnsOverPlan": "Wysłano o {value} specjalistów więcej, niż plan ma kroków.",
+      "RouteUncertain": "Tura została skierowana przez zapytanie modelu lub domyślnie, a nie przez regułę ani znaczenie, więc trasa jest pierwszą rzeczą do sprawdzenia, jeśli odpowiedź chybiła.",
+      "RouteDeclined": "Specjalista, który odpowiedział, stwierdził, że prośba wykracza poza jego zakres, więc następna wiadomość zostanie skierowana od nowa."
     },
     "observeOnly": "To tylko informuje. Nie zatrzymuje ani nie koryguje tury.",
     "steerLabel": "Wskazówka dla Jooby",
@@ -359,7 +368,8 @@
       "unknown": "Powiadomienie",
       "10": "{action} w sprawie {id}: {outcome}. {detail}",
       "11": "Krok jest po terminie: {task}",
-      "12": "{user} przejął sprawę {id}: {reason}"
+      "12": "{user} przejął sprawę {id}: {reason}",
+      "13": "{user} poprosił o wyłączenie z sankcji dla nazwy {name}, które czeka na Twoją decyzję"
     },
     "dimensions": {
       "0": "nieznany",
@@ -711,7 +721,8 @@
       "87": "Odczyt ustawień Ask Jooby",
       "88": "Zapis ustawień Ask Jooby",
       "89": "Odczyt przebiegów Ask Jooby",
-      "90": "Sterowanie przebiegami Ask Jooby"
+      "90": "Sterowanie przebiegami Ask Jooby",
+      "91": "Odczyt rozmów Ask Jooby"
     }
   },
   "roleAllocation": {
@@ -838,6 +849,11 @@
       "checkerNote": "Notatka weryfikującego",
       "returnNote": "Notatka zwrotu",
       "actions": "Akcje"
+    },
+    "csv": {
+      "file": "Plik CSV z wartościami",
+      "template": "Pobierz szablon CSV",
+      "uploaded": "Plik CSV został przesłany."
     }
   },
   "statistics": {
@@ -1076,7 +1092,18 @@
         "version": "Wersja",
         "madeBy": "Autor",
         "values": "Wartości",
-        "actions": "Działania"
+        "actions": "Działania",
+        "step": "Krok"
+      },
+      "step": {
+        "waitingTitle": "Oczekuje w procesie zatwierdzania",
+        "waiting": "Ta zmiana jest w procesie {process}, uruchomionym przez {user}. Następny krok nie czeka na Ciebie.",
+        "due": "Termin: {when}",
+        "overdue": "Po terminie",
+        "sendTitle": "Wyślij do zatwierdzenia",
+        "sendHint": "Zatwierdzenia tego modelu przechodzą przez proces. Wyślij do niego zmianę, aby została sprawdzona.",
+        "send": "Wyślij do zatwierdzenia",
+        "sent": "Wysłano do zatwierdzenia"
       }
     },
     "verdict": {
@@ -1656,6 +1683,7 @@
   "exhaustive": {
     "anomaly": "Wykrywanie anomalii:",
     "band": {
+      "active": "Aktywny",
       "best": "Najlepszy wynik",
       "completed": "Zakończono",
       "models": "Wytrenowane modele",
@@ -1835,7 +1863,8 @@
       "on": "włączone",
       "off": "wyłączone",
       "summary": "{source}, definicja klasy: {filter}, bootstrap: {bootstrap}, wykrywanie anomalii: {anomaly}. Rozwiń, aby zmienić."
-    }
+    },
+    "activateFailed": "Nie udało się zmienić flagi Aktywny."
   },
   "analytics": {
     "band": {
@@ -2412,7 +2441,7 @@
       },
       "infrastructure": {
         "title": "Infrastruktura",
-        "hint": "Klastry Etcd i Patroni, Docker, HAProxy i sieć nakładkowa."
+        "hint": "Klastry Etcd i Patroni, Docker, HAProxy i sieć nakładkowa. Trzy obszary Docker są wypełniane tylko na jednym hoście z przygotowanym dla niego sidecarem monitorującym i pozostają puste w klastrze Swarm."
       }
     },
     "area": {
@@ -2426,6 +2455,17 @@
       "EntityAnalysisModelTaskPerformanceCounter": "Licznik wydajności zadań modelu",
       "ArchiverStagePerformanceCounter": "Licznik wydajności etapów archiwizatora",
       "CaseCreationStagePerformanceCounter": "Licznik wydajności etapów tworzenia spraw",
+      "BackgroundJobPerformanceCounter": "Licznik wydajności zadań w tle",
+      "DynamicSqlPerformanceCounter": "Licznik wydajności dynamicznego SQL",
+      "BackgroundQueuePerformanceCounter": "Licznik wydajności kolejek w tle",
+      "CachePayloadRemovalBatch": "Partia usuwania ładunków z pamięci podręcznej",
+      "CachePayloadLatestRemovalBatch": "Partia usuwania najnowszych ładunków z pamięci podręcznej",
+      "CacheTtlCounterEntryRemovalBatch": "Partia usuwania wpisów liczników TTL z pamięci podręcznej",
+      "LocalCacheInstanceKey": "Licznik kluczy lokalnej pamięci podręcznej",
+      "LocalCacheInstanceLru": "Licznik LRU lokalnej pamięci podręcznej",
+      "HashCacheAssemblyInstanceJournal": "Dziennik zestawów pamięci podręcznej skrótów",
+      "VisualisationRegistryDatasourceExecutionLog": "Dziennik wykonań źródeł danych pulpitów",
+      "DynamicSqlQueryLog": "Dziennik zapytań SQL Ask Jooby",
       "ArchiverWarning": "Ostrzeżenia archiwizatora",
       "CaseCreationWarning": "Ostrzeżenia tworzenia spraw",
       "ApplicationLogEntry": "Dziennik aplikacji",
@@ -2562,9 +2602,13 @@
       "revokeBody": "Sesje w przeglądarce i sesje z tokenem kończą się natychmiast, a użytkownik musi zalogować się ponownie. Klucze API pozostają bez zmian. Odwołuj je z listy kluczy API.",
       "reset": "Zresetuj aplikację uwierzytelniającą",
       "resetTitle": "Zresetować aplikację uwierzytelniającą użytkownika {name}?",
-      "resetBody": "Przy następnym logowaniu zostanie poproszony o ponowne skonfigurowanie aplikacji uwierzytelniającej. Użyj tego, gdy telefon zostanie zgubiony lub wymieniony.",
+      "resetBody": "Dotychczasowy uwierzytelniacz przestaje działać. Zobaczysz jednorazowy kod rejestracyjny, którego użytkownik potrzebuje, aby ponownie skonfigurować aplikację uwierzytelniającą przy następnym logowaniu. Użyj tego, gdy telefon zginął lub został wymieniony.",
       "resetDone": "Zresetowano aplikację uwierzytelniającą",
-      "revoked": "Sesje odwołane. Klucze API pozostają bez zmian."
+      "revoked": "Sesje odwołane. Klucze API pozostają bez zmian.",
+      "codeTitle": "Przekaż {name} ten kod rejestracyjny",
+      "codeBody": "{name} potrzebuje go, aby skonfigurować aplikację uwierzytelniającą przy następnym logowaniu. Jest pokazany tylko raz i działa tylko raz. Przekaż go inną drogą niż hasło.",
+      "codeLabel": "Kod rejestracyjny",
+      "codeCopyFailed": "Nie udało się skopiować kodu. Zaznacz go i skopiuj samodzielnie."
     }
   },
   "adminTenants": {
@@ -2700,7 +2744,10 @@
       "assessmentWithdrawn": "Wycofano ocenę analityka",
       "caseLinked": "Powiązano sprawę",
       "caseUnlinked": "Usunięto powiązanie sprawy",
-      "caseTakenOver": "Sprawa przejęta"
+      "caseTakenOver": "Sprawa przejęta",
+      "narrativeFixed": "Opis zatwierdzony i zablokowany",
+      "narrativeUnfixed": "Opis odblokowany",
+      "narrativeRefreshRequested": "Zażądano odświeżenia opisu"
     },
     "headline": {
       "atRisk": "{n} zagrożonych",
@@ -2777,7 +2824,8 @@
         "raised": "Podniesiono o jeden poziom",
         "notRaised": "Nie podniesiono",
         "rule": "Wyższa z wartości typologii i kwoty, podniesiona przez ekspozycję i zasięg, nigdy poniżej minimum."
-      }
+      },
+      "narrative": "Opis"
     },
     "rail": {
       "failed": "Błąd",
@@ -2813,6 +2861,7 @@
     "sort": {
       "age": "Najstarsze najpierw",
       "due": "Najbliższy termin",
+      "filter": "Jak w filtrze",
       "label": "Kolejność",
       "likelihood": "Najbardziej prawdopodobne najpierw",
       "newest": "Najnowsze najpierw",
@@ -2889,7 +2938,9 @@
       "close": "Zamknij edytor",
       "loading": "Wczytywanie wyszukiwania",
       "loadFailed": "Nie udało się wczytać wyszukiwania.",
-      "invalid": "Wyszukiwanie ma błędy do poprawienia przed zapisem."
+      "invalid": "Wyszukiwanie ma błędy do poprawienia przed zapisem.",
+      "sharedKept": "Udostępniony roli",
+      "shareRefused": "Role może wyświetlić tylko użytkownik z uprawnieniem 34, więc tylko on zmieni udostępnianie. Filtr zachowuje obecne udostępnienie."
     },
     "analytics": {
       "period": "Okres",
@@ -3031,6 +3082,16 @@
         "customerResponse": "Odpowiedź klienta",
         "regulatoryDeadline": "Termin regulacyjny",
         "paymentHold": "Wstrzymanie płatności"
+      },
+      "suspend": {
+        "action": "Zawieś",
+        "current": "{status} do {when}.",
+        "hint": "Ukryj sprawę do daty dziennika powyżej, a potem zwróć ją do kolejki jako otwartą albo zamknij.",
+        "modeLabel": "W dacie dziennika",
+        "resume": "Wznów teraz",
+        "resumed": "Sprawa jest znowu otwarta.",
+        "saved": "Sprawa została zawieszona.",
+        "title": "Zawieś sprawę"
       }
     },
     "qa": {
@@ -3109,7 +3170,7 @@
       }
     },
     "help": {
-      "open": "Ile spraw jest teraz otwartych w kolejkach, które widzisz.\nLiczba pilnych to sprawy po terminie lub zagrożone terminem. Mały wykres to liczba otwartych spraw z ostatnich 14 dni, aby odróżnić rosnące zaległości od malejących.",
+      "open": "Ile spraw jest teraz otwartych w kolejkach, które widzisz.\nLiczba pilnych to sprawy na najpilniejszych pasach: żywe pieniądze, działanie obowiązkowe lub bliski termin. Mały wykres to liczba otwartych spraw z ostatnich 14 dni, aby odróżnić rosnące zaległości od malejących.",
       "closed": "Ile spraw zamknięto dzisiaj i ile dzisiaj otwarto.\nMały wykres pokazuje sprawy zamknięte w każdym z ostatnich 14 dni. Więcej zamkniętych niż otwartych oznacza, że zaległości maleją.",
       "overdue": "Sprawy, które przekroczyły termin poziomu usług.\nZagrożone to otwarte sprawy blisko terminu. Pierwsze spojrzenie to mediana czasu od utworzenia sprawy do pierwszego dotknięcia przez kogoś, pokazująca, jak szybko podejmowana jest praca.",
       "mine": "Twój dzień na tle Twojego dziennego celu.\nPierścień to sprawy zamknięte dzisiaj wobec celu, a seria liczy kolejne dni, w których cel osiągnięto. Porównanie dotyczy Twojego typowego dnia, nie innych osób. Słupki pokazują ostatnie 14 dni, a najlepszy to Twój najlepszy dzień."
@@ -3122,8 +3183,9 @@
       "waitingOnOthers": "Czeka na innych"
     },
     "find": {
-      "label": "Znajdź sprawę po kluczu sprawy",
-      "placeholder": "Znajdź po kluczu"
+      "label": "Znajdź sprawę",
+      "placeholder": "Znajdź sprawę: wartość klucza, Key:value, Field=exact",
+      "help": "Wpisz część wartości klucza sprawy, aby ją znaleźć, na przykład ACC-441.\nWpisz Key:value, aby szukać w jednym polu, na przykład AccountId:ACC-441 lub BillingCountry:GB. Key=value pasuje dokładnie do całej wartości.\nWszystkie podane wyrażenia muszą pasować. Wartość ze spacjami ujmij w cudzysłów. Naciśnij Tab, aby uzupełnić nazwę pola."
     }
   },
   "caseDetail": {
@@ -3150,7 +3212,8 @@
       "events": "Zdarzenia",
       "forms": "Formularze",
       "messages": "Wiadomości",
-      "dashboard": "Pulpit"
+      "dashboard": "Pulpit",
+      "keyHint": "Naciśnij G, a potem od 1 do 8, aby przejść do sekcji."
     },
     "details": {
       "empty": "Brak skonfigurowanych pól dla tego przepływu pracy.",
@@ -3180,7 +3243,33 @@
         "written": "Napisano {date}",
         "readOnly": "Napisane przez AskJooby na podstawie faktów sprawy z danej chwili. Nie można tego edytować; gdy fakty się zmienią, powstaje nowa wersja.",
         "earlier": "Wcześniejsze wersje ({n})",
-        "run": "Przebieg {n}"
+        "run": "Przebieg {n}",
+        "source": {
+          "askJooby": "Ask Jooby",
+          "demonstration": "Tekst demonstracyjny"
+        },
+        "readOnlyDemonstration": "Wprowadzony jako tekst demonstracyjny na podstawie faktów sprawy, nie napisany przez model. Nie można go edytować; Ask Jooby pisze nową wersję, gdy fakty się zmienią.",
+        "status": {
+          "off": "Opis jest wyłączony dla tego przepływu pracy sprawy. Włącz opcję Enable narrative w przepływie pracy sprawy, przy włączonym Ask Jooby, aby opis był pisany i aktualizowany.",
+          "closed": "Przed zamknięciem tej sprawy nie napisano żadnego opisu. Opisy są pisane tylko dla spraw otwartych.",
+          "waiting": "Opis nie został jeszcze napisany. Ask Jooby napisze go w następnym cyklu, mniej więcej co godzinę, a nową wersję za każdym razem, gdy fakty sprawy się zmienią."
+        },
+        "fix": "Zatwierdź i zablokuj",
+        "unfix": "Odblokuj",
+        "fixThis": "Zablokuj tę wersję",
+        "fixedBy": "Zablokowane przez {user} dnia {date}",
+        "notApproved": "Jeszcze niezatwierdzone",
+        "fixedDone": "Opis jest zablokowany. Nowa wersja nie zostanie napisana, a raport go użyje.",
+        "unfixedDone": "Opis został odblokowany. Nowa wersja jest pisana, gdy fakty się zmienią.",
+        "refresh": "Odśwież opis teraz",
+        "refreshing": "Odświeżanie",
+        "refreshQueued": "Nowy opis został zakolejkowany dla tej sprawy.",
+        "refreshStillRunning": "Odświeżanie nadal trwa lub nie wytworzyło nowego opisu. Załaduj stronę ponownie później, aby sprawdzić.",
+        "refreshRefused": {
+          "fixed": "Opis jest zablokowany. Odblokuj go, zanim poprosisz o nowy.",
+          "busy": "Nowy opis jest już pisany dla tej sprawy.",
+          "unavailable": "Ask Jooby jest niedostępny, więc nowy opis nie może teraz zostać napisany."
+        }
       },
       "avatar": {
         "askJooby": "AskJooby",
@@ -3275,7 +3364,10 @@
     "decide": {
       "group": {
         "actions": "Działania",
-        "record": "W tej sprawie"
+        "record": "W tej sprawie",
+        "start": "Rozpocznij",
+        "formsMacros": "Formularze i makra ({count})",
+        "more": "Więcej o rekordzie"
       },
       "title": "Decyzja",
       "heldByYou": "Przypisana do Ciebie",
@@ -3287,6 +3379,7 @@
       "addNote": "Dodaj notatkę",
       "close": "Zamknij sprawę",
       "cancel": "Anuluj",
+      "submitKey": "aby zatwierdzić",
       "closeTitle": "Zamknąć {id}?",
       "closeBody": "Sprawa zamyka się dla wszystkich i opuszcza kolejkę. Można ją później otworzyć ponownie.",
       "closeReason": "Powód zamknięcia",
@@ -3404,7 +3497,9 @@
         "heldHint": "Przetrzymuje: {user}",
         "heldTip": "Przetrzymuje: {user}. Przejmij sprawę, aby to zrobić.",
         "stepAssigned": "Przypisano do {user}"
-      }
+      },
+      "rating": "Ocena",
+      "ratingStars": "Gwiazdki: {count}"
     },
     "agent": {
       "title": "Rekomendacja triażu",
@@ -3800,11 +3895,16 @@
         "start_failed": "Nie udało się uruchomić procesu, który rozstrzyga. Poproś administratora o sprawdzenie.",
         "decision_stale": "Sprawa zmieniła się po złożeniu wniosku, więc go nie zastosowano. Złóż go ponownie, jeśli nadal jest potrzebny.",
         "other": "Czynność została odrzucona przy stosowaniu. Skontaktuj się z administratorem."
-      }
+      },
+      "details": "Szczegóły"
     },
     "policy": {
       "blockedClose": "Tej sprawy nie można zamknąć, dopóki działa uruchomiony przez nią proces: {processes}. Poczekaj, aż się zakończy, lub poproś administratora o jego anulowanie.",
       "blockedLeave": "Ta sprawa nie może opuścić statusu, dopóki działa uruchomiony przez nią proces: {processes}. Poczekaj, aż się zakończy, lub poproś administratora o jego anulowanie."
+    },
+    "narrativeBand": {
+      "label": "Opis sprawy",
+      "fixed": "Zatwierdzony i zablokowany"
     }
   },
   "journal": {
@@ -4851,6 +4951,12 @@
     "tenantRemoteOff": "Zdalne wyszukiwania Svirfd zostały wyłączone dla Twojego tenanta przez operatora platformy. Wyszukiwania lokalne i z katalogu nadal działają.",
     "status": {
       "tenantRemoteLookups": "Zdalne wyszukiwania dla tego tenanta"
+    },
+    "mode": {
+      "auto": "automatycznie",
+      "remote": "zdalnie",
+      "local": "lokalnie",
+      "directory": "z katalogu"
     }
   },
   "aggregationParameters": {
@@ -4904,6 +5010,7 @@
     }
   },
   "processHooks": {
+    "unscoped": "Te hooki dotyczą wszystkich przepływów spraw. Hook dla jednego przepływu spraw znajduje się pod tym przepływem w Modelach.",
     "title": "Hooki procesów",
     "hint": "Hook uruchamia zatwierdzony proces lub wysyła komunikat do oczekującego, gdy coś dzieje się na platformie, na przykład powstaje sprawa. Można przekazać tylko zmienne udostępniane przez zdarzenie.",
     "denied": "Nie masz uprawnień do zarządzania hookami procesów.",
@@ -5054,44 +5161,6 @@
     "averageInStep": "Średni czas w kroku"
   },
   "processBinding": {
-    "title": "Uruchom proces",
-    "hint": {
-      "1": "Po przesłaniu tego formularza uruchom poniższy proces. Nic się nie dzieje, dopóki nie wskażesz procesu.",
-      "2": "Po uruchomieniu tego makra uruchom poniższy proces. Nic się nie dzieje, dopóki nie wskażesz procesu.",
-      "3": "Gdy sprawa trafia do tego statusu, uruchom poniższy proces. Nic się nie dzieje, dopóki nie wskażesz procesu.",
-      "5": "Gdy notatka jest zapisywana pod tą akcją, uruchom poniższy proces. Nic się nie dzieje, dopóki nie wskazano procesu.",
-      "6": "Proces obsługujący zatwierdzanie zmian tego modelu. Wyłącz przyciski, aby proces był jedyną drogą."
-    },
-    "process": "Klucz procesu",
-    "enabled": "Włączone",
-    "reEntrant": "Reaguj także, gdy wywołał to krok procesu",
-    "save": "Zapisz",
-    "remove": "Usuń",
-    "saved": "Proces podłączony.",
-    "removed": "Proces usunięty.",
-    "decideTitle": "Rozstrzygnięcie przez proces",
-    "decideHint": "Gdy {action}, decyduje o tym proces. Wniosek czeka i nic się nie zmienia, dopóki proces go nie zatwierdzi; gdy proces jest niedostępny, zostaje odrzucony.",
-    "decideAction": {
-      "1": "sprawa z tego przepływu pracy jest zamykana",
-      "2": "sprawa jest przenoszona do tego statusu",
-      "3": "zamknięta sprawa z tego przepływu pracy jest otwierana ponownie",
-      "4": "wstrzymana płatność z tego przepływu pracy jest zwalniana",
-      "5": "wstrzymana płatność z tego przepływu pracy jest odrzucana",
-      "6": "ten formularz jest wysyłany",
-      "7": "to makro jest uruchamiane",
-      "8": "notatka jest zapisywana pod tą akcją",
-      "9": "zatwierdzenie zmiany tego modelu"
-    },
-    "policyLabel": "Gdy proces działa",
-    "policy": {
-      "0": "Nic",
-      "1": "Sprawy nie można zamknąć",
-      "2": "Sprawa nie może opuścić tego statusu"
-    },
-    "expireLabel": "Wygaś wniosek po (godzinach)",
-    "expireHint": "Puste: nigdy sam nie wygasa",
-    "requiredLabel": "Wymagani recenzenci",
-    "outsideLabel": "Pozostaw zwykłe przyciski Zatwierdź i Odrzuć obok procesu",
     "choose": "Wybierz proces"
   },
   "processInstances": {
@@ -5171,7 +5240,15 @@
     "startTitle": "Uruchom proces",
     "startFormMissing": "Ten proces wymaga formularza, którego nie ma przepływ pracy tej sprawy, więc nie można go stąd uruchomić.",
     "startFormFailed": "Nie udało się wyświetlić formularza.",
-    "doFromDecide": "Zrób to w panelu Decyzja: wybierz Następny krok."
+    "doFromDecide": "Zrób to w panelu Decyzja: wybierz Następny krok.",
+    "variableTypes": {
+      "text": "Tekst",
+      "integer": "Liczba całkowita",
+      "decimal": "Liczba dziesiętna",
+      "boolean": "Wartość logiczna",
+      "json": "JSON",
+      "null": "Pusta"
+    }
   },
   "caseProcess": {
     "pathTitle": "Na jakim etapie jest ten proces",
@@ -5191,7 +5268,10 @@
     "preparing": "Uruchomiony, przygotowywanie pierwszego kroku",
     "agentFindingTitle": "Co znalazł Ask Jooby",
     "agentFindingUnavailable": "Ask Jooby był niedostępny, więc nic tego za Ciebie nie sprawdziło. Sprawdź to samodzielnie.",
-    "agentFindingIncomplete": "Ask Jooby nie dokończył ({status}). Czytaj to, co miał, ostrożnie."
+    "agentFindingIncomplete": "Ask Jooby nie dokończył ({status}). Czytaj to, co miał, ostrożnie.",
+    "decidedInDecide": "{process} to decyzja oczekująca w sekcji Decyzja.",
+    "goDecide": "Przejdź do Decyzji",
+    "groupRunning": "{count} w toku"
   },
   "processDiagram": {
     "hint": "Najedź na krok lub ustaw na nim fokus, aby zobaczyć krótkie wyjaśnienie. Wybierz krok albo wskaż go poniżej, aby przypiąć jego szczegóły.",
@@ -5293,7 +5373,7 @@
     "hint": "Procesy BPMN i tabele decyzyjne DMN uruchamiane na silniku Fluxnova. Każde przesłanie jest sprawdzane przez strażnika wdrożeń, zanim cokolwiek zostanie zapisane, a zatwierdzoną wersję wdraża na silniku druga osoba.",
     "denied": "Nie masz uprawnień do wyświetlania definicji procesów.",
     "failed": "Nie udało się wczytać definicji procesów.",
-    "none": "Brak definicji procesów. Prześlij ją poniżej.",
+    "none": "Brak definicji procesów.",
     "pending": "Oczekuje na zatwierdzenie: {count}",
     "kind": "Rodzaj",
     "kinds": {
@@ -5322,13 +5402,11 @@
     "templates": "Pobierz szablony elementów",
     "uploaded": "Definicja przeszła kontrolę strażnika i zapisano ją jako wersję roboczą.",
     "refused": "Strażnik wdrożeń odrzucił ten dokument:",
-    "versions": "Wersje",
     "version": "Wersja",
     "versionLabel": "v{version}",
     "status": "Stan",
     "uploadedBy": "Przesłał",
     "submittedBy": "Zgłosił",
-    "decidedBy": "Rozstrzygnął",
     "runAs": "Uruchamiaj jako użytkownik",
     "actions": "Akcje",
     "view": "Pokaż",
@@ -5341,7 +5419,6 @@
     "submitTitle": "Zgłoś wersję {version} do zatwierdzenia",
     "requiredPermissions": "Identyfikatory uprawnień wymaganych do uruchomienia (oddzielone przecinkami)",
     "authorityNote": "Zatwierdzający zatwierdza uprawnienia użytkownika uruchamiającego razem z dokumentem.",
-    "rejectTitle": "Odrzuć wersję {version}",
     "reason": "Powód",
     "cancel": "Anuluj",
     "done": {
@@ -5413,31 +5490,173 @@
   },
   "replay": {
     "title": "Powtórka agenta",
-    "hint": "Uruchom agenta triażu na zamkniętych sprawach, nie pokazując mu wyniku, i porównaj wersje agenta wg zgodności z analitykiem.",
+    "one": "Powtórka",
+    "hint": "Uruchom agenta triażu na zamkniętych sprawach, nie pokazując mu wyniku, a następnie sprawdź w audycie, gdzie jego ocena różniła się od oceny analityka, i porównaj jeden prompt lub model z innym.",
     "from": "Od",
+    "fromHelp": "Powtarzane są sprawy zamknięte w tym dniu lub później.",
     "to": "Do",
+    "toHelp": "Powtarzane są sprawy zamknięte do końca tego dnia. Okres może obejmować najwyżej 366 dni.",
     "maximum": "Maks. spraw",
+    "maximumHelp": "Najpierw brane są najnowsze zamknięte sprawy, do 200. Trzydzieści ocenionych spraw to minimum, które pozwala wyciągnąć wniosek.",
     "asOf": "Ukryj zdarzenia po (minuty)",
+    "asOfHelp": "Agent widzi tylko to, co istniało w tylu minutach po utworzeniu sprawy, więc nie może przeczytać późniejszego postępowania wyjaśniającego.",
     "start": "Rozpocznij powtórkę",
+    "startGuide": "Powtórka zadaje modelowi jedno pytanie dla każdej zamkniętej sprawy i kosztuje jedno wywołanie modelu na sprawę. Nie zmienia niczego w sprawach. Powtórz ten sam okres dwukrotnie, z innym promptem lub modelem, aby porównać oba wyniki.",
     "started": "Rozpoczęto powtórkę.",
-    "none": "Brak powtórek.",
+    "cancel": "Anuluj",
+    "none": "Brak powtórek. Rozpocznij jedną dla okresu zamkniętych spraw, aby zobaczyć, jak zdecydowałby agent.",
     "failed": "Nie można wczytać powtórek.",
+    "recordFailed": "Nie można wczytać tej powtórki.",
     "select": "Wybierz do porównania",
+    "requested": "Zlecono",
     "status": "Stan",
-    "agent": "Agent",
+    "prompt": "Prompt",
+    "builtIn": "Wbudowany",
+    "custom": "W teście",
+    "promptBuiltIn": "Wbudowany prompt, słowo w słowo",
+    "promptCustom": "Testowany prompt, słowo w słowo",
+    "model": "Model",
+    "modelUnknown": "Jeszcze nie zgłoszono",
+    "window": "Sprawy zamknięte między",
+    "ran": "Uruchomiono",
     "selected": "Sprawy",
     "scored": "Ocenione",
     "agreed": "Zgodne",
     "missed": "Pominięte ryzyko",
     "over": "Nadmierna eskalacja",
+    "inconclusive": "Niejednoznaczne",
+    "unusable": "Nieużyteczne odpowiedzi",
     "rate": "Zgodność",
+    "of": "Ocenione: {count} z {total}",
+    "all": "Wszystkie",
+    "what": "Co uruchomiono",
+    "whatHint": "Prompt, model i okres, które zmierzyła ta powtórka. Dwie powtórki są porównywalne tylko wtedy, gdy okres i moment odcięcia są takie same.",
+    "cases": "Sprawy do audytu",
+    "casesHint": "Każda sprawa powtórki wraz z decyzją analityka i zaleceniem agenta. Niezgodności są wymienione jako pierwsze, a pominięte ryzyko przed wszystkim innym. Otwórz sprawę, aby przeczytać uzasadnienie agenta i zapisać audyt.",
+    "casesNone": "Brak pasujących spraw.",
+    "withheld": "Pominięte: {count}, należące do przepływu pracy sprawy, do którego nie masz dostępu. Powyższe wartości nadal je uwzględniają.",
     "compare": "Porównaj wybrane",
+    "comparing": "Porównanie",
+    "compareHint": "Porównywane są tylko sprawy ocenione w obu powtórkach, więc podane tu wartości mogą różnić się od wartości każdej z powtórek.",
+    "compareFailed": "Nie można porównać powtórek.",
     "comparison": "{common} wspólnych spraw; to samo zalecenie w {same}; pierwszy zgodny z analitykiem w {first}, drugi w {second}.",
+    "first": "Pierwsza",
+    "second": "Druga",
+    "agreedCommon": "Zgodne, sprawy wspólne",
+    "better": {
+      "none": "Obie powtórki nie mają wspólnej ocenionej sprawy, więc nie można ich porównać. Powtórz ten sam okres w obu.",
+      "same": "Żadna nie zgadzała się z analitykiem częściej niż druga. Przeczytaj różnice poniżej, aby wybrać między nimi.",
+      "first": "Pierwsza częściej zgadzała się z analitykiem w sprawach wspólnych.",
+      "second": "Druga częściej zgadzała się z analitykiem w sprawach wspólnych."
+    },
+    "differences": "Gdzie się różnią",
+    "differencesHint": "Sprawy, w których obie powtórki odpowiedziały inaczej. Wybierz odpowiedź, aby przeczytać uzasadnienie tej powtórki.",
+    "differencesNone": "Obie podały to samo zalecenie w każdej sprawie wspólnej, do której masz dostęp.",
     "states": {
       "1": "Oczekuje",
       "2": "W toku",
       "3": "Zakończona",
       "4": "Niepowodzenie"
+    },
+    "verdicts": {
+      "1": "Zgodne",
+      "2": "Pominięte ryzyko",
+      "3": "Nadmierna eskalacja",
+      "4": "Niejednoznaczne",
+      "5": "Nieużyteczne"
+    },
+    "outcomes": {
+      "0": "Niejednoznaczne",
+      "1": "Potwierdzone",
+      "2": "Niepotwierdzone",
+      "none": "Brak użytecznej odpowiedzi"
+    },
+    "dispositions": {
+      "1": "Rację miał agent",
+      "2": "Rację miał analityk",
+      "3": "Niejasne"
+    },
+    "help": {
+      "rate": "Odsetek ocenionych spraw, w których agent zalecił wynik, do jakiego doszedł analityk.",
+      "missed": "Sprawy potwierdzone przez analityka, a niepotwierdzone przez agenta. To kosztowny błąd: podejrzana aktywność, którą agent by przepuścił.",
+      "over": "Sprawy, które agent by potwierdził, a analityk nie. To błąd marnotrawny: praca podjęta bez powodu.",
+      "inconclusive": "Sprawy, w których agent uznał, że fakty nie przemawiają za żadnym z wyników. Taka odpowiedź w potwierdzonej sprawie jest też liczona jako pominięte ryzyko.",
+      "selected": "Zamknięte sprawy, które powtórka wybrała z okresu.",
+      "scored": "Sprawy, w których agent odpowiedział w formie dającej się odczytać jako wynik.",
+      "unusable": "Odpowiedzi, których nie dało się odczytać jako wyniku. Wiele z nich wskazuje na model, a nie na sprawy.",
+      "audited": "Wyniki, które ktoś otworzył i opatrzył ustaleniem."
+    },
+    "advice": {
+      "title": "Co sugerują wartości",
+      "hint": "Obliczone z wartości względem stałych progów, nie napisane przez model. Progi ustawiają Zmienne środowiskowe CaseTriageReplay.",
+      "finding": {
+        "1": "Zbyt mało ocenionych spraw, by wnioskować: {value}, potrzeba {threshold}.",
+        "2": "Nieużyteczne odpowiedzi: {cases}, czyli {value} odpowiedzi, przy dopuszczalnym maksimum {threshold}.",
+        "3": "Pominięte ryzyko: {cases}, czyli {value} ocenionych spraw, przy dopuszczalnym maksimum {threshold}.",
+        "4": "Nadmierna eskalacja: {cases}, czyli {value} ocenionych spraw, przy dopuszczalnym maksimum {threshold}.",
+        "5": "Niejednoznaczne: {cases}, czyli {value} ocenionych spraw, przy dopuszczalnym maksimum {threshold}.",
+        "6": "Zgodność z analitykiem wynosi {value}, oczekiwane jest co najmniej {threshold}.",
+        "7": "Wszystkie wartości mieszczą się w progach: zgodność wynosi {value} dla {cases} ocenionych spraw.",
+        "8": "Niezgodności jeszcze nieobjęte audytem: {cases}.",
+        "9": "Sprawy, w których audyt uznał rację agenta, a nie analityka: {cases}."
+      },
+      "action": {
+        "1": "Nie wyciągaj wniosków z tej powtórki. Poszerz okres lub zwiększ wartość Maks. spraw i uruchom ją ponownie.",
+        "2": "Model nie trzyma się formatu odpowiedzi. Spróbuj z bardziej zaawansowanym modelem i sprawdź, czy testowany prompt nadal wymaga tej samej odpowiedzi.",
+        "3": "Przeprowadź audyt każdej pominiętej sprawy, zanim zalecenie agenta zyska jakąkolwiek wagę. Dopóki żadna nie zostanie wyjaśniona, traktuj jego zalecenia wyłącznie jako rady i nigdy nie skracaj na ich podstawie przeglądu.",
+        "4": "Każda z nich kosztowałaby czas analityka. Zbadaj próbkę: tam, gdzie przywołane dowody są skąpe, zaostrz prompt dla spraw opartych na jednym fakcie i powtórz ten sam okres, aby porównać.",
+        "5": "Agent prawdopodobnie widział za mało. Zwiększ wartość Ukryj zdarzenia po, aby w chwili odcięcia istniało więcej ze sprawy, i powtórz ten sam okres.",
+        "6": "Ten prompt i model nie nadają się jeszcze do wspierania analityków. Zmień jedną rzecz, prompt albo model, powtórz ten sam okres i użyj Porównaj wybrane, aby sprawdzić, czy to pomogło.",
+        "7": "Ten prompt i model nadają się do doradzania. Mimo to zbadaj próbkę niezgodności i powtórz po każdej zmianie promptu lub modelu.",
+        "8": "Otwórz każdą z nich, porównaj uzasadnienie agenta ze sprawą i zapisz, kto miał rację. Wartości pokazują, jak często się różnili; tylko audyt mówi dlaczego.",
+        "9": "Przekaż te sprawy do kontroli jakości. To zamknięte sprawy, których wynik może być błędny."
+      }
+    },
+    "guide": {
+      "1": "Agent zalecił wynik, do którego doszedł analityk. Audyt jest tu opcjonalny: sprawdź kilka próbek, czy zgodność wynikała z właściwych powodów.",
+      "2": "Analityk potwierdził tę sprawę, a agent nie. Porównaj uzasadnienie agenta ze sprawą: jeśli pominął fakt istniejący w chwili odcięcia, wina leży po stronie promptu; jeśli rozstrzygający fakt pojawił się później, uczciwszym testem jest dłuższy czas do odcięcia; jeśli ocena agenta jest trafna, wynik analityka zasługuje na ponowne spojrzenie.",
+      "3": "Agent potwierdziłby sprawę, którą analityk oddalił. Sprawdź, czy przywołane dowody wystarczają same w sobie, czy analityk miał wyjaśnienie, którego agent nie mógł zobaczyć w chwili odcięcia.",
+      "4": "Agent nie potrafił rozstrzygnąć sprawy, którą analityk oddalił. Sprawdź, czy fakty w chwili odcięcia rzeczywiście nie przemawiały za żadnym wynikiem, czy agent był zbyt ostrożny.",
+      "5": "Odpowiedzi modelu nie dało się odczytać jako wyniku, więc nie ma zalecenia do audytu. Zapisz ustalenie tylko wtedy, gdy sama sprawa zasługuje na adnotację."
+    },
+    "result": {
+      "title": "Sprawa",
+      "case": "Sprawa",
+      "caseTitle": "Sprawa",
+      "openCase": "Otwórz sprawę",
+      "key": "Klucz",
+      "workflow": "Przepływ pracy sprawy",
+      "created": "Utworzono",
+      "cutOff": "Agent nie widział niczego po",
+      "closed": "Zamknięto",
+      "outcomes": "Analityk i agent",
+      "verdict": "Ocena",
+      "human": "Decyzja analityka",
+      "agent": "Zalecenie agenta",
+      "reason": "Uzasadnienie agenta",
+      "evidence": "Fakty, na których agent według siebie się oparł",
+      "noReason": "Uzasadnienie nie zostało zachowane dla tej powtórki. Powtórki rozpoczęte od teraz je zachowują.",
+      "noAnswer": "Model nie udzielił odpowiedzi, którą dałoby się odczytać.",
+      "failed": "Nie można wczytać tej sprawy powtórki lub należy ona do przepływu pracy sprawy, do którego nie masz dostępu."
+    },
+    "audit": {
+      "title": "Ustalenie audytu",
+      "hint": "Zapisz, kto miał rację, po porównaniu uzasadnienia agenta ze sprawą. Ustalenie można później zmienić, a nazwa i czas ostatniej osoby, która je ustawiła, są zachowywane.",
+      "column": "Audyt",
+      "disposition": "Kto miał rację?",
+      "by": "Ustawił {user}, {when}.",
+      "none": "Bez audytu",
+      "waiting": "Do audytu: {count}",
+      "done": "Po audycie: {count}",
+      "notes": "Notatki: {count}",
+      "onlyWaiting": "Tylko te oczekujące na audyt",
+      "next": "Następna do audytu",
+      "notesTitle": "Notatki z audytu",
+      "notesNone": "Brak notatek.",
+      "notesFailed": "Nie można wczytać notatek.",
+      "note": "Dodaj notatkę",
+      "addNote": "Dodaj notatkę",
+      "noteAdded": "Dodano notatkę."
     }
   },
   "resolution": {
@@ -5527,7 +5746,8 @@
       "hook": "Haki"
     },
     "nothingAttached": "Nic nie przypisano",
-    "emptyWorkflow": "Ten przepływ nie ma statusów, formularzy, makr, akcji ani haków do pokazania."
+    "emptyWorkflow": "Ten przepływ nie ma statusów, formularzy, makr, akcji ani haków do pokazania.",
+    "tile": "Gdzie użyto"
   },
   "processSearch": {
     "title": "Instancje procesów",
@@ -5619,7 +5839,8 @@
     "saved": "Zapisano oferowane procesy.",
     "moveUp": "Przesuń {name} w górę",
     "moveDown": "Przesuń {name} w dół",
-    "remove": "Usuń {name}"
+    "remove": "Usuń {name}",
+    "tile": "Oferowane procesy"
   },
   "editor": {
     "titleNew": "Narysuj proces",
@@ -5633,17 +5854,13 @@
     "processName": "Nazwa procesu",
     "processKey": "Klucz",
     "toolbar": "Działania edytora procesów",
-    "save": "Zapisz jako nową wersję",
     "download": "Pobierz BPMN",
     "undo": "Cofnij",
     "redo": "Ponów",
     "fit": "Dopasuj widok",
-    "back": "Wróć do definicji procesów",
-    "lockedNote": "Zapisuje to nową wersję procesu {key}. Jego nazwa i klucz pozostają bez zmian.",
     "startFrom": "Zacznij od",
     "startBlank": "Pusty diagram",
     "startFromFailed": "Nie udało się skopiować tego procesu.",
-    "more": "Więcej",
     "stateNew": "Jeszcze nie zapisano",
     "stateVersion": "Wersja {version}",
     "keyTaken": "Proces o tym kluczu już istnieje. Otwórz go na stronie Definicje procesów i zamiast tego edytuj jedną z jego wersji.",
@@ -5661,7 +5878,6 @@
     "savedWithWarnings": "Zapisano jako wersję {version} z liczbą ostrzeżeń: {count}. Wersji nie można zatwierdzić, dopóki krok wykonywany przez osobę nie ma instrukcji.",
     "exportFailed": "Nie udało się zamienić rysunku na dokument.",
     "newProcess": "Nowy proces",
-    "editInJube": "Edytuj w Jube",
     "downloadBpmn": "Pobierz BPMN",
     "downloadDmn": "Pobierz DMN",
     "kinds": {
@@ -6017,8 +6233,48 @@
       "holidayRepeat": "Data może być świętem tylko raz."
     }
   },
+  "promptAdditions": {
+    "tab": "Dodatki do promptu",
+    "ownTenant": "Twój własny najemca",
+    "title": "Dodatki do promptu",
+    "note": "Dodatki do promptu to wskazówki, które Twoja organizacja dopisuje do tego, co słyszy Ask Jooby, własnymi słowami. Są doklejane do promptu i nigdy nie zastępują ani nie łagodzą reguł platformy: jej zakresu, bezpieczeństwa zapisu, kontroli odpowiedzi, kierowania pytań ani formatu rekomendacji. Jeśli dodatek wydaje się z nimi sprzeczny, wygrywają te reguły. Tekst jest sprawdzany pod kątem prób obejścia platformy przed zapisem, każda zmiana jest wersjonowana, a krótki odcisk obowiązujących dodatków jest zapisywany przy każdej turze.",
+    "failed": "Nie udało się wczytać dodatków do promptu. Odśwież stronę, aby spróbować ponownie.",
+    "used": "Użyte znaki: {used} z {total}",
+    "hash": "Odcisk obowiązujących dodatków:",
+    "noneActive": "Żaden dodatek nie obowiązuje.",
+    "add": "Dodaj dodatek",
+    "edit": "Edytuj dodatek",
+    "scope": "Dotyczy",
+    "scopeAll": "Każdy agent",
+    "scopeNarrative": "Narracja sprawy",
+    "scopeTriage": "Triaż sprawy",
+    "body": "Wskazówka",
+    "count": "{used} z {total} znaków",
+    "description": "Do czego służy (opcjonalnie, nigdy nie wysyłane do modelu)",
+    "active": "Obowiązuje",
+    "cancel": "Anuluj edycję",
+    "issueNoBody": "Wpisz wskazówkę do dodania.",
+    "issueLongBody": "Wskazówka może mieć najwyżej {max} znaków.",
+    "issueLongDescription": "Opis może mieć najwyżej {max} znaków.",
+    "saved": "Dodatek został zapisany.",
+    "deleted": "Dodatek został usunięty.",
+    "reverted": "Przywrócono wcześniejszą treść.",
+    "retired": "Dodatek został wycofany.",
+    "activated": "Dodatek znów obowiązuje.",
+    "empty": "Nie ma żadnych dodatków do promptu.",
+    "stateActive": "Obowiązuje",
+    "stateRetired": "Wycofany",
+    "retire": "Wycofaj",
+    "activate": "Przywróć",
+    "delete": "Usuń",
+    "confirmDelete": "Usunąć ten dodatek? Jego historia zostanie zachowana.",
+    "actionSet": "Zapisano",
+    "actionDelete": "Usunięto",
+    "actionRevert": "Przywrócono"
+  },
   "askJoobySettings": {
     "title": "Ustawienia Ask Jooby",
+    "tabSettings": "Ustawienia",
     "hint": "Każde ustawienie Ask Jooby wraz z obowiązującą wartością, jej źródłem (wbudowana wartość domyślna, środowisko, nadpisanie dla wszystkich najemców albo nadpisanie dla tego najemcy), dozwolonym zakresem i historią każdej zmiany, do której można wrócić. Zapisana zmiana dociera do każdego węzła w podanym czasie. Tura, która już trwa, zachowuje ustawienia, z którymi się zaczęła.",
     "denied": "Nie masz uprawnień do przeglądania ustawień Ask Jooby.",
     "failed": "Nie udało się wczytać ustawień. Odśwież stronę, aby spróbować ponownie.",
@@ -6101,7 +6357,8 @@
     "inputs": "Wejścia",
     "outputs": "Wyjścia",
     "statusTitle": "Historia decyzji w silniku",
-    "statusOutstanding": "{count} ocen decyzji nadal ma w silniku kopię, która nie została usunięta ({exhausted} wyczerpało wszystkie próby i wymaga operatora)."
+    "statusOutstanding": "{count} ocen decyzji nadal ma w silniku kopię, która nie została usunięta ({exhausted} wyczerpało wszystkie próby i wymaga operatora).",
+    "byProcess": "Decyzje podjęte przez ten proces"
   },
   "askJoobyRuns": {
     "title": "Przebiegi Ask Jooby",
@@ -6175,7 +6432,9 @@
       "Conversation": "kontynuacja",
       "Model": "model",
       "Default": "domyślny",
-      "NoCandidates": "brak kandydatów"
+      "NoCandidates": "brak kandydatów",
+      "Pinned": "wskazany z nazwy",
+      "Safeguard": "zabezpieczenie"
     },
     "health": {
       "RetryLoop": "Pętla ponowień",
@@ -6229,6 +6488,7 @@
       "failed": "Nie udało się wczytać tej tury. Może nie istnieje lub nie masz prawa jej widzieć.",
       "tree": "Przebiegi w tej turze",
       "stamp": "Stempel ustawień",
+      "promptAdditions": "Odcisk dodatków do promptu",
       "noFlags": "Dla tej tury nie zgłoszono żadnych znaczników kondycji.",
       "noToolCalls": "Brak wywołań narzędzi.",
       "showFull": "Pokaż w całości",
@@ -6350,6 +6610,13 @@
         "AlreadyFinished": "Ta tura była już zakończona.",
         "steered": "Wskazówka wysłana do tury."
       }
+    },
+    "outcomes": {
+      "running": "W toku",
+      "completed": "Zakończono",
+      "failed": "Niepowodzenie",
+      "cancelled": "Anulowano",
+      "refused": "Odmówiono"
     }
   },
   "decisionWaiting": {
@@ -6381,5 +6648,183 @@
       "stuck": "Proces utknął",
       "expiresSoon": "Wkrótce wygasa"
     }
+  },
+  "processHub": {
+    "tile": "Procesy",
+    "tileMeta": "Co startuje samo, co mogą uruchomić analitycy i co rozstrzyga o akcji.",
+    "hooksTitle": "Startuje samo",
+    "hooksHint": "Hook uruchamia proces, gdy na platformie coś się wydarzy, na przykład powstanie sprawa.",
+    "offersTitle": "Oferowane analitykom",
+    "offersHint": "Procesy, które analityk może uruchomić ręcznie w sprawie.",
+    "decidesTitle": "Rozstrzyga o akcji",
+    "decidesHint": "Proces, który rozstrzyga o zamknięciu, ponownym otwarciu, zwolnieniu lub odrzuceniu sprawy tego przepływu pracy. Statusy, formularze, makra i akcje mają własne.",
+    "show": "Pokaż",
+    "hide": "Ukryj",
+    "add": "Dodaj",
+    "edit": "Edytuj",
+    "off": "Wyłączony",
+    "none": "Nic jeszcze nie skonfigurowano.",
+    "startsWhenUsed": "Startuje przy użyciu",
+    "hookStarts": "Gdy {event}, uruchom {process}",
+    "hookWakes": "Gdy {event}, obudź {process} czekający na {message}",
+    "decideSentence": "{decision}: {process}"
+  },
+  "hotkeys": {
+    "title": "Skróty klawiszowe",
+    "close": "Zamknij",
+    "filter": "Znajdź skrót",
+    "none": "Żaden skrót nie pasuje.",
+    "then": "potem",
+    "help": "Pokaż skróty klawiszowe",
+    "group": {
+      "global": "Wszędzie",
+      "cases": "Sprawy",
+      "case": "Sprawa",
+      "slots": "Twoje szybkie sloty"
+    },
+    "cases": {
+      "skim": "Otwórz następną sprawę w kolejce",
+      "rowNext": "Przejdź do następnej sprawy na liście",
+      "rowPrevious": "Przejdź do poprzedniej sprawy na liście",
+      "rowOpen": "Otwórz sprawę pod kursorem",
+      "rowPeek": "Podejrzyj sprawę pod kursorem",
+      "rowSelect": "Zaznacz lub odznacz sprawę pod kursorem",
+      "find": "Przejdź do pola wyszukiwania"
+    },
+    "case": {
+      "next": "Następna sprawa",
+      "back": "Powrót do spraw",
+      "section": "Przejdź do: {name}",
+      "decide": "Przejdź do panelu Decyzja",
+      "toggleLeft": "Pokaż lub ukryj indeks sekcji",
+      "toggleRight": "Pokaż lub ukryj panel Decyzja"
+    },
+    "palette": "Otwórz paletę poleceń",
+    "slot": "Uruchom przypięte polecenie"
+  },
+  "palette": {
+    "title": "Paleta poleceń",
+    "label": "Znajdź polecenie",
+    "placeholder": "Wpisz, aby znaleźć akcję, stronę lub skrót",
+    "none": "Nic nie pasuje.",
+    "move": "przesuń",
+    "run": "uruchom",
+    "close": "zamknij",
+    "goTo": "Przejdź do: {name}",
+    "startProcess": "Uruchom proces {name}",
+    "openForm": "Otwórz formularz {name}",
+    "runMacro": "Uruchom makro {name}",
+    "nextStep": "Następny krok: {name}",
+    "group": {
+      "recent": "Ostatnie",
+      "navigate": "Przejdź do strony",
+      "decide": "Zdecyduj w tej sprawie"
+    },
+    "pinHint": "Naciśnij Ctrl+Shift+1 do 9, aby przypiąć wyróżnione polecenie do szybkiego slotu, lub Ctrl+Shift+0, aby go wyczyścić."
+  },
+  "slots": {
+    "run": "Uruchom {title}",
+    "unavailable": "„{title}” nie jest tutaj dostępne."
+  },
+  "askJoobyConversations": {
+    "title": "Rozmowy Ask Jooby",
+    "hint": "Każda rozmowa prowadzona z Ask Jooby w tym najemcy, niezależnie od tego, kto ją rozpoczął, także rozmowy usunięte przez właściciela oraz te rozpoczęte automatycznie przez narrację sprawy, wstępną ocenę sprawy i kroki procesu. Wyszukuj słowa użyte w tytule lub w dowolnej wypowiedzi. Otwarcie rozmowy pokazuje ją w całości i jest zapisywane w dzienniku audytu.",
+    "denied": "Nie masz uprawnień do przeszukiwania rozmów Ask Jooby.",
+    "failed": "Nie udało się wczytać rozmów. Odśwież stronę, aby spróbować ponownie.",
+    "empty": "Żadna rozmowa nie pasuje do tych filtrów.",
+    "newer": "Nowsze",
+    "older": "Starsze",
+    "deletedBy": "Usunięta przez {user} dnia {when}",
+    "filters": {
+      "text": "Słowa w tytule lub rozmowie",
+      "user": "Użytkownik",
+      "origin": "Rozpoczęta przez",
+      "state": "Zachowane lub usunięte",
+      "tenant": "Numer najemcy",
+      "from": "Od",
+      "to": "Do",
+      "flagged": "Oznaczone jako nie to, o co pytano",
+      "guard": "Odrzucone przez strażnika",
+      "apply": "Zastosuj",
+      "clear": "Wyczyść",
+      "any": "Dowolny"
+    },
+    "col": {
+      "started": "Start",
+      "conversation": "Rozmowa",
+      "origin": "Rozpoczęta przez",
+      "lastActivity": "Ostatnia aktywność",
+      "messages": "Wiadomości",
+      "turns": "Tury",
+      "marks": "Oznaczenia",
+      "runAs": "Uruchomiona jako"
+    },
+    "origins": {
+      "User": "Osoba",
+      "CaseNarrative": "Narracja sprawy",
+      "CaseTriage": "Wstępna ocena sprawy",
+      "ProcessStep": "Krok procesu"
+    },
+    "states": {
+      "Active": "Zachowane",
+      "Deleted": "Usunięte",
+      "Both": "Obie"
+    },
+    "marks": {
+      "deleted": "Usunięte",
+      "flagged": "Nie to, o co pytano",
+      "guard": "Odmowa strażnika"
+    },
+    "record": {
+      "title": "Rozmowa",
+      "transcript": "Co powiedziano",
+      "hint": "Rozmowa w zapisanej postaci, od najstarszej wypowiedzi, pokazana jako zwykły tekst. Niczego tutaj nie można zmienić.",
+      "failed": "Nie udało się wczytać tej rozmowy. Być może nie istnieje albo nie masz uprawnień, aby ją zobaczyć.",
+      "empty": "W tej rozmowie nic nie powiedziano.",
+      "working": "Pokaż tok pracy ({count})",
+      "case": "Sprawa {id}",
+      "process": "Instancja procesu {id}",
+      "lastActivity": "Ostatnia aktywność {when}",
+      "turns": "Tury: {count}",
+      "person": "Osoba",
+      "jooby": "Ask Jooby",
+      "kinds": {
+        "Step": "Krok",
+        "Thought": "Myśl",
+        "Thinking": "Rozumowanie",
+        "Delegation": "Delegowanie",
+        "Handoff": "Przekazanie",
+        "Validation": "Walidacja",
+        "Revision": "Poprawka",
+        "Guard": "Strażnik",
+        "Plan": "Plan"
+      }
+    },
+    "runAs": "Uruchomiona jako {user}"
+  },
+  "caseTest": {
+    "addValue": "Dodaj wartość",
+    "caseId": "Id sprawy (0, gdy brak)",
+    "failed": "Niezaliczono",
+    "milliseconds": "{count} ms",
+    "name": "Nazwa pola",
+    "passed": "Zaliczono",
+    "run": "Uruchom test",
+    "value": "Wartość",
+    "validator": {
+      "hint": "Wypróbuj zapisany walidator na wartościach bez wysyłania formularza. Nic nie jest zapisywane. Podaj wartość sprawdzanego pola i inne pola, które czyta reguła.",
+      "title": "Wypróbuj ten walidator"
+    },
+    "item": {
+      "condition": "Warunek",
+      "hint": "Wypróbuj warunek zapisanej pozycji na prawdziwej sprawie bez odhaczania czegokolwiek. Nic nie jest zapisywane w sprawie.",
+      "show": "SQL wyświetlania",
+      "title": "Wypróbuj tę pozycję",
+      "validate": "SQL walidacji"
+    }
+  },
+  "processEngineOff": {
+    "title": "Silnik procesów jest wyłączony",
+    "body": "Ta instalacja została uruchomiona bez silnika procesów, więc nie ma tu definicji procesów, haków, instancji ani zadań do pokazania. Sprawy, formularze i zatwierdzenia działają jak zawsze. Aby go włączyć, ustaw EnableProcess na True, podaj adres i hasło silnika i uruchom ponownie."
   }
 }

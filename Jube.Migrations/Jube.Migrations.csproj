@@ -40,6 +40,12 @@
     </ItemGroup>
 
     <ItemGroup>
+        <EmbeddedResource Include="..\Jube.Sandbox\Examples\**\*.cs"
+                          Link="InlineScriptEventExamples\%(RecursiveDir)%(Filename)%(Extension)"
+                          LogicalName="InlineScriptEventExamples/%(RecursiveDir)%(Filename)%(Extension)"/>
+    </ItemGroup>
+
+    <ItemGroup>
         <None Include="Scripts\**\*.sql" CopyToOutputDirectory="PreserveNewest"/>
     </ItemGroup>
 

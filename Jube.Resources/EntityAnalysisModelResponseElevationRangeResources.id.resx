@@ -100,7 +100,7 @@
     <value>Variabel kredensial diperlukan saat nama header kredensial diberikan.</value>
   </data>
     <data name="HttpEndpointCredentialInvalid" xml:space="preserve">
-    <value>Variabel kredensial harus berupa nama variabel lingkungan yang diawali JUBE_HOOK_ diikuti huruf kapital, angka, atau garis bawah.</value>
+    <value>Variabel kredensial harus berupa nama variabel lingkungan yang diawali JUBE_HOOK_T, diikuti nomor tenant dan garis bawah, lalu huruf kapital, angka, atau garis bawah.</value>
   </data>
     <data name="NotificationTypeIdInvalid" xml:space="preserve">
     <value>Saluran notifikasi harus Email atau SMS.</value>
@@ -116,5 +116,8 @@
   </data>
     <data name="NotificationBodyMaxLength" xml:space="preserve">
     <value>Isi tidak boleh lebih dari {0} karakter.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
   </data>
 </root>

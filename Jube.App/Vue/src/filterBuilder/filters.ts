@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type {Completion} from '../ruleBuilder/types'
+import type { Completion } from '../ruleBuilder/types'
 
 export type SqlFilterType = 'string' | 'integer' | 'double' | 'datetime'
 
@@ -50,32 +50,32 @@ export interface FilterLabels {
 }
 
 export const exhaustiveOperators: SqlOperator[] = [
-  {type: 'equal', optgroup: 'basic'},
-  {type: 'less', optgroup: 'basic'},
-  {type: 'less_or_equal', optgroup: 'basic'},
-  {type: 'greater', optgroup: 'basic'},
-  {type: 'begins_with', optgroup: 'basic'},
-  {type: 'contains', optgroup: 'basic'},
-  {type: 'ends_with', optgroup: 'basic'},
+  { type: 'equal', optgroup: 'basic' },
+  { type: 'less', optgroup: 'basic' },
+  { type: 'less_or_equal', optgroup: 'basic' },
+  { type: 'greater', optgroup: 'basic' },
+  { type: 'begins_with', optgroup: 'basic' },
+  { type: 'contains', optgroup: 'basic' },
+  { type: 'ends_with', optgroup: 'basic' },
 ]
 
 export const caseWhereOperators: SqlOperator[] = [
-  {type: 'equal', optgroup: 'basic'},
-  {type: 'not_equal', optgroup: 'basic'},
-  {type: 'less', optgroup: 'basic'},
-  {type: 'less_or_equal', optgroup: 'basic'},
-  {type: 'greater', optgroup: 'basic'},
-  {type: 'greater_or_equal', optgroup: 'basic'},
-  {type: 'like', optgroup: 'basic', nb_inputs: 1, apply_to: ['string']},
-  {type: 'not_like', optgroup: 'basic', nb_inputs: 1, apply_to: ['string']},
+  { type: 'equal', optgroup: 'basic' },
+  { type: 'not_equal', optgroup: 'basic' },
+  { type: 'less', optgroup: 'basic' },
+  { type: 'less_or_equal', optgroup: 'basic' },
+  { type: 'greater', optgroup: 'basic' },
+  { type: 'greater_or_equal', optgroup: 'basic' },
+  { type: 'like', optgroup: 'basic', nb_inputs: 1, apply_to: ['string'] },
+  { type: 'not_like', optgroup: 'basic', nb_inputs: 1, apply_to: ['string'] },
 ]
 
 export const caseSelectOperators: SqlOperator[] = [
-  {type: 'order', optgroup: 'basic', nb_inputs: 1, multiple: false, apply_to: ['string']},
+  { type: 'order', optgroup: 'basic', nb_inputs: 1, multiple: false, apply_to: ['string'] },
 ]
 
 function yesNo(labels: FilterLabels): Record<string, string> {
-  return {1: labels.yes, 0: labels.no}
+  return { 1: labels.yes, 0: labels.no }
 }
 
 function scale(labels: string[], first: number): Record<string, string> {
@@ -92,18 +92,18 @@ function completionFilter(completion: Completion): SqlFilter | null {
 
   switch (completion.dataType) {
     case 'string':
-      return {...base, type: 'string'}
+      return { ...base, type: 'string' }
     case 'integer':
-      return {...base, type: 'integer'}
+      return { ...base, type: 'integer' }
     case 'double':
-      return {...base, type: 'double'}
+      return { ...base, type: 'double' }
     case 'boolean':
       return {
         ...base,
         type: 'string',
         input: 'radio',
         default_value: 'True',
-        values: {True: 'Yes', False: 'No'},
+        values: { True: 'Yes', False: 'No' },
         operators: ['equal'],
       }
     default:
@@ -145,8 +145,8 @@ const caseColumns: CaseColumn[] = [
     type: 'string',
     selectField: '"CaseKey"',
   },
-  {id: 'CaseKeyValue', label: 'CaseKeyValue', field: '"CaseKeyValue"', type: 'string'},
-  {id: 'Id', label: 'Id', field: '"Case"."Id"', type: 'integer'},
+  { id: 'CaseKeyValue', label: 'CaseKeyValue', field: '"CaseKeyValue"', type: 'string' },
+  { id: 'Id', label: 'Id', field: '"Case"."Id"', type: 'integer' },
   {
     id: 'Locked',
     label: 'Locked',
@@ -159,17 +159,17 @@ const caseColumns: CaseColumn[] = [
       operators: ['equal'],
     }),
   },
-  {id: 'LockedUser', label: 'LockedUser', field: '"Case"."LockedUser"', type: 'string'},
-  {id: 'LockedDate', label: 'LockedDate', field: '"Case"."LockedDate"', type: 'datetime'},
+  { id: 'LockedUser', label: 'LockedUser', field: '"Case"."LockedUser"', type: 'string' },
+  { id: 'LockedDate', label: 'LockedDate', field: '"Case"."LockedDate"', type: 'datetime' },
   {
     id: 'ClosedStatusId',
     label: 'ClosedStatus',
     field: '"Case"."ClosedStatusId"',
     type: 'integer',
-    extra: (labels) => ({input: 'select', values: scale(labels.closedStatus, 0)}),
+    extra: (labels) => ({ input: 'select', values: scale(labels.closedStatus, 0) }),
   },
-  {id: 'ClosedDate', label: 'ClosedDate', field: '"Case"."ClosedDate"', type: 'datetime'},
-  {id: 'ClosedUser', label: 'ClosedUser', field: '"Case"."ClosedUser"', type: 'string'},
+  { id: 'ClosedDate', label: 'ClosedDate', field: '"Case"."ClosedDate"', type: 'datetime' },
+  { id: 'ClosedUser', label: 'ClosedUser', field: '"Case"."ClosedUser"', type: 'string' },
   {
     id: 'CreatedDate',
     label: 'Created Date',
@@ -189,13 +189,13 @@ const caseColumns: CaseColumn[] = [
       operators: ['equal'],
     }),
   },
-  {id: 'DiaryDate', label: 'DiaryDate', field: '"Case"."DiaryDate"', type: 'datetime'},
+  { id: 'DiaryDate', label: 'DiaryDate', field: '"Case"."DiaryDate"', type: 'datetime' },
   {
     id: 'DiaryTypeId',
     label: 'DiaryType',
     field: '"Case"."DiaryTypeId"',
     type: 'integer',
-    extra: (labels) => ({input: 'select', values: scale(labels.diaryType, 1)}),
+    extra: (labels) => ({ input: 'select', values: scale(labels.diaryType, 1) }),
   },
   {
     id: 'CaseWorkflowStatus',
@@ -214,10 +214,16 @@ const caseColumns: CaseColumn[] = [
     label: 'Priority',
     field: '"CaseWorkflowStatus"."Priority"',
     type: 'integer',
-    extra: (labels) => ({input: 'radio', values: scale(labels.priority, 1)}),
+    extra: (labels) => ({ input: 'radio', values: scale(labels.priority, 1) }),
   },
-  {id: 'Rating', label: 'Rating', field: '"Case"."Rating"', type: 'integer'},
+  { id: 'Rating', label: 'Rating', field: '"Case"."Rating"', type: 'integer' },
 ]
+
+export function caseSelectLabel(id: string): string | undefined {
+  const column = caseColumns.find((candidate) => candidate.id === id)
+
+  return column ? (column.selectLabel ?? column.label) : undefined
+}
 
 function selectFor(
   id: string,
@@ -234,7 +240,7 @@ function selectFor(
     type: 'string',
     input: 'radio',
     default_value: 'ASC',
-    values: {ASC: labels.ascending, DESC: labels.descending},
+    values: { ASC: labels.ascending, DESC: labels.descending },
     operators: ['order'],
   }
 }
@@ -288,7 +294,7 @@ export function caseFilterSets(
     if (filter) filters.push(filter)
   }
 
-  return {filters, selects}
+  return { filters, selects }
 }
 
 export interface FilterIslandApi {

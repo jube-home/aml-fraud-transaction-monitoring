@@ -12,6 +12,7 @@
  */
 
 using Jube.Data.Repository.Models;
+using System.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -120,11 +121,11 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         [InlineData(7)]
         [InlineData(99)]
         [InlineData(0)]
-        public void AbsentValueIsPassedAsNaNSoTheRecallImputesAsTrainedForEveryProcessingType(int processingTypeId)
+        public async Task AbsentValueIsPassedAsNaNSoTheRecallImputesAsTrainedForEveryProcessingTypeAsync(int processingTypeId)
         {
             var context = NewContext(EngineModelFactory.Model("M", single, processingTypeId));
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Scores(context)["M"].Should().Be(Expected(single, double.NaN));
         }
@@ -136,12 +137,12 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         [InlineData(4)]
         [InlineData(5)]
         [InlineData(6)]
-        public void APresentZeroIsUsedAsZeroAndNotTreatedAsAbsent(int processingTypeId)
+        public async Task APresentZeroIsUsedAsZeroAndNotTreatedAsAbsentAsync(int processingTypeId)
         {
             var context = NewContext(EngineModelFactory.Model("M", single, processingTypeId));
             Put(context, processingTypeId, "Field", 0);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Expected(single, 0).Should().NotBe(Expected(single, double.NaN));
             Scores(context)["M"].Should().Be(Expected(single, 0));
@@ -154,12 +155,12 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         [InlineData(4)]
         [InlineData(5)]
         [InlineData(6)]
-        public void APresentValueIsPassedRawFromItsOwnProcessingTypeSource(int processingTypeId)
+        public async Task APresentValueIsPassedRawFromItsOwnProcessingTypeSourceAsync(int processingTypeId)
         {
             var context = NewContext(EngineModelFactory.Model("M", single, processingTypeId));
             Put(context, processingTypeId, "Field", 1.75);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Scores(context)["M"].Should().Be(Expected(single, 1.75));
         }
@@ -171,36 +172,36 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         [InlineData(4, 5)]
         [InlineData(5, 6)]
         [InlineData(6, 1)]
-        public void AValueHeldInADifferentSourceThanTheProcessingTypeIsNotSeen(int processingTypeId, int otherSource)
+        public async Task AValueHeldInADifferentSourceThanTheProcessingTypeIsNotSeenAsync(int processingTypeId, int otherSource)
         {
             var context = NewContext(EngineModelFactory.Model("M", single, processingTypeId));
             Put(context, otherSource, "Field", 9);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Scores(context)["M"].Should().Be(Expected(single, double.NaN));
         }
 
         [Fact]
-        public void ThePayloadValueIsReadAsADoubleWhenTheStoredValueIsAnInteger()
+        public async Task ThePayloadValueIsReadAsADoubleWhenTheStoredValueIsAnIntegerAsync()
         {
             var context = NewContext(EngineModelFactory.Model("M", single, 1));
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", 3);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Scores(context)["M"].Should().Be(Expected(single, 3));
         }
 
         [Fact]
-        public void InputVectorFollowsTheStoredVariableOrderAndNotTheNameOrder()
+        public async Task InputVectorFollowsTheStoredVariableOrderAndNotTheNameOrderAsync()
         {
             var context = NewContext(EngineModelFactory.Model("M", fixture));
             Put(context, 5, "A", 0.3);
             Put(context, 5, "B", -0.4);
             Put(context, 5, "C", 1.2);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             var forward = Expected(fixture, 0.3, -0.4, 1.2);
             Scores(context)["M"].Should().Be(forward);
@@ -208,26 +209,26 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         }
 
         [Fact]
-        public void EachVariableIsResolvedFromItsOwnProcessingTypeInOneVector()
+        public async Task EachVariableIsResolvedFromItsOwnProcessingTypeInOneVectorAsync()
         {
             var context = NewContext(EngineModelFactory.Model("M", fixture, [1, 3, 6]));
             Put(context, 1, "A", 0.5);
             Put(context, 3, "B", 0.25);
             Put(context, 6, "C", -0.75);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Scores(context)["M"].Should().Be(Expected(fixture, 0.5, 0.25, -0.75));
         }
 
         [Fact]
-        public void OnlySomeVariablesAbsentPassesNaNAtExactlyThosePositions()
+        public async Task OnlySomeVariablesAbsentPassesNaNAtExactlyThosePositionsAsync()
         {
             var context = NewContext(EngineModelFactory.Model("M", fixture));
             Put(context, 5, "A", 0.5);
             Put(context, 5, "C", -0.75);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Scores(context)["M"].Should().Be(Expected(fixture, 0.5, double.NaN, -0.75));
         }
@@ -236,30 +237,30 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         [InlineData("Abstraction.Field", "Field")]
         [InlineData("Payload.Field", "Field")]
         [InlineData("A.Field.Extra", "Field")]
-        public void OnlyTheSecondDotSegmentIsUsedAsTheLookupKey(string storedName, string key)
+        public async Task OnlyTheSecondDotSegmentIsUsedAsTheLookupKeyAsync(string storedName, string key)
         {
             var trained = EngineModelFactory.Trained(13, [storedName]);
             var context = NewContext(EngineModelFactory.Model("M", trained));
             Put(context, 5, key, 0.7);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Scores(context)["M"].Should().Be(Expected(trained, 0.7));
         }
 
         [Fact]
-        public void LookupIsCaseSensitive()
+        public async Task LookupIsCaseSensitiveAsync()
         {
             var context = NewContext(EngineModelFactory.Model("M", single));
             Put(context, 5, "field", 0.9);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Scores(context)["M"].Should().Be(Expected(single, double.NaN));
         }
 
         [Fact]
-        public void ARecallThatThrowsOmitsOnlyThatModelAndDoesNotRaise()
+        public async Task ARecallThatThrowsOmitsOnlyThatModelAndDoesNotRaiseAsync()
         {
             var broken = EngineModelFactory.Model("Broken", single, 5, 1);
             broken.Recall = _ => throw new InvalidOperationException("boom");
@@ -267,34 +268,34 @@ namespace Jube.Test.AdvancedAnalytics.Engine
             var context = NewContext(broken, good);
             Put(context, 5, "Field", 0.4);
 
-            var act = () => context.ExecuteAdvancedAnalyticsAdaptation();
+            var act = async () => await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
-            act.Should().NotThrow();
+            await act.Should().NotThrowAsync();
             var scores = Scores(context);
             scores.Should().NotContainKey("Broken");
             scores["Good"].Should().Be(Expected(single, 0.4));
         }
 
         [Fact]
-        public void AModelTrainedToRejectMissingValuesOmitsTheEntryWhenAValueIsAbsent()
+        public async Task AModelTrainedToRejectMissingValuesOmitsTheEntryWhenAValueIsAbsentAsync()
         {
             var model = EngineModelFactory.Model("Strict", single);
             model.Recall = row => double.IsNaN(row[0]) ? throw new ArgumentException("rejects missing") : [0.5];
             var context = NewContext(model);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Scores(context).Should().BeEmpty();
         }
 
         [Fact]
-        public void ANullRecallOmitsTheEntryButStillRecordsTiming()
+        public async Task ANullRecallOmitsTheEntryButStillRecordsTimingAsync()
         {
             var model = EngineModelFactory.Model("NoRecall", single);
             model.Recall = null!;
             var context = NewContext(model);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Scores(context).Should().NotContainKey("NoRecall");
 
@@ -303,7 +304,7 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         }
 
         [Fact]
-        public void ModelsAreKeyedByNameAndEachScoredIndependently()
+        public async Task ModelsAreKeyedByNameAndEachScoredIndependentlyAsync()
         {
             var other = EngineModelFactory.Trained(14, ["Field"]);
 
@@ -312,7 +313,7 @@ namespace Jube.Test.AdvancedAnalytics.Engine
 
             Put(context, 5, "Field", 0.5);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             var scores = Scores(context);
             scores["One"].Should().Be(Expected(single, 0.5));
@@ -321,14 +322,14 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         }
 
         [Fact]
-        public void TimingIsRecordedPerModelWithDurationAndAllocationAndAStageTotal()
+        public async Task TimingIsRecordedPerModelWithDurationAndAllocationAndAStageTotalAsync()
         {
             var context = NewContext(EngineModelFactory.Model("One", single, 5, 1),
                 EngineModelFactory.Model("Two", single, 5, 2));
 
             Put(context, 5, "Field", 0.5);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             var stage = context.EntityAnalysisModelInstanceEntryPayload.InvokeTaskPerformance.Stages
                 .AdvancedAnalyticsAdaptation;
@@ -342,68 +343,68 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         }
 
         [Fact]
-        public void AnUnsampledInvocationRecordsNoStageTiming()
+        public async Task AnUnsampledInvocationRecordsNoStageTimingAsync()
         {
             var context = NewContext(EngineModelFactory.Model("One", single));
             context.LogSampled = false;
             Put(context, 5, "Field", 0.5);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Scores(context).Should().ContainKey("One");
             context.EntityAnalysisModelInstanceEntryPayload.InvokeTaskPerformance.Stages.Should().BeNull();
         }
 
         [Fact]
-        public void NoModelsLeavesTheScoresEmpty()
+        public async Task NoModelsLeavesTheScoresEmptyAsync()
         {
             var context = NewContext();
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Scores(context).Should().BeEmpty();
         }
 
         [Fact]
-        public void ExhaustedBudgetSkipsEveryModelAndLeavesNoScore()
+        public async Task ExhaustedBudgetSkipsEveryModelAndLeavesNoScoreAsync()
         {
             var context = NewContext(EngineModelFactory.Model("First", single, 5, 1),
                 EngineModelFactory.Model("Second", single, 5, 2));
 
             Put(context, 5, "Field", 1);
 
-            AdvancedAnalyticsAdaptationExtensions.ExecuteAdvancedAnalyticsAdaptation(context, -1);
+            await AdvancedAnalyticsAdaptationExtensions.ExecuteAdvancedAnalyticsAdaptationAsync(context, -1);
 
             Scores(context).Should().BeEmpty();
         }
 
         [Fact]
-        public void ExhaustedBudgetDoesNotRecordTimingForSkippedModels()
+        public async Task ExhaustedBudgetDoesNotRecordTimingForSkippedModelsAsync()
         {
             var context = NewContext(EngineModelFactory.Model("First", single));
             Put(context, 5, "Field", 1);
 
-            AdvancedAnalyticsAdaptationExtensions.ExecuteAdvancedAnalyticsAdaptation(context, -1);
+            await AdvancedAnalyticsAdaptationExtensions.ExecuteAdvancedAnalyticsAdaptationAsync(context, -1);
 
             context.EntityAnalysisModelInstanceEntryPayload.InvokeTaskPerformance.Stages.AdvancedAnalyticsAdaptation
                 .Items.Should().BeEmpty();
         }
 
         [Fact]
-        public void GenerousBudgetScoresEveryModel()
+        public async Task GenerousBudgetScoresEveryModelAsync()
         {
             var context = NewContext(EngineModelFactory.Model("First", single, 5, 1),
                 EngineModelFactory.Model("Second", single, 5, 2));
 
             Put(context, 5, "Field", 1);
 
-            AdvancedAnalyticsAdaptationExtensions.ExecuteAdvancedAnalyticsAdaptation(context, long.MaxValue);
+            await AdvancedAnalyticsAdaptationExtensions.ExecuteAdvancedAnalyticsAdaptationAsync(context, long.MaxValue);
 
             Scores(context).Keys.Should().BeEquivalentTo("First", "Second");
         }
 
         [Fact]
-        public void TheBudgetIsCheckedBetweenModelsSoALaterModelIsSkippedOnceTheBudgetIsSpent()
+        public async Task TheBudgetIsCheckedBetweenModelsSoALaterModelIsSkippedOnceTheBudgetIsSpentAsync()
         {
             var slow = EngineModelFactory.Model("Slow", single, 5, 1);
             var inner = slow.Recall;
@@ -418,7 +419,7 @@ namespace Jube.Test.AdvancedAnalytics.Engine
             var context = NewContext(slow, EngineModelFactory.Model("Late", single, 5, 2));
             Put(context, 5, "Field", 1);
 
-            AdvancedAnalyticsAdaptationExtensions.ExecuteAdvancedAnalyticsAdaptation(context,
+            await AdvancedAnalyticsAdaptationExtensions.ExecuteAdvancedAnalyticsAdaptationAsync(context,
                 (long)(10 * (Stopwatch.Frequency / 1000.0)));
 
             Scores(context).Keys.Should().BeEquivalentTo("Slow");
@@ -428,7 +429,7 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         }
 
         [Fact]
-        public void TheBudgetIsCheckedBetweenInputExtractionsSoAnOverrunModelLeavesNoScoreButIsTimed()
+        public async Task TheBudgetIsCheckedBetweenInputExtractionsSoAnOverrunModelLeavesNoScoreButIsTimedAsync()
         {
             var context = NewContext(EngineModelFactory.Model("Wide", fixture));
             Put(context, 5, "A", 1);
@@ -444,7 +445,7 @@ namespace Jube.Test.AdvancedAnalytics.Engine
             {
             }
 
-            AdvancedAnalyticsAdaptationExtensions.ExecuteAdvancedAnalyticsAdaptation(context, stageStopwatchTicks);
+            await AdvancedAnalyticsAdaptationExtensions.ExecuteAdvancedAnalyticsAdaptationAsync(context, stageStopwatchTicks);
 
             Scores(context).Should().BeEmpty();
         }
@@ -483,13 +484,13 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         }
 
         [Fact]
-        public void TheStageOutputSitsBesideTheExhaustiveAdaptationAndDoesNotTouchIt()
+        public async Task TheStageOutputSitsBesideTheExhaustiveAdaptationAndDoesNotTouchItAsync()
         {
             var context = NewContext(EngineModelFactory.Model("M", single));
             Put(context, 5, "Field", 0.5);
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["M"] = 0.123;
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["M"].Should().Be(0.123);
             Scores(context)["M"].Should().Be(Expected(single, 0.5));

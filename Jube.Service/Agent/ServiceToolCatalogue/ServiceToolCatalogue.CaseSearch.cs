@@ -25,7 +25,9 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 new ServiceToolDescriptor(
                     "CaseSearchRun", OperationKind.Read, true, false,
                     "Lists the cases of a Case Workflow for triage, with each case's risk, why it needs the caller " +
-                    "again and its service level position, in lane and Priority order with returned cases lifted.",
+                    "again and its service level position, in lane and Priority order with returned cases lifted. The columns " +
+                    "and the sort a Case Workflow Filter or saved search stores are honoured: its columns come back " +
+                    "with each case and Sort 7 applies its sort.",
                     CaseSearchService.RequiredPermissions),
                 new ServiceToolDescriptor(
                     "CaseSearchCounts", OperationKind.Read, true, false,
@@ -39,6 +41,10 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 new ServiceToolDescriptor(
                     "CaseSearchSkim", OperationKind.Write, false, false,
                     "Takes the next case for the caller in triage order and locks it to them, returned cases first.",
+                    CaseSearchService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "CaseSearchWorkflows", OperationKind.Read, true, false,
+                    "Lists the Case Workflows the caller may search cases in, each with its guid and name.",
                     CaseSearchService.RequiredPermissions)
             ]);
         }

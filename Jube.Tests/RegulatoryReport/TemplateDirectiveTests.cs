@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using FluentAssertions;
 using Jube.RegulatoryReport;
+using Jube.RegulatoryReport.Models;
 using Xunit;
 
 namespace Jube.Test.RegulatoryReport

@@ -22,6 +22,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Sequences
 {
+    [Trait("Category", "Unit")]
     public class AdvancedAnalyticsSequenceSetTests
     {
         private static AdvancedAnalyticsSequenceSet Sample()

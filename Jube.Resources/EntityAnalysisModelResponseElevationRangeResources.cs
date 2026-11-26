@@ -42,5 +42,6 @@ namespace Jube.Resources
         public const string NotificationDestinationMaxLength = nameof(NotificationDestinationMaxLength);
         public const string NotificationSubjectMaxLength = nameof(NotificationSubjectMaxLength);
         public const string NotificationBodyMaxLength = nameof(NotificationBodyMaxLength);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {argumentLabel, groupKeys, groupLabel, operatorLabel, type Translate} from '../labels'
+import { describe, expect, it } from 'vitest'
+import { argumentLabel, groupKeys, groupLabel, operatorLabel, type Translate } from '../labels'
 
 const messages: Record<string, string> = {
   'ruleBuilder.operators.equal': 'jest równe',

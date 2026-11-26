@@ -14,13 +14,12 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Jube.Process.Abstractions.Models;
+using Jube.Service.Process.Models;
 using log4net;
 using Newtonsoft.Json.Linq;
 
 namespace Jube.Service.Process
 {
-    public sealed record FormVariableMapping(string Variable, string Field);
-
     public static class ProcessFormVariables
     {
         public const string Property = "jube.formVariables";

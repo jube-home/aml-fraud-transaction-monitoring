@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {me} from './hierarchyStub'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { me } from './hierarchyStub'
 
 const aggregate = {
   sum: 6.5,
@@ -47,8 +47,8 @@ const response = {
   aggregations: {
     total: aggregate,
     bySource: [
-      {sourceId: 4, sourceName: 'OFAC', ...aggregate},
-      {sourceId: 5, sourceName: 'UN', ...aggregate},
+      { sourceId: 4, sourceName: 'OFAC', ...aggregate },
+      { sourceId: 5, sourceName: 'UN', ...aggregate },
     ],
   },
 }
@@ -59,24 +59,24 @@ async function stub(
   status = 200,
   body: unknown = response,
 ) {
-  await page.route('**/api/Me', (route) => route.fulfill({json: {...me, permissions: [29]}}))
+  await page.route('**/api/Me', (route) => route.fulfill({ json: { ...me, permissions: [29] } }))
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/Invoke/Sanction**', (route) => {
     requests.push(new URL(route.request().url()).searchParams)
 
-    return route.fulfill({status, json: body})
+    return route.fulfill({ status, json: body })
   })
 }
 
 test.describe('Sanctions search', () => {
-  test.use({viewport: {width: 1400, height: 1200}})
+  test.use({ viewport: { width: 1400, height: 1200 } })
 
   test('asks nothing until there is text, then sends the four parameters and draws all three grids', async ({
-                                                                                                              page,
-                                                                                                            }) => {
+    page,
+  }) => {
     const requests: URLSearchParams[] = []
 
     await stub(page, requests)

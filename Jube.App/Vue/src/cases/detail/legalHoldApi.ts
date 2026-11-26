@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../../api/useApi'
+import { useApi } from '../../api/useApi'
 
 export interface LegalHoldState {
   hold: boolean
@@ -31,7 +31,7 @@ const base = '/api/CaseSupervision/LegalHold'
 export const legalHoldApi = {
   get: (caseId: number) => useApi<LegalHoldState>(`${base}/${caseId}`),
   set: (caseId: number, hold: boolean, reason: string | null) =>
-    useApi<void>(base, {method: 'POST', body: {caseId, hold, reason}}),
+    useApi<void>(base, { method: 'POST', body: { caseId, hold, reason } }),
 }
 
 export function holdReady(hold: boolean, reason: string): boolean {

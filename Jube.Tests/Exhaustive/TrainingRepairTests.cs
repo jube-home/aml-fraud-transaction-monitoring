@@ -26,9 +26,10 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class TrainingRepairTests
     {
-        private static Training NewTraining(int seed = 1, Jube.DynamicEnvironment.DynamicEnvironment environment = null)
+        private static Training NewTraining(int seed = 1, Jube.DynamicEnvironment.DynamicEnvironment? environment = null)
         {
             return new Training(LogManager.GetLogger(typeof(TrainingRepairTests)), environment, null!)
             {
@@ -69,7 +70,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void NormaliseData_ExtremeOutlier_IsClampedToTheConfiguredBoundInBothDirections()
+        public void NormaliseDataExtremeOutlierIsClampedToTheConfiguredBoundInBothDirections()
         {
             var variables = new Dictionary<int, Variable>
             {
@@ -83,7 +84,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void NormaliseData_ValueExactlyAtTheBoundIsUnaffected()
+        public void NormaliseDataValueExactlyAtTheBoundIsUnaffected()
         {
             var variables = new Dictionary<int, Variable>
             {
@@ -97,7 +98,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void NormaliseData_ValueWithinTheBoundIsByteIdenticalToTheUnclampedZScore()
+        public void NormaliseDataValueWithinTheBoundIsByteIdenticalToTheUnclampedZScore()
         {
             var variables = new Dictionary<int, Variable>
             {
@@ -111,7 +112,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void NormaliseData_NonStandardisedVariable_IsNeverClampedEvenWhenLarge()
+        public void NormaliseDataNonStandardisedVariableIsNeverClampedEvenWhenLarge()
         {
             var variables = new Dictionary<int, Variable>
             {
@@ -125,7 +126,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void NormaliseData_UsesTheConfiguredClipBoundNotAHardcodedFive()
+        public void NormaliseDataUsesTheConfiguredClipBoundNotAHardcodedFive()
         {
             var environment = TestDynamicEnvironment.Create(
                 new Dictionary<string, string> { ["ExhaustiveZScoreClipBound"] = "3" });
@@ -141,7 +142,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void NormaliseData_AndThePromotedRecallVariable_ClampToTheSameConfiguredBound()
+        public void NormaliseDataAndThePromotedRecallVariableClampToTheSameConfiguredBound()
         {
             var environment = TestDynamicEnvironment.Create(
                 new Dictionary<string, string> { ["ExhaustiveZScoreClipBound"] = "3" });

@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {noteSessionExpiry} from '../auth/sessionExpiry'
-import {apiLanguage} from './language'
+import { noteSessionExpiry } from '../auth/sessionExpiry'
+import { processEngineRefuses } from './engineState'
+import { apiLanguage } from './language'
 import {
   columnarJsonType,
   decodeColumnarJson,
   decodeWire,
   encodeWire,
-  ensureWireShape,
-  loadWireHead,
+  loadWireSchema,
   messagePackType,
   requestShape,
   WireSchemaError,
@@ -27,8 +27,8 @@ import {
   wireSchemaHeader,
   wireShapeHeader,
 } from './wire'
-import {wireCompressionHeader} from './wireCompression'
-import {encryptedType, sealRequest, type SealedRequest} from './wireCrypto'
+import { wireCompressionHeader } from './wireCompression'
+import { encryptedType, sealRequest, type SealedRequest } from './wireCrypto'
 
 export type FieldErrors = Record<string, string[]>
 
@@ -101,10 +101,9 @@ function mapFieldErrors(body: unknown): FieldErrors {
   if (Array.isArray(record.errors)) {
     for (const entry of record.errors) {
       if (typeof entry !== 'object' || entry === null) continue
-      const {propertyName, errorMessage} = entry as Record<string, unknown>
+      const { propertyName, errorMessage } = entry as Record<string, unknown>
       if (typeof propertyName !== 'string' || typeof errorMessage !== 'string') continue
-        ;
-      (result[propertyName] ??= []).push(errorMessage)
+      ;(result[propertyName] ??= []).push(errorMessage)
     }
   } else if (typeof record.errors === 'object' && record.errors !== null) {
     for (const [field, messages] of Object.entries(record.errors)) {
@@ -163,10 +162,7 @@ async function readBody(response: Response, sealed?: SealedRequest): Promise<unk
     if (shape === null || hash === null)
       throw new Error('A MessagePack response named no wire shape.')
 
-    const [, bytes] = await Promise.all([
-      ensureWireShape(shape, 'decode', hash),
-      opened ?? response.arrayBuffer(),
-    ])
+    const [, bytes] = await Promise.all([loadWireSchema(hash), opened ?? response.arrayBuffer()])
 
     return decodeWire(bytes, shape, response.headers.get(wireCompressionHeader))
   }
@@ -190,7 +186,7 @@ async function readBody(response: Response, sealed?: SealedRequest): Promise<unk
     if (shape === null || hash === null)
       throw new Error('A columnar JSON response named no wire shape.')
 
-    await ensureWireShape(shape, 'walk', hash)
+    await loadWireSchema(hash)
 
     return decodeColumnarJson(parsed, shape)
   }
@@ -199,7 +195,7 @@ async function readBody(response: Response, sealed?: SealedRequest): Promise<unk
 }
 
 async function getAntiforgeryToken(): Promise<string> {
-  antiforgeryToken ??= fetch(antiforgeryPath, {credentials: 'same-origin'})
+  antiforgeryToken ??= fetch(antiforgeryPath, { credentials: 'same-origin' })
     .then(async (response) => {
       if (!response.ok) throw new ApiError(response.status, await readBody(response))
 
@@ -226,6 +222,8 @@ export async function useApiResult<T = unknown>(
   path: string,
   options: ApiOptions = {},
 ): Promise<ApiResult<T>> {
+  if (processEngineRefuses(path)) throw new ApiError(404, undefined)
+
   const method = options.method ?? 'GET'
   const headers: Record<string, string> = {
     Accept: options.anonymous
@@ -250,7 +248,7 @@ export async function useApiResult<T = unknown>(
 
   if (!options.anonymous) {
     try {
-      await loadWireHead()
+      await loadWireSchema()
     } catch (error) {
       throw wireFailure(error)
     }
@@ -262,15 +260,7 @@ export async function useApiResult<T = unknown>(
     if (!options.anonymous) {
       const shape = requestShape(method, path)
 
-      if (shape !== undefined) {
-        try {
-          await ensureWireShape(shape, 'encode')
-        } catch (error) {
-          throw wireFailure(error)
-        }
-
-        packed = encodeWire(shape, options.body)
-      }
+      if (shape !== undefined) packed = encodeWire(shape, options.body)
     }
 
     headers['Content-Type'] = packed === undefined ? 'application/json' : messagePackType
@@ -316,11 +306,11 @@ export async function useApiResult<T = unknown>(
     throw new ApiError(0, undefined)
   }
 
+  noteSessionExpiry(response.headers.get(sessionExpiryHeaderName), response.headers.get('Date'))
+
   const body = await readBody(response, sealed)
 
-  noteSessionExpiry(response.headers.get(sessionExpiryHeaderName))
-
-  if (response.ok) return {status: response.status, body: body as T}
+  if (response.ok) return { status: response.status, body: body as T }
 
   const error = new ApiError(response.status, body)
 
@@ -358,7 +348,7 @@ export async function useApiStream(path: string, options: ApiOptions = {}): Prom
     throw new ApiError(0, undefined)
   }
 
-  noteSessionExpiry(response.headers.get(sessionExpiryHeaderName))
+  noteSessionExpiry(response.headers.get(sessionExpiryHeaderName), response.headers.get('Date'))
 
   if (response.ok) return response
 
@@ -378,7 +368,7 @@ export interface ApiDownload {
 }
 
 export async function useApiDownload(path: string, options: ApiOptions = {}): Promise<ApiDownload> {
-  const response = await useApiStream(path, {...options, accept: options.accept ?? '*/*'})
+  const response = await useApiStream(path, { ...options, accept: options.accept ?? '*/*' })
 
-  return {blob: await response.blob(), disposition: response.headers.get('Content-Disposition')}
+  return { blob: await response.blob(), disposition: response.headers.get('Content-Disposition') }
 }

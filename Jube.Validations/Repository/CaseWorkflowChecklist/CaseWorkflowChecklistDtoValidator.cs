@@ -21,11 +21,18 @@ namespace Jube.Validations.Repository.CaseWorkflowChecklist
 {
     public sealed class CaseWorkflowChecklistDtoValidator : AbstractValidator<CaseWorkflowChecklistDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 100;
 
         public CaseWorkflowChecklistDtoValidator(CaseWorkflowChecklistRepository repository,
             IStringLocalizer localiser)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[CaseWorkflowChecklistResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.CaseWorkflowStatusGuid)
                 .Cascade(CascadeMode.Stop)
                 .NotEmpty()

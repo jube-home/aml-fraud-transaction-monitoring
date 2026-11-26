@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {parseTimeStripBins} from '../timeStrip'
+import { describe, expect, it } from 'vitest'
+import { parseTimeStripBins } from '../timeStrip'
 
 const svg =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20">' +
@@ -24,8 +24,8 @@ const svg =
 describe('time strip bins', () => {
   it('reads the bars in bin order and drops malformed ones', () => {
     expect(parseTimeStripBins(svg)).toEqual([
-      {index: 0, from: 100, to: 200},
-      {index: 1, from: 200, to: 300},
+      { index: 0, from: 100, to: 200 },
+      { index: 1, from: 200, to: 300 },
     ])
   })
 

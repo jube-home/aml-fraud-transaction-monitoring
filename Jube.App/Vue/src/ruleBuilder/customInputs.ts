@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {argumentKind, fieldsOfTypes, operatorOf, referableTypes} from './ruleText'
-import type {OperatorArgument, RuleContext} from './types'
+import { argumentKind, fieldsOfTypes, operatorOf, referableTypes } from './ruleText'
+import type { OperatorArgument, RuleContext } from './types'
 
 export interface InputText {
   placeholder: (argument: OperatorArgument, isDate: boolean) => string
@@ -77,8 +77,8 @@ export function inputHtml(
     '>' +
     (listId
       ? `<datalist id="${listId}">` +
-      referable.map((id) => `<option value="${escapeHtml(id)}">`).join('') +
-      '</datalist>'
+        referable.map((id) => `<option value="${escapeHtml(id)}">`).join('') +
+        '</datalist>'
       : '')
   )
 }

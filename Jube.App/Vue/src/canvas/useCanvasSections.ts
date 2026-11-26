@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {nextTick, ref, watch, type Ref} from 'vue'
-import {useRoute, useRouter} from 'vue-router'
-import {scrollToSection} from './scroll'
+import { nextTick, ref, watch, type Ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { scrollToSection } from './scroll'
 
 export function useCanvasSections<T extends string>(
   ids: readonly T[],
@@ -21,14 +21,14 @@ export function useCanvasSections<T extends string>(
 ) {
   const route = useRoute()
   const router = useRouter()
-  const opened = ref({...initial}) as Ref<Record<T, boolean>>
+  const opened = ref({ ...initial }) as Ref<Record<T, boolean>>
 
   function isSection(value: unknown): value is T {
     return typeof value === 'string' && (ids as readonly string[]).includes(value)
   }
 
   async function reveal(id: T): Promise<void> {
-    opened.value = {...opened.value, [id]: true}
+    opened.value = { ...opened.value, [id]: true }
     await nextTick()
     scrollToSection(id)
   }
@@ -36,7 +36,7 @@ export function useCanvasSections<T extends string>(
   function pick(id: string): void {
     if (!isSection(id)) return
 
-    void router.replace({query: {...route.query, section: id}})
+    void router.replace({ query: { ...route.query, section: id } })
     void reveal(id)
   }
 
@@ -56,8 +56,8 @@ export function useCanvasSections<T extends string>(
         await reveal(wanted)
       }
     },
-    {immediate: true},
+    { immediate: true },
   )
 
-  return {opened, pick}
+  return { opened, pick }
 }

@@ -29,6 +29,22 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 new ServiceToolDescriptor(
                     "ProcessHookListEvents", OperationKind.Read, true, false,
                     "Lists the platform events a process hook can listen to and the variables each event exposes to the process it starts.",
+                    ProcessHookService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "ProcessHookGet", OperationKind.Read, true, false,
+                    "Returns one process hook: the platform event it listens to, its scope, whether it starts " +
+                    "a new instance or correlates a message into a waiting one, and the variable mapping.",
+                    ProcessHookService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "ProcessHookSave", OperationKind.Write, false, false,
+                    "Creates a process hook, or updates the one whose id is given, so that a platform event (a " +
+                    "case created, a status changed and so on) starts a process or correlates a message into " +
+                    "one that is waiting.",
+                    ProcessHookService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "ProcessHookDelete", OperationKind.Delete, false, true,
+                    "Permanently deletes a process hook, so the event no longer starts or correlates a " +
+                    "process.",
                     ProcessHookService.RequiredPermissions)
             ]);
         }

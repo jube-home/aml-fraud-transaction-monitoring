@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
-import type {FormModel, RecordValues} from '../../formModel/types'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import type { FormModel, RecordValues } from '../../formModel/types'
 import RecordSummary from '../RecordSummary.vue'
 
 const recordsOf =
@@ -21,7 +21,12 @@ const recordsOf =
 
 vi.mock('../../formModel/api', () => ({
   formModelApi: {
-    model: (area: string) => Promise.resolve(formModel(area)),
+    models: () =>
+      Promise.resolve(
+        ['EntityAnalysisModel', 'Model', 'ProcessBinding', 'Rule', 'Tag'].map((area) =>
+          formModel(area),
+        ),
+      ),
     records: (model: FormModel, parentId: number | string | undefined) =>
       recordsOf(model, parentId),
   },
@@ -32,7 +37,7 @@ function formModel(area: string, patch: Partial<FormModel> = {}): FormModel {
     area,
     endpoint: `/api/${area}`,
     operations: ['list', 'read'],
-    keys: {id: 'id', naturalKey: 'name', parent: 'parentId'},
+    keys: { id: 'id', naturalKey: 'name', parent: 'parentId' },
     lockFields: [],
     groups: [],
     fields: [
@@ -57,7 +62,7 @@ function formModel(area: string, patch: Partial<FormModel> = {}): FormModel {
         enabledWhen: [],
       },
     ],
-    listColumns: [{field: 'name', title: 'Name', order: 10}],
+    listColumns: [{ field: 'name', title: 'Name', order: 10 }],
     children: [],
     ...patch,
   } as unknown as FormModel
@@ -82,10 +87,26 @@ afterEach(() => {
 })
 
 describe('RecordSummary', () => {
+  it('leaves out the child areas it is told to hide', async () => {
+    recordsOf.mockResolvedValue([])
+    harness = await mountWith(RecordSummary, {
+      model: formModel('EntityAnalysisModel', {
+        children: [child('ProcessBinding', 10), child('Tag', 20)],
+      }),
+      row: { id: 3, name: 'Model' },
+      hidden: ['ProcessBinding'],
+    })
+
+    const below = harness.byTestId('crud-summary-3-children')
+
+    expect(below?.textContent).toContain('Tag')
+    expect(below?.textContent).not.toContain('ProcessBinding')
+  })
+
   it('shows the facts the list leaves out and says nothing is below a leaf record', async () => {
     harness = await mountWith(RecordSummary, {
       model: formModel('Tag'),
-      row: {id: 3, name: 'Urgent', note: 'Escalate'},
+      row: { id: 3, name: 'Urgent', note: 'Escalate' },
     })
 
     const summary = harness.byTestId('crud-summary-3')
@@ -100,7 +121,7 @@ describe('RecordSummary', () => {
   it('says there is nothing more when a record has no facts and nothing below', async () => {
     harness = await mountWith(RecordSummary, {
       model: formModel('Tag'),
-      row: {id: 3, name: 'Urgent'},
+      row: { id: 3, name: 'Urgent' },
     })
 
     expect(harness.root.textContent).toContain('Nothing more to show for this record.')
@@ -109,7 +130,7 @@ describe('RecordSummary', () => {
   it('leaves out the fields its grid says it already shows', async () => {
     harness = await mountWith(RecordSummary, {
       model: formModel('Tag'),
-      row: {id: 3, name: 'Urgent', note: 'Escalate'},
+      row: { id: 3, name: 'Urgent', note: 'Escalate' },
       listed: ['note'],
     })
 
@@ -120,7 +141,7 @@ describe('RecordSummary', () => {
   it('puts the facts in a card for each group the form declares', async () => {
     harness = await mountWith(RecordSummary, {
       model: formModel('Tag', {
-        groups: [{path: 'Audit', label: 'Audit trail', order: 90, collapsed: true, widget: ''}],
+        groups: [{ path: 'Audit', label: 'Audit trail', order: 90, collapsed: true, widget: '' }],
         fields: [
           {
             name: 'name',
@@ -154,7 +175,7 @@ describe('RecordSummary', () => {
           },
         ],
       } as unknown as Partial<FormModel>),
-      row: {id: 3, name: 'Urgent', note: 'Escalate', maker: 'alice'},
+      row: { id: 3, name: 'Urgent', note: 'Escalate', maker: 'alice' },
     })
 
     const loose = harness.byTestId('crud-summary-3-group-')
@@ -170,8 +191,8 @@ describe('RecordSummary', () => {
   it('glimpses each kind of record below, in order, by the key each hangs off', async () => {
     recordsOf.mockResolvedValue([])
     harness = await mountWith(RecordSummary, {
-      model: formModel('Model', {children: [child('Tag', 20, 'guid'), child('Rule', 10)]}),
-      row: {id: 3, name: 'Fraud', guid: 'g-3'},
+      model: formModel('Model', { children: [child('Tag', 20, 'guid'), child('Rule', 10)] }),
+      row: { id: 3, name: 'Fraud', guid: 'g-3' },
     })
     await harness.settle()
 
@@ -180,17 +201,17 @@ describe('RecordSummary', () => {
     )
 
     expect(below).toEqual(['glimpse-Rule', 'glimpse-Tag'])
-    expect(recordsOf).toHaveBeenCalledWith(expect.objectContaining({area: 'Rule'}), 3)
-    expect(recordsOf).toHaveBeenCalledWith(expect.objectContaining({area: 'Tag'}), 'g-3')
+    expect(recordsOf).toHaveBeenCalledWith(expect.objectContaining({ area: 'Rule' }), 3)
+    expect(recordsOf).toHaveBeenCalledWith(expect.objectContaining({ area: 'Tag' }), 'g-3')
   })
 
   it('opens a record below by its place under this one', async () => {
-    recordsOf.mockResolvedValue([{id: 9, name: 'Velocity'}])
+    recordsOf.mockResolvedValue([{ id: 9, name: 'Velocity' }])
     harness = await mountWith(
       RecordSummary,
       {
-        model: formModel('Model', {children: [child('Rule', 10)]}),
-        row: {id: 3, name: 'Fraud'},
+        model: formModel('Model', { children: [child('Rule', 10)] }),
+        row: { id: 3, name: 'Fraud' },
       },
       ['open'],
     )
@@ -202,8 +223,8 @@ describe('RecordSummary', () => {
     expect(harness.mounted.emitted.open).toEqual([
       [
         [
-          {area: 'Model', id: 3},
-          {area: 'Rule', id: 9},
+          { area: 'Model', id: 3 },
+          { area: 'Rule', id: 9 },
         ],
       ],
     ])

@@ -190,9 +190,9 @@ namespace Jube.Test.Service.Query.CaseChecklist
             };
         }
 
-        protected static async Task AddNoteAsync(DbContext dbContext, int caseId, string user, bool finding = false)
+        protected static Task AddNoteAsync(DbContext dbContext, int caseId, string user, bool finding = false)
         {
-            await dbContext.InsertAsync(new Data.Poco.CaseNote
+            return dbContext.InsertAsync(new Data.Poco.CaseNote
             {
                 CaseId = caseId,
                 Note = "Checklist test note",

@@ -22,6 +22,7 @@ using Xunit;
 
 namespace Jube.Test.Charting.More
 {
+    [Trait("Category", "Unit")]
     public class SurvivalTests
     {
         private static SurvivalCurve Curve(ConfidenceMethod method)

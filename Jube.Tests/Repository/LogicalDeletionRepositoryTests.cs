@@ -71,7 +71,7 @@ namespace Jube.Test.Repository
 
             (await repository.DeleteAsync(high, low, "ZzTestUnlinker")).Should().Be(1);
             (await repository.DeleteAsync(low, high, "ZzTestUnlinker")).Should().Be(0);
-            (await repository.ListForCaseAsync(low)).Should().BeEmpty();
+            (await repository.GetByCaseIdOrderByIdDescAsync(low)).Should().BeEmpty();
 
             var kept = await dbContext.CaseLink.SingleAsync(w => w.CaseIdLow == low && w.CaseIdHigh == high);
             kept.Deleted.Should().Be(1);
@@ -80,7 +80,7 @@ namespace Jube.Test.Repository
 
             (await repository.InsertAsync(low, high, "relinked", "ZzTestUser")).Should().BeTrue();
 
-            var live = await repository.ListForCaseAsync(low);
+            var live = await repository.GetByCaseIdOrderByIdDescAsync(low);
             live.Should().ContainSingle().Which.Reason.Should().Be("relinked");
             (await dbContext.CaseLink.CountAsync(w => w.CaseIdLow == low && w.CaseIdHigh == high)).Should().Be(2);
         }
@@ -93,9 +93,9 @@ namespace Jube.Test.Repository
             var first = Random.Shared.NextInt64(1_000_000_000_000, 2_000_000_000_000);
             var second = first + 1;
             await using var dbContext = fx.GetDbContext();
-            var repository = new GraphNodeTagRepository(dbContext);
+            var repository = new GraphNodeTagRepository(dbContext, TenantRegistryId);
 
-            await repository.ReplaceTagAsync(TenantRegistryId, tag,
+            await repository.ReplaceTagAsync(tag,
             [
                 new GraphNodeTag { GraphNodeId = first, Distance = 1, Within1 = 1, Within2 = 1, Within3 = 1 },
                 new GraphNodeTag { GraphNodeId = second, Distance = 2, Within1 = 0, Within2 = 1, Within3 = 1 }
@@ -103,7 +103,7 @@ namespace Jube.Test.Repository
 
             var firstId = (await dbContext.GraphNodeTag.SingleAsync(w => w.Tag == tag && w.GraphNodeId == first)).Id;
 
-            await repository.ReplaceTagAsync(TenantRegistryId, tag,
+            await repository.ReplaceTagAsync(tag,
                 [new GraphNodeTag { GraphNodeId = second, Distance = 3, Within1 = 0, Within2 = 0, Within3 = 1 }]);
 
             var retired = await dbContext.GraphNodeTag.SingleAsync(w => w.Tag == tag && w.GraphNodeId == first);
@@ -111,10 +111,10 @@ namespace Jube.Test.Repository
             retired.DeletedUser.Should().Be("GraphDistanceJob");
             retired.DeletedDate.Should().NotBeNull();
 
-            var visible = await repository.GetByNodeIdsAsync(TenantRegistryId, [first, second]);
+            var visible = await repository.GetByNodeIdsAsync([first, second]);
             visible.Should().ContainSingle().Which.Distance.Should().Be(3);
 
-            await repository.ReplaceTagAsync(TenantRegistryId, tag,
+            await repository.ReplaceTagAsync(tag,
                 [new GraphNodeTag { GraphNodeId = first, Distance = 4, Within1 = 0, Within2 = 0, Within3 = 0 }]);
 
             var revived = await dbContext.GraphNodeTag.SingleAsync(w => w.Tag == tag && w.GraphNodeId == first);
@@ -125,7 +125,7 @@ namespace Jube.Test.Repository
             (await dbContext.GraphNodeTag.CountAsync(w => w.Tag == tag && w.Deleted == 0)).Should().Be(1);
             (await dbContext.GraphNodeTag.CountAsync(w => w.Tag == tag)).Should().Be(2);
 
-            (await repository.DeleteTagsNotInAsync(TenantRegistryId, ["ZzTestSomethingElse"])).Should().BeGreaterThan(0);
+            (await repository.DeleteTagsNotInAsync(["ZzTestSomethingElse"])).Should().BeGreaterThan(0);
             (await dbContext.GraphNodeTag.CountAsync(w => w.Tag == tag && w.Deleted == 0)).Should().Be(0);
         }
 

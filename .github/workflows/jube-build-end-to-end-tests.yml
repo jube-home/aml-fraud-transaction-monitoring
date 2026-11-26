@@ -73,7 +73,7 @@ jobs:
         include:
           - slice: units-and-services
             timeout: 120
-            filter: "Category=Unit|Category=Service|Category=PermissionParity|Category=AskJooby|Category=AdvancedAnalytics|Category=Convention|Category=Reporting|Category=ProcessContract|Category=ProcessDocs"
+            filter: "Category=Unit|Category=Service|Category=PermissionParity|Category=AskJooby|Category=AdvancedAnalytics|Category=Convention|Category=Reporting|Category=ProcessContract|Category=ProcessDocs|Category=SeedState"
           - slice: pen-test
             timeout: 120
             filter: "Category=PenTest"

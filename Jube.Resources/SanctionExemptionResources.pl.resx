@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Nie jesteś uwierzytelniony.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Nie masz uprawnień do zarządzania wyłączeniami sankcyjnymi.</value>
+  </data>
+    <data name="ScreenedNameRequired" xml:space="preserve">
+    <value>Sprawdzana nazwa jest wymagana.</value>
+  </data>
+    <data name="ScreenedNameMaxLength" xml:space="preserve">
+    <value>Sprawdzana nazwa może mieć maksymalnie {0} znaków.</value>
+  </data>
+    <data name="ScreenedNameNothingToMatch" xml:space="preserve">
+    <value>Sprawdzana nazwa nie zawiera niczego, co można dopasować.</value>
+  </data>
+    <data name="SanctionEntryReferenceRequired" xml:space="preserve">
+    <value>Odwołanie do wpisu jest wymagane.</value>
+  </data>
+    <data name="SanctionEntryReferenceMaxLength" xml:space="preserve">
+    <value>Odwołanie do wpisu może mieć maksymalnie {0} znaków.</value>
+  </data>
+    <data name="ReasonRequired" xml:space="preserve">
+    <value>Powód jest wymagany.</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>Powód może mieć maksymalnie {0} znaków.</value>
+  </data>
+    <data name="ExpiryDateNotInFuture" xml:space="preserve">
+    <value>Data wygaśnięcia musi przypadać w przyszłości.</value>
+  </data>
+    <data name="SanctionEntrySourceIdInvalid" xml:space="preserve">
+    <value>Lista sankcyjna nie istnieje.</value>
+  </data>
+    <data name="ExemptionAlreadyExists" xml:space="preserve">
+    <value>Wyłączenie dla tej nazwy i tego wpisu już oczekuje lub zostało zatwierdzone.</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>Notatka może mieć maksymalnie {0} znaków.</value>
+  </data>
+    <data name="ExemptionNotFound" xml:space="preserve">
+    <value>Nie znaleziono wyłączenia.</value>
+  </data>
+    <data name="ExemptionAlreadyDecided" xml:space="preserve">
+    <value>Wyłączenie zostało już rozstrzygnięte.</value>
+  </data>
+    <data name="DecideOwnRequestDenied" xml:space="preserve">
+    <value>Nikt nie może rozstrzygać własnego wniosku.</value>
+  </data>
+    <data name="RetractDenied" xml:space="preserve">
+    <value>Wycofać może tylko wnioskodawca lub osoba zatwierdzająca.</value>
+  </data>
+    <data name="ExemptionNotPendingOrApproved" xml:space="preserve">
+    <value>Wyłączenie nie jest już oczekujące ani zatwierdzone.</value>
+  </data>
+</root>

@@ -74,9 +74,9 @@ namespace Jube.Data.Repository
             var durationMicroseconds = await BuildFilteredQuery(includeAllTenants, from, to, stageId, search,
                     samplePercentage)
                 .OrderByDescending(o => o.Id)
-                .Take(statisticsCap)
+                .Take(SummaryStatistics.Cap(statisticsCap))
                 .Select(s => (double)s.DurationMicroseconds.GetValueOrDefault())
-                .ToArrayAsync(token).ConfigureAwait(false);
+                .ToBoundedArrayAsync(dbContext, token).ConfigureAwait(false);
 
             return SummaryStatistics.Build(new Dictionary<string, double[]>
             {

@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
+
 using System;
 using System.Globalization;
 using System.Threading;
@@ -25,47 +27,36 @@ namespace Jube.App.Code
     public sealed class CaseTriageReplayJobs(
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ICaseTriageReplayAgent agent,
-        ILog log) : BackgroundService
+        ILog log,
+        IBackgroundJobRegistry backgroundJobs) : HostedJobService(dynamicEnvironment, log, "CaseTriageReplayJobs", backgroundJobs)
     {
-        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        protected override Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            if (!"True".Equals(dynamicEnvironment.AppSettings("EnableCaseTriageReplay"),
+            if (!"True".Equals(JobEnvironment.AppSettings("EnableCaseTriageReplay"),
                     StringComparison.OrdinalIgnoreCase))
             {
-                return;
+                return Task.CompletedTask;
             }
 
-            var job = new CaseTriageReplayJob(dynamicEnvironment.AppSettings("ConnectionString"), dynamicEnvironment,
-                agent, log);
+            var job = new CaseTriageReplayJob(JobEnvironment.AppSettings("ConnectionString"), JobEnvironment,
+                agent, JobLog);
 
-            var milliseconds = long.Parse(dynamicEnvironment.AppSettings("WaitCaseTriageReplay"),
-                NumberStyles.Integer, CultureInfo.InvariantCulture);
-
-            try
+            return RunAsync("Replay", null, "WaitCaseTriageReplay", 30000, async (run, token) =>
             {
-                while (!stoppingToken.IsCancellationRequested)
+                var ran = await job.RunPendingAsync(token).ConfigureAwait(false);
+
+                run.Items(ran);
+
+                if (ran == 0)
                 {
-                    try
-                    {
-                        var ran = await job.RunPendingAsync(stoppingToken).ConfigureAwait(false);
-
-                        if (ran > 0 && log.IsInfoEnabled)
-                        {
-                            log.Info($"CaseTriageReplayJobs: replays run {ran}.");
-                        }
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        log.Error("CaseTriageReplayJobs: the cycle failed.", ex);
-                    }
-
-                    await Task.Delay(TimeSpan.FromMilliseconds(milliseconds), stoppingToken).ConfigureAwait(false);
+                    run.Skipped();
                 }
-            }
-            catch (OperationCanceledException)
-            {
-                log.Info("Graceful Cancellation CaseTriageReplayJobs.");
-            }
+
+                if (ran > 0 && JobLog.IsInfoEnabled)
+                {
+                    JobLog.Info($"CaseTriageReplayJobs: replays run {ran}.");
+                }
+            }, stoppingToken, TimeSpan.Zero);
         }
     }
 }

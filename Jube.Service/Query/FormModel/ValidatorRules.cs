@@ -14,6 +14,7 @@
 using FluentValidation;
 using FluentValidation.Internal;
 using FluentValidation.Validators;
+using Jube.Service.Query.FormModel.Models;
 
 namespace Jube.Service.Query.FormModel
 {

@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Regulatory Reporting
-nav_order: 11
+nav_order: 3.5
 parent: Configuration
 ---
 

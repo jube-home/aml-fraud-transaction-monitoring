@@ -696,7 +696,7 @@ namespace Jube.Service.Repository.CaseFile
             }
 
             if (existingFile.CaseNoteId.HasValue
-                && !await caseNoteRepository.ActionGrantedToUserAsync(existingFile.CaseNoteId.Value, token)
+                && !await caseNoteRepository.IsActionGrantedToUserAsync(existingFile.CaseNoteId.Value, token)
                     .ConfigureAwait(false))
             {
                 if (log.IsWarnEnabled)

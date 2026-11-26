@@ -12,7 +12,7 @@
  */
 
 using System.ComponentModel;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Case.Outbound;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -57,7 +57,7 @@ namespace Jube.Service.Repository.CaseWorkflowReleaseHook
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
             repository = new CaseWorkflowReleaseHookRepository(dbContext, userName);
-            validator = new CaseWorkflowReleaseHookDtoValidator(repository, strings, outboundPolicy);
+            validator = new CaseWorkflowReleaseHookDtoValidator(repository, strings, outboundPolicy, tenantRegistryId);
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;

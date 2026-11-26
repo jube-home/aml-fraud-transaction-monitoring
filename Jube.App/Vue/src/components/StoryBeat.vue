@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {ArrowLeft, ChevronUp} from 'lucide-vue-next'
-import {provideBeatBack} from '../story/beatBack'
-import type {FactTone, StoryFact} from '../story/model'
+import { useI18n } from 'vue-i18n'
+import { ArrowLeft, ChevronUp } from 'lucide-vue-next'
+import { provideBeatBack } from '../story/beatBack'
+import type { FactTone, StoryFact } from '../story/model'
 
 withDefaults(
   defineProps<{
@@ -27,12 +27,12 @@ withDefaults(
     unsaved?: boolean
     working: boolean
   }>(),
-  {facts: () => []},
+  { facts: () => [] },
 )
 
 const emit = defineEmits<{ reopen: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const back = provideBeatBack()
 
 const tones: Record<FactTone, string> = {
@@ -72,13 +72,13 @@ function toneOf(fact: StoryFact): string {
           :key="fact.text"
           class="badge badge-sm font-mono"
           :class="toneOf(fact)"
-        >{{ fact.text }}</span
+          >{{ fact.text }}</span
         >
         <span v-if="changed" key="changed" class="badge badge-soft badge-info badge-sm font-mono">{{
-            t('story.changed')
-          }}</span>
+          t('story.changed')
+        }}</span>
       </span>
-      <ChevronUp class="size-4 text-secondary" aria-hidden="true"/>
+      <ChevronUp class="size-4 text-secondary" aria-hidden="true" />
     </button>
 
     <section
@@ -92,16 +92,16 @@ function toneOf(fact: StoryFact): string {
           v-if="back"
           key="back"
           class="tooltip tooltip-bottom"
-          :data-tip="t('story.backTo', {label: back.label})"
+          :data-tip="t('story.backTo', { label: back.label })"
         >
           <button
             type="button"
             class="btn btn-ghost btn-sm btn-square"
-            :aria-label="t('story.backTo', {label: back.label})"
+            :aria-label="t('story.backTo', { label: back.label })"
             :data-testid="back.testid"
             @click="back.run()"
           >
-            <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true"/>
+            <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true" />
           </button>
         </div>
         <h2 :id="`beat-title-${id}`" tabindex="-1" class="text-lg font-semibold outline-none">
@@ -113,20 +113,20 @@ function toneOf(fact: StoryFact): string {
           :key="fact.text"
           class="badge badge-sm font-mono"
           :class="toneOf(fact)"
-        >{{ fact.text }}</span
+          >{{ fact.text }}</span
         >
         <span v-if="changed" key="changed" class="badge badge-soft badge-info badge-sm font-mono">{{
-            t('story.changed')
-          }}</span>
+          t('story.changed')
+        }}</span>
         <span
           v-if="unsaved"
           key="unsaved"
           class="badge badge-sm font-mono badge-warning"
           :data-testid="`unsaved-${id}`"
-        >{{ t('story.unsaved') }}</span
+          >{{ t('story.unsaved') }}</span
         >
       </header>
-      <slot/>
+      <slot />
     </section>
   </li>
 </template>

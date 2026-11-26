@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -939,6 +939,7 @@ namespace Jube.Service.EntityAnalysisModelOverride
         [Description("Resubmits a rejected Force Override for approval again, unchanged, opening a fresh approval " +
                      "cycle without requiring an edit. Requires the Force Override permission. Use after a rejection " +
                      "was explained and the maker still wants the same change (including a removal) approved.")]
+        [ServiceOperation("EntityAnalysisModelOverrideResubmit", OperationKind.Write, Idempotent = false)]
         public async Task<EntityAnalysisModelOverrideDto> ResubmitAsync(
             [Description("Server-assigned identifier of the Force Override to resubmit.")]
             int id,
@@ -1013,6 +1014,7 @@ namespace Jube.Service.EntityAnalysisModelOverride
         [Description("Retracts a rejected Force Override, restoring it to its last approved version (including " +
                      "bringing it back, if the rejected change was a removal) without opening a new approval cycle. " +
                      "Use when the maker agrees with the rejection and wants to abandon the change.")]
+        [ServiceOperation("EntityAnalysisModelOverrideRetract", OperationKind.Write, Idempotent = false)]
         public async Task<EntityAnalysisModelOverrideDto> RetractAsync(
             [Description("Server-assigned identifier of the Force Override to retract.")]
             int id,

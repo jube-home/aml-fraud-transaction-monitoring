@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export const hookPermission = 85
 export const modeStart = 1
@@ -59,7 +59,7 @@ export const hookApi = {
 }
 
 export function toRows(mapping: Record<string, string>): MappingRow[] {
-  return Object.entries(mapping).map(([target, source]) => ({target, source}))
+  return Object.entries(mapping).map(([target, source]) => ({ target, source }))
 }
 
 export function toMapping(rows: MappingRow[]): Record<string, string> {

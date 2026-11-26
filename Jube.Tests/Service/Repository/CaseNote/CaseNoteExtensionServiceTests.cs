@@ -47,9 +47,9 @@ namespace Jube.Test.Service.Repository.CaseNote
         private JubeDynamicEnvironment Environment() => TestDynamicEnvironment.Create(
             new Dictionary<string, string> { ["ConnectionString"] = fx.ConnectionString });
 
-        private async Task<CaseNoteService> ServiceAsync(Jube.Data.Context.DbContext dbContext, string? user)
+        private Task<CaseNoteService> ServiceAsync(Jube.Data.Context.DbContext dbContext, string? user)
         {
-            return await CaseNoteService.CreateAsync(dbContext, user, TestLog.NoOp, localizers,
+            return CaseNoteService.CreateAsync(dbContext, user, TestLog.NoOp, localizers,
                 new NullServiceChangeBus(), Environment(), jsonSerializationHelper, TestLog.NoOp);
         }
 

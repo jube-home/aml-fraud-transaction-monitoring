@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-import {isCacheable, selectPrecache, shellMatchesBuild, toUrlPath} from '../precacheManifest'
+import { isCacheable, selectPrecache, shellMatchesBuild, toUrlPath } from '../precacheManifest'
 
 describe('toUrlPath', () => {
   it('roots a bundle file name', () => {

@@ -22,6 +22,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using Context;
     using EntityAnalysisModelInvoke;
     using InboundQueue;
+    using Jube.Engine.InboundQueue.Models;
 
     public class InboundQueueTaskStarter(Context context)
     {
@@ -42,7 +43,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 () => context.Tasks.EntityAnalysisModelManager.Context.EntityAnalysisModels
                     .EntityModelsHasLoadedForStartup,
                 StateOf,
-                InvokeAsync);
+                InvokeAsync,
+                context.Services.BackgroundJobs);
 
             try
             {

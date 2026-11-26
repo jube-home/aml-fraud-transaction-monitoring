@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Du är inte autentiserad.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Du har inte behörighet att göra detta.</value>
+  </data>
+    <data name="DefinitionKeyLength" xml:space="preserve">
+    <value>DefinitionKey måste vara 1 till 64 tecken.</value>
+  </data>
+    <data name="BusinessKeyMaxLength" xml:space="preserve">
+    <value>BusinessKey får vara högst {0} tecken.</value>
+  </data>
+    <data name="CancelReasonRequired" xml:space="preserve">
+    <value>Ett skäl på 1 till 2000 tecken krävs för att avbryta en instans.</value>
+  </data>
+    <data name="InstanceNotFound" xml:space="preserve">
+    <value>Det finns ingen sådan processinstans.</value>
+  </data>
+    <data name="InstanceNotRunning" xml:space="preserve">
+    <value>Instansen körs inte längre, så den kan inte avbrytas.</value>
+  </data>
+    <data name="InstanceNotConfirmed" xml:space="preserve">
+    <value>Motorn har inte bekräftat den här instansen, så den har ingen incident.</value>
+  </data>
+    <data name="IncidentNotFound" xml:space="preserve">
+    <value>Det finns ingen sådan incident på den här instansen.</value>
+  </data>
+    <data name="IncidentNotRetryable" xml:space="preserve">
+    <value>Bara en öppen incident på ett misslyckat steg kan försökas igen.</value>
+  </data>
+    <data name="CaseClosed" xml:space="preserve">
+    <value>Ärendet är stängt, så Ask Jooby startar ingen process på det.</value>
+  </data>
+    <data name="CaseLockedToAnother" xml:space="preserve">
+    <value>Ärendet är låst till {0}, så Ask Jooby startar ingen process på det åt någon annan.</value>
+  </data>
+    <data name="AlreadyRunning" xml:space="preserve">
+    <value>'{0}' körs redan för den här affärsnyckeln och tillåter inte att en andra körs samtidigt.</value>
+  </data>
+    <data name="StartLimitReached" xml:space="preserve">
+    <value>Den här processen har nått antalet instanser som kan startas för hand eller av ett verktyg, så fler kan inte startas just nu. Försök igen om en stund.</value>
+  </data>
+    <data name="StartFormNotTaken" xml:space="preserve">
+    <value>Den här processen tar inget startformulär.</value>
+  </data>
+    <data name="StartFormWrongCase" xml:space="preserve">
+    <value>Startformuläret kan bara skickas in för det ärende som processen startas på.</value>
+  </data>
+    <data name="StartFormMismatch" xml:space="preserve">
+    <value>Inskickningen gäller inte startformuläret för den här processen.</value>
+  </data>
+    <data name="StartFormNotSubmittable" xml:space="preserve">
+    <value>Ett startformulär kan inte skickas in på det här sättet.</value>
+  </data>
+    <data name="VariablesMaxCount" xml:space="preserve">
+    <value>Högst {0} variabler kan anges.</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>Ett variabelnamn är inte tillåtet: använd en bokstav följd av bokstäver, siffror eller understreck, högst 64 tecken, och inte ett namn som börjar med 'jube'.</value>
+  </data>
+    <data name="VariableValueMaxLength" xml:space="preserve">
+    <value>Variabeln '{0}' är längre än {1} tecken.</value>
+  </data>
+</root>

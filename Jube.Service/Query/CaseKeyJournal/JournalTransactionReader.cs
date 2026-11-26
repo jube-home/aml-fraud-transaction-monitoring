@@ -14,6 +14,7 @@
 
 using System.Globalization;
 using Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery;
+using Jube.Dto.Options;
 using Jube.Dto.Query.CaseKeyJournal;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -138,16 +139,16 @@ namespace Jube.Service.Query.CaseKeyJournal
         {
             var adaptations = new List<JournalAdaptationDto>();
 
-            Gather(adaptations, "exhaustive", json["exhaustiveAdaptation"], json["exhaustiveAdaptationDetail"],
+            Gather(adaptations, JournalAdaptationSource.Exhaustive, json["exhaustiveAdaptation"], json["exhaustiveAdaptationDetail"],
                 visibleNames);
-            Gather(adaptations, "advanced", json["advancedAnalyticsAdaptation"],
+            Gather(adaptations, JournalAdaptationSource.Advanced, json["advancedAnalyticsAdaptation"],
                 json["advancedAnalyticsAdaptationDetail"], visibleNames);
-            Gather(adaptations, "http", null, json["httpAdaptation"], visibleNames);
+            Gather(adaptations, JournalAdaptationSource.Http, null, json["httpAdaptation"], visibleNames);
 
             return adaptations;
         }
 
-        private static void Gather(List<JournalAdaptationDto> into, string source, JToken? values, JToken? details,
+        private static void Gather(List<JournalAdaptationDto> into, JournalAdaptationSource source, JToken? values, JToken? details,
             ISet<string> visibleNames)
         {
             var names = new List<string>();
@@ -174,10 +175,10 @@ namespace Jube.Service.Query.CaseKeyJournal
             }
         }
 
-        public static JournalAdaptationDto Build(string source, string name, double? value, JObject? detail,
+        public static JournalAdaptationDto Build(JournalAdaptationSource source, string name, double? value, JObject? detail,
             ISet<string> visibleNames)
         {
-            var adaptation = new JournalAdaptationDto { Source = source, Name = name, Value = value };
+            var adaptation = new JournalAdaptationDto { SourceId = (int)source, Name = name, Value = value };
 
             if (detail is null)
             {

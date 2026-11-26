@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Creating Automatic Escalation
-nav_order: 27
+nav_order: 25.5
 parent: Case Management
 grand_parent: Configuration
 ---

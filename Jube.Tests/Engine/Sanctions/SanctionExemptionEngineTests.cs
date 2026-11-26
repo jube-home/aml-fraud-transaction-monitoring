@@ -30,7 +30,7 @@ using EntityAnalysisModel = Jube.Engine.EntityAnalysisModelManager.EntityAnalysi
 
 namespace Jube.Test.Engine.Sanctions
 {
-    [Trait("Category", "Unit")]
+    [Trait("Category", "Service")]
     [Collection("Database")]
     public sealed class SanctionExemptionEngineTests : IDisposable
     {

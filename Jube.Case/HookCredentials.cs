@@ -20,28 +20,35 @@ namespace Jube.Case
         public const string SecretPrefix = "JUBE_HOOK_";
         public const string ReservedPrefix = "JUBE_HOOK_ALLOWED_";
 
-        private static readonly HashSet<string> ReservedHeaders = new(StringComparer.OrdinalIgnoreCase)
+        private static readonly HashSet<string> reservedHeaders = new(StringComparer.OrdinalIgnoreCase)
         {
             "Host", "Content-Length", "Content-Type", "Transfer-Encoding", "Connection", "X-Correlation-Id"
         };
 
-        public static bool IsAllowedSecretName(string? name)
+        public static string TenantSecretPrefix(int tenantRegistryId)
         {
-            return !string.IsNullOrEmpty(name) && SecretNamePattern().IsMatch(name)
-                                               && !name.StartsWith(ReservedPrefix, StringComparison.Ordinal);
+            return $"{SecretPrefix}T{tenantRegistryId}_";
+        }
+
+        public static bool IsAllowedSecretName(string? name, int tenantRegistryId)
+        {
+            return tenantRegistryId > 0 && !string.IsNullOrEmpty(name) && SecretNamePattern().IsMatch(name)
+                   && name.StartsWith(TenantSecretPrefix(tenantRegistryId), StringComparison.Ordinal)
+                   && name.Length > TenantSecretPrefix(tenantRegistryId).Length
+                   && !name.StartsWith(ReservedPrefix, StringComparison.Ordinal);
         }
 
         public static bool IsAllowedHeaderName(string? name)
         {
-            return !string.IsNullOrEmpty(name) && HeaderNamePattern().IsMatch(name) && !ReservedHeaders.Contains(name);
+            return !string.IsNullOrEmpty(name) && HeaderNamePattern().IsMatch(name) && !reservedHeaders.Contains(name);
         }
 
-        public static string? ReadSecret(string? name)
+        public static string? ReadSecret(string? name, int tenantRegistryId)
         {
-            return IsAllowedSecretName(name) ? Environment.GetEnvironmentVariable(name!) : null;
+            return IsAllowedSecretName(name, tenantRegistryId) ? Environment.GetEnvironmentVariable(name!) : null;
         }
 
-        [GeneratedRegex("^JUBE_HOOK_[A-Z0-9_]{1,52}$")]
+        [GeneratedRegex("^JUBE_HOOK_T[0-9]{1,9}_[A-Z0-9_]{1,40}$")]
         private static partial Regex SecretNamePattern();
 
         [GeneratedRegex("^[A-Za-z][A-Za-z0-9-]{0,63}$")]

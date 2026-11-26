@@ -13,6 +13,7 @@
 
 using System.ComponentModel;
 using Jube.CaseRisk.Analytics;
+using Jube.CaseRisk.Analytics.Models;
 using Jube.Dto.Query.CaseAnalytics;
 using MessagePack;
 

@@ -13,10 +13,11 @@
 
 using System.Collections.Generic;
 using FluentAssertions;
-using Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery;
+using Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery;
 using Jube.Data.Repository.Models;
 using Jube.Service.AskJoobyConversation;
 using Xunit;
+using Jube.Data.Query.Models;
 
 namespace Jube.Test.AskJooby.Resume
 {
@@ -32,11 +33,11 @@ namespace Jube.Test.AskJooby.Resume
             };
         }
 
-        private static AskJoobyRunMonitorTurnFactsDto Facts(params AskJoobyRunMonitorTurnToolCallDto[] calls)
+        private static GetAskJoobyRunMonitorTurnFactsQueryDto Facts(params AskJoobyRunMonitorTurnToolCallDto[] calls)
         {
-            var facts = new AskJoobyRunMonitorTurnFactsDto();
+            var facts = new GetAskJoobyRunMonitorTurnFactsQueryDto();
             facts.ToolCalls.AddRange(calls);
-            facts.Runs.Add(new AskJoobyRunMonitorTurnRunDto { Id = 1, RootRunId = 1 });
+            facts.Runs.Add(new GetAskJoobyRunMonitorTurnFactsQueryRunDto { Id = 1, RootRunId = 1 });
 
             return facts;
         }
@@ -61,7 +62,7 @@ namespace Jube.Test.AskJooby.Resume
         public void ReportsFromSpecialistsAreIncludedAndTheWholeDigestIsCapped()
         {
             var facts = Facts(Call(1, "RunSqlQuery", "{}", new string('x', 500)));
-            facts.Runs.Add(new AskJoobyRunMonitorTurnRunDto
+            facts.Runs.Add(new GetAskJoobyRunMonitorTurnFactsQueryRunDto
             {
                 Id = 2, ParentRunId = 1, RootRunId = 1, AgentType = "assistant-admin", Result = "Found two counters."
             });

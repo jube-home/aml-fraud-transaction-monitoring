@@ -69,6 +69,9 @@
     <data name="TooMany" xml:space="preserve">
     <value>Une recherche peut citer {0} sources au maximum.</value>
   </data>
+    <data name="SourceRequired" xml:space="preserve">
+    <value>Une source ne peut pas être vide.</value>
+  </data>
     <data name="CaseLocked" xml:space="preserve">
     <value>Le dossier est verrouillé par un autre utilisateur.</value>
   </data>

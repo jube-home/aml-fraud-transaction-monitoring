@@ -19,6 +19,9 @@ declare module 'bpmn-moddle' {
 
     toXML(element: unknown, options?: Record<string, unknown>): Promise<{ xml: string }>
 
-    create(type: string, attributes?: Record<string, unknown>): Record<string, unknown> & { $type: string }
+    create(
+      type: string,
+      attributes?: Record<string, unknown>,
+    ): Record<string, unknown> & { $type: string }
   }
 }

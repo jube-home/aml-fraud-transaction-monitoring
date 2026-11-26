@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>आप प्रमाणित नहीं हैं।</value>
+  </data>
+    <data name="CaseNotFound" xml:space="preserve">
+    <value>केस नहीं मिला।</value>
+  </data>
+    <data name="CaseIdRequired" xml:space="preserve">
+    <value>केस आवश्यक है।</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>आपके पास केसों की समीक्षा करने की अनुमति नहीं है।</value>
+  </data>
+    <data name="AnalystVerdictIdInvalid" xml:space="preserve">
+    <value>विश्लेषक का निर्णय 1, 2 या 3 होना चाहिए।</value>
+  </data>
+    <data name="AgentVerdictIdInvalid" xml:space="preserve">
+    <value>एजेंट का निर्णय 1, 2 या 3 होना चाहिए।</value>
+  </data>
+    <data name="AgentVerdictIdNoRecommendation" xml:space="preserve">
+    <value>आकलन के लिए कोई ट्राइएज अनुशंसा नहीं थी।</value>
+  </data>
+    <data name="CommentMaxLength" xml:space="preserve">
+    <value>टिप्पणी {0} वर्णों या उससे कम की होनी चाहिए।</value>
+  </data>
+    <data name="CaseNotPickedForQualityReview" xml:space="preserve">
+    <value>केस को गुणवत्ता समीक्षा के लिए नहीं चुना गया था।</value>
+  </data>
+    <data name="CaseNotClosed" xml:space="preserve">
+    <value>केवल बंद केस की ही समीक्षा की जा सकती है।</value>
+  </data>
+    <data name="ReviewerClosedCase" xml:space="preserve">
+    <value>किसी केस की समीक्षा वह उपयोगकर्ता नहीं कर सकता जिसने उसे बंद किया था।</value>
+  </data>
+</root>

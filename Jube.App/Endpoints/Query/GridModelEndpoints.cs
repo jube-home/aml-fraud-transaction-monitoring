@@ -40,18 +40,18 @@ namespace Jube.App.Endpoints.Query
                 .RequireAuthorization()
                 .WithTags("GridModel");
 
-            group.MapGet("", GetAreas)
+            group.MapGet("", GetAreasAsync)
                 .Produces<List<string>>()
                 .WithName("GridModelGetAreas");
 
-            group.MapGet("{area}", GetByArea)
+            group.MapGet("{area}", GetByAreaAsync)
                 .Produces<GridModelDto>()
                 .Produces(StatusCodes.Status403Forbidden)
                 .Produces(StatusCodes.Status404NotFound)
                 .WithName("GridModelGetByArea");
         }
 
-        private static async Task<IResult> GetAreas(GridModelRegistry registry, HttpContext httpContext, ILog log,
+        private static async Task<IResult> GetAreasAsync(GridModelRegistry registry, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
             CancellationToken token)
         {
@@ -74,7 +74,7 @@ namespace Jube.App.Endpoints.Query
             }
         }
 
-        private static async Task<IResult> GetByArea(string area, GridModelRegistry registry, HttpContext httpContext,
+        private static async Task<IResult> GetByAreaAsync(string area, GridModelRegistry registry, HttpContext httpContext,
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
             CancellationToken token)
         {

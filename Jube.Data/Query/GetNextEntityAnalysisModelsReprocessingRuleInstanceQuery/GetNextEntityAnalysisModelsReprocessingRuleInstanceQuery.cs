@@ -92,7 +92,7 @@ namespace Jube.Data.Query.GetNextEntityAnalysisModelsReprocessingRuleInstanceQue
             }
             catch
             {
-                await dbContext.RollbackTransactionAsync(token);
+                await dbContext.RollbackTransactionAsync(CancellationToken.None);
                 throw;
             }
         }

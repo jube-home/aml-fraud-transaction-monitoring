@@ -13,21 +13,24 @@
 
 using System.ComponentModel;
 using System.Text.RegularExpressions;
+using FluentValidation.Results;
 using Jube.Data.Context;
-using LinqToDB;
-using LinqToDB.Async;
-using Jube.Service.Agent.Models;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.ProcessHook;
 using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Models;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Resources;
+using Jube.Service.Agent.Models;
+using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Observability;
 using Jube.Service.Process;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
-using Jube.Validations.ProcessHook;
+using Jube.Validations.Repository.ProcessHook;
+using LinqToDB;
+using LinqToDB.Async;
 using log4net;
+using Microsoft.Extensions.Localization;
 using HookRow = Jube.Data.Poco.ProcessHook;
 
 namespace Jube.Service.Repository.ProcessHook
@@ -46,13 +49,17 @@ namespace Jube.Service.Repository.ProcessHook
         private readonly PermissionValidation permissionValidation;
         private readonly ProcessHookRepository repository;
         private readonly IServiceChangeBus serviceChangeBus;
+        private readonly IStringLocalizerFactory stringLocalizerFactory;
+        private readonly IStringLocalizer strings;
         private readonly int tenantRegistryId;
         private readonly string userName;
 
-        private ProcessHookService(
-            DbContext dbContext, string userName, int tenantRegistryId, PermissionValidation permissionValidation,
-            ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus)
+        private ProcessHookService(DbContext dbContext, string userName, int tenantRegistryId,
+            PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
+            IStringLocalizerFactory stringLocalizerFactory, IStringLocalizer strings)
         {
+            this.stringLocalizerFactory = stringLocalizerFactory;
+            this.strings = strings;
             this.dbContext = dbContext;
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
@@ -65,20 +72,28 @@ namespace Jube.Service.Repository.ProcessHook
 
         public static IReadOnlyList<int> RequiredPermissions => administerPermissions;
 
-        public static Task<ProcessHookService> CreateAsync(
-            DbContext dbContext, string? userName, ILog log, IServiceChangeBus serviceChangeBus,
+        public static Task<ProcessHookService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token = default)
         {
-            return CreateAsync(dbContext, userName, log, serviceChangeBus, LogManager.GetLogger("Jube.Audit"), token);
+            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
+                LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<ProcessHookService> CreateAsync(
-            DbContext dbContext, string? userName, ILog log, IServiceChangeBus serviceChangeBus, ILog auditLog,
+        internal static async Task<ProcessHookService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
             CancellationToken token = default)
         {
+            var strings = stringLocalizerFactory.Create(typeof(ProcessHookResources));
+
             if (string.IsNullOrWhiteSpace(userName))
             {
-                throw new NotAuthenticatedException("The request is not authenticated.");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("ProcessHook.Create: no authenticated user; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[ProcessHookResources.NotAuthenticated]);
             }
 
             var resolvedTenantRegistryId = await UserInTenantRepository
@@ -86,14 +101,19 @@ namespace Jube.Service.Repository.ProcessHook
 
             if (resolvedTenantRegistryId is null)
             {
-                throw new NotAuthenticatedException("The request is not authenticated.");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"ProcessHook.Create: user '{userName}' resolves to no tenant; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[ProcessHookResources.NotAuthenticated]);
             }
 
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new ProcessHookService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
-                log, auditLog, serviceChangeBus);
+            return new ProcessHookService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log, auditLog,
+                serviceChangeBus, stringLocalizerFactory, strings);
         }
 
         [Description("Lists the platform events a process hook can listen to and the variables each event exposes to the process it starts. Read-only.")]
@@ -123,7 +143,13 @@ namespace Jube.Service.Repository.ProcessHook
             });
         }
 
-        public Task<ProcessHookDto> GetAsync(int id, CancellationToken token = default)
+        [Description("Returns one process hook: the platform event it listens to, its scope, whether it starts " +
+                     "a new instance or correlates a message into a waiting one, and the variable mapping.")]
+        [ServiceOperation("ProcessHookGet", OperationKind.Read, Idempotent = true)]
+        public Task<ProcessHookDto> GetAsync(
+            [Description("Numeric identifier of the hook, from ProcessHookList.")]
+            int id,
+            CancellationToken token = default)
         {
             return RunAsync("Get", administerPermissions, async op =>
             {
@@ -135,7 +161,14 @@ namespace Jube.Service.Repository.ProcessHook
             });
         }
 
-        public Task<ProcessHookDto> SaveAsync(ProcessHookDto request, CancellationToken token = default)
+        [Description("Creates a process hook, or updates the one whose id is given, so that a platform event " +
+                     "(a case created, a status changed and so on) starts a process or correlates a message " +
+                     "into one that is waiting. The process named must have an approved version.")]
+        [ServiceOperation("ProcessHookSave", OperationKind.Write)]
+        public Task<ProcessHookDto> SaveAsync(
+            [Description("The hook: name, event kind, optional scope, mode (1 starts a new instance, 2 correlates a message), the process definition key, the message name for mode 2, the variable mapping and whether it is enabled. Leave the id empty to create.")]
+            ProcessHookDto request,
+            CancellationToken token = default)
         {
             return RunAsync("Save", administerPermissions, async op =>
             {
@@ -143,8 +176,7 @@ namespace Jube.Service.Repository.ProcessHook
 
                 if (request.Id != 0 && (await RequireAsync(request.Id, token).ConfigureAwait(false)).BindingId is not null)
                 {
-                    throw new ConflictException(
-                        "This hook is managed by a process binding on a form, macro or status. Change the binding instead.");
+                    throw new ConflictException(strings[ProcessHookResources.ManagedByBindingChange]);
                 }
 
                 HookRow row;
@@ -170,14 +202,19 @@ namespace Jube.Service.Repository.ProcessHook
             });
         }
 
-        public Task DeleteAsync(int id, CancellationToken token = default)
+        [Description("Permanently deletes a process hook, so the event no longer starts or correlates a " +
+                     "process. Instances already started are untouched.")]
+        [ServiceOperation("ProcessHookDelete", OperationKind.Delete, Destructive = true)]
+        public Task DeleteAsync(
+            [Description("Numeric identifier of the hook, from ProcessHookList.")]
+            int id,
+            CancellationToken token = default)
         {
             return RunAsync("Delete", administerPermissions, async op =>
             {
                 if ((await RequireAsync(id, token).ConfigureAwait(false)).BindingId is not null)
                 {
-                    throw new ConflictException(
-                        "This hook is managed by a process binding on a form, macro or status. Remove the binding instead.");
+                    throw new ConflictException(strings[ProcessHookResources.ManagedByBindingRemove]);
                 }
 
                 await RequireAsync(id, token).ConfigureAwait(false);
@@ -196,45 +233,50 @@ namespace Jube.Service.Repository.ProcessHook
 
             if (name.Length is 0 || name.Length > MaximumNameCharacters)
             {
-                throw new ValidationException($"Name must be 1 to {MaximumNameCharacters} characters.");
+                throw Invalid("Name", ProcessHookResources.NameLength, "NameLength", MaximumNameCharacters);
+            }
+
+            if (request.Description is { Length: > ProcessHookDtoValidator.MaximumDescriptionCharacters })
+            {
+                throw Invalid("Description", ProcessHookResources.DescriptionMaxLength, "DescriptionMaximumLength", ProcessHookDtoValidator.MaximumDescriptionCharacters);
             }
 
             var kind = (ProcessEventKind)request.EventKind;
 
             if (!ProcessEventCatalogue.IsDeclared(kind))
             {
-                throw new ValidationException("EventKind is not a declared event.");
+                throw Invalid("EventKind", ProcessHookResources.EventKindInvalid, "EventKindInvalid");
             }
 
             if (request.Mode is not (1 or 2))
             {
-                throw new ValidationException("Mode must be 1 to start or 2 to correlate a message.");
+                throw Invalid("Mode", ProcessHookResources.ModeInvalid, "ModeInvalid");
             }
 
             if (request.Mode == (int)ProcessHookMode.Correlate
                 && (string.IsNullOrWhiteSpace(request.MessageName) || request.MessageName.Trim().Length > ProcessHookDtoValidator.MaximumMessageNameCharacters))
             {
-                throw new ValidationException($"A correlating hook needs a MessageName of up to {ProcessHookDtoValidator.MaximumMessageNameCharacters} characters.");
+                throw Invalid("MessageName", ProcessHookResources.MessageNameRequired, "MessageNameLength", ProcessHookDtoValidator.MaximumMessageNameCharacters);
             }
 
             if (request.MaxStartsPerMinute is < 1 or > ProcessHookDtoValidator.MaximumStartsPerMinute)
             {
-                throw new ValidationException($"MaxStartsPerMinute must be from 1 to {ProcessHookDtoValidator.MaximumStartsPerMinute}.");
+                throw Invalid("MaxStartsPerMinute", ProcessHookResources.MaxStartsPerMinuteRange, "MaxStartsPerMinuteRange", ProcessHookDtoValidator.MaximumStartsPerMinute);
             }
 
             if (request.MaxConcurrentInstances is < 1 or > ProcessHookDtoValidator.MaximumConcurrentInstances)
             {
-                throw new ValidationException($"MaxConcurrentInstances must be from 1 to {ProcessHookDtoValidator.MaximumConcurrentInstances}.");
+                throw Invalid("MaxConcurrentInstances", ProcessHookResources.MaxConcurrentInstancesRange, "MaxConcurrentInstancesRange", ProcessHookDtoValidator.MaximumConcurrentInstances);
             }
 
             if (request.CompletionPolicy is not (0 or 1))
             {
-                throw new ValidationException("CompletionPolicy must be 0 (nothing) or 1 (the case may not be closed while it runs).");
+                throw Invalid("CompletionPolicy", ProcessHookResources.CompletionPolicyInvalid, "CompletionPolicyInvalid");
             }
 
             if (request.CompletionPolicy != 0 && request.Mode != (int)ProcessHookMode.Start)
             {
-                throw new ValidationException("Only a hook that starts a process can hold a case until it completes.");
+                throw Invalid("CompletionPolicy", ProcessHookResources.CompletionPolicyStartOnly, "CompletionPolicyStartOnly");
             }
 
             var exposed = ProcessEventCatalogue.Variables(kind);
@@ -243,13 +285,12 @@ namespace Jube.Service.Repository.ProcessHook
             {
                 if (!variableName.IsMatch(target) || target.StartsWith("jube", StringComparison.OrdinalIgnoreCase))
                 {
-                    throw new ValidationException($"The mapped variable name '{target}' is not allowed.");
+                    throw Invalid("VariableMapping", ProcessHookResources.VariableNameNotAllowed, "VariableNameNotAllowed", target);
                 }
 
                 if (!exposed.Contains(source, StringComparer.Ordinal))
                 {
-                    throw new ValidationException(
-                        $"The event does not expose '{source}'. It exposes: {string.Join(", ", exposed)}.");
+                    throw Invalid("VariableMapping", ProcessHookResources.VariableSourceNotExposed, "VariableSourceNotExposed", source, string.Join(", ", exposed));
                 }
             }
 
@@ -259,22 +300,22 @@ namespace Jube.Service.Repository.ProcessHook
 
             if (definition is null)
             {
-                throw new ValidationException($"There is no process with the key '{request.DefinitionKey}'.");
+                throw Invalid("DefinitionKey", ProcessHookResources.DefinitionKeyNotFound, "DefinitionKeyNotFound", request.DefinitionKey ?? string.Empty);
             }
 
             var approved = await new ProcessDefinitionVersionRepository(dbContext, userName)
-                .GetLatestApprovedAsync(definition.Id, token).ConfigureAwait(false);
+                .GetLastApprovedByProcessDefinitionIdAsync(definition.Id, token).ConfigureAwait(false);
 
             if (approved is null)
             {
-                throw new ConflictException(
-                    $"The process '{definition.DefinitionKey}' has no approved version, so a hook cannot name it.");
+                throw new ConflictException(string.Format(strings[ProcessHookResources.DefinitionNotApproved], definition.DefinitionKey));
             }
         }
 
         private static void Apply(HookRow row, ProcessHookDto request)
         {
             row.Name = request.Name.Trim();
+            row.Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim();
             row.EventKindId = (short)request.EventKind;
             row.ScopeId = request.ScopeId;
             row.ModeId = (short)request.Mode;
@@ -294,7 +335,7 @@ namespace Jube.Service.Repository.ProcessHook
         private async Task<List<ProcessHookDto>> ToDtosAsync(IReadOnlyCollection<HookRow> rows, CancellationToken token)
         {
             var names = await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
-                .NamesByKeysAsync(rows.Select(r => r.DefinitionKey).ToList(), token).ConfigureAwait(false);
+                .GetNamesByDefinitionKeysAsync(rows.Select(r => r.DefinitionKey).ToList(), token).ConfigureAwait(false);
 
             return rows.Select(row =>
             {
@@ -312,6 +353,7 @@ namespace Jube.Service.Repository.ProcessHook
             {
                 Id = row.Id,
                 Name = row.Name,
+                Description = row.Description,
                 EventKind = row.EventKindId,
                 ScopeId = row.ScopeId,
                 Mode = row.ModeId,
@@ -332,7 +374,7 @@ namespace Jube.Service.Repository.ProcessHook
         private async Task<HookRow> RequireAsync(int id, CancellationToken token)
         {
             return await repository.GetByIdAsync(id, token).ConfigureAwait(false)
-                   ?? throw new NotFoundException($"There is no process hook {id}.");
+                   ?? throw new NotFoundException(string.Format(strings[ProcessHookResources.HookNotFound], id));
         }
 
         private async Task<T> RunAsync<T>(string operation, int[] required, Func<OperationScope, Task<T>> action)
@@ -342,10 +384,7 @@ namespace Jube.Service.Repository.ProcessHook
 
             try
             {
-                if (!permissionValidation.ActiveUser || !permissionValidation.Validate(required))
-                {
-                    throw new ForbiddenException("The permission needed for this is not held.", required);
-                }
+                EnsurePermitted($"ProcessHook.{operation}", required);
 
                 return await action(op).ConfigureAwait(false);
             }
@@ -364,7 +403,7 @@ namespace Jube.Service.Repository.ProcessHook
                 op.Outcome("conflict");
                 throw;
             }
-            catch (ValidationException)
+            catch (DtoValidationException)
             {
                 op.Outcome("invalid");
                 throw;
@@ -380,6 +419,38 @@ namespace Jube.Service.Repository.ProcessHook
                 log.Error($"ProcessHook.{operation}: unexpected failure user={userName}", ex);
                 throw;
             }
+        }
+
+        private void EnsurePermitted(string op, int[] required)
+        {
+            if (permissionValidation.ActiveUser && permissionValidation.Validate(required))
+            {
+                return;
+            }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: permission denied user={userName} specs=[{string.Join(",", required)}]");
+            }
+
+            throw new ForbiddenException(strings[ProcessHookResources.PermissionDenied], required);
+        }
+
+        private DtoValidationException Invalid(string propertyName, string resourceKey, string errorCode,
+            params object[] arguments)
+        {
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"ProcessHook: validation failed user={userName} props=[{propertyName}] code={errorCode}");
+            }
+
+            return new DtoValidationException(new ValidationResult(
+            [
+                new ValidationFailure(propertyName, string.Format(strings[resourceKey], arguments))
+                {
+                    ErrorCode = errorCode
+                }
+            ]));
         }
     }
 }

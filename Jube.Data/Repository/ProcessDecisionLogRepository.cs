@@ -16,7 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using LinqToDB;
@@ -53,7 +53,7 @@ namespace Jube.Data.Repository
                 .FirstOrDefaultAsync(token);
         }
 
-        public Task<List<ProcessDecisionLog>> ListForCaseAsync(int caseId, long? processInstanceId,
+        public Task<List<ProcessDecisionLog>> ListByCaseIdAsync(int caseId, long? processInstanceId,
             string decisionKey, int limit, CancellationToken token = default)
         {
             return dbContext.ProcessDecisionLog
@@ -86,17 +86,17 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public async Task<int> CountOutstandingAsync(CancellationToken token = default)
+        public Task<int> CountOutstandingAsync(CancellationToken token = default)
         {
-            return await dbContext.ProcessDecisionLog
+            return dbContext.ProcessDecisionLog
                 .Where(w => w.TenantRegistryId == tenantRegistryId && (w.Deleted == 0 || w.Deleted == null)
                             && w.EngineDecisionInstanceId != null && w.EngineDeletedDate == null)
                 .CountAsync(token);
         }
 
-        public async Task<int> CountExhaustedAsync(int maximumAttempts, CancellationToken token = default)
+        public Task<int> CountExhaustedAsync(int maximumAttempts, CancellationToken token = default)
         {
-            return await dbContext.ProcessDecisionLog
+            return dbContext.ProcessDecisionLog
                 .Where(w => w.TenantRegistryId == tenantRegistryId && (w.Deleted == 0 || w.Deleted == null)
                             && w.EngineDecisionInstanceId != null && w.EngineDeletedDate == null
                             && w.EngineDeleteAttempts >= maximumAttempts)

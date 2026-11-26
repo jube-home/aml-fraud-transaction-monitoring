@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {modelOf, stubFormModels} from './formModels'
-import {me, models as baseModels, stubHierarchy} from './hierarchyStub'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { modelOf } from './formModels'
+import { me, models as baseModels, stubHierarchy } from './hierarchyStub'
 
 const area = 'EntityAnalysisModelGraphRecall'
 
@@ -36,8 +36,8 @@ const child = (
 
 const modelForm = modelOf({
   area: 'EntityAnalysisModel',
-  keys: {id: 'id', parent: null, naturalKey: 'name'},
-  fields: [{name: 'active', type: 'boolean'}],
+  keys: { id: 'id', parent: null, naturalKey: 'name' },
+  fields: [{ name: 'active', type: 'boolean' }],
   lockFields: ['locked'],
   children: [
     child('EntityAnalysisModelTag', 'Tags', 'References', 60),
@@ -49,7 +49,7 @@ const modelForm = modelOf({
 
 const httpAdaptationForm = modelOf({
   area: 'EntityAnalysisModelHttpAdaptation',
-  keys: {id: 'id', parent: 'entityAnalysisModelId', naturalKey: 'name'},
+  keys: { id: 'id', parent: 'entityAnalysisModelId', naturalKey: 'name' },
 })
 
 const field = (overrides: Record<string, unknown>) => ({
@@ -95,7 +95,7 @@ const graphRecallForm = {
   area,
   endpoint: `/api/${area}`,
   operations: ['list', 'read', 'create', 'update', 'delete'],
-  keys: {id: 'id', parent: 'entityAnalysisModelId', naturalKey: 'name'},
+  keys: { id: 'id', parent: 'entityAnalysisModelId', naturalKey: 'name' },
   approval: null,
   roles: null,
   values: null,
@@ -103,13 +103,13 @@ const graphRecallForm = {
   children: [],
   lockFields: ['locked'],
   groups: [
-    {path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: 'default'},
-    {path: 'Entity', label: 'Entity', order: 20, collapsed: false, widget: 'default'},
-    {path: 'Output', label: 'Output', order: 30, collapsed: false, widget: 'default'},
-    {path: 'Audit', label: 'Audit', order: 90, collapsed: true, widget: 'default'},
+    { path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: 'default' },
+    { path: 'Entity', label: 'Entity', order: 20, collapsed: false, widget: 'default' },
+    { path: 'Output', label: 'Output', order: 30, collapsed: false, widget: 'default' },
+    { path: 'Audit', label: 'Audit', order: 90, collapsed: true, widget: 'default' },
   ],
   fields: [
-    field({name: 'name', label: 'Name', order: 10, placeholder: 'e.g. Payee'}),
+    field({ name: 'name', label: 'Name', order: 10, placeholder: 'e.g. Payee' }),
     field({
       name: 'active',
       label: 'Active',
@@ -140,7 +140,7 @@ const graphRecallForm = {
       group: 'Entity',
       order: 20,
       widget: 'select',
-      lookup: {...fieldsLookup, allowEmpty: true},
+      lookup: { ...fieldsLookup, allowEmpty: true },
     }),
     field({
       name: 'counterpartName',
@@ -214,7 +214,7 @@ const graphRecallForm = {
     }),
   ],
   listColumns: [
-    {field: 'name', title: 'Name', order: 10, sortable: true, filterable: true, hidden: false},
+    { field: 'name', title: 'Name', order: 10, sortable: true, filterable: true, hidden: false },
     {
       field: 'active',
       title: 'Active',
@@ -282,22 +282,21 @@ interface Captured {
 async function stub(page: Page, captured: Captured) {
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
-    (route) => route.fulfill({status: 404, json: {}}),
+    (route) => route.fulfill({ status: 404, json: {} }),
   )
   await stubHierarchy(page)
-  await stubFormModels(page, [
-    modelForm,
-    httpAdaptationForm,
-    ...baseModels.filter((model) => model.area !== 'EntityAnalysisModel'),
-  ])
   await page.route('**/api/FormModel', (route) =>
     route.fulfill({
-      json: [...baseModels.map((model) => model.area), httpAdaptationForm.area, area],
+      json: [
+        modelForm,
+        httpAdaptationForm,
+        ...baseModels.filter((model) => model.area !== 'EntityAnalysisModel'),
+        graphRecallForm,
+      ],
     }),
   )
-  await page.route(`**/api/FormModel/${area}`, (route) => route.fulfill({json: graphRecallForm}))
   await page.route('**/api/Me', (route) =>
-    route.fulfill({json: {...me, permissions: [5, 6, 40, 60]}}),
+    route.fulfill({ json: { ...me, permissions: [5, 6, 40, 60] } }),
   )
   await page.route('**/api/EntityAnalysisModel', (route) =>
     route.fulfill({
@@ -333,7 +332,7 @@ async function stub(page: Page, captured: Captured) {
       },
     }),
   )
-  await page.route('**/api/EntityApproval/Pending**', (route) => route.fulfill({json: []}))
+  await page.route('**/api/EntityApproval/Pending**', (route) => route.fulfill({ json: [] }))
   await page.route('**/api/EntityAnalysisModelIntegrity/12', (route) =>
     route.fulfill({
       json: {
@@ -349,72 +348,76 @@ async function stub(page: Page, captured: Captured) {
     }),
   )
   await page.route('**/api/EntityAnalysisModelHttpAdaptation/ByEntityAnalysisModelId/*', (route) =>
-    route.fulfill({json: []}),
+    route.fulfill({ json: [] }),
   )
   await page.route(`**/api/${area}/ByEntityAnalysisModelId/*`, (route) =>
-    route.fulfill({json: [existing]}),
+    route.fulfill({ json: [existing] }),
   )
   await page.route(`**/api/${area}/Fields/*`, (route) => {
     captured.fieldsAsked.push(new URL(route.request().url()).pathname.split('/').pop()!)
 
     return route.fulfill({
       json: [
-        {key: 'AccountId', label: 'AccountId (Report Table)', reportTable: true},
-        {key: 'ToAccountId', label: 'ToAccountId (Report Table)', reportTable: true},
+        { key: 'AccountId', label: 'AccountId (Report Table)', reportTable: true },
+        { key: 'ToAccountId', label: 'ToAccountId (Report Table)', reportTable: true },
       ],
     })
   })
   await page.route('**/api/GraphRegistry', (route) =>
     route.fulfill({
       json: [
-        {guid: 'r1', name: 'Payments graph'},
-        {guid: 'r2', name: 'Cards graph'},
+        { guid: 'r1', name: 'Payments graph' },
+        { guid: 'r2', name: 'Cards graph' },
       ],
     }),
   )
   await page.route(`**/api/${area}`, (route) => {
-    if (route.request().method() !== 'POST') return route.fulfill({json: [existing]})
+    if (route.request().method() !== 'POST') return route.fulfill({ json: [existing] })
 
     captured.posted.push(route.request().postData() ?? '')
 
-    return route.fulfill({json: created})
+    return route.fulfill({ json: created })
   })
-  await page.route(`**/api/${area}/3`, (route) => route.fulfill({json: existing}))
-  await page.route(`**/api/${area}/7`, (route) => route.fulfill({json: created}))
+  await page.route(`**/api/${area}/3`, (route) => route.fulfill({ json: existing }))
+  await page.route(`**/api/${area}/7`, (route) => route.fulfill({ json: created }))
 }
 
 async function openModel(page: Page) {
   await page.goto('/models')
   await page
-    .locator('.tabulator-row', {hasText: 'Fraud model'})
+    .getByRole('grid', { name: 'Models' })
+    .locator('.tabulator-row', { hasText: 'Fraud model' })
     .getByTestId('grid-action-open')
     .click()
   await expect(page.getByTestId('beat-model')).toHaveAttribute('data-state', 'working')
 }
 
 test.describe('Graph Recall under a model', () => {
-  test.use({viewport: {width: 1500, height: 1100}})
+  test.use({ viewport: { width: 1500, height: 1100 } })
 
   let captured: Captured
 
-  test.beforeEach(async ({page}) => {
-    captured = {fieldsAsked: [], posted: []}
+  test.beforeEach(async ({ page }) => {
+    captured = { fieldsAsked: [], posted: [] }
     await stub(page, captured)
   })
 
-  test('the model offers a Network hub carrying the Graph Recall card', async ({page}) => {
+  test('the model offers a Network hub carrying the Graph Recall card', async ({ page }) => {
     await openModel(page)
 
     const hubs = page.getByTestId('beat-model')
 
-    await expect(hubs.getByText('Network', {exact: true})).toBeVisible()
-    await expect(hubs.getByText('Machine Learning', {exact: true})).toBeVisible()
+    await expect(hubs.getByTestId('hub-EntityAnalysisModelHttpAdaptation')).toContainText(
+      'HTTP Adaptation',
+    )
+    await expect(hubs.getByText('Network', { exact: true })).toHaveCount(0)
+    await expect(hubs.getByText('Machine Learning', { exact: true })).toHaveCount(0)
     await expect(page.getByTestId(`hub-${area}`)).toContainText('Graph Recall')
     await expect(page.getByTestId(`hub-total-${area}`)).toHaveText('1')
     await expect(page.getByTestId(`hub-${area}`)).toContainText('1 active')
   })
 
-  test('opening the card lists the graph recall entities of the model', async ({page}) => {
+  test('opening the card lists the graph recall entities of the model', async ({ page }) => {
     await openModel(page)
     await page.getByTestId(`hub-open-${area}`).click()
 
@@ -430,8 +433,8 @@ test.describe('Graph Recall under a model', () => {
   })
 
   test('a new entity renders Identity, Entity and Output, with the field and registry lookups filled', async ({
-                                                                                                                page,
-                                                                                                              }) => {
+    page,
+  }) => {
     await openModel(page)
     await page.getByTestId(`hub-add-${area}`).click()
 
@@ -470,7 +473,7 @@ test.describe('Graph Recall under a model', () => {
     expect(captured.fieldsAsked.length).toBeGreaterThan(0)
   })
 
-  test('saving a new entity posts it under the model and opens the record', async ({page}) => {
+  test('saving a new entity posts it under the model and opens the record', async ({ page }) => {
     await openModel(page)
     await page.getByTestId(`hub-add-${area}`).click()
 
@@ -501,5 +504,26 @@ test.describe('Graph Recall under a model', () => {
     )
     await expect(page.getByTestId(`beat-${area}:12#record`)).toContainText('Payee')
     await expect(page.getByTestId(`beat-${area}:12#new`)).toHaveCount(0)
+  })
+
+  test('says there are none yet when the model has no graph recall entities', async ({ page }) => {
+    await page.route(`**/api/${area}/ByEntityAnalysisModelId/*`, (route) =>
+      route.fulfill({ json: [] }),
+    )
+    await openModel(page)
+    await page.getByTestId(`hub-open-${area}`).click()
+
+    await expect(page.getByTestId(`beat-${area}:12`)).toContainText('No records yet.')
+  })
+
+  test('says the records could not be loaded when the server fails', async ({ page }) => {
+    await page.route(`**/api/${area}/ByEntityAnalysisModelId/*`, (route) =>
+      route.fulfill({ status: 500, json: {} }),
+    )
+    await openModel(page)
+    await page.getByTestId(`hub-open-${area}`).click()
+
+    await expect(page.getByTestId(`beat-${area}:12`).getByRole('alert')).toBeVisible()
+    await expect(page.getByTestId(`beat-${area}:12`)).not.toContainText('No records yet.')
   })
 })

@@ -21,5 +21,6 @@ namespace Jube.Resources
         public const string ArchiveNotFound = nameof(ArchiveNotFound);
         public const string RequestJsonInvalid = nameof(RequestJsonInvalid);
         public const string RequestJsonTooLarge = nameof(RequestJsonTooLarge);
+        public const string RequestJsonNotForXmlModel = nameof(RequestJsonNotForXmlModel);
     }
 }

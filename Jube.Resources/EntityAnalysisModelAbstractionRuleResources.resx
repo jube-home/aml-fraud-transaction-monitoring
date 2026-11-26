@@ -102,4 +102,7 @@
     <data name="SearchFunctionParametersInvalid" xml:space="preserve">
     <value>The function parameters are not valid for the selected function. {0}</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>The description must be {0} characters or fewer.</value>
+  </data>
 </root>

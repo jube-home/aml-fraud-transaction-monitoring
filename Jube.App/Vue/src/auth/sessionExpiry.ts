@@ -11,16 +11,29 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 export const sessionExpiresAt = ref<number>()
 
-export function noteSessionExpiry(iso: string | null | undefined): void {
+let serverAheadMs = 0
+
+export function noteSessionExpiry(
+  iso: string | null | undefined,
+  serverDate?: string | null,
+): void {
+  const serverNow = serverDate ? Date.parse(serverDate) : Number.NaN
+
+  if (!Number.isNaN(serverNow)) serverAheadMs = serverNow - Date.now()
+
   if (!iso) return
 
   const at = Date.parse(iso)
 
-  if (!Number.isNaN(at)) sessionExpiresAt.value = at
+  if (!Number.isNaN(at)) sessionExpiresAt.value = at - serverAheadMs
+}
+
+export function serverClock(): number {
+  return Date.now() + serverAheadMs
 }
 
 export function forgetSessionExpiry(): void {

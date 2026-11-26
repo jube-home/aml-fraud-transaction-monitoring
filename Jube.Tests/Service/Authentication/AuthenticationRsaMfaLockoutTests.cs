@@ -68,7 +68,8 @@ public sealed class AuthenticationRsaMfaLockoutTests(DatabaseFixture fx) : Authe
             ["EnableMultifactorAuthentication"] = "True"
         });
 
-        return new AuthService(db, environment, Log, Cookies, new RsaMfaVerifier(environment, Log), Hash, Clock, Audit);
+        return new AuthService(db, environment, Log, Cookies, new RsaMfaVerifier(environment, Log), Localiser,
+            Hash, Clock, Audit);
     }
 
     [Fact]

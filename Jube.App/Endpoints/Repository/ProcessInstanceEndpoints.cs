@@ -21,7 +21,7 @@ using Jube.Data.Context;
 using Jube.Dto.Repository.ProcessInstance;
 using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Interfaces;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.CaseWorkflowFormEntry;
 using Jube.Service.Repository.ProcessInstance;
@@ -46,36 +46,20 @@ namespace Jube.App.Endpoints.Repository
                 .RequireAuthorization()
                 .WithTags("ProcessInstance");
 
-            group.MapGet("", ([FromQuery] string? businessKey, [FromQuery] string? definitionKey,
-                    HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment,
-                    IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("GET", Base, context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.ListAsync(businessKey, definitionKey, token)),
-                        token))
+            group.MapPost("Search", ListAsync)
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<ProcessInstanceDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessInstanceList");
 
-            group.MapGet("{instanceId:long}", (long instanceId, HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("GET", $"{Base}/{instanceId}", context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.GetAsync(instanceId, token)), token))
+            group.MapGet("{instanceId:long}", GetAsync)
                 .Produces<ProcessInstanceDetailDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessInstanceGet");
 
-            group.MapPost("{instanceId:long}/Incident/{incidentId}/Retry", (long instanceId, string incidentId,
-                    HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment,
-                    IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("POST", $"{Base}/{instanceId}/Incident/Retry", context, log, environment, bus,
-                        async service =>
-                        {
-                            await service.RetryIncidentAsync(instanceId, incidentId, token);
-
-                            return TypedResults.NoContent();
-                        }, token))
+            group.MapPost("{instanceId:long}/Incident/{incidentId}/Retry", RetryIncidentAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.Conflict)
@@ -84,16 +68,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.BadGateway)
                 .WithName("ProcessInstanceRetryIncident");
 
-            group.MapPost("{instanceId:long}/Cancel", (long instanceId, [FromBody] ProcessInstanceCancelDto? request,
-                    HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment,
-                    IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("POST", $"{Base}/{instanceId}/Cancel", context, log, environment, bus,
-                        async service =>
-                        {
-                            await service.CancelAsync(instanceId, request?.Reason, token);
-
-                            return TypedResults.NoContent();
-                        }, token))
+            group.MapPost("{instanceId:long}/Cancel", CancelAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.Conflict)
@@ -102,22 +77,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessInstanceCancel");
 
-            group.MapPost("Start", ([FromBody] ProcessStartRequestDto request, HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
-                    IStringLocalizerFactory stringLocalizerFactory,
-                    Engine.Helpers.JsonSerializationHelper jsonSerializationHelper, CancellationToken token) =>
-                    ExecuteAsync("POST", $"{Base}/Start", context, log, environment, bus,
-                        async (service, dbContext) => TypedResults.Ok(await service.StartFromAsync(request,
-                            CookieSessionRequest.IsCookieSessionOnly(context.Request)
-                                ? ProcessInstanceService.UiStartedVia
-                                : ProcessInstanceService.ApiStartedVia, async entry =>
-                            {
-                                var forms = await CaseWorkflowFormEntryService.CreateAsync(dbContext,
-                                    context.User.Identity?.Name, log, stringLocalizerFactory, bus, environment,
-                                    jsonSerializationHelper, token);
-
-                                return await forms.InsertAsync(entry, token);
-                            }, token)), token))
+            group.MapPost("Start", StartAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessStartResultDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -128,16 +88,80 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessInstanceStart");
         }
 
+        private static Task<IResult> ListAsync([FromBody] ProcessInstanceSearchDto request,
+            HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("POST", $"{Base}/Search", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.ListAsync(request.BusinessKey,
+                    request.DefinitionKey, token)), token);
+        }
+
+        private static Task<IResult> GetAsync(long instanceId, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/{instanceId}", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.GetAsync(instanceId, token)), token);
+        }
+
+        private static Task<IResult> RetryIncidentAsync(long instanceId, string incidentId, HttpContext context,
+            ILog log, DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("POST", $"{Base}/{instanceId}/Incident/Retry", context, log, environment, stringLocalizerFactory, bus,
+                async service =>
+                {
+                    await service.RetryIncidentAsync(instanceId, incidentId, token);
+
+                    return TypedResults.NoContent();
+                }, token);
+        }
+
+        private static Task<IResult> CancelAsync(long instanceId, [FromBody] ProcessInstanceCancelDto request,
+            HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("POST", $"{Base}/{instanceId}/Cancel", context, log, environment, stringLocalizerFactory, bus,
+                async service =>
+                {
+                    await service.CancelAsync(instanceId, request?.Reason, token);
+
+                    return TypedResults.NoContent();
+                }, token);
+        }
+
+        private static Task<IResult> StartAsync([FromBody] ProcessStartRequestDto request, HttpContext context,
+            ILog log, DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory,
+            Engine.Helpers.JsonSerializationHelper jsonSerializationHelper, CancellationToken token)
+        {
+            return ExecuteAsync("POST", $"{Base}/Start", context, log, environment, stringLocalizerFactory, bus,
+                async (service, dbContext) => TypedResults.Ok(await service.StartFromAsync(request,
+                    CookieSessionRequest.IsCookieSessionOnly(context.Request)
+                        ? ProcessInstanceService.UiStartedVia
+                        : ProcessInstanceService.ApiStartedVia, async entry =>
+                    {
+                        var forms = await CaseWorkflowFormEntryService.CreateAsync(dbContext,
+                            context.User.Identity?.Name, log, stringLocalizerFactory, bus, environment,
+                            jsonSerializationHelper, token);
+
+                        return await forms.InsertAsync(entry, token);
+                    }, token)), token);
+        }
+
         private static Task<IResult> ExecuteAsync(string method, string route, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus serviceChangeBus,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             Func<ProcessInstanceService, Task<IResult>> action, CancellationToken token)
         {
-            return ExecuteAsync(method, route, httpContext, log, dynamicEnvironment, serviceChangeBus,
-                (service, _) => action(service), token);
+            return ExecuteAsync(method, route, httpContext, log, dynamicEnvironment, stringLocalizerFactory,
+                serviceChangeBus, (service, _) => action(service), token);
         }
 
         private static async Task<IResult> ExecuteAsync(string method, string route, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus serviceChangeBus,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             Func<ProcessInstanceService, DbContext, Task<IResult>> action, CancellationToken token)
         {
             var engine = httpContext.RequestServices.GetService<IProcessEngine>();
@@ -155,8 +179,8 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await ProcessInstanceService.CreateAsync(dbContext, user, log, serviceChangeBus, engine,
-                    tenants, token, dynamicEnvironment);
+                var service = await ProcessInstanceService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, engine, tenants, token, dynamicEnvironment);
 
                 return await action(service, dbContext);
             }
@@ -201,9 +225,9 @@ namespace Jube.App.Endpoints.Repository
             {
                 return TypedResults.Conflict(ex.Message);
             }
-            catch (ValidationException ex)
+            catch (DtoValidationException ex)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest(ex.Result);
             }
             catch (ProcessEngineException ex)
             {

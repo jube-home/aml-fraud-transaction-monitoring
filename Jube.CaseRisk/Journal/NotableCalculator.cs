@@ -12,34 +12,15 @@
  */
 
 
+using Jube.Dto.Query.CaseKeyJournal;
 using MessagePack;
 
 namespace Jube.CaseRisk.Journal
 {
-    [MessagePackObject]
-    public sealed record NotableReason([property: Key(0)] string Field, [property: Key(1)] double Value, [property: Key(2)] double Median, [property: Key(3)] double Z);
-
-    [MessagePackObject]
-    public sealed record NotableRow([property: Key(0)] long Id, [property: Key(1)] double Score, [property: Key(2)] string Worst, [property: Key(3)] IReadOnlyList<NotableReason> Reasons);
-
-    [MessagePackObject]
-    public sealed record FieldNorm([property: Key(0)] string Field, [property: Key(1)] int Count, [property: Key(2)] double Median, [property: Key(3)] double Scale, [property: Key(4)] bool Confident);
-
-    [MessagePackObject]
-    public sealed record NotableReport(
-        [property: Key(0)] IReadOnlyList<FieldNorm> Norms,
-        [property: Key(1)] IReadOnlyList<NotableRow> Rows,
-        [property: Key(2)] IReadOnlyList<string> LowConfidenceFields);
-
     public static class NotableCalculator
     {
         public const double DefaultThreshold = 3;
         public const int DefaultMaximumRows = 200;
-
-        private static double Finite(double value)
-        {
-            return double.IsFinite(value) ? value : 0;
-        }
 
         public static NotableReport Compute(IReadOnlyList<JournalEvent> events, IReadOnlyList<string> measures,
             double threshold = DefaultThreshold, int maximumRows = DefaultMaximumRows)
@@ -84,6 +65,11 @@ namespace Jube.CaseRisk.Journal
                     Finite(fits[field].Scale), fits[field].Confident)).ToList(),
                 rows.OrderByDescending(row => row.Score).ThenByDescending(row => row.Id).Take(maximumRows).ToList(),
                 measures.Where(field => fits[field].Count > 0 && !fits[field].Confident).ToList());
+        }
+
+        private static double Finite(double value)
+        {
+            return double.IsFinite(value) ? value : 0;
         }
     }
 }

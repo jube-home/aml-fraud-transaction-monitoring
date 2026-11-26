@@ -105,6 +105,8 @@ The Snapshots tab is presented first. The tab in view is held in the address of 
 
 Both assume permission 38, Allow Preservation Import and Export, is granted to the Role. Restoring a snapshot needs the separate permission described under Snapshots.
 
+Ask Jooby can say what an export would carry: the `PreservationSummary` tool, held by the Preservation Summary agent under Access Control and Tenancy, returns the same section by section summary as the Export tab (entities and bytes for each include switch, the total size and the fewest characters an export password may have) under the same permission 38, and changes nothing. Exporting and importing take a password or a file, so they are not tools and are done on this page.
+
 ## Move
 
 The JEMP import and export tab begins with a panel titled Package password, holding a single Password shared by the export and the import beneath it. It is the only secret needed to move a file, as the key is derived from it as described in the Encryption Scheme below, and nothing about the environment is involved. The password must be at least 12 characters. Until it is, the page states The password must be at least 12 characters. Export and import stay switched off until it is., and both Download package and Preview import stay switched off, and the server refuses to export with a shorter one. The minimum exists because the password is the whole of the protection of the file: the key is derived from it and from nothing else, hence a short password could be found by trial however strong the encryption. Beneath its heading the panel states: The password is the encryption key of the package. The same password is needed to import it again. The password is held in the page only for as long as the page is open; it is not stored in the browser nor in the server, and upon the page being reloaded it must be typed again.
@@ -339,7 +341,7 @@ The compression is provided for by the MessagePack Library and the compression s
 
 Serialisation of the export model containing all data is performed by MessagePack, and the result is a byte array that is then encrypted with AES-256 in Galois/Counter Mode (AES-GCM), which both encrypts and authenticates.
 
-The only secret is the password supplied during export and import. It must be at least 12 characters, the server refuses to export with a shorter one, and there is no way to export without a password. The key is derived from the password with PBKDF2 (HMAC-SHA256, 600,000 iterations) and a random 16 byte salt generated afresh for every file. The salt is not secret, and is stored in the file, so that the same password gives a different key for every file and precomputed tables of keys are of no use. No environment variable is involved, so a file can be imported into any Jube environment given only its password.
+The only secret is the password supplied during export and import. It must be at least 12 characters, the server refuses to export with a shorter one, and there is no way to export without a password. The key is derived from the password with PBKDF2 (HMAC-SHA256, 600,000 iterations) and a random 16 byte salt generated afresh for every file. The salt is not secret, and is stored in the file, so that the same password gives a different key for every file and precomputed tables of keys are of no use. No environment variable is involved in a file written now, so it can be imported into any Jube environment given only its password.
 
 The layout of a file is a header, the cipher text and the authentication tag:
 
@@ -361,7 +363,13 @@ Such is the strength of the scheme that there is no means to recover a file shou
 
 ### Compatibility
 
-This format replaced an earlier one, and the change is a breaking one. A `.jemp` file exported by an earlier release of Jube cannot be imported, whether or not it was exported with a password, and a file exported now cannot be imported by an earlier release. The `PreservationSalt` and `JempFileLegacyEncryptionFallback` environment variables no longer exist and are ignored if still set. Configuration that must move from an earlier release has to be re-created in the new one, for example by exporting it again from the new release once it has been rebuilt there.
+This format replaced earlier ones, and files written now cannot be imported by an earlier release. A `.jemp` file exported by an earlier release can still be imported, and is read in the layout it was written in, so nothing exported before the upgrade has to be exported again.
+
+Import tells the layout from the file itself. A file that begins with the `JEMP` marker and format version 3 is read as described above. Any other file is read as one written by an earlier release, which derived its key from the password and a salt that the deployment held in the `PreservationSalt` Environment Variable, and which protected it with AES-256 in CBC mode and an HMAC-SHA256 of the contents. Two earlier layouts exist: one with a random initialisation vector per file, and one with a fixed initialisation vector derived from the password, written before that was hardened. Import tries the first and, when `JempFileLegacyEncryptionFallback` is True, which is the default, the second.
+
+To import such a file the deployment therefore needs `PreservationSalt` set to the value the exporting deployment had, and the file's password; where the exporting deployment had no `PreservationSalt`, leave it unset. A wrong password, a wrong salt, a damaged file and a file that is no package at all are all refused with the same failure, without saying which. The read is one way: Jube never writes the earlier layouts, and an imported file is held and exported afterwards in the layout above.
+
+Set `JempFileLegacyEncryptionFallback` to False when no file from the earliest releases remains in use, to remove the second attempt. Both variables are described on the [Environment Variables](../../Concepts/EnvironmentVariables/index.html) page.
 
 ## Auditing
 

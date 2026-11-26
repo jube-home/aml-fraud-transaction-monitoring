@@ -306,6 +306,12 @@
     <data name="AskJoobyShowPromptCacheShare.Description" xml:space="preserve">
         <value>चालू होने पर लागत बैनर बताता है कि इनपुट का कितना हिस्सा प्रॉम्प्ट कैश से मिला।</value>
     </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Label" xml:space="preserve">
+        <value>वृत्तांत की लंबाई पर स्वीकार्य छूट</value>
+    </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Description" xml:space="preserve">
+        <value>मामले का वृत्तांत 350 से कम शब्दों में माँगा जाता है। यह उस लंबाई से ऊपर का वह हिस्सा है जो फिर भी स्वीकार किया जाता है, इसलिए 0.2 पर 420 शब्दों तक स्वीकार होते हैं। इससे लंबा वृत्तांत कारण के साथ एक बार वापस भेजा जाता है और फिर भी लंबा रहने पर लिखा नहीं जाता। 0 पर माँगी गई लंबाई ठीक-ठीक लागू होती है, जिससे हर मामूली अधिकता पर मॉडल का दूसरा चक्र खर्च होता है।</value>
+    </data>
     <data name="EnableAskJoobyCostBanner.Label" xml:space="preserve">
         <value>हर उत्तर के नीचे लागत बैनर दिखाएँ</value>
     </data>
@@ -563,6 +569,24 @@
     </data>
     <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
         <value>कंपनी रजिस्ट्री सेवा का आधार पता।</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Label" xml:space="preserve">
+        <value>रन रिकॉर्ड का प्रतिधारण</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Description" xml:space="preserve">
+        <value>बशर्ते EnableInfrastructureHealthMetricsPurge का मान True हो, Ask Jooby के रन रिकॉर्ड, उनके रूटिंग निर्णयों और गार्ड अस्वीकृतियों सहित, कितने दिनों तक रखे जाते हैं, जब बातचीत किसी केस का साक्ष्य न हो। डिफ़ॉल्ट 365 है; 0 उन्हें हमेशा के लिए रखता है। जिस बातचीत को केस विवरण या ट्रायाज सिफ़ारिश ने दर्ज किया हो, उसके रन AskJoobyEvidentialRunRetentionDays का पालन करते हैं।</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Label" xml:space="preserve">
+        <value>साक्ष्य रन का प्रतिधारण</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Description" xml:space="preserve">
+        <value>बशर्ते EnableInfrastructureHealthMetricsPurge का मान True हो, Ask Jooby के रन रिकॉर्ड, उनके रूटिंग निर्णयों और गार्ड अस्वीकृतियों सहित, कितने दिनों तक रखे जाते हैं, जब बातचीत किसी केस का साक्ष्य हो क्योंकि केस विवरण या ट्रायाज सिफ़ारिश ने उसे दर्ज किया हो। डिफ़ॉल्ट 2190, यानी छह वर्ष है; 0 उन्हें हमेशा के लिए रखता है। जब तक केस कानूनी रोक में है, इन्हें कभी नहीं हटाया जाता। इसे उस अवधि पर सेट करें जो क्षेत्राधिकार की माँग हो।</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Label" xml:space="preserve">
+        <value>बातचीत के संदेशों का प्रतिधारण</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Description" xml:space="preserve">
+        <value>बशर्ते EnableInfrastructureHealthMetricsPurge का मान True हो, Ask Jooby की बातचीत के संदेश कितने दिनों तक रखे जाते हैं। डिफ़ॉल्ट 2190, यानी छह वर्ष है; 0 उन्हें हमेशा के लिए रखता है। कानूनी रोक में किसी केस से जुड़ी बातचीत के संदेश कभी नहीं हटाए जाते। केवल संदेश हटाए जाते हैं; बातचीत की पंक्तियाँ बनी रहती हैं।</value>
     </data>
     <data name="AskJoobyPlanMode.Label" xml:space="preserve">
         <value>क्या टर्न को पहले योजना लिखनी होगी</value>

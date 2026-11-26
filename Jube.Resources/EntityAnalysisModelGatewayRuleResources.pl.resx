@@ -84,4 +84,7 @@
     <data name="JsonInvalid" xml:space="preserve">
     <value>Definicja kreatora reguł musi być prawidłowym kodem JSON o rozmiarze nie większym niż 1 MB.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Opis może mieć co najwyżej {0} znaków.</value>
+  </data>
 </root>

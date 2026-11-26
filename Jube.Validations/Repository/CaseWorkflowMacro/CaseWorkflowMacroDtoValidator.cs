@@ -23,7 +23,7 @@ namespace Jube.Validations.Repository.CaseWorkflowMacro
     public sealed class CaseWorkflowMacroDtoValidator : AbstractValidator<CaseWorkflowMacroDto>
     {
         private const int MaxNameLength = 256;
-        private const int MaxDescriptionLength = 1024;
+        private const int MaxDescriptionLength = 500;
         private const string ImageLocationPattern = @"^(?!.*\.\.)[A-Za-z0-9_.\- ]{0,256}$";
         private static readonly int[] httpEndpointTypeIds = [1, 2];
         private static readonly int[] notificationTypeIds = [1, 2];
@@ -64,11 +64,6 @@ namespace Jube.Validations.Repository.CaseWorkflowMacro
                 .WithMessage(_ =>
                     string.Format(localiser[CaseWorkflowMacroResources.DescriptionMaxLength], MaxDescriptionLength))
                 .WithErrorCode("DescriptionMaximumLength");
-
-            RuleFor(p => p.Javascript)
-                .NotEmpty()
-                .WithMessage(_ => localiser[CaseWorkflowMacroResources.JavascriptRequired])
-                .WithErrorCode("JavascriptNotEmpty");
 
             RuleFor(p => p.HttpEndpointTypeId)
                 .InclusiveBetween(0, byte.MaxValue)

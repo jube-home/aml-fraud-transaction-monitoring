@@ -60,4 +60,7 @@
     <data name="EntityAnalysisInlineScriptIdInvalid" xml:space="preserve">
     <value>منتخب کردہ ⁦Inline Script⁩ موجود نہیں ہے۔</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
+  </data>
 </root>

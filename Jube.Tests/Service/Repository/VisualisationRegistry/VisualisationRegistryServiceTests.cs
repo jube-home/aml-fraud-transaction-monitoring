@@ -39,6 +39,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
 using VisualisationRegistryService = Jube.Service.Repository.VisualisationRegistry.VisualisationRegistryService;
+using Jube.Data.Helpers.Exceptions;
 
 namespace Jube.Test.Service.Repository.VisualisationRegistry
 {
@@ -618,7 +619,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistry
 
             var forged = () => service.UpdateAsync(toUpdate);
 
-            await forged.Should().ThrowAsync<Jube.Data.Concurrency.VersionConflictException>();
+            await forged.Should().ThrowAsync<Jube.Data.Helpers.Exceptions.VersionConflictException>();
         }
 
         [Fact]

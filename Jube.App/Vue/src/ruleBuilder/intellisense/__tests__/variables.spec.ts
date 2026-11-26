@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {declaredVariables, findVariable} from '../variables'
+import { describe, expect, it } from 'vitest'
+import { declaredVariables, findVariable } from '../variables'
 
 describe('declared variables', () => {
   it('reads the name, type and lifetime of each declaration', () => {
@@ -25,9 +25,9 @@ describe('declared variables', () => {
         ].join('\n'),
       ),
     ).toEqual([
-      {name: 'declines', type: 'Integer', kind: 'scan', line: 0},
-      {name: 'Doubled', type: 'Double', kind: 'record', line: 1},
-      {name: 'previous', type: 'String', kind: 'scan', line: 2},
+      { name: 'declines', type: 'Integer', kind: 'scan', line: 0 },
+      { name: 'Doubled', type: 'Double', kind: 'record', line: 1 },
+      { name: 'previous', type: 'String', kind: 'scan', line: 2 },
     ])
   })
 
@@ -49,7 +49,7 @@ describe('declared variables', () => {
 
   it('keeps the first declaration of a name', () => {
     expect(declaredVariables('Dim total As Integer\nStatic TOTAL As Double')).toEqual([
-      {name: 'total', type: 'Integer', kind: 'record', line: 0},
+      { name: 'total', type: 'Integer', kind: 'record', line: 0 },
     ])
   })
 

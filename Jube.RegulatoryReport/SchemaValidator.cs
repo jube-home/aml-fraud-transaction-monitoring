@@ -13,6 +13,7 @@
 
 using System.Xml;
 using System.Xml.Schema;
+using Jube.RegulatoryReport.Models;
 
 namespace Jube.RegulatoryReport
 {
@@ -47,7 +48,12 @@ namespace Jube.RegulatoryReport
                 {
                     var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
                     using var reader = XmlReader.Create(new StringReader(text), settings, name);
-                    set.Add(XmlSchema.Read(reader, OnSchemaProblem)!);
+                    var schema = XmlSchema.Read(reader, OnSchemaProblem);
+
+                    if (schema is not null)
+                    {
+                        set.Add(schema);
+                    }
                 }
 
                 set.ValidationEventHandler += OnSchemaProblem;

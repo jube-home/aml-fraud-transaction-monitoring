@@ -47,6 +47,8 @@ namespace Jube.Test.Service.Query.EntityAnalysisPotentialMultiPartStringNames
                 NullLoggerFactory.Instance);
 
         private readonly List<int> createdInlineFunctionIds = [];
+        private readonly List<int> createdInlineScriptIds = [];
+        private readonly List<int> createdInlineScriptRegistrationIds = [];
         private readonly List<int> createdModelIds = [];
         private readonly List<int> createdXpathIds = [];
         public Task InitializeAsync() => Task.CompletedTask;
@@ -57,6 +59,12 @@ namespace Jube.Test.Service.Query.EntityAnalysisPotentialMultiPartStringNames
             await dbContext.EntityAnalysisModelRequestXpath.Where(w => createdXpathIds.Contains(w.Id)).DeleteAsync();
             await dbContext.EntityAnalysisModelInlineFunction.Where(w => createdInlineFunctionIds.Contains(w.Id))
                 .DeleteAsync();
+            await dbContext.EntityAnalysisModelInlineScript
+                .Where(w => createdInlineScriptRegistrationIds.Contains(w.Id)).DeleteAsync();
+
+            await dbContext.EntityAnalysisInlineScript.Where(w => createdInlineScriptIds.Contains(w.Id))
+                .DeleteAsync();
+
             await dbContext.EntityAnalysisModel.Where(w => createdModelIds.Contains(w.Id)).DeleteAsync();
             var roleIds = createdRoleRegistryIds.Select(id => (int?)id).ToList();
             await dbContext.RoleRegistryPermission.Where(w => roleIds.Contains(w.RoleRegistryId)).DeleteAsync();
@@ -140,6 +148,94 @@ namespace Jube.Test.Service.Query.EntityAnalysisPotentialMultiPartStringNames
                 CreatedUser = DatabaseFixture.Prefix
             });
             createdInlineFunctionIds.Add(id);
+        }
+
+        private async Task AddInlineScriptAsync(DbContext dbContext, int modelId, string code, byte active = 1,
+            byte languageId = 2)
+        {
+            var scriptId = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisInlineScript
+            {
+                Name = UniqueName("Script"),
+                Code = code,
+                LanguageId = languageId,
+                CreatedDate = DateTime.UtcNow
+            });
+
+            createdInlineScriptIds.Add(scriptId);
+
+            var id = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModelInlineScript
+            {
+                EntityAnalysisModelId = modelId,
+                EntityAnalysisInlineScriptId = scriptId,
+                Name = UniqueName("Registration"),
+                Active = active,
+                Locked = 0,
+                Deleted = 0,
+                Version = 1,
+                Guid = Guid.NewGuid(),
+                CreatedDate = DateTime.UtcNow,
+                CreatedUser = DatabaseFixture.Prefix
+            });
+
+            createdInlineScriptRegistrationIds.Add(id);
+        }
+
+        [Fact]
+        public async Task TheStringPropertiesOfAnActiveInlineScriptAreListedForBothOverloadsAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var model = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+
+            await AddXpathAsync(dbContext, model.Id, "AccountId", 1);
+            await AddInlineFunctionAsync(dbContext, model.Id, "Region", 1);
+
+            await AddInlineScriptAsync(dbContext, model.Id, """
+                                                             public class Group
+                                                             {
+                                                                 [ReportTable]
+                                                                 public string CustomerGroupId { get; set; }
+                                                                 public string AccountId { get; set; }
+                                                                 public double? Score { get; set; }
+                                                                 private string Hidden { get; set; }
+                                                             }
+                                                             """);
+
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            (await service.GetByIdAsync(model.Id)).Should().Equal("AccountId", "CustomerGroupId", "Region");
+            (await service.GetByGuidAsync(model.Guid)).Should().Equal("AccountId", "CustomerGroupId", "Region");
+        }
+
+        [Fact]
+        public async Task ThePropertiesOfAnInactiveInlineScriptAreNotListedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var model = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+
+            await AddXpathAsync(dbContext, model.Id, "AccountId", 1);
+            await AddInlineScriptAsync(dbContext, model.Id, "public class Group { public string CustomerGroupId { get; set; } }", 0);
+
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            (await service.GetByIdAsync(model.Id)).Should().Equal("AccountId");
+        }
+
+        [Fact]
+        public async Task TheStringPropertiesOfAVisualBasicInlineScriptAreListedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var model = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+
+            await AddInlineScriptAsync(dbContext, model.Id, """
+                                                             Public Class Otp
+                                                                 Public Property OTP As String
+                                                                 Public Property Attempts As Integer
+                                                             End Class
+                                                             """, languageId: 1);
+
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            (await service.GetByIdAsync(model.Id)).Should().Equal("OTP");
         }
 
         [Theory]

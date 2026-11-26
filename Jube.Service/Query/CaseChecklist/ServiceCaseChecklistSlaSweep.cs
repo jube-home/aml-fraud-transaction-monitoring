@@ -13,6 +13,7 @@
 
 using Jube.Data.Context;
 using Jube.Engine.CaseEscalation;
+using Jube.Engine.CaseEscalation.Interfaces;
 using Jube.Service.Reactivity.Interfaces;
 using log4net;
 

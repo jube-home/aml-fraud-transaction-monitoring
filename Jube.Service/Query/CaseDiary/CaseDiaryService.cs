@@ -14,7 +14,7 @@
 using System.ComponentModel;
 using FluentValidation.Results;
 using Jube.Data.Context;
-using Jube.Data.Process;
+using Jube.Data.Helpers;
 using Jube.Process.Abstractions.Models;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
@@ -125,14 +125,9 @@ namespace Jube.Service.Query.CaseDiary
                 var changedDate = !wasOn || !existing.DiaryDate.HasValue
                                   || TruncateToSecond(existing.DiaryDate.Value) != due;
 
-                var changed = await dbContext.Case.Where(c => c.Id == existing.Id && c.ClosedStatusId == 0)
-                    .Set(s => s.Diary, (byte?)1)
-                    .Set(s => s.DiaryDate, due)
-                    .Set(s => s.DiaryTypeId, (byte)type)
-                    .Set(s => s.DiaryUser, userName)
-                    .Set(s => s.RiskCheckedDate, (DateTime?)null)
-                    .Set(s => s.RiskRecheckTriggerId, DiaryRecheckTriggerId)
-                    .UpdateAsync(token).ConfigureAwait(false);
+                var changed = await new CaseRepository(dbContext)
+                    .UpdateDiaryAsync(existing.Id, due, (byte)type, userName, DiaryRecheckTriggerId, token)
+                    .ConfigureAwait(false);
 
                 if (changed == 0)
                 {
@@ -197,13 +192,9 @@ namespace Jube.Service.Query.CaseDiary
                     throw new ConflictException(strings[CaseDiaryResources.DiaryNotSet]);
                 }
 
-                var changed = await dbContext.Case.Where(c => c.Id == existing.Id && c.ClosedStatusId == 0
-                                                              && c.Diary == 1)
-                    .Set(s => s.Diary, (byte?)0)
-                    .Set(s => s.DiaryTypeId, (byte)CaseDiaryType.Review)
-                    .Set(s => s.RiskCheckedDate, (DateTime?)null)
-                    .Set(s => s.RiskRecheckTriggerId, DiaryRecheckTriggerId)
-                    .UpdateAsync(token).ConfigureAwait(false);
+                var changed = await new CaseRepository(dbContext)
+                    .UpdateDiaryClearedAsync(existing.Id, (byte)CaseDiaryType.Review, DiaryRecheckTriggerId, token)
+                    .ConfigureAwait(false);
 
                 if (changed == 0)
                 {
@@ -220,7 +211,7 @@ namespace Jube.Service.Query.CaseDiary
 
                 await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, existing.Id,
                     ProcessEventKind.CaseDiaryChanged,
-                    new Dictionary<string, object> { ["diaryDate"] = null, ["cleared"] = true },
+                    new Dictionary<string, object?> { ["diaryDate"] = null, ["cleared"] = true },
                     userName, token).ConfigureAwait(false);
             }
             catch (Exception ex) when (Classify(op, ex))

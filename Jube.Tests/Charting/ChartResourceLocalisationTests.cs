@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Dto.Query.CaseKeyJournal;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -36,7 +37,7 @@ namespace Jube.Test.Charting
     [Trait("Category", "Unit")]
     public sealed class ChartResourceLocalisationTests
     {
-        private static readonly string[] Cultures = ["fr", "pl", "sv", "id", "ka", "ar", "ur", "hi"];
+        private static readonly string[] cultures = ["fr", "pl", "sv", "id", "ka", "ar", "ur", "hi"];
 
         public static IEnumerable<object[]> Resources()
         {
@@ -103,7 +104,7 @@ namespace Jube.Test.Charting
 
             english.Keys.Should().BeEquivalentTo(constants);
 
-            foreach (var culture in Cultures)
+            foreach (var culture in cultures)
             {
                 var translated = Load(name, culture);
 

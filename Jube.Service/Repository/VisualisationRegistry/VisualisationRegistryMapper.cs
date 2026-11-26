@@ -26,6 +26,7 @@ namespace Jube.Service.Repository.VisualisationRegistry
             {
                 Id = registryPoco.Id,
                 Name = registryPoco.Name,
+                Description = registryPoco.Description,
                 Active = registryPoco.Active == 1,
                 Locked = registryPoco.Locked == 1,
                 ContextKindId = registryPoco.ContextKindId ?? 1,
@@ -50,6 +51,7 @@ namespace Jube.Service.Repository.VisualisationRegistry
             Version = dto.Version,
             Id = dto.Id,
             Name = dto.Name,
+            Description = dto.Description,
             Active = (byte)(dto.Active ? 1 : 0),
             Locked = (byte)(dto.Locked ? 1 : 0),
             ContextKindId = (byte)(dto.ContextKindId is 1 or 2 ? dto.ContextKindId : 1),

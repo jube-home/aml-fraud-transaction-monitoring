@@ -10,7 +10,7 @@ grand_parent: Configuration
 
 It is possible to send Email and SMS notifications as a consequence of an Activation Rule having matched, with Notification configuration strings being available for tokenization (i.e. swapping values with that available in the processing for the purposes of providing context to the recipient).
 
-> **Breaking change.** Email and SMS notifications are no longer configured on an Activation Rule. The five fields (Enable Notification, Notification Type, Destination, Subject and Body) have been removed from the Activation Rule, and the Engine no longer reads them or sends notifications for a rule match directly. The stored values are left in the database so they can be copied by hand, and they are not changed when a rule is updated. The equivalent is configured on a [Response Elevation Range](../ResponseElevationRanges/index.html) instead, which carries a web hook and notification of its own.
+> **Breaking change.** Email and SMS notifications are no longer configured on an Activation Rule. The five fields (Enable Notification, Notification Type, Destination, Subject and Body) have been removed from the Activation Rule, and the Engine no longer reads them or sends notifications for a rule match directly. The upgrade carries a rule's notification onto the Response Elevation Range of the level the rule elevates to where exactly one active rule at that level had one and the range had none, and logs a notice naming every rule it carried or did not carry, as described in [Upgrading](../../../GettingStarted/Upgrading/index.html). For each rule not carried the stored values are left in the database so they can be copied by hand, and they are not changed when a rule is updated. The equivalent is configured on a [Response Elevation Range](../ResponseElevationRanges/index.html) instead, which carries a web hook and notification of its own.
 
 It follows that the notification is now a consequence of the Response Elevation that an Activation Rule raises, rather than of the Activation Rule itself: the Activation Rule matches and raises a Response Elevation, the Response Elevation prevailing for the transaction falls inside an active Response Elevation Range, and the Notification of that range is dispatched asynchronously. An Activation Rule that is to notify must therefore have Response Elevation enabled, as described in [Basic Activation Rules](../BasicActivationRules/index.html), with a value inside the range carrying the Notification.
 
@@ -57,6 +57,8 @@ EnableNotification=True
 | Value | Description |
 |-------|-------------|
 | EnableNotification | Enables Notification dispatch from the engine either via AMQP or internal concurrent queue. |
+
+Over AMQP, the notification queue is consumed by every instance on which `EnableNotification` is True, which is the default, so in a cluster `jube-api` and `jube-ui` consume it as `jube-jobs` does; the consumers share the one queue and each message is delivered to one of them. To keep a role from consuming notifications, set `EnableNotification` to False on it. See [Upgrading](../../../GettingStarted/Upgrading/index.html) for deployments that relied on one role consuming.
 
 ## Fields
 

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -41,7 +41,7 @@ namespace Jube.Data.Repository
                 .ToListAsync(token);
         }
 
-        public Task<bool> NameExistsAsync(string name, int excludingId, CancellationToken token = default)
+        public Task<bool> ExistsByNameExceptIdAsync(string name, int excludingId, CancellationToken token = default)
         {
             var lowerName = name.ToLower();
 
@@ -90,6 +90,7 @@ namespace Jube.Data.Repository
             await dbContext.OpenTelemetryLogCounter
                 .Where(w => w.Id == model.Id)
                 .Set(s => s.Name, model.Name)
+                .Set(s => s.Description, model.Description)
                 .Set(s => s.Regex, model.Regex)
                 .Set(s => s.Active, model.Active)
                 .Set(s => s.Locked, model.Locked)

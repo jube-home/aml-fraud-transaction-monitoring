@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
-import type {FormSubmission} from '../cases/detail/operationsApi'
+import { useApi } from '../api/useApi'
+import type { FormSubmission } from '../cases/detail/operationsApi'
 
 export const startPermission = 82
 export const incidentPermission = 84
@@ -33,7 +33,7 @@ export interface ProcessActivity {
   activityId: string
   name: string | null
   type: string
-  canceled: boolean
+  cancelled: boolean
   startTime: string | null
   endTime: string | null
 }
@@ -60,9 +60,18 @@ export interface ProcessStep {
   correlationId: string | null
 }
 
+export const variableTypeKeys: Record<number, string> = {
+  1: 'processInstances.variableTypes.text',
+  2: 'processInstances.variableTypes.integer',
+  3: 'processInstances.variableTypes.decimal',
+  4: 'processInstances.variableTypes.boolean',
+  5: 'processInstances.variableTypes.json',
+  6: 'processInstances.variableTypes.null',
+}
+
 export interface ProcessVariable {
   name: string
-  type: string
+  typeId: number
   value: string | null
 }
 
@@ -91,26 +100,31 @@ export const instanceListKey = (businessKey: string, definitionKey: string) =>
 export const instanceDetailKey = (id: number) => [...instanceKey, 'detail', id] as const
 
 export const instanceApi = {
-  list: (businessKey: string, definitionKey: string) => {
-    const query = new URLSearchParams()
-
-    if (businessKey.trim()) query.set('businessKey', businessKey.trim())
-    if (definitionKey.trim()) query.set('definitionKey', definitionKey.trim())
-
-    const text = query.toString()
-
-    return useApi<ProcessInstance[]>(text ? `${base}?${text}` : base)
-  },
-  get: (id: number) => useApi<ProcessInstanceDetail>(`${base}/${id}`),
-  start: (definitionKey: string, businessKey: string, requestId: string, entry: FormSubmission | null = null) =>
-    useApi<{instanceId: number; alreadyStarted: boolean}>(`${base}/Start`, {
+  list: (businessKey: string, definitionKey: string) =>
+    useApi<ProcessInstance[]>(`${base}/Search`, {
       method: 'POST',
-      body: {definitionKey, businessKey, requestId, variables: {}, entry},
+      body: {
+        businessKey: businessKey.trim() || undefined,
+        definitionKey: definitionKey.trim() || undefined,
+      },
+    }),
+  get: (id: number) => useApi<ProcessInstanceDetail>(`${base}/${id}`),
+  start: (
+    definitionKey: string,
+    businessKey: string,
+    requestId: string,
+    entry: FormSubmission | null = null,
+  ) =>
+    useApi<{ instanceId: number; alreadyStarted: boolean }>(`${base}/Start`, {
+      method: 'POST',
+      body: { definitionKey, businessKey, requestId, variables: {}, entry },
     }),
   cancel: (id: number, reason: string) =>
-    useApi<void>(`${base}/${id}/Cancel`, {method: 'POST', body: {reason}}),
+    useApi<void>(`${base}/${id}/Cancel`, { method: 'POST', body: { reason } }),
   retry: (id: number, incidentId: string) =>
-    useApi<void>(`${base}/${id}/Incident/${encodeURIComponent(incidentId)}/Retry`, {method: 'POST'}),
+    useApi<void>(`${base}/${id}/Incident/${encodeURIComponent(incidentId)}/Retry`, {
+      method: 'POST',
+    }),
 }
 
 export function historyMarkers(detail: ProcessInstanceDetail): HistoryMarkers {
@@ -119,7 +133,7 @@ export function historyMarkers(detail: ProcessInstanceDetail): HistoryMarkers {
   const incident = new Set<string>()
 
   for (const activity of detail.activities) {
-    if (activity.canceled) continue
+    if (activity.cancelled) continue
     if (activity.endTime === null) active.add(activity.activityId)
     else completed.add(activity.activityId)
   }
@@ -135,7 +149,7 @@ export function historyMarkers(detail: ProcessInstanceDetail): HistoryMarkers {
 
   for (const id of active) completed.delete(id)
 
-  return {completed: [...completed], active: [...active], incident: [...incident]}
+  return { completed: [...completed], active: [...active], incident: [...incident] }
 }
 
 export function stateClass(state: string): string {

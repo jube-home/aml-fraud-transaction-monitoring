@@ -8,7 +8,7 @@ has_children: true
 
 # Other Model Types
 
-`AdvancedAnalytics` trains thirty-one model families (`Jube.Service/Repository/AnalyticsTrainingRun/`, one
+`AdvancedAnalytics` trains thirty-one model families (`Jube.Service/Repository/AdvancedAnalyticsTrainingRun/`, one
 `AdvancedAnalytics*TrainingService.cs` per family); six are covered elsewhere in this guide (linear regression,
 decision trees, gradient boosting, naive Bayes, tree-augmented naive Bayes, neural networks). Logistic regression is covered elsewhere too,
 but reaches the shared, generic `AdvancedAnalyticsTrainingService` through its own gateway rather than a dedicated

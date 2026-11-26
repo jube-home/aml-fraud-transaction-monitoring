@@ -20,7 +20,7 @@ The browser sends `Accept: application/x-msgpack, application/vnd.jube.columnar+
 |---------------------------------------------------|-------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `WireSerialisationMode`                           | `MessagePack`     | `Json`, `Mixed` or `MessagePack`. The server enforces it: in `Json` a MessagePack request body is refused with 415.                                        |
 | `WireMessagePackCompression`                      | `None`            | `Lz4` is optional: responses of 1,024 bytes or more are then one LZ4 block, named in `X-Wire-Compression`. Request bodies are never decompressed: a compressed request is refused. |
-| `WireGeneratedDecoders`                           | `True`            | The browser downloads generated TypeScript decoders and uses them only when their hash equals the server's types hash.                                     |
+| `WireGeneratedDecoders`                           | `True`            | The decoders compiled into the client application are used when their hash equals the server's types hash; `False` always decodes from the schema.        |
 | `WireEnvelopeEncryption`                          | `False`           | Per-request AES-256-GCM key wrapped with RSA-OAEP-SHA256, bound to method, URL and timestamp.                                                              |
 | `WireHttpCompression`, `WireHttpCompressionLevel` | `Gzip`, `Fastest` | HTTP compression of the responses the LZ4 setting does not cover.                                                                                          |
 
@@ -30,7 +30,7 @@ The full text of each setting is on the [Environment Variables](../../Environmen
 
 ## The wire schema
 
-`GET /api/WireSchema` (authenticated) returns every payload type with its positional field list, the route table that says which request bodies are written as MessagePack, a hash and, when encryption is on, the public key. The response header `X-Wire-Schema` carries the hash against which a MessagePack response was written, and `X-Wire-Shape` names its type, such that the browser can fetch the matching schema once and cache it forever by hash.
+`GET /api/WireSchema` (authenticated) returns every payload type with its positional field list, the route table that says which request bodies are written as MessagePack, a hash and, when encryption is on, the public key. The response header `X-Wire-Schema` carries the hash against which a MessagePack response was written, and `X-Wire-Shape` names its type. How the interface loads the schema once, how the compiled decoders and the form models are loaded, and what replaces them, is set out on the [Vue Protocols](../../VueProtocols/index.html) page and not repeated here.
 
 ## Errors
 
@@ -56,16 +56,15 @@ The language picked by the user in the interface is sent as `Accept-Language`. T
 
 A MessagePack body is deserialised with the untrusted-data security of MessagePack and a maximum object-graph depth of 64, converted to the equivalent JSON, and only then passes the same null-literal check, the [Web Application Firewall](../../WebApplicationFirewall/index.html) and the validators as a JSON body. It follows that the same attack in JSON and in MessagePack is given the same verdict.
 
-Malformed MessagePack is answered 400, never 500, and a MessagePack body to an endpoint that does not take a body is answered 415.
+Malformed MessagePack is answered 400, never 500, and so is a body that holds NaN or Infinity, and a MessagePack body to an endpoint that does not take a body is answered 415. An explicit null in a member that cannot be null (a number, a boolean, a date, a Guid or a character) is sent by the browser as nil and refused with 400, as it is in JSON; a member that is left out takes the default of its type.
 
-With encryption on, a clock difference of more than five minutes is refused, a repeated request is refused by every node (the fingerprint of the wrapped key being held in the cache for ten minutes), a cache failure refuses the request, an unauthenticated caller never causes a decryption attempt, and a sealed body must declare its length (at most 64 MB) and an inner type of JSON or MessagePack.
+With encryption on, a clock difference of more than five minutes between the stamp of a request and the server is refused, though the browser stamps each request with the time the server reported in the Date header of its last response, so a workstation whose own clock is wrong still works, and only a server whose own clock is wrong does not, a repeated request is refused by every node (the fingerprint of the wrapped key being held in the cache for ten minutes), a cache failure refuses the request with 503 and no body, and is not reported as a replay, an unauthenticated caller never causes a decryption attempt, and a sealed body must declare its length (at most 64 MB) and an inner type of JSON or MessagePack.
 
 Columnar row sets are limited to 1,000,000 rows.
 
-No limit of its own is set upon the size of a request body in general, henceforth the default of ASP.NET, of about 28.6 MB, applies to the endpoints that do not set one for themselves.
+No limit of its own is set upon the size of a request body in general, henceforth the default of ASP.NET, of about 28.6 MB, applies to the endpoints that do not set one for themselves. A proxy or load balancer in front of Kestrel may impose a smaller limit, and it is then the smallest limit of every layer between the caller and the application that applies.
 
-{% comment %}TODO(verify): confirm on the supported deployment the largest request body accepted, as a proxy or load balancer in front of Kestrel may impose a smaller one than the ASP.NET default{% endcomment %}
 
 ## Regenerating the decoders
 
-`Jube.App/Vue/src/generated/wire.generated.ts` and `wireTypes.generated.json` are generated from the DTOs when `Jube.App` is built, by the `GenerateWireDecoders` target of the project, which may be skipped with `-p:WireGenerate=false`. They are written by running `dotnet Jube.App.dll --wire-generate <directory>`, while `--wire-check <directory>` fails if they are stale. They are never to be edited by hand. A decoder is generated for every type reachable from a route, including closed generic responses such as `PayloadResult<T>`, whether they are sent singly, in a list, in a map or as nullable members, and no response type falls back to the slower decoders built from the schema at run time.
+`Jube.App/Vue/src/generated/wire.generated.ts` and `wireTypes.generated.json` are generated from the DTOs when `Jube.App` is built, by the `GenerateWireDecoders` target of the project, which may be skipped with `-p:WireGenerate=false`, and are never to be edited by hand. The [Vue Protocols](../../VueProtocols/index.html) page describes the generator and when the decoders are used.

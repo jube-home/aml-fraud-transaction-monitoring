@@ -17,11 +17,15 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using System.Threading.Tasks;
     using Context;
     using Helpers;
+    using Jube.BackgroundJobs;
+    using Jube.TaskCancellation;
 
     public class NotificationsViaConcurrentQueueStarter(Context context)
     {
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("NotificationRelayFromConcurrentQueueTask");
+
             try
             {
                 if (context.Services.Log.IsDebugEnabled)
@@ -29,35 +33,24 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     context.Services.Log.Debug("Notification Relay From Concurrent Queue: Will poll for new notifications.");
                 }
 
-                while (true)
-                {
-                    if (context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested && context.ConcurrentQueues.PendingNotifications.IsEmpty)
+                await ConcurrentQueueRelay.RunAsync(context.ConcurrentQueues.PendingNotifications,
+                    context.Services.TaskCoordinator.CancellationToken, "Notification Relay From Concurrent Queue", context.Services.Log,
+                    async (notification, token) =>
                     {
-                        context.Services.Log.Debug("Notification Relay From Concurrent Queue: Cancellation requested and queue empty. Exiting.");
-                        break;
-                    }
+                        using var run = job.Start();
 
-                    if (context.ConcurrentQueues.PendingNotifications.TryDequeue(out var notification))
-                    {
                         try
                         {
-                            await DispatchNotificationHelpers.DispatchNotificationAsync(context, notification, context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                            await DispatchNotificationHelpers.DispatchNotificationAsync(context, notification, token, run.Failed).ConfigureAwait(false);
+
+                            run.Items(1);
                         }
                         catch (Exception ex) when (ex is not OperationCanceledException)
                         {
+                            run.Failed(ex);
                             context.Services.Log.Error($"Notification Relay From Concurrent Queue: Error dispatching notification {ex}");
                         }
-                    }
-                    else
-                    {
-                        if (context.Services.Log.IsDebugEnabled)
-                        {
-                            context.Services.Log.Debug("Notification Relay From Concurrent Queue: Nothing to relay. Waiting before trying again.");
-                        }
-
-                        await Task.Delay(1000, context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
-                    }
-                }
+                    }).ConfigureAwait(false);
             }
             catch (OperationCanceledException ex)
             {

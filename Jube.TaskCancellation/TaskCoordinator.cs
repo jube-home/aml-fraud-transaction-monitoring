@@ -14,17 +14,25 @@
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.Interfaces;
 using Jube.TaskCancellation.Interfaces;
 using Jube.TaskCancellation.Models;
 using log4net;
 
 namespace Jube.TaskCancellation
 {
-    public class TaskCoordinator(ICancellationTokenProvider cancellationProvider, ILog? log = null) : ITaskCoordinator
+    public class TaskCoordinator(
+        ICancellationTokenProvider cancellationProvider,
+        ILog? log = null,
+        IBackgroundJobRegistry? backgroundJobs = null) : ITaskCoordinator
     {
+
         private readonly ConcurrentBag<NamedTask> tasks =
         [
         ];
+
+        public IBackgroundJobRegistry BackgroundJobs { get; } = backgroundJobs ?? new BackgroundJobRegistry();
 
         public CancellationToken CancellationToken => cancellationProvider.Token;
 
@@ -32,14 +40,21 @@ namespace Jube.TaskCancellation
         {
             var effectiveToken = token ?? cancellationProvider.Token;
 
+            var job = this.BackgroundJobs.Register(name);
+            job.Started();
+
             var task = Task.Run(async () =>
             {
+                Exception? ended = null;
+
                 try
                 {
                     await work(effectiveToken);
                 }
                 catch (Exception ex) when (!(ex is OperationCanceledException))
                 {
+                    ended = ex;
+
                     var message = $"Task '{name}' threw an exception and will not be restarted: {ex}";
 
                     if (log != null)
@@ -50,6 +65,16 @@ namespace Jube.TaskCancellation
                     {
                         Console.WriteLine(message);
                     }
+                }
+                catch (OperationCanceledException ex)
+                {
+                    ended = ex;
+
+                    throw;
+                }
+                finally
+                {
+                    job.Ended(ended, effectiveToken.IsCancellationRequested);
                 }
             }, effectiveToken);
 

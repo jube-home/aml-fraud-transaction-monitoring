@@ -15,6 +15,7 @@ using System.Linq;
 using FluentAssertions;
 using Jube.Data.Query.GetGraphRecallSnapshotQuery;
 using Jube.Engine.GraphRecall;
+using Jube.Engine.GraphRecall.Models;
 using Xunit;
 
 namespace Jube.Test.Engine.GraphRecall

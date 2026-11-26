@@ -12,6 +12,7 @@
  */
 
 using System.Globalization;
+using Jube.RegulatoryReport.Models;
 
 namespace Jube.RegulatoryReport
 {

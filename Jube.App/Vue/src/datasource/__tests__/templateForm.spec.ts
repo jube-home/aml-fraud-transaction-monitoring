@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {apply, clean, collect, decorate, showErrors} from '../templateForm'
+import { describe, expect, it } from 'vitest'
+import { apply, clean, collect, decorate, merge, showErrors } from '../templateForm'
 
 function host(html: string): HTMLElement {
   const parsed = new DOMParser().parseFromString(html, 'text/html')
@@ -43,6 +43,15 @@ describe('templateForm', () => {
     expect(input.hasAttribute('style')).toBe(false)
   })
 
+  it('keeps ordinary classes but drops the ones that lift an author out of the page', () => {
+    const root = host(
+      '<div class="badge fixed inset-0 z-50 md:absolute hover:sticky top-4 -left-2 !fixed [&>*]:flex w-full">x</div><p class="fixed">y</p>',
+    )
+
+    expect(root.querySelector('div')?.getAttribute('class')).toBe('badge w-full')
+    expect(root.querySelector('p')?.hasAttribute('class')).toBe(false)
+  })
+
   it('turns an unknown input type into text', () => {
     const root = host('<input name="a" type="password"><input name="b" type="file">')
 
@@ -62,25 +71,29 @@ describe('templateForm', () => {
     expect(root.querySelector('input[type="radio"]')?.id).toBe('p-r-x')
   })
 
-  it('collects what was typed, ticked and chosen, skipping blanks', () => {
+  it('collects what was typed, ticked and chosen, reporting blanks as empty', () => {
     const root = host(
       '<input name="a"><input name="b"><input type="checkbox" name="c"><input type="radio" name="d" value="x"><input type="radio" name="d" value="y"><select name="e"><option value="p">P</option><option value="q">Q</option></select><textarea name="f"></textarea>',
     )
 
-    apply(root, {a: 'one', c: 'true', d: 'y', e: 'q', f: 'long'})
+    apply(root, { a: 'one', c: 'true', d: 'y', e: 'q', f: 'long' })
 
-    expect(collect(root)).toEqual({a: 'one', c: 'true', d: 'y', e: 'q', f: 'long'})
+    expect(collect(root)).toEqual({ a: 'one', b: '', c: 'true', d: 'y', e: 'q', f: 'long' })
   })
 
   it('reports an unticked box as false', () => {
-    expect(collect(host('<input type="checkbox" name="c">'))).toEqual({c: 'false'})
+    expect(collect(host('<input type="checkbox" name="c">'))).toEqual({ c: 'false' })
+  })
+
+  it('merges what was collected over what is held and drops what was emptied', () => {
+    expect(merge({ a: 'one', h: 'kept' }, { a: '', b: 'two' })).toEqual({ h: 'kept', b: 'two' })
   })
 
   it('shows a message beside a field and clears it again', () => {
     const root = host('<input name="a">')
 
     decorate(root, 'p')
-    showErrors(root, {a: 'Not valid'})
+    showErrors(root, { a: 'Not valid' })
 
     expect(root.querySelector('[data-field-error="a"]')?.textContent).toBe('Not valid')
     expect(root.querySelector('input')?.getAttribute('aria-invalid')).toBe('true')

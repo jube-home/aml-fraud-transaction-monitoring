@@ -12,7 +12,7 @@
  */
 
 using System.ComponentModel;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Dto.Filter;
@@ -400,11 +400,10 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
             try
             {
                 EnsurePermitted("EntityAnalysisModelSvirfd.Fields", writePermissions);
-                var rows = await dbContext.EntityAnalysisModelRequestXpath
-                    .Where(x => x.EntityAnalysisModelId == entityAnalysisModelId
-                                && x.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                                && (x.Deleted == null || x.Deleted == 0) && x.Active == 1)
-                    .OrderBy(x => x.Name).ToListAsync(token).ConfigureAwait(false);
+                var rows = (await new EntityAnalysisModelRequestXpathRepository(dbContext, tenantRegistryId)
+                        .GetByEntityAnalysisModelIdOrderByNameAsync(entityAnalysisModelId, token).ConfigureAwait(false))
+                    .Where(w => w.Active == 1).ToList();
+
                 var dtos = rows.Where(r => !string.IsNullOrWhiteSpace(r.Name) && r.DataTypeId == 8)
                     .Select(r => new EntityAnalysisModelSvirfdFieldDto
                     {

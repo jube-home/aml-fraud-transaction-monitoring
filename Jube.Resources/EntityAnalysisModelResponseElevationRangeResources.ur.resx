@@ -100,7 +100,7 @@
     <value>اسناد کا متغیر درکار ہے جب اسناد کا ہیڈر نام دیا گیا ہو۔</value>
   </data>
     <data name="HttpEndpointCredentialInvalid" xml:space="preserve">
-    <value>اسناد کا متغیر ایک ماحولیاتی متغیر کا نام ہونا چاہیے جو ⁨JUBE_HOOK_⁩ سے شروع ہو اور اس کے بعد بڑے حروف، ہندسے یا انڈر اسکور ہوں۔</value>
+    <value>کریڈنشل ویری ایبل ماحولیاتی ویری ایبل کا نام ہونا چاہیے جو ⁨JUBE_HOOK_T⁩ سے شروع ہو، اس کے بعد ٹیننٹ کا نمبر اور انڈر اسکور ہو، پھر بڑے حروف، ہندسے یا انڈر اسکور ہوں۔</value>
   </data>
     <data name="NotificationTypeIdInvalid" xml:space="preserve">
     <value>اطلاع کا چینل ای میل یا ⁨SMS⁩ ہونا چاہیے۔</value>
@@ -116,5 +116,8 @@
   </data>
     <data name="NotificationBodyMaxLength" xml:space="preserve">
     <value>متن ⁨{0}⁩ حروف یا اس سے کم ہونا چاہیے۔</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
   </data>
 </root>

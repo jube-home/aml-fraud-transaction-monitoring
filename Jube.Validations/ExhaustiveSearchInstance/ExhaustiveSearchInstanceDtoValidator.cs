@@ -24,12 +24,19 @@ namespace Jube.Validations.ExhaustiveSearchInstance
 {
     public sealed class ExhaustiveSearchInstanceDtoValidator : AbstractValidator<ExhaustiveSearchInstanceDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
 
         public ExhaustiveSearchInstanceDtoValidator(ExhaustiveSearchInstanceRepository repository,
             IStringLocalizer localiser, ExhaustiveInstanceDatasetRepository? datasetRepository = null)
         {
             Include(new FiniteNumberValidator<ExhaustiveSearchInstanceDto>());
+
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[ExhaustiveSearchInstanceResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
 
             RuleFor(p => p.EntityAnalysisModelId)
                 .GreaterThan(0)

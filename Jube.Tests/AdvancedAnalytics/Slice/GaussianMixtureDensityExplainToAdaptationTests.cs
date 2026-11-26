@@ -21,6 +21,7 @@ using Jube.Engine.AdvancedAnalytics.Density.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class GaussianMixtureDensityExplainToAdaptationTests
     {
         private static GaussianMixtureDensityExplain Explain()

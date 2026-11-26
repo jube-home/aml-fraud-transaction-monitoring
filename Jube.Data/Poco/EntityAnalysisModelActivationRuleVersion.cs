@@ -88,5 +88,8 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(53)] public byte? EnableForce { get; set; }
         [Column] [Nullable] [Key(54)] public string OverrideKey { get; set; }
         [Column] [Nullable] [Key(55)] public byte? Shadow { get; set; }
+        [Column] [Nullable] [Key(56)] public string Description { get; set; }
+        [Column] [Nullable] [Key(57)] public byte? EnableProcess { get; set; }
+        [Column] [Nullable] [Key(58)] public string ProcessDefinitionKey { get; set; }
     }
 }

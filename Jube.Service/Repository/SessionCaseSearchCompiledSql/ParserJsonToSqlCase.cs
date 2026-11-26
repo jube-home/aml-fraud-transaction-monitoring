@@ -32,7 +32,7 @@ internal sealed class ParserJsonToSqlCase
     {
         var parser = new ParserJsonToSqlCase();
 
-        parser.completionDto = await parser.GetCompletionsAsync(dbContext, caseWorkflowGuid, userName, token)
+        parser.completionDto = await LoadCompletionsAsync(dbContext, caseWorkflowGuid, userName, token)
             .ConfigureAwait(false);
 
         parser.ExtractRule(rule);
@@ -40,8 +40,8 @@ internal sealed class ParserJsonToSqlCase
         return parser;
     }
 
-    private async Task<IEnumerable<GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQueryDto>>
-        GetCompletionsAsync(DbContext dbContext,
+    internal static async Task<IEnumerable<GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQueryDto>>
+        LoadCompletionsAsync(DbContext dbContext,
             Guid caseWorkflowGuid, string userName, CancellationToken token = default)
     {
         var caseWorkflowRepository = new CaseWorkflowRepository(dbContext, userName);

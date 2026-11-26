@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Query.GetActiveAskJoobyAnalyticsTrainedModelVersionQuery;
 using Jube.Data.Repository.Models;
 using System.Linq;
 using System.Threading.Tasks;
@@ -124,8 +125,8 @@ namespace Jube.Test.AdvancedAnalytics.Service
             trainedModel!.ActiveVersionId.Should().Be(versionId);
             trainedModel.Active.Should().Be(1);
 
-            var version = await new AskJoobyAnalyticsTrainedModelVersionRepository(Db, TenantA, Permitted)
-                .GetActiveByModelIdAsync(trainedModelId);
+            var version = await new GetActiveAskJoobyAnalyticsTrainedModelVersionQuery(Db, TenantA)
+                .ExecuteAsync(trainedModelId);
             version.Should().NotBeNull();
 
             var syncedModel = SyncAskJoobyAnalyticsInstancesExtensions.BuildAdvancedAnalyticsModel(instance,

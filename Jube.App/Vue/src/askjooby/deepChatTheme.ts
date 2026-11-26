@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {MessageStyles} from 'deep-chat/dist/types/messages'
-import type {CustomStyle} from 'deep-chat/dist/types/styles'
+import type { MessageStyles } from 'deep-chat/dist/types/messages'
+import type { CustomStyle } from 'deep-chat/dist/types/styles'
 
 const surface = 'var(--color-base-100)'
 const text = 'var(--color-base-content)'
@@ -30,7 +30,7 @@ const bubble = (style: CustomStyle): { bubble: CustomStyle } => ({
 })
 
 const flat = (style: CustomStyle): { outerContainer: CustomStyle; bubble: CustomStyle } => ({
-  outerContainer: {marginInlineStart: '2.25rem'},
+  outerContainer: { marginInlineStart: '2.25rem' },
   bubble: {
     backgroundColor: 'transparent',
     border: 'none',
@@ -46,20 +46,20 @@ const flat = (style: CustomStyle): { outerContainer: CustomStyle; bubble: Custom
 
 const roles = {
   activity: flat({}),
-  banner: flat({width: '100%'}),
-  guard: flat({width: '100%'}),
-  plan: flat({width: '100%'}),
+  banner: flat({ width: '100%' }),
+  guard: flat({ width: '100%' }),
+  plan: flat({ width: '100%' }),
   failure: flat({}),
-  meta: flat({fontSize: '0.75rem'}),
+  meta: flat({ fontSize: '0.75rem' }),
   files: flat({}),
-  who: flat({fontSize: '0.75rem'}),
+  who: flat({ fontSize: '0.75rem' }),
   thinking: bubble({
     backgroundColor: muted,
     color: text,
     fontStyle: 'italic',
     border: `1px dashed ${line}`,
   }),
-  thought: bubble({backgroundColor: muted, color: text, border: `1px dashed ${line}`}),
+  thought: bubble({ backgroundColor: muted, color: text, border: `1px dashed ${line}` }),
 }
 
 export const messageStyles: MessageStyles = {
@@ -69,7 +69,7 @@ export const messageStyles: MessageStyles = {
       backgroundColor: 'var(--color-primary)',
       color: 'var(--color-primary-content)',
     }),
-    ai: bubble({backgroundColor: surface, color: text, border: `1px solid ${line}`}),
+    ai: bubble({ backgroundColor: surface, color: text, border: `1px solid ${line}` }),
     ...roles,
   },
   html: {
@@ -101,7 +101,7 @@ export const textInputStyles = {
     borderRadius: 'var(--radius-field)',
     boxShadow: 'none',
   },
-  text: {color: text, fontFamily: 'inherit', fontSize: '0.875rem'},
+  text: { color: text, fontFamily: 'inherit', fontSize: '0.875rem' },
 }
 
 export const auxiliaryStyle = `
@@ -172,12 +172,12 @@ export const auxiliaryStyle = `
 const avatar = {
   src: '/images/askjooby-avatar.png',
   styles: {
-    avatar: {width: '28px', height: '28px', borderRadius: '50%', objectFit: 'cover'},
-    container: {marginInlineEnd: '0.5rem'},
+    avatar: { width: '28px', height: '28px', borderRadius: '50%', objectFit: 'cover' },
+    container: { marginInlineEnd: '0.5rem' },
   },
 }
 
-const noAvatar = {styles: {container: {display: 'none'}, avatar: {display: 'none'}}}
+const noAvatar = { styles: { container: { display: 'none' }, avatar: { display: 'none' } } }
 
 export const avatars = {
   ai: avatar,

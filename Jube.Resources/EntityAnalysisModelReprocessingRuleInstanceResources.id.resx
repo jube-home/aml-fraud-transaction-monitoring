@@ -49,7 +49,7 @@
     <value>Aturan Pemrosesan Ulang tidak ditemukan.</value>
   </data>
     <data name="StatusIdInvalid" xml:space="preserve">
-    <value>Status harus Belum Dialokasikan, Dialokasikan, Penghitungan Awal, Memproses, atau Selesai.</value>
+    <value>Status harus Belum Dialokasikan, Dialokasikan, Penghitungan Awal, Memproses, Selesai, atau Gagal.</value>
   </data>
     <data name="AvailableCountRange" xml:space="preserve">
     <value>Jumlah tersedia tidak boleh negatif.</value>

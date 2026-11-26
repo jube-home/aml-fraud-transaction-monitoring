@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {isoToLocalInput, localInputToIso} from '../diaryApi'
+import { describe, expect, it } from 'vitest'
+import { isoToLocalInput, localInputToIso } from '../diaryApi'
 
 describe('diary date conversion', () => {
   it('reads the picker value as UTC so the date the analyst sees is the date that is stored', () => {

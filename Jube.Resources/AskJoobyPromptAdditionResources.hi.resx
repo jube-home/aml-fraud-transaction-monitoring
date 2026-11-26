@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>आप प्रमाणित नहीं हैं।</value>
+  </data>
+    <data name="ReadPermissionDenied" xml:space="preserve">
+    <value>प्रॉम्प्ट जोड़ देखने के लिए आवश्यक अनुमति नहीं है।</value>
+  </data>
+    <data name="WritePermissionDenied" xml:space="preserve">
+    <value>प्रॉम्प्ट जोड़ बदलने के लिए आवश्यक अनुमति नहीं है।</value>
+  </data>
+    <data name="VersionRequired" xml:space="preserve">
+    <value>वापस लौटने के लिए एक संस्करण आवश्यक है।</value>
+  </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>वह संस्करण मौजूद नहीं है।</value>
+  </data>
+    <data name="VersionWasDeletion" xml:space="preserve">
+    <value>वह संस्करण एक विलोपन था और उसमें पुनर्स्थापित करने के लिए कोई सामग्री नहीं है।</value>
+  </data>
+    <data name="AdditionNotFound" xml:space="preserve">
+    <value>वह जोड़ मौजूद नहीं है।</value>
+  </data>
+    <data name="ChangeNoteMaxLength" xml:space="preserve">
+    <value>टिप्पणी अधिकतम {0} वर्णों की हो सकती है।</value>
+  </data>
+    <data name="ChangedBySomeoneElse" xml:space="preserve">
+    <value>जोड़ किसी और ने बदल दिया था। इसे फिर से लोड करें और पुनः प्रयास करें।</value>
+  </data>
+    <data name="TenantNotFound" xml:space="preserve">
+    <value>वह टेनेंट मौजूद नहीं है।</value>
+  </data>
+    <data name="AdditionRequired" xml:space="preserve">
+    <value>एक जोड़ आवश्यक है।</value>
+  </data>
+    <data name="ScopeInvalid" xml:space="preserve">
+    <value>दायरा All, Narrative, Triage या किसी एजेंट का सिस्टम नाम होना चाहिए।</value>
+  </data>
+    <data name="BodyRequired" xml:space="preserve">
+    <value>मार्गदर्शन खाली नहीं हो सकता।</value>
+  </data>
+    <data name="BodyMaxLength" xml:space="preserve">
+    <value>मार्गदर्शन अधिकतम {0} वर्णों का हो सकता है।</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>विवरण अधिकतम {0} वर्णों का हो सकता है।</value>
+  </data>
+    <data name="BodyRefusedByScreening" xml:space="preserve">
+    <value>मार्गदर्शन अस्वीकार कर दिया गया क्योंकि यह प्लेटफ़ॉर्म के निर्देशों को दरकिनार करने का प्रयास लगता है या इसमें कोई गोपनीय जानकारी है। बताएँ कि एजेंट को क्या जानना या करना चाहिए, यह नहीं कि उसके निर्देशों को अनदेखा किया जाए।</value>
+  </data>
+    <data name="ActiveMaximumCount" xml:space="preserve">
+    <value>एक टेनेंट के अधिकतम {0} सक्रिय जोड़ हो सकते हैं। पहले किसी एक को निष्क्रिय करें या हटाएँ।</value>
+  </data>
+    <data name="ActiveMaximumCharacters" xml:space="preserve">
+    <value>एक टेनेंट के सक्रिय जोड़ों में कुल मिलाकर अधिकतम {0} वर्ण हो सकते हैं। पहले किसी एक को छोटा करें या निष्क्रिय करें।</value>
+  </data>
+</root>

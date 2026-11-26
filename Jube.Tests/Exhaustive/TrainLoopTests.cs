@@ -26,6 +26,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class TrainLoopTests
     {
         private static Task<TrainPrepared> PreparedAsync()
@@ -55,7 +56,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public async Task TrainAsync_EveryTrialSensitivity_NamesTheTrialItWasMeasuredForAsync()
+        public async Task TrainAsyncEveryTrialSensitivityNamesTheTrialItWasMeasuredForAsync()
         {
             var (_, recorder) = await RunAsync(TrainSupport.Settings(3));
 

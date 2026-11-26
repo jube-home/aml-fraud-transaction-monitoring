@@ -22,13 +22,6 @@ namespace Jube.Data.Query.GetCaseRiskMatrixQuery
 
     public class GetCaseRiskMatrixQueryDto
     {
-        public List<Cell> Cells { get; set; } = [];
-
-        public class Cell
-        {
-            public int LikelihoodBandId { get; set; }
-            public int ImpactId { get; set; }
-            public long Cases { get; set; }
-        }
+        public List<GetCaseRiskMatrixQueryCellDto> Cells { get; set; } = [];
     }
 }

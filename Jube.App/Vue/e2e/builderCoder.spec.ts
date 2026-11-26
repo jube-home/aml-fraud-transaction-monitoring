@@ -12,17 +12,17 @@
  */
 
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {openEditorHost, stubEditorHost} from './editorHost'
-import {setLanguage, settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { openEditorHost, stubEditorHost } from './editorHost'
+import { setLanguage, settleAnimations } from './support'
 
 const operators = [
   {
     type: 'equal',
     label: 'is equal to',
     group: 'Comparison',
-    arguments: [{name: 'Value', kind: 'value', many: false}],
+    arguments: [{ name: 'Value', kind: 'value', many: false }],
     applyTo: ['string', 'integer', 'double', 'datetime', 'boolean'],
     template: ' = ?',
   },
@@ -30,7 +30,7 @@ const operators = [
     type: 'greater',
     label: 'is greater than',
     group: 'Comparison',
-    arguments: [{name: 'Value', kind: 'value', many: false}],
+    arguments: [{ name: 'Value', kind: 'value', many: false }],
     applyTo: ['integer', 'double'],
     template: ' > ?',
   },
@@ -64,7 +64,7 @@ const vocabulary = [
         signature: '<String>.StartsWith(prefix As String) As Boolean',
         receiverType: 'String',
         returnType: 'Boolean',
-        parameters: [{name: 'prefix', type: 'String', optional: false, defaultValue: null}],
+        parameters: [{ name: 'prefix', type: 'String', optional: false, defaultValue: null }],
       },
     ],
   },
@@ -89,13 +89,13 @@ const vocabulary = [
         receiverType: 'Double',
         returnType: 'Boolean',
         parameters: [
-          {name: 'low', type: 'Double', optional: false, defaultValue: null},
-          {name: 'high', type: 'Double', optional: false, defaultValue: null},
+          { name: 'low', type: 'Double', optional: false, defaultValue: null },
+          { name: 'high', type: 'Double', optional: false, defaultValue: null },
         ],
       },
     ],
   },
-  {name: 'Then', kind: 'Keyword', overloads: []},
+  { name: 'Then', kind: 'Keyword', overloads: [] },
 ]
 
 const cursorMember = (name: string, returnType: string, description: string) => ({
@@ -165,11 +165,11 @@ const abstractionVocabulary = [
 
 async function stubAbstraction(
   page: Page,
-  parse: (text: string) => object = () => ({message: 'Compiled'}),
+  parse: (text: string) => object = () => ({ message: 'Compiled' }),
 ) {
   await stub(page, parse, 3)
-  await page.route('**/api/RuleVocabulary*', (route) =>
-    route.fulfill({json: abstractionVocabulary}),
+  await page.route('**/api/RuleVocabulary/**', (route) =>
+    route.fulfill({ json: abstractionVocabulary }),
   )
 }
 
@@ -184,20 +184,20 @@ async function write(page: Page, text: string) {
 
 async function stub(
   page: Page,
-  parse: (text: string) => object = () => ({message: 'Compiled'}),
+  parse: (text: string) => object = () => ({ message: 'Compiled' }),
   parseType = 5,
 ) {
-  const sent = await stubEditorHost(page, {editor: 'rule', parseType})
+  const sent = await stubEditorHost(page, { editor: 'rule', parseType })
 
-  await page.route('**/api/RuleVocabulary*', (route) => route.fulfill({json: vocabulary}))
-  await page.route('**/api/QueryBuilder/Operators', (route) => route.fulfill({json: operators}))
+  await page.route('**/api/RuleVocabulary/**', (route) => route.fulfill({ json: vocabulary }))
+  await page.route('**/api/QueryBuilder/Operators', (route) => route.fulfill({ json: operators }))
   await page.route('**/api/Completions/ByEntityAnalysisModelIdParseTypeId**', (route) =>
-    route.fulfill({json: completions}),
+    route.fulfill({ json: completions }),
   )
   await page.route('**/api/Parser', (route) => {
     const request = route.request().postDataJSON() as { ruleText: string }
 
-    return route.fulfill({json: parse(request.ruleText)})
+    return route.fulfill({ json: parse(request.ruleText) })
   })
 
   return sent
@@ -209,11 +209,11 @@ async function open(page: Page) {
 }
 
 test.describe('BuilderCoder', () => {
-  test.use({viewport: {width: 1440, height: 1000}})
+  test.use({ viewport: { width: 1440, height: 1000 } })
 
   test('writes the code live as the rule is built, and locks the builder once the code is edited', async ({
-                                                                                                            page,
-                                                                                                          }) => {
+    page,
+  }) => {
     await stub(page)
     await open(page)
 
@@ -243,15 +243,15 @@ test.describe('BuilderCoder', () => {
     await expect(page.getByTestId('compile-status')).toContainText('Compiled')
   })
 
-  test('asks for the vocabulary of the rule type being edited', async ({page}) => {
+  test('asks for the vocabulary of the rule type being edited', async ({ page }) => {
     const asked: string[] = []
 
     await stub(page, undefined, 3)
-    await page.route('**/api/RuleVocabulary*', (route) => {
-      asked.push(new URL(route.request().url()).searchParams.get('ruleParseTypeId') ?? '')
+    await page.route('**/api/RuleVocabulary/**', (route) => {
+      asked.push(new URL(route.request().url()).pathname.split('/ByRuleParseTypeId/')[1] ?? '')
 
       return route.fulfill({
-        json: [...vocabulary, {name: 'Exit For', kind: 'Keyword', overloads: []}],
+        json: [...vocabulary, { name: 'Exit For', kind: 'Keyword', overloads: [] }],
       })
     })
     await open(page)
@@ -266,7 +266,7 @@ test.describe('BuilderCoder', () => {
     await expect(page.locator('.cm-tooltip-autocomplete')).toContainText('Exit For')
   })
 
-  test('undoing the edit hands control back to the builder', async ({page}) => {
+  test('undoing the edit hands control back to the builder', async ({ page }) => {
     await stub(page)
     await open(page)
 
@@ -287,10 +287,10 @@ test.describe('BuilderCoder', () => {
     await expect(page.getByTestId('builder-locked')).toHaveCount(0)
   })
 
-  test('squiggles builder-made code in the coder where the compiler objects', async ({page}) => {
+  test('squiggles builder-made code in the coder where the compiler objects', async ({ page }) => {
     await stub(page, () => ({
       message: 'Error',
-      errorSpans: [{start: 0, length: 5, message: 'Oops', line: 0, column: 4, endColumn: 18}],
+      errorSpans: [{ start: 0, length: 5, message: 'Oops', line: 0, column: 4, endColumn: 18 }],
     }))
     await open(page)
 
@@ -307,8 +307,8 @@ test.describe('BuilderCoder', () => {
   })
 
   test('combines rules with OR, negates the group with NOT and shows both states', async ({
-                                                                                            page,
-                                                                                          }) => {
+    page,
+  }) => {
     await stub(page)
     await open(page)
 
@@ -317,7 +317,7 @@ test.describe('BuilderCoder', () => {
     await expect(builder.locator('.rule-container')).toHaveCount(1)
     await expect(builder.locator('.group-conditions input[value="OR"]')).toBeDisabled()
 
-    await builder.getByRole('button', {name: 'Add rule'}).first().click()
+    await builder.getByRole('button', { name: 'Add rule' }).first().click()
     await expect(builder.locator('.rule-container')).toHaveCount(2)
 
     const rules = builder.locator('.rule-container')
@@ -328,7 +328,7 @@ test.describe('BuilderCoder', () => {
     await rules.nth(1).locator('.rule-filter-container select').selectOption('Payload.Name')
     await rules.nth(1).locator('.rule-value-container input').fill('x')
 
-    await builder.locator('.group-conditions label').filter({hasText: 'OR'}).click()
+    await builder.locator('.group-conditions label').filter({ hasText: 'OR' }).click()
     await builder.locator('.group-conditions [data-not]').click()
     await expect(builder.locator('.group-conditions [data-not]')).toHaveAttribute(
       'aria-pressed',
@@ -340,7 +340,7 @@ test.describe('BuilderCoder', () => {
     )
   })
 
-  test('beautifies the code in the coder', async ({page}) => {
+  test('beautifies the code in the coder', async ({ page }) => {
     await stub(page, undefined, 1)
     await open(page)
     await page.getByTestId('rule-coder').locator('.cm-content').click()
@@ -350,7 +350,7 @@ test.describe('BuilderCoder', () => {
     await expect(page.getByTestId('rule-coder').locator('.cm-line')).toHaveText('Return True')
   })
 
-  test('offers extension methods for the type of the field, below the fields', async ({page}) => {
+  test('offers extension methods for the type of the field, below the fields', async ({ page }) => {
     await stub(page, undefined, 1)
     await open(page)
     await page.getByTestId('rule-coder').locator('.cm-content').click()
@@ -358,12 +358,13 @@ test.describe('BuilderCoder', () => {
 
     const options = page.locator('.cm-tooltip-autocomplete li[role="option"]')
 
-    await expect(options.filter({hasText: 'StartsWith'})).toBeVisible()
-    await expect(options.filter({hasText: 'Trim'})).toBeVisible()
-    await expect(options.filter({hasText: 'Between'})).toHaveCount(0)
+    await expect(options.filter({ hasText: 'StartsWith' })).toBeVisible()
+    await expect(options.filter({ hasText: 'Trim' })).toBeVisible()
+    await expect(options.filter({ hasText: 'Between' })).toHaveCount(0)
 
     await page.keyboard.type('Sta')
-    await expect(options.filter({hasText: 'Trim'})).toHaveCount(0)
+    await expect(options.filter({ hasText: 'Trim' })).toHaveCount(0)
+    await page.keyboard.press('ArrowDown')
     await page.keyboard.press('Enter')
 
     await expect(page.getByTestId('rule-coder').locator('.cm-line').first()).toHaveText(
@@ -371,18 +372,18 @@ test.describe('BuilderCoder', () => {
     )
   })
 
-  test('chains through the return type of a method', async ({page}) => {
+  test('chains through the return type of a method', async ({ page }) => {
     await stub(page, undefined, 1)
     await open(page)
     await page.getByTestId('rule-coder').locator('.cm-content').click()
     await page.keyboard.type('Payload.Name.Trim().')
 
     await expect(
-      page.locator('.cm-tooltip-autocomplete li[role="option"]').filter({hasText: 'StartsWith'}),
+      page.locator('.cm-tooltip-autocomplete li[role="option"]').filter({ hasText: 'StartsWith' }),
     ).toBeVisible()
   })
 
-  test('shows the parameters of a call while typing its arguments', async ({page}) => {
+  test('shows the parameters of a call while typing its arguments', async ({ page }) => {
     await stub(page, undefined, 1)
     await open(page)
     await page.getByTestId('rule-coder').locator('.cm-content').click()
@@ -394,7 +395,7 @@ test.describe('BuilderCoder', () => {
     await expect(help.locator('strong')).toHaveText('high As Double')
   })
 
-  test('describes a field and a method on hover', async ({page}) => {
+  test('describes a field and a method on hover', async ({ page }) => {
     await stub(page, undefined, 1)
     await open(page)
     await page.getByTestId('rule-coder').locator('.cm-content').click()
@@ -425,19 +426,19 @@ test.describe('BuilderCoder', () => {
 
         const box = range.getBoundingClientRect()
 
-        return {x: box.x + box.width / 2, y: box.y + box.height / 2}
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
       })
 
     await page.mouse.move(rect.x, rect.y)
     await expect(page.locator('.cm-rule-hover')).toContainText('double (Payload)')
   })
 
-  test('puts the squiggle on the exact span the compiler reports', async ({page}) => {
+  test('puts the squiggle on the exact span the compiler reports', async ({ page }) => {
     await stub(
       page,
       () => ({
         message: 'Error',
-        errorSpans: [{start: 0, length: 5, message: 'Oops', line: 0, column: 7, endColumn: 12}],
+        errorSpans: [{ start: 0, length: 5, message: 'Oops', line: 0, column: 7, endColumn: 12 }],
       }),
       1,
     )
@@ -450,7 +451,7 @@ test.describe('BuilderCoder', () => {
     await expect(squiggle).toHaveText('Tru')
   })
 
-  test('indents after Then and dedents as End If is typed', async ({page}) => {
+  test('indents after Then and dedents as End If is typed', async ({ page }) => {
     await stub(page, undefined, 1)
     await open(page)
 
@@ -467,13 +468,13 @@ test.describe('BuilderCoder', () => {
     await expect(coder.locator('.cm-line').nth(2)).toHaveText('End If')
   })
 
-  test('compiles the rule text the builder writes and shows the result', async ({page}) => {
+  test('compiles the rule text the builder writes and shows the result', async ({ page }) => {
     const compiled: string[] = []
 
     await stub(page, (text) => {
       compiled.push(text)
 
-      return {message: 'Compiled'}
+      return { message: 'Compiled' }
     })
     await open(page)
 
@@ -488,10 +489,10 @@ test.describe('BuilderCoder', () => {
     expect(compiled.at(-1)).toBe('If (Payload.Amount > 100) Then\n  Return True\nEnd If')
   })
 
-  test('shows compiler errors for builder rules as messages', async ({page}) => {
+  test('shows compiler errors for builder rules as messages', async ({ page }) => {
     await stub(page, () => ({
       message: 'Error',
-      errorSpans: [{start: 0, length: 3, message: 'Line 1: Nope is not valid', line: 0}],
+      errorSpans: [{ start: 0, length: 3, message: 'Line 1: Nope is not valid', line: 0 }],
     }))
     await open(page)
 
@@ -506,13 +507,13 @@ test.describe('BuilderCoder', () => {
     await expect(page.getByTestId('compile-messages')).toContainText('Nope is not valid')
   })
 
-  test('a blank builder says Incomplete and has nothing to compile', async ({page}) => {
+  test('a blank builder says Incomplete and has nothing to compile', async ({ page }) => {
     const compiled: string[] = []
 
     await stub(page, (text) => {
       compiled.push(text)
 
-      return {message: 'Compiled'}
+      return { message: 'Compiled' }
     })
     await open(page)
     await expect(page.getByTestId('rule-builder').locator('.rule-container')).toHaveCount(1)
@@ -522,8 +523,8 @@ test.describe('BuilderCoder', () => {
   })
 
   test('a half-finished builder rule is compiled as far as it goes and fails honestly', async ({
-                                                                                                 page,
-                                                                                               }) => {
+    page,
+  }) => {
     const compiled: string[] = []
 
     await stub(page, (text) => {
@@ -531,7 +532,7 @@ test.describe('BuilderCoder', () => {
 
       return {
         message: 'Error',
-        errorSpans: [{start: 0, length: 1, message: 'Line 1: Expression expected.', line: 0}],
+        errorSpans: [{ start: 0, length: 1, message: 'Line 1: Expression expected.', line: 0 }],
       }
     })
     await open(page)
@@ -553,16 +554,16 @@ test.describe('BuilderCoder', () => {
 
   for (const [name, fulfil] of [
     ['never answers', null],
-    ['fails', {status: 500, body: ''}],
+    ['fails', { status: 500, body: '' }],
     [
       'returns a page instead of data',
-      {status: 200, contentType: 'text/html', body: '<html></html>'},
+      { status: 200, contentType: 'text/html', body: '<html></html>' },
     ],
-    ['is missing', {status: 404, body: ''}],
+    ['is missing', { status: 404, body: '' }],
   ] as const) {
-    test(`the builder and the coder still render when the vocabulary ${name}`, async ({page}) => {
+    test(`the builder and the coder still render when the vocabulary ${name}`, async ({ page }) => {
       await stub(page)
-      await page.route('**/api/RuleVocabulary*', (route) =>
+      await page.route('**/api/RuleVocabulary/**', (route) =>
         fulfil ? route.fulfill(fulfil) : undefined,
       )
       await open(page)
@@ -574,7 +575,7 @@ test.describe('BuilderCoder', () => {
     })
   }
 
-  test('fills the editor with the coder', async ({page}) => {
+  test('fills the editor with the coder', async ({ page }) => {
     await stub(page, undefined, 1)
     await open(page)
 
@@ -584,12 +585,12 @@ test.describe('BuilderCoder', () => {
     expect(coder!.height).toBeGreaterThan(card!.height * 0.5)
   })
 
-  test('shows a compiler error against the offending line', async ({page}) => {
+  test('shows a compiler error against the offending line', async ({ page }) => {
     await stub(
       page,
       () => ({
         message: 'Error',
-        errorSpans: [{start: 0, length: 3, message: 'Oops', line: 0}],
+        errorSpans: [{ start: 0, length: 3, message: 'Oops', line: 0 }],
       }),
       1,
     )
@@ -600,7 +601,7 @@ test.describe('BuilderCoder', () => {
     await expect(page.getByTestId('compile-status')).toContainText('Errors')
   })
 
-  test('coder-only rule types show no builder', async ({page}) => {
+  test('coder-only rule types show no builder', async ({ page }) => {
     await stub(page, undefined, 1)
     await open(page)
 
@@ -609,7 +610,7 @@ test.describe('BuilderCoder', () => {
     await expect(page.getByTestId('compile-status')).toContainText('Return False')
   })
 
-  test('keeps the coder left-to-right in a right-to-left page', async ({page}) => {
+  test('keeps the coder left-to-right in a right-to-left page', async ({ page }) => {
     await stub(page)
     await open(page)
     await expect(page.getByTestId('rule-coder')).toBeVisible()
@@ -628,7 +629,7 @@ test.describe('BuilderCoder', () => {
     await expect(coder.locator('.cm-line').first()).toHaveText('Payload.Amount > 100')
   })
 
-  test('stacks the builder above a full-width coder that wraps long lines', async ({page}) => {
+  test('stacks the builder above a full-width coder that wraps long lines', async ({ page }) => {
     await stub(page)
     await open(page)
     await expect(page.getByTestId('rule-builder').locator('.rule-container')).toHaveCount(1)
@@ -659,8 +660,8 @@ test.describe('BuilderCoder', () => {
   })
 
   test('saves the code and the builder rule it wrote as soon as the rule is built', async ({
-                                                                                             page,
-                                                                                           }) => {
+    page,
+  }) => {
     const sent = await stub(page)
     await open(page)
 
@@ -680,7 +681,7 @@ test.describe('BuilderCoder', () => {
     expect(String(sent[0]!.body.builderJson)).toContain('Payload.Amount')
   })
 
-  test('keeps the compile pill in the flow, below the coder', async ({page}) => {
+  test('keeps the compile pill in the flow, below the coder', async ({ page }) => {
     await stub(page)
     await open(page)
     await expect(page.getByTestId('compile-status')).toBeVisible()
@@ -692,8 +693,8 @@ test.describe('BuilderCoder', () => {
   })
 
   test('presents each problem with its source and line, and a click goes to it in the coder', async ({
-                                                                                                       page,
-                                                                                                     }) => {
+    page,
+  }) => {
     await stub(page, () => ({
       message: 'Error',
       errorSpans: [
@@ -728,7 +729,7 @@ test.describe('BuilderCoder', () => {
     expect(await page.evaluate(() => window.getSelection()?.toString())).toBe('Payload.Amount')
   })
 
-  test('a builder problem takes you to the value that is missing', async ({page}) => {
+  test('a builder problem takes you to the value that is missing', async ({ page }) => {
     await stub(page)
     await open(page)
 
@@ -748,7 +749,7 @@ test.describe('BuilderCoder', () => {
     await expect(builder.locator('.rule-value-container input')).toBeFocused()
   })
 
-  test('colours the rule by the role of each word', async ({page}) => {
+  test('colours the rule by the role of each word', async ({ page }) => {
     await stubAbstraction(page)
     await open(page)
     await write(
@@ -761,7 +762,7 @@ test.describe('BuilderCoder', () => {
     )
 
     const coder = page.getByTestId('rule-coder')
-    const word = (text: string) => coder.locator('.cm-line span').getByText(text, {exact: true})
+    const word = (text: string) => coder.locator('.cm-line span').getByText(text, { exact: true })
 
     await expect(word('If')).toHaveCSS('color', 'rgb(0, 95, 127)')
     await expect(word('If')).toHaveCSS('font-weight', '600')
@@ -778,8 +779,8 @@ test.describe('BuilderCoder', () => {
   })
 
   test('marks in the gutter the lines that answer, skip a record or end the scan', async ({
-                                                                                            page,
-                                                                                          }) => {
+    page,
+  }) => {
     await stubAbstraction(page)
     await open(page)
     await write(
@@ -808,8 +809,8 @@ test.describe('BuilderCoder', () => {
   })
 
   test('warns about a misspelt field before the compiler answers and fixes it from the suggestion', async ({
-                                                                                                             page,
-                                                                                                           }) => {
+    page,
+  }) => {
     await stubAbstraction(page)
     await open(page)
     await write(page, 'Return Payload.Amont > 100')
@@ -824,15 +825,15 @@ test.describe('BuilderCoder', () => {
 
     await expect(tip).toContainText('Payload.Amont is not a field of this model.')
     await expect(tip).toContainText('Did you mean Payload.Amount?')
-    await tip.getByRole('button', {name: 'Use Payload.Amount'}).click()
+    await tip.getByRole('button', { name: 'Use Payload.Amount' }).click()
 
     await expect(coder.locator('.cm-line').first()).toHaveText('Return Payload.Amount > 100')
     await expect(coder.locator('.cm-lintRange')).toHaveCount(0)
   })
 
   test('warns about a word the rule type does not allow and a member the cursor does not have', async ({
-                                                                                                         page,
-                                                                                                       }) => {
+    page,
+  }) => {
     await stubAbstraction(page)
     await open(page)
     await write(page, 'If Cursor.Positon = 3 Then Return True\nWhile True')
@@ -851,24 +852,24 @@ test.describe('BuilderCoder', () => {
     )
   })
 
-  test('offers to assign a discarded result to Matched', async ({page}) => {
+  test('offers to assign a discarded result to Matched', async ({ page }) => {
     await stubAbstraction(page, (text) =>
       text.includes('Matched')
-        ? {message: 'Compiled'}
+        ? { message: 'Compiled' }
         : {
-          message: 'Error',
-          errorSpans: [
-            {
-              code: 'ResultDiscarded',
-              message: 'Line 1: the result is not used.',
-              start: 0,
-              length: 21,
-              line: 0,
-              column: 0,
-              endColumn: 21,
-            },
-          ],
-        },
+            message: 'Error',
+            errorSpans: [
+              {
+                code: 'ResultDiscarded',
+                message: 'Line 1: the result is not used.',
+                start: 0,
+                length: 21,
+                line: 0,
+                column: 0,
+                endColumn: 21,
+              },
+            ],
+          },
     )
     await open(page)
     await write(page, 'Payload.Amount > 1000')
@@ -879,7 +880,7 @@ test.describe('BuilderCoder', () => {
     await coder.locator('.cm-lintRange-error').hover()
     await page
       .locator('.cm-tooltip-lint')
-      .getByRole('button', {name: 'Assign to Matched'})
+      .getByRole('button', { name: 'Assign to Matched' })
       .click()
 
     await expect(coder.locator('.cm-line').first()).toHaveText('Matched = Payload.Amount > 1000')
@@ -887,7 +888,7 @@ test.describe('BuilderCoder', () => {
     await expect(coder.locator('.cm-lintRange')).toHaveCount(0)
   })
 
-  test('closes an If block when Enter is pressed after Then', async ({page}) => {
+  test('closes an If block when Enter is pressed after Then', async ({ page }) => {
     await stubAbstraction(page)
     await open(page)
     await write(page, 'If Payload.Amount > 1000 Then')
@@ -903,12 +904,12 @@ test.describe('BuilderCoder', () => {
     await page.keyboard.press('Enter')
 
     await expect(lines).toHaveCount(4)
-    await expect(lines.filter({hasText: 'End If'})).toHaveCount(1)
+    await expect(lines.filter({ hasText: 'End If' })).toHaveCount(1)
   })
 
   test('offers the cursor members with what each one means, and the cursor patterns', async ({
-                                                                                               page,
-                                                                                             }) => {
+    page,
+  }) => {
     await stubAbstraction(page)
     await open(page)
     await write(page, 'Matched = Cursor.')
@@ -920,6 +921,7 @@ test.describe('BuilderCoder', () => {
     await expect(list.getByRole('option')).toContainText(['IsCurrent', 'Matches', 'Position'])
     await page.keyboard.type('Pos')
     await expect(list.getByRole('option')).toHaveCount(1)
+    await page.keyboard.press('ArrowDown')
     await expect(page.locator('.cm-completionInfo')).toContainText(
       'One-based position of the transaction being tested.',
     )
@@ -930,7 +932,7 @@ test.describe('BuilderCoder', () => {
 
     await write(page, 'The')
     await expect(list).toContainText('Patterns')
-    await list.getByRole('option', {name: /The Nth record/}).click()
+    await list.getByRole('option', { name: /The Nth record/ }).click()
 
     await expect(page.getByTestId('rule-coder').locator('.cm-line')).toHaveText([
       'Matched = Cursor.Position = 3',
@@ -938,7 +940,7 @@ test.describe('BuilderCoder', () => {
     ])
   })
 
-  test('explains a cursor member and a scan word on hover', async ({page}) => {
+  test('explains a cursor member and a scan word on hover', async ({ page }) => {
     await stubAbstraction(page)
     await open(page)
     await write(page, 'If Cursor.Matches >= 3 Then Exit For')
@@ -946,24 +948,24 @@ test.describe('BuilderCoder', () => {
     const coder = page.getByTestId('rule-coder')
     const hover = page.locator('.cm-rule-hover')
 
-    await coder.locator('.cm-line span').getByText('Matches', {exact: true}).hover()
+    await coder.locator('.cm-line span').getByText('Matches', { exact: true }).hover()
     await expect(hover).toContainText('Cursor.Matches As Integer')
     await expect(hover).toContainText('How many transactions this rule has accepted so far.')
 
     await page.mouse.move(0, 0)
-    await coder.locator('.cm-line span').getByText('Exit For', {exact: true}).hover()
+    await coder.locator('.cm-line span').getByText('Exit For', { exact: true }).hover()
     await expect(hover).toContainText('Finishes with this transaction and ends the walk.')
   })
 
   test('accepts a declared variable, offers it with the methods of its type and says how long it lives', async ({
-                                                                                                                  page,
-                                                                                                                }) => {
+    page,
+  }) => {
     await stubAbstraction(page)
     await open(page)
     await write(page, 'Static declines As Integer\ndeclines += 1\nMatched = declines = 3')
 
     const coder = page.getByTestId('rule-coder')
-    const word = (text: string) => coder.locator('.cm-line span').getByText(text, {exact: true})
+    const word = (text: string) => coder.locator('.cm-line span').getByText(text, { exact: true })
 
     await expect(coder.locator('.cm-lintRange')).toHaveCount(0)
     await expect(word('Static')).toHaveCSS('color', 'rgb(0, 95, 127)')
@@ -972,7 +974,7 @@ test.describe('BuilderCoder', () => {
     await coder
       .locator('.cm-line')
       .nth(1)
-      .hover({position: {x: 12, y: 8}})
+      .hover({ position: { x: 12, y: 8 } })
     await expect(page.locator('.cm-rule-hover')).toContainText('declines As Integer')
     await expect(page.locator('.cm-rule-hover')).toContainText('Kept for the whole scan')
     await page.mouse.move(0, 0)
@@ -983,22 +985,22 @@ test.describe('BuilderCoder', () => {
     await page.keyboard.press('Enter')
     await page.keyboard.type('Matched = decl')
     await expect(list).toContainText('Variables')
-    await list.getByRole('option', {name: /declines/}).click()
+    await list.getByRole('option', { name: /declines/ }).click()
     await expect(coder.locator('.cm-line').last()).toHaveText('Matched = declines')
     await expect(list).toHaveCount(0)
     await page.keyboard.type('.')
     await page.keyboard.press('Control+Space')
-    await expect(list.getByRole('option', {name: /Between/})).toHaveCount(1)
+    await expect(list.getByRole('option', { name: /Between/ })).toHaveCount(1)
     await page.keyboard.press('Escape')
 
     await expect(coder.locator('.cm-line').last()).toHaveText('Matched = declines.')
   })
 
   test('warns that a variable is not allowed where the rule type has no variables', async ({
-                                                                                             page,
-                                                                                           }) => {
+    page,
+  }) => {
     await stub(page, undefined, 1)
-    await page.route('**/api/RuleVocabulary*', (route) =>
+    await page.route('**/api/RuleVocabulary/**', (route) =>
       route.fulfill({
         json: abstractionVocabulary.filter(
           (entry) => !['Dim', 'Static', 'As', 'Cursor'].includes(entry.name),
@@ -1016,20 +1018,20 @@ test.describe('BuilderCoder', () => {
   })
 
   test('has no accessibility violations with the scan gutter and a warning showing', async ({
-                                                                                              page,
-                                                                                            }) => {
+    page,
+  }) => {
     await stubAbstraction(page)
     await open(page)
     await write(page, 'If Cursor.Matches >= 3 Then Exit For\nMatched = Payload.Amont > 1000')
     await expect(page.getByTestId('rule-coder').locator('.cm-lintRange-warning')).toHaveCount(1)
     await settleAnimations(page)
 
-    const results = await new AxeBuilder({page}).analyze()
+    const results = await new AxeBuilder({ page }).analyze()
 
     expect(results.violations).toEqual([])
   })
 
-  test('has no accessibility violations while the builder is locked', async ({page}) => {
+  test('has no accessibility violations while the builder is locked', async ({ page }) => {
     await stub(page)
     await open(page)
     await expect(page.getByTestId('rule-builder').locator('.rule-container')).toHaveCount(1)
@@ -1038,7 +1040,7 @@ test.describe('BuilderCoder', () => {
     await expect(page.getByTestId('builder-locked')).toBeVisible()
     await settleAnimations(page)
 
-    const results = await new AxeBuilder({page})
+    const results = await new AxeBuilder({ page })
       .include('[data-testid="builder-coder"]')
       .analyze()
 
@@ -1049,13 +1051,13 @@ test.describe('BuilderCoder', () => {
     ).toEqual([])
   })
 
-  test('has no accessibility violations', async ({page}) => {
+  test('has no accessibility violations', async ({ page }) => {
     await stub(page)
     await open(page)
     await expect(page.getByTestId('rule-builder').locator('.rule-container')).toHaveCount(1)
     await settleAnimations(page)
 
-    const results = await new AxeBuilder({page})
+    const results = await new AxeBuilder({ page })
       .include('[data-testid="builder-coder"]')
       .analyze()
 

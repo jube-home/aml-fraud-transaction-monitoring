@@ -75,6 +75,7 @@
       - SvirfdCacheDirectory=/var/lib/jube/svirfd
       - EnableAskJooby=${DockerComposeEnableAskJooby}
       - AskJoobyApiKey=${DockerComposeAskJoobyApiKey}
+      - CaseNarrativeUsers=${DockerComposeCaseNarrativeUsers:-Administrator}
       - PasswordHashingKey=$DockerComposePasswordHashingKey
       - Log4NetLogLevel=ERROR
       - ElementSymmetricEncryptionKey=$DockerComposeElementSymmetricEncryptionKey

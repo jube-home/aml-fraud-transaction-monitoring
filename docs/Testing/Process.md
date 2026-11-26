@@ -52,13 +52,15 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 
 ### ProcessGuardExpressionAndCorpusTests
 
-`Jube.Test.Process.ProcessGuardExpressionAndCorpusTests` — 15 tests. Category: Unit.
+`Jube.Test.Process.ProcessGuardExpressionAndCorpusTests` — 17 tests. Category: Unit.
 
 | Test                                                                            | Kind   | Verifies |
 |---------------------------------------------------------------------------------|--------|----------|
 | `APlainComparisonOverVariablesIsAcceptedInAFlowCondition`                       | Theory | APlain comparison over variables is accepted in aflow condition. |
 | `EveryGadgetShapeIsRefusedInAFlowCondition`                                     | Theory | Every gadget shape is refused in aflow condition. |
 | `AnExpressionHiddenInCdataOrEntitiesIsStillSeenAndRefused`                      | Fact   | An expression hidden in cdata or entities is still seen and refused. |
+| `AnExpressionSplitAcrossCharacterDataPiecesOfOneElementIsStillSeenAndRefused`   | Theory | An expression split across text, cdata, comment or child pieces of one element is still seen and refused. |
+| `TheCharacterDataOfAnElementIsJudgedAsOneTextWhateverPiecesItIsWrittenIn`       | Fact   | The character data of an element is judged as one text whatever pieces it is written in. |
 | `AnExpressionInAnyOtherPositionIsRefused`                                       | Theory | An expression in any other position is refused. |
 | `InputAndOutputParametersMayHoldALiteralOrAGrammarSafeExpressionButNothingElse` | Fact   | Input and output parameters may hold aliteral or agrammar safe expression but nothing else. |
 | `ACallActivityToAnotherProcessByPlainKeyIsAcceptedAndItsKeyIsReported`          | Fact   | ACall activity to another process by plain key is accepted and its key is reported. |
@@ -114,12 +116,12 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 
 ### ProcessHostTests
 
-`Jube.Test.Process.ProcessHostTests` — 25 tests. Category: Service.
+`Jube.Test.Process.ProcessHostTests` — 34 tests. Category: Service.
 
 | Test                                                                                          | Kind   | Verifies |
 |-----------------------------------------------------------------------------------------------|--------|----------|
 | `OnlyAHolderOfTheStartPermissionWhoMeetsTheProcessRequirementsCanStartAnApprovedProcessAsync` | Fact   | Only aholder of the start permission who meets the process requirements can start an approved process. |
-| `RepeatingARequestStartsNothingNewAndAFailedStartLeavesNoRecordAsync`                         | Fact   | Repeating arequest starts nothing new and afailed start leaves no record. |
+| `RepeatingARequestStartsNothingNewAndAStartThatMayHaveReachedTheEngineIsKeptForTheRetryAsync` | Fact   | Repeating a request starts nothing new and a start that may have reached the engine is kept for the retry. |
 | `StartVariablesAreValidatedAndReservedNamesAreRefusedAsync`                                   | Fact   | Start variables are validated and reserved names are refused. |
 | `ListingShowsOnlyInstancesTheCallerMayStartAndNeverAnotherTenantsAsync`                       | Fact   | Listing shows only instances the caller may start and never another tenants. |
 | `ListingStillWorksAndSaysUnknownWhenTheEngineCannotBeAskedAsync`                              | Fact   | Listing still works and says unknown when the engine cannot be asked. |
@@ -143,6 +145,34 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 | `AMacroAndAStatusStartTheirProcessesAndADisabledBindingStartsNothingAsync`                    | Fact   | AMacro and astatus start their processes and adisabled binding starts nothing. |
 | `AUseOfAnEntityCausedByAProcessStartsNothingUnlessTheBindingIsReEntrantAsync`                 | Fact   | AUse of an entity caused by aprocess starts nothing unless the binding is re entrant. |
 | `ABindingIsValidatedAgainstTheTenantsEntitiesAndApprovedProcessesAndManagesItsHookAsync`      | Fact   | ABinding is validated against the tenants entities and approved processes and manages its hook. |
+| `AnEngineOutageWritesOneWarnForTheTenantAndNotOneForEveryEventAsync` | Fact | An engine outage writes one warn for the tenant and not one for every event. |
+| `ACapacityDeferralWritesAWarnNamingTheReasonAsync` | Fact | A capacity deferral writes a warn naming the reason. |
+| `AStartTheEngineRefusedOutrightIsAbandonedSoItDoesNotBlockTheRetryAsync` | Fact | A start the engine refused outright is abandoned so it does not block the retry. |
+| `TheSweeperAdoptsAnInstanceTheEngineStartedAbandonsOneItNeverSawAndLeavesRecentOnesAsync` | Fact | The sweeper adopts an instance the engine started, abandons one it never saw and leaves recent ones. |
+| `TheSweeperLeavesAnUnconfirmedInstanceAloneWhileTheEngineCannotBeAskedAsync` | Fact | The sweeper leaves an unconfirmed instance alone while the engine cannot be asked. |
+| `TheSweeperSettlesEveryUnconfirmedRowPagingUntilNoneAreLeftAsync` | Fact | The sweeper pages past the first hundred rows and settles every unconfirmed row. |
+| `ABoundedSweepContinuesAfterRowsItCouldNotSettleAndWrapsWhenItHasReachedTheEndAsync` | Fact | A bounded sweep carries on after rows it could not settle, from a cursor, and wraps at the end. |
+| `AnOutboxEventAnotherDrainerNowHoldsCannotBeSettledByTheDrainerThatLostItsLeaseAsync` | Fact | An outbox event another drainer now holds cannot be settled by the drainer that lost its lease. |
+| `ARetryDoesNotAdoptAnEarlierInstanceOfTheSameProcessForTheSameBusinessKeyAsync` | Fact | A retry does not adopt an earlier instance of the same process for the same business key. |
+
+### GetProcessBindingEntityNameQueryTests
+
+`Jube.Test.Process.GetProcessBindingEntityNameQueryTests` — 1 tests.
+Category: Service. Collection: Database.
+
+| Test                                                    | Kind | Verifies                                                   |
+|---------------------------------------------------------|------|------------------------------------------------------------|
+| `AStatusWhoseNamesWereImportedAsNullStillResolvesAsync` | Fact | A status whose names were imported as null still resolves. |
+
+### ProcessWorkerOptionsTests
+
+`Jube.Test.Process.ProcessWorkerOptionsTests` — 2 tests.
+Category: Unit.
+
+| Test                                                                     | Kind | Verifies                                                                                 |
+|--------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------|
+| `EveryWorkerGetsItsOwnIdEvenWhenTwoRunOnHostsWhoseNamesShareALongPrefix` | Fact | Every worker gets its own id even when two run on hosts whose names share a long prefix. |
+| `TheIdIsBuiltWithoutFailingWhateverTheLengthOfTheHostName`               | Fact | The id is built without failing whatever the length of the host name.                    |
 
 ### ProcessMonitoringTests
 
@@ -192,7 +222,7 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 
 ### ProcessTaskTests
 
-`Jube.Test.Process.ProcessTaskTests` — 15 tests. Category: Service.
+`Jube.Test.Process.ProcessTaskTests` — 16 tests. Category: Service.
 
 | Test                                                                                         | Kind   | Verifies |
 |----------------------------------------------------------------------------------------------|--------|----------|
@@ -200,6 +230,7 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 | `ACaseFormTaskCompletesThroughTheFormEntryServiceOnceAndRecordsTheEntryAsync`                | Fact   | ACase form task completes through the form entry service once and records the entry. |
 | `TheDeclaredFieldsOfASubmittedFormBecomeTypedProcessVariablesSentWithTheOutcomeAsync`        | Fact   | The declared fields of a submitted form become typed process variables sent with the outcome. |
 | `ARetryAfterTheEngineWasDownCompletesTheTaskWithoutSavingTheEntryAgainAsync`                 | Fact   | ARetry after the engine was down completes the task without saving the entry again. |
+| `ACompletionLeftByOneUserIsRecordedAgainstTheColleagueWhoCompletesTheReleasedTaskAsync`      | Fact   | A completion left by one user is recorded against the colleague who completes the released task. |
 | `AFormTheValidatorsRefuseLeavesNothingBehindSoTheTaskCanBeSubmittedAgainAsync`               | Fact   | AForm the validators refuse leaves nothing behind so the task can be submitted again. |
 | `ASubmissionForAnotherCaseOrFormOrNoneAtAllIsRefusedBeforeAnythingIsSavedAsync`              | Fact   | ASubmission for another case or form or none at all is refused before anything is saved. |
 | `ATaskWithNoFormCompletesWithoutASubmissionAndAnUnseenTaskIsNotFoundAsync`                   | Fact   | ATask with no form completes without asubmission and an unseen task is not found. |
@@ -214,7 +245,7 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 
 ### ProcessStepWorkerTests
 
-`Jube.Test.Process.ProcessStepWorkerTests` — 10 tests. Category: Service.
+`Jube.Test.Process.ProcessStepWorkerTests` — 12 tests. Category: Service.
 
 | Test                                                                                       | Kind   | Verifies |
 |--------------------------------------------------------------------------------------------|--------|----------|
@@ -227,7 +258,9 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 | `AStepRunsAsTheNamedIdentityAndIsRefusedWhenThatUserIsMissingOrInAnotherTenantAsync`       | Fact   | AStep runs as the named identity and is refused when that user is missing or in another tenant. |
 | `ATaskFromAnUnrecognisedTenantOrWithNoExecutorFailsWithoutRetriesAsync`                    | Fact   | ATask from an unrecognised tenant or with no executor fails without retries. |
 | `NoMoreStepsRunAtOnceThanTheTenantCapAllowsAsync`                                          | Fact   | No more steps run at once than the tenant cap allows. |
+| `AFailedLockExtensionIsTriedAgainSoALongStepKeepsItsLockAsync`                             | Fact   | A failed lock extension is tried again so a long step keeps its lock. |
 | `ALongStepKeepsItsLockAndALostLockStopsTheStepAsync`                                       | Fact   | ALong step keeps its lock and alost lock stops the step. |
+| `AStepStopsWhenTheEngineNoLongerHasTheTaskItWasRunningAsync` | Fact | A step stops when the engine no longer has the task it was running. |
 
 ### ServiceOperationStepExecutorTests
 
@@ -299,7 +332,7 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 
 ### CaseGovernedCloseTests
 
-`Jube.Test.Process.CaseGovernedCloseTests` — 21 tests. Category: Service.
+`Jube.Test.Process.CaseGovernedCloseTests` — 24 tests. Category: Service.
 
 | Test                                                                                   | Kind   | Verifies |
 |----------------------------------------------------------------------------------------|--------|----------|
@@ -324,6 +357,21 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 | `ARealEngineRunsTheReviewAndTheApprovedCloseIsAppliedByTheWorkerAsync`                 | Fact   | A real engine runs the review and the approved close is applied by the worker. |
 | `ARealEngineRoutesAnUnapprovedApplyDownTheDiagramsErrorPathAndLeavesTheCaseOpenAsync`  | Fact   | A real engine routes an unapproved apply down the diagrams error path and leaves the case open. |
 | `ARealEngineInstanceIsCancelledWhenTheRequestIsWithdrawnAsync`                         | Fact   | A real engine instance is cancelled when the request is withdrawn. |
+| `AWithdrawalThatArrivesWhileTheApplyIsRunningWaitsForItAndIsRefusedAsync` | Fact | A withdrawal that arrives while the apply is running waits for it and is refused. |
+| `AnApplyThatMeetsAnExpiredRequestDoesNotApplyItAsync` | Fact | An apply that meets an expired request does not apply it. |
+| `ARequestAbandonedWhileTheProcessWasStartingIsMarkedFailedAndDoesNotBlockANewOneAsync` | Fact | A request abandoned while the process was starting is marked failed and does not block a new one. |
+
+
+### ProcessTaskCaseLockTests
+
+`Jube.Test.Process.ProcessTaskCaseLockTests` — 4 tests. Category: Service.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ReassigningToAnotherPersonLocksTheUnlockedCaseToThemAndNotToTheSupervisorAsync` | Fact | Reassigning to another person locks the unlocked case to them and not to the supervisor. |
+| `ReassigningTakesTheCaseFromThePreviousAssigneeAsync` | Fact | Reassigning takes the case from the previous assignee. |
+| `AReassignerWithoutCaseSupervisionIsRefusedAndTheCaseIsNotLockedToThemAsync` | Fact | A reassigner without case supervision is refused and the case is not locked to them. |
+| `ClaimingLocksToTheClaimantAndReleasingUnlocksAsync` | Fact | Claiming locks to the claimant and releasing unlocks. |
 
 ### CaseGovernedMethodsTests
 
@@ -369,9 +417,19 @@ The open next step gate of the case: closing or moving a case is refused while a
 | `ASupervisorWithThePermissionCanOverrideOpenStepsWithAReasonAndTheMoveThenSucceedsOnceAsync` | Fact | A person without permission 71 cannot override, a supervisor with it can grant one override that names the open step, the move then succeeds, the override is consumed and an override audit row is written. |
 | `AnOverrideNeedsSomethingOpenAndOpenStepsAloneCountAsSomethingAsync` | Fact | An override is refused when nothing is open and is accepted when only a process step is open. |
 
+### ProcessHookDescriptionTests
+
+`Jube.Test.Process.ProcessHookDescriptionTests` — 3 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `DescriptionRoundTripsThroughSaveGetListAndUpdateAsync` | Fact | Description round trips through save get list and update. |
+| `ADescriptionOfFiveHundredAndOneCharactersIsRefusedAsync` | Fact | A description of five hundred and one characters is refused. |
+| `AnEmptyOrNullDescriptionIsAcceptedAsync` | Theory | An empty or null description is accepted. |
+
 ### CaseCompletionPolicyAndExpiryTests
 
-`Jube.Test.Process.CaseCompletionPolicyAndExpiryTests` — 13 tests. Category: Service.
+`Jube.Test.Process.CaseCompletionPolicyAndExpiryTests` — 14 tests. Category: Service.
 
 | Test                                                                                          | Kind   | Verifies |
 |-----------------------------------------------------------------------------------------------|--------|----------|
@@ -388,16 +446,19 @@ The open next step gate of the case: closing or moving a case is refused while a
 | `TheExpireStepSettlesAPendingRequestAsExpiredAndTellsTheRequesterAsync`                       | Fact   | The expire step settles a pending request as expired and tells the requester. |
 | `ARejectionTellsTheRequesterWhyAndAFailedApplyTellsThemTooAsync`                              | Fact   | A rejection tells the requester why and a failed apply tells them too. |
 | `AnAdministratorWithdrawingSomeoneElsesRequestTellsThemButWithdrawingYourOwnDoesNotAsync`     | Fact   | An administrator withdrawing someone elses request tells them but withdrawing your own does not. |
+| `AnInstanceBeyondTheNewestFiftyTheEngineListedIsNeverTakenForOneThatEndedAsync` | Fact | An instance beyond the newest fifty the engine listed is never taken for one that ended. |
 
 ### ProcessLibraryAndOutcomeTests
 
-`Jube.Test.Process.ProcessLibraryAndOutcomeTests` — 14 tests. Category: Service.
+`Jube.Test.Process.ProcessLibraryAndOutcomeTests` — 16 tests. Category: Service.
 
 | Test                                                                                   | Kind   | Verifies |
 |----------------------------------------------------------------------------------------|--------|----------|
 | `EveryLibraryProcessPassesTheDeploymentGuardAndUsesOnlyTheDecisionTopicsItNeeds`       | Fact   | Every library process passes the deployment guard and uses only the decision topics it needs. |
 | `ThePlatformHealthReviewUsesTheAgentAndEmailTopicsAndTheAgentIsOneThatExists`          | Fact   | The platform health review uses the agent and email topics and the agent is one that exists. |
 | `ALibraryProcessAddedLaterIsInstalledForATenantThatAlreadyHasTheLibraryAsync`          | Fact   | A library process added later is installed for a tenant that already has the library. |
+| `AVersionTheCatalogueSuspendedForTheGuardIsReplacedByANewApprovedOneAsync`             | Fact   | A library version the catalogue reconciler suspended itself (guard refusal or hash mismatch) is replaced by a new approved version at the next install, the suspended row kept as history. |
+| `AVersionAPersonSuspendedIsNeverReplacedByTheLibraryAsync`                             | Fact   | A version suspended for any other reason or submitted by someone else is left alone. |
 | `AnOldInstallerVersionIsUpgradedToANewApprovedOneAndTheOldIsSupersededAsync`           | Fact   | An old installer version is upgraded to a new approved one and the old is superseded. |
 | `TheDocumentedBpmnOfEveryLibraryProcessInstallsAsTheNextVersionWithTheOldSupersededAndNoHooksDuplicatedAsync` | Fact | With every library process aged to an older content hash, installing again adds version 2 of each as approved with the documented diagram, supersedes version 1 without deleting it, a second install adds nothing, and the hooks and bindings of the tenant are not duplicated. |
 | `AVersionATenantEditedIsNeverReplacedByTheLibraryAsync`                                | Fact   | A version a tenant edited is never replaced by the library. |
@@ -456,7 +517,7 @@ The open next step gate of the case: closing or moving a case is refused while a
 
 ### ModelApprovalProcessTests
 
-`Jube.Test.Process.ModelApprovalProcessTests` — 8 tests. Category: Service.
+`Jube.Test.Process.ModelApprovalProcessTests` — 11 tests. Category: Service.
 
 | Test                                                                                  | Kind   | Verifies |
 |---------------------------------------------------------------------------------------|--------|----------|
@@ -468,6 +529,9 @@ The open next step gate of the case: closing or moving a case is refused while a
 | `AChangeEditedWhileItWaitedIsStaleAndTheRejectStepRecordsTheReviewersReasonAsync`     | Fact   | A change edited while it waited is stale and the reject step records the reviewers reason. |
 | `AStepCannotActOnAChangeThatBelongsToAnotherProcessAsync`                             | Fact   | A step cannot act on a change that belongs to another process. |
 | `AnApprovalTaskOffersAnOutcomeAndNamesTheChangeAsync`                                 | Fact   | An approval task offers an outcome and names the change. |
+| `ABindingIsListedAndChangedByIdAndItsKindAndModeComeFromTheGuidAndTheDecisionAsync`   | Fact   | A binding is listed and changed by id and its kind and mode come from the guid and the decision. |
+| `TheApproveStepNeverRecordsAnApprovalInTheNameOfAReviewerWhoChoseRejectAsync` | Fact | The approve step never records an approval in the name of a reviewer whose latest task outcome was reject. |
+| `RefusingTheButtonsOnANonApprovalBindingIsReportedAgainstTheAllowOutsideFieldAsync` | Fact | Refusing the buttons on a non approval binding is reported against the allow outside field. |
 
 ### ProcessMapServiceTests
 
@@ -479,6 +543,28 @@ The open next step gate of the case: closing or moving a case is refused while a
 | `AMapForAModelWithNothingAttachedIsEmptyAndAnotherTenantsModelIsNeverShownAsync` | Fact   | A map for a model with nothing attached is empty and another tenants model is never shown. |
 | `TheCaseStatesCountRunningInstancesAndMarkWhatWaitsOnTheCallerAsync`             | Fact   | The case states count running instances and mark what waits on the caller. |
 | `AskingAboutTooManyCasesOrWithoutThePermissionIsRefusedAsync`                    | Fact   | Asking about too many cases or without the permission is refused. |
+
+### ProcessReadServiceBoundaryTests
+
+`Jube.Test.Process.ProcessReadServiceBoundaryTests` — 4 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ANullOrBlankUserNameIsNotAuthenticatedForTheMapAndTheSearchAsync` | Theory | A null, empty or blank user name is refused as not authenticated by the process map and the process search, with a warning and no error. |
+| `AnUnknownUserAndAUserWithNoTenantAreNotAuthenticatedForTheMapAndTheSearchAsync` | Fact | A user the system does not know and a user with no tenant are refused as not authenticated. |
+| `APreCancelledTokenStopsTheMapAndTheSearchWithOperationCancelledAsync` | Fact | A token that is already cancelled stops the map and the search statistics with operation cancelled. |
+| `EachReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | Each read writes exactly one audit line naming its area and operation and publishes no change event. |
+
+### ProcessTaskCaseLockReleaseTests
+
+`Jube.Test.Process.ProcessTaskCaseLockReleaseTests` — 4 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ALockTheUserHoldsIsReleasedWhenNoDecisionIsPendingAsync` | Fact | A lock the user holds on the case is released when no decision on the case is pending. |
+| `ALockSomeoneElseHoldsIsLeftAloneAsync` | Fact | A lock held by another user is left alone. |
+| `ACaseThatIsNotLockedOrDoesNotExistIsLeftAloneWithoutErrorAsync` | Fact | A case that is not locked, or does not exist, is left alone without an error. |
+| `ALockIsKeptWhileADecisionOnTheCaseIsStillPendingAsync` | Fact | A lock is kept while a decision on the case is still pending. |
 
 ### ProcessSearchServiceTests
 
@@ -574,7 +660,7 @@ The open next step gate of the case: closing or moving a case is refused while a
 
 ### FluxnovaAdapterTests
 
-`Jube.Test.Process.FluxnovaAdapterTests` — 26 tests. Category: Unit.
+`Jube.Test.Process.FluxnovaAdapterTests` — 31 tests. Category: Unit.
 
 | Test                                                                             | Kind   | Verifies |
 |----------------------------------------------------------------------------------|--------|----------|
@@ -598,12 +684,17 @@ The open next step gate of the case: closing or moving a case is refused while a
 | `CancellingAnInstanceDeletesItWithoutRunningItsListenersAsync`                   | Fact   | Cancelling an instance deletes it without running its listeners. |
 | `CancellingAnInstanceThatHasAlreadyEndedIsNotAnErrorAsync`                       | Fact   | Cancelling an instance that has already ended is not an error. |
 | `EngineDatesInEitherFormAreReadAsTheSameInstantAsync`                            | Fact   | Engine dates in either form are read as the same instant. |
+| `AnInstanceIsFoundByTheValueOfAVariableInOneQueryAndNeverByScanningCandidatesAsync` | Fact   | An instance is found by the value of a variable in one history query and never by scanning candidates. |
+| `AnInstanceNoVariableMatchesIsNullAsync` | Fact   | An instance no variable matches is null. |
 | `LongTextVariablesAreRefusedBecauseTheEngineCannotStoreThemAndJsonIsTheWayRound` | Fact   | Long text variables are refused because the engine cannot store them and json is the way round. |
 | `DecisionResultsComeBackAsTypedRowsAsync`                                        | Fact   | Decision results come back as typed rows. |
+| `CountingUnfinishedInstancesAsksTheEngineForACountScopedToTheTenantAndDefinitionAsync` | Fact   | Counting unfinished instances asks the engine for a count scoped to the tenant and definition. |
 | `LoadCountsInstancesIncidentsAndEachTopicsBacklogForOneTenantOnlyAsync`          | Fact   | Load counts instances incidents and each topics backlog for one tenant only. |
 | `AnIdleTopicIsNotAskedForItsOldestTaskAsync`                                     | Fact   | An idle topic is not asked for its oldest task. |
 | `InstanceVariablesAreReadFromHistoryAsTypedValuesWithoutDeserialisationAsync`    | Fact   | Instance variables are read from history as typed values without deserialisation. |
 | `ResettingRetriesPutsTheCountOnTheExternalTaskAsync`                             | Fact   | Resetting retries puts the count on the external task. |
+| `AnAnswerThatIsNotJsonIsReportedAsTheEngineBeingUnavailableAsync` | Fact | An answer that is not JSON is reported as the engine being unavailable. |
+| `ADateAndOtherNonJsonVariablesComeBackAsTextAndNotAsBrokenJsonAsync` | Fact | A date and other non-JSON variables come back as text and not as broken JSON. |
 
 ### FluxnovaContractTests
 
@@ -1034,3 +1125,37 @@ Each test runs the component under test as the restricted application role and r
 | `ABurstInsideTheWindowIsPublishedOnceAtOnceAndOnceMoreWhenTheWindowClosesAsync`        | Fact   | Twenty five announcements in one window produce the first at once and one trailing announcement naming no case. |
 | `TenantsAndAreasAreCoalescedIndependentlyOfEachOtherAsync`                             | Fact   | A burst in one tenant or one area does not delay an announcement in another, and a trailing announcement for a single case still names it. |
 | `OnlyANumericBusinessKeyNamesACase`                                                    | Theory | Only a numeric business key names a case; an approval key, an empty key and no key name none. |
+
+### ActivationRuleProcessDispatchTests
+
+`Jube.Test.Process.ActivationRuleProcessDispatchTests` — 3 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|---|---|---|
+| `TheDispatchHelperWritesAKindSeventeenOutboxRowForTheProcessAsync` | Fact | The dispatch helper writes one outbox row of kind seventeen, keyed by the entry, carrying the process key, response elevation and forced flag. |
+| `TheDispatchHelperSwallowsAFailureAsync` | Fact | The dispatch helper swallows a failure, such as an unreachable database, instead of throwing. |
+| `TheConcurrentQueueStarterDrainsTheQueueAndTheDrainerStartsTheProcessAsync` | Fact | The concurrent queue starter drains the queue into the outbox and the outbox drainer then starts the keyed process. |
+
+### ActivationRuleProcessEventTests
+
+`Jube.Test.Process.ActivationRuleProcessEventTests` — 17 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|---|---|---|
+| `TheCatalogueDeclaresTheActivationRuleMatchedEventWithItsVariables` | Fact | The catalogue declares the activation rule matched event as kind seventeen with its variables. |
+| `AMatchWritesOneOutboxRowKeyedByTheEntryGuidAndScopedToTheModelAsync` | Fact | A match writes one outbox row keyed by the entry guid and scoped to the model, with every declared variable and a recorded emission. |
+| `AMatchWithoutAReferenceDateWritesANullDateAsync` | Fact | A match without a reference date writes a null date. |
+| `NothingIsWrittenWhileTheEmitterIsDisabledAsync` | Fact | Nothing is written while the emitter is disabled. |
+| `TheDrainerStartsTheKeyedProcessWithoutAHookAndDeduplicatesARedeliveryAsync` | Fact | The drainer starts the keyed process without a hook and does not start a second instance when the event is redelivered. |
+| `AMatchWithAnEmptyKeyStartsNothingAndCompletesAsync` | Fact | A match with an empty key starts nothing and completes. |
+| `AMissingDefinitionIsRetriedAsDefinitionMissingAsync` | Fact | A missing definition is retried with the reason definition missing. |
+| `AnUnapprovedDefinitionIsRetriedAsNotApprovedAndEndsDeadAsync` | Fact | An unapproved definition is retried as not approved and ends dead after the maximum attempts. |
+| `AStandaloneHookOnTheEventStillFiresAlongsideTheRuleStartAsync` | Fact | A standalone hook on the event still fires alongside the rule start. |
+| `OverThePerMinuteCapTheRowIsDeferredAndNothingIsStartedAsync` | Fact | Over the per minute cap the row is deferred and nothing more is started. |
+| `UnderThePerMinuteCapTheProcessIsStartedAsync` | Fact | Under the per minute cap the process is started. |
+| `OverTheConcurrentCapTheRowIsDeferredUntilCapacityFreesAsync` | Fact | Over the concurrent cap the row is deferred until capacity frees, then the process is started. |
+| `TheConcurrentCapCountsEveryUnfinishedInstanceEvenWhenTheNewestHaveFinishedAsync` | Fact | The concurrent cap counts every unfinished instance of the definition, so a recently finished instance does not hide running ones and the row is deferred. |
+| `BelowTheConcurrentCapAFinishedInstanceDoesNotCountAndTheProcessStartsAsync` | Fact | Below the concurrent cap a finished instance does not count and the process starts. |
+| `ADeferredRuleStartDoesNotStopTheStandaloneHookAndARedeliveryStartsNothingTwiceAsync` | Fact | A deferred rule start does not stop the standalone hook, and the redelivery starts nothing twice. |
+| `AnAlreadyStartedRuleInstanceIsNotDeferredOnRedeliveryEvenAtTheCapAsync` | Fact | An already started rule instance is not deferred on redelivery, even at the cap. |
+| `TheLimitsParseTheSettingsAndFallBackToTheDefaults` | Theory | The limits parse the settings and fall back to the defaults for blank, non numeric and non positive values. |

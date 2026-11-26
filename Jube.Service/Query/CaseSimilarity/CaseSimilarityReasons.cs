@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -12,6 +12,7 @@
  */
 
 using Jube.CaseRisk.Similarity;
+using Jube.CaseRisk.Similarity.Models;
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseSimilarity;
 

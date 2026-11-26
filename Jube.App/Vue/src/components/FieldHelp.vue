@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, useId} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Info} from 'lucide-vue-next'
+import { computed, useId } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Info } from 'lucide-vue-next'
 
 const props = defineProps<{ label: string; text: string }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const popId = `help-${useId()}`
 const paragraphs = computed(() => props.text.split('\n').filter((line) => line.trim() !== ''))
 
@@ -36,7 +36,7 @@ const position = computed(() => `position-anchor: --${popId}`)
       :aria-label="t('crud.about', { field: label })"
       data-testid="field-help"
     >
-      <Info aria-hidden="true" class="size-3.5"/>
+      <Info aria-hidden="true" class="size-3.5" />
     </button>
     <div
       :id="popId"

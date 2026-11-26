@@ -126,4 +126,7 @@
     <data name="TemplateInvalid" xml:space="preserve">
     <value>ფორმის შაბლონი არ კომპილირდება: {0}</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

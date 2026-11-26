@@ -16,7 +16,7 @@ The terms used in this page are as follows:
 
 | Term      | Meaning                                                                                                                                              |
 |-----------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Kind      | What happened, of which there are eight, for example a case breaching its service level. The kind decides the wording, the recipients and the label.  |
+| Kind      | What happened, of which there are thirteen, for example a case breaching its service level. The kind decides the wording, the recipients and the label.  |
 | Recipient | The user for whom the notification was created. A notification has exactly one recipient, and where several users are to be told, each receives their own. |
 | Priority  | Low, Normal or High, set by the server upon creation, and presented in the panel as the label Info or Warning.                                        |
 | Unread    | A notification that the recipient has not yet clicked, nor cleared with Mark all read.                                                                |
@@ -47,7 +47,7 @@ The panel lists the notifications of the signed in user, newest first, to a limi
 
 The controls of the panel are few:
 
-* Clicking a notification marks it as read, whereupon its text ceases to be bold and the badge on the bell is reduced by one. For a case service level breach, the case is then opened in the case page. For every other kind, nothing further is opened, and the panel remains as it was.
+* Clicking a notification marks it as read, whereupon its text ceases to be bold and the badge on the bell is reduced by one. Where the notification concerns a case, the case is then opened in the case page, and a process task concerning no case opens the Tasks page. For the remaining kinds (sanctions rescreen, case digest, model drift and entity risk reviews), nothing further is opened, and the panel remains as it was.
 * Mark all read, shown at the top of the panel only where something is unread, marks every notification of the user as read, including any beyond the 50 listed. The badge is removed.
 
 Where the user has no notifications, the panel states as follows:
@@ -60,7 +60,7 @@ The panel is refreshed from the server every 60 seconds, and also upon the brows
 
 ## What raises a notification
 
-There are eight kinds. Each is raised by a background process or by the action of another user, and never by the recipient. Five of the eight depend upon a background process that is switched off by default, and it follows that on a fresh installation only the three kinds concerned with regulatory reports will ever appear until the Environment Variables are set, as described in [Environment Variables](../../../Concepts/EnvironmentVariables/index.html).
+There are thirteen kinds. Each is raised by a background process or by the action of another user, and never by the recipient. Five of the thirteen depend upon a background process that is switched off by default, and it follows that on a fresh installation none of those five appears until the Environment Variables are set, the remaining eight being raised by the actions of users and by processes, as described in [Environment Variables](../../../Concepts/EnvironmentVariables/index.html).
 
 | Kind                                 | Raised when                                                                                                                                                                             | Recipients                                                                                                                                                  | Label                                                        | Leads to                 |
 |--------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------|--------------------------|
@@ -69,9 +69,14 @@ There are eight kinds. Each is raised by a background process or by the action o
 | Case digest                          | Once a day, at the hour and on the days configured, for each Case Workflow having cases open or closed in the last day. Requires EnableCaseDigest.                                      | Each active user whose role holds permission 18, Read Write Case Workflow, and is granted the Case Workflow.                                                | Warning where anything is past a service level, otherwise Info. | Nothing.              |
 | Model drift                          | The drift check finds that a score of a model has reached significant drift, having not been significant at the check before. Requires EnableModelDriftMonitoring.                      | Each active user holding permission 6, Read Write Model, in the tenant.                                                                                     | Warning.                                                     | Nothing.                 |
 | Entity risk reviews due              | The review check finds entity risk ratings whose review date has passed. Requires EnableEntityRiskReview.                                                                               | Each active user holding permission 18, Read Write Case Workflow, in the tenant.                                                                            | Info.                                                        | Nothing.                 |
-| Report awaiting approval             | A regulatory report is sent for approval by its author.                                                                                                                                 | Each active user holding permission 76, Approve Case Reports, in the tenant, other than the user who requested the approval.                                | Info.                                                        | Nothing.                 |
-| Report decided                       | A regulatory report awaiting approval is approved or rejected.                                                                                                                          | The user who prepared the version that was decided.                                                                                                         | Info.                                                        | Nothing.                 |
-| Report answered by the FIU           | The answer of the Financial Intelligence Unit is recorded against a filed report.                                                                                                       | The user who created the report.                                                                                                                            | Info.                                                        | Nothing.                 |
+| Report awaiting approval             | A regulatory report is sent for approval by its author.                                                                                                                                 | Each active user holding permission 76, Approve Case Reports, in the tenant, other than the user who requested the approval.                                | Info.                                                        | The case, upon clicking.      |
+| Report decided                       | A regulatory report awaiting approval is approved or rejected.                                                                                                                          | The user who prepared the version that was decided.                                                                                                         | Info.                                                        | The case, upon clicking.      |
+| Report answered by the FIU           | The answer of the Financial Intelligence Unit is recorded against a filed report.                                                                                                       | The user who created the report.                                                                                                                            | Info.                                                        | The case, upon clicking.      |
+| Process task waiting                 | A step of a process comes to rest waiting for a person. | Each user the step is offered to. | Info. | The case where the step concerns one, otherwise the Tasks page. |
+| Process task overdue                 | A step of a process passes its due time without being completed. | The users the overdue step is brought to the attention of. | Warning. | The case where the step concerns one, otherwise the Tasks page. |
+| Decision settled without being applied | A decision that was requested upon a case is settled without the action being taken. | The user who requested the decision. | Warning or Info, according to how it was settled. | The case, upon clicking. |
+| Case taken over                      | Another user takes over a case that the recipient held, giving a reason. | The user who held the case. | Warning. | The case, upon clicking. |
+| Sanction exemption awaiting approval | A user asks for a sanction exemption. | Every other holder of permission 44 in the tenant. | Info. | Nothing: the exemptions are decided through the API. |
 
 The wording of each kind, with the facts that are filled in shown in braces, is as follows:
 
@@ -86,6 +91,11 @@ The wording of each kind, with the facts that are filled in shown in braces, is 
 | Report awaiting approval             | A regulatory report on case {id} awaits your approval                                                                 |
 | Report decided                       | Your regulatory report on case {id} was {detail}                                                                      |
 | Report answered by the FIU           | The FIU has answered the report on case {id}: {detail}                                                                |
+| Process task waiting                 | A step needs your action: {task}                                                                                      |
+| Process task overdue                 | A step is overdue: {task}                                                                                             |
+| Decision settled without being applied | {action} on case {id}: {outcome}. {detail}                                                                          |
+| Case taken over                      | {user} took over case {id}: {reason}                                                                                  |
+| Sanction exemption awaiting approval | {user} asked for a sanction exemption for {name}, which awaits your decision                                          |
 {% endraw %}
 
 A notification of a kind that the user interface does not recognise is presented as A notification.
@@ -96,7 +106,7 @@ A Case Workflow may set targets for how quickly a case is first viewed, taken in
 
 The sweep runs every CaseServiceLevelSweepSeconds (60 by default), taking up to CaseServiceLevelSweepBatchSize (200 by default) newly breached cases for each of the four dimensions on each run. A breach is recorded once for each case and dimension, and it is upon that record being made that the notifications are created. It follows that a case is notified at most four times in its life, once for each dimension, however long it remains in breach, and that a case passing the time in status target a second time, in a later status, is not notified again.
 
-This is the only kind upon which clicking navigates, there being a single case to open. The case number is given in the customary form, for example C-1042.
+Clicking the notification opens the case. The case number is given in the customary form, for example C-1042.
 
 ### Sanctions rescreen found new matches
 
@@ -122,7 +132,21 @@ The three kinds concerned with regulatory reports follow the life of a report as
 
 A further approval being requested for a later version of the same report notifies the approvers afresh, as does each further answer recorded from the Financial Intelligence Unit.
 
-{% comment %}TODO(verify): the case of the three report kinds is shown as a bare number rather than in the C-1042 form used by the breach kind (notifications/fromServer.ts). Owner to decide whether it is to be formatted in the client.{% endcomment %}
+## Seeing it in the demonstration data
+
+A new installation carries notifications of three kinds, so that the bell is not empty for the users most likely to open it first. The case digest was entered with the demonstration data. The other two kinds were raised by the application itself on a copy of the demonstration data, and captured (see [Demonstration Data Captured from Real Use](../../../Testing/ExecutedSeedData.html)):
+
+| Recipient                               | Kind                    | How it came about                                                                                                                              |
+|-----------------------------------------|-------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| Reviewer                                | Case taken over         | Administrator assigned the open case on account ACC-S0039 to Reviewer and then took it over, giving a reason. It is of high priority and names the case. |
+| Administrator, Reviewer and Supervisor  | Entity risk reviews due | The entity risk review job found the one rating of the demonstration data past its review date, and told each user holding the permission.     |
+| Administrator                           | Case digest             | Entered with the demonstration data.                                                                                                           |
+
+The following may be tried with them:
+
+* **Open the bell as Reviewer.** Two notifications are unread. Selecting Case taken over opens the case, which is now locked to Administrator, and its history shows the assignment and the taking over with the reason.
+* **Mark one read.** The count on the bell falls by one, for that user only.
+* **See that it is raised once.** Start the application with `EnableEntityRiskReview` set to True on the day of installation, upon which no second notification of the review falling due arrives, the first having been raised for that day.
 
 ## Read and unread
 
@@ -154,8 +178,6 @@ A notification is created once for the occurrence it describes, for each recipie
 A notification is kept indefinitely. It is not removed upon being read, there is no control to dismiss or delete one, and it does not expire with age. Neither is a notification withdrawn when the matter it describes has been dealt with, which is to say that a breach notification remains in the panel after the case has been closed, and a Report awaiting approval notification remains after the report has been decided by another approver.
 
 The panel being limited to the 50 most recent, an older notification leaves the panel only by being displaced by newer ones, and remains in the database thereafter. Where the table is to be reduced, it is a matter for the database administrator.
-
-{% comment %}TODO(verify): UserNotification has ResolvedDate and DismissedDate columns that the list excludes, but nothing sets them: UserNotificationRepository.ResolveForCaseAsync has no caller and there is no dismiss endpoint or expiry. Owner to decide whether notifications for a case are to be resolved upon the case being closed, and whether a retention period is wanted.{% endcomment %}
 
 ## What is not notified
 
@@ -197,9 +219,9 @@ The list returns the notifications of the caller, newest first, to the limit of 
 | Value         | Description                                                                                                                                                                                             |
 |---------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | guid          | The identifier by which the notification is marked as read.                                                                                                                                             |
-| kindId        | 1 Case service level breached, 2 Sanctions rescreen found new matches, 3 Case digest, 4 Model drift, 5 Entity risk reviews due, 6 Report awaiting approval, 7 Report decided, 8 Report answered by the FIU. |
+| kindId        | 1 Case service level breached, 2 Sanctions rescreen found new matches, 3 Case digest, 4 Model drift, 5 Entity risk reviews due, 6 Report awaiting approval, 7 Report decided, 8 Report answered by the FIU, 9 Process task waiting, 10 Decision settled without being applied, 11 Process task overdue, 12 Case taken over, 13 Sanction exemption awaiting approval. |
 | priorityId    | 1 Low, 2 Normal, 3 High.                                                                                                                                                                                |
-| caseId        | The case the notification is about, for the breach and report kinds, and otherwise null.                                                                                                                |
+| caseId | The case the notification is about, for the kinds that concern a case, and otherwise null. |
 | argumentsJson | The facts from which the wording is composed. For a breach, the dimension as 1 time to first view, 2 time to ownership, 3 time to resolution or 4 time in status.                                       |
 | createdDate   | When the notification was created, in UTC.                                                                                                                                                              |
 | read          | Whether the caller has read it.                                                                                                                                                                         |

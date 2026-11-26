@@ -12,21 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch} from 'vue'
-import {sameLane, type LaneOperator} from './lanes'
-import type {Lane} from './state'
-import {useI18n} from 'vue-i18n'
-import {Undo2} from 'lucide-vue-next'
-import {keepPreviousData, useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {useRoute, useRouter} from 'vue-router'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { sameLane, type LaneOperator } from './lanes'
+import type { Lane } from './state'
+import { useI18n } from 'vue-i18n'
+import { Undo2 } from 'lucide-vue-next'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useRoute, useRouter } from 'vue-router'
 import DataGrid from '../../components/DataGrid.vue'
-import type {GridActionEvent, GridRowPaint} from '../../components/dataGridTypes'
-import {useFormat} from '../../composables/useFormat'
-import {usePagerLabels} from '../../composables/usePagerLabels'
-import {useToasts} from '../../stores/toasts'
-import {journalApi, type JournalQuery} from './api'
-import {journalLive, journalTagsHost, journalViewsHost} from './decideHost'
-import {buildColumns, buildRows, type GridRow} from './columns'
+import type { GridActionEvent, GridRowPaint } from '../../components/dataGridTypes'
+import { useFormat } from '../../composables/useFormat'
+import { usePagerLabels } from '../../composables/usePagerLabels'
+import { useToasts } from '../../stores/toasts'
+import { journalApi, type JournalQuery } from './api'
+import { journalLive, journalTagsHost, journalViewsHost } from './decideHost'
+import { buildColumns, buildRows, type GridRow } from './columns'
 import {
   apply,
   emptyLayout,
@@ -42,7 +42,7 @@ import {
   type JournalLayout,
 } from './layout'
 import JournalColumns from './JournalColumns.vue'
-import {serialiseFilter} from './filter'
+import { serialiseFilter } from './filter'
 import ActivationCards from './ActivationCards.vue'
 import ActivationsDrawer from './ActivationsDrawer.vue'
 import JournalCharts from './JournalCharts.vue'
@@ -66,10 +66,11 @@ import {
   type JournalDrawer,
   type JournalState,
 } from './state'
-import {isActive, pollDelay} from './jobs'
-import {guidOf, keepSelected, presentTags, toggled} from './tags'
+import { isActive, pollDelay } from './jobs'
+import { guidOf, keepSelected, presentTags, toggled } from './tags'
 import TransactionDrawer from './TransactionDrawer.vue'
-import type {JournalRow, TagJob, TagSet} from './types'
+import type { JournalRow, TagJob, TagSet } from './types'
+import { queryKeys } from '../../api/queryKeys'
 
 const props = defineProps<{
   workflow: string
@@ -83,8 +84,8 @@ const mapView = useTemplateRef<{ fit: () => void }>('mapView')
 const mapFocus = ref<string | null>(null)
 const mapSelected = ref<string | null>(null)
 
-const {t} = useI18n()
-const {number, dateTime, fixed} = useFormat()
+const { t } = useI18n()
+const { number, dateTime, fixed } = useFormat()
 const pagerLabels = usePagerLabels()
 const toasts = useToasts()
 const queryClient = useQueryClient()
@@ -179,7 +180,7 @@ const analytics = useQuery({
       ] as const,
   ),
   queryFn: () =>
-    journalApi.analytics({...query.value, sections: 'summary,notable,novelty,peers'}),
+    journalApi.analytics({ ...query.value, sections: 'summary,notable,novelty,peers' }),
   placeholderData: keepPreviousData,
   staleTime: 60_000,
   retry: false,
@@ -198,7 +199,7 @@ const tagOptions = useQuery({
 
 const records = computed(() => rows.data.value?.rows ?? [])
 const pinCount = computed(() => records.value.filter((row) => row.Pinned === true).length)
-const primary = computed(() => ({key: key.value, value: value.value}))
+const primary = computed(() => ({ key: key.value, value: value.value }))
 const lanes = computed(() => [primary.value, ...state.value.merge])
 const present = computed(() => presentTags(records.value, selected.value))
 
@@ -221,21 +222,23 @@ function clearSelection(): void {
 }
 
 function refresh(): void {
-  void queryClient.invalidateQueries({queryKey: ['service', 'Case', 'keyjournal', 'rows']})
+  void queryClient.invalidateQueries({
+    queryKey: [...queryKeys.service('Case'), 'keyjournal', 'rows'],
+  })
 }
 
 const tagging = useMutation({
   mutationFn: (change: { add: string[]; remove: string[] }) =>
     journalApi.tag(props.workflow, [...selected.value], change.add, change.remove),
   onSuccess: (result) => {
-    const done = t('journal.tags.done', {n: number(result.current.length)})
+    const done = t('journal.tags.done', { n: number(result.current.length) })
 
     const notes = [
-      result.skipped > 0 ? t('journal.tags.skipped', {n: number(result.skipped)}) : '',
-      result.locked > 0 ? t('journal.tags.locked', {n: number(result.locked)}) : '',
+      result.skipped > 0 ? t('journal.tags.skipped', { n: number(result.skipped) }) : '',
+      result.locked > 0 ? t('journal.tags.locked', { n: number(result.locked) }) : '',
     ].filter((note) => note !== '')
 
-    undo.value = {text: [done, ...notes].join(' '), sets: result.previous}
+    undo.value = { text: [done, ...notes].join(' '), sets: result.previous }
     refresh()
   },
   onError: (error) => toasts.apiError(error),
@@ -310,16 +313,18 @@ const job = useQuery({
 })
 
 watch(
-  () => job.data.value?.state,
+  () => job.data.value?.stateId,
   (now, before) => {
-    if (before && now && isActive({state: before}) && !isActive({state: now})) refresh()
+    if (before && now && isActive({ stateId: before }) && !isActive({ stateId: now })) refresh()
   },
 )
 
 function follow(next: TagJob): void {
   queryClient.setQueryData(['service', 'Case', 'keyjournal', 'tagjob', next.guid], next)
   jobGuid.value = next.guid
-  void queryClient.invalidateQueries({queryKey: ['service', 'Case', 'keyjournal', 'tagjobs']})
+  void queryClient.invalidateQueries({
+    queryKey: [...queryKeys.service('Case'), 'keyjournal', 'tagjobs'],
+  })
 }
 
 const submitting = useMutation({
@@ -363,8 +368,8 @@ const defaultColumns = computed(() =>
       number,
       dateTime,
       fixed,
-      selection: {has: (guid) => selected.value.has(guid), toggle},
-      pin: {toggle: (guid, pinned) => pinning.mutate({guid, pinned})},
+      selection: { has: (guid) => selected.value.has(guid), toggle },
+      pin: { toggle: (guid, pinned) => pinning.mutate({ guid, pinned }) },
       merged: state.value.merge.length > 0,
       mappable: rows.data.value?.meta.location != null,
       formatted: everyRow.value.some((row) => row.__paint !== null),
@@ -390,7 +395,7 @@ watch(
   (saved) => {
     if (saved !== undefined && !layoutTouched) layout.value = parseLayout(saved?.json)
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 const savingLayout = useMutation({
@@ -453,7 +458,7 @@ const everyRow = computed(() =>
     analytics.data.value?.notable?.rows ?? [],
     analytics.data.value?.novelty?.rows ?? null,
     (name, values) => t(name, values ?? {}),
-  ).map((row) => ({...row, __bulk: bulk.value})),
+  ).map((row) => ({ ...row, __bulk: bulk.value })),
 )
 
 const openPaint = computed(
@@ -474,37 +479,37 @@ const marked = computed(() => {
 function rowPaint(row: object): GridRowPaint | null {
   const paint = (row as GridRow).__paint
 
-  return paint ? {...paint.row, title: paint.reasons.join('. ')} : null
+  return paint ? { ...paint.row, title: paint.reasons.join('. ') } : null
 }
 
 function change(next: JournalState): void {
-  void router.replace({query: mergeJournalState(route.query, next)})
+  void router.replace({ query: mergeJournalState(route.query, next) })
 }
 
 function open(id: number): void {
-  change({...state.value, transaction: id, drawer: null})
+  change({ ...state.value, transaction: id, drawer: null })
 }
 
 function close(): void {
-  change({...state.value, transaction: null, drawer: null})
+  change({ ...state.value, transaction: null, drawer: null })
 }
 
 function openDrawer(id: number, drawer: JournalDrawer): void {
-  change({...state.value, transaction: id, drawer})
+  change({ ...state.value, transaction: id, drawer })
 }
 
 function backToTransaction(): void {
-  change({...state.value, drawer: null})
+  change({ ...state.value, drawer: null })
 }
 
 function addLane(laneKey: string, laneValue: string, op: LaneOperator = 'eq', to?: string): void {
   const lane: Lane =
-    op === 'eq' ? {key: laneKey, value: laneValue} : {key: laneKey, value: laneValue, op, to}
+    op === 'eq' ? { key: laneKey, value: laneValue } : { key: laneKey, value: laneValue, op, to }
   const exists = lanes.value.some((existing) => sameLane(existing, lane))
 
   if (exists || state.value.merge.length >= maximumLanes) return
 
-  change({...state.value, merge: [...state.value.merge, lane]})
+  change({ ...state.value, merge: [...state.value.merge, lane] })
 }
 
 const mapBlock = useTemplateRef<HTMLElement>('mapBlock')
@@ -513,11 +518,11 @@ async function showOnMap(guid: string): Promise<void> {
   mapFocus.value = null
   await nextTick()
   mapFocus.value = guid
-  mapBlock.value?.scrollIntoView?.({block: 'start'})
+  mapBlock.value?.scrollIntoView?.({ block: 'start' })
 }
 
 function pivot(pivotKey: string, pivotValue: string): void {
-  change({...state.value, pivot: {key: pivotKey, value: pivotValue}, transaction: null})
+  change({ ...state.value, pivot: { key: pivotKey, value: pivotValue }, transaction: null })
 }
 
 function act(event: GridActionEvent): void {
@@ -549,7 +554,7 @@ function excel(): void {
       data-testid="journal-pivot"
     >
       <span class="text-sm">
-        {{ t('journal.pivot.showing', {key: state.pivot.key, value: state.pivot.value}) }}
+        {{ t('journal.pivot.showing', { key: state.pivot.key, value: state.pivot.value }) }}
       </span>
       <button
         type="button"
@@ -557,8 +562,8 @@ function excel(): void {
         data-testid="journal-pivot-back"
         @click="change({ ...state, pivot: null, transaction: null })"
       >
-        <Undo2 class="size-4" aria-hidden="true"/>
-        {{ t('journal.pivot.back', {key: caseKey}) }}
+        <Undo2 class="size-4" aria-hidden="true" />
+        {{ t('journal.pivot.back', { key: caseKey }) }}
       </button>
     </div>
 
@@ -570,7 +575,7 @@ function excel(): void {
       data-testid="journal-archive-filter"
     >
       <span class="text-sm">
-        {{ t('journal.archiveFilter.showing', {count: state.archiveIds.length}) }}
+        {{ t('journal.archiveFilter.showing', { count: state.archiveIds.length }) }}
       </span>
       <button
         type="button"
@@ -578,12 +583,12 @@ function excel(): void {
         data-testid="journal-archive-filter-clear"
         @click="change({ ...state, archiveIds: [] })"
       >
-        <Undo2 class="size-4" aria-hidden="true"/>
+        <Undo2 class="size-4" aria-hidden="true" />
         {{ t('journal.archiveFilter.clear') }}
       </button>
     </div>
 
-    <JournalWindow :state="state" @change="change"/>
+    <JournalWindow :state="state" @change="change" />
 
     <JournalStrip
       :analytics="analytics.data.value ?? null"
@@ -744,7 +749,7 @@ function excel(): void {
           {{ t('journal.section.map') }}
         </h3>
 
-        <JournalMapOptions :state="state" @change="change" @fit="mapView?.fit()"/>
+        <JournalMapOptions :state="state" @change="change" @fit="mapView?.fit()" />
 
         <JournalMap
           ref="mapView"

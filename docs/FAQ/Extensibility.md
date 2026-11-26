@@ -9,7 +9,7 @@ parent: FAQ
 
 **Q: What are inline functions versus inline scripts?**
 
-A: [Inline functions](../Configuration/Models/InlineFunctions/index.html) are small VB.NET fragments that create extra payload fields, with optional field encryption. [Inline scripts](../Configuration/Models/InlineScripts/index.html) are full C# or VB classes implementing the inline-script contract that can add or override payload fields, call external services, and intercept pipeline events. Both add values to the payload for rules to use.
+A: [Inline functions](../Configuration/Models/InlineFunctions/index.html) are small VB.NET fragments that create extra payload fields, with optional field encryption. [Inline scripts](../Configuration/Models/InlineScripts/index.html) are full C# or VB classes implementing the inline-script contract that can add or override payload fields, call external services, and intercept pipeline events, of which there is one for nearly every step of an invocation, as set out in [Inline Script Events](../Configuration/Models/InlineScriptEvents/index.html). Both add values to the payload for rules to use.
 
 **Q: How do I add an inline script without database access?**
 

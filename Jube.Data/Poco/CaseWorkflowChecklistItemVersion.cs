@@ -48,5 +48,6 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(19)] public int? ImportId { get; set; }
         [Column] [Nullable] [Key(20)] public byte? EnableShow { get; set; }
         [Column] [Nullable] [Key(21)] public byte? EnableValidation { get; set; }
+        [Column] [Nullable] [Key(22)] public string Description { get; set; }
     }
 }

@@ -13,6 +13,7 @@
 using System;
 using System.Globalization;
 using Jube.ResilientHttp;
+using Jube.ResilientHttp.Models;
 using Svirfd;
 
 namespace Jube.Svirfd

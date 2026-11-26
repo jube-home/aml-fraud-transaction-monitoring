@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -19,6 +19,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentValidation.Results;
 using Jube.Data.Context;
+using Jube.Dto.Authentication;
 using Jube.Dto.Repository.UserRegistry;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.UserRegistry;
@@ -50,6 +51,11 @@ namespace Jube.App.Endpoints.Repository
                 .Produces<List<UserRegistryDto>>()
                 .WithName("UserRegistryGetByRoleRegistryGuid");
 
+            group.MapGet("ByEntityAnalysisModelGuid/{roleRegistryGuid:guid}", GetByRoleRegistryGuidAsync)
+                .Produces<List<UserRegistryDto>>()
+                .ExcludeFromDescription()
+                .WithName("UserRegistryGetByEntityAnalysisModelGuid");
+
             group.MapGet("{id:int}", GetByIdAsync)
                 .Produces<UserRegistryDto>()
                 .WithName("UserRegistryGetById");
@@ -68,7 +74,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("UserRegistryRevokeTokens");
 
             group.MapPost("ResetTotp/{id:int}", ResetTotpAsync)
-                .Produces((int)HttpStatusCode.NoContent)
+                .Produces<TotpEnrolmentCodeDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("UserRegistryResetTotp");
 
@@ -475,7 +481,6 @@ namespace Jube.App.Endpoints.Repository
                     currentVersion = ex.CurrentVersion
                 });
             }
-
             catch (OperationCanceledException)
             {
                 if (log.IsDebugEnabled)
@@ -508,9 +513,9 @@ namespace Jube.App.Endpoints.Repository
                 var service = await UserRegistryService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
                     serviceChangeBus, dynamicEnvironment, token);
 
-                await service.ResetTotpAsync(id, token);
+                var enrolmentCode = await service.ResetTotpAsync(id, token);
 
-                return TypedResults.NoContent();
+                return TypedResults.Ok(enrolmentCode);
             }
             catch (NotAuthenticatedException)
             {

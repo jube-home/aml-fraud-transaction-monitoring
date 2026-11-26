@@ -27,7 +27,8 @@ namespace Jube.Test.Preservation
                 Rule("^(Resp|Patroni|Etcd|HaProxy|HAProxy|Docker|Postgres|DotNet|Overlay|Capture|Container|" +
                      "ApplicationLog|OpenTelemetryMetric|OpenTelemetryLogCounter|OtlpDispatch|HttpProcessingCounter|" +
                      "ArchiverStage|ArchiverWarning|CaseCreation|ModelInvokeWarning|EntityAnalysisAsynchronous|" +
-                     "EntityAnalysisInstance|SessionCase|DynamicSqlQueryLog|UserLog|UserInTenantSwitchLog)",
+                     "EntityAnalysisInstance|SessionCase|DynamicSqlQueryLog|UserLog|UserInTenantSwitchLog|" +
+                     "BackgroundJobPerformanceCounter|BackgroundQueuePerformanceCounter|DynamicSqlPerformanceCounter)",
                     PreservationSchemaDisposition.NotConfiguration,
                     "Telemetry, logs and sessions of one running environment; meaningless in another environment."),
                 Rule("^(Cache|HashCache|LocalCache|GraphEdgeEvent|GraphBuildState|GraphCommunity|GraphEdge$|GraphNode|" +
@@ -45,11 +46,14 @@ namespace Jube.Test.Preservation
                     "never carried by a configuration export."),
                 Rule("^AskJooby(Conversation|Message|Run|ToolCall|ModelCall|Compaction|File|DataCache|Routing|TurnCost|" +
                      "WebSearchCall|OpenCorporatesCall|EmbeddingCall|RerankCall|WorkflowStep|AgentGuardRejection|Memory|" +
-                     "RagChunk|Setting|TurnEvent|TurnCommand|SeedProvenance)",
+                     "RagChunk|Setting|PromptAddition|TurnEvent|TurnCommand|SeedProvenance)",
                     PreservationSchemaDisposition.NotConfiguration,
                     "Conversation, run, cost and memory data of Ask Jooby, its generated retrieval corpus, or the " +
                     "overrides of its operational limits and their history, which tune one running environment and " +
                     "are not carried to another; not configuration."),
+                Rule("^SeedProvenance$", PreservationSchemaDisposition.NotConfiguration,
+                    "Bookkeeping of what the seeds of one database did, and where; it records the state of one environment " +
+                    "and is meaningless in another, so a configuration export does not carry it."),
                 Rule("^(Country|Currency|Language|PermissionSpecification|RuleScriptToken|DictionaryEvalExpression|" +
                      "DynamicSqlTokens|VersionInfo)",
                     PreservationSchemaDisposition.NotConfiguration,
@@ -65,8 +69,8 @@ namespace Jube.Test.Preservation
                     PreservationSchemaDisposition.InstallationWide,
                     "Installation wide settings of the landlord with no tenant column, or inline script code that a " +
                     "tenant export deliberately never carries; a tenant package cannot and should not set them."),
-                Rule("^(CaseSearchFilter|GraphExploration)", PreservationSchemaDisposition.UserOwned,
-                    "A search or exploration saved by one user, private to that user; users are never carried.")
+                Rule("^(CaseSearchFilter|GraphExploration|UserPreference)", PreservationSchemaDisposition.UserOwned,
+                    "A search, exploration or preference saved by one user, private to that user; users are never carried.")
             ];
 
         public static readonly IReadOnlyDictionary<string, string> OpenGaps = new Dictionary<string, string>

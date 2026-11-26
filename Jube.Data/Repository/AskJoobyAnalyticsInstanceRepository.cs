@@ -16,14 +16,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Query.GetApprovedEntityQuery;
 using Jube.Data.Repository.Models;
 using LinqToDB;
 using LinqToDB.Async;
-using Microsoft.Extensions.Logging.Abstractions;
 using Jube.Data.Helpers;
 
 namespace Jube.Data.Repository
@@ -101,6 +99,7 @@ namespace Jube.Data.Repository
             var update = DbContext.AskJoobyAnalyticsInstance
                 .Where(w => w.Id == model.Id && w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
                 .Set(s => s.Name, model.Name)
+                .Set(s => s.Description, model.Description)
                 .Set(s => s.EntityAnalysisModelId, model.EntityAnalysisModelId)
                 .Set(s => s.Active, model.Active)
                 .Set(s => s.ResponsePayload, model.ResponsePayload)
@@ -206,13 +205,9 @@ namespace Jube.Data.Repository
                 .FirstOrDefaultAsync(w => w.Id == id && w.TenantRegistryId == tenantRegistryId, token);
         }
 
-        private static readonly IMapper versionMapper = new Mapper(new MapperConfiguration(
-            cfg => { cfg.CreateMap<AskJoobyAnalyticsInstance, AskJoobyAnalyticsInstanceVersion>(); },
-            NullLoggerFactory.Instance));
-
         private static AskJoobyAnalyticsInstanceVersion ToVersionSnapshot(AskJoobyAnalyticsInstance existing)
         {
-            var audit = versionMapper.Map<AskJoobyAnalyticsInstanceVersion>(existing);
+            var audit = AskJoobyAnalyticsInstanceVersionMapper.ToVersion(existing);
             audit.AskJoobyAnalyticsInstanceId = existing.Id;
 
             return audit;

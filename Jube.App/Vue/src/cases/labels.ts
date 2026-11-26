@@ -110,6 +110,9 @@ export const eventKeys: Record<number, string> = {
   36: 'cases.event.caseLinked',
   37: 'cases.event.caseUnlinked',
   38: 'cases.event.caseTakenOver',
+  39: 'cases.event.narrativeFixed',
+  40: 'cases.event.narrativeUnfixed',
+  41: 'cases.event.narrativeRefreshRequested',
 }
 
 export const enterReasonKeys: Record<number, string> = {
@@ -144,6 +147,16 @@ export const diaryTypeKeys: Record<number, string> = {
   4: 'cases.diary.type.paymentHold',
 }
 
+export const statusPriorityKeys: Record<number, string> = {
+  1: 'filterBuilder.priority1',
+  2: 'filterBuilder.priority2',
+  3: 'filterBuilder.priority3',
+  4: 'filterBuilder.priority4',
+  5: 'filterBuilder.priority5',
+}
+
+export const asFilterSort = 7
+
 export const sortKeys: Record<number, string> = {
   0: 'cases.sort.triage',
   1: 'cases.sort.priority',
@@ -152,6 +165,7 @@ export const sortKeys: Record<number, string> = {
   4: 'cases.sort.value',
   5: 'cases.sort.likelihood',
   6: 'cases.sort.newest',
+  7: 'cases.sort.filter',
 }
 
 export const triageOutcomeKeys: Record<number, string> = {

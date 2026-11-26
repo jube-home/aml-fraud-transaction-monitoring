@@ -18,11 +18,15 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using Context;
     using Data.Context;
     using Data.Repository;
+    using Jube.BackgroundJobs;
+    using Jube.TaskCancellation;
 
     public class TaggingStarter(Context context)
     {
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("TaggingTask");
+
             try
             {
                 if (context.Services.Log.IsDebugEnabled)
@@ -40,6 +44,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                     if (context.ConcurrentQueues.PendingTagging.TryDequeue(out var tag))
                     {
+                        using var run = job.Start();
+
                         try
                         {
                             await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
@@ -64,10 +70,12 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                             var archiveTagRepository = new ArchiveTagRepository(dbContext, tag.UserName);
                             await archiveTagRepository.MergeTagsAsync(tag.EntityAnalysisModelInstanceEntryGuid, tag.Tag, context.Services.TaskCoordinator.CancellationToken);
+                            run.Items(1);
 
                         }
                         catch (Exception ex) when (ex is not OperationCanceledException)
                         {
+                            run.Failed(ex);
                             context.Services.Log.Error($"Tagging: Error updating {tag.EntityAnalysisModelInstanceEntryGuid} with {ex}");
                         }
                     }

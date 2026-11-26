@@ -28,6 +28,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.Diagrams
 {
+    [Trait("Category", "Unit")]
     public class NetworkDetailTests
     {
         private static NetworkDiagram Build(int inputs, int[] hidden, int outputs,

@@ -16,6 +16,7 @@ using Jube.Charting.Charts.Models;
 using Jube.Charting.Core;
 using Jube.Charting.Core.Models;
 using Jube.Charting.Maps;
+using Jube.Charting.Maps.Models;
 using Jube.Charting.Svg;
 using Jube.Charting.Text;
 using Jube.Charting.Theme;

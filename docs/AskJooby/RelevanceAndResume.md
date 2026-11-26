@@ -59,7 +59,7 @@ A verdict of yes changes nothing. A verdict of partly or no does three things:
 
 - A note is added to the end of the answer, in the same way as the note for a claim the documentation could not confirm. It says the answer addresses only part of the question, or does not address it, lists the plan steps that were left unaddressed when there was a plan, and says that this is a judgement about relevance and not a finding that anything stated is wrong.
 - An Off ask badge is raised on the turn on the [runs monitor](RunMonitor.html), which can be used as a filter.
-- An On task verdict event is recorded on the turn with the verdict, the step numbers and whether there was a plan.
+- An Answer checked against the request event is recorded on the turn with the verdict, the step numbers and whether there was a plan.
 
 The event is recorded for every verdict, including yes, so that the proportion of answers judged to address the request can be counted over time and compared before and after a change to a setting. It is a judgement made by a model, so it will sometimes be wrong; a note that says the answer does not address the question is advice to the reader and not a block on the answer.
 
@@ -86,7 +86,7 @@ When a reply ends early, the chat shows a Continue button under it. Pressing it 
 
 - Its first model call is given a note, added by the platform for that call only and never stored in the conversation, that says the turn continues one that stopped and why, gives the original request word for word, shows the plan with its marks as it stood, and gives the evidence digest. It says to carry on from the first step that is not done and not to repeat work the evidence covers.
 - The plan is restored, so the later reminders of the request and the current step reflect where the earlier turn got to, and they quote the original request and not the word Continue. Specialists sent out are also given the original request.
-- A Resume event is recorded on the new turn naming the turn it picked up, why that one stopped, how many plan steps were carried over, and whether the person pressed the button or typed.
+- A Continued an earlier turn event is recorded on the new turn naming the turn it picked up, why that one stopped, how many plan steps were carried over, and whether the person pressed the button or typed.
 
 Typing continue, carry on, go on, keep going, resume or pick up where you left off does the same without the button. The phrase has to be on its own, optionally with please or thanks, so a real question that happens to contain the word continue is not mistaken for it. A typed phrase continues the latest turn in the conversation, if that turn stopped early.
 
@@ -96,7 +96,7 @@ A turn is continued once. A second press, from a second browser tab for example,
 
 ## Not what I asked
 
-Every answer in the chat has a button, Not what I asked, beside the thumbs. Pressing it marks that answer. It records a User flag event on the turn that produced it, raises a Not what I asked badge on the turn, and the button is disabled and a short confirmation is shown. Pressing it again on the same answer records nothing more.
+Every answer in the chat has a button, Not what I asked, beside the thumbs. Pressing it marks that answer. It records a Flagged: not what was asked event on the turn that produced it, raises a Not what I asked badge on the turn, and the button is disabled and a short confirmation is shown. Pressing it again on the same answer records nothing more.
 
 It is a flag on a turn, not a rating of an answer. The thumbs are for teaching the Salt Lick what a good or bad answer looks like. This button says that the turn did not do what was asked, which is the label that is hardest to get any other way. A person flags the turns that wandered far more reliably than any detector could find them, and a collection of flagged turns is what the thresholds of the [drift detector](StayingOnTrail.html) should be checked against before it is moved from observing to steering. Only the person who owns the conversation can flag its answers.
 
@@ -134,7 +134,7 @@ On the runs monitor a turn judged to address only part of the request, or none o
 
 ![The Events tab of a turn showing a Continued an earlier turn event that names the turn it picked up, says it had stopped because of the time limit and that three plan steps were carried over](ask-jooby-run-resume.png)
 
-A turn that was started by Continue appears on the runs monitor as a normal turn, and its Events tab shows the Resume event. The turn it continued stays in the list with its own stop reason, which is how a long piece of work shows as a chain of turns.
+A turn that was started by Continue appears on the runs monitor as a normal turn, and its Events tab shows the Continued an earlier turn event. The turn it continued stays in the list with its own stop reason, which is how a long piece of work shows as a chain of turns.
 
 ## Settings
 

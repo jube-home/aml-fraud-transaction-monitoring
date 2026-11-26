@@ -11,6 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Collections.Generic;
+using Jube.Data.Context;
+using Jube.Data.Helpers;
+using Jube.Data.Poco;
+using Jube.Dto.Payload;
+using LinqToDB.Async;
+using Jube.Data.Repository.Models;
+
 namespace Jube.Data.Repository
 {
     using System;
@@ -38,5 +46,112 @@ namespace Jube.Data.Repository
                 .Set(s => s.FinishedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
         }
+
+        public async Task<IEnumerable<CachePayloadLatestRemovalBatchRow>> GetLastAsync(int take, DateTime? from, DateTime? to,
+            string search, double? samplePercentage, string sortField, string sortDirection,
+            CancellationToken token = default)
+        {
+            var query = BuildFilteredQuery(from, to, search, samplePercentage);
+
+            return await ApplySort(query, sortField, sortDirection)
+                .Take(take)
+                .ToListAsync(token).ConfigureAwait(false);
+        }
+
+        public Task<int> CountAsync(DateTime? from, DateTime? to, string search,
+            double? samplePercentage, CancellationToken token = default)
+        {
+            return BuildFilteredQuery(from, to, search, samplePercentage).CountAsync(token);
+        }
+
+        public async Task<PayloadStatistics> GetStatisticsAsync(DateTime? from, DateTime? to, string search,
+            double? samplePercentage, int statisticsCap, CancellationToken token = default)
+        {
+            var query = BuildFilteredQuery(from, to, search, samplePercentage)
+                .OrderByDescending(o => o.Id)
+                .Take(SummaryStatistics.Cap(statisticsCap));
+
+            var entries = await query.ToBoundedListAsync(dbContext, token).ConfigureAwait(false);
+
+            var expiredSortedSetCount = entries.Select(s => (double)s.ExpiredSortedSetCount.GetValueOrDefault()).ToArray();
+
+            var durationMilliseconds = entries.Where(s => s.DurationMilliseconds.HasValue).Select(s => (double)s.DurationMilliseconds!.Value).ToArray();
+
+            return SummaryStatistics.Build(new Dictionary<string, double[]>
+            {
+                ["expiredSortedSetCount"] = expiredSortedSetCount,
+                ["durationMilliseconds"] = durationMilliseconds
+            });
+        }
+
+        private IQueryable<CachePayloadLatestRemovalBatchRow> BuildFilteredQuery(DateTime? from, DateTime? to, string search,
+            double? samplePercentage)
+        {
+            var query =
+                from b in dbContext.CachePayloadLatestRemovalBatch
+                join m in dbContext.EntityAnalysisModel on b.EntityAnalysisModelGuid equals m.Guid into models
+                from m in models.Where(m => m.Deleted == 0 || m.Deleted == null).DefaultIfEmpty()
+                select new CachePayloadLatestRemovalBatchRow
+                {
+                    Id = b.Id,
+                    CreatedDate = b.CreatedDate,
+                    ModelName = m.Name,
+                    EntityAnalysisModelGuid = b.EntityAnalysisModelGuid,
+                    Key = b.Key,
+                    ReferenceDate = b.ReferenceDate,
+                    ExpiredSortedSetCount = b.ExpiredSortedSetCount,
+                    FirstExpiredSortedSetReferenceDate = b.FirstExpiredSortedSetReferenceDate,
+                    LastExpiredSortedSetReferenceDate = b.LastExpiredSortedSetReferenceDate,
+                    FinishedDate = b.FinishedDate,
+                    DurationMilliseconds = b.FinishedDate == null || b.CreatedDate == null
+                        ? null
+                        : Sql.DateDiff(Sql.DateParts.Millisecond, b.CreatedDate.Value, b.FinishedDate.Value)
+                };
+
+            if (from.HasValue)
+            {
+                query = query.Where(w => w.CreatedDate >= from.Value);
+            }
+
+            if (to.HasValue)
+            {
+                query = query.Where(w => w.CreatedDate <= to.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.ToLower();
+
+                query = query.Where(w => w.ModelName.ToLower().Contains(term) || w.Key.ToLower().Contains(term) || w.EntityAnalysisModelGuid.ToString().ToLower().Contains(term));
+            }
+
+            if (samplePercentage.HasValue)
+            {
+                query = query.Where(w => RandomSample.Predicate(samplePercentage.Value));
+            }
+
+            return query;
+        }
+
+        private static IOrderedQueryable<CachePayloadLatestRemovalBatchRow> ApplySort(IQueryable<CachePayloadLatestRemovalBatchRow> query,
+            string sortField, string sortDirection)
+        {
+            var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+
+            return sortField switch
+            {
+                "createdDate" => query.OrderByField(o => o.CreatedDate, descending),
+                "modelName" => query.OrderByField(o => o.ModelName, descending),
+                "key" => query.OrderByField(o => o.Key, descending),
+                "referenceDate" => query.OrderByField(o => o.ReferenceDate, descending),
+                "expiredSortedSetCount" => query.OrderByField(o => o.ExpiredSortedSetCount, descending),
+                "firstExpiredSortedSetReferenceDate" => query.OrderByField(o => o.FirstExpiredSortedSetReferenceDate, descending),
+                "lastExpiredSortedSetReferenceDate" => query.OrderByField(o => o.LastExpiredSortedSetReferenceDate, descending),
+                "finishedDate" => query.OrderByField(o => o.FinishedDate, descending),
+                "durationMilliseconds" => query.OrderByField(o => o.DurationMilliseconds, descending),
+                _ => query.OrderByField(o => o.Id, true)
+            };
+        }
     }
+
 }

@@ -14,19 +14,27 @@
 namespace Jube.Migrations.Branches.ExecutiveDashboards
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026111793000001)]
     public class AttachCaseWorkflowDashboardToExampleWorkflow : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
             Execute.Sql("""
                         UPDATE "CaseWorkflow" w SET "VisualisationRegistryGuid" = d."Guid", "EnableVisualisation" = 1
-                        FROM "VisualisationRegistry" d, "VisualisationRegistry" e
-                        WHERE d."Name" = 'Case: Workflow Dashboard' AND d."TenantRegistryId" = 1 AND coalesce(d."Deleted", 0) = 0
-                          AND e."Name" = 'ExampleEmbeddedVisualisation' AND e."TenantRegistryId" = 1 AND coalesce(e."Deleted", 0) = 0
-                          AND w."VisualisationRegistryGuid" = e."Guid" AND coalesce(w."Deleted", 0) = 0;
+                        FROM "VisualisationRegistry" d
+                        WHERE w."Id" = pg_temp.seed_workflow_id()
+                          AND d."Guid" = pg_temp.seed_guid('VisualisationRegistry', 'Case: Workflow Dashboard') AND coalesce(d."Deleted", 0) = 0
+                          AND pg_temp.seed_is_as_seeded('CaseWorkflow', w."Guid")
+                          AND (w."VisualisationRegistryGuid" IS NULL
+                               OR w."VisualisationRegistryGuid" IN (SELECT e."Guid" FROM "VisualisationRegistry" e
+                                                                    WHERE e."Name" = 'ExampleEmbeddedVisualisation'
+                                                                      AND e."TenantRegistryId" = pg_temp.seed_tenant()
+                                                                      AND coalesce(e."Deleted", 0) = 0));
                         """);
+            Execute.Sql(SeedAnchors.Done(nameof(AttachCaseWorkflowDashboardToExampleWorkflow)));
         }
 
         public override void Down()

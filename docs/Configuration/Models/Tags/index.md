@@ -35,6 +35,7 @@ There are no parameters beyond the common parameters, as the Tag is taken to be 
 | Value  | Description                                                                                                                              | Example |
 |--------|------------------------------------------------------------------------------------------------------------------------------------------|---------|
 | Name   | The Tag, as it is to be merged into the Archive payload. Required, limited to 256 characters, and unique within the Model without regard to case. | Fraud   |
+| Description | An optional free text description of what the Tag is for, of up to 500 characters, shown to investigators and read by Ask Jooby.                  | Applied to a transaction confirmed as fraud |
 | Active | Whether the Tag is eligible to be applied to the Archive payload. Active is off for a new Tag and must be switched on.                    | True    |
 | Locked | Whether the Tag is protected from change.                                                                                                | False   |
 
@@ -59,7 +60,7 @@ X-API-KEY: <an API key>
 
 The request is placed in a queue and merged to the Archive in the background, henceforth the HTTP status of 200 confirms only that the request was accepted. An empty body, or a body exceeding the size allowed, returns a 400 Bad Request http status code. The existence of the entry in the Archive is not validated.
 
-{% comment %}TODO(verify): the page formerly stated that a Tag not existing for the model returns 400 Bad Request. On this branch the endpoint (InvokeService.Tag) queues the request and returns 200 without inspecting the Tag, so confirm on a running system what the background tagging does with a Tag that is not registered, or not active, for the model, and state it here.{% endcomment %}
+The names in the body are not checked against the Tags registered for the model, nor against whether they are active: whatever is sent is written, so a misspelt Tag is stored as it is spelt and is then not one that the model offers for filtering. The Tags sent replace those the entry already carries rather than adding to them, so a request naming only one Tag removes any other the entry had. An entry that is not in the Archive is not reported to the caller; the failure is written to the log and the request is discarded.
 
 The Tag is also available for filtering in Exhaustive machine learning, which is explained in the [Exhaustive Adaptation](../../ExhaustiveAdaptation/index.html) section of this documentation, where the Tags of the model are offered in the filter such that training can be directed to, for example, only those transactions marked as fraud.
 

@@ -1,0 +1,36 @@
+/* Copyright (C) 2022-present Jube Holdings Limited.
+ *
+ * This file is part of Jube™ software.
+ *
+ * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
+ * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+ * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
+ * see <https://www.gnu.org/licenses/>.
+ */
+
+namespace Jube.Data.Query.UpdateGraphEntityMatchAutoConfirmedQuery
+{
+    using System.Threading;
+    using System.Threading.Tasks;
+    using Context;
+    using LinqToDB;
+    using LinqToDB.Data;
+
+    public class UpdateGraphEntityMatchAutoConfirmedQuery(DbContext dbContext)
+    {
+        private const string Sql = """
+            UPDATE "GraphEntityMatch" SET "DecisionId" = 2, "DecidedUser" = 'System',
+                "DecidedDate" = (now() at time zone 'utc'), "DecisionNote" = 'Shared hard identifier (automatic).'
+            WHERE "TenantRegistryId" = @tenant AND "SourceId" = 1 AND "DecisionId" = 1
+            """;
+
+        public Task<int> ExecuteAsync(int tenantRegistryId, CancellationToken token = default)
+        {
+            return dbContext.ExecuteAsync(Sql, token,
+                new DataParameter("tenant", tenantRegistryId));
+        }
+    }
+}

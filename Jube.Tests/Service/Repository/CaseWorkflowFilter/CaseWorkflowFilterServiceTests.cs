@@ -291,7 +291,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFilter
         }
 
         [Fact]
-        public async Task InsertIgnoresDescriptionAndHttpNotificationFieldsAsync()
+        public async Task InsertPersistsDescriptionAndIgnoresHttpNotificationFieldsAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
@@ -311,7 +311,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFilter
             var saved = await service.InsertAsync(dto);
             createdFilterIds.Add(saved.Id);
 
-            saved.Description.Should().BeNull();
+            saved.Description.Should().Be(dto.Description);
             saved.EnableHttpEndpoint.Should().BeFalse();
             saved.HttpEndpoint.Should().BeNull();
             saved.EnableNotification.Should().BeFalse();

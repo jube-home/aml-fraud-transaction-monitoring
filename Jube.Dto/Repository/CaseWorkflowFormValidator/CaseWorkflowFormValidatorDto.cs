@@ -40,7 +40,7 @@ namespace Jube.Dto.Repository.CaseWorkflowFormValidator
         [Description("Guid of the Case Workflow Form this validator checks the submission of. The validator runs " +
                      "when that Form is submitted.")]
         [FormField(Group = "Identity", Order = 5, Widget = "select", Label = "Form")]
-        [Lookup("/api/CaseWorkflowForm/ByCaseWorkflowId", TextField = "name", ValueField = "guid",
+        [Lookup("/api/CaseWorkflowForm/ByCasesWorkflowId", TextField = "name", ValueField = "guid",
             ParentField = nameof(CaseWorkflowId))]
         [ListColumn(Hidden = true)]
         [Key(1)]
@@ -51,6 +51,11 @@ namespace Jube.Dto.Repository.CaseWorkflowFormValidator
         [ListColumn(Order = 10, Title = "Name")]
         [Key(2)]
         public string? Name { get; set; }
+
+        [Description("Optional free-text description of what this Case Workflow Form Validator is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(19)]
+        public string? Description { get; set; }
 
         [Description("When true, the validator runs when the Form is submitted.")]
         [FormField(Group = "Identity", Order = 20, Widget = "switch")]

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {ProcessTool} from '../toolApi'
-import type {NameValue} from './moddleAccess'
+import type { ProcessTool } from '../toolApi'
+import type { NameValue } from './moddleAccess'
 
 export const toolPrefix = 'jube.tool.'
 export const agentGroup = 'Agent step'
@@ -37,7 +37,9 @@ export function toolTopic(name: string): string {
 export function toolNameOf(topic: string | null | undefined): string | null {
   const value = (topic ?? '').trim()
 
-  return value.startsWith(toolPrefix) && value.length > toolPrefix.length ? value.slice(toolPrefix.length) : null
+  return value.startsWith(toolPrefix) && value.length > toolPrefix.length
+    ? value.slice(toolPrefix.length)
+    : null
 }
 
 export function safeVariable(activityId: string): string {
@@ -61,7 +63,8 @@ export function groupTools(tools: ProcessTool[], query: string): ToolGroup[] {
   const groups = new Map<string, ProcessTool[]>()
 
   for (const tool of tools) {
-    const haystack = `${tool.title} ${tool.name} ${tool.description} ${tool.group}`.toLocaleLowerCase()
+    const haystack =
+      `${tool.title} ${tool.name} ${tool.description} ${tool.group}`.toLocaleLowerCase()
 
     if (!words.every((word) => haystack.includes(word))) continue
 
@@ -71,7 +74,7 @@ export function groupTools(tools: ProcessTool[], query: string): ToolGroup[] {
     groups.set(tool.group, list)
   }
 
-  return [...groups.entries()].map(([name, list]) => ({name, tools: list}))
+  return [...groups.entries()].map(([name, list]) => ({ name, tools: list }))
 }
 
 const caseExpression = new RegExp(`^\\$\\{\\s*${caseVariable}\\s*\\}$`)
@@ -81,17 +84,17 @@ const variableExpression = /^\$\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}$/
 export function bindingOf(raw: string | undefined): ParameterBinding {
   const text = raw ?? ''
 
-  if (caseExpression.test(text)) return {source: 'case', value: ''}
+  if (caseExpression.test(text)) return { source: 'case', value: '' }
 
   const outcome = outcomeExpression.exec(text)
 
-  if (outcome !== null) return {source: 'choice', value: outcome[1]!}
+  if (outcome !== null) return { source: 'choice', value: outcome[1]! }
 
   const variable = variableExpression.exec(text)
 
-  if (variable !== null) return {source: 'variable', value: variable[1]!}
+  if (variable !== null) return { source: 'variable', value: variable[1]! }
 
-  return {source: 'value', value: text}
+  return { source: 'value', value: text }
 }
 
 export function rawOf(binding: ParameterBinding): string {
@@ -109,7 +112,10 @@ export function rawOf(binding: ParameterBinding): string {
 
 export const variablePattern = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
 
-export function inputsFor(tool: ProcessTool, bindings: Record<string, ParameterBinding>): NameValue[] {
+export function inputsFor(
+  tool: ProcessTool,
+  bindings: Record<string, ParameterBinding>,
+): NameValue[] {
   return tool.parameters.flatMap((parameter) => {
     const binding = bindings[parameter.name]
 
@@ -117,11 +123,14 @@ export function inputsFor(tool: ProcessTool, bindings: Record<string, ParameterB
 
     const raw = rawOf(binding)
 
-    return raw.trim() === '' && !parameter.required ? [] : [{name: parameter.name, value: raw}]
+    return raw.trim() === '' && !parameter.required ? [] : [{ name: parameter.name, value: raw }]
   })
 }
 
-export function bindingsFrom(tool: ProcessTool, inputs: NameValue[]): Record<string, ParameterBinding> {
+export function bindingsFrom(
+  tool: ProcessTool,
+  inputs: NameValue[],
+): Record<string, ParameterBinding> {
   return Object.fromEntries(
     tool.parameters.map((parameter) => [
       parameter.name,

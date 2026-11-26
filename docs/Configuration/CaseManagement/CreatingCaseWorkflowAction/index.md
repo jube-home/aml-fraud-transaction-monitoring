@@ -38,6 +38,7 @@ Actions are extremely basic in comparison to other child elements available to t
 | Value            | Description                                                                                                                                                              | Example    |
 |------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
 | Name             | The name of the action, shown to the end user when adding a note. Required, limited to 256 characters, and unique within the Case Workflow without regard to case.       | Escalation |
+| Description | Optional free text on what the action is for, limited to 500 characters. | Handed to the second line when the money has left the account |
 | Active           | Whether the action is available for selection when adding a note.                                                                                                        | True       |
 | Locked           | Whether the action is protected from change.                                                                                                                             | False      |
 | SQL for the case | Optional. A single SELECT run for the case, from the rows of which the Notification and the HTTP Endpoint are then drawn.                                                |            |
@@ -49,6 +50,7 @@ The groups for the HTTP endpoint and the Notification, and the SQL for the case,
 Validation takes place in the server. A Cases Workflow Action is refused where:
 
 * The Name is empty, longer than 256 characters, or already in use within the Case Workflow, without regard to case.
+* The Description is longer than 500 characters.
 * The HTTP endpoint is switched on, and the Http endpoint is empty, not well formed or longer than 2,048 characters, or the Http endpoint type is neither POST nor GET.
 * The Notification is switched on, and the Notification destination is empty, or the Notification type is neither Email nor SMS.
 * The Notification destination or Notification subject is longer than 1,024 characters, or the Notification body is longer than 100,000 characters.
@@ -62,6 +64,7 @@ The messages returned are as follows, every problem being reported at once again
 | Name empty                                                  | The name is required.                                                                                                                                                |
 | Name longer than 256 characters                             | The name cannot exceed 256 characters.                                                                                                                               |
 | Name already in use in the Case Workflow                    | This name already exists.                                                                                                                                            |
+| The Description is longer than 500 characters | The description cannot exceed 500 characters. |
 | HTTP endpoint on, Http endpoint empty                       | A webhook URL is required when the HTTP endpoint is enabled.                                                                                                         |
 | Http endpoint not well formed                               | The HTTP endpoint must be an absolute http or https URL whose scheme, host and port are written out literally, with tokens only in the path and query.              |
 | Http endpoint longer than 2,048 characters                  | The HttpEndpoint must be 2048 characters or fewer.                                                                                                                   |

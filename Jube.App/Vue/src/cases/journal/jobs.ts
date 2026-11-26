@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {TagJob} from './types'
+import { tagJobState, type TagJob } from './types'
 
-export function isActive(job: Pick<TagJob, 'state'>): boolean {
-  return job.state === 'Queued' || job.state === 'Running'
+export function isActive(job: Pick<TagJob, 'stateId'>): boolean {
+  return job.stateId === tagJobState.queued || job.stateId === tagJobState.running
 }
 
 export function percent(job: Pick<TagJob, 'processed' | 'total'>): number {
@@ -23,6 +23,6 @@ export function percent(job: Pick<TagJob, 'processed' | 'total'>): number {
   return Math.min(100, Math.floor((job.processed / job.total) * 100))
 }
 
-export function pollDelay(job: Pick<TagJob, 'state'> | undefined): number | false {
+export function pollDelay(job: Pick<TagJob, 'stateId'> | undefined): number | false {
   return job && isActive(job) ? 1500 : false
 }

@@ -24,7 +24,7 @@ namespace Jube.Data.Query.GetCaseSimilarityRowsQuery
 
     public class GetCaseSimilarityRowsQuery(DbContext dbContext)
     {
-        public static string Statement(ArchiveKeyPredicate caseKey, Func<object, string> bind)
+        internal static string Statement(ArchiveKeyPredicate caseKey, Func<object, string> bind)
         {
             return "select a.\"Id\", a.\"EntityAnalysisModelInstanceEntryGuid\", a.\"Json\"::text as \"Json\" " +
                    ArchiveKeyLookupSql.From(caseKey, bind) +

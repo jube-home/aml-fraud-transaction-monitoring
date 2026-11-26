@@ -21,6 +21,7 @@ using Xunit;
 
 namespace Jube.Test.Charting.Diagrams
 {
+    [Trait("Category", "Unit")]
     public class GraphDiagramDirectionTests
     {
         private static GraphDiagramBuilder Fan(int leaves, GraphDirection direction, int perLayer)

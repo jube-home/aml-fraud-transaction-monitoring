@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it, vi} from 'vitest'
-import {openWatcherStream, watcherStreamPath, type StreamSource} from '../stream'
+import { describe, expect, it, vi } from 'vitest'
+import { openWatcherStream, watcherStreamPath, type StreamSource } from '../stream'
 
 function fake() {
   const listeners = new Map<string, (event: MessageEvent<string>) => void>()
@@ -35,7 +35,7 @@ function fake() {
 
       return source
     },
-    emit: (type: string, data: string) => listeners.get(type)?.({data} as MessageEvent<string>),
+    emit: (type: string, data: string) => listeners.get(type)?.({ data } as MessageEvent<string>),
     closed: () => closed,
     url: () => url,
   }
@@ -61,7 +61,7 @@ describe('openWatcherStream', () => {
     close()
 
     expect(stream.url()).toBe(watcherStreamPath)
-    expect(seen).toEqual([{key: 'K'}])
+    expect(seen).toEqual([{ key: 'K' }])
     expect(statuses).toEqual(['connecting', 'open', 'connecting', 'closed'])
     expect(stream.closed()).toBe(1)
   })
@@ -93,7 +93,7 @@ describe('openWatcherStream', () => {
     const statuses: string[] = []
 
     const close = openWatcherStream(
-      {onActivation: () => undefined, onStatus: (status) => statuses.push(status)},
+      { onActivation: () => undefined, onStatus: (status) => statuses.push(status) },
       (path) => {
         const next = fake()
 
@@ -130,7 +130,7 @@ describe('openWatcherStream', () => {
     const sources: ReturnType<typeof fake>[] = []
 
     const close = openWatcherStream(
-      {onActivation: () => undefined, onStatus: () => undefined},
+      { onActivation: () => undefined, onStatus: () => undefined },
       (path) => {
         const next = fake()
 

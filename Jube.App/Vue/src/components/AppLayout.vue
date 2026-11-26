@@ -12,36 +12,43 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch} from 'vue'
-import {RouterLink, RouterView, useRoute} from 'vue-router'
-import {useI18n} from 'vue-i18n'
-import {useQuery, useQueryClient} from '@tanstack/vue-query'
-import {BookOpen, Menu, TriangleAlert} from 'lucide-vue-next'
-import {meQueryOptions} from '../auth/me'
-import {useSessionActions} from '../auth/session'
-import {useSessionWarning} from '../auth/useSessionWarning'
-import {startAppEvents, stopAppEvents} from '../events/appEvents'
-import {notificationApi, notificationKeys} from '../notifications/api'
-import {fromServer} from '../notifications/fromServer'
-import {parseNotification, useNotificationStore} from '../notifications/notifications'
-import {adminHubs} from '../layout/adminHubs'
-import {visibleMenu} from '../layout/menu'
-import {useJoobyContextStore} from '../stores/joobyContext'
-import {noteSessionExpiry, sessionExpiresAt} from '../auth/sessionExpiry'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { BookOpen, Keyboard, Menu, TriangleAlert } from 'lucide-vue-next'
+import { meQueryOptions } from '../auth/me'
+import { useSessionActions } from '../auth/session'
+import { useSessionWarning } from '../auth/useSessionWarning'
+import { startAppEvents, stopAppEvents } from '../events/appEvents'
+import { notificationApi, notificationKeys } from '../notifications/api'
+import { fromServer } from '../notifications/fromServer'
+import { parseNotification, useNotificationStore } from '../notifications/notifications'
+import { adminHubs } from '../layout/adminHubs'
+import { visibleMenu } from '../layout/menu'
+import { useJoobyContextStore } from '../stores/joobyContext'
+import { noteSessionExpiry, sessionExpiresAt } from '../auth/sessionExpiry'
 import AccountMenu from './AccountMenu.vue'
 import SideMenuItem from './SideMenuItem.vue'
 import NotificationBell from './NotificationBell.vue'
 import TenantSwitcher from './TenantSwitcher.vue'
+import CommandPalette from '../hotkeys/CommandPalette.vue'
+import { openHotkeyHelp } from '../hotkeys/dispatcher'
+import HotkeyHost from '../hotkeys/HotkeyHost.vue'
+import { useCommands } from '../hotkeys/useHotkey'
+import { useHotkeyTip } from '../hotkeys/useHotkeyTip'
+import { navigationTargets } from '../layout/navigationTargets'
 
-const loadLauncher = () => import('./askjooby/JoobyLauncher.vue')
-const loadWidget = () => import('./askjooby/JoobyWidget.vue')
-const JoobyLauncher = defineAsyncComponent({loader: loadLauncher, onError: () => undefined})
-const JoobyWidget = defineAsyncComponent({loader: loadWidget, onError: () => undefined})
+const loadLauncher = () => import('../askjooby/JoobyLauncher.vue')
+const loadWidget = () => import('../askjooby/JoobyWidget.vue')
+const JoobyLauncher = defineAsyncComponent({ loader: loadLauncher, onError: () => undefined })
+const JoobyWidget = defineAsyncComponent({ loader: loadWidget, onError: () => undefined })
 
-const {t} = useI18n()
-const {expire} = useSessionActions()
-const {data: me} = useQuery(meQueryOptions)
+const { t } = useI18n()
+const { expire } = useSessionActions()
+const { data: me } = useQuery(meQueryOptions)
 const route = useRoute()
+const router = useRouter()
 const client = useQueryClient()
 const notifications = useNotificationStore()
 const joobyContext = useJoobyContextStore()
@@ -71,7 +78,7 @@ watch(
     if (typeof requestIdleCallback === 'function') requestIdleCallback(preload)
     else setTimeout(preload, 0)
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 watch(
@@ -84,13 +91,13 @@ watch(
         routeName: String(route.name ?? 'default'),
         path: route.path,
         title: pageLabel.value || undefined,
-        params: Object.keys(route.params).length > 0 ? {...route.params} : undefined,
-        query: Object.keys(route.query).length > 0 ? {...route.query} : undefined,
+        params: Object.keys(route.params).length > 0 ? { ...route.params } : undefined,
+        query: Object.keys(route.query).length > 0 ? { ...route.query } : undefined,
       },
       previous === undefined || previous[1] !== name,
     )
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 watch(
@@ -98,7 +105,7 @@ watch(
   (label) => {
     document.title = label ? `${label} - ${t('app.name')}` : t('app.name')
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 const serverNotifications = useQuery({
@@ -113,8 +120,10 @@ watch(
   (list) => {
     if (list) notifications.replace(list.map((item) => fromServer(item, t)))
   },
-  {immediate: true},
+  { immediate: true },
 )
+
+const helpTip = useHotkeyTip('hotkeys.help', () => t('hotkeys.help'))
 
 onMounted(() => {
   startAppEvents({
@@ -129,6 +138,17 @@ onMounted(() => {
 })
 
 const items = computed(() => visibleMenu(me.value))
+
+useCommands(() =>
+  navigationTargets(items.value, me.value).map((target) => ({
+    id: `go.${target.routeName}`,
+    title: t('palette.goTo', {
+      name: target.labelKey ? t(target.labelKey) : (target.label ?? target.routeName),
+    }),
+    group: t('palette.group.navigate'),
+    run: () => void router.push({ name: target.routeName }),
+  })),
+)
 
 const sidebarKey = 'jube.sidebar'
 const readSidebar = (): boolean => {
@@ -172,7 +192,7 @@ watch(
   (value) => {
     noteSessionExpiry(value?.sessionExpiry)
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 watch(
@@ -184,7 +204,7 @@ watch(
 
     timer = setTimeout(() => void expire(), Math.min(Math.max(at - Date.now(), 0), maxTimer))
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 onBeforeUnmount(() => {
@@ -211,7 +231,7 @@ onBeforeUnmount(() => {
       >
         {{ t('app.skipToContent') }}
       </a>
-      <header class="navbar gap-2 border-b-2 border-accent bg-base-100 px-4">
+      <header class="navbar relative gap-2 border-b-2 border-accent bg-base-100 px-4">
         <div class="navbar-start w-auto flex-none gap-1">
           <button
             type="button"
@@ -222,7 +242,7 @@ onBeforeUnmount(() => {
             data-testid="sidebar-toggle"
             @click="toggleSidebar"
           >
-            <Menu aria-hidden="true" class="size-5"/>
+            <Menu aria-hidden="true" class="size-5" />
           </button>
           <RouterLink :to="{ name: 'askJooby' }" class="px-1 py-2">
             <span
@@ -236,11 +256,23 @@ onBeforeUnmount(() => {
           v-if="pageLabel"
           class="badge badge-soft badge-primary hidden font-mono md:inline-flex"
           data-testid="page-label"
-        >{{ pageLabel }}</span
+          >{{ pageLabel }}</span
         >
         <div class="navbar-end flex-1 gap-1">
-          <JoobyLauncher v-if="showWidget"/>
-          <NotificationBell/>
+          <CommandPalette />
+          <JoobyLauncher v-if="showWidget" />
+          <NotificationBell />
+          <div class="tooltip tooltip-bottom" :data-tip="helpTip">
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm btn-square"
+              :aria-label="t('hotkeys.help')"
+              data-testid="hotkey-help-open"
+              @click="openHotkeyHelp()"
+            >
+              <Keyboard aria-hidden="true" class="size-5" />
+            </button>
+          </div>
           <button
             type="button"
             class="btn btn-ghost btn-sm btn-square"
@@ -248,7 +280,7 @@ onBeforeUnmount(() => {
             style="anchor-name: --resources-menu"
             :aria-label="t('shell.resources')"
           >
-            <BookOpen aria-hidden="true" class="size-5"/>
+            <BookOpen aria-hidden="true" class="size-5" />
           </button>
           <ul
             id="resources-menu"
@@ -258,12 +290,12 @@ onBeforeUnmount(() => {
           >
             <li>
               <a href="https://www.jube.io" target="_blank" rel="noopener">{{
-                  t('shell.documentation')
-                }}</a>
+                t('shell.documentation')
+              }}</a>
             </li>
           </ul>
-          <AccountMenu v-if="me" :me="me"/>
-          <TenantSwitcher v-if="me?.landlord" :current="me.tenantRegistryId"/>
+          <AccountMenu v-if="me" :me="me" />
+          <TenantSwitcher v-if="me?.landlord" :current="me.tenantRegistryId" />
         </div>
       </header>
       <div
@@ -272,7 +304,7 @@ onBeforeUnmount(() => {
         class="alert alert-warning rounded-none"
         data-testid="session-warning"
       >
-        <TriangleAlert aria-hidden="true" class="size-5 shrink-0"/>
+        <TriangleAlert aria-hidden="true" class="size-5 shrink-0" />
         <span>{{ t('shell.sessionWarning') }}</span>
         <button
           type="button"
@@ -294,14 +326,16 @@ onBeforeUnmount(() => {
             <ul>
               <li>{{ t('nav.admin') }}</li>
               <li>
-                <RouterLink :to="{ name: crumbHub.routeName }">{{ t(crumbHub.labelKey) }}</RouterLink>
+                <RouterLink :to="{ name: crumbHub.routeName }">{{
+                  t(crumbHub.labelKey)
+                }}</RouterLink>
               </li>
-              <li aria-current="page">{{ pageLabel }}</li>
+              <li v-if="!route.meta.spine" aria-current="page">{{ pageLabel }}</li>
             </ul>
           </nav>
-          <RouterView/>
+          <RouterView />
         </main>
-        <JoobyWidget v-if="showWidget"/>
+        <JoobyWidget v-if="showWidget" />
       </div>
     </div>
     <div class="drawer-side z-40 transition-none **:transition-none">
@@ -314,10 +348,11 @@ onBeforeUnmount(() => {
       <aside id="app-sidebar" class="min-h-full w-72 border-e border-base-300 bg-base-100">
         <nav :aria-label="t('nav.label')">
           <ul class="menu w-full p-2">
-            <SideMenuItem v-for="node in items" :key="node.key" :node="node"/>
+            <SideMenuItem v-for="node in items" :key="node.key" :node="node" />
           </ul>
         </nav>
       </aside>
     </div>
+    <HotkeyHost />
   </div>
 </template>

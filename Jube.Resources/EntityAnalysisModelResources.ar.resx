@@ -127,4 +127,19 @@
     <data name="XPathRegexNotPermitted" xml:space="preserve">
     <value>يجب ألا يستخدم ⁦XPath⁩ عامل التعبير النمطي (⁦=~⁩).</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
+  </data>
+  <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
+    <value>يجب أن يكون تنسيق الحمولة JSON أو XML.</value>
+  </data>
+  <data name="XPathInvalid" xml:space="preserve">
+    <value>المسار ليس تعبير XPath صالحاً.</value>
+  </data>
+  <data name="JsonPathInvalid" xml:space="preserve">
+    <value>المسار ليس تعبير JSONPath صالحاً.</value>
+  </data>
+  <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
+    <value>لا يمكن تغيير تنسيق الحمولة ما دام {0} من مسارات الطلب النشطة غير صالحة للتنسيق الجديد: {1}. عطّلها أو أعد كتابتها أولاً.</value>
+  </data>
 </root>

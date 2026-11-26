@@ -101,6 +101,13 @@ export interface CaseRow {
   lastEventDate: string | null
   checklistOpen: number
   checklistBreached: number
+  columnValues: (string | number | null)[]
+}
+
+export interface CaseColumn {
+  field: string
+  label: string
+  kindId: number
 }
 
 export interface CasePage {
@@ -110,10 +117,14 @@ export interface CasePage {
   sort: number
   generatedAt: string
   rows: CaseRow[]
+  columns: CaseColumn[]
+  filterSorted: boolean
 }
 
+export const caseCountKind = { view: 1, workflow: 2, own: 3 } as const
+
 export interface CaseCount {
-  kind: 'View' | 'Workflow' | 'Own'
+  kindId: number
   key: string
   name: string
   count: number
@@ -229,6 +240,15 @@ export interface CaseChecklistSummary {
   complete: boolean
 }
 
+export interface CaseNarrativeSummary {
+  text: string | null
+  version: number
+  date: string | null
+  fixed: boolean
+  fixedUser: string | null
+  sourceId: number
+}
+
 export interface CaseSummary {
   case: CaseRow
   checklist: CaseChecklistSummary
@@ -241,6 +261,7 @@ export interface CaseSummary {
   notes: CaseNoteSummary[]
   keyHistory: CaseKeyHistory
   since: CaseDelta
+  narrative?: CaseNarrativeSummary | null
 }
 
 export interface CaseSearchRequest {

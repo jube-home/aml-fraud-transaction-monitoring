@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type {FormEditor, FormParameter, FormParameterSet, RecordValues} from './types'
+import type { FormEditor, FormParameter, FormParameterSet, RecordValues } from './types'
 
 export type ParameterMap = Record<string, number>
 
@@ -62,7 +62,7 @@ export function withParameter(
   parameter: FormParameter,
   value: number | null,
 ): ParameterMap | null {
-  const next: ParameterMap = {...map}
+  const next: ParameterMap = { ...map }
   const key = keyOf(next, parameter)
 
   if (key !== undefined) delete next[key]

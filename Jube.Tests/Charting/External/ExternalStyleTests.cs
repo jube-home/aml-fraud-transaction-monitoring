@@ -27,6 +27,7 @@ using Xunit.Abstractions;
 
 namespace Jube.Test.Charting.External
 {
+    [Trait("Category", "Unit")]
     public class ExternalStyleTests
     {
         private static readonly HashSet<string> allowedElements =

@@ -63,9 +63,6 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
   </data>
-    <data name="JavascriptRequired" xml:space="preserve">
-    <value>JavaScript სავალდებულოა.</value>
-  </data>
     <data name="HttpEndpointRequired" xml:space="preserve">
     <value>webhook URL სავალდებულოა, როცა HTTP ბოლო წერტილი ჩართულია.</value>
   </data>

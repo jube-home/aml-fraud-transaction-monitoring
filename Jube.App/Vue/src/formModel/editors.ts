@@ -10,12 +10,12 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type {BuilderCoderValue, BuilderGroup} from '../ruleBuilder/types'
-import {parseReference, reference} from '../dataset/model'
-import type {ExhaustiveSource} from '../filterBuilder/api'
-import type {ExhaustiveFilterValue} from '../components/ExhaustiveFilterBuilder.vue'
-import type {DatasourceValue} from '../datasource/types'
-import type {FormEditor, FormModel, RecordValues} from './types'
+import type { BuilderCoderValue, BuilderGroup } from '../ruleBuilder/types'
+import { parseReference, reference } from '../dataset/model'
+import type { ExhaustiveSource } from '../filterBuilder/api'
+import type { ExhaustiveFilterValue } from '../components/exhaustiveFilterValue'
+import type { DatasourceValue } from '../datasource/types'
+import type { FormEditor, FormModel, RecordValues } from './types'
 
 export function claimedNames(model: FormModel): Set<string> {
   return new Set(model.editors.flatMap((editor) => Object.values(editor.roles)))
@@ -39,7 +39,7 @@ export function ruleEditorInitial(
   editor: FormEditor,
   values: RecordValues,
 ): BuilderCoderValue | undefined {
-  const {roles} = editor
+  const { roles } = editor
   const coder = text(values[roles.coder!])
   const builder = roles.builder ? text(values[roles.builder]) : ''
   const json = roles.builderJson ? text(values[roles.builderJson]) : ''
@@ -60,7 +60,7 @@ export function ruleEditorChanges(
   editor: FormEditor,
   value: BuilderCoderValue,
 ): [string, unknown][] {
-  const {roles} = editor
+  const { roles } = editor
   const changes: [string, unknown][] = [[roles.coder!, value.ruleTextCoder]]
 
   if (roles.builder) changes.push([roles.builder, value.ruleTextBuilder ?? ''])
@@ -87,7 +87,7 @@ export function caseFilterInitial(
   const select = text(values[editor.roles.select!])
   const filter = text(values[editor.roles.filter!])
 
-  return select === '' && filter === '' ? undefined : {selectJson: select, filterJson: filter}
+  return select === '' && filter === '' ? undefined : { selectJson: select, filterJson: filter }
 }
 
 export function caseFilterChanges(
@@ -113,9 +113,9 @@ export function datasetReference(editor: FormEditor, values: RecordValues): stri
   const csv = whole(values[editor.roles.csv!])
   const json = whole(values[editor.roles.json!])
 
-  if (csv > 0) return reference({kind: 'Csv', id: csv})
+  if (csv > 0) return reference({ kind: 'Csv', id: csv })
 
-  return json > 0 ? reference({kind: 'Json', id: json}) : ''
+  return json > 0 ? reference({ kind: 'Json', id: json }) : ''
 }
 
 export function datasetChanges(editor: FormEditor, picked: string): [string, unknown][] {
@@ -148,16 +148,16 @@ export function exhaustiveSource(
   const picked =
     Number(values[editor.reads.source!]) === dataSourceUploaded
       ? parseReference(
-        datasetReference(
-          {...editor, roles: {csv: editor.reads.csv!, json: editor.reads.json!}},
-          values,
-        ),
-      )
+          datasetReference(
+            { ...editor, roles: { csv: editor.reads.csv!, json: editor.reads.json! } },
+            values,
+          ),
+        )
       : null
 
   return picked
-    ? {kind: 'dataset', datasetKind: picked.kind, id: picked.id}
-    : {kind: 'model', modelId}
+    ? { kind: 'dataset', datasetKind: picked.kind, id: picked.id }
+    : { kind: 'model', modelId }
 }
 
 export function exhaustiveFilterInitial(
@@ -166,7 +166,7 @@ export function exhaustiveFilterInitial(
 ): { filterJson?: string } | undefined {
   const json = text(values[editor.roles.filterJson!])
 
-  return json === '' ? undefined : {filterJson: json}
+  return json === '' ? undefined : { filterJson: json }
 }
 
 export function exhaustiveFilterChanges(
@@ -181,7 +181,7 @@ export function exhaustiveFilterChanges(
 }
 
 export function datasourceInitial(editor: FormEditor, values: RecordValues): DatasourceValue {
-  const {roles} = editor
+  const { roles } = editor
   const mapping = values[roles.mapping!]
 
   return {
@@ -199,7 +199,7 @@ export function datasourceChanges(
   value: DatasourceValue,
   values: RecordValues,
 ): [string, unknown][] {
-  const {roles} = editor
+  const { roles } = editor
   const current = datasourceInitial(editor, values)
   const changes: [string, unknown][] = []
 

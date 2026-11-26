@@ -14,9 +14,10 @@
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
+using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Process.Models;
 using Jube.Service.Repository.ProcessDefinition;
 
@@ -40,7 +41,7 @@ namespace Jube.Service.Process
                 throw new NotFoundException($"There is no process with the key '{command.DefinitionKey}'.");
             }
 
-            var version = await versions.GetLatestApprovedAsync(definition.Id, token).ConfigureAwait(false);
+            var version = await versions.GetLastApprovedByProcessDefinitionIdAsync(definition.Id, token).ConfigureAwait(false);
 
             if (version is null)
             {
@@ -91,12 +92,10 @@ namespace Jube.Service.Process
 
             try
             {
-                var recovered = existing is null
+                var engineInstanceId = existing is null
                     ? null
-                    : (await engine.FindInstancesAsync(engineTenant, command.BusinessKey, command.DefinitionKey, 5,
-                        token).ConfigureAwait(false)).FirstOrDefault();
-
-                var engineInstanceId = recovered?.Id;
+                    : await ProcessEngineInstanceFinder.FindAsync(engine, engineTenant, existing, token)
+                        .ConfigureAwait(false);
 
                 if (engineInstanceId is null)
                 {
@@ -108,7 +107,7 @@ namespace Jube.Service.Process
                         ? ProcessVariable.Empty
                         : ProcessVariable.Text(version.RunAsUser);
                     variables["jubeDefinitionVersion"] = ProcessVariable.Integer(version.VersionNumber);
-                    variables["jubeProcessInstance"] = ProcessVariable.Text(row!.Guid.ToString());
+                    variables[ProcessEngineInstanceFinder.IdentityVariable] = ProcessVariable.Text(row!.Guid.ToString());
 
                     var started = await engine.StartAsync(
                         new StartProcessRequest(engineTenant, command.DefinitionKey, command.BusinessKey, variables),
@@ -125,9 +124,9 @@ namespace Jube.Service.Process
 
                 return Describe(row, false);
             }
-            catch
+            catch (Exception ex)
             {
-                if (existing is null)
+                if (existing is null && ex is not ProcessEngineUnavailableException)
                 {
                     await instances.AbandonUnconfirmedAsync(row!.Id, "The process engine did not start the instance.",
                         CancellationToken.None).ConfigureAwait(false);

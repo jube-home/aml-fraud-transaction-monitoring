@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {formAttributeAllowed, formTags} from './templateVocabulary'
+import { formAttributeAllowed, formTags, restrictClass } from './templateVocabulary'
 
 export type FieldValues = Record<string, string>
 
@@ -53,6 +53,8 @@ export function clean(parent: Node): void {
       if (!formAttributeAllowed(element.localName, attribute.name))
         element.removeAttribute(attribute.name)
     }
+
+    restrictClass(element)
 
     if (element.localName === 'input') {
       const type = element.getAttribute('type') ?? 'text'
@@ -125,12 +127,18 @@ export function collect(root: ParentNode): FieldValues {
       values[field.name] = field.checked ? 'true' : 'false'
     } else if (field instanceof HTMLInputElement && field.type === 'radio') {
       if (field.checked) values[field.name] = field.value
-    } else if (field.value !== '') {
+    } else {
       values[field.name] = field.value
     }
   }
 
   return values
+}
+
+export function merge(held: FieldValues, collected: FieldValues): FieldValues {
+  return Object.fromEntries(
+    Object.entries({ ...held, ...collected }).filter(([, value]) => value !== ''),
+  )
 }
 
 export function showErrors(root: ParentNode, errors: Record<string, string>): void {

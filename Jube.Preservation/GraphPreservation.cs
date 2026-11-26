@@ -128,8 +128,8 @@ namespace Jube.Preservation
                 }
             }
 
-            await new GraphBuildStateRepository(dbContext)
-                .ResetAsync(tenantRegistryId, resettable.Distinct().ToList(), token).ConfigureAwait(false);
+            await new GraphBuildStateRepository(dbContext, tenantRegistryId)
+                .ResetAsync(resettable.Distinct().ToList(), token).ConfigureAwait(false);
         }
 
         public async Task ImportRolesAsync(IEnumerable<GraphRegistryRole> roles,

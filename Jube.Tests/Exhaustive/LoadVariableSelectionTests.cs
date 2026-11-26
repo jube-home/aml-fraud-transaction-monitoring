@@ -20,6 +20,7 @@ using Jube.Data.Query.GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTyp
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class LoadVariableSelectionTests
     {
         private static GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQueryDto Field(string name,
@@ -45,7 +46,7 @@ namespace Jube.Test.Exhaustive
         [InlineData(7, true)]
         [InlineData(8, true)]
         [InlineData(255, false)]
-        public void BuildVariablesFromFields_KeepsOnlyProcessingTypesThreeFiveSevenAndEight(int processingTypeId,
+        public void BuildVariablesFromFieldsKeepsOnlyProcessingTypesThreeFiveSevenAndEight(int processingTypeId,
             bool kept)
         {
             var variables = Extraction.BuildVariablesFromFields([Field("F", (byte)processingTypeId)]);

@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.Interfaces;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Reactivity.Models;
 
@@ -22,8 +24,12 @@ namespace Jube.Service.Reactivity
     using System.Threading.Tasks;
     using StackExchange.Redis;
 
-    public sealed class RespServiceChangeBus(IConnectionMultiplexer connectionMultiplexer) : IServiceChangeBus
+    public sealed class RespServiceChangeBus(
+        IConnectionMultiplexer connectionMultiplexer,
+        IBackgroundJobRegistry? backgroundJobs = null) : IServiceChangeBus
     {
+        public IBackgroundJobRegistry BackgroundJobs { get; } = backgroundJobs ?? new BackgroundJobRegistry();
+
         private const string ChannelPrefix = "jube:svc-change:";
 
         public Task PublishAsync(ServiceChangeEvent change, CancellationToken token = default)
@@ -56,12 +62,7 @@ namespace Jube.Service.Reactivity
 #pragma warning restore AsyncFixer03
 #pragma warning restore VSTHRD101
 
-            return new Subscription(() => subscriber.Unsubscribe(pattern));
-        }
-
-        private sealed class Subscription(Action onDispose) : IDisposable
-        {
-            public void Dispose() => onDispose();
+            return new RespServiceChangeSubscription(() => subscriber.Unsubscribe(pattern));
         }
     }
 }

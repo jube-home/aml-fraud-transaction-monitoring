@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {histogramBars, type HistogramBucket} from './model'
+import { histogramBars, type HistogramBucket } from './model'
 
 const svgNamespace = 'http://www.w3.org/2000/svg'
 

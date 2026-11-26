@@ -35,7 +35,7 @@ namespace Jube.Test.Engine.Observability
 
         private static LogCounterRuleCache NewCache(OpenTelemetryExcludeCache? exclude = null)
         {
-            return new LogCounterRuleCache(string.Empty, TestLog.NoOp) { ExcludeCache = exclude };
+            return new LogCounterRuleCache(string.Empty, TestLog.NoOp, TimeSpan.FromSeconds(30)) { ExcludeCache = exclude };
         }
 
         private static (MeterListener Listener, Func<long> Total) Watch(string instrumentName)

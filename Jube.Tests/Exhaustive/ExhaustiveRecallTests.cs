@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class ExhaustiveRecallTests
     {
         private static readonly List<ExhaustiveSearchInstancePromotedTrialInstanceVariable> variables =
@@ -74,7 +75,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void BuildScoreInputs_ExtremeContinuousValue_IsClampedToTheConfiguredBoundBothDirections()
+        public void BuildScoreInputsExtremeContinuousValueIsClampedToTheConfiguredBoundBothDirections()
         {
             var body = JObject.Parse("{\"Abstraction.A\": 110, \"Abstraction.C\": 5}");
 
@@ -84,7 +85,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void BuildScoreInputs_ExtremeNegativeContinuousValue_IsClampedToTheConfiguredBound()
+        public void BuildScoreInputsExtremeNegativeContinuousValueIsClampedToTheConfiguredBound()
         {
             var body = JObject.Parse("{\"Abstraction.A\": -90, \"Abstraction.C\": 5}");
 
@@ -94,7 +95,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void ZScore_ExtremeValue_IsClampedToTheConfiguredBoundInBothDirections()
+        public void ZScoreExtremeValueIsClampedToTheConfiguredBoundInBothDirections()
         {
             var variable = new ExhaustiveSearchInstancePromotedTrialInstanceVariable
                 { Mean = 10, Sd = 2, NormalisationTypeId = 2 };
@@ -104,7 +105,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void ZScore_ValueExactlyAtTheBound_IsUnaffected()
+        public void ZScoreValueExactlyAtTheBoundIsUnaffected()
         {
             var variable = new ExhaustiveSearchInstancePromotedTrialInstanceVariable
                 { Mean = 10, Sd = 2, NormalisationTypeId = 2 };
@@ -114,7 +115,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void ZScore_ValueWithinTheBound_IsByteIdenticalToTheUnclampedZScore()
+        public void ZScoreValueWithinTheBoundIsByteIdenticalToTheUnclampedZScore()
         {
             var variable = new ExhaustiveSearchInstancePromotedTrialInstanceVariable
                 { Mean = 10, Sd = 2, NormalisationTypeId = 2 };
@@ -125,7 +126,7 @@ namespace Jube.Test.Exhaustive
         [Theory]
         [InlineData((byte)0)]
         [InlineData((byte)1)]
-        public void ZScore_NonStandardisedVariable_IsNeverClampedEvenWhenLarge(byte normalisationTypeId)
+        public void ZScoreNonStandardisedVariableIsNeverClampedEvenWhenLarge(byte normalisationTypeId)
         {
             var variable = new ExhaustiveSearchInstancePromotedTrialInstanceVariable
                 { Mean = 0, Sd = 1, NormalisationTypeId = normalisationTypeId };
@@ -134,7 +135,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public void ZScore_UsesTheVariablesConfiguredClipBoundNotAHardcodedFive()
+        public void ZScoreUsesTheVariablesConfiguredClipBoundNotAHardcodedFive()
         {
             var variable = new ExhaustiveSearchInstancePromotedTrialInstanceVariable
                 { Mean = 10, Sd = 2, NormalisationTypeId = 2, ZScoreClipBound = 3 };

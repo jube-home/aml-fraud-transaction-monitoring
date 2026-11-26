@@ -15,6 +15,9 @@ using System;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.Engine.InboundQueue.Models;
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.Interfaces;
 using log4net;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
@@ -31,9 +34,11 @@ namespace Jube.Engine.InboundQueue
         Func<Guid, InboundModelState> modelState,
         Func<Guid, byte[], CancellationToken, Task<bool>> invoke,
         CancellationToken token,
-        int notReadyDelayMilliseconds = 1000)
+        int notReadyDelayMilliseconds = 1000,
+        IBackgroundJobRegistry backgroundJobs = null)
     {
         public const string ModelHeader = "EntityAnalysisModelGuid";
+        private readonly BackgroundJob job = (backgroundJobs ?? new BackgroundJobRegistry()).Register("AmqpTask");
         private readonly Lock channelLock = new();
         private EventingBasicConsumer consumer;
         private string consumerTag;
@@ -92,11 +97,14 @@ namespace Jube.Engine.InboundQueue
 
         private async Task HandleAsync(BasicDeliverEventArgs ea)
         {
+            using var run = job.Start();
+
             try
             {
                 if (token.IsCancellationRequested)
                 {
-                    Settle(ea, Disposition.Requeue, "Cancellation requested before processing.");
+                    run.Skipped();
+                    Settle(ea, InboundDisposition.Requeue, "Cancellation requested before processing.");
 
                     return;
                 }
@@ -105,15 +113,17 @@ namespace Jube.Engine.InboundQueue
 
                 if (guid is null)
                 {
-                    Settle(ea, Disposition.Drop, "The EntityAnalysisModelGuid header is missing or not a Guid.");
+                    run.Skipped();
+                    Settle(ea, InboundDisposition.Drop, "The EntityAnalysisModelGuid header is missing or not a Guid.");
 
                     return;
                 }
 
                 if (!modelsLoaded())
                 {
+                    run.Skipped();
                     await Task.Delay(notReadyDelayMilliseconds, CancellationToken.None).ConfigureAwait(false);
-                    Settle(ea, Disposition.Requeue, "The models have not loaded yet.");
+                    Settle(ea, InboundDisposition.Requeue, "The models have not loaded yet.");
 
                     return;
                 }
@@ -122,7 +132,8 @@ namespace Jube.Engine.InboundQueue
 
                 if (state != InboundModelState.Ready)
                 {
-                    Settle(ea, ea.Redelivered ? Disposition.Drop : Disposition.Requeue,
+                    run.Skipped();
+                    Settle(ea, ea.Redelivered ? InboundDisposition.Drop : InboundDisposition.Requeue,
                         $"Model {guid} is {state}.");
 
                     return;
@@ -136,23 +147,35 @@ namespace Jube.Engine.InboundQueue
                 }
                 catch (OperationCanceledException)
                 {
-                    Settle(ea, Disposition.Requeue, "Cancelled while processing.");
+                    run.Skipped();
+                    Settle(ea, InboundDisposition.Requeue, "Cancelled while processing.");
 
                     return;
                 }
                 catch (Exception ex)
                 {
+                    run.Failed(ex);
                     log.Error($"AMQP Inbound: processing for model {guid} failed.", ex);
-                    Settle(ea, ea.Redelivered ? Disposition.Drop : Disposition.Requeue, "Processing failed.");
+                    Settle(ea, ea.Redelivered ? InboundDisposition.Drop : InboundDisposition.Requeue, "Processing failed.");
 
                     return;
                 }
 
-                Settle(ea, ok ? Disposition.Ack : ea.Redelivered ? Disposition.Drop : Disposition.Requeue,
+                if (ok)
+                {
+                    run.Items(1);
+                }
+                else
+                {
+                    run.Skipped();
+                }
+
+                Settle(ea, ok ? InboundDisposition.Ack : ea.Redelivered ? InboundDisposition.Drop : InboundDisposition.Requeue,
                     ok ? null : "The model produced no response.");
             }
             catch (Exception ex)
             {
+                run.Failed(ex);
                 log.Error("AMQP Inbound: settling a message failed; the broker will redeliver it.", ex);
             }
             finally
@@ -161,7 +184,7 @@ namespace Jube.Engine.InboundQueue
             }
         }
 
-        private void Settle(BasicDeliverEventArgs ea, Disposition disposition, string reason)
+        private void Settle(BasicDeliverEventArgs ea, InboundDisposition disposition, string reason)
         {
             if (reason is not null)
             {
@@ -177,27 +200,20 @@ namespace Jube.Engine.InboundQueue
 
                 switch (disposition)
                 {
-                    case Disposition.Ack:
+                    case InboundDisposition.Ack:
                         channel.BasicAck(ea.DeliveryTag, false);
 
                         break;
-                    case Disposition.Requeue:
+                    case InboundDisposition.Requeue:
                         channel.BasicNack(ea.DeliveryTag, false, true);
 
                         break;
-                    case Disposition.Drop:
+                    case InboundDisposition.Drop:
                         channel.BasicNack(ea.DeliveryTag, false, false);
 
                         break;
                 }
             }
-        }
-
-        private enum Disposition
-        {
-            Ack,
-            Requeue,
-            Drop
         }
     }
 }

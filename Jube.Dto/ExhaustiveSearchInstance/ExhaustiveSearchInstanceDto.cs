@@ -55,6 +55,11 @@ namespace Jube.Dto.ExhaustiveSearchInstance
         [Key(1)]
         public string? Name { get; set; }
 
+        [Description("Optional free-text description of what this Exhaustive Search Instance is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(41)]
+        public string? Description { get; set; }
+
         [Description("Where training reads its data from: 0 Archive (the default, real processed transactions), " +
                      "1 DemoDataset (the built-in demonstration dataset, loaded once per Model), 2 " +
                      "UploadedDataset (a confirmed dataset uploaded by the user, chosen by " +

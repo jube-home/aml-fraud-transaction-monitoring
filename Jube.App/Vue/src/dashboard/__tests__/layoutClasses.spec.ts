@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import dashboardSource from '../VisualisationDashboard.vue?raw'
 import tileSource from '../DashboardTile.vue?raw'
 import markupSource from '../../datasource/JubeMarkup.vue?raw'
@@ -34,8 +34,9 @@ describe('dashboard layout follows the width of the pane that hosts it', () => {
     expect(tileSource).not.toMatch(/\bmd:col-\[span_var/)
   })
 
-  it('spaces a badge from its description and stacks stats when the tile is narrow', () => {
+  it('spaces a badge from its description and lets stats wrap into as many columns as fit, with their text wrapping instead of being cut off', () => {
     expect(markupSource).toContain('[&_.badge]:me-1.5')
-    expect(markupSource).toContain('@max-sm:[&_.stats]:[grid-auto-flow:row]')
+    expect(markupSource).toContain('[&_.stats]:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]')
+    expect(markupSource).toContain('[&_.stat-value]:whitespace-normal')
   })
 })

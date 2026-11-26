@@ -63,7 +63,7 @@ namespace Jube.Test.Preservation
             await seed.TransactionAsync(dbContext, now.AddDays(-1), "A3", null, null, "D1");
 
             var definitions = (await new GraphRegistryEdgeRepository(dbContext, seed.TenantRegistryId)
-                    .GetActiveByGraphRegistryGuidAsync(seed.Registry))
+                    .GetByGraphRegistryGuidOrderByIdActiveOnlyAsync(seed.Registry))
                 .Select(d => new GraphBuildDefinition(d.Guid, d.KindId!.Value, d.HalfLifeDays ?? 90, d.KindPrior ?? 1,
                     d.Restricted ?? 0)).ToList();
 

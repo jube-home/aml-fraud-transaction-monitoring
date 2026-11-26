@@ -12,19 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {useRoute, useRouter} from 'vue-router'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import SanctionSearch from '../components/SanctionSearch.vue'
-import {locationFromParams, locationKey, paramsFromLocation} from '../sanction/location'
-import type {SanctionParams} from '../sanction/types'
-import {useJoobyPageContext} from '../composables/useJoobyPageContext'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { useRoute, useRouter } from 'vue-router'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import SanctionSearch from '../sanction/SanctionSearch.vue'
+import { locationFromParams, locationKey, paramsFromLocation } from '../sanction/location'
+import type { SanctionParams } from '../sanction/types'
+import { useJoobyPageContext } from '../composables/useJoobyPageContext'
+import ApiAlert from '../components/ApiAlert.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
 
 const sanctionsPermission = 29
 
-const {t} = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
@@ -37,7 +39,7 @@ let written = locationKey(params.value)
 
 function remember(next: SanctionParams): void {
   written = locationKey(next)
-  void router.push({query: locationFromParams(next)})
+  void router.push({ query: locationFromParams(next) })
 }
 
 watch(
@@ -50,34 +52,24 @@ watch(
   },
 )
 
-useJoobyPageContext(() => ({pageName: 'Sanctions', state: 'search', record: undefined}))
+useJoobyPageContext(() => ({ pageName: 'Sanctions', state: 'search', record: undefined }))
 </script>
 
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="sanctions-page">
     <h1 class="sr-only">{{ t('nav.sanctions') }}</h1>
 
-    <div
+    <LoadingBlock
       v-if="me.isPending.value"
       key="loading"
-      class="flex flex-col gap-3"
-      role="status"
+      :blocks="['h-40', 'h-4 w-48']"
+      :label="t('sanctions.loading')"
       data-testid="sanctions-loading"
-    >
-      <span class="sr-only">{{ t('sanctions.loading') }}</span>
-      <div class="skeleton h-40 w-full"></div>
-      <div class="skeleton h-4 w-48"></div>
-    </div>
+    />
 
-    <div
-      v-else-if="!allowed"
-      key="refused"
-      role="alert"
-      class="alert alert-error"
-      data-testid="sanctions-refused"
-    >
-      <span>{{ t('sanctions.refused') }}</span>
-    </div>
+    <ApiAlert v-else-if="!allowed" key="refused" kind="denied" data-testid="sanctions-refused">
+      {{ t('sanctions.refused') }}
+    </ApiAlert>
 
     <SanctionSearch
       v-else

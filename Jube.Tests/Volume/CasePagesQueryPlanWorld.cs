@@ -20,6 +20,8 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
 using LinqToDB.Data;
+using Jube.Test.Volume.Models;
+using Jube.Test.CaseRisk.Models;
 
 namespace Jube.Test.Volume
 {
@@ -32,7 +34,7 @@ namespace Jube.Test.Volume
         private readonly string tag = Guid.NewGuid().ToString("N");
 
         public string User => fx.Seed.UserWithPermission;
-        public CaseRiskSeeder.Seeded Workflow { get; private set; } = null!;
+        public CaseRiskSeeded Workflow { get; private set; } = null!;
         public int ModelId { get; private set; }
         public int TenantRegistryId { get; private set; }
         public int OpenCases { get; private set; }
@@ -73,12 +75,12 @@ namespace Jube.Test.Volume
                 new DataParameter("user", User, DataType.Text)
             };
 
-            foreach (var statement in SeedStatements)
+            foreach (var statement in seedStatements)
             {
                 await db.ExecuteAsync(statement, parameters);
             }
 
-            foreach (var statement in SimilaritySeedStatements)
+            foreach (var statement in similaritySeedStatements)
             {
                 await db.ExecuteAsync(statement, new DataParameter("workflow", Workflow.WorkflowGuid, DataType.Guid));
             }
@@ -101,7 +103,7 @@ namespace Jube.Test.Volume
             QaSamples = await db.Case.CountAsync(c => c.CaseWorkflowGuid == Workflow.WorkflowGuid
                                                       && c.ClosedStatusId == 0 && c.QaSampleStatusId == 2);
 
-            var ranked = await db.QueryToListAsync<AccountCount>(
+            var ranked = await db.QueryToListAsync<CasePagesQueryPlanWorldAccountCount>(
                 "select k.\"KeyValueString\" as \"Account\", count(*)::int as \"Rows\" from \"ArchiveKey\" k " +
                 "join \"Archive\" a on a.\"EntityAnalysisModelInstanceEntryGuid\" = k.\"EntityAnalysisModelInstanceEntryGuid\" " +
                 "where a.\"EntityAnalysisModelId\" = @model and k.\"Key\" = 'AccountId' " +
@@ -147,7 +149,7 @@ namespace Jube.Test.Volume
         private const string AccountExpression =
             "'ACC-' || (1 + floor(5000 * power(((n * 7919) % 100000) / 100000.0, 2)))::int";
 
-        private static readonly string[] SimilaritySeedStatements =
+        private static readonly string[] similaritySeedStatements =
         [
             "insert into \"CaseSimilarityComponent\" (\"CaseId\", \"CaseWorkflowGuid\", \"KindId\", \"Component\") " +
             "select c.\"Id\", @workflow, v.kind, v.component from \"Case\" c cross join lateral (values " +
@@ -164,7 +166,7 @@ namespace Jube.Test.Volume
             "where s.\"CaseWorkflowGuid\" = @workflow"
         ];
 
-        private static readonly string[] SeedStatements =
+        private static readonly string[] seedStatements =
         [
             "insert into \"Archive\" (\"Json\", \"EntityAnalysisModelInstanceEntryGuid\", \"EntryKeyValue\", \"ResponseElevation\", " +
             "\"EntityAnalysisModelId\", \"ActivationRuleCount\", \"CreatedDate\", \"ReferenceDate\", \"Version\") " +
@@ -217,11 +219,6 @@ namespace Jube.Test.Volume
         ];
 
         // ReSharper disable UnusedAutoPropertyAccessor.Local
-        private sealed class AccountCount
-        {
-            public string Account { get; set; } = null!;
-            public int Rows { get; set; }
-        }
         // ReSharper restore UnusedAutoPropertyAccessor.Local
     }
 }

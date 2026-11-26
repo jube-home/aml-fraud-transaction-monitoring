@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Charts.Models;
 using System.Text.RegularExpressions;
 using Jube.Charting.Diagrams.Models;
 using Jube.Dto.Query.EntityAnalysisModelIntegrity;

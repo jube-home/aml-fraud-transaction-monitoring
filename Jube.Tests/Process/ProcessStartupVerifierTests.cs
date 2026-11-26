@@ -57,31 +57,5 @@ namespace Jube.Test.Process
 
             act.Should().Throw<ProcessFeatureStartupException>().WithMessage("*rejected the built-in plain process*");
         }
-
-        private sealed class RejectsEverythingGuard : IProcessDefinitionGuard
-        {
-            public int Version => 1;
-
-            public GuardResult Inspect(ProcessDefinitionSubmission submission)
-            {
-                return new GuardResult(null, [new GuardFinding("No", "Never.")]);
-            }
-        }
-
-        private sealed class AcceptsEverythingGuard : IProcessDefinitionGuard
-        {
-            private readonly ProcessDefinitionGuard real = new();
-
-            public int Version => 1;
-
-            public GuardResult Inspect(ProcessDefinitionSubmission submission)
-            {
-                var benign = real.Inspect(ProcessDocuments.Bpmn(ProcessDocuments.Plain()));
-
-                return benign.IsAccepted
-                    ? new GuardResult(benign.Definition, new List<GuardFinding>())
-                    : throw new InvalidOperationException();
-            }
-        }
     }
 }

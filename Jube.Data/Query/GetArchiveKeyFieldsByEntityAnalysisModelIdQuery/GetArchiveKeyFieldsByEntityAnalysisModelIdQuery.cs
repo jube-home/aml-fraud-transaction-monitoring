@@ -21,6 +21,7 @@ namespace Jube.Data.Query.GetArchiveKeyFieldsByEntityAnalysisModelIdQuery
     using ArchiveKeyLookup;
     using Context;
     using Dto.Options;
+    using Helpers;
     using LinqToDB;
     using LinqToDB.Async;
 
@@ -61,6 +62,27 @@ namespace Jube.Data.Query.GetArchiveKeyFieldsByEntityAnalysisModelIdQuery
                 .Select(x => new ArchiveKeyField(ArchiveKeySourceKind.EntityAnalysisModelInlineFunction, x.Guid,
                     x.Name, x.ReturnDataTypeId ?? 1, ArchiveKeyPredicate.ColumnOf(x.ReturnDataTypeId), 3,
                     "payload", x.ReportTable == 1, null)));
+
+            var inlineScripts = await dbContext.EntityAnalysisModelInlineScript
+                .Where(x => x.EntityAnalysisModelId == entityAnalysisModelId && x.Active == 1
+                            && (x.Deleted == null || x.Deleted == 0))
+                .OrderBy(x => x.Id)
+                .Select(x => new
+                {
+                    x.Guid, x.EntityAnalysisInlineScript.Code, x.EntityAnalysisInlineScript.LanguageId
+                })
+                .ToListAsync(token).ConfigureAwait(false);
+
+            foreach (var inlineScript in inlineScripts.Where(x => !string.IsNullOrWhiteSpace(x.Code)))
+            {
+                fields.AddRange(SyntaxTreeHelpers.GetPublicProperties(inlineScript.Code, inlineScript.LanguageId == 2)
+                    .Where(p => fields.All(f => !string.Equals(f.Name, p.Key, StringComparison.Ordinal)))
+                    .Select(p => new ArchiveKeyField(ArchiveKeySourceKind.EntityAnalysisModelInlineScript,
+                        InlineScriptPropertyGuid.Of(inlineScript.Guid, p.Key), p.Key, p.Value.DataTypeId,
+                        ArchiveKeyPredicate.ColumnOf(p.Value.DataTypeId),
+                        ArchiveKeyPredicate.RequestXPathProcessingTypeId, "payload", p.Value.ReportTable, null))
+                    .ToList());
+            }
 
             fields.AddRange((await dbContext.EntityAnalysisModelAbstractionRule
                     .Where(x => x.EntityAnalysisModelId == entityAnalysisModelId && x.Active == 1

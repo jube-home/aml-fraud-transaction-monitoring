@@ -328,12 +328,12 @@ namespace Jube.Test.AdvancedAnalytics.Service
         }
 
         [Fact]
-        public void TheOperationIsNotAnLlmToolAndCarriesItsDescriptionAndPermissionFortySeven()
+        public void TheOperationIsAnLlmToolAndCarriesItsDescriptionAndPermissionFortySeven()
         {
             var method = typeof(AskJoobyAnalyticsInstanceService).GetMethod(nameof(
                 AskJoobyAnalyticsInstanceService.SetActiveAsync))!;
 
-            method.GetCustomAttribute<ServiceOperationAttribute>().Should().BeNull();
+            method.GetCustomAttribute<ServiceOperationAttribute>()!.Name.Should().Be("AskJoobyAnalyticsInstanceSetActive");
 
             method.GetCustomAttribute<DescriptionAttribute>()!.Description
                 .Should().Contain("Promote Model");
@@ -392,7 +392,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             await context.SyncAskJoobyAnalyticsInstancesAsync();
             context.Snapshots.Publish();
             var live = StageContext(model);
-            live.ExecuteAdvancedAnalyticsAdaptation();
+            await live.ExecuteAdvancedAnalyticsAdaptationAsync();
             live.EntityAnalysisModelInstanceEntryPayload.AdvancedAnalyticsAdaptation.Should().ContainSingle();
 
             var switchedOff = await service.SetActiveAsync(instance.Id, false);
@@ -400,7 +400,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             await context.SyncAskJoobyAnalyticsInstancesAsync();
             context.Snapshots.Publish();
             var off = StageContext(model);
-            off.ExecuteAdvancedAnalyticsAdaptation();
+            await off.ExecuteAdvancedAnalyticsAdaptationAsync();
             off.EntityAnalysisModelInstanceEntryPayload.AdvancedAnalyticsAdaptation.Should().BeEmpty();
 
             var switchedOn = await service.SetActiveAsync(instance.Id, true);
@@ -408,7 +408,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             await context.SyncAskJoobyAnalyticsInstancesAsync();
             context.Snapshots.Publish();
             var again = StageContext(model);
-            again.ExecuteAdvancedAnalyticsAdaptation();
+            await again.ExecuteAdvancedAnalyticsAdaptationAsync();
             again.EntityAnalysisModelInstanceEntryPayload.AdvancedAnalyticsAdaptation.Should().ContainSingle();
         }
 

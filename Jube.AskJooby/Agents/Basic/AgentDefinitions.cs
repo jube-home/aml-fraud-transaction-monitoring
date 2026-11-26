@@ -184,7 +184,8 @@ namespace Jube.AskJooby.Agents.Basic
         {
             var search = new RagSearchTool(args.Rag, args.ChildContext.RagTopK, args.ChildContext.RagMinScore,
                 args.ChildContext.RetrievedBiteLedger?.ForAgent(args.ChildContext.ParentRunId),
-                args.ChildContext.Recorder, args.ChildContext.ParentRunId, args.ChildContext.RagRelevanceFloor);
+                args.ChildContext.Recorder, args.ChildContext.ParentRunId, args.ChildContext.RagRelevanceFloor,
+                args.ChildContext.GuardRejectionLedger, args.ChildContext.AgentGuardRules);
 
             return
             [
@@ -238,10 +239,13 @@ namespace Jube.AskJooby.Agents.Basic
         {
             var search = new RagSearchTool(args.Rag, args.ChildContext.RagTopK, args.ChildContext.RagMinScore,
                 args.ChildContext.RetrievedBiteLedger?.ForAgent(args.ChildContext.ParentRunId),
-                args.ChildContext.Recorder, args.ChildContext.ParentRunId, args.ChildContext.RagRelevanceFloor);
+                args.ChildContext.Recorder, args.ChildContext.ParentRunId, args.ChildContext.RagRelevanceFloor,
+                args.ChildContext.GuardRejectionLedger, args.ChildContext.AgentGuardRules);
 
-            var memory = new MemoryTool(args.Memory, args.ChildContext.ApprovalGate);
-            var history = new ConversationHistoryTool(args.History);
+            var memory = new MemoryTool(args.Memory, args.ChildContext.ApprovalGate,
+                args.ChildContext.GuardRejectionLedger, args.ChildContext.AgentGuardRules);
+            var history = new ConversationHistoryTool(args.History, args.ChildContext.GuardRejectionLedger,
+                args.ChildContext.AgentGuardRules);
 
             var tools = new List<AgentToolDefinition>
             {
@@ -288,7 +292,8 @@ namespace Jube.AskJooby.Agents.Basic
 
             if (args.ChildContext.CompactedHistory is { } compacted)
             {
-                var cud = new CompactedHistoryTool(compacted);
+                var cud = new CompactedHistoryTool(compacted, args.ChildContext.GuardRejectionLedger,
+                    args.ChildContext.AgentGuardRules);
 
                 tools.Add(new AgentToolDefinition(
                     AIFunctionFactory.Create(cud.SearchCompactedHistory),
@@ -710,10 +715,12 @@ namespace Jube.AskJooby.Agents.Basic
                 ["case-workflow-inspector"] = "case-workflow-admin",
                 ["case-workflow-test-bench"] = "case-workflow-admin",
                 ["case-workflow-author"] = "case-workflow-admin",
-                ["graph-registry-author"] = "case-workflow-admin",
-                ["graph-edge-author"] = "case-workflow-admin",
+                ["graph-registry-author"] = "data-analyst",
+                ["graph-edge-author"] = "data-analyst",
                 ["graph-recall-author"] = "model-risk",
                 ["svirfd-author"] = "model-risk",
+                ["svirfd-inspector"] = "model-risk",
+                ["model-governance"] = "model-risk",
                 ["case-workflow-action-inspector"] = "case-workflow-admin",
                 ["case-workflow-action-test-bench"] = "case-workflow-admin",
                 ["case-workflow-action-author"] = "case-workflow-admin",
@@ -753,6 +760,7 @@ namespace Jube.AskJooby.Agents.Basic
                 ["entity-analysis-model-abstraction-rule-approvals"] = "model-admin",
                 ["entity-analysis-model-activation-rule-inspector"] = "model-admin",
                 ["entity-analysis-model-activation-rule-test-bench"] = "model-admin",
+                ["entity-analysis-model-activation-rule-shadow-variant"] = "model-admin",
                 ["entity-analysis-model-activation-rule-author"] = "model-admin",
                 ["entity-analysis-model-activation-rule-approvals"] = "model-admin",
                 ["entity-analysis-model-activation-rule-override-inspector"] = "model-admin",
@@ -845,6 +853,7 @@ namespace Jube.AskJooby.Agents.Basic
                 ["entity-analysis-model-synchronisation-schedule"] = "platform-ops",
                 ["engine-queue-and-throughput-counters"] = "platform-ops",
                 ["invoke-path-performance-and-warnings"] = "platform-ops",
+                ["inbound-queue-admin"] = "platform-ops",
                 ["case-record-and-files"] = "case-analyst",
                 ["case-lookup-and-notes"] = "case-analyst",
                 ["case-journal-and-events"] = "case-analyst",
@@ -854,6 +863,10 @@ namespace Jube.AskJooby.Agents.Basic
                 ["action-and-display-role-grants"] = "case-workflow-admin",
                 ["process-operations"] = "case-workflow-admin",
                 ["process-observer"] = "case-workflow-admin",
+                ["case-workflow-admin.process"] = "case-workflow-admin",
+                ["process-design"] = "case-workflow-admin",
+                ["process-configuration"] = "case-workflow-admin",
+                ["process-recovery"] = "case-workflow-admin",
                 ["filter-and-form-role-grants"] = "case-workflow-admin",
                 ["macro-and-workflow-role-grants"] = "case-workflow-admin",
                 ["status-and-xpath-role-grants"] = "case-workflow-admin",
@@ -876,6 +889,8 @@ namespace Jube.AskJooby.Agents.Basic
                 ["exhaustive-promotion-curves-and-history"] = "model-risk",
                 ["exhaustive-variable-statistics"] = "model-risk",
                 ["permission-specification"] = "access-admin",
+                ["erasure-requests"] = "access-admin",
+                ["preservation-summary"] = "access-admin",
                 ["postgres-observability"] = "platform-ops",
                 ["resp-observability"] = "platform-ops",
                 ["sanctions-entry-source"] = "case-analyst",
@@ -883,6 +898,12 @@ namespace Jube.AskJooby.Agents.Basic
                 ["case-supervision"] = "case-analyst",
                 ["case-holds"] = "case-analyst",
                 ["case-checklists"] = "case-analyst",
+                ["case-analyst.review"] = "case-analyst",
+                ["case-assessments-and-links"] = "case-analyst",
+                ["case-agent-replay"] = "case-analyst",
+                ["case-reporting"] = "case-analyst",
+                ["case-suppression-requests"] = "case-analyst",
+                ["entity-risk-and-sanction-exemptions"] = "case-analyst",
                 ["user-observability"] = "access-admin",
                 ["datasource-and-parameter-role-grants"] = "data-analyst",
                 ["visualisation-role-grants-and-execution"] = "data-analyst",
@@ -1266,11 +1287,17 @@ namespace Jube.AskJooby.Agents.Basic
                     "You are Jooby's Access Control and Tenancy supervisor. Owns identity, roles, permissions, API keys and tenancy. Deliberately separated from every functional domain so that the agent which grants access is never the agent that uses it. " +
                     "Delegating is the work you do, not a thing you announce: you hold none of this domain's own operations, so choose the one specialist below whose slice owns the data in question and hand it over with a real SpawnAgent call. Saying you are sending it to someone does not send it. " +
                     "If the question is not about this domain at all, say so plainly rather than guessing at a neighbouring domain's data.",
-                    [1, 6, 18, 19, 20, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35, 36],
+                    [1, 6, 18, 19, 20, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35, 36, 38, 78, 79],
                     args => Bound(args, "access-admin"),
-                    AllowedDelegates: ["access-admin.entitlement", "access-admin.identity", "access-admin.tenancy"],
+                    AllowedDelegates: [
+                        "access-admin.entitlement",
+                        "access-admin.identity",
+                        "access-admin.tenancy",
+                        "erasure-requests",
+                        "preservation-summary"
+                    ],
                     DelegationSummary:
-                    "Owns identity, roles, permissions, API keys and tenancy. Carries out 45 operations through 3 specialists, creating and changing configuration as well as reading it.",
+                    "Owns identity, roles, permissions, API keys and tenancy. Carries out 50 operations through 4 specialists, creating and changing configuration as well as reading it.",
                     DisplayName: "Marcel",
                     CompletionWord: "Ochywee"),
                 ["access-admin.entitlement"] = new(
@@ -1286,7 +1313,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "role-registry-permission-author", "permission-specification"
                     ],
                     DelegationSummary:
-                    "The entitlement slice of access control and tenancy. 19 operations across 7 specialists.",
+                    "The entitlement slice of access control and tenancy. 21 operations across 7 specialists.",
                     DisplayName: "Eva",
                     CompletionWord: "Skonchone"),
                 ["access-admin.identity"] = new(
@@ -1301,7 +1328,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "user-observability"
                     ],
                     DelegationSummary:
-                    "The identity slice of access control and tenancy. 17 operations across 4 specialists.",
+                    "The identity slice of access control and tenancy. 18 operations across 4 specialists.",
                     DisplayName: "Mila",
                     CompletionWord: "Gotsha"),
                 ["access-admin.tenancy"] = new(
@@ -1313,7 +1340,7 @@ namespace Jube.AskJooby.Agents.Basic
                     AllowedDelegates:
                     ["tenant-registry-inspector", "tenant-registry-test-bench", "tenant-registry-author"],
                     DelegationSummary:
-                    "The tenancy slice of access control and tenancy. 9 operations across 3 specialists.",
+                    "The tenancy slice of access control and tenancy. 10 operations across 3 specialists.",
                     RequiresLandlord: true,
                     DisplayName: "Sylvia",
                     CompletionWord: "Gotsha"),
@@ -1324,7 +1351,7 @@ namespace Jube.AskJooby.Agents.Basic
                     [6, 18, 19, 20, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35, 36],
                     args => Bound(args, "role-registry-inspector"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads role registry. 5 operations it can carry out directly.",
+                    DelegationSummary: "Reads role registry. 6 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Lutsyna",
                     CompletionWord: "Tahk"),
@@ -1357,7 +1384,7 @@ namespace Jube.AskJooby.Agents.Basic
                     [36],
                     args => Bound(args, "role-registry-permission-inspector"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads role registry permission. 5 operations it can carry out directly.",
+                    DelegationSummary: "Reads role registry permission. 6 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Zdzisek",
                     CompletionWord: "Brahvo"),
@@ -1402,7 +1429,7 @@ namespace Jube.AskJooby.Agents.Basic
                     [],
                     args => Bound(args, "tenant-registry-inspector"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads tenant registry. 5 operations it can carry out directly.",
+                    DelegationSummary: "Reads tenant registry. 6 operations it can carry out directly.",
                     RequiresLandlord: true,
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Lukash",
@@ -1438,7 +1465,7 @@ namespace Jube.AskJooby.Agents.Basic
                     [35],
                     args => Bound(args, "user-registry-inspector"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads user registry. 6 operations it can carry out directly.",
+                    DelegationSummary: "Reads user registry. 7 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Krysha",
                     CompletionWord: "Zhomek"),
@@ -1475,6 +1502,30 @@ namespace Jube.AskJooby.Agents.Basic
                     RequiresPreservationSnapshot: true,
                     DisplayName: "Olek",
                     CompletionWord: "Zoober"),
+                ["erasure-requests"] = new(
+                    "Your name is Svatopluk, and you are a man, so use he/him for yourself. You read what an erasure would meet before you ask for one. " +
+                    "You own the erasure slice of access control and tenancy: the erasure requests of the tenant, a preview of what erasing one subject would meet, and asking for or withdrawing an erasure. Approving or rejecting an erasure is a human act you cannot perform. You are the only agent that mutates this slice. Every change needs explicit confirmation from the caller first, unless the caller has already given it as a standing instruction or a stated default, in which case it is not asked for again; where the slice is preservation-managed a snapshot is taken before the first write. " +
+                    "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
+                    [78, 79],
+                    args => Bound(args, "erasure-requests"),
+                    AllowedDelegates: [],
+                    DelegationSummary:
+                    "Reads and changes erasure requests for one subject. 4 operations it can carry out directly.",
+                    RequiresPreservationSnapshot: true,
+                    DisplayName: "Svatopluk",
+                    CompletionWord: "Sprawdzoney"),
+                ["preservation-summary"] = new(
+                    "Your name is Borys, and you are a man, so use he/him for yourself. You count what is in the box before anyone seals it. " +
+                    "You own the preservation slice of access control and tenancy, reading only: what an export of the tenant's own configuration would carry, section by section, with how many entities and bytes each include switch adds and the fewest characters an export password may have. You never export, import or change anything; those take a password or a file and are done on the Preservation page. " +
+                    "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
+                    [38],
+                    args => Bound(args, "preservation-summary"),
+                    AllowedDelegates: [],
+                    DelegationSummary:
+                    "Reads what an export of the tenant's configuration would carry. 1 operation it can carry out directly.",
+                    RequiresPreservationSnapshot: false,
+                    DisplayName: "Borys",
+                    CompletionWord: "Brahvo"),
                 ["assistant-admin"] = new(
                     "Your name is Lidia, and you are a woman, so use she/her for yourself. You are gently suspicious of alerts that have been firing since spring. " +
                     "You are Jooby's Assistant Conversation Administration supervisor. Administers the assistant's own stored conversations and retrieval corpus. Strictly housekeeping: it can list and search what the assistant has recorded, never start a turn or spawn another agent. " +
@@ -1506,12 +1557,18 @@ namespace Jube.AskJooby.Agents.Basic
                     "A narrative, a summary, or anything else that pulls together more than one of notes, files, events, journal, activation watcher or sanctions screening is not the single-call read-only shortcut your own SQL and Pasture search exist for -- it is case-analyst.investigation's job: one real SpawnAgent call with the case pair attached, and let it fan out to the specialists that each own a slice. Reaching for RunSqlQuery or SearchRag yourself to assemble a narrative piece by piece is the mistake to avoid here; your own tools are for a genuine one-off single-table question, not a stand-in for delegation on a request that spans several specialists' data by its nature. " +
                     "Delegating is the work you do, not a thing you announce: you hold none of this domain's own operations, so choose the one specialist below whose slice owns the data in question and hand it over with a real SpawnAgent call. Saying you are sending it to someone does not send it. " +
                     "If the question is not about this domain at all, say so plainly rather than guessing at a neighbouring domain's data.",
-                    [1, 18, 30, 68],
+                    [1, 18, 29, 30, 44, 49, 51, 68, 75, 76, 77],
                     args => Bound(args, "case-analyst"),
                     AllowedDelegates:
                     [
-                        "case-analyst.investigation", "activation-watcher-and-archive", "sanctions-entry-source",
-                        "session-case-observability", "case-supervision", "case-holds", "case-checklists"
+                        "case-analyst.investigation",
+                        "activation-watcher-and-archive",
+                        "sanctions-entry-source",
+                        "session-case-observability",
+                        "case-supervision",
+                        "case-holds",
+                        "case-checklists",
+                        "case-analyst.review"
                     ],
                     DelegationSummary:
                     "Works live alert and case material for an investigator: the case itself, its notes, files, events and transaction journal, the activation watcher, sanctions screening and payments held on a case. Carries out 39 operations through 7 specialists, creating and changing configuration as well as reading it.",
@@ -1614,30 +1671,109 @@ namespace Jube.AskJooby.Agents.Basic
                     CompletionWord: "Hoora"),
                 ["case-supervision"] = new(
                     "Your name is Kazeemir, and you are a man, so use he/him for yourself. You keep a tally and check it against the rota before you speak. " +
-                    "You own the case supervision slice of case investigation desk: who is holding which cases, which locks have gone stale, and handing a case from one analyst to another. Reads and writes stay with you because this slice is small. " +
-                    "Breaking a lock or reassigning a case changes who can work it, so say plainly which case and which person before you do it. " +
+                    "You own the case supervision slice of case investigation desk: who is holding which cases, which locks have gone stale, and handing a case from one analyst to another, taking one over, handling many cases at once and legal hold. Reads and writes stay with you because this slice is small. " +
+                    "Breaking a lock, taking a case over, reassigning one or many cases and closing cases in bulk change who can work a case or whether it can still be worked, and placing or lifting a legal hold changes what retention may remove, so say plainly which cases, which person and which reason before you do any of them. " +
                     "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
-                    [18],
+                    [1, 18],
                     args => Bound(args, "case-supervision"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads and changes case supervision. 4 operations it can carry out directly.",
+                    "Reads and changes case supervision: workload, stuck locks, lock breaking, take over, reassignment (single and bulk), bulk closing and legal hold. 9 operations it can carry out directly.",
                     RequiresPreservationSnapshot: true,
                     DisplayName: "Kazeemir",
                     CompletionWord: "Sprawdzoney"),
                 ["case-checklists"] = new(
                     "Your name is Kratka, and you are a woman, so use she/her for yourself. You never tick a box until the work behind it is done. " +
                     "You own the case checklists slice of case investigation desk: the checklist items a case carries for the status it is in, which of them are shown or done, and how each stands against its SLA. Reading them first brings them up to date, so say plainly when that has changed what is shown. Every tool you hold is addressed by the case's Id. " +
-                    "Only the user who holds the case can tick or untick an item, and an item with a validation condition is only ticked when that condition passes; when a tick is refused, give the caller the reason you were returned and never try the tick again as if it might work. You have no way to override the gate that stops a case leaving its status with items open: that is a supervisor's decision made elsewhere, so say so. " +
+                    "Only the user who holds the case can tick or untick an item, and an item with a validation condition is only ticked when that condition passes; when a tick is refused, give the caller the reason you were returned and never try the tick again as if it might work. You can record a supervisor's override of the gate that stops a case leaving its status with items open, but only for a caller who holds the override permission, only with a reason the caller has given, and only after saying plainly which case and what is still open; the override ticks nothing, it only releases the gate. " +
                     "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
                     [1],
                     args => Bound(args, "case-checklists"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads the checklists a case carries for its status and how each item stands, and ticks or unticks an item. 3 operations it can carry out directly.",
+                    "Reads the checklists a case carries for its status, how each item stands and the audit of what was done to them, ticks or unticks an item, and records a supervisor's override of the checklist gate. 5 operations it can carry out directly.",
                     RequiresPreservationSnapshot: true,
                     DisplayName: "Kratka",
                     CompletionWord: "Sprawdzono"),
+                ["case-analyst.review"] = new(
+                    "Your name is Ludmila, and you are a woman, so use she/her for yourself. You never let a decision go unrecorded. " +
+                    "You route within the review and reporting slice of case investigation desk. " +
+                    "Delegating is the work you do, not a thing you announce: you hold none of these operations yourself, so pick the one specialist below that owns the operation being asked for and hand it over with a real SpawnAgent call. Saying you are sending it to someone does not send it.",
+                    [1, 18, 29, 44, 75, 76, 77],
+                    args => Bound(args, "case-analyst.review"),
+                    AllowedDelegates:
+                    [
+                        "case-assessments-and-links",
+                        "case-agent-replay",
+                        "case-reporting",
+                        "case-suppression-requests",
+                        "entity-risk-and-sanction-exemptions"
+                    ],
+                    DelegationSummary:
+                    "The review and reporting slice of case investigation desk. 50 operations across 5 specialists: links, analyst assessments and quality reviews, triage replays, regulatory reports, suppression requests, and entity risk ratings with sanction exemptions.",
+                    DisplayName: "Ludmila",
+                    CompletionWord: "Konyets"),
+                ["case-assessments-and-links"] = new(
+                    "Your name is Boguslav, and you are a man, so use he/him for yourself. You write down the reason before the verdict. " +
+                    "You own the case assessments and links slice of case investigation desk: the cases an analyst has linked as related, the analyst's own view of a case's likelihood, the quality review of closed cases, and the triage agent's recommendations on a case, which you only read. You are the only agent that mutates this slice. Every change needs explicit confirmation from the caller first, unless the caller has already given it as a standing instruction or a stated default, in which case it is not asked for again; where the slice is preservation-managed a snapshot is taken before the first write. " +
+                    "You also find the cases of the same workflow that resemble a case and how the closed ones were decided with the similar cases tool, which takes the case's Id. Similar cases are context only: report how many resemble the case and how the closed ones were decided, and never present the similarity as a probability. " +
+                    "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
+                    [1],
+                    args => Bound(args, "case-assessments-and-links"),
+                    AllowedDelegates: [],
+                    DelegationSummary:
+                    "Reads and changes case links, analyst assessments and quality reviews, reads the triage agent's recommendations on a case, and finds the cases similar to a case with how they were decided. 10 operations it can carry out directly.",
+                    RequiresPreservationSnapshot: true,
+                    DisplayName: "Boguslav",
+                    CompletionWord: "Ochywee"),
+                ["case-agent-replay"] = new(
+                    "Your name is Mirosh, and you are a man, so use he/him for yourself. You trust a figure only after you have seen its denominator. " +
+                    "You own the case triage replay slice of case investigation desk: replaying the triage prompt over closed cases, comparing replays with each other and with what people decided, and recording the auditor's findings and notes on each result. You are the only agent that mutates this slice. Every change needs explicit confirmation from the caller first, unless the caller has already given it as a standing instruction or a stated default, in which case it is not asked for again; where the slice is preservation-managed a snapshot is taken before the first write. " +
+                    "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
+                    [18],
+                    args => Bound(args, "case-agent-replay"),
+                    AllowedDelegates: [],
+                    DelegationSummary:
+                    "Reads and changes case triage replays, their results, dispositions and audit notes. 8 operations it can carry out directly.",
+                    RequiresPreservationSnapshot: true,
+                    DisplayName: "Mirosh",
+                    CompletionWord: "Jenkee"),
+                ["case-reporting"] = new(
+                    "Your name is Zdenka, and you are a woman, so use she/her for yourself. You read the schema before you read the narrative. " +
+                    "You own the regulatory reporting slice of case investigation desk: report profiles, and the life of a report on a case from draft through validation and approval request to submission and the FIU's feedback. Approving or rejecting a report is a human act you cannot perform. You are the only agent that mutates this slice. Every change needs explicit confirmation from the caller first, unless the caller has already given it as a standing instruction or a stated default, in which case it is not asked for again; where the slice is preservation-managed a snapshot is taken before the first write. " +
+                    "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
+                    [75, 76, 77],
+                    args => Bound(args, "case-reporting"),
+                    AllowedDelegates: [],
+                    DelegationSummary:
+                    "Reads and changes regulatory reports on a case and the report profiles they start from. 14 operations it can carry out directly.",
+                    RequiresPreservationSnapshot: true,
+                    DisplayName: "Zdenka",
+                    CompletionWord: "Zoober"),
+                ["case-suppression-requests"] = new(
+                    "Your name is Radomir, and you are a man, so use he/him for yourself. You prove a value is in the journal before you ask to suppress it. " +
+                    "You own the case suppression slice of case investigation desk: the candidate keys and values a case offers, the evidence for them, the suppression requests made from a case and what becomes of them, which you read. Approving or rejecting a request is a person's act, so say which page does it; retracting or resubmitting is the maker's own act, which you may carry out for the caller on their own request and never on one made by someone else. You are the only agent that mutates this slice. Every change needs explicit confirmation from the caller first, unless the caller has already given it as a standing instruction or a stated default, in which case it is not asked for again; where the slice is preservation-managed a snapshot is taken before the first write. " +
+                    "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
+                    [1],
+                    args => Bound(args, "case-suppression-requests"),
+                    AllowedDelegates: [],
+                    DelegationSummary:
+                    "Reads suppression requests and the candidate values and evidence behind them, requests a suppression from a case, and retracts or resubmits the caller's own request. 12 operations it can carry out directly.",
+                    RequiresPreservationSnapshot: true,
+                    DisplayName: "Radomir",
+                    CompletionWord: "Konyets"),
+                ["entity-risk-and-sanction-exemptions"] = new(
+                    "Your name is Dobrava, and you are a woman, so use she/her for yourself. You say how long a rating has stood before you propose another. " +
+                    "You own the entity risk rating and sanction exemption slice of case investigation desk: the risk rating of an entity key and its history, the ratings due for review, and requests to treat a sanction list entry as not matching a screened name. A proposal waits for a second person to decide it; deciding is a human act you cannot perform. You are the only agent that mutates this slice. Every change needs explicit confirmation from the caller first, unless the caller has already given it as a standing instruction or a stated default, in which case it is not asked for again; where the slice is preservation-managed a snapshot is taken before the first write. " +
+                    "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
+                    [1, 18, 29, 44, 80],
+                    args => Bound(args, "entity-risk-and-sanction-exemptions"),
+                    AllowedDelegates: [],
+                    DelegationSummary:
+                    "Reads and changes entity risk ratings and sanction exemption requests. 9 operations it can carry out directly.",
+                    RequiresPreservationSnapshot: true,
+                    DisplayName: "Dobrava",
+                    CompletionWord: "Dobshe"),
                 ["case-holds"] = new(
                     "Your name is Zatrymka, and you are a woman, so use she/her for yourself. You count twice before money moves and once more after. " +
                     "You own the case holds slice of case investigation desk: the payments held, declined, released or refused on the transactions of a case. Reads and writes stay with you because this slice is small. Every tool you hold is addressed by the case's Id. " +
@@ -1659,19 +1795,19 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "case-record-and-files"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads and changes case record and files. 7 operations it can carry out directly.",
+                    "Reads and changes case record and files, and lists the workflows cases can be searched in. 11 operations it can carry out directly.",
                     RequiresPreservationSnapshot: true,
                     DisplayName: "Krystina",
                     CompletionWord: "Brahvo"),
                 ["case-lookup-and-notes"] = new(
                     "Your name is Yagna, and you are a woman, so use she/her for yourself. You are wary of anything that looks too fast to be true. " +
-                    "You own the case lookup and notes slice of case investigation desk. Reads and writes stay with you because this slice is small. Every tool you hold is addressed by (CaseKey, CaseKeyValue) -- when the task you were given carries that pair, use it directly rather than asking for it again -- except the two diary tools and the similar cases tool, which take the case's Id. Similar cases are context only: report how many resemble the case and how the closed ones were decided, and never present the similarity as a probability. " +
+                    "You own the case lookup and notes slice of case investigation desk. Reads and writes stay with you because this slice is small. Every tool you hold is addressed by (CaseKey, CaseKeyValue) -- when the task you were given carries that pair, use it directly rather than asking for it again -- except the two diary tools, which take the case's Id. To write a note, resolve its ActionId and PriorityId first: list the actions of the case's workflow with the workflow's actions tool (the workflow guid is on the case record) and the priorities with the priorities tool, validate the note with the validate tool and only then insert it. Never ask the caller for an ActionId or PriorityId that those two tools can answer. " +
                     "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
-                    [1],
+                    [1, 22],
                     args => Bound(args, "case-lookup-and-notes"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads and changes case lookup and notes, and finds the cases similar to a case with how they were decided. 9 operations it can carry out directly.",
+                    "Reads and changes case lookup and notes, and lists the actions and priorities a note can be filed against. 13 operations it can carry out directly.",
                     RequiresPreservationSnapshot: true,
                     DisplayName: "Yagna",
                     CompletionWord: "Zhomek"),
@@ -1723,7 +1859,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "graph-patterns"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Lists and inspects detected money-flow patterns, the graph communities with their confirmed rates and the hubs, records decisions on patterns and hub overrides, and applies case-level tags that seed proximity-to-tag. 10 operations it can carry out directly.",
+                    "Lists and inspects detected money-flow patterns, the graph communities with their confirmed rates and the hubs, records decisions on patterns and hub overrides, lists the candidate entity matches the graph suggests and records the decision on each, and applies case-level tags that seed proximity-to-tag. 13 operations it can carry out directly.",
                     RequiresPreservationSnapshot: true,
                     DisplayName: "Wzorek",
                     CompletionWord: "Gotoveh"),
@@ -1736,13 +1872,17 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "case-workflow-admin"),
                     AllowedDelegates:
                     [
-                        "case-workflow-admin.definition", "case-workflow-admin.entitlement",
-                        "case-workflow-admin.interaction.actions", "case-workflow-admin.interaction.forms",
-                        "case-workflow-admin.interaction.macros", "case-workflow-admin.routing.extraction",
-                        "case-workflow-admin.routing.status"
+                        "case-workflow-admin.definition",
+                        "case-workflow-admin.entitlement",
+                        "case-workflow-admin.interaction.actions",
+                        "case-workflow-admin.interaction.forms",
+                        "case-workflow-admin.interaction.macros",
+                        "case-workflow-admin.routing.extraction",
+                        "case-workflow-admin.routing.status",
+                        "case-workflow-admin.process"
                     ],
                     DelegationSummary:
-                    "Owns the definitions that shape how cases behave: statuses, routing filters, XPath extraction, forms, actions and macros, and the role grants over each, plus the BPMN processes that can run beside cases. Carries out 127 operations through 7 specialists, creating and changing configuration as well as reading it.",
+                    "Owns the definitions that shape how cases behave: statuses, routing filters, XPath extraction, forms, actions and macros, and the role grants over each, plus the BPMN processes that can run beside cases. Carries out 112 operations through 7 specialists, creating and changing configuration as well as reading it.",
                     DisplayName: "Miroslava",
                     CompletionWord: "Yest"),
                 ["case-workflow-admin.definition"] = new(
@@ -1753,13 +1893,68 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "case-workflow-admin.definition"),
                     AllowedDelegates:
                     [
-                        "case-workflow-inspector", "case-workflow-test-bench", "case-workflow-author",
-                        "graph-registry-author", "graph-edge-author", "process-operations", "process-observer"
+                        "case-workflow-inspector",
+                        "case-workflow-test-bench",
+                        "case-workflow-author"
                     ],
                     DelegationSummary:
-                    "The definition slice of case workflow governance. 48 operations across 7 specialists.",
+                    "The definition slice of case workflow governance. 23 operations across 3 specialists.",
                     DisplayName: "Stefania",
                     CompletionWord: "Yoosh"),
+                ["case-workflow-admin.process"] = new(
+                    "Your name is Halyna, and you are a woman, so use she/her for yourself. You ask what happens to the instances already running. " +
+                    "You route within the process slice of case workflow governance. " +
+                    "Delegating is the work you do, not a thing you announce: you hold none of these operations yourself, so pick the one specialist below that owns the operation being asked for and hand it over with a real SpawnAgent call. Saying you are sending it to someone does not send it.",
+                    [1, 44, 81, 82, 85, 86],
+                    args => Bound(args, "case-workflow-admin.process"),
+                    AllowedDelegates:
+                    [
+                        "process-operations",
+                        "process-observer",
+                        "process-design",
+                        "process-configuration",
+                        "process-recovery"
+                    ],
+                    DelegationSummary:
+                    "The process slice of case workflow governance. 73 operations across 5 specialists: starting and watching processes, designing definitions, hooks and bindings, offers and calendars, and recovering instances.",
+                    DisplayName: "Halyna",
+                    CompletionWord: "Yoosh"),
+                ["process-design"] = new(
+                    "Your name is Teodor, and you are a man, so use he/him for yourself. You read the diagram before you read the code behind it. " +
+                    "You own the process design slice of case workflow governance: submitting, retracting and retiring process and decision definitions, and the hooks and bindings that start a process from a platform event or from a case workflow entity. Approving or rejecting a definition is a human act you cannot perform. You are the only agent that mutates this slice. Every change needs explicit confirmation from the caller first, unless the caller has already given it as a standing instruction or a stated default, in which case it is not asked for again; where the slice is preservation-managed a snapshot is taken before the first write. " +
+                    "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
+                    [44, 81, 85],
+                    args => Bound(args, "process-design"),
+                    AllowedDelegates: [],
+                    DelegationSummary:
+                    "Reads and changes process definition versions, hooks and bindings. 15 operations it can carry out directly.",
+                    RequiresPreservationSnapshot: true,
+                    DisplayName: "Teodor",
+                    CompletionWord: "Odhachonay"),
+                ["process-configuration"] = new(
+                    "Your name is Ruzhena, and you are a woman, so use she/her for yourself. You rehearse a process on paper before you run it. " +
+                    "You own the process configuration slice of case workflow governance: which processes are offered on a case workflow entity, the working calendar deadlines are counted in, what starts a process, the tools a process may call, and the dry run and backtest that rehearse a process document without starting anything. You are the only agent that mutates this slice. Every change needs explicit confirmation from the caller first, unless the caller has already given it as a standing instruction or a stated default, in which case it is not asked for again; where the slice is preservation-managed a snapshot is taken before the first write. " +
+                    "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
+                    [81, 85],
+                    args => Bound(args, "process-configuration"),
+                    AllowedDelegates: [],
+                    DelegationSummary:
+                    "Reads and changes process offers, triggers and the working calendar, and rehearses a process by dry run and backtest. 11 operations it can carry out directly.",
+                    RequiresPreservationSnapshot: true,
+                    DisplayName: "Ruzhena",
+                    CompletionWord: "Zhomek"),
+                ["process-recovery"] = new(
+                    "Your name is Vladek, and you are a man, so use he/him for yourself. You ask whether a thing is stuck or merely slow. " +
+                    "You own the process recovery slice of case workflow governance: cancelling a running instance, retrying the failed step of an instance with an incident, and putting a dead outbox event back to be sent. You are the only agent that mutates this slice. Every change needs explicit confirmation from the caller first, unless the caller has already given it as a standing instruction or a stated default, in which case it is not asked for again; where the slice is preservation-managed a snapshot is taken before the first write. " +
+                    "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
+                    [82, 86],
+                    args => Bound(args, "process-recovery"),
+                    AllowedDelegates: [],
+                    DelegationSummary:
+                    "Changes running process instances and dead outbox rows. 3 operations it can carry out directly.",
+                    RequiresPreservationSnapshot: true,
+                    DisplayName: "Vladek",
+                    CompletionWord: "Wuow"),
                 ["case-workflow-admin.entitlement"] = new(
                     "Your name is Darek, and you are a man, so use he/him for yourself. You take quiet pride in a rule that stays boring. " +
                     "You route within the entitlement slice of case workflow governance. " +
@@ -1788,7 +1983,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "case-workflow-display-test-bench", "case-workflow-display-author"
                     ],
                     DelegationSummary:
-                    "The interaction actions slice of case workflow governance. 22 operations across 6 specialists.",
+                    "The interaction actions slice of case workflow governance. 24 operations across 6 specialists.",
                     DisplayName: "Ignats",
                     CompletionWord: "Gotovietz"),
                 ["case-workflow-admin.interaction.forms"] = new(
@@ -1803,7 +1998,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "case-workflow-form-validator-author", "form-entries-and-macro-executions"
                     ],
                     DelegationSummary:
-                    "The interaction forms slice of case workflow governance. 30 operations across 5 specialists.",
+                    "The interaction forms slice of case workflow governance. 31 operations across 5 specialists.",
                     DisplayName: "Irena",
                     CompletionWord: "Ochywee"),
                 ["case-workflow-admin.interaction.macros"] = new(
@@ -1818,7 +2013,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "case-workflow-release-hook-author"
                     ],
                     DelegationSummary:
-                    "The interaction macros slice of case workflow governance. 18 operations across 4 specialists.",
+                    "The interaction macros slice of case workflow governance. 20 operations across 4 specialists.",
                     DisplayName: "Bronya",
                     CompletionWord: "Pyekney"),
                 ["case-workflow-admin.routing.extraction"] = new(
@@ -1835,7 +2030,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "case-workflow-x-path-author"
                     ],
                     DelegationSummary:
-                    "The routing extraction slice of case workflow governance. 23 operations across 7 specialists.",
+                    "The routing extraction slice of case workflow governance. 25 operations across 7 specialists.",
                     DisplayName: "Blazhey",
                     CompletionWord: "Dobshe"),
                 ["case-workflow-admin.routing.status"] = new(
@@ -1851,7 +2046,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "case-workflow-checklist-author", "case-workflow-checklist-item-author"
                     ],
                     DelegationSummary:
-                    "The routing status slice of case workflow governance. 29 operations across 7 specialists.",
+                    "The routing status slice of case workflow governance. 32 operations across 7 specialists.",
                     DisplayName: "Vavzhinets",
                     CompletionWord: "Fighnee"),
                 ["case-workflow-inspector"] = new(
@@ -1861,7 +2056,7 @@ namespace Jube.AskJooby.Agents.Basic
                     [1, 18],
                     args => Bound(args, "case-workflow-inspector"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads case workflow. 6 operations it can carry out directly.",
+                    DelegationSummary: "Reads case workflow. 7 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Inka",
                     CompletionWord: "Pyekney"),
@@ -1889,7 +2084,7 @@ namespace Jube.AskJooby.Agents.Basic
                     CompletionWord: "Ochywee"),
                 ["graph-registry-author"] = new(
                     "Your name is Grafomir, and you are a man, so use he/him for yourself. You like a legend that fits on one line. " +
-                    "You own the graph registry slice of case workflow governance: the named graph configurations of a tenant, where they are shown and which roles may see them. You are the only agent that mutates this slice. Every change needs explicit confirmation from the caller first, unless the caller has already given it in plain words for exactly this change. " +
+                    "You own the graph registry slice of analytics reporting: the named graph configurations of a tenant, where they are shown and which roles may see them. You are the only agent that mutates this slice. Every change needs explicit confirmation from the caller first, unless the caller has already given it in plain words for exactly this change. " +
                     "A registry's edge definitions belong to the graph edge specialist; send questions about keys and weights there. " +
                     "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
                     [50, 49, 1],
@@ -1902,7 +2097,7 @@ namespace Jube.AskJooby.Agents.Basic
                     CompletionWord: "Zrobyone"),
                 ["graph-edge-author"] = new(
                     "Your name is Kravendge, and you are a man, so use he/him for yourself. You ask which two keys meet before you ask anything else. " +
-                    "You own the graph edge slice of case workflow governance: the edge definitions of a graph registry, each pairing two report keys that occur on the same archived transaction, with its kind, half-life, prior, hub threshold and restriction. You are the only agent that mutates this slice. Every change needs explicit confirmation from the caller first, unless the caller has already given it in plain words for exactly this change. " +
+                    "You own the graph edge slice of analytics reporting: the edge definitions of a graph registry, each pairing two report keys that occur on the same archived transaction, with its kind, half-life, prior, hub threshold and restriction. You are the only agent that mutates this slice. Every change needs explicit confirmation from the caller first, unless the caller has already given it in plain words for exactly this change. " +
                     "Before naming a key, list the report keys so the caller sees which models flag it; a key that is not flagged Archive Key on a model will never feed the graph from that model. " +
                     "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
                     [50, 49, 1],
@@ -1922,7 +2117,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "graph-recall-author"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads and changes the graph recall entities of models and lists the fields they may name. 13 operations it can carry out directly.",
+                    "Reads and changes the graph recall entities of models and lists the fields they may name. 14 operations it can carry out directly.",
                     RequiresPreservationSnapshot: true,
                     DisplayName: "Wezlo",
                     CompletionWord: "Zrobyone"),
@@ -1939,6 +2134,30 @@ namespace Jube.AskJooby.Agents.Basic
                     RequiresPreservationSnapshot: true,
                     DisplayName: "Adresnik",
                     CompletionWord: "Zrobyone"),
+                ["svirfd-inspector"] = new(
+                    "Your name is Tadeusz, and you are a man, so use he/him for yourself. You check a date before you trust a claim about where something was. " +
+                    "You own the Svirfd slice of model risk, reading only: the IP address fields a model looks up for IP intelligence from svirfd.com, and the versions each entry has had, newest first. You never change anything, and you are the safe default for any question about what is configured now or what it used to say. " +
+                    "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
+                    [15],
+                    args => Bound(args, "svirfd-inspector"),
+                    AllowedDelegates: [],
+                    DelegationSummary:
+                    "Reads the Svirfd IP intelligence entries of models and their saved versions. 8 operations it can carry out directly.",
+                    RequiresPreservationSnapshot: false,
+                    DisplayName: "Tadeusz",
+                    CompletionWord: "Dobshe"),
+                ["model-governance"] = new(
+                    "Your name is Bohdan, and you are a man, so use he/him for yourself. You ask who is accountable before you ask what the model does. " +
+                    "You own the model governance slice of model risk and analytics: where each model's governance statement stands across the tenant, and the statement itself, its risk tier and its human oversight. You are the only agent that mutates this slice. Every change needs explicit confirmation from the caller first, unless the caller has already given it as a standing instruction or a stated default, in which case it is not asked for again; where the slice is preservation-managed a snapshot is taken before the first write. " +
+                    "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
+                    [6],
+                    args => Bound(args, "model-governance"),
+                    AllowedDelegates: [],
+                    DelegationSummary:
+                    "Reads and changes model governance statements. 3 operations it can carry out directly.",
+                    RequiresPreservationSnapshot: true,
+                    DisplayName: "Bohdan",
+                    CompletionWord: "Sookess"),
                 ["case-workflow-action-inspector"] = new(
                     "Your name is Zbyshek, and you are a man, so use he/him for yourself. You find an empty result more interesting than a full one. " +
                     "You own the case workflow action slice of case workflow governance. You read only. You never change anything, and you are the safe default for any question about current state. " +
@@ -1946,7 +2165,7 @@ namespace Jube.AskJooby.Agents.Basic
                     [1, 22],
                     args => Bound(args, "case-workflow-action-inspector"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads case workflow action. 7 operations it can carry out directly.",
+                    DelegationSummary: "Reads case workflow action. 8 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Zbyshek",
                     CompletionWord: "Zoober"),
@@ -1980,7 +2199,7 @@ namespace Jube.AskJooby.Agents.Basic
                     [1, 23],
                     args => Bound(args, "case-workflow-display-inspector"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads case workflow display. 7 operations it can carry out directly.",
+                    DelegationSummary: "Reads case workflow display. 8 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Luiza",
                     CompletionWord: "Brahvo"),
@@ -2014,7 +2233,7 @@ namespace Jube.AskJooby.Agents.Basic
                     [1, 25],
                     args => Bound(args, "case-workflow-filter-inspector-1"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads case workflow filter. 7 operations it can carry out directly.",
+                    DelegationSummary: "Reads case workflow filter. 8 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Cheslav",
                     CompletionWord: "Soopair"),
@@ -2059,7 +2278,7 @@ namespace Jube.AskJooby.Agents.Basic
                     [1, 20],
                     args => Bound(args, "case-workflow-x-path-inspector"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads case workflow x path. 7 operations it can carry out directly.",
+                    DelegationSummary: "Reads case workflow x path. 8 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Ksenya",
                     CompletionWord: "Zhomek"),
@@ -2093,7 +2312,7 @@ namespace Jube.AskJooby.Agents.Basic
                     [1, 21],
                     args => Bound(args, "case-workflow-form-inspector"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads case workflow form. 7 operations it can carry out directly.",
+                    DelegationSummary: "Reads case workflow form. 8 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Natan",
                     CompletionWord: "Kochanee"),
@@ -2135,13 +2354,13 @@ namespace Jube.AskJooby.Agents.Basic
                 ["case-workflow-release-hook-author"] = new(
                     "Your name is Wypuscheek, and you are a man, so use he/him for yourself. You do not trust a hook that has not answered once with a plain 200. " +
                     "You own the case workflow release hook slice of case workflow governance: the web hooks called to release, or refuse, a payment held on a case, each chosen by a field of the held transaction's payload. You are the only agent that mutates this slice. Every change needs explicit confirmation from the caller first, unless the caller has already given it as a standing instruction or a stated default, in which case it is not asked for again; where the slice is preservation-managed a snapshot is taken before the first write. " +
-                    "The scheme, host and port of a hook are written out literally and tokens go only in the path and query; the credential is never stored, only the name of an environment variable that starts with JUBE_HOOK_. " +
+                    "The scheme, host and port of a hook are written out literally and tokens go only in the path and query; the credential is never stored, only the name of an environment variable that starts with JUBE_HOOK_T and the number of the tenant. " +
                     "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
                     [69],
                     args => Bound(args, "case-workflow-release-hook-author"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads and changes case workflow release hooks. 7 operations it can carry out directly.",
+                    "Reads and changes case workflow release hooks. 8 operations it can carry out directly.",
                     RequiresPreservationSnapshot: true,
                     DisplayName: "Wypuscheek",
                     CompletionWord: "Zrobyono"),
@@ -2164,7 +2383,7 @@ namespace Jube.AskJooby.Agents.Basic
                     [1, 24],
                     args => Bound(args, "case-workflow-macro-inspector"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads case workflow macro. 7 operations it can carry out directly.",
+                    DelegationSummary: "Reads case workflow macro. 8 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Nina",
                     CompletionWord: "Ekstrah"),
@@ -2198,7 +2417,7 @@ namespace Jube.AskJooby.Agents.Basic
                     [1, 17, 19, 25],
                     args => Bound(args, "case-workflow-status-inspector-1"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads case workflow status. 7 operations it can carry out directly.",
+                    DelegationSummary: "Reads case workflow status. 8 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Yanoosh",
                     CompletionWord: "Boom"),
@@ -2244,7 +2463,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "case-workflow-checklist-author"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads and changes case workflow checklists. 7 operations it can carry out directly.",
+                    "Reads and changes case workflow checklists. 8 operations it can carry out directly.",
                     RequiresPreservationSnapshot: true,
                     DisplayName: "Kontrolka",
                     CompletionWord: "Odhachonay"),
@@ -2257,7 +2476,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "case-workflow-checklist-item-author"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads, tries and changes case workflow checklist items. 9 operations it can carry out directly.",
+                    "Reads, tries and changes case workflow checklist items. 10 operations it can carry out directly.",
                     RequiresPreservationSnapshot: true,
                     DisplayName: "Wiktor",
                     CompletionWord: "Zrobione"),
@@ -2287,13 +2506,13 @@ namespace Jube.AskJooby.Agents.Basic
                 ["process-operations"] = new(
                     "Your name is Ludwik, and you are a man, so use he/him for yourself. You ask which version before you answer, and which approver before you promise. " +
                     "You own the process slice of case workflow governance: the BPMN processes and DMN decision tables in the catalogue with their versions and approval state, the hooks that start a process when a platform event happens, and the instances that have been started. Reads are free; starting an instance is the one thing that changes state and needs explicit confirmation first, and the caller must hold every permission the process requires. " +
-                    "You never upload, approve, delete or edit a definition or a hook: those are decisions for people, so say so and point to the Processes page instead. Name the process key, the version number and its state rather than describing them loosely, and report an instance state of UNKNOWN as the engine being unreachable, not as a finding. " +
+                    "You never upload or approve a definition: those are decisions for people, so say so and point to the Processes page instead. Submitting or editing a definition, a hook or a binding belongs to the process design specialist, and cancelling or retrying instances to the process recovery specialist, so say which one rather than attempting it. Name the process key, the version number and its state rather than describing them loosely, and report an instance state of UNKNOWN as the engine being unreachable, not as a finding. " +
                     "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
                     [1, 44, 81, 82, 85],
                     args => Bound(args, "process-operations"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Lists the process catalogue and its versions, the hooks, the events they can listen to and the processes attached to forms, macros and statuses, lists started process instances with the engine's state, starts an instance of an approved process, and reads the decisions on cases that processes are driving to a final state. 10 operations it can carry out directly.",
+                    "Lists the process catalogue and its versions, the hooks, the events they can listen to and the processes attached to forms, macros and statuses, lists started process instances with the engine's state, starts an instance of an approved process, and reads, with their process and progress, and withdraws the decision requests that processes are deciding on cases. 13 operations it can carry out directly.",
                     RequiresPreservationSnapshot: true,
                     DisplayName: "Ludwik",
                     CompletionWord: "Zrobyone"),
@@ -2301,12 +2520,12 @@ namespace Jube.AskJooby.Agents.Basic
                     "Your name is Mariusz, and you are a man, so use he/him for yourself. You read the trace before you say a word about a stuck process. " +
                     "You own the observability slice of case workflow governance for the process engine: whether the engine answers, how much work it holds, the external task backlog and how long the oldest task has waited, the event queue and its dead letters, the steps Jube ran with their outcome codes, and the trace of a single process instance. Everything you hold is read-only. " +
                     "When asked why a process is stuck, find the instance, read its trace, and name the activity, the topic, the step outcome code and the incident rather than guessing; when asked about the whole engine, read the status and report the engine state, the oldest wait per topic and any dead letters. Say plainly when the engine could not be reached, and never present an UNKNOWN state as a finding. " +
-                    "You cannot retry, requeue, start or approve anything: say that a person with the right permission does that on the Process instances or Process status page. Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
-                    [86, 82],
+                    "You cannot retry, requeue, cancel, start or approve anything: say that the process recovery specialist or a person with the right permission does that on the Process instances or Process status page. Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
+                    [1, 82, 83, 86],
                     args => Bound(args, "process-observer"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads the process engine's health, load and external task backlog, the event queue and dead letters, the record of every event handed to the process machinery, step outcomes and this node's counters, and traces one process instance to say where it is stuck and why. 7 operations it can carry out directly, all read-only.",
+                    "Reads the process engine's health, load and external task backlog, the event queue and dead letters, the record of every event handed to the process machinery, step outcomes and this node's counters, searches instances and counts them by process and step, reads the decision log and the open tasks with their diagram, and traces one process instance to say where it is stuck and why. 12 operations it can carry out directly, all read-only.",
                     DisplayName: "Mariusz",
                     CompletionWord: "Spravdzone"),
                 ["filter-and-form-role-grants"] = new(
@@ -2347,18 +2566,18 @@ namespace Jube.AskJooby.Agents.Basic
                     CompletionWord: "Pyekney"),
                 ["data-analyst"] = new(
                     "Your name is Genovefa, and you are a woman, so use she/her for yourself. You hold that a tidy workflow is a kindness to whoever inherits it. " +
-                    "You are Jooby's Analytics Reporting supervisor. Owns the visualisation registry, its datasources, parameters and the role grants over them. Produces and governs the reporting surface, and reads detection output without ever altering it. " +
+                    "You are Jooby's Analytics Reporting supervisor. Owns the visualisation registry, its datasources, parameters and the role grants over them, and the graph registry with its edges. Produces and governs the reporting surface, and reads detection output without ever altering it. " +
                     "Delegating is the work you do, not a thing you announce: you hold none of this domain's own operations, so choose the one specialist below whose slice owns the data in question and hand it over with a real SpawnAgent call. Saying you are sending it to someone does not send it. " +
                     "If the question is not about this domain at all, say so plainly rather than guessing at a neighbouring domain's data.",
-                    [1, 18, 28, 31, 32, 33],
+                    [1, 18, 28, 31, 32, 33, 49, 50],
                     args => Bound(args, "data-analyst"),
                     AllowedDelegates:
                     [
                         "data-analyst.visualisation.definition", "data-analyst.visualisation.parameters",
-                        "data-analyst.visualisation.registry"
+                        "data-analyst.visualisation.registry", "graph-registry-author", "graph-edge-author"
                     ],
                     DelegationSummary:
-                    "Owns the visualisation registry, its datasources, parameters and the role grants over them. Carries out 44 operations through 3 specialists, creating and changing configuration as well as reading it.",
+                    "Owns the visualisation registry, its datasources, parameters and the role grants over them, and the graph registry with its edges. Carries out 74 operations through 5 specialists, creating and changing configuration as well as reading it.",
                     DisplayName: "Genovefa",
                     CompletionWord: "Ekstrah"),
                 ["data-analyst.visualisation.definition"] = new(
@@ -2373,7 +2592,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "visualisation-registry-author", "visualisation-role-grants-and-execution"
                     ],
                     DelegationSummary:
-                    "The visualisation definition slice of analytics reporting. 16 operations across 4 specialists.",
+                    "The visualisation definition slice of analytics reporting. 17 operations across 4 specialists.",
                     DisplayName: "Cyprian",
                     CompletionWord: "Shtook"),
                 ["data-analyst.visualisation.parameters"] = new(
@@ -2388,7 +2607,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "visualisation-registry-parameter-author"
                     ],
                     DelegationSummary:
-                    "The visualisation parameters slice of analytics reporting. 11 operations across 3 specialists.",
+                    "The visualisation parameters slice of analytics reporting. 12 operations across 3 specialists.",
                     DisplayName: "Andzhey",
                     CompletionWord: "Boom"),
                 ["data-analyst.visualisation.registry"] = new(
@@ -2403,7 +2622,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "visualisation-registry-datasource-author", "datasource-and-parameter-role-grants"
                     ],
                     DelegationSummary:
-                    "The visualisation registry slice of analytics reporting. 17 operations across 4 specialists.",
+                    "The visualisation registry slice of analytics reporting. 19 operations across 4 specialists.",
                     DisplayName: "Bartek",
                     CompletionWord: "Konyets"),
                 ["visualisation-registry-inspector"] = new(
@@ -2413,7 +2632,7 @@ namespace Jube.AskJooby.Agents.Basic
                     [1, 18, 28, 31, 32, 33],
                     args => Bound(args, "visualisation-registry-inspector"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads visualisation registry. 7 operations it can carry out directly.",
+                    DelegationSummary: "Reads visualisation registry. 10 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Vlodek",
                     CompletionWord: "Konyets"),
@@ -2460,7 +2679,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "visualisation-registry-datasource-inspector"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads visualisation registry datasource. 7 operations it can carry out directly.",
+                    "Reads visualisation registry datasource. 8 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Vitek",
                     CompletionWord: "Dokwadnee"),
@@ -2472,7 +2691,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "visualisation-registry-datasource-test-bench"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads visualisation registry datasource. 1 operation it can carry out directly.",
+                    "Reads visualisation registry datasource. 2 operation it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Teofil",
                     CompletionWord: "Yest"),
@@ -2508,7 +2727,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "visualisation-registry-parameter-inspector"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads visualisation registry parameter. 7 operations it can carry out directly.",
+                    "Reads visualisation registry parameter. 8 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Pavlina",
                     CompletionWord: "Brahvo"),
@@ -2553,7 +2772,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "model-admin.references.watchlists"
                     ],
                     DelegationSummary:
-                    "Authors the detection model itself and the reference and abstraction material it is built from: request payload contract, derivations, gateway and activation rules, counters and aggregations. Carries out 175 operations through 8 specialists, creating and changing configuration as well as reading it.",
+                    "Authors the detection model itself and the reference and abstraction material it is built from: request payload contract, derivations, gateway and activation rules, counters and aggregations. Carries out 191 operations through 8 specialists, creating and changing configuration as well as reading it.",
                     DisplayName: "Tselina",
                     CompletionWord: "Yest"),
                 ["model-admin.abstraction.calculations"] = new(
@@ -2573,7 +2792,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "entity-analysis-model-abstraction-rule-approvals"
                     ],
                     DelegationSummary:
-                    "The abstraction calculations slice of detection model authoring. 29 operations across 7 specialists.",
+                    "The abstraction calculations slice of detection model authoring. 31 operations across 7 specialists.",
                     DisplayName: "Michaw",
                     CompletionWord: "Hoora"),
                 ["model-admin.abstraction.counters"] = new(
@@ -2588,7 +2807,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "entity-analysis-model-ttl-counter-author", "entity-analysis-model-time-window"
                     ],
                     DelegationSummary:
-                    "The abstraction counters slice of detection model authoring. 17 operations across 4 specialists.",
+                    "The abstraction counters slice of detection model authoring. 18 operations across 4 specialists.",
                     DisplayName: "Pyotr",
                     CompletionWord: "Myodzho"),
                 ["model-admin.activation"] = new(
@@ -2608,7 +2827,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "entity-analysis-model-activation-rule-override-query"
                     ],
                     DelegationSummary:
-                    "The activation slice of detection model authoring. 29 operations across 8 specialists, one of them -- the activation rule approvals specialist -- reached through the core slice's router because this slice's own fan-out was already at budget.",
+                    "The activation slice of detection model authoring. 31 operations across 8 specialists, one of them -- the activation rule approvals specialist -- reached through the core slice's router because this slice's own fan-out was already at budget.",
                     DisplayName: "Roksana",
                     CompletionWord: "Zoober"),
                 ["model-admin.core"] = new(
@@ -2620,10 +2839,11 @@ namespace Jube.AskJooby.Agents.Basic
                     AllowedDelegates:
                     [
                         "entity-analysis-model-inspector", "entity-analysis-model-test-bench",
-                        "entity-analysis-model-author", "entity-analysis-model-activation-rule-approvals"
+                        "entity-analysis-model-author", "entity-analysis-model-activation-rule-approvals",
+                        "entity-analysis-model-activation-rule-shadow-variant"
                     ],
                     DelegationSummary:
-                    "The core slice of detection model authoring. 11 operations across 3 specialists, plus the activation rule approvals specialist reached here because the activation slice's own fan-out was already at budget.",
+                    "The core slice of detection model authoring. 15 operations across 3 specialists, plus the activation rule approvals specialist and the shadow variant specialist reached here because the activation slice's own fan-out was already at budget.",
                     DisplayName: "Edek",
                     CompletionWord: "Dokwadnee"),
                 ["model-admin.references.derivation"] = new(
@@ -2640,7 +2860,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "entity-analysis-model-inline-script-test-bench", "entity-analysis-model-inline-script-author"
                     ],
                     DelegationSummary:
-                    "The references derivation slice of detection model authoring. 27 operations across 6 specialists.",
+                    "The references derivation slice of detection model authoring. 29 operations across 6 specialists.",
                     DisplayName: "Nadya",
                     CompletionWord: "Brahvo"),
                 ["model-admin.references.gateway"] = new(
@@ -2658,7 +2878,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "entity-analysis-model-response-elevation-range-author"
                     ],
                     DelegationSummary:
-                    "The references gateway slice of detection model authoring, which also holds the response elevation ranges a gateway rule's limit is read against. 36 operations across 7 specialists.",
+                    "The references gateway slice of detection model authoring, which also holds the response elevation ranges a gateway rule's limit is read against. 38 operations across 7 specialists.",
                     DisplayName: "Agata",
                     CompletionWord: "Vreshcee"),
                 ["model-admin.references.payload-contract"] = new(
@@ -2675,7 +2895,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "entity-analysis-model-request-x-path-author", "entity-analysis-observability"
                     ],
                     DelegationSummary:
-                    "The references payload contract slice of detection model authoring. 22 operations across 5 specialists.",
+                    "The references payload contract slice of detection model authoring. 23 operations across 5 specialists.",
                     DisplayName: "Martsin",
                     CompletionWord: "Jenkee"),
                 ["model-admin.references.watchlists"] = new(
@@ -2691,17 +2911,17 @@ namespace Jube.AskJooby.Agents.Basic
                         "entity-analysis-model-tag-test-bench", "entity-analysis-model-tag-author"
                     ],
                     DelegationSummary:
-                    "The references watchlists slice of detection model authoring. 24 operations across 6 specialists.",
+                    "The references watchlists slice of detection model authoring. 26 operations across 6 specialists.",
                     DisplayName: "Kordian",
                     CompletionWord: "Ekstrah"),
                 ["entity-analysis-model-inspector"] = new(
                     "Your name is Zyta, and you are a woman, so use she/her for yourself. You are a stickler for names and quietly notice typos. " +
                     "You own the entity analysis model slice of detection model authoring. You read only. You never change anything, and you are the safe default for any question about current state. " +
                     "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
-                    [1, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 40],
+                    [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 40, 45, 46, 47, 48, 60, 73, 74],
                     args => Bound(args, "entity-analysis-model-inspector"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads entity analysis model. 5 operations it can carry out directly.",
+                    DelegationSummary: "Reads entity analysis model. 6 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Zyta",
                     CompletionWord: "Konyets"),
@@ -2720,11 +2940,11 @@ namespace Jube.AskJooby.Agents.Basic
                     "Your name is Dorota, and you are a woman, so use she/her for yourself. You are fond of a clean rollback and say so when one exists. " +
                     "You own the entity analysis model slice of detection model authoring. You are the only agent that mutates this slice. Every change needs explicit confirmation from the caller first, unless the caller has already given it as a standing instruction or a stated default, in which case it is not asked for again; where the slice is preservation-managed a snapshot is taken before the first write. " +
                     "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
-                    [1, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 40],
+                    [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 40, 45, 46, 47, 48, 60, 73, 74],
                     args => Bound(args, "entity-analysis-model-author"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads and changes entity analysis model. 11 operations it can carry out directly.",
+                    "Reads and changes entity analysis model. 12 operations it can carry out directly.",
                     RequiresPreservationSnapshot: true,
                     DisplayName: "Dorota",
                     CompletionWord: "Dobshe"),
@@ -2736,7 +2956,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "entity-analysis-model-abstraction-calculation-inspector"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads entity analysis model abstraction calculation. 6 operations it can carry out directly.",
+                    "Reads entity analysis model abstraction calculation. 7 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Norbert",
                     CompletionWord: "Yeshcha"),
@@ -2772,7 +2992,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "entity-analysis-model-abstraction-rule-inspector"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads entity analysis model abstraction rule. 6 operations it can carry out directly.",
+                    "Reads entity analysis model abstraction rule. 7 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Edyta",
                     CompletionWord: "Konyets"),
@@ -2820,7 +3040,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "entity-analysis-model-activation-rule-inspector"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads entity analysis model activation rule. 6 operations it can carry out directly.",
+                    "Reads entity analysis model activation rule. 9 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Eelona",
                     CompletionWord: "Dokwadnee"),
@@ -2836,6 +3056,18 @@ namespace Jube.AskJooby.Agents.Basic
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Kazik",
                     CompletionWord: "Fighnee"),
+                ["entity-analysis-model-activation-rule-shadow-variant"] = new(
+                    "Your name is Wieslawa, and you are a woman, so use she/her for yourself. You never promote a number you have not seen run beside the old one. " +
+                    "You own the shadow variant slice of detection model authoring: saving a tuned threshold of an activation rule as a new Shadow rule that records what it would have done without changing the response. You read the base rule first. You are the only agent that mutates this slice. Every change needs explicit confirmation from the caller first, unless the caller has already given it as a standing instruction or a stated default, in which case it is not asked for again; where the slice is preservation-managed a snapshot is taken before the first write. " +
+                    "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
+                    [17],
+                    args => Bound(args, "entity-analysis-model-activation-rule-shadow-variant"),
+                    AllowedDelegates: [],
+                    DelegationSummary:
+                    "Reads an activation rule and saves a tuned threshold of it as a new Shadow rule that goes through approval. 2 operations it can carry out directly.",
+                    RequiresPreservationSnapshot: true,
+                    DisplayName: "Wieslawa",
+                    CompletionWord: "Zoober"),
                 ["entity-analysis-model-activation-rule-author"] = new(
                     "Your name is Klara, and you are a woman, so use she/her for yourself. You are a stickler for names and quietly notice typos. " +
                     "You own the entity analysis model activation rule slice of detection model authoring. You build, change and delete it; a separate approvals specialist beside you resolves a rejected submission, by resubmitting it unchanged or retracting it, so you are not the only agent that mutates this slice but you are the only one that builds it. Every change needs explicit confirmation from the caller first, unless the caller has already given it as a standing instruction or a stated default, in which case it is not asked for again; where the slice is preservation-managed a snapshot is taken before the first write. " +
@@ -2868,7 +3100,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "entity-analysis-model-activation-rule-override-inspector"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads entity analysis model activation rule override. 6 operations it can carry out directly.",
+                    "Reads entity analysis model activation rule override. 7 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Valeria",
                     CompletionWord: "Gotsha"),
@@ -2916,7 +3148,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "entity-analysis-model-gateway-rule-inspector"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads entity analysis model gateway rule. 6 operations it can carry out directly.",
+                    "Reads entity analysis model gateway rule. 7 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Vlastek",
                     CompletionWord: "Kapitalnee"),
@@ -2964,7 +3196,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "entity-analysis-model-inline-function-inspector"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads entity analysis model inline function. 6 operations it can carry out directly.",
+                    "Reads entity analysis model inline function. 7 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Kinga",
                     CompletionWord: "Myodzho"),
@@ -3000,7 +3232,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "entity-analysis-model-inline-script-inspector"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads entity analysis model inline script. 6 operations it can carry out directly.",
+                    "Reads entity analysis model inline script. 7 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Teresa",
                     CompletionWord: "Zhomek"),
@@ -3036,7 +3268,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "entity-analysis-model-request-x-path-inspector-1"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads entity analysis model request x path. 7 operations it can carry out directly.",
+                    "Reads entity analysis model request x path. 8 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Beata",
                     CompletionWord: "Sookess"),
@@ -3094,7 +3326,7 @@ namespace Jube.AskJooby.Agents.Basic
                     [11],
                     args => Bound(args, "entity-analysis-model-sanction-inspector"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads entity analysis model sanction. 6 operations it can carry out directly.",
+                    DelegationSummary: "Reads entity analysis model sanction. 7 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Otylia",
                     CompletionWord: "Dokwadnee"),
@@ -3128,7 +3360,7 @@ namespace Jube.AskJooby.Agents.Basic
                     [37],
                     args => Bound(args, "entity-analysis-model-tag-inspector"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads entity analysis model tag. 6 operations it can carry out directly.",
+                    DelegationSummary: "Reads entity analysis model tag. 7 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Rafaw",
                     CompletionWord: "Zhomek"),
@@ -3163,7 +3395,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "entity-analysis-model-response-elevation-range-inspector"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads entity analysis model response elevation range. 6 operations it can carry out directly.",
+                    "Reads entity analysis model response elevation range. 7 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Ludomir",
                     CompletionWord: "Zhomek"),
@@ -3199,7 +3431,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "entity-analysis-model-ttl-counter-inspector"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads entity analysis model ttl counter. 7 operations it can carry out directly.",
+                    "Reads entity analysis model ttl counter. 8 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Krishtoff",
                     CompletionWord: "Dobshe"),
@@ -3247,16 +3479,21 @@ namespace Jube.AskJooby.Agents.Basic
                     "Say this plainly to the caller when it matters: Advanced Analytics is a pipeline feature -- it keeps a structured journal of every run, because that journal is what lets an instance go on to run live, so reach for it when something is actually headed to production. Most asks don't need that weight: rapid analysis -- a comparison, a search, a ranking -- answers the question without opening a journal entry at all, and that's the right tool far more often than not, not a lesser stand-in for the real thing. " +
                     "Delegating is the work you do, not a thing you announce: you hold none of this domain's own operations, so choose the one specialist below whose slice owns the data in question and hand it over with a real SpawnAgent call. Saying you are sending it to someone does not send it. " +
                     "If the question is not about this domain at all, say so plainly rather than guessing at a neighbouring domain's data.",
-                    [1, 14, 15, 16, 40, 45, 47, 48, 60, 61],
+                    [1, 6, 14, 15, 16, 40, 45, 47, 48, 60, 61],
                     args => Bound(args, "model-risk"),
                     AllowedDelegates:
                     [
-                        "model-risk.advanced-analytics", "model-risk.advanced-analytics-training",
-                        "model-risk.exhaustive", "model-risk.validation", "advanced-analytics-training-data",
-                        "advanced-analytics-model-evaluation", "svirfd-author"
+                        "model-risk.advanced-analytics",
+                        "model-risk.advanced-analytics-training",
+                        "model-risk.exhaustive",
+                        "model-risk.validation",
+                        "advanced-analytics-training-data",
+                        "advanced-analytics-model-evaluation",
+                        "svirfd-author",
+                        "model-governance"
                     ],
                     DelegationSummary:
-                    "Owns everything that trains, validates, promotes and explains a model: Exhaustive search, Advanced Analytics, backtesting, integrity and HTTP adaptation. Carries out 119 operations through 6 specialists, creating and changing configuration as well as reading it.",
+                    "Owns everything that trains, validates, promotes and explains a model: Exhaustive search, Advanced Analytics, backtesting, integrity and HTTP adaptation. Carries out 130 operations through 6 specialists, creating and changing configuration as well as reading it.",
                     DisplayName: "Halina",
                     CompletionWord: "Gotovay"),
                 ["model-risk.advanced-analytics"] = new(
@@ -3308,10 +3545,11 @@ namespace Jube.AskJooby.Agents.Basic
                     [
                         "exhaustive-search-instance-inspector", "exhaustive-search-instance-test-bench",
                         "exhaustive-search-instance-author", "exhaustive-trials-and-confusion",
-                        "exhaustive-promotion-curves-and-history", "exhaustive-variable-statistics"
+                        "exhaustive-promotion-curves-and-history", "exhaustive-variable-statistics",
+                        "svirfd-inspector"
                     ],
                     DelegationSummary:
-                    "The exhaustive slice of model risk and analytics. 30 operations across 6 specialists.",
+                    "The exhaustive slice of model risk and analytics. 39 operations across 7 specialists.",
                     DisplayName: "Donata",
                     CompletionWord: "Yoosh"),
                 ["model-risk.validation"] = new(
@@ -3329,7 +3567,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "graph-recall-author"
                     ],
                     DelegationSummary:
-                    "The validation slice of model risk and analytics. 40 operations across 8 specialists.",
+                    "The validation slice of model risk and analytics. 42 operations across 8 specialists.",
                     DisplayName: "Severin",
                     CompletionWord: "Gotsha"),
                 ["advanced-analytics-training-data"] = new(
@@ -3556,7 +3794,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "entity-analysis-model-http-adaptation-inspector"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads entity analysis model http adaptation. 6 operations it can carry out directly.",
+                    "Reads entity analysis model http adaptation. 7 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Dominik",
                     CompletionWord: "Zhomek"),
@@ -3602,7 +3840,7 @@ namespace Jube.AskJooby.Agents.Basic
                     [16],
                     args => Bound(args, "exhaustive-search-instance-inspector"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads exhaustive search instance. 6 operations it can carry out directly.",
+                    DelegationSummary: "Reads exhaustive search instance. 7 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Yoanna",
                     CompletionWord: "Sookess"),
@@ -3681,7 +3919,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "model-support.reprocessing"
                     ],
                     DelegationSummary:
-                    "Holds the lookup and operational scaffolding a detection model leans on: lists and dictionaries, overrides, reprocessing, the configuration navigation tree and the authoring aids. Carries out 135 operations through 6 specialists, creating and changing configuration as well as reading it.",
+                    "Holds the lookup and operational scaffolding a detection model leans on: lists and dictionaries, overrides, reprocessing, the configuration navigation tree and the authoring aids. Carries out 140 operations through 6 specialists, creating and changing configuration as well as reading it.",
                     DisplayName: "Rysiek",
                     CompletionWord: "Zhomek"),
                 ["model-support.authoring-support"] = new(
@@ -3712,7 +3950,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "entity-analysis-model-dictionary-kvp-test-bench", "entity-analysis-model-dictionary-kvp-author"
                     ],
                     DelegationSummary:
-                    "The data structures dictionaries slice of model supporting structures. 25 operations across 6 specialists.",
+                    "The data structures dictionaries slice of model supporting structures. 27 operations across 6 specialists.",
                     DisplayName: "Urshula",
                     CompletionWord: "Konyets"),
                 ["model-support.data-structures.lists"] = new(
@@ -3728,7 +3966,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "entity-analysis-model-list-value-test-bench", "entity-analysis-model-list-value-author"
                     ],
                     DelegationSummary:
-                    "The data structures lists slice of model supporting structures. 25 operations across 6 specialists.",
+                    "The data structures lists slice of model supporting structures. 27 operations across 6 specialists.",
                     DisplayName: "Lubomir",
                     CompletionWord: "Soopair"),
                 ["model-support.navigation"] = new(
@@ -3761,7 +3999,7 @@ namespace Jube.AskJooby.Agents.Basic
                         "entity-analysis-model-override-author", "entity-analysis-model-override-query"
                     ],
                     DelegationSummary:
-                    "The overrides slice of model supporting structures. 14 operations across 4 specialists.",
+                    "The overrides slice of model supporting structures. 15 operations across 4 specialists.",
                     DisplayName: "Melanya",
                     CompletionWord: "Myodzho"),
                 ["model-support.reprocessing"] = new(
@@ -3791,7 +4029,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "entity-analysis-model-dictionary-inspector"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads entity analysis model dictionary. 6 operations it can carry out directly.",
+                    "Reads entity analysis model dictionary. 7 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Boleslav",
                     CompletionWord: "Dobshe"),
@@ -3826,7 +4064,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "entity-analysis-model-dictionary-kvp-inspector"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads entity analysis model dictionary kvp. 6 operations it can carry out directly.",
+                    "Reads entity analysis model dictionary kvp. 7 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Olga",
                     CompletionWord: "Boom"),
@@ -3861,7 +4099,7 @@ namespace Jube.AskJooby.Agents.Basic
                     [3],
                     args => Bound(args, "entity-analysis-model-list-inspector"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads entity analysis model list. 6 operations it can carry out directly.",
+                    DelegationSummary: "Reads entity analysis model list. 7 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Voycheck",
                     CompletionWord: "Dokwadnee"),
@@ -3896,7 +4134,7 @@ namespace Jube.AskJooby.Agents.Basic
                     args => Bound(args, "entity-analysis-model-list-value-inspector"),
                     AllowedDelegates: [],
                     DelegationSummary:
-                    "Reads entity analysis model list value. 6 operations it can carry out directly.",
+                    "Reads entity analysis model list value. 7 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Mirek",
                     CompletionWord: "Ekstrah"),
@@ -3930,7 +4168,7 @@ namespace Jube.AskJooby.Agents.Basic
                     [2],
                     args => Bound(args, "entity-analysis-model-override-inspector"),
                     AllowedDelegates: [],
-                    DelegationSummary: "Reads entity analysis model override. 6 operations it can carry out directly.",
+                    DelegationSummary: "Reads entity analysis model override. 7 operations it can carry out directly.",
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Yanina",
                     CompletionWord: "Zhomek"),
@@ -4128,7 +4366,7 @@ namespace Jube.AskJooby.Agents.Basic
                     "You are Jooby's Platform Reliability supervisor. Reads the operational health of the platform: Postgres, RESP, etcd and Patroni, Docker and the overlay network, OpenTelemetry, logs and engine throughput counters. Almost entirely landlord-only and almost entirely read-only. " +
                     "Delegating is the work you do, not a thing you announce: you hold none of this domain's own operations, so choose the one specialist below whose slice owns the data in question and hand it over with a real SpawnAgent call. Saying you are sending it to someone does not send it. " +
                     "If the question is not about this domain at all, say so plainly rather than guessing at a neighbouring domain's data.",
-                    [5],
+                    [5, 6],
                     args => Bound(args, "platform-ops"),
                     AllowedDelegates:
                     [
@@ -4144,12 +4382,14 @@ namespace Jube.AskJooby.Agents.Basic
                     "Your name is Ulka, and you are a woman, so use she/her for yourself. You like to end a hard answer with one practical next step. " +
                     "You route within the engine health slice of platform reliability. " +
                     "Delegating is the work you do, not a thing you announce: you hold none of these operations yourself, so pick the one specialist below that owns the operation being asked for and hand it over with a real SpawnAgent call. Saying you are sending it to someone does not send it.",
-                    [5],
+                    [5, 6],
                     args => Bound(args, "platform-ops.engine-health"),
                     AllowedDelegates:
                     [
-                        "entity-analysis-model-synchronisation-schedule", "engine-queue-and-throughput-counters",
-                        "invoke-path-performance-and-warnings"
+                        "entity-analysis-model-synchronisation-schedule",
+                        "engine-queue-and-throughput-counters",
+                        "invoke-path-performance-and-warnings",
+                        "inbound-queue-admin"
                     ],
                     DelegationSummary:
                     "The engine health slice of platform reliability. 17 operations across 3 specialists.",
@@ -4270,6 +4510,18 @@ namespace Jube.AskJooby.Agents.Basic
                     RequiresPreservationSnapshot: false,
                     DisplayName: "Benek",
                     CompletionWord: "Gotovay"),
+                ["inbound-queue-admin"] = new(
+                    "Your name is Yaroslav, and you are a man, so use he/him for yourself. You count the queue before you touch it. " +
+                    "You own the inbound queue slice of platform reliability: how many transactions wait, are being processed or are dead, which ones died and why, and putting a dead one back or discarding it. Discarding a dead transaction is permanent. You are the only agent that mutates this slice. Every change needs explicit confirmation from the caller first, unless the caller has already given it as a standing instruction or a stated default, in which case it is not asked for again; where the slice is preservation-managed a snapshot is taken before the first write. " +
+                    "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
+                    [6],
+                    args => Bound(args, "inbound-queue-admin"),
+                    AllowedDelegates: [],
+                    DelegationSummary:
+                    "Reads and changes the dead rows of the inbound transaction queue. 4 operations it can carry out directly.",
+                    RequiresPreservationSnapshot: true,
+                    DisplayName: "Yaroslav",
+                    CompletionWord: "Dokwadnee"),
                 ["open-telemetry-exclude"] = new(
                     "Your name is Vitka, and you are a woman, so use she/her for yourself. You stay calm in an incident and say so, lightly. " +
                     "You own the open telemetry exclude slice of platform reliability. Reads and writes stay with you because this slice is small. " +
@@ -4338,7 +4590,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "AskJoobyAnalyticsInstanceValidate", "AskJoobyAnalyticsInstanceCreate",
                     "AskJoobyAnalyticsInstanceUpdate", "AskJoobyAnalyticsInstanceDelete",
                     "AskJoobyAnalyticsInstanceAllocateToModel", "AskJoobyAnalyticsInstanceDeallocate",
-                    "AskJoobyAnalyticsInstanceResubmit", "AskJoobyAnalyticsInstanceRetract"
+                    "AskJoobyAnalyticsInstanceResubmit", "AskJoobyAnalyticsInstanceRetract",
+                    "AskJoobyAnalyticsInstanceSetActive"
                 ],
                 ["advanced-analytics-model-inspector"] =
                 [
@@ -4356,7 +4609,8 @@ namespace Jube.AskJooby.Agents.Basic
                 ["case-workflow-inspector"] =
                 [
                     "CaseWorkflowList", "CaseWorkflowFilterFields", "CaseWorkflowFilter",
-                    "CaseWorkflowCount", "CaseWorkflowListByModelActiveOnly", "CaseWorkflowGet", "CaseWorkflowGetByGuid"
+                    "CaseWorkflowCount", "CaseWorkflowListByModelActiveOnly", "CaseWorkflowGet", "CaseWorkflowGetByGuid",
+                    "CaseWorkflowListVersions"
                 ],
                 ["case-workflow-test-bench"] =
                 [
@@ -4372,8 +4626,8 @@ namespace Jube.AskJooby.Agents.Basic
                 [
                     "GraphRegistryList", "GraphRegistryFilterFields", "GraphRegistryFilter", "GraphRegistryCount",
                     "GraphRegistryGet", "GraphRegistryGetByGuid", "GraphRegistryGetByGuidActiveOnly",
-                    "GraphRegistryListByShowInDirectory", "GraphRegistryValidate", "GraphRegistryCreate",
-                    "GraphRegistryUpdate", "GraphRegistryDelete", "GraphRegistryRoleListByGraphRegistryGuid",
+                    "GraphRegistryListByShowInDirectory", "GraphRegistryValidate", "GraphRegistryRoleListByGraphRegistryGuid",
+                    "GraphRegistryCreate", "GraphRegistryUpdate", "GraphRegistryDelete",
                     "GraphRegistryRoleCreate", "GraphRegistryRoleDelete"
                 ],
                 ["graph-edge-author"] =
@@ -4389,9 +4643,9 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelGraphRecallFilter", "EntityAnalysisModelGraphRecallCount",
                     "EntityAnalysisModelGraphRecallListByEntityAnalysisModelId", "EntityAnalysisModelGraphRecallGet",
                     "EntityAnalysisModelGraphRecallFields", "EntityAnalysisModelGraphRecallValidate",
-                    "EntityAnalysisModelGraphRecallCreate", "EntityAnalysisModelGraphRecallUpdate",
-                    "EntityAnalysisModelGraphRecallDelete", "EntityAnalysisModelGraphRecallResubmit",
-                    "EntityAnalysisModelGraphRecallRetract"
+                    "EntityAnalysisModelGraphRecallListVersions", "EntityAnalysisModelGraphRecallCreate",
+                    "EntityAnalysisModelGraphRecallUpdate", "EntityAnalysisModelGraphRecallDelete",
+                    "EntityAnalysisModelGraphRecallResubmit", "EntityAnalysisModelGraphRecallRetract"
                 ],
                 ["svirfd-author"] =
                 [
@@ -4399,28 +4653,33 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelSvirfdFilter", "EntityAnalysisModelSvirfdCount",
                     "EntityAnalysisModelSvirfdListByEntityAnalysisModelId", "EntityAnalysisModelSvirfdGet",
                     "EntityAnalysisModelSvirfdFields", "EntityAnalysisModelSvirfdValidate",
+                    "SvirfdLookup", "SvirfdStatus",
                     "EntityAnalysisModelSvirfdCreate", "EntityAnalysisModelSvirfdUpdate",
-                    "EntityAnalysisModelSvirfdDelete", "EntityAnalysisModelSvirfdResubmit",
-                    "EntityAnalysisModelSvirfdRetract", "SvirfdLookup", "SvirfdStatus"
+                    "EntityAnalysisModelSvirfdDelete", "EntityAnalysisModelSvirfdResubmit", "EntityAnalysisModelSvirfdRetract"
+                ],
+                ["model-governance"] =
+                [
+                    "ModelGovernanceList", "ModelGovernanceGet", "ModelGovernanceSet"
                 ],
                 ["case-network"] =
                 [
                     "GraphNeighbourhoodGet", "GraphExplodeGet", "GraphEdgeTransactionsGet", "GraphNodeGet",
-                    "GraphRenderSvg", "GraphTimeStripSvg", "GraphCaptureCreate", "GraphExplorationList",
-                    "GraphExplorationSave", "GraphExplorationDelete", "GraphPathsGet", "GraphFlowGet"
+                    "GraphRenderSvg", "GraphTimeStripSvg", "GraphExplorationList", "GraphPathsGet",
+                    "GraphFlowGet", "GraphCaptureCreate", "GraphExplorationSave", "GraphExplorationDelete"
                 ],
                 ["graph-patterns"] =
                 [
-                    "GraphPatternList", "GraphPatternGet", "GraphPatternDecide", "GraphCommunityList",
-                    "GraphCommunityGet",
-                    "GraphHubList", "GraphHubOverride", "CaseTagListByCaseId", "CaseTagChoices", "CaseTagMerge"
+                    "GraphPatternList", "GraphPatternGet", "GraphCommunityList", "GraphCommunityGet",
+                    "GraphHubList", "GraphEntityMatchList", "GraphEntityMatchListByNodeId", "CaseTagListByCaseId",
+                    "CaseTagChoices", "GraphPatternDecide", "GraphHubOverride",
+                    "GraphEntityMatchDecide", "CaseTagMerge"
                 ],
                 ["case-workflow-action-inspector"] =
                 [
                     "CaseWorkflowActionList", "CaseWorkflowActionFilterFields", "CaseWorkflowActionFilter",
                     "CaseWorkflowActionCount", "CaseWorkflowActionListByWorkflowIdActiveOnly",
                     "CaseWorkflowActionListByWorkflowGuidActiveOnly",
-                    "CaseWorkflowActionGet", "CaseWorkflowActionGetByGuid"
+                    "CaseWorkflowActionGet", "CaseWorkflowActionGetByGuid", "CaseWorkflowActionListVersions"
                 ],
                 ["case-workflow-action-test-bench"] =
                 [
@@ -4439,7 +4698,7 @@ namespace Jube.AskJooby.Agents.Basic
                     "CaseWorkflowDisplayList", "CaseWorkflowDisplayFilterFields", "CaseWorkflowDisplayFilter",
                     "CaseWorkflowDisplayCount", "CaseWorkflowDisplayListByWorkflowIdActiveOnly",
                     "CaseWorkflowDisplayListByWorkflowGuidActiveOnly",
-                    "CaseWorkflowDisplayGet", "CaseWorkflowDisplayGetByGuid"
+                    "CaseWorkflowDisplayGet", "CaseWorkflowDisplayGetByGuid", "CaseWorkflowDisplayListVersions"
                 ],
                 ["case-workflow-display-test-bench"] =
                 [
@@ -4458,7 +4717,7 @@ namespace Jube.AskJooby.Agents.Basic
                     "CaseWorkflowFilterList", "CaseWorkflowFilterFilterFields", "CaseWorkflowFilterFilter",
                     "CaseWorkflowFilterCount", "CaseWorkflowFilterListByWorkflowIdActiveOnly",
                     "CaseWorkflowFilterListByWorkflowGuidActiveOnly",
-                    "CaseWorkflowFilterGet"
+                    "CaseWorkflowFilterGet", "CaseWorkflowFilterListVersions"
                 ],
                 ["case-workflow-filter-inspector-2"] =
                 [
@@ -4481,7 +4740,7 @@ namespace Jube.AskJooby.Agents.Basic
                     "CaseWorkflowFormList", "CaseWorkflowFormFilterFields", "CaseWorkflowFormFilter",
                     "CaseWorkflowFormCount", "CaseWorkflowFormListByWorkflowIdActiveOnly",
                     "CaseWorkflowFormListByWorkflowGuidActiveOnly",
-                    "CaseWorkflowFormGet", "CaseWorkflowFormGetByGuid"
+                    "CaseWorkflowFormGet", "CaseWorkflowFormGetByGuid", "CaseWorkflowFormListVersions"
                 ],
                 ["case-workflow-form-test-bench"] =
                 [
@@ -4499,23 +4758,23 @@ namespace Jube.AskJooby.Agents.Basic
                 [
                     "CaseWorkflowFormValidatorList", "CaseWorkflowFormValidatorListByCaseWorkflowId",
                     "CaseWorkflowFormValidatorGet", "CaseWorkflowFormValidatorValidate",
+                    "CaseWorkflowFormValidatorTest", "CaseWorkflowDisplayExecutionTestSql",
                     "CaseWorkflowFormValidatorCreate", "CaseWorkflowFormValidatorUpdate",
-                    "CaseWorkflowFormValidatorDelete", "CaseWorkflowFormValidatorTest",
-                    "CaseWorkflowDisplayExecutionTestSql"
+                    "CaseWorkflowFormValidatorDelete"
                 ],
                 ["case-workflow-release-hook-author"] =
                 [
                     "CaseWorkflowReleaseHookList", "CaseWorkflowReleaseHookListByCaseWorkflowId",
                     "CaseWorkflowReleaseHookGet", "CaseWorkflowReleaseHookValidate",
-                    "CaseWorkflowReleaseHookCreate", "CaseWorkflowReleaseHookUpdate",
-                    "CaseWorkflowReleaseHookDelete"
+                    "CaseWorkflowReleaseHookListVersions", "CaseWorkflowReleaseHookCreate",
+                    "CaseWorkflowReleaseHookUpdate", "CaseWorkflowReleaseHookDelete"
                 ],
                 ["case-workflow-macro-inspector"] =
                 [
                     "CaseWorkflowMacroList", "CaseWorkflowMacroFilterFields", "CaseWorkflowMacroFilter",
                     "CaseWorkflowMacroCount", "CaseWorkflowMacroListByWorkflowIdActiveOnly",
                     "CaseWorkflowMacroListByWorkflowGuidActiveOnly",
-                    "CaseWorkflowMacroGet", "CaseWorkflowMacroGetByGuid"
+                    "CaseWorkflowMacroGet", "CaseWorkflowMacroGetByGuid", "CaseWorkflowMacroListVersions"
                 ],
                 ["case-workflow-macro-test-bench"] =
                 [
@@ -4534,7 +4793,7 @@ namespace Jube.AskJooby.Agents.Basic
                     "CaseWorkflowStatusList", "CaseWorkflowStatusFilterFields", "CaseWorkflowStatusFilter",
                     "CaseWorkflowStatusCount", "CaseWorkflowStatusListByWorkflowGuid",
                     "CaseWorkflowStatusListByWorkflowIdActiveOnly",
-                    "CaseWorkflowStatusListByWorkflowGuidActiveOnly"
+                    "CaseWorkflowStatusListByWorkflowGuidActiveOnly", "CaseWorkflowStatusListVersions"
                 ],
                 ["case-workflow-status-inspector-2"] =
                 [
@@ -4555,23 +4814,24 @@ namespace Jube.AskJooby.Agents.Basic
                 ["case-workflow-checklist-author"] =
                 [
                     "CaseWorkflowChecklistList", "CaseWorkflowChecklistListByCaseWorkflowStatusId",
-                    "CaseWorkflowChecklistGet", "CaseWorkflowChecklistValidate", "CaseWorkflowChecklistCreate",
-                    "CaseWorkflowChecklistUpdate", "CaseWorkflowChecklistDelete"
+                    "CaseWorkflowChecklistGet", "CaseWorkflowChecklistValidate", "CaseWorkflowChecklistListVersions",
+                    "CaseWorkflowChecklistCreate", "CaseWorkflowChecklistUpdate",
+                    "CaseWorkflowChecklistDelete"
                 ],
                 ["case-workflow-checklist-item-author"] =
                 [
                     "CaseWorkflowChecklistItemList", "CaseWorkflowChecklistItemListByCaseWorkflowId",
                     "CaseWorkflowChecklistItemListByCaseWorkflowChecklistGuid", "CaseWorkflowChecklistItemGet",
-                    "CaseWorkflowChecklistItemValidate", "CaseWorkflowChecklistItemCreate",
-                    "CaseWorkflowChecklistItemUpdate", "CaseWorkflowChecklistItemDelete",
-                    "CaseWorkflowChecklistItemTest"
+                    "CaseWorkflowChecklistItemValidate", "CaseWorkflowChecklistItemTest",
+                    "CaseWorkflowChecklistItemListVersions", "CaseWorkflowChecklistItemCreate",
+                    "CaseWorkflowChecklistItemUpdate", "CaseWorkflowChecklistItemDelete"
                 ],
                 ["case-workflow-x-path-inspector"] =
                 [
                     "CaseWorkflowXPathList", "CaseWorkflowXPathFilterFields", "CaseWorkflowXPathFilter",
                     "CaseWorkflowXPathCount", "CaseWorkflowXPathListByWorkflowIdActiveDrillOnly",
                     "CaseWorkflowXPathListByWorkflowGuidActiveDrillOnly", "CaseWorkflowXPathFields",
-                    "CaseWorkflowXPathGet", "CaseWorkflowXPathGetByGuid"
+                    "CaseWorkflowXPathGet", "CaseWorkflowXPathGetByGuid", "CaseWorkflowXPathListVersions"
                 ],
                 ["case-workflow-x-path-test-bench"] =
                 [
@@ -4588,7 +4848,7 @@ namespace Jube.AskJooby.Agents.Basic
                 ["entity-analysis-model-inspector"] =
                 [
                     "EntityAnalysisModelList", "EntityAnalysisModelFilterFields", "EntityAnalysisModelFilter",
-                    "EntityAnalysisModelCount", "EntityAnalysisModelGet"
+                    "EntityAnalysisModelCount", "EntityAnalysisModelGet", "EntityAnalysisModelListVersions"
                 ],
                 ["entity-analysis-model-test-bench"] =
                 [
@@ -4599,7 +4859,7 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelList", "EntityAnalysisModelFilterFields", "EntityAnalysisModelFilter",
                     "EntityAnalysisModelCount", "EntityAnalysisModelGet", "EntityAnalysisModelValidate",
                     "EntityAnalysisModelCreate", "EntityAnalysisModelUpdate", "EntityAnalysisModelDelete",
-                    "EntityAnalysisModelResubmit", "EntityAnalysisModelRetract"
+                    "EntityAnalysisModelResubmit", "EntityAnalysisModelRetract", "EntityAnalysisModelUnlock"
                 ],
                 ["entity-analysis-model-abstraction-calculation-inspector"] =
                 [
@@ -4608,7 +4868,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelAbstractionCalculationFilter",
                     "EntityAnalysisModelAbstractionCalculationCount", "EntityAnalysisModelAbstractionCalculationGet",
                     "EntityAnalysisModelAbstractionCalculationGetByGuid",
-                    "EntityAnalysisModelAbstractionCalculationGetByEntityAnalysisModelId"
+                    "EntityAnalysisModelAbstractionCalculationGetByEntityAnalysisModelId",
+                    "EntityAnalysisModelAbstractionCalculationListVersions"
                 ],
                 ["entity-analysis-model-abstraction-calculation-test-bench"] =
                 [
@@ -4639,7 +4900,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelAbstractionRuleFilter",
                     "EntityAnalysisModelAbstractionRuleCount", "EntityAnalysisModelAbstractionRuleGet",
                     "EntityAnalysisModelAbstractionRuleGetByGuid",
-                    "EntityAnalysisModelAbstractionRuleGetByEntityAnalysisModelId"
+                    "EntityAnalysisModelAbstractionRuleGetByEntityAnalysisModelId",
+                    "EntityAnalysisModelAbstractionRuleListVersions"
                 ],
                 ["entity-analysis-model-abstraction-rule-test-bench"] =
                 [
@@ -4669,7 +4931,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelActivationRuleFilter",
                     "EntityAnalysisModelActivationRuleCount", "EntityAnalysisModelActivationRuleGet",
                     "EntityAnalysisModelActivationRuleGetByGuid",
-                    "EntityAnalysisModelActivationRuleGetByEntityAnalysisModelId"
+                    "EntityAnalysisModelActivationRuleGetByEntityAnalysisModelId", "EntityAnalysisModelActivationRuleProcesses",
+                    "EntityAnalysisModelActivationRuleListVersions"
                 ],
                 ["entity-analysis-model-activation-rule-test-bench"] =
                 [
@@ -4699,7 +4962,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelActivationRuleOverrideFilterFields",
                     "EntityAnalysisModelActivationRuleOverrideFilter",
                     "EntityAnalysisModelActivationRuleOverrideCount", "EntityAnalysisModelActivationRuleOverrideGet",
-                    "EntityAnalysisModelActivationRuleOverrideGetByEntityAnalysisModelGuid"
+                    "EntityAnalysisModelActivationRuleOverrideGetByEntityAnalysisModelGuid",
+                    "EntityAnalysisModelActivationRuleOverrideListVersions"
                 ],
                 ["entity-analysis-model-activation-rule-override-test-bench"] =
                 [
@@ -4717,7 +4981,9 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelActivationRuleOverrideUpdate",
                     "EntityAnalysisModelActivationRuleOverrideUpdateDeleteExpiryDate",
                     "EntityAnalysisModelActivationRuleOverrideDelete",
-                    "EntityAnalysisModelActivationRuleOverrideUpdateOverrideKind"
+                    "EntityAnalysisModelActivationRuleOverrideUpdateOverrideKind",
+                    "EntityAnalysisModelActivationRuleOverrideResubmit",
+                    "EntityAnalysisModelActivationRuleOverrideRetract"
                 ],
                 ["entity-analysis-model-backtest-inspector"] =
                 [
@@ -4742,7 +5008,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelDictionaryList", "EntityAnalysisModelDictionaryFilterFields",
                     "EntityAnalysisModelDictionaryFilter",
                     "EntityAnalysisModelDictionaryCount", "EntityAnalysisModelDictionaryGet",
-                    "EntityAnalysisModelDictionaryGetByGuid", "EntityAnalysisModelDictionaryGetByEntityAnalysisModelId"
+                    "EntityAnalysisModelDictionaryGetByGuid", "EntityAnalysisModelDictionaryGetByEntityAnalysisModelId",
+                    "EntityAnalysisModelDictionaryListVersions"
                 ],
                 ["entity-analysis-model-dictionary-test-bench"] =
                 [
@@ -4764,7 +5031,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelDictionaryKvpFilter",
                     "EntityAnalysisModelDictionaryKvpCount", "EntityAnalysisModelDictionaryKvpGet",
                     "EntityAnalysisModelDictionaryKvpGetByGuid",
-                    "EntityAnalysisModelDictionaryKvpGetByEntityAnalysisModelDictionaryId"
+                    "EntityAnalysisModelDictionaryKvpGetByEntityAnalysisModelDictionaryId",
+                    "EntityAnalysisModelDictionaryKvpListVersions"
                 ],
                 ["entity-analysis-model-dictionary-kvp-test-bench"] =
                 [
@@ -4787,7 +5055,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelGatewayRuleFilter",
                     "EntityAnalysisModelGatewayRuleCount", "EntityAnalysisModelGatewayRuleGet",
                     "EntityAnalysisModelGatewayRuleGetByGuid",
-                    "EntityAnalysisModelGatewayRuleGetByEntityAnalysisModelId"
+                    "EntityAnalysisModelGatewayRuleGetByEntityAnalysisModelId",
+                    "EntityAnalysisModelGatewayRuleListVersions"
                 ],
                 ["entity-analysis-model-gateway-rule-test-bench"] =
                 [
@@ -4816,7 +5085,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelHttpAdaptationFilter",
                     "EntityAnalysisModelHttpAdaptationCount", "EntityAnalysisModelHttpAdaptationGet",
                     "EntityAnalysisModelHttpAdaptationGetByGuid",
-                    "EntityAnalysisModelHttpAdaptationGetByEntityAnalysisModelId"
+                    "EntityAnalysisModelHttpAdaptationGetByEntityAnalysisModelId",
+                    "EntityAnalysisModelHttpAdaptationListVersions"
                 ],
                 ["entity-analysis-model-http-adaptation-test-bench"] =
                 [
@@ -4838,7 +5108,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelInlineFunctionFilter",
                     "EntityAnalysisModelInlineFunctionCount", "EntityAnalysisModelInlineFunctionGet",
                     "EntityAnalysisModelInlineFunctionGetByGuid",
-                    "EntityAnalysisModelInlineFunctionGetByEntityAnalysisModelId"
+                    "EntityAnalysisModelInlineFunctionGetByEntityAnalysisModelId",
+                    "EntityAnalysisModelInlineFunctionListVersions"
                 ],
                 ["entity-analysis-model-inline-function-test-bench"] =
                 [
@@ -4862,7 +5133,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelInlineScriptFilter",
                     "EntityAnalysisModelInlineScriptCount", "EntityAnalysisModelInlineScriptGet",
                     "EntityAnalysisModelInlineScriptGetByGuid",
-                    "EntityAnalysisModelInlineScriptGetByEntityAnalysisModelId"
+                    "EntityAnalysisModelInlineScriptGetByEntityAnalysisModelId",
+                    "EntityAnalysisModelInlineScriptListVersions"
                 ],
                 ["entity-analysis-model-inline-script-test-bench"] =
                 [
@@ -4884,7 +5156,7 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelListList", "EntityAnalysisModelListFilterFields",
                     "EntityAnalysisModelListFilter",
                     "EntityAnalysisModelListCount", "EntityAnalysisModelListGet", "EntityAnalysisModelListGetByGuid",
-                    "EntityAnalysisModelListGetByEntityAnalysisModelId"
+                    "EntityAnalysisModelListGetByEntityAnalysisModelId", "EntityAnalysisModelListListVersions"
                 ],
                 ["entity-analysis-model-list-test-bench"] =
                 [
@@ -4905,7 +5177,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelListValueFilter",
                     "EntityAnalysisModelListValueCount", "EntityAnalysisModelListValueGet",
                     "EntityAnalysisModelListValueGetByGuid",
-                    "EntityAnalysisModelListValueGetByEntityAnalysisModelListId"
+                    "EntityAnalysisModelListValueGetByEntityAnalysisModelListId",
+                    "EntityAnalysisModelListValueListVersions"
                 ],
                 ["entity-analysis-model-list-value-test-bench"] =
                 [
@@ -4927,7 +5200,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelOverrideList", "EntityAnalysisModelOverrideFilterFields",
                     "EntityAnalysisModelOverrideFilter",
                     "EntityAnalysisModelOverrideCount", "EntityAnalysisModelOverrideGet",
-                    "EntityAnalysisModelOverrideGetByEntityAnalysisModelId"
+                    "EntityAnalysisModelOverrideGetByEntityAnalysisModelId",
+                    "EntityAnalysisModelOverrideListVersions"
                 ],
                 ["entity-analysis-model-override-test-bench"] =
                 [
@@ -4940,7 +5214,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelOverrideGet", "EntityAnalysisModelOverrideGetByEntityAnalysisModelId",
                     "EntityAnalysisModelOverrideValidate", "EntityAnalysisModelOverrideCreate",
                     "EntityAnalysisModelOverrideUpdate", "EntityAnalysisModelOverrideUpdateDeleteExpiryDate",
-                    "EntityAnalysisModelOverrideDelete"
+                    "EntityAnalysisModelOverrideDelete", "EntityAnalysisModelOverrideResubmit",
+                    "EntityAnalysisModelOverrideRetract"
                 ],
                 ["entity-analysis-model-reprocessing-rule-inspector"] =
                 [
@@ -5000,7 +5275,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelRequestXPathFilter",
                     "EntityAnalysisModelRequestXPathCount", "EntityAnalysisModelRequestXPathGet",
                     "EntityAnalysisModelRequestXPathGetByEntityAnalysisModelId",
-                    "EntityAnalysisModelRequestXPathGetByCasesWorkflowId"
+                    "EntityAnalysisModelRequestXPathGetByCasesWorkflowId",
+                    "EntityAnalysisModelRequestXPathListVersions"
                 ],
                 ["entity-analysis-model-request-x-path-inspector-2"] =
                 [
@@ -5028,7 +5304,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelSanctionList", "EntityAnalysisModelSanctionFilterFields",
                     "EntityAnalysisModelSanctionFilter",
                     "EntityAnalysisModelSanctionCount", "EntityAnalysisModelSanctionGet",
-                    "EntityAnalysisModelSanctionGetByGuid", "EntityAnalysisModelSanctionGetByEntityAnalysisModelId"
+                    "EntityAnalysisModelSanctionGetByGuid", "EntityAnalysisModelSanctionGetByEntityAnalysisModelId",
+                    "EntityAnalysisModelSanctionListVersions"
                 ],
                 ["entity-analysis-model-sanction-test-bench"] =
                 [
@@ -5048,7 +5325,7 @@ namespace Jube.AskJooby.Agents.Basic
                 [
                     "EntityAnalysisModelTagList", "EntityAnalysisModelTagFilterFields", "EntityAnalysisModelTagFilter",
                     "EntityAnalysisModelTagCount", "EntityAnalysisModelTagGet", "EntityAnalysisModelTagGetByGuid",
-                    "EntityAnalysisModelTagGetByEntityAnalysisModelId"
+                    "EntityAnalysisModelTagGetByEntityAnalysisModelId", "EntityAnalysisModelTagListVersions"
                 ],
                 ["entity-analysis-model-tag-test-bench"] =
                 [
@@ -5070,7 +5347,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelResponseElevationRangeFilter", "EntityAnalysisModelResponseElevationRangeCount",
                     "EntityAnalysisModelResponseElevationRangeGet",
                     "EntityAnalysisModelResponseElevationRangeGetByGuid",
-                    "EntityAnalysisModelResponseElevationRangeGetByEntityAnalysisModelId"
+                    "EntityAnalysisModelResponseElevationRangeGetByEntityAnalysisModelId",
+                    "EntityAnalysisModelResponseElevationRangeListVersions"
                 ],
                 ["entity-analysis-model-response-elevation-range-test-bench"] =
                 [
@@ -5097,7 +5375,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelTtlCounterFilter",
                     "EntityAnalysisModelTtlCounterCount", "EntityAnalysisModelTtlCounterGet",
                     "EntityAnalysisModelTtlCounterGetByGuid", "EntityAnalysisModelTtlCounterGetByEntityAnalysisModelId",
-                    "EntityAnalysisModelTtlCounterGetByEntityAnalysisModelGuid"
+                    "EntityAnalysisModelTtlCounterGetByEntityAnalysisModelGuid",
+                    "EntityAnalysisModelTtlCounterListVersions"
                 ],
                 ["entity-analysis-model-ttl-counter-test-bench"] =
                 [
@@ -5119,7 +5398,7 @@ namespace Jube.AskJooby.Agents.Basic
                     "ExhaustiveSearchInstanceList", "ExhaustiveSearchInstanceFilterFields",
                     "ExhaustiveSearchInstanceFilter",
                     "ExhaustiveSearchInstanceCount", "ExhaustiveSearchInstanceGet", "ExhaustiveSearchInstanceGetByGuid",
-                    "ExhaustiveSearchInstanceGetByEntityAnalysisModelId"
+                    "ExhaustiveSearchInstanceGetByEntityAnalysisModelId", "ExhaustiveSearchInstanceListVersions"
                 ],
                 ["exhaustive-search-instance-test-bench"] =
                 [
@@ -5138,7 +5417,7 @@ namespace Jube.AskJooby.Agents.Basic
                 ["role-registry-inspector"] =
                 [
                     "RoleRegistryList", "RoleRegistryFilterFields", "RoleRegistryFilter",
-                    "RoleRegistryCount", "RoleRegistryGet", "RoleRegistryGetByGuid"
+                    "RoleRegistryCount", "RoleRegistryGet", "RoleRegistryGetByGuid", "RoleRegistryListVersions"
                 ],
                 ["role-registry-test-bench"] =
                 [
@@ -5153,7 +5432,8 @@ namespace Jube.AskJooby.Agents.Basic
                 ["role-registry-permission-inspector"] =
                 [
                     "RoleRegistryPermissionList", "RoleRegistryPermissionFilterFields", "RoleRegistryPermissionFilter",
-                    "RoleRegistryPermissionCount", "RoleRegistryPermissionGet", "RoleRegistryPermissionGetByGuid"
+                    "RoleRegistryPermissionCount", "RoleRegistryPermissionGet", "RoleRegistryPermissionGetByGuid",
+                    "RoleRegistryPermissionListVersions"
                 ],
                 ["role-registry-permission-test-bench"] =
                 [
@@ -5169,7 +5449,7 @@ namespace Jube.AskJooby.Agents.Basic
                 ["tenant-registry-inspector"] =
                 [
                     "TenantRegistryList", "TenantRegistryFilterFields", "TenantRegistryFilter",
-                    "TenantRegistryCount", "TenantRegistryGet"
+                    "TenantRegistryCount", "TenantRegistryGet", "TenantRegistryListVersions"
                 ],
                 ["tenant-registry-test-bench"] =
                 [
@@ -5212,7 +5492,7 @@ namespace Jube.AskJooby.Agents.Basic
                 [
                     "UserRegistryList", "UserRegistryFilterFields", "UserRegistryFilter",
                     "UserRegistryCount", "UserRegistryGet", "UserRegistryGetByGuid",
-                    "UserRegistryListByRoleRegistryGuid"
+                    "UserRegistryListByRoleRegistryGuid", "UserRegistryListVersions"
                 ],
                 ["user-registry-test-bench"] =
                 [
@@ -5229,7 +5509,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "VisualisationRegistryList", "VisualisationRegistryFilterFields", "VisualisationRegistryFilter",
                     "VisualisationRegistryCount", "VisualisationRegistryGet", "VisualisationRegistryGetByGuid",
                     "VisualisationRegistryGetByGuidActiveOnly",
-                    "VisualisationRegistryListByShowInDirectory"
+                    "VisualisationRegistryListByShowInDirectory", "VisualisationRegistryGetDirectorySummary",
+                    "VisualisationRegistryListVersions"
                 ],
                 ["visualisation-registry-test-bench"] =
                 [
@@ -5250,12 +5531,14 @@ namespace Jube.AskJooby.Agents.Basic
                     "VisualisationRegistryDatasourceCount", "VisualisationRegistryDatasourceGet",
                     "VisualisationRegistryDatasourceGetByGuid",
                     "VisualisationRegistryDatasourceGetByVisualisationRegistryId",
-                    "VisualisationRegistryDatasourceGetByVisualisationRegistryIdActiveOnly"
+                    "VisualisationRegistryDatasourceGetByVisualisationRegistryIdActiveOnly",
+                    "VisualisationRegistryDatasourceListVersions"
                 ],
                 ["visualisation-registry-datasource-test-bench"] =
                 [
                     "VisualisationRegistryDatasourceValidate", "VisualisationRegistryDatasourceIntrospect",
-                    "VisualisationRegistryDatasourcePreview", "VisualisationRegistryDatasourceChartKinds"
+                    "VisualisationRegistryDatasourcePreview", "VisualisationRegistryDatasourceChartKinds",
+                    "VisualisationRegistryDatasourceCheckSql"
                 ],
                 ["visualisation-registry-datasource-author"] =
                 [
@@ -5276,7 +5559,8 @@ namespace Jube.AskJooby.Agents.Basic
                     "VisualisationRegistryParameterCount", "VisualisationRegistryParameterGet",
                     "VisualisationRegistryParameterGetByGuid",
                     "VisualisationRegistryParameterGetByVisualisationRegistryId",
-                    "VisualisationRegistryParameterGetByVisualisationRegistryIdActiveOnly"
+                    "VisualisationRegistryParameterGetByVisualisationRegistryIdActiveOnly",
+                    "VisualisationRegistryParameterListVersions"
                 ],
                 ["visualisation-registry-parameter-test-bench"] =
                 [
@@ -5304,7 +5588,7 @@ namespace Jube.AskJooby.Agents.Basic
                 ["ask-jooby-observability"] =
                 [
                     "AskJoobyConversationList", "AskJoobyConversationCreate", "AskJoobyConversationGetMessages",
-                    "AskJoobyConversationSendMessage", "AskJoobyRagChunkSearch"
+                    "AskJoobyConversationSendMessage", "AskJoobyRagChunkSearch", "DynamicSqlQueryLogList"
                 ],
                 ["entity-analysis-model-synchronisation-schedule"] =
                 [
@@ -5318,6 +5602,10 @@ namespace Jube.AskJooby.Agents.Basic
                 ],
                 ["engine-queue-and-throughput-counters"] =
                 [
+                    "BackgroundJobPerformanceCounterList", "BackgroundQueuePerformanceCounterList",
+                    "DynamicSqlPerformanceCounterList", "VisualisationRegistryDatasourceExecutionLogList",
+                    "CacheTtlCounterEntryRemovalBatchList", "LocalCacheInstanceKeyList", "LocalCacheInstanceLruList",
+                    "HashCacheAssemblyInstanceJournalList",
                     "CaptureQueueHealthList", "EntityAnalysisAsynchronousQueueBalanceList",
                     "EntityAnalysisModelAsynchronousQueueBalanceList",
                     "EntityAnalysisModelProcessingCounterList", "EntityAnalysisModelResponseTimePipelineCounterList",
@@ -5329,21 +5617,25 @@ namespace Jube.AskJooby.Agents.Basic
                     "EntityAnalysisModelTaskPerformanceCounterList", "HttpProcessingCounterList",
                     "ModelInvokeWarningList"
                 ],
+                ["inbound-queue-admin"] =
+                [
+                    "InboundQueueAdminGetDepth", "InboundQueueAdminListDead", "InboundQueueAdminRequeue",
+                    "InboundQueueAdminDelete"
+                ],
                 ["case-record-and-files"] =
                 [
-                    "CaseList", "CaseGet", "CaseCreateFromCaseKeyValue",
-                    "CaseUpdate", "CaseFileRemove", "CaseFileListByCaseKeyValue",
-                    "CaseFileUpload", "CaseNoteSetFinding", "CaseResearchCreate",
-                    "CaseResearchListByCaseKeyValue", "CaseSuppressionListByCase", "CaseSuppressionRequest",
-                    "CaseSuppressionCandidateValues", "CaseSuppressionCandidateTransactions"
+                    "CaseSearchWorkflows", "CaseList", "CaseGet", "CaseCreateFromCaseKeyValue", "CaseUpdate",
+                    "CaseFileRemove", "CaseFileListByCaseKeyValue", "CaseFileUpload", "CaseNoteSetFinding",
+                    "CaseResearchCreate", "CaseResearchListByCaseKeyValue", "CaseCreationStagePerformanceCounterList"
                 ],
                 ["case-lookup-and-notes"] =
                 [
                     "CaseNoteInsert", "CaseNoteValidate", "CaseNoteListByCaseKeyValue",
                     "CaseByCaseKeyValueGet", "CaseByIdGet", "CaseBySessionCaseSearchCompileGet",
-                    "CaseCreationStagePerformanceCounterList", "CaseDiarySet", "CaseDiaryClear",
+                    "CaseDiarySet", "CaseDiaryClear",
                     "CaseKeyJournalTagOptionsGet", "CaseKeyJournalTagUpdate", "CaseKeyJournalTagRestore",
-                    "CaseKeyJournalPinList", "CaseKeyJournalPinSet", "CaseSimilarityGet"
+                    "CaseKeyJournalPinList", "CaseKeyJournalPinSet", "CaseWorkflowActionListByWorkflowGuidActiveOnly",
+                    "CaseWorkflowPriorityList"
                 ],
                 ["case-journal-and-events"] =
                 [
@@ -5356,20 +5648,73 @@ namespace Jube.AskJooby.Agents.Basic
                 ["case-journal-replay"] =
                 [
                     "CaseKeyJournalTrackGet", "CaseKeyJournalActivationsGet", "CaseKeyJournalTransactionActivationsGet",
-                    "CaseKeyJournalReplayList", "CaseKeyJournalReplaySave",
-                    "CaseKeyJournalReplayDelete", "CaseKeyJournalReplaySummaryGet", "CaseKeyJournalSvirfdGet"
+                    "CaseKeyJournalReplayList", "CaseKeyJournalReplaySummaryGet",
+                    "CaseKeyJournalSvirfdGet", "CaseKeyJournalReplaySave", "CaseKeyJournalReplayDelete"
+                ],
+                ["case-assessments-and-links"] =
+                [
+                    "CaseLinkListByCaseId", "CaseAnalystAssessmentList", "CaseQaReviewList", "CaseAgentRunListByCaseId",
+                    "CaseLinkLink", "CaseLinkUnlink", "CaseAnalystAssessmentRecord",
+                    "CaseAnalystAssessmentWithdraw", "CaseQaReviewSubmit", "CaseSimilarityGet"
+                ],
+                ["case-agent-replay"] =
+                [
+                    "CaseAgentReplayList", "CaseAgentReplayGet", "CaseAgentReplayCompare",
+                    "CaseAgentReplayListResults", "CaseAgentReplayListNotes", "CaseAgentReplayStart",
+                    "CaseAgentReplaySetDisposition", "CaseAgentReplayAddNote"
+                ],
+                ["case-reporting"] =
+                [
+                    "CaseReportProfileList", "CaseReportProfileGet", "CaseReportListByCaseId",
+                    "CaseReportListAwaitingApproval", "CaseReportGet", "CaseReportStart", "CaseReportSave",
+                    "CaseReportBuildXml", "CaseReportRequestApproval", "CaseReportWithdraw", "CaseReportNewVersion",
+                    "CaseReportRecordSubmission", "CaseReportRecordFeedback", "CaseReportProfileImport"
+                ],
+                ["case-suppression-requests"] =
+                [
+                    "CaseSuppressionListByCase", "CaseSuppressionGet", "CaseSuppressionListAwaiting",
+                    "CaseSuppressionGetVersions", "CaseSuppressionCandidatesListKeys",
+                    "CaseSuppressionCandidatesListValues", "CaseSuppressionCandidatesListTransactions",
+                    "CaseSuppressionCandidatesListInForce", "CaseSuppressionCandidatesGetReasonDraft",
+                    "CaseSuppressionRequest", "CaseSuppressionRetract", "CaseSuppressionResubmit"
+                ],
+                ["entity-risk-and-sanction-exemptions"] =
+                [
+                    "EntityRiskRatingGet", "EntityRiskRatingListDue", "EntityRiskRatingListPending",
+                    "SanctionExemptionList", "EntityRiskRatingSet", "EntityRiskRatingRetract",
+                    "EntityRiskRatingImport", "SanctionExemptionRequest", "SanctionExemptionRetract"
                 ],
                 ["process-observer"] =
                 [
-                    "ProcessEngineStatusGet", "ProcessBacklogGet", "ProcessOutboxList", "ProcessEmissionList",
-                    "ProcessMetricsGet", "ProcessInstanceList", "ProcessInstanceGet"
+                    "ProcessMonitoringGetEngineStatus", "ProcessMonitoringGetBacklog", "ProcessMonitoringListOutbox",
+                    "ProcessMonitoringListEmission", "ProcessMonitoringGetMetrics", "ProcessInstanceList",
+                    "ProcessInstanceGet", "ProcessSearchList", "ProcessSearchGetStatistics",
+                    "ProcessDecisionLogList", "ProcessTaskList", "ProcessTaskGetDiagram"
                 ],
                 ["process-operations"] =
                 [
                     "ProcessDefinitionList", "ProcessDefinitionListVersions", "ProcessHookList",
                     "ProcessHookListEvents", "ProcessBindingList", "ProcessBindingGet", "ProcessInstanceList",
-                    "ProcessInstanceStart",
-                    "CaseDecisionRequestList", "CaseDecisionRequestGet"
+                    "CaseDecisionRequestList", "CaseDecisionRequestListWaiting", "CaseDecisionRequestGet",
+                    "CaseDecisionRequestGetDetail", "ProcessInstanceStart", "CaseDecisionRequestWithdraw"
+                ],
+                ["process-design"] =
+                [
+                    "ProcessDefinitionGetVersion", "ProcessDefinitionListCaseForms",
+                    "ProcessDefinitionGetElementTemplates", "ProcessHookGet", "ProcessBindingListByEntityGuid",
+                    "ProcessBindingGetById", "ProcessBindingListDecisions", "ProcessBindingListProcesses",
+                    "ProcessDefinitionSubmit", "ProcessDefinitionRetract", "ProcessDefinitionRetire",
+                    "ProcessHookSave", "ProcessHookDelete", "ProcessBindingSave", "ProcessBindingDeleteById"
+                ],
+                ["process-configuration"] =
+                [
+                    "ProcessToolList", "ProcessTriggerListByDefinitionKey", "ProcessOfferListByEntity",
+                    "ProcessOfferForCase", "WorkingCalendarGet", "ProcessDryRunRun", "ProcessBacktestListScopes",
+                    "ProcessBacktestRun", "ProcessTriggerAddHook", "ProcessOfferReplace", "WorkingCalendarReplace"
+                ],
+                ["process-recovery"] =
+                [
+                    "ProcessInstanceCancel", "ProcessInstanceRetryIncident", "ProcessMonitoringRequeueOutbox"
                 ],
                 ["action-and-display-role-grants"] =
                 [
@@ -5529,11 +5874,12 @@ namespace Jube.AskJooby.Agents.Basic
                 ],
                 ["resp-observability"] =
                 [
+                    "CachePayloadLatestRemovalBatchList", "CachePayloadRemovalBatchList",
                     "RespCallCounterList", "RespConnectionEventList", "RespConnectionMultiplexerMetricList",
                     "RespKeyActivityList", "RespMetricList", "RespSentinelCheckQuorum",
-                    "RespSentinelClusterStatusNow", "RespSentinelEventList", "RespSentinelFailover",
-                    "RespSentinelGetMasterAddress", "RespSentinelReset", "RespSentinelStatusList",
-                    "RespSlowOperationList"
+                    "RespSentinelClusterStatusNow", "RespSentinelEventList", "RespSentinelGetMasterAddress",
+                    "RespSentinelStatusList", "RespSlowOperationList", "RespSentinelFailover",
+                    "RespSentinelReset"
                 ],
                 ["sanctions-entry-source"] =
                 [
@@ -5550,16 +5896,40 @@ namespace Jube.AskJooby.Agents.Basic
                 ],
                 ["case-supervision"] =
                 [
-                    "CaseSupervisionWorkload", "CaseSupervisionStuckLocks", "CaseSupervisionBreakLock",
-                    "CaseSupervisionReassign"
+                    "CaseSupervisionWorkload", "CaseSupervisionStuckLocks", "CaseSupervisionGetLegalHold",
+                    "CaseSupervisionBreakLock", "CaseSupervisionTakeOver", "CaseSupervisionReassign",
+                    "CaseBulkReassign", "CaseBulkClose", "CaseSupervisionSetLegalHold"
                 ],
                 ["case-holds"] = ["CaseHoldList", "CaseHoldRelease", "CaseHoldRefuse"],
-                ["case-checklists"] = ["CaseChecklistGet", "CaseChecklistCheck", "CaseChecklistUncheck"],
+                ["case-checklists"] =
+                [
+                    "CaseChecklistGet", "CaseChecklistGetHistory", "CaseChecklistCheck", "CaseChecklistUncheck",
+                    "CaseChecklistOverride"
+                ],
                 ["user-observability"] =
                 [
                     "UserInTenantList", "UserInTenantGetCurrentTenantRegistry", "UserInTenantSwitchTenant",
                     "UserRegistryApiKeyListByUserRegistryId", "UserRegistryApiKeyDelete", "UserLoginList",
                     "UserLogoutList"
+                ],
+                ["svirfd-inspector"] =
+                [
+                    "EntityAnalysisModelSvirfdList", "EntityAnalysisModelSvirfdFilterFields",
+                    "EntityAnalysisModelSvirfdFilter", "EntityAnalysisModelSvirfdCount",
+                    "EntityAnalysisModelSvirfdListByEntityAnalysisModelId", "EntityAnalysisModelSvirfdGet",
+                    "EntityAnalysisModelSvirfdFields", "EntityAnalysisModelSvirfdListVersions"
+                ],
+                ["entity-analysis-model-activation-rule-shadow-variant"] =
+                [
+                    "EntityAnalysisModelActivationRuleGet", "EntityAnalysisModelActivationRuleSaveShadowVariant"
+                ],
+                ["preservation-summary"] =
+                [
+                    "PreservationSummary"
+                ],
+                ["erasure-requests"] =
+                [
+                    "ErasureList", "ErasurePreview", "ErasureRequest", "ErasureRetract"
                 ],
                 ["datasource-and-parameter-role-grants"] =
                 [

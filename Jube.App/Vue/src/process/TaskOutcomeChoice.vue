@@ -12,14 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import type {TaskOutcome} from './taskApi'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import type { TaskOutcome } from './taskApi'
 
 const props = defineProps<{ outcomes: TaskOutcome[]; modelValue: string; reason: string }>()
-const emit = defineEmits<{ 'update:modelValue': [value: string]; 'update:reason': [value: string] }>()
+const emit = defineEmits<{
+  'update:modelValue': [value: string]
+  'update:reason': [value: string]
+}>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const radios = computed(() => props.outcomes.length <= 3)
 const chosen = computed(() => props.outcomes.find((outcome) => outcome.key === props.modelValue))
@@ -41,23 +44,44 @@ const reasonValue = computed({
     <fieldset v-if="radios" class="fieldset" data-testid="task-outcome-radios">
       <legend class="fieldset-legend">{{ t('processTasks.outcomeLabel') }}</legend>
       <label v-for="outcome in outcomes" :key="outcome.key" class="flex items-center gap-2 text-sm">
-        <input v-model="value" type="radio" class="radio radio-sm" name="task-outcome" :value="outcome.key"
-               :data-testid="`task-outcome-${outcome.key}`"/>
+        <input
+          v-model="value"
+          type="radio"
+          class="radio radio-sm"
+          name="task-outcome"
+          :value="outcome.key"
+          :data-testid="`task-outcome-${outcome.key}`"
+        />
         {{ outcome.label }}
       </label>
     </fieldset>
     <fieldset v-else class="fieldset">
       <label class="label" for="task-outcome-select">{{ t('processTasks.outcomeLabel') }}</label>
-      <select id="task-outcome-select" v-model="value" class="select select-sm w-96 max-w-full"
-              data-testid="task-outcome-select">
+      <select
+        id="task-outcome-select"
+        v-model="value"
+        class="select select-sm w-96 max-w-full"
+        data-testid="task-outcome-select"
+      >
         <option value="" disabled>{{ t('processTasks.outcomeChoose') }}</option>
-        <option v-for="outcome in outcomes" :key="outcome.key" :value="outcome.key">{{ outcome.label }}</option>
+        <option v-for="outcome in outcomes" :key="outcome.key" :value="outcome.key">
+          {{ outcome.label }}
+        </option>
       </select>
     </fieldset>
-    <input v-model="reasonValue" type="text" maxlength="1000" class="input input-sm w-96 max-w-full"
-           :required="reasonRequired"
-           :placeholder="reasonRequired ? t('processTasks.outcomeReasonRequired') : t('processTasks.outcomeReason')"
-           :aria-label="reasonRequired ? t('processTasks.outcomeReasonRequired') : t('processTasks.outcomeReason')"
-           data-testid="task-outcome-reason"/>
+    <input
+      v-model="reasonValue"
+      type="text"
+      maxlength="1000"
+      class="input input-sm w-96 max-w-full"
+      :required="reasonRequired"
+      :placeholder="
+        reasonRequired ? t('processTasks.outcomeReasonRequired') : t('processTasks.outcomeReason')
+      "
+      :aria-label="
+        reasonRequired ? t('processTasks.outcomeReasonRequired') : t('processTasks.outcomeReason')
+      "
+      data-testid="task-outcome-reason"
+    />
   </div>
 </template>

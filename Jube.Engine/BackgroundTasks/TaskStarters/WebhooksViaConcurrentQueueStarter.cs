@@ -17,11 +17,15 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using System.Threading.Tasks;
     using Context;
     using Helpers;
+    using Jube.BackgroundJobs;
+    using Jube.TaskCancellation;
 
     public class WebhooksViaConcurrentQueueStarter(Context context)
     {
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("WebhookRelayFromConcurrentQueueTask");
+
             try
             {
                 if (context.Services.Log.IsDebugEnabled)
@@ -29,42 +33,24 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     context.Services.Log.Debug("Webhook Relay From Concurrent Queue: Will poll for new webhooks.");
                 }
 
-                while (true)
-                {
-                    if (context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested &&
-                        context.ConcurrentQueues.PendingWebhooks.IsEmpty)
+                await ConcurrentQueueRelay.RunAsync(context.ConcurrentQueues.PendingWebhooks,
+                    context.Services.TaskCoordinator.CancellationToken, "Webhook Relay From Concurrent Queue", context.Services.Log,
+                    async (webhook, token) =>
                     {
-                        context.Services.Log.Debug(
-                            "Webhook Relay From Concurrent Queue: Cancellation requested and queue empty. Exiting.");
+                        using var run = job.Start();
 
-                        break;
-                    }
-
-                    if (context.ConcurrentQueues.PendingWebhooks.TryDequeue(out var webhook))
-                    {
                         try
                         {
-                            await DispatchWebhookHelpers.DispatchWebhookAsync(context, webhook,
-                                context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                            await DispatchWebhookHelpers.DispatchWebhookAsync(context, webhook, token, run.Failed).ConfigureAwait(false);
+
+                            run.Items(1);
                         }
                         catch (Exception ex) when (ex is not OperationCanceledException)
                         {
-                            context.Services.Log.Error(
-                                $"Webhook Relay From Concurrent Queue: Error dispatching webhook {ex}");
+                            run.Failed(ex);
+                            context.Services.Log.Error($"Webhook Relay From Concurrent Queue: Error dispatching webhook {ex}");
                         }
-                    }
-                    else
-                    {
-                        if (context.Services.Log.IsDebugEnabled)
-                        {
-                            context.Services.Log.Debug(
-                                "Webhook Relay From Concurrent Queue: Nothing to relay. Waiting before trying again.");
-                        }
-
-                        await Task.Delay(1000, context.Services.TaskCoordinator.CancellationToken)
-                            .ConfigureAwait(false);
-                    }
-                }
+                    }).ConfigureAwait(false);
             }
             catch (OperationCanceledException ex)
             {

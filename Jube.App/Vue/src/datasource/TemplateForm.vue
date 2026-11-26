@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, onMounted, useId, useTemplateRef, watch} from 'vue'
-import {apply, clean, collect, decorate, showErrors, type FieldValues} from './templateForm'
+import { computed, onMounted, useId, useTemplateRef, watch } from 'vue'
+import { apply, clean, collect, decorate, showErrors, type FieldValues } from './templateForm'
 
 const props = defineProps<{
   html: string

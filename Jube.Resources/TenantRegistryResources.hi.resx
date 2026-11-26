@@ -69,4 +69,7 @@
     <data name="ProcessTaskEmailSettingInvalid" xml:space="preserve">
         <value>कार्य ईमेल सेटिंग प्रस्तुत विकल्पों में से एक होनी चाहिए।</value>
     </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
+  </data>
 </root>

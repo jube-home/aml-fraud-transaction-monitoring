@@ -48,11 +48,19 @@ export class FakeEventSource {
   }
 
   emit(type: string, data: unknown): void {
-    this.listeners.get(type)?.(new MessageEvent(type, {data: JSON.stringify(data)}))
+    this.listeners.get(type)?.(new MessageEvent(type, { data: JSON.stringify(data) }))
   }
 }
 
 export function serviceChange(area: string, entityId: number | null = null): object {
-  return {Area: area, TenantRegistryId: 1, Kind: 'Updated', EntityId: entityId, Version: null, Actor: 'process-engine',
-    At: new Date().toISOString(), CorrelationId: '-'}
+  return {
+    Area: area,
+    TenantRegistryId: 1,
+    Kind: 'Updated',
+    EntityId: entityId,
+    Version: null,
+    Actor: 'process-engine',
+    At: new Date().toISOString(),
+    CorrelationId: '-',
+  }
 }

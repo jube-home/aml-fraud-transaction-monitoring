@@ -17,7 +17,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
 using Jube.Dto.Repository.RoleRegistry;
 using Jube.Service.Agent.ServiceToolCatalogue;
@@ -556,7 +556,7 @@ namespace Jube.Test.Service.Repository.RoleRegistry
         }
 
         [Fact]
-        public async Task InsertDropsUnpersistedDescriptionFieldAsync()
+        public async Task InsertPersistsDescriptionFieldAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var privilegedUser = await CreateUserWithRoleRegistryPermissionAsync(dbContext);
@@ -567,7 +567,7 @@ namespace Jube.Test.Service.Repository.RoleRegistry
             var saved = await service.InsertAsync(dto);
             createdRoleIds.Add(saved.Id);
 
-            saved.Description.Should().BeNull();
+            saved.Description.Should().Be(dto.Description);
         }
 
         [Fact]

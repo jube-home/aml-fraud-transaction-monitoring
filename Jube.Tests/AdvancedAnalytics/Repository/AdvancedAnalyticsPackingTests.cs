@@ -18,6 +18,7 @@ using Jube.Analytics.Datasets;
 
 namespace Jube.Test.AdvancedAnalytics.Repository
 {
+    [Trait("Category", "Unit")]
     public sealed class AdvancedAnalyticsPackingTests
     {
         [Fact]

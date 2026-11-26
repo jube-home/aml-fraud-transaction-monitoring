@@ -17,12 +17,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using Jube.Engine.Sanctions.Models;
 
 namespace Jube.Engine.Sanctions
 {
-    public sealed record ApprovedSanctionExemption(int Id, int TenantRegistryId, string NameKey,
-        int SanctionEntrySourceId, string SanctionEntryReference, DateTime? ExpiryDate);
-
     public sealed class SanctionExemptionSet
     {
         public static readonly SanctionExemptionSet Shared = new();
@@ -36,9 +34,10 @@ namespace Jube.Engine.Sanctions
                 .Order(StringComparer.Ordinal));
         }
 
-        private static string Key(int tenantRegistryId, string nameKey, int sourceId, string reference)
+        public static IEnumerable<ApprovedSanctionExemption> InForce(IEnumerable<ApprovedSanctionExemption> approved,
+            DateTime now)
         {
-            return $"{tenantRegistryId}|{sourceId}|{reference}|{nameKey}";
+            return approved.Where(a => a.ExpiryDate is null || a.ExpiryDate > now);
         }
 
         public void Replace(IEnumerable<ApprovedSanctionExemption> approved)
@@ -83,6 +82,11 @@ namespace Jube.Engine.Sanctions
         public string Fingerprint(int tenantRegistryId)
         {
             return fingerprints.TryGetValue(tenantRegistryId, out var value) ? value : "0";
+        }
+
+        private static string Key(int tenantRegistryId, string nameKey, int sourceId, string reference)
+        {
+            return $"{tenantRegistryId}|{sourceId}|{reference}|{nameKey}";
         }
 
         private static string Hash(List<string> parts)

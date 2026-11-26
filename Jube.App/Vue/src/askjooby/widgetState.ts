@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {ref} from 'vue'
-import {defineStore} from 'pinia'
+import { ref } from 'vue'
+import { defineStore } from 'pinia'
 
 export const useJoobyWidgetStore = defineStore('joobyWidget', () => {
   const open = ref(false)
@@ -24,5 +24,5 @@ export const useJoobyWidgetStore = defineStore('joobyWidget', () => {
     open.value = false
   }
 
-  return {open, toggle, close}
+  return { open, toggle, close }
 })

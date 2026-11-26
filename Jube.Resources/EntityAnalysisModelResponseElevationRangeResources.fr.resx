@@ -100,7 +100,7 @@
     <value>La variable d'identification est requise lorsqu'un nom d'en-tête d'identification est fourni.</value>
   </data>
     <data name="HttpEndpointCredentialInvalid" xml:space="preserve">
-    <value>La variable d'identification doit être un nom de variable d'environnement commençant par JUBE_HOOK_ suivi de lettres majuscules, de chiffres ou de traits de soulignement.</value>
+    <value>La variable d'identification doit être un nom de variable d'environnement commençant par JUBE_HOOK_T, suivi du numéro du locataire et d'un trait de soulignement, puis de lettres majuscules, de chiffres ou de traits de soulignement.</value>
   </data>
     <data name="NotificationTypeIdInvalid" xml:space="preserve">
     <value>Le canal de notification doit être Email ou SMS.</value>
@@ -116,5 +116,8 @@
   </data>
     <data name="NotificationBodyMaxLength" xml:space="preserve">
     <value>Le corps doit comporter {0} caractères au maximum.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La description ne doit pas dépasser {0} caractères.</value>
   </data>
 </root>

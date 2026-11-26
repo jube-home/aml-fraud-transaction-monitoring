@@ -37,7 +37,7 @@ public sealed class TenantLockoutTests(DatabaseFixture fx) : AuthenticationTestB
     [Theory]
     [InlineData("inactive")]
     [InlineData("deleted")]
-    public async Task SignIn_ForADisabledTenant_IsTheSameUnauthorisedOutcomeAsBadCredentialsAsync(string state)
+    public async Task SignInForADisabledTenantIsTheSameUnauthorisedOutcomeAsBadCredentialsAsync(string state)
     {
         var user = await AddUserAsync("TenantOff");
         await DisableTenantAsync(state);
@@ -52,7 +52,7 @@ public sealed class TenantLockoutTests(DatabaseFixture fx) : AuthenticationTestB
     [Theory]
     [InlineData("inactive")]
     [InlineData("deleted")]
-    public async Task SignIn_ForADisabledTenant_DoesDummyHashWorkOnly_SoTimingDoesNotRevealTheStateAsync(string state)
+    public async Task SignInForADisabledTenantDoesDummyHashWorkOnlySoTimingDoesNotRevealTheStateAsync(string state)
     {
         var user = await AddUserAsync("TenantTiming");
         await DisableTenantAsync(state);
@@ -68,7 +68,7 @@ public sealed class TenantLockoutTests(DatabaseFixture fx) : AuthenticationTestB
     [Theory]
     [InlineData("inactive")]
     [InlineData("deleted")]
-    public async Task NegotiateSignIn_ForADisabledTenant_IsRefusedAsync(string state)
+    public async Task NegotiateSignInForADisabledTenantIsRefusedAsync(string state)
     {
         var user = await AddUserAsync("TenantNegotiate");
         await DisableTenantAsync(state);
@@ -81,7 +81,7 @@ public sealed class TenantLockoutTests(DatabaseFixture fx) : AuthenticationTestB
     }
 
     [Fact]
-    public async Task SignIn_ReturnsOnceTheTenantIsReactivatedAsync()
+    public async Task SignInReturnsOnceTheTenantIsReactivatedAsync()
     {
         var user = await AddUserAsync("TenantBack");
         await DisableTenantAsync("inactive");
@@ -94,7 +94,7 @@ public sealed class TenantLockoutTests(DatabaseFixture fx) : AuthenticationTestB
     }
 
     [Fact]
-    public async Task SignIn_IsUnaffectedForAUserOfAnotherTenantAsync()
+    public async Task SignInIsUnaffectedForAUserOfAnotherTenantAsync()
     {
         var other = await AddUserAsync("TenantOther", tenantB: true);
         await DisableTenantAsync("inactive");
@@ -105,7 +105,7 @@ public sealed class TenantLockoutTests(DatabaseFixture fx) : AuthenticationTestB
     [Theory]
     [InlineData("inactive")]
     [InlineData("deleted")]
-    public async Task SignIn_IsNeverRefusedForALandlordTenantAsync(string state)
+    public async Task SignInIsNeverRefusedForALandlordTenantAsync(string state)
     {
         var user = await AddUserAsync("TenantLandlord");
         await SetTenantAsync(t => t.Landlord = 1);
@@ -117,7 +117,7 @@ public sealed class TenantLockoutTests(DatabaseFixture fx) : AuthenticationTestB
     [Theory]
     [InlineData("inactive")]
     [InlineData("deleted")]
-    public async Task AnExistingSession_IsBlockedTheMomentTheTenantIsDisabledAsync(string state)
+    public async Task AnExistingSessionIsBlockedTheMomentTheTenantIsDisabledAsync(string state)
     {
         var user = await AddUserAsync("TenantSession");
         var issued = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
@@ -135,7 +135,7 @@ public sealed class TenantLockoutTests(DatabaseFixture fx) : AuthenticationTestB
     }
 
     [Fact]
-    public async Task AnExistingSession_IsLiveAgainOnceTheTenantIsReactivatedAsync()
+    public async Task AnExistingSessionIsLiveAgainOnceTheTenantIsReactivatedAsync()
     {
         var user = await AddUserAsync("TenantSessionBack");
         var issued = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
@@ -149,7 +149,7 @@ public sealed class TenantLockoutTests(DatabaseFixture fx) : AuthenticationTestB
     }
 
     [Fact]
-    public async Task AnExistingSession_OfAnotherTenantOrALandlordIsNeverBlockedAsync()
+    public async Task AnExistingSessionOfAnotherTenantOrALandlordIsNeverBlockedAsync()
     {
         var other = await AddUserAsync("TenantSessionOther", tenantB: true);
         var landlord = await AddUserAsync("TenantSessionLandlord");
@@ -164,7 +164,7 @@ public sealed class TenantLockoutTests(DatabaseFixture fx) : AuthenticationTestB
     [Theory]
     [InlineData("inactive")]
     [InlineData("deleted")]
-    public async Task Permissions_AreEmptyAndTheUserInactive_WhileTheTenantIsDisabledAsync(string state)
+    public async Task PermissionsAreEmptyAndTheUserInactiveWhileTheTenantIsDisabledAsync(string state)
     {
         var user = await AddUserAsync("TenantPermissions");
         await GrantProbePermissionAsync(user);
@@ -183,7 +183,7 @@ public sealed class TenantLockoutTests(DatabaseFixture fx) : AuthenticationTestB
     }
 
     [Fact]
-    public async Task Permissions_AreKeptForALandlordTenantAndForAnotherTenantAsync()
+    public async Task PermissionsAreKeptForALandlordTenantAndForAnotherTenantAsync()
     {
         var other = await AddUserAsync("TenantPermOther", tenantB: true);
         var landlord = await AddUserAsync("TenantPermLandlord");

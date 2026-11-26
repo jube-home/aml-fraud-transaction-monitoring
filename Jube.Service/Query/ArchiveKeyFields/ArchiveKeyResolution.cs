@@ -12,6 +12,7 @@
  */
 
 using Jube.Data.Query.ArchiveKeyLookup;
+using Jube.Service.Query.ArchiveKeyFields.Models;
 
 namespace Jube.Service.Query.ArchiveKeyFields
 {

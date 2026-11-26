@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, useSlots} from 'vue'
-import {parentValueOf, type OpenedRecord} from '../formModel/hierarchy'
-import type {FormChild, FormModel} from '../formModel/types'
+import { computed, useSlots } from 'vue'
+import { parentValueOf, type OpenedRecord } from '../formModel/hierarchy'
+import type { FormChild, FormModel } from '../formModel/types'
 import ChildHubCard from './ChildHubCard.vue'
 import HubDeck from './HubDeck.vue'
 
@@ -23,6 +23,7 @@ const props = defineProps<{
   record: OpenedRecord
   models: FormModel[]
   awaiting?: Map<number, number>
+  hidden?: string[]
 }>()
 
 const emit = defineEmits<{ open: [child: FormChild]; add: [child: FormChild] }>()
@@ -32,7 +33,9 @@ defineSlots<{ operate?(): unknown; extra?(): unknown }>()
 const slots = useSlots()
 
 const children = computed(() =>
-  [...(props.model?.children ?? [])].sort((a, b) => a.order - b.order),
+  [...(props.model?.children ?? [])]
+    .filter((child) => !props.hidden?.includes(child.area))
+    .sort((a, b) => a.order - b.order),
 )
 
 function childModel(child: FormChild): FormModel | undefined {
@@ -53,7 +56,7 @@ function awaitingFor(child: FormChild): number | undefined {
         class="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2"
         data-testid="operate-hubs"
       >
-        <slot name="operate"/>
+        <slot name="operate" />
       </div>
     </template>
     <div
@@ -70,7 +73,7 @@ function awaitingFor(child: FormChild): number | undefined {
         @open="emit('open', child)"
         @add="emit('add', child)"
       />
-      <slot name="extra"/>
+      <slot name="extra" />
     </div>
   </HubDeck>
 </template>

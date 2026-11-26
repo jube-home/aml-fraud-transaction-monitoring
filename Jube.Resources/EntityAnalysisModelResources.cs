@@ -31,6 +31,10 @@ namespace Jube.Resources
         public const string ReferenceDateNameRequired = nameof(ReferenceDateNameRequired);
         public const string ReferenceDateNameMaxLength = nameof(ReferenceDateNameMaxLength);
 
+        public const string EntryPayloadLocationTypeIdInvalid = nameof(EntryPayloadLocationTypeIdInvalid);
+        public const string XPathInvalid = nameof(XPathInvalid);
+        public const string JsonPathInvalid = nameof(JsonPathInvalid);
+        public const string PayloadFormatRequestPathsInvalid = nameof(PayloadFormatRequestPathsInvalid);
         public const string ReferenceDatePayloadLocationTypeIdInvalid =
             nameof(ReferenceDatePayloadLocationTypeIdInvalid);
 
@@ -48,5 +52,6 @@ namespace Jube.Resources
         public const string ImplicitAsyncTimeoutMillisecondsRange = nameof(ImplicitAsyncTimeoutMillisecondsRange);
         public const string LogsWarnThresholdMillisecondsRange = nameof(LogsWarnThresholdMillisecondsRange);
         public const string SamplePercentageRange = nameof(SamplePercentageRange);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

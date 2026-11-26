@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -30,7 +30,7 @@ function hosts(style: unknown): string[] {
 
 describe('the map style', () => {
   it('requests nothing from a remote host unless a style is configured', async () => {
-    const {styleFor, localStyles} = await load()
+    const { styleFor, localStyles } = await load()
 
     expect(typeof styleFor(false)).toBe('object')
     expect(typeof styleFor(true)).toBe('object')
@@ -41,7 +41,7 @@ describe('the map style', () => {
   })
 
   it('draws the bundled country outlines under a local style', async () => {
-    const {localStyles} = await load()
+    const { localStyles } = await load()
     const source = localStyles.light.sources.world as {
       data: { geometry: { coordinates: unknown[] } }
     }
@@ -54,7 +54,7 @@ describe('the map style', () => {
     vi.stubEnv('VITE_JUBE_MAP_STYLE_LIGHT', 'https://tiles.example.test/light.json')
     vi.stubEnv('VITE_JUBE_MAP_STYLE_DARK', 'http://tiles.example.test/dark.json')
 
-    const {styleFor, remoteStyleFor} = await load()
+    const { styleFor, remoteStyleFor } = await load()
 
     expect(styleFor(false)).toBe('https://tiles.example.test/light.json')
     expect(remoteStyleFor(true)).toBeNull()
@@ -65,7 +65,7 @@ describe('the map style', () => {
     vi.stubEnv('VITE_JUBE_MAP_STYLE_LIGHT', 'javascript:alert(1)')
     vi.stubEnv('VITE_JUBE_MAP_STYLE_DARK', '/styles/dark.json')
 
-    const {remoteStyleFor} = await load()
+    const { remoteStyleFor } = await load()
 
     expect(remoteStyleFor(false)).toBeNull()
     expect(remoteStyleFor(true)).toBeNull()

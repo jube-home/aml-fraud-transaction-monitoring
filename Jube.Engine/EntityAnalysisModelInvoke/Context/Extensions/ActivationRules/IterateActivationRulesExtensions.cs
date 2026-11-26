@@ -19,12 +19,14 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jube.Cache;
 using Jube.Data.Poco;
+using Jube.Engine.Attributes.Events;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHelpers;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.CaseManagement;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.EntityAnalysisModelInlineScript;
+using Jube.Engine.InlineScriptEvents;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRules
 {
@@ -46,6 +48,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
             CreateCase createCase = null;
             int? prevailingActivationRuleId = null;
             var items = new Dictionary<string, ActivationRuleTiming>();
+            var processes = new List<(EntityAnalysisModelActivationRule Rule, bool Forced)>();
 
             foreach (var evaluateActivationRule in context.Snapshot.ModelActivationRules)
             {
@@ -113,9 +116,20 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                     context.TraceLog($"has passed sampling and is eligible for activation.");
 
 
+                    var before = await context.RaiseBeforeAsync<bool>(InlineScriptEventKind.ActivationRule,
+                            evaluateActivationRule.Id, evaluateActivationRule.Guid, evaluateActivationRule.Name)
+                        .ConfigureAwait(false);
+
                     bool matched;
 
-                    if (forced)
+                    if (before.Cancel)
+                    {
+                        matched = before.Value;
+
+                        context.TraceLog(
+                            $"activation rule {evaluateActivationRule.Id} is not evaluated as an Inline Script has supplied its matched status.");
+                    }
+                    else if (forced)
                     {
                         matched = true;
 
@@ -172,6 +186,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
 
                     timing.AbstractionRuleOverrideInlineScripts = overrideScriptTimings;
 
+                    matched = (await context.RaiseAfterAsync(InlineScriptEventKind.ActivationRule,
+                            evaluateActivationRule.Id, evaluateActivationRule.Guid, evaluateActivationRule.Name,
+                            matched)
+                        .ConfigureAwait(false)).Value;
+
                     if (!matched)
                     {
                         continue;
@@ -221,6 +240,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                     context.TraceLog(
                         $"and has added the activation rule {evaluateActivationRule.Id} flag on {evaluateActivationRule.Name} to the activation buffer for processing.");
 
+                    if (evaluateActivationRule.EnableProcess && !suppressed && !context
+                            .EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelReprocessingRuleInstanceId
+                            .HasValue)
+                    {
+                        processes.Add((evaluateActivationRule, forced));
+                    }
+
                     if (evaluateActivationRule.ReportTable)
                     {
                         context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
@@ -236,9 +262,42 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                             $"and has added the activation rule {evaluateActivationRule.Id} flag to the response payload also.");
                     }
 
-                    timing.ResponseElevation = Time(() =>
-                        context.ProcessResponseElevation(evaluateActivationRule, ref responseElevationHighWaterMark,
-                            suppressed));
+                    var elevates = evaluateActivationRule.EnableResponseElevation && !suppressed &&
+                                   !(responseElevationHighWaterMark > evaluateActivationRule.ResponseElevation);
+
+                    var elevationCancelled = elevates && (await context.RaiseBeforeAsync(
+                            InlineScriptEventKind.ResponseElevation,
+                            evaluateActivationRule.Id, evaluateActivationRule.Guid, evaluateActivationRule.Name,
+                            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation)
+                        .ConfigureAwait(false)).Cancel;
+
+                    if (!elevationCancelled)
+                    {
+                        timing.ResponseElevation = Time(() =>
+                            context.ProcessResponseElevation(evaluateActivationRule,
+                                ref responseElevationHighWaterMark,
+                                suppressed));
+                    }
+
+                    if (elevates && !elevationCancelled &&
+                        context.HasEvent(InlineScriptEventKind.ResponseElevation, EventPhase.After))
+                    {
+                        var elevationValue = context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value;
+
+                        var elevationAfter = await context.RaiseAfterAsync(InlineScriptEventKind.ResponseElevation,
+                            evaluateActivationRule.Id, evaluateActivationRule.Guid, evaluateActivationRule.Name,
+                            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation).ConfigureAwait(false);
+
+                        if (elevationAfter.Value != null)
+                        {
+                            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation = elevationAfter.Value;
+
+                            if (!elevationAfter.Value.Value.Equals(elevationValue))
+                            {
+                                responseElevationHighWaterMark = elevationAfter.Value.Value;
+                            }
+                        }
+                    }
 
                     context.ActivationRuleCountsAndArchiveHighWatermark(evaluateActivationRule, suppressed,
                         ref activationRuleCount,
@@ -257,6 +316,15 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
 
                         createCase = caseResult;
                         timing.CaseCreation = caseTiming;
+
+                        if (createCase != null)
+                        {
+                            var caseEvent = await context.RaiseAfterAsync(InlineScriptEventKind.CreateCase,
+                                evaluateActivationRule.Id, evaluateActivationRule.Guid, evaluateActivationRule.Name,
+                                createCase).ConfigureAwait(false);
+
+                            createCase = caseEvent.Cancel ? null : caseEvent.Value;
+                        }
                     }
 
                     await context.ActivationRuleTtlCounterAsync(evaluateActivationRule, availableModels, cacheService);
@@ -278,6 +346,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                     items[evaluateActivationRule.Name] = timing;
                 }
             }
+
+            await context.ActivationRuleProcessesAsync(processes, cacheService).ConfigureAwait(false);
 
             return (activationRuleCount, createCase, prevailingActivationRuleId, items);
         }

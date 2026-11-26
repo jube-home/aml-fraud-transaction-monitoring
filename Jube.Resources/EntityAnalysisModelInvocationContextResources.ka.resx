@@ -54,4 +54,7 @@
     <data name="RequestJsonTooLarge" xml:space="preserve">
     <value>მოთხოვნის JSON აღემატება {0} სიმბოლოს.</value>
   </data>
+  <data name="RequestJsonNotForXmlModel" xml:space="preserve">
+    <value>XML მოდელის მოთხოვნის გზები XPath-ია, ამიტომ მისთვის მოთხოვნის წაკითხვა JSON-დან შეუძლებელია. გამოიყენეთ დაარქივებული ტრანზაქცია.</value>
+  </data>
 </root>

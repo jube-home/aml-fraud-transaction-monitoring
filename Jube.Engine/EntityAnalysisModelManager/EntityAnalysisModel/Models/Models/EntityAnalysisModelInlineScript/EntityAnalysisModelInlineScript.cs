@@ -18,6 +18,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
     using System.Reflection;
     using System.Threading.Tasks;
     using EntityAnalysisModelInvoke.Context;
+    using InlineScriptEvents;
 
     // ReSharper disable ClassNeverInstantiated.Global
     // ReSharper disable UnusedAutoPropertyAccessor.Global
@@ -40,6 +41,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
             EntityAnalysisModelInlineScriptPropertyAttributes { get; } = [];
 
         public List<EntityAnalysisModelInlineScriptEvent> EntityAnalysisModelInlineScriptEvents { get; set; } = [];
+        public List<InlineScriptHook> Hooks { get; set; } = [];
+        public List<string> HookErrors { get; set; } = [];
 
         // ReSharper disable once CollectionNeverUpdated.Global
         public List<DistinctSearchKey> GroupingKeys { get; } = [];

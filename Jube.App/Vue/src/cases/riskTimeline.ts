@@ -90,10 +90,10 @@ const monthApproxMs = 30 * dayMs
 const maxUnitsPerSpan = 40
 
 export const tickFormat: Record<TimelineUnit, Intl.DateTimeFormatOptions> = {
-  hour: {hour: '2-digit', minute: '2-digit', hour12: false},
-  day: {day: 'numeric', month: 'short'},
-  week: {day: 'numeric', month: 'short'},
-  month: {month: 'short', year: 'numeric'},
+  hour: { hour: '2-digit', minute: '2-digit', hour12: false },
+  day: { day: 'numeric', month: 'short' },
+  week: { day: 'numeric', month: 'short' },
+  month: { month: 'short', year: 'numeric' },
 }
 
 export function chooseUnit(spanMs: number): TimelineUnit {
@@ -174,7 +174,7 @@ export function layoutTimeline(
   containerWidth = 0,
 ): TimelineLayout {
   const order = times
-    .map((at, index) => ({at, index}))
+    .map((at, index) => ({ at, index }))
     .sort((a, b) => a.at - b.at || a.index - b.index)
   const start = order.length === 0 ? 0 : order[0]!.at
   const end = order.length === 0 ? 0 : order[order.length - 1]!.at
@@ -201,7 +201,7 @@ export function layoutTimeline(
     unit,
     width,
     pxPerMs,
-    ticks: all.filter((_, i) => i % stride === 0).map((at) => ({at, x: xOf(at)})),
+    ticks: all.filter((_, i) => i % stride === 0).map((at) => ({ at, x: xOf(at) })),
     markers: order.map((entry, i) => ({
       index: entry.index,
       at: entry.at,

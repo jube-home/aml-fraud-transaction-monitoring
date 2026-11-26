@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {fileURLToPath} from 'node:url'
-import {mergeConfig, defineConfig, configDefaults} from 'vitest/config'
+import { fileURLToPath } from 'node:url'
+import { mergeConfig, defineConfig, configDefaults } from 'vitest/config'
 import viteConfig from './vite.config.ts'
 
 export default mergeConfig(
@@ -39,7 +39,7 @@ export default mergeConfig(
       setupFiles: ['./src/test-support/wireSchema.ts'],
       exclude: [...configDefaults.exclude, 'e2e/**', 'e2e-sw/**', 'docs-shots/**'],
       root: fileURLToPath(new URL('./', import.meta.url)),
-      server: {deps: {inline: true}},
+      server: { deps: { inline: true } },
       testTimeout: 60_000,
       hookTimeout: 60_000,
     },

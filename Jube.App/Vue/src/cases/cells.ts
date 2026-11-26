@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {durationText, relativeText, type Translate} from './duration'
-import {isolate} from './isolate'
+import { durationText, relativeText, type Translate } from './duration'
+import { isolate } from './isolate'
 import {
   attentionKeys,
   caseLabel,
@@ -27,7 +27,7 @@ import {
   toneClass,
   type Tone,
 } from './labels'
-import type {CaseRow} from './types'
+import type { CaseRow } from './types'
 
 export interface CellContext {
   t: Translate
@@ -66,7 +66,7 @@ function inline(...children: HTMLElement[]): HTMLElement {
 }
 
 export function riskText(row: CaseRow, context: CellContext): string {
-  const {risk} = row
+  const { risk } = row
 
   if (!risk.assessed) return context.t('cases.risk.notAssessed')
 
@@ -79,7 +79,7 @@ export function riskText(row: CaseRow, context: CellContext): string {
 }
 
 export function riskCell(row: CaseRow, context: CellContext): HTMLElement {
-  const {risk} = row
+  const { risk } = row
 
   const lane = pill(context.t(laneKeys[risk.lane] ?? 'cases.lane.standard'), laneTone(risk.lane))
 
@@ -88,7 +88,7 @@ export function riskCell(row: CaseRow, context: CellContext): HTMLElement {
   const summary = element(
     'span',
     'whitespace-normal font-mono text-xs tabular-nums ' +
-    (risk.assessed ? '' : 'text-base-content/70'),
+      (risk.assessed ? '' : 'text-base-content/70'),
     riskText(row, context),
   )
 
@@ -113,7 +113,7 @@ export function caseCell(row: CaseRow, context: CellContext): HTMLElement {
   const age = element(
     'span',
     'font-mono text-xs tabular-nums text-base-content/70',
-    context.t('cases.age', {age: durationText(context.t, row.ageMinutes, context.number)}),
+    context.t('cases.age', { age: durationText(context.t, row.ageMinutes, context.number) }),
   )
 
   return stack(inline(identifier, age), key)
@@ -210,7 +210,7 @@ export function checklistChip(row: CaseRow, context: CellContext): HTMLElement |
     const text = element(
       'span',
       'text-xs text-base-content/70',
-      context.t('cases.checklist.open', {n: context.number(row.checklistOpen)}),
+      context.t('cases.checklist.open', { n: context.number(row.checklistOpen) }),
     )
 
     text.dataset.checklist = 'open'
@@ -230,10 +230,10 @@ export function lockCell(row: CaseRow, context: CellContext): HTMLElement {
     ? element('span', 'text-xs font-semibold', context.t('cases.lock.you'))
     : row.locked
       ? element(
-        'span',
-        'text-xs',
-        context.t('cases.lock.heldBy', {user: isolate(row.lockedUser)}),
-      )
+          'span',
+          'text-xs',
+          context.t('cases.lock.heldBy', { user: isolate(row.lockedUser) }),
+        )
       : element('span', 'text-xs text-base-content/70', context.t('cases.lock.free'))
 
   const checklist = checklistChip(row, context)

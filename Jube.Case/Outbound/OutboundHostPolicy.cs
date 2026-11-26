@@ -22,7 +22,7 @@ namespace Jube.Case.Outbound
         public const string AllowedHostsKey = "JUBE_HOOK_ALLOWED_HOSTS";
         public const string AllowedCidrsKey = "JUBE_HOOK_ALLOWED_CIDRS";
 
-        private static readonly Regex TokenPattern = new(@"\[@.*?@\]", RegexOptions.Compiled);
+        private static readonly Regex tokenPattern = new(@"\[@.*?@\]", RegexOptions.Compiled);
 
         private static readonly ConditionalWeakTable<DynamicEnvironment.DynamicEnvironment, OutboundHostPolicy> cache =
             new();
@@ -110,7 +110,7 @@ namespace Jube.Case.Outbound
                 return PolicyCode.NotAbsolute;
             }
 
-            var (url, refusal) = WebhookTarget.Resolve(template, t => TokenPattern.Replace(t, "x"));
+            var (url, refusal) = WebhookTarget.Resolve(template, t => tokenPattern.Replace(t, "x"));
 
             return url == null ? refusal : CheckUri(new Uri(url));
         }

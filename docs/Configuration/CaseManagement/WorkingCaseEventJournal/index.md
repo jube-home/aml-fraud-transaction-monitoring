@@ -88,6 +88,12 @@ The events recorded are as follows:
 | Legal hold lifted                     | The legal hold was lifted.                                                                                          |
 | Analyst assessment recorded           | An analyst recorded their view of the likelihood. Before and After hold the view.                                   |
 | Analyst assessment withdrawn          | An analyst withdrew their view. Before holds the view withdrawn.                                                    |
+| Case linked | The case was linked to another case, as described in [Working Linked Cases](../WorkingLinkedCases/index.html). After holds the other case and the reason where one was given. |
+| Case unlinked | A link between the case and another was removed. Before holds the other case and the reason where one was given. |
+| Case taken over | A supervisor took over a case that another user held, as described in [Working Case Supervision](../WorkingCaseSupervision/index.html). Before holds the user who held it and After the reason given. |
+| Narrative approved and fixed | A narrative note was approved and fixed, as described in [Working Case Note](../WorkingCaseNote/index.html). Before holds the version of the note and After its identifier. |
+| Narrative unfixed | A fixed narrative note was released again. Before holds the version of the note and After its identifier. |
+| Narrative refresh requested | A new version of the narrative of the case was asked for. |
 
 ## The remainder of the Events section
 

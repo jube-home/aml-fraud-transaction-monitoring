@@ -24,7 +24,6 @@ namespace Jube.Resources
         public const string NameMaxLength = nameof(NameMaxLength);
         public const string NameAlreadyExists = nameof(NameAlreadyExists);
         public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
-        public const string JavascriptRequired = nameof(JavascriptRequired);
         public const string HttpEndpointRequired = nameof(HttpEndpointRequired);
         public const string HttpEndpointInvalid = nameof(HttpEndpointInvalid);
         public const string HttpEndpointTypeIdInvalid = nameof(HttpEndpointTypeIdInvalid);

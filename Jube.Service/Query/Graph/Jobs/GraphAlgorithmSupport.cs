@@ -13,35 +13,31 @@
 
 using Jube.Data.Context;
 using Jube.Data.Query.GetGraphEdgeListForAlgorithmsQuery;
+using Jube.Data.Query.ReleaseAdvisoryLockQuery;
+using Jube.Data.Query.TryAcquireAdvisoryLockQuery;
+using Jube.Data.Repository;
 using Jube.Graph.Model;
-using LinqToDB;
 using LinqToDB.Async;
 using LinqToDB.Data;
+using LinqToDB;
 
 namespace Jube.Service.Query.Graph.Jobs
 {
     internal static class GraphAlgorithmSupport
     {
-        private const string LockSql = """SELECT pg_try_advisory_lock(hashtext(@name))""";
-        private const string UnlockSql = """SELECT pg_advisory_unlock(hashtext(@name))""";
-
         public static Task<List<int>> TenantsAsync(DbContext dbContext, CancellationToken token)
         {
-            return dbContext.GraphRegistry
-                .Where(r => r.Active == 1 && (r.Deleted == null || r.Deleted == 0) && r.TenantRegistryId != null)
-                .Select(r => r.TenantRegistryId!.Value).Distinct().OrderBy(t => t).ToListAsync(token);
+            return new GraphRegistryRepository(dbContext, 0).ListTenantRegistryIdAllTenantsActiveOnlyAsync(token);
         }
 
-        public static async Task<bool> TryLockAsync(DbContext dbContext, string cycle, int tenant, CancellationToken token)
+        public static Task<bool> TryLockAsync(DbContext dbContext, string cycle, int tenant, CancellationToken token)
         {
-            return await dbContext.ExecuteAsync<bool>(LockSql, token,
-                new DataParameter("name", $"Graph:{cycle}:{tenant}", DataType.Text)).ConfigureAwait(false);
+            return new TryAcquireAdvisoryLockQuery(dbContext).ExecuteAsync($"Graph:{cycle}:{tenant}", token);
         }
 
         public static Task UnlockAsync(DbContext dbContext, string cycle, int tenant, CancellationToken token)
         {
-            return dbContext.ExecuteAsync<bool>(UnlockSql, token,
-                new DataParameter("name", $"Graph:{cycle}:{tenant}", DataType.Text));
+            return new ReleaseAdvisoryLockQuery(dbContext).ExecuteAsync($"Graph:{cycle}:{tenant}", token);
         }
 
         public static async Task<(CompressedGraph Undirected, CompressedGraph Directed, List<GetGraphEdgeListForAlgorithmsQueryDto> Edges)>

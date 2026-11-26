@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -14,6 +14,7 @@
 using System.Linq;
 using FluentAssertions;
 using Jube.CaseRisk.Journal;
+using Jube.Dto.Query.CaseKeyJournal;
 using Xunit;
 using static Jube.Test.CaseRisk.Journal.JournalEvents;
 
@@ -24,7 +25,7 @@ namespace Jube.Test.CaseRisk.Journal
     {
         private static readonly string[] amount = ["Amount"];
 
-        private static System.Collections.Generic.List<Jube.CaseRisk.Journal.JournalEvent> WithOutlier()
+        private static System.Collections.Generic.List<JournalEvent> WithOutlier()
         {
             var baseline = Enumerable.Range(0, 30).Select(i => 100.0 + i % 5).ToList();
             baseline.Add(5000);

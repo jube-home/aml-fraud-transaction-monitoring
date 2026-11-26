@@ -14,7 +14,7 @@
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Process.Abstractions.Models;
-using Jube.Data.Process;
+using Jube.Data.Helpers;
 using Jube.Data.Poco;
 using Jube.Data.Query;
 using Jube.Data.Query.GetCaseSuppressionActiveOverrideQuery;
@@ -116,6 +116,11 @@ namespace Jube.Service.Repository.CaseSuppression
 
             if (string.IsNullOrWhiteSpace(userName))
             {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("CaseSuppression.Create: no authenticated user; refusing.");
+                }
+
                 throw new NotAuthenticatedException(strings[CaseSuppressionResources.NotAuthenticated]);
             }
 
@@ -124,6 +129,11 @@ namespace Jube.Service.Repository.CaseSuppression
 
             if (resolvedTenantRegistryId is null)
             {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"CaseSuppression.Create: user '{userName}' resolves to no tenant; refusing.");
+                }
+
                 throw new NotAuthenticatedException(strings[CaseSuppressionResources.NotAuthenticated]);
             }
 
@@ -248,8 +258,12 @@ namespace Jube.Service.Repository.CaseSuppression
             }
         }
 
-        public async Task<CaseSuppressionDto> RetractAsync(CaseSuppressionDecisionDto? model,
-            CancellationToken token = default)
+        [Description("Withdraws a suppression request that is still pending, by the person who made it. The request " +
+                     "moves to retracted with the note recorded, and it can be resubmitted after. " +
+                     "Only the maker may do this, and never once a request has been decided. Not idempotent.")]
+        [ServiceOperation("CaseSuppressionRetract", OperationKind.Write, Idempotent = false)]
+        public async Task<CaseSuppressionDto> RetractAsync(
+            CaseSuppressionDecisionDto? model, CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseSuppression", "Retract", userName, tenantRegistryId, auditLog,
                 log, serviceChangeBus);
@@ -272,8 +286,14 @@ namespace Jube.Service.Repository.CaseSuppression
                         throw new RefusedException(strings[CaseSuppressionResources.NotRetractable]);
                     }
 
-                    await repository.AddApprovalAsync(locked.Id, locked.Version, CaseSuppressionDecision.Retracted,
-                        Clean(model!.Note), token).ConfigureAwait(false);
+                    await new CaseSuppressionApprovalRepository(dbContext, userName).InsertAsync(
+                        new CaseSuppressionApproval
+                        {
+                            CaseSuppressionId = locked.Id,
+                            SuppressionVersion = locked.Version,
+                            DecisionId = (int)CaseSuppressionDecision.Retracted,
+                            Note = Clean(model!.Note)
+                        }, token).ConfigureAwait(false);
 
                     return await repository.UpdateStateAsync(locked, CaseSuppressionState.Retracted, locked.Version,
                         true, null, token).ConfigureAwait(false);
@@ -290,8 +310,12 @@ namespace Jube.Service.Repository.CaseSuppression
             }
         }
 
-        public async Task<CaseSuppressionDto> ResubmitAsync(CaseSuppressionDecisionDto? model,
-            CancellationToken token = default)
+        [Description("Resubmits a suppression request that was rejected or retracted, by the person who made it, " +
+                     "as a new version awaiting approval again. A new expiry in the future may be given, within the " +
+                     "maximum, and the values forced are checked again. Not idempotent.")]
+        [ServiceOperation("CaseSuppressionResubmit", OperationKind.Write, Idempotent = false)]
+        public async Task<CaseSuppressionDto> ResubmitAsync(
+            CaseSuppressionDecisionDto? model, CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseSuppression", "Resubmit", userName, tenantRegistryId, auditLog,
                 log, serviceChangeBus);
@@ -319,7 +343,7 @@ namespace Jube.Service.Repository.CaseSuppression
 
                     RequireWithinMaximum(expiry);
 
-                    var targets = await repository.GetTargetsAsync([locked.Id], token).ConfigureAwait(false);
+                    var targets = await new CaseSuppressionTargetRepository(dbContext).GetByCaseSuppressionIdsOrderByIdAsync([locked.Id], token).ConfigureAwait(false);
 
                     if (targets.Any(t => t.OverrideKindId == (int)EntityAnalysisModelOverrideKind.Force)
                         && !permissionValidation.Validate(forcePermissions))
@@ -329,8 +353,14 @@ namespace Jube.Service.Repository.CaseSuppression
 
                     var version = locked.Version + 1;
 
-                    await repository.AddApprovalAsync(locked.Id, version, CaseSuppressionDecision.Resubmitted,
-                        Clean(model.Note), token).ConfigureAwait(false);
+                    await new CaseSuppressionApprovalRepository(dbContext, userName).InsertAsync(
+                        new CaseSuppressionApproval
+                        {
+                            CaseSuppressionId = locked.Id,
+                            SuppressionVersion = version,
+                            DecisionId = (int)CaseSuppressionDecision.Resubmitted,
+                            Note = Clean(model.Note)
+                        }, token).ConfigureAwait(false);
 
                     return await repository.UpdateStateAsync(locked, CaseSuppressionState.Pending, version, false,
                         expiry, token).ConfigureAwait(false);
@@ -364,7 +394,7 @@ namespace Jube.Service.Repository.CaseSuppression
                     RequirePendingAndNotOwn(locked);
                     RequireLive(locked);
 
-                    var approvals = await repository.GetApprovalsAsync([locked.Id], token).ConfigureAwait(false);
+                    var approvals = await new CaseSuppressionApprovalRepository(dbContext, userName).GetByCaseSuppressionIdsOrderByIdAsync([locked.Id], token).ConfigureAwait(false);
 
                     if (approvals.Any(a => a.SuppressionVersion == locked.Version
                                            && a.DecisionId == (int)CaseSuppressionDecision.Approved
@@ -373,8 +403,14 @@ namespace Jube.Service.Repository.CaseSuppression
                         throw new RefusedException(strings[CaseSuppressionResources.AlreadyApproved]);
                     }
 
-                    await repository.AddApprovalAsync(locked.Id, locked.Version, CaseSuppressionDecision.Approved,
-                        Clean(model!.Note), token).ConfigureAwait(false);
+                    await new CaseSuppressionApprovalRepository(dbContext, userName).InsertAsync(
+                        new CaseSuppressionApproval
+                        {
+                            CaseSuppressionId = locked.Id,
+                            SuppressionVersion = locked.Version,
+                            DecisionId = (int)CaseSuppressionDecision.Approved,
+                            Note = Clean(model!.Note)
+                        }, token).ConfigureAwait(false);
 
                     var recorded = approvals.Count(a => a.SuppressionVersion == locked.Version
                                                         && a.DecisionId == (int)CaseSuppressionDecision.Approved) + 1;
@@ -430,8 +466,14 @@ namespace Jube.Service.Repository.CaseSuppression
                 {
                     RequirePendingAndNotOwn(locked);
 
-                    await repository.AddApprovalAsync(locked.Id, locked.Version, CaseSuppressionDecision.Rejected,
-                        Clean(model!.Note), token).ConfigureAwait(false);
+                    await new CaseSuppressionApprovalRepository(dbContext, userName).InsertAsync(
+                        new CaseSuppressionApproval
+                        {
+                            CaseSuppressionId = locked.Id,
+                            SuppressionVersion = locked.Version,
+                            DecisionId = (int)CaseSuppressionDecision.Rejected,
+                            Note = Clean(model!.Note)
+                        }, token).ConfigureAwait(false);
 
                     return await repository.UpdateStateAsync(locked, CaseSuppressionState.Rejected, locked.Version,
                         true, null, token).ConfigureAwait(false);
@@ -461,7 +503,13 @@ namespace Jube.Service.Repository.CaseSuppression
             }
         }
 
-        public async Task<CaseSuppressionDto> GetByIdAsync(int id, CancellationToken token = default)
+        [Description("Returns one suppression request: what it asks to suppress or force, the reason, expiry, " +
+                     "who made it, every approval recorded, and the case counts when it was made and now.")]
+        [ServiceOperation("CaseSuppressionGet", OperationKind.Read, Idempotent = true)]
+        public async Task<CaseSuppressionDto> GetByIdAsync(
+            [Description("Numeric identifier of the suppression request.")]
+            int id,
+            CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseSuppression", "Get", userName, tenantRegistryId, auditLog, log,
                 serviceChangeBus);
@@ -511,7 +559,13 @@ namespace Jube.Service.Repository.CaseSuppression
             }
         }
 
-        public async Task<List<CaseSuppressionDto>> ListAwaitingAsync(int limit, CancellationToken token = default)
+        [Description("Lists the suppression requests still waiting for approval. Approving or rejecting is a " +
+                     "human act and no tool does it.")]
+        [ServiceOperation("CaseSuppressionListAwaiting", OperationKind.Read, Idempotent = true)]
+        public async Task<List<CaseSuppressionDto>> ListAwaitingAsync(
+            [Description("The most requests to return.")]
+            int limit,
+            CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseSuppression", "ListAwaiting", userName, tenantRegistryId,
                 auditLog, log, serviceChangeBus);
@@ -534,7 +588,13 @@ namespace Jube.Service.Repository.CaseSuppression
             }
         }
 
-        public async Task<List<CaseSuppressionVersionDto>> GetVersionsAsync(int id, CancellationToken token = default)
+        [Description("Lists every version of one suppression request, each resubmission being a new version, " +
+                     "with the decisions recorded on each.")]
+        [ServiceOperation("CaseSuppressionGetVersions", OperationKind.Read, Idempotent = true)]
+        public async Task<List<CaseSuppressionVersionDto>> GetVersionsAsync(
+            [Description("Numeric identifier of the suppression request.")]
+            int id,
+            CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseSuppression", "Versions", userName, tenantRegistryId, auditLog,
                 log, serviceChangeBus);
@@ -614,7 +674,7 @@ namespace Jube.Service.Repository.CaseSuppression
             }
             catch
             {
-                await dbContext.RollbackTransactionAsync(token).ConfigureAwait(false);
+                await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
 
                 throw;
             }
@@ -630,7 +690,7 @@ namespace Jube.Service.Repository.CaseSuppression
             var scope = await candidates.LoadScopeAsync(suppression.CaseId, null, token).ConfigureAwait(false);
             candidates.EnsureKeyEnabled(scope, suppression.OverrideKey);
 
-            var targets = await repository.GetTargetsAsync([suppression.Id], token).ConfigureAwait(false);
+            var targets = await new CaseSuppressionTargetRepository(dbContext).GetByCaseSuppressionIdsOrderByIdAsync([suppression.Id], token).ConfigureAwait(false);
             var makerName = suppression.CreatedUser ?? string.Empty;
 
             ModelOverrideService modelService;
@@ -674,7 +734,7 @@ namespace Jube.Service.Repository.CaseSuppression
                         token).ConfigureAwait(false);
                 }
 
-                await repository.MarkTargetAppliedAsync(target.Id, overrideId, token).ConfigureAwait(false);
+                await new CaseSuppressionTargetRepository(dbContext).MarkAppliedAsync(target.Id, overrideId, token).ConfigureAwait(false);
             }
         }
 
@@ -756,10 +816,8 @@ namespace Jube.Service.Repository.CaseSuppression
                     throw new RefusedException(strings[CaseSuppressionResources.ForcePermissionRequired]);
                 }
 
-                var name = await dbContext.EntityAnalysisModel
-                    .Where(w => w.Guid == target.EntityAnalysisModelGuid && w.TenantRegistryId == tenantRegistryId
-                                                                         && (w.Deleted == 0 || w.Deleted == null))
-                    .Select(s => s.Name).FirstOrDefaultAsync(token).ConfigureAwait(false);
+                var name = (await new EntityAnalysisModelRepository(dbContext, tenantRegistryId)
+                    .GetByGuidAsync(target.EntityAnalysisModelGuid, token).ConfigureAwait(false))?.Name;
 
                 if (name is null)
                 {
@@ -815,9 +873,9 @@ namespace Jube.Service.Repository.CaseSuppression
             }
 
             var ids = rows.Select(r => r.Id).ToList();
-            var targets = await repository.GetTargetsAsync(ids, token).ConfigureAwait(false);
-            var transactions = await repository.GetTransactionsAsync(ids, token).ConfigureAwait(false);
-            var approvals = await repository.GetApprovalsAsync(ids, token).ConfigureAwait(false);
+            var targets = await new CaseSuppressionTargetRepository(dbContext).GetByCaseSuppressionIdsOrderByIdAsync(ids, token).ConfigureAwait(false);
+            var transactions = await new CaseSuppressionTransactionRepository(dbContext).GetByCaseSuppressionIdsOrderByIdAsync(ids, token).ConfigureAwait(false);
+            var approvals = await new CaseSuppressionApprovalRepository(dbContext, userName).GetByCaseSuppressionIdsOrderByIdAsync(ids, token).ConfigureAwait(false);
 
             var applied = targets.Where(t => t.AppliedOverrideId.HasValue).ToList();
 

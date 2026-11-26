@@ -12,9 +12,9 @@
  */
 
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {setLanguage, setTheme, settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { setLanguage, setTheme, settleAnimations } from './support'
 
 const me = {
   userName: 'root',
@@ -71,25 +71,25 @@ const model = {
 async function stub(page: Page, landlord = true) {
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
-    (route) => route.fulfill({status: 404, json: {}}),
+    (route) => route.fulfill({ status: 404, json: {} }),
   )
-  await page.route('**/api/Me', (route) => route.fulfill({json: {...me, landlord}}))
+  await page.route('**/api/Me', (route) => route.fulfill({ json: { ...me, landlord } }))
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/GridModel', (route) =>
-    route.fulfill({json: ['HttpProcessingCounter']}),
+    route.fulfill({ json: ['HttpProcessingCounter'] }),
   )
   await page.route('**/api/GridModel/HttpProcessingCounter', (route) =>
-    route.fulfill({json: model}),
+    route.fulfill({ json: model }),
   )
   await page.route('**/api/HttpProcessingCounter**', (route) =>
     route.fulfill({
       json: {
-        rows: [{createdDate: '2026-10-21T09:00:00Z', requests: 4242}],
+        rows: [{ createdDate: '2026-10-21T09:00:00Z', requests: 4242 }],
         total: 1,
-        statistics: {columns: {}},
+        statistics: { columns: {} },
       },
     }),
   )
@@ -107,41 +107,43 @@ async function inMode(page: Page, name: string): Promise<void> {
 const modes = ['light', 'dark', 'arabic']
 
 test.describe('Performance hub', () => {
-  test.use({viewport: {width: 1400, height: 1000}})
+  test.use({ viewport: { width: 1400, height: 1000 } })
 
-  test('opens from the menu on the family cards with their counts', async ({page}) => {
+  test('opens from the menu on the family cards with their counts', async ({ page }) => {
     await stub(page)
     await page.goto('/ask-jooby')
 
     await page.getByText('Administration').first().click()
-    await page.getByRole('link', {name: 'Performance', exact: true}).click()
+    await page.getByRole('link', { name: 'Platform', exact: true }).click()
+    await expect(page).toHaveURL(/\/administration\/hubs\/platform$/)
+    await page.getByTestId('hub-open-performance').click()
 
     await expect(page).toHaveURL(/\/administration\/performance$/)
     await expect(page.getByTestId('beat-families')).toHaveAttribute('data-state', 'working')
-    await expect(page.getByTestId('perf-families').locator('.card')).toHaveCount(6)
-    await expect(page.getByTestId('hub-pill-Engine')).toHaveText('12 counters')
+    await expect(page.getByTestId('perf-families').getByTestId(/^hub-open-/)).toHaveCount(6)
+    await expect(page.getByTestId('hub-pill-Engine')).toHaveText('17 counters')
     await expect(page.getByTestId('hub-pill-Telemetry')).toHaveText('3 counters')
   })
 
-  test('drills family then counter into the grid and the address follows', async ({page}) => {
+  test('drills family then counter into the grid and the address follows', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/performance')
 
     await page.getByTestId('hub-open-Engine').click()
 
     await expect(page).toHaveURL(/path=family:Engine$/)
-    await expect(page.getByTestId('perf-areas').locator('.card')).toHaveCount(12)
+    await expect(page.getByTestId('perf-areas').getByTestId(/^hub-open-/)).toHaveCount(17)
     await expect(page.getByTestId('receipt-families')).toBeVisible()
 
     await page.getByTestId('hub-open-HttpProcessingCounter').click()
 
     await expect(page).toHaveURL(/path=family:Engine,area:HttpProcessingCounter$/)
     await expect(page.getByTestId('payload-grid-HttpProcessingCounter')).toBeVisible()
-    await expect(page.getByTestId('receipt-family:Engine')).toContainText('12 counters')
+    await expect(page.getByTestId('receipt-family:Engine')).toContainText('17 counters')
     await expect(page.locator('.tabulator-row').first()).toContainText('4,242')
   })
 
-  test('receipts go back one beat at a time', async ({page}) => {
+  test('receipts go back one beat at a time', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/performance?path=family:Engine,area:HttpProcessingCounter')
 
@@ -156,7 +158,7 @@ test.describe('Performance hub', () => {
     await expect(page).not.toHaveURL(/path=/)
   })
 
-  test('a deep link rebuilds the story and survives a reload', async ({page}) => {
+  test('a deep link rebuilds the story and survives a reload', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/performance?path=family:Engine,area:HttpProcessingCounter')
 
@@ -171,7 +173,7 @@ test.describe('Performance hub', () => {
     await expect(page.getByTestId('payload-grid-HttpProcessingCounter')).toBeVisible()
   })
 
-  test('browser back returns to the previous beat', async ({page}) => {
+  test('browser back returns to the previous beat', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/performance')
     await page.getByTestId('hub-open-Logs').click()
@@ -182,14 +184,14 @@ test.describe('Performance hub', () => {
     await expect(page.getByTestId('perf-families')).toBeVisible()
   })
 
-  test('an unknown address falls back to the families', async ({page}) => {
+  test('an unknown address falls back to the families', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/performance?path=family:Nope,area:Nothing')
 
     await expect(page.getByTestId('perf-families')).toBeVisible()
   })
 
-  test('says so when the user is not the landlord', async ({page}) => {
+  test('says so when the user is not the landlord', async ({ page }) => {
     await stub(page, false)
     await page.goto('/administration/performance')
 
@@ -197,7 +199,7 @@ test.describe('Performance hub', () => {
   })
 
   for (const name of modes) {
-    test(`has no accessibility violations in ${name} across the three beats`, async ({page}) => {
+    test(`has no accessibility violations in ${name} across the three beats`, async ({ page }) => {
       await stub(page)
 
       await page.goto('/administration/performance')
@@ -216,7 +218,7 @@ test.describe('Performance hub', () => {
         await expect(page.getByTestId('story')).toBeVisible()
         await settleAnimations(page)
 
-        const results = await new AxeBuilder({page})
+        const results = await new AxeBuilder({ page })
           .include('[data-testid="adminPerformance-page"]')
           .analyze()
 
@@ -227,8 +229,8 @@ test.describe('Performance hub', () => {
     })
   }
 
-  test('fits a phone without sideways scrolling', async ({page}) => {
-    await page.setViewportSize({width: 375, height: 800})
+  test('fits a phone without sideways scrolling', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 })
     await stub(page)
 
     for (const path of ['', '?path=family:Infrastructure']) {

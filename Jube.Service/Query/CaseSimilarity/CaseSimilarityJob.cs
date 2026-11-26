@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -11,19 +11,22 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.CaseRisk.Similarity.Models;
 using Jube.CaseRisk.Similarity;
 using Jube.Data.Context;
 using Jube.Data.Query.GetCaseSimilarityDueQuery;
 using Jube.Data.Query.GetCaseSimilarityRowsQuery;
 using Jube.Data.Query.ReplaceCaseSimilarityComponentsQuery;
+using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Service.Query.ArchiveKeyFields;
 using Jube.Service.Query.CaseNarrative;
-using LinqToDB;
+using Jube.Service.Query.CaseSimilarity.Models;
 using LinqToDB.Async;
-using log4net;
-using Newtonsoft.Json;
+using LinqToDB;
 using Newtonsoft.Json.Linq;
+using Newtonsoft.Json;
+using log4net;
 
 namespace Jube.Service.Query.CaseSimilarity
 {
@@ -87,9 +90,8 @@ namespace Jube.Service.Query.CaseSimilarity
                     failed++;
                     log.Error($"CaseSimilarityJob: rebuilding case {row.CaseId} failed.", ex);
 
-                    await dbContext.Case.Where(c => c.Id == row.CaseId)
-                        .Set(c => c.SimilarityCheckedDate, DateTime.UtcNow)
-                        .UpdateAsync(token).ConfigureAwait(false);
+                    await new CaseRepository(dbContext).UpdateSimilarityCheckedDateAsync(row.CaseId, DateTime.UtcNow, token)
+                        .ConfigureAwait(false);
                 }
             }
 
@@ -114,9 +116,8 @@ namespace Jube.Service.Query.CaseSimilarity
                         token)
                     .ConfigureAwait(false));
 
-                tags.UnionWith(await dbContext.CaseTag
-                    .Where(t => t.CaseId == row.CaseId && (t.Deleted == null || t.Deleted == 0) && t.Name != null)
-                    .Select(t => t.Name).ToListAsync(token).ConfigureAwait(false));
+                tags.UnionWith((await new CaseTagRepository(dbContext, null).GetByCaseIdAsync(row.CaseId, token)
+                    .ConfigureAwait(false)).Where(t => t.Name != null).Select(t => t.Name));
 
                 components.AddRange(SimilarityVectorBuilder.Flags(CaseSimilarityKind.Tag, tags));
                 components.AddRange(Bands(row));
@@ -157,10 +158,8 @@ namespace Jube.Service.Query.CaseSimilarity
 
             if (entries.Count > 0)
             {
-                tags.UnionWith(await dbContext.ArchiveTag
-                    .Where(t => entries.Contains(t.EntityAnalysisModelInstanceEntryGuid)
-                                && (t.Deleted == null || t.Deleted == 0) && t.Name != null)
-                    .Select(t => t.Name).Distinct().ToListAsync(token).ConfigureAwait(false));
+                tags.UnionWith(await new ArchiveTagRepository(dbContext, null)
+                    .ListNameByEntityAnalysisModelInstanceEntryGuidsAsync(entries, token).ConfigureAwait(false));
             }
 
             var payloadFields = (await resolver.FieldsAsync(modelId, token).ConfigureAwait(false))

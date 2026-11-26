@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Repository.Models;
 using LinqToDB;
 using LinqToDB.Mapping;
 using MessagePack;
@@ -74,5 +75,19 @@ namespace Jube.Data.Poco
 
         [Column] [Nullable] [Key(31)] public int? AnomalyAlgorithmId { get; set; }
         [Column] [Nullable] [Key(32)] public string AnomalyParametersJson { get; set; }
+        [Column] [Nullable] [Key(33)] public string Description { get; set; }
+        [Column] [Nullable] [Key(34)] public string AnomalyReportJson { get; set; }
+        [Column] [Nullable] [Key(35)] public double? BaseRate { get; set; }
+        [Column] [Nullable] [Key(36)] public byte? Bootstrap { get; set; }
+        [Column] [Nullable] [Key(37)] public string BootstrapMethod { get; set; }
+        [Column] [Nullable] [Key(38)] public int? BootstrapRowsAdded { get; set; }
+        [Column] [Nullable] [Key(39)] public int? BootstrapTo { get; set; }
+        [Column] [Nullable] [Key(40)] public double? BootstrapWeightFactor { get; set; }
+        [Column] [Nullable] [Key(41)] public ExhaustiveCalibrationMethod? CalibrationMethodId { get; set; }
+        [Column] [Nullable] [Key(42)] public string CategoricalOptionsJson { get; set; }
+        [Column] [Nullable] [Key(43)] public double? ChallengerModelBaseProbability { get; set; }
+        [Column] [Nullable] [Key(44)] public byte? DataSourceId { get; set; }
+        [Column] [Nullable] [Key(45)] public int? ExhaustiveInstanceCsvId { get; set; }
+        [Column] [Nullable] [Key(46)] public int? ExhaustiveInstanceJsonId { get; set; }
     }
 }

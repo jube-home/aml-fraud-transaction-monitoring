@@ -306,6 +306,12 @@
     <data name="AskJoobyShowPromptCacheShare.Description" xml:space="preserve">
         <value>Gdy włączone, pasek kosztu podaje, jaka część wejścia pochodziła z pamięci podręcznej promptów.</value>
     </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Label" xml:space="preserve">
+        <value>Dopuszczalne przekroczenie długości narracji</value>
+    </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Description" xml:space="preserve">
+        <value>Narracja sprawy ma mieć mniej niż 350 słów. To jest część ponad tę długość, która nadal jest akceptowana, więc 0.2 dopuszcza do 420 słów. Dłuższa narracja jest odsyłana raz z podaniem powodu, a jeśli nadal jest za długa, nie zostaje zapisana. Przy 0 żądana długość jest egzekwowana dokładnie, co kosztuje drugą turę modelu przy każdym drobnym przekroczeniu.</value>
+    </data>
     <data name="EnableAskJoobyCostBanner.Label" xml:space="preserve">
         <value>Pokaż pasek kosztu pod każdą odpowiedzią</value>
     </data>
@@ -563,6 +569,24 @@
     </data>
     <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
         <value>Adres bazowy usługi rejestru firm.</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Label" xml:space="preserve">
+        <value>Przechowywanie rekordów uruchomień</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Description" xml:space="preserve">
+        <value>Pod warunkiem, że EnableInfrastructureHealthMetricsPurge ma wartość True, liczba dni przechowywania rekordów uruchomień Ask Jooby, wraz z decyzjami routingu i odrzuceniami przez strażnika, gdy rozmowa nie jest dowodem w sprawie. Domyślnie 365; 0 oznacza przechowywanie bezterminowe. Uruchomienia rozmowy zarejestrowanej przez narrację sprawy lub rekomendację triażu podlegają AskJoobyEvidentialRunRetentionDays.</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Label" xml:space="preserve">
+        <value>Przechowywanie uruchomień dowodowych</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Description" xml:space="preserve">
+        <value>Pod warunkiem, że EnableInfrastructureHealthMetricsPurge ma wartość True, liczba dni przechowywania rekordów uruchomień Ask Jooby, wraz z decyzjami routingu i odrzuceniami przez strażnika, gdy rozmowa jest dowodem w sprawie, ponieważ zarejestrowała ją narracja sprawy lub rekomendacja triażu. Domyślnie 2190, czyli sześć lat; 0 oznacza przechowywanie bezterminowe. Nigdy nie są usuwane, dopóki sprawa objęta jest blokadą prawną. Należy ustawić okres wymagany przez jurysdykcję.</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Label" xml:space="preserve">
+        <value>Przechowywanie wiadomości rozmów</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Description" xml:space="preserve">
+        <value>Pod warunkiem, że EnableInfrastructureHealthMetricsPurge ma wartość True, liczba dni przechowywania wiadomości rozmów Ask Jooby. Domyślnie 2190, czyli sześć lat; 0 oznacza przechowywanie bezterminowe. Wiadomości rozmowy powiązanej ze sprawą objętą blokadą prawną nigdy nie są usuwane. Usuwane są tylko wiadomości; wiersze rozmów pozostają.</value>
     </data>
     <data name="AskJoobyPlanMode.Label" xml:space="preserve">
         <value>Czy tura musi najpierw napisać plan</value>

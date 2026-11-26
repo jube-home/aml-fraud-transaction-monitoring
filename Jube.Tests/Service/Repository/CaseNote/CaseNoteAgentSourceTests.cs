@@ -20,7 +20,10 @@ using FluentAssertions;
 using Jube.Dto.Repository.CaseNote;
 using Jube.Service.Agent;
 using Jube.Service.Agent.PageAgentToolBinder;
+using Jube.Service.Agent.Models;
 using Jube.Service.Agent.PageAgentToolBinder.Models;
+using Jube.Service.Agent.ServiceToolCatalogue;
+using Jube.Service.Exceptions.Repository.CaseNote;
 using Jube.Service.Reactivity;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.CaseNote;
@@ -51,9 +54,9 @@ namespace Jube.Test.Service.Repository.CaseNote
         private JubeDynamicEnvironment Environment() => TestDynamicEnvironment.Create(
             new Dictionary<string, string> { ["ConnectionString"] = fx.ConnectionString });
 
-        private async Task<CaseNoteService> ServiceAsync(Jube.Data.Context.DbContext dbContext)
+        private Task<CaseNoteService> ServiceAsync(Jube.Data.Context.DbContext dbContext)
         {
-            return await CaseNoteService.CreateAsync(dbContext, fx.Seed.UserWithPermission, TestLog.NoOp, localizers,
+            return CaseNoteService.CreateAsync(dbContext, fx.Seed.UserWithPermission, TestLog.NoOp, localizers,
                 new NullServiceChangeBus(), Environment(), new EngineJsonSerializationHelper(), TestLog.NoOp);
         }
 
@@ -95,6 +98,32 @@ namespace Jube.Test.Service.Repository.CaseNote
             stored.KindId.Should().Be(1);
             stored.CreatedUser.Should().Be(fx.Seed.UserWithPermission);
             AgentInvocationScope.Active.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task FixingANarrativeAndAuthorisingItsRefreshAreRefusedToAnAgentAndAreNotToolsAsync()
+        {
+            await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
+            await using var dbContext = fx.GetDbContext();
+            var service = await ServiceAsync(dbContext);
+
+            using (AgentInvocationScope.Enter())
+            {
+                await Assert.ThrowsAsync<ForbiddenException>(() => service.FixNarrativeAsync(
+                    new CaseNoteNarrativeFixRequestDto { Id = seed.CaseId, Fixed = true }));
+
+                await Assert.ThrowsAsync<ForbiddenException>(() => service.AuthoriseNarrativeRefreshAsync(
+                    seed.CaseId, true));
+            }
+
+            typeof(CaseNoteService).GetMethod(nameof(CaseNoteService.FixNarrativeAsync))!
+                .GetCustomAttributes(typeof(ServiceOperationAttribute), false).Should().BeEmpty();
+
+            typeof(CaseNoteService).GetMethod(nameof(CaseNoteService.AuthoriseNarrativeRefreshAsync))!
+                .GetCustomAttributes(typeof(ServiceOperationAttribute), false).Should().BeEmpty();
+
+            ServiceToolCatalogue.All.Select(t => t.Name).Should()
+                .NotContain(n => n.Contains("Narrative", System.StringComparison.Ordinal));
         }
 
         [Fact]

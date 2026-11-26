@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import {useSlots} from 'vue'
+import { useSlots } from 'vue'
 import FieldHelp from './FieldHelp.vue'
 
 defineProps<{
@@ -43,7 +43,7 @@ const slots = useSlots()
         key="step"
         aria-hidden="true"
         class="grid size-6 shrink-0 place-items-center rounded-full bg-primary font-mono text-xs text-primary-content"
-      >{{ step }}</span
+        >{{ step }}</span
       >
       <span
         v-else-if="slots.icon"
@@ -51,7 +51,7 @@ const slots = useSlots()
         aria-hidden="true"
         class="grid size-7 shrink-0 place-items-center rounded-field bg-primary/10 text-primary"
       >
-        <slot name="icon"/>
+        <slot name="icon" />
       </span>
       <h2
         v-if="title && level === 2"
@@ -65,8 +65,8 @@ const slots = useSlots()
       >
         {{ title }}
       </h3>
-      <FieldHelp v-if="hint" :label="title" :text="hint"/>
-      <slot name="actions"/>
+      <FieldHelp v-if="hint" :label="title" :text="hint" />
+      <slot name="actions" />
     </header>
     <div
       v-if="!bodyless"
@@ -75,7 +75,7 @@ const slots = useSlots()
         fill ? 'min-h-0 flex-1' : '',
       ]"
     >
-      <slot/>
+      <slot />
     </div>
   </section>
 </template>

@@ -60,9 +60,9 @@ namespace Jube.Data.Repository
             var query = BuildFilteredQuery(from, to, entityAnalysisModelGuid, search, samplePercentage,
                     restrictToTenantRegistryId)
                 .OrderByDescending(o => o.Id)
-                .Take(statisticsCap);
+                .Take(SummaryStatistics.Cap(statisticsCap));
 
-            var rows = await query.ToListAsync(token).ConfigureAwait(false);
+            var rows = await query.ToBoundedListAsync(dbContext, token).ConfigureAwait(false);
 
             var elapsedMicroseconds = rows.Select(s => (double)s.ElapsedMicroseconds.GetValueOrDefault())
                 .ToArray();

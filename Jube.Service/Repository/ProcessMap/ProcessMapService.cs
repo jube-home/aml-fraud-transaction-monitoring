@@ -12,16 +12,22 @@
  */
 
 using System.Globalization;
+using FluentValidation.Results;
 using Jube.Data.Context;
-using Jube.Data.Query.GetProcessCaseScopeQuery;
+using Jube.Data.Query.GetProcessHiddenCaseIdsQuery;
 using Jube.Data.Repository;
+using Jube.Dto.Options;
 using Jube.Dto.Repository.ProcessMap;
 using Jube.Process.Abstractions.Models;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Resources;
+using Jube.Service.Exceptions.Repository.Process;
+using Jube.Service.Observability;
+using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using LinqToDB;
 using LinqToDB.Async;
 using log4net;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.Service.Repository.ProcessMap
 {
@@ -35,263 +41,386 @@ namespace Jube.Service.Repository.ProcessMap
 
         private static readonly Dictionary<short, string> decisionNames = new()
         {
-            [0] = "Starts a process when used",
-            [1] = "Decides closing the case",
-            [2] = "Decides moving the status",
-            [3] = "Decides reopening the case",
-            [4] = "Decides releasing a hold",
-            [5] = "Decides refusing a hold",
-            [6] = "Decides submitting the form",
-            [7] = "Decides running the macro",
-            [8] = "Decides adding the note",
-            [9] = "Decides approving a change"
+            [0] = ProcessMapResources.DecisionStart,
+            [1] = ProcessMapResources.DecisionClose,
+            [2] = ProcessMapResources.DecisionStatus,
+            [3] = ProcessMapResources.DecisionReopen,
+            [4] = ProcessMapResources.DecisionReleaseHold,
+            [5] = ProcessMapResources.DecisionRefuseHold,
+            [6] = ProcessMapResources.DecisionSubmitForm,
+            [7] = ProcessMapResources.DecisionRunMacro,
+            [8] = ProcessMapResources.DecisionAddNote,
+            [9] = ProcessMapResources.DecisionApproveChange
         };
 
+        private readonly ILog auditLog;
         private readonly DbContext dbContext;
+        private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
+        private readonly IServiceChangeBus serviceChangeBus;
+        private readonly IStringLocalizer strings;
         private readonly int tenantRegistryId;
         private readonly string userName;
 
-        private ProcessMapService(
-            DbContext dbContext, string userName, int tenantRegistryId, PermissionValidation permissionValidation)
+        private ProcessMapService(DbContext dbContext, string userName, int tenantRegistryId,
+            PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
+            IStringLocalizer strings)
         {
             this.userName = userName;
             this.dbContext = dbContext;
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
+            this.log = log;
+            this.auditLog = auditLog;
+            this.serviceChangeBus = serviceChangeBus;
+            this.strings = strings;
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
 
-        public static async Task<ProcessMapService> CreateAsync(
-            DbContext dbContext, string? userName, ILog log, CancellationToken token = default)
+        public static Task<ProcessMapService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token = default)
         {
+            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
+                LogManager.GetLogger("Jube.Audit"), token);
+        }
+
+        internal static async Task<ProcessMapService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
+            CancellationToken token = default)
+        {
+            var strings = stringLocalizerFactory.Create(typeof(ProcessMapResources));
+
             if (string.IsNullOrWhiteSpace(userName))
             {
-                throw new NotAuthenticatedException("The request is not authenticated.");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("ProcessMap.Create: no authenticated user; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[ProcessMapResources.NotAuthenticated]);
             }
 
-            var tenant = await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, userName, token)
-                .ConfigureAwait(false) ?? throw new NotAuthenticatedException("The request is not authenticated.");
+            var resolvedTenantRegistryId = await UserInTenantRepository
+                .GetTenantRegistryIdAsync(dbContext, userName, token).ConfigureAwait(false);
 
-            return new ProcessMapService(dbContext, userName, tenant,
-                await PermissionValidation.CreateAsync(dbContext, userName, log, token).ConfigureAwait(false));
+            if (resolvedTenantRegistryId is null)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"ProcessMap.Create: user '{userName}' resolves to no tenant; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[ProcessMapResources.NotAuthenticated]);
+            }
+
+            var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
+                .ConfigureAwait(false);
+
+            return new ProcessMapService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log, auditLog,
+                serviceChangeBus, strings);
         }
 
         public async Task<ProcessMapDto> GetAsync(Guid? modelGuid, CancellationToken token = default)
         {
-            Require();
+            using var op = OperationScope.Start("ProcessMap", "Get", userName, tenantRegistryId, auditLog, log,
+                serviceChangeBus);
 
-            var models = await dbContext.EntityAnalysisModel
-                .Where(w => w.TenantRegistryId == tenantRegistryId && (w.Deleted == 0 || w.Deleted == null)
-                            && (modelGuid == null || w.Guid == modelGuid))
-                .Select(s => new { s.Id, s.Guid, s.Name }).ToListAsync(token).ConfigureAwait(false);
-
-            var modelIds = models.Select(m => m.Id).ToList();
-
-            var workflows = await dbContext.CaseWorkflow
-                .Where(w => w.EntityAnalysisModelId != null && modelIds.Contains(w.EntityAnalysisModelId.Value)
-                            && (w.Deleted == 0 || w.Deleted == null))
-                .Select(s => new { s.Id, s.Guid, s.Name, s.EntityAnalysisModelId }).ToListAsync(token)
-                .ConfigureAwait(false);
-
-            var workflowIds = workflows.Select(w => w.Id).ToList();
-
-            var children = new List<(string Kind, short EntityKind, Guid Guid, string Name, int WorkflowId)>();
-
-            foreach (var row in await dbContext.CaseWorkflowForm
-                         .Where(w => w.CaseWorkflowId != null && workflowIds.Contains(w.CaseWorkflowId.Value)
-                                     && (w.Deleted == 0 || w.Deleted == null))
-                         .Select(s => new { s.Guid, s.Name, Workflow = s.CaseWorkflowId!.Value })
-                         .ToListAsync(token).ConfigureAwait(false))
+            try
             {
-                children.Add(("form", (short)ProcessBindingEntityKind.Form, row.Guid, row.Name, row.Workflow));
-            }
+                EnsurePermitted("ProcessMap.Get");
 
-            foreach (var row in await dbContext.CaseWorkflowMacro
-                         .Where(w => w.CaseWorkflowId != null && workflowIds.Contains(w.CaseWorkflowId.Value)
-                                     && (w.Deleted == 0 || w.Deleted == null))
-                         .Select(s => new { s.Guid, s.Name, Workflow = s.CaseWorkflowId!.Value })
-                         .ToListAsync(token).ConfigureAwait(false))
-            {
-                children.Add(("macro", (short)ProcessBindingEntityKind.Macro, row.Guid, row.Name, row.Workflow));
-            }
+                var models = (await new EntityAnalysisModelRepository(dbContext, tenantRegistryId).GetAsync(token)
+                        .ConfigureAwait(false))
+                    .Where(w => modelGuid == null || w.Guid == modelGuid)
+                    .Select(s => new { s.Id, s.Guid, s.Name }).ToList();
 
-            foreach (var row in await dbContext.CaseWorkflowStatus
-                         .Where(w => w.CaseWorkflowId != null && workflowIds.Contains(w.CaseWorkflowId.Value)
-                                     && (w.Deleted == 0 || w.Deleted == null))
-                         .Select(s => new { s.Guid, s.Name, Workflow = s.CaseWorkflowId!.Value })
-                         .ToListAsync(token).ConfigureAwait(false))
-            {
-                children.Add(("status", (short)ProcessBindingEntityKind.Status, row.Guid, row.Name, row.Workflow));
-            }
+                var modelIds = models.Select(m => m.Id).ToList();
 
-            foreach (var row in await dbContext.CaseWorkflowAction
-                         .Where(w => w.CaseWorkflowId != null && workflowIds.Contains(w.CaseWorkflowId.Value)
-                                     && (w.Deleted == 0 || w.Deleted == null))
-                         .Select(s => new { s.Guid, s.Name, Workflow = s.CaseWorkflowId!.Value })
-                         .ToListAsync(token).ConfigureAwait(false))
-            {
-                children.Add(("action", (short)ProcessBindingEntityKind.Action, row.Guid, row.Name, row.Workflow));
-            }
+                var workflows = (await new CaseWorkflowRepository(dbContext, tenantRegistryId)
+                        .GetByEntityAnalysisModelIdsAsync(modelIds, token).ConfigureAwait(false))
+                    .Select(s => new { s.Id, s.Guid, s.Name, s.EntityAnalysisModelId }).ToList();
 
-            var bindings = await dbContext.ProcessBinding.Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
-                .ToListAsync(token).ConfigureAwait(false);
+                var workflowIds = workflows.Select(w => w.Id).ToList();
 
-            var hooks = await dbContext.ProcessHook.Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
-                .ToListAsync(token).ConfigureAwait(false);
+                var children = new List<(ProcessMapKind Kind, short EntityKind, Guid Guid, string Name, int WorkflowId)>();
 
-            var names = await new ProcessDefinitionRepository(dbContext, tenantRegistryId, string.Empty)
-                .NamesByKeysAsync([.. bindings.Select(b => b.DefinitionKey).Concat(hooks.Select(h => h.DefinitionKey))],
-                    token).ConfigureAwait(false);
-
-            var since = DateTime.UtcNow.AddHours(-24);
-
-            var runs = (await dbContext.ProcessInstance
-                    .Where(w => w.TenantRegistryId == tenantRegistryId && w.CreatedDate >= since)
-                    .GroupBy(g => g.DefinitionKey)
-                    .Select(s => new { Key = s.Key, Runs = s.Count(), Running = s.Count(c => c.StateId == RunningState) })
-                    .ToListAsync(token).ConfigureAwait(false))
-                .ToDictionary(r => r.Key, r => (r.Runs, r.Running), StringComparer.Ordinal);
-
-            var running = (await dbContext.ProcessInstance
-                    .Where(w => w.TenantRegistryId == tenantRegistryId && w.StateId == RunningState)
-                    .GroupBy(g => g.DefinitionKey).Select(s => new { Key = s.Key, Running = s.Count() })
-                    .ToListAsync(token).ConfigureAwait(false))
-                .ToDictionary(r => r.Key, r => r.Running, StringComparer.Ordinal);
-
-            var nodes = new Dictionary<string, ProcessMapNodeDto>(StringComparer.Ordinal);
-            var edges = new List<ProcessMapEdgeDto>();
-            var hosts = new List<ProcessMapHostDto>();
-
-            (int Runs, int Running) RunsOf(string key) =>
-                (runs.TryGetValue(key, out var r) ? r.Runs : 0, running.TryGetValue(key, out var live) ? live : 0);
-
-            void Process(string key, string from, string label, bool enabled)
-            {
-                var id = $"process:{key}";
-                var (count, live) = RunsOf(key);
-
-                nodes.TryAdd(id, new ProcessMapNodeDto(id, "process", names.GetValueOrDefault(key) ?? key,
-                    names.ContainsKey(key) ? key : null, true, live, count));
-                edges.Add(new ProcessMapEdgeDto(from, id, enabled ? label : $"{label} (off)"));
-            }
-
-            string Decision(short kind) =>
-                decisionNames.TryGetValue(kind, out var text) ? text : $"Decision {kind.ToString(CultureInfo.InvariantCulture)}";
-
-            foreach (var model in models)
-            {
-                var modelId = $"model:{model.Guid}";
-                var modelBindings = bindings.Where(b => b.EntityKindId == (short)ProcessBindingEntityKind.Model
-                                                        && b.EntityGuid == model.Guid).ToList();
-
-                if (workflows.All(w => w.EntityAnalysisModelId != model.Id) && modelBindings.Count == 0
-                    && modelGuid is null)
+                foreach (var row in (await new CaseWorkflowFormRepository(dbContext, tenantRegistryId)
+                             .GetByCaseWorkflowIdsAsync(workflowIds, token).ConfigureAwait(false))
+                         .Select(s => new { s.Guid, s.Name, Workflow = s.CaseWorkflowId!.Value }))
                 {
-                    continue;
+                    children.Add((ProcessMapKind.Form, (short)ProcessBindingEntityKind.Form, row.Guid, row.Name, row.Workflow));
                 }
 
-                nodes[modelId] = new ProcessMapNodeDto(modelId, "model", model.Name, null, true, 0, 0);
-
-                foreach (var binding in modelBindings)
+                foreach (var row in (await new CaseWorkflowMacroRepository(dbContext, tenantRegistryId)
+                             .GetByCaseWorkflowIdsAsync(workflowIds, token).ConfigureAwait(false))
+                         .Select(s => new { s.Guid, s.Name, Workflow = s.CaseWorkflowId!.Value }))
                 {
-                    Process(binding.DefinitionKey, modelId, Decision(binding.DecisionKindId), binding.Enabled);
-                    hosts.Add(new ProcessMapHostDto("Model", model.Name, null, Decision(binding.DecisionKindId),
-                        binding.DefinitionKey, binding.Enabled, RunsOf(binding.DefinitionKey).Running,
-                        RunsOf(binding.DefinitionKey).Runs));
+                    children.Add((ProcessMapKind.Macro, (short)ProcessBindingEntityKind.Macro, row.Guid, row.Name, row.Workflow));
                 }
 
-                foreach (var workflow in workflows.Where(w => w.EntityAnalysisModelId == model.Id))
+                foreach (var row in (await new CaseWorkflowStatusRepository(dbContext, tenantRegistryId)
+                             .GetByCaseWorkflowIdsAsync(workflowIds, token).ConfigureAwait(false))
+                         .Select(s => new { s.Guid, s.Name, Workflow = s.CaseWorkflowId!.Value }))
                 {
-                    var workflowId = $"workflow:{workflow.Id}";
+                    children.Add((ProcessMapKind.Status, (short)ProcessBindingEntityKind.Status, row.Guid, row.Name, row.Workflow));
+                }
 
-                    nodes[workflowId] = new ProcessMapNodeDto(workflowId, "workflow", workflow.Name, null, true, 0, 0);
-                    edges.Add(new ProcessMapEdgeDto(modelId, workflowId, null));
+                foreach (var row in (await new CaseWorkflowActionRepository(dbContext, tenantRegistryId)
+                             .GetByCaseWorkflowIdsAsync(workflowIds, token).ConfigureAwait(false))
+                         .Select(s => new { s.Guid, s.Name, Workflow = s.CaseWorkflowId!.Value }))
+                {
+                    children.Add((ProcessMapKind.Action, (short)ProcessBindingEntityKind.Action, row.Guid, row.Name, row.Workflow));
+                }
 
-                    foreach (var binding in bindings.Where(b => b.EntityKindId == (short)ProcessBindingEntityKind.Workflow
-                                                                && b.EntityGuid == workflow.Guid))
+                var bindings = await new ProcessBindingRepository(dbContext, tenantRegistryId, userName).ListAsync(token)
+                    .ConfigureAwait(false);
+
+                var hooks = await new ProcessHookRepository(dbContext, tenantRegistryId, userName).ListAsync(token)
+                    .ConfigureAwait(false);
+
+                var names = await new ProcessDefinitionRepository(dbContext, tenantRegistryId, string.Empty)
+                    .GetNamesByDefinitionKeysAsync([.. bindings.Select(b => b.DefinitionKey).Concat(hooks.Select(h => h.DefinitionKey))],
+                        token).ConfigureAwait(false);
+
+                var since = DateTime.UtcNow.AddHours(-24);
+
+                var instances = new ProcessInstanceRepository(dbContext, tenantRegistryId);
+
+                var recent = await instances.CountByDefinitionKeyCreatedDateSinceAsync(since, token).ConfigureAwait(false);
+
+                var recentRunning = await instances
+                    .CountByDefinitionKeyStateIdCreatedDateSinceAsync(RunningState, since, token).ConfigureAwait(false);
+
+                var runs = recent.ToDictionary(r => r.Key, r => (Runs: r.Value, Running: recentRunning.GetValueOrDefault(r.Key)),
+                    StringComparer.Ordinal);
+
+                var running = await instances.CountByDefinitionKeyStateIdAsync(RunningState, token).ConfigureAwait(false);
+
+                var nodes = new Dictionary<string, ProcessMapNodeDto>(StringComparer.Ordinal);
+                var edges = new List<ProcessMapEdgeDto>();
+                var hosts = new List<ProcessMapHostDto>();
+
+                (int Runs, int Running) RunsOf(string key) =>
+                    (runs.TryGetValue(key, out var r) ? r.Runs : 0, running.TryGetValue(key, out var live) ? live : 0);
+
+                void Process(string key, string from, string label, bool enabled)
+                {
+                    var id = $"process:{key}";
+                    var (count, live) = RunsOf(key);
+
+                    nodes.TryAdd(id, new ProcessMapNodeDto(id, (int)ProcessMapKind.Process, names.GetValueOrDefault(key) ?? key,
+                        names.ContainsKey(key) ? key : null, true, live, count));
+                    edges.Add(new ProcessMapEdgeDto(from, id, enabled ? label : string.Format(strings[ProcessMapResources.EdgeOff], label)));
+                }
+
+                string Decision(short kind) =>
+                    decisionNames.TryGetValue(kind, out var text)
+                        ? strings[text]
+                        : string.Format(strings[ProcessMapResources.DecisionOther],
+                            kind.ToString(CultureInfo.InvariantCulture));
+
+                foreach (var model in models)
+                {
+                    var modelId = $"model:{model.Guid}";
+                    var modelBindings = bindings.Where(b => b.EntityKindId == (short)ProcessBindingEntityKind.Model
+                                                            && b.EntityGuid == model.Guid).ToList();
+
+                    if (workflows.All(w => w.EntityAnalysisModelId != model.Id) && modelBindings.Count == 0
+                        && modelGuid is null)
                     {
-                        Process(binding.DefinitionKey, workflowId, Decision(binding.DecisionKindId), binding.Enabled);
-                        hosts.Add(new ProcessMapHostDto("Workflow", workflow.Name, workflow.Name,
-                            Decision(binding.DecisionKindId), binding.DefinitionKey, binding.Enabled,
-                            RunsOf(binding.DefinitionKey).Running, RunsOf(binding.DefinitionKey).Runs));
+                        continue;
                     }
 
-                    foreach (var child in children.Where(c => c.WorkflowId == workflow.Id))
+                    nodes[modelId] = new ProcessMapNodeDto(modelId, (int)ProcessMapKind.Model, model.Name, null, true, 0, 0);
+
+                    foreach (var binding in modelBindings)
                     {
-                        var matched = bindings.Where(b => b.EntityKindId == child.EntityKind
-                                                          && b.EntityGuid == child.Guid).ToList();
+                        Process(binding.DefinitionKey, modelId, Decision(binding.DecisionKindId), binding.Enabled);
+                        hosts.Add(new ProcessMapHostDto((int)ProcessMapKind.Model, model.Name, null, Decision(binding.DecisionKindId),
+                            binding.DefinitionKey, binding.Enabled, RunsOf(binding.DefinitionKey).Running,
+                            RunsOf(binding.DefinitionKey).Runs));
+                    }
 
-                        var childId = $"{child.Kind}:{child.Guid}";
+                    foreach (var workflow in workflows.Where(w => w.EntityAnalysisModelId == model.Id))
+                    {
+                        var workflowId = $"workflow:{workflow.Id}";
 
-                        nodes[childId] = new ProcessMapNodeDto(childId, child.Kind, child.Name, null, true, 0, 0);
-                        edges.Add(new ProcessMapEdgeDto(workflowId, childId, null));
+                        nodes[workflowId] = new ProcessMapNodeDto(workflowId, (int)ProcessMapKind.Workflow, workflow.Name, null, true, 0, 0);
+                        edges.Add(new ProcessMapEdgeDto(modelId, workflowId, null));
 
-                        foreach (var binding in matched)
+                        foreach (var binding in bindings.Where(b => b.EntityKindId == (short)ProcessBindingEntityKind.Workflow
+                                                                    && b.EntityGuid == workflow.Guid))
                         {
-                            Process(binding.DefinitionKey, childId, Decision(binding.DecisionKindId), binding.Enabled);
-                            hosts.Add(new ProcessMapHostDto(char.ToUpperInvariant(child.Kind[0]) + child.Kind[1..],
-                                child.Name, workflow.Name, Decision(binding.DecisionKindId), binding.DefinitionKey,
-                                binding.Enabled, RunsOf(binding.DefinitionKey).Running,
-                                RunsOf(binding.DefinitionKey).Runs));
+                            Process(binding.DefinitionKey, workflowId, Decision(binding.DecisionKindId), binding.Enabled);
+                            hosts.Add(new ProcessMapHostDto((int)ProcessMapKind.Workflow, workflow.Name, workflow.Name,
+                                Decision(binding.DecisionKindId), binding.DefinitionKey, binding.Enabled,
+                                RunsOf(binding.DefinitionKey).Running, RunsOf(binding.DefinitionKey).Runs));
+                        }
+
+                        foreach (var child in children.Where(c => c.WorkflowId == workflow.Id))
+                        {
+                            var matched = bindings.Where(b => b.EntityKindId == child.EntityKind
+                                                              && b.EntityGuid == child.Guid).ToList();
+
+                            var childId = $"{child.Kind.ToString().ToLowerInvariant()}:{child.Guid}";
+
+                            nodes[childId] = new ProcessMapNodeDto(childId, (int)child.Kind, child.Name, null, true, 0, 0);
+                            edges.Add(new ProcessMapEdgeDto(workflowId, childId, null));
+
+                            foreach (var binding in matched)
+                            {
+                                Process(binding.DefinitionKey, childId, Decision(binding.DecisionKindId), binding.Enabled);
+                                hosts.Add(new ProcessMapHostDto((int)child.Kind,
+                                    child.Name, workflow.Name, Decision(binding.DecisionKindId), binding.DefinitionKey,
+                                    binding.Enabled, RunsOf(binding.DefinitionKey).Running,
+                                    RunsOf(binding.DefinitionKey).Runs));
+                            }
+                        }
+
+                        foreach (var hook in hooks.Where(h => h.ScopeId == workflow.Id))
+                        {
+                            var hookId = $"hook:{hook.Id}";
+                            var eventName = ((ProcessEventKind)hook.EventKindId).ToString();
+
+                            nodes[hookId] = new ProcessMapNodeDto(hookId, (int)ProcessMapKind.Hook, hook.Name, eventName, hook.Enabled, 0, 0);
+                            edges.Add(new ProcessMapEdgeDto(workflowId, hookId, null));
+                            Process(hook.DefinitionKey, hookId, eventName, hook.Enabled);
+                            hosts.Add(new ProcessMapHostDto((int)ProcessMapKind.Hook, hook.Name, workflow.Name, eventName,
+                                hook.DefinitionKey, hook.Enabled, RunsOf(hook.DefinitionKey).Running,
+                                RunsOf(hook.DefinitionKey).Runs));
                         }
                     }
-
-                    foreach (var hook in hooks.Where(h => h.ScopeId == workflow.Id))
-                    {
-                        var hookId = $"hook:{hook.Id}";
-                        var eventName = ((ProcessEventKind)hook.EventKindId).ToString();
-
-                        nodes[hookId] = new ProcessMapNodeDto(hookId, "hook", hook.Name, eventName, hook.Enabled, 0, 0);
-                        edges.Add(new ProcessMapEdgeDto(workflowId, hookId, null));
-                        Process(hook.DefinitionKey, hookId, eventName, hook.Enabled);
-                        hosts.Add(new ProcessMapHostDto("Hook", hook.Name, workflow.Name, eventName,
-                            hook.DefinitionKey, hook.Enabled, RunsOf(hook.DefinitionKey).Running,
-                            RunsOf(hook.DefinitionKey).Runs));
-                    }
                 }
-            }
 
-            return new ProcessMapDto(nodes.Values.ToList(), edges, hosts);
+                return new ProcessMapDto(nodes.Values.ToList(), edges, hosts);
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"ProcessMap.Get: unexpected failure user={userName}", ex);
+                throw;
+            }
         }
 
         public async Task<List<ProcessCaseStateDto>> CaseStatesAsync(
             IReadOnlyCollection<int> caseIds, IReadOnlySet<int> waitingOnMe, CancellationToken token = default)
         {
-            Require();
+            using var op = OperationScope.Start("ProcessMap", "CaseStates", userName, tenantRegistryId, auditLog, log,
+                serviceChangeBus);
 
-            if (caseIds.Count > MaximumCases)
+            try
             {
-                throw new ValidationException($"At most {MaximumCases} cases can be asked about at once.");
+                EnsurePermitted("ProcessMap.CaseStates");
+
+                if (caseIds.Count > MaximumCases)
+                {
+                    throw Invalid("CaseIds", ProcessMapResources.CaseIdsMaxCount, "CaseIdsMaximumCount", MaximumCases);
+                }
+
+                var hidden = await new GetProcessHiddenCaseIdsQuery(dbContext, tenantRegistryId, userName)
+                    .ExecuteAsync([.. caseIds], token).ConfigureAwait(false);
+
+                var keys = caseIds.Where(id => !hidden.Contains(id)).Select(id => id.ToString(CultureInfo.InvariantCulture)).ToList();
+
+                var counts = await new ProcessInstanceRepository(dbContext, tenantRegistryId)
+                    .CountByBusinessKeysStateIdAsync(keys, RunningState, token).ConfigureAwait(false);
+
+                return caseIds.Select(id => new ProcessCaseStateDto(id,
+                    !hidden.Contains(id) && counts.TryGetValue(id.ToString(CultureInfo.InvariantCulture), out var count)
+                        ? count
+                        : 0,
+                    !hidden.Contains(id) && waitingOnMe.Contains(id))).ToList();
             }
-
-            var hidden = await new GetProcessCaseScopeQuery(dbContext, tenantRegistryId, userName)
-                .HiddenIdsAsync([.. caseIds], token).ConfigureAwait(false);
-
-            var keys = caseIds.Where(id => !hidden.Contains(id)).Select(id => id.ToString(CultureInfo.InvariantCulture)).ToList();
-
-            var counts = (await dbContext.ProcessInstance
-                    .Where(w => w.TenantRegistryId == tenantRegistryId && w.StateId == RunningState
-                                && keys.Contains(w.BusinessKey))
-                    .GroupBy(g => g.BusinessKey).Select(s => new { s.Key, Count = s.Count() })
-                    .ToListAsync(token).ConfigureAwait(false))
-                .ToDictionary(r => r.Key, r => r.Count, StringComparer.Ordinal);
-
-            return caseIds.Select(id => new ProcessCaseStateDto(id,
-                !hidden.Contains(id) && counts.TryGetValue(id.ToString(CultureInfo.InvariantCulture), out var count)
-                    ? count
-                    : 0,
-                !hidden.Contains(id) && waitingOnMe.Contains(id))).ToList();
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"ProcessMap.CaseStates: unexpected failure user={userName}", ex);
+                throw;
+            }
         }
 
-        private void Require()
+        private void EnsurePermitted(string op)
         {
-            if (!permissionValidation.ActiveUser || !permissionValidation.Validate(permissions))
+            if (permissionValidation.ActiveUser && permissionValidation.Validate(permissions))
             {
-                throw new ForbiddenException("The permission needed to see how processes are arranged is not held.",
-                    permissions);
+                return;
             }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: permission denied user={userName} specs=[{string.Join(",", permissions)}]");
+            }
+
+            throw new ForbiddenException(strings[ProcessMapResources.PermissionDenied], permissions);
+        }
+
+        private DtoValidationException Invalid(string propertyName, string resourceKey, string errorCode,
+            params object[] arguments)
+        {
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"ProcessMap: validation failed user={userName} props=[{propertyName}] code={errorCode}");
+            }
+
+            return new DtoValidationException(new ValidationResult(
+            [
+                new ValidationFailure(propertyName, string.Format(strings[resourceKey], arguments))
+                {
+                    ErrorCode = errorCode
+                }
+            ]));
         }
     }
 }

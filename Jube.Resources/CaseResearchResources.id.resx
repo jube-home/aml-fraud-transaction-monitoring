@@ -69,6 +69,9 @@
     <data name="TooMany" xml:space="preserve">
     <value>Riset dapat mengutip paling banyak {0} sumber.</value>
   </data>
+    <data name="SourceRequired" xml:space="preserve">
+    <value>Sumber tidak boleh kosong.</value>
+  </data>
     <data name="CaseLocked" xml:space="preserve">
     <value>Kasus dikunci oleh pengguna lain.</value>
   </data>

@@ -483,7 +483,7 @@ marked removed) and stores `Name, ProcessingTypeId, Mean, Sd, NormalisationTypeI
 
 ### 8.2 In-pipeline adaptation (payload lookup)
 
-`ExhaustiveAdaptationsExtensions.ExecuteExhaustiveAdaptation`
+`ExhaustiveAdaptationsExtensions.ExecuteExhaustiveAdaptationAsync`
 (`Jube.Engine/EntityAnalysisModelInvoke/Context/Extensions/ExhaustiveAdaptationsExtensions.cs`):
 
 1. For each instance, allocate `double[NetworkVariablesInOrder.Count]`.

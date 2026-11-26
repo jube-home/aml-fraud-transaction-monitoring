@@ -94,6 +94,9 @@
     <data name="LayoutInvalid" xml:space="preserve">
     <value>Layouten känns inte igen.</value>
   </data>
+    <data name="RenderTooLarge" xml:space="preserve">
+    <value>Nätverket är för stort för att ritas läsbart ({0} mot högst {1}). Sänk renderingsgränsen eller antalet hopp.</value>
+  </data>
     <data name="CaseNotFound" xml:space="preserve">
     <value>Ärendet hittades inte eller är inte öppet för dig.</value>
   </data>
@@ -177,5 +180,17 @@
   </data>
     <data name="SentenceCommunityNoRate" xml:space="preserve">
     <value>Gemenskap {0} med {1} noder: {2} bekräftade av {3} stängda ärenden.</value>
+  </data>
+    <data name="MatchDecisionInvalid" xml:space="preserve">
+    <value>Beslutet måste vara 1, 2 eller 3.</value>
+  </data>
+    <data name="MatchNoteMaxLength" xml:space="preserve">
+    <value>Anteckningen får vara högst {0} tecken.</value>
+  </data>
+    <data name="MatchNotFound" xml:space="preserve">
+    <value>Kandidaten hittades inte.</value>
+  </data>
+    <data name="MatchAlreadyDecided" xml:space="preserve">
+    <value>Kandidaten har redan det beslutet.</value>
   </data>
 </root>

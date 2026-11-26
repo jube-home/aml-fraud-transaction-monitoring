@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {Scale} from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { Scale } from 'lucide-vue-next'
 import DecideCard from './DecideCard.vue'
-import {meQueryOptions} from '../../auth/me'
-import {useToasts} from '../../stores/toasts'
+import { meQueryOptions } from '../../auth/me'
+import { useToasts } from '../../stores/toasts'
 import {
   holdReady,
   legalHoldApi,
@@ -29,7 +29,7 @@ import {
 
 const props = defineProps<{ caseId: number }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
@@ -57,28 +57,29 @@ const change = useMutation({
   onSuccess: (_result, hold) => {
     reason.value = ''
     toasts.success(t(hold ? 'caseDetail.legalHold.placed' : 'caseDetail.legalHold.lifted'))
-    void client.invalidateQueries({queryKey: legalHoldKey(props.caseId)})
+    void client.invalidateQueries({ queryKey: legalHoldKey(props.caseId) })
   },
   onError: (error) => toasts.apiError(error),
 })
 </script>
 
 <template>
-  <DecideCard v-if="allowed && state.data.value"
+  <DecideCard
+    v-if="allowed && state.data.value"
     :title="t('caseDetail.legalHold.title')"
     :help="t('caseDetail.legalHold.hint')"
     testid="case-legal-hold"
   >
     <template #icon>
-      <Scale class="size-5"/>
+      <Scale class="size-5" />
     </template>
 
     <p v-if="holding" class="text-sm" data-testid="case-legal-hold-state">
       <span class="badge badge-warning badge-sm">{{ t('caseDetail.legalHold.held') }}</span>
       {{ state.data.value.reason }}
       <span class="block text-base-content/70">{{
-          t('caseDetail.legalHold.by', {user: state.data.value.user ?? ''})
-        }}</span>
+        t('caseDetail.legalHold.by', { user: state.data.value.user ?? '' })
+      }}</span>
     </p>
     <p v-else class="text-base-content/70 text-sm" data-testid="case-legal-hold-state">
       {{ t('caseDetail.legalHold.notHeld') }}

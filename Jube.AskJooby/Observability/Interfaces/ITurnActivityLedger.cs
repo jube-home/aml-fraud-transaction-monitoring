@@ -31,6 +31,7 @@ namespace Jube.AskJooby.Observability.Interfaces
         bool HasStablePlan(string stable);
         TurnPlan PlanOf(string? ownerStable);
         bool TryClaimPlanRefusal();
+        int NotePlanlessToolCall();
         int EvidenceItems { get; }
         void RecordEvidence();
         void NoteUnplannedHandover();

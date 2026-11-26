@@ -28,7 +28,10 @@ using Jube.Engine.AdvancedAnalytics.Extensions;
 using Jube.Engine.AdvancedAnalytics.Models;
 using Jube.Engine.BackgroundTasks.TaskStarters.Models;
 using Jube.Engine.EntityAnalysisModelInvoke;
+using Jube.Dto.Options;
 using Jube.Engine.EntityAnalysisModelInvoke.Exceptions;
+using Jube.Engine.EntityAnalysisModelInvoke.Response;
+using System.Xml;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions;
 using Jube.Engine.Exhaustive.Extensions;
 using Jube.Engine.Sanctions;
@@ -131,7 +134,7 @@ namespace Jube.Service.Invoke
                     .CacheCallbackPublishSubscribe
                     .DeleteAsync(guid, token).ConfigureAwait(false);
 
-                return InvokeResult.Content(callback.Payload, "application/json");
+                return InvokeResult.Content(callback.Payload, callback.ContentType ?? "application/json");
             }
             catch (TimeoutException)
             {
@@ -548,6 +551,32 @@ namespace Jube.Service.Invoke
             }
         }
 
+        private InvokeResult ErrorFor(string? guidRouteValue, int statusCode, string message)
+        {
+            if (Guid.TryParse(guidRouteValue, out var guid)
+                && engine?.Context?.Tasks?.EntityAnalysisModelManager?.Context?.EntityAnalysisModels
+                    ?.ActiveEntityAnalysisModels is { } models)
+            {
+                var model = models.Values.FirstOrDefault(m => m.Instance.Guid == guid
+                                                              && m.Snapshot.Users.Contains(userName));
+
+                if (model != null)
+                {
+                    return ModelError(model, statusCode, message);
+                }
+            }
+
+            return InvokeResult.Json(statusCode, message);
+        }
+
+        private static InvokeResult ModelError(Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel model, int statusCode, string message)
+        {
+            return model.Flags.PayloadFormat == PayloadFormat.Xml
+                ? InvokeResult.Content(statusCode, ResponseTranscoder.ValueToXml(message),
+                    ResponseTranscoder.XmlContentType)
+                : InvokeResult.Json(statusCode, message);
+        }
+
         public async Task<InvokeResult> InvokeModelAsync(string? guidRouteValue, string? asyncRouteValue,
             Func<int, Task<MemoryStream>> readBodyAsync, bool hasContentLength)
         {
@@ -575,11 +604,11 @@ namespace Jube.Service.Invoke
                 }
                 catch (ExceededBytesException)
                 {
-                    return InvokeResult.Json(400, "Exceeded the maximum allowed bytes in POST body.");
+                    return ErrorFor(guidRouteValue, 400, "Exceeded the maximum allowed bytes in POST body.");
                 }
                 catch (ZeroBytesException)
                 {
-                    return InvokeResult.Json(400, "Empty POST body.");
+                    return ErrorFor(guidRouteValue, 400, "Empty POST body.");
                 }
 
                 try
@@ -636,11 +665,7 @@ namespace Jube.Service.Invoke
                                     maxRequestBytes,
                                     async).ConfigureAwait(false);
 
-                                var bytes = context.ImplicitAsyncTimedOut
-                                    ? context.ImplicitAsyncTimeoutResponseJson
-                                    : context.EntityAnalysisModelInstanceEntryPayload.ResponseJson.Length > 0
-                                        ? context.EntityAnalysisModelInstanceEntryPayload.ResponseJson
-                                        : context.EntityAnalysisModelInstanceEntryPayload.ArchiveJson;
+                                var (bytes, contentType) = ResponseFinaliser.Resolve(context);
 
                                 if (bytes == null || bytes.Length == 0)
                                 {
@@ -652,23 +677,23 @@ namespace Jube.Service.Invoke
                                     return InvokeResult.Empty(500);
                                 }
 
-                                return InvokeResult.Content(bytes, "application/json");
+                                return InvokeResult.Content(bytes, contentType);
                             }
                             catch (ExceededBytesException)
                             {
-                                return InvokeResult.Json(400, "Exceeded the maximum allowed bytes in POST body.");
+                                return ModelError(value, 400, "Exceeded the maximum allowed bytes in POST body.");
                             }
                             catch (ExceededQueueLengthException)
                             {
-                                return InvokeResult.Json(429, "Too many asynchronous requests in the queue.");
+                                return ModelError(value, 429, "Too many asynchronous requests in the queue.");
                             }
                             catch (ReferenceDateInFutureException)
                             {
-                                return InvokeResult.Json(400, "Reference Date can't be in the future.");
+                                return ModelError(value, 400, "Reference Date can't be in the future.");
                             }
                             catch (ZeroBytesException)
                             {
-                                return InvokeResult.Json(400, "Empty POST body.");
+                                return ModelError(value, 400, "Empty POST body.");
                             }
                             catch (JsonException ex)
                             {
@@ -678,7 +703,17 @@ namespace Jube.Service.Invoke
                                         $"HTTP Handler Entity: The POST body is not a valid JSON object: {ex.Message}");
                                 }
 
-                                return InvokeResult.Json(400, "Malformed JSON in POST body.");
+                                return ModelError(value, 400, "Malformed JSON in POST body.");
+                            }
+                            catch (XmlException ex)
+                            {
+                                if (log.IsWarnEnabled)
+                                {
+                                    log.Warn(
+                                        $"HTTP Handler Entity: The POST body is not a valid XML document: {ex.Message}");
+                                }
+
+                                return ModelError(value, 400, "Malformed XML in POST body.");
                             }
                         }
 
@@ -688,7 +723,7 @@ namespace Jube.Service.Invoke
                                 "HTTP Handler Entity: Json content body is zero.");
                         }
 
-                        return InvokeResult.Json(400, "Content body is zero length.");
+                        return ModelError(value, 400, "Content body is zero length.");
                     }
 
                     if (log.IsInfoEnabled)

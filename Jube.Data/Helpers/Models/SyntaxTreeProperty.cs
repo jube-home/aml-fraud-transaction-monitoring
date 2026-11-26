@@ -22,5 +22,6 @@ namespace Jube.Data.Helpers.Models
     {
         public int DataTypeId { get; set; }
         public bool SearchKey { get; set; }
+        public bool ReportTable { get; set; }
     }
 }

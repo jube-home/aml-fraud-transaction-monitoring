@@ -22,7 +22,7 @@ namespace Jube.Validations.Repository.CaseWorkflowFilter
     public sealed class CaseWorkflowFilterDtoValidator : AbstractValidator<CaseWorkflowFilterDto>
     {
         private const int MaxNameLength = 256;
-        private const int MaxDescriptionLength = 1024;
+        private const int MaxDescriptionLength = 500;
         private const int MaxBlobLength = 1000000;
 
         private static bool BeJson(string? value)

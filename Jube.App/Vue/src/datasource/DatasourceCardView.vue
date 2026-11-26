@@ -12,32 +12,32 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import DataGrid from '../components/DataGrid.vue'
 import JubeChart from '../components/JubeChart.vue'
 import JubeMarkup from './JubeMarkup.vue'
-import {directionFor} from '../i18n'
-import {useFormat} from '../composables/useFormat'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {adoptStylesheet} from './chartStylesheet'
-import {gridColumns, gridRows} from './state'
-import {cardState, markupKind, type DatasourceCard} from './types'
+import { directionFor } from '../i18n'
+import { useFormat } from '../composables/useFormat'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { adoptStylesheet } from './chartStylesheet'
+import { gridColumns, gridRows } from './state'
+import { cardState, markupKind, type DatasourceCard } from './types'
 
 const props = defineProps<{ card: DatasourceCard | undefined; loading?: boolean; tile?: boolean }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const format = useFormat()
 const pagerLabels = usePagerLabels()
 
 const columns = computed(() =>
   props.card?.grid
     ? gridColumns(props.card.grid, {
-      yes: t('datasource.card.yes'),
-      no: t('datasource.card.no'),
-      number: format.number,
-      dateTime: format.dateTime,
-    })
+        yes: t('datasource.card.yes'),
+        no: t('datasource.card.no'),
+        number: format.number,
+        dateTime: format.dateTime,
+      })
     : [],
 )
 
@@ -50,7 +50,7 @@ watch(
   (style) => {
     if (style) adoptStylesheet(style)
   },
-  {immediate: true},
+  { immediate: true },
 )
 </script>
 
@@ -72,33 +72,33 @@ watch(
         <span
           v-if="card.stateId === cardState.ready"
           class="badge badge-sm badge-success font-mono"
-        >{{ t('datasource.card.ready') }}</span
+          >{{ t('datasource.card.ready') }}</span
         >
         <span v-else-if="card.stateId === cardState.empty" class="badge badge-sm font-mono">{{
-            t('datasource.card.empty')
-          }}</span>
+          t('datasource.card.empty')
+        }}</span>
         <span v-else class="badge badge-sm badge-error font-mono">{{
-            t('datasource.card.error')
-          }}</span>
+          t('datasource.card.error')
+        }}</span>
         <span class="badge badge-sm badge-soft font-mono" data-testid="datasource-card-rows">{{
-            t('datasource.card.rows', {count: format.number(card.rowCount)})
-          }}</span>
+          t('datasource.card.rows', { count: format.number(card.rowCount) })
+        }}</span>
         <span class="badge badge-sm badge-soft font-mono">{{
-            t('datasource.card.milliseconds', {count: format.number(card.executionMilliseconds)})
-          }}</span>
+          t('datasource.card.milliseconds', { count: format.number(card.executionMilliseconds) })
+        }}</span>
         <span
           v-if="card.truncated"
           key="truncated"
           class="badge badge-sm badge-warning font-mono"
           data-testid="datasource-card-truncated"
-        >{{ t('datasource.card.truncated') }}</span
+          >{{ t('datasource.card.truncated') }}</span
         >
       </p>
 
       <p
         v-if="card.stateId !== cardState.ready && card.message"
         key="message"
-        role="alert"
+        :role="card.stateId === cardState.error ? 'alert' : 'status'"
         dir="auto"
         :class="['alert text-sm', card.stateId === cardState.error ? 'alert-error' : 'alert-info']"
         data-testid="datasource-card-message"

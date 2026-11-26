@@ -20,6 +20,7 @@ using LinqToDB;
 using LinqToDB.Data;
 using Npgsql;
 using Xunit;
+using Jube.Test.Migrations.Models;
 
 namespace Jube.Test.Migrations
 {
@@ -29,7 +30,7 @@ namespace Jube.Test.Migrations
     {
         private const string ScriptPath = "Jube.Migrations/Scripts/RebuildArchiveKeyIndexesAsPartial.sql";
 
-        private static readonly string[] Names =
+        private static readonly string[] names =
         [
             "IX_ArchiveKey_Key_KeyValueString", "IX_ArchiveKey_Key_KeyValueInteger", "IX_ArchiveKey_Key_KeyValueFloat",
             "IX_ArchiveKey_Key_KeyValueBoolean", "IX_ArchiveKey_Key_KeyValueDate", "IX_ArchiveKey_EntryGuid"
@@ -52,7 +53,7 @@ namespace Jube.Test.Migrations
 
         private async Task MakeAllFullAsync(NpgsqlConnection connection)
         {
-            foreach (var name in Names)
+            foreach (var name in names)
             {
                 await ExecuteAsync(connection, $"drop index if exists public.\"{name}\"");
             }
@@ -79,12 +80,12 @@ namespace Jube.Test.Migrations
 
             await using var dbContext = fx.GetDbContext();
 
-            var rows = await dbContext.QueryToListAsync<IndexRow>(
+            var rows = await dbContext.QueryToListAsync<RebuildArchiveKeyIndexesAsPartialScriptIndexRow>(
                 "select c.relname as \"Name\", pg_get_indexdef(i.indexrelid) as \"Definition\", i.indisvalid as \"Valid\" " +
                 "from pg_index i join pg_class c on c.oid = i.indexrelid " +
                 "where i.indrelid = 'public.\"ArchiveKey\"'::regclass");
 
-            foreach (var name in Names)
+            foreach (var name in names)
             {
                 var row = rows.Single(r => r.Name == name);
                 row.Valid.Should().BeTrue();
@@ -103,13 +104,6 @@ namespace Jube.Test.Migrations
             };
 
             (await again.Should().ThrowAsync<PostgresException>()).Which.MessageText.Should().Contain("nothing to do");
-        }
-
-        public sealed class IndexRow
-        {
-            public string Name { get; set; } = null!;
-            public string Definition { get; set; } = null!;
-            public bool Valid { get; set; }
         }
     }
 }

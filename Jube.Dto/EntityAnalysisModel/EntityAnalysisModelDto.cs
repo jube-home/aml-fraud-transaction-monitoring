@@ -36,6 +36,7 @@ using Jube.Dto.Options;
 using Jube.Dto.Interfaces;
 using Jube.Dto.Wire;
 using MessagePack;
+using Jube.Dto.Repository.ProcessBinding;
 
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
@@ -45,24 +46,25 @@ using MessagePack;
 namespace Jube.Dto.EntityAnalysisModel
 {
     [FormChild(typeof(EntityAnalysisModelRequestXPathDto), Label = "Request XPath", Hub = "References", Order = 10)]
-    [FormChild(typeof(EntityAnalysisModelInlineFunctionDto), Label = "Inline Functions", Hub = "References", Order = 20)]
-    [FormChild(typeof(EntityAnalysisModelInlineScriptDto), Label = "Inline Scripts", Hub = "References", Order = 30)]
-    [FormChild(typeof(EntityAnalysisModelGatewayRuleDto), Label = "Gateway Rules", Hub = "References", Order = 60)]
-    [FormChild(typeof(EntityAnalysisModelSanctionDto), Label = "Sanctions", Hub = "References", Order = 70)]
-    [FormChild(typeof(EntityAnalysisModelTagDto), Label = "Tags", Hub = "References", Order = 160)]
-    [FormChild(typeof(EntityAnalysisModelListDto), Label = "Lists", Hub = "References", Order = 40)]
-    [FormChild(typeof(EntityAnalysisModelDictionaryDto), Label = "Dictionary", Hub = "References", Order = 50)]
-    [FormChild(typeof(EntityAnalysisModelTtlCounterDto), Label = "TTL Counters", Hub = "Abstraction", Order = 80)]
-    [FormChild(typeof(EntityAnalysisModelAbstractionRuleDto), Label = "Abstraction Rules", Hub = "Abstraction", Order = 100)]
-    [FormChild(typeof(EntityAnalysisModelAbstractionCalculationDto), Label = "Abstraction Calculation", Hub = "Abstraction", Order = 110)]
-    [FormChild(typeof(EntityAnalysisModelHttpAdaptationDto), Label = "HTTP Adaptation", Hub = "Machine Learning", Order = 130)]
-    [FormChild(typeof(ExhaustiveSearchInstanceDto), Label = "Exhaustive Adaptation", Hub = "Machine Learning", Order = 120)]
-    [FormChild(typeof(EntityAnalysisModelGraphRecallDto), Label = "Graph Recall", Hub = "Network", Order = 90)]
-    [FormChild(typeof(EntityAnalysisModelSvirfdDto), Label = "Svirfd", Hub = "Network", Order = 95)]
-    [FormChild(typeof(EntityAnalysisModelResponseElevationRangeDto), Label = "Response Elevation Ranges", Hub = "", Order = 150)]
-    [FormChild(typeof(EntityAnalysisModelActivationRuleDto), Label = "Activation Rules", Hub = "", Order = 140)]
-    [FormChild(typeof(CaseWorkflowDto), Label = "Cases Workflows", Hub = "", Order = 170)]
-    [FormChild(typeof(EntityAnalysisModelReprocessingRuleDto), Label = "Reprocessing", Hub = "", Order = 180)]
+    [FormChild(typeof(EntityAnalysisModelSvirfdDto), Label = "Svirfd", Hub = "Network", Order = 20)]
+    [FormChild(typeof(EntityAnalysisModelInlineFunctionDto), Label = "Inline Functions", Hub = "References", Order = 30)]
+    [FormChild(typeof(EntityAnalysisModelInlineScriptDto), Label = "Inline Scripts", Hub = "References", Order = 40)]
+    [FormChild(typeof(EntityAnalysisModelListDto), Label = "Lists", Hub = "References", Order = 50)]
+    [FormChild(typeof(EntityAnalysisModelDictionaryDto), Label = "Dictionary", Hub = "References", Order = 60)]
+    [FormChild(typeof(EntityAnalysisModelGatewayRuleDto), Label = "Gateway Rules", Hub = "References", Order = 70)]
+    [FormChild(typeof(EntityAnalysisModelSanctionDto), Label = "Sanctions", Hub = "References", Order = 80)]
+    [FormChild(typeof(EntityAnalysisModelTtlCounterDto), Label = "TTL Counters", Hub = "Abstraction", Order = 90)]
+    [FormChild(typeof(EntityAnalysisModelGraphRecallDto), Label = "Graph Recall", Hub = "Network", Order = 100)]
+    [FormChild(typeof(EntityAnalysisModelAbstractionRuleDto), Label = "Abstraction Rules", Hub = "Abstraction", Order = 110)]
+    [FormChild(typeof(EntityAnalysisModelAbstractionCalculationDto), Label = "Abstraction Calculation", Hub = "Abstraction", Order = 120)]
+    [FormChild(typeof(ExhaustiveSearchInstanceDto), Label = "Exhaustive Adaptation", Hub = "Machine Learning", Order = 130)]
+    [FormChild(typeof(EntityAnalysisModelHttpAdaptationDto), Label = "HTTP Adaptation", Hub = "Machine Learning", Order = 140)]
+    [FormChild(typeof(EntityAnalysisModelActivationRuleDto), Label = "Activation Rules", Hub = "", Order = 150)]
+    [FormChild(typeof(EntityAnalysisModelResponseElevationRangeDto), Label = "Response Elevation Ranges", Hub = "", Order = 160)]
+    [FormChild(typeof(EntityAnalysisModelTagDto), Label = "Tags", Hub = "References", Order = 170)]
+    [FormChild(typeof(CaseWorkflowDto), Label = "Cases Workflows", Hub = "", Order = 180)]
+    [FormChild(typeof(EntityAnalysisModelReprocessingRuleDto), Label = "Reprocessing", Hub = "", Order = 190)]
+    [FormChild(typeof(ProcessBindingDto), Label = "Processes", Hub = "", Order = 900)]
     [FormEndpoint("EntityAnalysisModel")]
     [FormApproval]
     [FormRoles]
@@ -88,21 +90,28 @@ namespace Jube.Dto.EntityAnalysisModel
         [Key(0)]
         public string? Name { get; init; }
 
+        [Description("Optional free-text description of what this Model is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(48)]
+        public string? Description { get; set; }
+
         [Description("Name of the field, as extracted from the HTTP POST body, that represents the entry " +
                      "identifier (for example a transaction identifier).")]
         [FormField(Group = "Entry & Reference Date", Order = 10, Placeholder = "TxnId")]
         [Key(1)]
         public string? EntryName { get; init; }
 
-        [Description("JSONPath specifying the location of the entry identifier in the HTTP POST body.")]
-        [FormField(Group = "Entry & Reference Date", Order = 20, Placeholder = "$.TxnId")]
+        [Description("JSONPath (JSON payload format) or XPath (XML payload format) specifying the location of the entry identifier in the HTTP POST body.")]
+        [FormField(Group = "Entry & Reference Date", Order = 20, Placeholder = "$.TxnId", Label = "Entry path")]
         [Key(2)]
         public string? EntryXPath { get; init; }
 
-        [Description("Not currently editable in the user interface and not persisted -- carried on the DTO for " +
-                     "parity with the legacy payload shape only. Always 0 on read; any value sent is discarded.")]
-        [FormField(Group = "Entry & Reference Date", Order = 25, ReadOnly = true)]
+        [Description("Format of the HTTP POST body the model receives and of the response it answers with: JSON or " +
+                     "XML. The entry, reference date and request paths of the model are JSONPath for JSON and " +
+                     "XPath for XML. Everything inside the engine remains JSON for either format.")]
+        [FormField(Group = "Entry & Reference Date", Order = 5, Widget = "radio", Label = "Payload format")]
         [NewDefault((byte)1)]
+        [Options(typeof(PayloadFormat))]
         [Key(3)]
         public byte EntryPayloadLocationTypeId { get; set; }
 
@@ -120,23 +129,13 @@ namespace Jube.Dto.EntityAnalysisModel
         [Key(5)]
         public byte ReferenceDatePayloadLocationTypeId { get; set; }
 
-        [Description("JSONPath specifying the location of the reference date in the HTTP POST body. Required " +
+        [Description("JSONPath (JSON payload format) or XPath (XML payload format) specifying the location of the reference date in the HTTP POST body. Required " +
                      "unless Reference Date Payload Location is Now.")]
-        [FormField(Group = "Entry & Reference Date", Order = 50, Placeholder = "$.TxnDateTime")]
+        [FormField(Group = "Entry & Reference Date", Order = 50, Placeholder = "$.TxnDateTime", Label = "Reference date path")]
         [VisibleWhen(nameof(ReferenceDatePayloadLocationTypeId), (byte)1)]
         [RequiredWhen(nameof(ReferenceDatePayloadLocationTypeId), (byte)1)]
         [Key(6)]
         public string? ReferenceDateXPath { get; set; }
-
-        [Description("When true, every request is parsed into a Newtonsoft JObject that is held on the payload " +
-                     "and available to Inline Scripts. When false, only the configured XPaths are read, in a " +
-                     "single streaming pass, which is faster; the JObject is then built only if something asks " +
-                     "for it. Switching off only takes effect while the Entry, Reference Date and every request " +
-                     "XPath are simple dotted or indexed paths, otherwise the model parses as if this were true.")]
-        [FormField(Group = "Entry & Reference Date", Order = 60, Widget = "switch")]
-        [NewDefault(true)]
-        [Key(47)]
-        public bool EnablePayloadJObject { get; init; }
 
         [Description("When true, entry data backing Abstraction Rules is stored in the cache.")]
         [FormField(Group = "Cache", Order = 10, Widget = "switch")]
@@ -267,7 +266,7 @@ namespace Jube.Dto.EntityAnalysisModel
         public bool EnableTtlCounter { get; init; }
 
         [Description("When true, model activity is archived to the RDBMS archive tables in Postgres.")]
-        [FormField(Group = "Archiving & Counters", Order = 20, Widget = "switch")]
+        [FormField(Group = "Archiving & Counters", Order = 20, Widget = "switch", Label = "Enable RDBMS archive")]
         [NewDefault(false)]
         [Key(23)]
         public bool EnableRdbmsArchive { get; init; }

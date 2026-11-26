@@ -50,7 +50,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
         {
             var catalogue = ServiceToolCatalogue.All.ToDictionary(t => t.Name);
             var operations = Operations().ToList();
-            operations.Should().HaveCount(22);
+            operations.Should().HaveCount(23);
 
             foreach (var method in operations)
             {
@@ -69,7 +69,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             ServiceToolCatalogue.All.Select(t => t.Name).Should().OnlyHaveUniqueItems();
             ServiceToolCatalogue.All.Count(t =>
                     t.Name.StartsWith("AdvancedAnalytics") || t.Name.StartsWith("AskJoobyAnalytics"))
-                .Should().Be(24);
+                .Should().Be(25);
         }
 
         [Fact]

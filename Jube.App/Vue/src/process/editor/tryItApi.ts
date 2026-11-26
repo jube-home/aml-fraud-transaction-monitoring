@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../../api/useApi'
-import type {GuardFinding} from '../processApi'
+import { useApi } from '../../api/useApi'
+import type { GuardFinding } from '../processApi'
 
 export const tryItPermission = 81
 export const maximumSample = 500
@@ -45,10 +45,12 @@ export interface DryRunOption {
   label: string
 }
 
+export const dryRunDecisionKind = { task: 1, wait: 2 } as const
+
 export interface DryRunDecision {
   elementId: string
   name: string
-  kind: string
+  kindId: number
   options: DryRunOption[]
   used: string
 }
@@ -56,9 +58,9 @@ export interface DryRunDecision {
 export interface DryRunSimulated {
   elementId: string
   name: string
-  kind: string
+  kindId: number
   target: string
-  access: string
+  accessId: number
   arguments: Pair[]
   result: string
 }
@@ -154,16 +156,19 @@ export interface BacktestWorkflow {
 export const scopesKey = ['service', 'ProcessBacktest', 'scopes'] as const
 
 export const tryItApi = {
-  dryRun: (request: DryRunRequest) => useApi<DryRunResult>('/api/ProcessDryRun', {method: 'POST', body: request}),
+  dryRun: (request: DryRunRequest) =>
+    useApi<DryRunResult>('/api/ProcessDryRun', { method: 'POST', body: request }),
   backtest: (request: BacktestRequest) =>
-    useApi<BacktestResult>('/api/ProcessBacktest', {method: 'POST', body: request}),
+    useApi<BacktestResult>('/api/ProcessBacktest', { method: 'POST', body: request }),
   scopes: () => useApi<BacktestWorkflow[]>('/api/ProcessBacktest/Scopes'),
 }
 
 export function toPairs(record: Record<string, string>): Pair[] {
-  return Object.entries(record).map(([name, value]) => ({name, value}))
+  return Object.entries(record).map(([name, value]) => ({ name, value }))
 }
 
 export function cleanPairs(rows: Pair[]): Pair[] {
-  return rows.map((row) => ({name: row.name.trim(), value: row.value})).filter((row) => row.name !== '')
+  return rows
+    .map((row) => ({ name: row.name.trim(), value: row.value }))
+    .filter((row) => row.name !== '')
 }

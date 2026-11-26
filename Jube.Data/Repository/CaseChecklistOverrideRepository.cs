@@ -43,7 +43,7 @@ namespace Jube.Data.Repository
                 select o;
         }
 
-        public Task<CaseChecklistOverride> GetOpenAsync(int caseId, Guid caseWorkflowStatusGuid,
+        public Task<CaseChecklistOverride> GetByCaseIdCaseWorkflowStatusGuidOpenOnlyAsync(int caseId, Guid caseWorkflowStatusGuid,
             CancellationToken token = default)
         {
             return Visible().Where(w => w.CaseId == caseId && w.CaseWorkflowStatusGuid == caseWorkflowStatusGuid
@@ -51,7 +51,7 @@ namespace Jube.Data.Repository
                 .FirstOrDefaultAsync(token);
         }
 
-        public Task<List<CaseChecklistOverride>> ListForCaseAsync(int caseId, CancellationToken token = default)
+        public Task<List<CaseChecklistOverride>> GetByCaseIdOrderByGrantedDateAsync(int caseId, CancellationToken token = default)
         {
             return Visible().Where(w => w.CaseId == caseId).OrderBy(o => o.GrantedDate).ThenBy(o => o.Id)
                 .ToListAsync(token);

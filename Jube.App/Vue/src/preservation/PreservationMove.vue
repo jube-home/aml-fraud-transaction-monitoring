@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
 import PanelCard from '../components/PanelCard.vue'
 import PreservationExport from './PreservationExport.vue'
 import PreservationImport from './PreservationImport.vue'
-import {preservationApi} from './api'
-import {defaultMinimumPasswordLength, defaultOptions, passwordAcceptable} from './state'
-import type {MoveOptions} from './types'
+import { preservationApi } from './api'
+import { defaultMinimumPasswordLength, defaultOptions, passwordAcceptable } from './state'
+import type { MoveOptions } from './types'
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const options = ref<MoveOptions>(defaultOptions())
 
@@ -50,8 +50,8 @@ const minimum = computed(
     >
       <div class="flex flex-col gap-1">
         <label class="label text-xs" for="preservation-password">{{
-            t('preservation.password.label')
-          }}</label>
+          t('preservation.password.label')
+        }}</label>
         <input
           id="preservation-password"
           v-model="options.password"
@@ -68,16 +68,16 @@ const minimum = computed(
         class="alert alert-warning text-sm"
         data-testid="password-short"
       >
-        {{ t('preservation.password.short', {count: minimum}) }}
+        {{ t('preservation.password.short', { count: minimum }) }}
       </p>
     </PanelCard>
 
     <PanelCard :level="2" :title="t('preservation.export.title')" :step="1">
-      <PreservationExport v-model="options" :acceptable="acceptable"/>
+      <PreservationExport v-model="options" :acceptable="acceptable" />
     </PanelCard>
 
     <PanelCard :level="2" :title="t('preservation.import.title')" :step="2">
-      <PreservationImport :password="options.password" :acceptable="acceptable"/>
+      <PreservationImport :password="options.password" :acceptable="acceptable" />
     </PanelCard>
   </div>
 </template>

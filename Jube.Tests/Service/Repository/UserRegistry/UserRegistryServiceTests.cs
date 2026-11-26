@@ -23,6 +23,7 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.UserRegistry;
+using Jube.Mfa.Totp;
 using Jube.Service.Agent.ServiceToolCatalogue;
 using Jube.Service.Exceptions.Repository.UserRegistry;
 using Jube.Service.Observability;
@@ -34,6 +35,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.Repository.UserRegistry.Models;
 using LinqToDB;
 using LinqToDB.Async;
+using LinqToDB.Data;
 using log4net;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Localization;
@@ -183,6 +185,32 @@ namespace Jube.Test.Service.Repository.UserRegistry
             saved.CreatedUser.Should().Be(fx.Seed.UserWithPermission);
             saved.CreatedDate.Should().NotBeNull();
             saved.CreatedDate.Required().Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+        }
+
+        [Fact]
+        public async Task ResetTotpIssuesAnEnrolmentCodeOnceAndRefusesACallerWithoutPermissionAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var roleRegistryGuid = await CreateParentRoleAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var saved = await service.InsertAsync(NewDto(roleRegistryGuid, UniqueName("ResetTotp")));
+            createdIds.Add(saved.Id);
+
+            var first = await service.ResetTotpAsync(saved.Id);
+            var second = await service.ResetTotpAsync(saved.Id);
+
+            first.EnrolmentCode.Should().MatchRegex("^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$");
+            second.EnrolmentCode.Should().NotBe(first.EnrolmentCode);
+
+            var stored = await dbContext.QueryToListAsync<string>(
+                $"SELECT \"TotpEnrolmentCodeHash\" FROM \"UserRegistry\" WHERE \"Id\" = {saved.Id}");
+            stored.Single().Should().Be(TotpEnrolmentCode.Hash(second.EnrolmentCode))
+                .And.NotContain(second.EnrolmentCode);
+
+            await using var deniedDb = fx.GetDbContext();
+            var denied = await BuildServiceAsync(deniedDb, fx.Seed.UserWithoutPermission);
+
+            await Assert.ThrowsAsync<ForbiddenException>(() => denied.ResetTotpAsync(saved.Id));
         }
 
         [Fact]

@@ -14,12 +14,15 @@
 namespace Jube.Migrations.Branches.ExecutiveDashboards
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026111793000002)]
     public class SeedExecutiveDemonstrationLocations : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
+
             Execute.Sql("""
                         WITH centroid("Country", "Lat", "Lon") AS (VALUES
                             ('GB', 51.5074, -0.1278), ('DE', 52.5200, 13.4050), ('FR', 48.8566, 2.3522),
@@ -36,7 +39,7 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                                        + ((abs(hashtext(reverse(a."Json"->'payload'->>'TxnId'))) % 100) - 50) / 100.0 * 0.06)::numeric, 4) AS "Longitude"
                             FROM "Archive" a
                             JOIN centroid c ON c."Country" = a."Json"->'payload'->>'BillingCountry'
-                            WHERE a."Json"->'payload'->>'TxnId' LIKE 'EXE-%'
+                            WHERE a."EntityAnalysisModelId" = pg_temp.seed_model_id() AND a."Json"->'payload'->>'TxnId' LIKE 'EXE-%'
                               AND NOT (a."Json"->'payload' ? 'AccountLatitude')
                         )
                         UPDATE "Archive" a
@@ -45,6 +48,8 @@ namespace Jube.Migrations.Branches.ExecutiveDashboards
                         FROM located l
                         WHERE a."Id" = l."Id";
                         """);
+
+            Execute.Sql(SeedAnchors.Done(nameof(SeedExecutiveDemonstrationLocations)));
         }
 
         public override void Down()

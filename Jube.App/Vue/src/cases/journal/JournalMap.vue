@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, useTemplateRef} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {keepPreviousData, useQuery} from '@tanstack/vue-query'
-import {ExternalLink} from 'lucide-vue-next'
-import ActivationWatcher from '../../components/ActivationWatcher.vue'
-import {toLocalInput} from '../../composables/localDateTime'
-import {useFormat} from '../../composables/useFormat'
-import type {WatcherSource} from '../../watcher/source'
-import type {Activation} from '../../watcher/types'
-import {journalApi} from './api'
-import {serialiseFilter} from './filter'
-import {onImpossibleLegs, toRawPoints} from './map/points'
-import {windowFrom, type JournalState, type Lane} from './state'
+import { computed, ref, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { keepPreviousData, useQuery } from '@tanstack/vue-query'
+import { ExternalLink } from 'lucide-vue-next'
+import ActivationWatcher from '../../watcher/ActivationWatcher.vue'
+import { toLocalInput } from '../../composables/localDateTime'
+import { useFormat } from '../../composables/useFormat'
+import type { WatcherSource } from '../../watcher/source'
+import type { Activation } from '../../watcher/types'
+import { journalApi } from './api'
+import { serialiseFilter } from './filter'
+import { onImpossibleLegs, toRawPoints } from './map/points'
+import { windowFrom, type JournalState, type Lane } from './state'
 
 const props = defineProps<{
   workflow: string
@@ -40,8 +40,8 @@ const emit = defineEmits<{
   openTransaction: [id: number]
 }>()
 
-const {t} = useI18n()
-const {dateTime} = useFormat()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 
 const now = ref(new Date())
 const watcher = useTemplateRef<{ fit: () => void }>('watcher')
@@ -106,7 +106,7 @@ const generation = computed(() =>
 const mapped = computed(() =>
   toRawPoints(
     track.data.value?.points ?? [],
-    {latitude: 'Latitude', longitude: 'Longitude'},
+    { latitude: 'Latitude', longitude: 'Longitude' },
     lanes.value,
     (name, values) => t(name, values ?? {}),
   ),
@@ -144,7 +144,7 @@ const source = computed<WatcherSource>(() => ({
   replay: () => Promise.resolve(drawn.value),
 }))
 
-defineExpose({fit: () => watcher.value?.fit()})
+defineExpose({ fit: () => watcher.value?.fit() })
 </script>
 
 <template>
@@ -188,7 +188,7 @@ defineExpose({fit: () => watcher.value?.fit()})
           data-testid="journal-map-open-transaction"
           @click="emit('openTransaction', selectedTransaction.Id)"
         >
-          <ExternalLink class="size-4" aria-hidden="true"/>
+          <ExternalLink class="size-4" aria-hidden="true" />
           {{ t('journal.map.openTransaction') }}
         </button>
       </div>

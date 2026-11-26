@@ -26,6 +26,7 @@ namespace Jube.Validations.EntityAnalysisModelAbstractionRule
     public sealed class
         EntityAnalysisModelAbstractionRuleDtoValidator : AbstractValidator<EntityAnalysisModelAbstractionRuleDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
         private const int MaxRuleScriptLength = 65536;
         private static readonly int[] allowedRuleScriptTypeIds = [1, 2];
@@ -46,6 +47,12 @@ namespace Jube.Validations.EntityAnalysisModelAbstractionRule
             RuleScriptParser? ruleScriptParser = null)
         {
             Include(new FiniteNumberValidator<EntityAnalysisModelAbstractionRuleDto>());
+
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelAbstractionRuleResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
 
             RuleFor(p => p.EntityAnalysisModelId)
                 .GreaterThan(0)

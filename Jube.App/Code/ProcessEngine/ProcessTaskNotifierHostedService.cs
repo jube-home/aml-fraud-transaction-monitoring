@@ -11,22 +11,21 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
+using Jube.BackgroundJobs.Interfaces;
+
 using System.Globalization;
-using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
+using System.Threading;
+using System;
 using Jube.Data.Context;
-using Jube.Dto.Options;
 using Jube.Process.Abstractions.Interfaces;
+using Jube.Service.Process.Models;
 using Jube.Service.Process;
 using Jube.Service.Reactivity.Interfaces;
-using Jube.Service.Repository.Case;
-using LinqToDB;
-using LinqToDB.Async;
-using log4net;
+using Jube.BackgroundJobs;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Localization;
+using log4net;
 
 namespace Jube.App.Code.ProcessEngine
 {
@@ -36,78 +35,78 @@ namespace Jube.App.Code.ProcessEngine
         IProcessEngine engine,
         IProcessTenantMapper tenantMapper,
         IStringLocalizerFactory stringLocalizerFactory,
-        IServiceChangeBus serviceChangeBus) : BackgroundService
+        IServiceChangeBus serviceChangeBus,
+        IBackgroundJobRegistry backgroundJobs) : BackgroundService
     {
         private static readonly TimeSpan interval = TimeSpan.FromSeconds(30);
+        private readonly ProcessUnconfirmedSweepCursor unconfirmedCursor = new();
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            using var timer = new PeriodicTimer(interval);
+            var job = backgroundJobs.Register("ProcessTaskNotifier:Sweep");
+            job.Started();
 
-            while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
+            Exception ended = null;
+
+            try
             {
-                try
+                using var timer = new PeriodicTimer(interval);
+
+                while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
                 {
-                    await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                        dynamicEnvironment.AppSettings("ConnectionString"), log);
+                    using var run = job.Start();
 
-                    var minutes = int.TryParse(dynamicEnvironment.AppSettings("ProcessTaskIdleReleaseMinutes"),
-                        NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed)
-                        ? parsed
-                        : 0;
+                    try
+                    {
+                        await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                            dynamicEnvironment.AppSettings("ConnectionString"), log);
 
-                    var mail = new Jube.Case.SendMail(dynamicEnvironment, log);
+                        var minutes = int.TryParse(dynamicEnvironment.AppSettings("ProcessTaskIdleReleaseMinutes"),
+                            NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed)
+                            ? parsed
+                            : 0;
 
-                    var email = new ProcessTaskEmailOptions(
-                        string.Equals(dynamicEnvironment.AppSettings("ProcessTaskEmail"), "True",
-                            StringComparison.OrdinalIgnoreCase),
-                        dynamicEnvironment.AppSettings("ProcessTaskEmailBaseUrl"),
-                        (to, subject, body) => mail.TrySend(to, subject, body, false).Ok,
-                        dynamicEnvironment.AppSettings("ProcessTaskEmailLanguage") ?? "en");
+                        var mail = new Jube.Case.SendMail(dynamicEnvironment, log);
 
-                    await new ProcessTaskNotifier(dbContext, engine, tenantMapper, log,
-                            minutes > 0 ? TimeSpan.FromMinutes(minutes) : null, ReleaseCaseLockAsync, email,
-                            ProcessChangeAnnouncer.For(serviceChangeBus))
-                        .SweepOnceAsync(stoppingToken).ConfigureAwait(false);
-                }
-                catch (OperationCanceledException)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    log.Error("ProcessTaskNotifier: a sweep failed.", ex);
+                        var email = new ProcessTaskEmailOptions(
+                            string.Equals(dynamicEnvironment.AppSettings("ProcessTaskEmail"), "True",
+                                StringComparison.OrdinalIgnoreCase),
+                            dynamicEnvironment.AppSettings("ProcessTaskEmailBaseUrl"),
+                            (to, subject, body) => mail.TrySend(to, subject, body, false).Ok,
+                            dynamicEnvironment.AppSettings("ProcessTaskEmailLanguage") ?? "en");
+
+                        var sweep = await new ProcessTaskNotifier(dbContext, engine, tenantMapper, log,
+                                minutes > 0 ? TimeSpan.FromMinutes(minutes) : null,
+                                new ProcessTaskCaseLockRelease(dynamicEnvironment, log, stringLocalizerFactory,
+                                    serviceChangeBus).ReleaseAsync, email,
+                                ProcessChangeAnnouncer.For(serviceChangeBus), unconfirmedCursor)
+                            .SweepOnceAsync(stoppingToken).ConfigureAwait(false);
+
+                        run.Items(sweep.Notified);
+
+                        if (sweep.Failed > 0)
+                        {
+                            run.Failed(new InvalidOperationException($"{sweep.Failed} task notifications failed."));
+                        }
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException ||
+                                               !stoppingToken.IsCancellationRequested)
+                    {
+                        run.Failed(ex);
+                        log.Error("ProcessTaskNotifier: a sweep failed.", ex);
+                    }
                 }
             }
-        }
-
-        private async Task ReleaseCaseLockAsync(string user, int caseId)
-        {
-            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                dynamicEnvironment.AppSettings("ConnectionString"), log);
-
-            var pending = (short)CaseDecisionState.Pending;
-
-            if (await dbContext.CaseDecisionRequest.AnyAsync(w => w.CaseId == caseId && w.StateId == pending)
-                    .ConfigureAwait(false))
+            catch (Exception ex)
             {
-                return;
+                ended = ex;
+
+                throw;
             }
-
-            var cases = await CaseService.CreateAsync(dbContext, user, log, stringLocalizerFactory, serviceChangeBus,
-                dynamicEnvironment, new Engine.Helpers.JsonSerializationHelper()).ConfigureAwait(false);
-
-            var found = await cases.GetByIdAsync(caseId).ConfigureAwait(false);
-
-            if (found is null || !found.Locked || !string.Equals(found.LockedUser, user, StringComparison.Ordinal))
+            finally
             {
-                return;
+                job.Ended(ended, stoppingToken.IsCancellationRequested);
             }
-
-            found.Locked = false;
-            found.LockedUser = null;
-
-            await cases.UpdateAsync(found).ConfigureAwait(false);
         }
     }
 }

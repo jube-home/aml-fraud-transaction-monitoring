@@ -13,5 +13,5 @@
 
 namespace Jube.Service.Query.Graph.Jobs.Models
 {
-    public sealed record GraphDistanceResult(int Tenants, int Seeds, int Nodes);
+    public sealed record GraphDistanceResult(int Tenants, int Seeds, int Nodes, Exception? Failure = null);
 }

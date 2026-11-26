@@ -43,6 +43,7 @@ The fields are arranged in groups, of which Identity and Display are open at fir
 | Value          | Description                                                                                                                                                                                                                | Example           |
 |----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------|
 | Name           | The name of the status, shown to the end user when allocating or changing the status of a case. Required, limited to 256 characters, and unique within the Case Workflow without regard to case.                          | First Line Review |
+| Description | Optional free text on what the status is for, limited to 500 characters. | The case is waiting for the customer to answer |
 | Active         | Whether the status is available for allocation to a case.                                                                                                                                                                  | True              |
 | Locked         | Whether the status is protected from change.                                                                                                                                                                               | False             |
 | Priority       | The priority of the status, being one of Ultra high, High, Medium, Low or Ultra low. A status can be upwardly classified, such that if a case record already exists, the priority can be raised for that record, yet the priority of a case record may never decrease. | High              |
@@ -77,6 +78,7 @@ For a status, the Notification and HTTP Endpoint are dispatched upon a case arri
 Validation takes place in the server. A Cases Workflow Status is refused where:
 
 * The Name is empty, longer than 256 characters, or already in use within the parent Cases Workflow, without regard to case.
+* The Description is longer than 500 characters.
 * The Priority is not one of the five values, Ultra high to Ultra low.
 * Fore color or Back color is empty, or is not a 6-digit hex colour code such as `#0000FF`.
 * The HTTP endpoint or the Notification is switched on and is not complete, as described in [Creating Automation](../CreatingAutomation/index.html).
@@ -90,6 +92,7 @@ Every problem is reported at once, against the field to which it belongs, and no
 | Name empty                                            | The name is required.                                          |
 | Name longer than 256 characters                       | The name cannot exceed 256 characters.                         |
 | Name already in use in the Case Workflow              | This name already exists.                                      |
+| The Description is longer than 500 characters | The description must be 500 characters or fewer. |
 | Priority not chosen                                   | A valid priority is required.                                  |
 | Fore color empty or not six hexadecimal digits        | A valid status text colour (e.g. #0000FF) is required.         |
 | Back color empty or not six hexadecimal digits        | A valid status background colour (e.g. #880808) is required.   |

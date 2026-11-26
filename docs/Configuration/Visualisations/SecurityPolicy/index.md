@@ -97,7 +97,7 @@ For production, ReportConnectionString is to be set to a login that can only rea
 
 The statements below create a narrower role that holds `SELECT` only on the tables the Datasource allow-list can reach (the registry in `DynamicSqlTableAccess` plus the tenancy tables its templates join), and on only two columns of `UserRegistry`, so password hashes are unreadable even if the validator were bypassed. The password and the database name are to be replaced. Keeping in mind that the same connection string also serves backtests, reprocessing, samples and case search, every table those features read must be confirmed as being in the list before the narrower role is adopted, and if in doubt the house convention is to be used instead.
 
-{% comment %}TODO(verify): owner to confirm the narrow role against the tables read by backtest, reprocessing, sample and case search before it is recommended over the house convention.{% endcomment %}
+The grants below are held to the Datasource allow-list by a test, which checks that the role grants exactly the tables the allow-list can reach. No test holds them to the tables read by backtests, reprocessing, samples and case search, which is why the house convention, and not this role, is the one recommended unless each of those has been confirmed.
 
 ```sql
 CREATE ROLE jube_reporting_select LOGIN PASSWORD '<a long random password>'

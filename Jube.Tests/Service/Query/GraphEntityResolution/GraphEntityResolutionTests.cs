@@ -11,6 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,13 +26,14 @@ using Jube.Dto.Options;
 using Jube.Dto.Query.Graph;
 using Jube.Service.Query.Graph;
 using Jube.Service.Query.Graph.Resolution;
+using Jube.Service.Query.Graph.Resolution.Models;
 using Jube.Service.Reactivity;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
+using GraphExceptions = Jube.Service.Exceptions.Query.Graph;
 
 namespace Jube.Test.Service.Query.GraphEntityResolution
 {
@@ -37,6 +41,10 @@ namespace Jube.Test.Service.Query.GraphEntityResolution
     [Collection("Database")]
     public sealed class GraphEntityResolutionTests(DatabaseFixture fx) : IAsyncLifetime
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         private readonly string tag = "Er" + Guid.NewGuid().ToString("N")[..8];
         private readonly Guid definition = Guid.NewGuid();
         private readonly List<long> nodeIds = [];
@@ -83,13 +91,23 @@ namespace Jube.Test.Service.Query.GraphEntityResolution
             return id;
         }
 
-        private async Task LinkAsync(DbContext dbContext, long from, long to)
+        private Task LinkAsync(DbContext dbContext, long from, long to)
         {
-            await dbContext.InsertAsync(new GraphEdge
+            return dbContext.InsertAsync(new GraphEdge
             {
-                TenantRegistryId = tenant, GraphRegistryEdgeGuid = definition, KindId = 1, FromNodeId = from, ToNodeId = to,
-                Count = 1, FirstSeen = DateTime.UtcNow, LastSeen = DateTime.UtcNow, DecayedCount = 1,
-                DecayedAt = DateTime.UtcNow, Specificity = 1, Confidence = 1, Weight = 1
+                TenantRegistryId = tenant,
+                GraphRegistryEdgeGuid = definition,
+                KindId = 1,
+                FromNodeId = from,
+                ToNodeId = to,
+                Count = 1,
+                FirstSeen = DateTime.UtcNow,
+                LastSeen = DateTime.UtcNow,
+                DecayedCount = 1,
+                DecayedAt = DateTime.UtcNow,
+                Specificity = 1,
+                Confidence = 1,
+                Weight = 1
             });
         }
 
@@ -98,7 +116,7 @@ namespace Jube.Test.Service.Query.GraphEntityResolution
                 new GraphEntityResolutionOptions(maximum, auto, fuzzy, 0.2));
 
         private static Task<GraphEntityMatchService> ServiceAsync(DbContext dbContext, string user) =>
-            GraphEntityMatchService.CreateAsync(dbContext, user, TestLog.NoOp, new NullServiceChangeBus());
+            GraphEntityMatchService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus());
 
         private async Task<(long A, long B, long Id)> TwoAccountsAsync(DbContext dbContext, string suffix = "1")
         {
@@ -249,6 +267,11 @@ namespace Jube.Test.Service.Query.GraphEntityResolution
             var three = await NodeAsync(dbContext, name, "Maria Garcia");
             var other = await NodeAsync(dbContext, tag + "Other", "John A Smith");
 
+            for (var filler = 0; filler < 30; filler++)
+            {
+                await NodeAsync(dbContext, name, $"Fillerfirst{filler:D2} Fillerlast{filler:D2}");
+            }
+
             await Job(auto: true).RunOnceAsync();
             (await dbContext.GraphEntityMatch.CountAsync(w => nodeIds.Contains(w.NodeIdA))).Should().Be(0);
 
@@ -270,24 +293,24 @@ namespace Jube.Test.Service.Query.GraphEntityResolution
             var service = await ServiceAsync(dbContext, User);
 
             var without = await ServiceAsync(dbContext, fx.Seed.UserWithoutPermission);
-            await ((Func<Task>)(() => without.ListAsync(null, null))).Should().ThrowAsync<CaseExceptions.ForbiddenException>();
+            await ((Func<Task>)(() => without.ListAsync(null, null))).Should().ThrowAsync<GraphExceptions.ForbiddenException>();
             await ((Func<Task>)(() => without.DecideAsync(new GraphEntityMatchDecideDto { Id = id, DecisionId = 2 })))
-                .Should().ThrowAsync<CaseExceptions.ForbiddenException>();
+                .Should().ThrowAsync<GraphExceptions.ForbiddenException>();
 
             var other = await ServiceAsync(dbContext, fx.Seed.UserTenantB);
             await ((Func<Task>)(() => other.DecideAsync(new GraphEntityMatchDecideDto { Id = id, DecisionId = 2 })))
-                .Should().ThrowAsync<CaseExceptions.NotFoundException>();
+                .Should().ThrowAsync<GraphExceptions.NotFoundException>();
             (await other.ListAsync(null, 500)).Select(m => m.Id).Should().NotContain(id);
 
             await ((Func<Task>)(() => service.DecideAsync(new GraphEntityMatchDecideDto { Id = 0, DecisionId = 2 })))
-                .Should().ThrowAsync<CaseExceptions.NotFoundException>();
+                .Should().ThrowAsync<GraphExceptions.NotFoundException>();
             await ((Func<Task>)(() => service.DecideAsync(new GraphEntityMatchDecideDto { Id = id, DecisionId = 9 })))
-                .Should().ThrowAsync<ArgumentException>();
+                .Should().ThrowAsync<GraphExceptions.DtoValidationException>();
             await ((Func<Task>)(() => service.DecideAsync(new GraphEntityMatchDecideDto
-                { Id = id, DecisionId = 2, Note = new string('x', 501) }))).Should().ThrowAsync<ArgumentException>();
+                { Id = id, DecisionId = 2, Note = new string('x', 501) }))).Should().ThrowAsync<GraphExceptions.DtoValidationException>();
             await ((Func<Task>)(() => service.DecideAsync(new GraphEntityMatchDecideDto { Id = id, DecisionId = 1 })))
-                .Should().ThrowAsync<CaseExceptions.ConflictException>();
-            await ((Func<Task>)(() => service.ListAsync(7, null))).Should().ThrowAsync<ArgumentException>();
+                .Should().ThrowAsync<GraphExceptions.ConflictException>();
+            await ((Func<Task>)(() => service.ListAsync(7, null))).Should().ThrowAsync<GraphExceptions.DtoValidationException>();
 
             (await service.ListForNodeAsync(nodeIds.First())).Should().NotBeNull();
         }

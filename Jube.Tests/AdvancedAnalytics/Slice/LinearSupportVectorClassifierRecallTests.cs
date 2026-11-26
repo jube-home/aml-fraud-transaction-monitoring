@@ -23,6 +23,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class LinearSupportVectorClassifierRecallTests
     {
         private static (double[][] Inputs, int[] Labels) SeparatedGaussianBlobs(int perClass, int seed)

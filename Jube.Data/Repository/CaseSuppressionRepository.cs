@@ -19,6 +19,7 @@ namespace Jube.Data.Repository
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
+    using Helpers;
     using Dto.Options;
     using Models;
     using LinqToDB;
@@ -48,22 +49,7 @@ namespace Jube.Data.Repository
                    && w.Case.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                    && (w.Case.CaseWorkflow.EntityAnalysisModel.Deleted == 0 ||
                        w.Case.CaseWorkflow.EntityAnalysisModel.Deleted == null)
-                   && (w.Case.CaseWorkflow.Deleted == 0 || w.Case.CaseWorkflow.Deleted == null)
-                   && (w.Case.CaseWorkflowStatus.Deleted == 0 || w.Case.CaseWorkflowStatus.Deleted == null)
-                   && dbContext.CaseWorkflowRole
-                       .Where(r => r.CaseWorkflowGuid == w.Case.CaseWorkflow.Guid
-                                   && (r.Deleted == 0 || r.Deleted == null))
-                       .Any(r => dbContext.RoleRegistry
-                           .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
-                           .Any(rr => dbContext.UserRegistry
-                               .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
-                   && dbContext.CaseWorkflowStatusRole
-                       .Where(r => r.CaseWorkflowStatusGuid == w.Case.CaseWorkflowStatus.Guid
-                                   && (r.Deleted == 0 || r.Deleted == null))
-                       .Any(r => dbContext.RoleRegistry
-                           .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
-                           .Any(rr => dbContext.UserRegistry
-                               .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName))));
+                   && dbContext.Case.VisibleInLiveWorkflowTo(dbContext, userName).Any(c => c.Id == w.CaseId));
         }
 
         public Task<CaseSuppression> GetByIdAsync(int id, CancellationToken token = default)
@@ -95,48 +81,6 @@ namespace Jube.Data.Repository
                 .Take(limit).ToListAsync(token);
         }
 
-        public Task<List<CaseSuppressionTarget>> GetTargetsAsync(IReadOnlyCollection<int> ids,
-            CancellationToken token = default)
-        {
-            return dbContext.CaseSuppressionTarget.Where(w => ids.Contains(w.CaseSuppressionId)).OrderBy(o => o.Id)
-                .ToListAsync(token);
-        }
-
-        public Task<List<CaseSuppressionTransaction>> GetTransactionsAsync(IReadOnlyCollection<int> ids,
-            CancellationToken token = default)
-        {
-            return dbContext.CaseSuppressionTransaction.Where(w => ids.Contains(w.CaseSuppressionId))
-                .OrderBy(o => o.Id).ToListAsync(token);
-        }
-
-        public async Task<List<CaseSuppressionOrigin>> GetOriginsAsync(IReadOnlyCollection<int> overrideIds,
-            CancellationToken token = default)
-        {
-            if (overrideIds.Count == 0)
-            {
-                return [];
-            }
-
-            var approved = (int)CaseSuppressionState.Approved;
-
-            var rows = await (from t in dbContext.CaseSuppressionTarget
-                join s in dbContext.CaseSuppression on t.CaseSuppressionId equals s.Id
-                where t.AppliedOverrideId != null && overrideIds.Contains(t.AppliedOverrideId.Value)
-                                                  && s.StateId == approved
-                select new { OverrideId = t.AppliedOverrideId.Value, t.RuleName, s.CaseId })
-                .ToListAsync(token).ConfigureAwait(false);
-
-            return rows.Select(r => new CaseSuppressionOrigin(r.OverrideId, !string.IsNullOrEmpty(r.RuleName), r.CaseId))
-                .ToList();
-        }
-
-        public Task<List<CaseSuppressionApproval>> GetApprovalsAsync(IReadOnlyCollection<int> ids,
-            CancellationToken token = default)
-        {
-            return dbContext.CaseSuppressionApproval.Where(w => ids.Contains(w.CaseSuppressionId))
-                .OrderBy(o => o.Id).ToListAsync(token);
-        }
-
         public Task<List<CaseSuppressionVersion>> GetVersionsAsync(int id, CancellationToken token = default)
         {
             return dbContext.CaseSuppressionVersion.Where(w => w.CaseSuppressionId == id).OrderBy(o => o.Id)
@@ -157,17 +101,20 @@ namespace Jube.Data.Repository
             model.Version = 1;
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token).ConfigureAwait(false);
 
+            var targetRepository = new CaseSuppressionTargetRepository(dbContext);
+
             foreach (var target in targets)
             {
                 target.CaseSuppressionId = model.Id;
-                target.Id = await dbContext.InsertWithInt32IdentityAsync(target, token: token).ConfigureAwait(false);
+                await targetRepository.InsertAsync(target, token).ConfigureAwait(false);
             }
+
+            var transactionRepository = new CaseSuppressionTransactionRepository(dbContext);
 
             foreach (var evidence in transactions)
             {
                 evidence.CaseSuppressionId = model.Id;
-                evidence.Id = await dbContext.InsertWithInt32IdentityAsync(evidence, token: token)
-                    .ConfigureAwait(false);
+                await transactionRepository.InsertAsync(evidence, token).ConfigureAwait(false);
             }
 
             await transaction.CommitAsync(token).ConfigureAwait(false);
@@ -239,34 +186,6 @@ namespace Jube.Data.Repository
             await dbContext.UpdateAsync(current, token: token).ConfigureAwait(false);
 
             return current;
-        }
-
-        public async Task<CaseSuppressionApproval> AddApprovalAsync(int id, int version,
-            CaseSuppressionDecision decision, string note, CancellationToken token = default)
-        {
-            var approval = new CaseSuppressionApproval
-            {
-                CaseSuppressionId = id,
-                SuppressionVersion = version,
-                DecisionId = (int)decision,
-                Note = note,
-                CreatedDate = DateTime.UtcNow,
-                CreatedUser = userName
-            };
-
-            approval.Id = await dbContext.InsertWithInt32IdentityAsync(approval, token: token).ConfigureAwait(false);
-
-            return approval;
-        }
-
-        public Task MarkTargetAppliedAsync(int targetId, int overrideId, CancellationToken token = default)
-        {
-            var now = DateTime.UtcNow;
-
-            return dbContext.CaseSuppressionTarget.Where(w => w.Id == targetId)
-                .Set(s => s.AppliedOverrideId, overrideId)
-                .Set(s => s.AppliedDate, now)
-                .UpdateAsync(token);
         }
     }
 }

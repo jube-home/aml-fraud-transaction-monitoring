@@ -63,9 +63,6 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>تفصیل ⁨{0}⁩ حروف سے زیادہ نہیں ہو سکتی۔</value>
   </data>
-    <data name="JavascriptRequired" xml:space="preserve">
-    <value>⁨JavaScript⁩ درکار ہے۔</value>
-  </data>
     <data name="HttpEndpointRequired" xml:space="preserve">
     <value>⁨HTTP⁩ اینڈ پوائنٹ فعال ہونے پر ⁨webhook⁩ ⁨URL⁩ درکار ہے۔</value>
   </data>

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ref, watch, type Ref} from 'vue'
+import { ref, watch, type Ref } from 'vue'
 
 export interface SvgViewportOptions {
   maximum?: number
@@ -62,7 +62,7 @@ export function viewBoxSize(svg: string | null): { width: number; height: number
 
   if (!match) return null
 
-  return {width: Number(match[1]), height: Number(match[2])}
+  return { width: Number(match[1]), height: Number(match[2]) }
 }
 
 export function useSvgViewport(
@@ -86,7 +86,7 @@ export function useSvgViewport(
     (value) => {
       if (wrap.value) wrap.value.style.width = `${value * 100}%`
     },
-    {flush: 'post'},
+    { flush: 'post' },
   )
 
   function zoomBy(direction: 1 | -1): void {
@@ -110,7 +110,7 @@ export function useSvgViewport(
 
     if (!target || event.button !== 0) return
 
-    origin = {x: event.clientX, y: event.clientY, left: target.scrollLeft, top: target.scrollTop}
+    origin = { x: event.clientX, y: event.clientY, left: target.scrollLeft, top: target.scrollTop }
     dragging.value = false
   }
 

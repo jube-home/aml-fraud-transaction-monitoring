@@ -21,6 +21,7 @@ namespace Jube.Validations.EntityAnalysisModelTtlCounter
 {
     public sealed class EntityAnalysisModelTtlCounterDtoValidator : AbstractValidator<EntityAnalysisModelTtlCounterDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
         private const int MaxDataFieldLength = 256;
         private static readonly string[] allowedTtlCounterIntervals = ["s", "n", "h", "d", "m", "y"];
@@ -29,12 +30,18 @@ namespace Jube.Validations.EntityAnalysisModelTtlCounter
         public EntityAnalysisModelTtlCounterDtoValidator(EntityAnalysisModelTtlCounterRepository repository,
             IStringLocalizer localiser)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelTtlCounterResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.EntityAnalysisModelId)
                 .Cascade(CascadeMode.Stop)
                 .GreaterThan(0)
                 .WithMessage(_ => localiser[EntityAnalysisModelTtlCounterResources.EntityAnalysisModelIdInvalid])
                 .WithErrorCode("EntityAnalysisModelIdInvalid")
-                .MustAsync(repository.ParentModelVisibleAsync)
+                .MustAsync(repository.ExistsEntityAnalysisModelAsync)
                 .WithMessage(_ => localiser[EntityAnalysisModelTtlCounterResources.EntityAnalysisModelIdInvalid])
                 .WithErrorCode("EntityAnalysisModelIdInvalid");
 

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Anda belum diautentikasi.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Izin yang diperlukan untuk mencari percakapan Ask Jooby tidak dimiliki.</value>
+  </data>
+    <data name="ConversationNotFound" xml:space="preserve">
+    <value>Percakapan tersebut tidak ada.</value>
+  </data>
+    <data name="TextMaxLength" xml:space="preserve">
+    <value>Teks yang dicari lebih panjang dari {0} karakter.</value>
+  </data>
+    <data name="UserMaxLength" xml:space="preserve">
+    <value>Nama pengguna terlalu panjang.</value>
+  </data>
+    <data name="PeriodInvalid" xml:space="preserve">
+    <value>Akhir periode lebih awal daripada awalnya.</value>
+  </data>
+    <data name="OriginInvalid" xml:space="preserve">
+    <value>Asal bukan salah satu dari User, CaseNarrative, CaseTriage atau ProcessStep.</value>
+  </data>
+    <data name="StateInvalid" xml:space="preserve">
+    <value>Status bukan salah satu dari Active, Deleted atau Both.</value>
+  </data>
+    <data name="TenantNotFound" xml:space="preserve">
+    <value>Tenant tersebut tidak ada.</value>
+  </data>
+</root>

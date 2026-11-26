@@ -21,6 +21,7 @@ using Jube.Dto.Options;
 using Jube.Dto.Query.CaseAnalytics;
 using Jube.Resources;
 using Jube.Service.Charts;
+using Jube.Service.Exceptions.Query.Charts;
 using Jube.Service.Exceptions.Query.CaseAnalytics;
 using Jube.Service.Query.CaseAnalytics;
 using Jube.Service.Reactivity.Interfaces;
@@ -55,6 +56,7 @@ namespace Jube.App.Endpoints.Query
             group.MapPost("Chart/{kind}", ChartAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<string>(contentType: "image/svg+xml")
+                .Produces<string>(contentType: "text/plain")
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -71,18 +73,18 @@ namespace Jube.App.Endpoints.Query
                 serviceChangeBus, async service => TypedResults.Ok(await service.GetAsync(request, token)), token);
         }
 
-        private static Task<IResult> ChartAsync(CaseAnalyticsChart kind, [FromBody] CaseAnalyticsRequestDto request,
-            [FromQuery] bool? dark, HttpContext httpContext, ILog log,
+        private static Task<IResult> ChartAsync(CaseAnalyticsChart kind, [FromBody] CaseAnalyticsChartRequestDto request,
+            HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return ExecuteAsync("POST", $"{Base}/Chart/{kind}", httpContext, log, dynamicEnvironment,
                 stringLocalizerFactory, serviceChangeBus, async service =>
                 {
-                    var report = await service.GetAsync(request, token);
+                    var report = await service.GetAsync(request.Request, token);
 
                     return Results.Content(
-                        CaseAnalyticsChartRenderer.Render(kind, report, dark ?? false,
+                        CaseAnalyticsChartRenderer.Render(kind, report, request.Dark,
                             stringLocalizerFactory.Create(typeof(CaseAnalyticsChartResources))),
                         "image/svg+xml");
                 }, token);
@@ -125,6 +127,14 @@ namespace Jube.App.Endpoints.Query
             catch (NotFoundException)
             {
                 return TypedResults.NotFound();
+            }
+            catch (ArgumentNullException)
+            {
+                return TypedResults.BadRequest();
+            }
+            catch (NothingToChartException ex)
+            {
+                return Results.Text(ex.Message, "text/plain");
             }
             catch (ArgumentException ex)
             {

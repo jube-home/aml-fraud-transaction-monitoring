@@ -11,11 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {QueryClient} from '@tanstack/vue-query'
-import {createMemoryHistory} from 'vue-router'
-import {createAppRouter} from '..'
-import {newVersionAvailable, noteReload, reloadAttempts, targetBuild} from '../../events/clientVersion'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { QueryClient } from '@tanstack/vue-query'
+import { createMemoryHistory } from 'vue-router'
+import { createAppRouter } from '..'
+import {
+  newVersionAvailable,
+  noteReload,
+  reloadAttempts,
+  targetBuild,
+} from '../../events/clientVersion'
 
 afterEach(() => {
   newVersionAvailable.value = false
@@ -33,12 +38,12 @@ async function routerAt(path: string) {
 
   await router.push(path)
 
-  return {router, navigate}
+  return { router, navigate }
 }
 
 describe('forcing the new client version on navigation', () => {
   it('navigates inside the app as normal while the client is current', async () => {
-    const {router, navigate} = await routerAt('/models')
+    const { router, navigate } = await routerAt('/models')
 
     await router.push('/cases')
 
@@ -47,7 +52,7 @@ describe('forcing the new client version on navigation', () => {
   })
 
   it('does a full page load of the destination instead when a newer client exists', async () => {
-    const {router, navigate} = await routerAt('/models')
+    const { router, navigate } = await routerAt('/models')
 
     newVersionAvailable.value = true
     targetBuild.value = '2000'
@@ -59,7 +64,7 @@ describe('forcing the new client version on navigation', () => {
   })
 
   it('stops forcing a reload once the attempts for that target are spent', async () => {
-    const {router, navigate} = await routerAt('/models')
+    const { router, navigate } = await routerAt('/models')
 
     newVersionAvailable.value = true
     targetBuild.value = '2000'
@@ -75,7 +80,7 @@ describe('forcing the new client version on navigation', () => {
   it('never reloads the very first navigation', async () => {
     newVersionAvailable.value = true
 
-    const {navigate} = await routerAt('/models')
+    const { navigate } = await routerAt('/models')
 
     expect(navigate).not.toHaveBeenCalled()
   })

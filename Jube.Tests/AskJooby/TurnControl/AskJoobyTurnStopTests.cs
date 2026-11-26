@@ -20,6 +20,7 @@ using Jube.Service.AskJoobyConversation.Models;
 using Jube.Test.AskJooby.Scenario;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Xunit;
+using Jube.Data.Query.GetAskJoobyRunMonitorListQuery.Models;
 
 namespace Jube.Test.AskJooby.TurnControl
 {
@@ -202,7 +203,7 @@ namespace Jube.Test.AskJooby.TurnControl
             var result = await control.StopAsync(root);
 
             result.Outcome.Should().Be("AlreadyFinished");
-            result.State.Should().Be("Completed");
+            result.StateId.Should().Be((int)AskJoobyRunMonitorState.Completed);
             (await (await node.ControlAsync(owner)).StopConversationAsync(conversation)).Outcome
                 .Should().Be("AlreadyFinished");
 

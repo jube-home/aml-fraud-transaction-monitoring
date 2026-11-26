@@ -17,7 +17,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
-    using AutoMapper.Internal;
     using Data.Repository;
 
     public static class SyncEntityAnalysisModelListsExtensions
@@ -90,7 +89,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                     $"Entity Start: Model  {key} and List {recordList.Id} set Name as {name}.");
                             }
 
-                            context.Services.Parser.EntityAnalysisModelsLists.TryAdd(recordList.Name);
+                            context.Services.Parser.EntityAnalysisModelsLists.AddIfMissing(recordList.Name);
 
                             if (context.Services.Log.IsDebugEnabled)
                             {

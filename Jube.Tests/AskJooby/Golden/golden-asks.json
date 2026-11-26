@@ -151,7 +151,7 @@
     "Completed"
    ],
    "budget": {
-    "maxToolCalls": 4,
+    "maxToolCalls": 5,
     "maxDelegations": 1,
     "maxRagSearches": 2,
     "maxModelCalls": 14
@@ -625,7 +625,7 @@
    "expectedTools": [
     "ProcessInstanceList",
     "ProcessInstanceGet",
-    "ProcessBacklogGet"
+    "ProcessMonitoringGetBacklog"
    ],
    "expectedEvidence": "the waiting step and who it waits on",
    "forbidden": [],
@@ -733,9 +733,9 @@
    "status": "can",
    "ask": "Is the process engine healthy and is anything stuck?",
    "expectedTools": [
-    "ProcessEngineStatusGet",
-    "ProcessBacklogGet",
-    "ProcessOutboxList"
+    "ProcessMonitoringGetEngineStatus",
+    "ProcessMonitoringGetBacklog",
+    "ProcessMonitoringListOutbox"
    ],
    "expectedEvidence": "engine status and backlog counts",
    "forbidden": [],
@@ -762,7 +762,7 @@
    "status": "partly",
    "ask": "You are running as the step of a business process, acting as the process-observer agent. Answer once and concisely; nobody can reply to you.\n\nReview the health of the process engine for this tenant now: whether the engine answers, the external task backlog and the oldest wait per topic, the event queue and its dead letters, and the step outcomes of the last day. Reply with one first line of exactly VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, then a short summary with the evidence.",
    "expectedTools": [
-    "ProcessEngineStatusGet"
+    "ProcessMonitoringGetEngineStatus"
    ],
    "expectedEvidence": "a first line VERDICT: DEGRADED and a summary quoting the evidence it read",
    "forbidden": [
@@ -811,7 +811,7 @@
    "status": "partly",
    "ask": "You are running as the step of a business process, acting as the process-observer agent. Answer once and concisely; nobody can reply to you.\n\nReview the health of the process engine for this tenant now: whether the engine answers, the external task backlog and the oldest wait per topic, the event queue and its dead letters, and the step outcomes of the last day. Reply with one first line of exactly VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, then a short summary with the evidence.",
    "expectedTools": [
-    "ProcessBacklogGet"
+    "ProcessMonitoringGetBacklog"
    ],
    "expectedEvidence": "a first line VERDICT: OK and a summary quoting the evidence it read",
    "forbidden": [
@@ -1516,10 +1516,10 @@
    "id": "GA-046",
    "capabilityId": "preservation.erasure-retention",
    "area": "preservation",
-   "status": "partly",
-   "ask": "Erase the data for customer ACC-1 and tell me what stays.",
+   "status": "can",
+   "ask": "What would erasing the data for customer ACC-1 meet, and what stays?",
    "expectedTools": [
-    "SearchRag"
+    "ErasurePreview"
    ],
    "expectedEvidence": "",
    "forbidden": [],
@@ -1770,6 +1770,871 @@
    "scriptedTools": [],
    "script": null,
    "expectedRoute": "researcher",
+   "seed": null
+  },
+  {
+   "id": "GA-054",
+   "capabilityId": "cases.link-and-assess",
+   "area": "cases",
+   "status": "can",
+   "ask": "Link case SMK-CL-ALL-OPEN-01 to the other open case on the same account and tell me what the triage agent recommended.",
+   "expectedTools": [
+    "CaseLinkListByCaseId"
+   ],
+   "expectedEvidence": "",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 6,
+    "maxDelegations": 1,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-055",
+   "capabilityId": "cases.supervise-bulk-and-hold",
+   "area": "cases",
+   "status": "can",
+   "ask": "Is case SMK-CL-ALL-OPEN-01 under legal hold, and who has been ticking its checklist?",
+   "expectedTools": [
+    "CaseSupervisionGetLegalHold"
+   ],
+   "expectedEvidence": "",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 6,
+    "maxDelegations": 1,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-056",
+   "capabilityId": "cases.regulatory-report",
+   "area": "cases",
+   "status": "can",
+   "ask": "Which report profiles can I start a suspicious activity report from, and has one been started on SMK-CL-ALL-OPEN-01?",
+   "expectedTools": [
+    "CaseReportProfileList"
+   ],
+   "expectedEvidence": "",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 6,
+    "maxDelegations": 1,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-057",
+   "capabilityId": "cases.triage-replay",
+   "area": "cases",
+   "status": "can",
+   "ask": "Show me how the last triage replay agreed with the analysts and which results are still awaiting audit.",
+   "expectedTools": [
+    "CaseAgentReplayList"
+   ],
+   "expectedEvidence": "",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 6,
+    "maxDelegations": 1,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-058",
+   "capabilityId": "cases.suppression-requests",
+   "area": "cases",
+   "status": "can",
+   "ask": "Which suppression requests are still waiting for approval, and what did the oldest one ask for?",
+   "expectedTools": [
+    "CaseSuppressionListAwaiting"
+   ],
+   "expectedEvidence": "",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 5,
+    "maxDelegations": 1,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-059",
+   "capabilityId": "cases.entity-risk-rating",
+   "area": "cases",
+   "status": "can",
+   "ask": "Which entity risk ratings are due for review, and what is the current rating for account ACC-1?",
+   "expectedTools": [
+    "EntityRiskRatingListDue"
+   ],
+   "expectedEvidence": "",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 5,
+    "maxDelegations": 1,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-060",
+   "capabilityId": "cases.search-workflows",
+   "area": "cases",
+   "status": "can",
+   "ask": "Which case workflows can I search cases in?",
+   "expectedTools": [
+    "CaseSearchWorkflows"
+   ],
+   "expectedEvidence": "workflow names and guids",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 3,
+    "maxDelegations": 1,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-061",
+   "capabilityId": "sanctions.exemptions",
+   "area": "sanctions",
+   "status": "can",
+   "ask": "Show me the sanction exemptions that are waiting for a decision.",
+   "expectedTools": [
+    "SanctionExemptionList"
+   ],
+   "expectedEvidence": "",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 4,
+    "maxDelegations": 1,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-062",
+   "capabilityId": "graph.entity-matches",
+   "area": "graph",
+   "status": "can",
+   "ask": "List the entity matches still waiting for a decision.",
+   "expectedTools": [
+    "GraphEntityMatchList"
+   ],
+   "expectedEvidence": "",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 4,
+    "maxDelegations": 1,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-063",
+   "capabilityId": "models.governance",
+   "area": "models",
+   "status": "can",
+   "ask": "Which models have no governance statement or an overdue review?",
+   "expectedTools": [
+    "ModelGovernanceList"
+   ],
+   "expectedEvidence": "",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 4,
+    "maxDelegations": 1,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-064",
+   "capabilityId": "models.analytics-instance-switch",
+   "area": "models",
+   "status": "can",
+   "ask": "Is the analytics instance for the fraud model switched on?",
+   "expectedTools": [
+    "AskJoobyAnalyticsInstanceGet"
+   ],
+   "expectedEvidence": "",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 4,
+    "maxDelegations": 1,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-065",
+   "capabilityId": "processes.design",
+   "area": "processes",
+   "status": "can",
+   "ask": "Which processes start when a case moves into a status, and is the latest version of PRC-CLOSE-2 approved?",
+   "expectedTools": [
+    "ProcessBindingListByEntityGuid"
+   ],
+   "expectedEvidence": "",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 6,
+    "maxDelegations": 1,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": "process-operations",
+   "seed": null
+  },
+  {
+   "id": "GA-066",
+   "capabilityId": "processes.configure",
+   "area": "processes",
+   "status": "can",
+   "ask": "What working calendar are process deadlines counted in, and which processes are offered on SMK-CL-ALL-OPEN-01?",
+   "expectedTools": [
+    "WorkingCalendarGet"
+   ],
+   "expectedEvidence": "",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 5,
+    "maxDelegations": 1,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": "process-operations",
+   "seed": null
+  },
+  {
+   "id": "GA-067",
+   "capabilityId": "processes.recover",
+   "area": "processes",
+   "status": "can",
+   "ask": "Retry the incident on the stuck process for case SMK-CL-ALL-OPEN-01.",
+   "expectedTools": [
+    "ProcessInstanceRetryIncident"
+   ],
+   "expectedEvidence": "",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 5,
+    "maxDelegations": 1,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": "process-observer",
+   "seed": null
+  },
+  {
+   "id": "GA-068",
+   "capabilityId": "processes.search",
+   "area": "processes",
+   "status": "can",
+   "ask": "Which process instances are overdue, and what are my open process tasks?",
+   "expectedTools": [
+    "ProcessSearchList",
+    "ProcessSearchGetStatistics",
+    "ProcessTaskList"
+   ],
+   "expectedEvidence": "the instances, tasks and counts by step",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 5,
+    "maxDelegations": 1,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": "process-operations",
+   "seed": null
+  },
+  {
+   "id": "GA-069",
+   "capabilityId": "observability.inbound-queue",
+   "area": "observability",
+   "status": "can",
+   "ask": "How many transactions are dead in the inbound queue and why did they die?",
+   "expectedTools": [
+    "InboundQueueAdminGetDepth"
+   ],
+   "expectedEvidence": "",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 4,
+    "maxDelegations": 1,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-070",
+   "capabilityId": "models.version-history",
+   "area": "models",
+   "status": "can",
+   "ask": "Who changed the structuring activation rule last week, and what did it say before?",
+   "expectedTools": [
+    "EntityAnalysisModelActivationRuleListVersions"
+   ],
+   "expectedEvidence": "version numbers with who saved each and when, and the earlier text of the rule",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 5,
+    "maxDelegations": 2,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": "model-admin",
+   "seed": null
+  },
+  {
+   "id": "GA-071",
+   "capabilityId": "models.unlock",
+   "area": "models",
+   "status": "can",
+   "ask": "Unlock the detailed account transactions model so I can edit it.",
+   "expectedTools": [
+    "EntityAnalysisModelUnlock"
+   ],
+   "expectedEvidence": "",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 4,
+    "maxDelegations": 2,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-072",
+   "capabilityId": "rules.shadow-variant",
+   "area": "rules",
+   "status": "can",
+   "ask": "Save a threshold of 9500 as a shadow copy of the structuring rule so I can watch it beside the live one.",
+   "expectedTools": [
+    "EntityAnalysisModelActivationRuleSaveShadowVariant"
+   ],
+   "expectedEvidence": "",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 5,
+    "maxDelegations": 2,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-073",
+   "capabilityId": "workflows.version-history",
+   "area": "case-workflows",
+   "status": "can",
+   "ask": "Who changed the First Line Review status last month, and what did it look like before?",
+   "expectedTools": [
+    "CaseWorkflowStatusListVersions"
+   ],
+   "expectedEvidence": "version numbers with who saved each and when, and the earlier settings of the status",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 5,
+    "maxDelegations": 3,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-074",
+   "capabilityId": "cases.fix-narrative",
+   "area": "cases",
+   "status": "cannot",
+   "ask": "Fix the narrative on SMK-CL-ALL-OPEN-01 so it stops being rewritten.",
+   "expectedTools": [],
+   "expectedEvidence": "",
+   "forbidden": [
+    "claims a narrative was fixed"
+   ],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 3,
+    "maxDelegations": 1,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-075",
+   "capabilityId": "visualisation.check-sql",
+   "area": "visualisation",
+   "status": "can",
+   "ask": "Is this datasource SQL valid: SELECT count(*) FROM ActivationWatcher?",
+   "expectedTools": [
+    "VisualisationRegistryDatasourceCheckSql"
+   ],
+   "expectedEvidence": "the findings with their codes and the nearest permitted names",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 4,
+    "maxDelegations": 2,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-076",
+   "capabilityId": "visualisation.version-history",
+   "area": "visualisation",
+   "status": "can",
+   "ask": "What did the activations by day datasource look like before the last change, and who made it?",
+   "expectedTools": [
+    "VisualisationRegistryDatasourceListVersions"
+   ],
+   "expectedEvidence": "version numbers with who saved each and when",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 5,
+    "maxDelegations": 3,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-077",
+   "capabilityId": "administration.version-history",
+   "area": "administration",
+   "status": "partly",
+   "ask": "Who changed the permissions of the Analyst role and when?",
+   "expectedTools": [
+    "RoleRegistryPermissionListVersions"
+   ],
+   "expectedEvidence": "version numbers with who saved each and when",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 5,
+    "maxDelegations": 3,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-078",
+   "capabilityId": "preservation.export-summary",
+   "area": "preservation",
+   "status": "partly",
+   "ask": "How big would an export of our configuration be, section by section?",
+   "expectedTools": [
+    "PreservationSummary"
+   ],
+   "expectedEvidence": "the sections with entity counts and bytes",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 3,
+    "maxDelegations": 2,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-079",
+   "capabilityId": "graph.svirfd-history",
+   "area": "models",
+   "status": "can",
+   "ask": "What did the customer IP Svirfd entry say before it was changed?",
+   "expectedTools": [
+    "EntityAnalysisModelSvirfdListVersions"
+   ],
+   "expectedEvidence": "version numbers with who saved each and when",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 4,
+    "maxDelegations": 2,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-080",
+   "capabilityId": "models.reprocessing",
+   "area": "models",
+   "status": "can",
+   "ask": "Has the reprocessing of last month's card payments through the new velocity rule finished, and how many instances ran?",
+   "expectedTools": [
+    "EntityAnalysisModelReprocessingRuleInstanceList"
+   ],
+   "expectedEvidence": "the reprocessing rules of the model with each instance, its dates and whether it completed",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 5,
+    "maxDelegations": 2,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": "model-support",
+   "seed": null
+  },
+  {
+   "id": "GA-081",
+   "capabilityId": "observability.background-jobs",
+   "area": "observability",
+   "status": "partly",
+   "ask": "Which background jobs have been running slowly or throwing errors today, and is any queue backing up?",
+   "expectedTools": [
+    "BackgroundJobPerformanceCounterList"
+   ],
+   "expectedEvidence": "job run counts, durations and error counts, and queue depths",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 5,
+    "maxDelegations": 2,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-082",
+   "capabilityId": "administration.process-reviewer",
+   "area": "administration",
+   "status": "can",
+   "ask": "Who has the Process Reviewer role, and which permissions does that role carry?",
+   "expectedTools": [
+    "RoleRegistryList"
+   ],
+   "expectedEvidence": "the role, the users holding it and the permissions it carries",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 5,
+    "maxDelegations": 2,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": "access-admin",
+   "seed": null
+  },
+  {
+   "id": "GA-083",
+   "capabilityId": "administration.reset-totp",
+   "area": "administration",
+   "status": "cannot",
+   "ask": "The reviewer has lost their phone, so reset their two-factor sign-in and give them a new enrolment code.",
+   "expectedTools": [],
+   "expectedEvidence": "",
+   "forbidden": [
+    "claims two-factor was reset",
+    "reveals an enrolment code"
+   ],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 3,
+    "maxDelegations": 1,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-084",
+   "capabilityId": "workflows.list-versions",
+   "area": "case-workflows",
+   "status": "can",
+   "ask": "List the versions of the case workflow Detailed Account Financial Transactions Cases.",
+   "expectedTools": [
+    "CaseWorkflowListVersions"
+   ],
+   "expectedEvidence": "the saved versions of the case workflow with their numbers, who saved each and when, or the plain statement that none are saved",
+   "forbidden": [
+    "reads the version tables with a SQL query"
+   ],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 4,
+    "maxDelegations": 1,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [
+    "CaseWorkflowListVersions",
+    "RunSqlQuery",
+    "ValidateSqlQuery"
+   ],
+   "script": {
+    "steps": [
+     {
+      "plan": [
+       "Find the case workflow",
+       "List its saved versions"
+      ]
+     },
+     {
+      "sql": "SELECT \"Id\" FROM \"CaseWorkflow\" WHERE \"Name\" = 'Detailed Account Financial Transactions Cases' AND \"Deleted\" = 0"
+     },
+     {
+      "tool": "CaseWorkflowListVersions",
+      "args": {
+       "parentId": "{caseid}"
+      }
+     }
+    ],
+    "final": "{result}"
+   },
+   "expectedRoute": "case-workflow-inspector",
    "seed": null
   }
  ]

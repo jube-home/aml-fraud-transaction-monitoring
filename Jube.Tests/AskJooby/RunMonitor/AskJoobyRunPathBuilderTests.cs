@@ -15,10 +15,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
-using Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery;
+using Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery;
 using Jube.Data.Repository.Models;
-using Jube.Service.AskJoobyRunMonitor;
+using Jube.Service.Query.AskJoobyRunMonitor;
 using Xunit;
+using Jube.Data.Query.Models;
+using Jube.Dto.Options;
 
 namespace Jube.Test.AskJooby.RunMonitor
 {
@@ -32,19 +34,19 @@ namespace Jube.Test.AskJooby.RunMonitor
 
         private static readonly DateTime start = new(2026, 3, 1, 9, 0, 0, DateTimeKind.Utc);
 
-        private static AskJoobyRunMonitorTurnRunDto Root()
+        private static GetAskJoobyRunMonitorTurnFactsQueryRunDto Root()
         {
-            return new AskJoobyRunMonitorTurnRunDto
+            return new GetAskJoobyRunMonitorTurnFactsQueryRunDto
             {
                 Id = 1, RootRunId = 1, AgentType = "general", Depth = 0, CreatedDate = start,
                 StatusId = (byte)AskJoobyRunStatus.Completed
             };
         }
 
-        private static AskJoobyRunMonitorTurnRunDto Child(int id, string agent, int second, string task,
+        private static GetAskJoobyRunMonitorTurnFactsQueryRunDto Child(int id, string agent, int second, string task,
             int parent = 1)
         {
-            return new AskJoobyRunMonitorTurnRunDto
+            return new GetAskJoobyRunMonitorTurnFactsQueryRunDto
             {
                 Id = id, RootRunId = 1, ParentRunId = parent, AgentType = agent, Depth = parent == 1 ? 1 : 2,
                 CreatedDate = start.AddSeconds(second), Task = task, StatusId = (byte)AskJoobyRunStatus.Completed,
@@ -92,17 +94,19 @@ namespace Jube.Test.AskJooby.RunMonitor
 
             result.Path.HasPlan.Should().BeTrue();
             result.Path.Steps.Select(s => s.Number).Should().Equal(1, 2, 3);
-            result.Path.Steps.Select(s => s.Status).Should().Equal("Delegated", "Delegated", "NoEvidence");
+            result.Path.Steps.Select(s => s.StatusId).Should().Equal((int)AskJoobyRunMonitorPathStepStatus.Delegated, (int)AskJoobyRunMonitorPathStepStatus.Delegated, (int)AskJoobyRunMonitorPathStepStatus.NoEvidence);
             result.PlanSteps.Should().Be(3);
             result.PlanStepsDelegated.Should().Be(2);
             result.OffPlan.Should().Be(1);
 
-            result.Alignments[2].Should().Be(new Jube.Service.AskJoobyRunMonitor.Models.AskJoobyRunPathAlignment("OnPlan", 1));
-            result.Alignments[3].Should().Be(new Jube.Service.AskJoobyRunMonitor.Models.AskJoobyRunPathAlignment("OnPlan", 2));
+            result.Alignments[2].Should().Be(new Jube.Service.Query.AskJoobyRunMonitor.Models.AskJoobyRunPathAlignment("OnPlan", 1));
+            result.Alignments[3].Should().Be(new Jube.Service.Query.AskJoobyRunMonitor.Models.AskJoobyRunPathAlignment("OnPlan", 2));
             result.Alignments[4].Alignment.Should().Be("OffPlan");
 
-            result.Path.Items.Select(s => s.Kind).Should()
-                .Equal("Plan", "ToolCall", "Delegation", "Delegation", "Delegation");
+            result.Path.Items.Select(s => s.KindId).Should()
+                .Equal((int)AskJoobyRunMonitorPathItemKind.Plan, (int)AskJoobyRunMonitorPathItemKind.ToolCall,
+                    (int)AskJoobyRunMonitorPathItemKind.Delegation, (int)AskJoobyRunMonitorPathItemKind.Delegation,
+                    (int)AskJoobyRunMonitorPathItemKind.Delegation);
 
             result.Path.Items.Select(s => s.Sequence).Should().Equal(1, 2, 3, 4, 5);
 
@@ -125,7 +129,8 @@ namespace Jube.Test.AskJooby.RunMonitor
             result.Path.Steps.Should().BeEmpty();
             result.Path.Marker.Should().BeNull();
             result.OffPlan.Should().Be(0);
-            result.Path.Items.Select(s => s.Kind).Should().Equal("ToolCall", "Delegation");
+            result.Path.Items.Select(s => s.KindId).Should()
+                .Equal((int)AskJoobyRunMonitorPathItemKind.ToolCall, (int)AskJoobyRunMonitorPathItemKind.Delegation);
             result.Path.Items.Last().Alignment.Should().Be("None");
         }
 
@@ -157,7 +162,7 @@ namespace Jube.Test.AskJooby.RunMonitor
             var result = AskJoobyRunPathBuilder.Build(runs[0], runs, calls, "Completed");
 
             result.Alignments[2].Alignment.Should().Be("OnPlan");
-            result.Alignments[3].Should().Be(new Jube.Service.AskJoobyRunMonitor.Models.AskJoobyRunPathAlignment("Repeat", 1));
+            result.Alignments[3].Should().Be(new Jube.Service.Query.AskJoobyRunMonitor.Models.AskJoobyRunPathAlignment("Repeat", 1));
             result.OffPlan.Should().Be(1);
             result.Path.Marker!.Reason.Should().Be("DuplicateDelegation");
             result.Path.Marker.Sequence.Should().Be(3);
@@ -187,8 +192,8 @@ namespace Jube.Test.AskJooby.RunMonitor
             result.Alignments[2].Alignment.Should().Be("OnPlan");
             result.Alignments[3].Alignment.Should().Be("OnPlan");
             result.Alignments[3].PlanStepNumber.Should().Be(1);
-            result.Path.Items.Count(c => c.Kind == "Plan").Should().Be(3);
-            result.Path.Items.First().Status.Should().Be("Refused");
+            result.Path.Items.Count(c => c.KindId == (int)AskJoobyRunMonitorPathItemKind.Plan).Should().Be(3);
+            result.Path.Items.First().StatusId.Should().Be((int)AskJoobyRunMonitorPathItemStatus.Refused);
         }
 
         [Fact]
@@ -206,8 +211,8 @@ namespace Jube.Test.AskJooby.RunMonitor
 
             var result = AskJoobyRunPathBuilder.Build(runs[0], runs, calls, "Completed");
 
-            result.Path.Steps.Select(s => s.Status).Should().Equal("NoEvidence", "Delegated");
-            result.Path.Items.Single(s => s.Kind == "Delegation").Descendants.Should().Be(2);
+            result.Path.Steps.Select(s => s.StatusId).Should().Equal((int)AskJoobyRunMonitorPathStepStatus.NoEvidence, (int)AskJoobyRunMonitorPathStepStatus.Delegated);
+            result.Path.Items.Single(s => s.KindId == (int)AskJoobyRunMonitorPathItemKind.Delegation).Descendants.Should().Be(2);
         }
 
         [Fact]
@@ -225,7 +230,7 @@ namespace Jube.Test.AskJooby.RunMonitor
             var result = AskJoobyRunPathBuilder.Build(runs[0], runs, calls, "Completed");
 
             result.Alignments[2].Alignment.Should().Be("OnPlan");
-            result.Path.Steps.Select(s => s.Status).Should().Equal("Delegated", "NoEvidence");
+            result.Path.Steps.Select(s => s.StatusId).Should().Equal((int)AskJoobyRunMonitorPathStepStatus.Delegated, (int)AskJoobyRunMonitorPathStepStatus.NoEvidence);
         }
 
         [Fact]
@@ -240,10 +245,10 @@ namespace Jube.Test.AskJooby.RunMonitor
             result.Path.Revisions.Should().HaveCount(2).And.OnlyContain(o => !o.Accepted);
         }
 
-        private static AskJoobyRunMonitorTurnEventDto PlanEvent(int id, AskJoobyTurnEventKind kind, int second,
+        private static GetAskJoobyRunMonitorTurnFactsQueryEventDto PlanEvent(int id, AskJoobyTurnEventKind kind, int second,
             string json)
         {
-            return new AskJoobyRunMonitorTurnEventDto
+            return new GetAskJoobyRunMonitorTurnFactsQueryEventDto
             {
                 Id = id, RootRunId = 1, KindId = (short)kind, DetailJson = json,
                 CreatedDate = start.AddSeconds(second), CreatedUser = "x"
@@ -285,7 +290,7 @@ namespace Jube.Test.AskJooby.RunMonitor
             result.Path.Revisions[2].Reason.Should().Be("The count was empty");
             result.Path.Revisions[2].Replan.Should().BeTrue();
             result.Path.Revisions[0].Replan.Should().BeFalse();
-            result.Path.Steps.Select(s => s.Status).Should().Equal("Done", "Blocked", "Skipped");
+            result.Path.Steps.Select(s => s.StatusId).Should().Equal((int)AskJoobyRunMonitorPathStepStatus.Done, (int)AskJoobyRunMonitorPathStepStatus.Blocked, (int)AskJoobyRunMonitorPathStepStatus.Skipped);
             result.Path.Steps[0].Delegations.Should().Be(1);
             result.PlanStepsDelegated.Should().Be(1);
             result.Alignments[2].Alignment.Should().Be("OnPlan");
@@ -305,12 +310,12 @@ namespace Jube.Test.AskJooby.RunMonitor
 
             var withEvents = AskJoobyRunPathBuilder.Build(runs[0], runs, calls, "Completed", events);
 
-            withEvents.Path.Items.Should().Contain(i => i.Kind == "Refusal" && i.Name == "ReplanCap" && i.Status == "Refused");
+            withEvents.Path.Items.Should().Contain(i => i.KindId == (int)AskJoobyRunMonitorPathItemKind.Refusal && i.Name == "ReplanCap" && i.StatusId == (int)AskJoobyRunMonitorPathItemStatus.Refused);
 
             var without = AskJoobyRunPathBuilder.Build(runs[0], runs, calls, "Completed");
 
             without.Path.StepStatusFromEvents.Should().BeFalse();
-            without.Path.Steps.Single().Status.Should().Be("NoEvidence");
+            without.Path.Steps.Single().StatusId.Should().Be((int)AskJoobyRunMonitorPathStepStatus.NoEvidence);
         }
 
         [Fact]
@@ -319,13 +324,13 @@ namespace Jube.Test.AskJooby.RunMonitor
             var runs = new[]
             {
                 Root(),
-                new AskJoobyRunMonitorTurnRunDto
+                new GetAskJoobyRunMonitorTurnFactsQueryRunDto
                 {
                     Id = 2, RootRunId = 1, ParentRunId = 1, AgentType = Summary, Depth = 1,
                     CreatedDate = start.AddSeconds(10), Task = "count", StatusId = (byte)AskJoobyRunStatus.Completed,
                     PlanAlignmentId = 2, PlanStepNumber = null
                 },
-                new AskJoobyRunMonitorTurnRunDto
+                new GetAskJoobyRunMonitorTurnFactsQueryRunDto
                 {
                     Id = 3, RootRunId = 1, ParentRunId = 1, AgentType = Trend, Depth = 1,
                     CreatedDate = start.AddSeconds(20), Task = "trend", StatusId = (byte)AskJoobyRunStatus.Completed,
@@ -338,7 +343,7 @@ namespace Jube.Test.AskJooby.RunMonitor
             var result = AskJoobyRunPathBuilder.Build(runs[0], runs, calls, "Completed");
 
             result.Alignments[2].Alignment.Should().Be("OffPlan");
-            result.Alignments[3].Should().Be(new Jube.Service.AskJoobyRunMonitor.Models.AskJoobyRunPathAlignment("OnPlan", 2));
+            result.Alignments[3].Should().Be(new Jube.Service.Query.AskJoobyRunMonitor.Models.AskJoobyRunPathAlignment("OnPlan", 2));
             result.OffPlan.Should().Be(1);
         }
 
@@ -359,10 +364,11 @@ namespace Jube.Test.AskJooby.RunMonitor
 
             var result = AskJoobyRunPathBuilder.Build(runs[0], runs, calls, "Completed", events);
 
-            var refusals = result.Path.Items.Where(i => i.Kind == "SpawnRefusal").ToList();
+            var refusals = result.Path.Items.Where(i => i.KindId == (int)AskJoobyRunMonitorPathItemKind.SpawnRefusal).ToList();
 
             refusals.Select(r => r.Name).Should().Equal(Summary, Trend);
-            refusals.Select(r => r.Status).Should().Equal("DuplicateSpawn", "SpawnCap");
+            refusals.Select(r => r.StatusId).Should().Equal((int)AskJoobyRunMonitorPathItemStatus.DuplicateSpawn,
+                (int)AskJoobyRunMonitorPathItemStatus.SpawnCap);
             refusals.Select(r => r.Alignment).Should().Equal("Repeat", "None");
             result.OffPlan.Should().Be(1);
             result.Path.Marker.Should().NotBeNull();
@@ -381,8 +387,8 @@ namespace Jube.Test.AskJooby.RunMonitor
                 PlanEvent(1, AskJoobyTurnEventKind.PlanWritten, 1, PlanJson(1, false, null, ("Count cases", Summary, "returned")))
             };
 
-            AskJoobyRunPathBuilder.Build(runs[0], runs, calls, "Completed", events).Path.Steps.Single().Status
-                .Should().Be("Returned");
+            AskJoobyRunPathBuilder.Build(runs[0], runs, calls, "Completed", events).Path.Steps.Single().StatusId
+                .Should().Be((int)AskJoobyRunMonitorPathStepStatus.Returned);
         }
     }
 }

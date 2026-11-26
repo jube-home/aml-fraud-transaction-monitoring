@@ -122,7 +122,7 @@ namespace Jube.Test.Svirfd
         }
 
         [Fact]
-        public async Task NarrativeAdapterKeepsGroupOrderAndTitles()
+        public async Task NarrativeAdapterKeepsGroupOrderAndTitlesAsync()
         {
             var record = await SvirfdFixture.RecordAsync("185.220.101.151");
 
@@ -139,7 +139,7 @@ namespace Jube.Test.Svirfd
         }
 
         [Fact]
-        public async Task JsonRoundTripsTheWireShape()
+        public async Task JsonRoundTripsTheWireShapeAsync()
         {
             var record = await SvirfdFixture.RecordAsync("37.30.56.54");
             var json = SvirfdJson.Serialize(record);

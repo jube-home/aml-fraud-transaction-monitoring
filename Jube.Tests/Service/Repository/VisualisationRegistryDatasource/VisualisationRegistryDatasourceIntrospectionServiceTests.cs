@@ -380,13 +380,13 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         }
 
         [Fact]
-        public async Task IntrospectRefusesACallerWhoIsNotSignedInAsync()
+        public Task IntrospectRefusesACallerWhoIsNotSignedInAsync()
         {
             var dbContext = OpenContext();
 
             var act = () => BuildServiceAsync(dbContext, null);
 
-            await act.Should().ThrowAsync<NotAuthenticatedException>();
+            return act.Should().ThrowAsync<NotAuthenticatedException>();
         }
 
         [Theory]

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Threading.Tasks;
 using System;
 using System.Diagnostics;
 using FluentAssertions;
@@ -62,42 +63,42 @@ namespace Jube.Test.AdvancedAnalytics.Engine
         }
 
         [Fact]
-        public void NoneTransformationLeavesThePayloadValueUnchanged()
+        public async Task NoneTransformationLeavesThePayloadValueUnchangedAsync()
         {
             var model = EngineModelFactory.IdentityModel("M", VariableTransformationKind.None, null);
             var context = NewContext(model);
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", 7.0);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Recalled(context, "M").Should().Be(7.0);
         }
 
         [Fact]
-        public void NoneTransformationLeavesAMissingValueAsNaN()
+        public async Task NoneTransformationLeavesAMissingValueAsNaNAsync()
         {
             var model = EngineModelFactory.IdentityModel("M", VariableTransformationKind.None, null);
             var context = NewContext(model);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             double.IsNaN(Recalled(context, "M")).Should().BeTrue();
         }
 
         [Fact]
-        public void LogTransformationIsAppliedBeforeReachingRecall()
+        public async Task LogTransformationIsAppliedBeforeReachingRecallAsync()
         {
             var model = EngineModelFactory.IdentityModel("M", VariableTransformationKind.Log, "{\"offset\":0}");
             var context = NewContext(model);
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", Math.E);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Recalled(context, "M").Should().BeApproximately(1.0, 1e-9);
         }
 
         [Fact]
-        public void ZScoreStandardTransformationIsAppliedBeforeReachingRecall()
+        public async Task ZScoreStandardTransformationIsAppliedBeforeReachingRecallAsync()
         {
             var model = EngineModelFactory.IdentityModel("M", VariableTransformationKind.ZScoreStandard,
                 "{\"center\":10,\"scale\":2}");
@@ -105,13 +106,13 @@ namespace Jube.Test.AdvancedAnalytics.Engine
             var context = NewContext(model);
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", 14.0);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Recalled(context, "M").Should().Be(2.0);
         }
 
         [Fact]
-        public void WinsoriseClipsAboveTheUpperBoundBeforeReachingRecall()
+        public async Task WinsoriseClipsAboveTheUpperBoundBeforeReachingRecallAsync()
         {
             var model = EngineModelFactory.IdentityModel("M", VariableTransformationKind.Winsorise,
                 "{\"lowerBound\":0,\"upperBound\":100}");
@@ -119,13 +120,13 @@ namespace Jube.Test.AdvancedAnalytics.Engine
             var context = NewContext(model);
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", 999.0);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Recalled(context, "M").Should().Be(100.0);
         }
 
         [Fact]
-        public void DiscretiseCustomEdgesReturnsTheBinIndexBeforeReachingRecall()
+        public async Task DiscretiseCustomEdgesReturnsTheBinIndexBeforeReachingRecallAsync()
         {
             var model = EngineModelFactory.IdentityModel("M", VariableTransformationKind.DiscretiseCustomEdges,
                 "{\"edges\":[10,20,30]}");
@@ -133,13 +134,13 @@ namespace Jube.Test.AdvancedAnalytics.Engine
             var context = NewContext(model);
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", 25.0);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Recalled(context, "M").Should().Be(2.0);
         }
 
         [Fact]
-        public void CyclicalSinAndCosAreComputedFromTheSamePayloadField()
+        public async Task CyclicalSinAndCosAreComputedFromTheSamePayloadFieldAsync()
         {
             var sinModel = EngineModelFactory.IdentityModel("Sin", VariableTransformationKind.CyclicalSin,
                 "{\"period\":24,\"sourceName\":\"Hour\"}");
@@ -149,14 +150,14 @@ namespace Jube.Test.AdvancedAnalytics.Engine
             var context = NewContext(sinModel, cosModel);
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Hour", 6.0);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Recalled(context, "Sin").Should().BeApproximately(1.0, 1e-9);
             Recalled(context, "Cos").Should().BeApproximately(0.0, 1e-9);
         }
 
         [Fact]
-        public void OneHotIndicatorIsOneOnlyWhenTheTextMatchesTheStoredCategory()
+        public async Task OneHotIndicatorIsOneOnlyWhenTheTextMatchesTheStoredCategoryAsync()
         {
             var model = EngineModelFactory.IdentityModel("M", VariableTransformationKind.OneHotIndicator,
                 "{\"category\":\"US\",\"sourceName\":\"Country\"}");
@@ -164,13 +165,13 @@ namespace Jube.Test.AdvancedAnalytics.Engine
             var context = NewContext(model);
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Country", "US");
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Recalled(context, "M").Should().Be(1.0);
         }
 
         [Fact]
-        public void OneHotIndicatorIsZeroWhenTheTextDoesNotMatch()
+        public async Task OneHotIndicatorIsZeroWhenTheTextDoesNotMatchAsync()
         {
             var model = EngineModelFactory.IdentityModel("M", VariableTransformationKind.OneHotIndicator,
                 "{\"category\":\"US\",\"sourceName\":\"Country\"}");
@@ -178,13 +179,13 @@ namespace Jube.Test.AdvancedAnalytics.Engine
             var context = NewContext(model);
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Country", "CA");
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Recalled(context, "M").Should().Be(0.0);
         }
 
         [Fact]
-        public void WeightOfEvidenceLooksUpTheStoredCategoryValue()
+        public async Task WeightOfEvidenceLooksUpTheStoredCategoryValueAsync()
         {
             var model = EngineModelFactory.IdentityModel("M", VariableTransformationKind.WeightOfEvidence,
                 "{\"categories\":[\"CA\",\"US\"],\"values\":[-0.5,0.8],\"defaultValue\":0}");
@@ -192,13 +193,13 @@ namespace Jube.Test.AdvancedAnalytics.Engine
             var context = NewContext(model);
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", "US");
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Recalled(context, "M").Should().Be(0.8);
         }
 
         [Fact]
-        public void WeightOfEvidenceFallsBackToTheDefaultValueForAnUnseenCategory()
+        public async Task WeightOfEvidenceFallsBackToTheDefaultValueForAnUnseenCategoryAsync()
         {
             var model = EngineModelFactory.IdentityModel("M", VariableTransformationKind.WeightOfEvidence,
                 "{\"categories\":[\"CA\",\"US\"],\"values\":[-0.5,0.8],\"defaultValue\":0.1}");
@@ -206,20 +207,20 @@ namespace Jube.Test.AdvancedAnalytics.Engine
             var context = NewContext(model);
             context.EntityAnalysisModelInstanceEntryPayload.Payload.Add("Field", "FR");
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Recalled(context, "M").Should().Be(0.1);
         }
 
         [Fact]
-        public void ACategoricalTransformationWithAMissingPayloadFieldFallsBackToTheDefaultValue()
+        public async Task ACategoricalTransformationWithAMissingPayloadFieldFallsBackToTheDefaultValueAsync()
         {
             var model = EngineModelFactory.IdentityModel("M", VariableTransformationKind.WeightOfEvidence,
                 "{\"categories\":[\"CA\",\"US\"],\"values\":[-0.5,0.8],\"defaultValue\":0.25}");
 
             var context = NewContext(model);
 
-            context.ExecuteAdvancedAnalyticsAdaptation();
+            await context.ExecuteAdvancedAnalyticsAdaptationAsync();
 
             Recalled(context, "M").Should().Be(0.25);
         }

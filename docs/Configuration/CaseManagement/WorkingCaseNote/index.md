@@ -24,8 +24,8 @@ In keeping with the story of the case page being read only, a note is not added 
      route=/cases
      steps=open-demo-case, click:Hide the sections, click:Hide the decide panel, open-section:Notes and research
      frame=section:Notes and research
-     state=the Notes and research section of a case having an AskJooby narrative card, several analyst notes of which one is marked as a finding and one carries two files, and one research record with sources
-     conveys=notes, the narrative, files and research on a key are read in one section, each stating who wrote it and when
+     state=the Notes and research section of a case having several analyst notes of which one is marked as a finding and one carries two files, and one research record with sources
+     conveys=notes, files and research on a key are read in one section, each stating who wrote it and when
      alt=The Notes and research section listing notes with their author, date, action and priority, a note marked as a finding, a note with attached files, and a research record with its sources{% endcomment %}
 
 ![The Notes and research section listing notes with their author, date, action and priority, a note marked as a finding, a note with attached files, and a research record with its sources](case-management-working-case-note-section.png)
@@ -96,7 +96,64 @@ The Findings card is drawn only where the user has written at least one note on 
 
 Files are attached to a note, in the same lightbox, rather than to the case, and every file uploaded before this arrangement was moved under a note titled `Migrated Document`.
 
-Where a Case Workflow has Enable Narrative on, a background job also keeps a read only AskJooby narrative of the case up to date as the facts change. The narrative is presented as a card at the head of the notes, stating its version, when it was written and the run it came from, with the earlier versions available beneath it. It cannot be edited, and a new version is written when the facts change.
+Where a Case Workflow has Enable Narrative on, a background job also keeps a read only AskJooby narrative of the case up to date as the facts change. The narrative is presented as a card at the head of the case, above the processes and the Decide actions and not among the notes, stating its version, when it was written, the run it came from and whether it was written by Ask Jooby, with the earlier versions available beneath it. It cannot be edited, and a new version is written only when the facts of the case have changed since the last, the facts being the status of the case, the transactions of the key and the latest of them, the activations, and the notes and findings written by analysts; the notes written by Ask Jooby itself never cause a new version.
+
+The narrative is written for someone outside the institution, in plain prose and in the order of time, describing behaviour and leaving out scores, bands, probabilities, rule names, model names and the internal terms of the system, and what could not be found is said in one sentence inside the text and not as a comment on the work. The text is checked before it is saved. Where the reply carries a greeting, a comment on the work, a note to the reader, headings, bullet points or too many words it is refused and Ask Jooby is asked again once, being told what was wrong, and where the second reply is refused too nothing is written and the case is tried again at the next cycle. As for the length, Ask Jooby is asked for under 350 words and a reply that runs a little over is still accepted, the allowance being the Ask Jooby setting `AskJoobyNarrativeLengthSlippage`, which is 0.2 by default and so accepts up to 420 words; a tenant may set it between 0, which enforces the 350 exactly, and 1 (see [Ask Jooby settings](../../../AskJooby/Settings.html)). The allowance exists because a second turn costs as much as the first, and a narrative lost for the sake of a few words is a poor exchange. Formatting such as bold and rules is removed from an acceptable reply before it is stored. Where Ask Jooby is not on, or has no model configured on the node, the whole cycle is stepped over without asking anything.
+
+Where a case has no narrative the page says why. The Notes and research section says that the narrative is off for the Case Workflow, or that narratives are written for open cases only and the case has closed, and the head of the case says that one will be written on the next cycle, about hourly. A narrative that was entered by the system, such as those of the demonstration data, is labelled Demonstration text and its note states that it was not written by a model, and the first cycle of Ask Jooby writes the next version above it. A narrative is likewise not written from a turn any part of which failed, as when the model provider limits the rate, since such an answer does not rest on the facts of the case; the case is narrated on a later cycle.
+
+### Approving and fixing a narrative
+
+Until an analyst has looked at a narrative it is only a draft, and the card says Not yet approved. An analyst with the case permission approves it with Approve and fix, which records who fixed it and when, and puts a Fixed by badge on the card. Only one version of a case is fixed at a time, so fixing another version, which is offered against each earlier version, replaces the first. While a narrative is fixed the background job steps over the case before it looks at the facts, so no new version is written however much the case changes, and the report uses the fixed version. Unfix returns the case to the job, which writes a new version at its next cycle if the facts have changed. A fixed narrative is therefore the wording the analyst stood behind, and it is not replaced behind their back.
+
+Fixing, unfixing and asking for a refresh are each recorded as an event on the case, shown in its history as Narrative approved and fixed, Narrative unfixed and Narrative refresh requested. They are for a person: an agent cannot approve a narrative. No Ask Jooby tool fixes, unfixes or refreshes a narrative, and the service refuses an agent that tries, so asked to, Ask Jooby says that it is done on the case page. A case locked to someone else cannot have its narrative fixed or refreshed by anyone but the holder.
+
+### The narrative at the top of the case
+
+The narrative is the first thing in the story of the case, above the processes and the Decide actions, and it is shown there only, as the whole card: the fixed narrative where there is one and otherwise the latest, with its version, when it was written, the run it came from, whether it has been approved, Refresh narrative now, the approving and fixing actions, its files and the earlier versions beneath it. The notes do not show narratives at all, so the narrative of an earlier case on the same key is read on the page of that case. Where the Case Workflow has narrative off, or the case closed before one was written, nothing is shown at the head of the case, and where Ask Jooby is not on the narrative is simply not written and nothing is said about it. Where narrative is on and none has been written yet the head of the case says so in one line, with Refresh narrative now beside it. The peek in the Cases list shows the first lines of the same narrative with a Fixed badge when it is fixed.
+
+### Refresh narrative now
+
+Refresh narrative now, on the card, asks for a new narrative for this one case without waiting for the hourly cycle. It is offered only to someone with the case permission, only for an open case, and only where Ask Jooby is on and a narrative user is configured. The request is queued and the page checks for the new version for a minute, showing it as soon as it is written. Unlike the job, a refresh writes a new version even when the facts have not changed, so the previous version stays in the earlier versions. It is refused with a message where the narrative is fixed, which has to be unfixed first, or where a refresh of the case is already queued.
+
+{% comment %}SHOT id=case-management-case-narrative
+     route=/cases/1423
+     steps=wait-for:AskJooby narrative
+     frame=section:AskJooby narrative
+     state=the head of a demonstration case with the AskJooby narrative card, labelled Ask Jooby, stating its version and when it was written, with the plain prose of the narrative beneath, the sentence that it cannot be edited and an Earlier versions line
+     conveys=the narrative is the first thing on the case, it says who wrote it and when, and the earlier versions stay beneath it
+     alt=The head of a case with the AskJooby narrative card showing its version, the Ask Jooby label, the narrative text and an Earlier versions line{% endcomment %}
+
+![The head of a case with the AskJooby narrative card showing its version, the Ask Jooby label, the narrative text and an Earlier versions line](case-management-case-narrative.png)
+
+### Seeing a narrative in the demonstration data
+
+Most narratives in the demonstration data are demonstration text, made from a template and labelled as not written by a model. Nine were written by a live model (DeepSeek V4.1 Flash), by the application's own narrative job on a copy of the demonstration data, and captured (see [Demonstration Data Captured from Real Use](../../../Testing/ExecutedSeedData.html)). Each is on the open case of its account, found on the Cases page by the account stated:
+
+| Account   | State                          | Worth reading for                                                                                          |
+|-----------|--------------------------------|------------------------------------------------------------------------------------------------------------|
+| ACC-S0024 | Approved and fixed by Reviewer | The Fixed by badge, and a year of cases on one account told in order.                                      |
+| ACC-S0087 | Not yet approved, case unlocked | Trying Approve and fix for oneself.                                                                        |
+| ACC-S0019 | Not yet approved, case locked  | A narrative beside a triage recommendation on the same case.                                               |
+| ACC-S0047 | Not yet approved, case locked  | How it says what it does not know: no holder named, only coordinates for a place, one note it could not read. |
+| ACC-S0017 | Not yet approved, case locked  | A long history, 59 transactions and 29 alerts, reduced to plain prose. Also has a recommendation.          |
+| ACC-S0066 | Not yet approved, case locked  | A closing paragraph listing what could not be found. Also has a recommendation.                            |
+| ACC-S0053 | Not yet approved, case locked  | An account with payments out and nothing coming in.                                                        |
+| ACC-S0081 | Not yet approved, case locked  | A narrative that disagrees with the note on the case, and says so.                                         |
+| ACC-S0003 | Not yet approved, case locked  | Version 3, the case already having two versions of the demonstration text.                                 |
+
+To read one, proceed as follows:
+
+1. On the Cases page find the open case on the account. Each account has closed cases too; only the open one carries the narrative.
+2. In Notes and research the card at the head is labelled Ask Jooby. It runs to between 340 and 400 words in plain prose, saying what was paid, when, what the institution did and what the record does not hold.
+3. Select Earlier versions to see the demonstration text it replaced. Comparing the two shows what the job does when it writes: the earlier version is kept, never overwritten.
+
+The following may then be tried:
+
+* **Approve one.** Signed in as Reviewer, open the case on ACC-S0087 and select Approve and fix. The card gains a Fixed by badge and the history of the case gains Narrative approved and fixed, as the case on ACC-S0024 already shows.
+* **Meet the lock.** Try the same on ACC-S0019. The case is locked by another user of the demonstration data, so the attempt is refused with the message that the case is locked by another user, which is the lock doing its work.
+
+Keeping in mind that the text is the model's own, each narrative names the calendar dates of the day it was written, which on another installation will differ from the dates shown around it, and one or two carry a slip of grammar or a count that does not quite add up. That is accepted for training data, and is a fair reason for the approval step to exist.
 
 ## Research
 

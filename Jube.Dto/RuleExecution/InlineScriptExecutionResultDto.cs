@@ -60,5 +60,15 @@ namespace Jube.Dto.RuleExecution
         [Description("How the engine itself behaves for this outcome.")]
         [Key(7)]
         public string? EngineBehaviour { get; set; }
+
+        [Description("For a Response Inline Script, the body the script set with SetResponse, as the engine would " +
+                     "send it in place of the platform response, or null when the script set none.")]
+        [Key(8)]
+        public string? ResponseBody { get; set; }
+
+        [Description("For a Response Inline Script, the content type the engine would send with the body: the one " +
+                     "the script set, or the default of the model's payload format when it set none.")]
+        [Key(9)]
+        public string? ResponseContentType { get; set; }
     }
 }

@@ -18,7 +18,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
 using Jube.Dto.Repository.TenantRegistry;
 using Jube.Resources;
@@ -389,8 +389,12 @@ namespace Jube.Test.Service.Repository.TenantRegistry
             var page = await service.ListAsync(take: 500);
 
             page.Items.Count.Should().BeLessOrEqualTo(200);
-            page.Items.Should().Contain(d => d.Id == first.Id);
-            page.Items.Should().Contain(d => d.Id == second.Id);
+
+            var after = await service.ListAsync(take: 500, afterId: first.Id - 1);
+
+            after.Items.Count.Should().BeLessOrEqualTo(200);
+            after.Items.Should().Contain(d => d.Id == first.Id);
+            after.Items.Should().Contain(d => d.Id == second.Id);
         }
 
         [Fact]
@@ -507,7 +511,7 @@ namespace Jube.Test.Service.Repository.TenantRegistry
         }
 
         [Fact]
-        public async Task DescriptionIsNeverPersistedAsync()
+        public async Task DescriptionIsPersistedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
@@ -517,7 +521,7 @@ namespace Jube.Test.Service.Repository.TenantRegistry
             var saved = await service.InsertAsync(dto);
             createdTenantRegistryIds.Add(saved.Id);
 
-            saved.Description.Should().BeNull();
+            saved.Description.Should().Be(dto.Description);
         }
 
         [Fact]

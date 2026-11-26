@@ -18,12 +18,10 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using AutoMapper;
     using Context;
     using Extensions;
     using LinqToDB;
     using LinqToDB.Async;
-    using Microsoft.Extensions.Logging.Abstractions;
     using Models;
     using Poco;
     using Query.GetApprovedEntityQuery;
@@ -388,14 +386,7 @@ namespace Jube.Data.Repository
 
         private Task InsertVersionAsync(EntityAnalysisModelActivationRuleOverride existing, CancellationToken token)
         {
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg =>
-                {
-                    cfg.CreateMap<EntityAnalysisModelActivationRuleOverride,
-                        EntityAnalysisModelActivationRuleOverrideVersion>();
-                }, NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelActivationRuleOverrideVersion>(existing);
+            var audit = EntityAnalysisModelActivationRuleOverrideVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelActivationRuleOverrideId = existing.Id;
 
             return dbContext.InsertAsync(audit, token: token);

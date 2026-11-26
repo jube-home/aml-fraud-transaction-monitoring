@@ -306,6 +306,12 @@
     <data name="AskJoobyShowPromptCacheShare.Description" xml:space="preserve">
         <value>ჩართვისას ხარჯის ბანერი აჩვენებს, შემოსვლის რა წილი მოვიდა პრომპტის ქეშიდან.</value>
     </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Label" xml:space="preserve">
+        <value>ნარატივის სიგრძეზე დაშვებული გადაცდენა</value>
+    </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Description" xml:space="preserve">
+        <value>საქმის ნარატივი მოითხოვება 350 სიტყვაზე ნაკლებით. ეს არის ამ სიგრძის ზემოთ ის წილი, რომელიც მაინც მიიღება, ამიტომ 0.2 იღებს 420 სიტყვამდე. უფრო გრძელი ნარატივი ერთხელ ბრუნდება მიზეზთან ერთად და, თუ კვლავ გრძელია, არ იწერება. 0-ზე მოთხოვნილი სიგრძე ზუსტად მოქმედებს, რაც ყოველ მცირე გადაცდენაზე მოდელის მეორე სვლას ხარჯავს.</value>
+    </data>
     <data name="EnableAskJoobyCostBanner.Label" xml:space="preserve">
         <value>ყოველი პასუხის ქვეშ ხარჯის ბანერის ჩვენება</value>
     </data>
@@ -563,6 +569,24 @@
     </data>
     <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
         <value>კომპანიების რეესტრის სერვისი-ის საბაზისო მისამართი.</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Label" xml:space="preserve">
+        <value>გაშვების ჩანაწერების შენახვა</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Description" xml:space="preserve">
+        <value>იმ პირობით, რომ EnableInfrastructureHealthMetricsPurge არის True, დღეების რაოდენობა, რამდენ ხანსაც Ask Jooby-ის გაშვების ჩანაწერები ინახება, მათი მარშრუტიზაციის გადაწყვეტილებებითა და დამცველის უარყოფებით, როცა საუბარი საქმის მტკიცებულება არ არის. ნაგულისხმევი 365; 0 სამუდამოდ ინახავს. იმ საუბრის გაშვებები, რომელიც საქმის თხრობამ ან ტრიაჟის რეკომენდაციამ ჩაწერა, AskJoobyEvidentialRunRetentionDays-ს მიჰყვება.</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Label" xml:space="preserve">
+        <value>მტკიცებულებითი გაშვებების შენახვა</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Description" xml:space="preserve">
+        <value>იმ პირობით, რომ EnableInfrastructureHealthMetricsPurge არის True, დღეების რაოდენობა, რამდენ ხანსაც Ask Jooby-ის გაშვების ჩანაწერები ინახება, მათი მარშრუტიზაციის გადაწყვეტილებებითა და დამცველის უარყოფებით, როცა საუბარი საქმის მტკიცებულებაა, რადგან ის საქმის თხრობამ ან ტრიაჟის რეკომენდაციამ ჩაწერა. ნაგულისხმევი 2190, ანუ ექვსი წელი; 0 სამუდამოდ ინახავს. არასოდეს იშლება, სანამ საქმე იურიდიული შეზღუდვის ქვეშაა. დააყენეთ იურისდიქციის მოთხოვნილი ვადა.</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Label" xml:space="preserve">
+        <value>საუბრის შეტყობინებების შენახვა</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Description" xml:space="preserve">
+        <value>იმ პირობით, რომ EnableInfrastructureHealthMetricsPurge არის True, დღეების რაოდენობა, რამდენ ხანსაც Ask Jooby-ის საუბრის შეტყობინებები ინახება. ნაგულისხმევი 2190, ანუ ექვსი წელი; 0 სამუდამოდ ინახავს. იურიდიული შეზღუდვის ქვეშ მყოფ საქმესთან დაკავშირებული საუბრის შეტყობინებები არასოდეს იშლება. იშლება მხოლოდ შეტყობინებები; საუბრის სტრიქონები რჩება.</value>
     </data>
     <data name="AskJoobyPlanMode.Label" xml:space="preserve">
         <value>უნდა დაწეროს თუ არა სვლამ ჯერ გეგმა</value>

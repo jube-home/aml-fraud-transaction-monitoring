@@ -12,9 +12,9 @@
  */
 
 import './tryIt.css'
-import type {ElementLike} from './moddleAccess'
-import type {ModelerHandle} from './useBpmnModeler'
-import type {BacktestResult, DryRunResult} from './tryItApi'
+import type { ElementLike } from './moddleAccess'
+import type { ModelerHandle } from './useBpmnModeler'
+import type { BacktestResult, DryRunResult } from './tryItApi'
 
 interface CanvasLike {
   addMarker: (id: string, className: string) => void
@@ -27,7 +27,7 @@ interface RegistryLike {
 
 interface OverlaysLike {
   add: (element: ElementLike | string, type: string, config: Record<string, unknown>) => string
-  remove: (filter: {type: string}) => void
+  remove: (filter: { type: string }) => void
 }
 
 export const countOverlayType = 'jube-try-count'
@@ -70,7 +70,11 @@ export interface TryItMarkers {
 export function createMarkers(handle: Pick<ModelerHandle, 'modeler'>): TryItMarkers {
   const placed: [string, string][] = []
 
-  function services(): {canvas: CanvasLike; registry: RegistryLike; overlays: OverlaysLike} | null {
+  function services(): {
+    canvas: CanvasLike
+    registry: RegistryLike
+    overlays: OverlaysLike
+  } | null {
     const modeler = handle.modeler.value
 
     if (modeler === null) return null
@@ -98,7 +102,8 @@ export function createMarkers(handle: Pick<ModelerHandle, 'modeler'>): TryItMark
       if (found.registry.get(id) !== undefined) found.canvas.removeMarker(id, className)
     }
 
-    if (typeof found.overlays?.remove === 'function') found.overlays.remove({type: countOverlayType})
+    if (typeof found.overlays?.remove === 'function')
+      found.overlays.remove({ type: countOverlayType })
   }
 
   function dryRun(result: DryRunResult): void {
@@ -108,11 +113,14 @@ export function createMarkers(handle: Pick<ModelerHandle, 'modeler'>): TryItMark
 
     if (found === null) return
 
-    for (const step of result.steps) mark(found.canvas, found.registry, step.elementId, visitedClass)
+    for (const step of result.steps)
+      mark(found.canvas, found.registry, step.elementId, visitedClass)
 
-    for (const flow of new Set(result.flowsTaken)) mark(found.canvas, found.registry, flow, flowClass)
+    for (const flow of new Set(result.flowsTaken))
+      mark(found.canvas, found.registry, flow, flowClass)
 
-    if (result.problem?.elementId) mark(found.canvas, found.registry, result.problem.elementId, problemClass)
+    if (result.problem?.elementId)
+      mark(found.canvas, found.registry, result.problem.elementId, problemClass)
   }
 
   function backtest(result: BacktestResult): void {
@@ -129,11 +137,19 @@ export function createMarkers(handle: Pick<ModelerHandle, 'modeler'>): TryItMark
     }
 
     for (const branch of result.branches) {
-      mark(found.canvas, found.registry, branch.flowId, frequencyClass(frequencyBucket(branch.count, totals.get(branch.fromElementId) ?? 0)))
+      mark(
+        found.canvas,
+        found.registry,
+        branch.flowId,
+        frequencyClass(frequencyBucket(branch.count, totals.get(branch.fromElementId) ?? 0)),
+      )
 
-      if (found.registry.get(branch.flowId) !== undefined && typeof found.overlays?.add === 'function') {
+      if (
+        found.registry.get(branch.flowId) !== undefined &&
+        typeof found.overlays?.add === 'function'
+      ) {
         found.overlays.add(branch.flowId, countOverlayType, {
-          position: {left: 0, top: 0},
+          position: { left: 0, top: 0 },
           html: countElement(String(branch.count)),
         })
       }
@@ -144,5 +160,5 @@ export function createMarkers(handle: Pick<ModelerHandle, 'modeler'>): TryItMark
     }
   }
 
-  return {dryRun, backtest, clear}
+  return { dryRun, backtest, clear }
 }

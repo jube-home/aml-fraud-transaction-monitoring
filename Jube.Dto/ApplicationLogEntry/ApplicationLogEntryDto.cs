@@ -44,10 +44,10 @@ namespace Jube.Dto.ApplicationLogEntry
         string ThreadContext,
         [property: Key(5)] [property: Description("The rendered log message.")]
         [property: ListColumn(Order = 50)]
-        string Message,
+        string? Message,
         [property: Key(6)] [property: Description("The full exception text, if the event carried one; otherwise null.")]
         [property: ListColumn(Order = 60)]
-        string Exception,
+        string? Exception,
         [property: Key(7)] [property: Description("UTC timestamp this row was flushed to the database.")]
         [property: ListColumn(Order = 70, Title = "Flushed")]
         DateTime CreatedDate,

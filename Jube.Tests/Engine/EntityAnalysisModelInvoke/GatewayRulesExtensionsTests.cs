@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Threading.Tasks;
 using System;
 using System.Diagnostics;
 using FluentAssertions;
@@ -21,6 +22,7 @@ using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelIn
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 using Jube.Test.Engine.EntityAnalysisModelInvoke.Models;
 using Jube.Test.Infrastructure;
+using Jube.Test.Engine.InlineScriptEvents;
 using Xunit;
 using Context = Jube.Engine.EntityAnalysisModelInvoke.Context.Context;
 using EntityAnalysisModel = Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel;
@@ -70,32 +72,32 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void ARuleThatMatchesSetsMatchedGatewayRuleAndTheResponseElevationLimit()
+        public async Task ARuleThatMatchesSetsMatchedGatewayRuleAndTheResponseElevationLimitAsync()
         {
             var rule = NewRule("HighAmount", 1.0,
                 (data, _, _, _, _) => (string)data["Currency"] == "AED", 42);
 
             var context = NewContext(0.0, rule);
 
-            context.ExecuteGatewayRules();
+            await context.ExecuteGatewayRulesAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.MatchedGatewayRule.Should().BeTrue();
             context.EntityAnalysisModelInstanceEntryPayload.ResponseElevationLimit.Should().Be(42);
         }
 
         [Fact]
-        public void ARuleThatDoesNotMatchLeavesMatchedGatewayRuleFalse()
+        public async Task ARuleThatDoesNotMatchLeavesMatchedGatewayRuleFalseAsync()
         {
             var rule = NewRule("NeverMatches", 1.0, (_, _, _, _, _) => false);
             var context = NewContext(0.0, rule);
 
-            context.ExecuteGatewayRules();
+            await context.ExecuteGatewayRulesAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.MatchedGatewayRule.Should().BeFalse();
         }
 
         [Fact]
-        public void ARuleIsSkippedEntirelyWhenTheRandomGatewaySampleIsAtOrAboveItsThreshold()
+        public async Task ARuleIsSkippedEntirelyWhenTheRandomGatewaySampleIsAtOrAboveItsThresholdAsync()
         {
             var wasEvaluated = false;
 
@@ -108,14 +110,14 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             var context = NewContext(0.5, rule);
 
-            context.ExecuteGatewayRules();
+            await context.ExecuteGatewayRulesAsync();
 
             wasEvaluated.Should().BeFalse();
             context.EntityAnalysisModelInstanceEntryPayload.MatchedGatewayRule.Should().BeFalse();
         }
 
         [Fact]
-        public void ARuleRunsWhenTheRandomGatewaySampleIsBelowItsThreshold()
+        public async Task ARuleRunsWhenTheRandomGatewaySampleIsBelowItsThresholdAsync()
         {
             var wasEvaluated = false;
 
@@ -128,13 +130,13 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             var context = NewContext(0.5, rule);
 
-            context.ExecuteGatewayRules();
+            await context.ExecuteGatewayRulesAsync();
 
             wasEvaluated.Should().BeTrue();
         }
 
         [Fact]
-        public void TheFirstMatchingRuleStopsEvaluationOfSubsequentRules()
+        public async Task TheFirstMatchingRuleStopsEvaluationOfSubsequentRulesAsync()
         {
             var secondRuleEvaluated = false;
             var first = NewRule("First", 1.0, (_, _, _, _, _) => true, 10);
@@ -148,14 +150,14 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             var context = NewContext(0.0, first, second);
 
-            context.ExecuteGatewayRules();
+            await context.ExecuteGatewayRulesAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ResponseElevationLimit.Should().Be(10);
             secondRuleEvaluated.Should().BeFalse();
         }
 
         [Fact]
-        public void ARuleThatDoesNotMatchAllowsTheNextRuleToStillBeEvaluated()
+        public async Task ARuleThatDoesNotMatchAllowsTheNextRuleToStillBeEvaluatedAsync()
         {
             var secondRuleEvaluated = false;
             var first = NewRule("First", 1.0, (_, _, _, _, _) => false);
@@ -169,14 +171,14 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             var context = NewContext(0.0, first, second);
 
-            context.ExecuteGatewayRules();
+            await context.ExecuteGatewayRulesAsync();
 
             secondRuleEvaluated.Should().BeTrue();
             context.EntityAnalysisModelInstanceEntryPayload.ResponseElevationLimit.Should().Be(5);
         }
 
         [Fact]
-        public void AnExceptionThrownByARuleIsCaughtAndSubsequentRulesStillRun()
+        public async Task AnExceptionThrownByARuleIsCaughtAndSubsequentRulesStillRunAsync()
         {
             var secondRuleEvaluated = false;
 
@@ -192,55 +194,55 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             var context = NewContext(0.0, throwingRule, second);
 
-            var act = context.ExecuteGatewayRules;
+            var act = async () => await context.ExecuteGatewayRulesAsync();
 
-            act.Should().NotThrow();
+            await act.Should().NotThrowAsync();
             secondRuleEvaluated.Should().BeTrue();
         }
 
         [Fact]
-        public void EvaluationCounterIncrementsForEveryRuleTestedRegardlessOfMatch()
+        public async Task EvaluationCounterIncrementsForEveryRuleTestedRegardlessOfMatchAsync()
         {
             var rule = NewRule("Counted", 1.0, (_, _, _, _, _) => false);
             var context = NewContext(0.0, rule);
 
-            context.ExecuteGatewayRules();
-            context.ExecuteGatewayRules();
+            await context.ExecuteGatewayRulesAsync();
+            await context.ExecuteGatewayRulesAsync();
 
             rule.EvaluationCounter.Should().Be(2);
         }
 
         [Fact]
-        public void ActivationCounterOnlyIncrementsWhenTheRuleActuallyMatches()
+        public async Task ActivationCounterOnlyIncrementsWhenTheRuleActuallyMatchesAsync()
         {
             var matching = NewRule("Matches", 1.0, (_, _, _, _, _) => true);
             var nonMatching = NewRule("DoesNotMatch", 1.0, (_, _, _, _, _) => false);
             var context = NewContext(0.0, matching, nonMatching);
 
-            context.ExecuteGatewayRules();
+            await context.ExecuteGatewayRulesAsync();
 
             matching.ActivationCounter.Should().Be(1);
             nonMatching.ActivationCounter.Should().Be(0);
         }
 
         [Fact]
-        public void ModelInvokeGatewayCounterIncrementsOnTheModelWhenARuleMatches()
+        public async Task ModelInvokeGatewayCounterIncrementsOnTheModelWhenARuleMatchesAsync()
         {
             var rule = NewRule("Matches", 1.0, (_, _, _, _, _) => true);
             var context = NewContext(0.0, rule);
 
-            context.ExecuteGatewayRules();
+            await context.ExecuteGatewayRulesAsync();
 
             context.EntityAnalysisModel.Counters.ModelInvokeGatewayCounter.Should().Be(1);
         }
 
         [Fact]
-        public void WhenSampledTheGatewayStageTimingIsPopulatedWithOneItemPerRuleTested()
+        public async Task WhenSampledTheGatewayStageTimingIsPopulatedWithOneItemPerRuleTestedAsync()
         {
             var matching = NewRule("Matches", 1.0, (_, _, _, _, _) => true);
             var context = NewContext(0.0, matching);
 
-            context.ExecuteGatewayRules();
+            await context.ExecuteGatewayRulesAsync();
 
             var stages = context.EntityAnalysisModelInstanceEntryPayload.InvokeTaskPerformance.Stages;
             stages.Should().NotBeNull();
@@ -249,27 +251,75 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void WhenNotSampledNoStageTimingIsBuiltAtAll()
+        public async Task WhenNotSampledNoStageTimingIsBuiltAtAllAsync()
         {
             var rule = NewRule("Rule", 1.0, (_, _, _, _, _) => true);
             var context = NewContext(0.0, rule);
             context.LogSampled = false;
 
-            context.ExecuteGatewayRules();
+            await context.ExecuteGatewayRulesAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.InvokeTaskPerformance.Stages.Should().BeNull();
             context.EntityAnalysisModelInstanceEntryPayload.MatchedGatewayRule.Should().BeTrue();
         }
 
         [Fact]
-        public void WithNoRulesConfiguredAtAllNothingMatchesAndNoExceptionIsThrown()
+        public async Task WithNoRulesConfiguredAtAllNothingMatchesAndNoExceptionIsThrownAsync()
         {
             var context = NewContext();
 
-            var act = context.ExecuteGatewayRules;
+            var act = async () => await context.ExecuteGatewayRulesAsync();
 
-            act.Should().NotThrow();
+            await act.Should().NotThrowAsync();
             context.EntityAnalysisModelInstanceEntryPayload.MatchedGatewayRule.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanVetoAGatewayRuleThatMatchedAsync()
+        {
+            var context = NewContext(0.0, NewRule("HighAmount", 1.0, (_, _, _, _, _) => true, 42));
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Veto", """
+                    [GatewayRuleEvent(Name = "HighAmount")]
+                    public Task<bool> Run(Context context, InlineScriptEvent<bool> e) { e.Value = false; return Task.FromResult(true); }
+                """));
+
+            await context.ExecuteGatewayRulesAsync();
+
+            context.EntityAnalysisModelInstanceEntryPayload.MatchedGatewayRule.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanMatchAGatewayRuleThatDidNotAsync()
+        {
+            var context = NewContext(0.0, NewRule("NeverMatches", 1.0, (_, _, _, _, _) => false, 42));
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Force", """
+                    [GatewayRuleEvent]
+                    public Task<bool> Run(Context context, InlineScriptEvent<bool> e) { e.Value = true; return Task.FromResult(true); }
+                """));
+
+            await context.ExecuteGatewayRulesAsync();
+
+            context.EntityAnalysisModelInstanceEntryPayload.MatchedGatewayRule.Should().BeTrue();
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevationLimit.Should().Be(42);
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanSupplyTheOutcomeSoThatTheGatewayRuleIsNotEvaluatedAsync()
+        {
+            var rule = NewRule("HighAmount", 1.0, (_, _, _, _, _) => false);
+            var context = NewContext(0.0, rule);
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Supply", """
+                    [GatewayRuleEvent(Phase = EventPhase.Before)]
+                    public Task<bool> Run(Context context, InlineScriptEvent<bool> e) { e.Value = true; e.Cancel = true; return Task.FromResult(true); }
+                """));
+
+            await context.ExecuteGatewayRulesAsync();
+
+            rule.Counters.EvaluationCounter.Should().Be(0);
+            context.EntityAnalysisModelInstanceEntryPayload.MatchedGatewayRule.Should().BeTrue();
         }
     }
 }

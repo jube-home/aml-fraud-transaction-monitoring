@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Query.GetAccessibleCaseWorkflowsQuery;
+using System.Text.Json;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
@@ -19,6 +21,10 @@ using Jube.Service.Query.ArchiveKeyFields;
 using Jube.Service.Query.CaseNarrative;
 using Jube.Service.Query.CaseTriage.Interfaces;
 using log4net;
+using Jube.Data.Query.GetCaseAgentReplayClosedCasesQuery;
+using Jube.Data.Query.GetCaseAgentReplayArchiveBeforeQuery;
+using Jube.Data.Query.GetCaseAgentReplayNotesBeforeQuery;
+using Jube.Data.Query.GetCaseAgentReplayPriorOutcomesBeforeQuery;
 
 namespace Jube.Service.Query.CaseTriage
 {
@@ -30,6 +36,7 @@ namespace Jube.Service.Query.CaseTriage
     {
         private const int ArchiveRows = 10;
         private const int NoteRows = 20;
+        private const int MaximumEvidence = 4000;
         private const string FailureMessage = "The replay could not be completed; see the server log.";
 
         public async Task<int> RunPendingAsync(CancellationToken token = default)
@@ -40,7 +47,7 @@ namespace Jube.Service.Query.CaseTriage
             var repository = new CaseAgentReplayRepository(dbContext);
             var ran = 0;
 
-            foreach (var replay in await repository.ListPendingAsync(5, token).ConfigureAwait(false))
+            foreach (var replay in await repository.GetPendingOrderByIdAllTenantsAsync(5, token).ConfigureAwait(false))
             {
                 token.ThrowIfCancellationRequested();
 
@@ -54,12 +61,12 @@ namespace Jube.Service.Query.CaseTriage
                     await RunAsync(dbContext, repository, replay, token).ConfigureAwait(false);
                     ran++;
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex)
                 {
                     log.Error($"CaseTriageReplayJob: replay {replay.Guid} failed.", ex);
 
                     await repository.CompleteAsync(replay.Guid, CaseAgentReplayStatus.Failed, 0, 0, null,
-                        FailureMessage, token).ConfigureAwait(false);
+                        FailureMessage, CancellationToken.None).ConfigureAwait(false);
                 }
             }
 
@@ -71,15 +78,15 @@ namespace Jube.Service.Query.CaseTriage
         {
             var prompt = string.IsNullOrWhiteSpace(replay.PromptText) ? CaseTriagePrompt.Replay : replay.PromptText;
 
-            var accessible = (await new CaseSearchFilterRepository(dbContext, replay.CreatedUser,
-                    replay.TenantRegistryId).ListAccessibleWorkflowsAsync(token).ConfigureAwait(false))
+            var accessible = (await new GetAccessibleCaseWorkflowsQuery(dbContext, replay.CreatedUser,
+                    replay.TenantRegistryId).ExecuteAsync(token).ConfigureAwait(false))
                 .Select(w => w.Guid)
                 .Where(g => replay.CaseWorkflowGuid == null || g == replay.CaseWorkflowGuid)
                 .ToArray();
 
             var candidates = accessible.Length == 0
                 ? []
-                : await repository.ListClosedCasesAsync(replay.TenantRegistryId, replay.FromDate,
+                : await new GetCaseAgentReplayClosedCasesQuery(dbContext, replay.TenantRegistryId).ExecuteAsync(replay.FromDate,
                     replay.ToDate, accessible, replay.MaximumCases, token).ConfigureAwait(false);
 
             var resolver = new ArchiveKeyFieldResolver(dbContext,
@@ -104,13 +111,13 @@ namespace Jube.Service.Query.CaseTriage
 
                 var archive = key.Predicate is null
                     ? []
-                    : await repository.ArchiveBeforeAsync(candidate.EntityAnalysisModelId, key.Predicate, asOf,
+                    : await new GetCaseAgentReplayArchiveBeforeQuery(dbContext).ExecuteAsync(candidate.EntityAnalysisModelId, key.Predicate, asOf,
                         ArchiveRows, token).ConfigureAwait(false);
 
-                var notes = await repository.NotesBeforeAsync(replay.TenantRegistryId, candidate.CaseKey, candidate.CaseKeyValue, asOf,
+                var notes = await new GetCaseAgentReplayNotesBeforeQuery(dbContext, replay.TenantRegistryId).ExecuteAsync(candidate.CaseKey, candidate.CaseKeyValue, asOf,
                     NoteRows, token).ConfigureAwait(false);
 
-                var prior = await repository.PriorOutcomesBeforeAsync(replay.TenantRegistryId, candidate.CaseKey,
+                var prior = await new GetCaseAgentReplayPriorOutcomesBeforeQuery(dbContext, replay.TenantRegistryId).ExecuteAsync(candidate.CaseKey,
                     candidate.CaseKeyValue, candidate.CaseId, asOf, token).ConfigureAwait(false);
 
                 var answer = await agent.AskAsync(prompt,
@@ -126,7 +133,9 @@ namespace Jube.Service.Query.CaseTriage
                     CaseId = candidate.CaseId,
                     HumanOutcomeId = (short)candidate.HumanOutcomeId,
                     RecommendedOutcomeId = parsed is null ? null : (short)parsed.OutcomeId,
-                    AsOfDate = asOf
+                    AsOfDate = asOf,
+                    Rationale = parsed?.Rationale,
+                    Evidence = parsed is null ? null : Evidence(parsed.Evidence)
                 }, token).ConfigureAwait(false);
 
                 if (parsed is not null)
@@ -137,6 +146,21 @@ namespace Jube.Service.Query.CaseTriage
 
             await repository.CompleteAsync(replay.Guid, CaseAgentReplayStatus.Completed, candidates.Count, scored,
                 modelName is { Length: > 200 } ? modelName[..200] : modelName, null, token).ConfigureAwait(false);
+        }
+
+        private static string? Evidence(IReadOnlyList<string> citations)
+        {
+            for (var take = citations.Count; take > 0; take--)
+            {
+                var json = JsonSerializer.Serialize(citations.Take(take));
+
+                if (json.Length <= MaximumEvidence)
+                {
+                    return json;
+                }
+            }
+
+            return null;
         }
     }
 }

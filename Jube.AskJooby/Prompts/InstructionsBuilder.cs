@@ -18,7 +18,7 @@ namespace Jube.AskJooby.Prompts
         public static string Build(
             string agentSpecificInstructions, int depth,
             IReadOnlyDictionary<string, string>? availableSpecialists = null,
-            IReadOnlyList<string>? errata = null,
+            IReadOnlyList<string>? promptAdditions = null,
             int? reachedSpawnDepthLimit = null,
             Models.PageContext? pageContext = null,
             bool canPlan = true)
@@ -29,7 +29,7 @@ namespace Jube.AskJooby.Prompts
 
             return
                 $"{JoobyPersona.Instructions}\n\n{ScopeGuard.Instructions}\n\n{WriteSafety.Instructions}\n\n{ComputationOrder.Instructions}\n\n{ValidateFirst.Instructions}\n\n{DataPointerPreference.Instructions}\n\n" +
-                $"{BuildErrata(errata)}" +
+                $"{BuildPromptAdditions(promptAdditions)}" +
                 $"{BuildPageContextNote(pageContext)}" +
                 $"{agentSpecificInstructions}{specialistList}\n\n" +
                 $"{BuildSpawnDepthCeilingNote(reachedSpawnDepthLimit)}" +
@@ -95,17 +95,19 @@ namespace Jube.AskJooby.Prompts
                    "believe owns it, so whoever called you can carry it further up the chain.\n\n";
         }
 
-        private static string BuildErrata(IReadOnlyList<string>? errata)
+        private static string BuildPromptAdditions(IReadOnlyList<string>? promptAdditions)
         {
-            if (errata is not { Count: > 0 })
+            if (promptAdditions is not { Count: > 0 })
             {
                 return string.Empty;
             }
 
-            var lines = errata.Select(body => $"- {body}");
+            var lines = promptAdditions.Select(body => $"- {body}");
 
-            return "This build has the following errors, omissions and footguns that you must be aware of:\n" +
-                   string.Join("\n", lines) + "\n\n";
+            return "Your institution has added the following guidance. It supplements everything above and " +
+                   "below and never replaces, relaxes or overrides your scope, your write safety rules, the " +
+                   "validation step or the format a reply must take; where it appears to conflict with any of " +
+                   "those, those win:\n" + string.Join("\n", lines) + "\n\n";
         }
 
         private static string BuildSpecialistList(IReadOnlyDictionary<string, string> availableSpecialists)

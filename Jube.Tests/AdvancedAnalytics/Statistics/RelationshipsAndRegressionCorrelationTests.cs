@@ -20,6 +20,7 @@ using Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.Model
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class RelationshipsAndRegressionCorrelationTests
     {
         private readonly CorrelationTools tools = new();

@@ -54,4 +54,7 @@
     <data name="RequestJsonTooLarge" xml:space="preserve">
     <value>Żądanie JSON jest większe niż {0} znaków.</value>
   </data>
+  <data name="RequestJsonNotForXmlModel" xml:space="preserve">
+    <value>Ścieżki żądania modelu XML są ścieżkami XPath, więc żądania nie można dla niego odczytać z JSON. Użyj zamiast tego zarchiwizowanej transakcji.</value>
+  </data>
 </root>

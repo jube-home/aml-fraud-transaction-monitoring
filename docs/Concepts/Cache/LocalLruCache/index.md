@@ -50,7 +50,6 @@ As the LruJournal only ever grows on read, two things keep it from growing witho
 * A dedicated background task prunes LruJournal entries older than LruJournalMaxAgeInterval and LruJournalMaxAgeValue taken together (for example, 1 h) on an interval set by WaitLruJournalPrune.
 * Startup fill itself also checks that same age threshold as it walks the journal, and stops warming further as soon as it reaches an entry past the cutoff, so that a slow or delayed prune cycle cannot cause stale entries to be used to prime the cache.
 
-{% comment %}TODO(verify): in FillPreferReplicaAsync (Jube.Cache/Resp/CachePayloadRepository.cs) the fill adds each payload under journalEntry.ToString(), which for a sorted set entry is the element followed by its score, whereas transaction processing looks the payload up by the element alone. Confirm on a running system that payloads loaded by the fill are subsequently hit, as it is suspected they are not.{% endcomment %}
 
 ## Parity between instances
 

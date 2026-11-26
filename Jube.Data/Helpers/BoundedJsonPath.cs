@@ -13,6 +13,7 @@
 
 using System;
 using System.Text.RegularExpressions;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace Jube.Data.Helpers
@@ -22,6 +23,29 @@ namespace Jube.Data.Helpers
         public static readonly TimeSpan RegexMatchTimeout = TimeSpan.FromMilliseconds(250);
 
         private static readonly JsonSelectSettings settings = new() { RegexMatchTimeout = RegexMatchTimeout };
+
+        public static bool IsValid(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                return false;
+            }
+
+            try
+            {
+                new JObject().SelectToken(path, settings);
+
+                return true;
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                return true;
+            }
+            catch (JsonException)
+            {
+                return false;
+            }
+        }
 
         public static JToken Select(JToken json, string path)
         {

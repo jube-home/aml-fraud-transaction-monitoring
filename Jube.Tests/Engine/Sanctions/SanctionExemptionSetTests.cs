@@ -14,11 +14,12 @@
 using System;
 using FluentAssertions;
 using Jube.Engine.Sanctions;
+using Jube.Engine.Sanctions.Models;
 using Xunit;
 
 namespace Jube.Test.Engine.Sanctions
 {
-    [Trait("Category", "Unit")]
+    [Trait("Category", "Service")]
     [Collection("Database")]
     public sealed class SanctionExemptionSetTests : IDisposable
     {
@@ -104,6 +105,24 @@ namespace Jube.Test.Engine.Sanctions
             one.Should().NotBe("0");
             two.Should().NotBe(one);
             set.Fingerprint(8).Should().Be("0", "another tenant is unaffected");
+        }
+
+        [Fact]
+        public void OnlyExemptionsInForceAreLoadedSoTheFingerprintChangesOnceOneLapses()
+        {
+            var set = SanctionExemptionSet.Shared;
+            var lapsing = Exemption(1, expiry: now.AddHours(1));
+            var open = Exemption(2, reference: "R2");
+
+            set.Replace(SanctionExemptionSet.InForce([lapsing, open], now));
+            var inForce = set.Fingerprint(7);
+
+            set.Replace(SanctionExemptionSet.InForce([lapsing, open], now.AddHours(2)));
+
+            set.Fingerprint(7).Should().NotBe(inForce, "a lapsed exemption leaves the set the fingerprint is taken from");
+            SanctionExemptionSet.InForce([lapsing, open], now.AddHours(2)).Should().ContainSingle()
+                .Which.Should().Be(open);
+            SanctionExemptionSet.InForce([lapsing, open], now).Should().HaveCount(2);
         }
 
         [Fact]

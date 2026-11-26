@@ -42,6 +42,14 @@ namespace Jube.App.Endpoints
             group.MapGet("", GetAsync)
                 .Produces<PayloadResult<RespConnectionEventDto>>()
                 .WithName("RespConnectionEventGetAll");
+
+            endpoints.MapGroup("/api/RedisConnectionEvent")
+                .RequireAuthorization()
+                .WithTags("RespConnectionEvent")
+                .MapGet("", GetAsync)
+                .Produces<PayloadResult<RespConnectionEventDto>>()
+                .ExcludeFromDescription()
+                .WithName("RedisConnectionEventGetAll");
         }
 
         private static async Task<IResult> GetAsync(

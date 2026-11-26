@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {formatIsoDuration, topicKeys} from '../diagramExplain'
-import {toolNameOf, toolSentence} from './toolSteps'
-import type {ProcessTool} from '../toolApi'
+import { formatIsoDuration, topicKeys } from '../diagramExplain'
+import { toolNameOf, toolSentence } from './toolSteps'
+import type { ProcessTool } from '../toolApi'
 import {
   outgoingFlows,
   readCondition,
@@ -47,12 +47,14 @@ const labels: [keyof PurposeParts, string][] = [
 ]
 
 export function parsePurpose(text: string): PurposeParts {
-  const parts: PurposeParts = {purpose: '', startsWhen: '', produces: '', owner: ''}
+  const parts: PurposeParts = { purpose: '', startsWhen: '', produces: '', owner: '' }
   let current: keyof PurposeParts = 'purpose'
   let seenLabel = false
 
   for (const line of text.split(/\r?\n/)) {
-    const label = labels.find(([, prefix]) => line.trim().toLocaleLowerCase().startsWith(prefix.toLocaleLowerCase()))
+    const label = labels.find(([, prefix]) =>
+      line.trim().toLocaleLowerCase().startsWith(prefix.toLocaleLowerCase()),
+    )
 
     if (label !== undefined) {
       current = label[0]
@@ -102,14 +104,15 @@ export function flowNameFor(flow: ElementLike, gateway: ElementLike, t: Translat
 function timerKind(element: ElementLike): boolean {
   const definitions = element.businessObject.eventDefinitions
 
-  return Array.isArray(definitions) && definitions.some((definition) => (definition as {$type?: string}).$type === 'bpmn:TimerEventDefinition')
+  return (
+    Array.isArray(definitions) &&
+    definitions.some(
+      (definition) => (definition as { $type?: string }).$type === 'bpmn:TimerEventDefinition',
+    )
+  )
 }
 
-export function stepSentence(
-  element: ElementLike,
-  tools: ProcessTool[],
-  t: Translate,
-): string {
+export function stepSentence(element: ElementLike, tools: ProcessTool[], t: Translate): string {
   const topic = readStep(element)
   const toolName = toolNameOf(topic)
 
@@ -128,7 +131,7 @@ export function stepSentence(
   if (known !== undefined) return `${capitalise(t(`processDiagram.topics.${known}`))}.`
 
   if (topic.startsWith('jube.agent.') && topic.length > 'jube.agent.'.length) {
-    return t('editor.docs.agentSentence', {name: topic.slice('jube.agent.'.length)})
+    return t('editor.docs.agentSentence', { name: topic.slice('jube.agent.'.length) })
   }
 
   return ''
@@ -141,15 +144,16 @@ export function gatewaySentence(element: ElementLike, t: Translate): string {
 
   const question = readName(element)
 
-  if (names.length === 0) return question === '' ? '' : t('editor.docs.gatewayQuestion', {question})
+  if (names.length === 0)
+    return question === '' ? '' : t('editor.docs.gatewayQuestion', { question })
 
-  return t('editor.docs.gatewayWays', {ways: names.join('; ')})
+  return t('editor.docs.gatewayWays', { ways: names.join('; ') })
 }
 
 export function timerSentence(element: ElementLike, locale: string, t: Translate): string {
   const duration = formatIsoDuration(readTimer(element), locale)
 
-  return duration === null ? t('editor.docs.timerPlain') : t('editor.docs.timer', {duration})
+  return duration === null ? t('editor.docs.timerPlain') : t('editor.docs.timer', { duration })
 }
 
 export function endSentence(element: ElementLike, t: Translate): string {
@@ -171,7 +175,7 @@ export interface DocumentOptions {
 }
 
 export function documentEverything(options: DocumentOptions): number {
-  const {services, elements, tools, locale, t} = options
+  const { services, elements, tools, locale, t } = options
   let changed = 0
 
   for (const element of elements) {
@@ -207,7 +211,10 @@ export function documentEverything(options: DocumentOptions): number {
           changed++
         }
       }
-    } else if (['StartEvent', 'IntermediateCatchEvent', 'BoundaryEvent'].includes(kind) && timerKind(element)) {
+    } else if (
+      ['StartEvent', 'IntermediateCatchEvent', 'BoundaryEvent'].includes(kind) &&
+      timerKind(element)
+    ) {
       if (!documented) {
         writeDocumentation(services, element, timerSentence(element, locale, t))
         changed++

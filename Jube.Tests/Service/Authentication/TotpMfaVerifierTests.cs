@@ -16,11 +16,18 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.App.Code;
+using Jube.Dto.Authentication;
+using Jube.Service.Authentication.Models;
+using OtpNet;
 using Jube.Data.Repository;
 using Jube.Mfa.Totp;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Xunit;
+using Jube.Data.Repository.Models;
+using Jube.Data.Query.GetUserRegistryTotpStateByNameQuery;
+using Jube.Data.Query.ConfirmUserRegistryTotpEnrolmentByNameQuery;
+using Jube.Data.Query.UpdateUserRegistryTotpPendingSecretByNameQuery;
 
 namespace Jube.Test.Service.Authentication;
 
@@ -30,7 +37,13 @@ public sealed class TotpMfaVerifierTests(DatabaseFixture fx) : AuthenticationTes
 {
     private const string EncryptionKey = "a long random test key for the verifier";
 
-    private static TotpMfaVerifier Verifier(string key = EncryptionKey)
+    private static readonly (string Key, string Value)[] TotpOn =
+    [
+        MfaOn, ("MultifactorAuthenticationProvider", "Totp"), ("MfaSecretEncryptionKey", EncryptionKey),
+        ("MfaTotpIssuer", "JubeTest"), ("PasswordAttempts", "10")
+    ];
+
+    private static TotpMfaVerifier Verifier(string key = EncryptionKey, TestLog? log = null)
     {
         var connection = Environment.GetEnvironmentVariable("JubeTestConnectionString")
                          ?? "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=x;";
@@ -38,26 +51,39 @@ public sealed class TotpMfaVerifierTests(DatabaseFixture fx) : AuthenticationTes
         return new TotpMfaVerifier(TestDynamicEnvironment.Create(new Dictionary<string, string>
         {
             ["ConnectionString"] = connection, ["MfaSecretEncryptionKey"] = key
-        }), TestLog.NoOp);
+        }), log ?? TestLog.NoOp);
     }
+
+    private DateTime NotBefore => Clock.GetUtcNow().UtcDateTime.AddHours(-72);
 
     private async Task<byte[]> PendingAsync(TestUser user)
     {
         var secret = TotpAuthenticator.GenerateSecret();
         await using var db = Fx.GetDbContext();
-        await new UserRegistryTotpRepository(db).SetPendingAsync(user.Name,
-            TotpSecretProtector.Protect(secret, EncryptionKey));
+        var code = await IssueEnrolmentCodeAsync(user);
+        await new UpdateUserRegistryTotpPendingSecretByNameQuery(db).ExecuteAsync(user.Name,
+            TotpSecretProtector.Protect(secret, EncryptionKey), TotpEnrolmentCode.Hash(code)!, NotBefore);
+
+        return secret;
+    }
+
+    private async Task<byte[]> EnrolledAsync(TestUser user)
+    {
+        var secret = await PendingAsync(user);
+        await using var db = Fx.GetDbContext();
+        await new ConfirmUserRegistryTotpEnrolmentByNameQuery(db).ExecuteAsync(user.Name, 1, Clock.GetUtcNow().UtcDateTime,
+            NotBefore);
 
         return secret;
     }
 
     private static string Current(byte[] secret) => new OtpNet.Totp(secret).ComputeTotp(DateTime.UtcNow);
 
-    private async Task<UserRegistryTotpState> StateAsync(TestUser user)
+    private async Task<GetUserRegistryTotpStateByNameQueryDto> StateAsync(TestUser user)
     {
         await using var db = Fx.GetDbContext();
 
-        return (await new UserRegistryTotpRepository(db).GetAsync(user.Name)).Required();
+        return (await new GetUserRegistryTotpStateByNameQuery(db).ExecuteAsync(user.Name)).Required();
     }
 
     [Fact]
@@ -69,19 +95,106 @@ public sealed class TotpMfaVerifierTests(DatabaseFixture fx) : AuthenticationTes
     }
 
     [Fact]
-    public async Task TheFirstValidCodeCompletesSetUpAndTheSameCodeCannotBeUsedAgainAsync()
+    public async Task AValidCodeIsAcceptedOnceForAConfirmedAuthenticatorAndNeverTwiceAsync()
     {
         var user = await AddUserAsync("TvFirst");
-        var secret = await PendingAsync(user);
+        var secret = await EnrolledAsync(user);
         var code = Current(secret);
 
         (await Verifier().VerifyAsync(user.Name, code)).Should().BeTrue();
 
-        var state = await StateAsync(user);
-        state.EnrolledDate.Should().NotBeNull();
-        state.LastAcceptedStep.Should().NotBeNull();
+        (await StateAsync(user)).LastAcceptedStep.Should().BeGreaterThan(1);
 
         (await Verifier().VerifyAsync(user.Name, code)).Should().BeFalse("a code is single use");
+    }
+
+    [Fact]
+    public async Task AnUnconfirmedSecretIsRefusedEvenForTheRightCodeAndStaysUnconfirmedAsync()
+    {
+        var user = await AddUserAsync("TvPending");
+        var secret = await PendingAsync(user);
+
+        (await Verifier().VerifyAsync(user.Name, Current(secret))).Should().BeFalse();
+
+        var state = await StateAsync(user);
+        state.EnrolledDate.Should().BeNull();
+        state.LastAcceptedStep.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task APendingSecretIsRefusedWithTheReasonLoggedOnTheServerAsync()
+    {
+        var user = await AddUserAsync("TvPendingLog");
+        var secret = await PendingAsync(user);
+        var log = new TestLog();
+
+        (await Verifier(log: log).VerifyAsync(user.Name, Current(secret))).Should().BeFalse();
+
+        log.Entries.Should().ContainSingle(e => e.Level == "WARN" && e.Message.Contains(user.Name)
+                                                 && e.Message.Contains("never confirmed"));
+    }
+
+    [Fact]
+    public async Task AUserWithNoSecretIsRefusedWithTheReasonLoggedOnTheServerAsync()
+    {
+        var user = await AddUserAsync("TvNoneLog");
+        var log = new TestLog();
+
+        (await Verifier(log: log).VerifyAsync(user.Name, "123456")).Should().BeFalse();
+
+        log.Entries.Should().ContainSingle(e => e.Level == "WARN" && e.Message.Contains(user.Name)
+                                                 && e.Message.Contains("no authenticator"));
+    }
+
+    [Fact]
+    public async Task OrdinaryLoginWithTheCorrectCodeOfAPendingSecretIsRefusedAndDoesNotEnrolAsync()
+    {
+        var user = await AddUserAsync("TvLoginPending");
+        var secret = await PendingAsync(user);
+        await using var db = Fx.GetDbContext();
+
+        var outcome = await ServiceWithVerifier(db, Verifier(), TotpOn).ByUserNamePasswordAsync(
+            new AuthenticationRequestDto { UserName = user.Name, Password = user.Password, Mfa = Current(secret) },
+            Context());
+
+        AssertPlainOutcome(outcome, AuthenticationOutcomeKind.Unauthorized);
+        Cookies.Issued.Should().BeEmpty();
+        var state = await StateAsync(user);
+        state.EnrolledDate.Should().BeNull();
+        state.LastAcceptedStep.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task TheCodeThatConfirmedTheAuthenticatorCannotBeReplayedAtLoginButTheNextOneWorksAsync()
+    {
+        var user = await AddUserAsync("TvReplay");
+        await using var db = Fx.GetDbContext();
+        var service = ServiceWithVerifier(db, Verifier(), TotpOn);
+        var begun = await service.BeginTotpEnrolmentAsync(new AuthenticationRequestDto
+        {
+            UserName = user.Name, Password = user.Password, EnrolmentCode = await IssueEnrolmentCodeAsync(user)
+        }, Context());
+        var secret = Base32Encoding.ToBytes(begun.Enrolment.Required().Secret);
+        var code = Current(secret);
+
+        var confirmed = await service.ConfirmTotpEnrolmentAsync(
+            new TotpEnrolmentConfirmRequestDto { UserName = user.Name, Password = user.Password, Mfa = code },
+            Context());
+
+        confirmed.Kind.Should().Be(AuthenticationOutcomeKind.Ok);
+        var issued = Cookies.Issued.Count;
+
+        var replay = await service.ByUserNamePasswordAsync(
+            new AuthenticationRequestDto { UserName = user.Name, Password = user.Password, Mfa = code }, Context());
+
+        AssertPlainOutcome(replay, AuthenticationOutcomeKind.Unauthorized);
+        Cookies.Issued.Should().HaveCount(issued);
+
+        var next = new OtpNet.Totp(secret).ComputeTotp(DateTime.UtcNow.AddSeconds(30));
+        var later = await service.ByUserNamePasswordAsync(
+            new AuthenticationRequestDto { UserName = user.Name, Password = user.Password, Mfa = next }, Context());
+
+        later.Kind.Should().Be(AuthenticationOutcomeKind.Ok);
     }
 
     [Fact]
@@ -101,8 +214,8 @@ public sealed class TotpMfaVerifierTests(DatabaseFixture fx) : AuthenticationTes
     {
         var alice = await AddUserAsync("TvAlice");
         var bob = await AddUserAsync("TvBob");
-        await PendingAsync(alice);
-        var bobsSecret = await PendingAsync(bob);
+        await EnrolledAsync(alice);
+        var bobsSecret = await EnrolledAsync(bob);
 
         (await Verifier().VerifyAsync(alice.Name, Current(bobsSecret))).Should().BeFalse();
     }
@@ -111,7 +224,7 @@ public sealed class TotpMfaVerifierTests(DatabaseFixture fx) : AuthenticationTes
     public async Task AWrongEncryptionKeyFailsClosedWithoutThrowingAsync()
     {
         var user = await AddUserAsync("TvKey");
-        var secret = await PendingAsync(user);
+        var secret = await EnrolledAsync(user);
 
         (await Verifier("not the key").VerifyAsync(user.Name, Current(secret))).Should().BeFalse();
         (await Verifier("").VerifyAsync(user.Name, Current(secret))).Should().BeFalse();

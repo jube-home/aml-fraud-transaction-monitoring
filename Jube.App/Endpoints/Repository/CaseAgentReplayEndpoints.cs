@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
+using Jube.Service.Exceptions.Repository.CaseAgentReplay;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -19,6 +21,7 @@ using System.Threading.Tasks;
 using Jube.App.Code;
 using Jube.Data.Context;
 using Jube.Dto.Repository.CaseAgentReplay;
+using Jube.Service.Query.CaseTriage;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.CaseAgentReplay;
 using log4net;
@@ -26,7 +29,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
 
 namespace Jube.App.Endpoints.Repository
 {
@@ -55,46 +57,114 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseAgentReplayCompare");
 
+            group.MapGet("{guid:guid}/Results", ResultsAsync)
+                .Produces<CaseAgentReplayResultsDto>()
+                .Produces((int)HttpStatusCode.NotFound)
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("CaseAgentReplayResults");
+
+            group.MapGet("Result/{resultId:long}/Notes", NotesAsync)
+                .Produces<List<CaseAgentReplayResultNoteDto>>()
+                .Produces((int)HttpStatusCode.NotFound)
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("CaseAgentReplayResultNotes");
+
+            group.MapPost("Result/Disposition", SetDispositionAsync)
+                .ValidateAntiforgeryForCookieSessions()
+                .Produces<CaseAgentReplayResultDto>()
+                .Produces((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.NotFound)
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("CaseAgentReplayResultDisposition");
+
+            group.MapPost("Result/Note", AddNoteAsync)
+                .ValidateAntiforgeryForCookieSessions()
+                .Produces<CaseAgentReplayResultNoteDto>()
+                .Produces((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.NotFound)
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("CaseAgentReplayResultNote");
+
             group.MapPost("Start", StartAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<Guid>()
                 .Produces((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.Conflict)
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseAgentReplayStart");
         }
 
         private static Task<IResult> ListAsync(HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.ListAsync(token)), token);
         }
 
         private static Task<IResult> GetAsync(Guid guid, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.GetAsync(guid, token)), token);
         }
 
         private static Task<IResult> CompareAsync(Guid first, Guid second, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.CompareAsync(first, second, token)), token);
         }
 
+        private static Task<IResult> ResultsAsync(Guid guid, HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
+        {
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.ResultsAsync(guid, token)), token);
+        }
+
+        private static Task<IResult> NotesAsync(long resultId, HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
+        {
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.NotesAsync(resultId, token)), token);
+        }
+
+        private static Task<IResult> SetDispositionAsync([FromBody] CaseAgentReplayDispositionRequestDto model,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
+        {
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.SetDispositionAsync(model, token)), token);
+        }
+
+        private static Task<IResult> AddNoteAsync([FromBody] CaseAgentReplayNoteRequestDto model,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
+        {
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.AddNoteAsync(model, token)), token);
+        }
+
         private static Task<IResult> StartAsync([FromBody] CaseAgentReplayRequestDto model, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus,
             CancellationToken token)
         {
-            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.StartAsync(model, token)), token);
         }
 
         private static async Task<IResult> ExecuteAsync(HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus,
             Func<CaseAgentReplayService, Task<IResult>> action, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
@@ -104,20 +174,30 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                return await action(await CaseAgentReplayService.CreateAsync(dbContext, user, log, bus, token));
+                return await action(await CaseAgentReplayService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, bus, token,
+                    ReplayThresholds.From(dynamicEnvironment)));
             }
-            catch (Exception ex) when (ex is CaseExceptions.NotAuthenticatedException
-                                           or CaseExceptions.ForbiddenException)
+            catch (Exception ex) when (ex is NotAuthenticatedException
+                                           or ForbiddenException)
             {
                 return TypedResults.Forbid();
             }
-            catch (CaseExceptions.NotFoundException)
+            catch (NotFoundException)
             {
                 return TypedResults.NotFound();
             }
-            catch (ArgumentException ex)
+            catch (ConflictException ex)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.Conflict(ex.Message);
+            }
+            catch (DtoValidationException ex)
+            {
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (ArgumentNullException)
+            {
+                return TypedResults.BadRequest();
             }
         }
     }

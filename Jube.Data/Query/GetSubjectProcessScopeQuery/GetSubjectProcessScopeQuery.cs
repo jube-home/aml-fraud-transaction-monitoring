@@ -18,11 +18,10 @@ using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Query.Models;
 using LinqToDB.Data;
+using Jube.Data.Query.GetSubjectProcessScopeQuery.Models;
 
 namespace Jube.Data.Query.GetSubjectProcessScopeQuery
 {
-    public sealed record SubjectProcessScope(IReadOnlyList<string> EngineInstanceIds);
-
     public class GetSubjectProcessScopeQuery(DbContext dbContext)
     {
         private const string Sql = $"""

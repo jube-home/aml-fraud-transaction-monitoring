@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {RotateCw} from 'lucide-vue-next'
-import {keepPreviousData, useQuery} from '@tanstack/vue-query'
-import {ApiError} from '../api/useApi'
-import {queryKeys} from '../api/queryKeys'
-import {refusalReasons} from '../approval/model'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { RotateCw } from 'lucide-vue-next'
+import { keepPreviousData, useQuery } from '@tanstack/vue-query'
+import { ApiError } from '../api/useApi'
+import { queryKeys } from '../api/queryKeys'
+import { refusalReasons } from '../approval/model'
 import DatasourceCardView from '../datasource/DatasourceCardView.vue'
-import type {CardParameter} from '../datasource/types'
-import {dashboardApi} from './api'
-import {tileSize, tileStyle} from './state'
-import type {TileDefinition, VisualisationRegistry} from './types'
+import type { CardParameter } from '../datasource/types'
+import { dashboardApi } from './api'
+import { tileSize, tileStyle } from './state'
+import type { TileDefinition, VisualisationRegistry } from './types'
 
 const props = defineProps<{
   registry: VisualisationRegistry
@@ -33,13 +33,13 @@ const props = defineProps<{
   contextId?: number
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const query = useQuery({
   queryKey: computed(() =>
     queryKeys.visualisationCard(props.tile.id, props.parameters, props.generation, props.contextId),
   ),
-  queryFn: ({signal}) =>
+  queryFn: ({ signal }) =>
     dashboardApi.card(
       props.tile.id,
       props.parameters,
@@ -91,10 +91,10 @@ const failure = computed(() => {
         :data-testid="`tile-${tile.id}-retry`"
         @click="query.refetch()"
       >
-        <RotateCw aria-hidden="true" class="size-4"/>
+        <RotateCw aria-hidden="true" class="size-4" />
         {{ t('visualisation.retry') }}
       </button>
     </div>
-    <DatasourceCardView v-else tile :card="query.data.value" :loading="query.isFetching.value"/>
+    <DatasourceCardView v-else tile :card="query.data.value" :loading="query.isFetching.value" />
   </section>
 </template>

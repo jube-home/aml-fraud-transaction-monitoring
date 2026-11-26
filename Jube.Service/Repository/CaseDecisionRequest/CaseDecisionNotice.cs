@@ -17,6 +17,7 @@ using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Newtonsoft.Json;
 using RequestRow = Jube.Data.Poco.CaseDecisionRequest;
+using UserNotificationPoco = Jube.Data.Poco.UserNotification;
 
 namespace Jube.Service.Repository.CaseDecisionRequest
 {
@@ -25,13 +26,13 @@ namespace Jube.Service.Repository.CaseDecisionRequest
         public const string DedupePrefix = "decision:";
         public const int MaximumDetailCharacters = 300;
 
-        public static async Task<bool> SendAsync(
+        public static Task<bool> SendAsync(
             DbContext dbContext, RequestRow request, CaseDecisionState state, string? detail,
             CancellationToken token = default)
         {
             var text = detail is { Length: > MaximumDetailCharacters } ? detail[..MaximumDetailCharacters] : detail;
 
-            return await new UserNotificationRepository(dbContext).InsertIfNewAsync(new UserNotification
+            return new UserNotificationRepository(dbContext).InsertIfNewAsync(new UserNotificationPoco
             {
                 Guid = Guid.NewGuid(),
                 TenantRegistryId = request.TenantRegistryId,
@@ -48,7 +49,7 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                 }),
                 DedupeKey = $"{DedupePrefix}{request.Id}:{(int)state}",
                 CreatedDate = DateTime.UtcNow
-            }, token).ConfigureAwait(false);
+            }, token);
         }
     }
 }

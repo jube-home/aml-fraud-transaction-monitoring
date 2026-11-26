@@ -76,4 +76,7 @@
     <data name="ReportTableAndResponsePayloadExclusive" xml:space="preserve">
     <value>آرکائیو کلید اور جوابی پے لوڈ باہم مانع ہیں: ہستی یا تو آرکائیو شدہ ٹرانزیکشن کے ساتھ محفوظ ہوتی ہے یا جواب میں لوٹائی جاتی ہے، دونوں نہیں۔</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
+  </data>
 </root>

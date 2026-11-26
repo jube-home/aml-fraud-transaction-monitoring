@@ -17,6 +17,7 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Case.Outbound;
+using Jube.Case.Outbound.Interfaces;
 
 namespace Jube.Test.Case.Models
 {

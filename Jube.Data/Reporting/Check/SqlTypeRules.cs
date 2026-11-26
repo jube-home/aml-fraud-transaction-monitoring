@@ -15,6 +15,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Jube.Data.Reporting.Check.Models;
 
 namespace Jube.Data.Reporting.Check
 {

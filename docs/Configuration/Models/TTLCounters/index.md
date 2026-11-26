@@ -82,6 +82,7 @@ The form is arranged in the groups Identity, Decrement, Output (collapsed) and A
 | Value | Description | Example |
 |-------|-------------|---------|
 | Name | The name of the TTL Counter, by which rules refer to it. | IP |
+| Description | An optional free text description of what the TTL Counter is for, of up to 500 characters, shown to investigators and read by Ask Jooby. | Counts the payments from one IP address in a day |
 | Active | Whether the TTL Counter is taken up by the engine. Active is off for a new TTL Counter and must be switched on. | True |
 | Locked | Whether the TTL Counter is protected from change. | False |
 | TTL counter data name | The key to be extracted from the data payload that will be used for the purposes of grouping the TTL Counter (e.g. Account ID). This value allows counts to be maintained on different keys. | IP |
@@ -130,6 +131,7 @@ Each failure is written beneath the field it relates to and counted in the summa
 | Field                  | Message                                                                                     |
 |------------------------|---------------------------------------------------------------------------------------------|
 | Name                   | A name is required. The name must be 256 characters or fewer. This name already exists.     |
+| Description            | The description must be 500 characters or fewer.                                            |
 | TTL counter data name  | A data name is required to group the counter. The data name must be 256 characters or fewer. |
 | TTL counter interval   | The interval type must be one of Seconds, Minutes, Hours, Days, Months or Years.            |
 | TTL counter value      | The interval value cannot be negative or exceed the limit for the chosen interval type.     |
@@ -156,10 +158,10 @@ A TTL Counter to count upon the IP of a transaction, living for one day, would b
 | Archive Key | False |
 | Online aggregation | False |
 
-Mindful that a TTL Counter must be incremented by an Activation Rule match, when recalled at this time it would return zero in the response body. Upon the TTL Counter being approved, and taken up by the engine at its next cycle, repeating the HTTP POST to the endpoint [https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc](https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc) returns the TTL Counter in the ttlCounter element of the response, alongside the TTL Counter already present in the model:
+Mindful that a TTL Counter must be incremented by an Activation Rule match, when recalled at this time it would return zero in the response body. Upon the TTL Counter being approved, and taken up by the engine at its next cycle, repeating the HTTP POST to the endpoint [https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc](https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc) returns the TTL Counter in the TtlCounter element of the response, alongside the TTL Counter already present in the model:
 
 ```json
-"ttlCounter": {
+"TtlCounter": {
   "TtlCounterAll": 89,
   "IP": 0
 }

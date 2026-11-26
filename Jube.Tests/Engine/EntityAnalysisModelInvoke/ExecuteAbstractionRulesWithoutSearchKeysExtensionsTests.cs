@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Threading.Tasks;
 using System;
 using System.Diagnostics;
 using FluentAssertions;
@@ -19,6 +20,7 @@ using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
 using Jube.Test.Infrastructure;
+using Jube.Test.Engine.InlineScriptEvents;
 using Xunit;
 using Context = Jube.Engine.EntityAnalysisModelInvoke.Context.Context;
 using EntityAnalysisModel = Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel;
@@ -73,29 +75,29 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void ARuleThatMatchesAddsOneToTheAbstractionDictionary()
+        public async Task ARuleThatMatchesAddsOneToTheAbstractionDictionaryAsync()
         {
             var rule = NewRule("HighAmount", (data, _, _, _, _, _) => (string)data["Currency"] == "AED");
             var context = NewContext(rule);
 
-            context.ExecuteAbstractionRulesWithoutSearchKeys();
+            await context.ExecuteAbstractionRulesWithoutSearchKeysAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.Abstraction["HighAmount"].Should().Be(1);
         }
 
         [Fact]
-        public void ARuleThatDoesNotMatchAddsZeroToTheAbstractionDictionary()
+        public async Task ARuleThatDoesNotMatchAddsZeroToTheAbstractionDictionaryAsync()
         {
             var rule = NewRule("NeverMatches", (_, _, _, _, _, _) => false);
             var context = NewContext(rule);
 
-            context.ExecuteAbstractionRulesWithoutSearchKeys();
+            await context.ExecuteAbstractionRulesWithoutSearchKeysAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.Abstraction["NeverMatches"].Should().Be(0);
         }
 
         [Fact]
-        public void ARuleFlaggedAsSearchIsSkippedEntirelyByThisExtension()
+        public async Task ARuleFlaggedAsSearchIsSkippedEntirelyByThisExtensionAsync()
         {
             var wasEvaluated = false;
 
@@ -108,27 +110,27 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             var context = NewContext(searchRule);
 
-            context.ExecuteAbstractionRulesWithoutSearchKeys();
+            await context.ExecuteAbstractionRulesWithoutSearchKeysAsync();
 
             wasEvaluated.Should().BeFalse();
             context.EntityAnalysisModelInstanceEntryPayload.Abstraction.ContainsKey("SearchRule").Should().BeFalse();
         }
 
         [Fact]
-        public void MultipleNonSearchRulesAllRunIndependently()
+        public async Task MultipleNonSearchRulesAllRunIndependentlyAsync()
         {
             var first = NewRule("First", (_, _, _, _, _, _) => true);
             var second = NewRule("Second", (_, _, _, _, _, _) => false);
             var context = NewContext(first, second);
 
-            context.ExecuteAbstractionRulesWithoutSearchKeys();
+            await context.ExecuteAbstractionRulesWithoutSearchKeysAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.Abstraction["First"].Should().Be(1);
             context.EntityAnalysisModelInstanceEntryPayload.Abstraction["Second"].Should().Be(0);
         }
 
         [Fact]
-        public void AnExceptionThrownByARuleIsCaughtAndSubsequentRulesStillRun()
+        public async Task AnExceptionThrownByARuleIsCaughtAndSubsequentRulesStillRunAsync()
         {
             var secondEvaluated = false;
             var throwing = NewRule("Throws", (_, _, _, _, _, _) => throw new InvalidOperationException("boom"));
@@ -142,20 +144,20 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             var context = NewContext(throwing, second);
 
-            var act = context.ExecuteAbstractionRulesWithoutSearchKeys;
+            var act = async () => await context.ExecuteAbstractionRulesWithoutSearchKeysAsync();
 
-            act.Should().NotThrow();
+            await act.Should().NotThrowAsync();
             secondEvaluated.Should().BeTrue();
             context.EntityAnalysisModelInstanceEntryPayload.Abstraction.ContainsKey("Throws").Should().BeFalse();
         }
 
         [Fact]
-        public void AReportTableRuleAddsAnArchiveKeyWithTheAbstractionValue()
+        public async Task AReportTableRuleAddsAnArchiveKeyWithTheAbstractionValueAsync()
         {
             var rule = NewRule("Reported", (_, _, _, _, _, _) => true, reportTable: true);
             var context = NewContext(rule);
 
-            context.ExecuteAbstractionRulesWithoutSearchKeys();
+            await context.ExecuteAbstractionRulesWithoutSearchKeysAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Should().ContainSingle();
             var archiveKey = context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys[0];
@@ -165,23 +167,23 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void ARuleWithoutReportTableDoesNotAddAnArchiveKey()
+        public async Task ARuleWithoutReportTableDoesNotAddAnArchiveKeyAsync()
         {
             var rule = NewRule("NotReported", (_, _, _, _, _, _) => true, reportTable: false);
             var context = NewContext(rule);
 
-            context.ExecuteAbstractionRulesWithoutSearchKeys();
+            await context.ExecuteAbstractionRulesWithoutSearchKeysAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Should().BeEmpty();
         }
 
         [Fact]
-        public void WhenSampledTheStageTimingRecordsOneItemPerNonSearchRule()
+        public async Task WhenSampledTheStageTimingRecordsOneItemPerNonSearchRuleAsync()
         {
             var rule = NewRule("Rule", (_, _, _, _, _, _) => true);
             var context = NewContext(rule);
 
-            context.ExecuteAbstractionRulesWithoutSearchKeys();
+            await context.ExecuteAbstractionRulesWithoutSearchKeysAsync();
 
             var stages = context.EntityAnalysisModelInstanceEntryPayload.InvokeTaskPerformance.Stages;
             stages.Should().NotBeNull();
@@ -190,27 +192,65 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void WhenNotSampledNoStageTimingIsBuiltButBusinessLogicStillRuns()
+        public async Task WhenNotSampledNoStageTimingIsBuiltButBusinessLogicStillRunsAsync()
         {
             var rule = NewRule("Rule", (_, _, _, _, _, _) => true);
             var context = NewContext(rule);
             context.LogSampled = false;
 
-            context.ExecuteAbstractionRulesWithoutSearchKeys();
+            await context.ExecuteAbstractionRulesWithoutSearchKeysAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.InvokeTaskPerformance.Stages.Should().BeNull();
             context.EntityAnalysisModelInstanceEntryPayload.Abstraction["Rule"].Should().Be(1);
         }
 
         [Fact]
-        public void WithNoRulesConfiguredNothingThrowsAndAbstractionStaysEmpty()
+        public async Task WithNoRulesConfiguredNothingThrowsAndAbstractionStaysEmptyAsync()
         {
             var context = NewContext();
 
-            var act = context.ExecuteAbstractionRulesWithoutSearchKeys;
+            var act = async () => await context.ExecuteAbstractionRulesWithoutSearchKeysAsync();
 
-            act.Should().NotThrow();
+            await act.Should().NotThrowAsync();
             context.EntityAnalysisModelInstanceEntryPayload.Abstraction.Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanReplaceTheValueOfAnAbstractionRuleAsync()
+        {
+            var context = NewContext(NewRule("HighAmount", (_, _, _, _, _, _) => true));
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Replace", """
+                    [AbstractionRuleEvent(Name = "HighAmount")]
+                    public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value += 4; return Task.FromResult(true); }
+                """));
+
+            await context.ExecuteAbstractionRulesWithoutSearchKeysAsync();
+
+            context.EntityAnalysisModelInstanceEntryPayload.Abstraction["HighAmount"].Should().Be(5);
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanSupplyTheValueSoThatTheAbstractionRuleIsNotEvaluatedAsync()
+        {
+            var runs = 0;
+
+            var context = NewContext(NewRule("HighAmount", (_, _, _, _, _, _) =>
+            {
+                runs++;
+
+                return true;
+            }));
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Supply", """
+                    [AbstractionRuleEvent(Phase = EventPhase.Before)]
+                    public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value = 9; e.Cancel = true; return Task.FromResult(true); }
+                """));
+
+            await context.ExecuteAbstractionRulesWithoutSearchKeysAsync();
+
+            runs.Should().Be(0);
+            context.EntityAnalysisModelInstanceEntryPayload.Abstraction["HighAmount"].Should().Be(9);
         }
     }
 }

@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {Link2} from 'lucide-vue-next'
-import {RouterLink} from 'vue-router'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { Link2 } from 'lucide-vue-next'
+import { RouterLink } from 'vue-router'
 import FieldHelp from '../../components/FieldHelp.vue'
-import {useFormat} from '../../composables/useFormat'
-import {caseLabel} from '../labels'
+import { useFormat } from '../../composables/useFormat'
+import { caseLabel } from '../labels'
 import {
   headlineKeys,
   headlineOf,
@@ -34,8 +34,8 @@ import {
 
 const props = defineProps<{ caseId: number }>()
 
-const {t} = useI18n()
-const {number, dateTime} = useFormat()
+const { t } = useI18n()
+const { number, dateTime } = useFormat()
 
 const similarity = useQuery({
   queryKey: computed(() => similarityKey(props.caseId)),
@@ -72,10 +72,15 @@ const outcomeClass: Record<SimilarOutcome, string> = {
       >
         {{ number(data.similar) }}
       </span>
-      <FieldHelp :label="t('caseDetail.similar.title')" :text="t('caseDetail.similar.hint')"/>
+      <FieldHelp :label="t('caseDetail.similar.title')" :text="t('caseDetail.similar.hint')" />
     </h4>
 
-    <div v-if="headline === 'loading'" key="loading" class="skeleton h-16 w-full" role="status"></div>
+    <div
+      v-if="headline === 'loading'"
+      key="loading"
+      class="skeleton h-16 w-full"
+      role="status"
+    ></div>
     <p v-else-if="headline === 'failed'" key="failed" class="text-sm" role="alert">
       {{ t('caseDetail.similar.failed') }}
     </p>
@@ -93,13 +98,13 @@ const outcomeClass: Record<SimilarOutcome, string> = {
         {{
           headline === 'headline'
             ? t('caseDetail.similar.headline', {
-              confirmed: number(data.confirmed),
-              closed: number(data.closed),
-            })
+                confirmed: number(data.confirmed),
+                closed: number(data.closed),
+              })
             : t('caseDetail.similar.tooFew')
         }}
         <span v-if="data.open > 0" class="ms-2 text-base-content/70">
-          {{ t('caseDetail.similar.open', {n: number(data.open)}) }}
+          {{ t('caseDetail.similar.open', { n: number(data.open) }) }}
         </span>
       </p>
 
@@ -110,7 +115,10 @@ const outcomeClass: Record<SimilarOutcome, string> = {
           class="list-row items-start px-0 py-2"
           :data-testid="`case-similar-${neighbour.caseId}`"
         >
-          <RouterLink class="link font-mono text-sm tabular-nums" :to="`/cases/${neighbour.caseId}`">
+          <RouterLink
+            class="link font-mono text-sm tabular-nums"
+            :to="`/cases/${neighbour.caseId}`"
+          >
             {{ caseLabel(neighbour.caseId) }}
           </RouterLink>
           <div class="list-col-grow flex min-w-0 flex-col gap-1">
@@ -131,7 +139,7 @@ const outcomeClass: Record<SimilarOutcome, string> = {
                 :title="t('caseDetail.similar.linkedHint')"
                 :data-testid="`case-similar-linked-${neighbour.caseId}`"
               >
-                <Link2 class="size-3" aria-hidden="true"/>
+                <Link2 class="size-3" aria-hidden="true" />
                 {{ t('caseDetail.similar.linked') }}
               </span>
             </div>
@@ -141,7 +149,7 @@ const outcomeClass: Record<SimilarOutcome, string> = {
                 :key="`${reason.kindId}-${reason.name}`"
                 class="badge badge-ghost badge-sm max-w-full truncate"
               >
-                {{ t(reasonKey(reason.kindId), {name: reason.name}) }}
+                {{ t(reasonKey(reason.kindId), { name: reason.name }) }}
               </li>
             </ul>
           </div>
@@ -163,11 +171,7 @@ const outcomeClass: Record<SimilarOutcome, string> = {
         </li>
       </ul>
 
-      <p
-        v-if="data.similar > neighbours.length"
-        key="more"
-        class="text-xs text-base-content/70"
-      >
+      <p v-if="data.similar > neighbours.length" key="more" class="text-xs text-base-content/70">
         {{
           t('caseDetail.similar.more', {
             shown: number(neighbours.length),

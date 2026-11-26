@@ -34,9 +34,9 @@ namespace Jube.Dto.Query.Svirfd
         [Key(1)]
         public bool Ready { get; set; }
 
-        [Description("The mode in use: Local, Directory or Remote.")]
+        [Description("The mode in use as an integer: 1 Auto, 2 Remote, 3 Local, 4 Directory.")]
         [Key(2)]
-        public string Mode { get; set; } = string.Empty;
+        public int ModeId { get; set; }
 
         [Description("The change-log sequence the local index is at, or -1.")]
         [Key(3)]
@@ -54,9 +54,9 @@ namespace Jube.Dto.Query.Svirfd
         [Key(6)]
         public string LicenceUrl { get; set; } = string.Empty;
 
-        [Description("The client state: Starting, Remote, LocalReady, FellBackToRemote, Stale or Failed. FellBackToRemote means the Local snapshot could not be loaded and lookups are answered by the public API while Local is retried.")]
+        [Description("The client state as an integer: 1 Starting, 2 Remote, 3 LocalReady, 4 FellBackToRemote, 5 Stale, 6 Failed. FellBackToRemote means the Local snapshot could not be loaded and lookups are answered by the public API while Local is retried.")]
         [Key(7)]
-        public string State { get; set; } = string.Empty;
+        public int StateId { get; set; }
 
         [Description("The most recent start or refresh error, or empty.")]
         [Key(8)]

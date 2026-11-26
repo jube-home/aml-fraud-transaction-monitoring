@@ -18,6 +18,7 @@ using System.Globalization;
 using System.Linq;
 using Accord.Statistics;
 using Jube.Dictionary;
+using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.AbstractionRulesWithSearchKeys.Models;
 using Jube.Engine.EntityAnalysisModelInvoke.Helpers;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
@@ -156,16 +157,18 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.AbstractionRu
             var distinctSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             foreach (var cacheDocumentEntry in rangeCacheDocumentsList)
-            foreach (var (key, value) in cacheDocumentEntry)
             {
-                if (!string.Equals(key, abstractionRule.SearchFunctionKey,
-                        StringComparison.OrdinalIgnoreCase))
+                foreach (var (key, value) in cacheDocumentEntry)
                 {
-                    continue;
-                }
+                    if (!string.Equals(key, abstractionRule.SearchFunctionKey,
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
 
-                distinctSet.Add(value.ToString());
-                break;
+                    distinctSet.Add(value.ToString());
+                    break;
+                }
             }
 
             double abstractionValue = distinctSet.Count;
@@ -193,22 +196,24 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.AbstractionRu
             double abstractionValue = 0;
 
             foreach (var cacheDocumentEntry in rangeCacheDocumentsList)
-            foreach (var (key, value) in cacheDocumentEntry)
             {
-                if (!string.Equals(key,
-                        abstractionRule.SearchFunctionKey,
-                        StringComparison.OrdinalIgnoreCase))
+                foreach (var (key, value) in cacheDocumentEntry)
                 {
-                    continue;
-                }
+                    if (!string.Equals(key,
+                            abstractionRule.SearchFunctionKey,
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
 
-                if (string.Equals(payload.Payload[key].ToString(), value.ToString(),
-                        StringComparison.OrdinalIgnoreCase))
-                {
-                    abstractionValue += 1;
-                }
+                    if (string.Equals(payload.Payload[key].ToString(), value.ToString(),
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        abstractionValue += 1;
+                    }
 
-                break;
+                    break;
+                }
             }
 
             if (log.IsDebugEnabled)

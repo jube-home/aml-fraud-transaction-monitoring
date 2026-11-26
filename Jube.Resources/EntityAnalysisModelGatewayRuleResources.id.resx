@@ -84,4 +84,7 @@
     <data name="JsonInvalid" xml:space="preserve">
     <value>Definisi pembuat aturan harus berupa JSON yang valid dengan ukuran tidak lebih dari 1 MB.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
 </root>

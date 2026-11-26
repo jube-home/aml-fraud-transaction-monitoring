@@ -72,4 +72,7 @@
     <data name="InstanceIdInvalid" xml:space="preserve">
     <value>En giltig instans krävs.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Beskrivningen får vara högst {0} tecken.</value>
+  </data>
 </root>

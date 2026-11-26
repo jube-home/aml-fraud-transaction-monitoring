@@ -28,6 +28,7 @@ using LinqToDB.Data;
 using Newtonsoft.Json.Linq;
 using Npgsql;
 using Xunit;
+using Jube.Test.Migrations.Models;
 
 namespace Jube.Test.Migrations
 {
@@ -143,19 +144,19 @@ namespace Jube.Test.Migrations
             var register = await dbContext.CaseKeyJournalKeyIndex.SingleAsync(w => w.KeyName == accountKey);
             register.StateId.Should().Be((byte)CaseKeyJournalKeyIndexState.Retired);
 
-            var indexState = await dbContext.QueryToListAsync<IndexState>(
+            var indexState = await dbContext.QueryToListAsync<MigrateCaseKeyJournalIndexesToArchiveKeyScriptIndexState>(
                 "select i.indisvalid as \"Valid\", obj_description(c.oid, 'pg_class') as \"Comment\" " +
                 "from pg_class c join pg_index i on i.indexrelid = c.oid where c.relname = @name",
                 new DataParameter("name", journalIndexName, DataType.Text));
             indexState.Should().ContainSingle().Which.Comment.Should().StartWith("Retired ");
 
-            var unique = await dbContext.QueryToListAsync<IndexState>(
+            var unique = await dbContext.QueryToListAsync<MigrateCaseKeyJournalIndexesToArchiveKeyScriptIndexState>(
                 "select i.indisvalid as \"Valid\", null::text as \"Comment\" from pg_class c " +
                 "join pg_index i on i.indexrelid = c.oid where c.relname = @name",
                 new DataParameter("name", ArchiveKeyRepository.RequestKeyIndexName, DataType.Text));
             unique.Should().ContainSingle().Which.Valid.Should().BeTrue();
 
-            var progress = await dbContext.QueryToListAsync<KeyProgress>(
+            var progress = await dbContext.QueryToListAsync<MigrateCaseKeyJournalIndexesToArchiveKeyScriptKeyProgress>(
                 "select k.\"Key\" as \"KeyName\", k.\"CastFailed\", k.\"ArchiveWithKeyCount\", k.\"ArchiveKeyCount\", " +
                 "k.\"SampleMismatched\", k.\"StateId\" from \"ArchiveKeyBackfillKey\" k " +
                 "join \"ArchiveKeyBackfillRun\" r on r.\"Id\" = k.\"RunId\" where r.\"ModelIds\" = @m",
@@ -225,21 +226,6 @@ namespace Jube.Test.Migrations
         }
 
         // ReSharper disable UnusedAutoPropertyAccessor.Local
-        private sealed class IndexState
-        {
-            public bool Valid { get; set; }
-            public string? Comment { get; set; }
-        }
-
-        private sealed class KeyProgress
-        {
-            public string KeyName { get; set; } = null!;
-            public long CastFailed { get; set; }
-            public long ArchiveWithKeyCount { get; set; }
-            public long ArchiveKeyCount { get; set; }
-            public int SampleMismatched { get; set; }
-            public short StateId { get; set; }
-        }
         // ReSharper restore UnusedAutoPropertyAccessor.Local
     }
 }

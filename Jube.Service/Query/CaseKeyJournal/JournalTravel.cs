@@ -12,6 +12,7 @@
  */
 
 using Jube.Dto.Query.CaseKeyJournal;
+using Jube.Service.Query.CaseKeyJournal.Models;
 
 namespace Jube.Service.Query.CaseKeyJournal
 {
@@ -24,8 +25,6 @@ namespace Jube.Service.Query.CaseKeyJournal
         public const double MaximumKilometres = 20000;
 
         private const double EarthKilometres = 6371.0088;
-
-        public sealed record Point(Guid Transaction, DateTimeOffset At, double Latitude, double Longitude, string Lane);
 
         public static bool Valid(double? limitKmh, double? minimumKilometres)
         {
@@ -58,14 +57,14 @@ namespace Jube.Service.Query.CaseKeyJournal
                    && Math.Abs(lat) <= 90 && Math.Abs(lon) <= 180 && !(lat == 0 && lon == 0);
         }
 
-        public static CaseKeyJournalTravelSummaryDto Summarise(IEnumerable<Point> points,
+        public static CaseKeyJournalTravelSummaryDto Summarise(IEnumerable<JournalTravelPoint> points,
             double limitKmh = LimitKmh, double minimumKilometres = MinimumKilometres)
         {
             var legs = new List<CaseKeyJournalTravelLegDto>();
 
             foreach (var lane in points.GroupBy(point => point.Lane, StringComparer.Ordinal))
             {
-                Point? previous = null;
+                JournalTravelPoint? previous = null;
 
                 foreach (var point in lane.OrderBy(item => item.At).ThenBy(item => item.Transaction))
                 {
@@ -90,7 +89,7 @@ namespace Jube.Service.Query.CaseKeyJournal
             };
         }
 
-        private static CaseKeyJournalTravelLegDto Leg(Point from, Point to, double limitKmh, double minimumKilometres)
+        private static CaseKeyJournalTravelLegDto Leg(JournalTravelPoint from, JournalTravelPoint to, double limitKmh, double minimumKilometres)
         {
             var kilometres = Kilometres(from.Latitude, from.Longitude, to.Latitude, to.Longitude);
             var hours = Math.Max(0, (to.At - from.At).TotalHours);

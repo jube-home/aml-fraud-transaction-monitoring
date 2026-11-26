@@ -19,6 +19,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting
 {
+    [Trait("Category", "Unit")]
     public class ScaleTests
     {
         [Theory]

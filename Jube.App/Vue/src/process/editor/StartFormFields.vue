@@ -12,12 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import FormPicker from './FormPicker.vue'
 import FormVariablesEditor from './FormVariablesEditor.vue'
-import type {ProcessCaseForm} from '../processApi'
-import {readProcessProperties, writeProcessProperties, type ElementLike, type Services} from './moddleAccess'
+import type { ProcessCaseForm } from '../processApi'
+import {
+  readProcessProperties,
+  writeProcessProperties,
+  type ElementLike,
+  type Services,
+} from './moddleAccess'
 import {
   formVariableIssue,
   parseFormVariables,
@@ -28,9 +33,14 @@ import {
 const startFormProperty = 'jube.startForm'
 const startVariablesProperty = 'jube.startFormVariables'
 
-const props = defineProps<{ services: Services; element: ElementLike; revision: number; forms?: ProcessCaseForm[] }>()
+const props = defineProps<{
+  services: Services
+  element: ElementLike
+  revision: number
+  forms?: ProcessCaseForm[]
+}>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const stored = computed(() => {
   void props.revision
@@ -44,7 +54,9 @@ const variables = ref<FormVariable[]>(parseFormVariables(stored.value[startVaria
 const choices = computed(() => props.forms ?? [])
 
 const fields = computed(
-  () => choices.value.find((form) => form.formGuid.toLowerCase() === guid.value.trim().toLowerCase())?.fields ?? [],
+  () =>
+    choices.value.find((form) => form.formGuid.toLowerCase() === guid.value.trim().toLowerCase())
+      ?.fields ?? [],
 )
 
 function validVariables(): FormVariable[] {
@@ -56,7 +68,9 @@ watch(
   () => {
     guid.value = stored.value[startFormProperty] ?? ''
 
-    if (serialiseFormVariables(validVariables()) !== (stored.value[startVariablesProperty] ?? null)) {
+    if (
+      serialiseFormVariables(validVariables()) !== (stored.value[startVariablesProperty] ?? null)
+    ) {
       variables.value = parseFormVariables(stored.value[startVariablesProperty])
     }
   },
@@ -86,8 +100,19 @@ function changeVariables(next: FormVariable[]): void {
   <fieldset class="fieldset" data-testid="editor-start-form">
     <legend class="fieldset-legend">{{ t('editor.startForm') }}</legend>
     <p class="text-base-content/70 text-xs">{{ t('editor.startFormHint') }}</p>
-    <FormPicker :forms="choices" :guid="guid" testid="editor-start-form-select" @change="commitForm"/>
-    <FormVariablesEditor v-if="guid !== ''" :variables="variables" :fields="fields" prefix="editor-start-variable"
-                         list-id="editor-start-form-fields" @change="changeVariables"/>
+    <FormPicker
+      :forms="choices"
+      :guid="guid"
+      testid="editor-start-form-select"
+      @change="commitForm"
+    />
+    <FormVariablesEditor
+      v-if="guid !== ''"
+      :variables="variables"
+      :fields="fields"
+      prefix="editor-start-variable"
+      list-id="editor-start-form-fields"
+      @change="changeVariables"
+    />
   </fieldset>
 </template>

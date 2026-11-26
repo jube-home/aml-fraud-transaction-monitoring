@@ -12,19 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, reactive, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQueryClient} from '@tanstack/vue-query'
-import {ListChecks} from 'lucide-vue-next'
-import {useToasts} from '../../stores/toasts'
-import {checklistApi, checklistKeys} from '../checklist/api'
+import { computed, reactive, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import { ListChecks } from 'lucide-vue-next'
+import { useToasts } from '../../stores/toasts'
+import { checklistApi, checklistKeys } from '../checklist/api'
 import ChecklistItemRow from '../checklist/ChecklistItemRow.vue'
-import {serverMessage} from '../checklist/refusal'
-import {itemState, type ChecklistItem} from '../checklist/types'
-import {useCaseChecklist} from '../checklist/useCaseChecklist'
+import { serverMessage } from '../checklist/refusal'
+import { itemState, type ChecklistItem } from '../checklist/types'
+import { useCaseChecklist } from '../checklist/useCaseChecklist'
 import DecideDialog from './DecideDialog.vue'
-import {closedStatus} from './operationsApi'
-import type {CaseDetail} from './types'
+import { closedStatus } from './operationsApi'
+import type { CaseDetail } from './types'
+import { queryKeys } from '../../api/queryKeys'
 
 const props = defineProps<{
   open: boolean
@@ -34,7 +35,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: []; take: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -62,7 +63,7 @@ const readOnlyReason = computed(() => {
   if (!caseOpen.value) return t('caseDetail.checklist.readOnly.closed')
   if (!props.detail.locked) return t('caseDetail.checklist.readOnly.free')
 
-  return t('caseDetail.checklist.readOnly.other', {user: props.detail.lockedUser ?? ''})
+  return t('caseDetail.checklist.readOnly.other', { user: props.detail.lockedUser ?? '' })
 })
 
 const groups = computed(() =>
@@ -84,7 +85,7 @@ const tick = useMutation({
   },
   onSuccess: (view) => {
     client.setQueryData(checklistKeys.byCase(caseId.value), view)
-    void client.invalidateQueries({queryKey: ['service', 'Case']})
+    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
   },
   onError: (error, variables) => {
     const message = serverMessage(error)
@@ -96,16 +97,16 @@ const tick = useMutation({
       toasts.apiError(error)
     }
 
-    void client.invalidateQueries({queryKey: checklistKeys.byCase(caseId.value)})
+    void client.invalidateQueries({ queryKey: checklistKeys.byCase(caseId.value) })
   },
   onSettled: () => {
     pendingId.value = null
-    void client.invalidateQueries({queryKey: checklistKeys.history(caseId.value)})
+    void client.invalidateQueries({ queryKey: checklistKeys.history(caseId.value) })
   },
 })
 
 function toggle(item: ChecklistItem, checked: boolean): void {
-  tick.mutate({item, checked})
+  tick.mutate({ item, checked })
 }
 </script>
 

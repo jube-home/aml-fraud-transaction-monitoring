@@ -51,6 +51,11 @@ namespace Jube.Dto.EntityAnalysisModelAbstractionRule
         [Key(1)]
         public string? Name { get; set; }
 
+        [Description("Optional free-text description of what this Abstraction Rule is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(31)]
+        public string? Description { get; set; }
+
         [Description("Which rule authoring surface is authoritative for this rule: 1 = visual Builder (requires " +
                      "BuilderRuleScript and Json), 2 = hand-written Coder (requires CoderRuleScript). The two " +
                      "surfaces are mutually exclusive -- only the selected surface's script is required.")]

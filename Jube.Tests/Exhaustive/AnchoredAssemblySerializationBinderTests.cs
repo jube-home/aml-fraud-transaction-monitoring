@@ -20,6 +20,7 @@ using FluentAssertions;
 using Jube.Engine.Helpers;
 using Newtonsoft.Json;
 using Xunit;
+using Jube.Test.Exhaustive.Models;
 
 namespace Jube.Test.Exhaustive
 {
@@ -91,31 +92,6 @@ namespace Jube.Test.Exhaustive
                 typeof(SigmoidFunction).FullName);
 
             act.Should().Throw<JsonSerializationException>();
-        }
-
-        public sealed class HostileActivationFunction : IActivationFunction
-        {
-            public static int Constructed;
-
-            public HostileActivationFunction()
-            {
-                Interlocked.Increment(ref Constructed);
-            }
-
-            public double Function(double x)
-            {
-                return x;
-            }
-
-            public double Derivative(double x)
-            {
-                return 1;
-            }
-
-            public double Derivative2(double y)
-            {
-                return 1;
-            }
         }
     }
 }

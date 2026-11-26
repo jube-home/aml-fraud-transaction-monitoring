@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export const authorPermission = 81
 export const approvePermission = 44
@@ -113,17 +113,23 @@ export const processApi = {
   versions: (definitionId: number) => useApi<ProcessVersion[]>(`${base}/${definitionId}/Versions`),
   version: (versionId: number) => useApi<ProcessVersion>(`${base}/Version/${versionId}`),
   upload: (kind: number, name: string, content: string) =>
-    useApi<UploadResult>(`${base}/Upload`, {method: 'POST', body: {kind, name, content}}),
+    useApi<UploadResult>(`${base}/Upload`, { method: 'POST', body: { kind, name, content } }),
   submit: (versionId: number, request: SubmitRequest) =>
-    useApi<ProcessVersion>(`${base}/Version/${versionId}/Submit`, {method: 'POST', body: request}),
+    useApi<ProcessVersion>(`${base}/Version/${versionId}/Submit`, {
+      method: 'POST',
+      body: request,
+    }),
   retract: (versionId: number) =>
-    useApi<ProcessVersion>(`${base}/Version/${versionId}/Retract`, {method: 'POST'}),
+    useApi<ProcessVersion>(`${base}/Version/${versionId}/Retract`, { method: 'POST' }),
   approve: (versionId: number) =>
-    useApi<ProcessVersion>(`${base}/Version/${versionId}/Approve`, {method: 'POST'}),
+    useApi<ProcessVersion>(`${base}/Version/${versionId}/Approve`, { method: 'POST' }),
   reject: (versionId: number, reason: string) =>
-    useApi<ProcessVersion>(`${base}/Version/${versionId}/Reject`, {method: 'POST', body: {reason}}),
+    useApi<ProcessVersion>(`${base}/Version/${versionId}/Reject`, {
+      method: 'POST',
+      body: { reason },
+    }),
   retire: (definitionId: number) =>
-    useApi<ProcessDefinition>(`${base}/${definitionId}/Retire`, {method: 'POST'}),
+    useApi<ProcessDefinition>(`${base}/${definitionId}/Retire`, { method: 'POST' }),
   caseForms: () => useApi<ProcessCaseForm[]>(`${base}/CaseForms`),
   templatesUrl: () => `${base}/ElementTemplates`,
 }
@@ -139,7 +145,9 @@ export function parsePermissionIds(text: string): { ids: number[]; valid: boolea
 
   return {
     ids: unique.filter((id) => !Number.isNaN(id)).sort((a, b) => a - b),
-    valid: unique.every((id) => !Number.isNaN(id) && id > 0) && unique.length <= maximumRequiredPermissions,
+    valid:
+      unique.every((id) => !Number.isNaN(id) && id > 0) &&
+      unique.length <= maximumRequiredPermissions,
   }
 }
 

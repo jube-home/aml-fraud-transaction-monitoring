@@ -23,6 +23,7 @@ using Jube.Process.Abstractions.Models;
 using Jube.Service.Process.Models;
 using log4net;
 using Newtonsoft.Json;
+using Jube.Data.Query.GetApprovedProcessTopicsAllTenantsQuery;
 
 namespace Jube.Service.Process
 {
@@ -34,13 +35,18 @@ namespace Jube.Service.Process
         IReadOnlyCollection<IStepExecutor> executors,
         ProcessWorkerOptions options,
         ILog log,
-        ProcessChangeAnnouncer? announcer = null)
+        ProcessChangeAnnouncer? announcer = null,
+        Jube.BackgroundJobs.Interfaces.IBackgroundJobRegistry? backgroundJobs = null)
     {
         public const string InitiatorVariable = "jubeInitiator";
         public const string RunAsVariable = "jubeRunAs";
         public const int MaximumMessageCharacters = 500;
 
         private static readonly Regex unsafeCharacters = new("[^A-Za-z0-9_]", RegexOptions.Compiled);
+
+        private readonly Jube.BackgroundJobs.BackgroundJob lockExtenderJob =
+            (backgroundJobs ?? new Jube.BackgroundJobs.BackgroundJobRegistry())
+            .Register("ProcessWorker:LockExtender", oneShot: true);
 
         private readonly SemaphoreSlim global = new(Math.Max(options.MaxConcurrency, 1));
         private readonly ConcurrentDictionary<int, SemaphoreSlim> perTenant = new();
@@ -72,8 +78,8 @@ namespace Jube.Service.Process
         {
             await using var dbContext = contextFactory();
 
-            var approved = await new ProcessDefinitionVersionRepository(dbContext, "process-worker")
-                .ListApprovedTopicsAcrossTenantsAsync(token).ConfigureAwait(false);
+            var approved = await new GetApprovedProcessTopicsAllTenantsQuery(dbContext)
+                .ExecuteAsync(token).ConfigureAwait(false);
 
             var served = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
 
@@ -154,7 +160,7 @@ namespace Jube.Service.Process
             }
 
             await using var dbContext = contextFactory();
-            var ledger = new ProcessStepLedgerRepository(dbContext);
+            var ledger = new ProcessStepLedgerRepository(dbContext, tenantRegistryId);
 
             var row = await ledger.TryBeginAsync(new ProcessStepLedger
             {
@@ -170,7 +176,7 @@ namespace Jube.Service.Process
 
             if (row is null)
             {
-                var existing = await ledger.GetAsync(tenantRegistryId, task.Id, token).ConfigureAwait(false);
+                var existing = await ledger.GetByExternalTaskIdAsync(task.Id, token).ConfigureAwait(false);
 
                 if (existing is null)
                 {
@@ -194,7 +200,7 @@ namespace Jube.Service.Process
 
                         break;
                     default:
-                        await ledger.SaveOutcomeAsync(existing.Id, ProcessStepStatus.Failed, null,
+                        await ledger.UpdateOutcomeAsync(existing.Id, ProcessStepStatus.Failed, null,
                             ProcessErrorCodes.OutcomeUnknown,
                             "An earlier attempt did not record an outcome, so the step may or may not have run.",
                             token).ConfigureAwait(false);
@@ -216,7 +222,7 @@ namespace Jube.Service.Process
                 return;
             }
 
-            await ledger.SaveOutcomeAsync(row.Id,
+            await ledger.UpdateOutcomeAsync(row.Id,
                 outcome.Kind switch
                 {
                     StepOutcomeKind.Completed => ProcessStepStatus.Completed,
@@ -233,7 +239,7 @@ namespace Jube.Service.Process
                 _ => "failed"
             });
 
-            var saved = await ledger.GetAsync(tenantRegistryId, task.Id, token).ConfigureAwait(false);
+            var saved = await ledger.GetByExternalTaskIdAsync(task.Id, token).ConfigureAwait(false);
 
             await AcknowledgeAsync(ledger, saved!, task, token).ConfigureAwait(false);
         }
@@ -258,26 +264,45 @@ namespace Jube.Service.Process
 
             var extender = Task.Run(async () =>
             {
+                var wait = options.LockDuration / 2;
+
                 try
                 {
                     while (!linked.IsCancellationRequested)
                     {
-                        await Task.Delay(options.LockDuration / 2, linked.Token).ConfigureAwait(false);
+                        await Task.Delay(wait, linked.Token).ConfigureAwait(false);
 
-                        if (await source.ExtendLockAsync(task.Id, options.WorkerId, options.LockDuration, linked.Token)
-                                .ConfigureAwait(false) == ExternalTaskCompletion.LeaseLost)
+                        using var run = lockExtenderJob.Start();
+
+                        try
                         {
-                            leaseLost = true;
-                            await linked.CancelAsync().ConfigureAwait(false);
+                            if (await source.ExtendLockAsync(task.Id, options.WorkerId, options.LockDuration,
+                                    linked.Token).ConfigureAwait(false) is ExternalTaskCompletion.LeaseLost
+                                or ExternalTaskCompletion.AlreadyCompleted)
+                            {
+                                run.Failed(new InvalidOperationException("The lock on the task was lost."));
+                                leaseLost = true;
+                                await linked.CancelAsync().ConfigureAwait(false);
+                            }
+                            else
+                            {
+                                run.Items(1);
+                            }
+
+                            wait = options.LockDuration / 2;
+                        }
+                        catch (Exception ex) when (ex is not OperationCanceledException)
+                        {
+                            run.Failed(ex);
+                            wait = options.LockDuration / 10;
+
+                            log.Warn($"ProcessWorker: could not extend the lock on {task.Id} ({ex.GetType().Name}); " +
+                                     "trying again shortly.");
                         }
                     }
                 }
                 catch (OperationCanceledException)
                 {
-                }
-                catch (Exception ex)
-                {
-                    log.Warn($"ProcessWorker: could not extend the lock on {task.Id} ({ex.GetType().Name}).");
                 }
             }, CancellationToken.None);
 

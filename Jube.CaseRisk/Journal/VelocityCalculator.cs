@@ -12,16 +12,11 @@
  */
 
 
+using Jube.Dto.Query.CaseKeyJournal;
 using MessagePack;
 
 namespace Jube.CaseRisk.Journal
 {
-    [MessagePackObject]
-    public sealed record Burst([property: Key(0)] double WindowHours, [property: Key(1)] int Max, [property: Key(2)] DateTime At, [property: Key(3)] double Median, [property: Key(4)] double Ratio);
-
-    [MessagePackObject]
-    public sealed record VelocityReport([property: Key(0)] IReadOnlyList<IReadOnlyList<int>> HourByWeekday, [property: Key(1)] IReadOnlyList<Burst> Bursts);
-
     public static class VelocityCalculator
     {
         public static readonly double[] WindowHours = [1, 24, 168];

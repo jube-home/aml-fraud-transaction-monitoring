@@ -16,7 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
 using Jube.Dto.Repository.CaseWorkflowChecklist;
 using Jube.Service.Exceptions.Repository.CaseWorkflowChecklist;
@@ -30,6 +30,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
+using System.Threading;
 
 namespace Jube.Test.Service.Repository.CaseWorkflowChecklist
 {
@@ -356,9 +357,20 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklist
 
             var active = await new Data.Repository.CaseWorkflowChecklistRepository(dbContext,
                     fx.Seed.UserWithPermission)
-                .GetActiveByCaseWorkflowStatusGuidAsync(status);
+                .GetByCaseWorkflowStatusGuidActiveOnlyAsync(status);
 
             active.Select(c => c.Name).Should().Equal("First", "Second");
+        }
+
+        [Fact]
+        public async Task APreCancelledTokenStopsGetWithOperationCancelledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetAsync(cancellation.Token));
         }
     }
 }

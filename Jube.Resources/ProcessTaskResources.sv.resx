@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Du är inte autentiserad.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Du har inte behörighet att göra detta.</value>
+  </data>
+    <data name="TaskNotFoundToSee" xml:space="preserve">
+    <value>Det finns ingen sådan uppgift som du kan se.</value>
+  </data>
+    <data name="TaskNotFoundToClaim" xml:space="preserve">
+    <value>Det finns ingen sådan uppgift som du kan ta.</value>
+  </data>
+    <data name="TaskNotFoundToRelease" xml:space="preserve">
+    <value>Det finns ingen sådan uppgift som du kan släppa.</value>
+  </data>
+    <data name="TaskNotFoundToComplete" xml:space="preserve">
+    <value>Det finns ingen sådan uppgift som du kan slutföra.</value>
+  </data>
+    <data name="ReleaseNotAllowed" xml:space="preserve">
+    <value>Bara den som tog en uppgift, eller en administratör av processincidenter, kan släppa den.</value>
+  </data>
+    <data name="HandOverRequired" xml:space="preserve">
+    <value>En person att lämna över uppgiften till och ett skäl på högst {0} tecken krävs.</value>
+  </data>
+    <data name="PersonNotFound" xml:space="preserve">
+    <value>Det finns ingen sådan person hos den här hyresgästen.</value>
+  </data>
+    <data name="PersonCannotComplete" xml:space="preserve">
+    <value>Den personen kan inte slutföra processuppgifter.</value>
+  </data>
+    <data name="TaskNotOfferedToRole" xml:space="preserve">
+    <value>Den uppgiften erbjuds inte personens roll.</value>
+  </data>
+    <data name="PersonLacksPermissions" xml:space="preserve">
+    <value>Den personen har inte de behörigheter som processen kräver.</value>
+  </data>
+    <data name="DifferentPersonRequired" xml:space="preserve">
+    <value>Processen kräver en annan person för det här steget, och den personen har redan deltagit.</value>
+  </data>
+    <data name="TaskClaimedBy" xml:space="preserve">
+    <value>Uppgiften har tagits av {0}.</value>
+  </data>
+    <data name="TaskJustClaimed" xml:space="preserve">
+    <value>Uppgiften har just tagits av någon annan.</value>
+  </data>
+    <data name="OutcomeInvalid" xml:space="preserve">
+    <value>Utfallet måste vara ett kort ord med små bokstäver på högst 32 bokstäver, siffror eller bindestreck.</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>Skälet får vara högst {0} tecken.</value>
+  </data>
+    <data name="OutcomeRequired" xml:space="preserve">
+    <value>Det här steget behöver ett utfall valt bland: {0}.</value>
+  </data>
+    <data name="OutcomeNotOffered" xml:space="preserve">
+    <value>Utfallet '{0}' erbjuds inte av det här steget. Välj ett av: {1}.</value>
+  </data>
+    <data name="OutcomeNeedsReason" xml:space="preserve">
+    <value>Utfallet '{0}' kräver ett skäl.</value>
+  </data>
+    <data name="TaskBeingCompleted" xml:space="preserve">
+    <value>Uppgiften slutförs av någon annan.</value>
+  </data>
+    <data name="CaseFormRequired" xml:space="preserve">
+    <value>Den här uppgiften kräver att dess ärendeformulär skickas in för att slutföras.</value>
+  </data>
+    <data name="CaseFormMismatch" xml:space="preserve">
+    <value>Inskickningen gäller inte den här uppgiftens ärende och formulär.</value>
+  </data>
+</root>

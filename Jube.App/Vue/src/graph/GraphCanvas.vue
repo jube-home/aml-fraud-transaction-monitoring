@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {nextTick, useTemplateRef, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Maximize, ZoomIn, ZoomOut} from 'lucide-vue-next'
+import { nextTick, useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Maximize, ZoomIn, ZoomOut } from 'lucide-vue-next'
 import JubeChart from '../components/JubeChart.vue'
-import {containZoom, useSvgViewport, viewBoxSize} from '../components/useSvgViewport'
+import { containZoom, useSvgViewport, viewBoxSize } from '../components/useSvgViewport'
 
 const props = withDefaults(
   defineProps<{
@@ -29,15 +29,15 @@ const props = withDefaults(
     refreshing?: boolean
     picking?: boolean
   }>(),
-  {skeleton: false, refreshing: false, picking: false},
+  { skeleton: false, refreshing: false, picking: false },
 )
 
 const emit = defineEmits<{ pick: [id: string | null]; pickEdge: [id: string | null] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const wrap = useTemplateRef<HTMLDivElement>('wrap')
 const scroller = useTemplateRef<HTMLDivElement>('scroller')
-const viewport = useSvgViewport(wrap, scroller, {fitZoom})
+const viewport = useSvgViewport(wrap, scroller, { fitZoom })
 
 function fitZoom(): number {
   const box = scroller.value
@@ -54,7 +54,7 @@ watch(
     await nextTick()
     viewport.fit()
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 function onPick(id: string | null): void {
@@ -75,7 +75,7 @@ function onPickEdge(id: string | null): void {
         class="badge badge-info badge-sm"
         role="status"
         data-testid="graph-canvas-picking"
-      >{{ t('graph.paths.pickOnCanvas') }}</span
+        >{{ t('graph.paths.pickOnCanvas') }}</span
       >
       <span
         v-if="refreshing"
@@ -93,7 +93,7 @@ function onPickEdge(id: string | null): void {
           data-testid="graph-zoom-out"
           @click="viewport.zoomOut()"
         >
-          <ZoomOut class="size-4" aria-hidden="true"/>
+          <ZoomOut class="size-4" aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -102,7 +102,7 @@ function onPickEdge(id: string | null): void {
           data-testid="graph-zoom-fit"
           @click="viewport.fit()"
         >
-          <Maximize class="size-4" aria-hidden="true"/>
+          <Maximize class="size-4" aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -111,7 +111,7 @@ function onPickEdge(id: string | null): void {
           data-testid="graph-zoom-in"
           @click="viewport.zoomIn()"
         >
-          <ZoomIn class="size-4" aria-hidden="true"/>
+          <ZoomIn class="size-4" aria-hidden="true" />
         </button>
       </div>
     </div>

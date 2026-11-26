@@ -151,9 +151,10 @@ that spawned it. The mechanic has four parts, each in a different layer of the s
    the turn's model loop finishes, `AskJoobyConversationService` reads `exportSink.Files`, turns each
    `ExportedFile(Id, Name)` into an `AskJoobyMessageAttachmentDto`, and both saves them against the assistant
    message (`fileRepository.AttachToMessageAsync`) and streams them down as part of that message's payload. The
-   browser side (`AskJoobyWidget.js`/`AskJooby.js`, function `PrependAttachments`/`AskJoobyWidgetPrependAttachments`)
+   browser side (`addAttachments` in `Jube.App/Vue/src/askjooby/controller.ts`)
    checks each attachment's file name: anything matching `/\.svg$/i` is fetched from
-   `GET /api/AskJoobyConversation/Files/{id}` and rendered inline as an `<img>` (`RenderSvgAttachment`); everything
+   `GET /api/AskJoobyConversation/Files/{id}` and, where the text is a whole `<svg>` document, rendered inline as an
+   `<img>` (`svgDiagramHtml` in `render.ts`); everything
    else becomes a plain download chip (`📎 <name>`) linking to the same endpoint. A rendered chart is therefore a
    `.svg`-named `AskJoobyFile` row that happens to render inline because of its extension, not because of anything
    `RenderChart` itself does differently from `ExportCachedTableToCsv` -- the branch lives entirely in the frontend.

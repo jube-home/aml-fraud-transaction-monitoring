@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {CaseRow} from '../types'
+import type { CaseRow } from '../types'
 
 export function row(overrides: Partial<CaseRow> = {}): CaseRow {
   return {
@@ -65,7 +65,7 @@ export function row(overrides: Partial<CaseRow> = {}): CaseRow {
       changesSince: 0,
       priorityRise: 0,
     },
-    serviceLevel: {state: 0, stateName: 'No target', worst: null, measures: []},
+    serviceLevel: { state: 0, stateName: 'No target', worst: null, measures: [] },
     firstViewedDate: null,
     firstViewedBy: null,
     firstOwnedDate: null,
@@ -75,6 +75,7 @@ export function row(overrides: Partial<CaseRow> = {}): CaseRow {
     lastEventDate: null,
     checklistOpen: 0,
     checklistBreached: 0,
+    columnValues: [],
     ...overrides,
   }
 }

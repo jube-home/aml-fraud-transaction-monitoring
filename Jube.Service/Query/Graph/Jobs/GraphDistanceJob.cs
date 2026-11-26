@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Query.ClearGraphNodeDistancesQuery;
+using Jube.Data.Query.UpdateGraphNodeDistancesQuery;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Query.GetGraphConfirmedSeedsQuery;
@@ -25,6 +27,7 @@ using LinqToDB;
 using LinqToDB.Async;
 using LinqToDB.Data;
 using log4net;
+using Jube.Data.Query.MarkCaseRiskRecheckByGraphNodeIdsQuery;
 
 namespace Jube.Service.Query.Graph.Jobs
 {
@@ -32,30 +35,13 @@ namespace Jube.Service.Query.Graph.Jobs
     {
         private const string Cycle = "Distance";
 
-        private const string WriteSql = """
-            UPDATE "GraphNode" n SET
-                "DistanceToConfirmed" = u."Confirmed", "ConfirmedWithin1" = u."Within1", "ConfirmedWithin2" = u."Within2",
-                "ConfirmedWithin3" = u."Within3", "DistanceToNotConfirmed" = u."NotConfirmed", "PropagationScore" = u."Propagation",
-                "ComputedDate" = @now
-            FROM unnest(@ids::bigint[], @confirmed::smallint[], @within1::integer[], @within2::integer[], @within3::integer[],
-                        @notConfirmed::smallint[], @propagation::double precision[])
-                 AS u("Id", "Confirmed", "Within1", "Within2", "Within3", "NotConfirmed", "Propagation")
-            WHERE n."Id" = u."Id" AND n."TenantRegistryId" = @tenant
-            """;
-
-        private const string ClearSql = """
-            UPDATE "GraphNode" SET "DistanceToConfirmed" = NULL, "ConfirmedWithin1" = NULL, "ConfirmedWithin2" = NULL,
-                "ConfirmedWithin3" = NULL, "DistanceToNotConfirmed" = NULL, "PropagationScore" = NULL
-            WHERE "TenantRegistryId" = @tenant AND ("DistanceToConfirmed" IS NOT NULL OR "DistanceToNotConfirmed" IS NOT NULL
-                OR "PropagationScore" IS NOT NULL)
-            """;
-
         public async Task<GraphDistanceResult> RunOnceAsync(CancellationToken token = default)
         {
             await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString, log);
             var tenants = await GraphAlgorithmSupport.TenantsAsync(dbContext, token).ConfigureAwait(false);
             var seeds = 0;
             var nodes = 0;
+            Exception? failure = null;
 
             foreach (var tenant in tenants)
             {
@@ -72,13 +58,18 @@ namespace Jube.Service.Query.Graph.Jobs
                     seeds += outcome.Seeds;
                     nodes += outcome.Nodes;
                 }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    failure = ex;
+                    log.Error($"GraphDistanceJob: the distances of tenant {tenant} failed.", ex);
+                }
                 finally
                 {
-                    await GraphAlgorithmSupport.UnlockAsync(dbContext, Cycle, tenant, token).ConfigureAwait(false);
+                    await GraphAlgorithmSupport.UnlockAsync(dbContext, Cycle, tenant, CancellationToken.None).ConfigureAwait(false);
                 }
             }
 
-            return new GraphDistanceResult(tenants.Count, seeds, nodes);
+            return new GraphDistanceResult(tenants.Count, seeds, nodes, failure);
         }
 
         public async Task<(int Seeds, int Nodes)> RunTenantAsync(DbContext dbContext, int tenant,
@@ -93,8 +84,8 @@ namespace Jube.Service.Query.Graph.Jobs
 
             try
             {
-                await new MarkCaseRiskRecheckQuery(dbContext)
-                    .ForGraphNodesAsync(tenant, changed, CaseRiskTrigger.NeighbourTagged, token).ConfigureAwait(false);
+                await new MarkCaseRiskRecheckByGraphNodeIdsQuery(dbContext)
+                    .ExecuteAsync(tenant, changed, CaseRiskTrigger.NeighbourTagged, token).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -108,9 +99,8 @@ namespace Jube.Service.Query.Graph.Jobs
         private static async Task<Dictionary<long, short?>> DistancesAsync(DbContext dbContext, int tenant,
             CancellationToken token)
         {
-            var rows = await dbContext.GraphNode
-                .Where(w => w.TenantRegistryId == tenant && w.DistanceToConfirmed != null)
-                .Select(s => new { s.Id, s.DistanceToConfirmed }).ToListAsync(token).ConfigureAwait(false);
+            var rows = await new GraphNodeRepository(dbContext, tenant).GetDistanceToConfirmedAsync(token)
+                .ConfigureAwait(false);
 
             return rows.ToDictionary(r => r.Id, r => r.DistanceToConfirmed);
         }
@@ -120,8 +110,7 @@ namespace Jube.Service.Query.Graph.Jobs
         {
             var (graph, _, _) = await GraphAlgorithmSupport.LoadAsync(dbContext, tenant, maximumEdges, token)
                 .ConfigureAwait(false);
-            var tenantParameter = new DataParameter("tenant", tenant, DataType.Int32);
-            await dbContext.ExecuteAsync(ClearSql, token, tenantParameter).ConfigureAwait(false);
+            await new ClearGraphNodeDistancesQuery(dbContext).ExecuteAsync(tenant, token).ConfigureAwait(false);
             var outcomes = await new GetGraphConfirmedSeedsQuery(dbContext).ExecuteAsync(tenant, token).ConfigureAwait(false);
             var confirmed = new List<int>();
             var notConfirmed = new List<int>();
@@ -162,15 +151,17 @@ namespace Jube.Service.Query.Graph.Jobs
             for (var start = 0; start < touched.Length; start += chunk)
             {
                 var slice = touched.Skip(start).Take(chunk).ToArray();
-                await dbContext.ExecuteAsync(WriteSql, token, tenantParameter,
-                    new DataParameter("now", DateTime.UtcNow, DataType.DateTime2),
-                    new DataParameter("ids", slice.Select(i => graph.NodeIds[i]).ToArray()),
-                    new DataParameter("confirmed", slice.Select(i => bad.Distance[i] < 0 ? (short?)null : bad.Distance[i]).ToArray()),
-                    new DataParameter("within1", slice.Select(i => bad.Within1[i]).ToArray()),
-                    new DataParameter("within2", slice.Select(i => bad.Within2[i]).ToArray()),
-                    new DataParameter("within3", slice.Select(i => bad.Within3[i]).ToArray()),
-                    new DataParameter("notConfirmed", slice.Select(i => good.Distance[i] < 0 ? (short?)null : good.Distance[i]).ToArray()),
-                    new DataParameter("propagation", slice.Select(i => propagation[i]).ToArray())).ConfigureAwait(false);
+                await new UpdateGraphNodeDistancesQuery(dbContext).ExecuteAsync(
+                    tenant,
+                    DateTime.UtcNow,
+                    slice.Select(i => graph.NodeIds[i]).ToArray(),
+                    slice.Select(i => bad.Distance[i] < 0 ? (short?)null : bad.Distance[i]).ToArray(),
+                    slice.Select(i => bad.Within1[i]).ToArray(),
+                    slice.Select(i => bad.Within2[i]).ToArray(),
+                    slice.Select(i => bad.Within3[i]).ToArray(),
+                    slice.Select(i => good.Distance[i] < 0 ? (short?)null : good.Distance[i]).ToArray(),
+                    slice.Select(i => propagation[i]).ToArray(),
+                    token).ConfigureAwait(false);
             }
 
             return (confirmed.Count + notConfirmed.Count + tagged, touched.Length);
@@ -179,9 +170,9 @@ namespace Jube.Service.Query.Graph.Jobs
         private async Task<int> TagsAsync(DbContext dbContext, int tenant, CompressedGraph graph, CancellationToken token)
         {
             var seeds = await new GetGraphTagSeedsQuery(dbContext).ExecuteAsync(tenant, token).ConfigureAwait(false);
-            var repository = new GraphNodeTagRepository(dbContext);
+            var repository = new GraphNodeTagRepository(dbContext, tenant);
             var tags = seeds.Select(s => s.Tag).Distinct(StringComparer.Ordinal).ToList();
-            await repository.DeleteTagsNotInAsync(tenant, tags, token).ConfigureAwait(false);
+            await repository.DeleteTagsNotInAsync(tags, token).ConfigureAwait(false);
             var seedCount = 0;
 
             foreach (var group in seeds.GroupBy(s => s.Tag, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
@@ -217,7 +208,7 @@ namespace Jube.Service.Query.Graph.Jobs
                     }
                 }
 
-                await repository.ReplaceTagAsync(tenant, group.Key, rows, token).ConfigureAwait(false);
+                await repository.ReplaceTagAsync(group.Key, rows, token).ConfigureAwait(false);
                 seedCount += indices.Count;
             }
 

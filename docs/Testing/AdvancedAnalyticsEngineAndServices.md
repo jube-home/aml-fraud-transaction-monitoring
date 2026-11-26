@@ -10,39 +10,11 @@ parent: Testing
 Tests of the Advanced Analytics engine, services, repositories, workers, R script execution, serialisation and library
 conventions.
 
-## General
-
-### SeedDataCaptureTests
-
-`Jube.Test.AdvancedAnalytics.SeedDataCaptureTests` — 19 tests.
-
-| Test                                       | Kind | Verifies                                       |
-|--------------------------------------------|------|------------------------------------------------|
-| `CaptureDecisionTreeRegressor`             | Fact | Capture decision tree regressor.               |
-| `CaptureKNearestNeighboursRegressor`       | Fact | Capture k nearest neighbours regressor.        |
-| `CaptureRandomForestRegressor`             | Fact | Capture random forest regressor.               |
-| `CaptureKernelRidgeRegressor`              | Fact | Capture kernel ridge regressor.                |
-| `CaptureNeuralNetworkRegressor`            | Fact | Capture neural network regressor.              |
-| `CaptureGradientBoostingRegressor`         | Fact | Capture gradient boosting regressor.           |
-| `CaptureNeuralNetworkClassifier`           | Fact | Capture neural network classifier.             |
-| `CaptureRandomForestClassifier`            | Fact | Capture random forest classifier.              |
-| `CaptureDecisionTreeClassifier`            | Fact | Capture decision tree classifier.              |
-| `CaptureNaiveBayesClassifier`              | Fact | Capture naive bayes classifier.                |
-| `CaptureTreeAugmentedNaiveBayesClassifier` | Fact | Capture tree augmented naive bayes classifier. |
-| `CaptureKNearestNeighboursClassifier`      | Fact | Capture k nearest neighbours classifier.       |
-| `CaptureBaggingClassifier`                 | Fact | Capture bagging classifier.                    |
-| `CaptureAdaBoostClassifier`                | Fact | Capture ada boost classifier.                  |
-| `CaptureGradientBoostingClassifier`        | Fact | Capture gradient boosting classifier.          |
-| `CaptureLinearSupportVectorClassifier`     | Fact | Capture linear support vector classifier.      |
-| `CaptureKernelSupportVectorClassifier`     | Fact | Capture kernel support vector classifier.      |
-| `CaptureIsolationForestAnomaly`            | Fact | Capture isolation forest anomaly.              |
-| `CaptureOneClassSupportVectorAnomaly`      | Fact | Capture one class support vector anomaly.      |
-
 ## Conventions
 
 ### DataAccessArchitectureTests
 
-`Jube.Test.AdvancedAnalytics.Conventions.DataAccessArchitectureTests` — 3 tests.
+`Jube.Test.AdvancedAnalytics.Conventions.DataAccessArchitectureTests` — 3 tests. Category: Unit.
 
 | Test                                                          | Kind | Verifies                                                                  |
 |---------------------------------------------------------------|------|---------------------------------------------------------------------------|
@@ -52,7 +24,7 @@ conventions.
 
 ### ToolConventionTests
 
-`Jube.Test.AdvancedAnalytics.Conventions.ToolConventionTests` — 12 tests.
+`Jube.Test.AdvancedAnalytics.Conventions.ToolConventionTests` — 12 tests. Category: Unit.
 
 | Test                                                               | Kind | Verifies                                                                      |
 |--------------------------------------------------------------------|------|-------------------------------------------------------------------------------|
@@ -99,32 +71,32 @@ conventions.
 
 | Test                                                                               | Kind   | Verifies                                                                                          |
 |------------------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------------------|
-| `AbsentValueIsPassedAsNaNSoTheRecallImputesAsTrainedForEveryProcessingType`        | Theory | Absent value is passed as na n so the recall imputes as trained for every processing type.        |
-| `APresentZeroIsUsedAsZeroAndNotTreatedAsAbsent`                                    | Theory | A present zero is used as zero and not treated as absent.                                         |
-| `APresentValueIsPassedRawFromItsOwnProcessingTypeSource`                           | Theory | A present value is passed raw from its own processing type source.                                |
-| `AValueHeldInADifferentSourceThanTheProcessingTypeIsNotSeen`                       | Theory | A value held in a different source than the processing type is not seen.                          |
-| `ThePayloadValueIsReadAsADoubleWhenTheStoredValueIsAnInteger`                      | Fact   | The payload value is read as a double when the stored value is an integer.                        |
-| `InputVectorFollowsTheStoredVariableOrderAndNotTheNameOrder`                       | Fact   | Input vector follows the stored variable order and not the name order.                            |
-| `EachVariableIsResolvedFromItsOwnProcessingTypeInOneVector`                        | Fact   | Each variable is resolved from its own processing type in one vector.                             |
-| `OnlySomeVariablesAbsentPassesNaNAtExactlyThosePositions`                          | Fact   | Only some variables absent passes na n at exactly those positions.                                |
-| `OnlyTheSecondDotSegmentIsUsedAsTheLookupKey`                                      | Theory | Only the second dot segment is used as the lookup key.                                            |
-| `LookupIsCaseSensitive`                                                            | Fact   | Lookup is case sensitive.                                                                         |
-| `ARecallThatThrowsOmitsOnlyThatModelAndDoesNotRaise`                               | Fact   | A recall that throws omits only that model and does not raise.                                    |
-| `AModelTrainedToRejectMissingValuesOmitsTheEntryWhenAValueIsAbsent`                | Fact   | A model trained to reject missing values omits the entry when a value is absent.                  |
-| `ANullRecallOmitsTheEntryButStillRecordsTiming`                                    | Fact   | A null recall omits the entry but still records timing.                                           |
-| `ModelsAreKeyedByNameAndEachScoredIndependently`                                   | Fact   | Models are keyed by name and each scored independently.                                           |
-| `TimingIsRecordedPerModelWithDurationAndAllocationAndAStageTotal`                  | Fact   | Timing is recorded per model with duration and allocation and a stage total.                      |
-| `AnUnsampledInvocationRecordsNoStageTiming`                                        | Fact   | An unsampled invocation records no stage timing.                                                  |
-| `NoModelsLeavesTheScoresEmpty`                                                     | Fact   | No models leaves the scores empty.                                                                |
-| `ExhaustedBudgetSkipsEveryModelAndLeavesNoScore`                                   | Fact   | Exhausted budget skips every model and leaves no score.                                           |
-| `ExhaustedBudgetDoesNotRecordTimingForSkippedModels`                               | Fact   | Exhausted budget does not record timing for skipped models.                                       |
-| `GenerousBudgetScoresEveryModel`                                                   | Fact   | Generous budget scores every model.                                                               |
-| `TheBudgetIsCheckedBetweenModelsSoALaterModelIsSkippedOnceTheBudgetIsSpent`        | Fact   | The budget is checked between models so a later model is skipped once the budget is spent.        |
-| `TheBudgetIsCheckedBetweenInputExtractionsSoAnOverrunModelLeavesNoScoreButIsTimed` | Fact   | The budget is checked between input extractions so an overrun model leaves no score but is timed. |
+| `AbsentValueIsPassedAsNaNSoTheRecallImputesAsTrainedForEveryProcessingTypeAsync`   | Theory | Absent value is passed as na n so the recall imputes as trained for every processing type.        |
+| `APresentZeroIsUsedAsZeroAndNotTreatedAsAbsentAsync`                               | Theory | A present zero is used as zero and not treated as absent.                                         |
+| `APresentValueIsPassedRawFromItsOwnProcessingTypeSourceAsync`                      | Theory | A present value is passed raw from its own processing type source.                                |
+| `AValueHeldInADifferentSourceThanTheProcessingTypeIsNotSeenAsync`                  | Theory | A value held in a different source than the processing type is not seen.                          |
+| `ThePayloadValueIsReadAsADoubleWhenTheStoredValueIsAnIntegerAsync`                 | Fact   | The payload value is read as a double when the stored value is an integer.                        |
+| `InputVectorFollowsTheStoredVariableOrderAndNotTheNameOrderAsync`                  | Fact   | Input vector follows the stored variable order and not the name order.                            |
+| `EachVariableIsResolvedFromItsOwnProcessingTypeInOneVectorAsync`                   | Fact   | Each variable is resolved from its own processing type in one vector.                             |
+| `OnlySomeVariablesAbsentPassesNaNAtExactlyThosePositionsAsync`                     | Fact   | Only some variables absent passes na n at exactly those positions.                                |
+| `OnlyTheSecondDotSegmentIsUsedAsTheLookupKeyAsync`                                 | Theory | Only the second dot segment is used as the lookup key.                                            |
+| `LookupIsCaseSensitiveAsync`                                                       | Fact   | Lookup is case sensitive.                                                                         |
+| `ARecallThatThrowsOmitsOnlyThatModelAndDoesNotRaiseAsync`                          | Fact   | A recall that throws omits only that model and does not raise.                                    |
+| `AModelTrainedToRejectMissingValuesOmitsTheEntryWhenAValueIsAbsentAsync`           | Fact   | A model trained to reject missing values omits the entry when a value is absent.                  |
+| `ANullRecallOmitsTheEntryButStillRecordsTimingAsync`                               | Fact   | A null recall omits the entry but still records timing.                                           |
+| `ModelsAreKeyedByNameAndEachScoredIndependentlyAsync`                              | Fact   | Models are keyed by name and each scored independently.                                           |
+| `TimingIsRecordedPerModelWithDurationAndAllocationAndAStageTotalAsync`             | Fact   | Timing is recorded per model with duration and allocation and a stage total.                      |
+| `AnUnsampledInvocationRecordsNoStageTimingAsync`                                   | Fact   | An unsampled invocation records no stage timing.                                                  |
+| `NoModelsLeavesTheScoresEmptyAsync`                                                | Fact   | No models leaves the scores empty.                                                                |
+| `ExhaustedBudgetSkipsEveryModelAndLeavesNoScoreAsync`                              | Fact   | Exhausted budget skips every model and leaves no score.                                           |
+| `ExhaustedBudgetDoesNotRecordTimingForSkippedModelsAsync`                          | Fact   | Exhausted budget does not record timing for skipped models.                                       |
+| `GenerousBudgetScoresEveryModelAsync`                                              | Fact   | Generous budget scores every model.                                                               |
+| `TheBudgetIsCheckedBetweenModelsSoALaterModelIsSkippedOnceTheBudgetIsSpentAsync`   | Fact   | The budget is checked between models so a later model is skipped once the budget is spent.        |
+| `TheBudgetIsCheckedBetweenInputExtractionsSoAnOverrunModelLeavesNoScoreButIsTimedAsync` | Fact   | The budget is checked between input extractions so an overrun model leaves no score but is timed. |
 | `WithoutEnvironmentTheBudgetIsTheDefault`                                          | Fact   | Without environment the budget is the default.                                                    |
 | `TheEnvironmentDefaultIsOneSecond`                                                 | Fact   | The environment default is one second.                                                            |
 | `TheConfiguredStageTimeoutIsUsedAndZeroDisablesTheBudget`                          | Fact   | The configured stage timeout is used and zero disables the budget.                                |
-| `TheStageOutputSitsBesideTheExhaustiveAdaptationAndDoesNotTouchIt`                 | Fact   | The stage output sits beside the exhaustive adaptation and does not touch it.                     |
+| `TheStageOutputSitsBesideTheExhaustiveAdaptationAndDoesNotTouchItAsync`            | Fact   | The stage output sits beside the exhaustive adaptation and does not touch it.                     |
 | `TheStageRunsAfterExhaustiveAndBeforeHttpAdaptationInTheRegisteredStageSequence`   | Fact   | The stage runs after exhaustive and before http adaptation in the registered stage sequence.      |
 
 ### AdvancedAnalyticsRecallScoreTests
@@ -190,11 +162,11 @@ Unit.
 
 | Test                                                                                            | Kind   | Verifies                                                                                                        |
 |-------------------------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------------|
-| `AModelMixingUntransformedAndTransformedVariablesResolvesEverySlotIndependently`                | Fact   | A model mixing untransformed and transformed variables resolves every slot independently.                       |
-| `AOneHotExpandedVariableAlongsideOrdinaryVariablesKeepsEverySlotAtTheCorrectIndex`              | Fact   | A one hot expanded variable alongside ordinary variables keeps every slot at the correct index.                 |
-| `AMalformedTransformationParametersJsonOnOneVariableDoesNotStopTheOtherVariablesOfTheSameModel` | Fact   | A malformed transformation parameters json on one variable does not stop the other variables of the same model. |
-| `ATransformedVariableWithNoPayloadFieldAtAllReachesRecallAsNaNJustLikeUntransformedToday`       | Fact   | A transformed variable with no payload field at all reaches recall as na n just like untransformed today.       |
-| `ACategoricalTransformationWithAnUnseenLiveCategoryNeverThrowsAndStillProducesAScore`           | Theory | A categorical transformation with an unseen live category never throws and still produces a score.              |
+| `AModelMixingUntransformedAndTransformedVariablesResolvesEverySlotIndependentlyAsync`           | Fact   | A model mixing untransformed and transformed variables resolves every slot independently.                       |
+| `AOneHotExpandedVariableAlongsideOrdinaryVariablesKeepsEverySlotAtTheCorrectIndexAsync`         | Fact   | A one hot expanded variable alongside ordinary variables keeps every slot at the correct index.                 |
+| `AMalformedTransformationParametersJsonOnOneVariableDoesNotStopTheOtherVariablesOfTheSameModelAsync` | Fact   | A malformed transformation parameters json on one variable does not stop the other variables of the same model. |
+| `ATransformedVariableWithNoPayloadFieldAtAllReachesRecallAsNaNJustLikeUntransformedTodayAsync`  | Fact   | A transformed variable with no payload field at all reaches recall as na n just like untransformed today.       |
+| `ACategoricalTransformationWithAnUnseenLiveCategoryNeverThrowsAndStillProducesAScoreAsync`      | Theory | A categorical transformation with an unseen live category never throws and still produces a score.              |
 
 ### AdvancedAnalyticsVariableTransformationRecallTests
 
@@ -202,18 +174,18 @@ Unit.
 
 | Test                                                                           | Kind | Verifies                                                                                   |
 |--------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------|
-| `NoneTransformationLeavesThePayloadValueUnchanged`                             | Fact | None transformation leaves the payload value unchanged.                                    |
-| `NoneTransformationLeavesAMissingValueAsNaN`                                   | Fact | None transformation leaves a missing value as na n.                                        |
-| `LogTransformationIsAppliedBeforeReachingRecall`                               | Fact | Log transformation is applied before reaching recall.                                      |
-| `ZScoreStandardTransformationIsAppliedBeforeReachingRecall`                    | Fact | Z score standard transformation is applied before reaching recall.                         |
-| `WinsoriseClipsAboveTheUpperBoundBeforeReachingRecall`                         | Fact | Winsorise clips above the upper bound before reaching recall.                              |
-| `DiscretiseCustomEdgesReturnsTheBinIndexBeforeReachingRecall`                  | Fact | Discretise custom edges returns the bin index before reaching recall.                      |
-| `CyclicalSinAndCosAreComputedFromTheSamePayloadField`                          | Fact | Cyclical sin and cos are computed from the same payload field.                             |
-| `OneHotIndicatorIsOneOnlyWhenTheTextMatchesTheStoredCategory`                  | Fact | One hot indicator is one only when the text matches the stored category.                   |
-| `OneHotIndicatorIsZeroWhenTheTextDoesNotMatch`                                 | Fact | One hot indicator is zero when the text does not match.                                    |
-| `WeightOfEvidenceLooksUpTheStoredCategoryValue`                                | Fact | Weight of evidence looks up the stored category value.                                     |
-| `WeightOfEvidenceFallsBackToTheDefaultValueForAnUnseenCategory`                | Fact | Weight of evidence falls back to the default value for an unseen category.                 |
-| `ACategoricalTransformationWithAMissingPayloadFieldFallsBackToTheDefaultValue` | Fact | A categorical transformation with a missing payload field falls back to the default value. |
+| `NoneTransformationLeavesThePayloadValueUnchangedAsync`                        | Fact | None transformation leaves the payload value unchanged.                                    |
+| `NoneTransformationLeavesAMissingValueAsNaNAsync`                              | Fact | None transformation leaves a missing value as na n.                                        |
+| `LogTransformationIsAppliedBeforeReachingRecallAsync`                          | Fact | Log transformation is applied before reaching recall.                                      |
+| `ZScoreStandardTransformationIsAppliedBeforeReachingRecallAsync`               | Fact | Z score standard transformation is applied before reaching recall.                         |
+| `WinsoriseClipsAboveTheUpperBoundBeforeReachingRecallAsync`                    | Fact | Winsorise clips above the upper bound before reaching recall.                              |
+| `DiscretiseCustomEdgesReturnsTheBinIndexBeforeReachingRecallAsync`             | Fact | Discretise custom edges returns the bin index before reaching recall.                      |
+| `CyclicalSinAndCosAreComputedFromTheSamePayloadFieldAsync`                     | Fact | Cyclical sin and cos are computed from the same payload field.                             |
+| `OneHotIndicatorIsOneOnlyWhenTheTextMatchesTheStoredCategoryAsync`             | Fact | One hot indicator is one only when the text matches the stored category.                   |
+| `OneHotIndicatorIsZeroWhenTheTextDoesNotMatchAsync`                            | Fact | One hot indicator is zero when the text does not match.                                    |
+| `WeightOfEvidenceLooksUpTheStoredCategoryValueAsync`                           | Fact | Weight of evidence looks up the stored category value.                                     |
+| `WeightOfEvidenceFallsBackToTheDefaultValueForAnUnseenCategoryAsync`           | Fact | Weight of evidence falls back to the default value for an unseen category.                 |
+| `ACategoricalTransformationWithAMissingPayloadFieldFallsBackToTheDefaultValueAsync` | Fact | A categorical transformation with a missing payload field falls back to the default value. |
 
 ### VariableTransformationDisplayNameTests
 
@@ -231,7 +203,7 @@ Unit.
 
 ### LearningLibraryFixesTests
 
-`Jube.Test.AdvancedAnalytics.Library.LearningLibraryFixesTests` — 7 tests.
+`Jube.Test.AdvancedAnalytics.Library.LearningLibraryFixesTests` — 7 tests. Category: Unit.
 
 | Test                                                               | Kind | Verifies                                                                     |
 |--------------------------------------------------------------------|------|------------------------------------------------------------------------------|
@@ -245,7 +217,7 @@ Unit.
 
 ### SurvivalAndSpectralLibraryFixesTests
 
-`Jube.Test.AdvancedAnalytics.Library.SurvivalAndSpectralLibraryFixesTests` — 10 tests.
+`Jube.Test.AdvancedAnalytics.Library.SurvivalAndSpectralLibraryFixesTests` — 10 tests. Category: Unit.
 
 | Test                                                                 | Kind   | Verifies                                                                       |
 |----------------------------------------------------------------------|--------|--------------------------------------------------------------------------------|
@@ -286,7 +258,7 @@ Unit.
 
 ### RScriptResultParserTests
 
-`Jube.Test.AdvancedAnalytics.RScript.RScriptResultParserTests` — 6 tests.
+`Jube.Test.AdvancedAnalytics.RScript.RScriptResultParserTests` — 6 tests. Category: Unit.
 
 | Test                                               | Kind | Verifies                                                  |
 |----------------------------------------------------|------|-----------------------------------------------------------|
@@ -299,7 +271,7 @@ Unit.
 
 ### RServerClientTests
 
-`Jube.Test.AdvancedAnalytics.RScript.RServerClientTests` — 5 tests.
+`Jube.Test.AdvancedAnalytics.RScript.RServerClientTests` — 5 tests. Category: Unit.
 
 | Test                                                             | Kind | Verifies                                                            |
 |------------------------------------------------------------------|------|---------------------------------------------------------------------|
@@ -352,7 +324,7 @@ Collection: Database.
 
 ### AdvancedAnalyticsCacheSettingsTests
 
-`Jube.Test.AdvancedAnalytics.Repository.AdvancedAnalyticsCacheSettingsTests` — 4 tests.
+`Jube.Test.AdvancedAnalytics.Repository.AdvancedAnalyticsCacheSettingsTests` — 4 tests. Category: Unit.
 
 | Test                                                                   | Kind | Verifies                                                                        |
 |------------------------------------------------------------------------|------|---------------------------------------------------------------------------------|
@@ -382,7 +354,7 @@ Collection: Database.
 
 ### AdvancedAnalyticsPackingTests
 
-`Jube.Test.AdvancedAnalytics.Repository.AdvancedAnalyticsPackingTests` — 3 tests.
+`Jube.Test.AdvancedAnalytics.Repository.AdvancedAnalyticsPackingTests` — 3 tests. Category: Unit.
 
 | Test                                         | Kind | Verifies                                          |
 |----------------------------------------------|------|---------------------------------------------------|
@@ -480,7 +452,7 @@ Collection: Database.
 
 ### AdvancedAnalyticsSequenceSetTests
 
-`Jube.Test.AdvancedAnalytics.Sequences.AdvancedAnalyticsSequenceSetTests` — 16 tests.
+`Jube.Test.AdvancedAnalytics.Sequences.AdvancedAnalyticsSequenceSetTests` — 16 tests. Category: Unit.
 
 | Test                                                        | Kind   | Verifies                                                             |
 |-------------------------------------------------------------|--------|----------------------------------------------------------------------|
@@ -503,7 +475,7 @@ Collection: Database.
 
 ### AdvancedAnalyticsSymbolSequenceSetTests
 
-`Jube.Test.AdvancedAnalytics.Sequences.AdvancedAnalyticsSymbolSequenceSetTests` — 6 tests.
+`Jube.Test.AdvancedAnalytics.Sequences.AdvancedAnalyticsSymbolSequenceSetTests` — 6 tests. Category: Unit.
 
 | Test                                         | Kind   | Verifies                                           |
 |----------------------------------------------|--------|----------------------------------------------------|
@@ -518,7 +490,7 @@ Collection: Database.
 
 ### AdvancedAnalyticsModelJsonTests
 
-`Jube.Test.AdvancedAnalytics.Serialisation.AdvancedAnalyticsModelJsonTests` — 24 tests.
+`Jube.Test.AdvancedAnalytics.Serialisation.AdvancedAnalyticsModelJsonTests` — 24 tests. Category: Unit.
 
 | Test                                                          | Kind   | Verifies                                                              |
 |---------------------------------------------------------------|--------|-----------------------------------------------------------------------|
@@ -657,7 +629,7 @@ Collection: Database.
 | `AnotherTenantCannotSwitchAnInstanceAndSeesItAsNotFoundAsync`                        | Fact   | Another tenant cannot switch an instance and sees it as not found.                           |
 | `AnInvalidIdIsNotFoundAsync`                                                         | Theory | An invalid id is not found.                                                                  |
 | `ASwitchedOffInstanceCanStillBeDeletedAndADeletedOneCannotBeSwitchedAsync`           | Fact   | A switched off instance can still be deleted and a deleted one cannot be switched.           |
-| `TheOperationIsNotAnLlmToolAndCarriesItsDescriptionAndPermissionFortySeven`          | Fact   | The operation is not an llm tool and carries its description and permission forty seven.     |
+| `TheOperationIsAnLlmToolAndCarriesItsDescriptionAndPermissionFortySeven`          | Fact   | The operation is an llm tool and carries its description and permission forty seven.         |
 | `SwitchingOffUnloadsTheModelOnTheNextSyncAndSwitchingOnLoadsItAgainAsync`            | Fact   | Switching off unloads the model on the next sync and switching on loads it again.            |
 | `ThePipelineStageWritesNothingForASwitchedOffInstanceAndScoresOnceItIsOnAsync`       | Fact   | The pipeline stage writes nothing for a switched off instance and scores once it is on.      |
 | `ARecallHeldAcrossASwitchOffAndSyncStillCompletesAndNewLookupsFailClearlyAsync`      | Fact   | A recall held across a switch off and sync still completes and new lookups fail clearly.     |
@@ -794,13 +766,13 @@ Service. Collection: Database.
 | Test                                                                           | Kind   | Verifies                                                                                 |
 |--------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------|
 | `ReadEvidence_ReturnsNullForMissingOrUnusableJson`                             | Theory | Read evidence returns null for missing or unusable json.                                 |
-| `ReadEvidence_ReturnsTheLogisticEvidenceForALogisticKind`                      | Fact   | Read evidence returns the logistic evidence for a logistic kind.                         |
-| `ReadEvidence_SaysNothingRatherThanOverreachForAnUnknownKind`                  | Fact   | Read evidence says nothing rather than overreach for an unknown kind.                    |
-| `ToPromotionEvidence_DispatchesLogisticEvidenceToTheLogisticDto`               | Fact   | To promotion evidence dispatches logistic evidence to the logistic dto.                  |
+| `ReadEvidenceReturnsTheLogisticEvidenceForALogisticKind`                       | Fact   | Read evidence returns the logistic evidence for a logistic kind.                         |
+| `ReadEvidenceSaysNothingRatherThanOverreachForAnUnknownKind`                   | Fact   | Read evidence says nothing rather than overreach for an unknown kind.                    |
+| `ToPromotionEvidenceDispatchesLogisticEvidenceToTheLogisticDto`                | Fact   | To promotion evidence dispatches logistic evidence to the logistic dto.                  |
 | `TransformedVariableCountLabel_ReturnsNullWhenThereIsNothingUsableToCount`     | Theory | Transformed variable count label returns null when there is nothing usable to count.     |
-| `TransformedVariableCountLabel_CountsOnlyRowsWithATransformationOtherThanNone` | Fact   | Transformed variable count label counts only rows with a transformation other than none. |
-| `TransformedVariableCountLabel_TreatsAnAbsentTransformationIdPropertyAsNone`   | Fact   | Transformed variable count label treats an absent transformation id property as none.    |
-| `TransformedVariableCountLabel_AllVariablesTransformedIsReportedInFull`        | Fact   | Transformed variable count label all variables transformed is reported in full.          |
+| `TransformedVariableCountLabelCountsOnlyRowsWithATransformationOtherThanNone`  | Fact   | Transformed variable count label counts only rows with a transformation other than none. |
+| `TransformedVariableCountLabelTreatsAnAbsentTransformationIdPropertyAsNone`    | Fact   | Transformed variable count label treats an absent transformation id property as none.    |
+| `TransformedVariableCountLabelAllVariablesTransformedIsReportedInFull`         | Fact   | Transformed variable count label all variables transformed is reported in full.          |
 
 ### AskJoobyAnalyticsModelServiceTests
 
@@ -980,7 +952,7 @@ Collection: Database.
 
 ### TrainingTraceAndJobModeTests
 
-`Jube.Test.AdvancedAnalytics.Training.TrainingTraceAndJobModeTests` — 3 tests.
+`Jube.Test.AdvancedAnalytics.Training.TrainingTraceAndJobModeTests` — 3 tests. Category: Unit.
 
 | Test                                       | Kind | Verifies                                  |
 |--------------------------------------------|------|-------------------------------------------|
@@ -1093,7 +1065,7 @@ Collection: Database.
 
 ### AdvancedAnalyticsTrainingWorkerTests
 
-`Jube.Test.AdvancedAnalytics.Worker.AdvancedAnalyticsTrainingWorkerTests` — 29 tests. Category: Service. Collection:
+`Jube.Test.AdvancedAnalytics.Worker.AdvancedAnalyticsTrainingWorkerTests` — 30 tests. Category: Service. Collection:
 Database.
 
 | Test                                                                              | Kind | Verifies                                                                                  |
@@ -1127,3 +1099,4 @@ Database.
 | `OnlineRunsAndDeletedRunsAreNeverClaimedAsync`                                    | Fact | Online runs and deleted runs are never claimed.                                           |
 | `TwoWorkersOnTheSameQueueNeverRunTheSameRunTwiceAsync`                            | Fact | Two workers on the same queue never run the same run twice.                               |
 | `TwoIndependentNodesRunningTheLoopBothMakeProgressAndNeverShareARunAsync`         | Fact | Two independent nodes running the loop both make progress and never share a run.          |
+| `AShutdownThatBeginsAsARunIsClaimedNeverLeavesTheWorkerWaitingOrFailingTheDisposedGateAsync` | Fact | A shutdown that begins as a run is claimed never leaves the worker waiting or failing the disposed gate. |

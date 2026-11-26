@@ -44,7 +44,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ASwitchedOffShowConditionShowsTheItemWithoutRunningItsSql()
+        public async Task ASwitchedOffShowConditionShowsTheItemWithoutRunningItsSqlAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             await using var own = new CaseChecklistOwnItems(dbContext);
@@ -65,7 +65,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ASwitchedOnShowConditionRunsItsSqlAndKeepsAFailingItemOff()
+        public async Task ASwitchedOnShowConditionRunsItsSqlAndKeepsAFailingItemOffAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             await using var own = new CaseChecklistOwnItems(dbContext);
@@ -82,7 +82,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task SwitchingTheShowConditionOffReShowsAHiddenItemAndSwitchingItOnEvaluatesItAgain()
+        public async Task SwitchingTheShowConditionOffReShowsAHiddenItemAndSwitchingItOnEvaluatesItAgainAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             await using var own = new CaseChecklistOwnItems(dbContext);
@@ -124,7 +124,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ASwitchedOffValidationLetsTheItemBeTickedWithoutRunningItsSql()
+        public async Task ASwitchedOffValidationLetsTheItemBeTickedWithoutRunningItsSqlAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             await using var own = new CaseChecklistOwnItems(dbContext);
@@ -144,7 +144,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ASwitchedOnValidationRunsItsSqlAndRefusesTheTickWithTheMessage()
+        public async Task ASwitchedOnValidationRunsItsSqlAndRefusesTheTickWithTheMessageAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             await using var own = new CaseChecklistOwnItems(dbContext);

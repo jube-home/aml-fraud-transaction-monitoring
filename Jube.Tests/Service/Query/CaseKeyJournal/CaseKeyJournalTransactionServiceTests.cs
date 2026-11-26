@@ -546,7 +546,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             result.Meta.RowCount.Should().Be(3);
 
-            var modelCard = result.Cards.Single(card => card.Kind == "model");
+            var modelCard = result.Cards.Single(card => card.KindId == (int)JournalActivationCardKind.Model);
 
             modelCard.Name.Should().Be("StructNet");
             modelCard.Fired.Should().Be(2);
@@ -554,7 +554,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             modelCard.AnchorId.Should().NotBe(older);
             modelCard.Calibrated.Should().BeTrue();
             modelCard.BandId.Should().Be((int)JournalScoreBand.VeryLikely);
-            result.Cards.Single(card => card.Kind == "rule").Should().Match<JournalActivationCardDto>(
+            result.Cards.Single(card => card.KindId == (int)JournalActivationCardKind.Rule).Should().Match<JournalActivationCardDto>(
                 card => card.Name == "Velocity" && card.Fired == 3 && card.Forced);
             result.Cards.Should().NotContain(card => card.Name == "Hidden");
         }
@@ -610,8 +610,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             var narrow = await service.GetActivationsAsync(narrowRequest);
 
-            wide.Cards.Single(card => card.Kind == "model").Fired.Should().Be(2);
-            narrow.Cards.Single(card => card.Kind == "model").Fired.Should().Be(1);
+            wide.Cards.Single(card => card.KindId == (int)JournalActivationCardKind.Model).Fired.Should().Be(2);
+            narrow.Cards.Single(card => card.KindId == (int)JournalActivationCardKind.Model).Fired.Should().Be(1);
             narrow.Meta.RowCount.Should().Be(1);
         }
 
@@ -630,12 +630,13 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var other = await service.GetTransactionActivationsAsync(
                 new CaseKeyJournalTransactionRequestDto { CaseWorkflowGuid = workflow, Id = quiet });
 
-            result.Cards.Select(card => (card.Kind, card.Name, card.AnchorId)).Should()
-                .BeEquivalentTo([("model", "StructNet", id), ("rule", "Velocity", id)]);
-            result.Cards.Single(card => card.Kind == "model").Drivers.Select(driver => driver.Label).Should()
+            result.Cards.Select(card => (card.KindId, card.Name, card.AnchorId)).Should()
+                .BeEquivalentTo([((int)JournalActivationCardKind.Model, "StructNet", id),
+                    ((int)JournalActivationCardKind.Rule, "Velocity", id)]);
+            result.Cards.Single(card => card.KindId == (int)JournalActivationCardKind.Model).Drivers.Select(driver => driver.Label).Should()
                 .Equal("Amount");
             Newtonsoft.Json.JsonConvert.SerializeObject(result).Should().NotContain("Secret");
-            other.Cards.Should().ContainSingle(card => card.Kind == "rule");
+            other.Cards.Should().ContainSingle(card => card.KindId == (int)JournalActivationCardKind.Rule);
         }
 
         [Fact]

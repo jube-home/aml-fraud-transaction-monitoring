@@ -63,7 +63,7 @@
     <data name="MissingNewPassword" xml:space="preserve">
     <value>كلمة المرور الجديدة مفقودة.</value>
   </data>
-    <data name="AuthorizedUserNameNull" xml:space="preserve">
+    <data name="AuthorisedUserNameNull" xml:space="preserve">
     <value>تم التفويض لكن اسم المستخدم فارغ.</value>
   </data>
     <data name="UserNameRequired" xml:space="preserve">
@@ -77,5 +77,11 @@
   </data>
     <data name="NewPasswordRequired" xml:space="preserve">
     <value>يجب ألا تكون «كلمة المرور الجديدة» فارغة.</value>
+  </data>
+    <data name="TotpCodeFormat" xml:space="preserve">
+    <value>يجب أن يتكون الرمز من ستة أرقام.</value>
+  </data>
+    <data name="TotpAlreadySetUp" xml:space="preserve">
+    <value>تم إعداد مصادق بالفعل.</value>
   </data>
 </root>

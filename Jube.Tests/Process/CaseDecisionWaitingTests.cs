@@ -18,7 +18,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.CaseDecisionRequest;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Reactivity;
 using Jube.Service.Repository.CaseDecisionRequest;
 using Jube.Test.Infrastructure;
@@ -40,15 +40,16 @@ namespace Jube.Test.Process
             + "<camunda:property name=\"jube.differentPerson\" value=\"true\"/>"
             + "</camunda:properties></bpmn:extensionElements></bpmn:userTask></bpmn:process>";
 
-        private async Task<CaseDecisionRequestService> ServiceAsync(string user)
+        private Task<CaseDecisionRequestService> ServiceAsync(string user)
         {
-            return await CaseDecisionRequestService.CreateAsync(Track(fx.GetApplicationDbContext()), user,
-                TestLog.NoOp, new NullServiceChangeBus());
+            return CaseDecisionRequestService.CreateAsync(Track(Fixture.GetApplicationDbContext()), user,
+                TestLog.NoOp, localizers,
+                new NullServiceChangeBus());
         }
 
         private async Task<string> RoleOfAsync(string user)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             return await (from u in dbContext.UserRegistry
                           join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
@@ -56,10 +57,10 @@ namespace Jube.Test.Process
                           select r.Name).FirstAsync();
         }
 
-        private async Task WaitAsync(World world, short kind, string name, string stepKey = "approve",
+        private async Task WaitAsync(GovernedDecisionWorld world, short kind, string name, string stepKey = "approve",
             string? startedUser = null, string? content = null)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var row = await (from i in dbContext.ProcessInstance
                              where i.TenantRegistryId == world.Tenant
@@ -83,7 +84,7 @@ namespace Jube.Test.Process
 
         private async Task GrantAsync(string user, int permission, byte deleted = 0)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var roleGuid = await dbContext.UserRegistry.Where(w => w.Name == user).Select(s => s.RoleRegistryGuid)
                 .FirstAsync();
@@ -284,7 +285,7 @@ namespace Jube.Test.Process
             await RequestCloseAsync(world);
 
             (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.NoPermission)).ListWaitingAsync()))
-                .Should().BeOfType<ForbiddenException>();
+                .Should().BeOfType<Jube.Service.Exceptions.Repository.CaseDecisionRequest.ForbiddenException>();
         }
 
         [Fact]

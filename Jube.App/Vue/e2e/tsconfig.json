@@ -1,6 +1,4 @@
 {
   "extends": "@tsconfig/node24/tsconfig.json",
-  "include": [
-    "./**/*"
-  ]
+  "include": ["./**/*"]
 }

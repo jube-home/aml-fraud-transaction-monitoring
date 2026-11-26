@@ -10,6 +10,7 @@ EFFORT = {1: "Proportionate", 2: "Heavy", 3: "Extreme"}
 STOP = {1: "Completed", 2: "Soft steer", 3: "Iteration cap", 15: "User stopped", 16: "Drift"}
 PLACE = {
     "cases": "Conversation history, about cases",
+    "case-workflows": "Conversation history, about case workflows",
     "models": "Conversation history, about models",
     "processes": "Conversation history, about processes; also linked from the runs monitor",
     "sanctions": "Conversation history, about sanctions",

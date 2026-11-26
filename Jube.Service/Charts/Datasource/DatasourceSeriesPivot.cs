@@ -12,15 +12,15 @@
  */
 
 using Jube.Data.Reporting;
+using Jube.Service.Charts.Datasource.Exceptions;
+using Jube.Service.Charts.Datasource.Models;
 
 namespace Jube.Service.Charts.Datasource
 {
     public static class DatasourceSeriesPivot
     {
-        public sealed record Result(string[] Categories, List<(string Name, double[] Values)> Series);
-
-        public static Result Pivot(DatasourceFrame frame, string categoryColumn, string seriesColumn,
-            string valueColumn)
+        public static DatasourceSeriesPivotResult Pivot(DatasourceFrame frame, string categoryColumn,
+            string seriesColumn, string valueColumn)
         {
             var categoryTexts = frame.Texts(categoryColumn);
             var seriesTexts = frame.Texts(seriesColumn);
@@ -64,7 +64,7 @@ namespace Jube.Service.Charts.Datasource
                 grid[series][category] = values[row];
             }
 
-            return new Result(categories.ToArray(), names.Select((n, i) => (n, grid[i])).ToList());
+            return new DatasourceSeriesPivotResult(categories.ToArray(), names.Select((n, i) => (n, grid[i])).ToList());
         }
     }
 }

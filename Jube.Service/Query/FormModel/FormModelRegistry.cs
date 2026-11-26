@@ -17,10 +17,14 @@ using FluentValidation;
 using Jube.Analytics.Aggregation;
 using System.Reflection;
 using System.Runtime.Serialization;
+using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
+using Jube.Analytics.Aggregation.Models;
 using Jube.Dto.Forms;
 using Jube.Data.Repository.Models;
 using Jube.Dto.Query.FormModel;
+using Jube.Service.Query.FormModel.Models;
 using Microsoft.Extensions.Localization;
 using FormEditorAttribute = Jube.Dto.Forms.EditorAttribute;
 
@@ -30,6 +34,7 @@ namespace Jube.Service.Query.FormModel
     {
         private readonly Dictionary<string, FormModelDto> models;
         private readonly ConcurrentDictionary<(string Area, string Culture), FormModelDto> localised = new();
+        private readonly ConcurrentDictionary<string, FormModelSet> sets = new();
 
         private FormModelRegistry(Dictionary<string, FormModelDto> models, List<string> failures)
         {
@@ -78,6 +83,23 @@ namespace Jube.Service.Query.FormModel
             model = localised.GetOrAdd((english.Area, culture), _ => FormModelLocaliser.Localise(english, strings));
 
             return true;
+        }
+
+        public FormModelSet GetAllLocalised(string culture, IStringLocalizer strings)
+        {
+            return sets.GetOrAdd(culture, _ =>
+            {
+                var all = models.Values
+                    .OrderBy(english => english.Area, StringComparer.OrdinalIgnoreCase)
+                    .Select(english => localised.GetOrAdd((english.Area, culture),
+                        _ => FormModelLocaliser.Localise(english, strings)))
+                    .ToList();
+
+                var hash = Convert.ToHexString(
+                    SHA256.HashData(Encoding.UTF8.GetBytes(culture + JsonSerializer.Serialize(all))))[..16];
+
+                return new FormModelSet(all, $"\"{hash}\"");
+            });
         }
 
         public bool TryGet(string area, out FormModelDto? model)
@@ -157,10 +179,19 @@ namespace Jube.Service.Query.FormModel
                     continue;
                 }
 
-                var expected = parentKey.EndsWith("Guid", StringComparison.Ordinal) ? parentKey[..^4] : parentKey[..^2];
+                var keyAttribute = child.Child.GetCustomAttribute<FormKeysAttribute>();
+                var declared = keyAttribute?.ParentAreas is { Length: > 0 }
+                    ? keyAttribute.ParentAreas
+                    : keyAttribute?.ParentArea is { } single
+                        ? [single]
+                        : null;
 
-                if (!string.Equals(expected, CamelCase(area), StringComparison.Ordinal) &&
-                    !string.Equals(expected, CamelCase(area), StringComparison.OrdinalIgnoreCase))
+                var expected = declared ?? [parentKey.EndsWith("Guid", StringComparison.Ordinal)
+                    ? parentKey[..^4]
+                    : parentKey[..^2]];
+
+                if (!expected.Any(candidate =>
+                        string.Equals(candidate, CamelCase(area), StringComparison.OrdinalIgnoreCase)))
                 {
                     failures.Add($"{area}: {childArea} is keyed to {parentKey}, which is not {area}");
 
@@ -175,11 +206,16 @@ namespace Jube.Service.Query.FormModel
                     Order = child.Order,
                     ParentKey = parentKey,
                     ParentField = parentKey.EndsWith("Guid", StringComparison.Ordinal) ? "guid" : "id",
-                    ListRoute = $"{childModel.Endpoint}/By{char.ToUpperInvariant(parentKey[0])}{parentKey[1..]}"
+                    ListRoute = $"{childModel.Endpoint}/By{ListKey(child.ListKey, parentKey)}"
                 });
             }
 
             return [.. children.OrderBy(c => c.Order).ThenBy(c => c.Area, StringComparer.Ordinal)];
+        }
+
+        private static string ListKey(string? listKey, string parentKey)
+        {
+            return listKey ?? $"{char.ToUpperInvariant(parentKey[0])}{parentKey[1..]}";
         }
 
         private static FormValuesDto? Values(string area, FormModelDto parent, FormValuesAttribute values,
@@ -779,9 +815,14 @@ namespace Jube.Service.Query.FormModel
             words.RemoveAll(word => string.Equals(word, "guid", StringComparison.OrdinalIgnoreCase));
 
             if (words.Count > 1 && string.Equals(words[^1], "id", StringComparison.OrdinalIgnoreCase))
+            {
                 words.RemoveAt(words.Count - 1);
+            }
 
-            if (words.Count == 0) return Humanise(name);
+            if (words.Count == 0)
+            {
+                return Humanise(name);
+            }
 
             for (var index = 0; index < words.Count; index++)
             {

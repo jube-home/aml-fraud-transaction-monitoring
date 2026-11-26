@@ -56,7 +56,7 @@ export const sanctionDefaults = {
 } as const
 
 export const sanctionLimits = {
-  distance: {min: 0, max: 5, step: 1},
-  maxDistanceRatio: {min: 0, max: 1, step: 0.1},
-  maxCoverageRatio: {min: 0, max: 5, step: 1},
+  distance: { min: 0, max: 5, step: 1 },
+  maxDistanceRatio: { min: 0, max: 1, step: 0.1 },
+  maxCoverageRatio: { min: 0, max: 5, step: 1 },
 } as const

@@ -10,17 +10,17 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {beforeEach, describe, expect, it, vi} from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const useApi = vi.hoisted(() => vi.fn())
 
-vi.mock('../../api/useApi', () => ({useApi}))
+vi.mock('../../api/useApi', () => ({ useApi }))
 
-import {sanctionsApi} from '../../sanctions/api'
-import {sanctionApi} from '../api'
-import {sanctionDefaults} from '../types'
+import { sanctionsApi } from '../../sanctions/api'
+import { sanctionApi } from '../api'
+import { sanctionDefaults } from '../types'
 
-const params = {multiPartString: '  Robert Mugabe ', ...sanctionDefaults}
+const params = { multiPartString: '  Robert Mugabe ', ...sanctionDefaults }
 
 beforeEach(() => {
   useApi.mockReset()
@@ -43,7 +43,7 @@ describe('sanctionApi.search', () => {
   })
 
   it('turns a missing aggregation block into empty results rather than undefined', async () => {
-    useApi.mockResolvedValue({entries: null, aggregations: null})
+    useApi.mockResolvedValue({ entries: null, aggregations: null })
 
     await expect(sanctionApi.search(params)).resolves.toEqual({
       entries: [],
@@ -53,19 +53,19 @@ describe('sanctionApi.search', () => {
   })
 
   it('passes entries, the total and the per-source breakdown through', async () => {
-    const total = {sum: 0, count: 1, confidence: 1}
-    const bySource = [{sourceId: 1, sourceName: 'SDN'}]
-    const entries = [{id: 1, value: 'robert mugabe', distance: 0}]
-    useApi.mockResolvedValue({entries, aggregations: {total, bySource}})
+    const total = { sum: 0, count: 1, confidence: 1 }
+    const bySource = [{ sourceId: 1, sourceName: 'SDN' }]
+    const entries = [{ id: 1, value: 'robert mugabe', distance: 0 }]
+    useApi.mockResolvedValue({ entries, aggregations: { total, bySource } })
 
-    await expect(sanctionApi.search(params)).resolves.toEqual({entries, total, bySource})
+    await expect(sanctionApi.search(params)).resolves.toEqual({ entries, total, bySource })
   })
 })
 
 describe('sanctionsApi.importFile', () => {
   it('posts the file alone as multipart form data to a route that names the source', async () => {
     useApi.mockResolvedValue({})
-    const file = new File(['1,A,B'], 'sdn.csv', {type: 'text/csv'})
+    const file = new File(['1,A,B'], 'sdn.csv', { type: 'text/csv' })
 
     await sanctionsApi.importFile(7, file)
 

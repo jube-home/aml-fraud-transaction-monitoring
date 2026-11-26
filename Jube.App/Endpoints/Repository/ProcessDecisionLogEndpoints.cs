@@ -16,15 +16,18 @@ using System.Collections.Generic;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.App.Code;
 using Jube.Data.Context;
 using Jube.Dto.Repository.ProcessDecisionLog;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
+using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessDecisionLog;
 using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Endpoints.Repository
 {
@@ -38,7 +41,8 @@ namespace Jube.App.Endpoints.Repository
                 .RequireAuthorization()
                 .WithTags("ProcessDecisionLog");
 
-            group.MapGet("", ListAsync)
+            group.MapPost("Search", ListAsync)
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<ProcessDecisionLogDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -46,16 +50,11 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessDecisionLogList");
         }
 
-        private static async Task<IResult> ListAsync(
-            [FromQuery] int? caseId, [FromQuery] long? processInstanceId, [FromQuery] string? decisionKey,
+        private static async Task<IResult> ListAsync([FromBody] ProcessDecisionLogSearchDto request,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
-            CancellationToken token)
-        {
-            if (caseId is null)
-            {
-                return TypedResults.BadRequest("A case id is needed.");
-            }
 
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
             var user = httpContext.User.Identity?.Name;
 
             await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
@@ -63,9 +62,10 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await ProcessDecisionLogService.CreateAsync(dbContext, user, log, token);
+                var service = await ProcessDecisionLogService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, token);
 
-                return TypedResults.Ok(await service.ListAsync(caseId.Value, processInstanceId, decisionKey, token));
+                return TypedResults.Ok(await service.ListAsync(request.CaseId, request.ProcessInstanceId, request.DecisionKey, token));
             }
             catch (Exception e) when (e is not OperationCanceledException)
             {
@@ -81,8 +81,8 @@ namespace Jube.App.Endpoints.Repository
                         return TypedResults.Forbid();
                     case NotFoundException:
                         return TypedResults.NotFound();
-                    case ValidationException v:
-                        return TypedResults.BadRequest(v.Message);
+                    case DtoValidationException v:
+                        return TypedResults.BadRequest(v.Result);
                     default:
                         log.Error($"GET {Base}: 500 user={user}", e);
 

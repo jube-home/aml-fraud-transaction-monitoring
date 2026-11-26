@@ -19,6 +19,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.AskJooby.Agents;
 using Jube.AskJooby.Agents.Models;
+using Jube.Test.Infrastructure;
 using Xunit;
 
 namespace Jube.Test.AskJooby
@@ -34,11 +35,16 @@ namespace Jube.Test.AskJooby
         [Fact]
         public async Task AnAgentThatKeepsTalkingIsNeverCutOffHoweverLongItRunsAsync()
         {
+            var clock = new SteppedTimerTimeProvider();
+            using var waiting = new SemaphoreSlim(0);
+
             async IAsyncEnumerable<AgentStreamItem> ChattyAsync([EnumeratorCancellation] CancellationToken token)
             {
                 for (var i = 0; i < 5; i++)
                 {
-                    await Task.Delay(60, token);
+                    var beat = Task.Delay(TimeSpan.FromMilliseconds(300), clock, token);
+                    waiting.Release();
+                    await beat;
                     yield return Step("beat " + i);
                 }
             }
@@ -46,14 +52,27 @@ namespace Jube.Test.AskJooby
             var idle = false;
             var seen = new List<AgentStreamItem>();
 
-            await foreach (var item in AgentIdleWatchdog.WithIdleTimeoutAsync(
-                               ChattyAsync, TimeSpan.FromMilliseconds(200), () => idle = true))
+            var enumeration = Task.Run(async () =>
             {
-                seen.Add(item);
+                await foreach (var item in AgentIdleWatchdog.WithIdleTimeoutAsync(
+                                   ChattyAsync, TimeSpan.FromMilliseconds(1000), () => idle = true, clock))
+                {
+                    seen.Add(item);
+                }
+            });
+
+            for (var i = 0; i < 5; i++)
+            {
+                (await waiting.WaitAsync(TimeSpan.FromSeconds(30))).Should().BeTrue();
+                clock.Advance(TimeSpan.FromMilliseconds(300));
             }
+
+            await enumeration.WaitAsync(TimeSpan.FromSeconds(30));
 
             seen.Should().HaveCount(5);
             idle.Should().BeFalse("nothing went quiet, so nothing should have been retired");
+            clock.Elapsed.Should().BeGreaterThan(TimeSpan.FromMilliseconds(1000),
+                "the run lasted longer than the idle timeout in total");
         }
 
         [Fact]
@@ -79,7 +98,7 @@ namespace Jube.Test.AskJooby
                 }
             });
 
-            await enumeration.WaitAsync(TimeSpan.FromSeconds(5));
+            await enumeration;
 
             idle.Should().BeTrue("an agent producing nothing at all is the failure this exists for");
             seen.Should().ContainSingle("what it managed before going quiet is kept, not discarded");
@@ -92,19 +111,24 @@ namespace Jube.Test.AskJooby
 
             async IAsyncEnumerable<AgentStreamItem> StallsAsync([EnumeratorCancellation] CancellationToken token)
             {
-                await using var registration = token.Register(() => cancelled.TrySetResult())
-                    .ConfigureAwait(false);
-
                 yield return Step("one");
-                await Task.Delay(Timeout.Infinite, token);
+
+                try
+                {
+                    await Task.Delay(Timeout.Infinite, token);
+                }
+                catch (OperationCanceledException)
+                {
+                    cancelled.TrySetResult();
+
+                    throw;
+                }
             }
 
             await foreach (var _ in AgentIdleWatchdog.WithIdleTimeoutAsync(
                                StallsAsync, TimeSpan.FromMilliseconds(120)))
             {
             }
-
-            await cancelled.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
             cancelled.Task.IsCompletedSuccessfully.Should().BeTrue(
                 "returning it to the woodlands has to actually stop it, or the tokens keep being "
@@ -148,7 +172,7 @@ namespace Jube.Test.AskJooby
             async Task ActAsync()
             {
                 await foreach (var _ in AgentIdleWatchdog.WithIdleTimeoutAsync(
-                                   StallsAsync, TimeSpan.FromSeconds(30), () => idle = true, cts.Token))
+                                   StallsAsync, TimeSpan.FromSeconds(30), () => idle = true, token: cts.Token))
                 {
                     await cts.CancelAsync();
                 }
@@ -174,7 +198,7 @@ namespace Jube.Test.AskJooby
             var seen = new List<AgentStreamItem>();
 
             await foreach (var item in AgentIdleWatchdog.WithIdleTimeoutAsync(
-                               NothingAsync, TimeSpan.FromMilliseconds(200), () => idle = true))
+                               NothingAsync, TimeSpan.FromMilliseconds(200), () => idle = true, new SteppedTimerTimeProvider()))
             {
                 seen.Add(item);
             }

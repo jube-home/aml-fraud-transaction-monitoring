@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {beforeEach, describe, expect, it} from 'vitest'
-import {forgetViewStates, viewStateFor} from '../viewState'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { forgetViewStates, viewStateFor } from '../viewState'
 
 describe('viewStateFor', () => {
   beforeEach(forgetViewStates)

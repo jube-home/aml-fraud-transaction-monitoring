@@ -23,13 +23,14 @@ using Jube.App.Wire;
 using Jube.Dto.Query.WireSchema;
 using MessagePack;
 using Xunit;
+using Jube.Test.App.Wire.Models;
 
 namespace Jube.Test.App.Wire
 {
     [Trait("Category", "Unit")]
     public sealed class WireRoundTripTests
     {
-        private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+        private static readonly JsonSerializerOptions json = new(JsonSerializerDefaults.Web)
         {
             Converters = { new UtcDateTimeJsonConverter() }
         };
@@ -44,7 +45,7 @@ namespace Jube.Test.App.Wire
 
         public static IEnumerable<object[]> Types()
         {
-            return WireTypes().Select(t => new object[] { t.FullName });
+            return WireTypes().Select(t => new object[] { t.FullName ?? t.Name });
         }
 
         [Fact]
@@ -71,7 +72,7 @@ namespace Jube.Test.App.Wire
 
                 if (keys.Count != keys.Distinct().Count())
                 {
-                    failures.Add(type.FullName);
+                    failures.Add(type.FullName ?? type.Name);
                 }
             }
 
@@ -91,8 +92,8 @@ namespace Jube.Test.App.Wire
                     var bytes = MessagePackSerializer.Serialize(type, source, WireSerializer.Options);
                     var result = MessagePackSerializer.Deserialize(type, bytes, WireSerializer.Options);
 
-                    var expected = JsonSerializer.Serialize(source, type, Json);
-                    var actual = JsonSerializer.Serialize(result, type, Json);
+                    var expected = JsonSerializer.Serialize(source, type, json);
+                    var actual = JsonSerializer.Serialize(result, type, json);
 
                     if (expected != actual)
                     {
@@ -123,45 +124,20 @@ namespace Jube.Test.App.Wire
             registry.GetSchema().Hash.Should().Be(schema.Hash);
         }
 
-        [MessagePackObject]
-        public sealed class ShapeProbe
-        {
-            [Key(0)]
-            public int? Count { get; set; }
-
-            [Key(1)]
-            public char Interval { get; set; }
-
-            [Key(2)]
-            public List<int?> Items { get; set; } = [];
-
-            [Key(3)]
-            public Dictionary<string, object> Extras { get; set; } = new();
-
-            [Key(4)]
-            public DateTimeOffset? When { get; set; }
-
-            [Key(5)]
-            public List<Dictionary<string, object>> Rows { get; set; } = [];
-
-            [Key(6)]
-            public Dictionary<string, object>[] Maps { get; set; } = [];
-        }
-
         [Fact]
         public void NullableValueTypesCarryAQuestionMarkAndCharHasItsOwnTag()
         {
             var registry = new WireTypeRegistry();
 
-            registry.ShapeOf(typeof(ShapeProbe)).Should().Be(typeof(ShapeProbe).FullName);
+            registry.ShapeOf(typeof(WireRoundTripShapeProbe)).Should().Be(typeof(WireRoundTripShapeProbe).FullName);
             registry.Attach([]);
 
-            var fields = registry.GetSchema().Types[typeof(ShapeProbe).FullName!].Fields;
+            var fields = registry.GetSchema().Types[typeof(WireRoundTripShapeProbe).FullName!].Fields;
 
             fields.Select(f => f.Type).Should().Equal("int?", "char", "int?[]", "any{}", "date?", "any{}#", "any{}[]");
         }
 
-        private static object Populate(Type type, int depth)
+        private static object? Populate(Type type, int depth)
         {
             type = Nullable.GetUnderlyingType(type) ?? type;
 
@@ -189,11 +165,18 @@ namespace Jube.Test.App.Wire
             }
 
             if (type.IsGenericType && type.GetGenericTypeDefinition() is var d
-                && (d == typeof(Dictionary<,>) || d == typeof(IDictionary<,>)))
+                && (d == typeof(Dictionary<,>) || d == typeof(IDictionary<,>) || d == typeof(IReadOnlyDictionary<,>)))
             {
                 var dictionary = (IDictionary)Activator.CreateInstance(typeof(Dictionary<,>).MakeGenericType(type.GetGenericArguments()))!;
 
-                if (depth <= 2) dictionary["k"] = Populate(type.GetGenericArguments()[1], depth + 1);
+                if (depth <= 2)
+                {
+                    var key = type.GetGenericArguments()[0] == typeof(string)
+                        ? "k"
+                        : Populate(type.GetGenericArguments()[0], depth + 1);
+
+                    dictionary[key ?? throw new InvalidOperationException("A dictionary key could not be populated.")] = Populate(type.GetGenericArguments()[1], depth + 1);
+                }
 
                 return dictionary;
             }

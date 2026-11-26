@@ -22,6 +22,7 @@ using Jube.AskJooby.Routing.Interfaces;
 using Jube.AskJooby.Routing.Models;
 using Jube.Test.AskJooby.Golden;
 using Xunit;
+using Jube.Test.AskJooby.Golden.Models;
 
 namespace Jube.Test.AskJooby
 {
@@ -41,7 +42,7 @@ namespace Jube.Test.AskJooby
             foreach (var ask in Routed())
             {
                 var chat = new CountingRoutingChatClient();
-                var ledger = new StageLedger();
+                var ledger = new RoutingGoldenCorpusStageLedger();
 
                 var routed = await AgentRouter.RouteAsync(ask.Ask, chat, null, available, ledger: ledger);
 
@@ -113,18 +114,6 @@ namespace Jube.Test.AskJooby
 
             routed.Count.Should().BeGreaterThan(40);
             correct.Should().Be(routed.Count);
-        }
-
-        private sealed class StageLedger : IAgentRoutingLedger
-        {
-            public AgentRoutingStage? Stage { get; private set; }
-
-            public Task RecordAsync(AgentRoutingDecision decision, System.Threading.CancellationToken token = default)
-            {
-                Stage = decision.Stage;
-
-                return Task.CompletedTask;
-            }
         }
     }
 }

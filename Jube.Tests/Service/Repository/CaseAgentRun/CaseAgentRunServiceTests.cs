@@ -11,6 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using Jube.Service.Exceptions.Repository.CaseAgentRun;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -27,7 +31,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
+using System.Threading;
 
 namespace Jube.Test.Service.Repository.CaseAgentRun
 {
@@ -35,6 +39,10 @@ namespace Jube.Test.Service.Repository.CaseAgentRun
     [Collection("Database")]
     public sealed class CaseAgentRunServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         private readonly CaseRiskSeeder seeder = new(fx);
 
         private Guid workflowGuid;
@@ -47,12 +55,12 @@ namespace Jube.Test.Service.Repository.CaseAgentRun
         {
             await using var dbContext = fx.GetDbContext();
             await dbContext.CaseAgentRun.Where(w => seeder.CaseIds.Contains(w.CaseId)).DeleteAsync();
-            await dbContext.CaseEvent.Where(w => seeder.CaseIds.Contains(w.CaseId.Value)).DeleteAsync();
+            await dbContext.CaseEvent.Where(w => w.CaseId != null && seeder.CaseIds.Contains(w.CaseId.Value)).DeleteAsync();
             await seeder.CleanAsync(dbContext);
         }
 
-        private static Task<CaseAgentRunService> BuildAsync(DbContext dbContext, string user) =>
-            CaseAgentRunService.CreateAsync(dbContext, user, TestLog.NoOp, new NullServiceChangeBus());
+        private static Task<CaseAgentRunService> BuildAsync(DbContext dbContext, string? user) =>
+            CaseAgentRunService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus());
 
         private async Task<(int CaseId, Guid Run)> CaseWithRunAsync(DbContext dbContext)
         {
@@ -102,7 +110,7 @@ namespace Jube.Test.Service.Repository.CaseAgentRun
             row.DecidedDate.Should().NotBeNull();
 
             await ((Func<Task>)(() => service.DecideAsync(new CaseAgentRunDecisionDto { Guid = run, Accept = false, Reason = "x" })))
-                .Should().ThrowAsync<CaseExceptions.ConflictException>();
+                .Should().ThrowAsync<ConflictException>();
         }
 
         [Fact]
@@ -113,10 +121,10 @@ namespace Jube.Test.Service.Repository.CaseAgentRun
             var service = await BuildAsync(dbContext, User);
 
             await ((Func<Task>)(() => service.DecideAsync(new CaseAgentRunDecisionDto { Guid = run, Accept = false })))
-                .Should().ThrowAsync<ArgumentException>();
+                .Should().ThrowAsync<DtoValidationException>();
             await ((Func<Task>)(() => service.DecideAsync(new CaseAgentRunDecisionDto
                     { Guid = run, Accept = false, Reason = new string('x', 501) })))
-                .Should().ThrowAsync<ArgumentException>();
+                .Should().ThrowAsync<DtoValidationException>();
 
             await service.DecideAsync(new CaseAgentRunDecisionDto { Guid = run, Accept = false, Reason = " Known customer. " });
 
@@ -149,7 +157,9 @@ namespace Jube.Test.Service.Repository.CaseAgentRun
             await service.DecideAsync(new CaseAgentRunDecisionDto { Guid = overriddenRun, Accept = false, Reason = "Known customer." });
 
             var accept = await dbContext.CaseEvent.SingleAsync(w => w.CaseId == accepted && w.CaseEventTypeId == 30);
-            (accept.Before, accept.After, accept.CreatedUser).Should().Be(("1", null, User));
+            accept.Before.Should().Be("1");
+            accept.After.Should().BeNull();
+            accept.CreatedUser.Should().Be(User);
 
             var over = await dbContext.CaseEvent.SingleAsync(w => w.CaseId == overridden && w.CaseEventTypeId == 31);
             (over.Before, over.After).Should().Be(("1", "Known customer."));
@@ -194,18 +204,39 @@ namespace Jube.Test.Service.Repository.CaseAgentRun
             var (caseId, run) = await CaseWithRunAsync(dbContext);
 
             var without = await BuildAsync(dbContext, fx.Seed.UserWithoutPermission);
-            await ((Func<Task>)(() => without.ListAsync(caseId))).Should().ThrowAsync<CaseExceptions.ForbiddenException>();
+            await ((Func<Task>)(() => without.ListAsync(caseId))).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => without.DecideAsync(new CaseAgentRunDecisionDto { Guid = run, Accept = true })))
-                .Should().ThrowAsync<CaseExceptions.ForbiddenException>();
+                .Should().ThrowAsync<ForbiddenException>();
 
             var otherTenant = await BuildAsync(dbContext, fx.Seed.UserTenantB);
-            await ((Func<Task>)(() => otherTenant.ListAsync(caseId))).Should().ThrowAsync<CaseExceptions.NotFoundException>();
+            await ((Func<Task>)(() => otherTenant.ListAsync(caseId))).Should().ThrowAsync<NotFoundException>();
             await ((Func<Task>)(() => otherTenant.DecideAsync(new CaseAgentRunDecisionDto { Guid = run, Accept = true })))
-                .Should().ThrowAsync<CaseExceptions.NotFoundException>();
+                .Should().ThrowAsync<NotFoundException>();
 
             var service = await BuildAsync(dbContext, User);
             await ((Func<Task>)(() => service.DecideAsync(new CaseAgentRunDecisionDto { Guid = Guid.NewGuid(), Accept = true })))
-                .Should().ThrowAsync<CaseExceptions.NotFoundException>();
+                .Should().ThrowAsync<NotFoundException>();
+        }
+
+        [Fact]
+        public async Task APreCancelledTokenStopsListWithOperationCancelledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildAsync(dbContext, fx.Seed.UserWithPermission);
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.ListAsync(int.MaxValue, cancellation.Token));
+        }
+
+        [Fact]
+        public async Task ASignedOutOrTenantlessCallerIsNotAuthenticatedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, null));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, fx.Seed.UserNoTenant));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, fx.Seed.UnknownUser));
         }
     }
 }

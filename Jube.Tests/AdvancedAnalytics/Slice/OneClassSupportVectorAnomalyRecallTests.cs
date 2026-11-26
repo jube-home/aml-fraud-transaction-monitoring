@@ -25,6 +25,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class OneClassSupportVectorAnomalyRecallTests
     {
         private static double[][] NormalCluster(int n, int seed, int dimensions = 2, double spread = 1d)

@@ -60,4 +60,7 @@
     <data name="EntityAnalysisInlineScriptIdInvalid" xml:space="preserve">
     <value>არჩეული Inline Script არ არსებობს.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

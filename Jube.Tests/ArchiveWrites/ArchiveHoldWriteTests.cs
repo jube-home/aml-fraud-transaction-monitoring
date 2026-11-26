@@ -25,6 +25,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
+using Jube.Data.Helpers;
 
 namespace Jube.Test.ArchiveWrites
 {
@@ -32,7 +33,7 @@ namespace Jube.Test.ArchiveWrites
     [Collection("Database")]
     public sealed class ArchiveHoldWriteTests(DatabaseFixture fx) : IAsyncLifetime
     {
-        private static readonly DateTime Created = new(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+        private static readonly DateTime created = new(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
         private readonly List<Guid> guids = [];
 
         private static ResponseHold Held()
@@ -40,10 +41,10 @@ namespace Jube.Test.ArchiveWrites
             return new ResponseHold
             {
                 StateId = (int)ResponseHoldState.Held, RangeId = 7, RangeName = "Review hold", RangeMinimum = 10,
-                RangeMaximum = 19, Elevation = 12, StampedDate = Created,
+                RangeMaximum = 19, Elevation = 12, StampedDate = created,
                 Legs =
                 [
-                    new ResponseHoldLeg { KindId = (int)ResponseHoldLegKind.Webhook, OutcomeId = 1, Date = Created }
+                    new ResponseHoldLeg { KindId = (int)ResponseHoldLegKind.Webhook, OutcomeId = 1, Date = created }
                 ]
             };
         }
@@ -65,7 +66,7 @@ namespace Jube.Test.ArchiveWrites
             await dbContext.InsertAsync(new Archive
             {
                 Json = json, EntityAnalysisModelInstanceEntryGuid = guid, EntryKeyValue = "E1", ResponseElevation = 12,
-                ActivationRuleCount = 1, CreatedDate = Created, ReferenceDate = Created, Version = 1
+                ActivationRuleCount = 1, CreatedDate = created, ReferenceDate = created, Version = 1
             });
 
             return guid;
@@ -120,7 +121,7 @@ namespace Jube.Test.ArchiveWrites
             var update = await UpdateAsync(guid, hold =>
             {
                 hold.StateId = (int)ResponseHoldState.Released;
-                hold.Decision = new ResponseHoldDecision { Actor = "Reviewer", Date = Created, Reason = "Cleared" };
+                hold.Decision = new ResponseHoldDecision { Actor = "Reviewer", Date = created, Reason = "Cleared" };
 
                 return Task.FromResult(hold);
             });
@@ -152,8 +153,8 @@ namespace Jube.Test.ArchiveWrites
             await UpdateAsync(guid, hold => Task.FromResult(hold));
 
             var archive = await ReadAsync(guid);
-            archive.CreatedDate.Should().Be(Created);
-            archive.ReferenceDate.Should().Be(Created);
+            archive.CreatedDate.Should().Be(created);
+            archive.ReferenceDate.Should().Be(created);
             archive.ResponseElevation.Should().Be(12);
         }
 
@@ -165,7 +166,7 @@ namespace Jube.Test.ArchiveWrites
             await UpdateAsync(guid, hold =>
             {
                 hold.Legs.Add(new ResponseHoldLeg
-                    { KindId = (int)ResponseHoldLegKind.Webhook, OutcomeId = 2, Date = Created });
+                    { KindId = (int)ResponseHoldLegKind.Webhook, OutcomeId = 2, Date = created });
 
                 return Task.FromResult(hold);
             });

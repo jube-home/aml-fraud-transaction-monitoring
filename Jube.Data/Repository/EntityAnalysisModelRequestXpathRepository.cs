@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
 using Jube.Data.Query.GetApprovedEntityQuery;
 using Jube.Data.Repository.Models;
 using System;
@@ -19,14 +19,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Jube.Data.Context;
 using Jube.Data.Extensions;
 using Jube.Data.Poco;
 using LinqToDB;
 using LinqToDB.Async;
 using LinqToDB.Data;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Jube.Data.Repository
 {
@@ -77,6 +75,13 @@ namespace Jube.Data.Repository
                     && f.EntityAnalysisModelId == entityAnalysisModelId
                     && (f.Deleted == 0 || f.Deleted == null)
                     && f.Name.ToLower() == name.ToLower(), token);
+        }
+
+        public Task<bool> ExistsByEntityAnalysisModelIdNameIncludingDeletedAsync(int entityAnalysisModelId,
+            string name, CancellationToken token = default)
+        {
+            return dbContext.EntityAnalysisModelRequestXpath
+                .AnyAsync(w => w.EntityAnalysisModelId == entityAnalysisModelId && w.Name == name, token);
         }
 
         public async Task<IEnumerable<EntityAnalysisModelRequestXpath>> GetAsync(CancellationToken token = default)
@@ -218,11 +223,7 @@ namespace Jube.Data.Repository
 
             await dbContext.UpdateAsync(model, token: token);
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<EntityAnalysisModelRequestXpath, EntityAnalysisModelRequestXpathVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelRequestXpathVersion>(existing);
+            var audit = EntityAnalysisModelRequestXpathVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelRequestXpathId = existing.Id;
 
             if (existing.Deleted != 1)
@@ -286,11 +287,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<EntityAnalysisModelRequestXpath, EntityAnalysisModelRequestXpathVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelRequestXpathVersion>(existing);
+            var audit = EntityAnalysisModelRequestXpathVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelRequestXpathId = existing.Id;
 
             await dbContext.InsertAsync(audit, token: token);
@@ -312,7 +309,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var deletedState = mapper.Map<EntityAnalysisModelRequestXpathVersion>(existing);
+            var deletedState = EntityAnalysisModelRequestXpathVersionMapper.ToVersion(existing);
             deletedState.EntityAnalysisModelRequestXpathId = existing.Id;
             deletedState.Deleted = Convert.ToByte(1);
             deletedState.DeletedDate = DateTime.UtcNow;
@@ -320,6 +317,31 @@ namespace Jube.Data.Repository
             deletedState.Version = (existing.Version ?? 1) + 1;
 
             await dbContext.InsertAsync(deletedState, token: token);
+        }
+
+        public Task<List<EntityAnalysisModelRequestXpath>> GetByEntityAnalysisModelIdDataTypeIdsOrderByIdActiveOnlyAsync(
+            int entityAnalysisModelId, IReadOnlyCollection<int> dataTypeIds, CancellationToken token = default)
+        {
+            return dbContext.EntityAnalysisModelRequestXpath
+                .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
+                            && w.EntityAnalysisModelId == entityAnalysisModelId
+                            && dataTypeIds.Contains(w.DataTypeId.GetValueOrDefault())
+                            && w.Active == 1
+                            && (w.Deleted == 0 || w.Deleted == null))
+                .OrderBy(o => o.Id)
+                .ToListAsync(token);
+        }
+
+        public Task<List<int?>> ListEntityAnalysisModelIdByNameReportTableOrderByIdActiveOnlyAsync(string name,
+            CancellationToken token = default)
+        {
+            return dbContext.EntityAnalysisModelRequestXpath
+                .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
+                            && w.Name == name && w.ReportTable == 1 && w.Active == 1
+                            && (w.Deleted == null || w.Deleted == 0)
+                            && (w.EntityAnalysisModel.Deleted == null || w.EntityAnalysisModel.Deleted == 0))
+                .OrderBy(o => o.Id).Select(s => s.EntityAnalysisModelId)
+                .ToListAsync(token);
         }
     }
 }

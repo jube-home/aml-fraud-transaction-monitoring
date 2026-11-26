@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {beforeEach, describe, expect, it} from 'vitest'
-import {createPinia, setActivePinia} from 'pinia'
-import {fromServer} from '../fromServer'
-import {useNotificationStore} from '../notifications'
-import type {ServerNotification} from '../api'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { fromServer } from '../fromServer'
+import { useNotificationStore } from '../notifications'
+import type { ServerNotification } from '../api'
 
 const t = (key: string, named?: Record<string, unknown>): string =>
   named ? `${key}:${JSON.stringify(named)}` : key
@@ -49,22 +49,22 @@ describe('fromServer', () => {
   })
 
   it('maps high priority to a warning and anything lower to info', () => {
-    expect(fromServer(item({priorityId: 3}), t).severity).toBe('warning')
-    expect(fromServer(item({priorityId: 2}), t).severity).toBe('info')
+    expect(fromServer(item({ priorityId: 3 }), t).severity).toBe('warning')
+    expect(fromServer(item({ priorityId: 2 }), t).severity).toBe('info')
   })
 
   it('tolerates missing or malformed arguments', () => {
-    expect(fromServer(item({argumentsJson: null}), t).title).toContain(
+    expect(fromServer(item({ argumentsJson: null }), t).title).toContain(
       'notifications.dimensions.0',
     )
-    expect(fromServer(item({argumentsJson: '{nope'}), t).title).toContain(
+    expect(fromServer(item({ argumentsJson: '{nope' }), t).title).toContain(
       'notifications.dimensions.0',
     )
   })
 
   it('renders a rescreen notification with its count and no case', () => {
     const mapped = fromServer(
-      item({kindId: 2, caseId: null, priorityId: 3, argumentsJson: '{"count":4,"run":9}'}),
+      item({ kindId: 2, caseId: null, priorityId: 3, argumentsJson: '{"count":4,"run":9}' }),
       t,
     )
 
@@ -92,8 +92,18 @@ describe('fromServer', () => {
   })
 
   it('opens the case for a task notice that carries a case id', () => {
-    const waiting = fromServer(item({kindId: 9, caseId: null, argumentsJson: '{"task":"Review","taskId":"t1","caseId":77}'}), t)
-    const overdue = fromServer(item({kindId: 11, caseId: 5, argumentsJson: '{"task":"Review","taskId":"t1"}'}), t)
+    const waiting = fromServer(
+      item({
+        kindId: 9,
+        caseId: null,
+        argumentsJson: '{"task":"Review","taskId":"t1","caseId":77}',
+      }),
+      t,
+    )
+    const overdue = fromServer(
+      item({ kindId: 11, caseId: 5, argumentsJson: '{"task":"Review","taskId":"t1"}' }),
+      t,
+    )
 
     expect(waiting.caseId).toBe(77)
     expect(waiting.route).toBeUndefined()
@@ -102,7 +112,14 @@ describe('fromServer', () => {
   })
 
   it('turns an overdue process task into a warning that opens the tasks page', () => {
-    const mapped = fromServer(item({kindId: 11, caseId: null, argumentsJson: '{"task":"Review","taskId":"t1","caseId":null}'}), t)
+    const mapped = fromServer(
+      item({
+        kindId: 11,
+        caseId: null,
+        argumentsJson: '{"task":"Review","taskId":"t1","caseId":null}',
+      }),
+      t,
+    )
 
     expect(mapped.title).toContain('notifications.kinds.11')
     expect(mapped.severity).toBe('warning')
@@ -111,7 +128,11 @@ describe('fromServer', () => {
 
   it('turns a decision that was not applied into a notice that names the action, the outcome and the reason', () => {
     const mapped = fromServer(
-      item({kindId: 10, caseId: 12, argumentsJson: '{"caseId":12,"kind":1,"state":5,"detail":"Case changed"}'}),
+      item({
+        kindId: 10,
+        caseId: 12,
+        argumentsJson: '{"caseId":12,"kind":1,"state":5,"detail":"Case changed"}',
+      }),
       t,
     )
 
@@ -125,7 +146,11 @@ describe('fromServer', () => {
 
   it('shows a rejected decision as plain information', () => {
     const mapped = fromServer(
-      item({kindId: 10, caseId: 12, argumentsJson: '{"caseId":12,"kind":2,"state":3,"detail":"No"}'}),
+      item({
+        kindId: 10,
+        caseId: 12,
+        argumentsJson: '{"caseId":12,"kind":2,"state":3,"detail":"No"}',
+      }),
       t,
     )
 
@@ -133,7 +158,10 @@ describe('fromServer', () => {
   })
 
   it('turns a waiting process task into a notice that opens the tasks page', () => {
-    const mapped = fromServer(item({kindId: 9, caseId: null, argumentsJson: '{"task":"Review the case","taskId":"t1"}'}), t)
+    const mapped = fromServer(
+      item({ kindId: 9, caseId: null, argumentsJson: '{"task":"Review the case","taskId":"t1"}' }),
+      t,
+    )
 
     expect(mapped.title).toContain('notifications.kinds.9')
     expect(mapped.route).toBe('/tasks')
@@ -141,11 +169,11 @@ describe('fromServer', () => {
   })
 
   it('falls back for a kind it does not know', () => {
-    expect(fromServer(item({kindId: 99}), t).title).toBe('notifications.kinds.unknown')
+    expect(fromServer(item({ kindId: 99 }), t).title).toBe('notifications.kinds.unknown')
   })
 
   it('carries the read flag from the server', () => {
-    expect(fromServer(item({read: true}), t).read).toBe(true)
+    expect(fromServer(item({ read: true }), t).read).toBe(true)
   })
 })
 
@@ -153,19 +181,35 @@ describe('the store after a server load', () => {
   it('replaces its items so the server is the source of truth', () => {
     const store = useNotificationStore()
 
-    store.replace([fromServer(item(), t), fromServer(item({guid: 'g-2', read: true}), t)])
+    store.replace([fromServer(item(), t), fromServer(item({ guid: 'g-2', read: true }), t)])
     expect(store.items.map((n) => n.id)).toEqual(['g-1', 'g-2'])
     expect(store.unread).toBe(1)
 
-    store.replace([fromServer(item({guid: 'g-3'}), t)])
+    store.replace([fromServer(item({ guid: 'g-3' }), t)])
     expect(store.items.map((n) => n.id)).toEqual(['g-3'])
+  })
+
+  it('keeps a pushed notification the server has not listed yet and drops it once listed', () => {
+    const store = useNotificationStore()
+    const pushed = { ...fromServer(item({ guid: 'g-9' }), t) }
+
+    store.receive(pushed)
+    store.replace([fromServer(item({ guid: 'g-3' }), t)])
+    expect(store.items.map((n) => n.id)).toEqual(['g-9', 'g-3'])
+
+    store.replace([fromServer(item({ guid: 'g-9', read: true }), t)])
+    expect(store.items.map((n) => n.id)).toEqual(['g-9'])
+    expect(store.unread).toBe(0)
+
+    store.replace([])
+    expect(store.items).toEqual([])
   })
 })
 
 describe('report notifications', () => {
   it.each([6, 7, 8])('kind %i opens the case the report belongs to', (kindId) => {
     const shown = fromServer(
-      item({kindId, caseId: null, argumentsJson: '{"caseId":77,"detail":"approved"}'}),
+      item({ kindId, caseId: null, argumentsJson: '{"caseId":77,"detail":"approved"}' }),
       t,
     )
 
@@ -180,18 +224,24 @@ describe('report notifications', () => {
     [8, '{"caseId":77,"detail":"InformationRequested"}', 'caseDetail.reports.kinds.3'],
     [8, '{"caseId":77,"detail":"Rejected"}', 'caseDetail.reports.kinds.2'],
   ])('kind %i words the detail %s from the locale', (kindId, argumentsJson, key) => {
-    const shown = fromServer(item({kindId, caseId: null, argumentsJson}), t)
+    const shown = fromServer(item({ kindId, caseId: null, argumentsJson }), t)
 
     expect(shown.title).toContain(`"detail":"${key}"`)
   })
 
   it('opens nothing when the report names no case', () => {
-    expect(fromServer(item({kindId: 6, caseId: null, argumentsJson: '{}'}), t).caseId).toBeUndefined()
+    expect(
+      fromServer(item({ kindId: 6, caseId: null, argumentsJson: '{}' }), t).caseId,
+    ).toBeUndefined()
   })
 
   it('tells the previous holder who took the case over and why, and opens the case', () => {
     const shown = fromServer(
-      item({kindId: 12, caseId: 9041, argumentsJson: '{"caseId":9041,"user":"sam","reason":"On leave"}'}),
+      item({
+        kindId: 12,
+        caseId: 9041,
+        argumentsJson: '{"caseId":9041,"user":"sam","reason":"On leave"}',
+      }),
       t,
     )
 
@@ -200,5 +250,22 @@ describe('report notifications', () => {
     expect(shown.title).toContain('"reason":"On leave"')
     expect(shown.severity).toBe('warning')
     expect(shown.caseId).toBe(9041)
+  })
+
+  it('tells an approver who asked for which sanction exemption and carries no case', () => {
+    const shown = fromServer(
+      item({
+        kindId: 13,
+        caseId: null,
+        argumentsJson: '{"user":"sam","name":"Ivan Petrov","id":4}',
+      }),
+      t,
+    )
+
+    expect(shown.title).toContain('notifications.kinds.13')
+    expect(shown.title).toContain('"user":"sam"')
+    expect(shown.title).toContain('"name":"Ivan Petrov"')
+    expect(shown.severity).toBe('info')
+    expect(shown.caseId).toBeUndefined()
   })
 })

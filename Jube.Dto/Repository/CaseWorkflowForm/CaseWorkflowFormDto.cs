@@ -16,6 +16,7 @@ using Jube.Dto.Forms;
 using Jube.Dto.Options;
 using Jube.Dto.Interfaces;
 using MessagePack;
+using Jube.Dto.Repository.ProcessBinding;
 
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
@@ -24,6 +25,7 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.CaseWorkflowForm
 {
+    [FormChild(typeof(ProcessBindingDto), Label = "Processes", Hub = "", Order = 900)]
     [FormEndpoint("CaseWorkflowForm")]
     [CaseSqlEditor(Sql = nameof(Sql))]
     [FormRoles]
@@ -49,8 +51,8 @@ namespace Jube.Dto.Repository.CaseWorkflowForm
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Present on the API contract for backward compatibility, but not backed by any column -- " +
-                     "the server never persists a submitted value and always returns null.")]
+        [Description("Optional free-text description of what this Case Workflow Form is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(2)]
         public string? Description { get; set; }
 

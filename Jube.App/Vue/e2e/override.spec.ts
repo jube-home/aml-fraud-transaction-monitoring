@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {me} from './hierarchyStub'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { me } from './hierarchyStub'
 
 const guid = '11111111-1111-1111-1111-111111111111'
 
@@ -53,16 +53,16 @@ async function stub(page: Page, puts: Put[] = [], putStatus = 200) {
     },
   ]
 
-  await page.route('**/api/Me', (route) => route.fulfill({json: {...me, permissions: [2, 62]}}))
+  await page.route('**/api/Me', (route) => route.fulfill({ json: { ...me, permissions: [2, 62] } }))
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
   await page.route('**/api/TenantRegistry/1', (route) =>
-    route.fulfill({json: {id: 1, name: 'Tenant one'}}),
+    route.fulfill({ json: { id: 1, name: 'Tenant one' } }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/EntityAnalysisModelRequestXPath/ByOverrideKey', (route) =>
-    route.fulfill({json: [{name: 'AccountId'}]}),
+    route.fulfill({ json: [{ name: 'AccountId' }] }),
   )
   await page.route('**/api/GetEntityAnalysisModelOverrideQuery/Keys', (route) =>
     route.fulfill({
@@ -97,17 +97,17 @@ async function stub(page: Page, puts: Put[] = [], putStatus = 200) {
     }),
   )
   await page.route('**/api/GetEntityAnalysisModelOverrideQuery?**', (route) =>
-    route.fulfill({json: models}),
+    route.fulfill({ json: models }),
   )
   await page.route('**/api/GetEntityAnalysisModelActivationRuleOverrideQuery**', (route) =>
-    route.fulfill({json: rules}),
+    route.fulfill({ json: rules }),
   )
   await page.route('**/api/EntityAnalysisModelOverride**', (route) => {
     if (route.request().method() !== 'PUT') return route.fallback()
 
     const body = route.request().postDataJSON() as Record<string, unknown>
 
-    puts.push({path: new URL(route.request().url()).pathname, body})
+    puts.push({ path: new URL(route.request().url()).pathname, body })
 
     if (putStatus === 200 && typeof body.active === 'boolean') {
       models[0]!.hasOverride = body.active
@@ -116,7 +116,7 @@ async function stub(page: Page, puts: Put[] = [], putStatus = 200) {
     return route.fulfill({
       status: putStatus,
       json:
-        putStatus === 200 ? {} : {errors: [{propertyName: 'x', errorMessage: 'Not allowed.'}]},
+        putStatus === 200 ? {} : { errors: [{ propertyName: 'x', errorMessage: 'Not allowed.' }] },
     })
   })
   await page.route('**/api/EntityAnalysisModelActivationRuleOverride**', (route) => {
@@ -127,7 +127,7 @@ async function stub(page: Page, puts: Put[] = [], putStatus = 200) {
       body: route.request().postDataJSON() as Record<string, unknown>,
     })
 
-    return route.fulfill({status: putStatus, json: putStatus === 200 ? {} : {}})
+    return route.fulfill({ status: putStatus, json: putStatus === 200 ? {} : {} })
   })
 }
 
@@ -137,9 +137,9 @@ async function toModels(page: Page) {
 }
 
 test.describe('Overrides', () => {
-  test.use({viewport: {width: 1400, height: 1100}})
+  test.use({ viewport: { width: 1400, height: 1100 } })
 
-  test('switching a model on sends the change', async ({page}) => {
+  test('switching a model on sends the change', async ({ page }) => {
     const puts: Put[] = []
 
     await stub(page, puts)
@@ -161,7 +161,7 @@ test.describe('Overrides', () => {
     })
   })
 
-  test('an expiry in the past is refused in the browser and never sent', async ({page}) => {
+  test('an expiry in the past is refused in the browser and never sent', async ({ page }) => {
     const puts: Put[] = []
 
     await stub(page, puts)
@@ -188,8 +188,8 @@ test.describe('Overrides', () => {
   })
 
   test('a model opens onto its activation rules, offering Force only where the rule allows it', async ({
-                                                                                                         page,
-                                                                                                       }) => {
+    page,
+  }) => {
     const puts: Put[] = []
 
     await stub(page, puts)
@@ -210,7 +210,7 @@ test.describe('Overrides', () => {
     await expect.poll(() => puts.length).toBe(1)
     expect(puts[0]).toMatchObject({
       path: '/api/EntityAnalysisModelActivationRuleOverride/OverrideKind',
-      body: {entityAnalysisModelActivationRuleName: 'Blacklist', overrideKind: 1},
+      body: { entityAnalysisModelActivationRuleName: 'Blacklist', overrideKind: 1 },
     })
   })
 })

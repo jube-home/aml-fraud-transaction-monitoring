@@ -58,7 +58,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         }
 
         [Fact]
-        public async Task ChangedSettingsRetireTheOldClientOnlyAfterTheGracePeriod()
+        public async Task ChangedSettingsRetireTheOldClientOnlyAfterTheGracePeriodAsync()
         {
             using var cache = new AdaptationHttpClientCache(TimeSpan.FromMilliseconds(200));
 
@@ -79,7 +79,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         }
 
         [Fact]
-        public async Task RetiringAClientDoesNotCutShortAnInFlightRequest()
+        public async Task RetiringAClientDoesNotCutShortAnInFlightRequestAsync()
         {
             var listener = new TcpListener(IPAddress.Loopback, 0);
             listener.Start();
@@ -93,7 +93,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
                     using var connection = await listener.AcceptTcpClientAsync();
                     var stream = connection.GetStream();
                     var buffer = new byte[8192];
-                    await stream.ReadAsync(buffer);
+                    _ = await stream.ReadAsync(buffer);
                     await Task.Delay(600);
 
                     await stream.WriteAsync(Encoding.UTF8.GetBytes(
@@ -119,7 +119,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         }
 
         [Fact]
-        public async Task DisposingTheCacheStopsPendingRetirementsImmediately()
+        public async Task DisposingTheCacheStopsPendingRetirementsImmediatelyAsync()
         {
             var cache = new AdaptationHttpClientCache(TimeSpan.FromMinutes(5));
 

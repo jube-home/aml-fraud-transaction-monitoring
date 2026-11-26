@@ -17,7 +17,7 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentValidation.Results;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
 using Jube.Dto.Repository.CaseSearchFilter;
 using Jube.Service.Exceptions.Repository.CaseSearchFilter;
@@ -47,6 +47,12 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.InternalServerError)
                 .WithName("CaseSearchFilterList");
+
+            group.MapGet("ByCaseWorkflowGuid/{caseWorkflowGuid:guid}", ListByCaseWorkflowGuidAsync)
+                .Produces<List<CaseSearchFilterDto>>()
+                .Produces((int)HttpStatusCode.Forbidden)
+                .Produces((int)HttpStatusCode.InternalServerError)
+                .WithName("CaseSearchFilterListByCaseWorkflowGuid");
 
             group.MapGet("ByGuid/{guid:Guid}", GetByGuidAsync)
                 .Produces<CaseSearchFilterDto>()
@@ -79,14 +85,24 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("CaseSearchFilterDelete");
         }
 
-        private static Task<IResult> ListAsync([FromQuery] Guid? caseWorkflowGuid, HttpContext httpContext,
+        private static Task<IResult> ListAsync(HttpContext httpContext,
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
             return RunAsync("GET", Base, httpContext, log, dynamicEnvironment, stringLocalizerFactory,
-                serviceChangeBus, async service => TypedResults.Ok(await service.ListAsync(caseWorkflowGuid, token)),
+                serviceChangeBus, async service => TypedResults.Ok(await service.ListAsync(null, token)),
                 token);
+        }
+
+        private static Task<IResult> ListByCaseWorkflowGuidAsync(Guid caseWorkflowGuid, HttpContext httpContext,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token)
+        {
+            return RunAsync("GET", $"{Base}/ByCaseWorkflowGuid/{caseWorkflowGuid}", httpContext, log,
+                dynamicEnvironment, stringLocalizerFactory, serviceChangeBus,
+                async service => TypedResults.Ok(await service.ListAsync(caseWorkflowGuid, token)), token);
         }
 
         private static Task<IResult> GetByGuidAsync(Guid guid, HttpContext httpContext, ILog log,

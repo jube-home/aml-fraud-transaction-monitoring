@@ -10,8 +10,6 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-
-using Jube.Data.Concurrency;
 using Jube.Data.Query.GetApprovedEntityQuery;
 using Jube.Data.Repository.Models;
 
@@ -22,12 +20,10 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using AutoMapper;
     using Context;
     using Extensions;
     using LinqToDB;
     using LinqToDB.Async;
-    using Microsoft.Extensions.Logging.Abstractions;
     using Poco;
     using Jube.Data.Helpers;
 
@@ -175,11 +171,7 @@ namespace Jube.Data.Repository
 
             await dbContext.UpdateAsync(model, token: token).ConfigureAwait(false);
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<ExhaustiveSearchInstance, ExhaustiveSearchInstanceVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<ExhaustiveSearchInstanceVersion>(existing);
+            var audit = ExhaustiveSearchInstanceVersionMapper.ToVersion(existing);
             audit.ExhaustiveSearchInstanceId = existing.Id;
 
             if (existing.Deleted != 1)
@@ -461,11 +453,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<ExhaustiveSearchInstance, ExhaustiveSearchInstanceVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<ExhaustiveSearchInstanceVersion>(existing);
+            var audit = ExhaustiveSearchInstanceVersionMapper.ToVersion(existing);
             audit.ExhaustiveSearchInstanceId = existing.Id;
 
             await dbContext.InsertAsync(audit, token: token).ConfigureAwait(false);
@@ -487,7 +475,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var deletedState = mapper.Map<ExhaustiveSearchInstanceVersion>(existing);
+            var deletedState = ExhaustiveSearchInstanceVersionMapper.ToVersion(existing);
             deletedState.ExhaustiveSearchInstanceId = existing.Id;
             deletedState.Deleted = Convert.ToByte(1);
             deletedState.DeletedDate = DateTime.UtcNow;

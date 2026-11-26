@@ -34,11 +34,14 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Newtonsoft.Json.Linq;
 using Xunit;
-using ForbiddenException = Jube.Service.Exceptions.Repository.ProcessDefinition.ForbiddenException;
-using ValidationException = Jube.Service.Exceptions.Repository.ProcessDefinition.ValidationException;
-using ConflictException = Jube.Service.Exceptions.Repository.ProcessDefinition.ConflictException;
+using ForbiddenException = Jube.Service.Exceptions.Repository.Process.ForbiddenException;
+using DtoValidationException = Jube.Service.Exceptions.Repository.Process.DtoValidationException;
+using ConflictException = Jube.Service.Exceptions.Repository.Process.ConflictException;
 
 namespace Jube.Test.Process
 {
@@ -48,7 +51,7 @@ namespace Jube.Test.Process
     {
         public override async Task DisposeAsync()
         {
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.UserNotification.Where(w => tenantIds.Contains(w.TenantRegistryId)).DeleteAsync();
             }
@@ -60,8 +63,8 @@ namespace Jube.Test.Process
         public async Task AHookOrBindingCanHoldACaseOnlyWithAPolicyThatMakesSenseForItAsync()
         {
             var world = await SeedAsync(bind: false);
-            var hooks = await ProcessHookService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Administrator,
-                TestLog.NoOp, new NullServiceChangeBus());
+            var hooks = await ProcessHookService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Administrator,
+                TestLog.NoOp, localizers, new NullServiceChangeBus());
 
             ProcessHookDto Hook(int policy, int mode = 1) => new()
             {
@@ -74,8 +77,8 @@ namespace Jube.Test.Process
             };
 
             (await hooks.SaveAsync(Hook(1))).CompletionPolicy.Should().Be(1);
-            (await Record.ExceptionAsync(() => hooks.SaveAsync(Hook(2)))).Should().BeOfType<ValidationException>();
-            (await Record.ExceptionAsync(() => hooks.SaveAsync(Hook(1, 2)))).Should().BeOfType<ValidationException>(
+            (await Record.ExceptionAsync(() => hooks.SaveAsync(Hook(2)))).Should().BeOfType<DtoValidationException>();
+            (await Record.ExceptionAsync(() => hooks.SaveAsync(Hook(1, 2)))).Should().BeOfType<DtoValidationException>(
                 "only a hook that starts a process can hold a case");
 
             var bindings = await BindingServiceAsync(world.Administrator);
@@ -85,32 +88,32 @@ namespace Jube.Test.Process
                 EntityKind = kind,
                 EntityGuid = guid,
                 DefinitionKey = ProcessKey,
-                Decision = decision,
+                DecisionKindId = decision,
                 Mode = decision == 0 ? 1 : 2,
-                CompletionPolicy = policy,
+                CompletionPolicyId = policy,
                 ExpireAfterHours = hours
             };
 
             var status = (int)ProcessBindingEntityKind.Status;
             var workflow = (int)ProcessBindingEntityKind.Workflow;
 
-            (await bindings.SaveAsync(Binding(status, world.StatusGuid, 0, 2))).CompletionPolicy.Should().Be(2);
+            (await bindings.SaveAsync(Binding(status, world.StatusGuid, 0, 2))).CompletionPolicyId.Should().Be(2);
             (await Record.ExceptionAsync(() => bindings.SaveAsync(Binding(status, world.StatusGuid, 0, 3))))
-                .Should().BeOfType<ValidationException>();
+                .Should().BeOfType<DtoValidationException>();
             (await Record.ExceptionAsync(() => bindings.SaveAsync(Binding(status, world.StatusGuid, 2, 1))))
-                .Should().BeOfType<ValidationException>("a process that decides cannot also hold the case");
+                .Should().BeOfType<DtoValidationException>("a process that decides cannot also hold the case");
             (await Record.ExceptionAsync(() => bindings.SaveAsync(Binding(status, world.StatusGuid, 0, 0, 5))))
-                .Should().BeOfType<ValidationException>("only a decision expires");
+                .Should().BeOfType<DtoValidationException>("only a decision expires");
 
             foreach (var hours in new[] { 0, 8761 })
             {
                 (await Record.ExceptionAsync(() => bindings.SaveAsync(Binding(workflow, world.WorkflowGuid, 1, 0, hours))))
-                    .Should().BeOfType<ValidationException>($"{hours} hours");
+                    .Should().BeOfType<DtoValidationException>($"{hours} hours");
             }
 
             (await bindings.SaveAsync(Binding(workflow, world.WorkflowGuid, 1, 0, 24))).ExpireAfterHours.Should().Be(24);
 
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             (await dbContext.ProcessHook.Where(w => w.BindingId != null && w.TenantRegistryId == world.Tenant)
                 .Select(s => s.CompletionPolicyId).ToListAsync()).Should().Equal((short)2);
@@ -146,12 +149,35 @@ namespace Jube.Test.Process
 
             (await ReadCaseAsync(world)).ClosedStatusId.Should().Be(3);
 
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var row = await dbContext.ProcessInstance.FirstAsync(w => w.Id == instance);
 
             row.StateId.Should().Be(ProcessCompletionPolicy.Completed);
             row.EndedDate.Should().NotBeNull();
+        }
+
+        [Fact]
+        public async Task AnInstanceBeyondTheNewestFiftyTheEngineListedIsNeverTakenForOneThatEndedAsync()
+        {
+            var world = await SeedAsync(bind: false);
+            var instance = await RunningInstanceAsync(world, policy: 1);
+            var tenant = new ProcessTenantMapper().ToEngineTenantId(world.Tenant);
+
+            engine.Instances.InsertRange(0, Enumerable.Range(0, ProcessCompletionPolicy.MaximumInstancesListed)
+                .Select(i => new ProcessInstanceSummary($"newer-{i}", ProcessKey, world.CaseId.ToString(), tenant,
+                    "COMPLETED", DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, null)));
+
+            (await Record.ExceptionAsync(async () =>
+                    await (await CaseServiceAsync(world.Requester)).UpdateAsync(CloseModel(world))))
+                .Should().BeOfType<ProcessBlocksActionException>();
+
+            (await ReadCaseAsync(world)).ClosedStatusId.Should().Be(0);
+
+            await using var dbContext = Fixture.GetDbContext();
+
+            (await dbContext.ProcessInstance.FirstAsync(w => w.Id == instance)).StateId.Should()
+                .Be(ProcessCompletionPolicy.Running, "an instance the engine did not list is not known to have ended");
         }
 
         [Fact]
@@ -217,21 +243,21 @@ namespace Jube.Test.Process
             var instance = await RunningInstanceAsync(world, policy: 1);
             var tenantMapper = new ProcessTenantMapper();
 
-            async Task<ProcessInstanceService> Service(string user) => await ProcessInstanceService.CreateAsync(
-                Track(fx.GetApplicationDbContext()), user, TestLog.NoOp, new NullServiceChangeBus(), engine, tenantMapper);
+            async Task<ProcessInstanceService> ServiceAsync(string user) => await ProcessInstanceService.CreateAsync(
+                Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp, localizers, new NullServiceChangeBus(), engine, tenantMapper);
 
-            (await Record.ExceptionAsync(async () => await (await Service(world.Requester)).CancelAsync(instance, "x")))
+            (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Requester)).CancelAsync(instance, "x")))
                 .Should().BeOfType<ForbiddenException>("it needs permission 84");
 
-            var admin = await Service(world.Administrator);
+            var admin = await ServiceAsync(world.Administrator);
 
-            (await Record.ExceptionAsync(() => admin.CancelAsync(instance, "  "))).Should().BeOfType<ValidationException>();
+            (await Record.ExceptionAsync(() => admin.CancelAsync(instance, "  "))).Should().BeOfType<DtoValidationException>();
 
             await admin.CancelAsync(instance, "Stuck on a removed task");
 
             engine.Cancellations.Should().ContainSingle().Which.Reason.Should().Be("Stuck on a removed task");
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 var row = await dbContext.ProcessInstance.FirstAsync(w => w.Id == instance);
 
@@ -258,7 +284,7 @@ namespace Jube.Test.Process
                 EntityGuid = world.WorkflowGuid,
                 DefinitionKey = ProcessKey,
                 Mode = 2,
-                Decision = 1,
+                DecisionKindId = 1,
                 ExpireAfterHours = 2
             });
 
@@ -275,9 +301,9 @@ namespace Jube.Test.Process
         {
             var world = await SeedAsync();
             var due = await RequestCloseAsync(world);
-            var later = new RequestPlaceholder();
+            var later = new CaseCompletionPolicyAndExpiryRequestPlaceholder();
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.CaseDecisionRequest.Where(w => w.Id == due.Id)
                     .Set(s => s.ExpiresDate, DateTime.UtcNow.AddMinutes(-1)).UpdateAsync();
@@ -285,7 +311,7 @@ namespace Jube.Test.Process
 
             later.Should().NotBeNull();
 
-            await using var sweeping = fx.GetDbContext();
+            await using var sweeping = Fixture.GetDbContext();
 
             (await new CaseDecisionExpirySweeper(sweeping, engine, TestLog.NoOp).SweepOnceAsync()).Should().Be(1);
             (await new CaseDecisionExpirySweeper(sweeping, engine, TestLog.NoOp).SweepOnceAsync()).Should().Be(0,
@@ -311,7 +337,7 @@ namespace Jube.Test.Process
             var world = await SeedAsync();
             var request = await RequestCloseAsync(world);
 
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             await dbContext.CaseDecisionRequest.Where(w => w.Id == request.Id)
                 .Set(s => s.ExpiresDate, DateTime.UtcNow.AddHours(1)).UpdateAsync();
@@ -359,7 +385,7 @@ namespace Jube.Test.Process
 
             await CompleteTaskAsync(second, stale, second.Approver);
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.Case.Where(w => w.Id == second.CaseId).Set(s => s.ClosedStatusId, (byte?)1)
                     .UpdateAsync();
@@ -377,12 +403,13 @@ namespace Jube.Test.Process
             var world = await SeedAsync();
             var mine = await RequestCloseAsync(world);
 
-            var own = await CaseDecisionRequestService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Requester,
-                TestLog.NoOp, new NullServiceChangeBus());
+            var own = await CaseDecisionRequestService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Requester,
+                TestLog.NoOp, localizers,
+                new NullServiceChangeBus());
 
             await own.WithdrawAsync(new CaseDecisionRequestWithdrawDto { Id = mine.Id, Reason = "mistake" });
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 (await dbContext.UserNotification.CountAsync(w => w.TenantRegistryId == world.Tenant)).Should().Be(0);
             }
@@ -390,8 +417,9 @@ namespace Jube.Test.Process
             var other = await SeedAsync();
             var theirs = await RequestCloseAsync(other);
 
-            var admin = await CaseDecisionRequestService.CreateAsync(Track(fx.GetApplicationDbContext()), other.Administrator,
-                TestLog.NoOp, new NullServiceChangeBus());
+            var admin = await CaseDecisionRequestService.CreateAsync(Track(Fixture.GetApplicationDbContext()), other.Administrator,
+                TestLog.NoOp, localizers,
+                new NullServiceChangeBus());
 
             await admin.WithdrawAsync(new CaseDecisionRequestWithdrawDto { Id = theirs.Id, Reason = "wrong queue" });
 
@@ -399,9 +427,9 @@ namespace Jube.Test.Process
                 .Should().Be("wrong queue");
         }
 
-        private async Task<JObject> NoticeAsync(World world, CaseDecisionState state)
+        private async Task<JObject> NoticeAsync(GovernedDecisionWorld world, CaseDecisionState state)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var rows = await dbContext.UserNotification
                 .Where(w => w.TenantRegistryId == world.Tenant && w.KindId == (short)NotificationKind.DecisionSettled)
@@ -415,9 +443,9 @@ namespace Jube.Test.Process
             return JObject.Parse(row.ArgumentsJson);
         }
 
-        private async Task<long> RunningInstanceAsync(World world, short policy, Guid? bindingStatus = null)
+        private async Task<long> RunningInstanceAsync(GovernedDecisionWorld world, short policy, Guid? bindingStatus = null)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             int? bindingId = null;
 
@@ -480,9 +508,9 @@ namespace Jube.Test.Process
             });
         }
 
-        private async Task<Guid> AddStatusAsync(World world)
+        private async Task<Guid> AddStatusAsync(GovernedDecisionWorld world)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var guid = Guid.NewGuid();
 
@@ -516,7 +544,7 @@ namespace Jube.Test.Process
             return guid;
         }
 
-        private static Jube.Dto.Repository.Case.CaseDto StatusModel(World world, Guid status)
+        private static Jube.Dto.Repository.Case.CaseDto StatusModel(GovernedDecisionWorld world, Guid status)
         {
             var model = CloseModel(world);
 
@@ -525,7 +553,5 @@ namespace Jube.Test.Process
 
             return model;
         }
-
-        private sealed class RequestPlaceholder;
     }
 }

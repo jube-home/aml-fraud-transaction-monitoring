@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Du är inte autentiserad.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Du har inte behörighet att hantera riskklassningar för entiteter.</value>
+  </data>
+    <data name="KeyNameRequired" xml:space="preserve">
+    <value>Nyckelns namn måste anges.</value>
+  </data>
+    <data name="KeyNameMaxLength" xml:space="preserve">
+    <value>Nyckelns namn får vara högst {0} tecken.</value>
+  </data>
+    <data name="KeyValueRequired" xml:space="preserve">
+    <value>Nyckelns värde måste anges.</value>
+  </data>
+    <data name="KeyValueMaxLength" xml:space="preserve">
+    <value>Nyckelns värde får vara högst {0} tecken.</value>
+  </data>
+    <data name="TierIdInvalid" xml:space="preserve">
+    <value>Nivån måste vara 1 (Låg), 2 (Medel) eller 3 (Hög).</value>
+  </data>
+    <data name="ScoreInvalid" xml:space="preserve">
+    <value>Poängen måste vara ett ändligt tal.</value>
+  </data>
+    <data name="ReasonRequired" xml:space="preserve">
+    <value>Ett skäl krävs när en klassning sätts för hand.</value>
+  </data>
+    <data name="ReasonMaxLength" xml:space="preserve">
+    <value>Skälet får vara högst {0} tecken.</value>
+  </data>
+    <data name="NoteRequired" xml:space="preserve">
+    <value>Ett skäl krävs för att avslå en ändring.</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>Anteckningen får vara högst {0} tecken.</value>
+  </data>
+    <data name="RatingsMaxCount" xml:space="preserve">
+    <value>Högst {0} klassningar kan importeras åt gången.</value>
+  </data>
+    <data name="RequestAlreadyPending" xml:space="preserve">
+    <value>En ändring av den här klassningen väntar redan på godkännande.</value>
+  </data>
+    <data name="RequestNotFound" xml:space="preserve">
+    <value>Begäran hittades inte.</value>
+  </data>
+    <data name="RequestNotPending" xml:space="preserve">
+    <value>Endast en väntande begäran kan avgöras.</value>
+  </data>
+    <data name="RetractByAnotherUser" xml:space="preserve">
+    <value>Endast den som föreslog en ändring kan dra tillbaka den.</value>
+  </data>
+    <data name="DecideOwnRequest" xml:space="preserve">
+    <value>En ändring kan inte avgöras av den som föreslog den.</value>
+  </data>
+    <data name="RatingChangedSinceProposed" xml:space="preserve">
+    <value>Klassningen har ändrats sedan detta föreslogs; föreslå det igen.</value>
+  </data>
+    <data name="RatingChangedByAnotherUser" xml:space="preserve">
+    <value>Klassningen ändrades av någon annan; skicka den igen.</value>
+  </data>
+</root>

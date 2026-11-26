@@ -30,6 +30,8 @@ namespace Jube.AskJooby.Planning
             + "stands, and mark the step you are on in_progress. Then carry on. If one retrieval or one call "
             + "answers the question, answer directly instead.";
 
+        public const int PlanlessToolCalls = 2;
+
         public override string Name => inner.Name;
         public override string Description => inner.Description;
         public override JsonElement JsonSchema => inner.JsonSchema;
@@ -39,7 +41,8 @@ namespace Jube.AskJooby.Planning
         protected override async ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments,
             CancellationToken cancellationToken)
         {
-            if (!ledger.HasPlan && Name != PlanTool.ToolName && Name != CheckTurnHealthTool.ToolName && DueForPlan() && ledger.TryClaimPlanRefusal())
+            if (!ledger.HasPlan && Name != PlanTool.ToolName && Name != CheckTurnHealthTool.ToolName
+                && DueForPlan(ledger.NotePlanlessToolCall()) && ledger.TryClaimPlanRefusal())
             {
                 if (recorder is not null && runId is not null)
                 {
@@ -54,9 +57,9 @@ namespace Jube.AskJooby.Planning
             return await inner.InvokeAsync(arguments, cancellationToken).ConfigureAwait(false);
         }
 
-        private bool DueForPlan()
+        private bool DueForPlan(int attempt)
         {
-            return Name is "SpawnAgent" or "SpawnAgents" || ledger.ToolCalls >= 2;
+            return Name is "SpawnAgent" or "SpawnAgents" || attempt > PlanlessToolCalls;
         }
     }
 }

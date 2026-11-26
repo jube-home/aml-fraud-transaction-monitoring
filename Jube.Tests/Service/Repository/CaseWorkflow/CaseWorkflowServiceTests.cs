@@ -481,7 +481,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflow
             var saved = await service.InsertAsync(dto);
             createdCaseWorkflowIds.Add(saved.Id);
 
-            var read = await service.GetByIdAsync(saved.Id);
+            var read = await service.GetByIdAsync(saved.Id)
+                       ?? throw new InvalidOperationException("The saved workflow could not be read back.");
             read.RiskKappa.Should().Be(0.5);
             read.RiskRho.Should().Be(0.2);
             read.RiskPriorStrength.Should().Be(30);
@@ -1079,6 +1080,66 @@ namespace Jube.Test.Service.Repository.CaseWorkflow
             firstPage.Items.Should().HaveCount(2);
             var secondPage = await service.ListAsync(take: 2, afterId: firstPage.Items[^1].Id);
             secondPage.Items.Should().NotContain(w => firstPage.Items.Select(f => f.Id).Contains(w.Id));
+        }
+
+        [Fact]
+        public async Task DescriptionRoundTripsThroughInsertUpdateAndTheVersionRowAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var dto = ValidDto(modelId);
+            dto.Description = "Investigates card fraud escalated from the contact centre.";
+            var saved = await service.InsertAsync(dto);
+            createdCaseWorkflowIds.Add(saved.Id);
+
+            saved.Description.Should().Be("Investigates card fraud escalated from the contact centre.");
+            (await service.GetByIdAsync(saved.Id))!.Description.Should()
+                .Be("Investigates card fraud escalated from the contact centre.");
+
+            var update = ValidDto(modelId, saved.Name);
+            update.Id = saved.Id;
+            update.Description = "Second description.";
+            (await service.UpdateAsync(update)).Description.Should().Be("Second description.");
+
+            var version = await dbContext.GetTable<Data.Poco.CaseWorkflowVersion>()
+                .Where(w => w.CaseWorkflowId == saved.Id).SingleAsync();
+            version.Description.Should().Be("Investigates card fraud escalated from the contact centre.");
+        }
+
+        [Fact]
+        public async Task ADescriptionOfFiveHundredAndOneCharactersIsRefusedWithTheLocalisedErrorAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var accepted = ValidDto(modelId);
+            accepted.Description = new string('d', 500);
+            createdCaseWorkflowIds.Add((await service.InsertAsync(accepted)).Id);
+
+            var refused = ValidDto(modelId);
+            refused.Description = new string('d', 501);
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(refused));
+            var error = ex.Result.Errors.Single(w => w.ErrorCode == "DescriptionMaximumLength");
+            error.ErrorMessage.Should().Contain("500");
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        public async Task AnEmptyOrNullDescriptionIsAcceptedAsync(string? description)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var dto = ValidDto(modelId);
+            dto.Description = description;
+
+            createdCaseWorkflowIds.Add((await service.InsertAsync(dto)).Id);
         }
     }
 }

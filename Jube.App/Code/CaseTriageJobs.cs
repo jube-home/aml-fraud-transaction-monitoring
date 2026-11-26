@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
+
 using System;
 using System.Globalization;
 using System.Threading;
@@ -25,49 +27,36 @@ namespace Jube.App.Code
     public sealed class CaseTriageJobs(
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ICaseNarrativeAgent agent,
-        ILog log) : BackgroundService
+        ILog log,
+        IBackgroundJobRegistry backgroundJobs) : HostedJobService(dynamicEnvironment, log, "CaseTriageJobs", backgroundJobs)
     {
-        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        protected override Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            if (!"True".Equals(dynamicEnvironment.AppSettings("EnableCaseTriage"),
+            if (!"True".Equals(JobEnvironment.AppSettings("EnableCaseTriage"),
                     StringComparison.OrdinalIgnoreCase))
             {
-                return;
+                return Task.CompletedTask;
             }
 
-            var job = new CaseTriageJob(dynamicEnvironment.AppSettings("ConnectionString"), dynamicEnvironment,
-                agent, log);
+            var job = new CaseTriageJob(JobEnvironment.AppSettings("ConnectionString"), JobEnvironment,
+                agent, JobLog);
 
-            var milliseconds = long.Parse(dynamicEnvironment.AppSettings("WaitCaseTriage"), NumberStyles.Integer,
-                CultureInfo.InvariantCulture);
-
-            try
+            return RunAsync("Triage", null, "WaitCaseTriage", 600000, async (run, token) =>
             {
-                await Task.Delay(TimeSpan.FromMinutes(2), stoppingToken).ConfigureAwait(false);
+                var written = await job.RunAsync(token).ConfigureAwait(false);
 
-                while (!stoppingToken.IsCancellationRequested)
+                run.Items(written);
+
+                if (written == 0)
                 {
-                    try
-                    {
-                        var written = await job.RunAsync(stoppingToken).ConfigureAwait(false);
-
-                        if (log.IsInfoEnabled)
-                        {
-                            log.Info($"CaseTriageJobs: recommendations written {written}.");
-                        }
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        log.Error("CaseTriageJobs: the cycle failed.", ex);
-                    }
-
-                    await Task.Delay(TimeSpan.FromMilliseconds(milliseconds), stoppingToken).ConfigureAwait(false);
+                    run.Skipped();
                 }
-            }
-            catch (OperationCanceledException)
-            {
-                log.Info("Graceful Cancellation CaseTriageJobs.");
-            }
+
+                if (JobLog.IsInfoEnabled)
+                {
+                    JobLog.Info($"CaseTriageJobs: recommendations written {written}.");
+                }
+            }, stoppingToken, TimeSpan.FromMinutes(2));
         }
     }
 }

@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Working the Cases Page
-nav_order: 43
+nav_order: 11.6
 parent: Case Management
 grand_parent: Configuration
 ---
@@ -47,7 +47,7 @@ The state of the page is held in the address in the browser, such that a queue o
 | `view`    | A built in filter, as a number from 1 to 9.                                                     | The filter is All cases          |
 | `filter`  | A Case Workflow Filter.                                                                         | Another kind of filter is chosen |
 | `mine`    | A filter under My filters.                                                                      | Another kind of filter is chosen |
-| `sort`    | The Order, as a number from 0 to 6.                                                             | The Order is Triage              |
+| `sort`    | The Order, as a number from 0 to 7, 7 being As filter.                                          | The Order is the default: Triage, or As filter for a filter |
 | `case`    | The case open in the Peek.                                                                      | No case is being peeked at       |
 | `tab`     | The tab, being `health`, `quality` or `supervision`.                                            | The tab is Results               |
 | `days`    | The Period of the Queue health and Quality tabs, being 7, 30 or 90.                             | The Period has not been changed  |
@@ -69,11 +69,35 @@ In addition, the Workflow, the filter and the Order last used are kept in the br
 
 ### Finding a case by its case key
 
-Above the list on the Results tab is a box, Find a case by key. Typing part of a case key, such as `PRC-SAR-1`, lists the cases of the Workflow whose case key contains the text, ignoring capitals, once typing has paused for a moment. Wildcard characters are treated as ordinary text.
+Above the list on the Results tab is a box, Find a case. Typing part of a case key, such as `PRC-SAR-1`, lists the cases of the Workflow whose case key contains the text, ignoring capitals, once typing has paused for a moment. Wildcard characters are treated as ordinary text.
+
+The same box also looks in a single field. `AccountId:ACC-441` finds cases whose case key is named AccountId and whose value contains ACC-441, and `BillingCountry:GB` finds cases whose payload field BillingCountry contains GB, so any field of the transaction that started the case can be explored without building a saved search. `Key=value` matches the whole value exactly instead of part of it, and unlike the colon form it is sensitive to capitals in the value. Several terms must all match, and plain text can be mixed in, for example `BillingCountry:GB Channel:web ACC`. Put quotes round a value that has spaces, as in `Name:"john smith"`. At most six terms count.
+
+While a word is being typed the box offers the field names of the Workflow that match it. Arrow keys move through them, Tab or Enter on a highlighted name completes it with a colon, and Escape closes the list. The capitals of a field name are corrected against the Workflow's fields before the search runs, so `billingcountry:gb` still finds the field.
+
+{% comment %}SHOT id=case-management-find-box-completion
+     route=/cases
+     steps=wait-for:Open now, fill:Find a case=acc
+     frame=page
+     state=the Cases page with the letters acc typed into Find a case and the list of field names that match them, such as AccountId, offered beneath the box
+     conveys=the box offers the field names of the Workflow as they are typed, so a field can be chosen without remembering how it is spelled
+     alt=The Find a case box on the Cases page with the letters acc typed and a list of matching field names beneath it{% endcomment %}
+
+![The Find a case box on the Cases page with the letters acc typed and a list of matching field names beneath it](case-management-find-box-completion.png)
+
+{% comment %}SHOT id=case-management-find-box-narrowed
+     route=/cases
+     steps=wait-for:Open now, fill:Find a case=AccountId:SMK-RK, wait-for:SMK-RK
+     frame=page
+     state=the Cases page with AccountId:SMK-RK typed into Find a case and the list narrowed to the cases whose AccountId contains SMK-RK
+     conveys=a field and a value together narrow the list to the cases that match both
+     alt=The Cases page with AccountId:SMK-RK typed into Find a case and the list narrowed to the matching cases{% endcomment %}
+
+![The Cases page with AccountId:SMK-RK typed into Find a case and the list narrowed to the matching cases](case-management-find-box-narrowed.png)
 
 With one of the built in filters chosen, or none, the box looks across every case of the Workflow, open and closed, so that a closed case can be found to reopen it. With a Case Workflow Filter or one of My filters chosen the box narrows that filter instead, and so finds only what the filter would list. Only cases the roles of the user may see are ever found, and the box is not kept in the address of the page.
 
-The list shows the first 100 cases of the result. When there are more, a Load more button beneath the list adds the next 100, and carries on until every case is shown. The export of the list follows the same text, and the Order chosen applies to the result.
+The list shows the first 100 cases of the result. When there are more, a Load more button beneath the list adds the next 100, and carries on until every case is shown. The Order chosen applies to the whole result and not only to the cases listed, and the export of the list follows the same Order. For a Case Workflow Filter, or a filter under My filters, that stores a sort, the Order control also offers As filter and has it selected when the filter is chosen, the list then being sorted by the columns of the filter in the order stored; choosing another Order replaces it until the filter is chosen again, as described in [Case Workflow Filter](../CreatingCaseWorkflowFilter/index.html).
 
 ## The pulse and My day
 
@@ -88,7 +112,7 @@ The pulse panel sits above the list of cases in the Results tab and is made of f
 
 Today, and each day of the small lines, is a calendar day in UTC rather than in the time zone of the user. Median first look is taken over the cases created in the last 30 days, and is omitted where none of them has yet been looked at. The service level targets, and the meaning of at risk and overdue, are described in [Working Case Risk and Service Levels](../WorkingCaseRiskAndServiceLevels/index.html).
 
-{% comment %}TODO(verify): the help text of the Open now card (cases.help.open in en.json) states that the urgent figure is the number of cases overdue or at risk of their deadline, whereas CaseAnalyticsService.Headline counts open cases in lanes 1 to 3 (Live money, Mandatory, Deadline near). Owner to decide which is intended, then correct the help text or the count.{% endcomment %}
+The help mark of the card describes the urgent figure as the number in the most pressing lanes: live money, mandatory action or a deadline near, which is the figure counted, being the open cases in the lanes Live money, Mandatory and Deadline near.
 
 ### My day
 
@@ -115,9 +139,7 @@ The two analytics tabs share an arrangement. At the top is the Period, being Las
 
 The period begins at midnight UTC the chosen number of days ago and runs to the present. Only the cases the roles of the user may see are counted, and the figures are read again at most once a minute. Where a Workflow holds more than 50,000 cases in scope, the most recent 50,000 are analysed and the oldest are left out.
 
-Each chart is drawn in the server and follows the language and the light or dark theme of the user interface. A chart having nothing to draw states as much in its place, for example There is no flow to chart, rather than presenting an empty chart, and a chart that fails presents The chart could not be drawn alongside Try again.
-
-{% comment %}TODO(verify): the wording shown in place of a chart with nothing to draw ("There is no flow to chart." and its siblings) is composed in English by CaseAnalyticsChartRenderer.Require and returned as the body of a 400, so it is not translated in the other eight locales although the chart titles are. Owner to decide whether it should be localised.{% endcomment %}
+Each chart is drawn in the server and follows the language and the light or dark theme of the user interface. A chart having nothing to draw states as much in its place, which reads There is nothing to chart for this view in the language of the user, rather than presenting an empty chart, and a chart that fails presents The chart could not be drawn alongside Try again.
 
 ### Queue health
 
@@ -225,11 +247,9 @@ Either dialog is dismissed with Cancel, which leaves the selection as it was. Up
 * Where every case was done, the number followed by cases updated.
 * Where some were skipped, the number updated and the number skipped, followed by each reason with its count in brackets. The reasons are Not found or not visible, Already closed, Held by another user or changed meanwhile, Not valid for this case or analyst not eligible, and Checklist incomplete.
 
-The server accepts between 1 and 500 cases in a request, and refuses a request outside of that range, a reason for closing that is not recognised, a note longer than 1,000 characters or an empty analyst, with a status of 400. As the list presents the first 100 cases only, no more than 100 can be selected from it at once.
+The server accepts between 1 and 500 cases in a request, and refuses a request outside of that range, a reason for closing that is not recognised, a note longer than 1,000 characters or an empty analyst, with a status of 400. The list presents 100 cases at a time and the cases added by Load more can be ticked likewise, yet the page stops the selection at 500 and states At most 500 cases can be selected at once.
 
 Close requires permission 1, Read Write Case, and Reassign requires permission 18, Read Write Case Workflow. The Reassign control is presented in the bar only to a user granted permission 18, the server refusing the request of any other user with a status of 403.
-
-{% comment %}TODO(verify): the message "At most 500 cases can be selected at once." (cases.bulk.limit) cannot be reached while the list is capped at the first 100 cases.{% endcomment %}
 
 ## My filters
 
@@ -254,9 +274,7 @@ New, under My filters, opens the editor from the side of the page under the head
 
 The query builder is the one used for a Case Workflow Filter, and its fields and operators are described in [Case Workflow Filter](../CreatingCaseWorkflowFilter/index.html). What is built is stored as the description of the filter and is translated to SQL in the server each time the filter is used, with the values passed as parameters. SQL is never typed by the user nor accepted from the browser. As with every filter, the cases returned are further limited to the Cases Workflow Statuses granted to the roles of the user, such that sharing a filter grants nothing.
 
-The list of the Cases page has fixed columns and takes its order from the Order control. It follows that it is the Filter part that decides which cases a filter under My filters returns, and what is set under Columns and order is stored with the filter without altering the columns of the list.
-
-{% comment %}TODO(verify): CaseSearchService.CompileScopeAsync uses only the WhereSql of a compiled filter, and CasesList.vue has fixed columns, so "Columns and order" in the editor has no visible effect on the Cases page for My filters or for Case Workflow Filters. Owner to decide whether that part of the builder should be hidden in this editor or honoured by the list.{% endcomment %}
+The Filter part decides which cases a filter under My filters returns. What is set under Columns and order is stored with the filter and adds those columns after the columns of the list, one each in the order stored, naming the fields as the builder does and leaving out the ones the list already shows (the grid scrolls sideways to reach them, the Actions column staying in view), and sorts the list by them as the Order control's As filter, exactly as for a Case Workflow Filter described in [Case Workflow Filter](../CreatingCaseWorkflowFilter/index.html).
 
 The state of the builder is shown beneath it. Save filter is disabled until a Name is given and the builder has no problems, and a problem can be clicked to move to the condition at fault. Where a filter being edited relies upon fields no longer available, those conditions are removed and the editor states These fields are no longer available and were removed from the filter, followed by the fields and Review this filter. Where the filter cannot be restored at all, it states The saved filter could not be restored. Review this filter.
 
@@ -311,9 +329,17 @@ A filter private to the user, returning open cases, is created thus, where `filt
 }
 ```
 
+### Seeing it in the demonstration data
+
+A new installation carries two filters belonging to Administrator on the example Case Workflow, named Account ACC-S0019 and Account ACC-441, so that the rail under My filters is not empty on first opening the page. Each finds the cases of one account, ordered by case key value. They were saved through the API the editor itself calls, on a copy of the demonstration data, and captured (see [Demonstration Data Captured from Real Use](../../../Testing/ExecutedSeedData.html)). The following may be tried with them:
+
+* **Run one.** Signed in as Administrator, select Account ACC-S0019 in the rail, upon which the list shows the cases of that account, one of them open.
+* **Change one.** Open it in the editor, add a condition or change the order, and save, upon which its version rises.
+* **See that they are private.** Signed in as Reviewer the rail does not show them, a filter belonging to its owner until it is shared with a role.
+
 ## Exporting the list
 
-The list is exported to CSV or Excel from the controls above it, which are disabled while the list is empty or an export is under way. The export is of the cases matching the filter in the Order chosen, rather than of the 100 listed, to a limit of 5,000, beyond which the page states Exported the first 5000 cases. Narrow the filter to export the rest. Where the export cannot be completed it states The export failed. Try again. The file is named `cases-` followed by the date, and the Excel sheet is named Cases.
+The list is exported to CSV or Excel from the controls above it, which are disabled while the list is empty or an export is under way. The export is of the cases matching the filter in the Order chosen, rather than of the 100 listed, with the columns the filter stores following the list's own columns, in the same order, under the same names, and with the same words for Yes or No, the Closed Status, the Priority and the Diary Type, the dates being written as the export writes dates, to a limit of 5,000, beyond which the page states Exported the first 5000 cases. Narrow the filter to export the rest. Where the export cannot be completed it states The export failed. Try again. The file is named `cases-` followed by the date, and the Excel sheet is named Cases.
 
 The columns exported are Case, Case key value, Workflow, Status, Held by, Created, Age (minutes), Lane, Likelihood, Impact, Priority, Value, Why it is here, Service level, Due, Diary, Diary date, QA sample, First viewed, First viewed by, First owned and First owned by.
 
@@ -321,7 +347,7 @@ The columns exported are Case, Case key value, Workflow, Status, Held by, Create
 
 | Limit                                                        | Value   |
 |--------------------------------------------------------------|---------|
-| Cases listed                                                 | 100     |
+| Cases listed at a time | 100, with Load more for the next 100 |
 | Cases exported                                               | 5,000   |
 | Cases accepted by a bulk close or reassign                   | 500     |
 | Note on a bulk close, in characters                          | 1,000   |
@@ -341,6 +367,5 @@ The Supervision tab and bulk reassign require permission 18, Read Write Case Wor
 
 Every figure, chart and list of the page is limited to the Case Workflows and the Cases Workflow Statuses granted to the roles of the user, in the same manner as the queue. It follows that two users looking at the same Workflow may be shown different totals, each being correct for what that user is permitted to see.
 
-The roles offered under Share with role are read from the role registry, which requires permission 34, Read Write Security Role. A user not granted that permission is offered Private to me alone, and may still use the filters that others have shared with their role.
+The roles offered under Share with role are read from the role registry, which requires permission 34, Read Write Security Role. A user not granted that permission finds Share with role disabled, with the reason given beneath it, and a filter that already has a role keeps it when saved; such a user may still use the filters that others have shared with their role.
 
-{% comment %}TODO(verify): Share with role in CaseSearchEditor.vue lists roles from GET /api/RoleRegistry, which RoleRegistryService gates on permission 34, so an analyst holding only permission 1 cannot share a filter although CaseSearchFilterService would accept it. Owner to decide whether the editor should be given a list of roles that needs only permission 1.{% endcomment %}

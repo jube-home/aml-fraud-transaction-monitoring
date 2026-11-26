@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {StreamLanguage, type StreamParser} from '@codemirror/language'
-import {classHighlighter, highlightTree} from '@lezer/highlight'
+import { StreamLanguage, type StreamParser } from '@codemirror/language'
+import { classHighlighter, highlightTree } from '@lezer/highlight'
 
 type Loader = () => Promise<StreamParser<unknown>>
 

@@ -53,6 +53,7 @@ export interface CaseWorkflowSettings {
   guid: string
   enableGraph: boolean
   graphRegistryGuid: string | null
+  enableNarrative?: boolean
 }
 
 export interface CaseStatusChoice {
@@ -90,6 +91,8 @@ export interface CaseNoteEntry {
   supersedesNoteId?: number | null
   files?: CaseFileEntry[]
   askJoobyConversationId?: number | null
+  fixedUser?: string | null
+  fixedDate?: string | null
 }
 
 export interface CaseFileEntry {

@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {topicKeys} from '../diagramExplain'
-import type {ProcessTool} from '../toolApi'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { topicKeys } from '../diagramExplain'
+import { toolKind, type ProcessTool } from '../toolApi'
 import ToolBrowser from './ToolBrowser.vue'
 import ToolParameterForm from './ToolParameterForm.vue'
 import {
@@ -44,7 +44,7 @@ import {
   type NameValue,
   type Services,
 } from './moddleAccess'
-import {resultVariable, toolNameOf, toolSentence, toolTopic} from './toolSteps'
+import { resultVariable, toolNameOf, toolSentence, toolTopic } from './toolSteps'
 
 const props = withDefaults(
   defineProps<{
@@ -56,10 +56,10 @@ const props = withDefaults(
     toolsFailed?: boolean
     elements?: ElementLike[]
   }>(),
-  {tools: () => [], toolsLoading: false, toolsFailed: false, elements: () => []},
+  { tools: () => [], toolsLoading: false, toolsFailed: false, elements: () => [] },
 )
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const topic = computed(() => {
   void props.revision
@@ -92,7 +92,10 @@ const toolOutput = computed(() => {
 const choices = computed(() =>
   props.elements
     .filter((candidate) => kindOf(candidate) === 'UserTask')
-    .map((candidate) => ({id: candidate.id, name: String(candidate.businessObject.name ?? candidate.id)})),
+    .map((candidate) => ({
+      id: candidate.id,
+      name: String(candidate.businessObject.name ?? candidate.id),
+    })),
 )
 
 function storedInputs(): NameValue[] {
@@ -187,7 +190,7 @@ function changeToolOutput(name: string): void {
   writeOutputs(
     props.services,
     props.element,
-    name === '' ? [] : [{name, value: `\${${resultVariable(props.element.id)}}`}],
+    name === '' ? [] : [{ name, value: `\${${resultVariable(props.element.id)}}` }],
   )
 }
 
@@ -197,12 +200,16 @@ function commitAgent(): void {
   if (named !== null) writeStep(props.services, props.element, named)
 }
 
-const agentInvalid = computed(() => agentName.value.trim() !== '' && !agentNamePattern.test(agentName.value.trim()))
+const agentInvalid = computed(
+  () => agentName.value.trim() !== '' && !agentNamePattern.test(agentName.value.trim()),
+)
 
 function merged(): NameValue[] {
   const named = rows.value.filter((row) => row.name.trim() !== '')
 
-  return isAgent.value && prompt.value.trim() !== '' ? [{name: 'prompt', value: prompt.value}, ...named] : named
+  return isAgent.value && prompt.value.trim() !== ''
+    ? [{ name: 'prompt', value: prompt.value }, ...named]
+    : named
 }
 
 function commitInputs(): void {
@@ -210,7 +217,7 @@ function commitInputs(): void {
 }
 
 function addInput(): void {
-  rows.value = [...rows.value, {name: '', value: ''}]
+  rows.value = [...rows.value, { name: '', value: '' }]
 }
 
 function removeInput(index: number): void {
@@ -231,7 +238,9 @@ function inputInvalid(row: NameValue): boolean {
   return row.name.trim() !== '' && !inputNamePattern.test(row.name.trim())
 }
 
-const suggestions = computed(() => stepInputSuggestions(isAgent.value ? `${agentPrefix}x` : topic.value))
+const suggestions = computed(() =>
+  stepInputSuggestions(isAgent.value ? `${agentPrefix}x` : topic.value),
+)
 
 const missingBoundary = computed(() => {
   void props.revision
@@ -248,44 +257,98 @@ function addErrorPath(): void {
   <div class="flex flex-col gap-3" data-testid="editor-service-task">
     <div class="flex flex-col gap-1 text-sm">
       <span class="font-semibold">{{ t('editor.whatJubeDoes') }}</span>
-      <p v-if="current !== ''" class="flex flex-wrap items-center gap-1" data-testid="editor-step-current">
+      <p
+        v-if="current !== ''"
+        class="flex flex-wrap items-center gap-1"
+        data-testid="editor-step-current"
+      >
         {{ current }}
-        <span v-if="tool !== undefined" class="badge badge-xs" :class="tool.kind === 'Write' ? 'badge-warning' : 'badge-info'">
-          {{ tool.kind === 'Write' ? t('editor.tools.write') : t('editor.tools.read') }}
+        <span
+          v-if="tool !== undefined"
+          class="badge badge-xs"
+          :class="tool.kindId === toolKind.write ? 'badge-warning' : 'badge-info'"
+        >
+          {{ tool.kindId === toolKind.write ? t('editor.tools.write') : t('editor.tools.read') }}
         </span>
         <span v-if="legacy" class="badge badge-xs badge-ghost">{{ t('editor.tools.legacy') }}</span>
       </p>
-      <p v-else class="text-base-content/70" data-testid="editor-step-none">{{ t('editor.tools.none') }}</p>
-      <p v-if="tool !== undefined" class="text-base-content/70 text-xs" data-testid="editor-step-description">
+      <p v-else class="text-base-content/70" data-testid="editor-step-none">
+        {{ t('editor.tools.none') }}
+      </p>
+      <p
+        v-if="tool !== undefined"
+        class="text-base-content/70 text-xs"
+        data-testid="editor-step-description"
+      >
         {{ tool.description }}
       </p>
-      <p v-if="isTool && tool === undefined && !toolsLoading && !toolsFailed" role="alert"
-         class="text-warning text-xs" data-testid="editor-tool-unknown">{{ t('editor.tools.unknown') }}</p>
+      <p
+        v-if="isTool && tool === undefined && !toolsLoading && !toolsFailed"
+        role="alert"
+        class="text-warning text-xs"
+        data-testid="editor-tool-unknown"
+      >
+        {{ t('editor.tools.unknown') }}
+      </p>
       <div>
-        <button type="button" class="btn btn-sm" data-testid="editor-tool-browse" @click="browsing = !browsing">
+        <button
+          type="button"
+          class="btn btn-sm"
+          data-testid="editor-tool-browse"
+          @click="browsing = !browsing"
+        >
           {{ current === '' ? t('editor.tools.browse') : t('editor.tools.change') }}
         </button>
       </div>
     </div>
 
-    <ToolBrowser v-if="browsing" :tools="tools" :current="toolName" :loading="toolsLoading" :failed="toolsFailed"
-                 @choose="chooseTool" @agent="chooseAgent" @close="browsing = false"/>
+    <ToolBrowser
+      v-if="browsing"
+      :tools="tools"
+      :current="toolName"
+      :loading="toolsLoading"
+      :failed="toolsFailed"
+      @choose="chooseTool"
+      @agent="chooseAgent"
+      @close="browsing = false"
+    />
 
-    <ToolParameterForm v-if="tool !== undefined" :tool="tool" :inputs="toolInputs" :output="toolOutput"
-                       :step-id="element.id" :choices="choices" @inputs="changeToolInputs"
-                       @output="changeToolOutput"/>
+    <ToolParameterForm
+      v-if="tool !== undefined"
+      :tool="tool"
+      :inputs="toolInputs"
+      :output="toolOutput"
+      :step-id="element.id"
+      :choices="choices"
+      @inputs="changeToolInputs"
+      @output="changeToolOutput"
+    />
 
     <label v-if="isAgent" class="flex flex-col gap-1 text-sm">
       <span class="font-semibold">{{ t('editor.agentName') }}</span>
-      <input v-model="agentName" type="text" maxlength="100" class="input input-sm w-full"
-             :aria-invalid="agentInvalid" data-testid="editor-agent-name" @change="commitAgent"/>
-      <span v-if="agentInvalid" role="alert" class="text-error text-xs">{{ t('editor.agentInvalid') }}</span>
+      <input
+        v-model="agentName"
+        type="text"
+        maxlength="100"
+        class="input input-sm w-full"
+        :aria-invalid="agentInvalid"
+        data-testid="editor-agent-name"
+        @change="commitAgent"
+      />
+      <span v-if="agentInvalid" role="alert" class="text-error text-xs">{{
+        t('editor.agentInvalid')
+      }}</span>
     </label>
 
     <label v-if="isAgent" class="flex flex-col gap-1 text-sm">
       <span class="font-semibold">{{ t('editor.agentPrompt') }}</span>
-      <textarea v-model="prompt" class="textarea textarea-sm w-full" rows="4" data-testid="editor-agent-prompt"
-                @change="commitInputs"></textarea>
+      <textarea
+        v-model="prompt"
+        class="textarea textarea-sm w-full"
+        rows="4"
+        data-testid="editor-agent-prompt"
+        @change="commitInputs"
+      ></textarea>
       <span class="text-base-content/70 text-xs">{{ t('editor.agentPromptHint') }}</span>
     </label>
 
@@ -296,28 +359,63 @@ function addErrorPath(): void {
         <option v-for="name in suggestions" :key="name" :value="name"></option>
       </datalist>
       <div v-for="(row, index) in rows" :key="index" class="flex flex-wrap items-center gap-1">
-        <input :value="row.name" type="text" list="editor-input-names" maxlength="64" class="input input-xs w-28"
-               :aria-label="t('editor.inputName')" :placeholder="t('editor.inputName')"
-               :aria-invalid="inputInvalid(row)" :data-testid="`editor-input-name-${index}`"
-               @change="changeInput(index, {name: ($event.target as HTMLInputElement).value})"/>
-        <input :value="row.value" type="text" class="input input-xs w-40" :aria-label="t('editor.inputValue')"
-               :placeholder="t('editor.inputValue')" :data-testid="`editor-input-value-${index}`"
-               @change="changeInput(index, {value: ($event.target as HTMLInputElement).value})"/>
-        <button type="button" class="btn btn-ghost btn-xs" :aria-label="t('editor.remove')"
-                :data-testid="`editor-input-remove-${index}`" @click="removeInput(index)">{{ t('editor.remove') }}
+        <input
+          :value="row.name"
+          type="text"
+          list="editor-input-names"
+          maxlength="64"
+          class="input input-xs w-28"
+          :aria-label="t('editor.inputName')"
+          :placeholder="t('editor.inputName')"
+          :aria-invalid="inputInvalid(row)"
+          :data-testid="`editor-input-name-${index}`"
+          @change="changeInput(index, { name: ($event.target as HTMLInputElement).value })"
+        />
+        <input
+          :value="row.value"
+          type="text"
+          class="input input-xs w-40"
+          :aria-label="t('editor.inputValue')"
+          :placeholder="t('editor.inputValue')"
+          :data-testid="`editor-input-value-${index}`"
+          @change="changeInput(index, { value: ($event.target as HTMLInputElement).value })"
+        />
+        <button
+          type="button"
+          class="btn btn-ghost btn-xs"
+          :aria-label="t('editor.remove')"
+          :data-testid="`editor-input-remove-${index}`"
+          @click="removeInput(index)"
+        >
+          {{ t('editor.remove') }}
         </button>
       </div>
       <div>
-        <button type="button" class="btn btn-xs" :disabled="rows.length >= maximumInputs"
-                data-testid="editor-input-add" @click="addInput">{{ t('editor.addInput') }}
+        <button
+          type="button"
+          class="btn btn-xs"
+          :disabled="rows.length >= maximumInputs"
+          data-testid="editor-input-add"
+          @click="addInput"
+        >
+          {{ t('editor.addInput') }}
         </button>
       </div>
     </fieldset>
 
-    <div v-if="missingBoundary" role="status" class="alert alert-warning alert-soft flex-col items-start text-sm"
-         data-testid="editor-boundary-warning">
+    <div
+      v-if="missingBoundary"
+      role="status"
+      class="alert alert-warning alert-soft flex-col items-start text-sm"
+      data-testid="editor-boundary-warning"
+    >
       <p>{{ t('editor.errorPathMissing') }}</p>
-      <button type="button" class="btn btn-xs" data-testid="editor-add-error-path" @click="addErrorPath">
+      <button
+        type="button"
+        class="btn btn-xs"
+        data-testid="editor-add-error-path"
+        @click="addErrorPath"
+      >
         {{ t('editor.addErrorPath') }}
       </button>
     </div>

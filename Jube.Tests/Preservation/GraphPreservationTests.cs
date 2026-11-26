@@ -24,6 +24,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
+using Jube.Test.Preservation.Models;
 
 namespace Jube.Test.Preservation
 {
@@ -60,9 +61,6 @@ namespace Jube.Test.Preservation
             await dbContext.GraphRegistry.Where(w => registryGuids.Contains(w.Guid)).DeleteAsync();
         }
 
-        private sealed record GraphSource(PreservationTenant Tenant, Guid RegistryGuid, Guid EventEdgeGuid,
-            Guid CaseEdgeGuid, int ModelId, int WorkflowId);
-
         private async Task<PreservationTenant> TenantAsync(string label)
         {
             var tenant = await harness.CreateTenantAsync(label);
@@ -71,7 +69,7 @@ namespace Jube.Test.Preservation
             return tenant;
         }
 
-        private async Task<GraphSource> SeedAsync(string label)
+        private async Task<GraphPreservationGraphSource> SeedAsync(string label)
         {
             var tenant = await TenantAsync(label);
             var modelId = await harness.CreateModelAsync(tenant, label);
@@ -126,7 +124,7 @@ namespace Jube.Test.Preservation
                 CreatedUser = tenant.UserName
             });
 
-            return new GraphSource(tenant, registry.Guid, eventEdge.Guid, caseEdge.Guid, modelId, workflowId);
+            return new GraphPreservationGraphSource(tenant, registry.Guid, eventEdge.Guid, caseEdge.Guid, modelId, workflowId);
         }
 
         private static GraphRegistry RegistryRow(string name)
@@ -165,9 +163,9 @@ namespace Jube.Test.Preservation
             };
         }
 
-        private async Task<byte[]> ExportAsync(PreservationTenant tenant, bool roles)
+        private Task<byte[]> ExportAsync(PreservationTenant tenant, bool roles)
         {
-            return await harness.ExportAsync(tenant, PreservationHarness.ExportOptionsFor(roles: roles));
+            return harness.ExportAsync(tenant, PreservationHarness.ExportOptionsFor(roles: roles));
         }
 
         private async Task<List<GraphRegistry>> LiveRegistriesAsync(int tenantId)

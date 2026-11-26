@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Exceptions.Query.CaseBulk;
 using System;
 using System.Net;
 using System.Threading;
@@ -98,7 +99,8 @@ namespace Jube.App.Endpoints.Query
                 var supervisionService = await CaseSupervisionService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus, token);
 
-                return await action(new CaseBulkService(caseService, supervisionService, log));
+                return await action(new CaseBulkService(caseService, supervisionService, log,
+                    stringLocalizerFactory));
             }
             catch (Exception ex) when (ex is CaseExceptions.NotAuthenticatedException
                                            or SupervisionExceptions.NotAuthenticatedException)
@@ -115,9 +117,13 @@ namespace Jube.App.Endpoints.Query
 
                 return TypedResults.Forbid();
             }
-            catch (ArgumentException ex)
+            catch (DtoValidationException ex)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (ArgumentNullException)
+            {
+                return TypedResults.BadRequest();
             }
             catch (OperationCanceledException)
             {

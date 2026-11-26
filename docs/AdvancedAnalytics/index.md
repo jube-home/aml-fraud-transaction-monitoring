@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Advanced Analytics
-nav_order: 7
+nav_order: 5.5
 parent: Configuration
 has_children: true
 ---
@@ -14,7 +14,7 @@ Advanced Analytics holds trained models that score transactions inside the invok
 ## Instances
 
 An instance has a name (up to 256 characters, unique within the tenant), an allocated Jube Model, an Active flag and two
-output flags (Response payload, Archive key). Permissions: 48 (Analytics) to view and rename, 47 (Promote Model) to
+output flags (Response payload, Archive key). Permissions: 48 (Advanced Analytics) to view and rename, 47 (Advanced Analytics Promote Model) to
 allocate, deallocate, switch live, change the output flags, delete an allocated instance, resubmit and retract.
 
 - An instance can only be Active once allocated to a Model.

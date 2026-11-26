@@ -12,19 +12,11 @@
  */
 
 
+using Jube.Dto.Query.CaseKeyJournal;
 using MessagePack;
 
 namespace Jube.CaseRisk.Journal
 {
-    [MessagePackObject]
-    public sealed record GapBin([property: Key(0)] string Label, [property: Key(1)] double FromMinutes, [property: Key(2)] double? ToMinutes, [property: Key(3)] int Count);
-
-    [MessagePackObject]
-    public sealed record Dormancy([property: Key(0)] double Hours, [property: Key(1)] DateTime From, [property: Key(2)] DateTime To, [property: Key(3)] int EventsInNextDay);
-
-    [MessagePackObject]
-    public sealed record GapReport([property: Key(0)] IReadOnlyList<GapBin> Bins, [property: Key(1)] double MedianHours, [property: Key(2)] Dormancy? Longest);
-
     public static class GapCalculator
     {
         public static readonly double[] EdgesMinutes = [1, 5, 15, 60, 360, 1440, 4320, 10080, 43200];

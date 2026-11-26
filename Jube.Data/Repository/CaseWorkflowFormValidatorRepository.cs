@@ -22,7 +22,8 @@ namespace Jube.Data.Repository
     using LinqToDB;
     using LinqToDB.Async;
     using Poco;
-    using Jube.Data.Concurrency;
+    using Jube.Data.Helpers;
+    using Jube.Data.Repository.Models;
 
     public class CaseWorkflowFormValidatorRepository
     {
@@ -45,24 +46,17 @@ namespace Jube.Data.Repository
             this.tenantRegistryId = tenantRegistryId;
         }
 
-        private sealed class Visibility
-        {
-            public CaseWorkflowFormValidator Row { get; init; }
-            public int WorkflowId { get; init; }
-            public Guid FormGuid { get; init; }
-        }
-
-        private IQueryable<Visibility> Visible()
+        private IQueryable<CaseWorkflowFormValidatorVisibility> Visible()
         {
             return from v in dbContext.CaseWorkflowFormValidator
                 join f in dbContext.CaseWorkflowForm on v.CaseWorkflowFormGuid equals f.Guid
                 where f.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                       && (f.Deleted == 0 || f.Deleted == null)
                       && (v.Deleted == 0 || v.Deleted == null)
-                select new Visibility { Row = v, WorkflowId = f.CaseWorkflowId.Value, FormGuid = f.Guid };
+                select new CaseWorkflowFormValidatorVisibility { Row = v, WorkflowId = f.CaseWorkflowId.Value, FormGuid = f.Guid };
         }
 
-        private static List<CaseWorkflowFormValidator> Stamp(IEnumerable<Visibility> rows)
+        private static List<CaseWorkflowFormValidator> Stamp(IEnumerable<CaseWorkflowFormValidatorVisibility> rows)
         {
             return rows.Select(r =>
             {
@@ -107,7 +101,7 @@ namespace Jube.Data.Repository
                 .ToListAsync(token));
         }
 
-        public async Task<List<CaseWorkflowFormValidator>> GetActiveByCaseWorkflowFormGuidAsync(Guid caseWorkflowFormGuid,
+        public async Task<List<CaseWorkflowFormValidator>> GetByCaseWorkflowFormGuidActiveOnlyAsync(Guid caseWorkflowFormGuid,
             CancellationToken token = default)
         {
             return Stamp(await Visible().Where(w => w.FormGuid == caseWorkflowFormGuid && w.Row.Active == 1)
@@ -168,6 +162,7 @@ namespace Jube.Data.Repository
                 Guid = existing.Guid,
                 CaseWorkflowFormGuid = existing.CaseWorkflowFormGuid,
                 Name = existing.Name,
+                Description = existing.Description,
                 FieldName = existing.FieldName,
                 KindId = existing.KindId,
                 Argument1 = existing.Argument1,

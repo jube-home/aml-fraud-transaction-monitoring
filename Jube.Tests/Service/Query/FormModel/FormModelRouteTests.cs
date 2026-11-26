@@ -26,13 +26,13 @@ namespace Jube.Test.Service.Query.FormModel
     [Trait("Category", "Unit")]
     public sealed class FormModelRouteTests
     {
-        private static readonly FormModelRegistry Registry =
+        private static readonly FormModelRegistry registry =
             FormModelRegistry.Build(typeof(FormEndpointAttribute).Assembly,
                 typeof(EntityAnalysisModelTagDtoValidator).Assembly);
 
         public static IEnumerable<object[]> Areas()
         {
-            return Registry.Areas.Order().Select(area => new object[] { area });
+            return registry.Areas.Order().Select(area => new object[] { area });
         }
 
         [Fact]
@@ -45,15 +45,15 @@ namespace Jube.Test.Service.Query.FormModel
         [Fact]
         public void TheCatalogueSeesTheFormModelRoutesItself()
         {
-            EndpointCatalogue.Instance.Has("GET", "/api/FormModel/{area}").Should().BeTrue();
             EndpointCatalogue.Instance.Has("GET", "/api/FormModel").Should().BeTrue();
+            EndpointCatalogue.Instance.Has("GET", "/api/FormModel/{area}").Should().BeFalse();
         }
 
         [Theory]
         [MemberData(nameof(Areas))]
         public void EveryFormAreaHasTheRoutesForTheOperationsItDeclares(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             var catalogue = EndpointCatalogue.Instance;
             var route = model!.Endpoint;
@@ -72,7 +72,7 @@ namespace Jube.Test.Service.Query.FormModel
         [MemberData(nameof(Areas))]
         public void EveryFormAreaDeclaresAtLeastOneOperation(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             model!.Operations.Should().NotBeEmpty();
         }
@@ -81,7 +81,7 @@ namespace Jube.Test.Service.Query.FormModel
         [MemberData(nameof(Areas))]
         public void EveryLookupSourceIsARouteThatExists(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             var sources = model!.Fields.Where(field => field.Lookup != null)
                 .Select(field => field.Lookup!.Source)
@@ -95,7 +95,7 @@ namespace Jube.Test.Service.Query.FormModel
         [MemberData(nameof(Areas))]
         public void EveryLookupWithAParentTakesItAsTheLastSegmentOfARouteAndNamesAFieldOfTheArea(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             var names = model!.Fields.Select(field => field.Name)
                 .Append(model.Keys.Parent)

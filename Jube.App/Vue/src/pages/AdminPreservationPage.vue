@@ -12,40 +12,40 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useRoute, useRouter} from 'vue-router'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 import TabStrip from '../components/TabStrip.vue'
 import PreservationMove from '../preservation/PreservationMove.vue'
 import PreservationSafeguard from '../preservation/PreservationSafeguard.vue'
-import {useJoobyPageContext} from '../composables/useJoobyPageContext'
+import { useJoobyPageContext } from '../composables/useJoobyPageContext'
 
 const keys = ['snapshots', 'move'] as const
 
-const {t} = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
 const tabs = computed(() => [
-  {key: keys[0], label: t('nav.preservationSnapshots')},
-  {key: keys[1], label: t('nav.preservationMove')},
+  { key: keys[0], label: t('nav.preservationSnapshots') },
+  { key: keys[1], label: t('nav.preservationMove') },
 ])
 
 const current = computed(() => keys.find((key) => key === route.query.tab) ?? keys[0])
 
 function choose(key: string): void {
-  void router.replace({query: {tab: key}})
+  void router.replace({ query: { tab: key } })
 }
 
 useJoobyPageContext(() => ({
   pageName: 'Preservation',
   state: 'readonly',
-  record: {tab: current.value},
+  record: { tab: current.value },
 }))
 </script>
 
 <template>
-  <section class="flex min-w-0 flex-col gap-3" data-testid="adminPreservation-page">
+  <section class="flex min-w-0 flex-col gap-4" data-testid="adminPreservation-page">
     <h1 class="sr-only">{{ t('nav.adminPreservation') }}</h1>
     <TabStrip
       :label="t('nav.adminPreservation')"
@@ -53,7 +53,7 @@ useJoobyPageContext(() => ({
       :tabs="tabs"
       @choose="choose"
     />
-    <PreservationSafeguard v-if="current === 'snapshots'" key="snapshots"/>
-    <PreservationMove v-else key="move"/>
+    <PreservationSafeguard v-if="current === 'snapshots'" key="snapshots" />
+    <PreservationMove v-else key="move" />
   </section>
 </template>

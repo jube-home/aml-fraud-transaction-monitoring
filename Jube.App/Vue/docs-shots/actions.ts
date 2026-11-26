@@ -30,12 +30,20 @@ const reads = [
   /^\/api\/CaseWorkflowDisplayExecution(\/Dispatches|\/FormEntries|\/Form)?$/,
   /^\/api\/CaseSupervision\/Workload$/,
   /^\/api\/VisualisationRegistryDatasource\/(\d+\/Card|Introspect|CheckSql|Preview)$/,
-  /^\/api\/Graph\/(Neighbourhood|Explode|Render|TimeStrip\/Svg|Paths|Flow|Patterns\/Search|Node)$/,
+  /^\/api\/Graph\/(Neighbourhood|Explode|Render|TimeStrip\/Svg|Paths|Flow|Patterns\/Search|Communities\/Search|Node)$/,
   /^\/api\/EntityApproval\/ValueStatus$/,
   /^\/api\/Erasure\/Preview$/,
   /^\/api\/Chart\//,
   /^\/api\/Parser$/,
   /^\/api\/ProcessMap\/CaseStates$/,
+  /^\/api\/CaseSuppression\/Awaiting\/Search$/,
+  /^\/api\/EntityRiskRating\/ByKey$/,
+  /^\/api\/AskJoobyRunMonitor$/,
+  /^\/api\/AskJoobyConversationSearch$/,
+  /^\/api\/CaseResearch\/ByCaseKeyValue$/,
+  /^\/api\/CaseDecisionRequest\/Search$/,
+  /^\/api\/CaseSuppressionCandidates\/InForce$/,
+  /^\/api\/Invoke\/ExhaustiveSearchInstance\/[0-9a-f-]+$/,
 ]
 
 const anchors = new WeakMap<Page, Locator>()
@@ -216,6 +224,10 @@ async function field(page: Page, label: string): Promise<Locator> {
 
 export const actions: Record<string, Action> = {
   none: async () => {},
+  press: async (page, keys) => {
+    await page.keyboard.press(keys)
+    await settle(page)
+  },
 
   'sign-out': async (page) => {
     await page.context().clearCookies()
@@ -290,6 +302,8 @@ export const actions: Record<string, Action> = {
   },
 
   'open-menu': async (page, name) => {
+    await page.getByRole('navigation').first().waitFor()
+
     const menu = page.getByRole('navigation').locator('summary').filter({ hasText: name })
 
     if ((await menu.count()) > 0) await unfold(page.getByRole('navigation'), name)
@@ -315,22 +329,50 @@ export const actions: Record<string, Action> = {
       headed(scope, text),
       scope.getByText(text, { exact: true }),
       scope.getByText(text),
+      scope.getByRole('img', { name: text, exact: true }),
     )
 
     anchors.set(page, target)
     await steady(page, target)
   },
 
-  click: async (page, name) => {
-    if (writes.test(name)) throw new Error(`click:${name} could change data and is refused`)
+  'scroll-grid-to': async (page, title) => {
+    const header = (await grid(page))
+      .locator('.tabulator-col-title')
+      .filter({ hasText: new RegExp(`^\\s*${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`) })
+      .first()
 
-    const scope = await surface(page)
+    await header.waitFor()
+    await header.evaluate((element) => {
+      const column = element.closest<HTMLElement>('.tabulator-col')!
+      const holder = column
+        .closest('.tabulator')!
+        .querySelector<HTMLElement>('.tabulator-tableholder')!
+
+      holder.scrollLeft = column.offsetLeft
+    })
+  },
+
+  click: async (page, argument) => {
+    const [within, name] = argument.includes('>')
+      ? argument.split('>').map((part) => part.trim())
+      : ['', argument]
+
+    if (writes.test(name!)) throw new Error(`click:${name} could change data and is refused`)
+
+    const surfaced = await surface(page)
+    const scope = within
+      ? surfaced
+          .getByText(within, { exact: true })
+          .first()
+          .locator('xpath=ancestor::*[.//button][1]')
+      : surfaced
 
     await (
       await firstOf(
-        scope.getByRole('button', { name, exact: true }),
-        scope.getByRole('button', { name }),
-        scope.getByRole('link', { name }),
+        scope.getByRole('button', { name: name!, exact: true }),
+        scope.getByRole('button', { name: name! }),
+        scope.getByRole('link', { name: name! }),
       )
     ).click()
   },

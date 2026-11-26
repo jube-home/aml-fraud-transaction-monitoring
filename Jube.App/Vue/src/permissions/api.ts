@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {useApi} from '../api/useApi'
-import type {PermissionSpecification} from './areas'
-import type {Change, Grant} from './plan'
+import { useApi } from '../api/useApi'
+import type { PermissionSpecification } from './areas'
+import type { Change, Grant } from './plan'
 
 export interface RoleOption {
   guid: string
@@ -55,14 +55,14 @@ export async function applyChanges(
       }
 
       if (change.kind === 'remove') {
-        return useApi(`/api/RoleRegistryPermission/${change.grantId}`, {method: 'DELETE'})
+        return useApi(`/api/RoleRegistryPermission/${change.grantId}`, { method: 'DELETE' })
       }
 
       const grant = grants.find((candidate) => candidate.id === change.grantId)!
 
       return useApi('/api/RoleRegistryPermission', {
         method: 'PUT',
-        body: {...grant, active: true},
+        body: { ...grant, active: true },
       })
     }),
   )

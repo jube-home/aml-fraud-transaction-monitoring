@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>თქვენ არ ხართ ავთენტიფიცირებული.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>თქვენ არ გაქვთ ამის გაკეთების უფლება.</value>
+  </data>
+    <data name="BindingNotFound" xml:space="preserve">
+    <value>ასეთი მიბმა არ არსებობს.</value>
+  </data>
+    <data name="BindingIdentityFixed" xml:space="preserve">
+    <value>მიბმა ვერ გადავა სხვა ერთეულზე და ვერ შეცვლის იმას, რასაც წყვეტს: წაშალეთ იგი და დაამატეთ სხვა.</value>
+  </data>
+    <data name="EntityNotFound" xml:space="preserve">
+    <value>ამ მოიჯარეში არ არსებობს ფორმა, მაკრო, სტატუსი, საქმის სამუშაო პროცესი, მოქმედება ან მოდელი ამ guid-ით.</value>
+  </data>
+    <data name="CompletionPolicyDeciding" xml:space="preserve">
+    <value>პროცესი, რომელიც წყვეტს, ვერ შეაკავებს საქმესაც: CompletionPolicy უნდა იყოს 0.</value>
+  </data>
+    <data name="RequiredApproversRange" xml:space="preserve">
+    <value>RequiredApprovers უნდა იყოს 1-დან 10-მდე.</value>
+  </data>
+    <data name="ApprovalDoesNotExpire" xml:space="preserve">
+    <value>დამტკიცებას ვადა არ გასდის: ExpireAfterHours უნდა იყოს ცარიელი.</value>
+  </data>
+    <data name="RefuseButtonsModelOnly" xml:space="preserve">
+    <value>ჩვეულებრივ Approve და Reject ღილაკებზე უარის თქმა შეუძლია მხოლოდ მოდელის ცვლილებების დამტკიცებას.</value>
+  </data>
+    <data name="ExpireAfterHoursRange" xml:space="preserve">
+    <value>ExpireAfterHours უნდა იყოს 1-დან 8760-მდე (ერთი წელი) ან ცარიელი.</value>
+  </data>
+    <data name="RequiredApproversDecidingOnly" xml:space="preserve">
+    <value>დამმტკიცებლები სჭირდება მხოლოდ პროცესს, რომელიც წყვეტს: RequiredApprovers უნდა იყოს 1.</value>
+  </data>
+    <data name="ExpireDecidingOnly" xml:space="preserve">
+    <value>ვადა შეიძლება გაუვიდეს მხოლოდ პროცესს, რომელიც წყვეტს: ExpireAfterHours უნდა იყოს ცარიელი.</value>
+  </data>
+    <data name="CompletionPolicyInvalid" xml:space="preserve">
+    <value>CompletionPolicy უნდა იყოს 0 (არაფერი) ან 1 (საქმის დახურვა დაუშვებელია, სანამ პროცესი მიმდინარეობს); სტატუსის მიბმამ შეიძლება გამოიყენოს 2-იც (საქმე ვერ დატოვებს სტატუსს).</value>
+  </data>
+    <data name="DefinitionKeyLength" xml:space="preserve">
+    <value>DefinitionKey უნდა იყოს 1-დან 64 სიმბოლომდე.</value>
+  </data>
+    <data name="EntityOfKindNotFound" xml:space="preserve">
+    <value>ამ მოიჯარეში ასეთი {0} არ არსებობს.</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>მიბმული ცვლადის სახელი '{0}' დაუშვებელია.</value>
+  </data>
+    <data name="VariableSourceNotExposed" xml:space="preserve">
+    <value>მოვლენა არ გასცემს '{0}'-ს. ის გასცემს: {1}.</value>
+  </data>
+    <data name="DefinitionKeyNotFound" xml:space="preserve">
+    <value>პროცესი გასაღებით '{0}' არ არსებობს.</value>
+  </data>
+    <data name="DefinitionNotApproved" xml:space="preserve">
+    <value>პროცესს '{0}' არ აქვს დამტკიცებული ვერსია, ამიტომ მისი მიბმა შეუძლებელია.</value>
+  </data>
+    <data name="ClosingStepMissing" xml:space="preserve">
+    <value>პროცესი '{0}' არასოდეს აღწევს {1} ეტაპს, ამიტომ მასზე გაგზავნილი მოთხოვნა ვერასოდეს შესრულდება.</value>
+  </data>
+    <data name="BindingAlreadyExists" xml:space="preserve">
+    <value>ამ ერთეულს უკვე აქვს მიბმა ამ გადაწყვეტილებისთვის: გახსენით იგი შესაცვლელად.</value>
+  </data>
+    <data name="EntityKindInvalid" xml:space="preserve">
+    <value>EntityKind უნდა იყოს 1 (ფორმა), 2 (მაკრო), 3 (სტატუსი), 4 (საქმის სამუშაო პროცესი), 5 (მოქმედება) ან 6 (მოდელი).</value>
+  </data>
+    <data name="DecisionNotAvailable" xml:space="preserve">
+    <value>Decision {0} მიუწვდომელია ამ ტიპის ერთეულისთვის. სამუშაო პროცესი იღებს 1, 3, 4 ან 5-ს; სტატუსი 0 ან 2-ს; ფორმა 0 ან 6-ს; მაკრო 0 ან 7-ს.</value>
+  </data>
+    <data name="ModeDeciding" xml:space="preserve">
+    <value>Mode 2 ერთადერთი რეჟიმია პროცესისთვის, რომელიც წყვეტს: მიუთითეთ Decision-ში მოქმედება, რომელსაც ის წყვეტს.</value>
+  </data>
+    <data name="ModeStarting" xml:space="preserve">
+    <value>Mode 1 ერთადერთი რეჟიმია პროცესისთვის, რომელიც იწყება ერთეულის გამოყენებისას.</value>
+  </data>
+</root>

@@ -92,5 +92,6 @@ namespace Jube.Resources
         public const string HandoffsTitle = nameof(HandoffsTitle);
         public const string HandoffsSubtitle = nameof(HandoffsSubtitle);
         public const string ChangesOfOwner = nameof(ChangesOfOwner);
+        public const string NothingToChart = nameof(NothingToChart);
     }
 }

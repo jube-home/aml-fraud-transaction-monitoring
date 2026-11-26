@@ -16,7 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.CaseWorkflowFormValidator;
@@ -32,6 +32,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
 using JubeDynamicEnvironment = Jube.DynamicEnvironment.DynamicEnvironment;
+using System.Threading;
 
 namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
 {
@@ -230,7 +231,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
             var (form, _) = await CreateFormAsync(dbContext, fx.Seed.UserWithPermission);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            async Task<string[]> Codes(Action<CaseWorkflowFormValidatorDto> shape)
+            async Task<string[]> CodesAsync(Action<CaseWorkflowFormValidatorDto> shape)
             {
                 var model = Required(form, "note");
 
@@ -242,14 +243,14 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
                     .Select(e => e.ErrorCode).ToArray();
             }
 
-            (await Codes(m => { m.KindId = 5; m.Argument1 = "(["; })).Should().Contain("PatternInvalid");
-            (await Codes(m => { m.KindId = 6; m.Argument1 = "huh"; m.Argument2 = "amount"; })).Should().Contain("Argument1Relation");
-            (await Codes(m => { m.KindId = 6; m.Argument1 = "eq"; m.Argument2 = "missing"; })).Should().Contain("OtherFieldNotInForm");
-            (await Codes(m => { m.KindId = 4; m.Argument1 = "9"; m.Argument2 = "2"; })).Should().Contain("LengthOrder");
-            (await Codes(m => { m.KindId = 2; m.Argument1 = null; m.Argument2 = "x"; })).Should().Contain("Argument1NotEmpty");
-            (await Codes(m => { m.KindId = 7; m.Argument1 = "NoSuchList"; })).Should().Contain("ListNotFound");
-            (await Codes(m => { m.KindId = 8; m.Argument1 = "NoSuchDictionary"; })).Should().Contain("DictionaryNotFound");
-            (await Codes(m => { m.KindId = 99; })).Should().Contain("KindIdInvalid");
+            (await CodesAsync(m => { m.KindId = 5; m.Argument1 = "(["; })).Should().Contain("PatternInvalid");
+            (await CodesAsync(m => { m.KindId = 6; m.Argument1 = "huh"; m.Argument2 = "amount"; })).Should().Contain("Argument1Relation");
+            (await CodesAsync(m => { m.KindId = 6; m.Argument1 = "eq"; m.Argument2 = "missing"; })).Should().Contain("OtherFieldNotInForm");
+            (await CodesAsync(m => { m.KindId = 4; m.Argument1 = "9"; m.Argument2 = "2"; })).Should().Contain("LengthOrder");
+            (await CodesAsync(m => { m.KindId = 2; m.Argument1 = null; m.Argument2 = "x"; })).Should().Contain("Argument1NotEmpty");
+            (await CodesAsync(m => { m.KindId = 7; m.Argument1 = "NoSuchList"; })).Should().Contain("ListNotFound");
+            (await CodesAsync(m => { m.KindId = 8; m.Argument1 = "NoSuchDictionary"; })).Should().Contain("DictionaryNotFound");
+            (await CodesAsync(m => { m.KindId = 99; })).Should().Contain("KindIdInvalid");
         }
 
         [Fact]
@@ -424,6 +425,17 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
 
             result.IsValid.Should().BeFalse();
             (await service.GetByCaseWorkflowIdAsync(workflowId)).Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task APreCancelledTokenStopsGetWithOperationCancelledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetAsync(cancellation.Token));
         }
     }
 }

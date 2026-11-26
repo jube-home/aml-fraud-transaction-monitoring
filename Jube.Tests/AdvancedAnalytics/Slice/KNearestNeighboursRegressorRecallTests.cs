@@ -23,6 +23,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class KNearestNeighboursRegressorRecallTests
     {
         private static (double[][] Inputs, double[] Outputs) TwoWellSeparatedBlobs(int perBlob, int seed)

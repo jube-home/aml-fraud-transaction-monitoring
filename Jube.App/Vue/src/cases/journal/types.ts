@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {HoldLeg} from '../detail/operationsApi'
+import type { HoldLeg } from '../detail/operationsApi'
 
 export type JournalLens = 'payload' | 'rules' | 'features' | 'models' | 'sanctions'
 
@@ -244,7 +244,7 @@ export interface JourneyNode {
 }
 
 export interface Adaptation {
-  source: 'exhaustive' | 'advanced' | 'http'
+  sourceId: number
   name: string
   value: number | null
   error: string | null
@@ -280,14 +280,14 @@ export interface ActivationDriver {
 }
 
 export interface ActivationPath {
-  group: string
+  groupId: number
   name: string
   value: unknown
 }
 
 export interface ActivationCard {
-  kind: 'rule' | 'model'
-  source: 'exhaustive' | 'advanced' | 'http' | null
+  kindId: number
+  sourceId: number | null
   name: string
   humanLabel: string | null
   fired: number
@@ -435,13 +435,29 @@ export interface TagResult {
   locked: number
 }
 
-export type TagJobState = 'Queued' | 'Running' | 'Done' | 'Failed' | 'Cancelled'
+export const adaptationSource = { exhaustive: 1, advanced: 2, http: 3 } as const
+
+export const activationPathGroup = {
+  payload: 1,
+  counter: 2,
+  abstraction: 3,
+  calculation: 4,
+  dictionary: 5,
+  sanction: 6,
+  list: 7,
+} as const
+
+export const activationCardKind = { rule: 1, model: 2 } as const
+
+export const tagJobKind = { tag: 1, undo: 2 } as const
+
+export const tagJobState = { queued: 1, running: 2, done: 3, failed: 4, cancelled: 5 } as const
 
 export interface TagJob {
   guid: string
   caseWorkflowGuid: string
-  kind: 'Tag' | 'Undo'
-  state: TagJobState
+  kindId: number
+  stateId: number
   key: string
   value: string
   add: string[]

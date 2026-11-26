@@ -14,6 +14,7 @@
 using System.Collections.Concurrent;
 using System.Xml;
 using System.Xml.Linq;
+using Jube.Service.Process.Models;
 
 namespace Jube.Service.Process
 {

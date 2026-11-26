@@ -11,31 +11,45 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-// ReSharper disable NotAccessedPositionalProperty.Global
+using System.ComponentModel;
+using MessagePack;
 
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
 
-using MessagePack;
-
 namespace Jube.Dto.Payload
 {
     [MessagePackObject]
-    public sealed record BacktestChartTag([property: Key(0)] string Name, [property: Key(1)] long Count);
+    public sealed record BacktestChartTag(
+        [property: Key(0)] [property: Description("The tag name.")]
+        string Name,
+        [property: Key(1)] [property: Description("How many transactions carry the tag.")]
+        long Count);
 
     [MessagePackObject]
     public sealed record BacktestChartRequest(
-        [property: Key(0)] bool Dark,
-        [property: Key(1)] long Scanned,
-        [property: Key(2)] long Evaluated,
-        [property: Key(3)] long Fired,
-        [property: Key(4)] long Positives,
-        [property: Key(5)] long TruePositives,
-        [property: Key(6)] long FalsePositives,
-        [property: Key(7)] long FalseNegatives,
-        [property: Key(8)] long TrueNegatives,
-        [property: Key(9)] bool ClassDefined,
-        [property: Key(10)] IReadOnlyList<BacktestChartTag> Tags);
+        [property: Key(0)] [property: Description("True to draw for a dark theme.")]
+        bool Dark,
+        [property: Key(1)] [property: Description("How many transactions the backtest read.")]
+        long Scanned,
+        [property: Key(2)] [property: Description("How many of them the filter kept and the rule was tried on.")]
+        long Evaluated,
+        [property: Key(3)] [property: Description("How many of the evaluated transactions the rule matched.")]
+        long Fired,
+        [property: Key(4)] [property: Description("How many of the evaluated transactions are in the positive class.")]
+        long Positives,
+        [property: Key(5)] [property: Description("Matched and in the positive class.")]
+        long TruePositives,
+        [property: Key(6)] [property: Description("Matched and not in the positive class.")]
+        long FalsePositives,
+        [property: Key(7)] [property: Description("Not matched and in the positive class.")]
+        long FalseNegatives,
+        [property: Key(8)] [property: Description("Not matched and not in the positive class.")]
+        long TrueNegatives,
+        [property: Key(9)] [property: Description("True when a positive class was defined, so the four outcome counts mean something.")]
+        bool ClassDefined,
+        [property: Key(10)] [property: Description("Tag names with their counts; the 30 most frequent are drawn.")]
+        IReadOnlyList<BacktestChartTag> Tags);
 }

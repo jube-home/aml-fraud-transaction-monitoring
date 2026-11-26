@@ -20,6 +20,7 @@ using Jube.Resources;
 using Jube.Service.Agent.Models;
 using Jube.Service.Exceptions.Query.CaseKeyJournal;
 using Jube.Service.Observability;
+using Jube.Service.Query.CaseKeyJournal.Models;
 using Jube.Service.Query.CaseSearch;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
@@ -125,7 +126,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 await ResolveAsync(caseId, token).ConfigureAwait(false);
 
                 var replays = await new CaseKeyJournalReplayRepository(dbContext, userName)
-                    .ListAsync(caseId, token).ConfigureAwait(false);
+                    .GetByCaseIdOrderByCreatedDateDescAsync(caseId, token).ConfigureAwait(false);
 
                 op.Rows(replays.Count);
 
@@ -215,7 +216,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
                 var repository = new CaseKeyJournalReplayRepository(dbContext, userName);
 
-                if (await repository.CountAsync(request.CaseId, token).ConfigureAwait(false) >= MaximumReplays)
+                if (await repository.CountByCaseIdAsync(request.CaseId, token).ConfigureAwait(false) >= MaximumReplays)
                 {
                     throw Invalid(nameof(request.Name), CaseKeyJournalResources.ReplayLimitInvalid,
                         "ReplayLimitInvalid");
@@ -266,7 +267,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 EnsurePermitted();
 
                 var repository = new CaseKeyJournalReplayRepository(dbContext, userName);
-                var replay = await repository.GetAsync(replayGuid, token).ConfigureAwait(false)
+                var replay = await repository.GetByGuidAsync(replayGuid, token).ConfigureAwait(false)
                              ?? throw new NotFoundException(strings[CaseKeyJournalResources.ReplayNotFound]);
 
                 var existing = await ResolveAsync(replay.CaseId, token).ConfigureAwait(false);
@@ -313,7 +314,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 EnsurePermitted();
 
                 var replay = await new CaseKeyJournalReplayRepository(dbContext, userName)
-                                 .GetAsync(replayGuid, token).ConfigureAwait(false)
+                                 .GetByGuidAsync(replayGuid, token).ConfigureAwait(false)
                              ?? throw new NotFoundException(strings[CaseKeyJournalResources.ReplayNotFound]);
 
                 var existing = await ResolveAsync(replay.CaseId, token).ConfigureAwait(false);
@@ -388,7 +389,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
         private async Task<Data.Poco.Case> ResolveAsync(int caseId, CancellationToken token)
         {
-            var existing = await dbContext.Case.FirstOrDefaultAsync(c => c.Id == caseId, token)
+            var existing = await new CaseRepository(dbContext, tenantRegistryId).GetByIdAsync(caseId, token)
                 .ConfigureAwait(false) ?? throw new NotFoundException(strings[CaseKeyJournalResources.CaseNotFound]);
 
             try
@@ -411,9 +412,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                 return null;
             }
 
-            var modelId = await dbContext.CaseWorkflow
-                .Where(w => w.Guid == existing.CaseWorkflowGuid && (w.Deleted == null || w.Deleted == 0))
-                .Select(w => w.EntityAnalysisModelId).FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var modelId = (await new CaseWorkflowRepository(dbContext, tenantRegistryId)
+                .GetByGuidAsync(existing.CaseWorkflowGuid, token).ConfigureAwait(false))?.EntityAnalysisModelId;
 
             var fields = modelId is null
                 ? new Dictionary<string, ArchiveFilterField>()

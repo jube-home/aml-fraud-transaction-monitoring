@@ -18,6 +18,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Poco;
+using Jube.Data.Repository.Models;
 using LinqToDB;
 using LinqToDB.Async;
 
@@ -29,6 +30,8 @@ namespace Jube.Data.Repository
         string userName = null,
         bool restrictToOwner = false)
     {
+        private const byte UserOrigin = (byte)AskJoobyConversationOrigin.User;
+
         private IQueryable<AskJoobyConversation> Visible()
         {
             var query = dbContext.AskJoobyConversation
@@ -44,31 +47,15 @@ namespace Jube.Data.Repository
             return query.Where(w => w.CreatedUser != null && w.CreatedUser.ToLower() == owner);
         }
 
-        public Task<List<AskJoobyConversation>> ListAsync(string search, int take, int afterId,
-            CancellationToken token = default)
-        {
-            var query = Visible();
-
-            if (afterId > 0)
-            {
-                query = query.Where(w => w.Id < afterId);
-            }
-
-            if (!string.IsNullOrWhiteSpace(search))
-            {
-                query = query.Where(w => w.Title != null && w.Title.ToLower().Contains(search.ToLower()));
-            }
-
-            return query
-                .OrderByDescending(o => o.UpdatedDate ?? o.CreatedDate)
-                .ThenByDescending(o => o.Id)
-                .Take(take)
-                .ToListAsync(token);
-        }
-
         public Task<AskJoobyConversation> GetByIdAsync(int id, CancellationToken token = default)
         {
             return Visible().FirstOrDefaultAsync(w => w.Id == id, token);
+        }
+
+        public Task<AskJoobyConversation> GetByIdIncludingDeletedAsync(int id, CancellationToken token = default)
+        {
+            return dbContext.AskJoobyConversation
+                .FirstOrDefaultAsync(w => w.Id == id && w.TenantRegistryId == tenantRegistryId, token);
         }
 
         public async Task<AskJoobyConversation> InsertAsync(AskJoobyConversation model,
@@ -79,6 +66,7 @@ namespace Jube.Data.Repository
             model.CreatedUser = userName;
             model.CreatedDate = DateTime.UtcNow;
             model.Version = 1;
+            model.OriginId ??= UserOrigin;
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);
 
             return model;

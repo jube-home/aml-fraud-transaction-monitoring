@@ -141,4 +141,16 @@
     <data name="ResponseElevationRangeNotFound" xml:space="preserve">
     <value>ردعمل کی بلندی ماڈل کی کسی فعال ردعمل بلندی رینج کے اندر ہونی چاہیے۔</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
+  </data>
+    <data name="ProcessDefinitionKeyRequired" xml:space="preserve">
+    <value>جب عمل شروع کرنا فعال ہو تو ایک عمل منتخب کرنا ضروری ہے۔</value>
+  </data>
+    <data name="ProcessDefinitionKeyMaxLength" xml:space="preserve">
+    <value>عمل کی کلید {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
+  </data>
+    <data name="ProcessDefinitionKeyNotApproved" xml:space="preserve">
+    <value>عمل اس ٹیننٹ میں منظور شدہ ورژن والا BPMN عمل ہونا چاہیے۔</value>
+  </data>
 </root>

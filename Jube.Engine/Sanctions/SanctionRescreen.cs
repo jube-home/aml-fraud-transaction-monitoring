@@ -22,13 +22,11 @@ using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Engine.Sanctions.Models;
 using SanctionEntry = Jube.Engine.Sanctions.Models.SanctionEntry;
+using Jube.Data.Query.GetSanctionScreenedNamesQuery;
+using Jube.Data.Query.GetUserNamesByTenantRegistryIdAndPermissionSpecificationIdQuery;
 
 namespace Jube.Engine.Sanctions
 {
-    public sealed record RescreenCheck(int TenantRegistryId, int EntityAnalysisModelId, string Field, int Distance,
-        double? MaxDistanceRatio, double? MaxCoverageRatio, byte MatchAlgorithmId = 1,
-        double MinimumSimilarity = 0.9, bool Transliterate = false);
-
     public static class SanctionRescreen
     {
         public const int SanctionsPermission = 29;
@@ -38,8 +36,12 @@ namespace Jube.Engine.Sanctions
             ISet<int> changedEntryIds, ConcurrentDictionary<string, byte> stopTokens, int sinceDays,
             int maximumNames, DateTime now, int upToImportId, CancellationToken token = default)
         {
-            var repository = new SanctionRescreenRepository(dbContext);
-            var run = await repository.InsertRunAsync(upToImportId, token).ConfigureAwait(false);
+            var runRepository = new SanctionRescreenRunRepository(dbContext);
+            var hitRepository = new SanctionRescreenHitRepository(dbContext);
+            var screenedNamesQuery = new GetSanctionScreenedNamesQuery(dbContext);
+
+            var run = await runRepository
+                .InsertAsync(new SanctionRescreenRun { UpToImportId = upToImportId }, token).ConfigureAwait(false);
 
             var changed = new ConcurrentDictionary<int, SanctionEntry>();
 
@@ -61,7 +63,7 @@ namespace Jube.Engine.Sanctions
                     token.ThrowIfCancellationRequested();
                     run.ChecksScreened++;
 
-                    var names = await repository.ListScreenedNamesAsync(check.EntityAnalysisModelId, check.Field,
+                    var names = await screenedNamesQuery.ExecuteAsync(check.EntityAnalysisModelId, check.Field,
                         now.AddDays(-sinceDays), maximumNames, token).ConfigureAwait(false);
 
                     var matcher = new LevenshteinDistance(check.MaxDistanceRatio, check.MaxCoverageRatio,
@@ -80,7 +82,7 @@ namespace Jube.Engine.Sanctions
                                 continue;
                             }
 
-                            var inserted = await repository.InsertHitIfNewAsync(new SanctionRescreenHit
+                            var inserted = await hitRepository.InsertAsync(new SanctionRescreenHit
                             {
                                 RunId = run.Id,
                                 TenantRegistryId = check.TenantRegistryId,
@@ -95,7 +97,7 @@ namespace Jube.Engine.Sanctions
                                 CreatedDate = now
                             }, token).ConfigureAwait(false);
 
-                            if (inserted)
+                            if (inserted != null)
                             {
                                 run.Hits++;
                                 hitsByTenant[check.TenantRegistryId] =
@@ -106,20 +108,21 @@ namespace Jube.Engine.Sanctions
                 }
             }
 
-            await repository.CompleteRunAsync(run, token).ConfigureAwait(false);
-            await NotifyAsync(dbContext, repository, run, hitsByTenant, now, token).ConfigureAwait(false);
+            await runRepository.UpdateAsync(run, token).ConfigureAwait(false);
+            await NotifyAsync(dbContext, run, hitsByTenant, now, token).ConfigureAwait(false);
 
             return run;
         }
 
-        private static async Task NotifyAsync(DbContext dbContext, SanctionRescreenRepository repository,
-            SanctionRescreenRun run, Dictionary<int, int> hitsByTenant, DateTime now, CancellationToken token)
+        private static async Task NotifyAsync(DbContext dbContext, SanctionRescreenRun run,
+            Dictionary<int, int> hitsByTenant, DateTime now, CancellationToken token)
         {
             var notifications = new UserNotificationRepository(dbContext);
+            var permissionHoldersQuery = new GetUserNamesByTenantRegistryIdAndPermissionSpecificationIdQuery(dbContext);
 
             foreach (var (tenant, count) in hitsByTenant)
             {
-                foreach (var user in await repository.ListPermissionHoldersAsync(tenant, SanctionsPermission, token)
+                foreach (var user in await permissionHoldersQuery.ExecuteAsync(tenant, SanctionsPermission, token)
                              .ConfigureAwait(false))
                 {
                     await notifications.InsertIfNewAsync(new UserNotification

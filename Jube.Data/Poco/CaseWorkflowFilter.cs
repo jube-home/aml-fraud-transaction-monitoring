@@ -69,5 +69,6 @@ namespace Jube.Data.Poco
         [Association(ThisKey = "Guid", OtherKey = "CaseWorkflowFilterGuid", CanBeNull = false)]
         [Key(22)]
         public CaseWorkflowFilterRole CaseWorkflowFilterRole { get; set; }
+        [Column] [Nullable] [Key(23)] public string Description { get; set; }
     }
 }

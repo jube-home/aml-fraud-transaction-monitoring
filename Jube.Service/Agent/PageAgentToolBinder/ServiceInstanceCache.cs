@@ -135,6 +135,7 @@ namespace Jube.Service.Agent.PageAgentToolBinder
                 || (parameter.ParameterType == typeof(string) && IsConnectionString(parameter.Name))
                 || (parameter.ParameterType == typeof(int?) && parameter.Name == "tenantRegistryId")
                 || (parameter.ParameterType == typeof(int) && parameter.Name == "approvalsRequired")
+                || (parameter.ParameterType == typeof(int) && parameter.Name == "retentionMinimumDays")
                 || parameter.HasDefaultValue)
             {
                 return true;
@@ -181,6 +182,19 @@ namespace Jube.Service.Agent.PageAgentToolBinder
                 }
 
                 return ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired"));
+            }
+
+            if (parameter.ParameterType == typeof(int) && parameter.Name == "retentionMinimumDays")
+            {
+                if (context.Services.GetService(typeof(DynamicEnvironment.DynamicEnvironment))
+                    is not DynamicEnvironment.DynamicEnvironment dynamicEnvironment)
+                {
+                    throw new InvalidOperationException(
+                        "Cannot resolve 'int retentionMinimumDays' for a bound service: no DynamicEnvironment is "
+                        + "registered, and falling back to a default would weaken the retention rule.");
+                }
+
+                return int.Parse(dynamicEnvironment.AppSettings("ErasureRetentionMinimumDays"));
             }
 
             if (parameter.ParameterType == typeof(IToolResultCache))

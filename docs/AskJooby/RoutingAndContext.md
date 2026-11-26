@@ -26,6 +26,8 @@ The stages are tried in this order, and the first that decides wins. The stage t
 | 5b | Safeguard | The model chose one specialist but another scores at least 0.70 and at least 0.10 higher than the one it chose against the example questions, so the closer one is used and the stage is recorded as Safeguard. |
 | 6 | Default | Nothing decided, and the generalist keeps the message. |
 
+Where no wording rule names the one specialist, the domain is chosen from the description and the example questions each domain carries, which is what the similarity and model stages read. Those of the case domain name what people record about a case (links to other cases, the analyst's assessment and quality review, regulatory reports and the feedback of the FIU, suppression requests, legal hold, bulk closing and reassignment, entity risk ratings, sanction exemptions and replays of the triage prompt), those of case workflow administration add designing and recovering processes, those of platform operations add the inbound queue and its dead rows, those of access control add the erasure requests for a subject, and those of model risk add the governance statement of a model.
+
 ## A follow up stays with the same specialist
 
 When the specialist that answered the previous turn is still available to the person asking, and is a domain specialist rather than the generalist, a message is kept with it if any one of these is so.
@@ -77,7 +79,7 @@ What is not done: a turn is not run a second time on another specialist after it
 
 ## How accurate the routing is
 
-The golden asks carry the route each should get (`expectedRoute` in `Jube.Tests/AskJooby/Golden/golden-asks.json`, written by `build_capabilities.py`). 48 of the 53 asks name one; the rest are deliberately left to the router because no single specialist holds them (documentation how-tos, turn health and preservation, which are answered by the generalist). A test with no model routes every one of the 48 and fails if one does not get its route, was routed by a model, or was routed by anything but a wording rule. Another test fails if two rules disagree about the same ask, so a family added later cannot silently steal an ask.
+The golden asks carry the route each should get (`expectedRoute` in `Jube.Tests/AskJooby/Golden/golden-asks.json`, written by `build_capabilities.py`). 50 of the 83 asks name one. The other 33 are left to the router: five because no single specialist holds them (documentation how-tos, turn health and preservation, which are answered by the generalist), and twenty eight, the asks written for the case, sanctions, graph, model, process, queue, visualisation, observability and administration tools, because no wording rule names one specialist for them, so the domain examples, similarity or the model choose. A test with no model routes every one of the 50 and fails if one does not get its route, was routed by a model, or was routed by anything but a wording rule. Another test fails if two rules disagree about the same ask, so a family added later cannot silently steal an ask.
 
 | Measure | Before this change | Now |
 |---|---|---|

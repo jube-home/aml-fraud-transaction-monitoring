@@ -17,44 +17,18 @@ using Jube.AskJooby.Planning;
 using Jube.AskJooby.Reasoning;
 using Microsoft.Extensions.AI;
 using Xunit;
+using Jube.Test.AskJooby.Planning.Models;
 
 namespace Jube.Test.AskJooby.Planning
 {
     [Trait("Category", "Unit")]
     public sealed class PlanningThinkingAndChildAskTests
     {
-        private sealed class OptionsClient : IChatClient
-        {
-            public List<ChatOptions?> Options { get; } = [];
-
-            public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
-                CancellationToken cancellationToken = default)
-            {
-                Options.Add(options);
-
-                return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, "ok")));
-            }
-
-            public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
-                ChatOptions? options = null, CancellationToken cancellationToken = default)
-            {
-                throw new System.NotSupportedException();
-            }
-
-            public object? GetService(System.Type serviceType, object? serviceKey = null)
-            {
-                return null;
-            }
-
-            public void Dispose()
-            {
-            }
-        }
 
         [Fact]
         public async Task OnlyTheFirstCallIsGivenTheThinkingOptionsAndTheCallersOptionsAreNotChangedAsync()
         {
-            var inner = new OptionsClient();
+            var inner = new PlanningThinkingAndChildAskOptionsClient();
             var client = new PlanningThinkingChatClient(inner, 2);
             var original = new ChatOptions { Temperature = 0.2f };
 

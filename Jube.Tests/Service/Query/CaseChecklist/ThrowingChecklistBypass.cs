@@ -16,6 +16,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Engine.CaseEscalation;
+using Jube.Engine.CaseEscalation.Interfaces;
 
 namespace Jube.Test.Service.Query.CaseChecklist
 {

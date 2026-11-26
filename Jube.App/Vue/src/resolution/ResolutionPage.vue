@@ -12,13 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {GitMerge} from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { GitMerge, TriangleAlert } from 'lucide-vue-next'
 import FieldHelp from '../components/FieldHelp.vue'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import {useToasts} from '../stores/toasts'
+import PanelCard from '../components/PanelCard.vue'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import { useToasts } from '../stores/toasts'
 import {
   canDecide,
   decidePermission,
@@ -29,11 +30,18 @@ import {
   resolutionKey,
 } from './resolutionApi'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
 const mayDecide = computed(() => hasPermission(me.data.value, decidePermission))
+
+const decisionClass = (id: number) =>
+  id === matchDecision.confirmed
+    ? 'badge-success'
+    : id === matchDecision.rejected
+      ? 'badge-error'
+      : 'badge-warning'
 
 const filter = ref<number>(matchDecision.pending)
 const notes = ref<Record<number, string>>({})
@@ -49,7 +57,7 @@ const decide = useMutation({
     resolutionApi.decide(input.id, input.decisionId, notes.value[input.id]?.trim() || null),
   onSuccess: () => {
     toasts.success(t('resolution.decided'))
-    void client.invalidateQueries({queryKey: resolutionKey})
+    void client.invalidateQueries({ queryKey: resolutionKey })
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -58,73 +66,99 @@ const decide = useMutation({
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminResolution-page">
     <h1 class="flex items-center gap-2 text-lg font-semibold">
-      <GitMerge class="size-4" aria-hidden="true"/>
+      <GitMerge class="size-4" aria-hidden="true" />
       {{ t('resolution.title') }}
-      <FieldHelp :label="t('resolution.title')" :text="t('resolution.hint')"/>
+      <FieldHelp :label="t('resolution.title')" :text="t('resolution.hint')" />
     </h1>
 
-    <select
-      v-model.number="filter"
-      class="select select-sm w-fit"
-      :aria-label="t('resolution.filter')"
-      data-testid="resolution-filter"
-    >
-      <option v-for="id in [1, 2, 3]" :key="id" :value="id">
-        {{ t(`resolution.decisions.${id}`) }}
-      </option>
-    </select>
-
-    <p v-if="matches.isError.value" role="alert" class="text-sm">{{ t('resolution.failed') }}</p>
-    <p
-      v-else-if="(matches.data.value ?? []).length === 0"
-      class="text-base-content/70 text-sm"
-      data-testid="resolution-empty"
-    >
-      {{ t('resolution.none') }}
-    </p>
-
-    <div
-      v-for="match in matches.data.value ?? []"
-      :key="match.id"
-      class="border-base-300 flex flex-col gap-1 border-b py-2 text-sm"
-      :data-testid="`resolution-${match.id}`"
-    >
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="font-mono">{{ match.keyA }} {{ match.valueA }}</span>
-        <span class="font-mono">{{ match.keyB }} {{ match.valueB }}</span>
-        <span class="badge badge-sm">{{ t(`resolution.sources.${match.sourceId}`) }}</span>
-        <span class="text-base-content/70">{{ percent(match.posterior) }}</span>
-        <span class="badge badge-sm badge-ghost">{{
-            t(`resolution.decisions.${match.decisionId}`)
-          }}</span>
-      </div>
-      <p v-if="match.evidence" class="text-base-content/70">{{ match.evidence }}</p>
-      <div v-if="mayDecide && canDecide(match)" class="join w-full">
-        <input
-          v-model="notes[match.id]"
-          type="text"
-          class="input input-sm join-item grow"
-          :maxlength="maximumNote"
-          :placeholder="t('resolution.note')"
-          :aria-label="t('resolution.note')"
-        />
-        <button
-          type="button"
-          class="btn btn-sm btn-primary join-item"
-          :data-testid="`resolution-confirm-${match.id}`"
-          @click="decide.mutate({ id: match.id, decisionId: matchDecision.confirmed })"
+    <PanelCard :title="t('resolution.title')" :level="2">
+      <template #icon>
+        <GitMerge class="size-4" />
+      </template>
+      <template #actions>
+        <span
+          class="badge badge-primary badge-sm font-mono tabular-nums"
+          data-testid="resolution-count"
         >
-          {{ t('resolution.confirm') }}
-        </button>
-        <button
-          type="button"
-          class="btn btn-sm join-item"
-          :data-testid="`resolution-reject-${match.id}`"
-          @click="decide.mutate({ id: match.id, decisionId: matchDecision.rejected })"
+          {{ (matches.data.value ?? []).length }}
+        </span>
+        <select
+          v-model.number="filter"
+          class="select select-sm ms-auto w-fit"
+          :aria-label="t('resolution.filter')"
+          data-testid="resolution-filter"
         >
-          {{ t('resolution.reject') }}
-        </button>
+          <option v-for="id in [1, 2, 3]" :key="id" :value="id">
+            {{ t(`resolution.decisions.${id}`) }}
+          </option>
+        </select>
+      </template>
+
+      <div v-if="matches.isError.value" role="alert" class="alert alert-error">
+        <TriangleAlert class="size-5" aria-hidden="true" />
+        <span>{{ t('resolution.failed') }}</span>
       </div>
-    </div>
+      <div v-else-if="matches.isPending.value" class="flex flex-col gap-3" role="status">
+        <span class="sr-only">{{ t('crud.loading') }}</span>
+        <div class="skeleton h-16 w-full"></div>
+        <div class="skeleton h-16 w-full"></div>
+      </div>
+      <p
+        v-else-if="(matches.data.value ?? []).length === 0"
+        class="text-base-content/70 py-6 text-center text-sm"
+        data-testid="resolution-empty"
+      >
+        {{ t('resolution.none') }}
+      </p>
+
+      <ul v-else class="flex flex-col gap-3">
+        <li
+          v-for="match in matches.data.value ?? []"
+          :key="match.id"
+          class="rounded-box border-base-300 bg-base-200 flex min-w-0 flex-col gap-2 border p-3 text-sm"
+          :data-testid="`resolution-${match.id}`"
+        >
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge badge-outline font-mono">{{ match.keyA }} {{ match.valueA }}</span>
+            <GitMerge class="text-base-content/60 size-4" aria-hidden="true" />
+            <span class="badge badge-outline font-mono">{{ match.keyB }} {{ match.valueB }}</span>
+            <span class="badge badge-sm badge-info badge-soft">{{
+              t(`resolution.sources.${match.sourceId}`)
+            }}</span>
+            <span class="font-mono tabular-nums">{{ percent(match.posterior) }}</span>
+            <span class="badge badge-sm ms-auto" :class="decisionClass(match.decisionId)">{{
+              t(`resolution.decisions.${match.decisionId}`)
+            }}</span>
+          </div>
+          <p v-if="match.evidence" class="text-base-content/70">{{ match.evidence }}</p>
+          <div v-if="mayDecide && canDecide(match)" class="join w-full">
+            <input
+              v-model="notes[match.id]"
+              type="text"
+              class="input input-sm join-item grow"
+              :maxlength="maximumNote"
+              :placeholder="t('resolution.note')"
+              :aria-label="t('resolution.note')"
+            />
+            <button
+              type="button"
+              class="btn btn-sm btn-primary join-item"
+              :data-testid="`resolution-confirm-${match.id}`"
+              @click="decide.mutate({ id: match.id, decisionId: matchDecision.confirmed })"
+            >
+              {{ t('resolution.confirm') }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm join-item"
+              :data-testid="`resolution-reject-${match.id}`"
+              @click="decide.mutate({ id: match.id, decisionId: matchDecision.rejected })"
+            >
+              {{ t('resolution.reject') }}
+            </button>
+          </div>
+        </li>
+      </ul>
+    </PanelCard>
   </section>
 </template>

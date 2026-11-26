@@ -52,5 +52,6 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(15)] public DateTime? UpdatedDate { get; set; }
         [Column] [Nullable] [Key(16)] public string UpdatedUser { get; set; }
         [Column] [Nullable] [Key(17)] public int? ImportId { get; set; }
+        [Column] [Nullable] [Key(18)] public string Description { get; set; }
     }
 }

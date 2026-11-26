@@ -55,7 +55,7 @@ public class EntityAnalysisModelDto : IUpdated, IActivatable, ILockable, IGuidId
 }
 ```
 
-Nothing here is transcribed by hand into a page for each entity. It is metadata that a single generic component of the user interface reads at runtime to render the form, being served to the browser by `GET /api/FormModel/{area}`, and that a single agent-tool host reads at startup to build the parameter schema of the tool, which is to say that the same attributes serve both consumers.
+Nothing here is transcribed by hand into a page for each entity. It is metadata that a single generic component of the user interface reads at runtime to render the form, being served to the browser by `GET /api/FormModel` as one list of every area, loaded once as the [Vue Protocols](../VueProtocols/index.html) page sets out, and that a single agent-tool host reads at startup to build the parameter schema of the tool, which is to say that the same attributes serve both consumers.
 
 It is worth setting out what is a contract, and what is presentation. Field behaviour (`ReadOnly`, `VisibleWhen`, `EnabledWhen`, `RequiredWhen`, `Lookup`, `ListColumn`) and the keys and endpoint of the entity (`FormKeys`, `FormEndpoint`, `LockField`) are a contract, upon which the behaviour of the entity depends. Grouping, ordering and labelling (`FormGroup`, and the `Group`, `Order` and `Label` on each `FormField`) are not, being a matter of the user interface in which groups are chosen for task-based sense (AML and transaction monitoring norms).
 
@@ -77,6 +77,7 @@ The attributes are defined in `Jube.Dto/Forms/`, one type per file. All are opt-
 
 
 Further attributes in the same directory declare the remaining behaviour of an area, among them `[FormApproval]` and `[FormRoles]`, `[FormChild]` for the child types presented beneath a record, `[Options]` and `[FormValues]`, the grid attributes (`[GridEndpoint]`, `[GridFilter]`, `[GridSearch]`, `[GridTimeRange]`, `[GridRatio]`), and the editor attributes (`[Editor]`, `[RuleEditor]`, `[RuleTools]` and those particular to one area) by which the generic form defers a group of fields to a bespoke control.
+
 ## The marker interfaces
 
 The interfaces are defined in `Jube.Dto/Interfaces/`, and are small, composable shape contracts that a DTO implements only when it genuinely has that shape, such that the generic user interface can key generic behaviour (an audit-trail panel, a lock toggle, a parent and child hierarchy, a rule builder) off the interface rather than off special-casing for each entity. They are deliberately never bundled onto one "do everything" interface, and a new one is only added once a second DTO needs the same shape, not speculatively.

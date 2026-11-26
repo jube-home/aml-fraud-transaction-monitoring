@@ -54,4 +54,7 @@
     <data name="NameDuplicate" xml:space="preserve">
     <value>აქტიური ჩანაწერი ამ სახელით უკვე არსებობს (სახელები შედარდება რეგისტრის გარეშე).</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

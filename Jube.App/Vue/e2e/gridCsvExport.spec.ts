@@ -10,11 +10,11 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {readFile} from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import ExcelJS from 'exceljs'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {me} from './hierarchyStub'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { me } from './hierarchyStub'
 
 const model = {
   area: 'HttpProcessingCounter',
@@ -98,7 +98,7 @@ const model = {
 }
 
 const rows = [
-  {id: 1, source: 'waf', detail: 'plain text', hits: 12, seen: '2026-10-20T10:30:00Z'},
+  { id: 1, source: 'waf', detail: 'plain text', hits: 12, seen: '2026-10-20T10:30:00Z' },
   {
     id: 2,
     source: 'waf',
@@ -106,40 +106,40 @@ const rows = [
     hits: 3,
     seen: '2026-10-21T08:00:00Z',
   },
-  {id: 3, source: 'agent', detail: 'comma, "quote" and\nnewline', hits: -4, seen: null},
-  {id: 4, source: 'agent', detail: '@SUM(1+1)', hits: 0, seen: null},
-  {id: 5, source: 'agent', detail: '-5', hits: 7, seen: '2026-10-22T23:59:00Z'},
+  { id: 3, source: 'agent', detail: 'comma, "quote" and\nnewline', hits: -4, seen: null },
+  { id: 4, source: 'agent', detail: '@SUM(1+1)', hits: 0, seen: null },
+  { id: 5, source: 'agent', detail: '-5', hits: 7, seen: '2026-10-22T23:59:00Z' },
 ]
 
 async function open(page: Page) {
-  await page.route('**/api/Me', (route) => route.fulfill({json: {...me, landlord: true}}))
+  await page.route('**/api/Me', (route) => route.fulfill({ json: { ...me, landlord: true } }))
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
   await page.route('**/api/TenantRegistry/1', (route) =>
-    route.fulfill({json: {id: 1, name: 'Tenant one'}}),
+    route.fulfill({ json: { id: 1, name: 'Tenant one' } }),
   )
   await page.route('**/api/TenantRegistry/ByFilter*', (route) =>
-    route.fulfill({json: [{id: 1, name: 'Tenant one'}]}),
+    route.fulfill({ json: [{ id: 1, name: 'Tenant one' }] }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/GridModel', (route) =>
-    route.fulfill({json: ['HttpProcessingCounter']}),
+    route.fulfill({ json: ['HttpProcessingCounter'] }),
   )
   await page.route('**/api/GridModel/HttpProcessingCounter', (route) =>
-    route.fulfill({json: model}),
+    route.fulfill({ json: model }),
   )
   await page.route('**/api/HttpProcessingCounter**', (route) =>
-    route.fulfill({json: {rows, total: rows.length, statistics: {columns: {}}}}),
+    route.fulfill({ json: { rows, total: rows.length, statistics: { columns: {} } } }),
   )
   await page.goto('/administration/performance?path=family:Engine,area:HttpProcessingCounter')
   await expect(page.locator('.tabulator-row')).toHaveCount(5)
 }
 
 test.describe('Grid CSV export', () => {
-  test.use({viewport: {width: 1600, height: 1000}})
+  test.use({ viewport: { width: 1600, height: 1000 } })
 
-  test('downloads a spreadsheet-safe CSV of the data columns only', async ({page}) => {
+  test('downloads a spreadsheet-safe CSV of the data columns only', async ({ page }) => {
     await open(page)
 
     const [download] = await Promise.all([
@@ -164,8 +164,8 @@ test.describe('Grid CSV export', () => {
   })
 
   test('downloads a styled Excel workbook beside the CSV, with real numbers and dates', async ({
-                                                                                                 page,
-                                                                                               }) => {
+    page,
+  }) => {
     await open(page)
 
     const buttons = page.getByTestId('grid-export').getByRole('button')
@@ -187,7 +187,7 @@ test.describe('Grid CSV export', () => {
 
     expect(sheet.getRow(1).values).toEqual([undefined, 'Id', 'Source', 'Detail', 'Hits', 'Seen'])
     expect(sheet.getRow(1).font?.bold).toBe(true)
-    expect(sheet.views[0]).toMatchObject({state: 'frozen', ySplit: 1})
+    expect(sheet.views[0]).toMatchObject({ state: 'frozen', ySplit: 1 })
     expect(sheet.rowCount).toBe(6)
     expect(sheet.getCell('A2').value).toBe(1)
     expect(sheet.getCell('D4').value).toBe(-4)

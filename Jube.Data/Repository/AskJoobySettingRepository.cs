@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
+using Jube.Data.Extensions;
 using Jube.Data.Poco;
 using Jube.Data.Repository.Models;
 using LinqToDB;
@@ -29,21 +30,21 @@ namespace Jube.Data.Repository
     {
         private readonly AskJoobySettingVersionRepository versionRepository = new(dbContext);
 
-        public Task<List<AskJoobySetting>> ListForTenantAsync(int tenantRegistryId, CancellationToken token = default)
+        public Task<List<AskJoobySetting>> GetByTenantRegistryIdOrPlatformAsync(int tenantRegistryId, CancellationToken token = default)
         {
             return dbContext.AskJoobySetting
                 .Where(w => (w.TenantRegistryId == tenantRegistryId || w.TenantRegistryId == null) && w.Deleted == 0)
                 .ToListAsync(token);
         }
 
-        public Task<List<AskJoobySetting>> ListForScopeAsync(int? tenantRegistryId, CancellationToken token = default)
+        public Task<List<AskJoobySetting>> GetByTenantRegistryIdAsync(int? tenantRegistryId, CancellationToken token = default)
         {
             return dbContext.AskJoobySetting
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
                 .ToListAsync(token);
         }
 
-        public Task<AskJoobySetting> GetAsync(int? tenantRegistryId, string key, CancellationToken token = default)
+        public Task<AskJoobySetting> GetByTenantRegistryIdKeyAsync(int? tenantRegistryId, string key, CancellationToken token = default)
         {
             return dbContext.AskJoobySetting
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.Key == key && w.Deleted == 0)
@@ -58,11 +59,11 @@ namespace Jube.Data.Repository
 
             try
             {
-                await AdvancedAnalyticsRunGuard.InTransactionAsync(dbContext, async () =>
+                await dbContext.InTransactionAsync(async () =>
                 {
-                    var current = await GetAsync(tenantRegistryId, key, token).ConfigureAwait(false);
+                    var current = await GetByTenantRegistryIdKeyAsync(tenantRegistryId, key, token).ConfigureAwait(false);
 
-                    var latest = await versionRepository.LatestVersionAsync(tenantRegistryId, key, token)
+                    var latest = await versionRepository.GetLastVersionByTenantRegistryIdKeyAsync(tenantRegistryId, key, token)
                         .ConfigureAwait(false);
 
                     if (expectedVersion is not null && expectedVersion != latest)
@@ -131,9 +132,9 @@ namespace Jube.Data.Repository
 
             try
             {
-                await AdvancedAnalyticsRunGuard.InTransactionAsync(dbContext, async () =>
+                await dbContext.InTransactionAsync(async () =>
                 {
-                    var current = await GetAsync(tenantRegistryId, key, token).ConfigureAwait(false);
+                    var current = await GetByTenantRegistryIdKeyAsync(tenantRegistryId, key, token).ConfigureAwait(false);
 
                     if (current is null)
                     {
@@ -142,7 +143,7 @@ namespace Jube.Data.Repository
                         return;
                     }
 
-                    var latest = await versionRepository.LatestVersionAsync(tenantRegistryId, key, token)
+                    var latest = await versionRepository.GetLastVersionByTenantRegistryIdKeyAsync(tenantRegistryId, key, token)
                         .ConfigureAwait(false);
 
                     if (expectedVersion is not null && expectedVersion != latest)

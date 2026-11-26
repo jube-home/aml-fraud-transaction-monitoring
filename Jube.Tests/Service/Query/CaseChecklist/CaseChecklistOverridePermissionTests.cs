@@ -217,7 +217,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AUserWithoutPermissionSeventyOneCannotOverrideTheGate()
+        public async Task AUserWithoutPermissionSeventyOneCannotOverrideTheGateAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var ordinary = await ServiceAsync(dbContext, fx.Seed.UserWithPermission);
@@ -229,7 +229,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ASupervisorWithPermissionSeventyOneRecordsTheOverrideAgainstTheirOwnName()
+        public async Task ASupervisorWithPermissionSeventyOneRecordsTheOverrideAgainstTheirOwnNameAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var supervisor = await ServiceAsync(dbContext, supervisorName);

@@ -53,7 +53,7 @@ using Xunit;
 using EngineJsonSerializationHelper = Jube.Engine.Helpers.JsonSerializationHelper;
 using JubeDynamicEnvironment = Jube.DynamicEnvironment.DynamicEnvironment;
 using RequestRow = Jube.Data.Poco.CaseDecisionRequest;
-using ValidationException = Jube.Service.Exceptions.Repository.ProcessDefinition.ValidationException;
+using DtoValidationException = Jube.Service.Exceptions.Repository.Process.DtoValidationException;
 
 
 namespace Jube.Test.Process
@@ -77,6 +77,8 @@ namespace Jube.Test.Process
         protected readonly List<int> workflowIds = [];
         protected readonly List<int> modelIds = [];
         protected RecordingProcessEngine engine = new();
+
+        protected DatabaseFixture Fixture => fx;
 
         public virtual Task InitializeAsync()
         {
@@ -137,7 +139,7 @@ namespace Jube.Test.Process
             await dbContext.TenantRegistry.Where(w => tenantIds.Contains(w.Id)).DeleteAsync();
         }
 
-        protected async Task<RequestRow> RequestCloseAsync(World world)
+        protected async Task<RequestRow> RequestCloseAsync(GovernedDecisionWorld world)
         {
             (await Record.ExceptionAsync(async () =>
                     await (await CaseServiceAsync(world.Requester)).UpdateAsync(CloseModel(world))))
@@ -146,13 +148,13 @@ namespace Jube.Test.Process
             return (await RequestsAsync(world)).Single();
         }
 
-        protected Task<StepOutcome> ApplyAsync(World world, RequestRow request,
+        protected Task<StepOutcome> ApplyAsync(GovernedDecisionWorld world, RequestRow request,
             IReadOnlyDictionary<string, ProcessVariable>? extra = null, string? engineInstance = null)
         {
             return DecideAsync(world, request, ProcessTopicCatalogue.DecisionApply, extra, engineInstance);
         }
 
-        protected async Task<StepOutcome> DecideAsync(World world, RequestRow request, string topic,
+        protected Task<StepOutcome> DecideAsync(GovernedDecisionWorld world, RequestRow request, string topic,
             IReadOnlyDictionary<string, ProcessVariable>? extra, string? engineInstance = null)
         {
             var variables = new Dictionary<string, ProcessVariable>
@@ -176,12 +178,12 @@ namespace Jube.Test.Process
                         ["ConnectionString"] = fx.ConnectionString
                     })), TestLog.NoOp);
 
-            return await executor.ExecuteAsync(
+            return executor.ExecuteAsync(
                 new StepContext(world.Tenant, task, new ProcessIdentity(request.Requester, world.Tenant, _ => true),
                     request.Requester, null), CancellationToken.None);
         }
 
-        protected async Task CompleteTaskAsync(World world, RequestRow request, string user,
+        protected async Task CompleteTaskAsync(GovernedDecisionWorld world, RequestRow request, string user,
             string? taskDefinitionKey = null)
         {
             await using var dbContext = fx.GetDbContext();
@@ -197,7 +199,7 @@ namespace Jube.Test.Process
             });
         }
 
-        protected async Task<List<RequestRow>> RequestsAsync(World world)
+        protected async Task<List<RequestRow>> RequestsAsync(GovernedDecisionWorld world)
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -205,14 +207,14 @@ namespace Jube.Test.Process
                 .ToListAsync();
         }
 
-        protected async Task<Jube.Data.Poco.Case> ReadCaseAsync(World world)
+        protected async Task<Jube.Data.Poco.Case> ReadCaseAsync(GovernedDecisionWorld world)
         {
             await using var dbContext = fx.GetDbContext();
 
             return await dbContext.Case.FirstAsync(w => w.Id == world.CaseId);
         }
 
-        protected static CaseDto CloseModel(World world)
+        protected static CaseDto CloseModel(GovernedDecisionWorld world)
         {
             return new CaseDto
             {
@@ -231,18 +233,18 @@ namespace Jube.Test.Process
             return context;
         }
 
-        protected async Task<CaseService> CaseServiceAsync(string user)
+        protected Task<CaseService> CaseServiceAsync(string user)
         {
-            return await CaseService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp, localizers,
+            return CaseService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp, localizers,
                 new NullServiceChangeBus(),
                 TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ConnectionString"] = fx.ConnectionString }),
                 jsonSerializationHelper, TestLog.NoOp);
         }
 
-        protected async Task<ProcessBindingService> BindingServiceAsync(string user)
+        protected Task<ProcessBindingService> BindingServiceAsync(string user)
         {
-            return await ProcessBindingService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
-                new NullServiceChangeBus());
+            return ProcessBindingService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
+                localizers, new NullServiceChangeBus());
         }
 
         protected async Task SeedProcessAsync(int tenant, string key, string[] topics, string content = "<x/>")
@@ -337,7 +339,7 @@ namespace Jube.Test.Process
             return (userName, guid);
         }
 
-        protected async Task<World> SeedAsync(bool bind = true)
+        protected async Task<GovernedDecisionWorld> SeedAsync(bool bind = true)
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -444,7 +446,7 @@ namespace Jube.Test.Process
 
             caseIds.Add(caseId);
 
-            var world = new World(tenantId, caseId, workflowGuid, statusGuid, requester.User, approver.User,
+            var world = new GovernedDecisionWorld(tenantId, caseId, workflowGuid, statusGuid, requester.User, approver.User,
                 admin.User, none.User, modelId, workflowId);
 
             await SeedProcessAsync(tenantId, ProcessKey, [ProcessTopicCatalogue.DecisionApply]);
@@ -457,16 +459,12 @@ namespace Jube.Test.Process
                     EntityGuid = workflowGuid,
                     DefinitionKey = ProcessKey,
                     Mode = 2,
-                    Decision = 1,
+                    DecisionKindId = 1,
                     Enabled = true
                 });
             }
 
             return world;
         }
-
-        protected sealed record World(
-            int Tenant, int CaseId, Guid WorkflowGuid, Guid StatusGuid, string Requester, string Approver,
-            string Administrator, string NoPermission, int ModelId, int WorkflowId);
     }
 }

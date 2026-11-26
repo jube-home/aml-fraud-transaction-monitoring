@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -13,8 +13,10 @@
 
 
 using Jube.CaseRisk.Journal;
+using Jube.Dto.Query.CaseKeyJournal;
 using Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery;
 using Jube.Dto.Options;
+using Jube.Service.Query.CaseKeyJournal.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -26,7 +28,7 @@ namespace Jube.Service.Query.CaseKeyJournal
         public const int MaximumFields = 200;
 
         private readonly JournalColumnSet columns = new();
-        private readonly Dictionary<string, KeyValues> keys = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, CaseKeyJournalPeerKeyValues> keys = new(StringComparer.Ordinal);
         private readonly GetCaseWorkflowXPathByCaseWorkflowIdQueryDto? segmentPath = xPaths.FirstOrDefault(x => x.Segment);
 
         public int Rows { get; private set; }
@@ -60,7 +62,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             if (!keys.TryGetValue(keyValue, out var entry))
             {
-                entry = new KeyValues(SegmentOf(document));
+                entry = new CaseKeyJournalPeerKeyValues(SegmentOf(document));
                 keys[keyValue] = entry;
             }
 
@@ -121,7 +123,7 @@ namespace Jube.Service.Query.CaseKeyJournal
             return distributions;
         }
 
-        private static IReadOnlyList<IReadOnlyList<double>> Lists(List<KeyValues> entries, string field)
+        private static IReadOnlyList<IReadOnlyList<double>> Lists(List<CaseKeyJournalPeerKeyValues> entries, string field)
         {
             return entries.Select(entry => (IReadOnlyList<double>)entry.Values[field]).ToList();
         }
@@ -150,13 +152,6 @@ namespace Jube.Service.Query.CaseKeyJournal
             }
 
             return null;
-        }
-
-        private sealed class KeyValues(string? segment)
-        {
-            public string? Segment { get; } = segment;
-
-            public Dictionary<string, List<double>> Values { get; } = new(StringComparer.Ordinal);
         }
     }
 }

@@ -183,16 +183,16 @@ export function pickOfflineWelcome(stats: StartupStats | null, random = Math.ran
 
 const unpermittedWelcomes = [
   "Hello, I'm Jooby, and I am raring to go -- hooves pawing at the Pasture gate, Bites sorted, " +
-  "Trails mapped. There's just one small snag: your account hasn't been given permission to " +
-  'chat with me yet. Have an administrator add the Ask Jooby permission to one of your roles ' +
-  "and I'll be right here, practically vibrating.",
-  "Jooby here, and I would love nothing more than to dig into your fraud and AML questions -- " +
-  "I've been stretching all morning. Sadly the door is locked from your side: you don't hold " +
-  'the Ask Jooby permission. Ask an administrator to hand you the key and I will be ready ' +
-  'before you can say "suspicious activity report".',
+    "Trails mapped. There's just one small snag: your account hasn't been given permission to " +
+    'chat with me yet. Have an administrator add the Ask Jooby permission to one of your roles ' +
+    "and I'll be right here, practically vibrating.",
+  'Jooby here, and I would love nothing more than to dig into your fraud and AML questions -- ' +
+    "I've been stretching all morning. Sadly the door is locked from your side: you don't hold " +
+    'the Ask Jooby permission. Ask an administrator to hand you the key and I will be ready ' +
+    'before you can say "suspicious activity report".',
   "I'm Jooby, and I'm so ready it hurts. Saltlicks laid out, Joobriks standing by, Yokes " +
-  "in the harness -- but I'm not allowed to talk to you until an administrator grants your " +
-  "role the Ask Jooby permission. I'll wait. Loudly, but I'll wait."
+    "in the harness -- but I'm not allowed to talk to you until an administrator grants your " +
+    "role the Ask Jooby permission. I'll wait. Loudly, but I'll wait.",
 ]
 
 export function pickUnpermittedWelcome(random = Math.random): string {

@@ -27,26 +27,26 @@ namespace Jube.Test.Service.Query.GridModel
     [Trait("Category", "Unit")]
     public sealed class GridModelRegistryTests
     {
-        private static readonly GridModelRegistry Registry =
+        private static readonly GridModelRegistry registry =
             GridModelRegistry.Build(typeof(GridEndpointAttribute).Assembly);
 
         private static GridModelDto Model(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             return model!;
         }
 
         public static IEnumerable<object[]> Areas()
         {
-            return Registry.Areas.Order().Select(area => new object[] { area });
+            return registry.Areas.Order().Select(area => new object[] { area });
         }
 
         [Fact]
         public void EveryDecoratedGridRegistersWithoutAFailure()
         {
-            Registry.Areas.Should().NotBeEmpty();
-            Registry.Failures.Should().BeEmpty();
+            registry.Areas.Should().NotBeEmpty();
+            registry.Failures.Should().BeEmpty();
         }
 
         [Fact]

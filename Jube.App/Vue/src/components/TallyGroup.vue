@@ -18,7 +18,7 @@ defineProps<{ note?: string; testid: string }>()
 <template>
   <div class="flex min-w-0 flex-col gap-2" :data-testid="testid">
     <div class="flex min-w-0 flex-wrap items-start gap-x-6 gap-y-3">
-      <slot/>
+      <slot />
     </div>
     <p
       v-if="note"

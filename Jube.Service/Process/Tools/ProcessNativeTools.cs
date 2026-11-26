@@ -12,6 +12,7 @@
  */
 
 using Jube.Process.Abstractions;
+using Jube.Service.Process.Tools.Models;
 
 namespace Jube.Service.Process.Tools
 {

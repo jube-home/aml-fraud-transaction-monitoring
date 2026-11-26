@@ -18,7 +18,7 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using Concurrency;
+    using Jube.Data.Helpers;
     using Context;
     using LinqToDB;
     using LinqToDB.Async;
@@ -26,12 +26,12 @@ namespace Jube.Data.Repository
 
     public class CaseViewRepository(DbContext dbContext, string userName)
     {
-        public Task<CaseView> GetAsync(int caseId, CancellationToken token = default)
+        public Task<CaseView> GetByCaseIdAsync(int caseId, CancellationToken token = default)
         {
             return dbContext.CaseView.FirstOrDefaultAsync(w => w.CaseId == caseId && w.User == userName, token);
         }
 
-        public async Task<Dictionary<int, CaseView>> GetForCasesAsync(IReadOnlyCollection<int> caseIds,
+        public async Task<Dictionary<int, CaseView>> GetByCaseIdsAsync(IReadOnlyCollection<int> caseIds,
             CancellationToken token = default)
         {
             var ids = caseIds.ToList();

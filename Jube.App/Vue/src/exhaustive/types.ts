@@ -28,6 +28,7 @@ export interface ExhaustiveInstance {
   filter: boolean
   anomaly: boolean
   bootstrap: boolean
+  active: boolean
 }
 
 export interface NarrativeResult {

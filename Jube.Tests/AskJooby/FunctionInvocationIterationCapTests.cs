@@ -90,53 +90,5 @@ namespace Jube.Test.AskJooby
             invocations.Should().BeLessThan(4);
             governor.HardReason.Should().Be(TurnStopReason.IterationCap);
         }
-
-        private class AlwaysCallsAToolChatClient(string toolName) : IChatClient
-        {
-            private int sequence;
-
-            public virtual Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages,
-                ChatOptions? options = null, CancellationToken cancellationToken = default)
-            {
-                var call = new FunctionCallContent("call-" + Interlocked.Increment(ref sequence), toolName,
-                    new Dictionary<string, object?>());
-
-                return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, [call])));
-            }
-
-            public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
-                IEnumerable<ChatMessage> messages, ChatOptions? options = null,
-                [EnumeratorCancellation] CancellationToken cancellationToken = default)
-            {
-                var response = await GetResponseAsync(messages, options, cancellationToken);
-
-                foreach (var update in response.ToChatResponseUpdates())
-                {
-                    yield return update;
-                }
-            }
-
-            public object? GetService(Type serviceType, object? serviceKey = null)
-            {
-                return null;
-            }
-
-            public void Dispose()
-            {
-            }
-        }
-
-        private sealed class WrapsUpWhenToolsAreRemovedChatClient(string toolName)
-            : AlwaysCallsAToolChatClient(toolName)
-        {
-            public override Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages,
-                ChatOptions? options = null, CancellationToken cancellationToken = default)
-            {
-                return options?.Tools is { Count: > 0 }
-                    ? base.GetResponseAsync(messages, options, cancellationToken)
-                    : Task.FromResult(new ChatResponse(
-                        new ChatMessage(ChatRole.Assistant, "Best answer from what I have.")));
-            }
-        }
     }
 }

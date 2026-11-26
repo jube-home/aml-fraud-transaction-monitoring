@@ -21,6 +21,7 @@ using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelIn
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 using Jube.Test.Infrastructure;
+using Jube.Test.Engine.InlineScriptEvents;
 using Xunit;
 using Context = Jube.Engine.EntityAnalysisModelInvoke.Context.Context;
 using EntityAnalysisModel = Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel;
@@ -298,6 +299,50 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             await context.ExecuteTtlCountersAsync();
 
             context.EntityAnalysisModelInstanceEntryPayload.TtlCounter.Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanReplaceTheValueOfATtlCounterAsync()
+        {
+            var referenceDate = new DateTime(2024, 6, 15, 12, 0, 10, DateTimeKind.Utc);
+            var counter = NewOnlineCounter("s", 5);
+            var context = NewOnlineAggregationContext(referenceDate, counter, "acc-1");
+
+            await context.EntityAnalysisModel.Services.CacheService.CacheTtlCounterEntryRepository.UpsertAsync(
+                context.EntityAnalysisModel.Instance.TenantRegistryId, context.EntityAnalysisModel.Instance.Guid,
+                counter.TtlCounterDataName, "acc-1", counter.Guid,
+                new DateTime(2024, 6, 15, 12, 0, 8, DateTimeKind.Utc), 3);
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Ceiling", """
+                    [TtlCounterEvent]
+                    public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value = e.Value * 10 + (e.Guid.HasValue ? 1 : 0); return Task.FromResult(true); }
+                """));
+
+            await context.ExecuteTtlCountersAsync();
+
+            context.EntityAnalysisModelInstanceEntryPayload.TtlCounter[counter.Name].Should().Be(31);
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanSupplyTheValueSoThatTheTtlCounterIsNotReadAsync()
+        {
+            var referenceDate = new DateTime(2024, 6, 15, 12, 0, 10, DateTimeKind.Utc);
+            var counter = NewOnlineCounter("s", 5);
+            var context = NewOnlineAggregationContext(referenceDate, counter, "acc-1");
+
+            await context.EntityAnalysisModel.Services.CacheService.CacheTtlCounterEntryRepository.UpsertAsync(
+                context.EntityAnalysisModel.Instance.TenantRegistryId, context.EntityAnalysisModel.Instance.Guid,
+                counter.TtlCounterDataName, "acc-1", counter.Guid,
+                new DateTime(2024, 6, 15, 12, 0, 8, DateTimeKind.Utc), 3);
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Supply", """
+                    [TtlCounterEvent(Phase = EventPhase.Before)]
+                    public Task<bool> Run(Context context, InlineScriptEvent<double> e) { e.Value = 99; e.Cancel = true; return Task.FromResult(true); }
+                """));
+
+            await context.ExecuteTtlCountersAsync();
+
+            context.EntityAnalysisModelInstanceEntryPayload.TtlCounter[counter.Name].Should().Be(99);
         }
     }
 }

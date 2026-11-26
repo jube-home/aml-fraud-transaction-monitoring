@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -23,13 +23,13 @@ namespace Jube.Engine.CaseRisk
     using Data.Query.GetCaseKeyOutcomeHistoryQuery;
     using Data.Query.GetCaseRiskCandidatesQuery;
     using Data.Query.GetCaseWorkflowOutcomeCountsQuery;
+    using Data.Query.GetTenantRegistryIdByCaseWorkflowGuidQuery;
     using Data.Repository;
     using Dto.Options;
     using Jube.CaseRisk;
-    using LinqToDB;
-    using LinqToDB.Async;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Serialization;
+    using Jube.CaseRisk.Models;
 
     public sealed class CaseRiskAssessor(DbContext dbContext, CaseRiskSettings defaults)
     {
@@ -51,6 +51,8 @@ namespace Jube.Engine.CaseRisk
             var workflowOutcomes = await GetOutcomesAsync(candidate.CaseWorkflowGuid, token);
 
             var evidence = new List<EvidenceItem>();
+            var exposureUplift = 0;
+            var breadthUplift = 0;
 
             if (candidate.EntityAnalysisModelActivationRuleGuid.HasValue)
             {
@@ -69,6 +71,11 @@ namespace Jube.Engine.CaseRisk
                 var history = await new GetCaseKeyOutcomeHistoryQuery(dbContext).ExecuteAsync(
                     candidate.CaseWorkflowGuid, candidate.CaseKey, candidate.CaseKeyValue, candidate.CaseId, token);
 
+                if (history.Confirmed > 0)
+                {
+                    exposureUplift = 1;
+                }
+
                 if (history.Closed > 0)
                 {
                     var age = history.NewestClosedDate.HasValue
@@ -85,9 +92,16 @@ namespace Jube.Engine.CaseRisk
             if (workflow.TenantRegistryId.HasValue && !string.IsNullOrEmpty(candidate.CaseKey)
                                                    && !string.IsNullOrEmpty(candidate.CaseKeyValue))
             {
-                evidence.AddRange(await CaseNetworkEvidence.BuildAsync(dbContext, workflow.TenantRegistryId.Value,
+                var network = await CaseNetworkEvidence.BuildAsync(dbContext, workflow.TenantRegistryId.Value,
                     candidate.CaseWorkflowGuid, candidate.CaseId, candidate.CaseKey, candidate.CaseKeyValue, now,
-                    settings.NetworkHalfLifeDays, token));
+                    settings.NetworkHalfLifeDays, token);
+
+                if (network.Count > 0)
+                {
+                    breadthUplift = 1;
+                }
+
+                evidence.AddRange(network);
             }
 
             var value = CaseValueReader.Read(candidate.Json, workflow.ValueField);
@@ -97,14 +111,19 @@ namespace Jube.Engine.CaseRisk
                     ? (CaseDiaryType)candidate.DiaryTypeId
                     : CaseDiaryType.Review);
 
+            var minimumImpact = await new CaseNoteRepository(dbContext).ExistsFindingByCaseIdAsync(candidate.CaseId,
+                token)
+                ? 2
+                : 1;
+
             var result = CaseRiskCalculator.Assess(new CaseRiskInputs(workflowOutcomes.Confirmed,
                 workflowOutcomes.Closed, evidence,
-                new ImpactInputs(workflow.TypologySeverityId, value),
+                new ImpactInputs(workflow.TypologySeverityId, value, exposureUplift, breadthUplift, minimumImpact),
                 lane), settings);
 
             await DecideQaSampleAsync(candidate, result, settings, now, token);
 
-            var latest = await assessments.GetLatestAsync(candidate.CaseId, token);
+            var latest = await assessments.GetLastByCaseIdAsync(candidate.CaseId, token);
             var written = false;
 
             if (latest == null || Differs(latest, result))
@@ -114,12 +133,8 @@ namespace Jube.Engine.CaseRisk
                 written = true;
             }
 
-            await dbContext.Case.Where(w => w.Id == candidate.CaseId
-                                            && w.RiskCheckedDate == candidate.RiskCheckedDate
-                                            && w.RiskRecheckTriggerId == candidate.RiskRecheckTriggerId)
-                .Set(s => s.RiskCheckedDate, now)
-                .Set(s => s.RiskRecheckTriggerId, (byte?)null)
-                .UpdateAsync(token);
+            await new CaseRepository(dbContext).UpdateRiskCheckedAsync(candidate.CaseId, candidate.RiskCheckedDate,
+                candidate.RiskRecheckTriggerId, now, token);
 
             return written;
         }
@@ -135,10 +150,8 @@ namespace Jube.Engine.CaseRisk
 
             var picked = QaSampler.Picked(candidate.CaseWorkflowGuid, candidate.CaseId, settings.QaSampleRate);
 
-            var decided = await dbContext.Case.Where(c => c.Id == candidate.CaseId && c.QaSampleStatusId == 0)
-                .Set(s => s.QaSampleStatusId, (byte)(picked ? 2 : 1))
-                .Set(s => s.QaSampleDate, picked ? now : null)
-                .UpdateAsync(token);
+            var decided = await new CaseRepository(dbContext).UpdateQaSampleStatusIdAsync(candidate.CaseId, 0,
+                (byte)(picked ? 2 : 1), picked ? now : null, token);
 
             if (picked && decided > 0)
             {
@@ -205,7 +218,13 @@ namespace Jube.Engine.CaseRisk
         {
             if (!workflows.TryGetValue(guid, out var workflow))
             {
-                workflow = await dbContext.CaseWorkflow.FirstAsync(w => w.Guid == guid && (w.Deleted == 0 || w.Deleted == null), token);
+                var tenantRegistryId = await new GetTenantRegistryIdByCaseWorkflowGuidQuery(dbContext)
+                    .ExecuteAsync(guid, token);
+
+                workflow = await new CaseWorkflowRepository(dbContext, tenantRegistryId.GetValueOrDefault())
+                               .GetByGuidAsync(guid, token)
+                           ?? throw new InvalidOperationException($"Case workflow {guid} was not found.");
+
                 workflows[guid] = workflow;
             }
 
@@ -228,8 +247,8 @@ namespace Jube.Engine.CaseRisk
         {
             if (!ruleNames.TryGetValue(guid, out var name))
             {
-                name = await dbContext.EntityAnalysisModelActivationRule.Where(w => w.Guid == guid && (w.Deleted == 0 || w.Deleted == null))
-                    .Select(s => s.Name).FirstOrDefaultAsync(token) ?? "An activation rule";
+                name = (await new EntityAnalysisModelActivationRuleRepository(dbContext).GetByGuidAsync(guid, token))
+                       ?.Name ?? "An activation rule";
                 ruleNames[guid] = name;
             }
 

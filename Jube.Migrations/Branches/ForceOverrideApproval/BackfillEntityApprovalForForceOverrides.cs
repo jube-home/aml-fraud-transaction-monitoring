@@ -49,7 +49,7 @@ namespace Jube.Migrations.Branches.ForceOverrideApproval
                     select m."TenantRegistryId", {kind}, r."Id", coalesce(r."Version", 1), 1,
                         now() at time zone 'utc',
                         case when s.n = 1 then '{ApprovedBy}' else '{ApprovedBy}' || s.n::text end,
-                        gen_random_uuid()
+                        md5('jube-seed:EntityApproval:{kind}/' || r."Guid" || '/' || coalesce(r."Version", 1) || '/' || s.n)::uuid
                     from "{table}" r
                     join "EntityAnalysisModel" m on m."Guid" = r."EntityAnalysisModelGuid"
                     cross join generate_series(1, {systemApprovers}) as s(n)

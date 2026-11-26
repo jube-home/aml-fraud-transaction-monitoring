@@ -14,6 +14,7 @@
 using System.Globalization;
 using Jube.Data.Context;
 using Jube.Data.Query;
+using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Interfaces;
@@ -57,12 +58,10 @@ namespace Jube.Service.Process
 
             await using var dbContext = contextFactory();
 
-            var belongs = await dbContext.ProcessInstance.AnyAsync(w =>
-                w.TenantRegistryId == context.TenantRegistryId && w.EngineInstanceId == context.Task.ProcessInstanceId
-                && w.BusinessKey == ApprovalProcessService.BusinessKey(kind, (int)entity, (int)version), token)
-                .ConfigureAwait(false);
+            var instance = await new ProcessInstanceRepository(dbContext, context.TenantRegistryId)
+                .GetByEngineInstanceIdAsync(context.Task.ProcessInstanceId, token).ConfigureAwait(false);
 
-            if (!belongs)
+            if (instance?.BusinessKey != ApprovalProcessService.BusinessKey(kind, (int)entity, (int)version))
             {
                 return StepOutcome.BpmnError(ProcessErrorCodes.StepRefused,
                     "That change does not belong to this process.");
@@ -137,16 +136,19 @@ namespace Jube.Service.Process
         private async Task<List<(string User, PermissionValidation Permissions)>> EligibleAsync(
             DbContext dbContext, StepContext context, string? maker, CancellationToken token)
         {
-            var completers = await dbContext.ProcessTaskCompletion
-                .Where(w => w.TenantRegistryId == context.TenantRegistryId && w.Deleted == 0
-                            && w.ProcessInstanceId == context.Task.ProcessInstanceId)
-                .OrderBy(o => o.Id).Select(s => s.CompletedUser).ToListAsync(token).ConfigureAwait(false);
+            var completions = await new ProcessTaskCompletionRepository(dbContext, context.TenantRegistryId)
+                .GetByProcessInstanceIdOrderByIdAsync(context.Task.ProcessInstanceId, token).ConfigureAwait(false);
+
+            var rejecters = ProcessReviewOutcomes.Rejecters(completions, context.Task.Variables,
+                StringComparer.OrdinalIgnoreCase);
+
+            var completers = completions.Select(s => s.CompletedUser).ToList();
 
             var eligible = new List<(string, PermissionValidation)>();
 
             foreach (var user in completers.Distinct(StringComparer.OrdinalIgnoreCase))
             {
-                if (string.Equals(user, maker, StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(user, maker, StringComparison.OrdinalIgnoreCase) || rejecters.Contains(user))
                 {
                     continue;
                 }

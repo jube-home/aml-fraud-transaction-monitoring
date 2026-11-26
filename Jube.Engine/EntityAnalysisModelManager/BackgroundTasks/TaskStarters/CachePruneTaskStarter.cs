@@ -14,6 +14,8 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Jube.BackgroundJobs;
+using Jube.TaskCancellation;
 
 namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 {
@@ -21,6 +23,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     {
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("CachePruneTask");
+
             try
             {
                 if (context.Services.Log.IsDebugEnabled)
@@ -53,11 +57,33 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                             $"Cache Prune: There are {context.EntityAnalysisModels.ActiveEntityAnalysisModels.Count} active models.");
                     }
 
-                    foreach (var model in context.EntityAnalysisModels.ActiveEntityAnalysisModels.Values)
+                    using (var run = job.Start())
                     {
-                        context.Services.TaskCoordinator.CancellationToken.ThrowIfCancellationRequested();
+                        foreach (var model in context.EntityAnalysisModels.ActiveEntityAnalysisModels.Values)
+                        {
+                            context.Services.TaskCoordinator.CancellationToken.ThrowIfCancellationRequested();
 
-                        await PruneModelAsync(model, limit).ConfigureAwait(false);
+                            try
+                            {
+                                await PruneModelAsync(model, limit).ConfigureAwait(false);
+
+                                run.Items(1);
+                            }
+                            catch (Exception ex) when (ex is not OperationCanceledException ||
+                                                       !context.Services.TaskCoordinator.CancellationToken
+                                                           .IsCancellationRequested)
+                            {
+                                run.Failed(ex);
+
+                                context.Services.Log.Error(
+                                    $"Cache Prune: A prune cycle for model {model.Instance.Id} has failed and the task will continue after the wait of {waitCachePrune}. The error is {ex}");
+                            }
+                        }
+
+                        if (run.ItemCount == 0)
+                        {
+                            run.Skipped();
+                        }
                     }
 
                     await Task.Delay(waitCachePrune, context.Services.TaskCoordinator.CancellationToken)

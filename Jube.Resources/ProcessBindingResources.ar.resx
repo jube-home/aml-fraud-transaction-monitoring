@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>لم تتم مصادقتك.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>ليس لديك إذن للقيام بذلك.</value>
+  </data>
+    <data name="BindingNotFound" xml:space="preserve">
+    <value>لا يوجد ربط كهذا.</value>
+  </data>
+    <data name="BindingIdentityFixed" xml:space="preserve">
+    <value>لا يمكن نقل الربط إلى كيان آخر أو تغيير ما يقرره: أزله وأضف ربطًا آخر.</value>
+  </data>
+    <data name="EntityNotFound" xml:space="preserve">
+    <value>لا يوجد نموذج إدخال أو ماكرو أو حالة أو سير عمل قضايا أو إجراء أو نموذج بهذا المعرّف في هذا المستأجر.</value>
+  </data>
+    <data name="CompletionPolicyDeciding" xml:space="preserve">
+    <value>العملية التي تقرر لا يمكنها أيضًا احتجاز القضية: يجب أن يكون CompletionPolicy 0.</value>
+  </data>
+    <data name="RequiredApproversRange" xml:space="preserve">
+    <value>يجب أن يكون RequiredApprovers من 1 إلى 10.</value>
+  </data>
+    <data name="ApprovalDoesNotExpire" xml:space="preserve">
+    <value>الموافقة لا تنتهي صلاحيتها: يجب أن يكون ExpireAfterHours فارغًا.</value>
+  </data>
+    <data name="RefuseButtonsModelOnly" xml:space="preserve">
+    <value>لا يمكن رفض زرّي الموافقة والرفض العاديين إلا عند الموافقة على تغييرات نموذج.</value>
+  </data>
+    <data name="ExpireAfterHoursRange" xml:space="preserve">
+    <value>يجب أن يكون ExpireAfterHours من 1 إلى 8760 (سنة واحدة)، أو فارغًا.</value>
+  </data>
+    <data name="RequiredApproversDecidingOnly" xml:space="preserve">
+    <value>لا تحتاج إلى موافقين إلا العملية التي تقرر: يجب أن يكون RequiredApprovers 1.</value>
+  </data>
+    <data name="ExpireDecidingOnly" xml:space="preserve">
+    <value>لا تنتهي صلاحية إلا العملية التي تقرر: يجب أن يكون ExpireAfterHours فارغًا.</value>
+  </data>
+    <data name="CompletionPolicyInvalid" xml:space="preserve">
+    <value>يجب أن يكون CompletionPolicy 0 (لا شيء) أو 1 (لا يجوز إغلاق القضية أثناء تشغيل العملية)؛ ويجوز لربط الحالة أن يستخدم 2 أيضًا (لا يجوز أن تغادر القضية الحالة).</value>
+  </data>
+    <data name="DefinitionKeyLength" xml:space="preserve">
+    <value>يجب أن يتكوّن DefinitionKey من 1 إلى 64 حرفًا.</value>
+  </data>
+    <data name="EntityOfKindNotFound" xml:space="preserve">
+    <value>لا يوجد {0} كهذا في هذا المستأجر.</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>اسم المتغير المعيَّن '{0}' غير مسموح به.</value>
+  </data>
+    <data name="VariableSourceNotExposed" xml:space="preserve">
+    <value>الحدث لا يتيح '{0}'. يتيح: {1}.</value>
+  </data>
+    <data name="DefinitionKeyNotFound" xml:space="preserve">
+    <value>لا توجد عملية بالمفتاح '{0}'.</value>
+  </data>
+    <data name="DefinitionNotApproved" xml:space="preserve">
+    <value>العملية '{0}' ليس لها إصدار معتمد، لذا لا يمكن إرفاقها.</value>
+  </data>
+    <data name="ClosingStepMissing" xml:space="preserve">
+    <value>العملية '{0}' لا تصل أبدًا إلى خطوة {1}، لذا لا يمكن تنفيذ أي طلب يُرسَل إليها.</value>
+  </data>
+    <data name="BindingAlreadyExists" xml:space="preserve">
+    <value>لهذا الكيان ربط موجود لذلك القرار: افتحه لتغييره.</value>
+  </data>
+    <data name="EntityKindInvalid" xml:space="preserve">
+    <value>يجب أن يكون EntityKind 1 (نموذج إدخال) أو 2 (ماكرو) أو 3 (حالة) أو 4 (سير عمل قضايا) أو 5 (إجراء) أو 6 (نموذج).</value>
+  </data>
+    <data name="DecisionNotAvailable" xml:space="preserve">
+    <value>Decision {0} غير متاح لهذا النوع من الكيانات. سير العمل يقبل 1 أو 3 أو 4 أو 5؛ والحالة 0 أو 2؛ ونموذج الإدخال 0 أو 6؛ والماكرو 0 أو 7.</value>
+  </data>
+    <data name="ModeDeciding" xml:space="preserve">
+    <value>الوضع 2 هو الوضع الوحيد لعملية تقرر: اضبط Decision على الإجراء الذي تقرره.</value>
+  </data>
+    <data name="ModeStarting" xml:space="preserve">
+    <value>الوضع 1 هو الوضع الوحيد لعملية تبدأ عند استخدام الكيان.</value>
+  </data>
+</root>

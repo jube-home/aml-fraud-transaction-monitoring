@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {areaOf, groupPermissions} from '../areas'
-import {grantedIds, planChanges, type Grant} from '../plan'
+import { describe, expect, it } from 'vitest'
+import { areaOf, groupPermissions } from '../areas'
+import { grantedIds, planChanges, type Grant } from '../plan'
 
 const grant = (id: number, permission: number, active = true, locked = false): Grant => ({
   id,
@@ -31,18 +31,18 @@ describe('grantedIds', () => {
 describe('planChanges', () => {
   it('creates a grant that does not exist', () => {
     expect(planChanges([], new Set([7]))).toEqual([
-      {kind: 'create', permissionSpecificationId: 7},
+      { kind: 'create', permissionSpecificationId: 7 },
     ])
   })
 
   it('reactivates an inactive grant rather than creating a duplicate', () => {
     expect(planChanges([grant(3, 7, false)], new Set([7]))).toEqual([
-      {kind: 'activate', grantId: 3},
+      { kind: 'activate', grantId: 3 },
     ])
   })
 
   it('removes a grant that is no longer wanted', () => {
-    expect(planChanges([grant(3, 7)], new Set())).toEqual([{kind: 'remove', grantId: 3}])
+    expect(planChanges([grant(3, 7)], new Set())).toEqual([{ kind: 'remove', grantId: 3 }])
   })
 
   it('leaves an inactive grant alone when it is not wanted', () => {
@@ -59,7 +59,7 @@ describe('planChanges', () => {
 
   it('removes duplicate rows for the same permission', () => {
     expect(planChanges([grant(3, 7), grant(4, 7)], new Set([7]))).toEqual([
-      {kind: 'remove', grantId: 4},
+      { kind: 'remove', grantId: 4 },
     ])
   })
 })
@@ -69,11 +69,16 @@ describe('areas', () => {
     expect(areaOf(9999)).toBe('other')
   })
 
+  it('groups Read Ask Jooby Conversations with the other Ask Jooby analytics permissions', () => {
+    expect(areaOf(91)).toBe('analytics')
+    expect(areaOf(91)).toBe(areaOf(90))
+  })
+
   it('groups in a fixed order, sorted by id, and drops empty groups', () => {
     const groups = groupPermissions([
-      {id: 34, name: 'Role'},
-      {id: 2, name: 'Suppression'},
-      {id: 1, name: 'Case'},
+      { id: 34, name: 'Role' },
+      { id: 2, name: 'Suppression' },
+      { id: 1, name: 'Case' },
     ])
 
     expect(groups.map((group) => group.area)).toEqual(['cases', 'security'])

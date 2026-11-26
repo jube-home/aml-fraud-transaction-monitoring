@@ -15,7 +15,7 @@ using Jube.Dto.Repository.CaseTag;
 
 namespace Jube.Service.Repository.CaseTag
 {
-    public static class CaseTagMapper
+    internal static class CaseTagMapper
     {
         public static CaseTagDto ToDto(Data.Poco.CaseTag tag) => new()
         {

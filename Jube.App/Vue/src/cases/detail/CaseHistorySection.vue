@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import DataGrid from '../../components/DataGrid.vue'
-import type {GridColumn} from '../../components/dataGridTypes'
-import {useFormat} from '../../composables/useFormat'
-import {usePagerLabels} from '../../composables/usePagerLabels'
-import {caseLabel} from '../labels'
-import {eventTypeKey, formatEventValue} from './eventValue'
-import type {CaseEventEntry, CaseKeyCase} from './types'
+import type { GridColumn } from '../../components/dataGridTypes'
+import { useFormat } from '../../composables/useFormat'
+import { usePagerLabels } from '../../composables/usePagerLabels'
+import { caseLabel } from '../labels'
+import { eventTypeKey, formatEventValue } from './eventValue'
+import type { CaseEventEntry, CaseKeyCase } from './types'
 
 const props = defineProps<{
   cases: CaseKeyCase[]
@@ -30,8 +30,8 @@ const props = defineProps<{
   failed: boolean
 }>()
 
-const {t} = useI18n()
-const {dateTime} = useFormat()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 const pagerLabels = usePagerLabels()
 
 const eventRows = computed(() =>
@@ -60,8 +60,8 @@ const caseColumns = computed<GridColumn[]>(() => [
     width: 110,
     format: (v) => caseLabel(Number(v)),
   },
-  {field: 'caseWorkflowStatusName', title: t('caseDetail.history.status'), minWidth: 160},
-  {field: 'lockedUser', title: t('caseDetail.history.heldBy'), mono: true, minWidth: 140},
+  { field: 'caseWorkflowStatusName', title: t('caseDetail.history.status'), minWidth: 160 },
+  { field: 'lockedUser', title: t('caseDetail.history.heldBy'), mono: true, minWidth: 140 },
   {
     field: 'createdDate',
     title: t('caseDetail.history.created'),
@@ -70,7 +70,7 @@ const caseColumns = computed<GridColumn[]>(() => [
     minWidth: 150,
     format: (v) => dateTime(String(v)),
   },
-  {field: 'closedUser', title: t('caseDetail.history.closedBy'), mono: true, minWidth: 140},
+  { field: 'closedUser', title: t('caseDetail.history.closedBy'), mono: true, minWidth: 140 },
 ])
 
 const eventColumns = computed<GridColumn[]>(() => [
@@ -81,10 +81,10 @@ const eventColumns = computed<GridColumn[]>(() => [
     width: 110,
     format: (v) => caseLabel(Number(v)),
   },
-  {field: 'eventLabel', title: t('caseDetail.history.event'), minWidth: 180},
-  {field: 'beforeText', title: t('caseDetail.history.before'), minWidth: 160},
-  {field: 'afterText', title: t('caseDetail.history.after'), minWidth: 160},
-  {field: 'createdUser', title: t('caseDetail.history.user'), mono: true, minWidth: 140},
+  { field: 'eventLabel', title: t('caseDetail.history.event'), minWidth: 180 },
+  { field: 'beforeText', title: t('caseDetail.history.before'), minWidth: 160 },
+  { field: 'afterText', title: t('caseDetail.history.after'), minWidth: 160 },
+  { field: 'createdUser', title: t('caseDetail.history.user'), mono: true, minWidth: 140 },
   {
     field: 'createdDate',
     title: t('caseDetail.history.when'),

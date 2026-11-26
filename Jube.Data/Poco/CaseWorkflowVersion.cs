@@ -62,5 +62,7 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(33)] public byte? EnableNarrative { get; set; }
         [Column] [Nullable] [Key(34)] public Guid GraphRegistryGuid { get; set; }
         [Column] [Nullable] [Key(35)] public byte? EnableGraph { get; set; }
+        [Column] [Nullable] [Key(36)] public string Description { get; set; }
+        [Column] [Nullable] [Key(37)] public Guid VisualisationRegistryGuid { get; set; }
     }
 }

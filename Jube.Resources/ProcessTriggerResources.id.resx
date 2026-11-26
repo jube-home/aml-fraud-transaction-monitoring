@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Anda belum diautentikasi.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Anda tidak memiliki izin untuk melakukan ini.</value>
+  </data>
+    <data name="DefinitionKeyLength" xml:space="preserve">
+    <value>Diperlukan kunci proses paling banyak {0} karakter.</value>
+  </data>
+    <data name="EventKindInvalid" xml:space="preserve">
+    <value>EventKind bukan peristiwa yang dideklarasikan.</value>
+  </data>
+    <data name="HookSummaryCorrelate" xml:space="preserve">
+    <value>Membangunkan instans yang menunggu dengan pesan '{0}' saat: {1}.</value>
+  </data>
+    <data name="HookSummaryStart" xml:space="preserve">
+    <value>Memulai instans baru saat: {0}.</value>
+  </data>
+    <data name="BindingName" xml:space="preserve">
+    <value>Pengikatan</value>
+  </data>
+    <data name="BindingSummaryStart" xml:space="preserve">
+    <value>Memulai instans baru saat {0}.</value>
+  </data>
+    <data name="BindingSummaryDecide" xml:space="preserve">
+    <value>Memutuskan apa yang terjadi saat {0}.</value>
+  </data>
+    <data name="BindingWhenForm" xml:space="preserve">
+    <value>formulir kasus dikirim</value>
+  </data>
+    <data name="BindingWhenMacro" xml:space="preserve">
+    <value>makro kasus dijalankan</value>
+  </data>
+    <data name="BindingWhenStatus" xml:space="preserve">
+    <value>kasus berpindah ke suatu status</value>
+  </data>
+    <data name="BindingWhenWorkflow" xml:space="preserve">
+    <value>alur kerja kasus melakukan sesuatu</value>
+  </data>
+    <data name="BindingWhenAction" xml:space="preserve">
+    <value>catatan ditambahkan dengan suatu tindakan</value>
+  </data>
+    <data name="BindingWhenModel" xml:space="preserve">
+    <value>perubahan model dikirim untuk persetujuan</value>
+  </data>
+    <data name="BindingWhenOther" xml:space="preserve">
+    <value>entitasnya digunakan</value>
+  </data>
+</root>

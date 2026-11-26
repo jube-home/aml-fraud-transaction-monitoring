@@ -45,4 +45,7 @@
     <data name="NotFound" xml:space="preserve">
     <value>لم يتم العثور على القضية أو ليس لديك حق الوصول إليها.</value>
   </data>
+    <data name="RiskAssessmentRequired" xml:space="preserve">
+    <value>لا يوجد تقييم مخاطر لهذه القضية لعرضه في مخطط.</value>
+  </data>
 </root>

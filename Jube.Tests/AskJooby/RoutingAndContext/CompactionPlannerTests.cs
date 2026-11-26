@@ -12,6 +12,7 @@
  */
 
 
+using Jube.Service.AskJoobyConversation;
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;

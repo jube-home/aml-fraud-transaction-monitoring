@@ -11,30 +11,36 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.ComponentModel;
+using MessagePack;
+
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
-
-using MessagePack;
 
 namespace Jube.Dto.Query.Graph
 {
     [MessagePackObject]
     public class GraphFlowDto
     {
+        [Description("True when the money was followed forward from the node, false when it was traced backward.")]
         [Key(0)]
         public bool Forward { get; set; }
 
+        [Description("The nodes and edges the money passed through, for drawing.")]
         [Key(1)]
         public GraphNeighbourhoodDto Graph { get; set; } = new();
 
+        [Description("One entry per amount followed along one path, in the order found.")]
         [Key(2)]
         public List<GraphFlowTrancheDto> Tranches { get; set; } = [];
 
+        [Description("Identifiers of the nodes the money passed through on the way, the starting node excluded, ascending.")]
         [Key(3)]
         public List<long> PassThroughNodeIds { get; set; } = [];
 
+        [Description("One-line readings of the flow in the caller's language.")]
         [Key(4)]
         public List<string> Sentences { get; set; } = [];
 

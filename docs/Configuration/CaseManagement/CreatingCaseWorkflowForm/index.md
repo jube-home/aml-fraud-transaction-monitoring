@@ -40,6 +40,7 @@ A Cases Workflow Form cannot be moved to another Case Workflow by an update.
 | Value            | Description                                                                                                                                                                                         | Example               |
 |------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------|
 | Name             | The name of the form, shown to the end user in the case page. Required, limited to 256 characters, and unique within the Case Workflow without regard to case.                                     | SAR                   |
+| Description | Optional free text on what the form is for, limited to 500 characters. | Used to report a suspicion to the regulator |
 | Active           | Whether the form is offered in the case page.                                                                                                                                                       | True                  |
 | Locked           | Whether the form is protected from change.                                                                                                                                                          | False                 |
 | Html             | The template of form elements for the purposes of data capture, in the Template group. Required. It is not necessary to include a submit button as this is handled by the case page.                | As below for clarity. |
@@ -63,6 +64,8 @@ The template is not arbitrary HTML. It is written in a deliberately small dialec
 | Directives  | `v-for`, `v-if`, `v-else-if` and `v-else`, of which an element may carry one only. A `v-for` is written `row in rows` or `(row, index) in rows`, and a `v-else-if` or `v-else` must directly follow an element having `v-if` or `v-else-if`. A field cannot sit inside a `v-for`. |
 | Size        | 65,536 characters of template, 24 levels of nested elements, 32 levels of nested expression, 100,000 steps of rendering and 1,000,000 characters of output.                                                                                  |
 
+The `class` attribute is kept, so the daisyUI classes the case page uses may be written, but the case page removes from it the position and stacking classes (`fixed`, `absolute`, `sticky`, `inset`, `top`, `right`, `bottom`, `left`, `start`, `end` and `z`, with any variant prefix or important marker) and any class written with an arbitrary value or variant in square brackets, such as `w-[300px]`, so that a form cannot draw itself over the rest of the page. The same applies to a display.
+
 The expressions, and the filters that may follow a pipe, are the same as those of a display and are tabulated in [Case Workflow Display](../CreatingCaseWorkflowDisplay/index.html).
 
 Showing and hiding parts of a form is achieved with `v-if`, for example `v-if="Form.reason == 'other'"`. As values are entered, the case page asks the server which fields are to be shown, and a field that the template does not show for the values submitted is dropped on submission.
@@ -84,12 +87,13 @@ Where the form has SQL for the case, the rows returned are the only data that th
 Validation of the Cases Workflow Form itself takes place in the server upon saving. A form is refused where:
 
 * The Name is empty, longer than 256 characters, or already in use within the Case Workflow, without regard to case.
+* The Description is longer than 500 characters.
 * The Html is empty, or breaks the rules of the template dialect, which includes being longer than 65,536 characters.
 * The HTTP endpoint or the Notification is switched on and is not complete, as described in [Creating Automation](../CreatingAutomation/index.html).
 * The SQL for the case is not acceptable, as described in the same page.
 * The parent Case Workflow does not exist within the tenant.
 
-The messages returned for the fields of this page are The name is required., The name cannot exceed 256 characters., This name already exists., The HTML template is required. and The referenced case workflow was not found in your tenant.
+The messages returned for the fields of this page are The name is required., The name cannot exceed 256 characters., This name already exists., The description cannot exceed 500 characters., The HTML template is required. and The referenced case workflow was not found in your tenant.
 
 The template is compiled upon saving, by the same compiler that draws it in the case page. A template that breaks the rules of the dialect is therefore refused, the fault being stated against the Html and giving the line and column of the template at which it was found. The two limits that depend upon the data of a case, being the steps of rendering and the characters of output, can be met only when the form is drawn, and it follows that a new or changed form should still be opened on a case before it is relied upon. The faults are reported as follows, each being preceded by Template line, the line, column and the column where a position applies:
 
@@ -167,7 +171,7 @@ To validate that the form was processed and the data captured, open the Forms se
 
 The values submitted are stored before any Notification or HTTP Endpoint invocation. They are carried in the body of an HTTP POST, and where the form has SQL for the case they are available for tokenization as `Form`, for example `[@ Form.name @]`. Given the structured nature of the data capture, it is now easy to produce rich reporting based on the structured data submissions, although the most powerful use case for Cases Workflow Forms is for the purposes of Integration and Automation via HTTP invocation.
 
-{% comment %}TODO(verify): this page formerly stated that the elements of the form are merged into the case creation payload on submission, such that they are available for tokenization in the Notification and HTTP Endpoint. In the absence of SQL for the case, tokens are replaced from the stored payload only (CaseWorkflowFormEntryService with EntryPayloadExtensions.ReplaceTokens), and the submitted values reach only the POST body. Owner to decide whether the submitted values are to be offered to tokens in that mode.{% endcomment %}
+Where the form has no SQL for the case, tokens are replaced from the stored payload of the case only, and the submitted values reach only the body of the HTTP POST.
 
 ## Case SQL runs with the author's access
 

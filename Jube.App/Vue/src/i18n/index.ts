@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {createI18n, type PluralizationRule} from 'vue-i18n'
-import {setApiLanguage} from '../api/language'
+import { createI18n, type PluralizationRule } from 'vue-i18n'
+import { setApiLanguage } from '../api/language'
 import en from '../locales/en.json'
 
 export type MessageSchema = typeof en
@@ -45,7 +45,7 @@ export function createI18nInstance() {
     legacy: false,
     locale: 'en',
     fallbackLocale: 'en',
-    messages: {en},
+    messages: { en },
     pluralRules: Object.fromEntries(
       supportedLocales.map((locale) => [locale, createPluralRule(locale)]),
     ),

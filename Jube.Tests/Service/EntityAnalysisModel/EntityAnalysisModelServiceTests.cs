@@ -1087,14 +1087,32 @@ namespace Jube.Test.Service.EntityAnalysisModel
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
             var dto = NewDto(UniqueName("Orphan"));
             dto.EnableElasticsearchArchive = true;
-            dto.EntryPayloadLocationTypeId = 1;
 
             var saved = await service.InsertAsync(dto);
             createdIds.Add(saved.Id);
 
             var fetched = await service.GetByIdAsync(saved.Id);
             fetched!.EnableElasticsearchArchive.Should().BeFalse();
-            fetched.EntryPayloadLocationTypeId.Should().Be(0);
+        }
+
+        [Theory]
+        [InlineData((byte)0, (byte)1)]
+        [InlineData((byte)1, (byte)1)]
+        [InlineData((byte)2, (byte)2)]
+        public async Task PayloadFormatIsPersistedAndAnOmittedValueReadsBackAsJsonAsync(byte sent, byte expected)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = sent == 2
+                ? NewDto(UniqueName("Format"), "/Transaction/TxnId", "/Transaction/TxnDateTime")
+                : NewDto(UniqueName("Format"));
+            dto.EntryPayloadLocationTypeId = sent;
+
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+
+            var fetched = await service.GetByIdAsync(saved.Id);
+            fetched!.EntryPayloadLocationTypeId.Should().Be(expected);
         }
 
         [Fact]

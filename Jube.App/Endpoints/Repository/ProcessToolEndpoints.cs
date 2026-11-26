@@ -18,12 +18,14 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Dto.Repository.ProcessTool;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
+using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessTool;
 using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Endpoints.Repository
 {
@@ -44,7 +46,8 @@ namespace Jube.App.Endpoints.Repository
         }
 
         private static async Task<IResult> ListAsync(HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, CancellationToken token)
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
 
@@ -53,7 +56,8 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await ProcessToolService.CreateAsync(dbContext, user, log, token);
+                var service = await ProcessToolService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
+                    serviceChangeBus, token);
 
                 return TypedResults.Ok(await service.ListAsync(token));
             }

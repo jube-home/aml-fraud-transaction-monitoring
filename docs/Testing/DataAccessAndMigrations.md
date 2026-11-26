@@ -60,6 +60,18 @@ preservation and volume characteristics.
 | `OnlyNumericAndDateColumnsAllowARange`                              | Theory | Only numeric and date columns allow a range.                                                                     |
 | `AFieldNameThatIsNotAPlainIdentifierSelectsByBracket`               | Fact   | A field name that is not a plain identifier selects by bracket.                                                  |
 
+### BoundedJsonPathValidityTests
+
+`Jube.Test.JsonPathValidity.BoundedJsonPathValidityTests` — 5 tests. Category: Unit.
+
+| Test                                                              | Kind   | Verifies                                                                     |
+|-------------------------------------------------------------------|--------|------------------------------------------------------------------------------|
+| `AValidJsonPathIsValid`                                           | Theory | A valid json path is valid.                                                  |
+| `AMalformedJsonPathIsNotValid`                                    | Theory | A malformed json path is not valid.                                          |
+| `ABlankPathIsNotValid`                                            | Theory | A blank path is not valid.                                                   |
+| `APathThatIsValidIsAlsoSelectableAgainstADocumentWithoutThrowing` | Theory | A path that is valid is also selectable against a document without throwing. |
+| `ValidityIsDecidedWithoutNeedingADocumentAndWithoutSideEffects`   | Fact   | Validity is decided without needing a document and without side effects.     |
+
 ### MigrateCaseKeyJournalIndexesToArchiveKeyScriptTests
 
 `Jube.Test.Migrations.MigrateCaseKeyJournalIndexesToArchiveKeyScriptTests` — 1 test. Category: Service. Collection:
@@ -86,6 +98,31 @@ Database.
 | `ATableThatHasNeverBeenAnalysedIsAnalysedAndOneThatHasIsLeftAloneAsync` | Fact | After the migrations the analyser gives statistics to a table that has never been analysed, so the planner does not guess its size. |
 | `AnUnreachableDatabaseIsReportedAsNothingAnalysedRatherThanThrowing` | Fact | An unreachable database is reported as nothing analysed rather than throwing, so a failed analysis never stops the application starting. |
 
+### ExecutionSeedTests
+
+`Jube.Test.Migrations.ExecutionSeedTests` — 16 tests. Category: Service. Collection: Database.
+
+These tests pin the demonstration data that was captured from real use (see Demonstration Data Captured from Real Use). The first three read only the capture files and the catalogue page. The others compare the database with the capture file and return without asserting when the database does not hold the seed, so an installation without the demonstration model is unaffected.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheCataloguePageNamesTheCaptureAndTheMigrationItDescribes` | Fact | The catalogue page names the five capture files, the five migrations and the script that wrote them. |
+| `TheCaseCaptureHoldsOnlyModelWrittenRecommendationsAndNarrativesByTheSystemUser` | Fact | The second capture holds recommendations with a rationale and evidence, none of them the smoke testing ones, every decision made by Reviewer and each override with its reason, and narratives written by the job user with a facts hash. |
+| `TheCaptureNamesOnlySeededUsersAndHoldsEveryFeatureOfTheMigration` | Fact | The capture holds each of the eight features and names no user other than the four seeded ones. |
+| `EveryCapturedReplayIsCompletedAndHoldsTheResultsThatWereCapturedAsync` | Fact | Each seeded replay is completed, and its selected and scored counts and its number of results are those that were captured. |
+| `EveryScoredReplayResultKeepsTheReasonTheModelGaveWordForWordAsync` | Fact | Every scored result in the capture has a reason, and each seeded result holds the reason and the cited facts of the run it was captured from. |
+| `TheReplaysSeededBeforeReasonsWereKeptAreGoneAsync` | Fact | The two replays seeded before reasons were kept, and their results, are no longer present. |
+| `EveryReplayResultPointsAtAClosedCaseAndKeepsTheOutcomeThatWasCapturedAsync` | Fact | Every replay result is keyed to a closed case of this database, and the outcomes people reached and the model recommended are in the captured proportions. |
+| `TheSeededSettingsAndPromptAdditionsLeaveAskJoobyBehavingAsItDoesByDefaultAsync` | Fact | The setting and prompt addition history is present, every seeded setting ends on a reset and no seeded prompt addition is in force. |
+| `TheSeededBacktestsBelongToTheirRuleAndTheirSamplesResolveToTransactionsAsync` | Fact | Each seeded backtest sits in the history of the rule it was run for with the captured fired count, and every sample names a transaction of this database. |
+| `TheEntityRiskProposalsAreInTheStatesTheyWereLeftInAsync` | Fact | Each entity risk proposal is in the state it was left in, and the approved one produced its rating and was decided by a second person. |
+| `EveryCapturedRecommendationIsOnACaseInTheStateItWasLeftInAsync` | Fact | Each seeded recommendation sits on the case it was made for with the captured outcome, state and rationale, and each override left its reason in the history of the case. |
+| `EveryCapturedSavedFilterBelongsToItsOwnerOnTheExampleCaseWorkflowAsync` | Fact | Each seeded saved filter belongs to Administrator on the example Case Workflow with the captured name and conditions. |
+| `EveryCapturedFormValidatorIsActiveOnAFormThatExistsAndNamesAFieldOfItAsync` | Fact | Each seeded form validator is active, of the captured kind, on a form of this database, and checks a field of its template. |
+| `EveryCapturedNotificationReachesItsRecipientAndATakeOverNamesACaseLockedToWhoTookItAsync` | Fact | Each seeded notification is present for its recipient, and a take over names a case of this database that is locked to who took it, with the event behind it. |
+| `TheCapturedWatcherActivationsCarryAPreviousLocationAndTheCapturedRangesHoldAndDeclineAboveEveryRuleAsync` | Fact | The capture holds an activation whose key had moved and a range that holds and one that declines, and each seeded range sits above every rule of the demonstration model. |
+| `EveryCapturedNarrativeIsAVersionAboveTheTextItReplacedAsync` | Fact | Each seeded narrative keeps its text and facts hash on the case it was written for and follows the version before it. |
+
 ### SmokeTestSeedTests
 
 `Jube.Test.Migrations.SmokeTestSeedTests` — 6 tests. Category: Service. Collection: Database.
@@ -107,20 +144,29 @@ These tests read the smoke test seed (see Smoke Test Seed Data) and return witho
 
 | Test                                                                                   | Kind   | Verifies |
 |----------------------------------------------------------------------------------------|--------|----------|
-| `ReviewerIsSeededOnceInTheTenantAndRoleOfAdministratorWithAnExpiredPasswordAsync`      | Fact   | Reviewer is seeded once in the tenant and role of administrator with an expired password. |
+| `ReviewerIsSeededOnceInTheTenantOfAdministratorInItsOwnRoleWithAnExpiredPasswordAsync` | Fact   | Reviewer is seeded once in the tenant of Administrator, in the role Process Reviewer and not in Administrator's own, with an expired password. |
 | `SupervisorAndAnalystAreSeededInTheirOwnRolesWithTheDocumentedPermissionsAsync`        | Fact   | Supervisor and analyst are seeded in their own roles with the documented permissions. |
 | `OffersAreSeededForTheDemonstrationStatusesAndWorkflowAndSeedingAgainAddsNothingAsync` | Fact   | Offers are seeded for the demonstration statuses and workflow and seeding again adds nothing. |
 | `TheStartFormOfThePlatformHealthReviewIsATemplateThatCollectsOnlyTo`                   | Fact   | The start form of the platform health review is a template that collects only to. |
 | `TheStartFormIsSeededOnceInTheDemonstrationWorkflowWithRolesAndOffersAsync`            | Fact   | The start form is seeded once in the demonstration workflow with roles and offers. |
 | `PrcCasesAreSeededOnceWithoutChecklistItemsAndTheClosedOnesAreClosedAsync`             | Fact   | Prc cases are seeded once without checklist items and the closed ones are closed. |
 
+### GraphDemonstrationBuildSeedTests
+
+`Jube.Test.Migrations.GraphDemonstrationBuildSeedTests` — 1 test. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheDemonstrationAccountHasItsNeighbourhoodAfterTheFirstBuildCycleAsync` | Fact | After the first build of the seeded demonstration graph the account ACC-441 is a node with its neighbours, with no edit to the database. |
+
 ### ProcessScenarioSeedTests
 
-`Jube.Test.Migrations.ProcessScenarioSeedTests` — 8 tests. Category: Service. Collection: Database.
+`Jube.Test.Migrations.ProcessScenarioSeedTests` — 9 tests. Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
 | `ADemonstrationInstanceTheEngineRefusedToStartIsStartedOnTheNextPassAsync` | Fact | A demonstration instance the engine refused to start is started on the next pass. |
+| `TheDemonstrationStartersCostNothingAndAddNothingWhenTheEngineCannotBeReachedAsync` | Fact | The demonstration starters cost nothing and add nothing when the engine cannot be reached. |
 | `EveryScenarioCaseIsSeededOnceAndSeedingAgainAddsNothingAsync` | Fact | Every scenario case is seeded once and seeding again adds nothing. |
 | `EverySeededCaseIsOpenAndInTheStatusItIsMeantToBeInAsync` | Fact | Every seeded case is open and in the status it is meant to be in. |
 | `TheHeldPaymentsAreHeldInTheArchiveAndCarryAPaymentHoldDiaryAsync` | Fact | The held payments are held in the archive and carry a payment hold diary. |
@@ -201,6 +247,16 @@ EvalExpressionRegistry.
 | `ThePolicyNamesNoRemoteHostSoTheMapStaysLocalUnlessAnOperatorOptsIn`   | Fact | The policy names no remote host so the map stays local unless an operator opts in. |
 | `TheStatementOnlyReplacesTheStockPolicy`                               | Fact | The statement only replaces the stock policy.                                      |
 
+### RestoreSeededDatasourcesRewrittenForRowSecurityTests
+
+`Jube.Test.Migrations.RestoreSeededDatasourcesRewrittenForRowSecurityTests` — 3 tests. Category: Unit.
+
+| Test                                                                                              | Kind | Verifies                                                                                  |
+|---------------------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------|
+| `ItRestoresFourteenDatasourcesEachNamedByRegistryAndDatasourceOnce`                               | Fact | It restores fourteen datasources each named by registry and datasource once.              |
+| `TheStatementOnlyRestoresADatasourceStillAsTheWorkaroundLeftItAndNeverTheOriginalText`            | Fact | The statement only restores a datasource still as the workaround left it and never the original text. |
+| `EveryOriginalIsParsableSelectOnlySql`                                                            | Fact | Every original is parsable select only sql.                                               |
+
 ### PenTestHardeningMigrationTests
 
 `Jube.Test.Migrations.PenTestHardeningMigrationTests` — 17 tests. Category: Service. Collection: Database.
@@ -270,7 +326,7 @@ EvalExpressionRegistry.
 
 ### PocoMessagePackKeysAreUniqueTests
 
-`Jube.Test.Preservation.PocoMessagePackKeysAreUniqueTests` — 2 tests.
+`Jube.Test.Preservation.PocoMessagePackKeysAreUniqueTests` — 2 tests. Category: Unit.
 
 | Test                                                                  | Kind   | Verifies                                                                         |
 |-----------------------------------------------------------------------|--------|----------------------------------------------------------------------------------|
@@ -336,11 +392,11 @@ Database.
 
 `Jube.Test.Infrastructure.ApplicationRole.RestrictedApplicationRoleTests` — 3 tests. Category: Service. Collection: Database. Skipped unless `JubeTestApplicationConnectionString` is set.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `TheApplicationConnectionRefusesAPhysicalDeleteOfProcessConfiguration` | Fact | The application connection is refused a physical delete of process configuration with SQLSTATE 42501, so the harness really runs as the restricted role. |
-| `TheApplicationConnectionStillReadsAndUpdatesProcessConfiguration` | Fact | The same connection can still read and update the table, which is all that logical deletion needs. |
-| `TheFixtureSeparatesTheSeedingLoginFromTheApplicationLogin` | Fact | The fixture holds a seeding login and a different application login. |
+| Test                                                                        | Kind | Verifies                                                                                                                                                 |
+|-----------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `TheApplicationConnectionRefusesAPhysicalDeleteOfProcessConfigurationAsync` | Fact | The application connection is refused a physical delete of process configuration with SQLSTATE 42501, so the harness really runs as the restricted role. |
+| `TheApplicationConnectionStillReadsAndUpdatesProcessConfigurationAsync`     | Fact | The same connection can still read and update the table, which is all that logical deletion needs.                                                       |
+| `TheFixtureSeparatesTheSeedingLoginFromTheApplicationLogin`                 | Fact | The fixture holds a seeding login and a different application login.                                                                                     |
 
 ### ProcessPreservationTests
 
@@ -422,6 +478,24 @@ Database.
 | `KeysOfTheCoveredTypesNeverRenumberAndNewMembersOnlyAppend`                   | Fact   | Keys of the covered types never renumber and new members only append.                     |
 
 ## Reporting
+
+### PostgresJitTests
+
+`Jube.Test.Reporting.PostgresJitTests` — 3 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ByDefaultJitIsOffInsideTheGuardTransactionAsync` | Fact | By default JIT is off inside the guard transaction. |
+| `WithJitEnabledTheServerSettingIsLeftAloneAsync` | Fact | With JIT enabled the server setting is left alone. |
+| `AfterTheGuardEndsTheSameConnectionIsBackOnTheServerDefaultSoNothingLeaksToThePoolAsync` | Fact | After the guard ends the same connection is back on the server default so nothing leaks to the pool. |
+
+### PostgresArchiveSampleDefaultRangeTests
+
+`Jube.Test.Reporting.PostgresArchiveSampleDefaultRangeTests` — 1 test. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|---|---|---|
+| `StreamingAnArchiveSampleWithNoDatesCoversTheLastDayAsync` | Fact | Streaming an archive sample with no dates covers the last day, from a day ago to now, and not an inverted range. |
 
 ### ReportConnectionAdviceTests
 
@@ -548,6 +622,16 @@ Database.
 | `ADeletedKeyValuePairIsReachableByIdAndRevivedByAnUpdateAsync` | Fact | A deleted key value pair is reachable by id and revived by an update. |
 | `ReviveWritesOnlyTheTwoDeleteArchivesAndNoExtraVersionAsync`   | Fact | Revive writes only the two delete archives and no extra version.      |
 
+### EngineNodeRetirementTests
+
+`Jube.Test.Repository.EngineNodeRetirementTests` — 3 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ANodeThatStopsCleanlyRetiresItsOwnHeartbeatAndNoOneElsesAsync` | Fact | A node that stops cleanly retires its own heartbeat rows and no other node's. |
+| `ARetiredNodeIsNoLongerOfferedToTheModelIntegrityCheckAsync` | Fact | A retired node is no longer offered to the model integrity check. |
+| `ANodeThatStartsAgainRevivesItsRetiredHeartbeatAsync` | Fact | A node that starts again revives its retired heartbeat. |
+
 ### EngineSnapshotPruneTests
 
 `Jube.Test.Repository.EngineSnapshotPruneTests` — 3 tests. Category: Service. Collection: Database.
@@ -618,6 +702,16 @@ Database.
 | `AnUndeletedRowIsNotTreatedAsDeletedWhetherTheFlagIsZeroOrUnset`        | Fact | An undeleted row is not treated as deleted whether the flag is zero or unset.        |
 | `TheVersionRowBehindAPendingDeleteMapsBackToAnUndeletedEntity`          | Fact | The version row behind a pending delete maps back to an undeleted entity.            |
 | `AVersionTypeWithoutTheNamedParentPropertyIsRefusedWhenTheQueryIsBuilt` | Fact | A version type without the named parent property is refused when the query is built. |
+
+### VersionMappersTests
+
+`Jube.Test.Repository.VersionMappersTests` — 3 tests. Category: Unit.
+
+| Test                                                                                          | Kind | Verifies                                                                                                        |
+|-----------------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------------------|
+| `EveryVersionedApprovalRepositoryPairHasAMapperInBothDirections`                              | Fact | Every versioned approval repository pair has a mapper in both directions.                                       |
+| `AnEntityMapsToItsVersionAndBackWithoutLosingValues`                                          | Fact | An entity maps to its version and back without losing values.                                                   |
+| `EveryMemberAnEntityAndItsVersionShareIsCarriedInBothDirectionsExceptTheIdentityOnTheWayBack` | Fact | Every member an entity and its version share is carried in both directions except the identity on the way back. |
 
 ### ReviveDeletedRepositoryTests
 
@@ -900,6 +994,37 @@ never asserted.
 | `ImportingTakesASnapshotFirstSoTheImportCanBeUndoneAsync`                      | Fact | Importing takes a snapshot first so the import can be undone.                          |
 | `TheSummaryCountsWhatAnExportWouldCarryAsync`                                  | Fact | The summary counts what an export would carry.                                         |
 
+### GiveTheSeededReviewerItsOwnRoleTests
+
+`Jube.Test.Migrations.GiveTheSeededReviewerItsOwnRoleTests` — 3 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AnUneditedReviewerOnTheAdministratorRoleMovesToItsOwnRoleWithTheSamePermissionsAsync` | Fact | A Reviewer still on the Administrator role at version 1 is moved to the role Process Reviewer, created with exactly the permissions of Administrator, and running the migration again creates nothing further. |
+| `APermissionAdministratorGainedAfterTheSeedIsGivenToTheSeededReviewerRoleAsync` | Fact | A permission present on Administrator and missing from Process Reviewer is added to Process Reviewer for an unedited seeded Reviewer. |
+| `AReviewerAPersonEditedOrAssignedARoleIsNeverRepointedAsync` | Fact | A Reviewer whose version has moved, or who was given another role by hand, is left as it is. |
+
+### CarryRuleNotificationsOntoResponseElevationRangesTests
+
+`Jube.Test.Migrations.CarryRuleNotificationsOntoResponseElevationRangesTests` — 5 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheOnlyRuleWithANotificationAtALevelHasItCarriedOntoTheRangeOfThatLevelAsync` | Fact | The only rule with a notification at a level has it carried onto the range of that level, and no other range changes. |
+| `TwoRulesWithANotificationAtOneLevelCarryNeitherAsync` | Fact | Two rules with a notification at one level carry neither. |
+| `ARuleThatDoesNotElevateTheResponseOrIsDeletedCarriesNothingAsync` | Fact | A rule that does not elevate the response, has no level or is deleted carries nothing. |
+| `ARangeThatAlreadyNotifiesIsLeftAsItIsAsync` | Fact | A range that already notifies is left as it is. |
+| `ARuleWithoutADestinationIsNotCarriedAndRunningTwiceChangesNothingFurtherAsync` | Fact | A rule without a destination is not carried, and running the migration twice changes nothing further. |
+
+### ResponseElevationRangeSeedApprovalTests
+
+`Jube.Test.Migrations.ResponseElevationRangeSeedApprovalTests` — 1 tests.
+Category: Service. Collection: Database.
+
+| Test                                                                                   | Kind | Verifies                                                                                       |
+|----------------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------|
+| `EveryRangeTheMigrationSeededHasApprovalsFromEnoughDifferentApproversToBeInForceAsync` | Fact | Every range the migration seeded has approvals from enough different approvers to be in force. |
+
 ### SplitReprocessingPermissionMigrationTests
 
 `Jube.Test.Migrations.SplitReprocessingPermissionMigrationTests` — 8 tests.
@@ -939,6 +1064,17 @@ Category: Service. Collection: Database.
 | `TheBackfillStampsDistinctSystemApproversOnlyOnLiveForceRowsAndIsRepeatableAsync`            | Fact   | Distinct approvers Administrator, Administrator2, Administrator3; no rows for Suppress or removed Force; running twice adds nothing.               |
 | `ARequirementRaisedAboveTheStampedApproversWithholdsTheOverrideUntilMoreApprovalsExistAsync` | Fact   | The documented limit: a requirement above the stamped approver count withholds the override.                                                       |
 
+### SeedGuidTests
+
+`Jube.Test.DataSeeding.SeedGuidTests` — 4 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheSameTableAndKeyAlwaysGiveTheSameGuid` | Fact | The same table and key always give the same guid. |
+| `ADifferentTableOrKeyGivesADifferentGuid` | Fact | A different table or key gives a different guid. |
+| `TheGuidIsTheMd5OfTheSeedPrefixedTableAndKey` | Fact | The guid is the MD5 of the seed prefixed table and key. |
+| `EmptyAndUnicodeInputsStillGiveAStableNonEmptyGuid` | Fact | Empty and unicode inputs still give a stable non empty guid. |
+
 ### BoundedJsonPathTests
 
 `Jube.Test.DataHelpers.BoundedJsonPathTests` — 3 tests. Category: Unit.
@@ -948,6 +1084,18 @@ Category: Service. Collection: Database.
 | `APlainPathStillSelectsTheValue`                                                | Fact | A plain path still selects the value.                                                        |
 | `ACatastrophicRegexFilterIsCutShortAndSelectsNothingInsteadOfHangingOrThrowing` | Fact | A catastrophic regex filter is cut short and selects nothing instead of hanging or throwing. |
 | `ANullDocumentSelectsNothing`                                                   | Fact | A null document selects nothing.                                                             |
+
+### InlineScriptPropertyCaseKeyTests
+
+`Jube.Test.DataHelpers.InlineScriptPropertyCaseKeyTests` — 5 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `APropertyDecoratedWithReportTableIsRecognisedInCSharp` | Fact | A property decorated with report table is recognised in c sharp. |
+| `APropertyDecoratedWithReportTableIsRecognisedInVisualBasic` | Fact | A property decorated with report table is recognised in visual basic. |
+| `TheGuidOfAPropertyIsTheSameEveryTime` | Fact | The guid of a property is the same every time. |
+| `TwoPropertiesOfOneRegistrationHaveDifferentGuids` | Fact | Two properties of one registration have different guids. |
+| `TheSamePropertyOfTwoRegistrationsHasDifferentGuids` | Fact | The same property of two registrations has different guids. |
 
 ### SqlSchemaCheckerDifferentialTests
 
@@ -994,9 +1142,9 @@ Category: Service. Collection: Database.
 
 | Test                                                         | Kind | Verifies                                                              |
 |--------------------------------------------------------------|------|-----------------------------------------------------------------------|
-| `AFilterOverAColumnThatDoesNotExistIsRefusedAtSaveTime`      | Fact | Afilter over acolumn that does not exist is refused at save time.     |
-| `AFilterOverTheArchiveColumnsIsAccepted`                     | Fact | Afilter over the archive columns is accepted.                         |
-| `AFilterAlreadyRefusedByTheStructuralRulesIsNotCheckedAgain` | Fact | Afilter already refused by the structural rules is not checked again. |
+| `AFilterOverAColumnThatDoesNotExistIsRefusedAtSaveTimeAsync` | Fact | Afilter over acolumn that does not exist is refused at save time.     |
+| `AFilterOverTheArchiveColumnsIsAcceptedAsync`                | Fact | Afilter over the archive columns is accepted.                         |
+| `AFilterAlreadyRefusedByTheStructuralRulesIsNotCheckedAgainAsync` | Fact | Afilter already refused by the structural rules is not checked again. |
 
 ### UserNotificationRepositoryTests
 
@@ -1010,3 +1158,47 @@ Category: Service. Collection: Database.
 | `MarkReadOnlyAffectsTheCallersOwnRowAsync`                                 | Fact | Mark read only affects the caller own row, not another user or tenant.                  |
 | `MarkAllReadMarksOnlyTheCallersUnreadRowsAsync`                            | Fact | Mark all read marks only the caller unread rows.                                        |
 | `VisibleIdsAreLimitedToCasesTheUserHoldsTheWorkflowAndStatusRolesForAsync` | Fact | Visible case ids are limited to cases the user holds the workflow and status roles for. |
+
+### ArchiveKeyForeignKeyIndexTests
+
+`Jube.Test.Migrations.ArchiveKeyForeignKeyIndexTests` — 1 tests. Category: Service.
+
+| Test                                                                                                   | Kind | Verifies                                                                                      |
+|--------------------------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------|
+| `TheArchiveForeignKeyHasAPlainIndexLeadingWithTheGuidBecausePartialIndexesCannotAnswerItAsync`         | Fact | The Archive foreign key has a plain index leading with the Guid, because partial indexes cannot answer it. |
+
+### ExampleModelDefinitionTests
+
+`Jube.Test.Migrations.ExampleModelDefinitionTests` — 3 tests. Category: Unit and SeedState.
+
+These tests guard the restated definition of the example model that the seeds use to recreate it when it is missing and to build the demonstration copy: it must hold the same entries as the baseline migrations created, one each.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheDefinitionHoldsOneHundredAndSixtyFourEntriesWithNoDuplicate` | Fact | The restated definition holds one hundred and sixty four entries with no duplicate. |
+| `TheSeededCaseWorkflowFilterTheDocumentationDemonstratesStoresTheColumnsTheCasesListDraws` | Fact | The seeded Cases Workflow Filter OpenCasesNotLockedByCreatedDate stores the six payload columns and Created Date, in that order and ending with Created Date descending, after leaving out the case key, its value, the status and the lock that the Cases list already shows, so that a fresh installation draws the filter columns the documentation describes. |
+| `TheRestatedDefinitionRecreatesTheBaselineAsync` | Fact | Recreating the example model from the restated definition on a database restored from master gives the content the baseline migrations created. |
+
+### SeedStateTests
+
+`Jube.Test.Migrations.SeedStateTests` — 3 tests. Category: SeedState.
+
+Each test builds a database of its own from the committed dump of master's schema and baseline, applies the fixture for one starting state, runs this tree's migrations, and checks the two generic assertions: nothing a person changed is altered, and every seed is applied with its approvals. The databases are dropped when the test ends and need a Postgres user that may create databases.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryStateEndsWithTheSeedsAppliedAndNothingAPersonChangedAlteredAsync` | Theory | Each of the nine starting states (intact, model edited, renamed, logically deleted, physically gone, ids shifted, tenant 1 unusable, already seeded, seeded by hand) ends with every seed applied to the expected target and no pre-existing row changed. |
+| `ARenamedExampleModelReceivesNoWorkflowOrStatusFromTheSeedsAsync` | Fact | On a database whose example model was renamed, no workflow or status is created under the customer's model; the demonstration copy receives its own. |
+| `ARowAPersonSeededByHandIsNeverDuplicatedBySeedingAsync` | Fact | A row a person inserted by hand under a seeded name is left as it is and the seed adds no second row of that name. |
+
+### TightenContentSecurityPolicyScriptSourceMigrationTests
+
+`Jube.Test.Migrations.TightenContentSecurityPolicyScriptSourceMigrationTests` — 5 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ThePreviousPolicyIsExactlyWhatTheEarlierMigrationLeftBehind` | Fact | The previous policy is exactly what the earlier migration left behind. |
+| `TheStatementIsValidSqlWhoseLiteralsAreTheHeaderAndBothPoliciesIntact` | Fact | The statement is valid sql whose literals are the header and both policies intact. |
+| `TheStatementOnlyReplacesTheStockPolicyAndNeverOneAPersonEdited` | Fact | The statement only replaces the stock policy and never one aperson edited. |
+| `ThePolicyNoLongerAllowsInlineScriptButKeepsEvalForTheQueryBuilderAndEverythingElse` | Fact | The policy no longer allows inline script but keeps eval for the query builder and everything else. |
+| `TheBuiltClientShellCarriesNoInlineScript` | Fact | The built client shell carries no inline script. |

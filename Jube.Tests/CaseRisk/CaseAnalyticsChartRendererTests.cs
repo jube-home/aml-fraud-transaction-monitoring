@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -16,9 +16,11 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using Jube.CaseRisk.Analytics;
+using Jube.CaseRisk.Analytics.Models;
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseSearch;
 using Jube.Service.Charts;
+using Jube.Service.Exceptions.Query.Charts;
 using Jube.Service.Query.CaseAnalytics;
 using Xunit;
 using static Jube.Test.CaseRisk.FactBuilder;
@@ -28,15 +30,15 @@ namespace Jube.Test.CaseRisk
     [Trait("Category", "Unit")]
     public sealed class CaseAnalyticsChartRendererTests
     {
-        private static readonly Guid RuleOne = Guid.Parse("00000000-0000-0000-0000-00000000aa01");
-        private static readonly Guid RuleTwo = Guid.Parse("00000000-0000-0000-0000-00000000aa02");
+        private static readonly Guid ruleOne = Guid.Parse("00000000-0000-0000-0000-00000000aa01");
+        private static readonly Guid ruleTwo = Guid.Parse("00000000-0000-0000-0000-00000000aa02");
 
         private static CaseAnalyticsDto Report()
         {
             var now = Start.AddDays(10);
 
             var facts = Enumerable.Range(1, 60).Select(i => Fact(i, i * 90.0, i * 90.0 + 120 + i, i % 3 == 0 ? 1 : 2,
-                i % 2 == 0 ? RuleOne : RuleTwo, i % 2 == 0 ? "Structuring" : "Velocity", viewedMinutes: i * 90.0 + 10,
+                i % 2 == 0 ? ruleOne : ruleTwo, i % 2 == 0 ? "Structuring" : "Velocity", viewedMinutes: i * 90.0 + 10,
                 ownedMinutes: i * 90.0 + 20, handoffs: i % 5 == 0 ? 3 : i % 3, priority: i % 100,
                 likelihood: (i % 100) / 100.0, firstViewTarget: 15, resolutionTarget: 130))
                 .Concat([Fact(100, 9000, lane: 1, priority: 80), Fact(101, 9500, lane: 4)]).ToList();
@@ -90,7 +92,7 @@ namespace Jube.Test.CaseRisk
             var effort = CaseAnalyticsChartRenderer.Render(CaseAnalyticsChart.RuleEffort, Report(), false);
             var dwell = CaseAnalyticsChartRenderer.Render(CaseAnalyticsChart.StatusDwell, Report(), false);
 
-            effort.Should().Contain("Structuring").And.Contain("Velocity").And.NotContain(RuleOne.ToString());
+            effort.Should().Contain("Structuring").And.Contain("Velocity").And.NotContain(ruleOne.ToString());
             dwell.Should().Contain("Awaiting review").And.NotContain(Status.ToString());
         }
 
@@ -119,7 +121,7 @@ namespace Jube.Test.CaseRisk
 
             var act = () => CaseAnalyticsChartRenderer.Render(kind, empty, false);
 
-            act.Should().Throw<ArgumentException>().WithMessage("There is no*");
+            act.Should().Throw<NothingToChartException>().WithMessage("There is nothing to chart*");
         }
 
         [Fact]

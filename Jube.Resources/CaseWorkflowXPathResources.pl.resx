@@ -102,4 +102,7 @@
     <data name="SourceNotFound" xml:space="preserve">
     <value>Pole źródłowe nie jest polem modelu przepływu.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Opis może mieć co najwyżej {0} znaków.</value>
+  </data>
 </root>

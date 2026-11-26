@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export interface SanctionSource {
   id: number
@@ -24,6 +24,6 @@ export const sanctionsApi = {
 
     formData.append('files', file)
 
-    return useApi(`/api/SanctionEntrySource/${sourceId}/Import`, {method: 'POST', formData})
+    return useApi(`/api/SanctionEntrySource/${sourceId}/Import`, { method: 'POST', formData })
   },
 }

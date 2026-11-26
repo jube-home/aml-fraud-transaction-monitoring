@@ -24,7 +24,9 @@ using Jube.Process.Guard;
 using Jube.Service.Process.DryRun;
 using Jube.Service.Process.DryRun.Models;
 using Jube.Service.Process.Library;
+using Jube.Service.Process.Library.Models;
 using Jube.Service.Process.Tools;
+using Jube.Service.Process.Tools.Models;
 using Newtonsoft.Json.Linq;
 using Xunit;
 
@@ -35,9 +37,9 @@ namespace Jube.Test.Process
     {
         private static readonly ProcessDefinitionGuard guard = new(tools: ProcessToolRegistry.Default);
 
-        private static readonly XNamespace Bpmn = "http://www.omg.org/spec/BPMN/20100524/MODEL";
+        private static readonly XNamespace bpmn = "http://www.omg.org/spec/BPMN/20100524/MODEL";
 
-        private static readonly string[] BasePrcCases =
+        private static readonly string[] basePrcCases =
             ["PRC-CLOSE-1", "PRC-CLOSE-2", "PRC-CLOSE-3", "PRC-CLOSE-4", "PRC-REOPEN-1", "PRC-REOPEN-2"];
 
         public static IEnumerable<object[]> ScenarioDefinitions()
@@ -112,8 +114,8 @@ namespace Jube.Test.Process
                                              + string.Join("; ", result.Findings.Select(f => f.Code + " " + f.Message)));
             result.IsAccepted.Should().BeTrue(key);
 
-            var documentation = XDocument.Parse(library.Xml).Descendants(Bpmn + "process").Single()
-                .Element(Bpmn + "documentation")?.Value ?? string.Empty;
+            var documentation = XDocument.Parse(library.Xml).Descendants(bpmn + "process").Single()
+                .Element(bpmn + "documentation")?.Value ?? string.Empty;
 
             documentation.Should().Contain("Purpose:").And.Contain("Starts when:").And.Contain("Produces:")
                 .And.Contain("Owner:");
@@ -138,12 +140,12 @@ namespace Jube.Test.Process
         [MemberData(nameof(ScenarioDefinitions))]
         public void EveryToolStepOfAScenarioNamesARegisteredReadOrAllowedWriteToolAndHasAnErrorBoundary(string key)
         {
-            var process = XDocument.Parse(Definition(key).Xml).Descendants(Bpmn + "process").Single();
-            var boundaries = process.Elements(Bpmn + "boundaryEvent")
-                .Where(b => b.Element(Bpmn + "errorEventDefinition") is not null)
+            var process = XDocument.Parse(Definition(key).Xml).Descendants(bpmn + "process").Single();
+            var boundaries = process.Elements(bpmn + "boundaryEvent")
+                .Where(b => b.Element(bpmn + "errorEventDefinition") is not null)
                 .Select(b => (string?)b.Attribute("attachedToRef")).ToHashSet();
 
-            foreach (var task in process.Elements(Bpmn + "serviceTask")
+            foreach (var task in process.Elements(bpmn + "serviceTask")
                          .Where(t => ((string?)t.Attribute(XNamespace.Get("http://camunda.org/schema/1.0/bpmn") + "topic"))
                              ?.StartsWith("jube.tool.", StringComparison.Ordinal) == true))
             {
@@ -166,7 +168,7 @@ namespace Jube.Test.Process
         [Fact]
         public void TheScenarioCatalogueNamesRealProcessesSeededCasesAndStartsThatAreAllDefined()
         {
-            var cases = ProcessScenarioCatalogue.Cases.Select(c => c.Key).Concat(BasePrcCases).ToHashSet();
+            var cases = ProcessScenarioCatalogue.Cases.Select(c => c.Key).Concat(basePrcCases).ToHashSet();
             var keys = ProcessLibrary.Definitions.Select(d => d.Key).ToHashSet();
 
             ProcessScenarioCatalogue.All.Select(s => s.Slug).Should().OnlyHaveUniqueItems();
@@ -300,7 +302,7 @@ namespace Jube.Test.Process
 
                     names.Should().NotBeEmpty($"{scenario.Slug}: {key}");
 
-                    var diagram = XDocument.Parse(Definition(key).Xml).Descendants(Bpmn + "process").Single().Elements()
+                    var diagram = XDocument.Parse(Definition(key).Xml).Descendants(bpmn + "process").Single().Elements()
                         .Where(e => e.Attribute("id") is not null)
                         .SelectMany(e => new[] { (string?)e.Attribute("name"), (string?)e.Attribute("id") })
                         .Where(n => n is not null).Select(n => n!).ToHashSet();

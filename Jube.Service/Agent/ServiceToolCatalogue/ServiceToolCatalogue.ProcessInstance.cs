@@ -33,6 +33,16 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 new ServiceToolDescriptor(
                     "ProcessInstanceList", OperationKind.Read, true, false,
                     "Lists the process instances the caller may see, newest first, optionally for one business key such as a case id, with the engine's state for each.",
+                    ProcessInstanceService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "ProcessInstanceCancel", OperationKind.Write, false, false,
+                    "Cancels a running process instance, asking the engine to stop it and recording the " +
+                    "reason.",
+                    ProcessInstanceService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "ProcessInstanceRetryIncident", OperationKind.Write, false, false,
+                    "Retries the failed step of a process instance that has an incident, so the engine tries " +
+                    "it again.",
                     ProcessInstanceService.RequiredPermissions)
             ]);
         }

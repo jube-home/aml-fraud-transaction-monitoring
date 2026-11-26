@@ -52,6 +52,11 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "Lists Activation Rules belonging to a given Model, scoped to the caller's tenant.",
                     EntityAnalysisModelActivationRuleService.ReadPermissions),
                 new ServiceToolDescriptor(
+                    "EntityAnalysisModelActivationRuleProcesses", OperationKind.Read, true, false,
+                    "Lists the approved BPMN process definitions of the calling user's tenant, by definition key and " +
+                    "name, that an Activation Rule can start when it fires.",
+                    EntityAnalysisModelActivationRuleService.ReadPermissions),
+                new ServiceToolDescriptor(
                     "EntityAnalysisModelActivationRuleCreate", OperationKind.Write, false, false,
                     "Registers an Activation Rule under a Model in the caller's tenant; calling twice creates two.",
                     EntityAnalysisModelActivationRuleService.WritePermissions),
@@ -90,6 +95,10 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelActivationRuleRetract", OperationKind.Write, false, false,
                     "Retracts a rejected Activation Rule, restoring it to its last approved version without a new approval cycle.",
+                    EntityAnalysisModelActivationRuleService.WritePermissions),
+                new ServiceToolDescriptor(
+                    "EntityAnalysisModelActivationRuleSaveShadowVariant", OperationKind.Write, false, false,
+                    "Saves a chosen threshold variant of an Activation Rule as a new Shadow rule that goes through approval; calling twice creates two.",
                     EntityAnalysisModelActivationRuleService.WritePermissions)
             ]);
         }

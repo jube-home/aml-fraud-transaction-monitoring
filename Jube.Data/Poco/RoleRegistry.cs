@@ -48,5 +48,6 @@ namespace Jube.Data.Poco
 
         [Key(15)] public IEnumerable<RoleRegistryPermission> RoleRegistryPermission { get; set; }
         [Key(16)] [Column] public int? ImportId { get; set; }
+        [Column] [Nullable] [Key(17)] public string Description { get; set; }
     }
 }

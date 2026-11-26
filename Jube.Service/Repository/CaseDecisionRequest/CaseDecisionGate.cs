@@ -141,7 +141,15 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                     $"{phrase} is waiting for review (request {request.Id}). Nothing has been changed yet.",
                     request.Id, (int)kind);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (OperationCanceledException)
+            {
+                await requests.TransitionAsync(request.Id, CaseDecisionState.Failed, userName,
+                    "The request was abandoned before the process that decides it started.", "start_cancelled",
+                    CancellationToken.None).ConfigureAwait(false);
+
+                throw;
+            }
+            catch (Exception ex)
             {
                 await requests.TransitionAsync(request.Id, CaseDecisionState.Failed, userName,
                     "The process that decides this could not be started.", "start_failed",
@@ -165,11 +173,8 @@ namespace Jube.Service.Repository.CaseDecisionRequest
             var pending = (short)CaseDecisionState.Pending;
             var kindId = (short)kind;
 
-            var existing = await dbContext.CaseDecisionRequest
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.CaseId == caseId && w.StateId == pending
-                            && w.KindId == kindId)
-                .OrderByDescending(o => o.Id)
-                .FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var existing = await requests.GetLastByCaseIdKindIdStateIdAsync(caseId, kindId, pending, token)
+                .ConfigureAwait(false);
 
             return existing is null
                 ? new ConflictException($"{Phrase(kind)} is already waiting for review.")

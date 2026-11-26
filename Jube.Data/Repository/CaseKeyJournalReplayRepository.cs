@@ -25,19 +25,19 @@ namespace Jube.Data.Repository
 
     public class CaseKeyJournalReplayRepository(DbContext dbContext, string userName)
     {
-        public Task<List<CaseKeyJournalReplay>> ListAsync(int caseId, CancellationToken token = default)
+        public Task<List<CaseKeyJournalReplay>> GetByCaseIdOrderByCreatedDateDescAsync(int caseId, CancellationToken token = default)
         {
             return dbContext.CaseKeyJournalReplay.Where(w => w.CaseId == caseId && w.Deleted == 0)
                 .OrderByDescending(w => w.CreatedDate).ThenByDescending(w => w.Id).ToListAsync(token);
         }
 
-        public Task<CaseKeyJournalReplay> GetAsync(Guid guid, CancellationToken token = default)
+        public Task<CaseKeyJournalReplay> GetByGuidAsync(Guid guid, CancellationToken token = default)
         {
             return dbContext.CaseKeyJournalReplay.Where(w => w.Guid == guid && w.Deleted == 0)
                 .FirstOrDefaultAsync(token);
         }
 
-        public Task<int> CountAsync(int caseId, CancellationToken token = default)
+        public Task<int> CountByCaseIdAsync(int caseId, CancellationToken token = default)
         {
             return dbContext.CaseKeyJournalReplay.CountAsync(w => w.CaseId == caseId && w.Deleted == 0, token);
         }

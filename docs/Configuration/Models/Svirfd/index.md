@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Svirfd
-nav_order: 30
+nav_order: 2.5
 parent: Models
 grand_parent: Configuration
 ---
@@ -17,7 +17,7 @@ The purpose is to let a rule ask what kind of place on the internet a transactio
 
 ## Where it lives
 
-Navigate through the menu to Models, open the model, then the Svirfd hub card, which sits in the Network group of cards beside [Graph Recall](../GraphRecall/index.html). Creating, changing, approving and deleting an entry follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html), and entries travel with a model export.
+Navigate through the menu to Models, open the model, then the Svirfd hub card, which is drawn straight after Request XPath and before Inline Functions, because the engine looks the address up first, before any Inline Function or Inline Script runs; [Graph Recall](../GraphRecall/index.html) comes later. Creating, changing, approving and deleting an entry follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html), and entries travel with a model export.
 
 The entry of a model is not to be confused with the Svirfd item of the main menu, which is the page for looking up an address typed by the user and for observing the state of the feed, as described in [Svirfd](../../Svirfd/index.html).
 
@@ -40,6 +40,7 @@ A Request XPath has the data type IP. It is held as text and behaves as a String
 | Value               | Description                                                                                                                                                                                        | Example  |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------|
 | Name                | The name rules read the record by, as `Svirfd.{Name}.{Member}`. Letters and digits only, starting with a letter, and unique within the model.                                                      | Customer |
+| Description         | An optional free text description of what the Svirfd entry is for, of up to 500 characters, shown to investigators and read by Ask Jooby.                                                          | The record found for the IP address |
 | Active              | Whether the address is looked up on every invocation. On by default.                                                                                                                               | True     |
 | Locked              | Whether the entry is protected from change.                                                                                                                                                        | False    |
 | Request x path name | A Request XPath of the model with data type IP, whose value is the address looked up, selected from the fields of the model. Required.                                                             | IP       |
@@ -47,7 +48,7 @@ A Request XPath has the data type IP. It is held as text and behaves as a String
 | Archive             | Whether the record is written into the archive JSON under `svirfd`, which reporting, training and the case journal read. On by default.                                                            | True     |
 | Narrative           | Whether the plain English narrative is rendered onto the record, such that it is returned in the response and archived with it. On by default, and switched off to keep the record to data alone.  | True     |
 
-{% comment %}TODO(verify): the label Request x path name is derived from the property name in the server; confirm it against the form on a running system, and whether it is the label intended for the field.{% endcomment %}
+The server makes the label from the name of the property, which is why the form reads Request x path name.
 
 The form is arranged in the groups Identity, Field, Output and Audit (collapsed), and the list of entries shows, beside the Name, whether each is Active and its Field. A new entry is presented with Active, Archive and Narrative on and Response payload off, Active being on for a new record being the reverse of most child objects. Unlike a Graph Recall entity, Response payload and Archive are not exclusive, and both may be on.
 
@@ -65,6 +66,7 @@ Each failure is written beneath the field it relates to and counted in the summa
 | Field               | Message                                                                                                                                                   |
 |---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Name                | A name is required. The name must start with a letter and contain only letters and digits, because rules read it as Svirfd.{Name}.{Member}. An entry with this name already exists on the model. A limit upon its length is stated in the form The name may be at most, followed by the number of characters. |
+| Description         | The description must be 500 characters or fewer.                                                                                                                                                                                                                                                              |
 | Request x path name | The request field whose value identifies the entry is required. The field must be a request XPath of this model with data type IP.                        |
 
 It follows that a model having no Request XPath of Data type IP cannot carry a Svirfd entry, and that the field is to be given that Data type, and the change approved, beforehand.
@@ -152,11 +154,10 @@ On the Tenants page (Administration, then Platform, then Tenants, visible only t
 
 The effective rule is that both must allow: `EnableSvirfd` and `EnableSvirfdRemoteEngineLookup` on the installation, and the switch on the tenant. The switch is read when models are synchronised, so a change takes effect on the next synchronisation (the Svirfd page and journal read it on each request). A tenant administrator cannot change it, the data protection posture of the tenant being decided by the platform operator, exactly like the HTTP Adaptation settings. Cached remote answers are never served to a tenant whose switch is off. The Svirfd status shows `TenantRemoteLookupsEnabled`.
 
-{% comment %}TODO(verify): the owner and the data protection officer must confirm this section: the lawful basis wording, whether a data processing agreement with svirfd.com is needed, and whether landlord-only is the intended control for the tenant switch or tenants should be able to switch it off themselves (see review/svirfd-tenant-switch.md).{% endcomment %}
 
-{% comment %}TODO(verify): confirm with the owner the retry decision for remote lookups (none), as the interactive Svirfd page could take a small retry budget; and confirm that the Svirfd package never logs or echoes the API key in exception messages, which the status page shows in the last error.{% endcomment %}
+A remote lookup is not retried, for the reason given above. The last error of the Svirfd page and of `/api/Svirfd/Status` is a category with a reference and not the message of the exception: the exception is written to the log under that reference, and the messages of the Svirfd package name the status code and the address of the service and carry the key only in the `X-API-KEY` header of the request.
 
-{% comment %}TODO(verify): the Svirfd package is pinned to exactly 0.0.3 in Jube.Svirfd.csproj ([0.0.3]); the upgrade procedure and the 0.0.3 brief are to be documented once the owner confirms them.{% endcomment %}
+The Svirfd package is pinned to exactly version 0.0.3 (`[0.0.3]` in `Jube.Svirfd/Jube.Svirfd.csproj`), so a newer package is taken only by changing that version and building again. No setting changes it.
 
 ## Licence
 

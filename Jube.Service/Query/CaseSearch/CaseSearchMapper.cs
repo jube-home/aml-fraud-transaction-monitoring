@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -12,10 +12,12 @@
  */
 
 using Jube.CaseRisk;
+using Jube.CaseRisk.Models;
 using Jube.Data.Query.GetCaseTriageEnrichmentQuery;
 using Jube.Data.Query.GetCaseTriagePageQuery;
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseSearch;
+using Jube.Service.Query.CaseSearch.Models;
 
 namespace Jube.Service.Query.CaseSearch
 {
@@ -23,8 +25,9 @@ namespace Jube.Service.Query.CaseSearch
     {
         private const int RiseThreshold = 10;
 
-        public static CaseSearchRowDto ToDto(GetCaseTriagePageQueryDto.Row row,
-            GetCaseTriageEnrichmentQueryDto? enrichment, DateTime now) => new()
+        public static CaseSearchRowDto ToDto(GetCaseTriagePageQueryRowDto row,
+            GetCaseTriageEnrichmentQueryDto? enrichment, DateTime now,
+            IReadOnlyList<CaseSearchColumn>? columns = null) => new()
         {
             CaseId = row.CaseId,
             CaseKey = row.CaseKey,
@@ -60,10 +63,11 @@ namespace Jube.Service.Query.CaseSearch
             FirstOwnedBy = enrichment?.FirstOwnedBy,
             LastEventTypeId = enrichment?.LastEventTypeId,
             LastEventUser = enrichment?.LastEventUser,
-            LastEventDate = Utc(enrichment?.LastEventDate)
+            LastEventDate = Utc(enrichment?.LastEventDate),
+            ColumnValues = CaseSearchColumnMapper.Values(columns ?? [], row.Extras)
         };
 
-        public static CaseRiskSnapshotDto Risk(GetCaseTriagePageQueryDto.Row row) => row.RiskSequence is null
+        public static CaseRiskSnapshotDto Risk(GetCaseTriagePageQueryRowDto row) => row.RiskSequence is null
             ? new CaseRiskSnapshotDto { Assessed = false, Lane = (int)CaseRiskLane.Standard,
                 LaneName = EnumText.Of<CaseRiskLane>((int)CaseRiskLane.Standard) }
             : new CaseRiskSnapshotDto
@@ -89,7 +93,7 @@ namespace Jube.Service.Query.CaseSearch
                 AssessedDate = Utc(row.RiskDate)
             };
 
-        public static CaseAttentionDto Attention(GetCaseTriagePageQueryDto.Row row)
+        public static CaseAttentionDto Attention(GetCaseTriagePageQueryRowDto row)
         {
             var reasons = new List<CaseAttentionReasonDto>();
 
@@ -140,7 +144,7 @@ namespace Jube.Service.Query.CaseSearch
             };
         }
 
-        public static CaseServiceLevelDto ServiceLevel(GetCaseTriagePageQueryDto.Row row,
+        public static CaseServiceLevelDto ServiceLevel(GetCaseTriagePageQueryRowDto row,
             GetCaseTriageEnrichmentQueryDto? enrichment, DateTime now)
         {
             var assessment = ServiceLevelCalculator.Assess(new ServiceLevelInputs(now, row.CreatedDate,

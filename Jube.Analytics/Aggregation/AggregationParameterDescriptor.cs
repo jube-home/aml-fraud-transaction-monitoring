@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Analytics.Aggregation.Models;
+
 namespace Jube.Analytics.Aggregation
 {
     public sealed record AggregationParameterDescriptor(

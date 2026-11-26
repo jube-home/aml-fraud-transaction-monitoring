@@ -18,7 +18,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentValidation.Results;
 using Jube.App.Code;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
 using Jube.Dto.Repository.CaseWorkflowChecklist;
 using Jube.Service.Exceptions.Repository.CaseWorkflowChecklist;
@@ -43,65 +43,89 @@ namespace Jube.App.Endpoints.Repository
                 .RequireAuthorization()
                 .WithTags("CaseWorkflowChecklist");
 
-            group.MapGet("", (HttpContext httpContext, ILog log,
-                    DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
-                    IServiceChangeBus bus, CancellationToken token) =>
-                    RunAsync("GET", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                        async service => TypedResults.Ok(await service.GetAsync(token))))
+            group.MapGet("", ListAsync)
                 .Produces<List<CaseWorkflowChecklistDto>>()
                 .WithName("CaseWorkflowChecklistList");
 
-            group.MapGet("ByCaseWorkflowStatusId/{caseWorkflowStatusId:int}", (int caseWorkflowStatusId,
-                    HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
-                    IStringLocalizerFactory localizers, IServiceChangeBus bus, CancellationToken token) =>
-                    RunAsync("GET ByCaseWorkflowStatusId", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                        async service => TypedResults.Ok(await service.GetByCaseWorkflowStatusIdAsync(
-                            caseWorkflowStatusId, token))))
+            group.MapGet("ByCaseWorkflowStatusId/{caseWorkflowStatusId:int}", ListByCaseWorkflowStatusIdAsync)
                 .Produces<List<CaseWorkflowChecklistDto>>()
                 .WithName("CaseWorkflowChecklistListByCaseWorkflowStatusId");
 
-            group.MapGet("{id:int}", (int id, HttpContext httpContext, ILog log,
-                    DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
-                    IServiceChangeBus bus, CancellationToken token) =>
-                    RunAsync("GET id", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                        async service => TypedResults.Ok(await service.GetByIdAsync(id, token))))
+            group.MapGet("{id:int}", GetByIdAsync)
                 .Produces<CaseWorkflowChecklistDto>()
                 .WithName("CaseWorkflowChecklistGetById");
 
-            group.MapPost("", ([FromBody] CaseWorkflowChecklistDto model, HttpContext httpContext, ILog log,
-                    DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
-                    IServiceChangeBus bus, CancellationToken token) =>
-                    RunAsync("POST", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                        async service => TypedResults.Ok(await service.InsertAsync(model, token))))
+            group.MapPost("", CreateAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseWorkflowChecklistDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("CaseWorkflowChecklistCreate");
 
-            group.MapPut("", ([FromBody] CaseWorkflowChecklistDto model, HttpContext httpContext, ILog log,
-                    DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
-                    IServiceChangeBus bus, CancellationToken token) =>
-                    RunAsync("PUT", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                        async service => TypedResults.Ok(await service.UpdateAsync(model, token))))
+            group.MapPut("", UpdateAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseWorkflowChecklistDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("CaseWorkflowChecklistUpdate");
 
-            group.MapDelete("{id:int}", (int id, HttpContext httpContext, ILog log,
-                    DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
-                    IServiceChangeBus bus, CancellationToken token) =>
-                    RunAsync("DELETE", httpContext, log, dynamicEnvironment, localizers, bus, token, async service =>
-                    {
-                        await service.DeleteAsync(id, token);
-
-                        return TypedResults.Ok();
-                    }))
+            group.MapDelete("{id:int}", DeleteAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("CaseWorkflowChecklistDelete");
+        }
+
+        private static Task<IResult> ListAsync(HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
+            IServiceChangeBus bus, CancellationToken token)
+        {
+            return RunAsync("GET", httpContext, log, dynamicEnvironment, localizers, bus, token,
+                async service => TypedResults.Ok(await service.GetAsync(token)));
+        }
+
+        private static Task<IResult> ListByCaseWorkflowStatusIdAsync(int caseWorkflowStatusId,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory localizers, IServiceChangeBus bus, CancellationToken token)
+        {
+            return RunAsync("GET ByCaseWorkflowStatusId", httpContext, log, dynamicEnvironment, localizers, bus, token,
+                async service => TypedResults.Ok(await service.GetByCaseWorkflowStatusIdAsync(
+                    caseWorkflowStatusId, token)));
+        }
+
+        private static Task<IResult> GetByIdAsync(int id, HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
+            IServiceChangeBus bus, CancellationToken token)
+        {
+            return RunAsync("GET id", httpContext, log, dynamicEnvironment, localizers, bus, token,
+                async service => TypedResults.Ok(await service.GetByIdAsync(id, token)));
+        }
+
+        private static Task<IResult> CreateAsync([FromBody] CaseWorkflowChecklistDto model, HttpContext httpContext,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
+            IServiceChangeBus bus, CancellationToken token)
+        {
+            return RunAsync("POST", httpContext, log, dynamicEnvironment, localizers, bus, token,
+                async service => TypedResults.Ok(await service.InsertAsync(model, token)));
+        }
+
+        private static Task<IResult> UpdateAsync([FromBody] CaseWorkflowChecklistDto model, HttpContext httpContext,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
+            IServiceChangeBus bus, CancellationToken token)
+        {
+            return RunAsync("PUT", httpContext, log, dynamicEnvironment, localizers, bus, token,
+                async service => TypedResults.Ok(await service.UpdateAsync(model, token)));
+        }
+
+        private static Task<IResult> DeleteAsync(int id, HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
+            IServiceChangeBus bus, CancellationToken token)
+        {
+            return RunAsync("DELETE", httpContext, log, dynamicEnvironment, localizers, bus, token, async service =>
+            {
+                await service.DeleteAsync(id, token);
+
+                return TypedResults.Ok();
+            });
         }
 
         private static async Task<IResult> RunAsync(string what, HttpContext httpContext, ILog log,

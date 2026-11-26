@@ -164,7 +164,7 @@ namespace Jube.AskJooby.Planning
 
             builder.AppendLine(plan.Current is { } current
                 ? $"You are on step {current.Number.ToString(CultureInfo.InvariantCulture)}. Mark a step done when its check passes, and change the steps only with a stated reason."
-                : "Every step is settled. Answer the caller now.");
+                : PlanText.Settled(plan));
 
             builder.Append(Budget(call));
 

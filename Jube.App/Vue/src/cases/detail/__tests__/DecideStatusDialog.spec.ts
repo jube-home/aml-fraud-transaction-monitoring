@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
-import {useToastStore} from '../../../stores/toasts'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { useToastStore } from '../../../stores/toasts'
 import {
   installDialogStubs,
   item,
@@ -23,13 +23,13 @@ import {
   type Harness,
   type StubRoute,
 } from '../../checklist/__tests__/support'
-import {itemState, type ChecklistOverride} from '../../checklist/types'
+import { itemState, type ChecklistOverride } from '../../checklist/types'
 import DecideStatusDialog from '../DecideStatusDialog.vue'
-import type {CaseDetail} from '../types'
+import type { CaseDetail } from '../types'
 
 const statuses = [
-  {guid: 'a', name: 'First Line Review', priority: 5},
-  {guid: 'b', name: 'Supervisor Review', priority: 4},
+  { guid: 'a', name: 'First Line Review', priority: 5 },
+  { guid: 'b', name: 'Supervisor Review', priority: 4 },
 ]
 
 const record = {
@@ -53,11 +53,11 @@ const override: ChecklistOverride = {
 }
 
 const openView = view([
-  item({id: 1, name: 'Contact the customer'}),
-  item({id: 2, name: 'Check related cases'}),
+  item({ id: 1, name: 'Contact the customer' }),
+  item({ id: 2, name: 'Check related cases' }),
 ])
 
-const doneView = view([item({id: 1, stateId: itemState.done})])
+const doneView = view([item({ id: 1, stateId: itemState.done })])
 
 let harness: Harness | undefined
 let stub: ReturnType<typeof stubApi> | undefined
@@ -69,10 +69,10 @@ afterEach(() => {
   stub?.restore()
 })
 
-function routes(checklist: unknown, put: StubRoute[2] = () => ({status: 200, body: record})) {
+function routes(checklist: unknown, put: StubRoute[2] = () => ({ status: 200, body: record })) {
   return [
-    ['GET', /^\/api\/CaseChecklist\/9041$/, () => ({status: 200, body: checklist})],
-    ['GET', /^\/api\/Case\/9041$/, () => ({status: 200, body: record})],
+    ['GET', /^\/api\/CaseChecklist\/9041$/, () => ({ status: 200, body: checklist })],
+    ['GET', /^\/api\/Case\/9041$/, () => ({ status: 200, body: record })],
     ['PUT', /^\/api\/Case$/, put],
   ] satisfies StubRoute[]
 }
@@ -87,7 +87,7 @@ async function mount(
     DecideStatusDialog,
     {
       open: true,
-      detail: {...record} as unknown as CaseDetail,
+      detail: { ...record } as unknown as CaseDetail,
       statuses,
       editable: true,
       userName: options.userName ?? 'alex',
@@ -148,8 +148,32 @@ describe('DecideStatusDialog checklist gate', () => {
     expect(harness.mounted.emitted.close).toHaveLength(1)
   })
 
+  it('saves the star chosen with the status, and clears it when the same star is pressed again', async () => {
+    harness = await mount(doneView)
+
+    ;(harness.byTestId('case-rating-4') as HTMLElement).click()
+    await settle()
+
+    move().click()
+    await settle()
+
+    const put = stub!.calls.find((call) => call.method === 'PUT')
+
+    expect((put!.body as { rating: number }).rating).toBe(4)
+
+    harness.unmount()
+    stub!.restore()
+    harness = await mount(doneView)
+
+    ;(harness.byTestId('case-rating-2') as HTMLElement).click()
+    ;(harness.byTestId('case-rating-2') as HTMLElement).click()
+    await settle()
+
+    expect(move().disabled).toBe(true)
+  })
+
   it('lets the move through while an override is in place and says so', async () => {
-    harness = await mount({...openView, override})
+    harness = await mount({ ...openView, override })
 
     choose('b')
     await settle()
@@ -159,7 +183,7 @@ describe('DecideStatusDialog checklist gate', () => {
   })
 
   it('offers the override to a supervisor who does not hold the case', async () => {
-    harness = await mount(openView, {userName: 'sam', permitted: true})
+    harness = await mount(openView, { userName: 'sam', permitted: true })
 
     harness.byTestId('case-status-gate-override-action')!.click()
 
@@ -167,14 +191,14 @@ describe('DecideStatusDialog checklist gate', () => {
   })
 
   it('never offers the override to the holder, even with the permission', async () => {
-    harness = await mount(openView, {userName: 'alex', permitted: true})
+    harness = await mount(openView, { userName: 'alex', permitted: true })
 
     expect(harness.byTestId('case-status-gate')).not.toBeNull()
     expect(harness.byTestId('case-status-gate-override-action')).toBeNull()
   })
 
   it('never offers the override without the permission', async () => {
-    harness = await mount(openView, {userName: 'sam', permitted: false})
+    harness = await mount(openView, { userName: 'sam', permitted: false })
 
     expect(harness.byTestId('case-status-gate-override-action')).toBeNull()
   })
@@ -211,7 +235,7 @@ describe('DecideStatusDialog checklist gate', () => {
   })
 
   it('reports any other failure with the standard message', async () => {
-    harness = await mount(doneView, {put: () => ({status: 500})})
+    harness = await mount(doneView, { put: () => ({ status: 500 }) })
 
     choose('b')
     await settle()

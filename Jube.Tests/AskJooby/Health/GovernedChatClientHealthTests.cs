@@ -25,13 +25,14 @@ using Jube.AskJooby.Health.Models;
 using Jube.AskJooby.Observability;
 using Microsoft.Extensions.AI;
 using Xunit;
+using Jube.Test.AskJooby.Health.Models;
 
 namespace Jube.Test.AskJooby.Health
 {
     [Trait("Category", "AskJooby")]
     public sealed class GovernedChatClientHealthTests
     {
-        private static async Task<List<AgentStreamItem>> Drain(Channel<AgentStreamItem> channel)
+        private static async Task<List<AgentStreamItem>> DrainAsync(Channel<AgentStreamItem> channel)
         {
             channel.Writer.Complete();
 
@@ -45,35 +46,35 @@ namespace Jube.Test.AskJooby.Health
             return items;
         }
 
-        private static async Task CallAsync(GovernedChatClient client)
+        private static Task CallAsync(GovernedChatClient client)
         {
-            await client.GetResponseAsync([new ChatMessage(ChatRole.User, "hello")]);
+            return client.GetResponseAsync([new ChatMessage(ChatRole.User, "hello")]);
         }
 
         [Fact]
-        public async Task AQuietTurnPutsNothingOnTheStreamHoweverManyModelCallsItMakes()
+        public async Task AQuietTurnPutsNothingOnTheStreamHoweverManyModelCallsItMakesAsync()
         {
             var governor = new TurnGovernor(TurnGovernorOptions.Default, new TurnActivityLedger(), null,
                 new ManualTimeProvider());
 
             var channel = Channel.CreateUnbounded<AgentStreamItem>();
-            var client = new GovernedChatClient(new EchoClient(), governor, channel.Writer);
+            var client = new GovernedChatClient(new GovernedChatClientHealthEchoClient(), governor, channel.Writer);
 
             for (var i = 0; i < 5; i++)
             {
                 await CallAsync(client);
             }
 
-            (await Drain(channel)).Should().BeEmpty();
+            (await DrainAsync(channel)).Should().BeEmpty();
         }
 
         [Fact]
-        public async Task ATurnThatTurnsHeavyPutsOneHealthItemOnTheStreamAndNotOneForEveryCallAfterIt()
+        public async Task ATurnThatTurnsHeavyPutsOneHealthItemOnTheStreamAndNotOneForEveryCallAfterItAsync()
         {
             var ledger = new TurnActivityLedger();
             var governor = new TurnGovernor(TurnGovernorOptions.Default, ledger, null, new ManualTimeProvider());
             var channel = Channel.CreateUnbounded<AgentStreamItem>();
-            var client = new GovernedChatClient(new EchoClient(), governor, channel.Writer);
+            var client = new GovernedChatClient(new GovernedChatClientHealthEchoClient(), governor, channel.Writer);
 
             await CallAsync(client);
 
@@ -86,7 +87,7 @@ namespace Jube.Test.AskJooby.Health
             await CallAsync(client);
             await CallAsync(client);
 
-            var items = await Drain(channel);
+            var items = await DrainAsync(channel);
 
             items.Should().ContainSingle();
             items[0].Kind.Should().Be(AgentStreamItemKind.Health);
@@ -95,12 +96,12 @@ namespace Jube.Test.AskJooby.Health
         }
 
         [Fact]
-        public async Task AWorseningTurnPutsAFurtherItemOnTheStream()
+        public async Task AWorseningTurnPutsAFurtherItemOnTheStreamAsync()
         {
             var ledger = new TurnActivityLedger();
             var governor = new TurnGovernor(TurnGovernorOptions.Default, ledger, null, new ManualTimeProvider());
             var channel = Channel.CreateUnbounded<AgentStreamItem>();
-            var client = new GovernedChatClient(new EchoClient(), governor, channel.Writer);
+            var client = new GovernedChatClient(new GovernedChatClientHealthEchoClient(), governor, channel.Writer);
 
             for (var i = 0; i < 7; i++)
             {
@@ -118,13 +119,13 @@ namespace Jube.Test.AskJooby.Health
 
             await CallAsync(client);
 
-            var items = await Drain(channel);
+            var items = await DrainAsync(channel);
 
             items.Select(i => i.Health!.Effort).Should().Equal(TurnEffortGrade.Heavy, TurnEffortGrade.Extreme);
         }
 
         [Fact]
-        public async Task HealthSwitchedOffByTheSettingPutsNothingOnTheStream()
+        public async Task HealthSwitchedOffByTheSettingPutsNothingOnTheStreamAsync()
         {
             var ledger = new TurnActivityLedger();
 
@@ -132,7 +133,7 @@ namespace Jube.Test.AskJooby.Health
                 ledger, null, new ManualTimeProvider());
 
             var channel = Channel.CreateUnbounded<AgentStreamItem>();
-            var client = new GovernedChatClient(new EchoClient(), governor, channel.Writer);
+            var client = new GovernedChatClient(new GovernedChatClientHealthEchoClient(), governor, channel.Writer);
 
             for (var i = 0; i < 20; i++)
             {
@@ -142,7 +143,7 @@ namespace Jube.Test.AskJooby.Health
 
             await CallAsync(client);
 
-            (await Drain(channel)).Should().BeEmpty();
+            (await DrainAsync(channel)).Should().BeEmpty();
         }
 
         [Fact]
@@ -151,38 +152,11 @@ namespace Jube.Test.AskJooby.Health
             var governor = new TurnGovernor(new TurnGovernorOptions(MaxModelCalls: 1), new TurnActivityLedger(), null,
                 new ManualTimeProvider());
 
-            var client = new GovernedChatClient(new EchoClient(), governor);
+            var client = new GovernedChatClient(new GovernedChatClientHealthEchoClient(), governor);
 
             await CallAsync(client);
 
             governor.Health().Level.Should().Be(TurnHealthLevel.OffTrack);
-        }
-
-        private sealed class EchoClient : IChatClient
-        {
-            public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
-                CancellationToken cancellationToken = default)
-            {
-                return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, "ok")));
-            }
-
-            public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
-                IEnumerable<ChatMessage> messages, ChatOptions? options = null,
-                [EnumeratorCancellation] CancellationToken cancellationToken = default)
-            {
-                await Task.CompletedTask;
-
-                yield return new ChatResponseUpdate(ChatRole.Assistant, "ok");
-            }
-
-            public object? GetService(System.Type serviceType, object? serviceKey = null)
-            {
-                return null;
-            }
-
-            public void Dispose()
-            {
-            }
         }
     }
 }

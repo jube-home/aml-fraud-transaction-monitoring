@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it, vi} from 'vitest'
-import type {QueryClient} from '@tanstack/vue-query'
-import {ApiError} from '../../../api/useApi'
-import {checklistKeys} from '../api'
-import {checklistRefusal, handleChecklistRefusal, serverMessage} from '../refusal'
+import { describe, expect, it, vi } from 'vitest'
+import type { QueryClient } from '@tanstack/vue-query'
+import { ApiError } from '../../../api/useApi'
+import { checklistKeys } from '../api'
+import { checklistRefusal, handleChecklistRefusal, serverMessage } from '../refusal'
 
 const incomplete = new ApiError(409, {
   code: 'ChecklistIncomplete',
@@ -33,17 +33,24 @@ describe('checklistRefusal', () => {
   })
 
   it('reads the open process steps of a refusal', () => {
-    const step = {taskId: 't1', stepName: 'Review', processName: 'Four-eyes close', assignee: 'sam'}
+    const step = {
+      taskId: 't1',
+      stepName: 'Review',
+      processName: 'Four-eyes close',
+      assignee: 'sam',
+    }
 
     expect(
-      checklistRefusal(new ApiError(409, {code: 'ChecklistIncomplete', message: 'm', openSteps: [step]}))?.openSteps,
+      checklistRefusal(
+        new ApiError(409, { code: 'ChecklistIncomplete', message: 'm', openSteps: [step] }),
+      )?.openSteps,
     ).toEqual([step])
   })
 
   it('ignores other conflicts and other errors', () => {
     expect(checklistRefusal(new ApiError(409, 'Held by another user.'))).toBeNull()
-    expect(checklistRefusal(new ApiError(409, {code: 'Other'}))).toBeNull()
-    expect(checklistRefusal(new ApiError(500, {code: 'ChecklistIncomplete'}))).toBeNull()
+    expect(checklistRefusal(new ApiError(409, { code: 'Other' }))).toBeNull()
+    expect(checklistRefusal(new ApiError(500, { code: 'ChecklistIncomplete' }))).toBeNull()
     expect(checklistRefusal(new Error('boom'))).toBeNull()
   })
 })
@@ -51,7 +58,7 @@ describe('checklistRefusal', () => {
 describe('serverMessage', () => {
   it('prefers the first validation message', () => {
     const error = new ApiError(400, {
-      errors: [{propertyName: 'Item', errorMessage: 'Add a note before ticking this item.'}],
+      errors: [{ propertyName: 'Item', errorMessage: 'Add a note before ticking this item.' }],
     })
 
     expect(serverMessage(error)).toBe('Add a note before ticking this item.')
@@ -73,21 +80,21 @@ describe('handleChecklistRefusal', () => {
     const error = vi.fn()
 
     const handled = handleChecklistRefusal(incomplete, {
-      client: {invalidateQueries: invalidate} as unknown as QueryClient,
+      client: { invalidateQueries: invalidate } as unknown as QueryClient,
       error,
       fallback: 'fallback',
     })
 
     expect(handled).toBe(true)
     expect(error).toHaveBeenCalledWith('Complete the checklist first.')
-    expect(invalidate).toHaveBeenCalledWith({queryKey: checklistKeys.all})
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: checklistKeys.all })
   })
 
   it('falls back when the server sent no message', () => {
     const error = vi.fn()
 
-    handleChecklistRefusal(new ApiError(409, {code: 'ChecklistIncomplete'}), {
-      client: {invalidateQueries: vi.fn()} as unknown as QueryClient,
+    handleChecklistRefusal(new ApiError(409, { code: 'ChecklistIncomplete' }), {
+      client: { invalidateQueries: vi.fn() } as unknown as QueryClient,
       error,
       fallback: 'fallback',
     })
@@ -99,7 +106,7 @@ describe('handleChecklistRefusal', () => {
     const invalidate = vi.fn()
 
     const handled = handleChecklistRefusal(new ApiError(500, null), {
-      client: {invalidateQueries: invalidate} as unknown as QueryClient,
+      client: { invalidateQueries: invalidate } as unknown as QueryClient,
       error: vi.fn(),
       fallback: 'fallback',
     })

@@ -117,4 +117,7 @@
     <data name="AnomalyParametersInvalid" xml:space="preserve">
     <value>ანომალიის პარამეტრები არასწორია. {0}</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

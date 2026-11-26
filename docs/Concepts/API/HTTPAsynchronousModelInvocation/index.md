@@ -66,7 +66,7 @@ GET https://localhost:5001/api/invoke/EntityAnalysisModel/Callback/c830a238-301c
 X-API-KEY: <an API key>
 ```
 
-The response payload will be identical to that returned synchronously having been stored in an instance buffer once it is complete, and communicated via notification to other running instances. It is abbreviated here:
+The response payload will be identical to that returned synchronously having been stored in an instance buffer once it is complete (where an Implicit Async call gave up at its timeout and answered at once with identity and timing only, the callback, and the AMQP outbound message where RabbitMQ is on, carry the scored result and not that immediate response), and communicated via notification to other running instances. It is abbreviated here to the elements that identify it, its keys being those of the synchronous response, which are written in Pascal case (the partial response above, being built by the serialiser, is in camel case):
 
 ```json
 {
@@ -76,7 +76,6 @@ The response payload will be identical to that returned synchronously having bee
 }
 ```
 
-{% comment %}TODO(verify): replace the abbreviated callback response above with one captured from a running system{% endcomment %}
 
 The request to the Callback endpoint waits for the response payload to be made available, which implies that should background processing not have concluded, and the response not been made available within the wait, a HTTP status 408 will be returned. The presence of timeouts would imply that the threads are not handling burst adequately and not able to reach requests within tolerance.
 
@@ -84,10 +83,9 @@ The length of the wait is governed by two values, of which the shorter prevails.
 
 A callback may only be made once, as the callback is deleted upon matching EntityAnalysisModelInstanceEntryGuid value. A callback belonging to another tenant is not served, and is indistinguishable from one that never arrived, ending likewise in a HTTP status 408.
 
-To enable HTTP callbacks, it is necessary to set the EnableCallback and CallbackTimeout Jube Environment Variables, which are True and 1000 by default:
+HTTP callbacks are always available. The CallbackTimeout Jube Environment Variable, which is 1000 by default, sets how long an uncollected callback is kept, in milliseconds:
 
 ```text
-EnableCallback=True
 CallbackTimeout=3000
 ```
 

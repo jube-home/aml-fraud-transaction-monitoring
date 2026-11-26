@@ -24,6 +24,7 @@ using LinqToDB;
 using LinqToDB.Async;
 using Newtonsoft.Json;
 using Xunit;
+using Jube.Test.AskJooby.Golden.Models;
 
 namespace Jube.Test.AskJooby.Golden
 {
@@ -77,6 +78,7 @@ namespace Jube.Test.AskJooby.Golden
         [Fact]
         public async Task EveryScriptedAskRunsThroughTheRealTurnPathAndMeetsItsExpectationsAsync()
         {
+            var engineBefore = Jube.Service.Process.ProcessServiceRegistry.Engine;
             var corpus = GoldenCorpus.Load();
             var (tenant, user) = await UserAsync();
             var runner = new GoldenAskRunner(fx, scenario);
@@ -94,6 +96,9 @@ namespace Jube.Test.AskJooby.Golden
             }
 
             Write(results, "scripted");
+
+            Jube.Service.Process.ProcessServiceRegistry.Engine.Should().BeSameAs(engineBefore,
+                "the fake process engine the runner registered for its own turns is taken away again");
 
             results.Runs.Should().NotBeEmpty();
 

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Query.GetCaseSuppressionOriginsQuery;
 using System.ComponentModel;
 using FluentValidation.Results;
 using Jube.Data.Context;
@@ -83,7 +84,8 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
             caseRepository = new CaseRepository(dbContext, userName);
             repository = new CaseSuppressionRepository(dbContext, userName);
             reportConnectionString = dynamicEnvironment.AppSettings("ReportConnectionString")
-                                     ?? dbContext.Connection.ConnectionString;
+                                     ?? dbContext.ConnectionString
+                                     ?? throw new InvalidOperationException("No report or primary connection string is available.");
             archiveKeys = new ArchiveKeyFieldResolver(dbContext,
                 ArchiveKeyFieldResolver.DeterministicEncryptor(dynamicEnvironment));
         }
@@ -128,6 +130,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
         [Description("Lists the keys a suppression can be made on from a case: the case key of the case, with " +
                      "whether it is flagged Enable Override and so can be suppressed, then every other request " +
                      "XPath of the case workflow model that is. Read-only.")]
+        [ServiceOperation("CaseSuppressionCandidatesListKeys", OperationKind.Read, Idempotent = true)]
         public async Task<List<CaseSuppressionKeyDto>> KeysAsync(
             [Description("The case the suppression would be requested from.")] int caseId,
             CancellationToken token = default)
@@ -173,7 +176,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                      "this case key carry it, first and last seen, and, where the archive index for the key is " +
                      "ready, how many transactions and distinct case keys carry it across the model archive. " +
                      "No filters apply. Read-only.")]
-        [ServiceOperation("CaseSuppressionCandidateValues", OperationKind.Read, Idempotent = true)]
+        [ServiceOperation("CaseSuppressionCandidatesListValues", OperationKind.Read, Idempotent = true)]
         public async Task<List<CaseSuppressionValueDto>> ValuesAsync(
             [Description("The case the suppression would be requested from.")] int caseId,
             [Description("The override key, a request XPath flagged Enable Override.")] string key,
@@ -228,7 +231,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                      "when, the response elevation and which visible rules fired. The archive id of a row is " +
                      "what is sent back as evidence. For the case key itself the value may be left empty. " +
                      "Read-only.")]
-        [ServiceOperation("CaseSuppressionCandidateTransactions", OperationKind.Read, Idempotent = true)]
+        [ServiceOperation("CaseSuppressionCandidatesListTransactions", OperationKind.Read, Idempotent = true)]
         public async Task<List<CaseSuppressionCandidateTransactionDto>> TransactionsAsync(
             [Description("The case the suppression would be requested from.")] int caseId,
             [Description("The override key.")] string key,
@@ -292,6 +295,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
         [Description("Lists the overrides already in force, set from any case or on the Override page, for the " +
                      "values that appear in the journal of the case key of a case, for every override key. " +
                      "Read-only.")]
+        [ServiceOperation("CaseSuppressionCandidatesListInForce", OperationKind.Read, Idempotent = true)]
         public async Task<List<CaseSuppressionInForceDto>> InForceAsync(
             [Description("The case whose journal values are checked.")] int caseId,
             [Description("Optional merged journal keys as a JSON array of key and value pairs, at most three.")]
@@ -319,7 +323,8 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                 var rows = await new GetCaseSuppressionInForceQuery(dbContext, tenantRegistryId)
                     .ExecuteAsync(pairs, token).ConfigureAwait(false);
 
-                var origins = await repository.GetOriginsAsync(rows.Select(r => r.Id).Distinct().ToList(), token)
+                var origins = await new GetCaseSuppressionOriginsQuery(dbContext)
+                    .ExecuteAsync(rows.Select(r => r.Id).Distinct().ToList(), token)
                     .ConfigureAwait(false);
 
                 var result = rows.Select(r => new CaseSuppressionInForceDto
@@ -355,6 +360,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
         [Description("Builds the reason a suppression request starts with, from facts only: what is suppressed, " +
                      "for which key and value, how many transactions on this case carry it, when, how widely it " +
                      "is carried, and the expiry. The analyst can edit it. Never written by AI. Read-only.")]
+        [ServiceOperation("CaseSuppressionCandidatesGetReasonDraft", OperationKind.Read, Idempotent = true)]
         public async Task<CaseSuppressionReasonDraftDto> ReasonDraftAsync(
             [Description("The request being drafted. The reason itself is ignored.")] CaseSuppressionRequestDto? model,
             CancellationToken token = default)
@@ -376,11 +382,8 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
 
                 foreach (var target in model.Targets)
                 {
-                    var name = await dbContext.EntityAnalysisModel
-                        .Where(w => w.Guid == target.EntityAnalysisModelGuid
-                                    && w.TenantRegistryId == tenantRegistryId
-                                    && (w.Deleted == 0 || w.Deleted == null))
-                        .Select(s => s.Name).FirstOrDefaultAsync(token).ConfigureAwait(false);
+                    var name = (await new EntityAnalysisModelRepository(dbContext, tenantRegistryId)
+                        .GetByGuidAsync(target.EntityAnalysisModelGuid, token).ConfigureAwait(false))?.Name;
 
                     if (name is null)
                     {
@@ -436,9 +439,8 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                 throw new NotFoundException(strings[CaseSuppressionResources.CaseNotFound]);
             }
 
-            var modelId = await dbContext.CaseWorkflow
-                .Where(w => w.Guid == existing.CaseWorkflowGuid && (w.Deleted == null || w.Deleted == 0))
-                .Select(w => w.EntityAnalysisModelId).FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var modelId = (await new CaseWorkflowRepository(dbContext, tenantRegistryId)
+                .GetByGuidAsync(existing.CaseWorkflowGuid, token).ConfigureAwait(false))?.EntityAnalysisModelId;
 
             if (modelId is null)
             {
@@ -456,8 +458,17 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
 
             requested.AddRange(lanes ?? []);
 
-            var predicates = await JournalLanes.ResolveAsync(archiveKeys, modelId.Value, requested,
-                strings, token, nameof(CaseSuppressionRequestDto.Merge), true).ConfigureAwait(false);
+            IReadOnlyList<ArchiveKeyPredicate> predicates;
+
+            try
+            {
+                predicates = await JournalLanes.ResolveAsync(archiveKeys, modelId.Value, requested,
+                    strings, token, nameof(CaseSuppressionRequestDto.Merge), true).ConfigureAwait(false);
+            }
+            catch (Jube.Service.Exceptions.Query.CaseKeyJournal.DtoValidationException ex)
+            {
+                throw new DtoValidationException(ex.Result);
+            }
 
             var all = requested.Select((lane, index) => new CaseSuppressionLane(lane.Key, lane.Value,
                 index == 0 ? null : lane.Key, predicates[index])).ToList();

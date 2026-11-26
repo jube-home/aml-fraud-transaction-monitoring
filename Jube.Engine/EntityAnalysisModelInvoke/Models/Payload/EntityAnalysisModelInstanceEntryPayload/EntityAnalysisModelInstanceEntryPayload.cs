@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Xml;
 using Jube.Data.Poco;
 using Jube.Dto.Hold;
 using Jube.Dictionary;
@@ -43,6 +44,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisMod
     {
         private JObject jObject;
         private Func<JObject> jObjectSource;
+        private XmlDocument xmlDocument;
+        private Func<XmlDocument> xmlDocumentSource;
 
         [JsonProperty(Order = 1)] public DictionaryNoBoxing<string> Payload { get; set; }
         [JsonProperty(Order = 2)] public ResponseElevation ResponseElevation { get; set; } = new();
@@ -111,6 +114,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisMod
 
         [JsonIgnore] public byte[] ArchiveJson { get; set; }
         [JsonIgnore] public byte[] ResponseJson { get; set; }
+        [JsonIgnore] public byte[] ResponseBody { get; set; }
+        [JsonIgnore] public string ResponseContentType { get; set; }
         [JsonIgnore] public List<ArchiveKey> ArchiveKeys { get; set; }
         [JsonIgnore] public ReprocessingArchiveBatch ReprocessingArchiveBatch { get; set; }
         [JsonIgnore] public bool EnableRdbmsArchive { get; init; }
@@ -121,12 +126,14 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisMod
         {
             get
             {
-                if (jObject != null || jObjectSource == null)
+                var source = jObjectSource;
+
+                if (jObject != null || source == null)
                 {
                     return jObject;
                 }
 
-                jObject = jObjectSource();
+                jObject = source();
                 jObjectSource = null;
 
                 return jObject;
@@ -142,6 +149,36 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisMod
         {
             jObject = null;
             jObjectSource = source;
+        }
+
+        [JsonIgnore]
+        public XmlDocument XmlDocument
+        {
+            get
+            {
+                var source = xmlDocumentSource;
+
+                if (xmlDocument != null || source == null)
+                {
+                    return xmlDocument;
+                }
+
+                xmlDocument = source();
+                xmlDocumentSource = null;
+
+                return xmlDocument;
+            }
+            set
+            {
+                xmlDocument = value;
+                xmlDocumentSource = null;
+            }
+        }
+
+        public void DeferXmlDocument(Func<XmlDocument> source)
+        {
+            xmlDocument = null;
+            xmlDocumentSource = source;
         }
     }
 }

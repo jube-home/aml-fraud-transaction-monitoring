@@ -23,6 +23,7 @@ namespace Jube.Validations.Repository.TenantRegistry
 {
     public sealed class TenantRegistryDtoValidator : AbstractValidator<TenantRegistryDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
         private const int MaxHttpAdaptationUrlLength = 2048;
         private const int MinHttpAdaptationTimeout = 100;
@@ -30,6 +31,12 @@ namespace Jube.Validations.Repository.TenantRegistry
 
         public TenantRegistryDtoValidator(TenantRegistryRepository repository, IStringLocalizer localiser)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[TenantRegistryResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.Name)
                 .Cascade(CascadeMode.Stop)
                 .NotEmpty()

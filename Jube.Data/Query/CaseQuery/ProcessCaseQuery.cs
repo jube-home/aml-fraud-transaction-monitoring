@@ -129,12 +129,14 @@ namespace Jube.Data.Query.CaseQuery
             }
 
             foreach (var activationJToken in jTokensActivation.OfType<JObject>())
-            foreach (var property in activationJToken.Properties())
             {
-                if (property.Value is JObject jValue && jValue["visible"]?.Type == JTokenType.Integer
-                                                     && (int)jValue["visible"] == 1)
+                foreach (var property in activationJToken.Properties())
                 {
-                    getCaseByIdDto.Activation.Add(new GetCaseByIdActivationDto { Name = property.Name });
+                    if (property.Value is JObject jValue && jValue["visible"]?.Type == JTokenType.Integer
+                                                         && (int)jValue["visible"] == 1)
+                    {
+                        getCaseByIdDto.Activation.Add(new GetCaseByIdActivationDto { Name = property.Name });
+                    }
                 }
             }
 

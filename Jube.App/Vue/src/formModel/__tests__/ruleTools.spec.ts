@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import type {Me} from '../../auth/me'
-import {modelIdOf, ruleTextOf, ruleToolsHost} from '../ruleTools'
-import type {FormEditor, FormModel} from '../types'
+import { describe, expect, it } from 'vitest'
+import type { Me } from '../../auth/me'
+import { modelIdOf, ruleTextOf, ruleToolsHost } from '../ruleTools'
+import type { FormEditor, FormModel } from '../types'
 
 const builder: FormEditor = {
   kind: 'ruleBuilder',
@@ -28,9 +28,9 @@ const builder: FormEditor = {
   reads: {},
 }
 
-const tools: FormEditor = {kind: 'ruleTools', parseType: 1, roles: {}, reads: {}}
+const tools: FormEditor = { kind: 'ruleTools', parseType: 1, roles: {}, reads: {} }
 
-const model = {area: 'EntityAnalysisModelActivationRule', editors: [builder, tools]} as FormModel
+const model = { area: 'EntityAnalysisModelActivationRule', editors: [builder, tools] } as FormModel
 
 const me = (...permissions: number[]): Me => ({
   userName: 'a',
@@ -40,6 +40,7 @@ const me = (...permissions: number[]): Me => ({
   canChangePassword: true,
   askJoobyInference: false,
   svirfd: false,
+  processEngine: true,
   sessionExpiry: null,
 })
 
@@ -52,11 +53,11 @@ const values = {
 describe('rule text', () => {
   it('reads the builder text when the rule is built and the coder text otherwise', () => {
     expect(ruleTextOf(model, values)).toBe('Amount > 5')
-    expect(ruleTextOf(model, {...values, ruleScriptTypeId: 2})).toBe('return Amount > 9;')
+    expect(ruleTextOf(model, { ...values, ruleScriptTypeId: 2 })).toBe('return Amount > 9;')
   })
 
   it('is empty when the record has no rule editor or no text', () => {
-    expect(ruleTextOf({...model, editors: []} as FormModel, values)).toBe('')
+    expect(ruleTextOf({ ...model, editors: [] } as FormModel, values)).toBe('')
     expect(ruleTextOf(model, {})).toBe('')
   })
 })
@@ -85,7 +86,7 @@ describe('rule tools host', () => {
       canBacktest: false,
       canCheckIntegrity: true,
     })
-    expect(ruleToolsHost(model, values, 7, me(26))).toMatchObject({canDependencies: true})
+    expect(ruleToolsHost(model, values, 7, me(26))).toMatchObject({ canDependencies: true })
     expect(ruleToolsHost(model, values, 7, undefined)).toMatchObject({
       canBacktest: false,
       canCheckIntegrity: false,
@@ -95,12 +96,12 @@ describe('rule tools host', () => {
 
   it('is absent for an unsaved rule, a record without the editor and an unknown type', () => {
     expect(ruleToolsHost(model, values, undefined, me(61))).toBeUndefined()
-    expect(ruleToolsHost({...model, editors: [builder]} as FormModel, values, 7, me(61))).toBe(
+    expect(ruleToolsHost({ ...model, editors: [builder] } as FormModel, values, 7, me(61))).toBe(
       undefined,
     )
     expect(
       ruleToolsHost(
-        {...model, editors: [builder, {...tools, parseType: 99}]} as FormModel,
+        { ...model, editors: [builder, { ...tools, parseType: 99 }] } as FormModel,
         values,
         7,
         me(61),
@@ -110,7 +111,7 @@ describe('rule tools host', () => {
   })
 
   it('is unaffected by a record that is locked or pending approval', () => {
-    expect(ruleToolsHost(model, {...values, locked: true}, 7, me(61))?.ruleText).toBe(
+    expect(ruleToolsHost(model, { ...values, locked: true }, 7, me(61))?.ruleText).toBe(
       'Amount > 5',
     )
   })

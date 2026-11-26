@@ -72,4 +72,7 @@
     <data name="InstanceIdInvalid" xml:space="preserve">
     <value>درست انسٹینس درکار ہے۔</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
+  </data>
 </root>

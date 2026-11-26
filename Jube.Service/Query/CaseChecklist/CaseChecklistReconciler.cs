@@ -13,8 +13,10 @@
 
 using Jube.Data.Context;
 using Jube.Data.Poco;
+using Jube.Data.Query.AcquireTransactionAdvisoryLockQuery;
 using CaseRow = Jube.Data.Poco.Case;
 using Jube.Data.Query.GetCaseChecklistDefinitionsQuery;
+using Jube.Data.Query.GetTenantRegistryIdByCaseWorkflowGuidQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Service.Query.CaseChecklist.Interfaces;
@@ -37,9 +39,7 @@ namespace Jube.Service.Query.CaseChecklist
         public async Task<int> ReconcileIfNeededAsync(int caseId, string actor, string trigger, TimeSpan maxAge,
             CancellationToken token = default)
         {
-            var current = await dbContext.Case.Where(w => w.Id == caseId)
-                .Select(s => new { s.ClosedStatusId, s.ChecklistReconciledDate, s.ChecklistStaleDate })
-                .FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var current = await new CaseRepository(dbContext).GetByIdAsync(caseId, token).ConfigureAwait(false);
 
             if (current == null || current.ClosedStatusId == ClosedStatusId)
             {
@@ -60,7 +60,7 @@ namespace Jube.Service.Query.CaseChecklist
         public async Task<int> ReconcileAsync(int caseId, string actor, string trigger,
             CancellationToken token = default)
         {
-            var caseRow = await dbContext.Case.FirstOrDefaultAsync(w => w.Id == caseId, token)
+            var caseRow = await new CaseRepository(dbContext).GetByIdAsync(caseId, token)
                 .ConfigureAwait(false);
 
             if (caseRow == null || caseRow.ClosedStatusId == ClosedStatusId)
@@ -70,9 +70,8 @@ namespace Jube.Service.Query.CaseChecklist
 
             var workflowGuid = caseRow.CaseWorkflowGuid;
 
-            var tenantRegistryId = await (from w in dbContext.CaseWorkflow
-                where w.Guid == workflowGuid && (w.Deleted == 0 || w.Deleted == null)
-                select w.EntityAnalysisModel.TenantRegistryId).FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var tenantRegistryId = await new GetTenantRegistryIdByCaseWorkflowGuidQuery(dbContext)
+                .ExecuteAsync(workflowGuid, token).ConfigureAwait(false);
 
             if (!tenantRegistryId.HasValue)
             {
@@ -88,11 +87,10 @@ namespace Jube.Service.Query.CaseChecklist
 
             try
             {
-                await dbContext.ExecuteAsync("select pg_advisory_xact_lock(@lockNamespace, @lockCaseId)", token,
-                    new DataParameter("lockNamespace", AdvisoryLockNamespace, DataType.Int32),
-                    new DataParameter("lockCaseId", caseId, DataType.Int32)).ConfigureAwait(false);
+                await new AcquireTransactionAdvisoryLockQuery(dbContext)
+                    .ExecuteAsync(AdvisoryLockNamespace, caseId, token).ConfigureAwait(false);
 
-                caseRow = await dbContext.Case.FirstOrDefaultAsync(w => w.Id == caseId, token).ConfigureAwait(false);
+                caseRow = await new CaseRepository(dbContext).GetByIdAsync(caseId, token).ConfigureAwait(false);
 
                 if (caseRow == null || caseRow.ClosedStatusId == ClosedStatusId)
                 {
@@ -136,7 +134,7 @@ namespace Jube.Service.Query.CaseChecklist
             var definitions = await new GetCaseChecklistDefinitionsQuery(dbContext)
                 .ExecuteAsync(caseRow.CaseWorkflowStatusGuid, token).ConfigureAwait(false);
 
-            var existing = await items.ListForCaseAsync(caseRow.Id, token).ConfigureAwait(false);
+            var existing = await items.GetByCaseIdOrderByPriorityAsync(caseRow.Id, token).ConfigureAwait(false);
 
             var planDefinitions = new List<ChecklistPlanDefinition>();
 
@@ -168,15 +166,14 @@ namespace Jube.Service.Query.CaseChecklist
 
             if (evaluatedIds.Count > 0)
             {
-                await dbContext.CaseChecklistItem.Where(w => evaluatedIds.Contains(w.Id))
-                    .Set(s => s.LastEvaluatedDate, now).UpdateAsync(token).ConfigureAwait(false);
+                await items.UpdateLastEvaluatedDateAsync(evaluatedIds, now, token).ConfigureAwait(false);
             }
 
             var breaches = await new CaseChecklistSlaBreachRecorder(dbContext, clock, log)
                 .RecordOpenBreachesAsync(caseRow, tenantRegistryId, now, token).ConfigureAwait(false);
 
-            await dbContext.Case.Where(w => w.Id == caseRow.Id).Set(s => s.ChecklistReconciledDate, now)
-                .UpdateAsync(token).ConfigureAwait(false);
+            await new CaseRepository(dbContext).UpdateChecklistReconciledDateAsync(caseRow.Id, now, token)
+                .ConfigureAwait(false);
 
             return operations.Count + breaches;
         }

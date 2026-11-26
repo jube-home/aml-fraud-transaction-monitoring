@@ -21,6 +21,7 @@ using Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.Model
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class RelationshipsAndRegressionDiagnosticsTests
     {
         private static readonly double[] anscombeThreeY =

@@ -16,6 +16,7 @@ using System.IO;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.App.Wire;
+using Jube.App.Wire.Models;
 using Jube.Dto.Query.CaseKeyJournal;
 using Jube.Dto.Query.WireSchema;
 using MessagePack;
@@ -31,7 +32,7 @@ namespace Jube.Test.App.Wire
     [Trait("Category", "Unit")]
     public sealed class WireModeTests
     {
-        private static readonly List<WireRouteDto> Plain = [new() { Method = "GET", Template = "a", Shape = "b" }];
+        private static readonly List<WireRouteDto> plain = [new() { Method = "GET", Template = "a", Shape = "b" }];
 
         private static WireTypeRegistry Registry(WireMode mode)
         {
@@ -41,7 +42,7 @@ namespace Jube.Test.App.Wire
             return registry;
         }
 
-        private static async Task<object> Respond(WireMode mode, object endpointResult)
+        private static async Task<object> RespondAsync(WireMode mode, object endpointResult)
         {
             var context = new DefaultHttpContext();
             context.Request.Headers.Accept = WireMediaType.MessagePack;
@@ -49,12 +50,12 @@ namespace Jube.Test.App.Wire
             var filter = new MessagePackResponseFilter(Registry(mode));
 
             return await filter.InvokeAsync(EndpointFilterInvocationContext.Create(context),
-                _ => ValueTask.FromResult(endpointResult));
+                _ => ValueTask.FromResult<object?>(endpointResult));
         }
 
-        private static async Task<(DefaultHttpContext Context, bool Reached)> Send(WireMode mode)
+        private static async Task<(DefaultHttpContext Context, bool Reached)> SendAsync(WireMode mode)
         {
-            var body = MessagePackSerializer.Serialize(Plain[0], WireSerializer.Options);
+            var body = MessagePackSerializer.Serialize(plain[0], WireSerializer.Options);
             var context = new DefaultHttpContext();
             context.Request.Method = "POST";
             context.Request.Body = new MemoryStream(body);
@@ -82,24 +83,24 @@ namespace Jube.Test.App.Wire
         {
             var rows = TypedResults.Ok(new CaseKeyJournalDto());
 
-            (await Respond(WireMode.Json, rows)).Should().BeSameAs(rows);
-            (await Respond(WireMode.Json, TypedResults.Ok(Plain))).Should().NotBeOfType<MessagePackHttpResult>();
+            (await RespondAsync(WireMode.Json, rows)).Should().BeSameAs(rows);
+            (await RespondAsync(WireMode.Json, TypedResults.Ok(plain))).Should().NotBeOfType<MessagePackHttpResult>();
         }
 
         [Fact]
         public async Task MixedModeWritesMessagePackOnlyForResponsesThatCarryRowGridsAsync()
         {
-            (await Respond(WireMode.Mixed, TypedResults.Ok(new CaseKeyJournalDto())))
+            (await RespondAsync(WireMode.Mixed, TypedResults.Ok(new CaseKeyJournalDto())))
                 .Should().BeOfType<MessagePackHttpResult>();
-            (await Respond(WireMode.Mixed, TypedResults.Ok(Plain))).Should().NotBeOfType<MessagePackHttpResult>();
+            (await RespondAsync(WireMode.Mixed, TypedResults.Ok(plain))).Should().NotBeOfType<MessagePackHttpResult>();
         }
 
         [Fact]
         public async Task MessagePackModeWritesMessagePackForEveryEncodableResponseAsync()
         {
-            (await Respond(WireMode.MessagePack, TypedResults.Ok(new CaseKeyJournalDto())))
+            (await RespondAsync(WireMode.MessagePack, TypedResults.Ok(new CaseKeyJournalDto())))
                 .Should().BeOfType<MessagePackHttpResult>();
-            (await Respond(WireMode.MessagePack, TypedResults.Ok(Plain))).Should().BeOfType<MessagePackHttpResult>();
+            (await RespondAsync(WireMode.MessagePack, TypedResults.Ok(plain))).Should().BeOfType<MessagePackHttpResult>();
         }
 
         [Theory]
@@ -108,7 +109,7 @@ namespace Jube.Test.App.Wire
         public async Task ARequestBodyInMessagePackIsRejectedBeforeItIsParsedUnlessTheModeIsMessagePackAsync(
             WireMode mode)
         {
-            var (context, reached) = await Send(mode);
+            var (context, reached) = await SendAsync(mode);
 
             context.Response.StatusCode.Should().Be(StatusCodes.Status415UnsupportedMediaType);
             reached.Should().BeFalse();
@@ -117,7 +118,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task MessagePackModeAcceptsAMessagePackRequestBodyAsync()
         {
-            var (context, reached) = await Send(WireMode.MessagePack);
+            var (context, reached) = await SendAsync(WireMode.MessagePack);
 
             context.Response.StatusCode.Should().Be(StatusCodes.Status200OK);
             reached.Should().BeTrue();
@@ -129,8 +130,8 @@ namespace Jube.Test.App.Wire
             var json = Registry(WireMode.Json).GetSchema();
             var mixed = Registry(WireMode.Mixed).GetSchema();
 
-            json.Mode.Should().Be("Json");
-            mixed.Mode.Should().Be("Mixed");
+            json.ModeId.Should().Be((int)WireMode.Json);
+            mixed.ModeId.Should().Be((int)WireMode.Mixed);
             json.Hash.Should().NotBe(mixed.Hash);
         }
 

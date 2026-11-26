@@ -13,8 +13,10 @@
 
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
+using Jube.Service.Process.Models;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Reactivity.Models;
+using Jube.BackgroundJobs;
 using log4net;
 
 namespace Jube.Service.Process
@@ -31,7 +33,7 @@ namespace Jube.Service.Process
 
         private static readonly ConditionalWeakTable<IServiceChangeBus, ProcessChangeAnnouncer> shared = new();
 
-        private readonly ConcurrentDictionary<(int Tenant, string Area), Slot> slots = new();
+        private readonly ConcurrentDictionary<(int Tenant, string Area), ProcessChangeAnnouncementState> slots = new();
 
         public static ProcessChangeAnnouncer For(IServiceChangeBus bus)
         {
@@ -57,7 +59,7 @@ namespace Jube.Service.Process
         {
             foreach (var area in areas)
             {
-                var slot = slots.GetOrAdd((tenantRegistryId, area), _ => new Slot());
+                var slot = slots.GetOrAdd((tenantRegistryId, area), _ => new ProcessChangeAnnouncementState());
 
                 bool now;
                 TimeSpan wait = TimeSpan.Zero;
@@ -100,8 +102,10 @@ namespace Jube.Service.Process
             }
         }
 
-        private async Task TrailAsync(int tenantRegistryId, string area, Slot slot, TimeSpan wait)
+        private async Task TrailAsync(int tenantRegistryId, string area, ProcessChangeAnnouncementState slot, TimeSpan wait)
         {
+            using var run = bus.BackgroundJobs.Register("ProcessChangeAnnouncerTrail", oneShot: true).Start();
+
             try
             {
                 await Task.Delay(wait).ConfigureAwait(false);
@@ -116,31 +120,19 @@ namespace Jube.Service.Process
                 }
 
                 Publish(tenantRegistryId, area, caseId);
+                run.Items(1);
             }
             catch (Exception ex)
             {
+                run.Failed(ex);
                 log?.Warn($"{area}: a coalesced change announcement failed ({ex.GetType().Name}).");
             }
         }
 
         private void Publish(int tenantRegistryId, string area, int? caseId)
         {
-            try
-            {
-                _ = bus.PublishAsync(new ServiceChangeEvent(area, tenantRegistryId, ServiceChangeKind.Updated, caseId,
-                    null, Actor, DateTimeOffset.UtcNow, "-"));
-            }
-            catch (Exception ex)
-            {
-                log?.Warn($"{area}: a change announcement failed ({ex.GetType().Name}).");
-            }
-        }
-
-        private sealed class Slot
-        {
-            public DateTime Last = DateTime.MinValue;
-            public bool Waiting;
-            public int? CaseId;
+            Observability.ObservedChangePublish.FireAndForget(bus, new ServiceChangeEvent(area, tenantRegistryId,
+                ServiceChangeKind.Updated, caseId, null, Actor, DateTimeOffset.UtcNow, "-"), log, area);
         }
     }
 }

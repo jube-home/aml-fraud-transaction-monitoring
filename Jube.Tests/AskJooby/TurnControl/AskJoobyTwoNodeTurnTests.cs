@@ -26,6 +26,7 @@ using LinqToDB;
 using LinqToDB.Async;
 using StackExchange.Redis;
 using Xunit;
+using Jube.Test.AskJooby.TurnControl.Models;
 
 namespace Jube.Test.AskJooby.TurnControl
 {
@@ -59,7 +60,7 @@ namespace Jube.Test.AskJooby.TurnControl
             var second = ConnectionMultiplexer.Connect(connection);
 
             return (new RespServiceChangeBus(first), new RespServiceChangeBus(second),
-                new Cleanup(() =>
+                new AskJoobyTwoNodeTurnCleanup(() =>
                 {
                     first.Dispose();
                     second.Dispose();
@@ -68,15 +69,7 @@ namespace Jube.Test.AskJooby.TurnControl
 
         private static (IServiceChangeBus A, IServiceChangeBus B, IDisposable Cleanup) PollOnlyBuses()
         {
-            return (new NullServiceChangeBus(), new NullServiceChangeBus(), new Cleanup(() => { }));
-        }
-
-        private sealed class Cleanup(Action action) : IDisposable
-        {
-            public void Dispose()
-            {
-                action();
-            }
+            return (new NullServiceChangeBus(), new NullServiceChangeBus(), new AskJoobyTwoNodeTurnCleanup(() => { }));
         }
 
         private async Task StopIssuedOnNodeBStopsATurnRunningOnNodeAAsync(

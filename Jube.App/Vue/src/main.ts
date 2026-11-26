@@ -13,28 +13,26 @@
 
 import './assets/main.css'
 
-import {createVaporApp, vaporInteropPlugin} from 'vue'
-import {createPinia} from 'pinia'
-import {VueQueryPlugin} from '@tanstack/vue-query'
+import { createVaporApp, vaporInteropPlugin } from 'vue'
+import { createPinia } from 'pinia'
+import { VueQueryPlugin } from '@tanstack/vue-query'
 
 import App from './App.vue'
 import router from './router'
-import {createI18nInstance, loadLocale} from './i18n'
-import {queryClient} from './api/queryClient'
-import {setApiHandlers} from './api/useApi'
-import {loadWireHead} from './api/wire'
-import {useUiStore} from './stores/ui'
-import {registerServiceWorker} from './serviceWorker/register'
+import { createI18nInstance, loadLocale } from './i18n'
+import { queryClient } from './api/queryClient'
+import { setApiHandlers } from './api/useApi'
+import { useUiStore } from './stores/ui'
+import { registerServiceWorker } from './serviceWorker/register'
 
 const app = createVaporApp(App)
 
 app.use(vaporInteropPlugin)
 app.use(createPinia())
 app.use(router)
-app.use(VueQueryPlugin, {queryClient})
+app.use(VueQueryPlugin, { queryClient })
 
 const ui = useUiStore()
-loadWireHead().catch(() => undefined)
 const i18n = createI18nInstance()
 ui.applyTheme()
 await loadLocale(i18n.global, ui.locale)
@@ -44,7 +42,7 @@ setApiHandlers({
   onUnauthorized: () => {
     void router.push({
       name: 'login',
-      query: {redirect: router.currentRoute.value.fullPath},
+      query: { redirect: router.currentRoute.value.fullPath },
     })
   },
 })

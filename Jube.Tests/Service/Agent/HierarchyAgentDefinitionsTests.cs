@@ -31,8 +31,8 @@ namespace Jube.Test.Service.Agent
         public void TheHierarchyIsRegisteredAlongsideTheOriginalThreeAgents()
         {
             AgentDefinitions.All.Should().ContainKeys("general", "researcher", "validator", "web-researcher");
-            AgentDefinitions.All.Count.Should().Be(244);
-            AgentDefinitions.HierarchyToolNames.Should().HaveCount(185);
+            AgentDefinitions.All.Count.Should().Be(260);
+            AgentDefinitions.HierarchyToolNames.Should().HaveCount(199);
         }
 
         [Fact]
@@ -213,6 +213,20 @@ namespace Jube.Test.Service.Agent
             withBinding.Should().BeGreaterThan(640,
                 "the greeting should report every tool the caller can actually reach, the same way "
                 + "the Joobrik count reports every agent");
+        }
+
+        [Fact]
+        public void TheAgentThatFilesCaseNotesCanListTheActionsAndPrioritiesANoteIsFiledAgainst()
+        {
+            var tools = AgentDefinitions.HierarchyToolNames["case-lookup-and-notes"];
+
+            tools.Should().Contain(["CaseNoteInsert", "CaseNoteValidate", "CaseWorkflowActionListByWorkflowGuidActiveOnly",
+                "CaseWorkflowPriorityList"]);
+
+            var catalogue = ServiceToolCatalogue.All.ToDictionary(t => t.Name);
+
+            catalogue["CaseWorkflowActionListByWorkflowGuidActiveOnly"].Kind.Should().Be(OperationKind.Read);
+            catalogue["CaseWorkflowPriorityList"].Kind.Should().Be(OperationKind.Read);
         }
 
         [Fact]

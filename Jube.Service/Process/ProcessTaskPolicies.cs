@@ -16,6 +16,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
+using Jube.Service.Process.Models;
 
 namespace Jube.Service.Process
 {
@@ -199,11 +200,5 @@ namespace Jube.Service.Process
 
             return result;
         }
-
-        public sealed record TaskPolicy(
-            bool DifferentPerson, TimeSpan? Due, string? Documentation, IReadOnlyList<TaskOutcome> Outcomes,
-            IReadOnlyList<FormVariableMapping>? FormVariables = null, TimeSpan? DueBusiness = null);
-
-        public sealed record TaskOutcome(string Key, string Label, bool NeedsReason);
     }
 }

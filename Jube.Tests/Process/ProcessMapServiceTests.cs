@@ -16,13 +16,18 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Dto.Options;
 using Jube.Data.Poco;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
+using Jube.Service.Reactivity;
 using Jube.Service.Repository.ProcessMap;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace Jube.Test.Process
@@ -31,14 +36,15 @@ namespace Jube.Test.Process
     [Collection("Database")]
     public sealed class ProcessMapServiceTests(DatabaseFixture fx) : GovernedDecisionTestBase(fx)
     {
-        private async Task<ProcessMapService> ServiceAsync(string user)
+        private Task<ProcessMapService> ServiceAsync(string user)
         {
-            return await ProcessMapService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp);
+            return ProcessMapService.CreateAsync(Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp,
+                localizers, new NullServiceChangeBus());
         }
 
-        private async Task<Guid> ModelGuidAsync(World world)
+        private async Task<Guid> ModelGuidAsync(GovernedDecisionWorld world)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             return await dbContext.EntityAnalysisModel.Where(w => w.Id == world.ModelId).Select(s => s.Guid)
                 .FirstAsync();
@@ -50,12 +56,13 @@ namespace Jube.Test.Process
             var world = await SeedAsync();
             var map = await (await ServiceAsync(world.Administrator)).GetAsync(await ModelGuidAsync(world));
 
-            map.Nodes.Select(n => n.Kind).Should().Contain(["model", "workflow", "process"]);
-            map.Nodes.Should().Contain(n => n.Kind == "process" && n.Name == ProcessKey);
-            map.Hosts.Should().Contain(h => h.HostKind == "Workflow" && h.ProcessKey == ProcessKey
+            map.Nodes.Select(n => n.KindId).Should()
+                .Contain([(int)ProcessMapKind.Model, (int)ProcessMapKind.Workflow, (int)ProcessMapKind.Process]);
+            map.Nodes.Should().Contain(n => n.KindId == (int)ProcessMapKind.Process && n.Name == ProcessKey);
+            map.Hosts.Should().Contain(h => h.HostKindId == (int)ProcessMapKind.Workflow && h.ProcessKey == ProcessKey
                                             && h.Starts == "Decides closing the case" && h.Enabled);
             map.Edges.Should().Contain(e => e.To == $"process:{ProcessKey}");
-            map.Nodes.Should().Contain(n => n.Kind == "status", "every status is shown whether or not it has a process");
+            map.Nodes.Should().Contain(n => n.KindId == (int)ProcessMapKind.Status, "every status is shown whether or not it has a process");
         }
 
         [Fact]
@@ -73,7 +80,7 @@ namespace Jube.Test.Process
         {
             var world = await SeedAsync();
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 var version = await dbContext.ProcessDefinitionVersion
                     .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
@@ -111,7 +118,7 @@ namespace Jube.Test.Process
             var world = await SeedAsync();
 
             (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Administrator)).CaseStatesAsync(
-                Enumerable.Range(1, 201).ToList(), new HashSet<int>()))).Should().BeOfType<ValidationException>();
+                Enumerable.Range(1, 201).ToList(), new HashSet<int>()))).Should().BeOfType<DtoValidationException>();
 
             (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Requester)).GetAsync(null)))
                 .Should().BeOfType<ForbiddenException>();

@@ -140,7 +140,7 @@ namespace Jube.Test.Convention
                                                                                 && !p.Contains($"{separator}Check{separator}")
                                                                                 && !p.EndsWith("PostgresSqlValidator.cs", StringComparison.Ordinal)))
             {
-                var texts = literal.Matches(File.ReadAllText(path))
+                var texts = literal.Matches(await File.ReadAllTextAsync(path))
                     .Select(match => match.Groups["raw"].Success
                         ? match.Groups["raw"].Value
                         : match.Groups["verbatim"].Success

@@ -54,4 +54,7 @@
     <data name="RequestJsonTooLarge" xml:space="preserve">
     <value>request JSON {0} حروف سے بڑی ہے۔</value>
   </data>
+  <data name="RequestJsonNotForXmlModel" xml:space="preserve">
+    <value>XML ماڈل کے درخواستی راستے XPath ہیں، اس لیے اس کے لیے JSON سے درخواست نہیں پڑھی جا سکتی۔ اس کے بجائے محفوظ شدہ لین دین استعمال کریں۔</value>
+  </data>
 </root>

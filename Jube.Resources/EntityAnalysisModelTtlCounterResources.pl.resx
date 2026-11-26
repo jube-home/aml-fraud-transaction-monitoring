@@ -75,4 +75,7 @@
     <data name="TtlCounterDataValueMaxLength" xml:space="preserve">
     <value>Wartość danych nie może przekraczać {0} znaków.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Opis może mieć co najwyżej {0} znaków.</value>
+  </data>
 </root>

@@ -48,8 +48,6 @@ The cases are listed from newest to oldest, at 25 cases to a page. The cases are
 
 In earlier versions the Case Id was a link which, upon click, would load that case into the case page, allowing for the navigation through the history of the Case Key Value combination where there are several cases. The Case Id is not a link in the grid at present, and to navigate to another case of the key its Case Id is placed in the address of the browser, taking the form `/cases/1234`.
 
-{% comment %}TODO(verify): the Case column of Cases on this key is plain text on this branch (Jube.App/Vue/src/cases/detail/CaseHistorySection.vue); confirm with the owner whether it is to link to the case, as the Razor grid did, and restore the sentence describing the link if so{% endcomment %}
-
 As the sections of the case page retrieve their information based on the Case Key Value combination, only the case record contents will change between one case of the key and another, such as the event \ transaction payload.
 
 While the history is being read a placeholder is drawn in place of both grids of the section, and where it cannot be read the section states The history could not be loaded. Where no case of the key is visible to the user, the grid states No other cases on this key. The case in view is itself listed among the cases of the key, so on a key having had only the one case the grid has a single row.

@@ -17,7 +17,7 @@ using Jube.Dto.Repository.CaseSuppression;
 
 namespace Jube.Service.Repository.CaseSuppression
 {
-    public static class CaseSuppressionMapper
+    internal static class CaseSuppressionMapper
     {
         private static DateTimeOffset? Utc(DateTime? value)
         {

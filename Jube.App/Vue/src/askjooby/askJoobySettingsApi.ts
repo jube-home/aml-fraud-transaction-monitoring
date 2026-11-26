@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export const readSettingsPermission = 87
 export const writeSettingsPermission = 88
@@ -32,14 +32,35 @@ export const settingCategories = [
 
 export type SettingCategory = (typeof settingCategories)[number]
 
+export const settingCategoryIds: Record<SettingCategory, number> = {
+  TurnLimits: 1,
+  Retrieval: 2,
+  Validation: 3,
+  ModelBehaviour: 4,
+  RateLimits: 5,
+  Tools: 6,
+  ChatAudit: 7,
+  Infrastructure: 8,
+  RoutingAndContext: 9,
+  StayingOnTrail: 10,
+}
+
+export const settingType = { int: 1, decimal: 2, bool: 3, string: 4 } as const
+
+export const settingActionKeys: Record<number, string> = {
+  1: 'askJoobySettings.actions.Set',
+  2: 'askJoobySettings.actions.Reset',
+  3: 'askJoobySettings.actions.Revert',
+}
+
 export type SettingSource = 'Default' | 'Environment' | 'Global' | 'Tenant'
 
 export interface AskJoobySetting {
   key: string
-  category: SettingCategory
+  categoryId: number
   label: string
   description: string
-  type: 'Int' | 'Decimal' | 'Bool' | 'String'
+  typeId: number
   unit: string
   min: string | null
   max: string | null
@@ -49,7 +70,7 @@ export interface AskJoobySetting {
   tenantValue: string | null
   globalValue: string | null
   environmentValue: string | null
-  overrideMode: 'LandlordOnly' | 'TenantTighten' | 'TenantFree' | 'EnvironmentOnly'
+  overrideModeId: number
   restartRequired: boolean
   secret: boolean
   isSet: boolean
@@ -71,7 +92,7 @@ export interface AskJoobySettingList {
 
 export interface AskJoobySettingVersion {
   version: number
-  action: 'Set' | 'Reset' | 'Revert'
+  actionId: number
   value: string | null
   revertedFromVersion: number | null
   changeNote: string | null
@@ -81,35 +102,50 @@ export interface AskJoobySettingVersion {
 
 const base = '/api/AskJoobySetting'
 
-export const settingsKey = (tenant: number | null) => ['service', 'AskJoobySetting', tenant] as const
+export const settingsKey = (tenant: number | null) =>
+  ['service', 'AskJoobySetting', tenant] as const
 
-export const versionsKey = (tenant: number | null, key: string) => ['service', 'AskJoobySetting', tenant, key, 'versions'] as const
+export const versionsKey = (tenant: number | null, key: string) =>
+  ['service', 'AskJoobySetting', tenant, key, 'versions'] as const
 
-function scopeQuery(tenant: number | null): Record<string, number> | undefined {
-  return tenant === null ? undefined : {tenantRegistryId: tenant}
+function scopePath(tenant: number | null): string {
+  return tenant === null ? '' : `/ByTenantRegistryId/${tenant}`
+}
+
+function scopeBody(tenant: number | null): { tenantRegistryId?: number } {
+  return tenant === null ? {} : { tenantRegistryId: tenant }
 }
 
 export const askJoobySettingsApi = {
-  list: (tenant: number | null) => useApi<AskJoobySettingList>(base, {query: scopeQuery(tenant)}),
+  list: (tenant: number | null) => useApi<AskJoobySettingList>(`${base}${scopePath(tenant)}`),
   versions: (tenant: number | null, key: string) =>
-    useApi<AskJoobySettingVersion[]>(`${base}/${key}/Versions`, {query: scopeQuery(tenant)}),
-  set: (tenant: number | null, key: string, value: string, changeNote: string, expectedVersion: number) =>
+    useApi<AskJoobySettingVersion[]>(`${base}/${key}/Versions${scopePath(tenant)}`),
+  set: (
+    tenant: number | null,
+    key: string,
+    value: string,
+    changeNote: string,
+    expectedVersion: number,
+  ) =>
     useApi<AskJoobySetting>(`${base}/${key}`, {
       method: 'PUT',
-      query: scopeQuery(tenant),
-      body: {value, changeNote, expectedVersion},
+      body: { value, changeNote, expectedVersion, ...scopeBody(tenant) },
     }),
   reset: (tenant: number | null, key: string, changeNote: string, expectedVersion: number) =>
     useApi<AskJoobySetting>(`${base}/${key}/Reset`, {
       method: 'POST',
-      query: scopeQuery(tenant),
-      body: {changeNote, expectedVersion},
+      body: { changeNote, expectedVersion, ...scopeBody(tenant) },
     }),
-  revert: (tenant: number | null, key: string, version: number, changeNote: string, expectedVersion: number) =>
+  revert: (
+    tenant: number | null,
+    key: string,
+    version: number,
+    changeNote: string,
+    expectedVersion: number,
+  ) =>
     useApi<AskJoobySetting>(`${base}/${key}/Revert`, {
       method: 'POST',
-      query: scopeQuery(tenant),
-      body: {version, changeNote, expectedVersion},
+      body: { version, changeNote, expectedVersion, ...scopeBody(tenant) },
     }),
 }
 
@@ -117,30 +153,43 @@ export function isOverridden(setting: AskJoobySetting): boolean {
   return setting.source === 'Tenant' || setting.source === 'Global'
 }
 
-export function groupByCategory(settings: AskJoobySetting[]): {category: SettingCategory; items: AskJoobySetting[]}[] {
+export function groupByCategory(
+  settings: AskJoobySetting[],
+): { category: SettingCategory; items: AskJoobySetting[] }[] {
   return settingCategories
-    .map((category) => ({category, items: settings.filter((setting) => setting.category === category)}))
+    .map((category) => ({
+      category,
+      items: settings.filter((setting) => setting.categoryId === settingCategoryIds[category]),
+    }))
     .filter((group) => group.items.length > 0)
 }
 
 export function matchesFilter(setting: AskJoobySetting, filter: string): boolean {
   const text = filter.trim().toLowerCase()
 
-  return text === '' || `${setting.key} ${setting.label} ${setting.description}`.toLowerCase().includes(text)
+  return (
+    text === '' ||
+    `${setting.key} ${setting.label} ${setting.description}`.toLowerCase().includes(text)
+  )
 }
 
-export function draftIssue(setting: AskJoobySetting, draft: string): 'empty' | 'notNumber' | 'low' | 'high' | 'ceiling' | null {
+export function draftIssue(
+  setting: AskJoobySetting,
+  draft: string,
+): 'empty' | 'notNumber' | 'low' | 'high' | 'ceiling' | null {
   const text = draft.trim()
 
-  if (setting.type === 'Bool') return text === 'True' || text === 'False' ? null : 'empty'
+  if (setting.typeId === settingType.bool)
+    return text === 'True' || text === 'False' ? null : 'empty'
 
   if (text === '') return 'empty'
 
-  if (setting.type === 'String') return null
+  if (setting.typeId === settingType.string) return null
 
   const number = Number(text)
 
-  if (!Number.isFinite(number) || (setting.type === 'Int' && !Number.isInteger(number))) return 'notNumber'
+  if (!Number.isFinite(number) || (setting.typeId === settingType.int && !Number.isInteger(number)))
+    return 'notNumber'
 
   if (setting.min !== null && number < Number(setting.min)) return 'low'
 

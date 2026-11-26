@@ -12,21 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {useRoute, useRouter} from 'vue-router'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import {queryKeys} from '../api/queryKeys'
-import SvirfdSearch from '../components/SvirfdSearch.vue'
-import {svirfdApi} from '../svirfd/api'
-import {remoteBlocked, tenantRemoteOff} from '../svirfd/status'
-import {locationFromParams, locationKey, paramsFromLocation} from '../svirfd/location'
-import {useJoobyPageContext} from '../composables/useJoobyPageContext'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { useRoute, useRouter } from 'vue-router'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import { queryKeys } from '../api/queryKeys'
+import SvirfdSearch from '../svirfd/SvirfdSearch.vue'
+import { svirfdApi } from '../svirfd/api'
+import { remoteBlocked, tenantRemoteOff } from '../svirfd/status'
+import { svirfdState } from '../svirfd/labels'
+import { locationFromParams, locationKey, paramsFromLocation } from '../svirfd/location'
+import { useJoobyPageContext } from '../composables/useJoobyPageContext'
+import ApiAlert from '../components/ApiAlert.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
 
 const svirfdPermission = 72
 
-const {t} = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
@@ -43,12 +46,20 @@ const status = useQuery({
 })
 
 const tenantOff = computed(() => tenantRemoteOff(status.data.value))
-const blocked = computed(() => remoteBlocked(status.data.value))
+const blocked = computed(() => status.isPending.value || remoteBlocked(status.data.value))
 
 const stateNotice = computed(() => {
   const value = status.data.value
 
-  if (!value || !['Starting', 'FellBackToRemote', 'Stale', 'Failed'].includes(value.state))
+  if (
+    !value ||
+    ![
+      svirfdState.starting,
+      svirfdState.fellBackToRemote,
+      svirfdState.stale,
+      svirfdState.failed,
+    ].some((id) => id === value.stateId)
+  )
     return null
 
   const minutes = value.nextRetryAt
@@ -56,18 +67,18 @@ const stateNotice = computed(() => {
     : null
   const hours = Math.max(1, Math.round((value.stalenessSeconds ?? 0) / 3600))
 
-  const when = minutes === null ? t('svirfd.state.soon') : t('svirfd.state.in', {n: minutes})
-  const age = t('svirfd.state.hours', {n: hours})
+  const when = minutes === null ? t('svirfd.state.soon') : t('svirfd.state.in', { n: minutes })
+  const age = t('svirfd.state.hours', { n: hours })
 
-  switch (value.state) {
-    case 'Starting':
+  switch (value.stateId) {
+    case svirfdState.starting:
       return t('svirfd.state.Starting')
-    case 'FellBackToRemote':
-      return t('svirfd.state.FellBackToRemote', {when})
-    case 'Stale':
-      return t('svirfd.state.Stale', {age})
+    case svirfdState.fellBackToRemote:
+      return t('svirfd.state.FellBackToRemote', { when })
+    case svirfdState.stale:
+      return t('svirfd.state.Stale', { age })
     default:
-      return t('svirfd.state.Failed', {error: value.lastError})
+      return t('svirfd.state.Failed', { error: value.lastError })
   }
 })
 
@@ -75,8 +86,8 @@ const generation = ref(0)
 let written = locationKey(params.value)
 
 function remember(ip: string): void {
-  written = locationKey({ip})
-  void router.push({query: locationFromParams({ip})})
+  written = locationKey({ ip })
+  void router.push({ query: locationFromParams({ ip }) })
 }
 
 watch(
@@ -89,64 +100,41 @@ watch(
   },
 )
 
-useJoobyPageContext(() => ({pageName: 'Svirfd', state: 'search', record: undefined}))
+useJoobyPageContext(() => ({ pageName: 'Svirfd', state: 'search', record: undefined }))
 </script>
 
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="svirfd-page">
     <h1 class="sr-only">{{ t('nav.svirfd') }}</h1>
 
-    <div
+    <LoadingBlock
       v-if="me.isPending.value"
       key="loading"
-      class="flex flex-col gap-3"
-      role="status"
+      :blocks="['h-40', 'h-4 w-48']"
+      :label="t('svirfd.loading')"
       data-testid="svirfd-loading"
-    >
-      <span class="sr-only">{{ t('svirfd.loading') }}</span>
-      <div class="skeleton h-40 w-full"></div>
-      <div class="skeleton h-4 w-48"></div>
-    </div>
+    />
 
-    <div
-      v-else-if="!allowed"
-      key="refused"
-      role="alert"
-      class="alert alert-error"
-      data-testid="svirfd-refused"
-    >
-      <span>{{ t('svirfd.refused') }}</span>
-    </div>
+    <ApiAlert v-else-if="!allowed" key="refused" kind="denied" data-testid="svirfd-refused">
+      {{ t('svirfd.refused') }}
+    </ApiAlert>
 
-    <div
-      v-else-if="!enabled"
-      key="disabled"
-      role="status"
-      class="alert alert-soft"
-      data-testid="svirfd-disabled"
-    >
-      <span>{{ t('svirfd.disabled') }}</span>
-    </div>
+    <ApiAlert v-else-if="!enabled" key="disabled" kind="info" data-testid="svirfd-disabled">
+      {{ t('svirfd.disabled') }}
+    </ApiAlert>
 
     <template v-else>
-      <p
-        v-if="stateNotice"
-        key="state"
-        class="alert alert-soft text-sm"
-        role="status"
-        data-testid="svirfd-state"
-      >
-        {{ stateNotice }}
-      </p>
-      <p
+      <ApiAlert v-if="stateNotice" key="state" kind="info" data-testid="svirfd-state">{{
+        stateNotice
+      }}</ApiAlert>
+      <ApiAlert
         v-if="tenantOff"
         key="tenant-remote-off"
-        class="alert alert-info text-sm"
-        role="status"
+        kind="info"
         data-testid="svirfd-tenant-remote-off"
       >
         {{ t('svirfd.tenantRemoteOff') }}
-      </p>
+      </ApiAlert>
       <dl v-if="status.data.value" class="flex flex-wrap gap-2 text-sm" data-testid="svirfd-status">
         <dt class="text-secondary">{{ t('svirfd.status.tenantRemoteLookups') }}</dt>
         <dd class="font-semibold" data-testid="svirfd-status-tenant-remote">

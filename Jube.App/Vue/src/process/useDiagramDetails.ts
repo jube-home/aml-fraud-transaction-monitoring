@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, type ComputedRef} from 'vue'
-import type {ElementDetail} from './diagramExplain'
-import type {ProcessInstanceDetail} from './instanceApi'
-import {waitKinds, type SearchRow} from './searchApi'
-import type {ProcessTask} from './taskApi'
+import { computed, type ComputedRef } from 'vue'
+import type { ElementDetail } from './diagramExplain'
+import type { ProcessInstanceDetail } from './instanceApi'
+import { waitKinds, type SearchRow } from './searchApi'
+import type { ProcessTask } from './taskApi'
 
 const waitingKinds = {
   [waitKinds.role]: 'role',
@@ -41,7 +41,10 @@ function applyTask(detail: ElementDetail, task: ProcessTask): void {
 }
 
 function applyRow(detail: ElementDetail, row: SearchRow): void {
-  const kind = row.waitingOnKind === null ? undefined : waitingKinds[row.waitingOnKind as keyof typeof waitingKinds]
+  const kind =
+    row.waitingOnKindId === null
+      ? undefined
+      : waitingKinds[row.waitingOnKindId as keyof typeof waitingKinds]
 
   if (kind) {
     detail.waitingKind = kind
@@ -54,11 +57,11 @@ function applyRow(detail: ElementDetail, row: SearchRow): void {
 }
 
 export function taskDetails(task: ProcessTask, activityId: string): Record<string, ElementDetail> {
-  const detail: ElementDetail = {state: 'waiting'}
+  const detail: ElementDetail = { state: 'waiting' }
 
   applyTask(detail, task)
 
-  return {[activityId]: detail}
+  return { [activityId]: detail }
 }
 
 export function buildInstanceDetails(
@@ -71,23 +74,25 @@ export function buildInstanceDetails(
   for (const activity of instance.activities) {
     const current = details[activity.activityId]
 
-    if (activity.canceled) {
-      if (current === undefined) details[activity.activityId] = {state: 'skipped'}
+    if (activity.cancelled) {
+      if (current === undefined) details[activity.activityId] = { state: 'skipped' }
 
       continue
     }
 
     if (activity.endTime === null) {
-      details[activity.activityId] = {state: 'waiting', waitingKind: inferredKind(activity.type)}
+      details[activity.activityId] = { state: 'waiting', waitingKind: inferredKind(activity.type) }
     } else if (current === undefined || current.state !== 'waiting') {
-      details[activity.activityId] = {state: 'done', endedAt: activity.endTime}
+      details[activity.activityId] = { state: 'done', endedAt: activity.endTime }
     }
   }
 
-  for (const step of [...instance.steps].sort((a, b) => a.startedDate.localeCompare(b.startedDate))) {
+  for (const step of [...instance.steps].sort((a, b) =>
+    a.startedDate.localeCompare(b.startedDate),
+  )) {
     if (step.activityId === null) continue
 
-    const detail = (details[step.activityId] ??= {state: 'pending'})
+    const detail = (details[step.activityId] ??= { state: 'pending' })
 
     detail.attempts = step.attempts
     detail.stepStatus = step.status
@@ -102,18 +107,23 @@ export function buildInstanceDetails(
   for (const incident of instance.incidents) {
     if (!incident.open || incident.activityId === null) continue
 
-    const detail = (details[incident.activityId] ??= {state: 'pending'})
+    const detail = (details[incident.activityId] ??= { state: 'pending' })
 
     detail.state = 'failed'
     detail.failure = incident.message
   }
 
-  const waiting = instance.activities.filter((activity) => !activity.canceled && activity.endTime === null)
+  const waiting = instance.activities.filter(
+    (activity) => !activity.cancelled && activity.endTime === null,
+  )
   const users = waiting.filter((activity) => /userTask/i.test(activity.type))
 
-  for (const task of tasks.filter((candidate) => candidate.instanceId === instance.instance.instanceId)) {
+  for (const task of tasks.filter(
+    (candidate) => candidate.instanceId === instance.instance.instanceId,
+  )) {
     const match =
-      users.find((activity) => activity.name === task.name) ?? (users.length === 1 ? users[0] : undefined)
+      users.find((activity) => activity.name === task.name) ??
+      (users.length === 1 ? users[0] : undefined)
 
     const target = match ? details[match.activityId] : undefined
 
@@ -141,6 +151,8 @@ export function useDiagramDetails(
   return computed(() => {
     const detail = instance()
 
-    return detail === undefined ? undefined : buildInstanceDetails(detail, tasks() ?? [], row() ?? null)
+    return detail === undefined
+      ? undefined
+      : buildInstanceDetails(detail, tasks() ?? [], row() ?? null)
   })
 }

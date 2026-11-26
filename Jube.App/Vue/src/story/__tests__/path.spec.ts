@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {decodeAddress, encodeAddress} from '../path'
+import { describe, expect, it } from 'vitest'
+import { decodeAddress, encodeAddress } from '../path'
 
 describe('story address', () => {
   it('is empty before a model is chosen', () => {
-    expect(encodeAddress({modelId: undefined, operate: undefined, steps: []})).toBe('')
+    expect(encodeAddress({ modelId: undefined, operate: undefined, steps: [] })).toBe('')
     expect(decodeAddress(undefined).modelId).toBeUndefined()
     expect(decodeAddress('').steps).toEqual([])
   })
@@ -26,8 +26,8 @@ describe('story address', () => {
       modelId: 12,
       operate: undefined,
       steps: [
-        {area: 'CaseWorkflow', id: 5},
-        {area: 'CaseWorkflowXPath', id: 9},
+        { area: 'CaseWorkflow', id: 5 },
+        { area: 'CaseWorkflowXPath', id: 9 },
       ],
     }
 
@@ -36,7 +36,7 @@ describe('story address', () => {
   })
 
   it('round trips an operate step', () => {
-    const address = {modelId: 3, operate: 'integrity' as const, steps: []}
+    const address = { modelId: 3, operate: 'integrity' as const, steps: [] }
 
     expect(encodeAddress(address)).toBe('EntityAnalysisModel:3,~integrity')
     expect(decodeAddress('EntityAnalysisModel:3,~integrity')).toEqual(address)
@@ -50,7 +50,7 @@ describe('story address', () => {
 
   it('drops steps it cannot read', () => {
     expect(decodeAddress('EntityAnalysisModel:1,Tag:x,Tag:4,:5').steps).toEqual([
-      {area: 'Tag', id: 4},
+      { area: 'Tag', id: 4 },
     ])
   })
 

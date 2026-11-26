@@ -17,7 +17,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.Data.Process;
+using Jube.Data.Helpers;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Process;
@@ -30,10 +30,13 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Xunit;
-using ConflictException = Jube.Service.Exceptions.Repository.ProcessDefinition.ConflictException;
-using ForbiddenException = Jube.Service.Exceptions.Repository.ProcessDefinition.ForbiddenException;
-using ValidationException = Jube.Service.Exceptions.Repository.ProcessDefinition.ValidationException;
+using ConflictException = Jube.Service.Exceptions.Repository.Process.ConflictException;
+using ForbiddenException = Jube.Service.Exceptions.Repository.Process.ForbiddenException;
+using DtoValidationException = Jube.Service.Exceptions.Repository.Process.DtoValidationException;
 
 namespace Jube.Test.Process
 {
@@ -52,7 +55,7 @@ namespace Jube.Test.Process
 
         public override async Task DisposeAsync()
         {
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.ProcessTaskClaim.Where(w => tenantIds.Contains(w.TenantRegistryId)).DeleteAsync();
                 await dbContext.UserNotification.Where(w => tenantIds.Contains(w.TenantRegistryId)).DeleteAsync();
@@ -108,9 +111,9 @@ namespace Jube.Test.Process
 
             (await ListAsync(world.Approver)).Should().BeEmpty("someone who already took part cannot take the next step");
 
-            (await Record.ExceptionAsync(async () => await (await Service(world.Requester)).CompleteAsync("t-req", null,
+            (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Requester)).CompleteAsync("t-req", null,
                     _ => throw new InvalidOperationException())))
-                .Should().BeOfType<Jube.Service.Exceptions.Repository.ProcessDefinition.NotFoundException>();
+                .Should().BeOfType<Jube.Service.Exceptions.Repository.Process.NotFoundException>();
         }
 
         [Fact]
@@ -172,30 +175,30 @@ namespace Jube.Test.Process
 
             var locks = new List<(int CaseId, string? User)>();
 
-            await (await Service(world.Approver)).ClaimAsync("t1", (caseId, user) =>
+            await (await ServiceAsync(world.Approver)).ClaimAsync("t1", (caseId, user) =>
             {
                 locks.Add((caseId, user));
 
                 return Task.CompletedTask;
             });
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 (await dbContext.ProcessTaskClaim.SingleAsync(w => w.EngineTaskId == "t1" && w.TenantRegistryId == world.Tenant && w.Deleted == 0)).ClaimedUser
                     .Should().Be(world.Approver);
             }
 
-            (await Record.ExceptionAsync(async () => await (await Service(world.Requester))
+            (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Requester))
                     .ReassignAsync("t1", world.Approver, "x"))).Should().BeOfType<ForbiddenException>();
 
-            var admin = await Service(world.Administrator);
+            var admin = await ServiceAsync(world.Administrator);
 
             (await Record.ExceptionAsync(() => admin.ReassignAsync("t1", world.Approver, " ")))
-                .Should().BeOfType<ValidationException>();
+                .Should().BeOfType<DtoValidationException>();
             (await Record.ExceptionAsync(() => admin.ReassignAsync("t1", world.NoPermission, "x")))
-                .Should().BeOfType<ValidationException>("that person cannot complete process tasks");
+                .Should().BeOfType<DtoValidationException>("that person cannot complete process tasks");
             (await Record.ExceptionAsync(() => admin.ReassignAsync("t1", "nobody-here", "x")))
-                .Should().BeOfType<ValidationException>();
+                .Should().BeOfType<DtoValidationException>();
 
             var handed = await admin.ReassignAsync("t1", world.Approver, "Covering the queue");
 
@@ -215,7 +218,7 @@ namespace Jube.Test.Process
 
             AddTask("t1", "review", role, world);
 
-            (await Record.ExceptionAsync(async () => await (await Service(world.Administrator))
+            (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Administrator))
                     .ReassignAsync("t1", world.Requester, "Cover")))
                 .Should().BeOfType<ConflictException>("the starter cannot take a different-person step");
         }
@@ -239,7 +242,7 @@ namespace Jube.Test.Process
                 await SweepAsync();
                 await SweepAsync();
 
-                await using var dbContext = fx.GetDbContext();
+                await using var dbContext = Fixture.GetDbContext();
 
                 var notices = await dbContext.UserNotification
                     .Where(w => w.TenantRegistryId == world.Tenant && w.KindId == (short)NotificationKind.ProcessTaskOverdue)
@@ -278,7 +281,7 @@ namespace Jube.Test.Process
             AddTask("t1", "plain", role, world);
             engine.Tasks[0] = (engine.Tasks[0].Task with { Assignee = world.Approver }, engine.Tasks[0].Group);
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await new ProcessTaskClaimRepository(dbContext, world.Tenant).RecordAsync("t1", world.Approver);
                 await dbContext.ProcessTaskClaim.Where(w => w.EngineTaskId == "t1" && w.TenantRegistryId == world.Tenant)
@@ -297,7 +300,7 @@ namespace Jube.Test.Process
             engine.Claims.Last().Should().Be(("t1", (string?)null));
             released.Should().Equal((world.Approver, world.CaseId));
 
-            await using var check = fx.GetDbContext();
+            await using var check = Fixture.GetDbContext();
 
             (await check.ProcessTaskClaim.CountAsync(w => w.EngineTaskId == "t1" && w.TenantRegistryId == world.Tenant && w.Deleted == 0)).Should().Be(0);
         }
@@ -314,7 +317,7 @@ namespace Jube.Test.Process
             AddTask("held", "plain", role, world);
             engine.Tasks[0] = (engine.Tasks[0].Task with { Assignee = world.Approver }, engine.Tasks[0].Group);
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 var claims = new ProcessTaskClaimRepository(dbContext, world.Tenant);
 
@@ -328,7 +331,7 @@ namespace Jube.Test.Process
 
             engine.Claims.Should().BeEmpty("with no limit set nothing is released");
 
-            await using var check = fx.GetDbContext();
+            await using var check = Fixture.GetDbContext();
 
             (await check.ProcessTaskClaim.Where(w => w.TenantRegistryId == world.Tenant && w.Deleted == 0)
                 .Select(s => s.EngineTaskId).ToListAsync()).Should().Equal("held");
@@ -336,24 +339,24 @@ namespace Jube.Test.Process
 
         private async Task SweepAsync(TimeSpan? idle = null, Func<string, int, Task>? release = null)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             await new ProcessTaskNotifier(dbContext, engine, new ProcessTenantMapper(), TestLog.NoOp, idle, release)
                 .SweepOnceAsync();
         }
 
-        private async Task<ProcessTaskService> Service(string user)
+        private Task<ProcessTaskService> ServiceAsync(string user)
         {
-            return await ProcessTaskService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
-                new NullServiceChangeBus(), engine, new ProcessTenantMapper());
+            return ProcessTaskService.CreateAsync(Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp,
+                localizers, new NullServiceChangeBus(), engine, new ProcessTenantMapper());
         }
 
         private async Task<List<Jube.Dto.Repository.ProcessTask.ProcessTaskDto>> ListAsync(string user)
         {
-            return await (await Service(user)).ListAsync();
+            return await (await ServiceAsync(user)).ListAsync();
         }
 
-        private void AddTask(string id, string key, string role, World world, DateTimeOffset? created = null)
+        private void AddTask(string id, string key, string role, GovernedDecisionWorld world, DateTimeOffset? created = null)
         {
             engine.Tasks.Add((new Jube.Process.Abstractions.Models.ProcessTask(id, "Review the request", null, key,
                 "engine-1", new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null,
@@ -362,7 +365,7 @@ namespace Jube.Test.Process
 
         private async Task<string> RoleOfAsync(string user)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             return await (from u in dbContext.UserRegistry
                           join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
@@ -370,9 +373,9 @@ namespace Jube.Test.Process
                           select r.Name).FirstAsync();
         }
 
-        private async Task WritePolicyAsync(World world)
+        private async Task WritePolicyAsync(GovernedDecisionWorld world)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             await dbContext.ProcessDefinitionVersion
                 .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId

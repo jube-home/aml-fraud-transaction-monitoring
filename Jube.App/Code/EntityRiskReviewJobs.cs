@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.Interfaces;
+
 using System;
 using System.Globalization;
 using System.Threading;
@@ -22,48 +24,37 @@ using Microsoft.Extensions.Hosting;
 
 namespace Jube.App.Code
 {
-    public sealed class EntityRiskReviewJobs(DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log)
-        : BackgroundService
+    public sealed class EntityRiskReviewJobs(DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log, IBackgroundJobRegistry backgroundJobs)
+        : HostedJobService(dynamicEnvironment, log, "EntityRiskReviewJobs", backgroundJobs)
     {
-        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        protected override Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            if (!"True".Equals(dynamicEnvironment.AppSettings("EnableEntityRiskReview"),
+            if (!"True".Equals(JobEnvironment.AppSettings("EnableEntityRiskReview"),
                     StringComparison.OrdinalIgnoreCase))
             {
-                return;
+                return Task.CompletedTask;
             }
 
-            var wait = long.Parse(dynamicEnvironment.AppSettings("WaitEntityRiskReview"), NumberStyles.Integer,
-                CultureInfo.InvariantCulture);
-
-            try
+            return RunAsync("Review", null, "WaitEntityRiskReview", 86400000, async (run, token) =>
             {
-                await Task.Delay(TimeSpan.FromMinutes(3), stoppingToken).ConfigureAwait(false);
+                await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                    JobEnvironment.AppSettings("ConnectionString"), JobLog);
 
-                while (!stoppingToken.IsCancellationRequested)
+                var notified = await EntityRiskReviewJob.RunOnceAsync(dbContext, DateTime.UtcNow, token)
+                    .ConfigureAwait(false);
+
+                run.Items(notified);
+
+                if (notified == 0)
                 {
-                    try
-                    {
-                        await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                            dynamicEnvironment.AppSettings("ConnectionString"), log);
-
-                        var notified = await EntityRiskReviewJob.RunOnceAsync(dbContext, DateTime.UtcNow,
-                            stoppingToken).ConfigureAwait(false);
-
-                        log.Info($"EntityRiskReviewJobs: {notified} notified.");
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        log.Error("EntityRiskReviewJobs: the cycle failed.", ex);
-                    }
-
-                    await Task.Delay(TimeSpan.FromMilliseconds(wait), stoppingToken).ConfigureAwait(false);
+                    run.Skipped();
                 }
-            }
-            catch (OperationCanceledException)
-            {
-                log.Info("Graceful Cancellation EntityRiskReviewJobs.");
-            }
+
+                if (JobLog.IsInfoEnabled)
+                {
+                    JobLog.Info($"EntityRiskReviewJobs: {notified} notified.");
+                }
+            }, stoppingToken, TimeSpan.FromMinutes(3));
         }
     }
 }

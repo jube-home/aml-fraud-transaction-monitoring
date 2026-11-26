@@ -14,6 +14,7 @@ using System;
 using Jube.Dictionary;
 using Jube.Dto.Options;
 using Jube.GraphRecallProtocol;
+using Jube.GraphRecallProtocol.Models;
 
 namespace Jube.Engine.GraphRecall
 {
@@ -21,7 +22,7 @@ namespace Jube.Engine.GraphRecall
     {
         private const int TaggedWithinHops = 2;
 
-        private static readonly GraphPatternKind[] PatternKinds = Enum.GetValues<GraphPatternKind>();
+        private static readonly GraphPatternKind[] patternKinds = Enum.GetValues<GraphPatternKind>();
 
         public static void Evaluate(GraphRecallPlan plan, GraphRecallSnapshot snapshot, string[] values,
             DateTime referenceDate, PooledDictionary<string, GraphEntity> target)
@@ -169,7 +170,7 @@ namespace Jube.Engine.GraphRecall
                 }
             }
 
-            foreach (var kind in PatternKinds)
+            foreach (var kind in patternKinds)
             {
                 if (node.InPattern((int)kind - 1))
                 {

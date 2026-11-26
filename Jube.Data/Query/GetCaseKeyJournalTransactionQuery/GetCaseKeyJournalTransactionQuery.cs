@@ -43,7 +43,7 @@ namespace Jube.Data.Query.GetCaseKeyJournalTransactionQuery
         {
             var tokens = new List<object> { id, entityAnalysisModelId, user };
 
-            using var postgres = new Postgres(connectionString, log);
+            using var postgres = new Postgres(connectionString, log, consumer: "CaseKeyJournal");
 
             await postgres.PrepareAsync(Sql, tokens, token).ConfigureAwait(false);
 

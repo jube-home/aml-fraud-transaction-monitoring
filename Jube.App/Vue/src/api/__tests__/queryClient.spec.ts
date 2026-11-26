@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {createQueryClient, shouldRetryRead} from '../queryClient'
-import {ApiError} from '../useApi'
+import { describe, expect, it } from 'vitest'
+import { createQueryClient, shouldRetryRead } from '../queryClient'
+import { ApiError } from '../useApi'
 
 describe('read retry policy', () => {
   it('retries server and network failures up to three times', () => {

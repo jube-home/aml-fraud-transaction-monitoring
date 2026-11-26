@@ -42,6 +42,15 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHel
                 return false;
             }
 
+            ExtractProperties(entityAnalysisModelInlineScript, instance, context);
+
+            return true;
+        }
+
+        public static void ExtractProperties(
+            EntityAnalysisModelInlineScript.EntityAnalysisModelInlineScript entityAnalysisModelInlineScript,
+            object instance, Context context)
+        {
             foreach (var prop in entityAnalysisModelInlineScript.EntityAnalysisModelInlineScriptPropertyAttributes)
             {
                 try
@@ -195,8 +204,6 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHel
                     context.Log.Error(ex.ToString());
                 }
             }
-
-            return true;
         }
     }
 }

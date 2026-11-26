@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, type Harness} from '../../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, type Harness } from '../../../cases/checklist/__tests__/support'
 import ElementPropertiesPanel from '../ElementPropertiesPanel.vue'
-import type {ProcessTool} from '../../toolApi'
+import type { ProcessTool } from '../../toolApi'
 import {
   hasErrorBoundary,
   readAttr,
@@ -31,7 +31,7 @@ import {
   type ElementLike,
   type Services,
 } from '../moddleAccess'
-import {load, type Loaded} from './support'
+import { load, type Loaded } from './support'
 
 let harness: Harness | undefined
 let loaded: Loaded
@@ -44,9 +44,11 @@ const tools: ProcessTool[] = [
     group: 'Notes',
     title: 'Case note insert',
     description: 'Adds a note to a case. Notes are append-only.',
-    kind: 'Write',
+    kindId: 2,
     requiredPermissions: [68],
-    parameters: [{name: 'model', description: 'The note.', jsonType: 'object', required: true, values: []}],
+    parameters: [
+      { name: 'model', description: 'The note.', jsonType: 'object', required: true, values: [] },
+    ],
     output: 'Returns case note as JSON.',
   },
 ]
@@ -64,12 +66,12 @@ async function mount(id: string, extra: Record<string, unknown> = {}): Promise<E
   const base = loaded.services
   const bump = (): void => {
     revision++
-    harness?.mounted.setProps({revision})
+    harness?.mounted.setProps({ revision })
   }
 
   const services: Services = {
     ...base,
-    elementFactory: {createShape: (attributes) => ({...attributes})},
+    elementFactory: { createShape: (attributes) => ({ ...attributes }) },
     modeling: {
       updateProperties: (...args) => {
         base.modeling.updateProperties(...args)
@@ -83,7 +85,8 @@ async function mount(id: string, extra: Record<string, unknown> = {}): Promise<E
     },
   }
 
-  const element = id === 'review-alert' ? {id, businessObject: loaded.process} : loaded.element(id)
+  const element =
+    id === 'review-alert' ? { id, businessObject: loaded.process } : loaded.element(id)
   const elements = ['review', 'route', 'close'].map((each) => loaded.element(each))
 
   harness = await mountWith(ElementPropertiesPanel, {
@@ -91,8 +94,8 @@ async function mount(id: string, extra: Record<string, unknown> = {}): Promise<E
     element,
     revision,
     roles: ['Reviewer', 'Manager'],
-    processes: [{key: 'child', name: 'Child process'}],
-    decisions: [{key: 'risk', name: 'Risk table'}],
+    processes: [{ key: 'child', name: 'Child process' }],
+    decisions: [{ key: 'risk', name: 'Risk table' }],
     elements,
     ...extra,
   })
@@ -105,8 +108,8 @@ async function type(testId: string, value: string): Promise<void> {
 
   expect(field, testId).not.toBeNull()
   field.value = value
-  field.dispatchEvent(new Event('input', {bubbles: true}))
-  field.dispatchEvent(new Event('change', {bubbles: true}))
+  field.dispatchEvent(new Event('input', { bubbles: true }))
+  field.dispatchEvent(new Event('change', { bubbles: true }))
   await harness!.settle()
 }
 
@@ -115,7 +118,7 @@ async function pick(testId: string, value: string): Promise<void> {
 
   expect(field, testId).not.toBeNull()
   field.value = value
-  field.dispatchEvent(new Event('change', {bubbles: true}))
+  field.dispatchEvent(new Event('change', { bubbles: true }))
   await harness!.settle()
 }
 
@@ -124,7 +127,7 @@ async function tick(testId: string, checked: boolean): Promise<void> {
 
   expect(field, testId).not.toBeNull()
   field.checked = checked
-  field.dispatchEvent(new Event('change', {bubbles: true}))
+  field.dispatchEvent(new Event('change', { bubbles: true }))
   await harness!.settle()
 }
 
@@ -152,7 +155,9 @@ describe('ElementPropertiesPanel', () => {
 
     expect(readDocumentation(element)).toBe('Contact the customer, then press Done.')
     expect(harness!.byTestId('editor-instruction-warning')).toBeNull()
-    expect(harness!.root.textContent).toContain('Write it as an order: Contact the customer and record what you asked for')
+    expect(harness!.root.textContent).toContain(
+      'Write it as an order: Contact the customer and record what you asked for',
+    )
   })
 
   it('writes who, due after and a different person as the camunda attribute and properties', async () => {
@@ -189,8 +194,11 @@ describe('ElementPropertiesPanel', () => {
 
     expect(readProperties(element)['jube.dueBusiness']).toBe('PT4H')
     expect(readProperties(element)['jube.due']).toBeUndefined()
-    expect(Array.from(harness!.root.querySelectorAll('[data-testid="editor-due-unit"] option')).map((o) => o.getAttribute('value')))
-      .toEqual(['minutes', 'hours'])
+    expect(
+      Array.from(harness!.root.querySelectorAll('[data-testid="editor-due-unit"] option')).map(
+        (o) => o.getAttribute('value'),
+      ),
+    ).toEqual(['minutes', 'hours'])
 
     await type('editor-due-amount', '9000')
 
@@ -225,7 +233,9 @@ describe('ElementPropertiesPanel', () => {
     await click('editor-outcome-add')
     await type('editor-outcome-label-0', 'Escalate to engineering')
 
-    expect((harness!.byTestId('editor-outcome-key-0') as HTMLInputElement).value).toBe('escalate-to-engineering')
+    expect((harness!.byTestId('editor-outcome-key-0') as HTMLInputElement).value).toBe(
+      'escalate-to-engineering',
+    )
 
     await click('editor-outcome-add')
     await type('editor-outcome-label-1', 'False alarm')
@@ -253,12 +263,22 @@ describe('ElementPropertiesPanel', () => {
   })
 
   const forms = [
-    {formGuid: '5b7c1d0e-0000-4000-8000-000000000001', name: 'Review form', workflowName: 'Alerts', fields: ['Amount', 'Note']},
-    {formGuid: '5b7c1d0e-0000-4000-8000-000000000002', name: 'Other form', workflowName: 'Cases', fields: ['Reason']},
+    {
+      formGuid: '5b7c1d0e-0000-4000-8000-000000000001',
+      name: 'Review form',
+      workflowName: 'Alerts',
+      fields: ['Amount', 'Note'],
+    },
+    {
+      formGuid: '5b7c1d0e-0000-4000-8000-000000000002',
+      name: 'Other form',
+      workflowName: 'Cases',
+      fields: ['Reason'],
+    },
   ]
 
   it('picks a case form by name, writes its form key and offers its fields for the variables', async () => {
-    const element = await mount('review', {forms})
+    const element = await mount('review', { forms })
     const guid = forms[0]!.formGuid
     const select = harness!.byTestId('editor-form-select') as HTMLSelectElement
 
@@ -272,8 +292,8 @@ describe('ElementPropertiesPanel', () => {
 
     expect(readAttr(element.businessObject, 'formKey')).toBe(`jube-case-form:${guid}`)
 
-    const offered = [...harness!.root.querySelectorAll('#editor-form-fields option')].map((option) =>
-      option.getAttribute('value'),
+    const offered = [...harness!.root.querySelectorAll('#editor-form-fields option')].map(
+      (option) => option.getAttribute('value'),
     )
 
     expect(offered).toEqual(['Amount', 'Note'])
@@ -295,10 +315,10 @@ describe('ElementPropertiesPanel', () => {
 
   it('shows a form guid that is not among the case forms read-only with a warning', async () => {
     const unknown = '5b7c1d0e-0000-4000-8000-0000000000ff'
-    const element = await mount('review', {forms})
+    const element = await mount('review', { forms })
 
     element.businessObject.set!('camunda:formKey', `jube-case-form:${unknown}`)
-    harness!.mounted.setProps({revision: 1})
+    harness!.mounted.setProps({ revision: 1 })
     await harness!.settle()
 
     const field = harness!.byTestId('editor-form-select-unknown') as HTMLInputElement
@@ -309,7 +329,7 @@ describe('ElementPropertiesPanel', () => {
   })
 
   it('writes the start form and its variables onto the process itself and removes them with the form', async () => {
-    const element = await mount('review-alert', {forms})
+    const element = await mount('review-alert', { forms })
     const guid = forms[1]!.formGuid
 
     await pick('editor-start-form-select', guid)
@@ -329,7 +349,7 @@ describe('ElementPropertiesPanel', () => {
   })
 
   it('chooses a tool from the browser, writes its topic and warns that a step needs an error path', async () => {
-    const element = await mount('close', {tools})
+    const element = await mount('close', { tools })
 
     expect(harness!.byTestId('editor-boundary-warning')).not.toBeNull()
     expect(harness!.byTestId('editor-step-current')?.textContent).toContain('Closes the case')
@@ -350,7 +370,7 @@ describe('ElementPropertiesPanel', () => {
   })
 
   it('asks an agent with an instruction written as the prompt input', async () => {
-    const element = await mount('close', {tools})
+    const element = await mount('close', { tools })
 
     await click('editor-tool-browse')
     await click('editor-tool-agent')
@@ -362,15 +382,15 @@ describe('ElementPropertiesPanel', () => {
     await type('editor-agent-prompt', 'Review the alert.')
 
     expect(readStep(element)).toBe('jube.agent.Triage')
-    expect(readInputs(element)).toEqual([{name: 'prompt', value: 'Review the alert.'}])
+    expect(readInputs(element)).toEqual([{ name: 'prompt', value: 'Review the alert.' }])
 
     await click('editor-input-add')
     await type('editor-input-name-0', 'subject')
     await type('editor-input-value-0', 'Hello')
 
     expect(readInputs(element)).toEqual([
-      {name: 'prompt', value: 'Review the alert.'},
-      {name: 'subject', value: 'Hello'},
+      { name: 'prompt', value: 'Review the alert.' },
+      { name: 'subject', value: 'Hello' },
     ])
   })
 
@@ -388,7 +408,9 @@ describe('ElementPropertiesPanel', () => {
     await type('editor-doc-purpose', 'Review an alert.')
     await type('editor-doc-starts', 'An alert is raised.')
 
-    expect(readDocumentation(process)).toBe('Purpose: Review an alert.\nStarts when: An alert is raised.')
+    expect(readDocumentation(process)).toBe(
+      'Purpose: Review an alert.\nStarts when: An alert is raised.',
+    )
     expect(harness!.byTestId('editor-docs-missing')).toBeNull()
   })
 
@@ -403,16 +425,20 @@ describe('ElementPropertiesPanel', () => {
     const [first, second] = element.outgoing!
 
     expect(readCondition(first!)).toBe("${!empty review_outcome && review_outcome == 'reject'}")
-    expect((harness!.byTestId('editor-condition-0') as HTMLInputElement).value).toContain('review_outcome')
+    expect((harness!.byTestId('editor-condition-0') as HTMLInputElement).value).toContain(
+      'review_outcome',
+    )
 
     expect(harness!.byTestId('editor-insert-1')!.querySelectorAll('optgroup')).toHaveLength(1)
 
     writeStep(loaded!.services, loaded!.element('close'), 'jube.agent.Triage')
     revision++
-    harness!.mounted.setProps({revision})
+    harness!.mounted.setProps({ revision })
     await harness!.settle()
 
-    const groups = [...harness!.byTestId('editor-insert-1')!.querySelectorAll('optgroup')].map((g) => g.label)
+    const groups = [...harness!.byTestId('editor-insert-1')!.querySelectorAll('optgroup')].map(
+      (g) => g.label,
+    )
 
     expect(groups).toContain('Verdict of an agent step')
 
@@ -461,10 +487,14 @@ describe('ElementPropertiesPanel', () => {
   it('shows a duration it cannot express as one number and unit instead of overwriting it silently', async () => {
     const timer = await mount('timer')
 
-    loaded.services.modeling.updateModdleProperties(timer, (timer.businessObject.eventDefinitions as never[])[0]!, {
-      timeDuration: loaded.services.bpmnFactory.create('bpmn:FormalExpression', {body: 'P1M'}),
-    })
-    harness!.mounted.setProps({revision: ++revision})
+    loaded.services.modeling.updateModdleProperties(
+      timer,
+      (timer.businessObject.eventDefinitions as never[])[0]!,
+      {
+        timeDuration: loaded.services.bpmnFactory.create('bpmn:FormalExpression', { body: 'P1M' }),
+      },
+    )
+    harness!.mounted.setProps({ revision: ++revision })
     await harness!.settle()
 
     expect(harness!.byTestId('editor-timer-other')?.textContent).toContain('P1M')

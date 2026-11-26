@@ -11,18 +11,18 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {parseActivation} from '../../../../watcher/parse'
-import type {JournalRow} from '../../types'
-import {onImpossibleLegs, toRawPoints} from '../points'
+import { describe, expect, it } from 'vitest'
+import { parseActivation } from '../../../../watcher/parse'
+import type { JournalRow } from '../../types'
+import { onImpossibleLegs, toRawPoints } from '../points'
 
 const t = (key: string, values?: Record<string, unknown>) =>
   values ? `${key} ${JSON.stringify(values)}` : key
 
-const location = {latitude: 'Lat', longitude: 'Lon'}
+const location = { latitude: 'Lat', longitude: 'Lon' }
 const lanes = [
-  {key: 'AccountId', value: 'A1'},
-  {key: 'Device', value: 'D9'},
+  { key: 'AccountId', value: 'A1' },
+  { key: 'Device', value: 'D9' },
 ]
 
 const row = (extra: Record<string, unknown>): JournalRow =>
@@ -46,7 +46,7 @@ describe('replay points', () => {
           Lat: 48.8,
           Lon: 2.3,
         }),
-        row({Id: 1, Lat: 51.5, Lon: -0.12}),
+        row({ Id: 1, Lat: 51.5, Lon: -0.12 }),
         row({
           Id: 2,
           EntityAnalysisModelInstanceEntryGuid: 'g2',
@@ -72,7 +72,7 @@ describe('replay points', () => {
   it('draws each lane as its own trail', () => {
     const points = toRawPoints(
       [
-        row({Lat: 51.5, Lon: -0.12}),
+        row({ Lat: 51.5, Lon: -0.12 }),
         row({
           Id: 2,
           EntityAnalysisModelInstanceEntryGuid: 'g2',
@@ -106,11 +106,11 @@ describe('replay points', () => {
 
   it('leaves a transaction with no usable location unlocated for the map to count', () => {
     const parsed = [
-      row({Lat: null, Lon: null}),
-      row({Id: 2, EntityAnalysisModelInstanceEntryGuid: 'g2', Lat: 0, Lon: 0}),
-      row({Id: 3, EntityAnalysisModelInstanceEntryGuid: 'g3', Lat: 'x', Lon: 1}),
-      row({Id: 4, EntityAnalysisModelInstanceEntryGuid: 'g4', Lat: 120, Lon: 1}),
-      row({Id: 5, EntityAnalysisModelInstanceEntryGuid: 'g5', Lat: '51.5', Lon: '-0.1'}),
+      row({ Lat: null, Lon: null }),
+      row({ Id: 2, EntityAnalysisModelInstanceEntryGuid: 'g2', Lat: 0, Lon: 0 }),
+      row({ Id: 3, EntityAnalysisModelInstanceEntryGuid: 'g3', Lat: 'x', Lon: 1 }),
+      row({ Id: 4, EntityAnalysisModelInstanceEntryGuid: 'g4', Lat: 120, Lon: 1 }),
+      row({ Id: 5, EntityAnalysisModelInstanceEntryGuid: 'g5', Lat: '51.5', Lon: '-0.1' }),
     ]
       .map((item) => toRawPoints([item], location, lanes, t)[0])
       .map((raw) => parseActivation(raw))
@@ -186,15 +186,15 @@ describe('replay points', () => {
 
     it('keeps each key to its own trail and ignores what has no usable location', () => {
       const here = at(0, 51.5074, -0.1278)
-      const there = at(1, 48.8566, 2.3522, {keyValue: 'D9', id: 'other'})
-      const nowhere = at(1, 0, 0, {id: 'nowhere'})
-      const missing = at(1, 0, 0, {id: 'missing', latitude: null, longitude: null})
+      const there = at(1, 48.8566, 2.3522, { keyValue: 'D9', id: 'other' })
+      const nowhere = at(1, 0, 0, { id: 'nowhere' })
+      const missing = at(1, 0, 0, { id: 'missing', latitude: null, longitude: null })
 
       expect(onImpossibleLegs([here, there, nowhere, missing], 300, 50)).toEqual([])
     })
 
     it('counts two places at the same instant as a leg that could not happen', () => {
-      const points = [at(0, 51.5074, -0.1278), at(0, 48.8566, 2.3522, {id: 'same'})]
+      const points = [at(0, 51.5074, -0.1278), at(0, 48.8566, 2.3522, { id: 'same' })]
 
       expect(onImpossibleLegs(points, 900, 50)).toHaveLength(2)
     })
@@ -202,7 +202,7 @@ describe('replay points', () => {
   it('draws the rows the filter left out dim and never lets them feed a trail', () => {
     const points = toRawPoints(
       [
-        row({Id: 1, Lat: 51.5, Lon: -0.12}),
+        row({ Id: 1, Lat: 51.5, Lon: -0.12 }),
         row({
           Id: 2,
           EntityAnalysisModelInstanceEntryGuid: 'g2',
@@ -226,8 +226,8 @@ describe('replay points', () => {
     )
 
     expect(points.map((point) => point.dim)).toEqual([false, true, false])
-    expect(points[1]).toMatchObject({previousLatitude: undefined})
-    expect(points[2]).toMatchObject({previousLatitude: 51.5, previousLongitude: -0.12})
+    expect(points[1]).toMatchObject({ previousLatitude: undefined })
+    expect(points[2]).toMatchObject({ previousLatitude: 51.5, previousLongitude: -0.12 })
 
     const activation = parseActivation(points[1])
 
@@ -238,7 +238,7 @@ describe('replay points', () => {
   it('keeps the dim rows when only the improbable legs are asked for', () => {
     const points = toRawPoints(
       [
-        row({Id: 1, Lat: 51.5, Lon: -0.12}),
+        row({ Id: 1, Lat: 51.5, Lon: -0.12 }),
         row({
           Id: 2,
           EntityAnalysisModelInstanceEntryGuid: 'g2',

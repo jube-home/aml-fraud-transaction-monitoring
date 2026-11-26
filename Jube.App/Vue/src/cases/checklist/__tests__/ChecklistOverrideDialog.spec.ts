@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {ApiError} from '../../../api/useApi'
-import {useConfirmStore} from '../../../stores/confirm'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../../../api/useApi'
+import { useConfirmStore } from '../../../stores/confirm'
 import ChecklistOverrideDialog from '../ChecklistOverrideDialog.vue'
-import {installDialogStubs, mountWith, settle, type Harness} from './support'
+import { installDialogStubs, mountWith, settle, type Harness } from './support'
 
 const override = vi.fn()
 
 vi.mock('../api', async (original) => ({
   ...(await original<typeof import('../api')>()),
-  checklistApi: {override: (...args: unknown[]) => override(...args)},
+  checklistApi: { override: (...args: unknown[]) => override(...args) },
 }))
 
 let harness: Harness | undefined
@@ -37,12 +37,12 @@ function type(text: string): void {
   const area = harness!.byTestId('checklist-override-reason') as HTMLTextAreaElement
 
   area.value = text
-  area.dispatchEvent(new Event('input', {bubbles: true}))
+  area.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
 describe('ChecklistOverrideDialog', () => {
   it('needs a reason before it can be submitted', async () => {
-    harness = await mountWith(ChecklistOverrideDialog, {open: true, caseId: 9041}, ['close'])
+    harness = await mountWith(ChecklistOverrideDialog, { open: true, caseId: 9041 }, ['close'])
 
     const submit = harness.byTestId('checklist-override-submit') as HTMLButtonElement
 
@@ -58,8 +58,8 @@ describe('ChecklistOverrideDialog', () => {
   })
 
   it('sends the trimmed reason for the case and closes', async () => {
-    override.mockResolvedValue({id: 1})
-    harness = await mountWith(ChecklistOverrideDialog, {open: true, caseId: 9041}, ['close'])
+    override.mockResolvedValue({ id: 1 })
+    harness = await mountWith(ChecklistOverrideDialog, { open: true, caseId: 9041 }, ['close'])
 
     type('  Verified by phone.  ')
     await settle()
@@ -72,7 +72,7 @@ describe('ChecklistOverrideDialog', () => {
 
   it('shows the server refusal inline and stays open', async () => {
     override.mockRejectedValue(new ApiError(409, 'The holder of the case cannot override it.'))
-    harness = await mountWith(ChecklistOverrideDialog, {open: true, caseId: 9041}, ['close'])
+    harness = await mountWith(ChecklistOverrideDialog, { open: true, caseId: 9041 }, ['close'])
 
     type('Verified by phone.')
     await settle()
@@ -90,11 +90,11 @@ describe('dismissing a lightbox that holds typed text', () => {
   function pressEscape(): void {
     harness!
       .byTestId('checklist-override-dialog')!
-      .dispatchEvent(new Event('cancel', {cancelable: true}))
+      .dispatchEvent(new Event('cancel', { cancelable: true }))
   }
 
   it('closes at once when nothing has been typed', async () => {
-    harness = await mountWith(ChecklistOverrideDialog, {open: true, caseId: 9041}, ['close'])
+    harness = await mountWith(ChecklistOverrideDialog, { open: true, caseId: 9041 }, ['close'])
 
     pressEscape()
     await settle()
@@ -103,7 +103,7 @@ describe('dismissing a lightbox that holds typed text', () => {
   })
 
   it('asks before discarding, and stays open when the user keeps editing', async () => {
-    harness = await mountWith(ChecklistOverrideDialog, {open: true, caseId: 9041}, ['close'])
+    harness = await mountWith(ChecklistOverrideDialog, { open: true, caseId: 9041 }, ['close'])
 
     const confirm = useConfirmStore(harness.pinia)
 
@@ -120,7 +120,7 @@ describe('dismissing a lightbox that holds typed text', () => {
   })
 
   it('closes once the user chooses to discard', async () => {
-    harness = await mountWith(ChecklistOverrideDialog, {open: true, caseId: 9041}, ['close'])
+    harness = await mountWith(ChecklistOverrideDialog, { open: true, caseId: 9041 }, ['close'])
 
     const confirm = useConfirmStore(harness.pinia)
 

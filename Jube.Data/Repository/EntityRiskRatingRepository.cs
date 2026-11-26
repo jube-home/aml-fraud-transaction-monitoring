@@ -24,10 +24,11 @@ namespace Jube.Data.Repository
     using LinqToDB.Data;
     using Npgsql;
     using Poco;
+    using Jube.Data.Repository.Models;
 
-    public class EntityRiskRatingRepository(DbContext dbContext)
+    public class EntityRiskRatingRepository(DbContext dbContext, int? tenantRegistryId = null)
     {
-        public Task<EntityRiskRating> CurrentAsync(int tenantRegistryId, string keyName, string keyValue,
+        public Task<EntityRiskRating> GetLastByKeyNameKeyValueAsync(string keyName, string keyValue,
             CancellationToken token = default)
         {
             return dbContext.EntityRiskRating
@@ -35,7 +36,7 @@ namespace Jube.Data.Repository
                 .OrderByDescending(o => o.Version).FirstOrDefaultAsync(token);
         }
 
-        public Task<List<EntityRiskRating>> HistoryAsync(int tenantRegistryId, string keyName, string keyValue,
+        public Task<List<EntityRiskRating>> GetByKeyNameKeyValueOrderByVersionDescAsync(string keyName, string keyValue,
             int take, CancellationToken token = default)
         {
             return dbContext.EntityRiskRating
@@ -43,7 +44,7 @@ namespace Jube.Data.Repository
                 .OrderByDescending(o => o.Version).Take(take).ToListAsync(token);
         }
 
-        public async Task<bool> AppendAsync(EntityRiskRating model, int expectedVersion,
+        public async Task<bool> InsertAsync(EntityRiskRating model, int expectedVersion,
             CancellationToken token = default)
         {
             model.Version = expectedVersion + 1;
@@ -60,42 +61,5 @@ namespace Jube.Data.Repository
                 return false;
             }
         }
-
-        public Task<List<EntityRiskRating>> ListDueAsync(int tenantRegistryId, DateTime now, int take,
-            CancellationToken token = default)
-        {
-            const string sql = """
-                SELECT c.* FROM "EntityRiskRating" c
-                WHERE c."TenantRegistryId" = @tenant AND c."ReviewByDate" IS NOT NULL AND c."ReviewByDate" <= @now
-                  AND NOT EXISTS (SELECT 1 FROM "EntityRiskRating" n
-                                  WHERE n."TenantRegistryId" = c."TenantRegistryId" AND n."KeyName" = c."KeyName"
-                                    AND n."KeyValue" = c."KeyValue" AND n."Version" > c."Version")
-                ORDER BY c."ReviewByDate", c."Id" LIMIT @take
-                """;
-
-            return dbContext.QueryToListAsync<EntityRiskRating>(sql, token,
-                new DataParameter("tenant", tenantRegistryId), new DataParameter("now", now),
-                new DataParameter("take", take));
-        }
-
-        public Task<List<EntityRiskDueCount>> CountDueByTenantAsync(DateTime now, CancellationToken token = default)
-        {
-            const string sql = """
-                SELECT c."TenantRegistryId", COUNT(*)::int AS "Due" FROM "EntityRiskRating" c
-                WHERE c."ReviewByDate" IS NOT NULL AND c."ReviewByDate" <= @now
-                  AND NOT EXISTS (SELECT 1 FROM "EntityRiskRating" n
-                                  WHERE n."TenantRegistryId" = c."TenantRegistryId" AND n."KeyName" = c."KeyName"
-                                    AND n."KeyValue" = c."KeyValue" AND n."Version" > c."Version")
-                GROUP BY c."TenantRegistryId"
-                """;
-
-            return dbContext.QueryToListAsync<EntityRiskDueCount>(sql, token, new DataParameter("now", now));
-        }
-    }
-
-    public class EntityRiskDueCount
-    {
-        public int TenantRegistryId { get; set; }
-        public int Due { get; set; }
     }
 }

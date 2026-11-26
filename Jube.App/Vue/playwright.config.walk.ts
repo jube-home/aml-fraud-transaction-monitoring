@@ -14,6 +14,12 @@
 import process from 'node:process'
 import { defineConfig, devices } from '@playwright/test'
 
+if (!process.env.JUBE_WALK_PASSWORD) {
+  throw new Error(
+    'Set JUBE_WALK_PASSWORD (and JUBE_WALK_BASE_URL) to walk the pages against a live stack.',
+  )
+}
+
 export default defineConfig({
   testDir: './e2e',
   testMatch: 'processScenarios.spec.ts',
@@ -34,5 +40,10 @@ export default defineConfig({
     headless: true,
     screenshot: 'only-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 1000 } } }],
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 1000 } },
+    },
+  ],
 })

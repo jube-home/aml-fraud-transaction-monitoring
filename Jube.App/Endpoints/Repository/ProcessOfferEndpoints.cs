@@ -19,13 +19,15 @@ using System.Threading.Tasks;
 using Jube.App.Code;
 using Jube.Data.Context;
 using Jube.Dto.Repository.ProcessOffer;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
+using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessOffer;
 using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Endpoints.Repository
 {
@@ -39,30 +41,19 @@ namespace Jube.App.Endpoints.Repository
                 .RequireAuthorization()
                 .WithTags("ProcessOffer");
 
-            group.MapGet("ForCase/{caseId:int}", (int caseId, HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, CancellationToken token) =>
-                    ExecuteAsync("GET", $"{Base}/ForCase/{caseId}", context, log, environment,
-                        async service => TypedResults.Ok(await service.ForCaseAsync(caseId, token)), token))
+            group.MapGet("ForCase/{caseId:int}", ForCaseAsync)
                 .Produces<List<ProcessOfferCaseDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessOfferForCase");
 
-            group.MapGet("", ([FromQuery] int entityKind, [FromQuery] Guid entityGuid, HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, CancellationToken token) =>
-                    ExecuteAsync("GET", Base, context, log, environment,
-                        async service => TypedResults.Ok(await service.ListAsync(entityKind, entityGuid, token)),
-                        token))
+            group.MapGet("ByEntityKindEntityGuid/{entityKind:int}/{entityGuid:guid}", ListAsync)
                 .Produces<List<ProcessOfferDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("ProcessOfferList");
 
-            group.MapPut("", ([FromBody] ProcessOfferReplaceDto request, HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, CancellationToken token) =>
-                    ExecuteAsync("PUT", Base, context, log, environment,
-                        async service => TypedResults.Ok(await service.ReplaceAsync(request.EntityKind,
-                            request.EntityGuid, request.DefinitionKeys, token)), token))
+            group.MapPut("", ReplaceAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<ProcessOfferDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -71,8 +62,35 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessOfferReplace");
         }
 
+        private static Task<IResult> ForCaseAsync(int caseId, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/ForCase/{caseId}", context, log, environment, stringLocalizerFactory, serviceChangeBus,
+                async service => TypedResults.Ok(await service.ForCaseAsync(caseId, token)), token);
+        }
+
+        private static Task<IResult> ListAsync(int entityKind, Guid entityGuid,
+            HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/ByEntityKindEntityGuid/{entityKind}/{entityGuid}", context, log, environment, stringLocalizerFactory, serviceChangeBus,
+                async service => TypedResults.Ok(await service.ListAsync(entityKind, entityGuid, token)),
+                token);
+        }
+
+        private static Task<IResult> ReplaceAsync([FromBody] ProcessOfferReplaceDto request, HttpContext context,
+            ILog log, DynamicEnvironment.DynamicEnvironment environment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            return ExecuteAsync("PUT", Base, context, log, environment, stringLocalizerFactory, serviceChangeBus,
+                async service => TypedResults.Ok(await service.ReplaceAsync(request.EntityKind,
+                    request.EntityGuid, request.DefinitionKeys, token)), token);
+        }
+
         private static async Task<IResult> ExecuteAsync(string method, string route, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             Func<ProcessOfferService, Task<IResult>> action, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
@@ -82,7 +100,8 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await ProcessOfferService.CreateAsync(dbContext, user, log, token, dynamicEnvironment);
+                var service = await ProcessOfferService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, token, dynamicEnvironment);
 
                 return await action(service);
             }
@@ -103,9 +122,9 @@ namespace Jube.App.Endpoints.Repository
             {
                 return TypedResults.NotFound();
             }
-            catch (ValidationException ex)
+            catch (DtoValidationException ex)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest(ex.Result);
             }
             catch (OperationCanceledException)
             {

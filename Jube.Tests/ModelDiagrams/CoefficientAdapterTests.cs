@@ -23,6 +23,7 @@ using Jube.Service.ModelDiagrams.Exceptions;
 
 namespace Jube.Test.ModelDiagrams
 {
+    [Trait("Category", "Unit")]
     public class CoefficientAdapterTests
     {
         private static CoefficientDiagramSpec Spec(string json, ModelDiagramOptions? options = null)

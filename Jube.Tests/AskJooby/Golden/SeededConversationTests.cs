@@ -11,6 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -19,8 +22,11 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Poco;
-using Jube.Service.AskJoobyRunMonitor;
+using Jube.Data.Seeding;
+using Jube.Service.Query.AskJoobyRunMonitor;
+using Jube.Process.Guard;
 using Jube.Service.Process.Library;
+using Jube.Service.Process.Tools;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
@@ -34,6 +40,10 @@ namespace Jube.Test.AskJooby.Golden
     [Collection("Database")]
     public sealed class SeededConversationTests(DatabaseFixture fx)
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         private const string Delimiter = "\"\"\"\"\"\"";
         private static readonly string[] seededUsers = ["Administrator", "Reviewer", "Supervisor", "Analyst"];
 
@@ -114,7 +124,7 @@ namespace Jube.Test.AskJooby.Golden
                 root.TenantRegistryId.Should().Be(seed.TenantRegistryId, seed.SeedKey);
                 root.StopReasonId.Should().NotBeNull(seed.SeedKey);
 
-                var service = await AskJoobyRunMonitorService.CreateAsync(db, "Administrator", TestLog.NoOp,
+                var service = await AskJoobyRunMonitorService.CreateAsync(db, "Administrator", TestLog.NoOp, localizers,
                     audit: TestLog.NoOp);
 
                 var detail = await service.GetAsync(root.Id);
@@ -133,6 +143,8 @@ namespace Jube.Test.AskJooby.Golden
             statements.Should().NotBeEmpty();
 
             await using var db = fx.GetApplicationDbContext();
+
+            await db.ExecuteAsync(SeedAnchors.Sql);
 
             foreach (var statement in statements)
             {
@@ -159,14 +171,22 @@ namespace Jube.Test.AskJooby.Golden
         {
             await using var admin = fx.GetDbContext();
 
+            var tenant = await admin.ExecuteAsync<int?>("""
+                select m."TenantRegistryId" from "EntityAnalysisModel" m
+                where m."Guid" = '90c425fd-101a-420b-91d1-cb7a24a969cc'::uuid and coalesce(m."Deleted", 0) = 0
+                """);
+
+            tenant.Should().NotBeNull("the seed anchors resolve the example model's tenant on every database; none was found, so the seed was not applied");
+
+            await new ProcessLibraryInstaller(admin, new ProcessDefinitionGuard(tools: ProcessToolRegistry.Default),
+                TestLog.NoOp).InstallTenantAsync(tenant!.Value);
+
             var defined = await admin.ProcessDefinition.AnyAsync(a => a.DefinitionKey == "platform-health-review");
             var cases = await admin.Case.CountAsync(c => c.CaseKeyValue == AskJoobyHealthReviewSeeder.WaitingCase
                                                          || c.CaseKeyValue == AskJoobyHealthReviewSeeder.CompletedCase);
 
-            if (!defined || cases < 2)
-            {
-                return;
-            }
+            defined.Should().BeTrue("the process library installer installs the platform health review definition for the tenant");
+            cases.Should().Be(2, "the smoke seed creates the two cases the health review runs are linked to on every database");
 
             await using var db = fx.GetApplicationDbContext();
 

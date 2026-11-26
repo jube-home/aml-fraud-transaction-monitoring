@@ -153,7 +153,7 @@ The message stating that the case changed arises where the holder released the c
 
 ## Case Supervision agent
 
-The same four operations (workload, stuck locks, break lock and reassign) are available to [Ask Jooby](../../../AskJooby/index.html) through the Case Supervision specialist under the Case Investigation Desk, with a confirmation required before either change is carried out.
+The same five operations (workload, stuck locks, break lock, take over and reassign) are available to [Ask Jooby](../../../AskJooby/index.html) through the Case Supervision specialist under the Case Investigation Desk, with a confirmation required before any change is carried out. The specialist also reassigns and closes many cases at once and places and lifts a legal hold.
 
 ## Permissions and security
 

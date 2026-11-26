@@ -12,21 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {describeApiError} from '../../api/problems'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { describeApiError } from '../../api/problems'
 import ProblemAlert from '../../components/ProblemAlert.vue'
-import SvirfdRecord from '../../components/svirfd/SvirfdRecord.vue'
-import {queryKeys} from '../../api/queryKeys'
-import {svirfdApi} from '../../svirfd/api'
-import {tenantRemoteOff} from '../../svirfd/status'
+import SvirfdRecord from '../../svirfd/SvirfdRecord.vue'
+import { queryKeys } from '../../api/queryKeys'
+import { svirfdApi } from '../../svirfd/api'
+import { tenantRemoteOff } from '../../svirfd/status'
 
 const props = defineProps<{ workflow: string; id: number; field: string }>()
 
 const emit = defineEmits<{ close: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const comparison = useQuery({
   queryKey: computed(
@@ -51,9 +51,9 @@ const data = computed(() => comparison.data.value)
 const reasons = computed(() =>
   comparison.error.value
     ? describeApiError(comparison.error.value, {
-      failed: t('journal.svirfd.failed'),
-      refused: t('svirfd.forbidden'),
-    })
+        failed: t('journal.svirfd.failed'),
+        refused: t('svirfd.forbidden'),
+      })
     : [],
 )
 </script>
@@ -62,7 +62,7 @@ const reasons = computed(() =>
   <section class="flex flex-col gap-3" data-testid="journal-svirfd">
     <header class="flex items-center justify-between gap-2">
       <h4 dir="auto" class="text-sm font-semibold">
-        {{ t('journal.svirfd.title', {ip: data?.ip ?? ''}) }}
+        {{ t('journal.svirfd.title', { ip: data?.ip ?? '' }) }}
       </h4>
       <button
         type="button"
@@ -87,7 +87,7 @@ const reasons = computed(() =>
       <span class="sr-only">{{ t('journal.svirfd.loading') }}</span>
     </div>
 
-    <ProblemAlert v-else-if="comparison.isError.value" :reasons="reasons"/>
+    <ProblemAlert v-else-if="comparison.isError.value" :reasons="reasons" />
 
     <template v-else-if="data">
       <template v-if="data.fresh && data.stored">
@@ -98,7 +98,7 @@ const reasons = computed(() =>
           :narrative="data.fresh.narrative"
           :attribution="data.fresh.attribution"
           :licence-url="data.fresh.licenceUrl"
-          :mode="data.fresh.mode"
+          :mode-id="data.fresh.modeId"
           :stored="data.stored"
           :stored-at="data.storedAt"
           :drift="data.drift"

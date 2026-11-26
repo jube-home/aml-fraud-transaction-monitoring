@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {nextTick} from 'vue'
-import {createPinia} from 'pinia'
-import {createMemoryHistory} from 'vue-router'
-import {VueQueryPlugin} from '@tanstack/vue-query'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+import { createPinia } from 'pinia'
+import { createMemoryHistory } from 'vue-router'
+import { VueQueryPlugin } from '@tanstack/vue-query'
 import App from '../App.vue'
-import {createAppRouter} from '../router'
-import {createI18nInstance, loadLocale} from '../i18n'
-import {createQueryClient} from '../api/queryClient'
-import {resetAntiforgeryToken, setApiHandlers} from '../api/useApi'
-import {mountVapor, type MountedVapor} from '../test-support/mountVapor'
+import { createAppRouter } from '../router'
+import { createI18nInstance, loadLocale } from '../i18n'
+import { createQueryClient } from '../api/queryClient'
+import { resetAntiforgeryToken, setApiHandlers } from '../api/useApi'
+import { mountVapor, type MountedVapor } from '../test-support/mountVapor'
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -47,7 +47,7 @@ async function mountApp(path: string) {
 
   setApiHandlers({
     onUnauthorized: () => {
-      void router.push({name: 'login', query: {redirect: router.currentRoute.value.fullPath}})
+      void router.push({ name: 'login', query: { redirect: router.currentRoute.value.fullPath } })
     },
   })
 
@@ -55,11 +55,11 @@ async function mountApp(path: string) {
   await router.isReady()
 
   mounted = mountVapor(App, {
-    plugins: [createPinia(), router, i18n, [VueQueryPlugin, {queryClient: createQueryClient()}]],
+    plugins: [createPinia(), router, i18n, [VueQueryPlugin, { queryClient: createQueryClient() }]],
   })
   await settle()
 
-  return {router, i18n, root: mounted.root}
+  return { router, i18n, root: mounted.root }
 }
 
 beforeEach(() => {
@@ -85,7 +85,7 @@ afterEach(() => {
 
 describe('the app under Vapor with every runtime dependency', () => {
   it('opens on the sign-in page by default', async () => {
-    const {root, router} = await mountApp('/')
+    const { root, router } = await mountApp('/')
 
     expect(router.currentRoute.value.name).toBe('login')
     expect(root.querySelector('h1')?.textContent).toBe('Sign in')
@@ -93,14 +93,14 @@ describe('the app under Vapor with every runtime dependency', () => {
   })
 
   it('keeps the old /login address working', async () => {
-    const {router} = await mountApp('/login?redirect=/sanctions')
+    const { router } = await mountApp('/login?redirect=/sanctions')
 
     expect(router.currentRoute.value.name).toBe('login')
     expect(router.currentRoute.value.query.redirect).toBe('/sanctions')
   })
 
   it('shows the not-found page for an unknown path', async () => {
-    const {root} = await mountApp('/nowhere/at/all')
+    const { root } = await mountApp('/nowhere/at/all')
 
     expect(root.querySelector('h1')?.textContent).toBe('Page not found')
     expect(root.querySelector('[data-testid="not-found-previous"]')).toBeNull()
@@ -110,8 +110,8 @@ describe('the app under Vapor with every runtime dependency', () => {
   })
 
   it('returns from the not-found page to the page it came from', async () => {
-    vi.stubGlobal('navigation', {canGoBack: true})
-    const {root, router} = await mountApp('/')
+    vi.stubGlobal('navigation', { canGoBack: true })
+    const { root, router } = await mountApp('/')
     await router.push('/nowhere/at/all')
     await settle()
 
@@ -123,7 +123,7 @@ describe('the app under Vapor with every runtime dependency', () => {
   })
 
   it('switches theme through the store', async () => {
-    const {root} = await mountApp('/')
+    const { root } = await mountApp('/')
     root.querySelector<HTMLButtonElement>('[data-testid="theme-dark"]')!.click()
     await settle()
 
@@ -132,7 +132,7 @@ describe('the app under Vapor with every runtime dependency', () => {
   })
 
   it('switches language and re-renders translated text', async () => {
-    const {root} = await mountApp('/')
+    const { root } = await mountApp('/')
     root.querySelector<HTMLButtonElement>('[data-testid="locale-pl"]')!.click()
     await until(() => root.querySelector('h1')?.textContent === 'Zaloguj się')
 
@@ -141,9 +141,9 @@ describe('the app under Vapor with every runtime dependency', () => {
   })
 
   it('redirects to the login route with the return address on a 401', async () => {
-    fetchMock.mockResolvedValue(new Response(null, {status: 401}))
+    fetchMock.mockResolvedValue(new Response(null, { status: 401 }))
 
-    const {root, router} = await mountApp('/sanctions')
+    const { root, router } = await mountApp('/sanctions')
     await settle()
 
     expect(router.currentRoute.value.name).toBe('login')

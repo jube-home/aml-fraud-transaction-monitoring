@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
+using Jube.Engine.InlineScriptEvents;
 using Svirfd;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
@@ -36,11 +37,14 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
                 foreach (var entity in plan.Entities)
                 {
-                    IpResponse record = null;
+                    var before = await context.RaiseBeforeAsync<IpResponse>(InlineScriptEventKind.Svirfd, entity.Id,
+                        null, entity.Name).ConfigureAwait(false);
 
+                    var record = before.Value;
                     var address = payload.Payload.TryGetValue(entity.Field, out var value) ? value.AsString() : null;
 
-                    if (lookup is { Enabled: true, Ready: true } && !string.IsNullOrWhiteSpace(address))
+                    if (!before.Cancel && lookup is { Enabled: true, Ready: true } &&
+                        !string.IsNullOrWhiteSpace(address))
                     {
                         if (remote)
                         {
@@ -69,6 +73,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                             record = record with { Narrative = null };
                         }
                     }
+
+                    record = (await context.RaiseAfterAsync(InlineScriptEventKind.Svirfd, entity.Id, null,
+                        entity.Name, record).ConfigureAwait(false)).Value;
 
                     payload.Svirfd[entity.Name] = record;
 

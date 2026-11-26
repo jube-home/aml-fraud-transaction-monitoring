@@ -105,4 +105,7 @@
     <data name="MaxDwellMinutesOutOfRange" xml:space="preserve">
     <value>Menit tinggal maksimum harus antara 1 dan 525600, atau dikosongkan bila tidak ada target.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
 </root>

@@ -48,9 +48,12 @@ namespace Jube.Migrations.Branches.SubjectErasure
                         INSERT INTO public."PermissionSpecification" ("Id", "Name") VALUES (78, 'Request Erasure and Export Subject Data');
                         INSERT INTO public."PermissionSpecification" ("Id", "Name") VALUES (79, 'Approve Erasure');
                         INSERT INTO public."RoleRegistryPermission" ("RoleRegistryId", "PermissionSpecificationId", "Active", "CreatedDate", "CreatedUser", "Version", "Guid")
-                        SELECT 1, s."Id", 1, now() at time zone 'utc', 'Administrator', 1, gen_random_uuid()
-                        FROM public."PermissionSpecification" s WHERE s."Id" IN (78, 79)
-                          AND NOT EXISTS (SELECT 1 FROM public."RoleRegistryPermission" x WHERE x."RoleRegistryId" = 1
+                        SELECT r."Id", s."Id", 1, now() at time zone 'utc', 'Administrator', 1,
+                               md5('jube-seed:RoleRegistryPermission:' || coalesce((SELECT t."Name" FROM public."TenantRegistry" t WHERE t."Id" = r."TenantRegistryId"), '') || '/' || r."Name" || '/' || s."Id")::uuid
+                        FROM public."PermissionSpecification" s
+                        JOIN public."RoleRegistry" r ON r."Name" = 'Administrator' AND (r."Deleted" = 0 OR r."Deleted" IS NULL)
+                        WHERE s."Id" IN (78, 79)
+                          AND NOT EXISTS (SELECT 1 FROM public."RoleRegistryPermission" x WHERE x."RoleRegistryId" = r."Id"
                               AND x."PermissionSpecificationId" = s."Id" AND (x."Deleted" = 0 OR x."Deleted" IS NULL));
 
                         COMMENT ON TABLE public."ErasureRequest" IS 'A governed request to erase everything held about one subject, identified by an archive key name and value. A second person approves it, and the engine then removes the archived transactions, their keys, tags and versions, the subject''s graph nodes and edges, and nulls the payload copy on closed cases. The row is kept as the record of the erasure with its counts, and holds no personal data other than the key value itself.';

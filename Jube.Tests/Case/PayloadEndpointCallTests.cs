@@ -39,7 +39,7 @@ public sealed class PayloadEndpointCallTests
     [InlineData("http://localhost/release")]
     [InlineData("http://[::1]/release")]
     [InlineData("http://2852039166/latest/meta-data")]
-    public async Task AnInternalLiteralTargetIsRefusedAndNeverCalled(string url)
+    public async Task AnInternalLiteralTargetIsRefusedAndNeverCalledAsync(string url)
     {
         var result = await PayloadEndpointCall.SendAsync(Strict, url, text => text, true, () => "{}", TestLog.NoOp);
 
@@ -54,7 +54,7 @@ public sealed class PayloadEndpointCallTests
     [InlineData("file:///etc/passwd")]
     [InlineData("ftp://payments.example.test/x")]
     [InlineData("https://user:pass@payments.example.test/x")]
-    public async Task AHostThatTheTransactionCouldChooseOrAnotherSchemeIsRefused(string template)
+    public async Task AHostThatTheTransactionCouldChooseOrAnotherSchemeIsRefusedAsync(string template)
     {
         var result = await PayloadEndpointCall.SendAsync(Loopback, template,
             text => text.Replace("[@Payload.Host@]", "169.254.169.254").Replace("[@Payload.Path@]", "@evil.test/x"),
@@ -65,9 +65,9 @@ public sealed class PayloadEndpointCallTests
     }
 
     [Fact]
-    public async Task ATokenInThePathIsRenderedAndAnAllowedHostIsCalled()
+    public async Task ATokenInThePathIsRenderedAndAnAllowedHostIsCalledAsync()
     {
-        using var listener = new LoopbackListener();
+        await using var listener = new LoopbackListener();
 
         var result = await PayloadEndpointCall.SendAsync(Loopback, $"http://127.0.0.1:{listener.Port}/case/[@Payload.Id@]",
             text => text.Replace("[@Payload.Id@]", "42"), true, () => "{}", TestLog.NoOp);
@@ -77,9 +77,9 @@ public sealed class PayloadEndpointCallTests
     }
 
     [Fact]
-    public async Task ARepeatedlyFailingHostIsSuspendedAndNoLongerCalled()
+    public async Task ARepeatedlyFailingHostIsSuspendedAndNoLongerCalledAsync()
     {
-        using var listener = new LoopbackListener(_ => (500, null));
+        await using var listener = new LoopbackListener(_ => (500, null));
         var url = $"http://127.0.0.1:{listener.Port}/fail";
 
         for (var attempt = 0; attempt < 12; attempt++)

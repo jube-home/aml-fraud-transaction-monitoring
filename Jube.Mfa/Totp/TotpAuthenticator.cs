@@ -12,6 +12,7 @@
  */
 
 using System.Security.Cryptography;
+using System.Text;
 using OtpNet;
 
 namespace Jube.Mfa.Totp
@@ -21,6 +22,7 @@ namespace Jube.Mfa.Totp
         public const int SecretBytes = 20;
         public const int Digits = 6;
         public const int PeriodSeconds = 30;
+        public const int DriftSteps = 1;
 
         public static byte[] GenerateSecret()
         {
@@ -50,14 +52,37 @@ namespace Jube.Mfa.Totp
                 return false;
             }
 
-            var totp = new OtpNet.Totp(secret);
+            var moment = at ?? DateTime.UtcNow;
 
-            if (!totp.VerifyTotp(at ?? DateTime.UtcNow, code, out step, new VerificationWindow(1, 1)))
+            if (moment.Kind == DateTimeKind.Local)
             {
-                return false;
+                moment = moment.ToUniversalTime();
             }
 
-            return step > lastAcceptedStep;
+            var currentStep = (moment.Ticks - DateTime.UnixEpoch.Ticks) / TimeSpan.TicksPerSecond / PeriodSeconds;
+            var totp = new OtpNet.Totp(secret, PeriodSeconds, OtpHashMode.Sha1, Digits);
+            var presented = Encoding.ASCII.GetBytes(code);
+            var accepted = false;
+            var matched = 0L;
+
+            for (var offset = -DriftSteps; offset <= DriftSteps; offset++)
+            {
+                var candidate = currentStep + offset;
+                var expected = Encoding.ASCII.GetBytes(
+                    totp.ComputeTotp(DateTime.UnixEpoch.AddSeconds((double)candidate * PeriodSeconds)));
+
+                var equal = CryptographicOperations.FixedTimeEquals(expected, presented);
+
+                if (equal && candidate > lastAcceptedStep && (!accepted || candidate > matched))
+                {
+                    accepted = true;
+                    matched = candidate;
+                }
+            }
+
+            step = accepted ? matched : 0;
+
+            return accepted;
         }
     }
 }

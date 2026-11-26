@@ -54,4 +54,7 @@
     <data name="RequestJsonTooLarge" xml:space="preserve">
     <value>JSON permintaan lebih besar dari {0} karakter.</value>
   </data>
+  <data name="RequestJsonNotForXmlModel" xml:space="preserve">
+    <value>Jalur permintaan model XML adalah XPath, sehingga permintaan tidak dapat dibaca dari JSON untuknya. Gunakan transaksi yang diarsipkan sebagai gantinya.</value>
+  </data>
 </root>

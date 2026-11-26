@@ -13,7 +13,6 @@
 
 namespace Jube.Migrations.Branches.Svirfd
 {
-    using System;
     using FluentMigrator;
 
     [Migration(20263108500001)]
@@ -27,16 +26,15 @@ namespace Jube.Migrations.Branches.Svirfd
                 Name = "View Svirfd"
             });
 
-            Insert.IntoTable("RoleRegistryPermission").Row(new
-            {
-                RoleRegistryId = 1,
-                PermissionSpecificationId = 72,
-                Active = 1,
-                CreatedDate = DateTime.UtcNow,
-                CreatedUser = "Administrator",
-                Version = 1,
-                Guid = Guid.NewGuid()
-            });
+            Execute.Sql("""
+                        INSERT INTO public."RoleRegistryPermission" ("RoleRegistryId", "PermissionSpecificationId", "Active", "CreatedDate", "CreatedUser", "Version", "Guid")
+                        SELECT r."Id", 72, 1, now() at time zone 'utc', 'Administrator', 1,
+                               md5('jube-seed:RoleRegistryPermission:' || coalesce((SELECT t."Name" FROM public."TenantRegistry" t WHERE t."Id" = r."TenantRegistryId"), '') || '/' || r."Name" || '/' || 72)::uuid
+                        FROM public."RoleRegistry" r
+                        WHERE r."Name" = 'Administrator' AND (r."Deleted" = 0 OR r."Deleted" IS NULL)
+                          AND NOT EXISTS (SELECT 1 FROM public."RoleRegistryPermission" x WHERE x."RoleRegistryId" = r."Id"
+                              AND x."PermissionSpecificationId" = 72 AND (x."Deleted" = 0 OR x."Deleted" IS NULL));
+                        """);
         }
 
         public override void Down()

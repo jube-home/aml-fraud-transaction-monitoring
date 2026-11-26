@@ -118,8 +118,8 @@ An example of what it returns for a turn that has searched the documentation thi
 
 ```
 Level: Watching. Effort: Extreme.
-- 13 documentation searches, where 6 is already heavy.
-Used: ToolCalls 13/120, RagSearches 13/64, ModelCalls 14/150.
+- 13 documentation searches, where 4 is already heavy.
+Used: ToolCalls 13/120, RagSearches 13/16, ModelCalls 14/150.
 Next: narrow the question and stop widening the search.
 ```
 

@@ -37,6 +37,11 @@ namespace Jube.Service.Invoke
             return new InvokeResult(200) { Payload = payload, ContentType = contentType };
         }
 
+        public static InvokeResult Content(int statusCode, byte[] payload, string contentType)
+        {
+            return new InvokeResult(statusCode) { Payload = payload, ContentType = contentType };
+        }
+
         public static InvokeResult Json(int statusCode, object? value)
         {
             return new InvokeResult(statusCode) { HasJsonValue = true, JsonValue = value };

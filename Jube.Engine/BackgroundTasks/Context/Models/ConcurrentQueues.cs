@@ -30,6 +30,7 @@ namespace Jube.Engine.BackgroundTasks.Context.Models
         public ConcurrentQueue<TagMessage> PendingTagging { get; } = new ConcurrentQueue<TagMessage>();
         public ConcurrentQueue<Notification> PendingNotifications { get; } = new ConcurrentQueue<Notification>();
         public ConcurrentQueue<Webhook> PendingWebhooks { get; } = new ConcurrentQueue<Webhook>();
+        public ConcurrentQueue<ActivationProcess> PendingProcesses { get; } = new ConcurrentQueue<ActivationProcess>();
         public ConcurrentQueue<CreateCase> PendingCases { get; } = new ConcurrentQueue<CreateCase>();
     }
 }

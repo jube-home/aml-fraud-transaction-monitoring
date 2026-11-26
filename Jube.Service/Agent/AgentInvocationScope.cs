@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 namespace Jube.Service.Agent
 {
     public static class AgentInvocationScope
@@ -23,15 +24,7 @@ namespace Jube.Service.Agent
             var previous = active.Value;
             active.Value = true;
 
-            return new Restore(previous);
-        }
-
-        private sealed class Restore(bool previous) : IDisposable
-        {
-            public void Dispose()
-            {
-                active.Value = previous;
-            }
+            return new AgentInvocationScopeRestore(active, previous);
         }
     }
 }

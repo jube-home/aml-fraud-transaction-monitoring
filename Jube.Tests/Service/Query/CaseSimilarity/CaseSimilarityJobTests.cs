@@ -21,6 +21,7 @@ using Jube.Data.Query.GetCaseSimilarityDueQuery;
 using Jube.Dto.Options;
 using Jube.Service.Query.ArchiveKeyFields;
 using Jube.Service.Query.CaseSimilarity;
+using Jube.Service.Query.CaseSimilarity.Models;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.Query.CaseKeyJournal;

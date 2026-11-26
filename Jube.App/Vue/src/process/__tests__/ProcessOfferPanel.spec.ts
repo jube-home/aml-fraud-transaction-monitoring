@@ -11,17 +11,23 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness, type StubRoute} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  mountWith,
+  stubApi,
+  type Harness,
+  type StubRoute,
+} from '../../cases/checklist/__tests__/support'
 import ProcessOfferPanel from '../ProcessOfferPanel.vue'
-import ProcessBindingPanels from '../ProcessBindingPanels.vue'
-import {kindStatus, kindWorkflow} from '../bindingApi'
+import RecordProcessTiles from '../RecordProcessTiles.vue'
+import { recordProcessHost } from '../recordProcessHost'
+import { kindStatus, kindWorkflow } from '../bindingApi'
 
 const me = vi.fn()
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: {queryKey: ['me-offer-panel-test'], queryFn: () => me()},
+  meQueryOptions: { queryKey: ['me-offer-panel-test'], queryFn: () => me() },
 }))
 
 let harness: Harness | undefined
@@ -30,10 +36,42 @@ let api: ReturnType<typeof stubApi> | undefined
 const guid = 'a3333333-3333-3333-3333-333333333333'
 
 const definitions = [
-  {id: 1, definitionKey: 'request-information', kind: 1, name: 'Request information', latestVersionNumber: 1, latestStatus: 3, approvedVersionNumber: 1},
-  {id: 2, definitionKey: 'escalate', kind: 1, name: 'Escalate', latestVersionNumber: 1, latestStatus: 3, approvedVersionNumber: 1},
-  {id: 3, definitionKey: 'draft-one', kind: 1, name: 'Draft', latestVersionNumber: 1, latestStatus: 1, approvedVersionNumber: null},
-  {id: 4, definitionKey: 'a-decision', kind: 2, name: 'Decision table', latestVersionNumber: 1, latestStatus: 3, approvedVersionNumber: 1},
+  {
+    id: 1,
+    definitionKey: 'request-information',
+    kind: 1,
+    name: 'Request information',
+    latestVersionNumber: 1,
+    latestStatus: 3,
+    approvedVersionNumber: 1,
+  },
+  {
+    id: 2,
+    definitionKey: 'escalate',
+    kind: 1,
+    name: 'Escalate',
+    latestVersionNumber: 1,
+    latestStatus: 3,
+    approvedVersionNumber: 1,
+  },
+  {
+    id: 3,
+    definitionKey: 'draft-one',
+    kind: 1,
+    name: 'Draft',
+    latestVersionNumber: 1,
+    latestStatus: 1,
+    approvedVersionNumber: null,
+  },
+  {
+    id: 4,
+    definitionKey: 'a-decision',
+    kind: 2,
+    name: 'Decision table',
+    latestVersionNumber: 1,
+    latestStatus: 3,
+    approvedVersionNumber: 1,
+  },
 ]
 
 afterEach(() => {
@@ -44,39 +82,56 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-async function mount(kind: number, offers: object[], permissions: number[] = [85]): Promise<Harness> {
-  me.mockResolvedValue({userName: 'x', permissions, landlord: false})
+async function mount(
+  kind: number,
+  offers: object[],
+  permissions: number[] = [85],
+): Promise<Harness> {
+  me.mockResolvedValue({ userName: 'x', permissions, landlord: false })
 
   const routes = [
-    ['GET', /^\/api\/ProcessOffer\?/, () => ({status: 200, body: offers})],
-    ['GET', /^\/api\/ProcessDefinition$/, () => ({status: 200, body: definitions})],
+    [
+      'GET',
+      /^\/api\/ProcessOffer\/ByEntityKindEntityGuid\//,
+      () => ({ status: 200, body: offers }),
+    ],
+    ['GET', /^\/api\/ProcessDefinition$/, () => ({ status: 200, body: definitions })],
     [
       'PUT',
       /^\/api\/ProcessOffer$/,
       (call) => ({
         status: 200,
-        body: (call.body as {definitionKeys: string[]}).definitionKeys.map((definitionKey, index) => ({
-          id: index + 1,
-          definitionKey,
-          definitionName: definitionKey,
-          sortOrder: index,
-        })),
+        body: (call.body as { definitionKeys: string[] }).definitionKeys.map(
+          (definitionKey, index) => ({
+            id: index + 1,
+            definitionKey,
+            definitionName: definitionKey,
+            sortOrder: index,
+          }),
+        ),
       }),
     ],
   ] satisfies StubRoute[]
 
   api = stubApi(routes)
 
-  return mountWith(ProcessOfferPanel, {kind, guid})
+  return mountWith(ProcessOfferPanel, { kind, guid })
 }
 
 const offers = [
-  {id: 2, definitionKey: 'escalate', definitionName: 'Escalate', sortOrder: 1},
-  {id: 1, definitionKey: 'request-information', definitionName: 'Request information', sortOrder: 0},
+  { id: 2, definitionKey: 'escalate', definitionName: 'Escalate', sortOrder: 1 },
+  {
+    id: 1,
+    definitionKey: 'request-information',
+    definitionName: 'Request information',
+    sortOrder: 0,
+  },
 ]
 
 function names(): string[] {
-  return [...harness!.root.querySelectorAll('[data-testid^="offer-row-"] span')].map((node) => node.textContent!.trim())
+  return [...harness!.root.querySelectorAll('[data-testid^="offer-row-"] span')].map((node) =>
+    node.textContent!.trim(),
+  )
 }
 
 async function click(testId: string): Promise<void> {
@@ -98,7 +153,9 @@ describe('ProcessOfferPanel', () => {
   it('asks for the offers of the status and lists them by name in their saved order', async () => {
     harness = await mount(kindStatus, offers)
 
-    expect(api!.calls.some((call) => call.path === `/api/ProcessOffer?entityKind=3&entityGuid=${guid}`)).toBe(true)
+    expect(
+      api!.calls.some((call) => call.path === `/api/ProcessOffer/ByEntityKindEntityGuid/3/${guid}`),
+    ).toBe(true)
     expect(harness.root.textContent).toContain('Offered processes')
     expect(names()).toEqual(['Request information', 'Escalate'])
   })
@@ -106,16 +163,24 @@ describe('ProcessOfferPanel', () => {
   it('labels a case workflow record as the default and asks with entity kind 4', async () => {
     harness = await mount(kindWorkflow, [])
 
-    expect(api!.calls.some((call) => call.path === `/api/ProcessOffer?entityKind=4&entityGuid=${guid}`)).toBe(true)
-    expect(harness.root.textContent).toContain('Default offered processes (used by statuses that offer none)')
+    expect(
+      api!.calls.some((call) => call.path === `/api/ProcessOffer/ByEntityKindEntityGuid/4/${guid}`),
+    ).toBe(true)
+    expect(harness.root.textContent).toContain(
+      'Default offered processes (used by statuses that offer none)',
+    )
     expect(harness.byTestId('offer-empty')).not.toBeNull()
   })
 
   it('moves a process up and down and removes one, each with an accessible name', async () => {
     harness = await mount(kindStatus, offers)
 
-    expect(harness.byTestId('offer-up-request-information')!.getAttribute('aria-label')).toBe('Move Request information up')
-    expect((harness.byTestId('offer-up-request-information') as HTMLButtonElement).disabled).toBe(true)
+    expect(harness.byTestId('offer-up-request-information')!.getAttribute('aria-label')).toBe(
+      'Move Request information up',
+    )
+    expect((harness.byTestId('offer-up-request-information') as HTMLButtonElement).disabled).toBe(
+      true,
+    )
     expect((harness.byTestId('offer-down-escalate') as HTMLButtonElement).disabled).toBe(true)
 
     await click('offer-up-escalate')
@@ -125,7 +190,9 @@ describe('ProcessOfferPanel', () => {
     await click('offer-down-escalate')
 
     expect(names()).toEqual(['Request information', 'Escalate'])
-    expect(harness.byTestId('offer-remove-escalate')!.getAttribute('aria-label')).toBe('Remove Escalate')
+    expect(harness.byTestId('offer-remove-escalate')!.getAttribute('aria-label')).toBe(
+      'Remove Escalate',
+    )
 
     await click('offer-remove-request-information')
 
@@ -141,11 +208,15 @@ describe('ProcessOfferPanel', () => {
     expect(Array.from(picker.options).map((option) => option.value)).toEqual(['', 'escalate'])
 
     picker.value = 'escalate'
-    picker.dispatchEvent(new Event('change', {bubbles: true}))
+    picker.dispatchEvent(new Event('change', { bubbles: true }))
     await harness.settle()
 
     expect(names()).toEqual(['Request information', 'Escalate'])
-    expect(Array.from((harness.byTestId('offer-add') as HTMLSelectElement).options).map((option) => option.value)).toEqual([''])
+    expect(
+      Array.from((harness.byTestId('offer-add') as HTMLSelectElement).options).map(
+        (option) => option.value,
+      ),
+    ).toEqual([''])
   })
 
   it('saves the whole list in the shown order with a PUT and says so', async () => {
@@ -156,21 +227,28 @@ describe('ProcessOfferPanel', () => {
     const put = api!.calls.find((call) => call.method === 'PUT')
 
     expect(put?.path).toBe('/api/ProcessOffer')
-    expect(put?.body).toEqual({entityKind: 3, entityGuid: guid, definitionKeys: ['escalate', 'request-information']})
+    expect(put?.body).toEqual({
+      entityKind: 3,
+      entityGuid: guid,
+      definitionKeys: ['escalate', 'request-information'],
+    })
   })
 
-  it('sits with the binding panels of a status and a case workflow but not of a form', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [85], landlord: false})
-    api = stubApi([
-      ['GET', /\/api\/ProcessOffer\?/, () => ({status: 200, body: []})],
-      ['GET', /\/api\/ProcessBinding\//, () => ({status: 204})],
-    ])
-    harness = await mountWith(ProcessBindingPanels, {kind: kindStatus, guid})
+  it('offers itself on a status and a case workflow but not on a form', () => {
+    expect(recordProcessHost('CaseWorkflowStatus')?.kind).toBe(kindStatus)
+    expect(recordProcessHost('CaseWorkflow')?.kind).toBe(kindWorkflow)
+    expect(recordProcessHost('CaseWorkflowForm')).toBeUndefined()
+  })
 
-    expect(harness.byTestId('binding-panels')?.querySelector('[data-testid="offer-panel"]')).not.toBeNull()
-    harness.unmount()
-    harness = await mountWith(ProcessBindingPanels, {kind: 1, guid})
+  it('shows its tile on a status for someone who may administer processes', async () => {
+    me.mockResolvedValue({ userName: 'x', permissions: [85], landlord: false })
+    api = stubApi([])
+    harness = await mountWith(RecordProcessTiles, {
+      host: recordProcessHost('CaseWorkflowStatus'),
+      guid,
+      open: false,
+    })
 
-    expect(harness.byTestId('offer-panel')).toBeNull()
+    expect(harness.root.textContent).toContain('Offered processes')
   })
 })

@@ -26,9 +26,9 @@ namespace Jube.Data.Repository
     using Npgsql;
     using Poco;
 
-    public class GraphEntityMatchRepository(DbContext dbContext)
+    public class GraphEntityMatchRepository(DbContext dbContext, int tenantRegistryId)
     {
-        public Task<List<GraphEntityMatch>> ListAsync(int tenantRegistryId, short? decisionId, int take,
+        public Task<List<GraphEntityMatch>> GetByDecisionIdOrderByPosteriorDescAsync(short? decisionId, int take,
             CancellationToken token = default)
         {
             return dbContext.GraphEntityMatch
@@ -36,7 +36,7 @@ namespace Jube.Data.Repository
                 .OrderByDescending(o => o.Posterior).ThenBy(o => o.Id).Take(take).ToListAsync(token);
         }
 
-        public Task<List<GraphEntityMatch>> ListForNodeAsync(int tenantRegistryId, long nodeId,
+        public Task<List<GraphEntityMatch>> GetByNodeIdOrderByPosteriorDescAsync(long nodeId,
             CancellationToken token = default)
         {
             return dbContext.GraphEntityMatch
@@ -44,7 +44,7 @@ namespace Jube.Data.Repository
                 .OrderByDescending(o => o.Posterior).ToListAsync(token);
         }
 
-        public Task<GraphEntityMatch> GetAsync(int tenantRegistryId, long id, CancellationToken token = default)
+        public Task<GraphEntityMatch> GetByIdAsync(long id, CancellationToken token = default)
         {
             return dbContext.GraphEntityMatch.FirstOrDefaultAsync(w => w.TenantRegistryId == tenantRegistryId
                                                                        && w.Id == id, token);
@@ -66,7 +66,7 @@ namespace Jube.Data.Repository
             }
         }
 
-        public Task<int> DecideAsync(int tenantRegistryId, long id, short decision, string user, string note,
+        public Task<int> DecideAsync(long id, short decision, string user, string note,
             CancellationToken token = default)
         {
             return dbContext.GraphEntityMatch.Where(w => w.TenantRegistryId == tenantRegistryId && w.Id == id)
@@ -75,78 +75,12 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public async Task<int> RecomputeResolutionAsync(int tenantRegistryId, CancellationToken token = default)
+        public Task<int> UpdateDecidedDateClearedAsync(long id, CancellationToken token = default)
         {
-            var confirmed = (short)GraphEntityMatchDecision.Confirmed;
-
-            var pairs = await dbContext.GraphEntityMatch
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.DecisionId == confirmed)
-                .Select(s => new { s.Id, s.NodeIdA, s.NodeIdB }).ToListAsync(token).ConfigureAwait(false);
-
-            var parent = new Dictionary<long, long>();
-
-            long Find(long x)
-            {
-                if (!parent.TryGetValue(x, out var p))
-                {
-                    parent[x] = x;
-
-                    return x;
-                }
-
-                return p == x ? x : parent[x] = Find(p);
-            }
-
-            foreach (var pair in pairs)
-            {
-                var a = Find(pair.NodeIdA);
-                var b = Find(pair.NodeIdB);
-
-                if (a != b)
-                {
-                    parent[Math.Max(a, b)] = Math.Min(a, b);
-                }
-            }
-
-            var representative = parent.Keys.ToDictionary(k => k, Find);
-            var nodes = representative.Keys.ToArray();
-            var representatives = nodes.Select(n => representative[n]).ToArray();
-
-            await dbContext.ExecuteAsync("""
-                UPDATE "GraphNode" SET "ResolvedEntityId" = NULL
-                WHERE "TenantRegistryId" = @tenant AND "ResolvedEntityId" IS NOT NULL AND NOT ("Id" = ANY(@nodes::bigint[]))
-                """, token, new DataParameter("tenant", tenantRegistryId), new DataParameter("nodes", nodes))
-                .ConfigureAwait(false);
-
-            if (nodes.Length > 0)
-            {
-                await dbContext.ExecuteAsync("""
-                    UPDATE "GraphNode" n SET "ResolvedEntityId" = r."Rep"
-                    FROM unnest(@nodes::bigint[], @reps::bigint[]) AS r("Node", "Rep")
-                    WHERE n."TenantRegistryId" = @tenant AND n."Id" = r."Node"
-                      AND n."ResolvedEntityId" IS DISTINCT FROM r."Rep"
-                    """, token, new DataParameter("tenant", tenantRegistryId), new DataParameter("nodes", nodes),
-                    new DataParameter("reps", representatives)).ConfigureAwait(false);
-            }
-
-            if (pairs.Count > 0)
-            {
-                await dbContext.ExecuteAsync("""
-                    UPDATE "GraphEntityMatch" m SET "ResolvedEntityId" = r."Rep"
-                    FROM unnest(@ids::bigint[], @reps::bigint[]) AS r("Id", "Rep")
-                    WHERE m."TenantRegistryId" = @tenant AND m."Id" = r."Id"
-                      AND m."ResolvedEntityId" IS DISTINCT FROM r."Rep"
-                    """, token, new DataParameter("tenant", tenantRegistryId),
-                    new DataParameter("ids", pairs.Select(p => p.Id).ToArray()),
-                    new DataParameter("reps", pairs.Select(p => representative[p.NodeIdA]).ToArray()))
-                    .ConfigureAwait(false);
-            }
-
-            await dbContext.GraphEntityMatch.Where(w => w.TenantRegistryId == tenantRegistryId
-                                                        && w.DecisionId != confirmed && w.ResolvedEntityId != null)
-                .Set(s => s.ResolvedEntityId, (long?)null).UpdateAsync(token).ConfigureAwait(false);
-
-            return nodes.Length;
+            return dbContext.GraphEntityMatch.Where(w => w.TenantRegistryId == tenantRegistryId
+                    && w.Id == id)
+                .Set(s => s.DecidedDate, (DateTime?)null)
+                .UpdateAsync(token);
         }
     }
 }

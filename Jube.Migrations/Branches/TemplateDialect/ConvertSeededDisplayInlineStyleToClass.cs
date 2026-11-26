@@ -14,14 +14,17 @@
 namespace Jube.Migrations.Branches.TemplateDialect
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026111012000000)]
     public class ConvertSeededDisplayInlineStyleToClass : Migration
     {
         public const string Sql = """
-                                  update "CaseWorkflowDisplay" set "Html" =
-                                  replace("Html", '<div style=''font-size:30px''>', '<div class="text-3xl font-semibold">')
-                                  where "Html" like '%<div style=''font-size:30px''>%'
+                                  update "CaseWorkflowDisplay" d set "Html" =
+                                  replace(d."Html", '<div style=''font-size:30px''>', '<div class="text-3xl font-semibold">')
+                                  where d."Html" like '%<div style=''font-size:30px''>%'
+                                  and coalesce(d."Deleted", 0) = 0
+                                  and pg_temp.seed_is_as_seeded('CaseWorkflowDisplay', d."Guid")
                                   """;
 
         public override void Up()
@@ -35,7 +38,9 @@ namespace Jube.Migrations.Branches.TemplateDialect
 
         private void ConvertInlineStyleToClass()
         {
+            Execute.Sql(SeedAnchors.Sql);
             Execute.Sql(Sql);
+            Execute.Sql(SeedAnchors.Done(nameof(ConvertSeededDisplayInlineStyleToClass)));
         }
     }
 }

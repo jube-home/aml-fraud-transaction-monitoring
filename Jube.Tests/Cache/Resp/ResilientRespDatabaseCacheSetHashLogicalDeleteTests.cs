@@ -31,11 +31,9 @@ namespace Jube.Test.Cache.Resp
         private readonly string key = "LogicalDelete:" + Guid.NewGuid().ToString("N");
         private IConnectionMultiplexer? multiplexer;
 
-        public Task InitializeAsync()
+        public async Task InitializeAsync()
         {
-            multiplexer = ConnectionMultiplexer.Connect("localhost:1,abortConnect=false,connectTimeout=100");
-
-            return Task.CompletedTask;
+            multiplexer = await ConnectionMultiplexer.ConnectAsync("localhost:1,abortConnect=false,connectTimeout=100");
         }
 
         public async Task DisposeAsync()

@@ -24,18 +24,9 @@ namespace Jube.Service.Query.CaseChecklist
         public static void Publish(IServiceChangeBus serviceChangeBus, int tenantRegistryId, int caseId,
             string actor, ILog log)
         {
-            try
-            {
-                _ = serviceChangeBus.PublishAsync(new ServiceChangeEvent(Area, tenantRegistryId,
-                    ServiceChangeKind.Updated, caseId, null, actor, DateTimeOffset.UtcNow, "-"));
-            }
-            catch (Exception e)
-            {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn($"{Area}: change-event publish failed caseId={caseId}", e);
-                }
-            }
+            Observability.ObservedChangePublish.FireAndForget(serviceChangeBus, new ServiceChangeEvent(Area,
+                tenantRegistryId, ServiceChangeKind.Updated, caseId, null, actor, DateTimeOffset.UtcNow, "-"), log,
+                $"{Area} caseId={caseId}");
         }
     }
 }

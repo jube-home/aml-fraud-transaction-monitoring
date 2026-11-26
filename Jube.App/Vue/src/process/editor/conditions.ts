@@ -50,9 +50,11 @@ export function encodeChoice(choice: ConditionChoice): string {
 export function decodeChoice(value: string): ConditionChoice | null {
   const parts = value.split('|')
 
-  if (parts[0] === 'outcome' && parts.length === 3) return {kind: 'outcome', taskId: parts[1]!, key: parts[2]!}
+  if (parts[0] === 'outcome' && parts.length === 3)
+    return { kind: 'outcome', taskId: parts[1]!, key: parts[2]! }
 
-  if (parts[0] === 'verdict' && parts.length === 3) return {kind: 'verdict', stepId: parts[1]!, verdict: parts[2]!}
+  if (parts[0] === 'verdict' && parts.length === 3)
+    return { kind: 'verdict', stepId: parts[1]!, verdict: parts[2]! }
 
   return null
 }

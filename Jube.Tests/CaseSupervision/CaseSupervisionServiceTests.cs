@@ -32,6 +32,8 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
+using Jube.Test.CaseRisk.Models;
+using System.Threading;
 
 namespace Jube.Test.CaseSupervision
 {
@@ -54,13 +56,14 @@ namespace Jube.Test.CaseSupervision
         {
             await using var dbContext = fx.GetDbContext();
             await dbContext.GetTable<CaseStatusTransition>().Where(w => seeder.CaseIds.Contains(w.CaseId)).DeleteAsync();
+            await dbContext.CaseReport.Where(w => seeder.CaseIds.Contains(w.CaseId)).DeleteAsync();
             await seeder.CleanAsync(dbContext);
         }
 
         private static Task<CaseSupervisionService> BuildAsync(DbContext dbContext, string? user) =>
             CaseSupervisionService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus());
 
-        private async Task<CaseRiskSeeder.Seeded> WorkflowAsync(DbContext dbContext)
+        private async Task<CaseRiskSeeded> WorkflowAsync(DbContext dbContext)
         {
             var workflow = await seeder.SeedWorkflowAsync(dbContext);
             await seeder.GrantAsync(dbContext, workflow, Supervisor, Analyst);
@@ -72,8 +75,22 @@ namespace Jube.Test.CaseSupervision
             dbContext.Case.Where(w => w.Id == caseId).Set(s => s.Locked, (byte?)1).Set(s => s.LockedUser, user)
                 .Set(s => s.LockedDate, DateTime.UtcNow.AddMinutes(-minutesAgo)).UpdateAsync();
 
-        private static CaseAnalyticsRequestDto Request(CaseRiskSeeder.Seeded workflow) =>
+        private static CaseAnalyticsRequestDto Request(CaseRiskSeeded workflow) =>
             new() { CaseWorkflowGuid = workflow.WorkflowGuid };
+
+        [Fact]
+        public async Task AWindowEndingWithinThirtyDaysOfTheFirstRepresentableDateIsARefusalNotAServerErrorAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var workflow = await WorkflowAsync(dbContext);
+            var service = await BuildAsync(dbContext, Supervisor);
+
+            await Assert.ThrowsAsync<DtoValidationException>(() => service.WorkloadAsync(new CaseAnalyticsRequestDto
+            {
+                CaseWorkflowGuid = workflow.WorkflowGuid,
+                To = new DateTimeOffset(1, 1, 10, 0, 0, 0, TimeSpan.Zero)
+            }));
+        }
 
         [Fact]
         public async Task TheWorkloadShowsEachAnalystsHoldsTakesPeeksAndClosuresAndTheCasesNobodyHoldsAsync()
@@ -230,7 +247,7 @@ namespace Jube.Test.CaseSupervision
             var service = await BuildAsync(dbContext, Supervisor);
             await Assert.ThrowsAsync<NotFoundException>(() => service.WorkloadAsync(Request(ungranted)));
             await Assert.ThrowsAsync<NotFoundException>(() => service.StuckLocksAsync(ungranted.WorkflowGuid));
-            await Assert.ThrowsAsync<NotFoundException>(() => service.WorkloadAsync(Request(new CaseRiskSeeder.Seeded(
+            await Assert.ThrowsAsync<NotFoundException>(() => service.WorkloadAsync(Request(new CaseRiskSeeded(
                 Guid.NewGuid(), Guid.Empty, Guid.Empty, Guid.Empty))));
 
             var otherTenant = await BuildAsync(dbContext, fx.Seed.UserTenantB);
@@ -509,6 +526,38 @@ namespace Jube.Test.CaseSupervision
         }
 
         [Fact]
+        public async Task AHoldOnACaseWithAFiledReportIsLiftedOnlyBySomeoneWhoMayApproveFilingsWhateverItsReasonAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var workflow = await WorkflowAsync(dbContext);
+            var caseId = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral);
+            var supervisor = await BuildAsync(dbContext, Supervisor);
+
+            await supervisor.SetLegalHoldAsync(new CaseLegalHoldDto
+                { CaseId = caseId, Hold = true, Reason = "Litigation" });
+
+            await dbContext.InsertAsync(new CaseReport
+            {
+                Guid = Guid.NewGuid(),
+                TenantRegistryId = await dbContext.UserInTenant.Where(w => w.User == Supervisor)
+                    .Select(s => s.TenantRegistryId).FirstAsync(),
+                CaseId = caseId, ProfileName = "Filed", ProfileVersion = 1, ReportCode = "STR", StateId = 5,
+                CurrentVersion = 1, CreatedUser = Supervisor, CreatedDate = DateTime.UtcNow
+            });
+
+            var analyst = await BuildAsync(dbContext, Analyst);
+
+            await Assert.ThrowsAsync<ConflictException>(() => analyst.SetLegalHoldAsync(
+                new CaseLegalHoldDto { CaseId = caseId, Hold = false }));
+
+            (await dbContext.Case.FirstAsync(w => w.Id == caseId)).LegalHold.Should().Be(1);
+
+            await supervisor.SetLegalHoldAsync(new CaseLegalHoldDto { CaseId = caseId, Hold = false });
+
+            (await dbContext.Case.FirstAsync(w => w.Id == caseId)).LegalHold.GetValueOrDefault().Should().Be(0);
+        }
+
+        [Fact]
         public async Task ALegalHoldNeedsAReasonAndALimitedOneAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -556,6 +605,17 @@ namespace Jube.Test.CaseSupervision
                 otherTenant.SetLegalHoldAsync(new CaseLegalHoldDto { CaseId = caseId, Hold = true, Reason = "x" }));
 
             (await dbContext.Case.FirstAsync(w => w.Id == caseId)).LegalHold.GetValueOrDefault().Should().Be(0);
+        }
+
+        [Fact]
+        public async Task APreCancelledTokenStopsStuckLocksWithOperationCancelledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildAsync(dbContext, fx.Seed.UserWithPermission);
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.StuckLocksAsync(Guid.NewGuid(), token: cancellation.Token));
         }
     }
 }

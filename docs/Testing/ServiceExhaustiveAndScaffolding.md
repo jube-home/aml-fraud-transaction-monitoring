@@ -338,7 +338,7 @@ Collection: Database.
 | `Authentication_UnknownAndTenantlessUsersAreRefusedAsync`                                 | Fact   | Authentication unknown and tenantless users are refused.                                         |
 | `TenantIsolation_AnotherTenantSeesAndChangesNothingAsync`                                 | Fact   | Tenant isolation another tenant sees and changes nothing.                                        |
 | `TenantIsolation_RepositoryNeverReturnsAnotherTenantsDatasetAsync`                        | Fact   | Tenant isolation repository never returns another tenants dataset.                               |
-| `Delete_HidesTheDatasetAndLeavesItsRowsUnderTheDeletedParentAsync`                         | Fact   | Delete marks the dataset deleted and hides it, and leaves its rows, which are only read through a live dataset. |
+| `DeleteHidesTheDatasetAndLeavesItsRowsUnderTheDeletedParentAsync`                          | Fact   | Delete marks the dataset deleted and hides it, and leaves its rows, which are only read through a live dataset. |
 | `Instance_UploadedDataSource_RequiresAConfirmedDatasetOfTheSameTenantAsync`               | Fact   | Instance uploaded data source requires a confirmed dataset of the same tenant.                   |
 | `Instance_DatasetOfAnotherTenant_IsRejected_MassAssignmentProtectedAsync`                 | Fact   | Instance dataset of another tenant is rejected mass assignment protected.                        |
 | `Instance_DataSourceValues_AreKnownOnly_AndDatasetOnlyWithUploadedAsync`                  | Fact   | Instance data source values are known only and dataset only with uploaded.                       |
@@ -378,7 +378,7 @@ Collection: Database.
 | `Permissions_EveryJsonOperationIsRefusedWithoutThePermissionAsync`              | Fact   | Permissions every json operation is refused without the permission.                |
 | `TenantIsolation_AnotherTenantSeesAndChangesNoJsonDatasetAsync`                 | Fact   | Tenant isolation another tenant sees and changes no json dataset.                  |
 | `CombinedListing_ShowsBothKinds_AndTheKindFilterNarrowsItAsync`                 | Fact   | Combined listing shows both kinds and the kind filter narrows it.                  |
-| `Delete_HidesTheDatasetAndLeavesItsRowsUnderTheDeletedParentAcrossKindsAsync`   | Fact   | Delete marks the dataset deleted and leaves its rows under it, across kinds.       |
+| `DeleteHidesTheDatasetAndLeavesItsRowsUnderTheDeletedParentAcrossKindsAsync`    | Fact   | Delete marks the dataset deleted and leaves its rows under it, across kinds.       |
 | `Instance_ReferencesExactlyOneConfirmedDatasetOfTheSameTenantAsync`             | Fact   | Instance references exactly one confirmed dataset of the same tenant.              |
 | `Instance_JsonDatasetOfAnotherTenant_IsRejectedAsync`                           | Fact   | Instance json dataset of another tenant is rejected.                               |
 | `Delete_IsRefusedWhileAnyInstanceUsesTheJsonDatasetRegardlessOfStatusAsync`     | Fact   | Delete is refused while any instance uses the json dataset regardless of status.   |
@@ -465,7 +465,7 @@ Collection: Database.
 
 ### ModelScaffoldTests
 
-`Jube.Test.Service.ModelScaffolding.ModelScaffoldTests` — 13 tests. Collection: Database.
+`Jube.Test.Service.ModelScaffolding.ModelScaffoldTests` — 13 tests. Collection: Database. Category: Service.
 
 | Test                                                                        | Kind   | Verifies                                                                         |
 |-----------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------|
@@ -485,12 +485,13 @@ Collection: Database.
 
 ### ModelSyncResponseElevationRangeTests
 
-`Jube.Test.Service.ModelScaffolding.ModelSyncResponseElevationRangeTests` — 2 tests. Collection: Database.
+`Jube.Test.Service.ModelScaffolding.ModelSyncResponseElevationRangeTests` — 3 tests. Category: Service. Collection: Database.
 
 | Test                                                                  | Kind | Verifies                                                                   |
 |-----------------------------------------------------------------------|------|----------------------------------------------------------------------------|
 | `TheEngineSnapshotCarriesTheActiveRangesWithTheirNameAndOutcomeAsync` | Fact | The engine snapshot carries the active ranges with their name and outcome. |
 | `ARuleWhoseLevelIsInNoActiveRangeIsNotSentOutByTheEngineAsync`        | Fact | A rule whose level is in no active range is not sent out by the engine.    |
+| `TheEngineSnapshotEnablesAProcessOnlyWhenTheFlagIsSetAndTheKeyIsNotBlankAsync` | Fact | The engine snapshot enables a process only when the flag is set and the key is not blank. |
 
 ### ResponseHoldInvokeTests
 
@@ -518,7 +519,7 @@ checks that the web hook and the notification of a response elevation range trav
 
 ### ModelSyncTests
 
-`Jube.Test.Service.ModelScaffolding.ModelSyncTests` — 4 tests. Collection: Database.
+`Jube.Test.Service.ModelScaffolding.ModelSyncTests` — 4 tests. Collection: Database. Category: Service.
 
 | Test                                                                    | Kind | Verifies                                                                   |
 |-------------------------------------------------------------------------|------|----------------------------------------------------------------------------|
@@ -529,7 +530,7 @@ checks that the web hook and the notification of a response elevation range trav
 
 ### SyncScheduleEngineTests
 
-`Jube.Test.Service.ModelScaffolding.SyncScheduleEngineTests` — 10 tests. Collection: Database.
+`Jube.Test.Service.ModelScaffolding.SyncScheduleEngineTests` — 10 tests. Collection: Database. Category: Service.
 
 | Test                                                                    | Kind | Verifies                                                                        |
 |-------------------------------------------------------------------------|------|---------------------------------------------------------------------------------|
@@ -543,3 +544,5 @@ checks that the web hook and the notification of a response elevation range trav
 | `AnEngineThatStillReportsIsKeptThroughALiveSyncAsync`                   | Fact | An engine that still reports is kept through a live sync.                       |
 | `AScheduleForOneModelReloadsThatModelAndLeavesTheOthersLoadedAsIsAsync` | Fact | A schedule for one model reloads that model and leaves the others loaded as is. |
 | `AWholeTenantScheduleAfterAModelScheduleStillReloadsEveryModelAsync`    | Fact | A whole tenant schedule after a model schedule still reloads every model.       |
+
+Each test waits for the engine to settle (`ModelSync.SettleAsync`: the next heartbeat of the node, which a synchronisation pass writes after it has persisted its snapshot and pruned silent engines) before it seeds a silent engine or captures what a model holds. The synchronisation date moves earlier in the pass, so a test that seeded straight away raced with the prune of the silent engine it had just seeded, and with the reload of the tenant that a change of the tenant's data triggers.

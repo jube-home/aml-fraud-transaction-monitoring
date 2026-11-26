@@ -12,21 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQueryClient} from '@tanstack/vue-query'
-import {ShieldAlert} from 'lucide-vue-next'
-import {useToasts} from '../../stores/toasts'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import { ShieldAlert } from 'lucide-vue-next'
+import { useToasts } from '../../stores/toasts'
 import DecideDialog from '../detail/DecideDialog.vue'
-import {checklistApi, checklistKeys} from './api'
-import {serverMessage} from './refusal'
-import {overrideReasonMaximum} from './types'
+import { checklistApi, checklistKeys } from './api'
+import { serverMessage } from './refusal'
+import { overrideReasonMaximum } from './types'
+import { queryKeys } from '../../api/queryKeys'
 
 const props = defineProps<{ open: boolean; caseId: number }>()
 
 const emit = defineEmits<{ close: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -52,8 +53,8 @@ const grant = useMutation({
   mutationFn: () => checklistApi.override(props.caseId, trimmed.value),
   onSuccess: () => {
     toasts.success(t('caseDetail.checklist.override.granted'))
-    void client.invalidateQueries({queryKey: checklistKeys.all})
-    void client.invalidateQueries({queryKey: ['service', 'Case']})
+    void client.invalidateQueries({ queryKey: checklistKeys.all })
+    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
     emit('close')
   },
   onError: (error) => {

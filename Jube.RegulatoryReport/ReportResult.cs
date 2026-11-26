@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.RegulatoryReport.Models;
+
 namespace Jube.RegulatoryReport
 {
     public sealed record ReportResult(string? Xml, string? Sha256, IReadOnlyList<ReportIssue> Issues)

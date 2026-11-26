@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {onBeforeUnmount, onMounted, ref, watch} from 'vue'
-import {EditorState} from '@codemirror/state'
-import {EditorView} from '@codemirror/view'
-import {setDiagnostics, type Diagnostic} from '@codemirror/lint'
-import {StreamLanguage} from '@codemirror/language'
-import {pgSQL} from '@codemirror/legacy-modes/mode/sql'
-import {basicSetup} from 'codemirror'
-import {editorLook} from './editorTheme'
-import {editorLimit} from './editorLimits'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { EditorState } from '@codemirror/state'
+import { EditorView } from '@codemirror/view'
+import { setDiagnostics, type Diagnostic } from '@codemirror/lint'
+import { StreamLanguage } from '@codemirror/language'
+import { pgSQL } from '@codemirror/legacy-modes/mode/sql'
+import { basicSetup } from 'codemirror'
+import { editorLook } from './editorTheme'
+import { editorLimit } from './editorLimits'
 
 const props = defineProps<{
   modelValue: string
@@ -70,7 +70,7 @@ onMounted(() => {
         editorLimit(),
         StreamLanguage.define(pgSQL),
         EditorState.readOnly.of(props.readonly ?? false),
-        EditorView.contentAttributes.of({'aria-label': props.label}),
+        EditorView.contentAttributes.of({ 'aria-label': props.label }),
         ...editorLook(),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) emit('update:modelValue', update.state.doc.toString())
@@ -94,7 +94,7 @@ watch(
   (value) => {
     if (!view || value === view.state.doc.toString()) return
 
-    view.dispatch({changes: {from: 0, to: view.state.doc.length, insert: value}})
+    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } })
   },
 )
 </script>

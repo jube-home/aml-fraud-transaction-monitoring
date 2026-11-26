@@ -37,19 +37,12 @@ namespace Jube.Test.Infrastructure
 
         public IDisposable Subscribe(Func<ServiceChangeEvent, Task> handler)
         {
-            return new Idle();
+            return new RecordingServiceChangeBusIdle();
         }
 
         public IReadOnlyList<ServiceChangeEvent> Of(string area)
         {
             return [.. events.Where(e => e.Area == area)];
-        }
-
-        private sealed class Idle : IDisposable
-        {
-            public void Dispose()
-            {
-            }
         }
     }
 }

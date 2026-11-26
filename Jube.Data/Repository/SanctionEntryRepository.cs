@@ -42,6 +42,23 @@ namespace Jube.Data.Repository
                 .ToListAsync(token).ConfigureAwait(false);
         }
 
+        public async Task<int> GetMaxLastImportIdAsync(CancellationToken token = default)
+        {
+            var max = await dbContext.SanctionEntry
+                .Where(w => w.Deleted == 0 || w.Deleted == null)
+                .MaxAsync(m => m.LastImportId, token).ConfigureAwait(false);
+
+            return max ?? 0;
+        }
+
+        public Task<List<int>> GetIdsByLastImportIdAfterAsync(int lastImportId, CancellationToken token = default)
+        {
+            return dbContext.SanctionEntry
+                .Where(w => (w.Deleted == 0 || w.Deleted == null) && w.LastImportId > lastImportId)
+                .Select(s => s.Id)
+                .ToListAsync(token);
+        }
+
         public async Task<(SanctionEntry Entry, SanctionEntryUpsertOutcome Outcome)> UpsertAsync(SanctionEntry model,
             CancellationToken token = default, int? importId = null)
         {

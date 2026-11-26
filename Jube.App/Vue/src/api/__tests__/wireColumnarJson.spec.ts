@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {resetAntiforgeryToken, setApiHandlers, useApi} from '../useApi'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { resetAntiforgeryToken, setApiHandlers, useApi } from '../useApi'
 import {
   columnarJsonType,
   decodeColumnarJson,
@@ -35,54 +35,54 @@ describe('columnar JSON', () => {
       types: {
         'Jube.Grid': {
           fields: [
-            {index: 0, name: 'title', type: 'string'},
-            {index: 1, name: 'rows', type: 'any{}#'},
+            { index: 0, name: 'title', type: 'string' },
+            { index: 1, name: 'rows', type: 'any{}#' },
           ],
         },
         'Jube.Page': {
           fields: [
-            {index: 0, name: 'grids', type: 'Jube.Grid[]'},
-            {index: 1, name: 'plain', type: 'Jube.Plain'},
+            { index: 0, name: 'grids', type: 'Jube.Grid[]' },
+            { index: 1, name: 'plain', type: 'Jube.Plain' },
           ],
         },
-        'Jube.Plain': {fields: [{index: 0, name: 'label', type: 'string'}]},
+        'Jube.Plain': { fields: [{ index: 0, name: 'label', type: 'string' }] },
       },
       routes: [],
     })
   })
 
   it('rebuilds exactly the rows the server writes, honouring missing cells and null rows', () => {
-    const grid = decodeColumnarJson({title: 't', rows: JSON.parse(serverText)}, 'Jube.Grid') as {
+    const grid = decodeColumnarJson({ title: 't', rows: JSON.parse(serverText) }, 'Jube.Grid') as {
       rows: unknown[]
     }
 
-    expect(grid.rows).toEqual([{id: 1, name: 'a'}, {id: 2}, null])
+    expect(grid.rows).toEqual([{ id: 1, name: 'a' }, { id: 2 }, null])
     expect(Object.keys(grid.rows[1] as object)).toEqual(['id'])
   })
 
   it('walks lists and nested members by name and leaves plain members alone', () => {
     const page = decodeColumnarJson(
       {
-        grids: [{title: 'one', rows: JSON.parse(serverText)}],
-        plain: {label: 'x'},
+        grids: [{ title: 'one', rows: JSON.parse(serverText) }],
+        plain: { label: 'x' },
       },
       'Jube.Page',
     ) as { grids: { rows: unknown[] }[]; plain: { label: string } }
 
     expect(page.grids[0]!.rows).toHaveLength(3)
-    expect(page.plain).toEqual({label: 'x'})
+    expect(page.plain).toEqual({ label: 'x' })
   })
 
   it('returns a value with no row grids untouched', () => {
-    const plain = {label: 'x'}
+    const plain = { label: 'x' }
 
     expect(decodeColumnarJson(plain, 'Jube.Plain')).toBe(plain)
   })
 
   it('gives the same rows as the MessagePack path for ragged and null rows', () => {
-    const rows = [{a: 1, b: 'x'}, null, {b: 'y'}, {a: 4, b: null}, {}]
+    const rows = [{ a: 1, b: 'x' }, null, { b: 'y' }, { a: 4, b: null }, {}]
     const viaMessagePack = decodeWire(
-      encodeWire('Jube.Grid', {title: 't', rows}),
+      encodeWire('Jube.Grid', { title: 't', rows }),
       'Jube.Grid',
     ) as { rows: unknown[] }
 
@@ -112,7 +112,7 @@ describe('columnar JSON', () => {
 
   it('does not let a column named __proto__ reach the prototype', () => {
     const grid = decodeColumnarJson(
-      {title: 't', rows: {count: 1, keys: ['__proto__'], columns: [[{polluted: true}]]}},
+      { title: 't', rows: { count: 1, keys: ['__proto__'], columns: [[{ polluted: true }]] } },
       'Jube.Grid',
     ) as { rows: Record<string, unknown>[] }
 
@@ -139,12 +139,12 @@ describe('useApi with columnar JSON', () => {
   it('asks for columnar JSON and rebuilds the rows of a response that carries it', async () => {
     const schema = {
       hash: 'j',
-      mode: 'Json',
+      modeId: 1,
       types: {
         'Jube.Grid': {
           fields: [
-            {index: 0, name: 'title', type: 'string'},
-            {index: 1, name: 'rows', type: 'any{}#'},
+            { index: 0, name: 'title', type: 'string' },
+            { index: 1, name: 'rows', type: 'any{}#' },
           ],
         },
       },
@@ -152,7 +152,7 @@ describe('useApi with columnar JSON', () => {
     }
 
     fetchMock
-      .mockResolvedValueOnce(new Response(JSON.stringify(schema), {status: 200}))
+      .mockResolvedValueOnce(new Response(JSON.stringify(schema), { status: 200 }))
       .mockResolvedValueOnce(
         new Response(`{"title":"t","rows":${serverText}}`, {
           status: 200,
@@ -168,6 +168,6 @@ describe('useApi with columnar JSON', () => {
 
     const headers = fetchMock.mock.calls[1]![1]?.headers as Record<string, string>
     expect(headers.Accept).toContain(columnarJsonType)
-    expect(result.rows).toEqual([{id: 1, name: 'a'}, {id: 2}, null])
+    expect(result.rows).toEqual([{ id: 1, name: 'a' }, { id: 2 }, null])
   })
 })

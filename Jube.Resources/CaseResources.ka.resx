@@ -111,4 +111,16 @@
     <data name="ProcessStepsUnavailable" xml:space="preserve">
     <value>Jube-მ ვერ დაუკავშირდა პროცესების ძრავას, ამიტომ ვერ ადგენს, აქვს თუ არა ამ საქმეს ღია შემდეგი ნაბიჯები. სცადეთ ცოტა ხანში ხელახლა.</value>
   </data>
+    <data name="ClosedStatusIdMinimum" xml:space="preserve">
+    <value>დახურვის სტატუსი უნდა იყოს მთელი რიცხვი, ნულის ტოლი ან მეტი.</value>
+  </data>
+    <data name="ClosedStatusIdRange" xml:space="preserve">
+    <value>დახურვის სტატუსი უნდა იყოს მთელი რიცხვი 0-დან 4-მდე.</value>
+  </data>
+    <data name="ClosedReasonIdRange" xml:space="preserve">
+    <value>დახურვის მიზეზი უნდა იყოს მთელი რიცხვი 0-დან 8-მდე.</value>
+  </data>
+    <data name="ClosedReasonNoteLength" xml:space="preserve">
+    <value>დახურვის მიზეზის შენიშვნა არ უნდა აღემატებოდეს 1000 სიმბოლოს.</value>
+  </data>
 </root>

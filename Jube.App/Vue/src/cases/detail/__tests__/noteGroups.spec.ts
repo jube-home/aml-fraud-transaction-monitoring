@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {isOwnNote, narrativeChains, safeAddress, timelineNotes} from '../noteGroups'
-import type {CaseNoteEntry} from '../types'
+import { describe, expect, it } from 'vitest'
+import { isFixed, isOwnNote, narrativeChains, safeAddress, timelineNotes } from '../noteGroups'
+import type { CaseNoteEntry } from '../types'
 
 function note(over: Partial<CaseNoteEntry>): CaseNoteEntry {
   return {
@@ -35,17 +35,37 @@ describe('noteGroups', () => {
   })
 
   it('never lets anyone own a note written by AskJooby or the system', () => {
-    expect(isOwnNote(note({sourceId: 3}), 'sam')).toBe(false)
-    expect(isOwnNote(note({sourceId: 2}), 'sam')).toBe(false)
-    expect(isOwnNote(note({createdUser: 'ann'}), 'sam')).toBe(false)
+    expect(isOwnNote(note({ sourceId: 3 }), 'sam')).toBe(false)
+    expect(isOwnNote(note({ sourceId: 2 }), 'sam')).toBe(false)
+    expect(isOwnNote(note({ createdUser: 'ann' }), 'sam')).toBe(false)
     expect(isOwnNote(note({}), undefined)).toBe(false)
+  })
+
+  it('shows the fixed narrative as the headline and keeps every other version behind it', () => {
+    const chains = narrativeChains([
+      note({ id: 1, kindId: 2, sourceId: 3, version: 1 }),
+      note({
+        id: 2,
+        kindId: 2,
+        sourceId: 3,
+        version: 2,
+        fixedUser: 'ann',
+        fixedDate: '2026-11-03T10:00:00Z',
+      }),
+      note({ id: 3, kindId: 2, sourceId: 3, version: 3 }),
+    ])
+
+    expect(chains[0]!.shown.id).toBe(2)
+    expect(chains[0]!.latest.id).toBe(3)
+    expect(chains[0]!.earlier.map((n) => n.id)).toEqual([3, 1])
+    expect(isFixed(chains[0]!.shown)).toBe(true)
   })
 
   it('shows the latest narrative of each case with the earlier versions behind it', () => {
     const chains = narrativeChains([
-      note({id: 1, kindId: 2, sourceId: 3, version: 1}),
-      note({id: 3, kindId: 2, sourceId: 3, version: 3}),
-      note({id: 2, kindId: 2, sourceId: 3, version: 2}),
+      note({ id: 1, kindId: 2, sourceId: 3, version: 1 }),
+      note({ id: 3, kindId: 2, sourceId: 3, version: 3 }),
+      note({ id: 2, kindId: 2, sourceId: 3, version: 2 }),
       note({
         id: 9,
         kindId: 2,
@@ -62,9 +82,9 @@ describe('noteGroups', () => {
 
   it('keeps narratives out of the timeline and everything else in it', () => {
     const timeline = timelineNotes([
-      note({id: 1, kindId: 2}),
-      note({id: 3, kindId: 4}),
-      note({id: 4}),
+      note({ id: 1, kindId: 2 }),
+      note({ id: 3, kindId: 4 }),
+      note({ id: 4 }),
     ])
 
     expect(timeline.map((n) => n.id)).toEqual([3, 4])

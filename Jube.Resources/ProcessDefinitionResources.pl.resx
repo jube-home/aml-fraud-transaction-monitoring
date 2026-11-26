@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Nie jesteś uwierzytelniony.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Nie masz uprawnień do wykonania tej czynności.</value>
+  </data>
+    <data name="KindInvalid" xml:space="preserve">
+    <value>Kind musi mieć wartość 1 dla procesu BPMN lub 2 dla tabeli decyzyjnej DMN.</value>
+  </data>
+    <data name="DuplicateVersion" xml:space="preserve">
+    <value>Ten dokument jest identyczny z wersją {0}, która jest już w katalogu i nie została odrzucona ani usunięta.</value>
+  </data>
+    <data name="RetractOwnOnly" xml:space="preserve">
+    <value>Wersję może wycofać tylko użytkownik, który ją przesłał.</value>
+  </data>
+    <data name="GuardNoLongerPasses" xml:space="preserve">
+    <value>Dokument nie przechodzi już kontroli wdrożenia ({0}). Prześlij poprawioną wersję.</value>
+  </data>
+    <data name="PurposeMissing" xml:space="preserve">
+    <value>Proces nie może zostać uruchomiony produkcyjnie bez opisu celu. {0} Następnie prześlij poprawiony dokument jako nową wersję.</value>
+  </data>
+    <data name="InstructionMissing" xml:space="preserve">
+    <value>Proces nie może zostać uruchomiony produkcyjnie, dopóki krok wykonywany przez osobę nie mówi, co zrobić. Dodaj dokumentację do: {0} Następnie prześlij poprawiony dokument jako nową wersję.</value>
+  </data>
+    <data name="HashMismatch" xml:space="preserve">
+    <value>Zapisany dokument nie zgadza się ze skrótem zarejestrowanym przy przesyłaniu, więc nie można go zatwierdzić.</value>
+  </data>
+    <data name="RejectReasonRequired" xml:space="preserve">
+    <value>Odrzucenie wymaga powodu o długości do {0} znaków.</value>
+  </data>
+    <data name="DecisionTableNotDeletable" xml:space="preserve">
+    <value>Tabeli decyzyjnej nie można zawiesić w silniku, więc nie można jej usunąć. Zatwierdź wersję zastępczą.</value>
+  </data>
+    <data name="NoApprovedVersionToDelete" xml:space="preserve">
+    <value>Definicja nie ma zatwierdzonej wersji do usunięcia.</value>
+  </data>
+    <data name="RequiredPermissionsMaxCount" xml:space="preserve">
+    <value>Definicja może wymagać najwyżej {0} uprawnień.</value>
+  </data>
+    <data name="RequiredPermissionsUnknown" xml:space="preserve">
+    <value>To nie są identyfikatory uprawnień: {0}.</value>
+  </data>
+    <data name="RunAsUserRequired" xml:space="preserve">
+    <value>Proces musi wskazać użytkownika Jube, jako który działają jego zadania usługowe.</value>
+  </data>
+    <data name="RunAsUserInvalid" xml:space="preserve">
+    <value>Użytkownik wykonujący musi być aktywnym użytkownikiem w tym samym najemcy co definicja.</value>
+  </data>
+    <data name="RunAsUserExceedsSubmitter" xml:space="preserve">
+    <value>Użytkownik wykonujący ma uprawnienia, których nie ma osoba przesyłająca proces, więc proces nie może działać jako ten użytkownik.</value>
+  </data>
+    <data name="ReferenceNotApproved" xml:space="preserve">
+    <value>Odwołuje się do elementu {0} „{1}”, który nie ma zatwierdzonej wersji w katalogu tego najemcy. Najpierw go zatwierdź.</value>
+  </data>
+    <data name="DecideOwnVersion" xml:space="preserve">
+    <value>Wersji nie może zatwierdzić ani odrzucić osoba, która ją przesłała lub zgłosiła.</value>
+  </data>
+    <data name="StatusNotExpected" xml:space="preserve">
+    <value>Tylko wersja w stanie {0} może zostać poddana operacji {1}; ta jest w stanie {2}.</value>
+  </data>
+    <data name="DefinitionNotFound" xml:space="preserve">
+    <value>Definicja nie istnieje.</value>
+  </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>Wersja nie istnieje.</value>
+  </data>
+</root>

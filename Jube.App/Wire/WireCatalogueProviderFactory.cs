@@ -12,7 +12,6 @@
  */
 
 using System;
-using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Jube.App.Wire
@@ -26,30 +25,7 @@ namespace Jube.App.Wire
 
         public IServiceProvider CreateServiceProvider(IServiceCollection containerBuilder)
         {
-            return new GuessingProvider(containerBuilder.BuildServiceProvider());
-        }
-
-        private sealed class GuessingProvider(ServiceProvider inner) : IServiceProvider, IDisposable, IAsyncDisposable
-        {
-            private readonly WireCatalogueServiceGuess guess = new();
-
-            public object GetService(Type serviceType)
-            {
-                return serviceType == typeof(IServiceProviderIsService)
-                       || serviceType == typeof(IServiceProviderIsKeyedService)
-                    ? guess
-                    : inner.GetService(serviceType);
-            }
-
-            public void Dispose()
-            {
-                inner.Dispose();
-            }
-
-            public ValueTask DisposeAsync()
-            {
-                return inner.DisposeAsync();
-            }
+            return new WireCatalogueGuessingProvider(containerBuilder.BuildServiceProvider());
         }
     }
 }

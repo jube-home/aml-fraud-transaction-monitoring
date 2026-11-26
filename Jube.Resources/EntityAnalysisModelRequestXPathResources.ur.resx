@@ -102,4 +102,13 @@
     <data name="SearchKeyCacheTtlValueRange" xml:space="preserve">
     <value>سرچ کی کے کیش ⁦TTL⁩ وقفے کی قدر صفر یا اس سے زیادہ اور منتخب وقفے کی حد کے اندر ہونی چاہیے۔</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
+  </data>
+  <data name="XPathInvalid" xml:space="preserve">
+    <value>راستہ درست XPath اظہار نہیں ہے۔</value>
+  </data>
+  <data name="JsonPathInvalid" xml:space="preserve">
+    <value>راستہ درست JSONPath اظہار نہیں ہے۔</value>
+  </data>
 </root>

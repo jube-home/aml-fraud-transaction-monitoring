@@ -54,4 +54,7 @@
     <data name="RequestJsonTooLarge" xml:space="preserve">
     <value>JSON الخاص بالطلب أكبر من {0} حرفًا.</value>
   </data>
+  <data name="RequestJsonNotForXmlModel" xml:space="preserve">
+    <value>مسارات الطلب في نموذج XML هي XPath، لذا لا يمكن قراءة طلب JSON له. استخدم المعاملة المؤرشفة بدلاً من ذلك.</value>
+  </data>
 </root>

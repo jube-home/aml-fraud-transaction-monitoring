@@ -18,37 +18,15 @@ using Jube.App.Wire;
 using MessagePack;
 using Xunit;
 using Xunit.Abstractions;
+using Jube.Test.App.Wire.Models;
 
 namespace Jube.Test.App.Wire
 {
     [Trait("Category", "Unit")]
     public sealed class WireGenericClosureTests(ITestOutputHelper output)
     {
-        [MessagePackObject]
-        public sealed class Item
-        {
-            [Key(0)]
-            public string Name { get; set; }
-        }
 
-        [MessagePackObject]
-        public sealed class Envelope<T>
-        {
-            [Key(0)]
-            public T Value { get; set; }
-
-            [Key(1)]
-            public int Count { get; set; }
-        }
-
-        [MessagePackObject]
-        public sealed class Holder
-        {
-            [Key(0)]
-            public Envelope<Item> Direct { get; set; }
-        }
-
-        private static string NameOf<T>()
+        private static string? NameOf<T>()
         {
             return typeof(T).FullName;
         }
@@ -67,10 +45,10 @@ namespace Jube.Test.App.Wire
         }
 
         [Theory]
-        [InlineData(typeof(Envelope<Item>), "")]
-        [InlineData(typeof(Envelope<Item>[]), "[]")]
-        [InlineData(typeof(List<Envelope<Item>>), "[]")]
-        [InlineData(typeof(Dictionary<string, Envelope<Item>>), "{}")]
+        [InlineData(typeof(WireGenericClosureEnvelope<WireGenericClosureItem>), "")]
+        [InlineData(typeof(WireGenericClosureEnvelope<WireGenericClosureItem>[]), "[]")]
+        [InlineData(typeof(List<WireGenericClosureEnvelope<WireGenericClosureItem>>), "[]")]
+        [InlineData(typeof(Dictionary<string, WireGenericClosureEnvelope<WireGenericClosureItem>>), "{}")]
         public void AClosedGenericTypeAndItsArgumentAreInTheGeneratedSetWhateverCollectionWrapsIt(
             System.Type type, string suffix)
         {
@@ -79,19 +57,19 @@ namespace Jube.Test.App.Wire
 
             shape.Should().EndWith(suffix);
 
-            var generated = registry.GetShapes([shape]).Types.Keys;
+            var generated = registry.GetSchema().Types.Keys;
 
-            generated.Should().Contain(NameOf<Envelope<Item>>()).And.Contain(NameOf<Item>());
+            generated.Should().Contain(NameOf<WireGenericClosureEnvelope<WireGenericClosureItem>>()).And.Contain(NameOf<WireGenericClosureItem>());
         }
 
         [Fact]
         public void AMemberTypedAsAClosedGenericIsFollowedToItsFields()
         {
-            var registry = Registry(typeof(Holder));
+            var registry = Registry(typeof(WireGenericClosureHolder));
 
-            var generated = registry.GetShapes([registry.ShapeOf(typeof(Holder))]).Types.Keys;
+            var generated = registry.GetSchema().Types.Keys;
 
-            generated.Should().Contain(NameOf<Envelope<Item>>()).And.Contain(NameOf<Item>());
+            generated.Should().Contain(NameOf<WireGenericClosureEnvelope<WireGenericClosureItem>>()).And.Contain(NameOf<WireGenericClosureItem>());
         }
 
         [Fact]
@@ -117,11 +95,11 @@ namespace Jube.Test.App.Wire
         [Fact]
         public void ARowGridBehindAGenericResponseIsStillSeenAsCarryingRows()
         {
-            var registry = Registry(typeof(Envelope<List<Dictionary<string, object>>>), typeof(Envelope<Item>));
+            var registry = Registry(typeof(WireGenericClosureEnvelope<List<Dictionary<string, object>>>), typeof(WireGenericClosureEnvelope<WireGenericClosureItem>));
 
-            registry.CarriesRows(registry.ShapeOf(typeof(Envelope<List<Dictionary<string, object>>>)))
+            registry.CarriesRows(registry.ShapeOf(typeof(WireGenericClosureEnvelope<List<Dictionary<string, object>>>)))
                 .Should().BeTrue();
-            registry.CarriesRows(registry.ShapeOf(typeof(Envelope<Item>))).Should().BeFalse();
+            registry.CarriesRows(registry.ShapeOf(typeof(WireGenericClosureEnvelope<WireGenericClosureItem>))).Should().BeFalse();
         }
     }
 }

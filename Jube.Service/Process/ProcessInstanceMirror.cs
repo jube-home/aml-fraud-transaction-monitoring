@@ -18,8 +18,10 @@ using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Process.Calendar;
+using Jube.Service.Process.Models;
 using Jube.Service.Repository.ProcessDefinition;
 using log4net;
+using Jube.Data.Query.GetProcessInstancesWithFailedStepQuery;
 
 namespace Jube.Service.Process
 {
@@ -52,10 +54,10 @@ namespace Jube.Service.Process
             var tasksByInstance = open.Values.GroupBy(t => t.ProcessInstanceId, StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => g.OrderBy(t => t.Created).First(), StringComparer.Ordinal);
 
-            var failed = await instances.ListFailedStepInstancesAsync(
+            var failed = await new GetProcessInstancesWithFailedStepQuery(dbContext, tenantRegistryId).ExecuteAsync(
                 [.. rows.Select(r => r.EngineInstanceId)], token).ConfigureAwait(false);
 
-            var policies = new Dictionary<int, IReadOnlyDictionary<string, ProcessTaskPolicies.TaskPolicy>>();
+            var policies = new Dictionary<int, IReadOnlyDictionary<string, TaskPolicy>>();
             var dueCalculator = ProcessDueCalculator.For(dbContext, tenantRegistryId, token);
             var untouched = new List<long>();
             var now = DateTime.UtcNow;
@@ -76,7 +78,7 @@ namespace Jube.Service.Process
                         var version = await versions.GetByIdAsync(row.DefinitionVersionId, token).ConfigureAwait(false);
 
                         policy = version is null
-                            ? new Dictionary<string, ProcessTaskPolicies.TaskPolicy>()
+                            ? new Dictionary<string, TaskPolicy>()
                             : ProcessTaskPolicies.Of($"version:{version.Id}", version.Content);
 
                         policies[row.DefinitionVersionId] = policy;
@@ -171,7 +173,7 @@ namespace Jube.Service.Process
             }
 
             outcome ??= history
-                .Where(a => !a.Canceled && a.ActivityType.EndsWith("EndEvent", StringComparison.OrdinalIgnoreCase)
+                .Where(a => !a.Cancelled && a.ActivityType.EndsWith("EndEvent", StringComparison.OrdinalIgnoreCase)
                             && !string.IsNullOrWhiteSpace(a.ActivityName))
                 .OrderBy(a => a.EndTime).Select(a => a.ActivityName).LastOrDefault();
 
@@ -182,7 +184,7 @@ namespace Jube.Service.Process
 
             var ended = history.Max(a => a.EndTime)!.Value.UtcDateTime;
             var last = history.OrderBy(a => a.EndTime).Last();
-            var state = last.Canceled ? Jube.Service.Process.ProcessCompletionPolicy.Terminated
+            var state = last.Cancelled ? Jube.Service.Process.ProcessCompletionPolicy.Terminated
                 : Jube.Service.Process.ProcessCompletionPolicy.Completed;
 
             await instances.MarkEndedByEngineAsync(id, state, outcome!, ended, token).ConfigureAwait(false);

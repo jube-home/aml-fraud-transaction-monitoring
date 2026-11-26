@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export interface ServerNotification {
   guid: string
@@ -23,10 +23,10 @@ export interface ServerNotification {
   read: boolean
 }
 
-export const notificationKeys = {all: ['notifications'] as const}
+export const notificationKeys = { all: ['notifications'] as const }
 
 export const notificationApi = {
   list: () => useApi<ServerNotification[]>('/api/UserNotification'),
-  markRead: (guid: string) => useApi<void>(`/api/UserNotification/Read/${guid}`, {method: 'PUT'}),
-  markAllRead: () => useApi<void>('/api/UserNotification/ReadAll', {method: 'PUT'}),
+  markRead: (guid: string) => useApi<void>(`/api/UserNotification/Read/${guid}`, { method: 'PUT' }),
+  markAllRead: () => useApi<void>('/api/UserNotification/ReadAll', { method: 'PUT' }),
 }

@@ -11,17 +11,23 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Agent.Models;
+using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.ProcessDryRun;
 using Jube.Process.Abstractions.Interfaces;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Resources;
+using Jube.Service.Exceptions.Repository.Process;
+using Jube.Service.Observability;
 using Jube.Service.Process.DryRun;
 using Jube.Service.Process.DryRun.Models;
 using Jube.Service.Process.Tools;
+using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessDefinition;
 using Jube.Service.Security;
 using log4net;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.Service.Repository.ProcessDryRun
 {
@@ -29,63 +35,147 @@ namespace Jube.Service.Repository.ProcessDryRun
     {
         private static readonly int[] permissions = [ProcessDefinitionService.AuthorPermission];
 
+        private readonly ILog auditLog;
         private readonly IProcessDefinitionGuard guard;
+        private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
-        private readonly int tenantRegistryId;
         private readonly ProcessDryRunner runner;
+        private readonly IServiceChangeBus serviceChangeBus;
+        private readonly IStringLocalizer strings;
+        private readonly int tenantRegistryId;
+        private readonly string userName;
 
-        private ProcessDryRunService(
-            PermissionValidation permissionValidation, int tenantRegistryId, IProcessDefinitionGuard guard,
-            IProcessToolCatalogue tools)
+        private ProcessDryRunService(string userName, int tenantRegistryId, PermissionValidation permissionValidation,
+            IProcessDefinitionGuard guard, IProcessToolCatalogue tools, ILog log, ILog auditLog,
+            IServiceChangeBus serviceChangeBus, IStringLocalizer strings)
         {
-            this.permissionValidation = permissionValidation;
+            this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
+            this.permissionValidation = permissionValidation;
             this.guard = guard;
+            this.log = log;
+            this.auditLog = auditLog;
+            this.serviceChangeBus = serviceChangeBus;
+            this.strings = strings;
             runner = new ProcessDryRunner(tools);
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
 
-        public static async Task<ProcessDryRunService> CreateAsync(
-            DbContext dbContext, string? userName, ILog log, IProcessDefinitionGuard guard,
-            IProcessToolCatalogue? tools = null, CancellationToken token = default)
+        public static Task<ProcessDryRunService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessDefinitionGuard guard, IProcessToolCatalogue? tools,
+            CancellationToken token = default)
         {
-            if (string.IsNullOrWhiteSpace(userName))
-            {
-                throw new NotAuthenticatedException("The request is not authenticated.");
-            }
-
-            var tenant = await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, userName, token)
-                .ConfigureAwait(false) ?? throw new NotAuthenticatedException("The request is not authenticated.");
-
-            return new ProcessDryRunService(
-                await PermissionValidation.CreateAsync(dbContext, userName, log, token).ConfigureAwait(false), tenant,
-                guard, tools ?? ProcessToolRegistry.Default);
+            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus, guard, tools,
+                LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        public Task<ProcessDryRunResultDto> RunAsync(ProcessDryRunRequestDto request, CancellationToken token = default)
+        internal static async Task<ProcessDryRunService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessDefinitionGuard guard, IProcessToolCatalogue? tools, ILog auditLog,
+            CancellationToken token = default)
         {
-            token.ThrowIfCancellationRequested();
+            var strings = stringLocalizerFactory.Create(typeof(ProcessDryRunResources));
 
-            if (!permissionValidation.ActiveUser || !permissionValidation.Validate(permissions))
+            if (string.IsNullOrWhiteSpace(userName))
             {
-                throw new ForbiddenException("The permission needed for this is not held.", permissions);
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("ProcessDryRun.Create: no authenticated user; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[ProcessDryRunResources.NotAuthenticated]);
             }
 
-            var input = new ProcessDryRunInput(ProcessDryRunRequests.Variables(request.Variables),
-                ProcessDryRunRequests.Choices(request.Choices), ProcessDryRunRequests.Results(request.Results),
-                ProcessDryRunRequests.Failing(request.FailingSteps));
+            var resolvedTenantRegistryId = await UserInTenantRepository
+                .GetTenantRegistryIdAsync(dbContext, userName, token).ConfigureAwait(false);
 
-            var inspected = ProcessDryRunRequests.Inspect(guard, tenantRegistryId, request.Content);
-            var findings = ProcessDryRunRequests.Findings(inspected);
-
-            if (!inspected.IsAccepted)
+            if (resolvedTenantRegistryId is null)
             {
-                return Task.FromResult(new ProcessDryRunResultDto(false, findings, false, null, null, null, [], [], [],
-                    [], [], []));
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"ProcessDryRun.Create: user '{userName}' resolves to no tenant; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[ProcessDryRunResources.NotAuthenticated]);
             }
 
-            return Task.FromResult(ProcessDryRunRequests.ToDto(runner.Run(request.Content, input), findings));
+            var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
+                .ConfigureAwait(false);
+
+            return new ProcessDryRunService(userName, resolvedTenantRegistryId.Value, permissionValidation, guard,
+                tools ?? ProcessToolRegistry.Default, log, auditLog, serviceChangeBus, strings);
+        }
+
+        [Description("Runs a process document in simulation, with the variables, choices and results given, " +
+                     "and reports the path it takes and the guard findings, without starting an instance, " +
+                     "calling a tool or changing anything.")]
+        [ServiceOperation("ProcessDryRunRun", OperationKind.Read, Idempotent = true)]
+        public Task<ProcessDryRunResultDto> RunAsync(
+            [Description("The simulation: the BPMN content, the starting variables, the choices to take at gateways, the results to return from steps and the steps to fail.")]
+            ProcessDryRunRequestDto request,
+            CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("ProcessDryRun", "Run", userName, tenantRegistryId, auditLog, log,
+                serviceChangeBus);
+
+            try
+            {
+                EnsurePermitted("ProcessDryRun.Run");
+
+                token.ThrowIfCancellationRequested();
+
+                var input = new ProcessDryRunInput(ProcessDryRunRequests.Variables(strings, request.Variables),
+                    ProcessDryRunRequests.Choices(strings, request.Choices),
+                    ProcessDryRunRequests.Results(strings, request.Results),
+                    ProcessDryRunRequests.Failing(strings, request.FailingSteps));
+
+                var inspected = ProcessDryRunRequests.Inspect(guard, tenantRegistryId, request.Content);
+                var findings = ProcessDryRunRequests.Findings(inspected);
+
+                if (!inspected.IsAccepted)
+                {
+                    return Task.FromResult(new ProcessDryRunResultDto(false, findings, false, null, null, null, [], [],
+                        [], [], [], []));
+                }
+
+                return Task.FromResult(ProcessDryRunRequests.ToDto(runner.Run(request.Content, input), findings));
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"ProcessDryRun.Run: unexpected failure user={userName}", ex);
+                throw;
+            }
+        }
+
+        private void EnsurePermitted(string op)
+        {
+            if (permissionValidation.ActiveUser && permissionValidation.Validate(permissions))
+            {
+                return;
+            }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: permission denied user={userName} specs=[{string.Join(",", permissions)}]");
+            }
+
+            throw new ForbiddenException(strings[ProcessDryRunResources.PermissionDenied], permissions);
         }
     }
 }

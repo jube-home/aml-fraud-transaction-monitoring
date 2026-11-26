@@ -24,18 +24,25 @@ namespace Jube.Validations.Repository.CaseWorkflowFormValidator
 {
     public sealed class CaseWorkflowFormValidatorDtoValidator : AbstractValidator<CaseWorkflowFormValidatorDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 100;
         private const int MaxArgumentLength = 500;
         private const int MaxSqlLength = 8000;
 
-        private static readonly Regex FieldNamePattern = new("^[A-Za-z][A-Za-z0-9_]{0,63}$",
+        private static readonly Regex fieldNamePattern = new("^[A-Za-z][A-Za-z0-9_]{0,63}$",
             RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
-        private static readonly string[] Relations = ["eq", "ne", "lt", "le", "gt", "ge"];
+        private static readonly string[] relations = ["eq", "ne", "lt", "le", "gt", "ge"];
 
         public CaseWorkflowFormValidatorDtoValidator(CaseWorkflowFormValidatorRepository repository,
             IStringLocalizer localiser)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[CaseWorkflowFormValidatorResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.CaseWorkflowFormGuid)
                 .Cascade(CascadeMode.Stop)
                 .NotEmpty()
@@ -60,7 +67,7 @@ namespace Jube.Validations.Repository.CaseWorkflowFormValidator
                 .NotEmpty()
                 .WithMessage(_ => localiser[CaseWorkflowFormValidatorResources.FieldNameRequired])
                 .WithErrorCode("FieldNameNotEmpty")
-                .Must(name => FieldNamePattern.IsMatch(name!))
+                .Must(name => fieldNamePattern.IsMatch(name!))
                 .WithMessage(_ => localiser[CaseWorkflowFormValidatorResources.FieldNameInvalid])
                 .WithErrorCode("FieldNameInvalid");
 
@@ -81,7 +88,7 @@ namespace Jube.Validations.Repository.CaseWorkflowFormValidator
                     .WithMessage(_ => string.Format(localiser[CaseWorkflowFormValidatorResources.ArgumentRequired],
                         nameof(CaseWorkflowFormValidatorDto.Argument1)))
                     .WithErrorCode("Argument1NotEmpty")
-                    .Must(a => FieldNamePattern.IsMatch(a!))
+                    .Must(a => fieldNamePattern.IsMatch(a!))
                     .WithMessage(_ => localiser[CaseWorkflowFormValidatorResources.FieldNameInvalid])
                     .WithErrorCode("Argument1FieldName");
 
@@ -149,7 +156,7 @@ namespace Jube.Validations.Repository.CaseWorkflowFormValidator
             When(p => Kind(p) == CaseWorkflowFormValidatorKind.Compare, () =>
             {
                 RuleFor(p => p.Argument1)
-                    .Must(a => a != null && Relations.Contains(a))
+                    .Must(a => a != null && relations.Contains(a))
                     .WithMessage(_ => localiser[CaseWorkflowFormValidatorResources.ArgumentRelation])
                     .WithErrorCode("Argument1Relation");
 
@@ -158,7 +165,7 @@ namespace Jube.Validations.Repository.CaseWorkflowFormValidator
                     .WithMessage(_ => string.Format(localiser[CaseWorkflowFormValidatorResources.ArgumentRequired],
                         nameof(CaseWorkflowFormValidatorDto.Argument2)))
                     .WithErrorCode("Argument2NotEmpty")
-                    .Must(a => FieldNamePattern.IsMatch(a!))
+                    .Must(a => fieldNamePattern.IsMatch(a!))
                     .WithMessage(_ => localiser[CaseWorkflowFormValidatorResources.FieldNameInvalid])
                     .WithErrorCode("Argument2FieldName");
             });

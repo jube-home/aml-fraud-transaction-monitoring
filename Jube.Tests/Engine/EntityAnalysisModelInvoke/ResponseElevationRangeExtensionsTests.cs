@@ -24,6 +24,7 @@ using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelIn
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 using Jube.Test.Infrastructure;
+using Jube.Test.Engine.InlineScriptEvents;
 using Xunit;
 using Context = Jube.Engine.EntityAnalysisModelInvoke.Context.Context;
 using EntityAnalysisModel = Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel;
@@ -90,6 +91,90 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             payload.Hold.Should().BeNull();
             context.EntityAnalysisModel.ConcurrentQueues.PendingNotifications.Should().BeEmpty();
             context.EntityAnalysisModel.ConcurrentQueues.PendingWebhooks.Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanVetoTheActionsOfAResponseElevationRangeAsync()
+        {
+            var context = NewContext(null);
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Quiet", """
+                    [ResponseElevationRangeEvent(Name = "Review hold")]
+                    public Task<bool> Run(Context context, InlineScriptEvent e) { e.Cancel = true; return Task.FromResult(true); }
+                """));
+
+            await context.ApplyResponseElevationRangeAsync();
+
+            var payload = context.EntityAnalysisModelInstanceEntryPayload;
+            payload.ResponseElevation.Name.Should().Be("Review hold");
+            payload.Hold.Should().BeNull();
+            context.EntityAnalysisModel.ConcurrentQueues.PendingNotifications.Should().BeEmpty();
+            context.EntityAnalysisModel.ConcurrentQueues.PendingWebhooks.Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanVetoAHoldWhileItsNotificationIsStillSentAsync()
+        {
+            var context = NewContext(null);
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Release", """
+                    [HoldEvent]
+                    public Task<bool> Run(Context context, InlineScriptEvent<Jube.Dto.Hold.ResponseHold> e) { e.Cancel = e.Value.Elevation == 50; return Task.FromResult(true); }
+                """));
+
+            await context.ApplyResponseElevationRangeAsync();
+
+            context.EntityAnalysisModelInstanceEntryPayload.Hold.Should().BeNull();
+
+            context.EntityAnalysisModel.ConcurrentQueues.PendingNotifications.Should().ContainSingle()
+                .Which.EntityAnalysisModelInstanceEntryGuid.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanRerouteANotificationAsync()
+        {
+            var context = NewContext(null);
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Reroute", """
+                    [NotificationEvent]
+                    public Task<bool> Run(Context context, InlineScriptEvent<Notification> e)
+                    {
+                        e.Value = new Notification
+                        {
+                            NotificationSubject = e.Value.NotificationSubject,
+                            NotificationBody = e.Value.NotificationBody,
+                            NotificationDestination = "manager@example.com",
+                            NotificationTypeId = e.Value.NotificationTypeId,
+                            EntityAnalysisModelInstanceEntryGuid = e.Value.EntityAnalysisModelInstanceEntryGuid
+                        };
+
+                        return Task.FromResult(true);
+                    }
+                """));
+
+            await context.ApplyResponseElevationRangeAsync();
+
+            context.EntityAnalysisModel.ConcurrentQueues.PendingNotifications.Should().ContainSingle()
+                .Which.NotificationDestination.Should().Be("manager@example.com");
+
+            context.EntityAnalysisModelInstanceEntryPayload.Hold.Legs.Should()
+                .Contain(leg => leg.Destination == "manager@example.com");
+        }
+
+        [Fact]
+        public async Task AnEventMethodCanVetoANotificationAsync()
+        {
+            var context = NewContext(null);
+
+            context.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Silence", """
+                    [NotificationEvent]
+                    public Task<bool> Run(Context context, InlineScriptEvent<Notification> e) { e.Cancel = true; return Task.FromResult(true); }
+                """));
+
+            await context.ApplyResponseElevationRangeAsync();
+
+            context.EntityAnalysisModel.ConcurrentQueues.PendingNotifications.Should().BeEmpty();
+            context.EntityAnalysisModelInstanceEntryPayload.Hold.Should().NotBeNull();
         }
     }
 }

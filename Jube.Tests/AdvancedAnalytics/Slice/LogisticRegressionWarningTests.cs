@@ -20,6 +20,7 @@ using Jube.Engine.AdvancedAnalytics.Regression.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class LogisticRegressionWarningTests
     {
         private static readonly LogisticRegressionOptions plain = new()

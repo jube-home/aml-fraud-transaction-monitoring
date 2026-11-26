@@ -12,31 +12,33 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery, useQueryClient} from '@tanstack/vue-query'
-import {useRoute, useRouter} from 'vue-router'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useRoute, useRouter } from 'vue-router'
 import DataGrid from '../components/DataGrid.vue'
 import StatCard from '../components/StatCard.vue'
-import type {GridActionEvent, GridColumn} from '../components/dataGridTypes'
-import {useFormat} from '../composables/useFormat'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {periodFrom, periodOf, periods} from './analyticsLayout'
-import CaseSupervisionDialog, {type SupervisionAction} from './CaseSupervisionDialog.vue'
-import {durationText} from './duration'
-import {caseLabel} from './labels'
-import {idleChoices, idleOf, supervisionApi, type StuckLock} from './supervisionApi'
-import {useCasesState} from './useCasesState'
+import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
+import { useFormat } from '../composables/useFormat'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { periodFrom, periodOf, periods } from './analyticsLayout'
+import CaseSupervisionDialog from './CaseSupervisionDialog.vue'
+import type { SupervisionAction } from './supervisionAction'
+import { durationText } from './duration'
+import { caseLabel } from './labels'
+import { idleChoices, idleOf, supervisionApi, type StuckLock } from './supervisionApi'
+import { useCasesState } from './useCasesState'
+import { queryKeys } from '../api/queryKeys'
 
 const props = defineProps<{ workflow: string }>()
 
-const {t} = useI18n()
-const {number, dateTime} = useFormat()
+const { t } = useI18n()
+const { number, dateTime } = useFormat()
 const pagerLabels = usePagerLabels()
 const route = useRoute()
 const router = useRouter()
 const client = useQueryClient()
-const {state, go} = useCasesState()
+const { state, go } = useCasesState()
 
 const days = computed(() => periodOf(route.query.days))
 const idle = computed(() => idleOf(route.query.idle))
@@ -65,8 +67,8 @@ function minutes(value: unknown): string {
 }
 
 const workloadColumns = computed<GridColumn[]>(() => [
-  {field: 'user', title: t('cases.supervision.column.user'), mono: true, minWidth: 180},
-  {field: 'holding', title: t('cases.supervision.column.holding'), align: 'end', mono: true},
+  { field: 'user', title: t('cases.supervision.column.user'), mono: true, minWidth: 180 },
+  { field: 'holding', title: t('cases.supervision.column.holding'), align: 'end', mono: true },
   {
     field: 'oldestHoldMinutes',
     title: t('cases.supervision.column.oldest'),
@@ -74,9 +76,9 @@ const workloadColumns = computed<GridColumn[]>(() => [
     mono: true,
     format: minutes,
   },
-  {field: 'taken', title: t('cases.supervision.column.taken'), align: 'end', mono: true},
-  {field: 'peeks', title: t('cases.supervision.column.peeks'), align: 'end', mono: true},
-  {field: 'closed', title: t('cases.supervision.column.closed'), align: 'end', mono: true},
+  { field: 'taken', title: t('cases.supervision.column.taken'), align: 'end', mono: true },
+  { field: 'peeks', title: t('cases.supervision.column.peeks'), align: 'end', mono: true },
+  { field: 'closed', title: t('cases.supervision.column.closed'), align: 'end', mono: true },
   {
     field: 'medianResolutionMinutes',
     title: t('cases.supervision.column.median'),
@@ -94,9 +96,9 @@ const stuckColumns = computed<GridColumn[]>(() => [
     width: 110,
     format: (value) => caseLabel(Number(value)),
   },
-  {field: 'caseKeyValue', title: t('cases.supervision.column.key'), mono: true, minWidth: 140},
-  {field: 'statusName', title: t('cases.supervision.column.status'), minWidth: 140},
-  {field: 'lockedUser', title: t('cases.supervision.column.holder'), mono: true, minWidth: 160},
+  { field: 'caseKeyValue', title: t('cases.supervision.column.key'), mono: true, minWidth: 140 },
+  { field: 'statusName', title: t('cases.supervision.column.status'), minWidth: 140 },
+  { field: 'lockedUser', title: t('cases.supervision.column.holder'), mono: true, minWidth: 160 },
   {
     field: 'lastActivityDate',
     title: t('cases.supervision.column.lastActivity'),
@@ -111,7 +113,7 @@ const stuckColumns = computed<GridColumn[]>(() => [
     mono: true,
     format: minutes,
   },
-  {field: 'priority', title: t('cases.supervision.column.priority'), align: 'end', mono: true},
+  { field: 'priority', title: t('cases.supervision.column.priority'), align: 'end', mono: true },
   {
     field: 'actions',
     title: t('cases.supervision.column.actions'),
@@ -119,10 +121,10 @@ const stuckColumns = computed<GridColumn[]>(() => [
     pinned: true,
     width: 300,
     actions: () => [
-      {id: 'open', label: t('cases.supervision.action.open')},
-      {id: 'takeover', label: t('cases.supervision.action.takeOver')},
-      {id: 'reassign', label: t('cases.supervision.action.reassign')},
-      {id: 'break', label: t('cases.supervision.action.breakLock'), tone: 'error'},
+      { id: 'open', label: t('cases.supervision.action.open') },
+      { id: 'takeover', label: t('cases.supervision.action.takeOver') },
+      { id: 'reassign', label: t('cases.supervision.action.reassign') },
+      { id: 'break', label: t('cases.supervision.action.breakLock') },
     ],
   },
 ])
@@ -131,15 +133,15 @@ function act(event: GridActionEvent): void {
   const lock = event.row as StuckLock
 
   if (event.id === 'open') {
-    go({...state.value, tab: 'queue', caseId: lock.caseId})
+    go({ ...state.value, tab: 'queue', caseId: lock.caseId })
   } else if (event.id === 'reassign' || event.id === 'break' || event.id === 'takeover') {
-    pending.value = {action: event.id, lock}
+    pending.value = { action: event.id, lock }
   }
 }
 
 function done(): void {
   pending.value = null
-  void client.invalidateQueries({queryKey: ['service', 'Case']})
+  void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
 }
 
 function change(next: { days?: number; idle?: number }): void {
@@ -167,7 +169,7 @@ function change(next: { days?: number; idle?: number }): void {
           @change="change({ days: Number(($event.target as HTMLSelectElement).value) })"
         >
           <option v-for="period in periods" :key="period" :value="period">
-            {{ t('cases.analytics.days', {n: period}) }}
+            {{ t('cases.analytics.days', { n: period }) }}
           </option>
         </select>
       </label>

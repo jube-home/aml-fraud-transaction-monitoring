@@ -295,17 +295,19 @@ The safeguards that stop a wrong route spreading: no model is called.
 
 ### AgentToolNarrationTests
 
-`Jube.Test.AskJooby.AgentToolNarrationTests` — 7 tests. Category: Unit.
+`Jube.Test.AskJooby.AgentToolNarrationTests` — 9 tests. Category: Unit.
 
-| Test                                                                          | Kind   | Verifies                                                                                   |
-|-------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------|
-| `DescribeStartingTurnsACataloguedNameIntoAParticiplePhrase`                   | Theory | Describe starting turns a catalogued name into a participle phrase.                        |
-| `DescribeFinishedTurnsACataloguedNameIntoAPastTensePhrase`                    | Theory | Describe finished turns a catalogued name into a past tense phrase.                        |
-| `DescribeStartingNeverMangesAnAcronymOrAProductName`                          | Theory | Describe starting never manges an acronym or a product name.                               |
-| `DescribeStartingTakesTheOperationFromBeforeTheQualifierRatherThanInsideIt`   | Theory | Describe starting takes the operation from before the qualifier rather than inside it.     |
-| `DescribeStartingCollapsesAWordTheOperationSuffixRepeats`                     | Theory | Describe starting collapses a word the operation suffix repeats.                           |
-| `DescribeStartingOnlyArticlesASingularSubjectAndPicksTheRightArticle`         | Theory | Describe starting only articles a singular subject and picks the right article.            |
-| `DescribeReturnsNothingWhenNoOperationIsRecognisedSoTheCallerKeepsTheRawName` | Theory | Describe returns nothing when no operation is recognised so the caller keeps the raw name. |
+| Test                                                                                 | Kind   | Verifies                                                                                            |
+|--------------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------|
+| `DescribeStartingTurnsACataloguedNameIntoAParticiplePhrase`                          | Theory | Describe starting turns a catalogued name into a participle phrase.                                 |
+| `DescribeFinishedTurnsACataloguedNameIntoAPastTensePhrase`                           | Theory | Describe finished turns a catalogued name into a past tense phrase.                                 |
+| `DescribeStartingNeverMangesAnAcronymOrAProductName`                                 | Theory | Describe starting never manges an acronym or a product name.                                        |
+| `DescribeStartingTakesTheOperationFromBeforeTheQualifierRatherThanInsideIt`          | Theory | Describe starting takes the operation from before the qualifier rather than inside it.              |
+| `DescribeStartingCollapsesAWordTheOperationSuffixRepeats`                            | Theory | Describe starting collapses a word the operation suffix repeats.                                    |
+| `DescribeStartingOnlyArticlesASingularSubjectAndPicksTheRightArticle`                | Theory | Describe starting only articles a singular subject and picks the right article.                     |
+| `DescribeReturnsNothingWhenNoOperationIsRecognisedSoTheCallerKeepsTheRawName`        | Theory | Describe returns nothing when no operation is recognised so the caller keeps the raw name.          |
+| `DescribeUsesTheSentenceForAToolWhoseNameHasNoRecognisedOperationOrAnAddedOperation` | Theory | Describe uses the sentence for a tool whose name has no recognised operation or an added operation. |
+| `EveryServiceOperationHasANarrationSentenceBothWhileRunningAndWhenFinished`          | Fact   | Every service operation has a narration sentence both while running and when finished.              |
 
 ### AskJoobyChatAuditAiAnalysisTests
 
@@ -490,6 +492,22 @@ The safeguards that stop a wrong route spreading: no model is called.
 | `SendNudgeAlwaysPersistsEvenWhenNothingIsActuallyRunningAsync`         | Fact | Send nudge always persists even when nothing is actually running.             |
 | `PendingGuidanceIsInjectedIntoTheRunningTurnsNextModelCallAsync`       | Fact | Pending guidance is injected into the running turns next model call.          |
 
+### AskJoobyConversationApprovalListTests
+
+`Jube.Test.AskJooby.AskJoobyConversationApprovalListTests` — 8 tests.
+Category: AskJooby. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AReopenedConversationListsTheChangeStillWaitingForApprovalAndApprovingItLetsTheCallThroughAsync` | Fact | A held-back change is listed for the reopened conversation with its exact arguments, and approving it lets the identical call through. |
+| `AnotherUsersPendingApprovalIsNeverListedAsync` | Fact | Another user's pending approval is never listed. |
+| `AfterARestartTheChangeStillWaitingIsListedFromTheRecordedCallAndApprovingItLetsTheRepeatedCallThroughAsync` | Fact | With nothing in memory, as after a restart, the change still waiting is listed from the held-back call recorded with the run, and approving it lets the repeated identical call through. |
+| `ADecisionOnARestoredApprovalIsRememberedSoReopeningAgainNeverOffersItAgainAsync` | Fact | A restored approval that has been decided is not offered again when the conversation is reopened again. |
+| `AChangeThatJoobyHasRepeatedSinceIsNoLongerWaitingAndApprovingItIsRefusedCleanlyAsync` | Fact | A change whose call was repeated later is not listed, and deciding its id, or an unknown id, is a not found. |
+| `ARecordedChangeOlderThanTheLifetimeOfAnApprovalIsNotOfferedAsync` | Fact | A recorded change older than the 30 minute lifetime of an approval is not offered. |
+| `ARecordedChangeOfAnotherUserOrAnotherTenantIsNeverOfferedOrApprovableAsync` | Fact | A recorded change of another user or another tenant is never offered or approvable, and another tenant's conversation is a not found. |
+| `ARememberedNoteWaitingForApprovalIsRestoredWithTheDefaultsTheToolAppliesAsync` | Fact | A remembered note waiting for approval is restored with the default scope and kind the tool applies, so the repeated call is let through. |
+
 ### AskJoobyConversationReviseStreamingTests
 
 `Jube.Test.AskJooby.AskJoobyConversationReviseStreamingTests` — 1 test. Category: AskJooby. Collection: Database.
@@ -557,15 +575,108 @@ The safeguards that stop a wrong route spreading: no model is called.
 | `GetReturnsNullForAPointerBelongingToADifferentTenantAsync` | Fact | Get returns null for a pointer belonging to a different tenant. |
 | `GetReturnsNullForAnUnknownPointerAsync`                    | Fact | Get returns null for an unknown pointer.                        |
 
-### AskJoobyErrataPromptTests
+### AskJoobyPromptAdditionServiceTests
 
-`Jube.Test.AskJooby.AskJoobyErrataPromptTests` — 3 tests. Category: AskJooby.
+`Jube.Test.AskJooby.PromptAdditions.AskJoobyPromptAdditionServiceTests` — 26 tests. Category: Service. Collection: Database.
 
-| Test                                                               | Kind | Verifies                                                                     |
-|--------------------------------------------------------------------|------|------------------------------------------------------------------------------|
-| `NoErrataMeansNoErrataBlockAtAll`                                  | Fact | No errata means no errata block at all.                                      |
-| `EveryErratumIsListedUnderTheHeaderInTheOrderGiven`                | Fact | Every erratum is listed under the header in the order given.                 |
-| `ErrataSitAfterTheSharedPreambleAndBeforeTheAgentsOwnInstructions` | Fact | Errata sit after the shared preamble and before the agents own instructions. |
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ASavedAdditionIsListedAtVersionOneWithItsWhoAndWhenAsync` | Fact | A saved addition is listed at version one with its who and when. |
+| `TheDescriptionIsTrimmedStoredOnTheLiveAndTheVersionRowAndAnEmptyOneIsNullAsync` | Fact | The description is trimmed stored on the live and the version row and an empty one is null. |
+| `ADescriptionOverFiveHundredCharactersIsRefusedAndExactlyFiveHundredIsAcceptedAsync` | Fact | A description over five hundred characters is refused and exactly five hundred is accepted. |
+| `EveryUpdateWritesTheNextVersionAndTheHistoryListsThemNewestFirstWithTheWholeContentAsync` | Fact | Every update writes the next version and the history lists them newest first with the whole content. |
+| `ASaveWithAStaleExpectedVersionIsRefusedAsAConflictAndChangesNothingAsync` | Fact | A save with a stale expected version is refused as a conflict and changes nothing. |
+| `TwoSavesRacingFromTheSameVersionLeaveExactlyOneWinnerAsync` | Fact | Two saves racing from the same version leave exactly one winner. |
+| `ARetiredAdditionIsKeptButNotLoadedAndBringingItBackLoadsItAgainAsync` | Fact | A retired addition is kept but not loaded and bringing it back loads it again. |
+| `DeletingLogicallyDeletesTheRowKeepsTheHistoryAndTheAdditionDisappearsAsync` | Fact | Deleting logically deletes the row keeps the history and the addition disappears. |
+| `ARevertWritesANewVersionThatPointsAtTheOneItRestoredAndRefusesADeletionOrAMissingVersionAsync` | Fact | A revert writes a new version that points at the one it restored and refuses a deletion or a missing version. |
+| `AKnownScopeIsAcceptedAsync` | Theory | A known scope is accepted. |
+| `AnUnknownScopeOrTheValidatorIsRefusedAsync` | Theory | An unknown scope or the validator is refused. |
+| `AnEmptyOrOverLongBodyOrNoteOrANullRequestIsRefusedAsync` | Fact | An empty or over long body or note or a null request is refused. |
+| `TheActiveAdditionsOfATenantAreHeldToATotalCharacterBudgetAndRetiredOnesDoNotCountAsync` | Fact | The active additions of a tenant are held to a total character budget and retired ones do not count. |
+| `ATenantIsHeldToFiftyActiveAdditionsAsync` | Fact | A tenant is held to fifty active additions. |
+| `GuidanceThatTheScreeningRefusesIsNeverStoredAndTheRefusalDoesNotEchoTheTextAsync` | Fact | Guidance that the screening refuses is never stored and the refusal does not echo the text. |
+| `TheRealGuardRefusesAnAttemptToOverrideThePlatformInstructionsAndAcceptsOrdinaryGuidanceAsync` | Fact | The real guard refuses an attempt to override the platform instructions and accepts ordinary guidance. |
+| `ARevertIsScreenedAgainSoAnOldVersionCannotSmuggleBackWhatIsNowRefusedAsync` | Fact | A revert is screened again so an old version cannot smuggle back what is now refused. |
+| `ReadOnlyAccessSeesEverythingButChangesNothingAndNoPermissionSeesNothingAsync` | Fact | Read only access sees everything but changes nothing and no permission sees nothing. |
+| `AnUnauthenticatedRequestIsRefusedAsync` | Fact | An unauthenticated request is refused. |
+| `ATenantAdministratorCannotReadOrWriteAnotherTenantAndSeesNotFoundNotForbiddenAsync` | Fact | A tenant administrator cannot read or write another tenant and sees not found not forbidden. |
+| `ALandlordMayReadAndWriteAGivenTenantAndNotAnUnknownTenantAsync` | Fact | A landlord may read and write a given tenant and not an unknown tenant. |
+| `TheLoaderReturnsOnlyTheActiveAdditionsOfThatTenantInIdOrderWithTheHashTheListShowsAsync` | Fact | The loader returns only the active additions of that tenant in id order with the hash the list shows. |
+| `ATenantWithNoAdditionsLoadsTheEmptySetWithNoHashAsync` | Fact | A tenant with no additions loads the empty set with no hash. |
+| `NothingIsEverPhysicallyDeletedWhenTheServiceRunsAsTheRestrictedApplicationRoleAsync` | Fact | Nothing is ever physically deleted when the service runs as the restricted application role. |
+| `TheUniqueIndexRefusesTwoVersionRowsWithTheSameNumberForOneAdditionAsync` | Fact | The unique index refuses two version rows with the same number for one addition. |
+| `TheRequiredPermissionsAreTheSettingsReadAndWritePermissions` | Fact | The required permissions are the settings read and write permissions. |
+
+### AskJoobyRunRecorderPromptAdditionsHashTests
+
+`Jube.Test.AskJooby.PromptAdditions.AskJoobyRunRecorderPromptAdditionsHashTests` — 2 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `OnlyTheRootRunOfATurnCarriesTheHashAndTheFoldedStampAsync` | Fact | Only the root run of a turn carries the hash and the folded stamp. |
+| `ATurnStartedWithNoAdditionsRecordsNoHashAsync` | Fact | A turn started with no additions records no hash. |
+
+### PromptAdditionBoundaryConventionTests
+
+`Jube.Test.Convention.PromptAdditionBoundaryConventionTests` — 5 tests. Category: Convention.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NoAgentToolCanReadOrWritePromptAdditionsSoAnInjectedAgentCannotRewriteItsOwnGuidance` | Fact | No agent tool can read or write prompt additions so an injected agent cannot rewrite its own guidance. |
+| `TheValidatorAndTheGuardPromptsAreNeverBuiltWithPromptAdditions` | Fact | The validator and the guard prompts are never built with prompt additions. |
+| `NothingReadsTheSupersededErrataTableAnyMore` | Fact | Nothing reads the superseded errata table any more. |
+| `PromptAdditionTablesAreDeniedToAgentWrittenSql` | Fact | Prompt addition tables are denied to agent written sql. |
+| `TheNarrativeAndTriageJobsAppendTheirAdditionsAfterTheFixedPromptNeverBeforeIt` | Fact | The narrative and triage jobs append their additions after the fixed prompt never before it. |
+
+### PromptAdditionComposerTests
+
+`Jube.Test.AskJooby.PromptAdditions.PromptAdditionComposerTests` — 5 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `WithNoAdditionsThePromptIsReturnedUnchanged` | Fact | With no additions the prompt is returned unchanged. |
+| `AdditionsAreAppendedAfterThePromptNeverBeforeIt` | Fact | Additions are appended after the prompt never before it. |
+| `TheBlockStatesThatTheRequiredFormatAndTheForbiddenThingsStand` | Fact | The block states that the required format and the forbidden things stand. |
+| `ATriageWithoutAdditionsKeepsItsDefinitionHashAndOneWithAdditionsHasAnother` | Fact | A triage without additions keeps its definition hash and one with additions has another. |
+| `TheJsonContractOfTheTriageStaysBeforeTheAdditionsSoTheyCannotReshapeIt` | Fact | The json contract of the triage stays before the additions so they cannot reshape it. |
+
+### PromptAdditionScopesTests
+
+`Jube.Test.AskJooby.PromptAdditions.PromptAdditionScopesTests` — 4 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheKnownScopesIncludeTheThreeFixedOnesAndTheSpecialistsButNotTheValidator` | Fact | The known scopes include the three fixed ones and the specialists but not the validator. |
+| `OnlyAKnownScopeIsAccepted` | Theory | Only a known scope is accepted. |
+| `AnAllAdditionReachesEveryAgentAnAgentAdditionReachesOnlyThatAgent` | Fact | An all addition reaches every agent an agent addition reaches only that agent. |
+| `TheNarrativeAndTriageScopesNeverReachAnAgentPrompt` | Fact | The narrative and triage scopes never reach an agent prompt. |
+
+### PromptAdditionSetTests
+
+`Jube.Test.AskJooby.PromptAdditions.PromptAdditionSetTests` — 7 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AnEmptySetHasNoHashAndLeavesTheSettingsStampAlone` | Fact | An empty set has no hash and leaves the settings stamp alone. |
+| `TheHashIsSixteenLowerCaseHexCharactersAndStable` | Fact | The hash is sixteen lower case hex characters and stable. |
+| `TheHashChangesWithTheBodyTheScopeAndTheOrder` | Fact | The hash changes with the body the scope and the order. |
+| `TheHashCannotBeForgedByMovingTextAcrossTheBoundaryBetweenAdditions` | Fact | The hash cannot be forged by moving text across the boundary between additions. |
+| `ForReturnsOnlyTheBodiesOfThatScopeInOrder` | Fact | For returns only the bodies of that scope in order. |
+| `HashForCoversOnlyThatScopeAndIsNullWhenThereIsNone` | Fact | Hash for covers only that scope and is null when there is none. |
+| `FoldingIntoTheStampChangesItAndDependsOnTheAdditions` | Fact | Folding into the stamp changes it and depends on the additions. |
+
+### PromptAdditionsPromptTests
+
+`Jube.Test.AskJooby.PromptAdditions.PromptAdditionsPromptTests` — 5 tests. Category: AskJooby.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NoAdditionsMeansNoAdditionsBlockAtAll` | Fact | No additions means no additions block at all. |
+| `EveryAdditionIsListedInTheOrderGiven` | Fact | Every addition is listed in the order given. |
+| `AdditionsSitAfterTheSharedPreambleAndBeforeTheAgentsOwnInstructions` | Fact | Additions sit after the shared preamble and before the agents own instructions. |
+| `TheBlockStatesThatItNeverOverridesScopeWriteSafetyValidationOrReplyFormat` | Fact | The block states that it never overrides scope write safety validation or reply format. |
+| `TheSharedPreambleIsByteIdenticalWithAndWithoutAdditions` | Fact | The shared preamble is byte identical with and without additions. |
 
 ### AskJoobyFileExportClientTests
 
@@ -604,7 +715,7 @@ The safeguards that stop a wrong route spreading: no model is called.
 
 ### AskJoobyMemoryTests
 
-`Jube.Test.AskJooby.AskJoobyMemoryTests` — 11 tests. Category: AskJooby. Collection: Database.
+`Jube.Test.AskJooby.AskJoobyMemoryTests` — 12 tests. Category: AskJooby. Collection: Database.
 
 | Test                                                                | Kind | Verifies                                                               |
 |---------------------------------------------------------------------|------|------------------------------------------------------------------------|
@@ -619,6 +730,7 @@ The safeguards that stop a wrong route spreading: no model is called.
 | `InsertAsyncDefaultsToFactKindAsync`                                | Fact | Insert async defaults to fact kind.                                    |
 | `RecallExcludesReflectionsByDefaultButIncludesFactsAsync`           | Fact | Recall excludes reflections by default but includes facts.             |
 | `ConversationScopeIsVisibleWithinItsOwnConversationOnlyAsync`       | Fact | Conversation scope is visible within its own conversation only.        |
+| `TheExpiryIsReadAsUtcWhateverTheTimeZoneOfTheDatabaseSessionAsync` | Fact | The expiry is read as utc whatever the time zone of the database session. |
 
 ### AskJoobyOpeningInstructionTests
 
@@ -658,7 +770,7 @@ The safeguards that stop a wrong route spreading: no model is called.
 
 ### AskJoobyRepositoryTests
 
-`Jube.Test.AskJooby.AskJoobyRepositoryTests` — 18 tests. Category: Service. Collection: Database.
+`Jube.Test.AskJooby.AskJoobyRepositoryTests` — 20 tests. Category: Service. Collection: Database.
 
 | Test                                                                             | Kind | Verifies                                                                                                                                         |
 |----------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -669,6 +781,7 @@ The safeguards that stop a wrong route spreading: no model is called.
 | `InsertWithEmbeddingAsyncAcceptsAnEmptyEmbeddingWithoutThrowingAsync`            | Fact | Insert with embedding async accepts an empty embedding without throwing.                                                                         |
 | `GetTotalsByRunIdsAsyncSumsTokensOnlyAcrossTheGivenRunTreeAsync`                 | Fact | Get totals by run ids async sums tokens only across the given run tree.                                                                          |
 | `GetTotalsByRunIdsAsyncReturnsZeroForAnEmptyRunIdCollectionAsync`                | Fact | Get totals by run ids async returns zero for an empty run id collection.                                                                         |
+| `AnyFailedByConversationAsyncIsTrueOnlyWhenARunOfThatConversationFailedAsync` | Fact | Any failed by conversation is true only when a run of that conversation failed, and a failure in one conversation does not mark another. |
 | `ListByConversationAsyncReturnsAllRunsInTheRunTreeAsync`                         | Fact | List by conversation async returns all runs in the run tree.                                                                                     |
 | `AttachToMessageAsyncLinksAnUploadedFileToTheMessageItWasSentWithAsync`          | Fact | Attach to message async links an uploaded file to the message it was sent with.                                                                  |
 | `ListByMessageIdsAsyncReturnsAnEmptyListForAnEmptyMessageIdCollectionAsync`      | Fact | List by message ids async returns an empty list for an empty message id collection.                                                              |
@@ -680,6 +793,7 @@ The safeguards that stop a wrong route spreading: no model is called.
 | `UnrestrictedRepositoryStillSeesEveryConversationInTheTenantAsync`               | Fact | The unrestricted repository still sees every conversation in the tenant.                                                                         |
 | `OwnerRestrictedFileRepositoryNeverExposesOrChangesAnotherUsersFileAsync`        | Fact | An owner restricted file repository never exposes, lists or deletes another user's file.                                                         |
 | `AttachToMessageAsyncIgnoresAFileFromADifferentConversationWhenOneIsGivenAsync`  | Fact | Attaching files to a message ignores a file from a different conversation when a conversation is given.                                          |
+| `ListByMessageIdsAsyncNeverReturnsAFileOfAnotherTenantEvenForTheMessageIdOfThatFileAsync` | Fact | Listing files by message id never returns a file of another tenant. |
 
 ### AskJoobySensitiveDataGuardTests
 
@@ -692,7 +806,7 @@ The safeguards that stop a wrong route spreading: no model is called.
 
 ### AskJoobySqlQueryClientTests
 
-`Jube.Test.AskJooby.AskJoobySqlQueryClientTests` — 20 tests. Category: AskJooby. Collection: Database.
+`Jube.Test.AskJooby.AskJoobySqlQueryClientTests` — 21 tests. Category: AskJooby. Collection: Database.
 
 | Test                                                                           | Kind | Verifies                                                                            |
 |--------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------|
@@ -716,6 +830,7 @@ The safeguards that stop a wrong route spreading: no model is called.
 | `NoCallerCanReachARawCatalogueViewThroughDynamicSqlAsync`                      | Fact | No caller can reach araw catalogue view through dynamic sql.                        |
 | `QueryHistoryReturnsAggregatesOrSaysThereIsNoneAsync`                          | Fact | Query history returns aggregates or says there is none.                             |
 | `LoggingAFailedLookupNeverMasksTheOriginalExceptionAsync`                      | Fact | Logging afailed lookup never masks the original exception.                          |
+| `AStatementTheDatabaseRejectsIsLoggedWithTheSqlStateAndNotTheValuesItsMessageEchoesAsync` | Fact | A statement the database rejects is logged with the SQLSTATE and not the values its message echoes. |
 
 ### AskJoobyStepIconReplayTests
 
@@ -937,7 +1052,7 @@ AskJooby.
 
 ### PostgresSqlValidatorCorpusTests
 
-`Jube.Test.AskJooby.PostgresSqlValidatorCorpusTests` — 20 theories and facts expanding to about 20,000 cases. Category:
+`Jube.Test.AskJooby.PostgresSqlValidatorCorpusTests` — 24 theories and facts expanding to about 20,000 cases. Category:
 Unit.
 
 | Test                                                                           | Kind   | Verifies                                                                                        |
@@ -962,6 +1077,10 @@ Unit.
 | `NamedParametersAreRestoredExactlyEvenWhenInsideStringsAndMoreThanNineAreUsed` | Fact   | Named parameters round-trip exactly.                                                            |
 | `ANamedParameterCannotNameAFunctionOrRelationToEscapeTheGate`                  | Fact   | A named parameter cannot stand in for a function or relation name.                              |
 | `TheCorpusReallyCoversEveryDeniedFunctionPrefixAndName`                        | Fact   | The corpus keeps its size.                                                                      |
+| `FunctionsThatOnlyReadTheirOwnArgumentsAreStillAllowed` | Theory | xpath, xmlexists, ts_debug and the other functions that only read their own arguments are still allowed. |
+| `ARowTypeOfAProtectedOrCatalogueRelationIsRefusedAsATypeAsItIsAsATable` | Theory | A row type of a protected or catalogue relation is refused as a type, in deny mode. |
+| `ARowTypeOfAProtectedOrCatalogueRelationIsRefusedOnTheRewritePathToo` | Theory | The same row types are refused on the allow-list rewrite path. |
+| `ACastToARegistryTypeIsRefusedForTheSameReasonAsTheToRegFunctions` | Theory | A cast to regclass, regproc and the other registry types is refused, as the to_reg functions are. |
 
 ### DynamicSqlNamedParameterRewriteTests
 
@@ -994,6 +1113,17 @@ Unit.
 |------------------------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------------------------|
 | `EntityAnalysisModelWithNoRolesAssignedAtAllIsVisibleToAnyTenantMemberAsync`                         | Fact | Entity analysis model with no roles assigned at all is visible to any tenant member.                               |
 | `EntityAnalysisModelWithARoleAssignedIsOnlyVisibleToAUserHoldingThatRoleNotJustAnyTenantMemberAsync` | Fact | Entity analysis model with a role assigned is only visible to a user holding that role not just any tenant member. |
+
+### DynamicSqlRowSecurityEquivalenceTests
+
+`Jube.Test.AskJooby.DynamicSqlRowSecurityEquivalenceTests` — 4 tests. Category: AskJooby. Collection: Database.
+
+| Test                                                                                              | Kind | Verifies                                                                                                           |
+|---------------------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------------------------|
+| `EveryConvertedTableIsStillRegisteredAndItsTemplateNoLongerCorrelatesAnyRoleCheckToTheLargeTable` | Fact | Every converted table is still registered and its template no longer correlates any role check to the large table. |
+| `TheTenantVariantStillReplacesEveryUserComparisonOfEveryConvertedTemplateWithAMembershipList`     | Fact | The tenant variant still replaces every user comparison of every converted template with a membership list.        |
+| `OldAndNewReturnIdenticalKeysForEveryExistingUserAndTenantInTheDatabaseAsync`                     | Fact | Old and new return identical keys for every existing user and tenant in the database.                              |
+| `AdversarialTenantsRolesWorkflowsAndCasesGiveTheSameVisibilityAndTheExpectedRowsAsync`            | Fact | Adversarial tenants roles workflows and cases give the same visibility and the expected rows.                      |
 
 ### DynamicSqlTableAccessTests
 
@@ -1119,7 +1249,7 @@ Unit.
 
 ### MemoryToolTests
 
-`Jube.Test.AskJooby.MemoryToolTests` — 22 tests. Category: AskJooby.
+`Jube.Test.AskJooby.MemoryToolTests` — 23 tests. Category: AskJooby.
 
 | Test                                                         | Kind | Verifies                                                        |
 |--------------------------------------------------------------|------|-----------------------------------------------------------------|
@@ -1144,7 +1274,10 @@ Unit.
 | `RememberRejectsContentOverTheLengthCapAsync`                | Fact | Remember rejects content over the length cap.                   |
 | `RememberRejectsBlankContentAsync`                           | Fact | Remember rejects blank content.                                 |
 | `ASystemScopeMemoryIsHeldBackUntilTheUserApprovesItAsync`    | Fact | A System scope memory is held back until the user approves it.  |
-| `UserAndConversationScopeMemoriesNeedNoApprovalAsync`        | Fact | User and conversation scope memories need no approval.          |
+| `AUserScopeMemoryIsHeldBackUntilTheUserApprovesItAsync` | Fact | A user scope memory is not stored until the user approves it on the approval card. |
+| `ADeclinedUserScopeMemoryIsNeverStoredAsync` | Fact | A declined user scope memory is never stored. |
+| `AConversationScopeMemoryNeedsNoApprovalAsync` | Fact | A conversation scope memory needs no approval and raises none. |
+| `RecallFramesWhatItReturnsAsRecordedTextAndNeverAsInstructionsAsync` | Fact | Recall frames what it returns as recorded text and never as instructions. |
 
 ### MemoryVolatilityGuardTests
 
@@ -1215,7 +1348,7 @@ Unit.
 
 ### PlanToolTests
 
-`Jube.Test.AskJooby.PlanToolTests` — 17 tests. Category: AskJooby.
+`Jube.Test.AskJooby.PlanToolTests` — 18 tests. Category: AskJooby.
 
 | Test | Kind | Verifies |
 |------|------|----------|
@@ -1236,6 +1369,7 @@ Unit.
 | `StatusUpdatesAreStillAcceptedOnceTheReplanCapIsReachedAsync` | Fact | Status updates are still accepted once the replan cap is reached. |
 | `EachCallWritesAnEventAndStreamsAPlanItemAndTheReasonIsStoredAsync` | Fact | Each call writes an event and streams a plan item and the reason is stored. |
 | `ARefusedReplanIsRecordedAsARefusalEventAsync` | Fact | A refused replan is recorded as a refusal event. |
+| `WhenOnlyBlockedStepsAreLeftTheReplyNamesThemInsteadOfCallingThePlanSettledAsync` | Fact | When only blocked steps are left the reply names them instead of calling the plan settled. |
 
 ### PlatformOpsWorkflowCoverageTests
 
@@ -1793,7 +1927,7 @@ Unit.
 
 ### TurnCostPricingTests
 
-`Jube.Test.AskJooby.TurnCostPricingTests` — 12 tests.
+`Jube.Test.AskJooby.TurnCostPricingTests` — 12 tests. Category: Unit.
 
 | Test                                                                                          | Kind | Verifies                                                                                                      |
 |-----------------------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------------------------|
@@ -1902,6 +2036,21 @@ Database.
 | `AnUnknownWorkflowIsRefusedByBothOperationsRatherThanReportedEmptyAsync` | Fact | An unknown workflow is refused by both operations rather than reported empty.  |
 | `EveryStepDoneSaysSoRatherThanOfferingANextStepAsync`                    | Fact | Every step done says so rather than offering a next step.                      |
 
+### ToolApprovalRebuilderTests
+
+`Jube.Test.AskJooby.ToolApprovalRebuilderTests` — 8 tests. Category: AskJooby.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ACallThatAnsweredAwaitingApprovalIsRebuiltWithTheArgumentsTheGateWouldHaveSeen` | Fact | A recorded call that answered awaiting approval is rebuilt with the canonical arguments the gate saw. |
+| `ALaterCallWithTheSameArgumentsSupersedesTheWaitingOneWhateverItsResult` | Fact | A later call with the same tool and arguments supersedes the waiting one, whatever its result. |
+| `ACallWithOtherArgumentsOrAnotherToolDoesNotSupersedeTheWaitingOne` | Fact | A call with other arguments or another tool does not supersede it. |
+| `ACallThatWasNeverHeldBackIsNotAnApproval` | Fact | A call that was never held back is not an approval. |
+| `ARecordedCallWhoseArgumentsCannotBeReadIsSkippedRatherThanFailingTheReopen` | Fact | A call whose arguments cannot be read is skipped rather than failing the reopen. |
+| `ARememberedNoteIsRebuiltWithTheDefaultScopeAndKindTheToolReviewsItWith` | Fact | A remembered note is rebuilt with the default scope and kind the tool reviews it with. |
+| `TheIdOfAnApprovalIsTheSameAfterARestartAndDiffersByConversationUserAndTenant` | Fact | The id of an approval is the same after a restart and differs by conversation, user and tenant. |
+| `ARestoredApprovalIsOfferedOnceAndNeverAgainOnceItHasAStateOrHasExpired` | Fact | A restored approval is offered once, and never again once it has a state or has expired. |
+
 ### ToolApprovalTests
 
 `Jube.Test.AskJooby.ToolApprovalTests` — 11 tests. Category: Unit.
@@ -1959,7 +2108,7 @@ Database.
 
 ### PenTestAskJoobyApprovals
 
-`Jube.Test.Security.Surface.PenTestAskJoobyApprovals` — 11 tests. Category: PenTest.
+`Jube.Test.Security.Surface.PenTestAskJoobyApprovals` — 17 tests. Category: PenTest.
 
 | Test                                                                  | Kind   | Verifies                                                                                                               |
 |-----------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------------------------|
@@ -1974,6 +2123,12 @@ Database.
 | `AnOversizedApprovalIdIsABadRequestAsync`                             | Fact   | An id over 64 characters is 400.                                                                                       |
 | `ADecisionOnADeletedConversationIsRefusedAsync`                       | Fact   | A decision on a deleted conversation is 404.                                                                           |
 | `AnApprovalForADifferentUserTenantOrToolNeverUnlocksTheGate`          | Fact   | An approval never unlocks the gate for another user, tenant or tool.                                                   |
+| `AnAnonymousCallerCannotListTheApprovalsOfAConversationAsync`         | Fact   | Unauthenticated listing of a conversation's approvals is 401.                                                          |
+| `TheOwnerSeesThePendingApprovalOfAReopenedConversationAsync`          | Fact   | The owner of a reopened conversation is shown the change still waiting for approval.                                   |
+| `AnotherUserNeverSeesSomeoneElsesPendingApprovalAsync`                | Theory | A same-tenant user, a user from another tenant and a landlord are never shown another user's pending approval.         |
+| `TheOwnerSeesAndCanDecideAnApprovalRebuiltFromTheRecordedCallAsync` | Fact | The owner sees and can decide an approval rebuilt from the recorded call. |
+| `AnotherUserNeverSeesOrDecidesAnApprovalRebuiltFromSomeoneElsesRecordedCallAsync` | Theory | A same-tenant user, a user from another tenant and a landlord never see or decide an approval rebuilt from another user's recorded call. |
+| `AnApprovalWhoseRecordedCallIsGoneIsRefusedCleanlyAfterARestartAsync` | Fact | An approval whose recorded call is gone is a 404. |
 
 ### PersistedAiFunctionStartRowTests
 
@@ -2098,7 +2253,7 @@ Category: Unit.
 | `ANoteOverFiveHundredCharactersIsRefusedAsync` | Fact | A note over five hundred characters is refused. |
 | `AStoredValueThatIsOutOfRangeBySqlIsIgnoredAndFlaggedInTheViewAsync` | Fact | A stored value that is out of range by sql is ignored and flagged in the view. |
 | `TheLabelAndDescriptionAreServedInTheCallersLanguageAndFallBackToEnglishAsync` | Fact | The label and description are served in the callers language and fall back to english. |
-| `WithoutALocalizerTheCatalogueEnglishIsServedAsync` | Fact | Without a localizer the catalogue english is served. |
+| `InEnglishTheCatalogueLabelIsServedAsync` | Fact | In english the catalogue label is served. |
 | `ASaveIsAnnouncedOnTheChangeBusAndAnotherNodeAttachedToItInvalidatesItsCacheAsync` | Fact | A save is announced on the change bus and another node attached to it invalidates its cache. |
 | `AFailingBusNeverFailsTheSaveAsync` | Fact | A failing bus never fails the save. |
 
@@ -2159,33 +2314,72 @@ Category: Unit.
 | `ASpawnRefusalIsShownAsItsOwnItemNamedForTheSpecialistAndADuplicateCountsAsOffPlanAndMarksTheTurn` | Fact | A spawn refusal is shown as its own item named for the specialist and a duplicate counts as off plan and marks the turn. |
 | `AReturnedStepShowsAsReturnedInThePathSteps` | Fact | A returned step shows as returned in the path steps. |
 
+### AskJoobyConversationCursorAndTextTests
+
+`Jube.Test.AskJooby.ConversationSearch.AskJoobyConversationCursorAndTextTests` — 5 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ACursorReadsBackTheDateToTheTickAndTheId` | Fact | A cursor reads back the date to the tick and the id. |
+| `AnythingTheListDidNotGiveOutIsRefused` | Theory | Anything the list did not give out is refused. |
+| `ACursorLongerThanTheLimitIsRefused` | Fact | A cursor longer than the limit is refused. |
+| `SearchTextBecomesWordsJoinedWithAPrefixOnTheLast` | Theory | Search text becomes words joined with a prefix on the last. |
+| `WordsAndCharactersBeyondTheLimitsAreDropped` | Fact | Words and characters beyond the limits are dropped. |
+
+### AskJoobyConversationSearchServiceTests
+
+`Jube.Test.AskJooby.ConversationSearch.AskJoobyConversationSearchServiceTests` — 11 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `APersonsOwnListLeavesOutEveryAutomatedConversationAndKeepsRowsFromBeforeTheOriginAsync` | Fact | A persons own list leaves out every automated conversation and keeps rows from before the origin. |
+| `PagingByTheCursorReturnsEveryConversationOnceEvenWhenDatesTieAsync` | Fact | Paging by the cursor returns every conversation once even when dates tie. |
+| `SearchingAPersonsOwnListFindsWordsInTheTitleOrInWhatWasSaidAsync` | Fact | Searching a persons own list finds words in the title or in what was said. |
+| `AConversationAPersonStartsIsStampedUserAndOneAJobStartsCarriesItsOriginAndStaysOutOfTheListAsync` | Fact | A conversation a person starts is stamped user and one a job starts carries its origin and stays out of the list. |
+| `ThePagedListHandsOutACursorThatCarriesOnAndRefusesOneItDidNotMakeAsync` | Fact | The paged list hands out a cursor that carries on and refuses one it did not make. |
+| `WithoutThePermissionEveryOperationIsForbiddenAndAnAnonymousCallerIsNotAuthenticatedAsync` | Fact | Without the permission every operation is forbidden and an anonymous caller is not authenticated. |
+| `AUserSearchesOnlyTheirOwnTenantAndALandlordSearchesEveryTenantAsync` | Fact | A user searches only their own tenant and a landlord searches every tenant. |
+| `EachFilterNarrowsTheSearchAndDeletedConversationsAreFoundOnlyWhenAskedForAsync` | Fact | Each filter narrows the search and deleted conversations are found only when asked for. |
+| `AFilterValueThatIsNotRecognisedIsRefusedAsync` | Theory | A filter value that is not recognised is refused. |
+| `PagesAreCutAtThePageSizeAndTheCursorCarriesOnWithoutRepeatingAsync` | Fact | Pages are cut at the page size and the cursor carries on without repeating. |
+| `OpeningAConversationReturnsItsWholeTranscriptEvenWhenDeletedAndWritesAnAuditLineAsync` | Fact | Opening a conversation returns its whole transcript even when deleted and writes an audit line. |
+
+### AskJoobyConversationSearchDescriptionTests
+
+`Jube.Test.AskJooby.ConversationSearch.AskJoobyConversationSearchDescriptionTests` — 1 tests.
+Category: Unit.
+
+| Test                                                            | Kind | Verifies                                                                  |
+|-----------------------------------------------------------------|------|---------------------------------------------------------------------------|
+| `TheStateDescriptionNamesEveryValueTheServiceAcceptsAndNoOther` | Fact | The state description names every value the service accepts and no other. |
+
 ### AskJoobyRunMonitorServiceTests
 
 `Jube.Test.AskJooby.RunMonitor.AskJoobyRunMonitorServiceTests` — 21 tests. Category: Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `AUserSeesOnlyTheirOwnTenantAndALandlordSeesEveryTenantWithItsNameAsync` | Fact | A user sees only their own tenant and a landlord sees every tenant with its name. |
-| `WithoutThePermissionEveryOperationIsForbiddenAndControlImpliesRead` | Fact | Without the permission every operation is forbidden and control implies read. |
-| `AnAnonymousCallerIsNotAuthenticatedAsync` | Fact | An anonymous caller is not authenticated. |
-| `EachStateFilterNarrowsToItsOwnRunsAndTheRowCarriesTheState` | Fact | Each state filter narrows to its own runs and the row carries the state. |
-| `StopReasonAgentUserDurationAndTimeFiltersEachNarrowTheList` | Fact | Stop reason agent user duration and time filters each narrow the list. |
-| `UnrecognisedFilterValuesAreRejectedWithoutDatabaseText` | Fact | Unrecognised filter values are rejected without database text. |
-| `KeysetPagingIsStableWhenNewerTurnsArriveBetweenPages` | Fact | Keyset paging is stable when newer turns arrive between pages. |
-| `TheListCarriesAnExcerptOfTheAskAndNeverTheAnswerOrAnyPayload` | Fact | The list carries an excerpt of the ask and never the answer or any payload. |
-| `TokensCostAndCountsAreSummedAcrossTheWholeTreeAndMatchTheRecordedTurnCost` | Fact | Tokens cost and counts are summed across the whole tree and match the recorded turn cost. |
-| `TheHealthFilterFindsOnlyTurnsWithThatBadgeAndPagesThroughQuietOnes` | Fact | The health filter finds only turns with that badge and pages through quiet ones. |
-| `AStoppedWithAReasonTurnRaisesTheWrapUpBadgeAndTheRoutingStageIsNamed` | Fact | A stopped with a reason turn raises the wrap up badge and the routing stage is named. |
-| `TheDetailReturnsTheTreeInOrderWithDepthPerNodeTokensAndStatus` | Fact | The detail returns the tree in order with depth per node tokens and status. |
-| `WithoutControlTasksResultsAndToolPayloadsAreCutAndWithControlTheyAreFull` | Fact | Without control tasks results and tool payloads are cut and with control they are full. |
-| `TheFullToolCallNeedsControlAndIsNotFoundForAnotherTenantOrAnotherTurn` | Fact | The full tool call needs control and is not found for another tenant or another turn. |
-| `AnotherTenantsTurnAndAChildRunAreBothNotFoundWhileALandlordMayOpenAny` | Fact | Another tenants turn and a child run are both not found while a landlord may open any. |
-| `ThePathOfARecordedTurnShowsThePlanTheDelegationsUnderTheirStepsAndWhereItLeftThePlan` | Fact | The path of a recorded turn shows the plan the delegations under their steps and where it left the plan. |
-| `GuardRejectionsOnTheConversationDuringTheTurnRaiseTheGuardBlockBadge` | Fact | Guard rejections on the conversation during the turn raise the guard block badge. |
-| `ATurnWithNoPlanAndNoDelegationsHasAnEmptyPathAndNoBadges` | Fact | A turn with no plan and no delegations has an empty path and no badges. |
-| `AUserStopIsStoppedWithTheStoppedByUserBadgeAndAnAbandonedTurnIsNeverFailedAsync` | Fact | A user stop is listed as Stopped with the stopped by user badge, and an abandoned turn is listed as Abandoned and never as Failed. |
-| `GuidanceRaisesTheSteeredBadgeAndTheDetailListsTheEventsInOrderWithoutTheirTextAsync` | Fact | Guidance raises the steered badge and the detail lists the events in order without their text. |
-| `ATurnIsLiveOnItsHeartbeatNotOnHowLongAgoItStartedAsync` | Fact | A turn is live on its heartbeat, not on how long ago it started. |
+| Test                                                                                        | Kind | Verifies                                                                                                                           |
+|---------------------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------------------------------------|
+| `AUserSeesOnlyTheirOwnTenantAndALandlordSeesEveryTenantWithItsNameAsync`                    | Fact | A user sees only their own tenant and a landlord sees every tenant with its name.                                                  |
+| `WithoutThePermissionEveryOperationIsForbiddenAndControlImpliesReadAsync`                   | Fact | Without the permission every operation is forbidden and control implies read.                                                      |
+| `AnAnonymousCallerIsNotAuthenticatedAsync`                                                  | Fact | An anonymous caller is not authenticated.                                                                                          |
+| `EachStateFilterNarrowsToItsOwnRunsAndTheRowCarriesTheStateAsync`                           | Fact | Each state filter narrows to its own runs and the row carries the state.                                                           |
+| `StopReasonAgentUserDurationAndTimeFiltersEachNarrowTheListAsync`                           | Fact | Stop reason agent user duration and time filters each narrow the list.                                                             |
+| `UnrecognisedFilterValuesAreRejectedWithoutDatabaseTextAsync`                               | Fact | Unrecognised filter values are rejected without database text.                                                                     |
+| `KeysetPagingIsStableWhenNewerTurnsArriveBetweenPagesAsync`                                 | Fact | Keyset paging is stable when newer turns arrive between pages.                                                                     |
+| `TheListCarriesAnExcerptOfTheAskAndNeverTheAnswerOrAnyPayloadAsync`                         | Fact | The list carries an excerpt of the ask and never the answer or any payload.                                                        |
+| `TokensCostAndCountsAreSummedAcrossTheWholeTreeAndMatchTheRecordedTurnCostAsync`            | Fact | Tokens cost and counts are summed across the whole tree and match the recorded turn cost.                                          |
+| `TheHealthFilterFindsOnlyTurnsWithThatBadgeAndPagesThroughQuietOnesAsync`                   | Fact | The health filter finds only turns with that badge and pages through quiet ones.                                                   |
+| `AStoppedWithAReasonTurnRaisesTheWrapUpBadgeAndTheRoutingStageIsNamedAsync`                 | Fact | A stopped with a reason turn raises the wrap up badge and the routing stage is named.                                              |
+| `TheDetailReturnsTheTreeInOrderWithDepthPerNodeTokensAndStatusAsync`                        | Fact | The detail returns the tree in order with depth per node tokens and status.                                                        |
+| `WithoutControlTasksResultsAndToolPayloadsAreCutAndWithControlTheyAreFullAsync`             | Fact | Without control tasks results and tool payloads are cut and with control they are full.                                            |
+| `TheFullToolCallNeedsControlAndIsNotFoundForAnotherTenantOrAnotherTurnAsync`                | Fact | The full tool call needs control and is not found for another tenant or another turn.                                              |
+| `AnotherTenantsTurnAndAChildRunAreBothNotFoundWhileALandlordMayOpenAnyAsync`                | Fact | Another tenants turn and a child run are both not found while a landlord may open any.                                             |
+| `ThePathOfARecordedTurnShowsThePlanTheDelegationsUnderTheirStepsAndWhereItLeftThePlanAsync` | Fact | The path of a recorded turn shows the plan the delegations under their steps and where it left the plan.                           |
+| `GuardRejectionsOnTheConversationDuringTheTurnRaiseTheGuardBlockBadgeAsync`                 | Fact | Guard rejections on the conversation during the turn raise the guard block badge.                                                  |
+| `ATurnWithNoPlanAndNoDelegationsHasAnEmptyPathAndNoBadgesAsync`                             | Fact | A turn with no plan and no delegations has an empty path and no badges.                                                            |
+| `AUserStopIsStoppedWithTheStoppedByUserBadgeAndAnAbandonedTurnIsNeverFailedAsync`           | Fact | A user stop is listed as Stopped with the stopped by user badge, and an abandoned turn is listed as Abandoned and never as Failed. |
+| `GuidanceRaisesTheSteeredBadgeAndTheDetailListsTheEventsInOrderWithoutTheirTextAsync`       | Fact | Guidance raises the steered badge and the detail lists the events in order without their text.                                     |
+| `ATurnIsLiveOnItsHeartbeatNotOnHowLongAgoItStartedAsync`                                    | Fact | A turn is live on its heartbeat, not on how long ago it started.                                                                   |
 
 ### AskJoobyRunMonitorScenarioTests
 
@@ -2201,17 +2395,17 @@ Category: Unit.
 
 `Jube.Test.AskJooby.TurnControl.LiveTurnRegistryTests` — 9 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ARegisteredTurnIsFoundByRunAndByConversationUntilItIsDisposed` | Fact | A registered turn is found by run and by conversation until it is disposed. |
-| `DisposingAnOlderTurnDoesNotRemoveANewerOneOnTheSameConversation` | Fact | Disposing an older turn does not remove a newer one on the same conversation. |
-| `TheFirstStopIsGracefulAndMarksTheGovernorUserStopped` | Fact | The first stop is graceful, marks the governor user stopped and cancels its user stop token without forcing. |
-| `TheSecondStopForcesAndTheThirdChangesNothing` | Fact | The second stop forces the turn and cancels the forced token, and a third changes nothing. |
-| `AUserStopOverridesAHardReasonThatWasAlreadyClaimed` | Fact | A user stop overrides a hard reason that was already claimed. |
-| `AnotherLimitNeverOverridesAUserStop` | Fact | Another limit never overrides a user stop. |
-| `SteeringPassesTheGuidanceToTheTurnsOwnSink` | Fact | Steering passes the guidance to the turn's own sink. |
-| `AWakeReleasesAListenerOnTheSameConversationOnlyAsync` | Fact | A wake releases a listener on the same conversation only. |
-| `AListenerThatIsDisposedIsNoLongerWokenAndAWakeIsRemembered` | Fact | A wake that arrives before the wait begins is not lost, and a disposed listener is no longer woken. |
+| Test                                                              | Kind | Verifies                                                                                                     |
+|-------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------------------|
+| `ARegisteredTurnIsFoundByRunAndByConversationUntilItIsDisposed`   | Fact | A registered turn is found by run and by conversation until it is disposed.                                  |
+| `DisposingAnOlderTurnDoesNotRemoveANewerOneOnTheSameConversation` | Fact | Disposing an older turn does not remove a newer one on the same conversation.                                |
+| `TheFirstStopIsGracefulAndMarksTheGovernorUserStopped`            | Fact | The first stop is graceful, marks the governor user stopped and cancels its user stop token without forcing. |
+| `TheSecondStopForcesAndTheThirdChangesNothing`                    | Fact | The second stop forces the turn and cancels the forced token, and a third changes nothing.                   |
+| `AUserStopOverridesAHardReasonThatWasAlreadyClaimed`              | Fact | A user stop overrides a hard reason that was already claimed.                                                |
+| `AnotherLimitNeverOverridesAUserStop`                             | Fact | Another limit never overrides a user stop.                                                                   |
+| `SteeringPassesTheGuidanceToTheTurnsOwnSink`                      | Fact | Steering passes the guidance to the turn's own sink.                                                         |
+| `AWakeReleasesAListenerOnTheSameConversationOnlyAsync`            | Fact | A wake releases a listener on the same conversation only.                                                    |
+| `AListenerThatIsDisposedIsNoLongerWokenAndAWakeIsRememberedAsync` | Fact | A wake that arrives before the wait begins is not lost, and a disposed listener is no longer woken.          |
 
 ### AskJoobyTurnStopTests
 
@@ -2228,7 +2422,7 @@ Category: Unit.
 
 ### AskJoobyTurnControlServiceTests
 
-`Jube.Test.AskJooby.TurnControl.AskJoobyTurnControlServiceTests` — 15 tests. Category: AskJooby. Collection: Database.
+`Jube.Test.AskJooby.TurnControl.AskJoobyTurnControlServiceTests` — 18 tests. Category: AskJooby. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
@@ -2244,6 +2438,9 @@ Category: Unit.
 | `ATurnWhoseHeartbeatHasLapsedCannotBeStoppedBecauseNothingIsListeningAsync` | Fact | A turn whose heartbeat has lapsed is abandoned and a stop on it is a no-op. |
 | `AStopTypedBeforeTheTurnsFirstRunExistsIsStillQueuedForItAsync` | Fact | A stop typed before the turn's first run exists is queued against the conversation. |
 | `ALandlordCanControlATurnInAnyTenantAsync` | Fact | A landlord can control a turn in any tenant and the command belongs to the turn's tenant. |
+| `AStopAndASteerEachWriteExactlyOneAuditLineNamingTheOperationAndNothingIsAuditedWhenRefusedAsync` | Fact | A steer and a stop each write exactly one audit line naming the operation, the actor and the run, and a refused steer writes none. |
+| `APreCancelledTokenStopsStopSteerAndStopConversationWithOperationCancelledAsync` | Fact | A token that is already cancelled stops stop, steer and stop conversation with operation cancelled and records no command. |
+| `AnUnknownUserAndAUserWithNoTenantAreNotAuthenticatedAsync` | Fact | A user the system does not know and a user with no tenant are refused as not authenticated. |
 
 ### AskJoobyTurnClaimTests
 
@@ -2279,6 +2476,16 @@ Category: Unit.
 | `ASteerFromNodeBAppearsInNodeAsNextModelCallByPollingAsync` | Fact | An administrator's steer issued on node B appears, attributed, in node A's next model call, with the transcript step and the event, through polling. |
 | `ASteerFromNodeBAppearsInNodeAsNextModelCallThroughTheRespWakeUpAsync` | Fact | The same steer through the Resp wake-up. Skipped unless JubeTestRespConnectionString is set. |
 
+### AskJoobyStoppedTurnSwallowTests
+
+`Jube.Test.AskJooby.TurnControl.AskJoobyStoppedTurnSwallowTests` — 2 tests.
+Category: Unit.
+
+| Test                                                            | Kind | Verifies                                                                  |
+|-----------------------------------------------------------------|------|---------------------------------------------------------------------------|
+| `AStoppedTurnWhoseStreamFailsToEndCleanlyIsLoggedNotSwallowed`  | Fact | A stopped turn whose stream fails to end cleanly is logged not swallowed. |
+| `ACancellationOfTheAbandonedMoveRemainsTheExpectedQuietOutcome` | Fact | A cancellation of the abandoned move remains the expected quiet outcome.  |
+
 ### AskJoobySettingResourceLocalisationTests
 
 `Jube.Test.AskJooby.Settings.AskJoobySettingResourceLocalisationTests` — 2 tests. Category: Unit.
@@ -2290,7 +2497,7 @@ Category: Unit.
 
 ### AskJoobyTurnPlanScenarioTests
 
-`Jube.Test.AskJooby.Planning.AskJoobyTurnPlanScenarioTests` — 11 tests. Category: AskJooby. Collection: Database.
+`Jube.Test.AskJooby.Planning.AskJoobyTurnPlanScenarioTests` — 12 tests. Category: AskJooby. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
@@ -2305,6 +2512,7 @@ Category: Unit.
 | `RequiredModeNeverRefusesTwiceAndTheThirdToolCallIsAlsoCoveredAsync` | Fact | Required mode never refuses twice and the third tool call is also covered. |
 | `AdvisoryModeOnlyCountsAnUnplannedSpawnAsync` | Fact | Advisory mode only counts an unplanned spawn. |
 | `AOneCallTurnAndAPlanlessTurnCarryNoAnchorAndTheAnchorStaysBoundedAsync` | Fact | A one call turn and a planless turn carry no anchor and the anchor stays bounded. |
+| `RequiredModeARefusedRepeatableCallRunsForRealOnceAPlanExistsAsync` | Fact | Required mode a refused repeatable call runs for real once a plan exists. |
 
 ### TurnAnchorChatClientTests
 
@@ -2323,13 +2531,15 @@ Category: Unit.
 
 ### PlanRequiringAiFunctionTests
 
-`Jube.Test.AskJooby.Planning.PlanRequiringAiFunctionTests` — 3 tests. Category: Unit.
+`Jube.Test.AskJooby.Planning.PlanRequiringAiFunctionTests` — 5 tests. Category: Unit.
 
 | Test | Kind | Verifies |
 |------|------|----------|
 | `TheFirstSpawnWithoutAPlanIsRefusedOnceAndThenTheClaimIsGoneAsync` | Fact | The first spawn without a plan is refused once and then the claim is gone. |
 | `TheThirdOtherToolCallWithoutAPlanIsRefusedButTheFirstTwoAreNotAsync` | Fact | The third other tool call without a plan is refused but the first two are not. |
 | `APlanTurnsTheRefusalOffAndWritingThePlanIsNeverRefusedAsync` | Fact | A plan turns the refusal off and writing the plan is never refused. |
+| `TheThirdCallOfABatchStartedTogetherIsRefusedAsync` | Fact | The third call of a batch started together is refused. |
+| `CallsThatTheGateNeverCountsDoNotBringTheRefusalForwardAsync` | Fact | Calls that the gate never counts do not bring the refusal forward. |
 
 ### PlanningThinkingAndChildAskTests
 
@@ -2540,18 +2750,18 @@ Category: Unit.
 
 `Jube.Test.AskJooby.Drift.TurnGovernorDriftTests` — 10 tests. Category: AskJooby.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ObserveRecordsTheDetectionAndNeverSteersOrStops` | Fact | Observe records the detection and never steers or stops. |
-| `SteerSendsOneSteerNamingTheAskAndTheCurrentStep` | Fact | Steer sends one steer naming the ask and the current step. |
-| `EnforceForcesTheDriftStopOnceTheWindowHasPassedAndThenStaysStopped` | Fact | Enforce forces the drift stop once the window has passed and then stays stopped. |
-| `ATrainingSpecialistExemptsTheTurn` | Fact | A training specialist exempts the turn. |
-| `ExemptFromDriftSilencesTheDetector` | Fact | Exempt from drift silences the detector. |
-| `AGovernorWithNoDriftOptionsDoesNothing` | Fact | A governor with no drift options does nothing. |
-| `ARefusedOffPlanSpawnIsNotCounted` | Fact | A refused off plan spawn is not counted. |
-| `AlignedSpawnsKeepAPlanFromStalling` | Fact | Aligned spawns keep a plan from stalling. |
-| `ASoftSteerRemembersWhichLimitItWasFor` | Fact | A soft steer remembers which limit it was for. |
-| `TheDriftReasonHasStoredValueSixteenAndItsOwnWords` | Fact | The drift reason has stored value sixteen and its own words. |
+| Test                                                                      | Kind | Verifies                                                                         |
+|---------------------------------------------------------------------------|------|----------------------------------------------------------------------------------|
+| `ObserveRecordsTheDetectionAndNeverSteersOrStopsAsync`                    | Fact | Observe records the detection and never steers or stops.                         |
+| `SteerSendsOneSteerNamingTheAskAndTheCurrentStepAsync`                    | Fact | Steer sends one steer naming the ask and the current step.                       |
+| `EnforceForcesTheDriftStopOnceTheWindowHasPassedAndThenStaysStoppedAsync` | Fact | Enforce forces the drift stop once the window has passed and then stays stopped. |
+| `ATrainingSpecialistExemptsTheTurnAsync`                                  | Fact | A training specialist exempts the turn.                                          |
+| `ExemptFromDriftSilencesTheDetectorAsync`                                 | Fact | Exempt from drift silences the detector.                                         |
+| `AGovernorWithNoDriftOptionsDoesNothingAsync`                             | Fact | A governor with no drift options does nothing.                                   |
+| `ARefusedOffPlanSpawnIsNotCountedAsync`                                   | Fact | A refused off plan spawn is not counted.                                         |
+| `AlignedSpawnsKeepAPlanFromStallingAsync`                                 | Fact | Aligned spawns keep a plan from stalling.                                        |
+| `ASoftSteerRemembersWhichLimitItWasFor`                                   | Fact | A soft steer remembers which limit it was for.                                   |
+| `TheDriftReasonHasStoredValueSixteenAndItsOwnWords`                       | Fact | The drift reason has stored value sixteen and its own words.                     |
 
 ### AskJoobyDriftScenarioTests
 
@@ -2699,6 +2909,21 @@ The Not what I asked button, through the service.
 | `AMessageThatIsNotAnAnswerOrDoesNotExistIsNotFoundAsync` | Fact | The user's own message and a message that does not exist cannot be flagged. |
 | `AUserWithoutTheAskJoobyPermissionIsForbiddenAsync` | Fact | A user without the Ask Jooby permission is refused. |
 
+### PenTestAskJoobyConversationSearch
+
+`Jube.Test.Security.Surface.PenTestAskJoobyConversationSearch` — 8 tests. Category: PenTest.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AnAnonymousCallerReachesNoPartOfTheSearchAsync` | Fact | An anonymous caller reaches no part of the search. |
+| `WithoutTheReadConversationsPermissionNothingIsReturnedEvenForOnesOwnConversationAsync` | Theory | Without the read conversations permission nothing is returned even for ones own conversation. |
+| `ALandlordWhoHoldsEveryPermissionReadsAConversationOfAnyTenantAsync` | Fact | A landlord who holds every permission reads a conversation of any tenant. |
+| `AHolderOfThePermissionReadsTheirOwnTenantAndNeverAnotherTenantsConversationAsync` | Fact | A holder of the permission reads their own tenant and never another tenants conversation. |
+| `HostileFilterValuesAreAnsweredOrRefusedWithoutADatabaseErrorAsync` | Theory | Hostile filter values are answered or refused without a database error. |
+| `APersonsOwnListNeverShowsAnotherUsersOrAnAutomatedConversationAsync` | Fact | A persons own list never shows another users or an automated conversation. |
+| `ACursorTheListDidNotGiveOutIsRefusedAsync` | Theory | A cursor the list did not give out is refused. |
+| `HostileListValuesAreAnsweredWithoutADatabaseErrorAsync` | Theory | Hostile list values are answered without a database error. |
+
 ### PenTestAskJoobyFlag
 
 `Jube.Test.Security.Surface.PenTestAskJoobyFlag` — 5 tests. Category: PenTest.
@@ -2814,13 +3039,13 @@ The CheckTurnHealth tool every agent can call.
 
 The Health item put on the chat stream, coalesced.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `AQuietTurnPutsNothingOnTheStreamHoweverManyModelCallsItMakes` | Fact | Five model calls through the governed client on a quiet turn leave the channel empty, so a healthy turn adds no health noise to the transcript. |
-| `ATurnThatTurnsHeavyPutsOneHealthItemOnTheStreamAndNotOneForEveryCallAfterIt` | Fact | After seven searches make the turn heavy, two further model calls produce exactly one Health item with heavy effort and text containing Heavy, so a changed grade is announced once and not on every call. |
-| `AWorseningTurnPutsAFurtherItemOnTheStream` | Fact | A turn that goes heavy and then, after seven more searches, extreme produces two Health items in that order, so a worsening grade is announced again. |
-| `HealthSwitchedOffByTheSettingPutsNothingOnTheStream` | Fact | With health disabled in the thresholds, 20 searches and a model call put nothing on the stream, so the setting silences the measure. |
-| `AClientWithNoTranscriptNeverFailsBecauseOfHealthAsync` | Fact | A governed client built without a channel writer still completes a call after the one-call limit is passed and the governor reports off track, so health reporting never throws when there is no transcript to write to. |
+| Test                                                                               | Kind | Verifies                                                                                                                                                                                                                 |
+|------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `AQuietTurnPutsNothingOnTheStreamHoweverManyModelCallsItMakesAsync`                | Fact | Five model calls through the governed client on a quiet turn leave the channel empty, so a healthy turn adds no health noise to the transcript.                                                                          |
+| `ATurnThatTurnsHeavyPutsOneHealthItemOnTheStreamAndNotOneForEveryCallAfterItAsync` | Fact | After seven searches make the turn heavy, two further model calls produce exactly one Health item with heavy effort and text containing Heavy, so a changed grade is announced once and not on every call.               |
+| `AWorseningTurnPutsAFurtherItemOnTheStreamAsync`                                   | Fact | A turn that goes heavy and then, after seven more searches, extreme produces two Health items in that order, so a worsening grade is announced again.                                                                    |
+| `HealthSwitchedOffByTheSettingPutsNothingOnTheStreamAsync`                         | Fact | With health disabled in the thresholds, 20 searches and a model call put nothing on the stream, so the setting silences the measure.                                                                                     |
+| `AClientWithNoTranscriptNeverFailsBecauseOfHealthAsync`                            | Fact | A governed client built without a channel writer still completes a call after the one-call limit is passed and the governor reports off track, so health reporting never throws when there is no transcript to write to. |
 
 ### AskJoobyRunMonitorTurnHealthTests
 
@@ -2914,3 +3139,26 @@ The turn health shown in the runs monitor history uses the thresholds of the ten
 | `TheHistoryGradesATurnAgainstTheShippedThresholdsWhenNoSettingsAreGivenAsync` | Fact | A completed turn with three documentation searches, opened in the monitor with no settings source, is graded Proportionate, because three is below the shipped heavy threshold of four. |
 | `TheHistoryGradesATurnAgainstTheTenantsOwnThresholdsWhenSettingsAreGivenAsync` | Fact | The same turn, opened with a tenant setting of two searches as the heavy threshold, is graded Heavy on both the turn's detail and the list row, so the history agrees with what the tenant's own chat showed. |
 
+### RetrievedTextHitScreeningTests
+
+`Jube.Test.AskJooby.RetrievedTextHitScreeningTests` — 8 tests. Category: AskJooby.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `SearchRagWithholdsAPoisonedBiteAndKeepsTheCleanOneAsync` | Fact | Search rag withholds apoisoned bite and keeps the clean one. |
+| `SearchRagReturnsOnlyTheWithholdingWhenEveryBiteIsPoisonedAsync` | Fact | Search rag returns only the withholding when every bite is poisoned. |
+| `SearchRagLeavesABiteAloneWhenTheToolContentScreeningRuleIsSwitchedOffAsync` | Fact | Search rag leaves abite alone when the tool content screening rule is switched off. |
+| `SearchRagIsTheOnlyToolDeclaredPreScreenedBecauseItScreensItsOwnHits` | Fact | Search rag is the only tool declared pre screened because it screens its own hits. |
+| `RecallWithholdsAPoisonedMemoryAndKeepsTheCleanOneAsync` | Fact | Recall withholds apoisoned memory and keeps the clean one. |
+| `SearchHistoryWithholdsAPoisonedHoofprintAndKeepsTheCleanOneAsync` | Fact | Search history withholds apoisoned hoofprint and keeps the clean one. |
+| `SearchCompactedHistoryWithholdsAPoisonedStretchAndKeepsTheCleanOneAsync` | Fact | Search compacted history withholds apoisoned stretch and keeps the clean one. |
+| `EveryRetrievedTextToolStillReturnsACleanHitUntouchedAsync` | Fact | Every retrieved text tool still returns aclean hit untouched. |
+
+### RunMonitorLocaleCoverageTests
+
+`Jube.Test.AskJooby.RunMonitorLocaleCoverageTests` — 2 tests. Category: AskJooby.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryRoutingStageHasATranslatedLabelInTheLocale` | Theory | Every routing stage has a translated label in the locale. |
+| `EveryTurnHealthReasonCodeHasATranslatedSentenceInTheLocale` | Theory | Every turn health reason code has a translated sentence in the locale. |

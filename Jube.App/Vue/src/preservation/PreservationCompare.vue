@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {ArrowRight, GitCompare} from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ArrowRight, GitCompare } from 'lucide-vue-next'
 import PreservationDiffView from './PreservationDiffView.vue'
-import {snapshotApi} from './api'
-import {compareReady, liveValue, sideId} from './state'
-import type {Diff, Snapshot} from './types'
+import { snapshotApi } from './api'
+import { compareReady, liveValue, sideId } from './state'
+import type { Diff, Snapshot } from './types'
 
 const props = defineProps<{
   snapshots: Snapshot[]
@@ -29,7 +29,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'update:left': [value: string]; 'update:right': [value: string] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const diff = ref<Diff>()
 const busy = ref(false)
@@ -124,7 +124,7 @@ watch(
           class="loading loading-spinner loading-xs"
           aria-hidden="true"
         ></span>
-        <GitCompare v-else key="icon" aria-hidden="true" class="size-4"/>
+        <GitCompare v-else key="icon" aria-hidden="true" class="size-4" />
         {{ t('preservation.compare.run') }}
       </button>
     </div>
@@ -146,13 +146,13 @@ watch(
     <template v-if="diff">
       <p class="text-sm" data-testid="compare-heading">
         <span class="badge badge-sm font-mono" dir="auto">{{ diff.left.label }}</span>
-        <ArrowRight aria-hidden="true" class="inline size-4 rtl:rotate-180"/>
+        <ArrowRight aria-hidden="true" class="inline size-4 rtl:rotate-180" />
         <span class="badge badge-sm font-mono" dir="auto">{{ diff.right.label }}</span>
         <span v-if="diff.id > 0" key="recorded" class="ms-2 text-secondary">{{
-            t('preservation.compare.recorded', {id: diff.id})
-          }}</span>
+          t('preservation.compare.recorded', { id: diff.id })
+        }}</span>
       </p>
-      <PreservationDiffView :diff="diff" :caption="t('preservation.compare.title')"/>
+      <PreservationDiffView :diff="diff" :caption="t('preservation.compare.title')" />
     </template>
   </div>
 </template>

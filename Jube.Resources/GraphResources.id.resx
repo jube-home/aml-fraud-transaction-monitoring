@@ -94,6 +94,9 @@
     <data name="LayoutInvalid" xml:space="preserve">
     <value>Tata letak tidak dikenali.</value>
   </data>
+    <data name="RenderTooLarge" xml:space="preserve">
+    <value>Jaringan terlalu besar untuk digambar dengan jelas ({0} dari maksimum {1}). Turunkan batas render atau jumlah lompatan.</value>
+  </data>
     <data name="CaseNotFound" xml:space="preserve">
     <value>Kasus tidak ditemukan atau tidak terbuka bagi Anda.</value>
   </data>
@@ -177,5 +180,17 @@
   </data>
     <data name="SentenceCommunityNoRate" xml:space="preserve">
     <value>Komunitas {0} dari {1} simpul: {2} terkonfirmasi dari {3} kasus tertutup.</value>
+  </data>
+    <data name="MatchDecisionInvalid" xml:space="preserve">
+    <value>Keputusan harus 1, 2 atau 3.</value>
+  </data>
+    <data name="MatchNoteMaxLength" xml:space="preserve">
+    <value>Catatan paling banyak {0} karakter.</value>
+  </data>
+    <data name="MatchNotFound" xml:space="preserve">
+    <value>Kandidat tidak ditemukan.</value>
+  </data>
+    <data name="MatchAlreadyDecided" xml:space="preserve">
+    <value>Kandidat sudah memiliki keputusan tersebut.</value>
   </data>
 </root>

@@ -15,16 +15,18 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading.Tasks;
 using Jube.Data.Poco;
 using Jube.Dictionary;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHelpers;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
+using Jube.Engine.InlineScriptEvents;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 {
     public static class ExecuteAbstractionRulesWithoutSearchKeysExtensions
     {
-        public static Context ExecuteAbstractionRulesWithoutSearchKeys(this Context context)
+        public static async ValueTask<Context> ExecuteAbstractionRulesWithoutSearchKeysAsync(this Context context)
         {
             var stopwatch = Stopwatch.StartNew();
             var items = new Dictionary<string, TaskPerformance>();
@@ -43,12 +45,19 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
                 try
                 {
+                    var before = await context.RaiseBeforeAsync<double>(InlineScriptEventKind.AbstractionRule,
+                        evaluateAbstractionRule.Id, null, evaluateAbstractionRule.Name).ConfigureAwait(false);
+
                     double abstractionValue;
 
-                    if (ReflectRuleHelper.Execute(evaluateAbstractionRule, context.Snapshot,
-                            context.EntityAnalysisModelInstanceEntryPayload.Payload,
-                            context.EntityAnalysisModelInstanceEntryPayload.Dictionary,
-                            context.EntityAnalysisModelInstanceEntryPayload.Svirfd, cursor, context.Log))
+                    if (before.Cancel)
+                    {
+                        abstractionValue = before.Value;
+                    }
+                    else if (ReflectRuleHelper.Execute(evaluateAbstractionRule, context.Snapshot,
+                                 context.EntityAnalysisModelInstanceEntryPayload.Payload,
+                                 context.EntityAnalysisModelInstanceEntryPayload.Dictionary,
+                                 context.EntityAnalysisModelInstanceEntryPayload.Svirfd, cursor, context.Log))
                     {
                         abstractionValue = 1;
 
@@ -62,6 +71,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                         context.TraceLog(
                             $"abstraction rule {evaluateAbstractionRule.Id} has returned false and set abstraction value to {abstractionValue}.");
                     }
+
+                    abstractionValue = (await context.RaiseAfterAsync(InlineScriptEventKind.AbstractionRule,
+                            evaluateAbstractionRule.Id, null, evaluateAbstractionRule.Name, abstractionValue)
+                        .ConfigureAwait(false)).Value;
 
                     context.EntityAnalysisModelInstanceEntryPayload.Abstraction.Add(evaluateAbstractionRule.Name,
                         abstractionValue);

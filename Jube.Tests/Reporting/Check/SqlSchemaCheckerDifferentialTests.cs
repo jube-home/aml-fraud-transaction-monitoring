@@ -41,9 +41,9 @@ namespace Jube.Test.Reporting.Check
             snapshot = new SqlSchemaSnapshot(await new GetPostgresSchemaSnapshotQuery(connectionString).ExecuteAsync());
         }
 
-        public async Task DisposeAsync()
+        public Task DisposeAsync()
         {
-            await ExecuteScriptAsync(SqlCheckCorpus.DropSchema);
+            return ExecuteScriptAsync(SqlCheckCorpus.DropSchema);
         }
 
         private static async Task ExecuteScriptAsync(string script)

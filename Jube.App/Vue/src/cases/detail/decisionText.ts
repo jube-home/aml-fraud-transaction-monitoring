@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {DecisionDetail, DecisionRequest} from './decisionApi'
-import {pendingState, waitingOnPerson, waitingOnRole} from './decisionApi'
+import type { DecisionDetail, DecisionRequest } from './decisionApi'
+import { pendingState, waitingOnPerson, waitingOnRole } from './decisionApi'
 
 export const outcomeWindowHours = 48
 export const dismissedStorageKey = 'jube.decision.dismissed'
@@ -20,7 +20,11 @@ const dismissedLimit = 200
 
 export type ApproverState = 'viewer' | 'onlyRequester' | 'nobody' | 'named' | 'unknown'
 
-export function recentOutcomes(rows: DecisionRequest[], nowMs: number, dismissed: ReadonlySet<number>): DecisionRequest[] {
+export function recentOutcomes(
+  rows: DecisionRequest[],
+  nowMs: number,
+  dismissed: ReadonlySet<number>,
+): DecisionRequest[] {
   const earliest = nowMs - outcomeWindowHours * 3_600_000
 
   return rows
@@ -47,7 +51,9 @@ export function approverState(detail: DecisionDetail): ApproverState {
   return 'named'
 }
 
-export function waitingKey(detail: DecisionDetail): 'waitingRole' | 'waitingPerson' | 'waitingStep' | 'waitingStart' {
+export function waitingKey(
+  detail: DecisionDetail,
+): 'waitingRole' | 'waitingPerson' | 'waitingStep' | 'waitingStart' {
   if (!detail.stepName) return 'waitingStart'
   if (detail.waitingOnKind === waitingOnRole && detail.waitingOnName) return 'waitingRole'
   if (detail.waitingOnKind === waitingOnPerson && detail.waitingOnName) return 'waitingPerson'
@@ -57,9 +63,13 @@ export function waitingKey(detail: DecisionDetail): 'waitingRole' | 'waitingPers
 
 export function readDismissed(): Set<number> {
   try {
-    const parsed: unknown = JSON.parse(globalThis.localStorage?.getItem(dismissedStorageKey) ?? '[]')
+    const parsed: unknown = JSON.parse(
+      globalThis.localStorage?.getItem(dismissedStorageKey) ?? '[]',
+    )
 
-    return new Set(Array.isArray(parsed) ? parsed.filter((id): id is number => typeof id === 'number') : [])
+    return new Set(
+      Array.isArray(parsed) ? parsed.filter((id): id is number => typeof id === 'number') : [],
+    )
   } catch {
     return new Set()
   }

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Anda belum diautentikasi.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Anda tidak memiliki izin untuk melakukan ini.</value>
+  </data>
+    <data name="BindingNotFound" xml:space="preserve">
+    <value>Tidak ada pengikatan seperti itu.</value>
+  </data>
+    <data name="BindingIdentityFixed" xml:space="preserve">
+    <value>Pengikatan tidak dapat pindah ke entitas lain atau mengubah apa yang diputuskannya: hapus dan tambahkan yang lain.</value>
+  </data>
+    <data name="EntityNotFound" xml:space="preserve">
+    <value>Tidak ada formulir, makro, status, alur kerja kasus, tindakan, atau model dengan guid itu di tenant ini.</value>
+  </data>
+    <data name="CompletionPolicyDeciding" xml:space="preserve">
+    <value>Proses yang memutuskan tidak dapat sekaligus menahan kasus: CompletionPolicy harus 0.</value>
+  </data>
+    <data name="RequiredApproversRange" xml:space="preserve">
+    <value>RequiredApprovers harus dari 1 hingga 10.</value>
+  </data>
+    <data name="ApprovalDoesNotExpire" xml:space="preserve">
+    <value>Persetujuan tidak kedaluwarsa: ExpireAfterHours harus kosong.</value>
+  </data>
+    <data name="RefuseButtonsModelOnly" xml:space="preserve">
+    <value>Hanya persetujuan perubahan model yang dapat menolak tombol Approve dan Reject biasa.</value>
+  </data>
+    <data name="ExpireAfterHoursRange" xml:space="preserve">
+    <value>ExpireAfterHours harus dari 1 hingga 8760 (satu tahun), atau kosong.</value>
+  </data>
+    <data name="RequiredApproversDecidingOnly" xml:space="preserve">
+    <value>Hanya proses yang memutuskan yang memerlukan pemberi persetujuan: RequiredApprovers harus 1.</value>
+  </data>
+    <data name="ExpireDecidingOnly" xml:space="preserve">
+    <value>Hanya proses yang memutuskan yang dapat kedaluwarsa: ExpireAfterHours harus kosong.</value>
+  </data>
+    <data name="CompletionPolicyInvalid" xml:space="preserve">
+    <value>CompletionPolicy harus 0 (tidak ada) atau 1 (kasus tidak boleh ditutup selama proses berjalan); pengikatan status juga boleh memakai 2 (kasus tidak boleh meninggalkan status).</value>
+  </data>
+    <data name="DefinitionKeyLength" xml:space="preserve">
+    <value>DefinitionKey harus 1 hingga 64 karakter.</value>
+  </data>
+    <data name="EntityOfKindNotFound" xml:space="preserve">
+    <value>Tidak ada {0} seperti itu di tenant ini.</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>Nama variabel yang dipetakan '{0}' tidak diizinkan.</value>
+  </data>
+    <data name="VariableSourceNotExposed" xml:space="preserve">
+    <value>Peristiwa tidak mengekspos '{0}'. Yang diekspos: {1}.</value>
+  </data>
+    <data name="DefinitionKeyNotFound" xml:space="preserve">
+    <value>Tidak ada proses dengan kunci '{0}'.</value>
+  </data>
+    <data name="DefinitionNotApproved" xml:space="preserve">
+    <value>Proses '{0}' tidak memiliki versi yang disetujui, sehingga tidak dapat dilampirkan.</value>
+  </data>
+    <data name="ClosingStepMissing" xml:space="preserve">
+    <value>Proses '{0}' tidak pernah mencapai langkah {1}, sehingga permintaan yang dikirim kepadanya tidak akan pernah dapat dilaksanakan.</value>
+  </data>
+    <data name="BindingAlreadyExists" xml:space="preserve">
+    <value>Entitas ini sudah memiliki pengikatan untuk keputusan itu: buka untuk mengubahnya.</value>
+  </data>
+    <data name="EntityKindInvalid" xml:space="preserve">
+    <value>EntityKind harus 1 (formulir), 2 (makro), 3 (status), 4 (alur kerja kasus), 5 (tindakan), atau 6 (model).</value>
+  </data>
+    <data name="DecisionNotAvailable" xml:space="preserve">
+    <value>Decision {0} tidak tersedia untuk jenis entitas ini. Alur kerja menerima 1, 3, 4, atau 5; status 0 atau 2; formulir 0 atau 6; makro 0 atau 7.</value>
+  </data>
+    <data name="ModeDeciding" xml:space="preserve">
+    <value>Mode 2 adalah satu-satunya mode untuk proses yang memutuskan: atur Decision ke tindakan yang diputuskannya.</value>
+  </data>
+    <data name="ModeStarting" xml:space="preserve">
+    <value>Mode 1 adalah satu-satunya mode untuk proses yang dimulai saat entitas digunakan.</value>
+  </data>
+</root>

@@ -32,6 +32,12 @@ namespace Jube.Data.Observability
         public static readonly Histogram<double> CommandDuration =
             Meter.CreateHistogram<double>("jube.postgres.client.command.duration", "ms");
 
+        public static readonly Counter<long> DynamicSqlCount =
+            Meter.CreateCounter<long>("jube.postgres.dynamicsql.count", "{statement}");
+
+        public static readonly Histogram<double> DynamicSqlDuration =
+            Meter.CreateHistogram<double>("jube.postgres.dynamicsql.duration", "ms");
+
         private static readonly Lock startLock = new();
         private static bool started;
 

@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type {GridColumn} from '../components/dataGridTypes'
+import type { GridColumn } from '../components/dataGridTypes'
 
 export interface SheetColumn {
   title: string
@@ -86,7 +86,7 @@ export async function buildWorkbook(
   const module = await import('exceljs')
   const workbook = new (module.default ?? module).Workbook()
   const sheet = workbook.addWorksheet(sheetName.slice(0, 31) || 'Sheet1', {
-    views: [{state: 'frozen', ySplit: 1}],
+    views: [{ state: 'frozen', ySplit: 1 }],
   })
   const data = sheetRows(columns, rows)
 
@@ -101,19 +101,19 @@ export async function buildWorkbook(
 
   const header = sheet.getRow(1)
 
-  header.font = {bold: true, color: {argb: headerText}}
-  header.alignment = {vertical: 'middle'}
+  header.font = { bold: true, color: { argb: headerText } }
+  header.alignment = { vertical: 'middle' }
   header.height = 20
   header.eachCell((cell) => {
-    cell.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: headerFill}}
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: headerFill } }
   })
 
   data.forEach((values, rowIndex) => {
     const row = sheet.addRow(values)
 
     if (rowIndex % 2 === 1) {
-      row.eachCell({includeEmpty: true}, (cell) => {
-        cell.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: bandFill}}
+      row.eachCell({ includeEmpty: true }, (cell) => {
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bandFill } }
       })
     }
   })
@@ -121,14 +121,14 @@ export async function buildWorkbook(
   columns.forEach((column, index) => {
     const target = sheet.getColumn(index + 1)
 
-    if (column.type === 'number') target.alignment = {horizontal: 'right'}
+    if (column.type === 'number') target.alignment = { horizontal: 'right' }
     if (column.type === 'date') target.numFmt = dateFormat
   })
 
-  sheet.getRow(1).alignment = {vertical: 'middle'}
+  sheet.getRow(1).alignment = { vertical: 'middle' }
 
   if (columns.length > 0) {
-    sheet.autoFilter = {from: {row: 1, column: 1}, to: {row: 1, column: columns.length}}
+    sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: columns.length } }
   }
 
   return (await workbook.xlsx.writeBuffer()) as ArrayBuffer

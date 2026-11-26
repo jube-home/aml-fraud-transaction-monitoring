@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {nextTick} from 'vue'
-import {createI18nInstance, loadLocale} from '../../i18n'
-import {mountVapor, type MountedVapor} from '../../test-support/mountVapor'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+import { createI18nInstance, loadLocale } from '../../i18n'
+import { mountVapor, type MountedVapor } from '../../test-support/mountVapor'
 import GraphRail from '../GraphRail.vue'
-import type {GraphCommunity, GraphNode, GraphPattern} from '../types'
+import type { GraphCommunity, GraphNode, GraphPattern } from '../types'
 
 const anchor: GraphNode = {
   id: 1,
@@ -49,7 +49,7 @@ const anchor: GraphNode = {
   depth: 0,
   viaNodeId: null,
   seed: true,
-  cases: {open: 0, closed: 0, confirmed: 0, latestCaseId: null, latestOpenCaseId: null},
+  cases: { open: 0, closed: 0, confirmed: 0, latestCaseId: null, latestOpenCaseId: null },
   nearestTag: null,
   nearestTagDistance: null,
   tags: [],
@@ -63,7 +63,7 @@ const pattern: GraphPattern = {
   score: 0.91,
   windowFrom: '2026-10-01T00:00:00Z',
   windowTo: '2026-10-02T00:00:00Z',
-  parameters: {intermediaries: 2},
+  parameters: { intermediaries: 2 },
   archiveIds: [201],
   memberCount: 6,
   members: [],
@@ -172,7 +172,7 @@ describe('GraphRail', () => {
   })
 
   it('asks before marking seen or dismissing and emits the decision on confirm', async () => {
-    const rail = await mount({canResolve: true})
+    const rail = await mount({ canResolve: true })
 
     byTestId('graph-pattern-dismiss-3')!.click()
     await nextTick()
@@ -195,7 +195,7 @@ describe('GraphRail', () => {
   })
 
   it('asks for a case id before attaching a pattern to a case', async () => {
-    const rail = await mount({canResolve: true})
+    const rail = await mount({ canResolve: true })
 
     byTestId('graph-pattern-case-3')!.click()
     await nextTick()
@@ -244,7 +244,7 @@ describe('GraphRail', () => {
   })
 
   it('confirms a hub override before emitting it', async () => {
-    const rail = await mount({canResolve: true})
+    const rail = await mount({ canResolve: true })
     const select = byTestId('graph-hub-override-9') as HTMLSelectElement
 
     expect(byTestId('graph-hub-9')?.textContent).toContain('480 neighbours')
@@ -274,7 +274,7 @@ describe('GraphRail', () => {
   })
 
   it('shows the empty states when nothing is detected', async () => {
-    await mount({patterns: [], communities: [], hubs: []})
+    await mount({ patterns: [], communities: [], hubs: [] })
 
     expect(byTestId('graph-patterns-empty')).not.toBeNull()
     expect(byTestId('graph-communities-empty')).not.toBeNull()

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Du är inte autentiserad.</value>
+  </data>
+    <data name="CaseNotFound" xml:space="preserve">
+    <value>Ärendet hittades inte.</value>
+  </data>
+    <data name="CaseIdRequired" xml:space="preserve">
+    <value>Ärendet måste anges.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Du har inte behörighet att arbeta med regulatoriska rapporter.</value>
+  </data>
+    <data name="ReportNotFound" xml:space="preserve">
+    <value>Rapporten hittades inte.</value>
+  </data>
+    <data name="ProfileNotFound" xml:space="preserve">
+    <value>Profilen hittades inte.</value>
+  </data>
+    <data name="ProfileNameRequired" xml:space="preserve">
+    <value>Profilen måste anges.</value>
+  </data>
+    <data name="ReportCodeRequired" xml:space="preserve">
+    <value>Rapportkoden måste anges.</value>
+  </data>
+    <data name="ReportCodeMaxLength" xml:space="preserve">
+    <value>Rapportkoden får vara högst {0} tecken.</value>
+  </data>
+    <data name="ReportChangedByAnotherUser" xml:space="preserve">
+    <value>Rapporten ändrades av någon annan.</value>
+  </data>
+    <data name="ReportNotEditable" xml:space="preserve">
+    <value>Rapporten kan bara redigeras som utkast eller validerad version; dra tillbaka eller korrigera den först.</value>
+  </data>
+    <data name="ReportNotDraft" xml:space="preserve">
+    <value>Endast ett rapportutkast kan valideras.</value>
+  </data>
+    <data name="VersionAlreadyValidated" xml:space="preserve">
+    <value>Den här versionen är redan validerad; redigera den för att skapa en ny version.</value>
+  </data>
+    <data name="ValidateByAnotherUser" xml:space="preserve">
+    <value>Endast den som senast redigerade den här versionen kan validera den; spara den själv för att ta över den.</value>
+  </data>
+    <data name="RequestApprovalByAnotherUser" xml:space="preserve">
+    <value>Endast den som senast redigerade den här versionen kan begära godkännande; spara den själv för att ta över den.</value>
+  </data>
+    <data name="NoteRequired" xml:space="preserve">
+    <value>Ett skäl krävs för att avslå en rapport.</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>Anteckningen får vara högst {0} tecken.</value>
+  </data>
+    <data name="ReportNotWithdrawable" xml:space="preserve">
+    <value>Den här rapporten kan inte dras tillbaka.</value>
+  </data>
+    <data name="ReportNotRejectedByFiu" xml:space="preserve">
+    <value>Endast en rapport som FIU har avvisat kan korrigeras som en ny version.</value>
+  </data>
+    <data name="FiuReferenceRequired" xml:space="preserve">
+    <value>FIU-referensen måste anges.</value>
+  </data>
+    <data name="FiuReferenceMaxLength" xml:space="preserve">
+    <value>FIU-referensen får vara högst {0} tecken.</value>
+  </data>
+    <data name="ReportNotApproved" xml:space="preserve">
+    <value>Endast en godkänd rapport kan registreras som inlämnad.</value>
+  </data>
+    <data name="KindIdInvalid" xml:space="preserve">
+    <value>Typen måste vara 1, 2 eller 3.</value>
+  </data>
+    <data name="MessageMaxLength" xml:space="preserve">
+    <value>Meddelandet får vara högst {0} tecken.</value>
+  </data>
+    <data name="FieldPathMaxLength" xml:space="preserve">
+    <value>Fältsökvägen får vara högst {0} tecken.</value>
+  </data>
+    <data name="ReportNotSubmitted" xml:space="preserve">
+    <value>Endast en inlämnad rapport kan få FIU-återkoppling registrerad.</value>
+  </data>
+    <data name="ReceivedDateOutOfRange" xml:space="preserve">
+    <value>Mottagningsdatumet måste ligga inom de senaste tio åren och inte i framtiden.</value>
+  </data>
+    <data name="ReportNotDownloadable" xml:space="preserve">
+    <value>Endast en godkänd eller inlämnad rapport kan laddas ned.</value>
+  </data>
+    <data name="ReportFileNotFound" xml:space="preserve">
+    <value>Rapportfilen hittades inte.</value>
+  </data>
+    <data name="ReportIntegrityCheckFailed" xml:space="preserve">
+    <value>Den lagrade rapporten klarade inte integritetskontrollen.</value>
+  </data>
+    <data name="ReportStateInvalid" xml:space="preserve">
+    <value>Rapporten är inte i rätt tillstånd för detta.</value>
+  </data>
+    <data name="DecideOwnReport" xml:space="preserve">
+    <value>Du kan inte besluta om en rapport som du har förberett.</value>
+  </data>
+    <data name="FieldsJsonInvalid" xml:space="preserve">
+    <value>Fälten måste vara ett JSON-objekt på högst {0} tecken.</value>
+  </data>
+</root>

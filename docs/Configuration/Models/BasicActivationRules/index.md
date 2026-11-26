@@ -10,7 +10,7 @@ grand_parent: Configuration
 
 Hitherto all processing has served to create an abundance of data surrounding the processing of an event or transaction through the model, yet no tangible action has been taken. For example, in a transaction fraud prevention platform the requirement might be to decline a transaction if volume exceeds a certain threshold.
 
-Activation Rules exist to take that action. An Activation Rule is a VB.net code fragment that will be compiled into the engine. Activation Rules accept the collection data objects created thus far and test the code fragment for equality, returning a boolean flag to that effect, and upon a match the consequences configured for the rule (a Response Elevation, a Case, the incrementing of a TTL Counter) follow.
+Activation Rules exist to take that action. An Activation Rule is a VB.net code fragment that will be compiled into the engine. Activation Rules accept the collection data objects created thus far and test the code fragment for equality, returning a boolean flag to that effect, and upon a match the consequences configured for the rule (a Response Elevation, a Case, a Process, the incrementing of a TTL Counter) follow.
 
 ## Where it lives
 
@@ -32,11 +32,11 @@ Beneath the rule itself, an Activation Rule carries a panel titled Rule tools, o
      route=/models
      steps=open-default-model, open-hub:Activation Rules, open-row:VolumeThresholdByAccountId
      frame=record
-     state=an Activation Rule of the default model opened, showing the Identity group with its Priority, the Rule group with a condition in the Builder, and the Override, Case Workflow and Response Elevation groups beneath
+     state=an Activation Rule of the default model opened, showing the Identity group with its Priority, the Rule group with a condition in the Builder, and the Override, Case Workflow, Process and Response Elevation groups beneath
      conveys=an Activation Rule is a rule to match, followed by groups for each consequence of a match
-     alt=An Activation Rule opened beneath its model, showing the rule Builder with one condition and the groups for Override, Case Workflow and Response Elevation{% endcomment %}
+     alt=An Activation Rule opened beneath its model, showing the rule Builder with one condition and the groups for Override, Case Workflow, Process and Response Elevation{% endcomment %}
 
-![An Activation Rule opened beneath its model, showing the rule Builder with one condition and the groups for Override, Case Workflow and Response Elevation](models-basic-activation-rules-record.png)
+![An Activation Rule opened beneath its model, showing the rule Builder with one condition and the groups for Override, Case Workflow, Process and Response Elevation](models-basic-activation-rules-record.png)
 
 ## The rule
 
@@ -55,11 +55,12 @@ The rule is written in the Builder or the Coder, as described in [Rule and Code 
 
 ## Fields
 
-The form is arranged in the groups Identity, Rule, Override, Case Workflow, Response Elevation, TTL Counter (collapsed), Output and Sampling, Activity (collapsed) and Audit (collapsed). Fields that are subject to a switch are presented only where that switch is on.
+The form is arranged in the groups Identity, Rule, Override, Case Workflow, Process, Response Elevation, TTL Counter (collapsed), Output and Sampling, Activity (collapsed) and Audit (collapsed). Fields that are subject to a switch are presented only where that switch is on.
 
 | Value | Description | Example |
 |-------|-------------|---------|
 | Name | The name of the Activation Rule, by which it appears in the response payload and by which later Activation Rules refer to it. | Volume1DayUSDForIPOver100 |
+| Description | An optional free text description of what the Activation Rule is for, of up to 500 characters, shown to investigators and read by Ask Jooby. | Flags a high value in a day |
 | Active | Whether the Activation Rule is taken up by the engine. Active is off for a new Activation Rule and must be switched on. | True |
 | Locked | Whether the Activation Rule is protected from change. | False |
 | Priority | The order of evaluation for Activation Rules for the purpose of Activation Rule Chaining given the availability of Activation Rule Match in the invocation context, and as set out above. | 0 |
@@ -69,11 +70,13 @@ The form is arranged in the groups Identity, Rule, Override, Case Workflow, Resp
 | Cases | A flag that indicates if a Case is to be created as a consequence of this Activation Rule matching. | True |
 | Case workflow | Subject to Cases being enabled, the Case Workflow that the new case will be assigned to. | Fraud Management |
 | Case workflow status | Subject to Cases being enabled, the Case Workflow Status, rolling up to the Case Workflow, that the new case will be assigned to. | First Line Defence |
-| Case key | The case key and case key value to be used in creating the case, for example, Account ID. | AccountId |
+| Case key | The case key and case key value to be used in creating the case, for example, Account ID. The list offers Request XPaths, Inline Functions returning a String and the String properties of Inline Scripts. | AccountId |
 | Enable bypass | Subject to Cases being enabled, a flag that indicates if a sample of the cases created is to be set to a Bypass Suspend status rather than progressing normally. | False |
 | Bypass suspend sample | The percentage of activations to be set to a Bypass Suspend status on case creation. | 0% (all cases) |
 | Bypass suspend interval | The interval type for the purposes of setting the date that any case creation should move from Suspend Bypass to Closed, being Minutes, Hours, Days or Months. | Hours |
 | Bypass suspend value | The interval value for the purposes of setting the date that any case creation as Suspend Bypass should move to closed. | 1 |
+| Start a process | A flag that indicates if a BPMN process is to be started as a consequence of this Activation Rule matching. No Case is attached to that process. See Starting a process below. | False |
+| Process | Subject to Start a process being on, the BPMN process to start, chosen by name from the approved processes of the tenant (the definition key is what is saved). | Alert triage |
 | Enable response elevation | A flag to indicate that the Response Elevation value should be raised, alongside other outbound communication messages. | True |
 | Response elevation | The upwardly moving numeric value to be reported in the response payload such that a consolidated response (transaction decline) can be inferred. It is picked by the name of an active [Response Elevation Range](../ResponseElevationRanges/index.html) of the model, inside which it must fall, otherwise the elevation is not sent out. | 9 |
 | Response elevation content | A free text string to provide content detailing the Activation Rule. For example, this might be the error message to be served to the customer in an online fraud prevention implementation. | There has been an error. Please contact customer services. |
@@ -94,9 +97,9 @@ The form is arranged in the groups Identity, Rule, Override, Case Workflow, Resp
 | Evaluation counter | The number of transactions or events tested against the Activation Rule. Shown for information in the Activity group. | 1200 |
 | Activation counter | The number of matches of the Activation Rule, with the Activation counter date being that of the most recent. Shown for information in the Activity group. | 14 |
 
-A new Activation Rule is presented with a Priority of 0, an Activation sample of 100%, Visible on, and every other switch off, being Active, Enable override, Enable force, Cases, Enable response elevation, Increment TTL counter, Shadow, Enable reprocessing, Archive Key and Response payload. It follows that a rule created with nothing but its Name and its rule matches, once made Active and approved, yet has no consequence beyond being recorded, and is not named in the response until Response payload is switched on. Upon Enable bypass being switched on, the Bypass suspend sample starts at 0, the Bypass suspend interval at Hours and the Bypass suspend value at 0.
+A new Activation Rule is presented with a Priority of 0, an Activation sample of 100%, Visible on, and every other switch off, being Active, Enable override, Enable force, Cases, Start a process, Enable response elevation, Increment TTL counter, Shadow, Enable reprocessing, Archive Key and Response payload. It follows that a rule created with nothing but its Name and its rule matches, once made Active and approved, yet has no consequence beyond being recorded, and is not named in the response until Response payload is switched on. Upon Enable bypass being switched on, the Bypass suspend sample starts at 0, the Bypass suspend interval at Hours and the Bypass suspend value at 0.
 
-The fields subject to a switch behave in one of two ways. Those of the Case Workflow, Response Elevation and TTL Counter groups are not presented at all until their switch is on, the Response elevation key and the two colours requiring Send to activation watcher to be on in addition. Those of the Override group, being Enable force and Override key, are always presented, yet cannot be altered until Enable override is on. Case workflow status is chosen from the statuses of the Case workflow selected and is emptied upon the Case workflow being changed, and TTL counter likewise follows Model.
+The fields subject to a switch behave in one of two ways. Those of the Case Workflow, Process, Response Elevation and TTL Counter groups are not presented at all until their switch is on, the Response elevation key and the two colours requiring Send to activation watcher to be on in addition. Those of the Override group, being Enable force and Override key, are always presented, yet cannot be altered until Enable override is on. Case workflow status is chosen from the statuses of the Case workflow selected and is emptied upon the Case workflow being changed, and TTL counter likewise follows Model.
 
 In reading the Activity group, the Evaluation counter is the number of times the rule has been tested and the Activation counter the number of times it has matched, such that the one divided by the other is the rate at which the rule fires. A rule whose Activation counter remains at 0 while its Evaluation counter climbs has never matched, and a rule whose Evaluation counter remains at 0 is not being run by the engine, which is to say that it is inactive, awaiting approval, or belongs to a model that is not receiving transactions.
 
@@ -117,6 +120,7 @@ An Activation Rule is validated in the server, and is rejected where:
 * Cases is on and a Case workflow, a Case workflow status or a Case key is not given, or the Case key is longer than 512 characters.
 * Cases is on and the Case workflow status does not belong to a Case Workflow of the same Model, returning "The Case Workflow Status was not found in a Case Workflow of the selected Model."
 * Enable bypass is on and the Bypass suspend sample is not between 0 and 1, the Bypass suspend interval is not one of Minutes, Hours, Days or Months, or the Bypass suspend value is negative.
+* Start a process is on and a Process is not given, is longer than 64 characters, or is not a process of the tenant with an approved version, returning "The process must be an approved process of the tenant."
 * Enable response elevation is on and the Response elevation is negative, or does not fall inside an active range, returning "The response elevation must fall inside an active Response Elevation Range of the Model."
 * The Response elevation content is longer than 65,536 characters, or the Response elevation redirect is longer than 512 characters.
 * Send to activation watcher is on and the Response elevation key is not given, or the fore or back colour is not given or is not a valid colour.
@@ -129,6 +133,7 @@ Each failure is written beneath the field it relates to and counted in the summa
 | Field                         | Message                                                                                             |
 |-------------------------------|-----------------------------------------------------------------------------------------------------|
 | Name                          | A name is required. The name must be 256 characters or fewer. This name already exists.             |
+| Description                   | The description must be 500 characters or fewer.                                                    |
 | Rule (Builder)                | A rule script is required. The rule script must be 65536 characters or fewer. A rule builder definition is required. The rule builder definition must be valid JSON of no more than 1 MB. |
 | Rule (Coder)                  | A Coder rule script is required. The Coder rule script must be 65536 characters or fewer.           |
 | Priority                      | The priority cannot be negative.                                                                    |
@@ -138,6 +143,7 @@ Each failure is written beneath the field it relates to and counted in the summa
 | Bypass suspend sample         | The bypass suspend sample must be between 0 and 1.                                                  |
 | Bypass suspend interval       | The bypass suspend interval must be Minutes, Hours, Days or Months.                                 |
 | Bypass suspend value          | The bypass suspend value cannot be negative.                                                        |
+| Process                       | A process is required when Start a process is enabled. The process must be 64 characters or fewer. The process must be an approved process of the tenant. |
 | Response elevation            | The response elevation cannot be negative. The response elevation must fall inside an active Response Elevation Range of the Model. |
 | Response elevation content    | The response elevation content must be 65536 characters or fewer.                                   |
 | Response elevation redirect   | The response elevation redirect must be 512 characters or fewer.                                    |
@@ -174,35 +180,57 @@ Taking the above parameters partially, a rule is created that seeks to target th
 Upon the Activation Rule being approved, and taken up by the engine at its next cycle, repeating the HTTP POST to the endpoint [https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc](https://localhost:5001/api/invoke/EntityAnalysisModel/90c425fd-101a-420b-91d1-cb7a24a969cc) returns the activation element of the response as follows:
 
 ```json
-"activation": {
+"Activation": {
   "IncrementTtlCounterAll": {
-    "visible": false
+    "Visible": false,
+    "Forced": false
   },
   "ThresholdTtlCounterAll": {
-    "visible": true
+    "Visible": true,
+    "Forced": false
   },
   "ThresholdSanctionsDistance": {
-    "visible": true
+    "Visible": true,
+    "Forced": false
   },
   "VolumeThresholdByAccountId": {
-    "visible": true
+    "Visible": true,
+    "Forced": false
   },
   "Volume1DayUSDForIPOver100": {
-    "visible": true
+    "Visible": true,
+    "Forced": false
   }
 }
 ```
 
-It can be seen from the response JSON that an Activation entry has been created, showing the rule to have matched. Activations will only be added in the event that there is a match, whereas most of the other abstractions that take place in model invocation will always return a value. Notice that the visible flag next to the Activation Rule entry follows the Visible flag of the rule: the IncrementTtlCounterAll rule of the default model has Visible off, hence visible is false, and that activation will not be displayed in the Case Key Journal of the Case Management pages (the event will, but the activation not).
+It can be seen from the response JSON that an Activation entry has been created, showing the rule to have matched. Activations will only be added in the event that there is a match, whereas most of the other abstractions that take place in model invocation will always return a value. Notice that the Visible flag next to the Activation Rule entry follows the Visible flag of the rule: the IncrementTtlCounterAll rule of the default model has Visible off, hence Visible is false, and that activation will not be displayed in the Case Key Journal of the Case Management pages (the event will, but the activation not).
+
+## Starting a process
+
+Upon Start a process being on and a Process chosen, a match of the rule starts that BPMN process, as described in the [Designer's Guide](../../../Process/DesignersGuide/index.html). The process is started on a business key that is the Entity Analysis Model Instance Entry Guid of the transaction that matched, and no Case is attached to it, which is deliberate: Cases are a separate concern, and a process that needs a Case is started from the Case instead. Steps that act on a Case are therefore not available to a process started this way.
+
+The choice of Process lists only the approved BPMN processes of the tenant. Like every other change to an Activation Rule, the switch and the Process are versioned and subject to approval, and take effect only once approved and synchronised to the engine at its next cycle.
+
+A match starts no process where:
+
+* The rule is in Shadow mode.
+* The activation is suppressed by an Override (a forced activation does start the process, and says so in the `forced` variable).
+* The transaction is being reprocessed.
+* The application setting `EnableProcess` is not True.
+
+Starts are capped for each process of a tenant by the application settings `ProcessActivationRuleMaxStartsPerMinute` (default 600) and `ProcessActivationRuleMaxConcurrentInstances` (default 1000). A match over a cap is deferred with the reason `CapacityLimit` and retried shortly, so it is delayed rather than lost. See the [Operator's Guide](../../../Process/OperatorsGuide/index.html).
+
+Where `ActivationRuleIdempotency` is on, a match that has already been seen for the transaction does not start a second process. The engine does not wait for the process: the match is queued, written as the process event Activation rule matched and the process started by the process outbox, such that a slow or unavailable process engine never delays the response to the transaction. See the [Operator's Guide](../../../Process/OperatorsGuide/index.html) for the queue, and for where each launch is observed.
 
 ## Shadow Mode
 
 A new or retuned Activation Rule can be run against live traffic without consequence by setting Shadow. The rule is evaluated for every transaction exactly as a live rule would be, and each match is recorded in the archived payload under `shadowActivation`, but a match has none of the effects of a live match:
 
 * No Response Elevation, hold, Notification or webhook.
-* No Case is created.
+* No Case is created and no process is started.
 * No TTL Counter is incremented and nothing is sent to the Activation Watcher.
-* The rule does not appear under `activation` in the response payload, does not count towards the activation count, never becomes the prevailing rule and cannot be chained into by later rules that test `Activation`.
+* The rule does not appear under `Activation` in the response payload, does not count towards the activation count, never becomes the prevailing rule and cannot be chained into by later rules that test `Activation`.
 * No Archive Key is written for it.
 
 A shadow match is shown in the [Case Key Journal](../../CaseManagement/WorkingCaseKeyJournal/index.html) marked as Shadow, beside Forced, on the Rules lens, the activation cards and the What fired drawer. Overrides (suppress or force) are not applied to the recorded matches of a shadow rule.

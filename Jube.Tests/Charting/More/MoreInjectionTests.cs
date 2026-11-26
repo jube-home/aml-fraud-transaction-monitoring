@@ -24,6 +24,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Test.Charting.More
 {
+    [Trait("Category", "Unit")]
     public class MoreInjectionTests
     {
         public static IEnumerable<object[]> Hostile()

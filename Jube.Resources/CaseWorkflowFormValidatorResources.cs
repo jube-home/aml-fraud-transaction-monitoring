@@ -45,5 +45,6 @@ namespace Jube.Resources
         public const string SqlParameterUnknown = nameof(SqlParameterUnknown);
         public const string MessageTooLong = nameof(MessageTooLong);
         public const string TemplateInvalid = nameof(TemplateInvalid);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

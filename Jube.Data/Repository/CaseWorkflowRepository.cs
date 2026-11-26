@@ -11,19 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Dto.Options;
 using LinqToDB;
 using LinqToDB.Async;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Jube.Data.Repository
 {
@@ -228,25 +226,17 @@ namespace Jube.Data.Repository
 
             await dbContext.UpdateAsync(model, token: token);
 
-            var mapper =
-                new Mapper(new MapperConfiguration(cfg => { cfg.CreateMap<CaseWorkflow, CaseWorkflowVersion>(); },
-                    NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<CaseWorkflowVersion>(existing);
+            var audit = CaseWorkflowVersionMapper.ToVersion(existing);
             audit.CaseWorkflowId = existing.Id;
 
             await dbContext.InsertAsync(audit, token: token);
 
             if (RiskInputsChanged(existing, model))
             {
-                await dbContext.Case
-                    .Where(c => c.CaseWorkflowGuid == existing.Guid && (c.ClosedStatusId == 0 || c.ClosedStatusId == 1))
-                    .Set(s => s.RiskCheckedDate, (DateTime?)null)
-                    .Set(s => s.RiskRecheckTriggerId,
-                        (byte?)(existing.TypologySeverityId != model.TypologySeverityId
-                            ? CaseRiskTrigger.TypologyChanged
-                            : CaseRiskTrigger.ModelChanged))
-                    .UpdateAsync(token);
+                await new CaseRepository(dbContext).UpdateRiskRecheckByCaseWorkflowGuidOpenOnlyAsync(existing.Guid,
+                    existing.TypologySeverityId != model.TypologySeverityId
+                        ? CaseRiskTrigger.TypologyChanged
+                        : CaseRiskTrigger.ModelChanged, token);
             }
 
             return model;
@@ -294,6 +284,29 @@ namespace Jube.Data.Repository
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
+        }
+
+        public Task<List<CaseWorkflow>> GetAllTenantsActiveOnlyAsync(CancellationToken token = default)
+        {
+            return dbContext.CaseWorkflow
+                .Where(w => w.Active == 1 && (w.Deleted == null || w.Deleted == 0))
+                .ToListAsync(token);
+        }
+
+        public Task<CaseWorkflow> GetByGuidAllTenantsAsync(Guid guid, CancellationToken token = default)
+        {
+            return dbContext.CaseWorkflow.FirstOrDefaultAsync(w => w.Guid == guid && (w.Deleted == null || w.Deleted == 0),
+                token);
+        }
+
+        public Task<List<CaseWorkflow>> GetByEntityAnalysisModelIdsAsync(IReadOnlyCollection<int> entityAnalysisModelIds,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseWorkflow
+                .Where(w => w.EntityAnalysisModelId != null
+                            && entityAnalysisModelIds.Contains(w.EntityAnalysisModelId.Value)
+                            && (w.Deleted == 0 || w.Deleted == null))
+                .ToListAsync(token);
         }
     }
 }

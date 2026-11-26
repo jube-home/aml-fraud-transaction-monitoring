@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Anchor} from 'lucide-vue-next'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Anchor } from 'lucide-vue-next'
 import ServerChart from '../../components/ServerChart.vue'
-import {useFormat} from '../../composables/useFormat'
-import {useUiStore} from '../../stores/ui'
-import {transactionChartBody, transactionChartUrl} from './api'
-import {bandKey} from './activations'
-import type {ActivationCard} from './types'
+import { useFormat } from '../../composables/useFormat'
+import { useUiStore } from '../../stores/ui'
+import { transactionChartBody, transactionChartUrl, type TransactionChartBody } from './api'
+import { bandKey } from './activations'
+import { activationCardKind, adaptationSource, type ActivationCard } from './types'
 
 const props = defineProps<{ card: ActivationCard; workflow: string }>()
 
@@ -30,16 +30,22 @@ const emit = defineEmits<{
   facts: [id: number]
 }>()
 
-const {t} = useI18n()
-const {dateTime, number, percent} = useFormat()
+const { t } = useI18n()
+const { dateTime, number, percent } = useFormat()
 const ui = useUiStore()
 const dark = computed(() => ui.resolvedTheme === 'jube-dark')
 
-const isModel = computed(() => props.card.kind === 'model')
-const source = computed(() => props.card.source ?? 'exhaustive')
+const isModel = computed(() => props.card.kindId === activationCardKind.model)
+const source = computed(() => props.card.sourceId ?? adaptationSource.exhaustive)
 
-function chartUrl(kind: 'Gauge' | 'Drivers'): string {
-  return transactionChartUrl(kind, props.card.name, source.value, dark.value)
+function chartBody(): TransactionChartBody {
+  return transactionChartBody(
+    props.workflow,
+    props.card.anchorId,
+    props.card.name,
+    source.value,
+    dark.value,
+  )
 }
 
 const band = computed(() => bandKey(props.card.bandId))
@@ -70,16 +76,16 @@ const bandClass = computed(() => {
   >
     <template v-if="isModel">
       <ServerChart
-        :url="chartUrl('Gauge')"
-        :body="transactionChartBody(workflow, card.anchorId)"
+        :url="transactionChartUrl('Gauge')"
+        :body="chartBody()"
         :label="t('journal.activations.gaugeLabel', { name: card.name })"
         :stale-seconds="300"
       />
       <ServerChart
         v-if="card.drivers.length > 0"
         key="drivers"
-        :url="chartUrl('Drivers')"
-        :body="transactionChartBody(workflow, card.anchorId)"
+        :url="transactionChartUrl('Drivers')"
+        :body="chartBody()"
         :label="t('journal.activations.driversLabel', { name: card.name })"
         :stale-seconds="300"
         empty-on-refusal
@@ -112,7 +118,7 @@ const bandClass = computed(() => {
       >
         <div
           v-for="entry in card.path"
-          :key="`${entry.group}-${entry.name}`"
+          :key="`${entry.groupId}-${entry.name}`"
           class="flex items-baseline justify-between gap-3"
         >
           <dt dir="auto" class="min-w-0 truncate text-base-content/70">{{ entry.name }}</dt>
@@ -123,23 +129,23 @@ const bandClass = computed(() => {
         {{ t('journal.activations.noPath') }}
       </p>
       <p v-if="card.hiddenPath > 0" key="hidden" class="px-1 text-xs text-base-content/70">
-        {{ t('journal.activations.hidden', {n: number(card.hiddenPath)}) }}
+        {{ t('journal.activations.hidden', { n: number(card.hiddenPath) }) }}
       </p>
     </template>
 
     <div class="flex flex-wrap items-center gap-2 px-1 text-xs">
       <span v-if="bandText" key="band" class="badge badge-sm" :class="bandClass">{{
-          bandText
-        }}</span>
+        bandText
+      }}</span>
       <span v-if="card.forced" key="forced" class="badge badge-warning badge-sm">{{
-          t('journal.rule.forced')
-        }}</span>
+        t('journal.rule.forced')
+      }}</span>
       <span v-if="card.shadow" key="shadow" class="badge badge-ghost badge-sm">{{
-          t('journal.rule.shadow')
-        }}</span>
+        t('journal.rule.shadow')
+      }}</span>
       <span class="text-base-content/70">{{
-          t('journal.activations.fired', {n: number(card.fired)})
-        }}</span>
+        t('journal.activations.fired', { n: number(card.fired) })
+      }}</span>
     </div>
 
     <div class="flex flex-wrap items-center gap-2 px-1 pb-1">
@@ -149,13 +155,13 @@ const bandClass = computed(() => {
         data-testid="activation-card-anchor"
         @click="emit('anchor', card.anchorId)"
       >
-        <Anchor class="size-4" aria-hidden="true"/>
+        <Anchor class="size-4" aria-hidden="true" />
         <span dir="auto" class="font-mono">{{
-            t('journal.activations.anchor', {id: card.anchorId})
-          }}</span>
+          t('journal.activations.anchor', { id: card.anchorId })
+        }}</span>
         <span v-if="card.anchorDate" class="text-base-content/70">{{
-            dateTime(card.anchorDate)
-          }}</span>
+          dateTime(card.anchorDate)
+        }}</span>
       </button>
       <button
         v-if="isModel"

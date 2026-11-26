@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {tokenise} from '../language/tokens'
+import { tokenise } from '../language/tokens'
 
 export type BlockCloser = 'End If' | 'End Select'
 

@@ -34,7 +34,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
     [Collection("Database")]
     public sealed class CaseChecklistReconcileTriggerTests(DatabaseFixture fx) : CaseChecklistDemoTestBase(fx)
     {
-        private static readonly TimeSpan MaxAge = TimeSpan.FromSeconds(60);
+        private static readonly TimeSpan maxAge = TimeSpan.FromSeconds(60);
 
         private static CaseChecklistReconciler Reconciler(DbContext dbContext, TimeProvider clock,
             out CountingSqlRunner runner, Func<Task>? whileEvaluating = null)
@@ -63,20 +63,20 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ACaseThatHasNeverBeenReconciledIsReconciledOnTheFirstRead()
+        public async Task ACaseThatHasNeverBeenReconciledIsReconciledOnTheFirstReadAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100);
             var reconciler = Reconciler(dbContext, new ManualUtcTimeProvider(Start), out var runner);
 
-            var changes = await reconciler.ReconcileIfNeededAsync(caseId, "System", "Test", MaxAge);
+            var changes = await reconciler.ReconcileIfNeededAsync(caseId, "System", "Test", maxAge);
 
             changes.Should().Be(2);
             runner.Calls.Should().BeGreaterThan(0);
         }
 
         [Fact]
-        public async Task AFreshCaseThatIsNotStaleRunsNoShowConditionAndWritesNothing()
+        public async Task AFreshCaseThatIsNotStaleRunsNoShowConditionAndWritesNothingAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100);
@@ -88,7 +88,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
             var audit = await dbContext.CaseChecklistEvent.CountAsync(w => w.CaseId == caseId);
 
             clock.Advance(TimeSpan.FromSeconds(59));
-            var changes = await reconciler.ReconcileIfNeededAsync(caseId, "System", "Test", MaxAge);
+            var changes = await reconciler.ReconcileIfNeededAsync(caseId, "System", "Test", maxAge);
 
             changes.Should().Be(0);
             runner.Calls.Should().Be(calls);
@@ -97,7 +97,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AStaleCaseIsReconciledEvenWhenItWasReconciledAMomentAgo()
+        public async Task AStaleCaseIsReconciledEvenWhenItWasReconciledAMomentAgoAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100);
@@ -113,7 +113,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ACaseNotStaleIsReconciledOnceItIsOlderThanTheMaximumAge()
+        public async Task ACaseNotStaleIsReconciledOnceItIsOlderThanTheMaximumAgeAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100);
@@ -122,15 +122,15 @@ namespace Jube.Test.Service.Query.CaseChecklist
             await reconciler.ReconcileAsync(caseId, "System", "Test");
             var calls = runner.Calls;
 
-            clock.Advance(MaxAge + TimeSpan.FromSeconds(1));
-            await reconciler.ReconcileIfNeededAsync(caseId, "System", "Test", MaxAge);
+            clock.Advance(maxAge + TimeSpan.FromSeconds(1));
+            await reconciler.ReconcileIfNeededAsync(caseId, "System", "Test", maxAge);
 
             runner.Calls.Should().BeGreaterThan(calls);
-            (await ReconciledAsync(dbContext, caseId)).Should().Be(Start.Add(MaxAge).AddSeconds(1));
+            (await ReconciledAsync(dbContext, caseId)).Should().Be(Start.Add(maxAge).AddSeconds(1));
         }
 
         [Fact]
-        public async Task AMaximumAgeOfZeroReconcilesOnEveryRead()
+        public async Task AMaximumAgeOfZeroReconcilesOnEveryReadAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100);
@@ -145,7 +145,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AnEventArrivingWhileTheShowConditionsRunLeavesTheCaseStale()
+        public async Task AnEventArrivingWhileTheShowConditionsRunLeavesTheCaseStaleAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             await using var other = Fx.GetDbContext();
@@ -176,7 +176,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ReadingAFreshCaseThroughTheServiceLeavesItsReconciledDateAlone()
+        public async Task ReadingAFreshCaseThroughTheServiceLeavesItsReconciledDateAloneAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100);
@@ -192,7 +192,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ReadingAStaleCaseThroughTheServiceReconcilesIt()
+        public async Task ReadingAStaleCaseThroughTheServiceReconcilesItAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100);
@@ -209,7 +209,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task TheMaximumAgeSettingOfZeroMakesTheServiceReconcileOnEveryRead()
+        public async Task TheMaximumAgeSettingOfZeroMakesTheServiceReconcileOnEveryReadAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100);
@@ -239,7 +239,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ClaimingACaseShowsItsItemsWithoutAnyoneReadingTheChecklist()
+        public async Task ClaimingACaseShowsItsItemsWithoutAnyoneReadingTheChecklistAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100);
@@ -258,7 +258,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task MovingTheStatusReconcilesAgainstTheNewStatus()
+        public async Task MovingTheStatusReconcilesAgainstTheNewStatusAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, "Restricted", UniqueKey(), 100, Users.Holder);
@@ -273,7 +273,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AFailingReconcileAfterTheSaveDoesNotFailOrUndoTheUpdate()
+        public async Task AFailingReconcileAfterTheSaveDoesNotFailOrUndoTheUpdateAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100);
@@ -288,7 +288,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AnUpdateThatNeitherClaimsNorMovesTheCaseDoesNotReconcile()
+        public async Task AnUpdateThatNeitherClaimsNorMovesTheCaseDoesNotReconcileAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100, Users.Holder);
@@ -303,7 +303,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task ChangeEventsArePublishedForReadsTicksUnticksAndTheClaimHook()
+        public async Task ChangeEventsArePublishedForReadsTicksUnticksAndTheClaimHookAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100, Users.Holder);

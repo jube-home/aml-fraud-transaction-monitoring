@@ -14,24 +14,16 @@
 namespace Jube.Migrations.Branches.DemonstrationSeed
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026111620000000)]
     public class SeedDemonstrationTenant : Migration
     {
         public override void Up()
         {
-            Execute.Sql("""
-                        CREATE OR REPLACE FUNCTION pg_temp.seed_approval(p_tenant integer, p_kind integer, p_entity integer)
-                        RETURNS void LANGUAGE plpgsql AS $f$
-                        BEGIN
-                            INSERT INTO "EntityApproval" ("TenantRegistryId", "EntityApprovalKindId", "EntityId", "EntityVersion",
-                                "StateId", "CreatedDate", "CreatedUser", "Guid")
-                            SELECT p_tenant, p_kind, p_entity, 1, 1, now() at time zone 'utc', 'Administrator', gen_random_uuid()
-                            WHERE NOT EXISTS (SELECT 1 FROM "EntityApproval" a
-                                              WHERE a."EntityApprovalKindId" = p_kind AND a."EntityId" = p_entity AND a."EntityVersion" = 1);
-                        END
-                        $f$;
+            Execute.Sql(SeedAnchors.Sql);
 
+            Execute.Sql("""
                         CREATE OR REPLACE FUNCTION pg_temp.seed_list(p_tenant integer, p_model uuid, p_name text)
                         RETURNS integer LANGUAGE plpgsql AS $f$
                         DECLARE
@@ -44,7 +36,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                             IF v_id IS NULL THEN
                                 INSERT INTO "EntityAnalysisModelList" ("Name", "Active", "CreatedDate", "CreatedUser", "Version", "Guid",
                                     "EntityAnalysisModelGuid")
-                                VALUES (p_name, 1, now() at time zone 'utc', 'Administrator', 1, gen_random_uuid(), p_model)
+                                VALUES (p_name, 1, now() at time zone 'utc', 'Administrator', 1, pg_temp.seed_model_key('EntityAnalysisModelList', p_name), p_model)
                                 RETURNING "Id" INTO v_id;
 
                                 PERFORM pg_temp.seed_approval(p_tenant, 2, v_id);
@@ -59,15 +51,19 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         RETURNS void LANGUAGE plpgsql AS $f$
                         DECLARE
                             v_id integer;
+                            v_list_name text;
                         BEGIN
                             IF EXISTS (SELECT 1 FROM "EntityAnalysisModelListValue"
                                        WHERE "EntityAnalysisModelListId" = p_list AND "ListValue" = p_value AND coalesce("Deleted", 0) = 0) THEN
                                 RETURN;
                             END IF;
 
+                            SELECT "Name" INTO v_list_name FROM "EntityAnalysisModelList" WHERE "Id" = p_list;
+
                             INSERT INTO "EntityAnalysisModelListValue" ("EntityAnalysisModelListId", "ListValue", "CreatedDate", "CreatedUser",
                                 "Version", "Guid", "DeleteExpiryDate")
-                            VALUES (p_list, p_value, now() at time zone 'utc', 'Administrator', 1, gen_random_uuid(), p_expiry)
+                            VALUES (p_list, p_value, now() at time zone 'utc', 'Administrator', 1,
+                                pg_temp.seed_model_key('EntityAnalysisModelListValue', v_list_name || '/' || p_value), p_expiry)
                             RETURNING "Id" INTO v_id;
 
                             IF p_approved THEN
@@ -81,15 +77,19 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         RETURNS void LANGUAGE plpgsql AS $f$
                         DECLARE
                             v_id integer;
+                            v_dictionary_name text;
                         BEGIN
                             IF EXISTS (SELECT 1 FROM "EntityAnalysisModelDictionaryKvp"
                                        WHERE "EntityAnalysisModelDictionaryId" = p_dictionary AND "KvpKey" = p_key AND coalesce("Deleted", 0) = 0) THEN
                                 RETURN;
                             END IF;
 
+                            SELECT "Name" INTO v_dictionary_name FROM "EntityAnalysisModelDictionary" WHERE "Id" = p_dictionary;
+
                             INSERT INTO "EntityAnalysisModelDictionaryKvp" ("EntityAnalysisModelDictionaryId", "KvpKey", "KvpValue", "Active",
                                 "CreatedDate", "CreatedUser", "Version", "Guid")
-                            VALUES (p_dictionary, p_key, p_value, 1, now() at time zone 'utc', 'Administrator', 1, gen_random_uuid())
+                            VALUES (p_dictionary, p_key, p_value, 1, now() at time zone 'utc', 'Administrator', 1,
+                                pg_temp.seed_model_key('EntityAnalysisModelDictionaryKvp', v_dictionary_name || '/' || p_key))
                             RETURNING "Id" INTO v_id;
 
                             IF p_approved THEN
@@ -110,7 +110,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
 
                             INSERT INTO "EntityAnalysisModelTag" ("EntityAnalysisModelId", "Name", "Active", "CreatedDate", "CreatedUser",
                                 "Version", "Guid")
-                            VALUES (p_model, p_name, 1, now() at time zone 'utc', 'Administrator', 1, gen_random_uuid())
+                            VALUES (p_model, p_name, 1, now() at time zone 'utc', 'Administrator', 1, pg_temp.seed_model_key('EntityAnalysisModelTag', p_name))
                             RETURNING "Id" INTO v_id;
 
                             PERFORM pg_temp.seed_approval(p_tenant, 17, v_id);
@@ -135,7 +135,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                             p_longitude double precision)
                         RETURNS void LANGUAGE plpgsql AS $f$
                         DECLARE
-                            v_guid uuid := gen_random_uuid();
+                            v_guid uuid := md5('jube-seed:Archive:' || p_txn)::uuid;
                             v_json jsonb;
                         BEGIN
                             IF EXISTS (SELECT 1 FROM "Archive" WHERE "EntityAnalysisModelId" = p_model AND "EntryKeyValue" = p_txn) THEN
@@ -198,7 +198,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
 
                         DO $seed$
                         DECLARE
-                            v_model_guid uuid := '90c425fd-101a-420b-91d1-cb7a24a969cc';
+                            v_model_guid uuid := pg_temp.seed_model_guid();
                             v_model integer;
                             v_tenant integer;
                             v_workflow uuid;
@@ -218,12 +218,12 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                             v_now timestamp := now() at time zone 'utc';
                             v_base timestamp := date_trunc('minute', now() at time zone 'utc') - interval '3 days';
                         BEGIN
-                            SELECT "Id", "TenantRegistryId" INTO v_model, v_tenant FROM "EntityAnalysisModel"
-                            WHERE "Id" = 1 AND "Guid" = v_model_guid AND coalesce("Deleted", 0) = 0;
-
-                            IF v_model IS NULL OR v_tenant IS NULL THEN
+                            IF pg_temp.seed_skip('jube-seed:Seed:SeedDemonstrationTenant') THEN
                                 RETURN;
                             END IF;
+
+                            v_model := pg_temp.seed_model_id();
+                            v_tenant := pg_temp.seed_tenant();
 
                             v_list := pg_temp.seed_list(v_tenant, v_model_guid, 'IPDenyList');
 
@@ -252,6 +252,8 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                                 PERFORM pg_temp.seed_dictionary_value(v_tenant, v_dictionary, 'ACC-778', 2500, true);
                                 PERFORM pg_temp.seed_dictionary_value(v_tenant, v_dictionary, 'ACC-915', 2500, true);
                                 PERFORM pg_temp.seed_dictionary_value(v_tenant, v_dictionary, 'CASH-BRANCH-07', 50000, false);
+                            ELSE
+                                PERFORM pg_temp.seed_not_applied('jube-seed:Seed:SeedDemonstrationTenant', 'v_dictionary could not be resolved.');
                             END IF;
 
                             PERFORM pg_temp.seed_tag(v_tenant, v_model, 'ConfirmedFraud');
@@ -270,9 +272,10 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                             PERFORM pg_temp.seed_travel_txn(v_model, 'DEMO-TRV-09', v_base + interval '2 days 7 hours', 'ACC-441', 'MER-03', 55, 'DEV-8831A', 'Cairo', 30.0444, 31.2357);
 
                             SELECT "Guid", "Name" INTO v_workflow, v_workflow_name FROM "CaseWorkflow"
-                            WHERE "EntityAnalysisModelId" = v_model AND coalesce("Deleted", 0) = 0 ORDER BY "Id" LIMIT 1;
+                            WHERE "Id" = pg_temp.seed_workflow_id();
 
                             IF v_workflow IS NULL THEN
+                                PERFORM pg_temp.seed_not_applied('jube-seed:Seed:SeedDemonstrationTenant', 'v_workflow could not be resolved.');
                                 RETURN;
                             END IF;
 
@@ -338,6 +341,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                             WHERE w."Guid" = v_workflow AND s."Name" = 'Fraudulent' AND coalesce(s."Deleted", 0) = 0 ORDER BY s."Id" LIMIT 1;
 
                             IF v_status_first IS NULL OR v_status_supervisor IS NULL OR v_status_fraud IS NULL THEN
+                                PERFORM pg_temp.seed_not_applied('jube-seed:Seed:SeedDemonstrationTenant', 'v_status_first, v_status_supervisor or v_status_fraud could not be resolved.');
                                 RETURN;
                             END IF;
 
@@ -352,7 +356,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                                 WHERE c."Id" = v_case_441 AND NOT EXISTS (SELECT 1 FROM "CaseStatusTransition" s WHERE s."CaseId" = c."Id");
 
                                 INSERT INTO "CaseAnalystAssessment" ("Guid", "TenantRegistryId", "CaseId", "LikelihoodId", "Reason", "CreatedUser", "CreatedDate")
-                                SELECT gen_random_uuid(), v_tenant, v_case_441, 3,
+                                SELECT pg_temp.seed_model_key('CaseAnalystAssessment', 'ACC-441'), v_tenant, v_case_441, 3,
                                        'Structured cash deposits followed by a transfer to an account that received from a second customer on the same device.',
                                        'Administrator', v_now - interval '1 day'
                                 WHERE NOT EXISTS (SELECT 1 FROM "CaseAnalystAssessment" a WHERE a."CaseId" = v_case_441);
@@ -400,7 +404,7 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                                 WHERE c."Id" = v_case_778;
 
                                 INSERT INTO "CaseAnalystAssessment" ("Guid", "TenantRegistryId", "CaseId", "LikelihoodId", "Reason", "CreatedUser", "CreatedDate")
-                                SELECT gen_random_uuid(), v_tenant, v_case_778, 2,
+                                SELECT pg_temp.seed_model_key('CaseAnalystAssessment', 'ACC-778'), v_tenant, v_case_778, 2,
                                        'Shares a device and a card with an account closed as fraudulent, yet the customer has confirmed the purchases.',
                                        'Administrator', v_now - interval '1 day'
                                 WHERE NOT EXISTS (SELECT 1 FROM "CaseAnalystAssessment" a WHERE a."CaseId" = v_case_778);
@@ -420,21 +424,20 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                                 WHERE c."Id" = v_case_915;
 
                                 INSERT INTO "CaseQaReview" ("Guid", "TenantRegistryId", "CaseId", "ReviewerUser", "AnalystVerdictId", "Comment", "CreatedDate")
-                                SELECT gen_random_uuid(), v_tenant, v_case_915, 'Administrator', 1,
+                                SELECT pg_temp.seed_model_key('CaseQaReview', 'ACC-915'), v_tenant, v_case_915, 'Administrator', 1,
                                        'The finding is recorded and the loss was reported within the day.', v_now - interval '7 days'
                                 WHERE NOT EXISTS (SELECT 1 FROM "CaseQaReview" q WHERE q."CaseId" = v_case_915);
                             END IF;
 
                             INSERT INTO "UserNotification" ("Guid", "TenantRegistryId", "RecipientUser", "KindId", "PriorityId", "ArgumentsJson",
                                 "DedupeKey", "CreatedDate")
-                            SELECT gen_random_uuid(), v_tenant, 'Administrator', 3, 1,
+                            SELECT pg_temp.seed_guid('UserNotification', 'demonstration-case-digest'), v_tenant, 'Administrator', 3, 1,
                                    jsonb_build_object('workflow', v_workflow_name, 'open', 2, 'unassigned', 1, 'overdue', 0, 'closed', 2),
                                    'demonstration-case-digest', v_now
                             WHERE NOT EXISTS (SELECT 1 FROM "UserNotification" n WHERE n."DedupeKey" = 'demonstration-case-digest');
                         END
                         $seed$;
 
-                        DROP FUNCTION IF EXISTS pg_temp.seed_approval(integer, integer, integer);
                         DROP FUNCTION IF EXISTS pg_temp.seed_list(integer, uuid, text);
                         DROP FUNCTION IF EXISTS pg_temp.seed_list_value(integer, integer, text, timestamp, boolean);
                         DROP FUNCTION IF EXISTS pg_temp.seed_dictionary_value(integer, integer, text, double precision, boolean);
@@ -442,6 +445,8 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         DROP FUNCTION IF EXISTS pg_temp.seed_case_note(integer, text, integer, integer, boolean, timestamp);
                         DROP FUNCTION IF EXISTS pg_temp.seed_travel_txn(integer, text, timestamp, text, text, numeric, text, text, double precision, double precision);
                         """);
+
+            Execute.Sql(SeedAnchors.Done(nameof(SeedDemonstrationTenant)));
         }
 
         public override void Down()

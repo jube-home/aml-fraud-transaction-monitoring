@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {AppNotification} from './notifications'
-import type {ServerNotification} from './api'
-import {caseLabel} from '../cases/labels'
+import type { AppNotification } from './notifications'
+import type { ServerNotification } from './api'
+import { caseLabel } from '../cases/labels'
 
 type Translate = (key: string, named?: Record<string, unknown>) => string
 
@@ -29,6 +29,7 @@ const processTaskWaiting = 9
 const decisionSettled = 10
 const processTaskOverdue = 11
 const caseTakenOver = 12
+const sanctionExemptionAwaitingApproval = 13
 
 function numberArgument(argumentsJson: string | null, name: string): number {
   if (!argumentsJson) return 0
@@ -56,7 +57,7 @@ function stringArgument(argumentsJson: string | null, name: string): string {
   }
 }
 
-const storedDecisionNames: Record<string, number> = {Approved: 1, Rejected: 2}
+const storedDecisionNames: Record<string, number> = { Approved: 1, Rejected: 2 }
 const storedFeedbackNames: Record<string, number> = {
   Acknowledged: 1,
   Rejected: 2,
@@ -75,10 +76,13 @@ function reportDetail(kindId: number, argumentsJson: string | null, t: Translate
   return stored
 }
 
-function taskTarget(argumentsJson: string | null, itemCaseId: number | null): {caseId: number} | {route: string} {
+function taskTarget(
+  argumentsJson: string | null,
+  itemCaseId: number | null,
+): { caseId: number } | { route: string } {
   const caseId = itemCaseId ?? numberArgument(argumentsJson, 'caseId')
 
-  return caseId > 0 ? {caseId} : {route: '/tasks'}
+  return caseId > 0 ? { caseId } : { route: '/tasks' }
 }
 
 function dimensionOf(argumentsJson: string | null): number {
@@ -128,6 +132,19 @@ export function fromServer(item: ServerNotification, t: Translate): AppNotificat
     }
   }
 
+  if (item.kindId === sanctionExemptionAwaitingApproval) {
+    return {
+      id: item.guid,
+      title: t('notifications.kinds.13', {
+        user: stringArgument(item.argumentsJson, 'user'),
+        name: stringArgument(item.argumentsJson, 'name'),
+      }),
+      severity: 'info',
+      at: item.createdDate,
+      read: item.read,
+    }
+  }
+
   if (item.kindId === caseTakenOver) {
     return {
       id: item.guid,
@@ -146,7 +163,7 @@ export function fromServer(item: ServerNotification, t: Translate): AppNotificat
   if (item.kindId === processTaskOverdue) {
     return {
       id: item.guid,
-      title: t('notifications.kinds.11', {task: stringArgument(item.argumentsJson, 'task')}),
+      title: t('notifications.kinds.11', { task: stringArgument(item.argumentsJson, 'task') }),
       severity: 'warning',
       at: item.createdDate,
       read: item.read,
@@ -157,7 +174,7 @@ export function fromServer(item: ServerNotification, t: Translate): AppNotificat
   if (item.kindId === processTaskWaiting) {
     return {
       id: item.guid,
-      title: t('notifications.kinds.9', {task: stringArgument(item.argumentsJson, 'task')}),
+      title: t('notifications.kinds.9', { task: stringArgument(item.argumentsJson, 'task') }),
       severity: 'info',
       at: item.createdDate,
       read: item.read,
@@ -168,7 +185,7 @@ export function fromServer(item: ServerNotification, t: Translate): AppNotificat
   if (item.kindId === entityRiskReviewDue) {
     return {
       id: item.guid,
-      title: t('notifications.kinds.5', {count: numberArgument(item.argumentsJson, 'count')}),
+      title: t('notifications.kinds.5', { count: numberArgument(item.argumentsJson, 'count') }),
       severity: 'info',
       at: item.createdDate,
       read: item.read,
@@ -208,7 +225,7 @@ export function fromServer(item: ServerNotification, t: Translate): AppNotificat
   if (item.kindId === sanctionRescreenHits) {
     return {
       id: item.guid,
-      title: t('notifications.kinds.2', {count: numberArgument(item.argumentsJson, 'count')}),
+      title: t('notifications.kinds.2', { count: numberArgument(item.argumentsJson, 'count') }),
       severity: item.priorityId >= 3 ? 'warning' : 'info',
       at: item.createdDate,
       read: item.read,
@@ -219,9 +236,9 @@ export function fromServer(item: ServerNotification, t: Translate): AppNotificat
     id: item.guid,
     title: known
       ? t('notifications.kinds.1', {
-        id: caseLabel(item.caseId as number),
-        dimension: t(`notifications.dimensions.${dimension}`),
-      })
+          id: caseLabel(item.caseId as number),
+          dimension: t(`notifications.dimensions.${dimension}`),
+        })
       : t('notifications.kinds.unknown'),
     severity: item.priorityId >= 3 ? 'warning' : 'info',
     at: item.createdDate,

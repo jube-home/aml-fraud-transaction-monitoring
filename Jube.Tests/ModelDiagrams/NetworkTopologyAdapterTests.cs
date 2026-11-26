@@ -23,6 +23,7 @@ using Jube.Service.ModelDiagrams.Exceptions;
 
 namespace Jube.Test.ModelDiagrams
 {
+    [Trait("Category", "Unit")]
     public class NetworkTopologyAdapterTests
     {
         private const string Sigmoid = "Accord.Neuro.SigmoidFunction, Accord.Neuro";

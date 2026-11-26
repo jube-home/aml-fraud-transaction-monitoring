@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.CaseRisk;
+using Jube.CaseRisk.Models;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Dto.Options;
@@ -36,6 +37,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
 using JubeDynamicEnvironment = Jube.DynamicEnvironment.DynamicEnvironment;
+using Jube.Test.CaseRisk.Models;
 
 namespace Jube.Test.CaseQa
 {
@@ -72,7 +74,7 @@ namespace Jube.Test.CaseQa
             await seeder.CleanAsync(dbContext);
         }
 
-        private async Task<CaseRiskSeeder.Seeded> WorkflowAsync(DbContext dbContext, double? rate)
+        private async Task<CaseRiskSeeded> WorkflowAsync(DbContext dbContext, double? rate)
         {
             var workflow = await seeder.SeedWorkflowAsync(dbContext);
             await seeder.GrantAsync(dbContext, workflow, Me);
@@ -211,7 +213,7 @@ namespace Jube.Test.CaseQa
             view.Rows.Select(r => r.CaseId).Should().BeEquivalentTo([sampled, sampledNear]);
 
             var counts = await service.CountsAsync(workflow.WorkflowGuid);
-            counts.Single(c => c.Kind == "View" && c.Key == "7").Count.Should().Be(2);
+            counts.Single(c => c.KindId == (int)CaseSearchCountKind.View && c.Key == "7").Count.Should().Be(2);
 
             var sorted = await service.RunAsync(new CaseSearchRequestDto
             {

@@ -23,7 +23,7 @@ namespace Jube.Test.Infrastructure.EndpointCatalogue
 {
     public sealed class EndpointCatalogue
     {
-        private static readonly Lazy<EndpointCatalogue> Lazy = new(Build);
+        private static readonly Lazy<EndpointCatalogue> lazy = new(Build);
 
         private readonly List<RouteEntry> routes;
 
@@ -33,7 +33,7 @@ namespace Jube.Test.Infrastructure.EndpointCatalogue
             Failures = failures;
         }
 
-        public static EndpointCatalogue Instance => Lazy.Value;
+        public static EndpointCatalogue Instance => lazy.Value;
 
         public IReadOnlyList<string> Failures { get; }
 

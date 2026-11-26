@@ -17,7 +17,9 @@ namespace Jube.Service.Repository.Preservation
         long MaximumPackageBytes,
         long MaximumDecompressedBytes,
         int MaximumSnapshotsPerTenant,
-        int MaximumSnapshotAgeDays)
+        int MaximumSnapshotAgeDays,
+        string? LegacyPackageSalt = null,
+        bool LegacyFixedInitialisationVectorEnabled = true)
     {
         public static PreservationLimits Default { get; } = new(104_857_600, 1_073_741_824, 200, 365);
 
@@ -29,7 +31,10 @@ namespace Jube.Service.Repository.Preservation
                 (int)Math.Min(Read(environment, "PreservationSnapshotMaxPerTenant", Default.MaximumSnapshotsPerTenant,
                     true), int.MaxValue),
                 (int)Math.Min(Read(environment, "PreservationSnapshotMaxAgeDays", Default.MaximumSnapshotAgeDays,
-                    true), int.MaxValue));
+                    true), int.MaxValue),
+                environment.AppSettings("PreservationSalt"),
+                !"False".Equals(environment.AppSettings("JempFileLegacyEncryptionFallback"),
+                    StringComparison.OrdinalIgnoreCase));
         }
 
         private static long Read(DynamicEnvironment.DynamicEnvironment environment, string key, long fallback,

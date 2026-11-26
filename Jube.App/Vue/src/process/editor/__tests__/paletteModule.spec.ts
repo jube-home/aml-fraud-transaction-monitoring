@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it, vi} from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   allowedContextPadKeys,
   allowedPaletteKeys,
@@ -43,28 +43,41 @@ const defaultPalette: Entries = Object.fromEntries(
     'create.subprocess-expanded',
     'create.participant-expanded',
     'create.group',
-  ].map((key) => [key, {group: 'x', title: key}]),
+  ].map((key) => [key, { group: 'x', title: key }]),
 )
 
 function element(type: string) {
-  return {id: 'e', businessObject: {$type: `bpmn:${type}`}}
+  return { id: 'e', businessObject: { $type: `bpmn:${type}` } }
 }
 
 function build() {
-  const module = createJubeModule(Object.fromEntries(paletteTitleKeys.map((key) => [key, `title ${key}`])))
+  const module = createJubeModule(
+    Object.fromEntries(paletteTitleKeys.map((key) => [key, `title ${key}`])),
+  )
   const Palette = (module.jubePaletteProvider as unknown[])[1] as new (...args: unknown[]) => {
     getPaletteEntries: () => (entries: Entries) => Entries
   }
-  const ContextPad = (module.jubeContextPadProvider as unknown[])[1] as new (...args: unknown[]) => {
+  const ContextPad = (module.jubeContextPadProvider as unknown[])[1] as new (
+    ...args: unknown[]
+  ) => {
     getContextPadEntries: (element: unknown) => (entries: Entries) => Entries
   }
   const registered: [number, unknown][] = []
-  const register = {registerProvider: (priority: number, provider: unknown) => registered.push([priority, provider])}
-  const create = {start: vi.fn()}
-  const factory = {createShape: vi.fn((attributes: Record<string, unknown>) => ({...attributes}))}
-  const autoPlace = {append: vi.fn()}
-  const modeling = {updateProperties: vi.fn(), updateModdleProperties: vi.fn(), createShape: vi.fn()}
-  const bpmnFactory = {create: vi.fn()}
+  const register = {
+    registerProvider: (priority: number, provider: unknown) =>
+      registered.push([priority, provider]),
+  }
+  const create = { start: vi.fn() }
+  const factory = {
+    createShape: vi.fn((attributes: Record<string, unknown>) => ({ ...attributes })),
+  }
+  const autoPlace = { append: vi.fn() }
+  const modeling = {
+    updateProperties: vi.fn(),
+    updateModdleProperties: vi.fn(),
+    createShape: vi.fn(),
+  }
+  const bpmnFactory = { create: vi.fn() }
 
   return {
     module,
@@ -80,18 +93,18 @@ function build() {
 
 describe('palette module', () => {
   it('registers after the default providers so it can filter what they offer', () => {
-    const {registered, module} = build()
+    const { registered, module } = build()
 
     expect(registered.map(([priority]) => priority)).toEqual([500, 500])
     expect(module.__init__).toEqual(['jubePaletteProvider', 'jubeContextPadProvider'])
   })
 
   it('filters entries down to an allow list', () => {
-    expect(Object.keys(filterEntries({a: {}, b: {}, c: {}}, ['a', 'c']))).toEqual(['a', 'c'])
+    expect(Object.keys(filterEntries({ a: {}, b: {}, c: {} }, ['a', 'c']))).toEqual(['a', 'c'])
   })
 
   it('removes everything the guard would refuse from the palette', () => {
-    const {palette} = build()
+    const { palette } = build()
     const keys = Object.keys(palette.getPaletteEntries()(structuredClone(defaultPalette)))
 
     for (const forbidden of [
@@ -109,14 +122,24 @@ describe('palette module', () => {
 
     for (const added of paletteAdditions) expect(keys).toContain(added.key)
 
-    expect(keys).toEqual(expect.arrayContaining(['create.user-task', 'create.service-task', 'create.business-rule-task']))
-    expect(keys.some((key) => /script|send|receive|manual|signal|escalation|conditional|link|adhoc/.test(key))).toBe(false)
+    expect(keys).toEqual(
+      expect.arrayContaining([
+        'create.user-task',
+        'create.service-task',
+        'create.business-rule-task',
+      ]),
+    )
+    expect(
+      keys.some((key) =>
+        /script|send|receive|manual|signal|escalation|conditional|link|adhoc/.test(key),
+      ),
+    ).toBe(false)
   })
 
   it('creates the shape with its event definition when an entry is dragged', () => {
-    const {palette, create, factory} = build()
+    const { palette, create, factory } = build()
     const entries = palette.getPaletteEntries()(structuredClone(defaultPalette))
-    const action = entries['create.timer-wait']!.action as {dragstart: (event: unknown) => void}
+    const action = entries['create.timer-wait']!.action as { dragstart: (event: unknown) => void }
 
     action.dragstart('event')
 
@@ -129,7 +152,7 @@ describe('palette module', () => {
   })
 
   it('offers only delete and connect from the default context pad, plus the allowed appends', () => {
-    const {contextPad} = build()
+    const { contextPad } = build()
     const defaults: Entries = {
       delete: {},
       connect: {},
@@ -140,7 +163,9 @@ describe('palette module', () => {
       'append.text-annotation': {},
       'append.compensation-activity': {},
     }
-    const keys = Object.keys(contextPad.getContextPadEntries(element('UserTask'))(structuredClone(defaults)))
+    const keys = Object.keys(
+      contextPad.getContextPadEntries(element('UserTask'))(structuredClone(defaults)),
+    )
 
     expect(keys).not.toContain('replace')
     expect(keys).not.toContain('append.append-task')
@@ -154,31 +179,44 @@ describe('palette module', () => {
   })
 
   it('does not offer a next step after an end event, a flow, or boundaries on a gateway', () => {
-    const {contextPad} = build()
+    const { contextPad } = build()
 
     expect(mayAppendFrom(element('EndEvent'))).toBe(false)
     expect(mayAppendFrom(element('SequenceFlow'))).toBe(false)
     expect(mayHaveBoundary(element('ExclusiveGateway'))).toBe(false)
     expect(mayHaveBoundary(element('SubProcess'))).toBe(true)
 
-    const keys = Object.keys(contextPad.getContextPadEntries(element('EndEvent'))({delete: {}, connect: {}, replace: {}}))
+    const keys = Object.keys(
+      contextPad.getContextPadEntries(element('EndEvent'))({
+        delete: {},
+        connect: {},
+        replace: {},
+      }),
+    )
 
     expect(keys).toEqual(['delete', 'connect'])
   })
 
   it('appends a new step after the selected one and attaches an error boundary to a host', () => {
-    const {contextPad, autoPlace, factory, modeling} = build()
-    const host = {...element('ServiceTask'), x: 0, y: 0, width: 100, height: 80}
-    const entries = contextPad.getContextPadEntries(host)({delete: {}})
+    const { contextPad, autoPlace, factory, modeling } = build()
+    const host = { ...element('ServiceTask'), x: 0, y: 0, width: 100, height: 80 }
+    const entries = contextPad.getContextPadEntries(host)({ delete: {} })
 
-    ;(entries['append.user-task']!.action as {click: (event: unknown, target: unknown) => void}).click({}, host)
+    ;(
+      entries['append.user-task']!.action as { click: (event: unknown, target: unknown) => void }
+    ).click({}, host)
 
-    expect(autoPlace.append).toHaveBeenCalledWith(host, {type: 'bpmn:UserTask'})
+    expect(autoPlace.append).toHaveBeenCalledWith(host, { type: 'bpmn:UserTask' })
 
-    ;(entries['boundary.error']!.action as {click: (event: unknown, target: unknown) => void}).click({}, host)
+    ;(
+      entries['boundary.error']!.action as { click: (event: unknown, target: unknown) => void }
+    ).click({}, host)
 
     expect(factory.createShape).toHaveBeenCalledWith(
-      expect.objectContaining({type: 'bpmn:BoundaryEvent', eventDefinitionType: 'bpmn:ErrorEventDefinition'}),
+      expect.objectContaining({
+        type: 'bpmn:BoundaryEvent',
+        eventDefinitionType: 'bpmn:ErrorEventDefinition',
+      }),
     )
     expect(modeling.createShape).toHaveBeenCalledTimes(1)
   })
@@ -207,7 +245,11 @@ describe('palette module', () => {
         'create.call-activity',
       ].sort(),
     )
-    expect(offered.filter((key) => /script|send|receive|manual|data|participant|group|text-annotation/.test(key))).toEqual([])
+    expect(
+      offered.filter((key) =>
+        /script|send|receive|manual|data|participant|group|text-annotation/.test(key),
+      ),
+    ).toEqual([])
     expect(allowedContextPadKeys).toEqual(['delete', 'connect'])
   })
 })

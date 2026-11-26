@@ -26,7 +26,7 @@ Before a model can be recalled it must be trained, and creating the Exhaustive A
 
 An Exhaustive Adaptation can only be changed while it is still in the status Awaiting server. Once the background thread has picked it up for training the configuration is fixed for the remainder of its lifecycle, and an update is refused as not found.
 
-{% comment %}TODO(verify): Active is the exception in the server, being changed after training by PUT /api/ExhaustiveSearchInstance/{id}/active, yet no control in the Vue user interface calls that endpoint for an Exhaustive Adaptation. Confirm on a running system how an Exhaustive Adaptation is switched on or off once it has been picked up for training, and state the control here.{% endcomment %}
+Once the training has been picked up, the properties of the form can no longer be changed, but Active can: the status band at the head of the results carries an Active switch, which a user holding permission 16 can switch on or off at any time, and which is put back to its saved position, with the reason shown, if the change is refused. It is changed through the API, as `PUT /api/ExhaustiveSearchInstance/{id}/active` with the body `{"active": true}` or `{"active": false}`, which requires permission 16, or by Ask Jooby through the operation ExhaustiveSearchInstanceSetActive.
 
 ## Training data
 
@@ -45,6 +45,7 @@ The form is arranged in the groups Identity, Training Data, Anomaly Detection, T
 | Value                              | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Example                                    |
 |------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|
 | Name                               | The name of the Exhaustive Adaptation, by which rules refer to its score. Required, limited to 256 characters, and unique within the Model without regard to case.                                                                                                                                                                                                                                                                                                                                                                                                                                                             | FraudScore                                 |
+| Description | Optional free text on what the Exhaustive Adaptation is for, limited to 500 characters. | Scores card payments for fraud |
 | Active                             | Whether the Exhaustive Adaptation is recalled upon model invocation once trained. Active is off for a new Exhaustive Adaptation and must be switched on.                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | True                                       |
 | Data source                        | Archive, Demonstration dataset or Uploaded dataset, as above.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Demonstration dataset                      |
 | Base rate                          | Optional. The fraction of real cases that are positive in deployment, greater than 0 and less than 1 (for example 0.02 for 2% fraud). Recalled scores are calibrated probabilities at this rate. When left empty the rate is measured from the population (the count of Archive or dataset records matching the class definition, or the flagged fraction when the class comes from anomaly detection) and recorded with its source on the promoted model. It is to be set where the deployment rate is known and the training sample is not representative of it.                                                             | Empty                                      |
@@ -85,6 +86,7 @@ The Categorical options JSON takes the following form, where exclude and include
 An Exhaustive Adaptation is validated in the server, and is rejected where:
 
 * The Name is empty, longer than 256 characters, or already in use within the Model.
+* The Description is longer than 500 characters.
 * The Data source is Uploaded dataset and no confirmed dataset has been chosen, or a dataset is chosen for any other Data source.
 * The Base rate is not greater than 0 and less than 1.
 * The Calibration method is not one of Automatic, Platt, Isotonic or Beta.
@@ -119,7 +121,7 @@ Upon creation the status is Awaiting server, with the background thread updating
 | 15    | Supervised learning                         |
 | 16    | Finished                                    |
 
-Training may otherwise conclude as Finished, no class available, where no record was classified as positive and there is henceforth nothing to supervise, as No data found for the configured data source, as Stopping then Stopped where it has been [stopped](../Stopping/index.html), or as Stopped for an unexpected reason.
+Training may otherwise conclude as Finished, no class available, where no record was classified as positive and there is henceforth nothing to supervise, as No data found for the configured data source, as Stopping then Stopped where it has been [stopped](../Stopping/index.html), or as Stopped for an unexpected reason. A run is also bounded in time: one that has been training for longer than `ExhaustiveTrainingMaxRunMinutes` (360 minutes, six hours, by default, which is the point at which the job is reported as stuck, and 0 for no limit) is cancelled, left as Stopped with a Warn in the log saying that the time limit was reached, and counted as a failure of the `ExhaustiveTrainingTask` background job on the Performance page, after which the next instance is taken as usual. Cancellation is observed between trials and at each database or optimiser step, so a trial that is part way through a single CPU bound fit finishes that fit first.
 
 In the example, FraudScore, as carried by a clean installation, is created with the Data source set to Demonstration dataset, Bootstrap switched off (the demonstration dataset holding nearly as many positive records as negative), Challenger model base probability set to 0, Anomaly left off, Filter switched on with the filter built as Tag.Fraud equal to Yes, and Response payload switched on. Within a minute the status moves from Awaiting server to Querying base case data, passes over the unsupervised stages quickly as Anomaly is off, and comes to rest for the greater part of the run at Supervised learning, stage 15, which is where the trials take place and where Models trained, Since best and Best score begin to move.
 
@@ -167,6 +169,8 @@ Until correlation analysis has finished (stage 14), the page states, beneath the
      conveys=the record of an Exhaustive Adaptation is its status band above a set of results sections, the configuration having folded away
      alt=An Exhaustive Adaptation record showing a status band reading Finished with the number of models trained and the best score, an index of six results sections and the Verdict section open with a written narrative{% endcomment %}
 
+![An Exhaustive Adaptation record showing a status band reading Finished with the number of models trained and the best score, an index of six results sections and the Verdict section open with a written narrative](exhaustive-training-results-overview.png)
+
 ### Learning curve
 
 Training can take several hours or days depending on dataset size. Throughout, trials continue to evolve better scores for simpler topology, and each time a trial beats the best score it is promoted. The Learning curve, in the section What it learned, plots that progress as two charts beneath a narrative:
@@ -184,6 +188,8 @@ By way of example, FraudScore was promoted at the first of its 50 trials, with a
      conveys=the score rises with each promotion and then flattens, which is how the progress of training is judged
      alt=Two line charts side by side, the first plotting the score of each promoted model over time and the second plotting the score against the number of the promotion, both rising steeply and then flattening{% endcomment %}
 
+![Two line charts side by side, the first plotting the score of each promoted model over time and the second plotting the score against the number of the promotion, both rising steeply and then flattening](exhaustive-training-learning-curve.png)
+
 ### Trials
 
 The section How it got here lists every trial, 25 to a page with a pager beneath the grid for moving between the pages, and in the order in which the trials were made, with the Model type (Neural Network (evolved topology), or the family of a challenger), the date and time Created, the Score to four decimal places, and whether it was Promoted, as a green Yes or a grey No. Before any trial has been recorded the grid states No trials have been recorded yet.
@@ -197,6 +203,8 @@ Beneath the grid the page states Choose Show evidence on a trial to see its mode
      state=the Trials grid with promoted and unpromoted trials of differing model types, and Show evidence chosen on a promoted Neural Network trial so that its Model diagram is drawn beneath the grid
      conveys=every candidate tried is kept, and the model of any one of them can be inspected
      alt=A grid of training trials listing model type, date, score and whether promoted, with the diagram of the network of the selected trial drawn beneath it{% endcomment %}
+
+![A grid of training trials listing model type, date, score and whether promoted, with the diagram of the network of the selected trial drawn beneath it](exhaustive-training-trial-evidence.png)
 
 ## The class definition filter
 
@@ -255,8 +263,6 @@ The Environment Variables particular to Exhaustive training, all of which are pr
 
 ## Permissions and security
 
-The Exhaustive Adaptation, its results, its charts and the datasets all require permission 16, Read Write Exhaustive. Making a promoted model active or inactive is held apart, such that a user who can only view training results cannot promote a model, and requires permission 14.
-
-{% comment %}TODO(verify): permission 14 is named Read Write Abstraction Calculation in the permission catalogue, so the changing of the active promoted model is at present governed by the Abstraction Calculation permission (ExhaustiveSearchInstancePromotedTrialInstanceService.writePermissions). Owner to decide whether 14 is intended, or whether promotion is to have a permission of its own.{% endcomment %}
+The Exhaustive Adaptation, its results, its charts and the datasets all require permission 16, Read Write Exhaustive. Making a promoted model active or inactive is held apart, such that a user who can only view training results cannot promote a model, and requires permission 14, which the permission catalogue names Read Write Abstraction Calculation.
 
 Every request is scoped to the caller's tenant. The trained network is stored as JSON, and when the engine loads it only types from the neural network library itself (plus numbers, text and arrays) may be named in the stored type information; anything else is ignored and the model does not score.

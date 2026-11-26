@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 using System;
+using Jube.Engine.GraphRecall.Models;
 
 namespace Jube.Engine.GraphRecall
 {

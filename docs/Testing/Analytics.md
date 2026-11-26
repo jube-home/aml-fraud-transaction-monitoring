@@ -14,7 +14,7 @@ categorical encoding.
 
 ### BetaCalibrationTests
 
-`Jube.Test.Analytics.BetaCalibrationTests` — 9 tests.
+`Jube.Test.Analytics.BetaCalibrationTests` — 9 tests. Category: Unit.
 
 | Test                                            | Kind | Verifies                                              |
 |-------------------------------------------------|------|-------------------------------------------------------|
@@ -30,7 +30,7 @@ categorical encoding.
 
 ### BinaryMetricsTests
 
-`Jube.Test.Analytics.BinaryMetricsTests` — 23 tests.
+`Jube.Test.Analytics.BinaryMetricsTests` — 23 tests. Category: Unit.
 
 | Test                                                             | Kind | Verifies                                                                 |
 |------------------------------------------------------------------|------|--------------------------------------------------------------------------|
@@ -60,7 +60,7 @@ categorical encoding.
 
 ### BivariateCopulaTests
 
-`Jube.Test.Analytics.BivariateCopulaTests` — 7 tests.
+`Jube.Test.Analytics.BivariateCopulaTests` — 7 tests. Category: Unit.
 
 | Test                                                         | Kind   | Verifies                                                            |
 |--------------------------------------------------------------|--------|---------------------------------------------------------------------|
@@ -74,7 +74,7 @@ categorical encoding.
 
 ### DVineCopulaTests
 
-`Jube.Test.Analytics.DVineCopulaTests` — 4 tests.
+`Jube.Test.Analytics.DVineCopulaTests` — 4 tests. Category: Unit.
 
 | Test                                                           | Kind | Verifies                                                             |
 |----------------------------------------------------------------|------|----------------------------------------------------------------------|
@@ -85,7 +85,7 @@ categorical encoding.
 
 ### DataSplitTests
 
-`Jube.Test.Analytics.DataSplitTests` — 9 tests.
+`Jube.Test.Analytics.DataSplitTests` — 9 tests. Category: Unit.
 
 | Test                                                  | Kind   | Verifies                                                   |
 |-------------------------------------------------------|--------|------------------------------------------------------------|
@@ -101,7 +101,7 @@ categorical encoding.
 
 ### IsotonicCalibrationTests
 
-`Jube.Test.Analytics.IsotonicCalibrationTests` — 9 tests.
+`Jube.Test.Analytics.IsotonicCalibrationTests` — 9 tests. Category: Unit.
 
 | Test                                                  | Kind | Verifies                                                     |
 |-------------------------------------------------------|------|--------------------------------------------------------------|
@@ -117,7 +117,7 @@ categorical encoding.
 
 ### PlattCalibrationTests
 
-`Jube.Test.Analytics.PlattCalibrationTests` — 18 tests.
+`Jube.Test.Analytics.PlattCalibrationTests` — 18 tests. Category: Unit.
 
 | Test                                                             | Kind | Verifies                                                               |
 |------------------------------------------------------------------|------|------------------------------------------------------------------------|
@@ -142,7 +142,7 @@ categorical encoding.
 
 ### PreprocessingTests
 
-`Jube.Test.Analytics.PreprocessingTests` — 15 tests.
+`Jube.Test.Analytics.PreprocessingTests` — 15 tests. Category: Unit.
 
 | Test                                                   | Kind | Verifies                                                       |
 |--------------------------------------------------------|------|----------------------------------------------------------------|
@@ -164,7 +164,7 @@ categorical encoding.
 
 ### PriorShiftTests
 
-`Jube.Test.Analytics.PriorShiftTests` — 6 tests.
+`Jube.Test.Analytics.PriorShiftTests` — 6 tests. Category: Unit.
 
 | Test                                                      | Kind   | Verifies                                                        |
 |-----------------------------------------------------------|--------|-----------------------------------------------------------------|
@@ -177,7 +177,7 @@ categorical encoding.
 
 ### RegressionAndThresholdTests
 
-`Jube.Test.Analytics.RegressionAndThresholdTests` — 9 tests.
+`Jube.Test.Analytics.RegressionAndThresholdTests` — 9 tests. Category: Unit.
 
 | Test                                                                   | Kind | Verifies                                                                     |
 |------------------------------------------------------------------------|------|------------------------------------------------------------------------------|
@@ -193,7 +193,7 @@ categorical encoding.
 
 ### SplitterTests
 
-`Jube.Test.Analytics.SplitterTests` — 15 tests.
+`Jube.Test.Analytics.SplitterTests` — 15 tests. Category: Unit.
 
 | Test                                                      | Kind | Verifies                                                         |
 |-----------------------------------------------------------|------|------------------------------------------------------------------|
@@ -215,7 +215,7 @@ categorical encoding.
 
 ### StandardisationTests
 
-`Jube.Test.Analytics.StandardisationTests` — 6 tests.
+`Jube.Test.Analytics.StandardisationTests` — 6 tests. Category: Unit.
 
 | Test                                                    | Kind   | Verifies                                                       |
 |---------------------------------------------------------|--------|----------------------------------------------------------------|
@@ -230,7 +230,7 @@ categorical encoding.
 
 ### AnomalyAutoSelectorTests
 
-`Jube.Test.Analytics.Anomaly.AnomalyAutoSelectorTests` — 7 tests.
+`Jube.Test.Analytics.Anomaly.AnomalyAutoSelectorTests` — 7 tests. Category: Unit.
 
 | Test                                                          | Kind | Verifies                                                              |
 |---------------------------------------------------------------|------|-----------------------------------------------------------------------|
@@ -244,7 +244,7 @@ categorical encoding.
 
 ### AnomalyDetectorTests
 
-`Jube.Test.Analytics.Anomaly.AnomalyDetectorTests` — 23 tests.
+`Jube.Test.Analytics.Anomaly.AnomalyDetectorTests` — 23 tests. Category: Unit.
 
 | Test                                                               | Kind   | Verifies                                                                    |
 |--------------------------------------------------------------------|--------|-----------------------------------------------------------------------------|
@@ -274,7 +274,7 @@ categorical encoding.
 
 ### AnomalyReportAndParametersTests
 
-`Jube.Test.Analytics.Anomaly.AnomalyReportAndParametersTests` — 8 tests.
+`Jube.Test.Analytics.Anomaly.AnomalyReportAndParametersTests` — 8 tests. Category: Unit.
 
 | Test                                                       | Kind   | Verifies                                                           |
 |------------------------------------------------------------|--------|--------------------------------------------------------------------|
@@ -289,7 +289,7 @@ categorical encoding.
 
 ### AnomalyVariableReducerTests
 
-`Jube.Test.Analytics.Anomaly.AnomalyVariableReducerTests` — 17 tests.
+`Jube.Test.Analytics.Anomaly.AnomalyVariableReducerTests` — 17 tests. Category: Unit.
 
 | Test                                                                  | Kind | Verifies                                                                      |
 |-----------------------------------------------------------------------|------|-------------------------------------------------------------------------------|
@@ -325,7 +325,7 @@ categorical encoding.
 
 ### CategoricalFieldEncoderTests
 
-`Jube.Test.Analytics.Categorical.CategoricalFieldEncoderTests` — 27 tests.
+`Jube.Test.Analytics.Categorical.CategoricalFieldEncoderTests` — 27 tests. Category: Unit.
 
 | Test                                                             | Kind   | Verifies                                                                  |
 |------------------------------------------------------------------|--------|---------------------------------------------------------------------------|
@@ -359,7 +359,7 @@ categorical encoding.
 
 ### CategoricalNormaliserTests
 
-`Jube.Test.Analytics.Categorical.CategoricalNormaliserTests` — 8 tests.
+`Jube.Test.Analytics.Categorical.CategoricalNormaliserTests` — 8 tests. Category: Unit.
 
 | Test                                           | Kind   | Verifies                                             |
 |------------------------------------------------|--------|------------------------------------------------------|
@@ -374,7 +374,7 @@ categorical encoding.
 
 ### CategoricalPlannerTests
 
-`Jube.Test.Analytics.Categorical.CategoricalPlannerTests` — 9 tests.
+`Jube.Test.Analytics.Categorical.CategoricalPlannerTests` — 9 tests. Category: Unit.
 
 | Test                                                            | Kind | Verifies                                                                |
 |-----------------------------------------------------------------|------|-------------------------------------------------------------------------|
@@ -389,6 +389,22 @@ categorical encoding.
 | `OptionsRoundTripAndSanitise`                                   | Fact | Options round trip and sanitise.                                        |
 
 ## Aggregation
+
+### AggregationMathTests
+
+`Jube.Test.Analytics.Aggregation.AggregationMathTests` — 9 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `SumAddsTheValuesAndIsZeroWhenThereAreNone` | Fact | Sum adds the values and is zero when there are none. |
+| `MeanIsTheAverageAndNotANumberWhenThereAreNoValues` | Fact | Mean is the average and not a number when there are no values. |
+| `SortedReturnsACopyInAscendingOrderAndLeavesTheInputAlone` | Fact | Sorted returns a copy in ascending order and leaves the input alone. |
+| `MedianIsTheMiddleValueOrTheMeanOfTheMiddlePairAndNotANumberWhenEmpty` | Fact | Median is the middle value or the mean of the middle pair and not a number when empty. |
+| `VarianceDividesByTheCountOrByTheCountLessOneWhenUnbiased` | Fact | Variance divides by the count, or by the count less one when unbiased. |
+| `VarianceIsNotANumberWhenTheDivisorWouldBeZeroOrNegative` | Fact | Variance is not a number when the divisor would be zero or negative. |
+| `RawMedianAbsoluteDeviationIsTheMedianDistanceFromTheMedian` | Fact | The raw median absolute deviation is the median distance from the median. |
+| `AllButLastDropsTheFinalValueAndIsEmptyForOneOrNoValues` | Fact | AllButLast drops the final value and is empty for one or no values. |
+| `TheNormalConsistencyConstantIsTheReciprocalOfTheNormalThirdQuartile` | Fact | The normal consistency constant is the reciprocal of the normal third quartile. |
 
 ### AggregationCatalogueTests
 

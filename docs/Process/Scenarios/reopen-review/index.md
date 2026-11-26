@@ -23,7 +23,7 @@ The demonstration seed adds all of this to every tenant that has the demonstrati
 - `Administrator`
 - `Reviewer`
 
-The accounts and their passwords are described in the [Analyst's guide](../../AnalystsGuide/index.md). `Supervisor` and `Analyst` are seeded in the same way as `Reviewer`, with the same arrangements for the first sign-in.
+The seeded `Reviewer`, `Supervisor` and `Analyst` users have a password that nobody knows. Before signing in as one of them, sign in as `Administrator`, open Administration, then Platform, then Security, then Users, choose the user and choose Temporary password on the Sign-in tile; the one time password shown is the one to sign in with, and it must be changed at the first sign-in (see the [Analyst's guide](../../AnalystsGuide/index.md#trying-it-with-the-demonstration-data)).
 
 ## The steps
 
@@ -70,7 +70,7 @@ What you will see: The reopen request appears on a closed case in the same way a
 ## What to look at afterwards
 
 - **Process instances**, process *Review and decide*, business key the case id: outcomes *Applied* and *Rejected*.
-- **Process hooks** and the bindings of the workflow show the reopen binding as enabled; the *Decide with a process* panel of the workflow lists the eight decisions.
+- **Process hooks** and the bindings of the workflow show the reopen binding as enabled; the **Decides an action** row of the **Processes** card of the workflow lists its decisions.
 
 {% comment %}SHOT id=scenario-reopen-review-instances
      route=/administration/processes/instances

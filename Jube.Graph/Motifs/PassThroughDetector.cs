@@ -12,6 +12,7 @@
  */
 
 using Jube.Graph.Algorithms;
+using Jube.Graph.Motifs.Models;
 
 namespace Jube.Graph.Motifs
 {

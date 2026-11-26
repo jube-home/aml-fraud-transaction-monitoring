@@ -27,7 +27,7 @@ The scenario page [Four eyes close](../Scenarios/four-eyes-close/index.md) lists
 
 ## Where it ends and how an administrator sees it
 
-The process ends at *Applied* when the request is approved, at *Rejected* when it is rejected with a reason, and at *Expired* when nobody reviews it in seven days. Under **Administration**, **Process instances** lists the instance with its outcome, and the instance page shows the path that was taken, the variables and the decision log. A request nobody can approve, because the only holder of the approving role is the requester, says so on the case instead of waiting silently; sign in as the second seeded user, `Reviewer`, to finish it.
+The process ends at *Applied* when the request is approved, at *Rejected* when it is rejected with a reason, and at *Expired* when nobody reviews it in seven days. Under **Administration**, **Processes**, **Process instances** lists the instance with its outcome, and the instance page shows the path that was taken, the variables and the decision log. A request nobody can approve, because the only holder of the approving role is the requester, says so on the case instead of waiting silently; sign in as the second seeded user, `Reviewer`, to finish it.
 
 ## Seeing it live
 

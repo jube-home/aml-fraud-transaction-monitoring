@@ -19,6 +19,7 @@ namespace Jube.Data.Repository
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
+    using Jube.Dto.Options;
     using LinqToDB;
     using LinqToDB.Async;
     using Poco;
@@ -202,6 +203,307 @@ namespace Jube.Data.Repository
             await dbContext.UpdateAsync(model, token: token);
 
             return model;
+        }
+
+        public Task<Case> GetByIdAsync(int id, CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => w.Id == id
+                            && (!tenantRegistryId.HasValue
+                                || dbContext.CaseWorkflow.Any(a =>
+                                    a.Guid == w.CaseWorkflowGuid
+                                    && (a.Deleted == 0 || a.Deleted == null)
+                                    && a.EntityAnalysisModel.TenantRegistryId == tenantRegistryId)))
+                .FirstOrDefaultAsync(token);
+        }
+
+        public Task<List<Case>> GetByIdsAsync(IReadOnlyCollection<int> ids, CancellationToken token = default)
+        {
+            if (ids.Count == 0)
+            {
+                return Task.FromResult(new List<Case>());
+            }
+
+            return dbContext.Case
+                .Where(w => ids.Contains(w.Id)
+                            && (!tenantRegistryId.HasValue
+                                || dbContext.CaseWorkflow.Any(a =>
+                                    a.Guid == w.CaseWorkflowGuid
+                                    && (a.Deleted == 0 || a.Deleted == null)
+                                    && a.EntityAnalysisModel.TenantRegistryId == tenantRegistryId)))
+                .ToListAsync(token);
+        }
+
+        public Task<int> UpdateLockAsync(int id, byte? expectedLocked, string expectedLockedUser, byte? locked,
+            string lockedUser, DateTime? lockedDate, CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => w.Id == id && w.Locked == expectedLocked && w.LockedUser == expectedLockedUser)
+                .Set(s => s.Locked, locked)
+                .Set(s => s.LockedUser, lockedUser)
+                .Set(s => s.LockedDate, lockedDate)
+                .UpdateAsync(token);
+        }
+
+        public Task<int> UpdateLegalHoldAsync(int id, string legalHoldReason, CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => w.Id == id && (w.LegalHold == null || w.LegalHold == 0))
+                .Set(s => s.LegalHold, (byte?)1)
+                .Set(s => s.LegalHoldReason, legalHoldReason)
+                .Set(s => s.LegalHoldUser, userName)
+                .Set(s => s.LegalHoldDate, DateTime.UtcNow)
+                .UpdateAsync(token);
+        }
+
+        public Task<bool> ExistsByIdCaseWorkflowStatusGuidClosedStatusIdAsync(int id, Guid caseWorkflowStatusGuid,
+            byte closedStatusId, CancellationToken token = default)
+        {
+            return dbContext.Case.AnyAsync(w => w.Id == id
+                                                && w.CaseWorkflowStatusGuid == caseWorkflowStatusGuid
+                                                && w.ClosedStatusId == closedStatusId, token);
+        }
+
+        public Task<int> UpdateCaseWorkflowStatusGuidAsync(int id, Guid expectedCaseWorkflowStatusGuid,
+            byte expectedClosedStatusId, Guid caseWorkflowStatusGuid, CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => w.Id == id && w.CaseWorkflowStatusGuid == expectedCaseWorkflowStatusGuid
+                                       && w.ClosedStatusId == expectedClosedStatusId)
+                .Set(s => s.CaseWorkflowStatusGuid, caseWorkflowStatusGuid)
+                .UpdateAsync(token);
+        }
+
+        public Task<int> UpdateLockClearedAsync(int id, CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => w.Id == id)
+                .Set(s => s.Locked, (byte?)0)
+                .Set(s => s.LockedUser, (string)null)
+                .Set(s => s.LockedDate, (DateTime?)null)
+                .UpdateAsync(token);
+        }
+
+        public Task<int> UpdateRiskRecheckByCaseWorkflowGuidOpenOnlyAsync(Guid caseWorkflowGuid, CaseRiskTrigger trigger,
+            CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(c => c.CaseWorkflowGuid == caseWorkflowGuid && (c.ClosedStatusId == 0 || c.ClosedStatusId == 1))
+                .Set(s => s.RiskCheckedDate, (DateTime?)null)
+                .Set(s => s.RiskRecheckTriggerId, (byte?)trigger)
+                .UpdateAsync(token);
+        }
+
+        public Task<int> UpdateRiskAsync(int id, CaseRiskAssessment assessment, double? riskValue,
+            CancellationToken token = default)
+        {
+            return dbContext.Case.Where(c => c.Id == id)
+                .Set(c => c.RiskLaneId, assessment.LaneId)
+                .Set(c => c.RiskPriority, assessment.Priority)
+                .Set(c => c.RiskLikelihoodProbability, assessment.LikelihoodProbability)
+                .Set(c => c.RiskNextDeadlineDate, assessment.NextDeadlineDate)
+                .Set(c => c.RiskValue, riskValue)
+                .Set(c => c.RiskSequence, assessment.Sequence)
+                .UpdateAsync(token);
+        }
+
+        public Task<int> UpdateRiskCheckedAsync(int id, DateTime riskCheckedDate, CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => w.Id == id)
+                .Set(s => s.RiskCheckedDate, riskCheckedDate)
+                .Set(s => s.RiskRecheckTriggerId, (byte?)null)
+                .UpdateAsync(token);
+        }
+
+        public Task<int> UpdateRiskCheckedAsync(int id, DateTime? expectedRiskCheckedDate,
+            byte? expectedRiskRecheckTriggerId, DateTime riskCheckedDate, CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => w.Id == id
+                            && w.RiskCheckedDate == expectedRiskCheckedDate
+                            && w.RiskRecheckTriggerId == expectedRiskRecheckTriggerId)
+                .Set(s => s.RiskCheckedDate, riskCheckedDate)
+                .Set(s => s.RiskRecheckTriggerId, (byte?)null)
+                .UpdateAsync(token);
+        }
+
+        public Task<int> UpdateQaSampleStatusIdAsync(int id, byte expectedQaSampleStatusId, byte qaSampleStatusId,
+            DateTime? qaSampleDate, CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => w.Id == id && w.QaSampleStatusId == expectedQaSampleStatusId)
+                .Set(s => s.QaSampleStatusId, qaSampleStatusId)
+                .Set(s => s.QaSampleDate, qaSampleDate)
+                .UpdateAsync(token);
+        }
+
+        public Task<List<string>> ListCaseKeyByCaseWorkflowGuidAsync(Guid caseWorkflowGuid, int take,
+            CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => w.CaseWorkflowGuid == caseWorkflowGuid && w.CaseKey != null)
+                .Select(s => s.CaseKey).Distinct().Take(take)
+                .ToListAsync(token);
+        }
+
+        public Task<int> UpdateDiaryAsync(int id, DateTime diaryDate, byte diaryTypeId, string diaryUser,
+            byte riskRecheckTriggerId, CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => w.Id == id && w.ClosedStatusId == 0)
+                .Set(s => s.Diary, (byte?)1)
+                .Set(s => s.DiaryDate, diaryDate)
+                .Set(s => s.DiaryTypeId, diaryTypeId)
+                .Set(s => s.DiaryUser, diaryUser)
+                .Set(s => s.RiskCheckedDate, (DateTime?)null)
+                .Set(s => s.RiskRecheckTriggerId, riskRecheckTriggerId)
+                .UpdateAsync(token);
+        }
+
+        public Task<int> UpdateDiaryClearedAsync(int id, byte diaryTypeId, byte riskRecheckTriggerId,
+            CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => w.Id == id && w.ClosedStatusId == 0 && w.Diary == 1)
+                .Set(s => s.Diary, (byte?)0)
+                .Set(s => s.DiaryTypeId, diaryTypeId)
+                .Set(s => s.RiskCheckedDate, (DateTime?)null)
+                .Set(s => s.RiskRecheckTriggerId, riskRecheckTriggerId)
+                .UpdateAsync(token);
+        }
+
+        public Task<List<Case>> GetByCaseWorkflowGuidLockedOpenOnlyAsync(Guid caseWorkflowGuid,
+            CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => w.CaseWorkflowGuid == caseWorkflowGuid
+                            && (w.ClosedStatusId == 0 || w.ClosedStatusId == 1)
+                            && w.Locked == 1 && w.LockedUser != null)
+                .Select(s => new Case { Id = s.Id, LockedUser = s.LockedUser, LockedDate = s.LockedDate })
+                .ToListAsync(token);
+        }
+
+        public Task<int> CountByCaseWorkflowGuidUnlockedOpenOnlyAsync(Guid caseWorkflowGuid,
+            CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => w.CaseWorkflowGuid == caseWorkflowGuid
+                            && (w.ClosedStatusId == 0 || w.ClosedStatusId == 1))
+                .CountAsync(w => w.Locked != 1 || w.LockedUser == null, token);
+        }
+
+        public Task<List<Case>> GetByCaseWorkflowGuidClosedDateBetweenAsync(Guid caseWorkflowGuid, DateTime start,
+            DateTime end, CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => w.CaseWorkflowGuid == caseWorkflowGuid
+                            && w.ClosedStatusId == 3 && w.ClosedUser != null
+                            && w.ClosedDate >= start && w.ClosedDate <= end)
+                .Select(s => new Case
+                {
+                    Id = s.Id, ClosedUser = s.ClosedUser, CreatedDate = s.CreatedDate, ClosedDate = s.ClosedDate
+                })
+                .ToListAsync(token);
+        }
+
+        public Task<int> UpdateLockedUserAsync(int id, string expectedLockedUser, string lockedUser, DateTime lockedDate,
+            CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => w.Id == id && w.Locked == 1 && w.LockedUser == expectedLockedUser
+                            && (w.ClosedStatusId == 0 || w.ClosedStatusId == 1))
+                .Set(s => s.Locked, (byte?)1)
+                .Set(s => s.LockedUser, lockedUser)
+                .Set(s => s.LockedDate, lockedDate)
+                .UpdateAsync(token);
+        }
+
+        public Task<int> UpdateLockIfFreeOrHeldAsync(int id, string lockedUser, DateTime lockedDate,
+            CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => w.Id == id
+                            && (w.Locked == 0 || w.Locked == null || w.LockedUser == lockedUser)
+                            && (w.ClosedStatusId == 0 || w.ClosedStatusId == 1))
+                .Set(s => s.Locked, (byte)1)
+                .Set(s => s.LockedUser, lockedUser)
+                .Set(s => s.LockedDate, lockedDate)
+                .UpdateAsync(token);
+        }
+
+        public Task<int> UpdateLegalHoldAsync(int id, byte? legalHold, string legalHoldReason, string legalHoldUser,
+            DateTime legalHoldDate, byte? expectedLegalHold, string expectedLegalHoldReason,
+            CancellationToken token = default)
+        {
+            var expected = expectedLegalHold ?? 0;
+
+            return dbContext.Case
+                .Where(w => w.Id == id && (w.LegalHold ?? 0) == expected
+                                       && w.LegalHoldReason == expectedLegalHoldReason)
+                .Set(s => s.LegalHold, legalHold)
+                .Set(s => s.LegalHoldReason, legalHoldReason)
+                .Set(s => s.LegalHoldUser, legalHoldUser)
+                .Set(s => s.LegalHoldDate, legalHoldDate)
+                .UpdateAsync(token);
+        }
+
+        public Task<int> UpdateChecklistReconciledDateAsync(int id, DateTime checklistReconciledDate,
+            CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => w.Id == id)
+                .Set(s => s.ChecklistReconciledDate, checklistReconciledDate)
+                .UpdateAsync(token);
+        }
+
+        public Task<int> UpdateQaSampleStatusIdIfDifferentAsync(int id, byte qaSampleStatusId, DateTime qaSampleDate,
+            CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => w.Id == id && w.QaSampleStatusId != qaSampleStatusId)
+                .Set(s => s.QaSampleStatusId, qaSampleStatusId)
+                .Set(s => s.QaSampleDate, qaSampleDate)
+                .UpdateAsync(token);
+        }
+
+        public Task<int> UpdateSimilarityCheckedDateAsync(int id, DateTime similarityCheckedDate,
+            CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => w.Id == id)
+                .Set(s => s.SimilarityCheckedDate, similarityCheckedDate)
+                .UpdateAsync(token);
+        }
+
+        public Task<List<Guid>> ListEntityAnalysisModelInstanceEntryGuidLockedByOtherUserAsync(
+            IReadOnlyCollection<Guid> entityAnalysisModelInstanceEntryGuids, string lockedUser,
+            CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => entityAnalysisModelInstanceEntryGuids.Contains(w.EntityAnalysisModelInstanceEntryGuid)
+                            && w.Locked == 1 && w.LockedUser != null && w.LockedUser != lockedUser)
+                .Select(s => s.EntityAnalysisModelInstanceEntryGuid)
+                .ToListAsync(token);
+        }
+
+        public Task<Case> GetByCaseWorkflowGuidCaseKeyValueOrderByIdAsync(Guid caseWorkflowGuid,
+            string caseKeyValue, CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => w.CaseWorkflowGuid == caseWorkflowGuid && w.CaseKeyValue == caseKeyValue)
+                .OrderBy(o => o.Id)
+                .FirstOrDefaultAsync(token);
+        }
+
+        public Task<int> CountByCaseWorkflowGuidCaseKeyCaseKeyValueExceptIdOpenOnlyAsync(Guid caseWorkflowGuid,
+            string caseKey, string caseKeyValue, int exceptId, CancellationToken token = default)
+        {
+            return dbContext.Case.CountAsync(w => w.CaseWorkflowGuid == caseWorkflowGuid
+                                                  && w.CaseKey == caseKey
+                                                  && w.CaseKeyValue == caseKeyValue
+                                                  && w.Id != exceptId
+                                                  && (w.ClosedStatusId == 0 || w.ClosedStatusId == 1), token);
         }
     }
 }

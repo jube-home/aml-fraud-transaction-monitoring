@@ -15,7 +15,7 @@ export const defaultDestination = '/ask-jooby'
 
 export function safeReturnAddress(value: unknown): string {
   if (typeof value !== 'string') return defaultDestination
-  if (!value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) {
+  if (!value.startsWith('/') || value.startsWith('//') || /[\u0000-\u001f\u007f\\]/.test(value)) {
     return defaultDestination
   }
 

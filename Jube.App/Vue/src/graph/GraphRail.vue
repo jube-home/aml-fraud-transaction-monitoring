@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Bookmark, Trash2} from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Bookmark, Trash2 } from 'lucide-vue-next'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
-import {useFormat} from '../composables/useFormat'
+import { useFormat } from '../composables/useFormat'
 import GraphPatternCaseDialog from './GraphPatternCaseDialog.vue'
-import {hubOverrides, patternStateKey, patternStates} from './state'
-import type {GraphCommunity, GraphExploration, GraphNode, GraphPattern} from './types'
+import { hubOverrides, patternStateKey, patternStates } from './state'
+import type { GraphCommunity, GraphExploration, GraphNode, GraphPattern } from './types'
 
 withDefaults(
   defineProps<{
@@ -72,8 +72,8 @@ const emit = defineEmits<{
   hubOverride: [node: GraphNode, overrideId: number]
 }>()
 
-const {t} = useI18n()
-const {fixed, number} = useFormat()
+const { t } = useI18n()
+const { fixed, number } = useFormat()
 
 const name = ref('')
 
@@ -83,11 +83,11 @@ const pendingHub = ref<{ node: GraphNode; overrideId: number } | null>(null)
 const hubSelectVersion = ref(0)
 
 const stateChoices = computed(() => [
-  {id: null, label: t('graph.rail.state.all')},
-  {id: patternStates.new, label: t('graph.pattern.state.new')},
-  {id: patternStates.seen, label: t('graph.pattern.state.seen')},
-  {id: patternStates.dismissed, label: t('graph.pattern.state.dismissed')},
-  {id: patternStates.cased, label: t('graph.pattern.state.cased')},
+  { id: null, label: t('graph.rail.state.all') },
+  { id: patternStates.new, label: t('graph.pattern.state.new') },
+  { id: patternStates.seen, label: t('graph.pattern.state.seen') },
+  { id: patternStates.dismissed, label: t('graph.pattern.state.dismissed') },
+  { id: patternStates.cased, label: t('graph.pattern.state.cased') },
 ])
 
 const stateLabels = computed<Record<'new' | 'seen' | 'dismissed' | 'cased', string>>(() => ({
@@ -98,9 +98,9 @@ const stateLabels = computed<Record<'new' | 'seen' | 'dismissed' | 'cased', stri
 }))
 
 const overrideChoices = computed(() => [
-  {id: hubOverrides.none, label: t('graph.rail.hubOverride.none')},
-  {id: hubOverrides.never, label: t('graph.rail.hubOverride.never')},
-  {id: hubOverrides.always, label: t('graph.rail.hubOverride.always')},
+  { id: hubOverrides.none, label: t('graph.rail.hubOverride.none') },
+  { id: hubOverrides.never, label: t('graph.rail.hubOverride.never') },
+  { id: hubOverrides.always, label: t('graph.rail.hubOverride.always') },
 ])
 
 function save(): void {
@@ -120,7 +120,7 @@ function onState(event: Event): void {
 
 function ask(pattern: GraphPattern, stateId: number): void {
   if (stateId === patternStates.cased) pendingCase.value = pattern
-  else pendingDecision.value = {pattern, stateId}
+  else pendingDecision.value = { pattern, stateId }
 }
 
 function confirmDecision(): void {
@@ -162,8 +162,8 @@ function decisionBody(): string {
   if (!decision) return ''
 
   return decision.stateId === patternStates.dismissed
-    ? t('graph.rail.decideAsk.dismiss', {name: patternName(decision.pattern)})
-    : t('graph.rail.decideAsk.seen', {name: patternName(decision.pattern)})
+    ? t('graph.rail.decideAsk.dismiss', { name: patternName(decision.pattern) })
+    : t('graph.rail.decideAsk.seen', { name: patternName(decision.pattern) })
 }
 
 const tab = ref<'explorations' | 'patterns' | 'communities' | 'hubs'>('patterns')
@@ -208,7 +208,7 @@ const tab = ref<'explorations' | 'patterns' | 'communities' | 'hubs'>('patterns'
               :disabled="!canSave || saving || name.trim() === ''"
               data-testid="graph-exploration-save"
             >
-              <Bookmark class="size-4" aria-hidden="true"/>
+              <Bookmark class="size-4" aria-hidden="true" />
               {{ t('graph.rail.save') }}
             </button>
           </form>
@@ -243,7 +243,7 @@ const tab = ref<'explorations' | 'patterns' | 'communities' | 'hubs'>('patterns'
                   :data-testid="`graph-exploration-delete-${exploration.id}`"
                   @click="emit('remove', exploration.id)"
                 >
-                  <Trash2 class="size-4" aria-hidden="true"/>
+                  <Trash2 class="size-4" aria-hidden="true" />
                 </button>
               </div>
             </li>
@@ -318,10 +318,10 @@ const tab = ref<'explorations' | 'patterns' | 'communities' | 'hubs'>('patterns'
                 </span>
                 <span class="font-mono text-xs">{{ pattern.anchor?.value }}</span>
                 <span class="badge badge-ghost badge-xs font-mono tabular-nums">
-                  {{ t('graph.rail.score', {score: fixed(pattern.score)}) }}
+                  {{ t('graph.rail.score', { score: fixed(pattern.score) }) }}
                 </span>
                 <span class="badge badge-ghost badge-xs font-mono tabular-nums">
-                  {{ t('graph.rail.members', {count: number(pattern.memberCount)}) }}
+                  {{ t('graph.rail.members', { count: number(pattern.memberCount) }) }}
                 </span>
               </button>
               <p v-if="pattern.sentence" key="sentence" dir="auto" class="text-xs text-secondary">
@@ -369,7 +369,7 @@ const tab = ref<'explorations' | 'patterns' | 'communities' | 'hubs'>('patterns'
                   key="cased"
                   class="badge badge-ghost badge-xs font-mono"
                 >
-                  {{ t('graph.rail.casedAs', {id: pattern.caseId}) }}
+                  {{ t('graph.rail.casedAs', { id: pattern.caseId }) }}
                 </span>
               </div>
             </li>
@@ -428,11 +428,11 @@ const tab = ref<'explorations' | 'patterns' | 'communities' | 'hubs'>('patterns'
                 @click="emit('openCommunity', community)"
               >
                 <span class="badge badge-ghost badge-xs font-mono tabular-nums">{{
-                    t('graph.rail.communityId', {id: community.id})
-                  }}</span>
+                  t('graph.rail.communityId', { id: community.id })
+                }}</span>
                 <span dir="auto" class="font-mono text-xs">{{ community.label ?? '' }}</span>
                 <span class="badge badge-ghost badge-xs font-mono tabular-nums">
-                  {{ t('graph.rail.members', {count: number(community.size)}) }}
+                  {{ t('graph.rail.members', { count: number(community.size) }) }}
                 </span>
                 <span
                   v-if="community.tenantRateRatio !== null"
@@ -441,7 +441,7 @@ const tab = ref<'explorations' | 'patterns' | 'communities' | 'hubs'>('patterns'
                   :class="community.tenantRateRatio >= 2 ? 'badge-error' : 'badge-ghost'"
                   :data-testid="`graph-community-ratio-${community.id}`"
                 >
-                  {{ t('graph.rail.ratio', {ratio: fixed(community.tenantRateRatio, 1)}) }}
+                  {{ t('graph.rail.ratio', { ratio: fixed(community.tenantRateRatio, 1) }) }}
                 </span>
               </button>
             </li>
@@ -487,7 +487,7 @@ const tab = ref<'explorations' | 'patterns' | 'communities' | 'hubs'>('patterns'
               <span class="badge badge-ghost badge-xs font-mono">{{ hub.key }}</span>
               <span class="font-mono text-xs">{{ hub.value }}</span>
               <span class="badge badge-ghost badge-xs font-mono tabular-nums">
-                {{ t('graph.rail.degree', {count: number(hub.degree)}) }}
+                {{ t('graph.rail.degree', { count: number(hub.degree) }) }}
               </span>
               <label
                 v-if="canResolve"

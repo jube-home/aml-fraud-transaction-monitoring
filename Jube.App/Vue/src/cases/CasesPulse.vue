@@ -12,22 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Flame, Trophy} from 'lucide-vue-next'
-import DayBars from '../components/DayBars.vue'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Flame, Trophy } from 'lucide-vue-next'
+import DayBars from './DayBars.vue'
 import FieldHelp from '../components/FieldHelp.vue'
 import StatCard from '../components/StatCard.vue'
-import TrendLine from '../components/TrendLine.vue'
-import {useFormat} from '../composables/useFormat'
-import {durationText} from './duration'
-import {againstTypical, dayState, ringValue} from './pulse'
-import type {CaseAnalyticsSummary} from './types'
+import TrendLine from './TrendLine.vue'
+import { useFormat } from '../composables/useFormat'
+import { durationText } from './duration'
+import { againstTypical, dayState, ringValue } from './pulse'
+import type { CaseAnalyticsSummary } from './types'
 
 const props = defineProps<{ summary: CaseAnalyticsSummary }>()
 
-const {t} = useI18n()
-const {number} = useFormat()
+const { t } = useI18n()
+const { number } = useFormat()
 
 const headline = computed(() => props.summary.headline)
 const mine = computed(() => props.summary.myDay)
@@ -48,7 +48,7 @@ const firstLook = computed(() =>
 
 const progress = computed(() => {
   if (mine.value.goal === null)
-    return t('cases.pulse.mine.closed', {n: number(mine.value.closedToday)})
+    return t('cases.pulse.mine.closed', { n: number(mine.value.closedToday) })
 
   return t('cases.pulse.mine.of', {
     n: number(mine.value.closedToday),
@@ -59,15 +59,15 @@ const progress = computed(() => {
 const nudge = computed(() => {
   if (state.value === 'met') return t('cases.pulse.mine.met')
   if (state.value === 'toGo' && mine.value.goal !== null)
-    return t('cases.pulse.mine.toGo', {n: number(mine.value.goal - mine.value.closedToday)})
+    return t('cases.pulse.mine.toGo', { n: number(mine.value.goal - mine.value.closedToday) })
   if (state.value === 'started') return t('cases.pulse.mine.started')
 
   return t('cases.pulse.mine.fresh')
 })
 
 const comparison = computed(() => {
-  if (difference.value > 0) return t('cases.pulse.mine.above', {n: number(difference.value)})
-  if (difference.value < 0) return t('cases.pulse.mine.below', {n: number(-difference.value)})
+  if (difference.value > 0) return t('cases.pulse.mine.above', { n: number(difference.value) })
+  if (difference.value < 0) return t('cases.pulse.mine.below', { n: number(-difference.value) })
 
   return t('cases.pulse.mine.level')
 })
@@ -87,9 +87,9 @@ const comparison = computed(() => {
       {{ number(headline.openNow) }}
       <template #more>
         <div class="stat-desc">
-          {{ t('cases.pulse.urgent', {n: number(headline.urgentOpen)}) }}
+          {{ t('cases.pulse.urgent', { n: number(headline.urgentOpen) }) }}
         </div>
-        <TrendLine :values="backlog" :label="t('cases.pulse.openTrend')"/>
+        <TrendLine :values="backlog" :label="t('cases.pulse.openTrend')" />
       </template>
     </StatCard>
 
@@ -101,9 +101,9 @@ const comparison = computed(() => {
       {{ number(closedToday) }}
       <template #more>
         <div class="stat-desc">
-          {{ t('cases.pulse.opened', {n: number(recent.at(-1)?.opened ?? 0)}) }}
+          {{ t('cases.pulse.opened', { n: number(recent.at(-1)?.opened ?? 0) }) }}
         </div>
-        <TrendLine :values="closed" :label="t('cases.pulse.closedTrend')"/>
+        <TrendLine :values="closed" :label="t('cases.pulse.closedTrend')" />
       </template>
     </StatCard>
 
@@ -111,10 +111,10 @@ const comparison = computed(() => {
       {{ number(headline.slaBreachedOpen) }}
       <template #more>
         <div class="stat-desc">
-          {{ t('cases.headline.atRisk', {n: number(headline.slaAtRiskOpen)}) }}
+          {{ t('cases.headline.atRisk', { n: number(headline.slaAtRiskOpen) }) }}
         </div>
         <div v-if="firstLook !== null" key="look" class="stat-desc">
-          {{ t('cases.pulse.firstLook', {time: firstLook}) }}
+          {{ t('cases.pulse.firstLook', { time: firstLook }) }}
         </div>
       </template>
     </StatCard>
@@ -126,7 +126,7 @@ const comparison = computed(() => {
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1">
           <span class="text-sm text-base-content/70">{{ t('cases.pulse.mine.title') }}</span>
-          <FieldHelp :label="t('cases.pulse.mine.title')" :text="t('cases.help.mine')"/>
+          <FieldHelp :label="t('cases.pulse.mine.title')" :text="t('cases.help.mine')" />
         </div>
         <div class="flex flex-wrap items-center justify-end gap-2">
           <span
@@ -134,11 +134,11 @@ const comparison = computed(() => {
             class="badge badge-sm gap-1 whitespace-nowrap"
             data-testid="cases-pulse-streak"
           >
-            <Flame class="size-3" aria-hidden="true"/>
-            {{ t('cases.pulse.mine.streak', {n: number(mine.streak)}) }}
+            <Flame class="size-3" aria-hidden="true" />
+            {{ t('cases.pulse.mine.streak', { n: number(mine.streak) }) }}
           </span>
           <span v-if="state === 'met'" class="badge badge-sm gap-1 whitespace-nowrap">
-            <Trophy class="size-3" aria-hidden="true"/>
+            <Trophy class="size-3" aria-hidden="true" />
             {{ t('cases.pulse.mine.goalMet') }}
           </span>
         </div>
@@ -169,14 +169,14 @@ const comparison = computed(() => {
       </div>
 
       <div class="mt-auto flex flex-col gap-1">
-        <DayBars :values="mineSeries" :label="t('cases.pulse.mine.trend')"/>
+        <DayBars :values="mineSeries" :label="t('cases.pulse.mine.trend')" />
         <span
           v-if="mine.bestDay > 0"
           key="history"
           class="flex flex-wrap justify-between gap-x-3 text-xs text-base-content/70"
         >
           <span>{{ comparison }}</span>
-          <span>{{ t('cases.pulse.mine.best', {n: number(mine.bestDay)}) }}</span>
+          <span>{{ t('cases.pulse.mine.best', { n: number(mine.bestDay) }) }}</span>
         </span>
       </div>
     </div>

@@ -86,6 +86,11 @@ namespace Jube.App.Endpoints
                 .Produces<TotpEnrolmentDto>()
                 .WithName("AuthenticationTotpEnrolment");
 
+            group.MapPost("TotpEnrolmentConfirm", TotpEnrolmentConfirmAsync)
+                .AllowAnonymous()
+                .Produces<AuthenticationResponseDto>()
+                .WithName("AuthenticationTotpEnrolmentConfirm");
+
             group.MapPost("ChangePassword", ChangePasswordAsync)
                 .RequireAuthorization()
                 .Produces<AuthenticationResponseDto>()
@@ -167,6 +172,14 @@ namespace Jube.App.Endpoints
                 (service, context) => service.BeginTotpEnrolmentAsync(model, context, token));
         }
 
+        private static Task<IResult> TotpEnrolmentConfirmAsync(TotpEnrolmentConfirmRequestDto model,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            CancellationToken token)
+        {
+            return RunAsync("TotpEnrolmentConfirm", httpContext, log, dynamicEnvironment,
+                (service, context) => service.ConfirmTotpEnrolmentAsync(model, context, token));
+        }
+
         private static IResult Methods(DynamicEnvironment.DynamicEnvironment dynamicEnvironment)
         {
             return TypedResults.Ok(new AuthenticationMethodsDto
@@ -177,7 +190,10 @@ namespace Jube.App.Endpoints
                        && "Totp".Equals(dynamicEnvironment.AppSettings("MultifactorAuthenticationProvider"),
                            StringComparison.OrdinalIgnoreCase)
                        && !Enabled(dynamicEnvironment, "NegotiateAuthentication")
-                       && !Enabled(dynamicEnvironment, "OAuthAuthentication")
+                       && !Enabled(dynamicEnvironment, "OAuthAuthentication"),
+                PasswordPublicKey = Enabled(dynamicEnvironment, "PasswordAsymmetricEncryption")
+                    ? dynamicEnvironment.AppSettings("PasswordAsymmetricEncryptionPublicKey")
+                    : null
             });
         }
 
@@ -276,10 +292,9 @@ namespace Jube.App.Endpoints
                 var service = new AuthenticationLoginService(dbContext, dynamicEnvironment, log,
                     new HttpAuthenticationCookieIssuer(httpContext.Response, dynamicEnvironment, timeProvider),
                     services.GetService<IMfaVerifier>() ?? SelectVerifier(dynamicEnvironment, log),
+                    services.GetRequiredService<IStringLocalizerFactory>().Create(typeof(AuthenticationResources)),
                     services.GetService<IPasswordHashScheme>(), timeProvider,
-                    loginSourceIpThrottle: services.GetRequiredService<LoginSourceIpThrottle>(),
-                    localiser: services.GetService<IStringLocalizerFactory>()
-                        ?.Create(typeof(AuthenticationResources)));
+                    loginSourceIpThrottle: services.GetRequiredService<LoginSourceIpThrottle>());
 
                 var identity = httpContext.User.Identity;
                 var callerIdentityApplies = operation is "ByNegotiate" or "ByNegotiateMfa" or "ChangePassword";

@@ -398,9 +398,9 @@ namespace Jube.AskJooby.Tools.Delegation
                 cancellation => runnable.RunStreamingAsync(task, cancellation),
                 TimeSpan.FromSeconds(context.AgentIdleTimeoutSeconds),
                 () => returnedToTheWoodlands = true,
-                overrun.Token);
+                token: overrun.Token);
 
-            await foreach (var item in Guarded(stream, context, overrun,
+            await foreach (var item in GuardedAsync(stream, context, overrun,
                                () => killedOnOverrun = true).WithCancellation(overrun.Token).ConfigureAwait(false))
             {
                 if (item.Kind == AgentStreamItemKind.Text)
@@ -614,7 +614,7 @@ namespace Jube.AskJooby.Tools.Delegation
                    + "a hand-back.";
         }
 
-        private static async IAsyncEnumerable<AgentStreamItem> Guarded(
+        private static async IAsyncEnumerable<AgentStreamItem> GuardedAsync(
             IAsyncEnumerable<AgentStreamItem> stream, RunContext context, CancellationTokenSource overrun,
             Action onKilled)
         {

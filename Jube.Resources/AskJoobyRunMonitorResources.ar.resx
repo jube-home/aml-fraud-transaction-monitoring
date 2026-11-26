@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>لم تتم مصادقتك.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>الإذن المطلوب لعرض عمليات تشغيل Ask Jooby غير ممنوح.</value>
+  </data>
+    <data name="PayloadPermissionDenied" xml:space="preserve">
+    <value>الإذن المطلوب لعرض الحمولات الكاملة لاستدعاءات الأدوات غير ممنوح.</value>
+  </data>
+    <data name="ToolCallNotFound" xml:space="preserve">
+    <value>استدعاء الأداة هذا غير موجود.</value>
+  </data>
+    <data name="TurnNotFound" xml:space="preserve">
+    <value>هذه الجولة غير موجودة.</value>
+  </data>
+    <data name="TenantNotFound" xml:space="preserve">
+    <value>هذا المستأجر غير موجود.</value>
+  </data>
+    <data name="StateInvalid" xml:space="preserve">
+    <value>معرّف الحالة ليس واحدًا من 1 (Live) أو 2 (Completed) أو 3 (WrappedUp) أو 4 (Stopped) أو 5 (Failed) أو 6 (Abandoned).</value>
+  </data>
+    <data name="StopReasonInvalid" xml:space="preserve">
+    <value>معرّف سبب التوقف غير معروف.</value>
+  </data>
+    <data name="HealthInvalid" xml:space="preserve">
+    <value>معرّف شارة الحالة غير معروف.</value>
+  </data>
+</root>

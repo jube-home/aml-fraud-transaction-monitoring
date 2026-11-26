@@ -36,6 +36,7 @@ namespace Jube.Test.Process
         { get; } = [];
 
         public int CompleteFailuresRemaining { get; set; }
+        public int ExtendFailuresRemaining { get; set; }
         public ExternalTaskCompletion ExtendResult { get; set; } = ExternalTaskCompletion.Completed;
         public int Extensions => Volatile.Read(ref extensions);
 
@@ -97,6 +98,13 @@ namespace Jube.Test.Process
             CancellationToken token = default)
         {
             Interlocked.Increment(ref extensions);
+
+            if (ExtendFailuresRemaining > 0)
+            {
+                ExtendFailuresRemaining--;
+
+                throw new ProcessEngineUnavailableException("down");
+            }
 
             return Task.FromResult(ExtendResult);
         }

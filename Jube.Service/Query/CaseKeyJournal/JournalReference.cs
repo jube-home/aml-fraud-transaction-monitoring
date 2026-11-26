@@ -12,6 +12,7 @@
  */
 
 using Jube.Data.Context;
+using Jube.Data.Repository;
 using Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery;
 using LinqToDB;
 using LinqToDB.Async;
@@ -28,9 +29,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                 return null;
             }
 
-            var caseJson = await dbContext.Case
-                .Where(c => c.Id == caseId.Value && c.CaseWorkflowGuid == workflow)
-                .Select(c => c.Json).FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var existing = await new CaseRepository(dbContext).GetByIdAsync(caseId.Value, token).ConfigureAwait(false);
+            var caseJson = existing?.CaseWorkflowGuid == workflow ? existing.Json : null;
 
             return JournalLensReader.BoldReference(JournalRowBuilder.Parse(caseJson), xPaths);
         }

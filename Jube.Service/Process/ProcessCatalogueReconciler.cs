@@ -20,6 +20,7 @@ using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Process.Models;
 using log4net;
+using Jube.Data.Query.GetApprovedProcessDefinitionVersionsAllTenantsQuery;
 
 namespace Jube.Service.Process
 {
@@ -27,10 +28,13 @@ namespace Jube.Service.Process
         DbContext dbContext, IProcessEngine engine, IProcessTenantMapper tenantMapper,
         IProcessDefinitionGuard guard, ILog log)
     {
+        public const string HashMismatchReason = "The stored document no longer matches the hash recorded at upload.";
+        public const string GuardRefusalReasonPrefix = "The document no longer passes deployment guard version";
+
         public async Task<ProcessReconcileResult> ReconcileOnceAsync(CancellationToken token = default)
         {
             var versions = new ProcessDefinitionVersionRepository(dbContext, "ProcessReconciler");
-            var rows = await versions.ListApprovedAcrossTenantsAsync(token).ConfigureAwait(false);
+            var rows = await new GetApprovedProcessDefinitionVersionsAllTenantsQuery(dbContext).ExecuteAsync(token).ConfigureAwait(false);
             int redeployed = 0, suspended = 0, failed = 0;
 
             foreach (var (definition, version) in rows)
@@ -49,8 +53,8 @@ namespace Jube.Service.Process
                     {
                         var codes = string.Join(", ", inspected.Findings.Select(f => f.Code).Distinct());
                         var reason = inspected.IsAccepted
-                            ? "The stored document no longer matches the hash recorded at upload."
-                            : $"The document no longer passes deployment guard version {guard.Version} ({codes}).";
+                            ? HashMismatchReason
+                            : $"{GuardRefusalReasonPrefix} {guard.Version} ({codes}).";
 
                         version.StatusId = (byte)ProcessDefinitionVersionStatus.Suspended;
                         version.DecisionReason = reason;

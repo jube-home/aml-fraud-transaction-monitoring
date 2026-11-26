@@ -17,7 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Case.Outbound;
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
 using Jube.Dto.Repository.CaseWorkflowReleaseHook;
 using Jube.Service.Exceptions.Repository.CaseWorkflowReleaseHook;
@@ -31,6 +31,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
+using System.Threading;
 
 namespace Jube.Test.Service.Repository.CaseWorkflowReleaseHook
 {
@@ -363,6 +364,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowReleaseHook
         [InlineData("", "JUBE_HOOK_PAYMENTS", "HeaderNameNotEmpty")]
         [InlineData("Authorization", "ConnectionString", "CredentialVariableInvalid")]
         [InlineData("Authorization", "JWTKey", "CredentialVariableInvalid")]
+        [InlineData("Authorization", "JUBE_HOOK_PAYMENTS", "CredentialVariableInvalid")]
         [InlineData("Host", "JUBE_HOOK_PAYMENTS", "HeaderNameInvalid")]
         [InlineData("Content-Length", "JUBE_HOOK_PAYMENTS", "HeaderNameInvalid")]
         public async Task TheHeaderAndTheCredentialVariableComeTogetherAndNeverNameAnyOtherVariableAsync(
@@ -387,14 +389,38 @@ namespace Jube.Test.Service.Repository.CaseWorkflowReleaseHook
             await using var dbContext = fx.GetDbContext();
             var workflowId = await CreateWorkflowAsync(dbContext, fx.Seed.UserWithPermission);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var tenant = await TenantOfAsync(dbContext, fx.Seed.UserWithPermission);
             var model = Hook(workflowId);
             model.HeaderName = "X-Api-Key";
-            model.CredentialVariable = "JUBE_HOOK_PAYMENTS";
+            model.CredentialVariable = $"JUBE_HOOK_T{tenant}_PAYMENTS";
 
             var saved = await SaveAsync(service, model);
 
             saved.HeaderName.Should().Be("X-Api-Key");
-            saved.CredentialVariable.Should().Be("JUBE_HOOK_PAYMENTS");
+            saved.CredentialVariable.Should().Be($"JUBE_HOOK_T{tenant}_PAYMENTS");
+        }
+
+        [Fact]
+        public async Task ACredentialVariableScopedToAnotherTenantIsRefusedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var workflowId = await CreateWorkflowAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var otherTenant = await TenantOfAsync(dbContext, fx.Seed.UserTenantB);
+            var model = Hook(workflowId);
+            model.HeaderName = "X-Api-Key";
+            model.CredentialVariable = $"JUBE_HOOK_T{otherTenant}_PAYMENTS";
+
+            var act = () => service.InsertAsync(model);
+
+            (await act.Should().ThrowAsync<DtoValidationException>()).Which.Result.Errors
+                .Should().Contain(e => e.ErrorCode == "CredentialVariableInvalid");
+        }
+
+        private static Task<int> TenantOfAsync(DbContext dbContext, string user)
+        {
+            return dbContext.UserInTenant.Where(w => w.User == user).Select(s => s.TenantRegistryId)
+                .FirstAsync();
         }
 
         [Theory]
@@ -464,6 +490,17 @@ namespace Jube.Test.Service.Repository.CaseWorkflowReleaseHook
 
             (await act.Should().ThrowAsync<DtoValidationException>()).Which.Result.Errors
                 .Should().Contain(e => e.ErrorCode == "CaseWorkflowIdInvalid");
+        }
+
+        [Fact]
+        public async Task APreCancelledTokenStopsGetWithOperationCancelledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetAsync(cancellation.Token));
         }
     }
 }

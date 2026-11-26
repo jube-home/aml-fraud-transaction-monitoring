@@ -1,4 +1,4 @@
-/* Copyright (C) 2022-present Jube Holdings Limited.
+﻿/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
 
@@ -17,26 +17,29 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
-using Jube.Service.Repository.ProcessBinding;
-using Jube.Dto.Repository.ProcessBinding;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
+using Jube.Dto.Repository.ProcessBinding;
 using Jube.Dto.Repository.ProcessHook;
 using Jube.Dto.Repository.ProcessInstance;
 using Jube.Process;
 using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Models;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Process;
 using Jube.Service.Reactivity;
-using Jube.Test.Infrastructure.ApplicationRole;
+using Jube.Service.Repository.ProcessBinding;
 using Jube.Service.Repository.ProcessHook;
 using Jube.Service.Repository.ProcessInstance;
 using Jube.Test.Infrastructure;
+using Jube.Test.Infrastructure.ApplicationRole;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace Jube.Test.Process
@@ -45,6 +48,10 @@ namespace Jube.Test.Process
     [Collection("Database")]
     public sealed class ProcessHostTests(DatabaseFixture fx) : IAsyncLifetime
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         private readonly List<DbContext> opened = [];
         private readonly List<int> roleIds = [];
         private readonly List<int> tenantIds = [];
@@ -157,7 +164,7 @@ namespace Jube.Test.Process
         }
 
         [Fact]
-        public async Task RepeatingARequestStartsNothingNewAndAFailedStartLeavesNoRecordAsync()
+        public async Task RepeatingARequestStartsNothingNewAndAStartThatMayHaveReachedTheEngineIsKeptForTheRetryAsync()
         {
             var tenant = await SeedTenantAsync();
             await SeedProcessAsync(tenant, "review");
@@ -178,7 +185,8 @@ namespace Jube.Test.Process
                 StartFailure = new ProcessEngineUnavailableException("down")
             };
 
-            var failingService = await InstanceServiceAsync(await SeedUserAsync(tenant, 82), failing);
+            var retryUser = await SeedUserAsync(tenant, 82);
+            var failingService = await InstanceServiceAsync(retryUser, failing);
             var retried = new ProcessStartRequestDto { DefinitionKey = "review", RequestId = Guid.NewGuid() };
 
             (await Record.ExceptionAsync(() => failingService.StartAsync(retried)))
@@ -186,16 +194,233 @@ namespace Jube.Test.Process
 
             await using var dbContext = fx.GetDbContext();
 
-            (await dbContext.ProcessInstance.CountAsync(w => w.TenantRegistryId == tenant && w.StateId == 1)).Should()
-                .Be(1, "a start the engine never accepted must not leave a running record that blocks the retry");
+            var unconfirmed = await dbContext.ProcessInstance
+                .Where(w => w.TenantRegistryId == tenant && w.StateId == 1 && w.EngineInstanceId == null)
+                .ToListAsync();
 
+            unconfirmed.Should().ContainSingle("a start that may have reached the engine is kept so the retry can adopt it");
+            unconfirmed[0].DedupKey.Should().NotContain(":abandoned:");
+
+            var healthy = new RecordingProcessEngine();
+            var retryService = await InstanceServiceAsync(retryUser, healthy);
+
+            var restarted = await retryService.StartAsync(retried);
+
+            restarted.InstanceId.Should().Be(unconfirmed[0].Id, "the retry settles the row it left behind");
+            healthy.Starts.Should().ContainSingle();
+            (await dbContext.ProcessInstance.CountAsync(w => w.TenantRegistryId == tenant && w.StateId == 1))
+                .Should().Be(2);
+            (await dbContext.ProcessInstance.CountAsync(w => w.TenantRegistryId == tenant
+                                                                && w.EngineInstanceId == null)).Should().Be(0);
+        }
+
+        [Fact]
+        public async Task ARetryDoesNotAdoptAnEarlierInstanceOfTheSameProcessForTheSameBusinessKeyAsync()
+        {
+            var tenant = await SeedTenantAsync();
+            await SeedProcessAsync(tenant, "review");
+            var down = new RecordingProcessEngine { StartFailure = new ProcessEngineUnavailableException("down") };
+            var user = await SeedUserAsync(tenant, 82);
+            var request = new ProcessStartRequestDto { DefinitionKey = "review", RequestId = Guid.NewGuid() };
+
+            var downService = await InstanceServiceAsync(user, down);
+            await Record.ExceptionAsync(() => downService.StartAsync(request));
+
+            await using var dbContext = fx.GetDbContext();
+            var row = await dbContext.ProcessInstance.SingleAsync(w => w.TenantRegistryId == tenant
+                                                                       && w.EngineInstanceId == null);
+
+            var healthy = new RecordingProcessEngine();
+            healthy.Instances.Add(new ProcessInstanceSummary("yesterdays-instance", "review", row.BusinessKey,
+                new ProcessTenantMapper().ToEngineTenantId(tenant), "COMPLETED", DateTimeOffset.UtcNow.AddDays(-1),
+                DateTimeOffset.UtcNow.AddDays(-1), null));
+            healthy.Variables["jubeProcessInstance"] = ProcessVariable.Text(Guid.NewGuid().ToString());
+
+            var started = await (await InstanceServiceAsync(user, healthy)).StartAsync(request);
+
+            healthy.Starts.Should().ContainSingle("the earlier instance belongs to another start and must not stand in for this one");
+            started.InstanceId.Should().Be(row.Id);
+            (await dbContext.ProcessInstance.SingleAsync(w => w.Id == row.Id)).EngineInstanceId.Should()
+                .NotBe("yesterdays-instance");
+        }
+
+        [Fact]
+        public async Task AStartTheEngineRefusedOutrightIsAbandonedSoItDoesNotBlockTheRetryAsync()
+        {
+            var tenant = await SeedTenantAsync();
+            await SeedProcessAsync(tenant, "review");
+            var failing = new RecordingProcessEngine { StartFailure = new InvalidOperationException("rejected") };
+            var service = await InstanceServiceAsync(await SeedUserAsync(tenant, 82), failing);
+
+            (await Record.ExceptionAsync(() => service.StartAsync(new ProcessStartRequestDto
+            {
+                DefinitionKey = "review", RequestId = Guid.NewGuid()
+            }))).Should().BeOfType<InvalidOperationException>();
+
+            await using var dbContext = fx.GetDbContext();
+
+            (await dbContext.ProcessInstance.CountAsync(w => w.TenantRegistryId == tenant && w.StateId == 1))
+                .Should().Be(0);
             var abandoned = await dbContext.ProcessInstance
                 .Where(w => w.TenantRegistryId == tenant && w.StateId == 4).ToListAsync();
 
-            abandoned.Should().ContainSingle().Which.EngineInstanceId.Should().BeNull(
-                "the application role cannot delete the record, so it is ended as cancelled and kept");
+            abandoned.Should().ContainSingle().Which.DedupKey.Should().Contain(":abandoned:");
+        }
 
-            abandoned[0].DedupKey.Should().Contain(":abandoned:");
+        [Fact]
+        public async Task TheSweeperAdoptsAnInstanceTheEngineStartedAbandonsOneItNeverSawAndLeavesRecentOnesAsync()
+        {
+            var tenant = await SeedTenantAsync();
+            await SeedProcessAsync(tenant, "review");
+            var down = new RecordingProcessEngine { StartFailure = new ProcessEngineUnavailableException("down") };
+            var service = await InstanceServiceAsync(await SeedUserAsync(tenant, 82), down);
+
+            foreach (var _ in Enumerable.Range(0, 3))
+            {
+                await Record.ExceptionAsync(() => service.StartAsync(new ProcessStartRequestDto
+                {
+                    DefinitionKey = "review", RequestId = Guid.NewGuid()
+                }));
+            }
+
+            await using var dbContext = fx.GetDbContext();
+            var rows = await dbContext.ProcessInstance
+                .Where(w => w.TenantRegistryId == tenant && w.EngineInstanceId == null).OrderBy(o => o.Id).ToListAsync();
+
+            rows.Should().HaveCount(3);
+
+            var engine = new RecordingProcessEngine();
+            var mapper = new ProcessTenantMapper();
+            engine.Instances.Add(new ProcessInstanceSummary("engine-started", "review", rows[0].BusinessKey,
+                mapper.ToEngineTenantId(tenant), "ACTIVE", DateTimeOffset.UtcNow, null, null));
+            engine.Variables["jubeProcessInstance"] = ProcessVariable.Text(rows[0].Guid.ToString());
+
+            var recent = await new ProcessUnconfirmedInstanceSweeper(dbContext, engine, mapper, tenant, TestLog.NoOp)
+                .SweepAsync();
+
+            recent.Settled.Should().Be(0, "a start inside the grace period may still be on its way to the engine");
+
+            var settled = await new ProcessUnconfirmedInstanceSweeper(dbContext, engine, mapper, tenant, TestLog.NoOp,
+                TimeSpan.Zero).SweepAsync();
+
+            settled.Settled.Should().Be(3);
+
+            var after = await dbContext.ProcessInstance.Where(w => w.TenantRegistryId == tenant)
+                .OrderBy(o => o.Id).ToListAsync();
+
+            after[0].EngineInstanceId.Should().Be("engine-started");
+            after[0].StateId.Should().Be(1);
+            after[1].StateId.Should().Be(4);
+            after[1].EndedNote.Should().Be(ProcessUnconfirmedInstanceSweeper.AbandonedNote);
+            after[2].StateId.Should().Be(4);
+        }
+
+        [Fact]
+        public async Task TheSweeperLeavesAnUnconfirmedInstanceAloneWhileTheEngineCannotBeAskedAsync()
+        {
+            var tenant = await SeedTenantAsync();
+            await SeedProcessAsync(tenant, "review");
+            var down = new RecordingProcessEngine { StartFailure = new ProcessEngineUnavailableException("down") };
+            var service = await InstanceServiceAsync(await SeedUserAsync(tenant, 82), down);
+
+            await Record.ExceptionAsync(() => service.StartAsync(new ProcessStartRequestDto
+            {
+                DefinitionKey = "review", RequestId = Guid.NewGuid()
+            }));
+
+            await using var dbContext = fx.GetDbContext();
+            down.FindFailure = new ProcessEngineUnavailableException("down");
+
+            var settled = await new ProcessUnconfirmedInstanceSweeper(dbContext, down, new ProcessTenantMapper(), tenant,
+                TestLog.NoOp, TimeSpan.Zero).SweepAsync();
+
+            settled.Settled.Should().Be(0);
+            (await dbContext.ProcessInstance.CountAsync(w => w.TenantRegistryId == tenant && w.StateId == 1
+                                                                && w.EngineInstanceId == null)).Should().Be(1);
+        }
+
+        private async Task<(int Tenant, List<long> Ids)> UnconfirmedRowsAsync(int count)
+        {
+            var tenant = await SeedTenantAsync();
+            await SeedProcessAsync(tenant, "review");
+            var down = new RecordingProcessEngine { StartFailure = new ProcessEngineUnavailableException("down") };
+            var service = await InstanceServiceAsync(await SeedUserAsync(tenant, 82), down);
+
+            await Record.ExceptionAsync(() => service.StartAsync(new ProcessStartRequestDto
+            {
+                DefinitionKey = "review", RequestId = Guid.NewGuid()
+            }));
+
+            await using var dbContext = fx.GetDbContext();
+            var template = await dbContext.ProcessInstance.SingleAsync(w => w.TenantRegistryId == tenant
+                                                                           && w.EngineInstanceId == null);
+            var ids = new List<long> { template.Id };
+
+            for (var i = 1; i < count; i++)
+            {
+                var guid = Guid.NewGuid();
+                template.Guid = guid;
+                template.DedupKey = guid.ToString("N");
+                ids.Add(await dbContext.InsertWithInt64IdentityAsync(template));
+            }
+
+            return (tenant, ids);
+        }
+
+        [Fact]
+        public async Task TheSweeperSettlesEveryUnconfirmedRowPagingUntilNoneAreLeftAsync()
+        {
+            var (tenant, ids) = await UnconfirmedRowsAsync(230);
+            await using var dbContext = fx.GetDbContext();
+
+            var result = await new ProcessUnconfirmedInstanceSweeper(dbContext, new RecordingProcessEngine(),
+                new ProcessTenantMapper(), tenant, TestLog.NoOp, TimeSpan.Zero).SweepAsync();
+
+            result.Settled.Should().Be(230, "a sweep pages on past the first hundred rows");
+            result.Exhausted.Should().BeTrue();
+            (await dbContext.ProcessInstance.CountAsync(w => w.TenantRegistryId == tenant
+                                                             && w.EngineInstanceId == null && w.StateId == 1))
+                .Should().Be(0);
+            ids.Should().HaveCount(230);
+        }
+
+        [Fact]
+        public async Task ABoundedSweepContinuesAfterRowsItCouldNotSettleAndWrapsWhenItHasReachedTheEndAsync()
+        {
+            var (tenant, ids) = await UnconfirmedRowsAsync(120);
+            await using var dbContext = fx.GetDbContext();
+            var mapper = new ProcessTenantMapper();
+            var cursor = new ProcessUnconfirmedSweepCursor();
+            var down = new RecordingProcessEngine { FindFailure = new ProcessEngineUnavailableException("down") };
+            var healthy = new RecordingProcessEngine();
+
+            async Task<ProcessUnconfirmedSweepResult> CycleAsync(RecordingProcessEngine engine)
+            {
+                var result = await new ProcessUnconfirmedInstanceSweeper(dbContext, engine, mapper, tenant,
+                    TestLog.NoOp, TimeSpan.Zero, 20, 50).SweepAsync(cursor.After(tenant));
+                cursor.Record(tenant, result);
+
+                return result;
+            }
+
+            var first = await CycleAsync(down);
+            first.Settled.Should().Be(0);
+            first.Examined.Should().Be(50, "a cycle is bounded");
+            first.Exhausted.Should().BeFalse();
+
+            var second = await CycleAsync(healthy);
+            second.Settled.Should().Be(50, "rows the first cycle could not settle do not hold up the rows after them");
+
+            var third = await CycleAsync(healthy);
+            third.Settled.Should().Be(20);
+            third.Exhausted.Should().BeTrue();
+
+            var fourth = await CycleAsync(healthy);
+            fourth.Settled.Should().Be(50, "after the end the sweep wraps and settles what was left behind");
+            (await dbContext.ProcessInstance.CountAsync(w => w.TenantRegistryId == tenant
+                                                             && w.EngineInstanceId == null && w.StateId == 1))
+                .Should().Be(0);
+            ids.Should().HaveCount(120);
         }
 
         [Fact]
@@ -205,14 +430,14 @@ namespace Jube.Test.Process
             await SeedProcessAsync(tenant, "review");
             var service = await InstanceServiceAsync(await SeedUserAsync(tenant, 82), new RecordingProcessEngine());
 
-            foreach (var name in new[] { "jubeInitiator", "1bad", "has space", new string('a', 65) })
+            foreach (var name in new[] { "jubeInitiator", "caseId", "1bad", "has space", new string('a', 65) })
             {
                 (await Record.ExceptionAsync(() => service.StartAsync(new ProcessStartRequestDto
                 {
                     DefinitionKey = "review",
                     Variables = new() { [name] = "x" }
                 })))
-                    .Should().BeOfType<ValidationException>(name);
+                    .Should().BeOfType<DtoValidationException>(name);
             }
 
             (await Record.ExceptionAsync(() => service.StartAsync(new ProcessStartRequestDto
@@ -220,7 +445,7 @@ namespace Jube.Test.Process
                 DefinitionKey = "review",
                 BusinessKey = new string('k', 101)
             })))
-                .Should().BeOfType<ValidationException>();
+                .Should().BeOfType<DtoValidationException>();
         }
 
         [Fact]
@@ -278,18 +503,18 @@ namespace Jube.Test.Process
             };
 
             (await Record.ExceptionAsync(() => hooks.SaveAsync(Hook("draft")))).Should().BeOfType<ConflictException>();
-            (await Record.ExceptionAsync(() => hooks.SaveAsync(Hook("absent")))).Should().BeOfType<ValidationException>();
+            (await Record.ExceptionAsync(() => hooks.SaveAsync(Hook("absent")))).Should().BeOfType<DtoValidationException>();
 
             var withSecret = Hook("review");
             withSecret.VariableMapping = new() { ["x"] = "password" };
 
-            (await Record.ExceptionAsync(() => hooks.SaveAsync(withSecret))).Should().BeOfType<ValidationException>(
+            (await Record.ExceptionAsync(() => hooks.SaveAsync(withSecret))).Should().BeOfType<DtoValidationException>(
                 "only variables the event declares can be mapped");
 
             var noMessage = Hook("review");
             noMessage.Mode = 2;
 
-            (await Record.ExceptionAsync(() => hooks.SaveAsync(noMessage))).Should().BeOfType<ValidationException>();
+            (await Record.ExceptionAsync(() => hooks.SaveAsync(noMessage))).Should().BeOfType<DtoValidationException>();
 
             var saved = await hooks.SaveAsync(Hook("review"));
 
@@ -792,7 +1017,7 @@ namespace Jube.Test.Process
         private async Task<ProcessBindingService> BindingServiceAsync(int tenant)
         {
             return await ProcessBindingService.CreateAsync(Track(fx.GetApplicationDbContext()), await SeedUserAsync(tenant, 85),
-                TestLog.NoOp, new NullServiceChangeBus());
+                TestLog.NoOp, localizers, new NullServiceChangeBus());
         }
 
         private async Task EmitUseAsync(int tenant, ProcessEventKind kind, string businessKey,
@@ -960,14 +1185,14 @@ namespace Jube.Test.Process
             ProcessBindingDto Binding(Guid guid, string key = "review", int kind = 1, int mode = 1) =>
                 new() { EntityKind = kind, EntityGuid = guid, DefinitionKey = key, Mode = mode };
 
-            (await Record.ExceptionAsync(() => bindings.SaveAsync(Binding(foreign)))).Should().BeOfType<ValidationException>(
+            (await Record.ExceptionAsync(() => bindings.SaveAsync(Binding(foreign)))).Should().BeOfType<DtoValidationException>(
                 "another tenant's form must not be nameable");
-            (await Record.ExceptionAsync(() => bindings.SaveAsync(Binding(Guid.NewGuid())))).Should().BeOfType<ValidationException>();
-            (await Record.ExceptionAsync(() => bindings.SaveAsync(Binding(form, kind: 9)))).Should().BeOfType<ValidationException>();
-            (await Record.ExceptionAsync(() => bindings.SaveAsync(Binding(form, mode: 2)))).Should().BeOfType<ValidationException>(
+            (await Record.ExceptionAsync(() => bindings.SaveAsync(Binding(Guid.NewGuid())))).Should().BeOfType<DtoValidationException>();
+            (await Record.ExceptionAsync(() => bindings.SaveAsync(Binding(form, kind: 9)))).Should().BeOfType<DtoValidationException>();
+            (await Record.ExceptionAsync(() => bindings.SaveAsync(Binding(form, mode: 2)))).Should().BeOfType<DtoValidationException>(
                 "a process that decides is not available yet");
             (await Record.ExceptionAsync(() => bindings.SaveAsync(Binding(form, "draft")))).Should().BeOfType<ConflictException>();
-            (await Record.ExceptionAsync(() => bindings.SaveAsync(Binding(form, "absent")))).Should().BeOfType<ValidationException>();
+            (await Record.ExceptionAsync(() => bindings.SaveAsync(Binding(form, "absent")))).Should().BeOfType<DtoValidationException>();
 
             var saved = await bindings.SaveAsync(Binding(form));
 
@@ -1001,6 +1226,56 @@ namespace Jube.Test.Process
             (await (await BindingServiceAsync(other)).ListAsync()).Should().BeEmpty();
         }
 
+        [Fact]
+        public async Task AnEngineOutageWritesOneWarnForTheTenantAndNotOneForEveryEventAsync()
+        {
+            var tenant = await SeedTenantAsync();
+            await SeedProcessAsync(tenant, "review");
+            await SeedHookAsync(tenant, "review");
+            var engine = new RecordingProcessEngine { StartFailure = new ProcessEngineUnavailableException("down") };
+
+            await EmitAsync(tenant, "case-1");
+            await EmitAsync(tenant, "case-2");
+
+            await using var dbContext = fx.GetDbContext();
+            var log = new TestLog();
+
+            var result = await new ProcessOutboxDrainer(dbContext, engine, new ProcessTenantMapper(), log)
+                .DrainOnceAsync(10);
+
+            result.Retried.Should().Be(2);
+
+            var warnings = log.Entries.Where(e => e.Level == "WARN" && e.Message.Contains("EngineUnavailable")
+                                                  && e.Message.Contains($"tenant {tenant} "))
+                .ToList();
+
+            warnings.Should().ContainSingle("an outage must leave a trace without a line per event per retry");
+            warnings[0].Exception.Should().BeOfType<ProcessEngineUnavailableException>();
+        }
+
+        [Fact]
+        public async Task ACapacityDeferralWritesAWarnNamingTheReasonAsync()
+        {
+            var tenant = await SeedTenantAsync();
+            await SeedProcessAsync(tenant, "review");
+            await SeedHookAsync(tenant, "review", maxStartsPerMinute: 1, dedupePerBusinessKey: false);
+            var engine = new RecordingProcessEngine();
+
+            await EmitAsync(tenant, "case-1");
+            await EmitAsync(tenant, "case-2");
+
+            await using var dbContext = fx.GetDbContext();
+            var log = new TestLog();
+
+            var result = await new ProcessOutboxDrainer(dbContext, engine, new ProcessTenantMapper(), log)
+                .DrainOnceAsync(10);
+
+            result.Deferred.Should().Be(1);
+
+            log.Entries.Should().ContainSingle(e => e.Level == "WARN" && e.Message.Contains("CapacityLimit")
+                                                    && e.Message.Contains($"tenant {tenant} "));
+        }
+
         private static ProcessOutboxDrainer Drainer(
             DbContext dbContext, RecordingProcessEngine engine, ProcessChangeAnnouncer? announcer = null)
         {
@@ -1017,16 +1292,16 @@ namespace Jube.Test.Process
                 "someone", origin, Guid.NewGuid()));
         }
 
-        private async Task<ProcessInstanceService> InstanceServiceAsync(string userName, RecordingProcessEngine engine)
+        private Task<ProcessInstanceService> InstanceServiceAsync(string userName, RecordingProcessEngine engine)
         {
-            return await ProcessInstanceService.CreateAsync(Track(fx.GetApplicationDbContext()), userName, TestLog.NoOp,
-                new NullServiceChangeBus(), engine, new ProcessTenantMapper());
+            return ProcessInstanceService.CreateAsync(Track(fx.GetApplicationDbContext()), userName, TestLog.NoOp,
+                localizers, new NullServiceChangeBus(), engine, new ProcessTenantMapper());
         }
 
-        private async Task<ProcessHookService> HookServiceAsync(string userName)
+        private Task<ProcessHookService> HookServiceAsync(string userName)
         {
-            return await ProcessHookService.CreateAsync(Track(fx.GetApplicationDbContext()), userName, TestLog.NoOp,
-                new NullServiceChangeBus());
+            return ProcessHookService.CreateAsync(Track(fx.GetApplicationDbContext()), userName, TestLog.NoOp,
+                localizers, new NullServiceChangeBus());
         }
 
         private async Task SeedProcessAsync(int tenant, string key, bool approved = true, int[]? required = null)
@@ -1081,6 +1356,46 @@ namespace Jube.Test.Process
                 });
 
             return hook.Id;
+        }
+
+        [Fact]
+        public async Task AnOutboxEventAnotherDrainerNowHoldsCannotBeSettledByTheDrainerThatLostItsLeaseAsync()
+        {
+            var tenant = await SeedTenantAsync();
+            await using var dbContext = fx.GetDbContext();
+            var repository = new ProcessOutboxRepository(dbContext);
+
+            var id = await repository.InsertAsync(new ProcessOutbox
+            {
+                TenantRegistryId = tenant,
+                EventKindId = 1,
+                BusinessKey = "lease-1",
+                CorrelationId = Guid.NewGuid()
+            });
+
+            var first = (await repository.ClaimBatchAsync(100, TimeSpan.FromMinutes(2))).Single(w => w.Id == id);
+            var firstLease = first.LockedUntilDate;
+
+            (await repository.ClaimBatchAsync(100, TimeSpan.FromMinutes(2))).Should().NotContain(w => w.Id == id,
+                "a row whose lease is still running is not claimable");
+
+            await dbContext.ProcessOutbox.Where(w => w.Id == id)
+                .Set(s => s.LockedUntilDate, DateTime.UtcNow.AddSeconds(-5)).UpdateAsync();
+
+            var second = (await repository.ClaimBatchAsync(100, TimeSpan.FromMinutes(2))).Single(w => w.Id == id);
+
+            second.LockedUntilDate.Should().NotBe(firstLease);
+
+            (await repository.CompleteAsync(id, firstLease, 1, 1)).Should().Be(0,
+                "the drainer that lost the lease must not settle the row");
+
+            (await repository.RetryAsync(id, firstLease, 1, DateTime.UtcNow, "Late")).Should().Be(0);
+            (await repository.CompleteAsync(id, second.LockedUntilDate, 1, 1)).Should().Be(1);
+            (await repository.RetryAsync(id, firstLease, 2, DateTime.UtcNow, "Late")).Should().Be(0,
+                "a row already Done must not be sent back to Pending by the slower drainer");
+
+            (await dbContext.ProcessOutbox.SingleAsync(w => w.Id == id)).StatusId.Should()
+                .Be((short)ProcessOutboxStatus.Done);
         }
 
         private async Task<int> SeedTenantAsync()

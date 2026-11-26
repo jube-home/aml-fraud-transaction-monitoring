@@ -27,7 +27,7 @@ namespace Jube.Test.Service.ExhaustiveCharts
     [Trait("Category", "Service")]
     public sealed class ModelDependencyClusterTests
     {
-        private static readonly string[] Kinds =
+        private static readonly string[] kinds =
             ["RequestXPath", "AbstractionRule", "ActivationRule", "TtlCounter", "Dictionary", "List", "Sanction"];
 
         private static ModelGraphDto Model(int perKind, int edgesPerNode, int flagged = 0)
@@ -35,7 +35,7 @@ namespace Jube.Test.Service.ExhaustiveCharts
             var graph = new ModelGraphDto();
             var random = new Random(7);
 
-            foreach (var kind in Kinds)
+            foreach (var kind in kinds)
             {
                 for (var i = 0; i < perKind; i++)
                 {
@@ -78,13 +78,13 @@ namespace Jube.Test.Service.ExhaustiveCharts
         {
             var svg = ModelDependencyChartRenderer.Render(Model(20, 2), false);
 
-            foreach (var kind in Kinds)
+            foreach (var kind in kinds)
             {
                 svg.Should().Contain("data-node=\"Cluster:" + kind + "\"");
             }
 
             svg.Should().Contain("Activation rule ×20");
-            Regex.Matches(svg, "data-node=\"").Count.Should().Be(Kinds.Length);
+            Regex.Matches(svg, "data-node=\"").Count.Should().Be(kinds.Length);
         }
 
         [Fact]
@@ -146,7 +146,7 @@ namespace Jube.Test.Service.ExhaustiveCharts
         {
             var graph = Model(60, 3, 40);
 
-            var svg = ModelDependencyChartRenderer.Render(graph, false, Kinds);
+            var svg = ModelDependencyChartRenderer.Render(graph, false, kinds);
 
             Width(svg).Should().BeLessThanOrEqualTo(DiagramLimits.MaxCanvas);
             Regex.Matches(svg, "data-node=\"").Count.Should().BeLessThanOrEqualTo(DiagramLimits.MaxGraphNodes);
@@ -172,7 +172,7 @@ namespace Jube.Test.Service.ExhaustiveCharts
         {
             var graph = Model(150, 4, 20);
 
-            var svg = ModelDependencyChartRenderer.Render(graph, true, Kinds);
+            var svg = ModelDependencyChartRenderer.Render(graph, true, kinds);
 
             Width(svg).Should().BeLessThanOrEqualTo(DiagramLimits.MaxCanvas);
         }

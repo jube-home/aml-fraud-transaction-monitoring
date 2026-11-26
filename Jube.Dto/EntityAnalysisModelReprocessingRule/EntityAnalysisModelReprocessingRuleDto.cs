@@ -12,6 +12,7 @@
  */
 
 using System.ComponentModel;
+using Jube.Dto.EntityAnalysisModelReprocessingRuleInstance;
 using Jube.Dto.Forms;
 using Jube.Dto.Options;
 using Jube.Dto.Interfaces;
@@ -32,6 +33,7 @@ namespace Jube.Dto.EntityAnalysisModelReprocessingRule
     [FormGroup("Rule", Order = 20)]
     [FormGroup("Reprocessing", Order = 30)]
     [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormChild(typeof(EntityAnalysisModelReprocessingRuleInstanceDto), Label = "Reprocessing Instances", Hub = "", Order = 10, ListKey = "EntityAnalysisModelReprocessingId")]
     [MessagePackObject]
     public class EntityAnalysisModelReprocessingRuleDto : IUpdated, IActivatable, ILockable, ITreeChild,
         IRuleBuilderJson
@@ -46,6 +48,11 @@ namespace Jube.Dto.EntityAnalysisModelReprocessingRule
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
+
+        [Description("Optional free-text description of what this Reprocessing Rule is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(20)]
+        public string? Description { get; set; }
 
         [Description("The relative order in which eligible Reprocessing Rules are evaluated against an Archive " +
                      "record during a reprocessing run; lower values are evaluated first.")]

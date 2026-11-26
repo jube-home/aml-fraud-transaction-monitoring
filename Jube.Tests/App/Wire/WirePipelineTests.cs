@@ -21,6 +21,7 @@ using Jube.App.Code.Waf;
 using Jube.App.Middlewares;
 using Jube.App.Wire;
 using Jube.Dto.Query.WireSchema;
+using Jube.Dto.Repository.CaseWorkflowFormEntry;
 using Jube.Test.Infrastructure;
 using Jube.Test.Waf;
 using MessagePack;
@@ -36,9 +37,9 @@ namespace Jube.Test.App.Wire
     [Trait("Category", "Unit")]
     public sealed class WirePipelineTests
     {
-        private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
+        private static readonly JsonSerializerOptions web = new(JsonSerializerDefaults.Web);
 
-        private static DefaultHttpContext Context(byte[] body, string contentType, System.Type requestType)
+        private static DefaultHttpContext Context(byte[] body, string contentType, System.Type? requestType)
         {
             var context = new DefaultHttpContext();
             context.Request.Method = "POST";
@@ -88,8 +89,8 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task ABenignMessagePackBodyReachesTheEndpointAsTheEquivalentJsonAsync()
         {
-            string downstream = null;
-            string contentType = null;
+            string? downstream = null;
+            string? contentType = null;
 
             var pipeline = Transcoder(Waf(async ctx =>
             {
@@ -104,7 +105,7 @@ namespace Jube.Test.App.Wire
 
             context.Response.StatusCode.Should().Be(StatusCodes.Status200OK);
             contentType.Should().Be("application/json");
-            JsonSerializer.Deserialize<WireRouteDto>(downstream, Web)!.Template.Should().Be("api/Ordinary");
+            JsonSerializer.Deserialize<WireRouteDto>(downstream ?? string.Empty, web)!.Template.Should().Be("api/Ordinary");
         }
 
         [Theory]
@@ -134,7 +135,7 @@ namespace Jube.Test.App.Wire
         public async Task TheSameAttackInJsonAndInMessagePackGetsTheSameVerdictAsync()
         {
             var attack = "<script>alert(1)</script>";
-            var json = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(Route(attack), Web));
+            var json = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(Route(attack), web));
 
             var viaJson = Context(json, "application/json", typeof(WireRouteDto));
             var viaPack = Context(Pack(Route(attack)), WireMediaType.MessagePack, typeof(WireRouteDto));
@@ -151,7 +152,7 @@ namespace Jube.Test.App.Wire
         public async Task ANilBodyIsRejectedLikeTheJsonNullLiteralAsync()
         {
             var reached = false;
-            var context = Context(Pack<WireRouteDto>(null), WireMediaType.MessagePack, typeof(WireRouteDto));
+            var context = Context(Pack<WireRouteDto?>(null), WireMediaType.MessagePack, typeof(WireRouteDto));
 
             await Transcoder(_ =>
             {
@@ -172,6 +173,29 @@ namespace Jube.Test.App.Wire
         {
             var reached = false;
             var context = Context(bytes, WireMediaType.MessagePack, typeof(WireRouteDto));
+
+            await Transcoder(_ =>
+            {
+                reached = true;
+
+                return Task.CompletedTask;
+            }).InvokeAsync(context);
+
+            reached.Should().BeFalse();
+            context.Response.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+        }
+
+        [Theory]
+        [InlineData(double.NaN)]
+        [InlineData(double.PositiveInfinity)]
+        public async Task ANumberJsonCannotCarryIsRejectedAs400LikeTheJsonModeAsync(double number)
+        {
+            var reached = false;
+            var body = Pack(new CaseWorkflowFormEntryDto
+            {
+                Payload = new Dictionary<string, object?> { ["amount"] = number }
+            });
+            var context = Context(body, WireMediaType.MessagePack, typeof(CaseWorkflowFormEntryDto));
 
             await Transcoder(_ =>
             {
@@ -225,7 +249,7 @@ namespace Jube.Test.App.Wire
         public async Task AJsonRequestPassesThroughUntouchedAsync()
         {
             var json = Encoding.UTF8.GetBytes("{\"template\":\"a\"}");
-            string downstream = null;
+            string? downstream = null;
             var context = Context(json, "application/json", typeof(WireRouteDto));
 
             await Transcoder(async ctx =>

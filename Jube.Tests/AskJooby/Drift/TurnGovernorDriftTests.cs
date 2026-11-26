@@ -22,63 +22,19 @@ using Jube.AskJooby.Governance.Models;
 using Jube.AskJooby.Observability;
 using Jube.AskJooby.Planning.Models;
 using Xunit;
+using Jube.Test.AskJooby.Drift.Models;
 
 namespace Jube.Test.AskJooby.Drift
 {
     [Trait("Category", "AskJooby")]
     public sealed class TurnGovernorDriftTests
     {
-        private const string Ask = "How many EntityAnalysisModel rows are there?";
-
-        private sealed class Harness
-        {
-            public Harness(DriftMode mode, int window = 4)
-            {
-                Ledger = new TurnActivityLedger();
-
-                Governor = new TurnGovernor(
-                    new TurnGovernorOptions(Drift: new DriftOptions(mode, SteerWindowCalls: window)), Ledger, null,
-                    new ManualTimeProvider());
-
-                Governor.AttachSink(new TurnEventSink(Ask,
-                    (kind, json) =>
-                    {
-                        Events.Add((kind, json));
-
-                        return Task.CompletedTask;
-                    }, Steers.Add));
-            }
-
-            public TurnActivityLedger Ledger { get; }
-            public TurnGovernor Governor { get; }
-            public List<(DriftEventKind Kind, string Json)> Events { get; } = [];
-            public List<string> Steers { get; } = [];
-
-            public async Task<DriftVerdict> CallAsync()
-            {
-                Governor.RecordModelCall();
-
-                return await Governor.EvaluateDriftAsync();
-            }
-
-            public void Plan(params PlanStepStatus[] statuses)
-            {
-                Ledger.PlanOf(null).Apply(
-                    [.. statuses.Select((status, index) => new PlanStepState(index + 1, $"Step {index + 1}", null,
-                        null, "Check", status))], null, 2);
-            }
-
-            public void Wander()
-            {
-                Governor.RecordSpawn("assistant-admin", SpawnAlignment.OffPlan, true);
-                Governor.RecordToolOutcome("SpawnAgent", true, "report", false);
-            }
-        }
+        internal const string Ask = "How many EntityAnalysisModel rows are there?";
 
         [Fact]
-        public async Task ObserveRecordsTheDetectionAndNeverSteersOrStops()
+        public async Task ObserveRecordsTheDetectionAndNeverSteersOrStopsAsync()
         {
-            var harness = new Harness(DriftMode.Observe);
+            var harness = new TurnGovernorDriftHarness(DriftMode.Observe);
 
             harness.Plan(PlanStepStatus.InProgress, PlanStepStatus.Pending);
 
@@ -96,9 +52,9 @@ namespace Jube.Test.AskJooby.Drift
         }
 
         [Fact]
-        public async Task SteerSendsOneSteerNamingTheAskAndTheCurrentStep()
+        public async Task SteerSendsOneSteerNamingTheAskAndTheCurrentStepAsync()
         {
-            var harness = new Harness(DriftMode.Steer);
+            var harness = new TurnGovernorDriftHarness(DriftMode.Steer);
 
             harness.Plan(PlanStepStatus.Done, PlanStepStatus.InProgress);
 
@@ -117,9 +73,9 @@ namespace Jube.Test.AskJooby.Drift
         }
 
         [Fact]
-        public async Task EnforceForcesTheDriftStopOnceTheWindowHasPassedAndThenStaysStopped()
+        public async Task EnforceForcesTheDriftStopOnceTheWindowHasPassedAndThenStaysStoppedAsync()
         {
-            var harness = new Harness(DriftMode.Enforce, 3);
+            var harness = new TurnGovernorDriftHarness(DriftMode.Enforce, 3);
 
             harness.Plan(PlanStepStatus.InProgress);
 
@@ -144,9 +100,9 @@ namespace Jube.Test.AskJooby.Drift
         }
 
         [Fact]
-        public async Task ATrainingSpecialistExemptsTheTurn()
+        public async Task ATrainingSpecialistExemptsTheTurnAsync()
         {
-            var harness = new Harness(DriftMode.Enforce);
+            var harness = new TurnGovernorDriftHarness(DriftMode.Enforce);
 
             harness.Governor.RecordSpawn("advanced-analytics-training-classifier-trees", SpawnAlignment.None, true);
             harness.Plan(PlanStepStatus.InProgress);
@@ -163,9 +119,9 @@ namespace Jube.Test.AskJooby.Drift
         }
 
         [Fact]
-        public async Task ExemptFromDriftSilencesTheDetector()
+        public async Task ExemptFromDriftSilencesTheDetectorAsync()
         {
-            var harness = new Harness(DriftMode.Enforce);
+            var harness = new TurnGovernorDriftHarness(DriftMode.Enforce);
 
             harness.Governor.ExemptFromDrift();
             harness.Plan(PlanStepStatus.InProgress);
@@ -181,7 +137,7 @@ namespace Jube.Test.AskJooby.Drift
         }
 
         [Fact]
-        public async Task AGovernorWithNoDriftOptionsDoesNothing()
+        public async Task AGovernorWithNoDriftOptionsDoesNothingAsync()
         {
             var governor = new TurnGovernor(TurnGovernorOptions.Default, new TurnActivityLedger(), null,
                 new ManualTimeProvider());
@@ -196,9 +152,9 @@ namespace Jube.Test.AskJooby.Drift
         }
 
         [Fact]
-        public async Task ARefusedOffPlanSpawnIsNotCounted()
+        public async Task ARefusedOffPlanSpawnIsNotCountedAsync()
         {
-            var harness = new Harness(DriftMode.Observe);
+            var harness = new TurnGovernorDriftHarness(DriftMode.Observe);
 
             harness.Plan(PlanStepStatus.InProgress);
 
@@ -213,9 +169,9 @@ namespace Jube.Test.AskJooby.Drift
         }
 
         [Fact]
-        public async Task AlignedSpawnsKeepAPlanFromStalling()
+        public async Task AlignedSpawnsKeepAPlanFromStallingAsync()
         {
-            var harness = new Harness(DriftMode.Observe);
+            var harness = new TurnGovernorDriftHarness(DriftMode.Observe);
 
             harness.Plan(PlanStepStatus.InProgress);
 
@@ -237,7 +193,7 @@ namespace Jube.Test.AskJooby.Drift
         [Fact]
         public void ASoftSteerRemembersWhichLimitItWasFor()
         {
-            var harness = new Harness(DriftMode.Observe);
+            var harness = new TurnGovernorDriftHarness(DriftMode.Observe);
             var governor = new TurnGovernor(new TurnGovernorOptions(MaxModelCalls: 10), harness.Ledger, null,
                 new ManualTimeProvider());
 

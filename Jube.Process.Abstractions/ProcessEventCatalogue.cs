@@ -55,7 +55,11 @@ namespace Jube.Process.Abstractions
                 [ProcessEventKind.CaseOverrideDecided] = ("Case override decided",
                     ["caseId", "caseWorkflowId", "caseKeyValue", "overrideId", "decision"]),
                 [ProcessEventKind.ProcessTaskOverdue] = ("Process task overdue",
-                    ["caseId", "caseWorkflowId", "caseKeyValue", "taskName", "taskKey", "dueDate", "processKey"])
+                    ["caseId", "caseWorkflowId", "caseKeyValue", "taskName", "taskKey", "dueDate", "processKey"]),
+                [ProcessEventKind.ActivationRuleMatched] = ("Activation rule matched",
+                    ["entityAnalysisModelInstanceEntryGuid", "entityAnalysisModelId", "entityAnalysisModelGuid",
+                        "entityAnalysisModelName", "activationRuleId", "activationRuleGuid", "activationRuleName",
+                        "processDefinitionKey", "responseElevation", "forced", "referenceDate"])
             };
 
         public static IReadOnlyList<ProcessEventKind> Kinds { get; } = [.. declared.Keys.Order()];

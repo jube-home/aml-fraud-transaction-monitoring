@@ -42,6 +42,14 @@ namespace Jube.App.Endpoints
             group.MapGet("", GetAsync)
                 .Produces<PayloadResult<RespMetricDto>>()
                 .WithName("RespMetricGetAll");
+
+            endpoints.MapGroup("/api/RedisMetric")
+                .RequireAuthorization()
+                .WithTags("RespMetric")
+                .MapGet("", GetAsync)
+                .Produces<PayloadResult<RespMetricDto>>()
+                .ExcludeFromDescription()
+                .WithName("RedisMetricGetAll");
         }
 
         private static async Task<IResult> GetAsync(

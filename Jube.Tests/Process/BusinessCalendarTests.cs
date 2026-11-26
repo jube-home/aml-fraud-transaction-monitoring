@@ -18,6 +18,8 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Service.Process;
 using Jube.Service.Process.Calendar;
+using Jube.Service.Process.Calendar.Models;
+using Jube.Service.Process.Models;
 using Xunit;
 
 namespace Jube.Test.Process
@@ -176,9 +178,9 @@ namespace Jube.Test.Process
 
             var created = Utc(2026, 11, 13, 16);
 
-            var wall = new ProcessTaskPolicies.TaskPolicy(false, TimeSpan.FromHours(2), null, []);
-            var working = new ProcessTaskPolicies.TaskPolicy(false, null, null, [], null, TimeSpan.FromHours(2));
-            var neither = new ProcessTaskPolicies.TaskPolicy(false, null, null, []);
+            var wall = new TaskPolicy(false, TimeSpan.FromHours(2), null, []);
+            var working = new TaskPolicy(false, null, null, [], null, TimeSpan.FromHours(2));
+            var neither = new TaskPolicy(false, null, null, []);
 
             (await calculator.DueAsync(wall, created)).Should().Be(Utc(2026, 11, 13, 18));
             loads.Should().Be(0, "a wall clock due time never needs the calendar");

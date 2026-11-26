@@ -22,6 +22,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class LoadJsonExtractionTests
     {
         private static Dictionary<int, Variable> Variables(params string[] paths)

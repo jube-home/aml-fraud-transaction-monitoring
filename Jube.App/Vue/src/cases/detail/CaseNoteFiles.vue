@@ -12,24 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import {Download, Paperclip} from 'lucide-vue-next'
-import {useI18n} from 'vue-i18n'
-import {useMutation} from '@tanstack/vue-query'
-import {useApiDownload} from '../../api/useApi'
-import {useFormat} from '../../composables/useFormat'
-import {filenameFromDisposition, saveBlob} from '../../download/file'
-import {useToasts} from '../../stores/toasts'
-import type {CaseFileEntry} from './types'
+import { Download, Paperclip } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import { useMutation } from '@tanstack/vue-query'
+import { useApiDownload } from '../../api/useApi'
+import { useFormat } from '../../composables/useFormat'
+import { filenameFromDisposition, saveBlob } from '../../download/file'
+import { useToasts } from '../../stores/toasts'
+import type { CaseFileEntry } from './types'
 
 defineProps<{ files: CaseFileEntry[] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
-const {dateTime} = useFormat()
+const { dateTime } = useFormat()
 
 const download = useMutation({
   mutationFn: async (file: CaseFileEntry) => {
-    const result = await useApiDownload('/api/CaseFile', {query: {id: file.id}})
+    const result = await useApiDownload('/api/CaseFile', { query: { id: file.id } })
 
     saveBlob(result.blob, filenameFromDisposition(result.disposition, file.name ?? 'file'))
   },
@@ -37,7 +37,7 @@ const download = useMutation({
 })
 
 function kilobytes(size: number): string {
-  return t('caseDetail.notes.fileSize', {n: Math.max(1, Math.round(size / 1024))})
+  return t('caseDetail.notes.fileSize', { n: Math.max(1, Math.round(size / 1024)) })
 }
 </script>
 
@@ -48,16 +48,16 @@ function kilobytes(size: number): string {
       :key="file.id"
       class="flex min-w-0 flex-wrap items-center gap-2 text-sm"
     >
-      <Paperclip class="size-4 shrink-0" aria-hidden="true"/>
+      <Paperclip class="size-4 shrink-0" aria-hidden="true" />
       <span class="min-w-0 truncate" data-testid="case-note-file-name">{{ file.name }}</span>
       <span class="font-mono text-xs text-base-content/70">{{ kilobytes(file.size) }}</span>
       <span class="font-mono text-xs text-base-content/70" data-testid="case-note-file-type">{{
-          file.contentType
-        }}</span>
+        file.contentType
+      }}</span>
       <span class="font-mono text-xs text-base-content/70">{{ file.createdUser }}</span>
       <span class="font-mono text-xs text-base-content/70">{{
-          dateTime(file.createdDate ?? '')
-        }}</span>
+        dateTime(file.createdDate ?? '')
+      }}</span>
       <button
         type="button"
         class="btn btn-ghost btn-xs btn-square"
@@ -66,7 +66,7 @@ function kilobytes(size: number): string {
         data-testid="case-note-file-download"
         @click="download.mutate(file)"
       >
-        <Download class="size-4" aria-hidden="true"/>
+        <Download class="size-4" aria-hidden="true" />
       </button>
     </li>
   </ul>

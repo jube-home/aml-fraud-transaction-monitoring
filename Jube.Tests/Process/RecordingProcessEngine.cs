@@ -77,6 +77,39 @@ namespace Jube.Test.Process
             return Task.FromResult(found);
         }
 
+        public int VariableLookups { get; private set; }
+
+        public Task<string?> FindInstanceIdByVariableAsync(string tenantId, string? definitionKey, string variableName,
+            string variableValue, CancellationToken token = default)
+        {
+            VariableLookups++;
+
+            if (FindFailure is not null)
+            {
+                throw FindFailure;
+            }
+
+            var held = Variables.TryGetValue(variableName, out var variable) && variable.Raw == variableValue;
+
+            return Task.FromResult(held
+                ? Instances.FirstOrDefault(i => i.TenantId == tenantId
+                                                && (definitionKey is null || i.DefinitionKey == definitionKey))?.Id
+                : null);
+        }
+
+        public Task<int> CountUnfinishedInstancesAsync(string tenantId, string definitionKey,
+            CancellationToken token = default)
+        {
+            if (FindFailure is not null)
+            {
+                throw FindFailure;
+            }
+
+            return Task.FromResult(Instances.Count(i => i.TenantId == tenantId && i.DefinitionKey == definitionKey
+                                                        && string.Equals(i.State, "ACTIVE",
+                                                            StringComparison.OrdinalIgnoreCase)));
+        }
+
         public EngineHealth Health { get; set; } = new(true, true, "3.2.0-test", null);
         public bool HealthThrows { get; set; }
         public IReadOnlyCollection<string>? LastTopics { get; private set; }

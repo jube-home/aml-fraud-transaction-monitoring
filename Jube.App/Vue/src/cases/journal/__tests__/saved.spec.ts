@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {defaultJournalState} from '../state'
-import type {SavedView} from '../types'
-import {mergeText, viewPatch} from '../saved'
+import { describe, expect, it } from 'vitest'
+import { defaultJournalState } from '../state'
+import type { SavedView } from '../types'
+import { mergeText, viewPatch } from '../saved'
 
 const saved = (extra: Partial<SavedView>): SavedView => ({
   guid: 'g',
@@ -36,19 +36,19 @@ const saved = (extra: Partial<SavedView>): SavedView => ({
 describe('saved views', () => {
   it('writes the keys in the form the server stores and nothing when there are none', () => {
     expect(mergeText([])).toBeUndefined()
-    expect(mergeText([{key: 'Device', value: 'D-9'}])).toBe('[{"key":"Device","value":"D-9"}]')
-    expect(mergeText([{key: 'Amount', value: '5', op: 'between', to: '9'}])).toBe(
+    expect(mergeText([{ key: 'Device', value: 'D-9' }])).toBe('[{"key":"Device","value":"D-9"}]')
+    expect(mergeText([{ key: 'Amount', value: '5', op: 'between', to: '9' }])).toBe(
       '[{"key":"Amount","value":"5","op":"between","to":"9"}]',
     )
-    expect(viewPatch(saved({merge: '[{"key":"Amount","value":"5","op":"ge"}]'})).merge).toEqual([
-      {key: 'Amount', value: '5', op: 'ge'},
+    expect(viewPatch(saved({ merge: '[{"key":"Amount","value":"5","op":"ge"}]' })).merge).toEqual([
+      { key: 'Amount', value: '5', op: 'ge' },
     ])
   })
 
   it('recreates the scope, the view and the map options from the settings', () => {
     const group = {
       condition: 'AND',
-      rules: [{id: 'Payload.Channel', operator: 'equal', value: 'CP'}],
+      rules: [{ id: 'Payload.Channel', operator: 'equal', value: 'CP' }],
     }
 
     expect(
@@ -66,7 +66,7 @@ describe('saved views', () => {
       ),
     ).toEqual({
       days: 90,
-      merge: [{key: 'Device', value: 'D-9'}],
+      merge: [{ key: 'Device', value: 'D-9' }],
       filter: group,
       speed: 300,
       distance: 0,
@@ -92,7 +92,7 @@ describe('saved views', () => {
       pinnedOnly: false,
     }
 
-    expect(viewPatch(saved({days: 5, merge: 'nonsense', filter: 'nonsense', lens: 'x'}))).toEqual(
+    expect(viewPatch(saved({ days: 5, merge: 'nonsense', filter: 'nonsense', lens: 'x' }))).toEqual(
       expected,
     )
     expect(
@@ -104,6 +104,6 @@ describe('saved views', () => {
           minimumKilometres: 20001,
         }),
       ),
-    ).toEqual({...expected, days: 30})
+    ).toEqual({ ...expected, days: 30 })
   })
 })

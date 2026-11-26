@@ -102,4 +102,7 @@
     <data name="SearchFunctionParametersInvalid" xml:space="preserve">
     <value>معاملات الدالة غير صالحة للدالة المحددة. {0}</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
+  </data>
 </root>

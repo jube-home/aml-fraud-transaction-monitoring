@@ -48,6 +48,11 @@ namespace Jube.Dto.EntityAnalysisModelAbstractionCalculation
         [Key(1)]
         public string? Name { get; set; }
 
+        [Description("Optional free-text description of what this Abstraction Calculation is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(16)]
+        public string? Description { get; set; }
+
         [Description("The hand-written VB.Net function fragment computing the result. The value it assigns to " +
                      "Matched is the calculation. Every value upstream in the invocation is available: Payload " +
                      "fields, Inline Script properties, Inline Functions, TTL Counters, Abstraction Rules, " +

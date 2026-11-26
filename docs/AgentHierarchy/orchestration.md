@@ -26,8 +26,9 @@ Thinking is off by default (`AskJoobyEnableThinking` is False) and is not a subs
 writes a plan for any turn that will use more than two tool calls or any delegation, and in required mode
 (`AskJoobyPlanMode` 2) the code refuses the first handover without one, once; leaf specialists do not
 plan. `WritePlan` (`Jube.AskJooby/Tools/Delegation/PlanTool.cs`) is offered to the orchestrator beside its spawn tools
-and records the plan on the turn; `SpawnAgent`/`SpawnAgents` refuse at depth 0 until a plan exists, fail closed when the
-turn has no ledger, and count each refusal in `UnplannedHandovers`. See `docs/AskJooby/OrchestrationTools.md` for the
+and records the plan on the turn; at depth 0 `SpawnAgents` refuses until a plan exists when its tasks span more than one stable, a single `SpawnAgent` is
+allowed without a plan unless `AskJoobyPlanMode` is 2, both fail closed when the turn has no ledger, and every
+unplanned handover is counted in `UnplannedHandovers`. See `docs/AskJooby/OrchestrationTools.md` for the
 tool-level detail.
 
 A mandatory planning stage in front of every request is not run. The retrieval corpus carries the Jube-specific
@@ -50,8 +51,9 @@ validated before it is run, the agent loops on the validator's findings until cl
 line and column, and a "did you mean" drawn only from names the caller may use) as authoritative, never retries an
 unchanged artefact and never asks the user about a fault the validator already described. A database rejection carries
 only a SQLSTATE and means the validator missed something; database error text is never shown to an agent or a browser.
-Enforcement is not only prose: the SQL run tool refuses a statement not validated in the same conversation, and the R
-execution client validates every script itself before it reaches `/execute`. `RepeatedToolLedger` treats
+Enforcement is not only prose: `RunSqlQuery` validates the statement itself with the same findings as `ValidateSqlQuery`
+and refuses one that has a finding, so nothing unvalidated runs and an agent goes straight to it, and the R execution
+client validates every script itself before it reaches `/execute`. `RepeatedToolLedger` treats
 `ValidateSqlQuery` and `ValidateRScript` as repeatable, so validate-then-run is the expected pair rather than a
 repeat. The hand-curated hierarchy pages (`index.md`, `tool-inventory.md`) carry no per-agent copy of this text on
 purpose: it lives in one place so it cannot drift between agents.
@@ -86,7 +88,7 @@ changes as they move around Jube within one conversation.
 | Snapshot gating        | `IAutoSnapshot.Taken` / `TakeBeforeWriteAsync`, enforced per write-capable agent                                                 |
 | Snapshot and restore   | `PreservationSnapshot` (Write) and `PreservationRecover` (Delete, Destructive) -- real catalogued operations                     |
 | Run and tool telemetry | `IRunRecorder.StartRunAsync` / `CompleteRunAsync` / `RecordToolCallAsync` / `RecordModelCallAsync`                               |
-| Delegation and depth   | `AgentDefinition.AllowedDelegates`, `RunContext.MaxDepth` (4), `RunContext.MaxFanOut` (8), `TurnGovernor` per-turn limits         |
+| Delegation and depth   | `AgentDefinition.AllowedDelegates`, `RunContext.MaxDepth` (`AskJoobyMaxSpawnDepth`, 4), `RunContext.MaxFanOut` (8), `TurnGovernor` per-turn limits         |
 
 Every chat client and tool interception point above is a decorator, or a per-turn signal object carried on `RunContext`,
 matching the same pattern throughout.

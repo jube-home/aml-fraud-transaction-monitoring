@@ -12,24 +12,36 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, onBeforeUnmount, onMounted} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {X} from 'lucide-vue-next'
+import { computed } from 'vue'
+import { useEscapeLayer } from '../../hotkeys/useHotkey'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { X } from 'lucide-vue-next'
 import ServerChart from '../../components/ServerChart.vue'
-import {useFormat} from '../../composables/useFormat'
-import {useUiStore} from '../../stores/ui'
-import {bandKey} from './activations'
+import { useFormat } from '../../composables/useFormat'
+import { useUiStore } from '../../stores/ui'
+import { bandKey } from './activations'
 import AdaptationPanel from './AdaptationPanel.vue'
-import {journalApi, transactionChartBody, transactionChartUrl} from './api'
-import type {ActivationCard, NotableRow} from './types'
+import {
+  journalApi,
+  transactionChartBody,
+  transactionChartUrl,
+  type TransactionChartBody,
+} from './api'
+import {
+  activationCardKind,
+  activationPathGroup,
+  adaptationSource,
+  type ActivationCard,
+  type NotableRow,
+} from './types'
 
 const props = defineProps<{ workflow: string; id: number; notable: NotableRow | null }>()
 
 const emit = defineEmits<{ close: []; facts: [id: number] }>()
 
-const {t} = useI18n()
-const {fixed, number, percent} = useFormat()
+const { t } = useI18n()
+const { fixed, number, percent } = useFormat()
 const ui = useUiStore()
 const dark = computed(() => ui.resolvedTheme === 'jube-dark')
 
@@ -60,17 +72,25 @@ const transaction = useQuery({
 })
 
 const cards = computed(() => fired.data.value?.cards ?? [])
-const rules = computed(() => cards.value.filter((card) => card.kind === 'rule'))
-const models = computed(() => cards.value.filter((card) => card.kind === 'model'))
+const rules = computed(() => cards.value.filter((card) => card.kindId === activationCardKind.rule))
+const models = computed(() =>
+  cards.value.filter((card) => card.kindId === activationCardKind.model),
+)
 
 function adaptationOf(card: ActivationCard) {
   return (transaction.data.value?.adaptations ?? []).find(
-    (item) => item.name === card.name && item.source === card.source,
+    (item) => item.name === card.name && item.sourceId === card.sourceId,
   )
 }
 
-function gaugeUrl(card: ActivationCard): string {
-  return transactionChartUrl('Gauge', card.name, card.source ?? 'exhaustive', dark.value)
+function gaugeBody(card: ActivationCard): TransactionChartBody {
+  return transactionChartBody(
+    props.workflow,
+    props.id,
+    card.name,
+    card.sourceId ?? adaptationSource.exhaustive,
+    dark.value,
+  )
 }
 
 function bandText(card: ActivationCard): string {
@@ -94,22 +114,17 @@ function bandClass(card: ActivationCard): string {
   return 'badge-soft'
 }
 
-function groupText(group: string): string {
-  if (group === 'payload') return t('journal.group.payload')
-  if (group === 'counter') return t('journal.group.counter')
-  if (group === 'abstraction') return t('journal.group.abstraction')
-  if (group === 'calculation') return t('journal.group.calculation')
-  if (group === 'dictionary') return t('journal.group.dictionary')
+function groupText(groupId: number): string {
+  if (groupId === activationPathGroup.payload) return t('journal.group.payload')
+  if (groupId === activationPathGroup.counter) return t('journal.group.counter')
+  if (groupId === activationPathGroup.abstraction) return t('journal.group.abstraction')
+  if (groupId === activationPathGroup.calculation) return t('journal.group.calculation')
+  if (groupId === activationPathGroup.dictionary) return t('journal.group.dictionary')
 
   return t('journal.group.sanction')
 }
 
-function keys(event: KeyboardEvent): void {
-  if (event.key === 'Escape') emit('close')
-}
-
-onMounted(() => window.addEventListener('keydown', keys))
-onBeforeUnmount(() => window.removeEventListener('keydown', keys))
+useEscapeLayer(() => emit('close'))
 </script>
 
 <template>
@@ -120,7 +135,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
   >
     <div class="flex items-center justify-between gap-2">
       <h3 dir="auto" class="font-mono text-base font-semibold" data-testid="journal-fired-title">
-        {{ t('journal.fired.title', {id}) }}
+        {{ t('journal.fired.title', { id }) }}
       </h3>
       <button
         type="button"
@@ -129,7 +144,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
         data-testid="journal-fired-close"
         @click="emit('close')"
       >
-        <X class="size-4" aria-hidden="true"/>
+        <X class="size-4" aria-hidden="true" />
       </button>
     </div>
 
@@ -164,21 +179,21 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
           <div class="flex flex-wrap items-center gap-2">
             <h5 dir="auto" class="text-sm font-semibold">{{ rule.name }}</h5>
             <span v-if="rule.forced" class="badge badge-warning badge-sm">{{
-                t('journal.rule.forced')
-              }}</span>
+              t('journal.rule.forced')
+            }}</span>
             <span v-if="rule.shadow" class="badge badge-ghost badge-sm">{{
-                t('journal.rule.shadow')
-              }}</span>
+              t('journal.rule.shadow')
+            }}</span>
           </div>
           <dl v-if="rule.path.length > 0" key="path" class="flex flex-col gap-1 text-sm">
             <div
               v-for="entry in rule.path"
-              :key="`${entry.group}-${entry.name}`"
+              :key="`${entry.groupId}-${entry.name}`"
               class="flex items-baseline justify-between gap-3"
             >
               <dt dir="auto" class="min-w-0 truncate text-base-content/70">
                 {{ entry.name }}
-                <span class="text-xs">{{ groupText(entry.group) }}</span>
+                <span class="text-xs">{{ groupText(entry.groupId) }}</span>
               </dt>
               <dd dir="auto" class="font-mono tabular-nums">{{ String(entry.value ?? '') }}</dd>
             </div>
@@ -187,7 +202,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
             {{ t('journal.activations.noPath') }}
           </p>
           <p v-if="rule.hiddenPath > 0" key="hidden" class="text-xs text-base-content/70">
-            {{ t('journal.activations.hidden', {n: number(rule.hiddenPath)}) }}
+            {{ t('journal.activations.hidden', { n: number(rule.hiddenPath) }) }}
           </p>
         </article>
       </section>
@@ -201,19 +216,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
         <h4 class="text-sm font-semibold">{{ t('journal.fired.models') }}</h4>
         <div
           v-for="model in models"
-          :key="`${model.source}-${model.name}`"
+          :key="`${model.sourceId}-${model.name}`"
           class="flex flex-col gap-2"
         >
           <ServerChart
-            :url="gaugeUrl(model)"
-            :body="transactionChartBody(workflow, id)"
+            :url="transactionChartUrl('Gauge')"
+            :body="gaugeBody(model)"
             :label="t('journal.activations.gaugeLabel', { name: model.name })"
             :stale-seconds="300"
           />
           <p class="flex flex-wrap items-center gap-2 text-xs text-base-content/70">
             <span v-if="bandText(model)" class="badge badge-sm" :class="bandClass(model)">{{
-                bandText(model)
-              }}</span>
+              bandText(model)
+            }}</span>
             <span v-if="model.observedRate !== null && model.bandSample !== null">
               {{
                 t('journal.activations.observed', {

@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {ShieldAlert} from 'lucide-vue-next'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import type {AreaRoot} from '../areaStory/types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { ShieldAlert } from 'lucide-vue-next'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import type { AreaRoot } from '../areaStory/types'
 import AreaStory from '../components/AreaStory.vue'
-import {useStoryPath} from '../composables/useStoryPath'
+import { useStoryPath } from '../composables/useStoryPath'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const me = useQuery(meQueryOptions)
-const {start, generation, remember} = useStoryPath()
+const { start, generation, remember } = useStoryPath()
 
 const allowed = computed(() => hasPermission(me.data.value, 31, 32, 33))
 
@@ -61,7 +61,7 @@ const roots = computed<AreaRoot[]>(() => [
       class="alert alert-error"
       data-testid="adminVisualisations-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true"/>
+      <ShieldAlert class="size-5" aria-hidden="true" />
       <span>{{ t('adminVisualisations.denied') }}</span>
     </div>
 

@@ -24,19 +24,6 @@ namespace Jube.Data.Query.GetCaseChecklistSlaFactsQuery
     public class GetCaseChecklistSlaFactsQueryDto
     {
         public bool Truncated { get; set; }
-        public List<Row> Rows { get; set; } = [];
-
-        public class Row
-        {
-            public Guid ItemGuid { get; set; }
-            public Guid ChecklistGuid { get; set; }
-            public string ChecklistName { get; set; }
-            public string ItemName { get; set; }
-            public int StateId { get; set; }
-            public DateTime FirstShownDate { get; set; }
-            public DateTime? DueDate { get; set; }
-            public DateTime? CompletedDate { get; set; }
-            public DateTime? SlaBreachedDate { get; set; }
-        }
+        public List<GetCaseChecklistSlaFactsQueryRowDto> Rows { get; set; } = [];
     }
 }

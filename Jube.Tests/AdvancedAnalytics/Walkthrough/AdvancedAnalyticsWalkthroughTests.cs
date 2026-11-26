@@ -148,6 +148,7 @@ namespace Jube.Test.AdvancedAnalytics.Walkthrough
                 ("AskJoobyAnalyticsInstanceDelete", AdvancedAnalyticsPermissionSpecifications.Analytics),
                 ("AskJoobyAnalyticsInstanceAllocateToModel", 47),
                 ("AskJoobyAnalyticsInstanceDeallocate", 47),
+                ("AskJoobyAnalyticsInstanceSetActive", 47),
                 ("AskJoobyAnalyticsInstanceResubmit", 47),
                 ("AskJoobyAnalyticsInstanceRetract", 47),
                 ("AskJoobyAnalyticsInstanceValidate", AdvancedAnalyticsPermissionSpecifications.Analytics),

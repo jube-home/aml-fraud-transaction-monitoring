@@ -45,6 +45,11 @@ namespace Jube.Dto.EntityAnalysisModelHttpAdaptation
         [Key(1)]
         public string? Name { get; set; }
 
+        [Description("Optional free-text description of what this Http Adaptation is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(18)]
+        public string? Description { get; set; }
+
         [Description("The remainder of the URL to POST the transaction payload to, appended to the " +
                      "HttpAdaptationUrl environment variable's value (which carries no trailing slash) -- so " +
                      "this value must begin with '/', e.g. '/api/MockHttpAdaptation/BayesianNetworkBootstrapStrength'.")]

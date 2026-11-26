@@ -34,9 +34,8 @@ namespace Jube.Dto.Repository.TenantRegistry
     [MessagePackObject]
     public class TenantRegistryDto : IUpdated, IActivatable, ILockable
     {
-        [Description("Legacy free-text description field carried over from the original API response shape. " +
-                     "It is not backed by a database column on this entity -- always null, and any value sent " +
-                     "on Create/Update is discarded.")]
+        [Description("Optional free-text description of what this Tenant Registry is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(0)]
         public string? Description { get; set; }
 

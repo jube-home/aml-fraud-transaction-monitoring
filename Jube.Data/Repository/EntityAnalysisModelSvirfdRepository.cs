@@ -18,13 +18,11 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using AutoMapper;
-    using Concurrency;
+    using Jube.Data.Helpers;
     using Context;
     using Extensions;
     using LinqToDB;
     using LinqToDB.Async;
-    using Microsoft.Extensions.Logging.Abstractions;
     using Models;
     using Poco;
     using Query.GetApprovedEntityQuery;
@@ -193,7 +191,7 @@ namespace Jube.Data.Repository
 
             await dbContext.UpdateAsync(model, token: token);
 
-            var audit = ArchiveMapper().Map<EntityAnalysisModelSvirfdVersion>(existing);
+            var audit = EntityAnalysisModelSvirfdVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelSvirfdId = existing.Id;
 
             if (existing.Deleted != 1)
@@ -207,13 +205,6 @@ namespace Jube.Data.Repository
         public Task DeleteAsync(int id, CancellationToken token = default)
         {
             return dbContext.InTransactionAsync(() => DeleteVersionedAsync(id, token), token);
-        }
-
-        private static Mapper ArchiveMapper()
-        {
-            return new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<EntityAnalysisModelSvirfd, EntityAnalysisModelSvirfdVersion>(); },
-                NullLoggerFactory.Instance));
         }
 
         private async Task DeleteVersionedAsync(int id, CancellationToken token)
@@ -230,9 +221,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var mapper = ArchiveMapper();
-
-            var audit = mapper.Map<EntityAnalysisModelSvirfdVersion>(existing);
+            var audit = EntityAnalysisModelSvirfdVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelSvirfdId = existing.Id;
 
             await dbContext.InsertAsync(audit, token: token);
@@ -254,7 +243,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var deletedState = mapper.Map<EntityAnalysisModelSvirfdVersion>(existing);
+            var deletedState = EntityAnalysisModelSvirfdVersionMapper.ToVersion(existing);
             deletedState.EntityAnalysisModelSvirfdId = existing.Id;
             deletedState.Deleted = Convert.ToByte(1);
             deletedState.DeletedDate = DateTime.UtcNow;

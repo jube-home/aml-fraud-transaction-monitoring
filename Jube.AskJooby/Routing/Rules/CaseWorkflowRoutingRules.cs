@@ -26,7 +26,7 @@ namespace Jube.AskJooby.Routing.Rules
                 @"\b(add|create|define)\s+(a\s+|an\s+)?(new\s+)?(case\s+)?(workflow\s+)?actions?\s+(called|named)\b|\b(add|create|define)\s+(a\s+|an\s+)?(new\s+)?workflow\s+actions?\b",
                 Options)),
             new("case-workflow-inspector", new Regex(
-                @"\b(describe|show|explain|list)\s+(me\s+)?the\s+case\s+workflow\b|\bcase workflow\b.{0,80}\b(statuses|actions|forms|macros|filters)\b",
+                @"\b(describe|show|explain|list)\s+(me\s+)?the\s+case\s+workflow\b|\bcase workflow\b.{0,80}\b(statuses|actions|forms|macros|filters)\b|\bversions?\s+of\s+(the\s+)?case\s+workflow\b|\bcase workflow\b.{0,60}\bversions?\b|\bwho\s+(changed|saved|edited)\s+(the\s+)?case\s+workflow\b",
                 Options))
         ];
     }

@@ -94,6 +94,9 @@
     <data name="LayoutInvalid" xml:space="preserve">
     <value>განლაგება ამოუცნობია.</value>
   </data>
+    <data name="RenderTooLarge" xml:space="preserve">
+    <value>ქსელი ძალიან დიდია ხილვადად დასახატად ({0}, მაქსიმუმი კი {1}). შეამცირეთ რენდერის ზღვარი ან ნახტომების რაოდენობა.</value>
+  </data>
     <data name="CaseNotFound" xml:space="preserve">
     <value>საქმე ვერ მოიძებნა ან თქვენთვის ხელმისაწვდომი არ არის.</value>
   </data>
@@ -177,5 +180,17 @@
   </data>
     <data name="SentenceCommunityNoRate" xml:space="preserve">
     <value>თემი {0}, {1} კვანძით: {2} დადასტურებული {3} დახურული საქმიდან.</value>
+  </data>
+    <data name="MatchDecisionInvalid" xml:space="preserve">
+    <value>გადაწყვეტილება უნდა იყოს 1, 2 ან 3.</value>
+  </data>
+    <data name="MatchNoteMaxLength" xml:space="preserve">
+    <value>შენიშვნა უნდა შეიცავდეს არაუმეტეს {0} სიმბოლოს.</value>
+  </data>
+    <data name="MatchNotFound" xml:space="preserve">
+    <value>კანდიდატი ვერ მოიძებნა.</value>
+  </data>
+    <data name="MatchAlreadyDecided" xml:space="preserve">
+    <value>კანდიდატს უკვე აქვს ეს გადაწყვეტილება.</value>
   </data>
 </root>

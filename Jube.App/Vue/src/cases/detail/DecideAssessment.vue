@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {Undo2, UserCheck} from 'lucide-vue-next'
-import {useToasts} from '../../stores/toasts'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { Undo2, UserCheck } from 'lucide-vue-next'
+import { useToasts } from '../../stores/toasts'
 import {
   analystLikelihoodKeys,
   assessmentApi,
@@ -26,10 +26,11 @@ import {
   maximumReason,
 } from './assessmentApi'
 import DecideCard from './DecideCard.vue'
+import { queryKeys } from '../../api/queryKeys'
 
 const props = defineProps<{ caseId: number }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -52,7 +53,7 @@ const own = computed(() => {
 const ready = computed(() => canRecord(likelihood.value, reason.value))
 
 function refresh(): void {
-  void client.invalidateQueries({queryKey: ['service', 'CaseAnalystAssessment']})
+  void client.invalidateQueries({ queryKey: queryKeys.service('CaseAnalystAssessment') })
 }
 
 const record = useMutation({
@@ -84,7 +85,7 @@ const withdraw = useMutation({
     testid="case-decide-assessment"
   >
     <template #icon>
-      <UserCheck class="size-5"/>
+      <UserCheck class="size-5" />
     </template>
     <template #status>
       <span v-if="own" key="own" class="badge badge-soft badge-sm font-semibold">
@@ -137,7 +138,7 @@ const withdraw = useMutation({
           data-testid="case-assessment-withdraw"
           @click="withdraw.mutate(own.guid)"
         >
-          <Undo2 class="size-4" aria-hidden="true"/>
+          <Undo2 class="size-4" aria-hidden="true" />
           {{ t('caseDetail.assessment.withdraw') }}
         </button>
       </div>

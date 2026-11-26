@@ -43,5 +43,6 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(15)] public int? RowHeight { get; set; }
         [Column] [Nullable] [Key(16)] public int? Version { get; set; }
         [Column] [Nullable] [Key(17)] public byte? ContextKindId { get; set; }
+        [Column] [Nullable] [Key(18)] public string Description { get; set; }
     }
 }

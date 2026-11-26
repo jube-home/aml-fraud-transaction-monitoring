@@ -76,4 +76,7 @@
     <data name="ReportTableAndResponsePayloadExclusive" xml:space="preserve">
     <value>არქივის გასაღები და პასუხის ტვირთი ურთიერთგამომრიცხავია: ერთეული ან არქივირებულ ტრანზაქციასთან ინახება, ან პასუხში ბრუნდება, ორივე ერთად არა.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

@@ -15,9 +15,10 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
-using Jube.Data.Repository;
 using Jube.Mfa.Totp;
 using Jube.Service.Authentication.Interfaces;
+using Jube.Data.Query.GetUserRegistryTotpStateByNameQuery;
+using Jube.Data.Query.UpdateUserRegistryTotpAcceptedStepByNameQuery;
 using log4net;
 
 namespace Jube.App.Code
@@ -32,11 +33,27 @@ namespace Jube.App.Code
                 await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
                     dynamicEnvironment.AppSettings("ConnectionString"), log);
 
-                var repository = new UserRegistryTotpRepository(dbContext);
-                var state = await repository.GetAsync(userName, token).ConfigureAwait(false);
+                var state = await new GetUserRegistryTotpStateByNameQuery(dbContext).ExecuteAsync(userName, token)
+                    .ConfigureAwait(false);
 
                 if (state?.ProtectedSecret == null)
                 {
+                    if (log.IsWarnEnabled)
+                    {
+                        log.Warn($"Totp verification refused for '{Safe(userName)}': no authenticator is set up.");
+                    }
+
+                    return false;
+                }
+
+                if (state.EnrolledDate == null)
+                {
+                    if (log.IsWarnEnabled)
+                    {
+                        log.Warn(
+                            $"Totp verification refused for '{Safe(userName)}': the authenticator was never confirmed.");
+                    }
+
                     return false;
                 }
 
@@ -48,14 +65,27 @@ namespace Jube.App.Code
                     return false;
                 }
 
-                return await repository.AcceptStepAsync(userName, step, token).ConfigureAwait(false) == 1;
+                return await new UpdateUserRegistryTotpAcceptedStepByNameQuery(dbContext)
+                    .ExecuteAsync(userName, step, token)
+                    .ConfigureAwait(false) == 1;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                log.Error($"Totp verification failed for a user as {ex.GetType().Name}.");
+                log.Error("Totp verification failed for a user.", ex);
 
                 return false;
             }
+        }
+
+        private static string Safe(string value)
+        {
+            return string.Create(value.Length, value, static (span, v) =>
+            {
+                for (var i = 0; i < v.Length; i++)
+                {
+                    span[i] = char.IsControl(v[i]) ? '?' : v[i];
+                }
+            });
         }
     }
 }

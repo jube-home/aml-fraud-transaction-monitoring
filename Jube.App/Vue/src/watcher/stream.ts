@@ -31,12 +31,12 @@ export interface StreamSource {
 export type StreamFactory = (url: string) => StreamSource
 
 const closedState = 2
-const firstRetryMilliseconds = 5000
-const maximumRetryMilliseconds = 60000
+export const firstRetryMilliseconds = 5000
+export const maximumRetryMilliseconds = 60000
 
 export function openWatcherStream(
   handlers: WatcherStreamHandlers,
-  factory: StreamFactory = (url) => new EventSource(url, {withCredentials: true}) as StreamSource,
+  factory: StreamFactory = (url) => new EventSource(url, { withCredentials: true }) as StreamSource,
 ): () => void {
   let source: StreamSource | undefined
   let timer: ReturnType<typeof setTimeout> | undefined

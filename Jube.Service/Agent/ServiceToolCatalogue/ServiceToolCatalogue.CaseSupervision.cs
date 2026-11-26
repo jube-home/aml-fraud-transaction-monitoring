@@ -41,6 +41,20 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "CaseSupervisionReassign", OperationKind.Write, true, false,
                     "Locks an open case to another analyst who can see it, recording the handover in the case " +
                     "journal.",
+                    CaseSupervisionService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "CaseSupervisionTakeOver", OperationKind.Write, false, false,
+                    "Takes an open case from whoever holds it and locks it to the caller, recording the reason " +
+                    "in the case journal.",
+                    CaseSupervisionService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "CaseSupervisionSetLegalHold", OperationKind.Write, true, false,
+                    "Places a case under legal hold, or lifts the hold, recording the reason in the case " +
+                    "journal.",
+                    CaseSupervisionService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "CaseSupervisionGetLegalHold", OperationKind.Read, true, false,
+                    "Says whether a case is under legal hold, since when, and for what reason.",
                     CaseSupervisionService.RequiredPermissions)
             ]);
         }

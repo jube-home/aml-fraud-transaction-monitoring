@@ -56,11 +56,9 @@ The settings are as follows:
 
 | Value                      | Description                                                                                                         | Example |
 |----------------------------|---------------------------------------------------------------------------------------------------------------------|---------|
-| Quality review sample rate | Set on the Case Workflow, from 0 to 0.5. The share of the low priority cases of the Case Workflow that are picked.   | 0.05    |
+| Risk qa sample rate | Set on the Case Workflow, from 0 to 0.5. The share of the low priority cases of the Case Workflow that are picked.   | 0.05    |
 | CaseRiskQaSampleRate       | Environment Variable. The rate used where the Case Workflow leaves its own empty. 0.05 by default, being five in a hundred. | 0.05    |
 | CaseRiskQaMaxPriority      | Environment Variable. The Priority below which a case in the Standard lane is of low priority. 25 by default.       | 25      |
-
-{% comment %}TODO(verify): confirm on a running system the label under which the Case Workflow form presents RiskQaSampleRate in its Ranking group, taken here as Quality review sample rate from Creating Case Workflows; the label is not in en.json.{% endcomment %}
 
 There is one further manner in which a case comes to be picked. Where an analyst overrides a triage recommendation, the case is drawn again at a raised rate, as described in [Working the Triage Recommendation](../WorkingTriageRecommendation/index.html), so that the cases on which person and agent disagree are sampled more often.
 

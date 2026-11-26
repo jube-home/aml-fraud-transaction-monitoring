@@ -33,6 +33,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
 using JubeDynamicEnvironment = Jube.DynamicEnvironment.DynamicEnvironment;
+using Jube.Test.CaseRisk.Models;
+using System.Threading;
 
 namespace Jube.Test.CaseRisk
 {
@@ -74,7 +76,7 @@ namespace Jube.Test.CaseRisk
             CaseSearchService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus(),
                 dynamicEnvironment, TestLog.NoOp);
 
-        private async Task<CaseRiskSeeder.Seeded> WorkflowAsync(DbContext dbContext, params string[] users)
+        private async Task<CaseRiskSeeded> WorkflowAsync(DbContext dbContext, params string[] users)
         {
             var workflow = await seeder.SeedWorkflowAsync(dbContext);
             await seeder.GrantAsync(dbContext, workflow, users.Length == 0 ? [Me] : users);
@@ -82,7 +84,7 @@ namespace Jube.Test.CaseRisk
             return workflow;
         }
 
-        private static CaseSearchRequestDto Request(CaseRiskSeeder.Seeded workflow, CaseSearchView? view = null,
+        private static CaseSearchRequestDto Request(CaseRiskSeeded workflow, CaseSearchView? view = null,
             CaseSearchSort sort = CaseSearchSort.Triage, int take = 50, int skip = 0) => new()
             {
                 CaseWorkflowGuid = workflow.WorkflowGuid,
@@ -297,6 +299,79 @@ namespace Jube.Test.CaseRisk
         }
 
         [Fact]
+        public async Task AFindCanPinTheCaseKeyAndAnyPayloadFieldAndEveryTermMustMatchAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var workflow = await WorkflowAsync(dbContext);
+
+            Task<int> SeedAsync(string value, string country, string amount) => seeder.SeedCaseAsync(dbContext, workflow,
+                workflow.Neutral, caseKeyValue: value,
+                json: "{\"payload\":{\"BillingCountry\":\"" + country + "\",\"Channel\":\"" + amount + "\"}}");
+
+            var workflowId = await dbContext.CaseWorkflow.Where(w => w.Guid == workflow.WorkflowGuid).Select(w => w.Id)
+                .FirstAsync();
+
+            foreach (var name in new[] { "AccountId", "BillingCountry", "Channel" })
+            {
+                await dbContext.InsertAsync(new CaseWorkflowXPath
+                {
+                    CaseWorkflowId = workflowId, Name = name, XPath = "$." + name, Active = 1, Deleted = 0,
+                    CreatedDate = DateTime.UtcNow, CreatedUser = "test"
+                });
+            }
+
+            var gbWeb = await SeedAsync("ACC-1", "GB", "web");
+            var gbShop = await SeedAsync("ACC-2", "GB", "shop");
+            var fr = await SeedAsync("ACC-3", "FR", "web");
+            var service = await BuildAsync(dbContext, Me);
+
+            try
+            {
+                async Task<List<int>> RunAsync(string find) => Ids(await service.RunAsync(Find(Request(workflow), find)));
+
+                (await RunAsync("AccountId:ACC-1")).Should().BeEquivalentTo([gbWeb]);
+                (await RunAsync("accountid=ACC-2")).Should().BeEquivalentTo([gbShop]);
+                (await RunAsync("accountid=acc-2")).Should().BeEmpty();
+                (await RunAsync("AccountId=ACC")).Should().BeEmpty();
+                (await RunAsync("billingcountry:gb")).Should().BeEquivalentTo([gbWeb, gbShop]);
+                (await RunAsync("BillingCountry=GB")).Should().BeEquivalentTo([gbWeb, gbShop]);
+                (await RunAsync("BillingCountry=g")).Should().BeEmpty();
+                (await RunAsync("BillingCountry:GB Channel:web")).Should().BeEquivalentTo([gbWeb]);
+                (await RunAsync("BillingCountry:GB ACC-2")).Should().BeEquivalentTo([gbShop]);
+                (await RunAsync("Channel:\"w eb\"")).Should().BeEmpty();
+                (await RunAsync("Missing:value")).Should().BeEmpty();
+                (await RunAsync("BillingCountry:'; drop table \"Case\"; --")).Should().BeEmpty();
+                (await RunAsync("BillingCountry:%")).Should().BeEmpty();
+                (await RunAsync("ACC-3")).Should().BeEquivalentTo([fr]);
+            }
+            finally
+            {
+                await dbContext.CaseWorkflowXPath.Where(x => x.CaseWorkflowId == workflowId).DeleteAsync();
+            }
+        }
+
+        [Fact]
+        public async Task AKeyValueThatContainsAColonOrAnEqualsSignIsStillFoundAsLiteralTextAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var workflow = await WorkflowAsync(dbContext);
+
+            var ipv6 = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, caseKeyValue: "2001:db8::1");
+            var mac = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral,
+                caseKeyValue: "00:1A:2B:3C:4D:5E");
+            var prefixed = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, caseKeyValue: "ID:123");
+            var equals = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, caseKeyValue: "REF=77");
+            var service = await BuildAsync(dbContext, Me);
+
+            async Task<List<int>> RunAsync(string find) => Ids(await service.RunAsync(Find(Request(workflow), find)));
+
+            (await RunAsync("2001:db8::1")).Should().BeEquivalentTo([ipv6]);
+            (await RunAsync("00:1A:2B:3C:4D:5E")).Should().BeEquivalentTo([mac]);
+            (await RunAsync("ID:123")).Should().BeEquivalentTo([prefixed]);
+            (await RunAsync("REF=77")).Should().BeEquivalentTo([equals]);
+        }
+
+        [Fact]
         public async Task AFindNeverReachesACaseOfAnotherTenantOrAWorkflowTheRoleIsNotGrantedAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -429,7 +504,7 @@ namespace Jube.Test.CaseRisk
             (await service.RunAsync(Request(workflow))).Rows.Single(r => r.CaseId == cooled).Risk.Lane.Should().Be(4);
         }
 
-        private async Task<int> ViewedCaseAsync(DbContext dbContext, CaseRiskSeeder.Seeded workflow, string key,
+        private async Task<int> ViewedCaseAsync(DbContext dbContext, CaseRiskSeeded workflow, string key,
             DateTime? viewedAt = null)
         {
             var id = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, caseKeyValue: key);
@@ -444,7 +519,7 @@ namespace Jube.Test.CaseRisk
             return id;
         }
 
-        private static async Task<List<int>> ReasonsAsync(CaseSearchService service, CaseRiskSeeder.Seeded workflow,
+        private static async Task<List<int>> ReasonsAsync(CaseSearchService service, CaseRiskSeeded workflow,
             int caseId)
         {
             var row = (await service.RunAsync(Request(workflow))).Rows.Single(r => r.CaseId == caseId);
@@ -580,7 +655,7 @@ namespace Jube.Test.CaseRisk
             Ids(returned).OrderBy(i => i).Should().Equal(flagged);
 
             var counts = await service.CountsAsync(workflow.WorkflowGuid);
-            counts.Single(c => c.Kind == "View" && c.Key == ((int)CaseSearchView.Returned).ToString()).Count
+            counts.Single(c => c.KindId == (int)CaseSearchCountKind.View && c.Key == ((int)CaseSearchView.Returned).ToString()).Count
                 .Should().Be(flagged.Count);
         }
 
@@ -714,14 +789,14 @@ namespace Jube.Test.CaseRisk
 
             var counts = await service.CountsAsync(workflow.WorkflowGuid);
 
-            counts.Where(c => c.Kind == "View").Select(c => c.Name).Should().Equal("My cases", "Returned to me",
+            counts.Where(c => c.KindId == (int)CaseSearchCountKind.View).Select(c => c.Name).Should().Equal("My cases", "Returned to me",
                 "Free for all", "Urgent", "Overdue", "All open", "Quality review samples", "Checklist SLA breached",
                 "Checklist items open");
             counts.Single(c => c.Name == "All open").Count.Should().Be(3);
             counts.Single(c => c.Name == "Free for all").Count.Should().Be(3);
             counts.Single(c => c.Name == "My cases").Count.Should().Be(0);
             var own = counts.Single(c => c.Name == "Wanted only");
-            own.Kind.Should().Be("Own");
+            own.KindId.Should().Be((int)CaseSearchCountKind.Own);
             own.Mine.Should().BeTrue();
             own.Count.Should().Be(2);
             counts.Single(c => c.Name == "Broken").Failed.Should().BeTrue();
@@ -844,7 +919,7 @@ namespace Jube.Test.CaseRisk
             var tenantB = await BuildAsync(dbContext, fx.Seed.UserTenantB);
             await Assert.ThrowsAsync<NotFoundException>(() => tenantB.RunAsync(Request(workflow)));
             await Assert.ThrowsAsync<NotFoundException>(() => tenantB.RunAsync(Request(
-                new CaseRiskSeeder.Seeded(Guid.NewGuid(), Guid.Empty, Guid.Empty, Guid.Empty))));
+                new CaseRiskSeeded(Guid.NewGuid(), Guid.Empty, Guid.Empty, Guid.Empty))));
         }
 
         [Fact]
@@ -938,7 +1013,7 @@ namespace Jube.Test.CaseRisk
 
             (await dbContext.CaseEvent.CountAsync(w => w.CaseId == top && w.CaseEventTypeId == 2
                                                        && w.CreatedUser == Me)).Should().Be(1);
-            (await new CaseViewRepository(dbContext, Me).GetAsync(top)).Should().NotBeNull();
+            (await new CaseViewRepository(dbContext, Me).GetByCaseIdAsync(top)).Should().NotBeNull();
 
             var again = await service.SkimAsync(Request(workflow));
             again.Case!.CaseId.Should().Be(top);
@@ -1056,8 +1131,18 @@ namespace Jube.Test.CaseRisk
 
             (await (await BuildAsync(dbContext, fx.Seed.UserTenantB)).WorkflowsAsync()).Select(w => w.Guid)
                 .Should().NotContain(granted.WorkflowGuid);
-            await Assert.ThrowsAsync<ForbiddenException>(() =>
-                BuildAsync(dbContext, fx.Seed.UserWithoutPermission).Result.WorkflowsAsync());
+            await Assert.ThrowsAsync<ForbiddenException>(async () => await (await BuildAsync(dbContext, fx.Seed.UserWithoutPermission)).WorkflowsAsync());
+        }
+
+        [Fact]
+        public async Task APreCancelledTokenStopsWorkflowsWithOperationCancelledAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildAsync(dbContext, fx.Seed.UserWithPermission);
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.WorkflowsAsync(cancellation.Token));
         }
     }
 }

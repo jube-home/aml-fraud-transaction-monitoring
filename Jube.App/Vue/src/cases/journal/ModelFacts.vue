@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ServerChart from '../../components/ServerChart.vue'
-import {useFormat} from '../../composables/useFormat'
-import {useUiStore} from '../../stores/ui'
-import {transactionChartBody, transactionChartUrl} from './api'
-import {directionOf, scoreKind, shownInputs, staleDays, trainedAgeDays, unlabelled} from './facts'
-import type {Adaptation} from './types'
+import { useFormat } from '../../composables/useFormat'
+import { useUiStore } from '../../stores/ui'
+import { transactionChartBody, transactionChartUrl, type TransactionChartBody } from './api'
+import { directionOf, scoreKind, shownInputs, staleDays, trainedAgeDays, unlabelled } from './facts'
+import { adaptationSource, type Adaptation } from './types'
 
 const props = defineProps<{ adaptation: Adaptation; workflow: string; id: number; now: Date }>()
 
-const {t} = useI18n()
-const {date, fixed, number, percent} = useFormat()
+const { t } = useI18n()
+const { date, fixed, number, percent } = useFormat()
 const ui = useUiStore()
 const dark = computed(() => ui.resolvedTheme === 'jube-dark')
 
@@ -41,23 +41,28 @@ const bands = computed(() =>
 )
 
 const sourceText = computed(() => {
-  if (props.adaptation.source === 'exhaustive') return t('journal.drawer.source.exhaustive')
-  if (props.adaptation.source === 'advanced') return t('journal.drawer.source.advanced')
+  if (props.adaptation.sourceId === adaptationSource.exhaustive)
+    return t('journal.drawer.source.exhaustive')
+  if (props.adaptation.sourceId === adaptationSource.advanced)
+    return t('journal.drawer.source.advanced')
 
   return t('journal.drawer.source.http')
 })
 
 const runsOn = computed(() =>
-  props.adaptation.source === 'http' ? t('journal.facts.runsHttp') : t('journal.facts.runsInHouse'),
+  props.adaptation.sourceId === adaptationSource.http
+    ? t('journal.facts.runsHttp')
+    : t('journal.facts.runsInHouse'),
 )
 
 const unlabelledCount = computed(() => inputs.value.filter((item) => unlabelled(item)).length)
 
-function calibrationUrl(): string {
-  return transactionChartUrl(
-    'Calibration',
+function calibrationBody(): TransactionChartBody {
+  return transactionChartBody(
+    props.workflow,
+    props.id,
     props.adaptation.name,
-    props.adaptation.source,
+    props.adaptation.sourceId,
     dark.value,
   )
 }
@@ -120,8 +125,8 @@ function directionText(item: (typeof inputs.value)[number]): string {
         <dd v-if="adaptation.contribution?.baseValue != null" dir="ltr" class="font-mono">
           {{ fixed(adaptation.contribution.baseValue, 2) }}
           <span v-if="adaptation.contribution.space" class="text-base-content/70">{{
-              adaptation.contribution.space
-            }}</span>
+            adaptation.contribution.space
+          }}</span>
         </dd>
         <dd v-else class="text-base-content/70">{{ t('journal.facts.notDeclared') }}</dd>
         <dt class="text-base-content/70">{{ t('journal.facts.calibration') }}</dt>
@@ -173,8 +178,8 @@ function directionText(item: (typeof inputs.value)[number]): string {
       </dl>
       <div v-if="bands.length > 0" key="calibration" class="min-w-0">
         <ServerChart
-          :url="calibrationUrl()"
-          :body="transactionChartBody(workflow, id)"
+          :url="transactionChartUrl('Calibration')"
+          :body="calibrationBody()"
           :label="t('journal.drawer.calibration')"
           empty-on-refusal
         />
@@ -197,17 +202,17 @@ function directionText(item: (typeof inputs.value)[number]): string {
           <span dir="auto" class="min-w-0 truncate">{{ item.humanLabel ?? item.name }}</span>
           <span class="flex shrink-0 items-center gap-2 text-xs text-base-content/70">
             <span v-if="unlabelled(item)" class="badge badge-soft badge-sm">{{
-                t('journal.facts.unlabelled')
-              }}</span>
+              t('journal.facts.unlabelled')
+            }}</span>
             {{ directionText(item) }}
           </span>
         </li>
       </ul>
       <p v-if="hiddenInputs > 0" key="hidden" class="text-xs text-base-content/70">
-        {{ t('journal.drawer.hiddenInputs', {n: hiddenInputs}) }}
+        {{ t('journal.drawer.hiddenInputs', { n: hiddenInputs }) }}
       </p>
       <p v-if="unlabelledCount > 0" key="unlabelled" class="text-xs text-base-content/70">
-        {{ t('journal.facts.unlabelledCount', {n: unlabelledCount}) }}
+        {{ t('journal.facts.unlabelledCount', { n: unlabelledCount }) }}
       </p>
     </section>
 
@@ -216,14 +221,14 @@ function directionText(item: (typeof inputs.value)[number]): string {
         {{ t('journal.facts.group.health') }}
       </h4>
       <p v-if="adaptation.error" key="error" class="text-sm" role="alert">
-        {{ t('journal.drawer.error', {text: adaptation.error}) }}
+        {{ t('journal.drawer.error', { text: adaptation.error }) }}
       </p>
       <ul class="flex flex-col gap-1 text-sm">
         <li v-if="stale" key="stale">
-          {{ t('journal.facts.stale', {n: number(age ?? 0)}) }}
+          {{ t('journal.facts.stale', { n: number(age ?? 0) }) }}
         </li>
         <li v-else-if="age !== null" key="age" class="text-base-content/70">
-          {{ t('journal.facts.age', {n: number(age)}) }}
+          {{ t('journal.facts.age', { n: number(age) }) }}
         </li>
         <li v-if="adaptation.calibration?.calibrated === false" key="uncalibrated">
           {{ t('journal.facts.uncalibrated') }}

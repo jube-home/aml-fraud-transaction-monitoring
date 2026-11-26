@@ -16,17 +16,10 @@ using System.Net;
 using System.Text;
 using Jube.Dto.Options;
 using Jube.Dto.Query.ModelGovernance;
+using Jube.Service.Query.ModelGovernance.Models;
 
 namespace Jube.Service.Query.ModelGovernance
 {
-    public sealed record ModelCardDrift(string ScoreName, DateTime ObservedDate, double Psi, int StatusId);
-
-    public sealed record ModelCardExhaustive(double? Score, int? Models, DateTime? CompletedDate);
-
-    public sealed record ModelCardInput(string Name, int KindId, Guid ModelGuid, DateTime Generated,
-        string GeneratedBy, ModelGovernanceRecordDto? Governance, int Versions, IReadOnlyList<ModelCardDrift> Drift,
-        ModelCardExhaustive? Exhaustive);
-
     public static class ModelCardBuilder
     {
         private static string E(string? value) => WebUtility.HtmlEncode(value ?? string.Empty);

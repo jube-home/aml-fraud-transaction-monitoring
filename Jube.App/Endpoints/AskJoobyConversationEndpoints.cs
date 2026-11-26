@@ -47,7 +47,8 @@ namespace Jube.App.Endpoints
                 .WithTags("AskJoobyConversation");
 
             group.MapGet("", ListAsync)
-                .Produces<List<AskJoobyConversationDto>>()
+                .Produces<AskJoobyConversationPageDto>()
+                .Produces(StatusCodes.Status400BadRequest)
                 .WithName("AskJoobyConversationGetAll");
 
             group.MapPost("", CreateAsync)
@@ -82,7 +83,7 @@ namespace Jube.App.Endpoints
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, [FromServices] IChatClient chatClient,
             [FromServices] IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator, CancellationToken token,
-            string search = "", int take = 50, int afterId = 0)
+            string search = "", int take = 50, string cursor = "")
         {
             var user = httpContext.User.Identity?.Name;
 
@@ -99,9 +100,13 @@ namespace Jube.App.Endpoints
                 var service = await AskJoobyConversationService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus, chatClient, embeddingGenerator, token: token);
 
-                var result = await service.ListConversationsAsync(search, take == 0 ? 50 : take, afterId, token);
+                var result = await service.ListConversationPageAsync(search, take == 0 ? 50 : take, cursor, token);
 
                 return TypedResults.Ok(result);
+            }
+            catch (DtoValidationException ex)
+            {
+                return TypedResults.BadRequest(ex.Message);
             }
             catch (NotAuthenticatedException)
             {

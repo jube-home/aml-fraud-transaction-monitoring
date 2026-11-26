@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>لم تتم مصادقتك.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>ليس لديك إذن للقيام بذلك.</value>
+  </data>
+    <data name="KindInvalid" xml:space="preserve">
+    <value>يجب أن يكون Kind 1 لعملية BPMN أو 2 لجدول قرار DMN.</value>
+  </data>
+    <data name="DuplicateVersion" xml:space="preserve">
+    <value>هذا المستند مطابق للإصدار {0} الموجود بالفعل في الفهرس ولم يُرفض أو يُحذف.</value>
+  </data>
+    <data name="RetractOwnOnly" xml:space="preserve">
+    <value>لا يمكن سحب الإصدار إلا من قِبل المستخدم الذي قدّمه.</value>
+  </data>
+    <data name="GuardNoLongerPasses" xml:space="preserve">
+    <value>لم يعد المستند يجتاز فحص النشر ({0}). ارفع إصدارًا مصحَّحًا.</value>
+  </data>
+    <data name="PurposeMissing" xml:space="preserve">
+    <value>لا يمكن تفعيل عملية بدون بيان الغرض. {0} ثم ارفع المستند المصحَّح كإصدار جديد.</value>
+  </data>
+    <data name="InstructionMissing" xml:space="preserve">
+    <value>لا يمكن تفعيل عملية ما دامت خطوة بشرية لا توضّح ما يجب فعله. أضف توثيقًا إلى: {0} ثم ارفع المستند المصحَّح كإصدار جديد.</value>
+  </data>
+    <data name="HashMismatch" xml:space="preserve">
+    <value>المستند المخزَّن لا يطابق التجزئة المسجَّلة عند الرفع، لذا لا يمكن اعتماده.</value>
+  </data>
+    <data name="RejectReasonRequired" xml:space="preserve">
+    <value>يتطلب الرفض سببًا لا يتجاوز {0} حرفًا.</value>
+  </data>
+    <data name="DecisionTableNotDeletable" xml:space="preserve">
+    <value>لا يمكن تعليق جدول القرار في المحرك، لذا لا يمكن حذفه. اعتمد إصدارًا بديلًا بدلًا من ذلك.</value>
+  </data>
+    <data name="NoApprovedVersionToDelete" xml:space="preserve">
+    <value>ليس للتعريف إصدار معتمد لحذفه.</value>
+  </data>
+    <data name="RequiredPermissionsMaxCount" xml:space="preserve">
+    <value>يمكن أن يتطلب التعريف {0} إذنًا على الأكثر.</value>
+  </data>
+    <data name="RequiredPermissionsUnknown" xml:space="preserve">
+    <value>هذه ليست معرّفات أذونات: {0}.</value>
+  </data>
+    <data name="RunAsUserRequired" xml:space="preserve">
+    <value>يجب أن تسمّي العملية مستخدم Jube الذي تُنفَّذ مهام الخدمة باسمه.</value>
+  </data>
+    <data name="RunAsUserInvalid" xml:space="preserve">
+    <value>يجب أن يكون مستخدم التنفيذ مستخدمًا نشطًا في المستأجر نفسه الذي ينتمي إليه التعريف.</value>
+  </data>
+    <data name="RunAsUserExceedsSubmitter" xml:space="preserve">
+    <value>يملك مستخدم التنفيذ أذونات لا يملكها الشخص الذي يقدّم العملية، لذا لا يمكن تنفيذها باسم ذلك المستخدم.</value>
+  </data>
+    <data name="ReferenceNotApproved" xml:space="preserve">
+    <value>يشير إلى {0} '{1}' الذي ليس له إصدار معتمد في فهرس هذا المستأجر. اعتمده أولًا.</value>
+  </data>
+    <data name="DecideOwnVersion" xml:space="preserve">
+    <value>لا يمكن اعتماد إصدار أو رفضه من قِبل الشخص الذي رفعه أو قدّمه.</value>
+  </data>
+    <data name="StatusNotExpected" xml:space="preserve">
+    <value>لا يمكن تنفيذ {1} إلا على إصدار حالته {0}؛ هذا الإصدار حالته {2}.</value>
+  </data>
+    <data name="DefinitionNotFound" xml:space="preserve">
+    <value>التعريف غير موجود.</value>
+  </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>الإصدار غير موجود.</value>
+  </data>
+</root>

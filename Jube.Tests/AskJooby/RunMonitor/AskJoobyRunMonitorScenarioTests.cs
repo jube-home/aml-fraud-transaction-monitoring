@@ -11,6 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,13 +21,15 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.AskJooby.Governance.Models;
 using Jube.Data.Poco;
-using Jube.Service.AskJoobyRunMonitor;
+using Jube.Service.Query.AskJoobyRunMonitor;
 using Jube.Test.AskJooby.Scenario;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
+using Jube.Data.Query.GetAskJoobyRunMonitorListQuery.Models;
+using Jube.Dto.Options;
 
 namespace Jube.Test.AskJooby.RunMonitor
 {
@@ -32,6 +37,10 @@ namespace Jube.Test.AskJooby.RunMonitor
     [Collection("Database")]
     public sealed class AskJoobyRunMonitorScenarioTests(DatabaseFixture fx) : IAsyncLifetime
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         private const string Specialist = "case-analyst-summary-statistics";
         private const string Other = "case-analyst-trend";
         private const string Stable = "case-analyst";
@@ -106,7 +115,7 @@ namespace Jube.Test.AskJooby.RunMonitor
             var context = fx.GetApplicationDbContext();
             opened.Add(context);
 
-            return await AskJoobyRunMonitorService.CreateAsync(context, user, TestLog.NoOp, audit: TestLog.NoOp);
+            return await AskJoobyRunMonitorService.CreateAsync(context, user, TestLog.NoOp, localizers, audit: TestLog.NoOp);
         }
 
         private static ScriptStep.ToolCall Plan(params (string Step, string Specialist)[] steps)
@@ -142,7 +151,7 @@ namespace Jube.Test.AskJooby.RunMonitor
             var row = list.Rows.Should().ContainSingle().Subject;
 
             row.Ask.Should().Be(TurnScenario.DefaultAsk);
-            row.State.Should().Be("Completed");
+            row.StateId.Should().Be((int)AskJoobyRunMonitorState.Completed);
             row.CreatedUser.Should().Be(user);
             row.SettingsStamp.Should().Be(turn.SettingsStamp).And.NotBeNullOrEmpty();
             row.ToolCalls.Should().BeGreaterThanOrEqualTo(1);
@@ -153,7 +162,7 @@ namespace Jube.Test.AskJooby.RunMonitor
 
             detail.Nodes.Should().ContainSingle();
             detail.Path.HasPlan.Should().BeFalse();
-            detail.Path.Items.Should().Contain(i => i.Kind == "ToolCall" && i.Name == "RunSqlQuery");
+            detail.Path.Items.Should().Contain(i => i.KindId == (int)AskJoobyRunMonitorPathItemKind.ToolCall && i.Name == "RunSqlQuery");
         }
 
         [Fact]
@@ -169,7 +178,7 @@ namespace Jube.Test.AskJooby.RunMonitor
 
             var row = (await (await MonitorAsync(user)).ListAsync(null)).Rows.Should().ContainSingle().Subject;
 
-            row.State.Should().Be("WrappedUp");
+            row.StateId.Should().Be((int)AskJoobyRunMonitorState.WrappedUp);
             row.StopReasonId.Should().Be((byte)TurnStopReason.IterationCap);
             row.StopReason.Should().Be("IterationCap");
             row.Health.Should().Contain("WrapUp");
@@ -196,20 +205,20 @@ namespace Jube.Test.AskJooby.RunMonitor
             var row = (await monitor.ListAsync(null)).Rows.Should().ContainSingle().Subject;
             var detail = await monitor.GetAsync(row.RootRunId);
 
-            detail.Path.HasPlan.Should().BeTrue(string.Join(", ", detail.ToolCalls.Select(s => $"{s.Tool}:{s.Status}")));
+            detail.Path.HasPlan.Should().BeTrue(string.Join(", ", detail.ToolCalls.Select(s => $"{s.Tool}:{s.StatusId}")));
             detail.Path.Steps.Should().HaveCount(2);
-            detail.Path.Items.Should().Contain(i => i.Kind == "Plan");
+            detail.Path.Items.Should().Contain(i => i.KindId == (int)AskJoobyRunMonitorPathItemKind.Plan);
 
-            var delegation = detail.Path.Items.Should().ContainSingle(s => s.Kind == "Delegation",
-                string.Join(" | ", detail.ToolCalls.Select(s => $"{s.Tool}:{s.Status}:{s.Result}"))).Subject;
+            var delegation = detail.Path.Items.Should().ContainSingle(s => s.KindId == (int)AskJoobyRunMonitorPathItemKind.Delegation,
+                string.Join(" | ", detail.ToolCalls.Select(s => $"{s.Tool}:{s.StatusId}:{s.Result}"))).Subject;
 
             delegation.Name.Should().Be(Stable);
             delegation.Alignment.Should().Be("OnPlan");
             delegation.PlanStepNumber.Should().Be(1);
             detail.Path.StepStatusFromEvents.Should().BeTrue("the plan was recorded as it ran");
-            detail.Path.Steps[0].Status.Should().Be("Returned", "the specialist reported and the scripted model never checked the step");
+            detail.Path.Steps[0].StatusId.Should().Be((int)AskJoobyRunMonitorPathStepStatus.Returned, "the specialist reported and the scripted model never checked the step");
             detail.Path.Steps[0].Delegations.Should().BeGreaterThan(0);
-            detail.Path.Steps[1].Status.Should().Be("Pending");
+            detail.Path.Steps[1].StatusId.Should().Be((int)AskJoobyRunMonitorPathStepStatus.Pending);
             detail.Nodes.Should().HaveCount(2);
             row.Agents.Should().Be(1);
         }

@@ -101,6 +101,17 @@ namespace Jube.AskJooby.Planning
             return step.Stable is null ? step.Specialist : $"{step.Stable} stable, {step.Specialist}";
         }
 
+        public static string Settled(PlanSnapshot plan)
+        {
+            var blocked = plan.Steps.Where(step => step.Status == PlanStepStatus.Blocked)
+                .Select(step => step.Number.ToString(CultureInfo.InvariantCulture)).ToList();
+
+            return blocked.Count == 0
+                ? "Every step is settled. Answer the caller now."
+                : $"No step is left to work on, and step {string.Join(", ", blocked)} is blocked. Answer the caller "
+                  + "now with what you have, and say plainly what was blocked and why.";
+        }
+
         public static string Render(PlanSnapshot plan)
         {
             var builder = new StringBuilder();

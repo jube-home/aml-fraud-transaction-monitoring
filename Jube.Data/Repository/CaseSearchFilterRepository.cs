@@ -18,11 +18,12 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using Concurrency;
+    using Jube.Data.Helpers;
     using Context;
     using LinqToDB;
     using LinqToDB.Async;
     using Poco;
+    using Models;
 
     public class CaseSearchFilterRepository(DbContext dbContext, string userName, int tenantRegistryId)
     {
@@ -109,27 +110,7 @@ namespace Jube.Data.Repository
             return id;
         }
 
-        public async Task<List<(Guid Guid, string Name, string ModelName)>> ListAccessibleWorkflowsAsync(
-            CancellationToken token = default)
-        {
-            var callerRole = CallerRole;
-
-            var rows = await dbContext.CaseWorkflow
-                .Where(w => w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                            && w.Active == 1
-                            && (w.Deleted == 0 || w.Deleted == null)
-                            && (w.EntityAnalysisModel.Deleted == 0 || w.EntityAnalysisModel.Deleted == null)
-                            && dbContext.CaseWorkflowRole.Any(r => r.CaseWorkflowGuid == w.Guid
-                                                                   && (r.Deleted == 0 || r.Deleted == null)
-                                                                   && callerRole.Contains(r.RoleRegistryGuid)))
-                .OrderBy(o => o.EntityAnalysisModel.Name).ThenBy(o => o.Name)
-                .Select(s => new { s.Guid, s.Name, ModelName = s.EntityAnalysisModel.Name })
-                .ToListAsync(token);
-
-            return rows.Select(r => (r.Guid, r.Name, r.ModelName)).ToList();
-        }
-
-        public Task<bool> RoleExistsAsync(Guid roleRegistryGuid, CancellationToken token = default)
+        public Task<bool> ExistsRoleRegistryAsync(Guid roleRegistryGuid, CancellationToken token = default)
         {
             return dbContext.RoleRegistry.AnyAsync(w => w.Guid == roleRegistryGuid
                                                         && w.TenantRegistryId == tenantRegistryId

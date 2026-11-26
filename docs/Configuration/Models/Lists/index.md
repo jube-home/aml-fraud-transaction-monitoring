@@ -23,6 +23,7 @@ Lists are no longer an item in the main menu. The purpose that positioning serve
 | Value  | Description                                                                                                                                                                     | Example      |
 |--------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------|
 | Name   | The name of the List, by which rules refer to it. Required, limited to 256 characters, and unique within the Model without regard to case.                                      | BadCustomers |
+| Description | An optional free text description of what the List is for, of up to 500 characters, shown to investigators and read by Ask Jooby.                                               | Account numbers known to be mule accounts |
 | Active | Whether the List is taken up by the engine and offered to rules. Active is off for a new List and must be switched on.                                                          | True         |
 | Locked | Whether the List is protected from change.                                                                                                                                      | False        |
 
@@ -110,9 +111,17 @@ Approve all pending approves every value awaiting approval in the List in one ac
 
 ## Uploading values
 
-Values can be loaded in bulk from a CSV file through the API, by a multipart POST of the file to `/api/EntityAnalysisModelListCsvFileUpload/{listId}`.
+{% comment %}SHOT id=models-lists-csv-upload
+     route=/models
+     steps=open-default-model, open-hub:Lists, open-first-row, scroll-to:CSV file of values
+     frame=page
+     state=a List opened beneath the default model, scrolled to its Values panel, which shows the Find a value box with Add value and Approve all pending, the CSV file of values choice with its Upload button and the Download CSV template link, and the grid of values below them
+     conveys=values are loaded in bulk by choosing a CSV file on the Values panel of a saved List, and an example file is offered to start from
+     alt=The Values panel of a List with the Find a value box, Add value and Approve all pending, the CSV file of values choice with an Upload button and a link to download the CSV template, above the grid of its values{% endcomment %}
 
-{% comment %}TODO(verify): the Vue user interface has no control to upload a CSV file to a List, and the downloadable template was removed with the Razor pages. Owner to decide whether the upload control is to be restored; this section then needs the name of the control.{% endcomment %}
+![The Values panel of a List with the Find a value box, Add value and Approve all pending, the CSV file of values choice with an Upload button and a link to download the CSV template, above the grid of its values](models-lists-csv-upload.png)
+
+Values can be loaded in bulk from a CSV file. On the Values panel of a saved List, choose the file under CSV file of values and press Upload; Download CSV template saves an example file. Only a file with the extension .csv is accepted, and an empty file is refused before it is sent. The upload is a multipart POST of the file to `/api/EntityAnalysisModelListCsvFileUpload/{listId}`, which the API also takes directly. The Values grid reloads when the upload finishes.
 
 There is no column header in the file. Each line is a List Value, optionally followed by a comma and a Delete Expiry Date in .NET's round-trip ("O") format, which avoids the day/month ambiguity inherent in free-form date parsing of a text file. Where the Delete Expiry Date is omitted or left blank, the List Value never expires. For example, a List Value with no expiry and one with a Delete Expiry Date:
 

@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-export const cardState = {ready: 1, empty: 2, error: 3} as const
+export const cardState = { ready: 1, empty: 2, error: 3 } as const
 
-export const styleMode = {external: 1, inline: 2} as const
+export const styleMode = { external: 1, inline: 2 } as const
 
-export const themeMode = {auto: 1, light: 2, dark: 3} as const
+export const themeMode = { auto: 1, light: 2, dark: 3 } as const
 
-export const roleAccepts = {any: 1, numeric: 2, time: 3, numericOrTime: 4} as const
+export const roleAccepts = { any: 1, numeric: 2, time: 3, numericOrTime: 4 } as const
 
-export const markupKind = {svg: 1, html: 2} as const
+export const markupKind = { svg: 1, html: 2 } as const
 
 export const templateKindId = 29
 

@@ -19,6 +19,7 @@ using Xunit;
 
 namespace Jube.Test.Analytics
 {
+    [Trait("Category", "Unit")]
     public class BivariateCopulaTests
     {
         private static (double[] U, double[] V) SimulateFromCopula(IBivariateCopula copula, int n, int seed)

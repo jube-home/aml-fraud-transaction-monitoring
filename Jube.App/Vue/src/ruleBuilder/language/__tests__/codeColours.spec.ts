@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {readFileSync} from 'node:fs'
-import {resolve} from 'node:path'
-import {describe, expect, it} from 'vitest'
-import {contrastRatio, type Rgb} from '../../../composables/contrast'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { contrastRatio, type Rgb } from '../../../cases/contrast'
 
 function rgb(hex: string): Rgb {
   const value = hex.replace('#', '')

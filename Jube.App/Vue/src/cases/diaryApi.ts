@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export const diaryApi = {
   set: (caseId: number, diaryTypeId: number, dueDate: string) =>
-    useApi('/api/CaseDiary/Set', {method: 'POST', body: {caseId, diaryTypeId, dueDate}}),
-  clear: (caseId: number) => useApi('/api/CaseDiary/Clear', {method: 'POST', body: {caseId}}),
+    useApi('/api/CaseDiary/Set', { method: 'POST', body: { caseId, diaryTypeId, dueDate } }),
+  clear: (caseId: number) => useApi('/api/CaseDiary/Clear', { method: 'POST', body: { caseId } }),
 }
 
 export function localInputToIso(value: string): string | null {

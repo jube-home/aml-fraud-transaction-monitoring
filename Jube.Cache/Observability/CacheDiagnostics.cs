@@ -24,10 +24,10 @@ namespace Jube.Cache.Observability
         private static readonly string Version = Asm.Version?.ToString() ?? "0.0.0";
         private static readonly Meter Meter = new(Name, Version);
 
-        private static readonly Counter<long> RespCallCount =
+        private static readonly Counter<long> respCallCount =
             Meter.CreateCounter<long>("jube.cache.resp.call.count", "{call}");
 
-        private static readonly Histogram<double> RespCallDuration =
+        private static readonly Histogram<double> respCallDuration =
             Meter.CreateHistogram<double>("jube.cache.resp.call.duration", "ms");
 
         private static long inFlightCount;
@@ -89,8 +89,8 @@ namespace Jube.Cache.Observability
         private static void Record(string call, double elapsedMilliseconds)
         {
             var tags = new TagList { { "call", call } };
-            RespCallCount.Add(1, tags);
-            RespCallDuration.Record(elapsedMilliseconds, tags);
+            respCallCount.Add(1, tags);
+            respCallDuration.Record(elapsedMilliseconds, tags);
 
             CacheCallCounters.CacheCallCounters.Record(call, elapsedMilliseconds);
         }

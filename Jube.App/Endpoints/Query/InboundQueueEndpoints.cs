@@ -27,6 +27,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
+using Jube.Data.Repository.Models;
 
 namespace Jube.App.Endpoints.Query
 {
@@ -125,9 +126,9 @@ namespace Jube.App.Endpoints.Query
             {
                 return TypedResults.Conflict(ex.Message);
             }
-            catch (ArgumentException ex)
+            catch (ArgumentNullException)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest();
             }
         }
     }

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Nie jesteś uwierzytelniony.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Nie masz uprawnień do wykonania tej czynności.</value>
+  </data>
+    <data name="ManagedByBindingChange" xml:space="preserve">
+    <value>Tym hakiem zarządza powiązanie procesu z formularzem, makrem lub statusem. Zmień powiązanie.</value>
+  </data>
+    <data name="ManagedByBindingRemove" xml:space="preserve">
+    <value>Tym hakiem zarządza powiązanie procesu z formularzem, makrem lub statusem. Usuń powiązanie.</value>
+  </data>
+    <data name="NameLength" xml:space="preserve">
+    <value>Name musi mieć od 1 do {0} znaków.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Description może mieć najwyżej {0} znaków.</value>
+  </data>
+    <data name="EventKindInvalid" xml:space="preserve">
+    <value>EventKind nie jest zadeklarowanym zdarzeniem.</value>
+  </data>
+    <data name="ModeInvalid" xml:space="preserve">
+    <value>Mode musi mieć wartość 1 (start) lub 2 (korelacja komunikatu).</value>
+  </data>
+    <data name="MessageNameRequired" xml:space="preserve">
+    <value>Hak korelujący wymaga MessageName o długości do {0} znaków.</value>
+  </data>
+    <data name="MaxStartsPerMinuteRange" xml:space="preserve">
+    <value>MaxStartsPerMinute musi mieścić się w zakresie od 1 do {0}.</value>
+  </data>
+    <data name="MaxConcurrentInstancesRange" xml:space="preserve">
+    <value>MaxConcurrentInstances musi mieścić się w zakresie od 1 do {0}.</value>
+  </data>
+    <data name="CompletionPolicyInvalid" xml:space="preserve">
+    <value>CompletionPolicy musi mieć wartość 0 (nic) lub 1 (sprawy nie można zamknąć, dopóki trwa).</value>
+  </data>
+    <data name="CompletionPolicyStartOnly" xml:space="preserve">
+    <value>Tylko hak uruchamiający proces może wstrzymać sprawę do jego zakończenia.</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>Mapowana nazwa zmiennej „{0}” jest niedozwolona.</value>
+  </data>
+    <data name="VariableSourceNotExposed" xml:space="preserve">
+    <value>Zdarzenie nie udostępnia „{0}”. Udostępnia: {1}.</value>
+  </data>
+    <data name="DefinitionKeyNotFound" xml:space="preserve">
+    <value>Nie ma procesu o kluczu „{0}”.</value>
+  </data>
+    <data name="DefinitionNotApproved" xml:space="preserve">
+    <value>Proces „{0}” nie ma zatwierdzonej wersji, więc hak nie może go wskazywać.</value>
+  </data>
+    <data name="HookNotFound" xml:space="preserve">
+    <value>Nie ma haka procesu {0}.</value>
+  </data>
+</root>

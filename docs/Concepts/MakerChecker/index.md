@@ -115,7 +115,7 @@ The remainder of Integrity shows the dependency graph against which each approva
 
 Every entity the model synchronisation loads is approvable, as follows:
 
-Model, Lists and List Values, Dictionaries and Dictionary KVPs, Request XPaths, Inline Scripts (the model-level wiring), Inline Functions, Gateway Rules, Sanctions, Abstraction Rules, Abstraction Calculations, TTL Counters, HTTP Adaptations, Graph Recall entities, Svirfd, Exhaustive Search Instances, Advanced Analytics instances, Activation Rules, Response Elevation Ranges and Tags.
+Model, Request XPaths, Svirfd, Inline Functions, Inline Scripts (the model-level wiring), Lists and List Values, Dictionaries and Dictionary KVPs, Gateway Rules, Sanctions, TTL Counters, Graph Recall entities, Abstraction Rules, Abstraction Calculations, Exhaustive Search Instances, Advanced Analytics instances, HTTP Adaptations, Activation Rules, Response Elevation Ranges and Tags.
 
 Force overrides are also approvable, at the model level (approval kind 22) and against a named Activation Rule (approval kind 23). Only Force rows are governed, and a Suppress override stays outside approval. A Force override takes effect only once approved, an edit to its Delete Expiry Date or its removal is a new version that needs approval while the last approved version stays in force, and the maker of a version is the person who last changed it. The engine loads Suppress overrides directly and Force overrides through the approved version only. See [Activation Rules Override](../../Configuration/Models/ActivationRulesOverride/index.html).
 
@@ -154,7 +154,7 @@ Resolution is set-based. The engine reads, for each kind of entity in a model, t
 
 A delete is a pending change. Deleting writes the pre-delete row to the version table and increments the version, as an update does. The entity keeps running at its last approved version until a checker approves the deletion. An approved deletion removes the entity from the engine and from the lists of the user interface, whereas a rejected deletion keeps the entity running.
 
-{% comment %}TODO(verify): this page formerly stated that deleted records can be opened, reviewed and revived by an edit. The Vue user interface has a Restore change in the Approval history and Retract for a rejected deletion, yet no means could be found from code of opening a record whose deletion has been approved. Confirm on a running system whether an approved deletion can still be opened and revived, and state the manner here.{% endcomment %}
+In the Approval history a change that follows a deletion version is shown as Restore, and a rejected deletion is withdrawn with Retract. The lists of the user interface offer no record whose deletion has been approved.
 
 An insert is invisible until approved. A new record is version 1 with no approval, so the engine does not load it until a checker approves it.
 
@@ -223,6 +223,8 @@ Activation rules no longer have a review status. The review status column, its D
 
 Every versioned entity has a version history endpoint, from which the Superseded versions of the Approval section are drawn. Each endpoint checks the caller's permission and tenant on every call. An id the caller cannot see returns not found rather than forbidden, so the endpoint does not reveal which ids exist in another tenant. Where the caller is not permitted, the Approval section states that the version history, or the approval history, is not available.
 
+Ask Jooby reads the same history. Every versioned area with a version history endpoint has one read tool, named after the area with `ListVersions` (for example `EntityAnalysisModelActivationRuleListVersions`), held by the Inspector of that area. It takes the numeric id of the object, not of one of its versions, and returns the newest 200 saved versions, newest first, one row per version with the settings as they stood, the version number, who saved it and when. It applies the permission and tenant check of the endpoint above, so an id in another tenant answers an empty list, and it returns only the fields the page for the object shows: the stored password hash of a user, for example, is never returned. Tenant versions are for the landlord only. No tool restores, approves or compares by choosing an old version: the history is read only.
+
 ## Edge behaviour
 
 * Inline script properties are not checked by the approval pre-flight. They carry no version and default to approved.
@@ -231,8 +233,7 @@ Every versioned entity has a version history endpoint, from which the Superseded
 * List and dictionary content is outside the synchronisation watermark. A content change that writes no approval row and no schedule change is picked up at the next full synchronisation rather than by the gate.
 * A bulk approval commits each item as it goes. If an item is deleted concurrently, the items before it stay approved and the call returns not found.
 * Synchronisation steps other than the API user sync log and continue on error. The API user sync fails the cycle, so a tenant whose API user sync fails permanently holds up the other tenants in the same poll.
-
-{% comment %}TODO(verify): confirm whether changing the output flags of an Advanced Analytics instance opens an approval cycle (a new version awaiting approval), as was noted for addition to this page, and add it to the list above if so.{% endcomment %}
+* Changing the Active, Response payload or Report table switches of an Advanced Analytics instance needs permission 47, Advanced Analytics Promote Model, and, as any update of an approvable entity, writes a new version that awaits approval.
 
 ## Consequences
 

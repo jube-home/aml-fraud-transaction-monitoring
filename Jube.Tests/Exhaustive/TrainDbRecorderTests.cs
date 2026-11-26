@@ -27,6 +27,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Service")]
     [Collection("Database")]
     public class TrainDbRecorderTests(DatabaseFixture fx)
     {
@@ -271,7 +272,7 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public async Task ReselectingTrialVariables_NeverLeavesTheSoftDeletedRowsInThePromotedVariableListTheEngineLoadsAsync()
+        public async Task ReselectingTrialVariablesNeverLeavesTheSoftDeletedRowsInThePromotedVariableListTheEngineLoadsAsync()
         {
             var (instanceId, _) = await NewInstanceAsync();
             await using var db = fx.GetDbContext();

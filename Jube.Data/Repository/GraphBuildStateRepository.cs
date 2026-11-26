@@ -23,9 +23,9 @@ namespace Jube.Data.Repository
     using LinqToDB.Async;
     using Poco;
 
-    public class GraphBuildStateRepository(DbContext dbContext)
+    public class GraphBuildStateRepository(DbContext dbContext, int tenantRegistryId)
     {
-        public async Task<GraphBuildState> GetOrCreateAsync(int tenantRegistryId, Guid graphRegistryEdgeGuid,
+        public async Task<GraphBuildState> GetOrInsertByGraphRegistryEdgeGuidAsync(Guid graphRegistryEdgeGuid,
             CancellationToken token = default)
         {
             var existing = await dbContext.GraphBuildState.FirstOrDefaultAsync(s =>
@@ -47,12 +47,12 @@ namespace Jube.Data.Repository
             return created;
         }
 
-        public Task<List<GraphBuildState>> GetByTenantAsync(int tenantRegistryId, CancellationToken token = default)
+        public Task<List<GraphBuildState>> GetAsync(CancellationToken token = default)
         {
             return dbContext.GraphBuildState.Where(s => s.TenantRegistryId == tenantRegistryId).ToListAsync(token);
         }
 
-        public Task ResetAsync(int tenantRegistryId, IReadOnlyCollection<Guid> graphRegistryEdgeGuids,
+        public Task ResetAsync(IReadOnlyCollection<Guid> graphRegistryEdgeGuids,
             CancellationToken token = default)
         {
             return dbContext.GraphBuildState

@@ -22,7 +22,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
     public sealed class AdaptationHttpClientCache(TimeSpan retirementMargin) : IDisposable
     {
         private readonly CancellationTokenSource shutdown = new();
-        private readonly Dictionary<int, Entry> current = new();
+        private readonly Dictionary<int, AdaptationHttpClientEntry> current = new();
         private readonly object gate = new();
         private int pendingRetirements;
 
@@ -32,7 +32,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
 
         public void Dispose()
         {
-            List<Entry> entries;
+            List<AdaptationHttpClientEntry> entries;
 
             lock (gate)
             {
@@ -77,7 +77,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
         public HttpClient Acquire(int tenantRegistryId, int maxConnections, bool validateSsl, int timeout,
             bool allowInsecureTargets)
         {
-            var key = new Key(maxConnections, validateSsl, timeout, allowInsecureTargets);
+            var key = new AdaptationHttpClientKey(maxConnections, validateSsl, timeout, allowInsecureTargets);
 
             lock (gate)
             {
@@ -91,21 +91,21 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
                     Retire(existing);
                 }
 
-                var created = new Entry(key, Create(maxConnections, validateSsl, timeout, allowInsecureTargets));
+                var created = new AdaptationHttpClientEntry(key, Create(maxConnections, validateSsl, timeout, allowInsecureTargets));
                 current[tenantRegistryId] = created;
 
                 return created.Client;
             }
         }
 
-        private void Retire(Entry entry)
+        private void Retire(AdaptationHttpClientEntry entry)
         {
             Interlocked.Increment(ref pendingRetirements);
 
             _ = DisposeAfterGraceAsync(entry);
         }
 
-        private async Task DisposeAfterGraceAsync(Entry entry)
+        private async Task DisposeAfterGraceAsync(AdaptationHttpClientEntry entry)
         {
             try
             {
@@ -121,10 +121,5 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
                 Interlocked.Decrement(ref pendingRetirements);
             }
         }
-
-        private readonly record struct Key(int MaxConnections, bool ValidateSsl, int Timeout,
-            bool AllowInsecureTargets);
-
-        private sealed record Entry(Key Key, HttpClient Client);
     }
 }

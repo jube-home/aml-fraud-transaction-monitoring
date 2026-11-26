@@ -12,6 +12,7 @@
  */
 
 using System.Net;
+using Jube.Case.Outbound.Interfaces;
 
 namespace Jube.Case.Outbound
 {

@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {matchesFormat} from './text'
-import type {CaseFieldEntry} from './types'
+import { useI18n } from 'vue-i18n'
+import { matchesFormat } from './text'
+import type { CaseFieldEntry } from './types'
 
 defineProps<{ fields: CaseFieldEntry[] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 function valueStyle(entry: CaseFieldEntry): Record<string, string> {
   if (!matchesFormat(entry)) return {}
@@ -56,10 +56,9 @@ function painted(entry: CaseFieldEntry): boolean {
           {{ entry.name }}
         </dt>
         <dd class="min-w-0 break-words font-mono text-sm">
-          <span
-            :class="painted(entry) ? 'rounded-sm px-1' : ''"
-            :style="valueStyle(entry)"
-          >{{ entry.value }}</span>
+          <span :class="painted(entry) ? 'rounded-sm px-1' : ''" :style="valueStyle(entry)">{{
+            entry.value
+          }}</span>
         </dd>
       </div>
     </dl>

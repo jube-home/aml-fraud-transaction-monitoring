@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {DriftEntry} from './types'
+import type { DriftEntry } from './types'
 
 export function changedPaths(drift: DriftEntry[] | null | undefined): Set<string> {
   return new Set((drift ?? []).map((entry) => entry.path.toLowerCase()))

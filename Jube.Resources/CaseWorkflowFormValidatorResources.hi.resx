@@ -126,4 +126,7 @@
     <data name="TemplateInvalid" xml:space="preserve">
     <value>फ़ॉर्म टेम्पलेट कंपाइल नहीं होता: {0}</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
+  </data>
 </root>

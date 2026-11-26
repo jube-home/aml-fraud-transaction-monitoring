@@ -14,18 +14,18 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {datasourceApi} from '../datasource/api'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { datasourceApi } from '../datasource/api'
 import GridRowSummary from '../components/GridRowSummary.vue'
-import {dashboardApi} from './api'
-import {parameterType} from './types'
+import { dashboardApi } from './api'
+import { parameterType } from './types'
 
 const props = defineProps<{ registryId: number }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const tiles = useQuery({
   queryKey: computed(() => queryKeys.visualisationTiles(props.registryId)),
@@ -95,8 +95,8 @@ function typeName(id: number): string {
           >
             <span dir="auto" class="font-medium">{{ tile.name }}</span>
             <span class="badge badge-sm badge-soft font-mono">{{
-                kindName(tile.displayKindId)
-              }}</span>
+              kindName(tile.displayKindId)
+            }}</span>
           </li>
         </ul>
       </section>
@@ -127,13 +127,13 @@ function typeName(id: number): string {
           >
             <span dir="auto" class="font-medium">{{ parameter.name }}</span>
             <span class="badge badge-sm badge-soft font-mono">{{
-                typeName(parameter.dataTypeId)
-              }}</span>
+              typeName(parameter.dataTypeId)
+            }}</span>
             <span
               v-if="parameter.required"
               key="required"
               class="badge badge-sm badge-neutral font-mono"
-            >{{ t('visualisation.required') }}</span
+              >{{ t('visualisation.required') }}</span
             >
           </li>
         </ul>

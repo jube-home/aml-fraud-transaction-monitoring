@@ -111,4 +111,16 @@
     <data name="ProcessStepsUnavailable" xml:space="preserve">
     <value>Jube could not reach the process engine, so it cannot tell whether this case still has next steps open. Try again in a moment.</value>
   </data>
+    <data name="ClosedStatusIdMinimum" xml:space="preserve">
+    <value>The closed status must be a whole number of zero or more.</value>
+  </data>
+    <data name="ClosedStatusIdRange" xml:space="preserve">
+    <value>The closed status must be a whole number from 0 to 4.</value>
+  </data>
+    <data name="ClosedReasonIdRange" xml:space="preserve">
+    <value>The close reason must be a whole number from 0 to 8.</value>
+  </data>
+    <data name="ClosedReasonNoteLength" xml:space="preserve">
+    <value>The close reason note must be 1000 characters or fewer.</value>
+  </data>
 </root>

@@ -141,4 +141,16 @@
     <data name="ResponseElevationRangeNotFound" xml:space="preserve">
     <value>Svarshöjningen måste ligga inom ett aktivt intervall för svarshöjning i modellen.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Beskrivningen får vara högst {0} tecken.</value>
+  </data>
+    <data name="ProcessDefinitionKeyRequired" xml:space="preserve">
+    <value>En process måste väljas när start av process är aktiverad.</value>
+  </data>
+    <data name="ProcessDefinitionKeyMaxLength" xml:space="preserve">
+    <value>Processnyckeln får vara högst {0} tecken.</value>
+  </data>
+    <data name="ProcessDefinitionKeyNotApproved" xml:space="preserve">
+    <value>Processen måste vara en BPMN-process med en godkänd version i denna hyresgäst.</value>
+  </data>
 </root>

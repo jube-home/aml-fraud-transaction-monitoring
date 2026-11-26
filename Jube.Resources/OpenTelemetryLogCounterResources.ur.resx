@@ -63,4 +63,7 @@
     <data name="NameDuplicate" xml:space="preserve">
     <value>اس نام کی ایک فعال قطار پہلے سے موجود ہے (نام بڑے چھوٹے حروف کا فرق کیے بغیر موازنہ کیے جاتے ہیں)۔</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
+  </data>
 </root>

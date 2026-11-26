@@ -23,7 +23,7 @@ namespace Jube.Validations.Repository.CaseWorkflowAction
     public sealed class CaseWorkflowActionDtoValidator : AbstractValidator<CaseWorkflowActionDto>
     {
         private const int MaxNameLength = 256;
-        private const int MaxDescriptionLength = 1024;
+        private const int MaxDescriptionLength = 500;
         private const int MaxEndpointLength = 2048;
         private const int MaxNotificationBodyLength = 100000;
         private const int MaxNotificationFieldLength = 1024;

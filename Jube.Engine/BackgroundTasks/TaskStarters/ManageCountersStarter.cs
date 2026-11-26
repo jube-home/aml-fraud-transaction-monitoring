@@ -22,6 +22,8 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions;
+using Jube.BackgroundJobs;
+using Jube.TaskCancellation;
 using Jube.TaskCancellation.TaskHelper.Models;
 using Microsoft.VisualBasic;
 
@@ -33,28 +35,49 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     {
         public async Task StartAsync()
         {
+            var job = context.Services.BackgroundJobs.Register("CountersTask");
+
             try
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
                     try
                     {
-                        foreach (var (key, value) in
-                                 from modelEntityKvp in context.Tasks.EntityAnalysisModelManager.Context
-                                     .EntityAnalysisModels.ActiveEntityAnalysisModels
-                                 where modelEntityKvp.Value.Counters.LastCountersChecked.AddMilliseconds(1000) <
-                                       DateTime.UtcNow
-                                 select modelEntityKvp)
+                        using (var run = job.Start())
                         {
-                            ClearResponseElevationCounters(value, context.Services.TaskCoordinator.CancellationToken);
-                            ClearFrequencyCounters(value, context.Services.TaskCoordinator.CancellationToken);
-                            ClearActivationWatcherCounters(value, context.Services.TaskCoordinator.CancellationToken);
+                            try
+                            {
+                                foreach (var (key, value) in
+                                         from modelEntityKvp in context.Tasks.EntityAnalysisModelManager.Context
+                                             .EntityAnalysisModels.ActiveEntityAnalysisModels
+                                         where modelEntityKvp.Value.Counters.LastCountersChecked.AddMilliseconds(1000) <
+                                               DateTime.UtcNow
+                                         select modelEntityKvp)
+                                {
+                                    ClearResponseElevationCounters(value, context.Services.TaskCoordinator.CancellationToken);
+                                    ClearFrequencyCounters(value, context.Services.TaskCoordinator.CancellationToken);
+                                    ClearActivationWatcherCounters(value, context.Services.TaskCoordinator.CancellationToken);
 
-                            await UpdateQueueBalancesInDatabaseAtModelLevelAsync(value,
-                                context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                                    await UpdateQueueBalancesInDatabaseAtModelLevelAsync(value,
+                                        context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
 
-                            await UpdateCountersInDatabaseAsync(value, key,
-                                context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                                    await UpdateCountersInDatabaseAsync(value, key,
+                                        context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+
+                                    run.Items(1);
+                                }
+
+                                if (run.ItemCount == 0)
+                                {
+                                    run.Skipped();
+                                }
+                            }
+                            catch (Exception ex) when (ex is not OperationCanceledException)
+                            {
+                                run.Failed(ex);
+
+                                throw;
+                            }
                         }
 
                         if (context.Services.Log.IsDebugEnabled)

@@ -21,27 +21,27 @@ namespace Jube.Validations.Authentication
 
     public class AuthenticationRequestDtoValidator : AbstractValidator<AuthenticationRequestDto>
     {
-        public AuthenticationRequestDtoValidator(DynamicEnvironment dynamicEnvironment,
-            IStringLocalizer? localiser = null)
+        public AuthenticationRequestDtoValidator(DynamicEnvironment dynamicEnvironment, IStringLocalizer localiser)
         {
-            RuleFor(p => p.UserName).NotEmpty().WithMessage(Message(localiser,
-                AuthenticationResources.UserNameRequired, "'User Name' must not be empty."));
-            RuleFor(p => p.Password).NotEmpty().When(w => !w.PasswordChangeState).WithMessage(Message(localiser,
-                AuthenticationResources.PasswordRequired, "'Password' must not be empty."));
+            RuleFor(p => p.UserName)
+                .NotEmpty()
+                .WithMessage(_ => localiser[AuthenticationResources.UserNameRequired]);
 
-            RuleFor(p => p.Mfa).NotEmpty().WithMessage(Message(localiser,
-                    AuthenticationResources.MfaRequired, "'Mfa' must not be empty."))
+            RuleFor(p => p.Password)
+                .NotEmpty()
+                .When(w => !w.PasswordChangeState)
+                .WithMessage(_ => localiser[AuthenticationResources.PasswordRequired]);
+
+            RuleFor(p => p.Mfa)
+                .NotEmpty()
                 .When(_ => dynamicEnvironment.AppSettings("EnableMultifactorAuthentication")
-                    .Equals("True", StringComparison.OrdinalIgnoreCase));
+                    .Equals("True", StringComparison.OrdinalIgnoreCase))
+                .WithMessage(_ => localiser[AuthenticationResources.MfaRequired]);
 
             RuleFor(p => p.NewPassword)
-                .NotEmpty().WithMessage(Message(localiser, AuthenticationResources.NewPasswordRequired,
-                    "'New Password' must not be empty.")).When(w => w.PasswordChangeState);
-        }
-
-        private static string Message(IStringLocalizer? localiser, string key, string fallback)
-        {
-            return localiser == null ? fallback : localiser[key].Value;
+                .NotEmpty()
+                .When(w => w.PasswordChangeState)
+                .WithMessage(_ => localiser[AuthenticationResources.NewPasswordRequired]);
         }
     }
 }

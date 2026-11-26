@@ -24,6 +24,7 @@ using Jube.Service.ModelDiagrams.Exceptions;
 
 namespace Jube.Test.ModelDiagrams
 {
+    [Trait("Category", "Unit")]
     public class ModelDiagramDetectionTests
     {
         [Theory]

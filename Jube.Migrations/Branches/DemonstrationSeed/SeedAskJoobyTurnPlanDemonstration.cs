@@ -14,25 +14,37 @@
 namespace Jube.Migrations.Branches.DemonstrationSeed
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026112000000000)]
     public class SeedAskJoobyTurnPlanDemonstration : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
+
             Execute.Sql("""
                         DO $seed$
                         DECLARE
-                            v_tenant integer := 1;
+                            v_tenant integer := pg_temp.seed_tenant();
                             v_run integer;
                             v_start timestamp;
                             v_conversation integer;
                         BEGIN
+                            IF pg_temp.seed_skip('jube-seed:Seed:SeedAskJoobyTurnPlanDemonstration') THEN
+                                RETURN;
+                            END IF;
+
                             SELECT "Id", "CreatedDate" INTO v_run, v_start FROM "AskJoobyRun"
                             WHERE "TenantRegistryId" = v_tenant AND "ParentAskJoobyRunId" IS NULL AND "CreatedUser" = 'Analyst'
                               AND "Task" = 'Which cases need attention this week?' ORDER BY "Id" LIMIT 1;
 
-                            IF v_run IS NULL OR EXISTS (SELECT 1 FROM "AskJoobyTurnEvent" WHERE "AskJoobyRunId" = v_run AND "KindId" = 1) THEN
+                            IF v_run IS NULL THEN
+                                PERFORM pg_temp.seed_not_applied('jube-seed:Seed:SeedAskJoobyTurnPlanDemonstration', 'v_run could not be resolved.');
+                                RETURN;
+                            END IF;
+
+                            IF EXISTS (SELECT 1 FROM "AskJoobyTurnEvent" WHERE "AskJoobyRunId" = v_run AND "KindId" = 1) THEN
                                 RETURN;
                             END IF;
 
@@ -44,12 +56,12 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                                 (v_tenant, v_run, 2, 'PLAN3', v_start + interval '600 seconds', 'Analyst', 0);
 
                             IF EXISTS (SELECT 1 FROM "AskJoobyConversation" WHERE "TenantRegistryId" = v_tenant AND "CreatedUser" = 'Administrator'
-                                          AND "Title" = 'Which cases need attention this week?') THEN
+                                          AND "Title" = 'Which cases need attention this week?' AND coalesce("Deleted", 0) = 0) THEN
                                 RETURN;
                             END IF;
 
                             INSERT INTO "AskJoobyConversation" ("TenantRegistryId","Guid","Title","CreatedDate","CreatedUser","UpdatedDate","UpdatedUser","Deleted","Version")
-                            VALUES (v_tenant, gen_random_uuid(), 'Which cases need attention this week?', now() at time zone 'utc' - interval '30 minutes', 'Administrator', now() at time zone 'utc' - interval '28 minutes', 'Administrator', 0, 1)
+                            VALUES (v_tenant, pg_temp.seed_guid('AskJoobyConversation', 'Which cases need attention this week?'), 'Which cases need attention this week?', now() at time zone 'utc' - interval '30 minutes', 'Administrator', now() at time zone 'utc' - interval '28 minutes', 'Administrator', 0, 1)
                             RETURNING "Id" INTO v_conversation;
 
                             INSERT INTO "AskJoobyMessage" ("AskJoobyConversationId","RoleId","Content","CreatedDate","EntryTypeId","Detail") VALUES
@@ -59,6 +71,8 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         END
                         $seed$
                         """.Replace("PLAN1", PlanJson1).Replace("PLAN2", PlanJson2).Replace("PLAN3", PlanJson3));
+
+            Execute.Sql(SeedAnchors.Done(nameof(SeedAskJoobyTurnPlanDemonstration)));
         }
 
         public override void Down()

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {GridBadge, GridColumn} from '../components/dataGridTypes'
+import type { GridBadge, GridColumn } from '../components/dataGridTypes'
 import {
   cardState,
   dataType,
@@ -52,7 +52,7 @@ export function acceptsColumn(acceptsId: number, dataTypeId: number): boolean {
 export function normaliseMapping(mapping: MappingEntry[]): MappingEntry[] {
   return mapping
     .filter((entry) => entry.columns.length > 0)
-    .map((entry) => ({roleId: entry.roleId, columns: [...entry.columns]}))
+    .map((entry) => ({ roleId: entry.roleId, columns: [...entry.columns] }))
     .sort((a, b) => a.roleId - b.roleId)
 }
 
@@ -73,7 +73,7 @@ export function assignRole(
       columns: entry.columns.filter((column) => !taken.has(column)),
     }))
 
-  return normaliseMapping([...others, {roleId, columns}])
+  return normaliseMapping([...others, { roleId, columns }])
 }
 
 export function dropMissingColumns(mapping: MappingEntry[], names: string[]): MappingEntry[] {
@@ -118,7 +118,7 @@ export function columnRoles(
     if (!name) continue
 
     for (const column of role.columns) {
-      if (!byColumn.has(column)) byColumn.set(column, {name, explicit: role.explicit})
+      if (!byColumn.has(column)) byColumn.set(column, { name, explicit: role.explicit })
     }
   }
 
@@ -165,12 +165,12 @@ export function isValid(input: {
 function flagBadge(value: unknown, labels: GridLabels): GridBadge {
   const on = value === true || value === 1
 
-  return {label: on ? labels.yes : labels.no, tone: on ? 'success' : 'neutral'}
+  return { label: on ? labels.yes : labels.no, tone: on ? 'success' : 'neutral' }
 }
 
 export function gridColumns(grid: CardGrid, labels: GridLabels): GridColumn[] {
   return grid.columns.map((column): GridColumn => {
-    const base: GridColumn = {field: column.name, title: column.name}
+    const base: GridColumn = { field: column.name, title: column.name }
 
     switch (column.dataTypeId) {
       case dataType.integer:
@@ -190,7 +190,7 @@ export function gridColumns(grid: CardGrid, labels: GridLabels): GridColumn[] {
           format: (value) => (typeof value === 'string' ? labels.dateTime(value) : ''),
         }
       case dataType.flag:
-        return {...base, align: 'center', badge: (value) => flagBadge(value, labels)}
+        return { ...base, align: 'center', badge: (value) => flagBadge(value, labels) }
       case dataType.decimalArray:
       case dataType.array:
         return {

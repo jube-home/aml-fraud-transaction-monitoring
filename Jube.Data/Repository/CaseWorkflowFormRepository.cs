@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -200,6 +200,7 @@ namespace Jube.Data.Repository
                 CaseWorkflowFormId = existing.Id,
                 CaseWorkflowId = existing.CaseWorkflowId,
                 Name = existing.Name,
+                Description = existing.Description,
                 Active = existing.Active,
                 Locked = existing.Locked,
                 Html = existing.Html,
@@ -253,6 +254,26 @@ namespace Jube.Data.Repository
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
+        }
+
+        public Task<List<CaseWorkflowForm>> GetByCaseWorkflowIdsAsync(IReadOnlyCollection<int> caseWorkflowIds,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseWorkflowForm
+                .Where(w => w.CaseWorkflowId != null && caseWorkflowIds.Contains(w.CaseWorkflowId.Value)
+                                                     && (w.Deleted == 0 || w.Deleted == null))
+                .ToListAsync(token);
+        }
+
+        public Task<CaseWorkflowForm> GetLastByGuidCaseWorkflowGuidActiveOnlyAsync(Guid guid, Guid caseWorkflowGuid,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseWorkflowForm
+                .Where(w => w.Guid == guid && w.CaseWorkflow.Guid == caseWorkflowGuid
+                                           && (w.Deleted == 0 || w.Deleted == null)
+                                           && w.Active == 1)
+                .OrderByDescending(o => o.Id)
+                .FirstOrDefaultAsync(token);
         }
     }
 }

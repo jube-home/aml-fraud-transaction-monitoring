@@ -77,7 +77,7 @@ The Locked flag is toggled in just one direction for the most part, locking a re
 POST /api/EntityAnalysisModel/12/Unlock
 ```
 
-{% comment %}TODO(verify): the Locked switch is presented read only in every form of the Vue user interface, for a new record as well as an existing one (SchemaField.vue treats a lock field as read only), so there is at present no means of locking a record from the user interface; a record can be locked only by an update through the API carrying Locked as true. Unlock exists for the Model alone, there being no means in the user interface or the API of unlocking a child object. Owner to decide whether a Lock action, and an Unlock for child objects, are to be provided; this section then needs the names of the controls.{% endcomment %}
+The Locked switch is presented read only in every form of the user interface, for a new record and an existing one alike, so there is no control in the user interface with which to lock a record: a record is locked by an update through the API that carries Locked as true. Unlock exists for the Model alone, and there is no means in the user interface or the API of unlocking a child object.
 
 ## Delete Expiry Date
 

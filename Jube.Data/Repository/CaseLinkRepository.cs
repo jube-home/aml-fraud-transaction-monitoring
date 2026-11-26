@@ -26,7 +26,7 @@ namespace Jube.Data.Repository
 
     public class CaseLinkRepository(DbContext dbContext)
     {
-        public Task<List<CaseLink>> ListForCaseAsync(int caseId, CancellationToken token = default)
+        public Task<List<CaseLink>> GetByCaseIdOrderByIdDescAsync(int caseId, CancellationToken token = default)
         {
             return dbContext.CaseLink
                 .Where(w => w.Deleted == 0 && (w.CaseIdLow == caseId || w.CaseIdHigh == caseId))
@@ -50,7 +50,7 @@ namespace Jube.Data.Repository
 
                 return true;
             }
-            catch (PostgresException ex) when (ex.SqlState == "23505")
+            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
             {
                 return false;
             }

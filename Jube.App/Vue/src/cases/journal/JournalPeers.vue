@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useFormat} from '../../composables/useFormat'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useFormat } from '../../composables/useFormat'
 import FieldHelp from '../../components/FieldHelp.vue'
-import {ordinal} from './peers'
-import type {JournalField, JournalPeers, PeerComparison} from './types'
+import { ordinal } from './peers'
+import type { JournalField, JournalPeers, PeerComparison } from './types'
 
 const props = defineProps<{ peers: JournalPeers; fields: JournalField[] }>()
 
-const {t} = useI18n()
-const {number, fixed, date} = useFormat()
+const { t } = useI18n()
+const { number, fixed, date } = useFormat()
 
 const titles = computed(() => new Map(props.fields.map((field) => [field.name, field.title])))
 
@@ -46,7 +46,7 @@ function directionText(comparison: PeerComparison): string {
   >
     <h4 class="flex items-center gap-1 text-sm font-semibold">
       {{ t('journal.peers.title') }}
-      <FieldHelp :label="t('journal.peers.title')" :text="t('journal.help.peers')"/>
+      <FieldHelp :label="t('journal.peers.title')" :text="t('journal.help.peers')" />
     </h4>
 
     <p
@@ -65,10 +65,10 @@ function directionText(comparison: PeerComparison): string {
     <template v-else>
       <p class="text-xs text-base-content/70" data-testid="journal-peers-basis">
         <template v-if="peers.segmentValue && !peers.segmentFallback">
-          {{ t('journal.peers.segment', {name: peers.segment, value: peers.segmentValue}) }}
+          {{ t('journal.peers.segment', { name: peers.segment, value: peers.segmentValue }) }}
         </template>
         <template v-else-if="peers.segmentFallback">
-          {{ t('journal.peers.fallback', {name: peers.segment, value: peers.segmentValue}) }}
+          {{ t('journal.peers.fallback', { name: peers.segment, value: peers.segmentValue }) }}
         </template>
         <template v-else>{{ t('journal.peers.everyone') }}</template>
         <template v-if="peers.computedDate">
@@ -90,8 +90,8 @@ function directionText(comparison: PeerComparison): string {
         >
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-sm font-semibold">{{
-                titles.get(comparison.field) ?? comparison.field
-              }}</span>
+              titles.get(comparison.field) ?? comparison.field
+            }}</span>
             <span
               class="badge badge-sm"
               :class="comparison.direction === 'typical' ? 'badge-soft' : 'badge-warning'"
@@ -115,8 +115,8 @@ function directionText(comparison: PeerComparison): string {
             :aria-label="t('journal.peers.percentile', { n: ordinal(comparison.percentile) })"
           ></progress>
           <p class="text-xs text-base-content/70">
-            {{ t('journal.peers.percentile', {n: ordinal(comparison.percentile)}) }}
-            {{ t('journal.peers.of', {n: number(comparison.peerKeys)}) }}
+            {{ t('journal.peers.percentile', { n: ordinal(comparison.percentile) }) }}
+            {{ t('journal.peers.of', { n: number(comparison.peerKeys) }) }}
             <span v-if="comparison.lowConfidence" key="few">{{ t('journal.peers.few') }}</span>
           </p>
         </li>

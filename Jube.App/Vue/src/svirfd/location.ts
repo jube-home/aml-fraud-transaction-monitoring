@@ -24,13 +24,13 @@ function first(value: unknown): string | undefined {
 }
 
 export function paramsFromLocation(query: SvirfdLocationQuery): SvirfdParams {
-  return {ip: (first(query.ip) ?? '').trim()}
+  return { ip: (first(query.ip) ?? '').trim() }
 }
 
 export function locationFromParams(params: SvirfdParams): Record<string, string> {
   const ip = params.ip.trim()
 
-  return ip === '' ? {} : {ip}
+  return ip === '' ? {} : { ip }
 }
 
 export function locationKey(params: SvirfdParams): string {

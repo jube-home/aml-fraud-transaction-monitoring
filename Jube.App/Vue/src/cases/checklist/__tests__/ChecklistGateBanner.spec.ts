@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import ChecklistGateBanner from '../ChecklistGateBanner.vue'
-import type {ChecklistOverride} from '../types'
-import {mountWith, type Harness} from './support'
+import type { ChecklistOverride } from '../types'
+import { mountWith, type Harness } from './support'
 
 let harness: Harness | undefined
 
@@ -49,7 +49,7 @@ describe('ChecklistGateBanner', () => {
   })
 
   it('uses the singular for one item', async () => {
-    harness = await mountWith(ChecklistGateBanner, props({names: ['Only one']}))
+    harness = await mountWith(ChecklistGateBanner, props({ names: ['Only one'] }))
 
     expect(harness.byTestId('gate-count')!.textContent).toContain('1 checklist item still open')
   })
@@ -57,7 +57,7 @@ describe('ChecklistGateBanner', () => {
   it('names at most five and counts the rest', async () => {
     const names = ['a', 'b', 'c', 'd', 'e', 'f', 'g']
 
-    harness = await mountWith(ChecklistGateBanner, props({names}))
+    harness = await mountWith(ChecklistGateBanner, props({ names }))
 
     expect(harness.byTestId('gate-names')!.querySelectorAll('li')).toHaveLength(6)
     expect(harness.byTestId('gate-names')!.textContent).toContain('+2 more')
@@ -77,51 +77,62 @@ describe('ChecklistGateBanner', () => {
       props({
         names: [],
         steps: [
-          {taskId: 't1', stepName: 'Review the alert', processName: 'Four-eyes close', assignee: null},
-          {taskId: 't2', stepName: 'Sign off', processName: 'Four-eyes close', assignee: 'sam'},
+          {
+            taskId: 't1',
+            stepName: 'Review the alert',
+            processName: 'Four-eyes close',
+            assignee: null,
+          },
+          { taskId: 't2', stepName: 'Sign off', processName: 'Four-eyes close', assignee: 'sam' },
         ],
       }),
     )
 
     expect(harness.byTestId('gate-step-count')!.textContent).toContain('2 next steps still open')
-    expect(harness.byTestId('gate-steps')!.textContent).toContain('Review the alert in Four-eyes close')
-    expect(harness.byTestId('gate-steps')!.textContent).toContain('Sign off in Four-eyes close, held by sam')
+    expect(harness.byTestId('gate-steps')!.textContent).toContain(
+      'Review the alert in Four-eyes close',
+    )
+    expect(harness.byTestId('gate-steps')!.textContent).toContain(
+      'Sign off in Four-eyes close, held by sam',
+    )
     expect(harness.byTestId('gate-count')).toBeNull()
     expect(harness.byTestId('gate-open')).toBeNull()
   })
 
   it('offers Open next step only when a step can be opened and emits it', async () => {
-    const steps = [{taskId: 't1', stepName: 'Review', processName: 'P', assignee: null}]
+    const steps = [{ taskId: 't1', stepName: 'Review', processName: 'P', assignee: null }]
 
-    harness = await mountWith(ChecklistGateBanner, props({names: [], steps, canOpenStep: false}))
+    harness = await mountWith(ChecklistGateBanner, props({ names: [], steps, canOpenStep: false }))
     expect(harness.byTestId('gate-open-step')).toBeNull()
     harness.unmount()
 
-    harness = await mountWith(ChecklistGateBanner, props({names: [], steps, canOpenStep: true}), ['openStep'])
+    harness = await mountWith(ChecklistGateBanner, props({ names: [], steps, canOpenStep: true }), [
+      'openStep',
+    ])
     harness.byTestId('gate-open-step')!.click()
 
     expect(harness.mounted.emitted.openStep).toHaveLength(1)
   })
 
   it('shows nothing for a case with no open items and no open steps', async () => {
-    harness = await mountWith(ChecklistGateBanner, props({names: [], steps: []}))
+    harness = await mountWith(ChecklistGateBanner, props({ names: [], steps: [] }))
 
     expect(harness.byTestId('gate')).toBeNull()
   })
 
   it('offers the override only when allowed', async () => {
-    harness = await mountWith(ChecklistGateBanner, props({canOverride: false}))
+    harness = await mountWith(ChecklistGateBanner, props({ canOverride: false }))
     expect(harness.byTestId('gate-override-action')).toBeNull()
     harness.unmount()
 
-    harness = await mountWith(ChecklistGateBanner, props({canOverride: true}), ['override'])
+    harness = await mountWith(ChecklistGateBanner, props({ canOverride: true }), ['override'])
     harness.byTestId('gate-override-action')!.click()
 
     expect(harness.mounted.emitted.override).toHaveLength(1)
   })
 
   it('says an override is in place instead of listing the items', async () => {
-    harness = await mountWith(ChecklistGateBanner, props({override, canOverride: true}))
+    harness = await mountWith(ChecklistGateBanner, props({ override, canOverride: true }))
 
     expect(harness.byTestId('gate-override')!.textContent).toContain('sam')
     expect(harness.byTestId('gate-override')!.textContent).toContain('Verified by phone.')
@@ -130,7 +141,7 @@ describe('ChecklistGateBanner', () => {
   })
 
   it('shows nothing when there is nothing open', async () => {
-    harness = await mountWith(ChecklistGateBanner, props({names: []}))
+    harness = await mountWith(ChecklistGateBanner, props({ names: [] }))
 
     expect(harness.byTestId('gate')).toBeNull()
   })

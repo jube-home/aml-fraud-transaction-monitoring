@@ -16,6 +16,7 @@ using Jube.Dto.Forms;
 using Jube.Dto.Interfaces;
 using Jube.Dto.Options;
 using MessagePack;
+
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global
@@ -49,6 +50,11 @@ namespace Jube.Dto.Repository.GraphRegistryEdge
         [ListColumn(Order = 10, Title = "Name")]
         [Key(2)]
         public string? Name { get; set; }
+
+        [Description("Optional free-text description of what this Graph Registry Edge is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(28)]
+        public string? Description { get; set; }
 
         [Description("When true, edges of this kind are built and shown.")]
         [FormField(Group = "Identity", Order = 20, Widget = "switch")]

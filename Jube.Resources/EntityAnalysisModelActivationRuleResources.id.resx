@@ -141,4 +141,16 @@
     <data name="ResponseElevationRangeNotFound" xml:space="preserve">
     <value>Peningkatan respons harus berada dalam Rentang Peningkatan Respons aktif dari Model.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
+    <data name="ProcessDefinitionKeyRequired" xml:space="preserve">
+    <value>Proses harus dipilih ketika memulai proses diaktifkan.</value>
+  </data>
+    <data name="ProcessDefinitionKeyMaxLength" xml:space="preserve">
+    <value>Kunci proses tidak boleh lebih dari {0} karakter.</value>
+  </data>
+    <data name="ProcessDefinitionKeyNotApproved" xml:space="preserve">
+    <value>Proses harus berupa proses BPMN dengan versi yang disetujui di penyewa ini.</value>
+  </data>
 </root>

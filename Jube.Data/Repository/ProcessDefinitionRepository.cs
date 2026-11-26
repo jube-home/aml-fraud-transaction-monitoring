@@ -35,7 +35,7 @@ namespace Jube.Data.Repository
                 .ToListAsync(token);
         }
 
-        public async Task<Dictionary<string, string>> NamesByKeysAsync(
+        public async Task<Dictionary<string, string>> GetNamesByDefinitionKeysAsync(
             IReadOnlyCollection<string> definitionKeys, CancellationToken token = default)
         {
             var keys = definitionKeys.Where(k => !string.IsNullOrEmpty(k)).Distinct().ToList();
@@ -53,22 +53,6 @@ namespace Jube.Data.Repository
                 .ToListAsync(token);
 
             return rows.ToDictionary(r => r.DefinitionKey, r => r.Name, StringComparer.Ordinal);
-        }
-
-        public async Task<List<(string DefinitionKey, string Name)>> ListApprovedBpmnAsync(
-            CancellationToken token = default)
-        {
-            var approved = (byte)ProcessDefinitionVersionStatus.Approved;
-            var bpmn = (byte)ProcessDefinitionKind.Bpmn;
-
-            var rows = await (from d in dbContext.ProcessDefinition
-                              where d.TenantRegistryId == tenantRegistryId && d.Deleted == 0 && d.KindId == bpmn
-                                    && dbContext.ProcessDefinitionVersion.Any(v =>
-                                        v.ProcessDefinitionId == d.Id && v.Deleted == 0 && v.StatusId == approved)
-                              orderby d.Name, d.DefinitionKey
-                              select new { d.DefinitionKey, d.Name }).ToListAsync(token);
-
-            return [.. rows.Select(r => (r.DefinitionKey, r.Name))];
         }
 
         public Task<ProcessDefinition> GetByIdAsync(int id, CancellationToken token = default)
@@ -110,6 +94,29 @@ namespace Jube.Data.Repository
                 .Set(s => s.DeletedUser, userName)
                 .Set(s => s.ImportId, importId)
                 .UpdateAsync(token);
+        }
+
+        public Task<int> UpdateNameAsync(int id, string name, CancellationToken token = default)
+        {
+            return dbContext.ProcessDefinition
+                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId)
+                .Set(s => s.Name, name)
+                .UpdateAsync(token);
+        }
+
+        public Task<List<ProcessDefinition>> GetByDefinitionKeysAsync(IReadOnlyCollection<string> definitionKeys,
+            CancellationToken token = default)
+        {
+            return dbContext.ProcessDefinition
+                .Where(w => w.TenantRegistryId == tenantRegistryId && definitionKeys.Contains(w.DefinitionKey)
+                                                                   && w.Deleted == 0)
+                .ToListAsync(token);
+        }
+
+        public Task<List<int>> ListTenantRegistryIdAllTenantsAsync(CancellationToken token = default)
+        {
+            return dbContext.ProcessDefinition.Where(w => w.Deleted == 0).Select(s => s.TenantRegistryId).Distinct()
+                .ToListAsync(token);
         }
     }
 }

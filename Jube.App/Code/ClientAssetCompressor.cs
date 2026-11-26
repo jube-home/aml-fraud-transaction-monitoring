@@ -20,6 +20,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Jube.App.Code.Models;
 using log4net;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.FileProviders;
@@ -33,14 +34,14 @@ namespace Jube.App.Code
 
         private const int MinimumLength = 1024;
 
-        private static readonly Regex SafePath = new("^[A-Za-z0-9._/-]+$", RegexOptions.Compiled);
+        private static readonly Regex safePath = new("^[A-Za-z0-9._/-]+$", RegexOptions.Compiled);
 
-        private static readonly HashSet<string> Extensions = new(StringComparer.OrdinalIgnoreCase)
+        private static readonly HashSet<string> extensions = new(StringComparer.OrdinalIgnoreCase)
         {
             ".js", ".mjs", ".css", ".svg", ".json", ".txt", ".xml", ".map", ".ttf", ".eot", ".wasm"
         };
 
-        private static readonly string[] Unserved = ["index.html", ClientBuildId.FileName];
+        private static readonly string[] unserved = ["index.html", ClientBuildId.FileName];
 
         private readonly ConcurrentDictionary<string, ClientAssetVariant> variants = new(StringComparer.Ordinal);
 
@@ -66,9 +67,9 @@ namespace Jube.App.Code
             foreach (var (path, file) in Enumerate(webRoot, string.Empty))
             {
                 if (!path.StartsWith("assets/", StringComparison.Ordinal)
-                    || Unserved.Contains(path, StringComparer.OrdinalIgnoreCase)
-                    || !SafePath.IsMatch(path)
-                    || !Extensions.Contains(Path.GetExtension(path))
+                    || unserved.Contains(path, StringComparer.OrdinalIgnoreCase)
+                    || !safePath.IsMatch(path)
+                    || !extensions.Contains(Path.GetExtension(path))
                     || file.Length < MinimumLength)
                 {
                     continue;

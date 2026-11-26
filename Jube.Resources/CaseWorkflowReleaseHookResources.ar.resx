@@ -97,7 +97,7 @@
     <value>متغير بيانات الاعتماد مطلوب عند تحديد اسم ترويسة بيانات الاعتماد.</value>
   </data>
     <data name="CredentialInvalid" xml:space="preserve">
-    <value>يجب أن يكون متغير بيانات الاعتماد اسم متغير بيئة يبدأ بـ ⁨JUBE_HOOK_⁩ متبوعًا بأحرف كبيرة أو أرقام أو شرطات سفلية.</value>
+    <value>يجب أن يكون متغير بيانات الاعتماد اسم متغير بيئة يبدأ بـ ⁨JUBE_HOOK_T⁩ يليه رقم المستأجر ثم شرطة سفلية، متبوعًا بأحرف كبيرة أو أرقام أو شرطات سفلية.</value>
   </data>
     <data name="BodyTooLong" xml:space="preserve">
     <value>يجب ألا يزيد المحتوى على 8000 حرف.</value>
@@ -107,5 +107,8 @@
   </data>
     <data name="TokenUnknown" xml:space="preserve">
     <value>الرمز ⁨{0}⁩ لا يمكن لخطاف الإفراج هذا استخدامه.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
   </data>
 </root>

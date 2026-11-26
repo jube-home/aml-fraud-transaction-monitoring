@@ -11,28 +11,37 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Agent.Models;
+using System.ComponentModel;
 using System.Text.RegularExpressions;
+using FluentValidation.Results;
 using Jube.Data.Context;
-using Jube.Process.Abstractions.Exceptions;
-using Jube.Data.Process;
-using Jube.Service.EntityApproval;
-using Jube.Service.Process;
-using Jube.Service.Process.Calendar;
+using Jube.Data.Helpers;
 using Jube.Data.Poco;
+using Jube.Data.Query.GetProcessCaseByIdQuery;
+using Jube.Data.Query.GetProcessCaseWorkflowFormByGuidQuery;
+using Jube.Data.Query.GetRoleNameByUserNameQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.CaseWorkflowFormEntry;
 using Jube.Dto.Repository.ProcessTask;
+using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Resources;
+using Jube.Service.EntityApproval;
+using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Observability;
+using Jube.Service.Process;
+using Jube.Service.Process.Calendar;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessDefinition;
+using Jube.Service.Repository.ProcessTask.Models;
 using Jube.Service.Security;
 using LinqToDB;
 using LinqToDB.Async;
 using log4net;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.Service.Repository.ProcessTask
 {
@@ -56,15 +65,19 @@ namespace Jube.Service.Repository.ProcessTask
         private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
         private readonly IServiceChangeBus serviceChangeBus;
-        private readonly int tenantRegistryId;
+        private readonly IStringLocalizerFactory stringLocalizerFactory;
+        private readonly IStringLocalizer strings;
         private readonly IProcessTenantMapper tenantMapper;
+        private readonly int tenantRegistryId;
         private readonly string userName;
 
-        private ProcessTaskService(
-            DbContext dbContext, string userName, int tenantRegistryId, PermissionValidation permissionValidation,
-            ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus, IProcessEngine engine,
-            IProcessTenantMapper tenantMapper)
+        private ProcessTaskService(DbContext dbContext, string userName, int tenantRegistryId,
+            PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
+            IProcessEngine engine, IProcessTenantMapper tenantMapper, IStringLocalizerFactory stringLocalizerFactory,
+            IStringLocalizer strings)
         {
+            this.stringLocalizerFactory = stringLocalizerFactory;
+            this.strings = strings;
             this.dbContext = dbContext;
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
@@ -78,22 +91,28 @@ namespace Jube.Service.Repository.ProcessTask
 
         public static IReadOnlyList<int> RequiredPermissions => completePermissions;
 
-        public static Task<ProcessTaskService> CreateAsync(
-            DbContext dbContext, string? userName, ILog log, IServiceChangeBus serviceChangeBus,
-            IProcessEngine engine, IProcessTenantMapper tenantMapper, CancellationToken token = default)
+        public static Task<ProcessTaskService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessEngine engine, IProcessTenantMapper tenantMapper,
+            CancellationToken token = default)
         {
-            return CreateAsync(dbContext, userName, log, serviceChangeBus, engine, tenantMapper,
+            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus, engine, tenantMapper,
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<ProcessTaskService> CreateAsync(
-            DbContext dbContext, string? userName, ILog log, IServiceChangeBus serviceChangeBus,
-            IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog auditLog,
+        internal static async Task<ProcessTaskService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog auditLog,
             CancellationToken token = default)
         {
+            var strings = stringLocalizerFactory.Create(typeof(ProcessTaskResources));
+
             if (string.IsNullOrWhiteSpace(userName))
             {
-                throw new NotAuthenticatedException("The request is not authenticated.");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("ProcessTask.Create: no authenticated user; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[ProcessTaskResources.NotAuthenticated]);
             }
 
             var resolvedTenantRegistryId = await UserInTenantRepository
@@ -101,16 +120,24 @@ namespace Jube.Service.Repository.ProcessTask
 
             if (resolvedTenantRegistryId is null)
             {
-                throw new NotAuthenticatedException("The request is not authenticated.");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"ProcessTask.Create: user '{userName}' resolves to no tenant; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[ProcessTaskResources.NotAuthenticated]);
             }
 
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new ProcessTaskService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
-                log, auditLog, serviceChangeBus, engine, tenantMapper);
+            return new ProcessTaskService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log, auditLog,
+                serviceChangeBus, engine, tenantMapper, stringLocalizerFactory, strings);
         }
 
+        [Description("Lists the process tasks open to the caller (assigned to them or to a role they hold), " +
+                     "each with the case it is about and when it was created.")]
+        [ServiceOperation("ProcessTaskList", OperationKind.Read, Idempotent = true)]
         public Task<List<ProcessTaskDto>> ListAsync(CancellationToken token = default)
         {
             return RunAsync("List", completePermissions, async op =>
@@ -127,12 +154,18 @@ namespace Jube.Service.Repository.ProcessTask
             });
         }
 
-        public Task<ProcessTaskDiagramDto> GetDiagramAsync(string taskId, CancellationToken token = default)
+        [Description("Returns the BPMN diagram of the version of the process a task belongs to, and the " +
+                     "activity that is waiting for it.")]
+        [ServiceOperation("ProcessTaskGetDiagram", OperationKind.Read, Idempotent = true)]
+        public Task<ProcessTaskDiagramDto> GetDiagramAsync(
+            [Description("Engine identifier of the task, from ProcessTaskList.")]
+            string taskId,
+            CancellationToken token = default)
         {
             return RunAsync("GetDiagram", completePermissions, async _ =>
             {
                 var found = (await VisibleAsync(token).ConfigureAwait(false)).FirstOrDefault(v => v.Task.Id == taskId)
-                            ?? throw new NotFoundException("There is no such task for you to see.");
+                            ?? throw new NotFoundException(strings[ProcessTaskResources.TaskNotFoundToSee]);
 
                 var row = await new ProcessInstanceRepository(dbContext, tenantRegistryId)
                     .GetByIdAsync(found.Dto.InstanceId, token).ConfigureAwait(false);
@@ -144,7 +177,7 @@ namespace Jube.Service.Repository.ProcessTask
 
                 if (version is null)
                 {
-                    throw new NotFoundException("There is no such task for you to see.");
+                    throw new NotFoundException(strings[ProcessTaskResources.TaskNotFoundToSee]);
                 }
 
                 return new ProcessTaskDiagramDto
@@ -163,7 +196,7 @@ namespace Jube.Service.Repository.ProcessTask
             {
                 var found = (await VisibleAsync(token).ConfigureAwait(false))
                     .FirstOrDefault(v => v.Task.Id == taskId)
-                            ?? throw new NotFoundException("There is no such task for you to claim.");
+                            ?? throw new NotFoundException(strings[ProcessTaskResources.TaskNotFoundToClaim]);
 
                 await ClaimCoreAsync(found, setCaseLock, token).ConfigureAwait(false);
 
@@ -184,7 +217,7 @@ namespace Jube.Service.Repository.ProcessTask
             {
                 var found = (await VisibleAsync(token).ConfigureAwait(false))
                     .FirstOrDefault(v => v.Task.Id == taskId)
-                            ?? throw new NotFoundException("There is no such task for you to release.");
+                            ?? throw new NotFoundException(strings[ProcessTaskResources.TaskNotFoundToRelease]);
 
                 var holder = found.Task.Assignee;
 
@@ -197,7 +230,7 @@ namespace Jube.Service.Repository.ProcessTask
 
                 if (!mine && !permissionValidation.HoldsAll([AdministerPermission]))
                 {
-                    throw new ForbiddenException("Only the person who claimed a task, or an administrator of process incidents, can release it.", [AdministerPermission]);
+                    throw new ForbiddenException(strings[ProcessTaskResources.ReleaseNotAllowed], [AdministerPermission]);
                 }
 
                 await engine.UnclaimTaskAsync(taskId, token).ConfigureAwait(false);
@@ -238,8 +271,7 @@ namespace Jube.Service.Repository.ProcessTask
 
                 if (target.Length is 0 or > 200 || why.Length is 0 or > MaximumReasonCharacters)
                 {
-                    throw new ValidationException(
-                        $"A person to hand the task to and a reason of up to {MaximumReasonCharacters} characters are needed.");
+                    throw Invalid("UserName", ProcessTaskResources.HandOverRequired, "HandOverRequired", MaximumReasonCharacters);
                 }
 
                 var targetTenant = await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, target, token)
@@ -247,7 +279,7 @@ namespace Jube.Service.Repository.ProcessTask
 
                 if (targetTenant != tenantRegistryId)
                 {
-                    throw new ValidationException("There is no such person in this tenant.");
+                    throw Invalid("UserName", ProcessTaskResources.PersonNotFound, "PersonNotFound");
                 }
 
                 var targetPermissions = await PermissionValidation.CreateAsync(dbContext, target, log, token)
@@ -255,13 +287,11 @@ namespace Jube.Service.Repository.ProcessTask
 
                 if (!targetPermissions.ActiveUser || !targetPermissions.HoldsAll([CompletePermission]))
                 {
-                    throw new ValidationException("That person cannot complete process tasks.");
+                    throw Invalid("UserName", ProcessTaskResources.PersonCannotComplete, "PersonCannotComplete");
                 }
 
-                var role = await (from u in dbContext.UserRegistry
-                                  join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
-                                  where u.Name == target && (r.Deleted == 0 || r.Deleted == null)
-                                  select r.Name).FirstOrDefaultAsync(token).ConfigureAwait(false);
+                var role = await new GetRoleNameByUserNameQuery(dbContext).ExecuteAsync(target, null, token)
+                    .ConfigureAwait(false);
 
                 var task = role is null
                     ? null
@@ -270,13 +300,13 @@ namespace Jube.Service.Repository.ProcessTask
 
                 if (task is null)
                 {
-                    throw new NotFoundException("That task is not offered to the person's role.");
+                    throw new NotFoundException(strings[ProcessTaskResources.TaskNotOfferedToRole]);
                 }
 
                 var instances = new ProcessInstanceRepository(dbContext, tenantRegistryId);
                 var row = await instances.GetByEngineInstanceIdAsync(task.ProcessInstanceId, token)
                               .ConfigureAwait(false)
-                          ?? throw new NotFoundException("That task is not offered to the person's role.");
+                          ?? throw new NotFoundException(strings[ProcessTaskResources.TaskNotOfferedToRole]);
 
                 var version = await new ProcessDefinitionVersionRepository(dbContext, userName)
                     .GetByIdAsync(row.DefinitionVersionId, token).ConfigureAwait(false);
@@ -284,7 +314,7 @@ namespace Jube.Service.Repository.ProcessTask
                 if (version is null
                     || !targetPermissions.HoldsAll(ProcessDefinitionMapper.ToIntList(version.RequiredPermissionsJson)))
                 {
-                    throw new ValidationException("That person does not hold the permissions the process needs.");
+                    throw Invalid("UserName", ProcessTaskResources.PersonLacksPermissions, "PersonLacksPermissions");
                 }
 
                 var policy = ProcessTaskPolicies.Of($"version:{version.Id}", version.Content)
@@ -293,7 +323,7 @@ namespace Jube.Service.Repository.ProcessTask
                 if (policy is { DifferentPerson: true } && await ExcludedAsync(row, task, target, token)
                         .ConfigureAwait(false))
                 {
-                    throw new ConflictException("The process requires a different person for this step, and that person has already taken part.");
+                    throw new ConflictException(strings[ProcessTaskResources.DifferentPersonRequired]);
                 }
 
                 if (task.Assignee is not null)
@@ -333,7 +363,7 @@ namespace Jube.Service.Repository.ProcessTask
                     InstanceId = row.Id,
                     DefinitionKey = row.DefinitionKey,
                     DefinitionName = (await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
-                        .NamesByKeysAsync([row.DefinitionKey], token).ConfigureAwait(false))
+                        .GetNamesByDefinitionKeysAsync([row.DefinitionKey], token).ConfigureAwait(false))
                         .GetValueOrDefault(row.DefinitionKey),
                     BusinessKey = row.BusinessKey,
                     Assignee = target,
@@ -343,7 +373,8 @@ namespace Jube.Service.Repository.ProcessTask
             });
         }
 
-        private async Task ClaimCoreAsync(Visible found, Func<int, string?, Task>? setCaseLock, CancellationToken token)
+        private async Task ClaimCoreAsync(VisibleProcessTask found, Func<int, string?, Task>? setCaseLock,
+            CancellationToken token)
         {
             if (found.Task.Assignee is not null)
             {
@@ -352,7 +383,7 @@ namespace Jube.Service.Repository.ProcessTask
                     return;
                 }
 
-                throw new ConflictException($"The task has been claimed by {found.Task.Assignee}.");
+                throw new ConflictException(string.Format(strings[ProcessTaskResources.TaskClaimedBy], found.Task.Assignee));
             }
 
             var lockedCase = false;
@@ -386,7 +417,7 @@ namespace Jube.Service.Repository.ProcessTask
 
                 if (claimFailure is ProcessEngineConflictException)
                 {
-                    throw new ConflictException("The task has just been claimed by someone else.");
+                    throw new ConflictException(strings[ProcessTaskResources.TaskJustClaimed]);
                 }
 
                 throw;
@@ -408,17 +439,16 @@ namespace Jube.Service.Repository.ProcessTask
 
                 if (word is { Length: > 0 } && !outcomePattern.IsMatch(word))
                 {
-                    throw new ValidationException(
-                        "The outcome must be a short lower-case word of up to 32 letters, digits or hyphens.");
+                    throw Invalid("Outcome", ProcessTaskResources.OutcomeInvalid, "OutcomeInvalid");
                 }
 
                 if (why is { Length: > MaximumReasonCharacters })
                 {
-                    throw new ValidationException($"The reason must be up to {MaximumReasonCharacters} characters.");
+                    throw Invalid("Reason", ProcessTaskResources.ReasonMaxLength, "ReasonMaximumLength", MaximumReasonCharacters);
                 }
 
                 var repository = new ProcessTaskCompletionRepository(dbContext, tenantRegistryId);
-                var already = await repository.GetAsync(taskId, token).ConfigureAwait(false);
+                var already = await repository.GetByEngineTaskIdAsync(taskId, token).ConfigureAwait(false);
 
                 if (already?.AcknowledgedDate is not null)
                 {
@@ -431,12 +461,12 @@ namespace Jube.Service.Repository.ProcessTask
 
                 var found = (await VisibleAsync(token).ConfigureAwait(false))
                     .FirstOrDefault(v => v.Task.Id == taskId)
-                            ?? throw new NotFoundException("There is no such task for you to complete.");
+                            ?? throw new NotFoundException(strings[ProcessTaskResources.TaskNotFoundToComplete]);
 
                 if (found.Task.Assignee is not null
                     && !string.Equals(found.Task.Assignee, userName, StringComparison.Ordinal))
                 {
-                    throw new ConflictException($"The task has been claimed by {found.Task.Assignee}.");
+                    throw new ConflictException(string.Format(strings[ProcessTaskResources.TaskClaimedBy], found.Task.Assignee));
                 }
 
                 if (found.Dto.Outcomes.Count > 0)
@@ -445,16 +475,15 @@ namespace Jube.Service.Repository.ProcessTask
 
                     if (string.IsNullOrEmpty(word))
                     {
-                        throw new ValidationException($"This step needs an outcome chosen from: {choices}.");
+                        throw Invalid("Outcome", ProcessTaskResources.OutcomeRequired, "OutcomeNotEmpty", choices);
                     }
 
                     var chosen = found.Dto.Outcomes.FirstOrDefault(o => string.Equals(o.Key, word, StringComparison.Ordinal))
-                                 ?? throw new ValidationException(
-                                     $"The outcome '{word}' is not one this step offers. Choose one of: {choices}.");
+                                 ?? throw Invalid("Outcome", ProcessTaskResources.OutcomeNotOffered, "OutcomeNotOffered", word, choices);
 
                     if (chosen.NeedsReason && string.IsNullOrEmpty(why))
                     {
-                        throw new ValidationException($"The outcome '{chosen.Label}' needs a reason.");
+                        throw Invalid("Reason", ProcessTaskResources.OutcomeNeedsReason, "ReasonNotEmpty", chosen.Label);
                     }
                 }
 
@@ -469,8 +498,8 @@ namespace Jube.Service.Repository.ProcessTask
                         TaskDefinitionKey = found.Task.TaskDefinitionKey,
                         CompletedUser = userName
                     }, token).ConfigureAwait(false)
-                                 ?? await repository.GetAsync(taskId, token).ConfigureAwait(false)
-                                 ?? throw new ConflictException("The task is being completed by someone else.");
+                                 ?? await repository.GetByEngineTaskIdAsync(taskId, token).ConfigureAwait(false)
+                                 ?? throw new ConflictException(strings[ProcessTaskResources.TaskBeingCompleted]);
                 }
 
                 try
@@ -479,10 +508,21 @@ namespace Jube.Service.Repository.ProcessTask
                 }
                 catch
                 {
-                    await repository.DeleteUnsubmittedAsync(completion.Id, CancellationToken.None)
+                    await repository.DeleteUnsubmittedAsync(completion.Id, userName, CancellationToken.None)
                         .ConfigureAwait(false);
 
                     throw;
+                }
+
+                if (!string.Equals(completion.CompletedUser, userName, StringComparison.Ordinal))
+                {
+                    if (await repository.UpdateCompletedUserAsync(completion.Id, completion.CompletedUser, userName,
+                            token).ConfigureAwait(false) == 0)
+                    {
+                        throw new ConflictException(strings[ProcessTaskResources.TaskBeingCompleted]);
+                    }
+
+                    completion.CompletedUser = userName;
                 }
 
                 var variables = new Dictionary<string, ProcessVariable>(StringComparer.Ordinal)
@@ -506,16 +546,16 @@ namespace Jube.Service.Repository.ProcessTask
                 {
                     if (entry is null)
                     {
-                        await repository.DeleteUnsubmittedAsync(completion.Id, token).ConfigureAwait(false);
+                        await repository.DeleteUnsubmittedAsync(completion.Id, userName, token).ConfigureAwait(false);
 
-                        throw new ValidationException("This task needs its case form submitted to complete it.");
+                        throw Invalid("CaseForm", ProcessTaskResources.CaseFormRequired, "CaseFormRequired");
                     }
 
                     if (entry.CaseId != found.Dto.CaseId || entry.CaseWorkflowFormId != found.Dto.CaseWorkflowFormId)
                     {
-                        await repository.DeleteUnsubmittedAsync(completion.Id, token).ConfigureAwait(false);
+                        await repository.DeleteUnsubmittedAsync(completion.Id, userName, token).ConfigureAwait(false);
 
-                        throw new ValidationException("The submission is not for this task's case and form.");
+                        throw Invalid("CaseForm", ProcessTaskResources.CaseFormMismatch, "CaseFormMismatch");
                     }
 
                     try
@@ -526,7 +566,7 @@ namespace Jube.Service.Repository.ProcessTask
                     }
                     catch
                     {
-                        await repository.DeleteUnsubmittedAsync(completion.Id, CancellationToken.None)
+                        await repository.DeleteUnsubmittedAsync(completion.Id, userName, CancellationToken.None)
                             .ConfigureAwait(false);
 
                         throw;
@@ -579,7 +619,7 @@ namespace Jube.Service.Repository.ProcessTask
             return Regex.Replace(value, "[^A-Za-z0-9_]", "_");
         }
 
-        private async Task<List<Visible>> VisibleAsync(CancellationToken token)
+        private async Task<List<VisibleProcessTask>> VisibleAsync(CancellationToken token)
         {
             var role = await RoleNameAsync(token).ConfigureAwait(false);
 
@@ -591,7 +631,7 @@ namespace Jube.Service.Repository.ProcessTask
             var tasks = await engine.ListTasksAsync(tenantMapper.ToEngineTenantId(tenantRegistryId), [role], null,
                 MaximumTasks, token).ConfigureAwait(false);
 
-            var visible = new List<Visible>();
+            var visible = new List<VisibleProcessTask>();
             var dueCalculator = ProcessDueCalculator.For(dbContext, tenantRegistryId, token);
             var instances = new ProcessInstanceRepository(dbContext, tenantRegistryId);
             var versions = new ProcessDefinitionVersionRepository(dbContext, userName);
@@ -652,11 +692,9 @@ namespace Jube.Service.Repository.ProcessTask
                     dto.Overdue = dto.DueDate < DateTimeOffset.UtcNow;
                 }
 
-                var request = await dbContext.CaseDecisionRequest
-                    .Where(w => w.TenantRegistryId == tenantRegistryId && w.ProcessInstanceId == row.Id
-                                && w.StateId == (short)CaseDecisionState.Pending)
-                    .Select(r => new { r.Id, r.KindId, r.CaseId })
-                    .FirstOrDefaultAsync(token).ConfigureAwait(false);
+                var request = await new CaseDecisionRequestRepository(dbContext, userName)
+                    .GetByProcessInstanceIdStateIdAsync(row.Id, (short)CaseDecisionState.Pending, token)
+                    .ConfigureAwait(false);
 
                 if (row.BusinessKey.StartsWith(ApprovalProcessService.BusinessKeyPrefix, StringComparison.Ordinal))
                 {
@@ -687,11 +725,11 @@ namespace Jube.Service.Repository.ProcessTask
                     await FillCaseAsync(dto, caseToName, token).ConfigureAwait(false);
                 }
 
-                visible.Add(new Visible(task, dto, policy?.FormVariables ?? []));
+                visible.Add(new VisibleProcessTask(task, dto, policy?.FormVariables ?? []));
             }
 
             var names = await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
-                .NamesByKeysAsync(visible.Select(v => v.Dto.DefinitionKey).ToList(), token).ConfigureAwait(false);
+                .GetNamesByDefinitionKeysAsync(visible.Select(v => v.Dto.DefinitionKey).ToList(), token).ConfigureAwait(false);
 
             foreach (var item in visible)
             {
@@ -727,22 +765,15 @@ namespace Jube.Service.Repository.ProcessTask
                 return true;
             }
 
-            return await dbContext.ProcessTaskCompletion
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
-                            && w.ProcessInstanceId == task.ProcessInstanceId && w.CompletedUser == user
-                            && (w.TaskDefinitionKey == null || w.TaskDefinitionKey != task.TaskDefinitionKey))
-                .AnyAsync(token).ConfigureAwait(false);
+            return await new ProcessTaskCompletionRepository(dbContext, tenantRegistryId)
+                .ExistsByProcessInstanceIdCompletedUserExceptTaskDefinitionKeyAsync(task.ProcessInstanceId, user,
+                    task.TaskDefinitionKey, token).ConfigureAwait(false);
         }
 
         private async Task FillCaseAsync(ProcessTaskDto dto, int caseId, CancellationToken token)
         {
-            var caseRow = await (from c in dbContext.Case
-                                 join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
-                                 from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId).DefaultIfEmpty()
-                                 where c.Id == caseId && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
-                                                      && (w.Deleted == 0 || w.Deleted == null)
-                                 select new { c.CaseKey, c.CaseKeyValue })
-                .FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var caseRow = await new GetProcessCaseByIdQuery(dbContext, tenantRegistryId).ExecuteAsync(caseId, token)
+                .ConfigureAwait(false);
 
             if (caseRow is null)
             {
@@ -756,22 +787,11 @@ namespace Jube.Service.Repository.ProcessTask
 
         private async Task FillFormAsync(ProcessTaskDto dto, Guid formGuid, int caseId, CancellationToken token)
         {
-            var form = await (from f in dbContext.CaseWorkflowForm
-                              join w in dbContext.CaseWorkflow on f.CaseWorkflowId equals w.Id
-                              from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId).DefaultIfEmpty()
-                              where f.Guid == formGuid && (f.Deleted == 0 || f.Deleted == null)
-                                                       && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
-                              orderby f.Id descending
-                              select new { f.Id, f.Name })
-                .FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var form = await new GetProcessCaseWorkflowFormByGuidQuery(dbContext, tenantRegistryId)
+                .ExecuteAsync(formGuid, token).ConfigureAwait(false);
 
-            var caseRow = await (from c in dbContext.Case
-                                 join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
-                                 from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId).DefaultIfEmpty()
-                                 where c.Id == caseId && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
-                                                      && (w.Deleted == 0 || w.Deleted == null)
-                                 select new { c.CaseKey, c.CaseKeyValue })
-                .FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var caseRow = await new GetProcessCaseByIdQuery(dbContext, tenantRegistryId).ExecuteAsync(caseId, token)
+                .ConfigureAwait(false);
 
             if (form is null || caseRow is null)
             {
@@ -787,14 +807,16 @@ namespace Jube.Service.Repository.ProcessTask
 
         private async Task<string?> RoleNameAsync(CancellationToken token)
         {
-            var roleGuid = await dbContext.UserRegistry
-                .Where(w => w.Name == userName && (w.Deleted == 0 || w.Deleted == null))
-                .Select(s => s.RoleRegistryGuid).FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var roleGuid = (await new UserRegistryRepository(dbContext, tenantRegistryId).GetByUserNameAsync(userName, token)
+                .ConfigureAwait(false))?.RoleRegistryGuid;
 
-            return await dbContext.RoleRegistry
-                .Where(w => w.Guid == roleGuid && w.TenantRegistryId == tenantRegistryId
-                                               && (w.Deleted == 0 || w.Deleted == null))
-                .Select(s => s.Name).FirstOrDefaultAsync(token).ConfigureAwait(false);
+            if (roleGuid is null)
+            {
+                return null;
+            }
+
+            return (await new RoleRegistryRepository(dbContext, tenantRegistryId).GetByGuidAsync(roleGuid.Value, token)
+                .ConfigureAwait(false))?.Name;
         }
 
         private async Task<T> RunAsync<T>(string operation, int[] required, Func<OperationScope, Task<T>> action)
@@ -804,10 +826,7 @@ namespace Jube.Service.Repository.ProcessTask
 
             try
             {
-                if (!permissionValidation.ActiveUser || !permissionValidation.Validate(required))
-                {
-                    throw new ForbiddenException("The permission needed for this is not held.", required);
-                }
+                EnsurePermitted($"ProcessTask.{operation}", required);
 
                 return await action(op).ConfigureAwait(false);
             }
@@ -826,7 +845,7 @@ namespace Jube.Service.Repository.ProcessTask
                 op.Outcome("conflict");
                 throw;
             }
-            catch (ValidationException)
+            catch (DtoValidationException)
             {
                 op.Outcome("invalid");
                 throw;
@@ -844,13 +863,36 @@ namespace Jube.Service.Repository.ProcessTask
             }
         }
 
-        private sealed class Visible(
-            Jube.Process.Abstractions.Models.ProcessTask task, ProcessTaskDto dto,
-            IReadOnlyList<FormVariableMapping> formVariables)
+        private void EnsurePermitted(string op, int[] required)
         {
-            public IReadOnlyList<FormVariableMapping> FormVariables { get; } = formVariables;
-            public Jube.Process.Abstractions.Models.ProcessTask Task { get; set; } = task;
-            public ProcessTaskDto Dto { get; } = dto;
+            if (permissionValidation.ActiveUser && permissionValidation.Validate(required))
+            {
+                return;
+            }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: permission denied user={userName} specs=[{string.Join(",", required)}]");
+            }
+
+            throw new ForbiddenException(strings[ProcessTaskResources.PermissionDenied], required);
+        }
+
+        private DtoValidationException Invalid(string propertyName, string resourceKey, string errorCode,
+            params object[] arguments)
+        {
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"ProcessTask: validation failed user={userName} props=[{propertyName}] code={errorCode}");
+            }
+
+            return new DtoValidationException(new ValidationResult(
+            [
+                new ValidationFailure(propertyName, string.Format(strings[resourceKey], arguments))
+                {
+                    ErrorCode = errorCode
+                }
+            ]));
         }
     }
 }

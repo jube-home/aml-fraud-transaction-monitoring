@@ -14,10 +14,11 @@
 using Jube.Data.Poco;
 using Jube.Dto.Repository.CaseReport;
 using Jube.RegulatoryReport;
+using Jube.RegulatoryReport.Models;
 
 namespace Jube.Service.Repository.CaseReport
 {
-    public static class CaseReportMapper
+    internal static class CaseReportMapper
     {
         public static DateTimeOffset Utc(DateTime value)
         {

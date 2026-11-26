@@ -32,8 +32,8 @@ namespace Jube.Test.AskJooby
         public async Task APinnedAgentIsReturnedWithoutAskingTheModelAndRecordedAsPinnedAsync()
         {
             var available = AgentDefinitions.Available(_ => true, true);
-            var chat = new CountingChatClient();
-            var ledger = new CapturingLedger();
+            var chat = new AgentRouterPinnedCountingChatClient();
+            var ledger = new AgentRouterPinnedCapturingLedger();
 
             var agentType = await AgentRouter.RouteAsync("Look up what the documentation says about TTL counters", chat,
                 null, available, ledger: ledger, pinnedAgentType: "process-observer");
@@ -47,8 +47,8 @@ namespace Jube.Test.AskJooby
         public async Task APinnedAgentTheCallerCannotUseIsIgnoredAndTheTaskIsRoutedNormallyAsync()
         {
             var available = AgentDefinitions.Available(_ => false);
-            var chat = new CountingChatClient();
-            var ledger = new CapturingLedger();
+            var chat = new AgentRouterPinnedCountingChatClient();
+            var ledger = new AgentRouterPinnedCapturingLedger();
 
             var agentType = await AgentRouter.RouteAsync("anything at all", chat, null, available, ledger: ledger,
                 pinnedAgentType: "process-observer");
@@ -62,53 +62,10 @@ namespace Jube.Test.AskJooby
         {
             var available = AgentDefinitions.Available(_ => true, true);
 
-            var agentType = await AgentRouter.RouteAsync("anything at all", new CountingChatClient(), null, available,
+            var agentType = await AgentRouter.RouteAsync("anything at all", new AgentRouterPinnedCountingChatClient(), null, available,
                 pinnedAgentType: "validator");
 
             agentType.Should().NotBe("validator");
-        }
-
-        private sealed class CapturingLedger : IAgentRoutingLedger
-        {
-            public AgentRoutingStage? Stage { get; private set; }
-
-            public Task RecordAsync(AgentRoutingDecision decision, CancellationToken token = default)
-            {
-                Stage = decision.Stage;
-
-                return Task.CompletedTask;
-            }
-        }
-
-        private sealed class CountingChatClient : IChatClient
-        {
-            public int Calls { get; private set; }
-
-            public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
-                CancellationToken cancellationToken = default)
-            {
-                Calls++;
-
-                return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, "general")));
-            }
-
-            public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
-                IEnumerable<ChatMessage> messages, ChatOptions? options = null,
-                [EnumeratorCancellation] CancellationToken cancellationToken = default)
-            {
-                await Task.CompletedTask;
-                Calls++;
-                yield return new ChatResponseUpdate(ChatRole.Assistant, "general");
-            }
-
-            public object? GetService(System.Type serviceType, object? serviceKey = null)
-            {
-                return null;
-            }
-
-            public void Dispose()
-            {
-            }
         }
     }
 }

@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Poco;
@@ -35,6 +36,7 @@ using ScheduleService =
 
 namespace Jube.Test.Service.ModelScaffolding
 {
+    [Trait("Category", "Service")]
     [Collection("Database")]
     public sealed class SyncScheduleEngineTests(ModelScaffoldFixture fixture, DatabaseFixture database)
         : IClassFixture<ModelScaffoldFixture>, IAsyncLifetime
@@ -42,6 +44,8 @@ namespace Jube.Test.Service.ModelScaffolding
         private static readonly IStringLocalizerFactory localizers =
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
+
+        private static readonly string engineInstance = Dns.GetHostName();
 
         private static readonly TimeSpan patience = TimeSpan.FromSeconds(45);
         private readonly List<string> deadInstances = [];
@@ -84,6 +88,7 @@ namespace Jube.Test.Service.ModelScaffolding
             });
 
             await ModelSync.SyncAsync(fixture.Engine, model);
+            await ModelSync.SettleAsync(model.TenantRegistryId);
 
             return model;
         }
@@ -93,7 +98,7 @@ namespace Jube.Test.Service.ModelScaffolding
             await using var dbContext = database.GetDbContext();
 
             return await dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry
-                .Where(w => w.TenantRegistryId == model.TenantRegistryId)
+                .Where(w => w.TenantRegistryId == model.TenantRegistryId && w.Instance == engineInstance)
                 .Select(s => s.SynchronisedDate)
                 .MaxAsync();
         }
@@ -123,6 +128,8 @@ namespace Jube.Test.Service.ModelScaffolding
 
                 if (current is { } moved && (baseline is null || moved > baseline))
                 {
+                    await ModelSync.SettleAsync(model.TenantRegistryId);
+
                     return moved;
                 }
 

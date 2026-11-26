@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>თქვენ არ ხართ ავთენტიფიცირებული.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>თქვენ არ გაქვთ ამის გაკეთების უფლება.</value>
+  </data>
+    <data name="VariablesMaxCount" xml:space="preserve">
+    <value>დასაშვებია არაუმეტეს {0} საწყისი ცვლადი.</value>
+  </data>
+    <data name="VariableNameInvalid" xml:space="preserve">
+    <value>ცვლადის სახელი იწყება ასოთი ან ქვედა ტირეთი და იყენებს მხოლოდ ასოებს, ციფრებსა და ქვედა ტირეებს, 64 სიმბოლომდე.</value>
+  </data>
+    <data name="VariableValueMaxLength" xml:space="preserve">
+    <value>ცვლადის მნიშვნელობა შეზღუდულია {0} სიმბოლოთი.</value>
+  </data>
+    <data name="ChoicesMaxCount" xml:space="preserve">
+    <value>დასაშვებია არაუმეტეს {0} არჩევანი.</value>
+  </data>
+    <data name="ChoiceInvalid" xml:space="preserve">
+    <value>არჩევანი ასახელებს ელემენტს და მნიშვნელობას არაუმეტეს {0} სიმბოლოსი.</value>
+  </data>
+    <data name="ResultsMaxCount" xml:space="preserve">
+    <value>დასაშვებია არაუმეტეს {0} სიმულირებული შედეგი.</value>
+  </data>
+    <data name="ResultInvalid" xml:space="preserve">
+    <value>სიმულირებული შედეგი ასახელებს ეტაპს და შეიცავს არაუმეტეს {0} სიმბოლო JSON-ს.</value>
+  </data>
+    <data name="ResultJsonInvalid" xml:space="preserve">
+    <value>'{0}'-ის სიმულირებული შედეგი არ არის სწორი JSON.</value>
+  </data>
+    <data name="FailingStepsInvalid" xml:space="preserve">
+    <value>ძალიან ბევრი წარუმატებელი ეტაპია, ან ეტაპის სახელი ძალიან გრძელია.</value>
+  </data>
+</root>

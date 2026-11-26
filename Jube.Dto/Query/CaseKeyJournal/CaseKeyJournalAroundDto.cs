@@ -38,47 +38,4 @@ namespace Jube.Dto.Query.CaseKeyJournal
         [Key(2)]
         public List<CaseKeyJournalAroundGroupDto> Groups { get; set; } = [];
     }
-
-    [Description("Same-day transactions that share one identifier with the transaction.")]
-    [MessagePackObject]
-    public class CaseKeyJournalAroundGroupDto
-    {
-        [Description("Name of the identifier on the transaction, such as 'Device'.")]
-        [Key(0)]
-        public string Name { get; set; } = string.Empty;
-
-        [Description("The payload field the journal can be pivoted on to follow this identifier.")]
-        [Key(1)]
-        public string Key { get; set; } = string.Empty;
-
-        [Description("The identifier value the transactions share.")]
-        [Key(2)]
-        public string Value { get; set; } = string.Empty;
-
-        [Description("True when more transactions shared the identifier than are listed.")]
-        [Key(3)]
-        public bool Truncated { get; set; }
-
-        [Description("The other transactions, newest first. The transaction itself is not listed.")]
-        [Key(4)]
-        public List<CaseKeyJournalAroundRowDto> Rows { get; set; } = [];
-    }
-
-    [Description("One same-day transaction.")]
-    [MessagePackObject]
-    public class CaseKeyJournalAroundRowDto
-    {
-        [Key(0)]
-        public long Id { get; set; }
-        [Key(1)]
-        public DateTimeOffset? ReferenceDate { get; set; }
-        [Key(2)]
-        public double ResponseElevation { get; set; }
-        [Key(3)]
-        public int ActivationCount { get; set; }
-
-        [Description("Names of the activations the transaction raised, as far as the caller may see them.")]
-        [Key(4)]
-        public string Activations { get; set; } = string.Empty;
-    }
 }

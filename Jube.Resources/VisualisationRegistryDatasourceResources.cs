@@ -34,5 +34,6 @@ namespace Jube.Resources
         public const string MappingRoleDuplicate = nameof(MappingRoleDuplicate);
         public const string MappingColumnInvalid = nameof(MappingColumnInvalid);
         public const string MappingColumnDuplicate = nameof(MappingColumnDuplicate);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
     }
 }

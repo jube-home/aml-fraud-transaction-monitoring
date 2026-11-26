@@ -52,5 +52,6 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(23)] public byte? MatchAlgorithmId { get; set; }
         [Column] [Nullable] [Key(24)] public double? MinimumSimilarity { get; set; }
         [Column] [Nullable] [Key(25)] public byte? Transliterate { get; set; }
+        [Column] [Nullable] [Key(26)] public string Description { get; set; }
     }
 }

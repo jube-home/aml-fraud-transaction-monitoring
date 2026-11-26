@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Collections.Concurrent;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
@@ -18,21 +19,27 @@ using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Process.Models;
+using Jube.Service.Repository.ProcessInstance;
 using log4net;
 
 namespace Jube.Service.Process
 {
     public sealed class ProcessOutboxDrainer(
         DbContext dbContext, IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog log,
-        ProcessChangeAnnouncer? announcer = null)
+        ProcessChangeAnnouncer? announcer = null, ActivationRuleProcessLimits? activationRuleLimits = null)
     {
         public const int MaximumAttempts = 8;
         public static readonly TimeSpan Lease = TimeSpan.FromMinutes(2);
         public static readonly TimeSpan DeferralDelay = TimeSpan.FromSeconds(30);
         public static readonly TimeSpan MaximumBackOff = TimeSpan.FromMinutes(15);
 
+        public static readonly TimeSpan DeferralWarnInterval = TimeSpan.FromMinutes(5);
+
+        private static readonly ConcurrentDictionary<string, DateTime> deferralWarned = new();
+
+        private readonly ActivationRuleProcessLimits ruleLimits = activationRuleLimits ?? new ActivationRuleProcessLimits();
         private readonly ProcessOutboxRepository outbox = new(dbContext);
 
         public static TimeSpan BackOff(int attempts)
@@ -51,20 +58,28 @@ namespace Jube.Service.Process
             {
                 token.ThrowIfCancellationRequested();
 
+                if (row.LockedUntilDate <= DateTime.UtcNow)
+                {
+                    continue;
+                }
+
                 try
                 {
                     var (matched, fired, wasDeferred) = await ProcessRowAsync(row, token).ConfigureAwait(false);
 
                     if (wasDeferred)
                     {
-                        await outbox.RetryAsync(row.Id, row.Attempts, DateTime.UtcNow.Add(DeferralDelay),
-                            "CapacityLimit", token).ConfigureAwait(false);
+                        await outbox.RetryAsync(row.Id, row.LockedUntilDate, row.Attempts,
+                            DateTime.UtcNow.Add(DeferralDelay), "CapacityLimit", token).ConfigureAwait(false);
                         deferred++;
                         ProcessMetrics.Event("deferred");
+                        WarnDeferral(row, "CapacityLimit", null,
+                            "the process capacity limit has been reached, so the event is deferred and retried");
                     }
                     else
                     {
-                        await outbox.CompleteAsync(row.Id, matched, fired, token).ConfigureAwait(false);
+                        await outbox.CompleteAsync(row.Id, row.LockedUntilDate, matched, fired, token)
+                            .ConfigureAwait(false);
                         done++;
                         ProcessMetrics.Event("done");
                     }
@@ -76,11 +91,15 @@ namespace Jube.Service.Process
                 catch (Exception ex) when (ex is ProcessEngineUnavailableException
                                                or ProcessEngineAuthenticationException)
                 {
-                    await outbox.RetryAsync(row.Id, row.Attempts, DateTime.UtcNow.Add(DeferralDelay),
+                    await outbox.RetryAsync(row.Id, row.LockedUntilDate, row.Attempts,
+                        DateTime.UtcNow.Add(DeferralDelay),
                         ex is ProcessEngineUnavailableException ? "EngineUnavailable" : "EngineCredentialsRefused",
                         token).ConfigureAwait(false);
                     retried++;
                     ProcessMetrics.Event("retried");
+                    WarnDeferral(row,
+                        ex is ProcessEngineUnavailableException ? "EngineUnavailable" : "EngineCredentialsRefused", ex,
+                        "the process engine could not be used, so the event is retried without spending an attempt");
                 }
                 catch (Exception ex)
                 {
@@ -91,14 +110,15 @@ namespace Jube.Service.Process
 
                     if (attempts >= MaximumAttempts)
                     {
-                        await outbox.KillAsync(row.Id, attempts, reason, token).ConfigureAwait(false);
+                        await outbox.KillAsync(row.Id, row.LockedUntilDate, attempts, reason, token)
+                            .ConfigureAwait(false);
                         dead++;
                         ProcessMetrics.Event("dead");
                     }
                     else
                     {
-                        await outbox.RetryAsync(row.Id, attempts, DateTime.UtcNow.Add(BackOff(attempts)), reason,
-                            token).ConfigureAwait(false);
+                        await outbox.RetryAsync(row.Id, row.LockedUntilDate, attempts,
+                            DateTime.UtcNow.Add(BackOff(attempts)), reason, token).ConfigureAwait(false);
                         retried++;
                         ProcessMetrics.Event("retried");
                     }
@@ -106,6 +126,61 @@ namespace Jube.Service.Process
             }
 
             return new ProcessDrainResult(rows.Count, done, deferred, retried, dead);
+        }
+
+        private void WarnDeferral(ProcessOutbox row, string reason, Exception? exception, string message)
+        {
+            var definitionKey = "";
+
+            try
+            {
+                if (ProcessEventVariables.Deserialise(row.VariablesJson)
+                    .TryGetValue("processDefinitionKey", out var key))
+                {
+                    definitionKey = key?.ToString() ?? "";
+                }
+            }
+            catch (Exception ex)
+            {
+                log.Error($"ProcessOutbox: the variables of event {row.Id} could not be read for its definition key.", ex);
+            }
+
+            var now = DateTime.UtcNow;
+            var due = false;
+
+            deferralWarned.AddOrUpdate($"{row.TenantRegistryId}|{reason}|{definitionKey}", _ =>
+            {
+                due = true;
+
+                return now;
+            }, (_, last) =>
+            {
+                if (now - last < DeferralWarnInterval)
+                {
+                    return last;
+                }
+
+                due = true;
+
+                return now;
+            });
+
+            if (!due)
+            {
+                return;
+            }
+
+            var text =
+                $"ProcessOutbox: event {row.Id} of tenant {row.TenantRegistryId} (definition '{definitionKey}', reason {reason}): {message}. Further deferrals for this tenant, definition and reason are logged at most every {DeferralWarnInterval.TotalMinutes:0} minutes.";
+
+            if (exception is null)
+            {
+                log.Warn(text);
+            }
+            else
+            {
+                log.Warn(text, exception);
+            }
         }
 
         public static string ReasonCode(Exception exception)
@@ -124,7 +199,7 @@ namespace Jube.Service.Process
             ProcessOutbox row, CancellationToken token)
         {
             var hooks = await new ProcessHookRepository(dbContext, row.TenantRegistryId, "process-outbox")
-                .ListEnabledForEventAsync(row.EventKindId, row.ScopeId, token).ConfigureAwait(false);
+                .GetByEventKindIdScopeIdOrderByIdEnabledOnlyAsync(row.EventKindId, row.ScopeId, token).ConfigureAwait(false);
 
             var kind = (ProcessEventKind)row.EventKindId;
             var available = ProcessEventVariables.Deserialise(row.VariablesJson);
@@ -182,7 +257,51 @@ namespace Jube.Service.Process
                 }
             }
 
+            if (kind == ProcessEventKind.ActivationRuleMatched
+                && available.TryGetValue("processDefinitionKey", out var keyValue)
+                && keyValue?.ToString() is { Length: > 0 } definitionKey)
+            {
+                matched++;
+
+                var ruleGuid = available.TryGetValue("activationRuleGuid", out var guidValue) ? guidValue : null;
+                var ruleDedupKey = $"rule:{ruleGuid}:ev:{row.Id}";
+
+                if (await instances.GetByDedupKeyAsync(ruleDedupKey, token).ConfigureAwait(false) is null
+                    && await RuleCapacityReachedAsync(definitionKey, instances, engineTenant, token)
+                        .ConfigureAwait(false))
+                {
+                    deferred = true;
+                }
+                else
+                {
+                    await starter.StartAsync(new StartProcessCommand(definitionKey, row.BusinessKey, ruleDedupKey,
+                        ProcessEventVariables.Map(null, kind, available), null, null,
+                        HookId: null, OutboxId: row.Id, StartedVia: ProcessInstanceService.ActivationRuleStartedVia),
+                        token).ConfigureAwait(false);
+
+                    fired++;
+                }
+            }
+
             return (matched, fired, deferred);
+        }
+
+        private async Task<bool> RuleCapacityReachedAsync(
+            string definitionKey, ProcessInstanceRepository instances, string engineTenant, CancellationToken token)
+        {
+            var recent = await instances.CountStartedViaSinceAsync(definitionKey,
+                ProcessInstanceService.ActivationRuleStartedVia, DateTime.UtcNow.AddMinutes(-1), token)
+                .ConfigureAwait(false);
+
+            if (recent >= ruleLimits.MaxStartsPerMinute)
+            {
+                return true;
+            }
+
+            var running = await engine.CountUnfinishedInstancesAsync(engineTenant, definitionKey, token)
+                .ConfigureAwait(false);
+
+            return running >= ruleLimits.MaxConcurrentInstances;
         }
 
         private async Task<bool> BindingMatchesAsync(
@@ -221,11 +340,10 @@ namespace Jube.Service.Process
                     return HookOutcome.Deferred;
                 }
 
-                var running = await engine.FindInstancesAsync(engineTenant, null, hook.DefinitionKey,
-                    Math.Max(hook.MaxConcurrentInstances, 1), token).ConfigureAwait(false);
+                var running = await engine.CountUnfinishedInstancesAsync(engineTenant, hook.DefinitionKey, token)
+                    .ConfigureAwait(false);
 
-                if (running.Count(r => string.Equals(r.State, "ACTIVE", StringComparison.OrdinalIgnoreCase))
-                    >= hook.MaxConcurrentInstances)
+                if (running >= hook.MaxConcurrentInstances)
                 {
                     return HookOutcome.Deferred;
                 }

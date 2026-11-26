@@ -21,17 +21,16 @@ Navigate through the menu to Models, open the model, then the Cases Workflows hu
 | Value            | Description                                                                                                                                                                      | Example                      |
 |------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------|
 | Name             | The name of the macro, which titles its tile in the case page. Required, limited to 256 characters, and unique within the Case Workflow without regard to case.                  | ExampleMacro                 |
+| Description | Optional free text on what the macro is for, limited to 500 characters. | Calculates the exposure of the account |
 | Active           | Whether the macro is offered in the case page.                                                                                                                                   | True                         |
 | Locked           | Whether the macro is protected from change.                                                                                                                                      | False                        |
-| Javascript       | Javascript held with the macro, in the Script group. Required. Script tags are not to be included.                                                                               | alert('This is an example'); |
+| Javascript       | Javascript held with the macro, in the Script group. Optional, and not run. Script tags are not to be included.                                                                         | alert('This is an example'); |
 | Image location   | The name of an image held with the macro, in the Script group. Limited to 256 characters of letters, digits, spaces, underscores, hyphens and full stops, without two full stops together. | Image                        |
 | SQL for the case | Optional. A single SELECT run for the case, from the rows of which the Notification and the HTTP Endpoint are then drawn.                                                        |                              |
 
 The groups for the HTTP endpoint and the Notification, and the SQL for the case, are described in [Creating Automation](../CreatingAutomation/index.html).
 
-In earlier versions of Jube, the Javascript was invoked in the case page upon a click of an image button bearing the Image, by way of the onClick event and then the eval() function of Javascript, such that a macro could automate a series of common click sequences against the undocumented Javascript functions of that page. The case page no longer evaluates Javascript taken from configuration, and it presents a macro as a tile titled by its Name rather than as an image button. It follows that the Javascript and Image location are retained with the macro, and the Javascript remains required upon saving, yet neither has an effect in the case page.
-
-{% comment %}TODO(verify): the Vue case page (Jube.App/Vue/src/cases/detail/CaseDecide.vue) runs a macro in the server only, and neither evaluates Javascript nor shows Image location, while CaseWorkflowMacroDtoValidator still requires Javascript and the description of the field still states that it is evaluated on the Case page. Owner to decide whether the two fields are to be withdrawn from the form or the behaviour restored, and this section and the Fields table then follow that decision.{% endcomment %}
+In earlier versions of Jube, the Javascript was invoked in the case page upon a click of an image button bearing the Image, by way of the onClick event and then the eval() function of Javascript, such that a macro could automate a series of common click sequences against the undocumented Javascript functions of that page. The case page no longer evaluates Javascript taken from configuration, and it presents a macro as a tile titled by its Name rather than as an image button. It follows that the Javascript and Image location are retained with the macro, as they were in earlier versions, and neither is required, since neither has an effect in the case page. The help text of the two fields in the form says so.
 
 {% comment %}SHOT id=case-workflow-macro-record
      route=/models
@@ -48,7 +47,7 @@ In earlier versions of Jube, the Javascript was invoked in the case page upon a 
 Validation takes place in the server. A Cases Workflow Macro is refused where:
 
 * The Name is empty, longer than 256 characters, or already in use within the Case Workflow, without regard to case.
-* The Javascript is empty.
+* The Description is longer than 500 characters.
 * The Image location is given and is not of the form described above.
 * The HTTP endpoint or the Notification is switched on and is not complete, as described in [Creating Automation](../CreatingAutomation/index.html).
 * The SQL for the case is not acceptable, as described in the same page.
@@ -61,7 +60,7 @@ The messages returned for the fields particular to a macro are as follows, those
 | Name empty                                | The name is required.                                                                           |
 | Name longer than 256 characters           | The name cannot exceed 256 characters.                                                          |
 | Name already in use in the Case Workflow  | This name already exists.                                                                       |
-| Javascript empty                          | The JavaScript is required.                                                                     |
+| The Description is longer than 500 characters | The description cannot exceed 500 characters. |
 | Image location not of the form described  | The image location must be the file name of an icon and cannot contain path separators.         |
 | Parent Case Workflow missing              | The referenced case workflow was not found in your tenant.                                      |
 

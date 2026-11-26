@@ -49,7 +49,7 @@
     <value>لم يتم العثور على قاعدة إعادة المعالجة.</value>
   </data>
     <data name="StatusIdInvalid" xml:space="preserve">
-    <value>يجب أن تكون الحالة: غير مخصص أو مخصص أو العد الأولي أو قيد المعالجة أو مكتمل.</value>
+    <value>يجب أن تكون الحالة: غير مخصص أو مخصص أو العد الأولي أو قيد المعالجة أو مكتمل أو فشل.</value>
   </data>
     <data name="AvailableCountRange" xml:space="preserve">
     <value>لا يمكن أن يكون العدد المتاح سالبا.</value>

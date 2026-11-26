@@ -13,6 +13,7 @@
 
 using Jube.Data.Context;
 using Jube.Data.Query.GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQuery;
+using Jube.Service.Query.CaseKeyJournal.Models;
 
 namespace Jube.Service.Query.CaseKeyJournal
 {

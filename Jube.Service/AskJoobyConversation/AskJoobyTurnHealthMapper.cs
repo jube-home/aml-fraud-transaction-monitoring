@@ -17,7 +17,7 @@ using Jube.Dto.AskJoobyConversation;
 
 namespace Jube.Service.AskJoobyConversation
 {
-    public static class AskJoobyTurnHealthMapper
+    internal static class AskJoobyTurnHealthMapper
     {
         public static AskJoobyTurnHealthDto ToDto(TurnHealthReport report, TurnHealthLevel? peakLevel = null,
             TurnEffortGrade? peakEffort = null)

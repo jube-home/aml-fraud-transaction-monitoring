@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>لم تتم مصادقتك.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>ليس لديك إذن للقيام بذلك.</value>
+  </data>
+    <data name="ManagedByBindingChange" xml:space="preserve">
+    <value>يُدار هذا الخطّاف عبر ربط عملية على نموذج أو ماكرو أو حالة. غيّر الربط بدلًا من ذلك.</value>
+  </data>
+    <data name="ManagedByBindingRemove" xml:space="preserve">
+    <value>يُدار هذا الخطّاف عبر ربط عملية على نموذج أو ماكرو أو حالة. أزل الربط بدلًا من ذلك.</value>
+  </data>
+    <data name="NameLength" xml:space="preserve">
+    <value>يجب أن يتكوّن Name من 1 إلى {0} حرفًا.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>يجب ألا يتجاوز Description {0} حرفًا.</value>
+  </data>
+    <data name="EventKindInvalid" xml:space="preserve">
+    <value>EventKind ليس حدثًا معرَّفًا.</value>
+  </data>
+    <data name="ModeInvalid" xml:space="preserve">
+    <value>يجب أن يكون Mode 1 للبدء أو 2 لربط رسالة.</value>
+  </data>
+    <data name="MessageNameRequired" xml:space="preserve">
+    <value>يحتاج خطّاف الربط إلى MessageName لا يتجاوز {0} حرفًا.</value>
+  </data>
+    <data name="MaxStartsPerMinuteRange" xml:space="preserve">
+    <value>يجب أن يكون MaxStartsPerMinute من 1 إلى {0}.</value>
+  </data>
+    <data name="MaxConcurrentInstancesRange" xml:space="preserve">
+    <value>يجب أن يكون MaxConcurrentInstances من 1 إلى {0}.</value>
+  </data>
+    <data name="CompletionPolicyInvalid" xml:space="preserve">
+    <value>يجب أن يكون CompletionPolicy 0 (لا شيء) أو 1 (لا يجوز إغلاق القضية أثناء تشغيله).</value>
+  </data>
+    <data name="CompletionPolicyStartOnly" xml:space="preserve">
+    <value>لا يمكن أن يحتجز القضية حتى الاكتمال إلا خطّاف يبدأ عملية.</value>
+  </data>
+    <data name="VariableNameNotAllowed" xml:space="preserve">
+    <value>اسم المتغير المعيَّن '{0}' غير مسموح به.</value>
+  </data>
+    <data name="VariableSourceNotExposed" xml:space="preserve">
+    <value>الحدث لا يتيح '{0}'. يتيح: {1}.</value>
+  </data>
+    <data name="DefinitionKeyNotFound" xml:space="preserve">
+    <value>لا توجد عملية بالمفتاح '{0}'.</value>
+  </data>
+    <data name="DefinitionNotApproved" xml:space="preserve">
+    <value>العملية '{0}' ليس لها إصدار معتمد، لذا لا يمكن لخطّاف أن يسمّيها.</value>
+  </data>
+    <data name="HookNotFound" xml:space="preserve">
+    <value>لا يوجد خطّاف عملية {0}.</value>
+  </data>
+</root>

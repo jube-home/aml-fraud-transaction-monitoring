@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Engine.EntityAnalysisModelInvoke.Response;
 using System.Diagnostics;
 using System.Net;
 using System.Threading.Tasks;
@@ -61,6 +62,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 context.EntityAnalysisModelInstanceEntryPayload.ResponseJson =
                     BuildFullResponseJsonRedactingStagesUnlessTraceEnabled(context);
             }
+
+            await ResponseFinaliser.ApplyAsync(context).ConfigureAwait(false);
 
             if (context.Environment.AppSettings("AMQP").Equals("True", StringComparison.OrdinalIgnoreCase))
             {
@@ -128,11 +131,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
         private static async Task PublishCallbackViaPostgresAsync(Context context)
         {
             await context.EntityAnalysisModel.Services.CacheService.CacheCallbackPublishSubscribe.PublishAsync(
-                    context.EntityAnalysisModelInstanceEntryPayload.ResponseJson.Length > 0
-                        ? context.EntityAnalysisModelInstanceEntryPayload.ResponseJson
-                        : context.EntityAnalysisModelInstanceEntryPayload.ArchiveJson,
+                    ResponseFinaliser.ResolveCompleted(context).Body,
                     context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid,
-                    tenantRegistryId: context.EntityAnalysisModel.Instance.TenantRegistryId)
+                    tenantRegistryId: context.EntityAnalysisModel.Instance.TenantRegistryId,
+                    contentType: ResponseFinaliser.ResolveCompleted(context).ContentType)
                 .ConfigureAwait(false);
 
             context.TraceLog($"will store the callback in the database.");
@@ -155,9 +157,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             var props = context.EntityAnalysisModel.Services.RabbitMqChannel.CreateBasicProperties();
             props.Headers = new PooledDictionary<string, object>();
 
-            var body = context.EntityAnalysisModelInstanceEntryPayload.ResponseJson.Length > 0
-                ? context.EntityAnalysisModelInstanceEntryPayload.ResponseJson
-                : context.EntityAnalysisModelInstanceEntryPayload.ArchiveJson;
+            var (body, contentType) = ResponseFinaliser.ResolveCompleted(context);
+
+            props.ContentType = contentType;
 
             activity?.SetTag("messaging.message.body.size", body.Length);
 

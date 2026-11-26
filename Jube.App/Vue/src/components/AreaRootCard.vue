@@ -12,28 +12,23 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import type {AreaRoot} from '../areaStory/types'
-import {formModelApi} from '../formModel/api'
-import {iconForArea} from '../formModel/areaIcons'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import type { AreaRoot } from '../areaStory/types'
+import { formModelApi } from '../formModel/api'
+import { useFormModel } from '../formModel/useFormModels'
+import { iconForArea } from '../formModel/areaIcons'
 import HubTile from './HubTile.vue'
 
 const props = defineProps<{ root: AreaRoot }>()
 
 const emit = defineEmits<{ open: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
-const model = useQuery({
-  queryKey: computed(() => queryKeys.formModel(props.root.area ?? '')),
-  queryFn: () => formModelApi.model(props.root.area!),
-  enabled: computed(() => props.root.area !== undefined),
-  staleTime: 30_000,
-  retry: false,
-})
+const model = useFormModel(() => props.root.area)
 
 const rows = useQuery({
   queryKey: computed(() => queryKeys.formRecords(props.root.area ?? '', undefined)),

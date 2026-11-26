@@ -27,7 +27,7 @@ namespace Jube.Data.Repository
 
     public class CaseReportApprovalRepository(DbContext dbContext)
     {
-        public Task<List<CaseReportApproval>> ListAsync(long caseReportId, CancellationToken token = default)
+        public Task<List<CaseReportApproval>> GetByCaseReportIdOrderByIdDescAsync(long caseReportId, CancellationToken token = default)
         {
             return dbContext.CaseReportApproval.Where(w => w.CaseReportId == caseReportId)
                 .OrderByDescending(o => o.Id).ToListAsync(token);

@@ -14,6 +14,7 @@
 using System.Linq;
 using FluentAssertions;
 using Jube.AskJooby.Agents.Basic;
+using Jube.AskJooby.Routing;
 using Jube.AskJooby.Routing.Models;
 using Xunit;
 
@@ -49,6 +50,8 @@ namespace Jube.Test.AskJooby
         [InlineData("Why has the close on case SMK-CL-ALL-OPEN-01 not taken effect, and who has to approve it?", "process-operations")]
         [InlineData("Add a note to SMK-CL-ALL-OPEN-01 saying the customer was contacted", "case-lookup-and-notes")]
         [InlineData("Find case SMK-CL-ALL-DONE-01 and tell me where it stands.", "case-lookup-and-notes")]
+        [InlineData("List the versions of the case workflow Detailed Account Financial Transactions Cases.", "case-workflow-inspector")]
+        [InlineData("Who changed the case workflow Detailed Account Financial Transactions Cases last week?", "case-workflow-inspector")]
         [InlineData("Show the checklist on SMK-CL-ALL-OPEN-01 and tick the first item that is done.", "case-checklists")]
         [InlineData("Walk me through the evidence on case SMK-CL-ALL-OPEN-01: what happened, what is similar?", "case-journal-and-events")]
         [InlineData("Which cases are stuck behind a lock, and can you take them off the analyst who is away?", "case-supervision")]

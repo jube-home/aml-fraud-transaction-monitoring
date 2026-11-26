@@ -37,8 +37,6 @@ Each is a statement that two accounts are probably one customer, and the analyst
 
 No fuzzy match appears in the example, as fuzzy comparison is made only for the keys named in `GraphEntityMatchFuzzyKeys`, which is empty by default.
 
-{% comment %}TODO(verify): the two matches expected of the demonstration network upon enabling the job, and the three minute delay before its first run, are taken from the seed and the job, and have not been observed on a running installation.{% endcomment %}
-
 ## Where it lives
 
 Navigate through the menu to Administration, then Data and integration, then Entity resolution, which presents the page at `/administration/resolution`. The menu item is presented to a user holding permission 49, View Graph, or permission 51, Resolve Graph Entities and Patterns.
@@ -71,7 +69,6 @@ The Probability is read as follows. A Shared identifier always reads 99.9%, whic
 
 It follows that the Probability of a fuzzy match states chiefly how crowded the key is, and that it is not to be read as a measure of how alike the two values are, which is the `similarity` given in the Evidence. A close agreement is commonly shown with a higher Probability than an exact one. Every fuzzy match is therefore a prompt to look at the two values and at what else the two nodes share, and none is to be confirmed upon the figure alone. The list is in order of Probability, the greatest first.
 
-{% comment %}TODO(verify): in GraphEntityResolutionJob.FuzzyAsync the prior (one in the number of nodes of the key) and the term-frequency u of an exact agreement cancel, such that an exact agreement can never exceed a posterior of 0.487 while a close agreement reaches 0.86 among 100 nodes, and with the default GraphEntityMatchMinimumPosterior of 0.2 no close agreement is queued for a key of more than about 2,400 nodes. This inverts the stated intent that an exact agreement on a rare value is worth the most. Owner to decide.{% endcomment %}
 
 The Evidence is shown as it is stored, in JSON. For a Shared identifier it gives `identifierKey` and `identifierValue` (the identifier shared), `edge` (the edge definition through which it is shared) and `records` (how many nodes share it). For a Fuzzy comparison it gives `field` (the key), `agreement` (Exact or Close), `similarity` (from 0 to 1, 1 being identical after folding), `weight`, and `a` and `b`, being the two values after folding.
 
@@ -85,7 +82,7 @@ The Evidence is shown as it is stored, in JSON. For a Shared identifier it gives
 
 ![The Entity resolution page listing pending matches, each with two graph nodes, how they were matched, the probability that they are the same entity, and Confirm and Reject beside a note box](concepts-entity-resolution-page.png)
 
-{% comment %}TODO(verify): the list needs permission 49 or 1, so a user holding only 51 is shown the menu item and then Could not load the matches. The page also has no control to undo a decision, which the API allows. Owner to decide whether the page is to follow the permissions and offer the undo.{% endcomment %}
+The list is read with permission 49, 1 or 51, and a decision needs 51, so a holder of any permission that shows the menu item can read the page, and a holder of 49 or 1 without 51 sees the matches but not the Note box and the two buttons. The page offers no control to undo a decision, which the API allows.
 
 ## Candidates
 
@@ -97,7 +94,7 @@ A shared hard identifier is the stronger. Two nodes of the same key (two account
 
 A fuzzy comparison is the weaker, and is made only for the key names given, comma separated, in `GraphEntityMatchFuzzyKeys`, which is empty by default such that no fuzzy comparison takes place until it is set. The node values are folded, which is to say that case, punctuation and accents are ignored, using the same folding as sanctions screening, and are then compared by Fellegi-Sunter weights:
 
-* An exact agreement after folding weighs log2 (m/u), where m is 0.95 and u is taken from how common the value is among the other nodes of the key (the term-frequency adjustment), such that agreement on a rare value is worth far more than agreement on a common one.
+* An exact agreement after folding weighs log2 (m/u), where m is 0.95 and u is taken from how common the value is among the other nodes of the key (the term-frequency adjustment), such that agreement on a rare value is worth far more than agreement on a common one. The two nodes being compared are not counted as other nodes: u is the share of the remaining nodes of the key that carry the same folded value, and never less than 0.001, which is the u of a close agreement, so that an exact agreement is always worth more than a close one and a pair that nobody else resembles is the strongest.
 * A close agreement, being a Jaro-Winkler or reordered-token similarity at or above 0.92, weighs less, with m at 0.6 and u at 0.001.
 * Anything less similar is not a candidate at all.
 
@@ -122,7 +119,7 @@ The page is a fascia of the API, and the same can be achieved through the API di
 
 | Call                                        | Description                                                                                                                                    |
 |---------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
-| `GET /api/GraphEntityMatch`                 | Lists candidates, best first, optionally by `decisionId` (1 Pending, 2 Confirmed, 3 Rejected), with a `limit` of 100 by default and 500 at most. |
+| `POST /api/GraphEntityMatch`                | Lists candidates, best first, optionally by `decisionId` (1 Pending, 2 Confirmed, 3 Rejected) in the body, with a `limit` of 100 by default and 500 at most. |
 | `GET /api/GraphEntityMatch/ByNodeId/{id}`   | Lists the candidates of one node.                                                                                                              |
 | `POST /api/GraphEntityMatch/Decide`         | Confirms, rejects or undoes (back to pending) a candidate, with an optional note of up to 500 characters.                                      |
 
@@ -145,13 +142,13 @@ With `GraphEntityMatchAutoConfirmHard` on, hard identifier candidates are confir
 It should be understood exactly what follows from confirming a match, as it is less than the word merge might suggest. The nodes of the group are each given the same resolved entity id, which is stored against the node and returned with the match by the API. Nothing is deleted, the two nodes remain two nodes with their own edges, and the decision can be undone. The limitations are as follows:
 
 * The graph canvas does not draw a resolved entity as one node. The two nodes continue to be drawn separately, with no mark that they have been resolved, and neighbourhoods, hubs, paths, patterns and communities are worked out as before.
-* Ask Jooby has no tool for entity resolution.
+* Ask Jooby can list the candidates, all of them or those of one node, and can record a decision, through the same permissions as the page, by way of the graph patterns agent. It never merges nodes of its own accord.
 * The weights are fixed, and are not re-estimated from the decisions analysts make.
 * A fuzzy comparison is of one field at a time. It does not weigh a name together with a date of birth and an address, which is what would allow two weak agreements to outweigh one.
 * There is no limit upon the size of a resolved entity, hence a long chain of confirmed matches forms one large entity without being sent for review.
 
 ## Permissions and security
 
-Listing candidates, whether all of them or those of a node, requires permission 49, View Graph, or permission 1, Read Write Case. Deciding a candidate requires permission 51, Resolve Graph Entities and Patterns. A user without the permission receives 403, and every decision needs the antiforgery token for cookie sessions.
+Listing candidates, whether all of them or those of a node, requires permission 49, View Graph, permission 1, Read Write Case, or permission 51, Resolve Graph Entities and Patterns. Deciding a candidate requires permission 51, Resolve Graph Entities and Patterns. A user without the permission receives 403, and every decision needs the antiforgery token for cookie sessions.
 
 Candidates are scoped to the tenant of the caller. A candidate touching a case node that the caller cannot read is hidden from the lists, and cannot be decided, behaving as though it were missing. Every decision is written to the audit log.

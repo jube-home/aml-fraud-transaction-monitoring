@@ -23,85 +23,54 @@ using Jube.Dto.Forms;
 using Jube.Service.Query.FormModel;
 using Jube.Validations.EntityAnalysisModelTag;
 using Xunit;
+using Jube.Test.Service.Query.FormModel.Models;
 
 namespace Jube.Test.Service.Query.FormModel
 {
     [Trait("Category", "Unit")]
     public sealed class FormModelOptionTests
     {
-        private static readonly string[] Vocabulary =
+        private static readonly string[] vocabulary =
         [
             "default", "switch", "number", "date", "guid", "textarea", "select", "radio", "slider", "percent",
             "colour", "code", "anomalyReduction"
         ];
 
-        private static readonly FormModelRegistry Registry =
+        private static readonly FormModelRegistry registry =
             FormModelRegistry.Build(typeof(FormEndpointAttribute).Assembly,
                 typeof(EntityAnalysisModelTagDtoValidator).Assembly);
 
-        private static readonly FormModelRegistry Fixture =
+        private static readonly FormModelRegistry fixture =
             FormModelRegistry.Build(typeof(FormModelOptionTests).Assembly, typeof(FormModelOptionTests).Assembly);
 
         public static IEnumerable<object[]> Areas()
         {
-            return Registry.Areas.Order().Select(area => new object[] { area });
-        }
-
-        public enum Numbers
-        {
-            One = 1,
-            Three = 3,
-            TwentyOneItems = 21
-        }
-
-        public enum Letters
-        {
-            [Description("Alpha one"), EnumMember(Value = "a")]
-            Alpha = 1,
-
-            [EnumMember(Value = "b")] Beta = 2,
-
-            Gamma = 3
-        }
-
-        [FormEndpoint("OptionFixture")]
-        public sealed class OptionFixtureDto
-        {
-            [FormField(Widget = "select")]
-            [Options(typeof(Numbers))]
-            public int Number { get; set; }
-
-            [FormField(Widget = "radio")]
-            [Options(typeof(Numbers), Numbers.One, Numbers.Three)]
-            public byte? Subset { get; set; }
-
-            [FormField(Widget = "radio")]
-            [Options(typeof(Letters), Letters.Alpha, Letters.Beta)]
-            public string? Text { get; set; }
-
-            [FormField(Widget = "radio")]
-            [Options(typeof(Letters))]
-            public char Character { get; set; }
-
-            [FormField(Widget = "radio")]
-            [Options(typeof(Numbers), "Nope")]
-            public int Unknown { get; set; }
+            return registry.Areas.Order().Select(area => new object[] { area });
         }
 
         private static FormModelFixtureField Field(string name)
         {
-            Fixture.TryGet("OptionFixture", out var model).Should().BeTrue();
+            fixture.TryGet("OptionFixture", out var model).Should().BeTrue();
 
             return new FormModelFixtureField(model!.Fields.Single(field => field.Name == name).Options
                 .Select(option => (option.Value, option.Label)).ToList());
         }
 
-        private sealed record FormModelFixtureField(List<(object Value, string Label)> Choices);
-
         [Fact]
         public void AnEnumGivesNumericChoicesInValueOrderLabelledByDescriptionOrTheHumanisedName()
         {
             Field("number").Choices.Should().Equal((1L, "One"), (3L, "Three"), (21L, "Twenty one items"));
+        }
+
+        [Fact]
+        public void TheStatusOfAReprocessingInstanceIsAChoiceSoItsListShowsTheNameAndNotTheNumber()
+        {
+            registry.TryGet("EntityAnalysisModelReprocessingRuleInstance", out var model).Should().BeTrue();
+
+            model!.Fields.Single(field => field.Name.Equals("StatusId", StringComparison.OrdinalIgnoreCase)).Options.Select(option => (option.Value, option.Label))
+                .Should().Equal((0L, "Not Allocated"), (1L, "Allocated"), (2L, "Initial Count"), (3L, "Processing"),
+                    (4L, "Completed"), (5L, "Failed"));
+            model.ListColumns.Should().Contain(column => column.Field.Equals("StatusId", StringComparison.OrdinalIgnoreCase) && !column.Hidden);
         }
 
         [Fact]
@@ -119,35 +88,35 @@ namespace Jube.Test.Service.Query.FormModel
         [Fact]
         public void AMemberWithNoStoredTextOnATextPropertyAndAnUnknownAllowedMemberAreRecordedNotThrown()
         {
-            Fixture.Failures.Should().Contain(failure => failure.Contains("Gamma has no EnumMember value"));
-            Fixture.Failures.Should().Contain(failure => failure.Contains("has no member Nope"));
+            fixture.Failures.Should().Contain(failure => failure.Contains("Gamma has no EnumMember value"));
+            fixture.Failures.Should().Contain(failure => failure.Contains("has no member Nope"));
             Field("character").Choices.Select(choice => choice.Value).Should().Equal("a", "b");
         }
 
         [Fact]
         public void TheRealOptionsKeepTheGapsAndTheStoredLettersTheOldPagesUsed()
         {
-            Registry.TryGet("EntityAnalysisModelAbstractionRule", out var abstraction).Should().BeTrue();
+            registry.TryGet("EntityAnalysisModelAbstractionRule", out var abstraction).Should().BeTrue();
 
             abstraction!.Fields.Single(field => field.Name == "searchFunctionTypeId").Options
                 .Select(option => option.Value).Should().Equal(new long[] { 1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16 }
                     .Concat(Enumerable.Range(17, 30).Select(id => (long)id)).Cast<object>());
 
-            Registry.TryGet("EntityAnalysisModel", out var model).Should().BeTrue();
+            registry.TryGet("EntityAnalysisModel", out var model).Should().BeTrue();
 
             model!.Fields.Single(field => field.Name == "referenceDatePayloadLocationTypeId").Options
                 .Select(option => option.Value).Should().Equal(1L, 3L);
             model.Fields.Single(field => field.Name == "cacheTtlInterval").Options
                 .Select(option => option.Value).Should().Equal("s", "n", "h", "d");
 
-            Registry.TryGet("EntityAnalysisModelTtlCounter", out var counter).Should().BeTrue();
+            registry.TryGet("EntityAnalysisModelTtlCounter", out var counter).Should().BeTrue();
 
             counter!.Fields.Single(field => field.Name == "ttlCounterInterval").Options
                 .Select(option => option.Value).Should().Equal("s", "n", "h", "d", "m", "y");
             counter.Fields.Single(field => field.Name == "resolutionInterval").Options
                 .Select(option => option.Value).Should().Equal("n", "h", "d");
 
-            Registry.TryGet("ExhaustiveSearchInstance", out var exhaustive).Should().BeTrue();
+            registry.TryGet("ExhaustiveSearchInstance", out var exhaustive).Should().BeTrue();
 
             exhaustive!.Fields.Single(field => field.Name == "calibrationMethod").Options
                 .Select(option => option.Value).Should().Equal("automatic", "platt", "isotonic", "beta");
@@ -156,14 +125,14 @@ namespace Jube.Test.Service.Query.FormModel
         [Fact]
         public void EveryOptionSetRegistersWithoutAFailure()
         {
-            Registry.Failures.Should().BeEmpty();
+            registry.Failures.Should().BeEmpty();
         }
 
         [Theory]
         [MemberData(nameof(Areas))]
         public void EveryChoiceFieldHasOptionsOrALookup(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             model!.Fields.Where(field => field.Widget is "select" or "radio" && !field.ReadOnly)
                 .Where(field => field.Options.Count == 0 && field.Lookup == null)
@@ -175,9 +144,9 @@ namespace Jube.Test.Service.Query.FormModel
         [MemberData(nameof(Areas))]
         public void EveryWidgetIsInTheClosedVocabulary(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
-            model!.Fields.Select(field => field.Widget).Where(widget => !Vocabulary.Contains(widget) && !widget.StartsWith("typed:"))
+            model!.Fields.Select(field => field.Widget).Where(widget => !vocabulary.Contains(widget) && !widget.StartsWith("typed:"))
                 .Should().BeEmpty($"{area} must use only the widgets the renderer knows");
         }
 
@@ -185,7 +154,7 @@ namespace Jube.Test.Service.Query.FormModel
         [MemberData(nameof(Areas))]
         public void OptionValuesAreUniqueAndEveryOptionIsLabelled(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             foreach (var field in model!.Fields.Where(field => field.Options.Count > 0))
             {
@@ -199,7 +168,7 @@ namespace Jube.Test.Service.Query.FormModel
         [MemberData(nameof(Areas))]
         public void EveryNewDefaultOfAChoiceFieldIsOneOfItsOptions(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             var outside = model!.Fields.Where(field => field.Options.Count > 0 && field.NewDefault != null)
                 .Where(field => field.Options.All(option => !string.Equals(option.Value.ToString(),
@@ -210,7 +179,7 @@ namespace Jube.Test.Service.Query.FormModel
             outside.Should().BeEmpty($"{area} defaults must be one of the offered choices");
         }
 
-        private static readonly string[] DomainRules =
+        private static readonly string[] domainRules =
         [
             "PredicateValidator", "InclusiveBetweenValidator", "ExclusiveBetweenValidator", "GreaterThanValidator",
             "GreaterThanOrEqualValidator", "LessThanValidator", "LessThanOrEqualValidator", "EnumValidator",
@@ -221,7 +190,7 @@ namespace Jube.Test.Service.Query.FormModel
         [MemberData(nameof(Areas))]
         public void EveryOptionIsInsideTheValueDomainEveryValidatorRuleAllowsWhateverItsCondition(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             var dto = typeof(FormEndpointAttribute).Assembly.GetTypes()
                 .Single(type => type.GetCustomAttribute<FormEndpointAttribute>()?.Area == area);
@@ -255,7 +224,7 @@ namespace Jube.Test.Service.Query.FormModel
                                      .Where(member => member.Key == name)
                                      .SelectMany(member => member)
                                      .Select(pair => pair.Validator)
-                                     .Where(candidate => DomainRules.Any(domain => candidate.Name == domain)))
+                                     .Where(candidate => domainRules.Any(domain => candidate.Name == domain)))
                         {
                             var instance = Activator.CreateInstance(dto)!;
 

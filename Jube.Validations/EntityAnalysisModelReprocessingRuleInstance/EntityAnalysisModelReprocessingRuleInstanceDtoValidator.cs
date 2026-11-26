@@ -22,7 +22,7 @@ namespace Jube.Validations.EntityAnalysisModelReprocessingRuleInstance
     public sealed class EntityAnalysisModelReprocessingRuleInstanceDtoValidator :
         AbstractValidator<EntityAnalysisModelReprocessingRuleInstanceDto>
     {
-        private static readonly int[] allowedStatusIds = [0, 1, 2, 3, 4];
+        private static readonly int[] allowedStatusIds = [0, 1, 2, 3, 4, 5];
 
         public EntityAnalysisModelReprocessingRuleInstanceDtoValidator(
             EntityAnalysisModelReprocessingRuleRepository reprocessingRuleRepository, IStringLocalizer localiser)

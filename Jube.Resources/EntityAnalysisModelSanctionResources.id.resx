@@ -84,4 +84,7 @@
     <data name="MinimumSimilarityRange" xml:space="preserve">
     <value>Kemiripan minimum harus antara 0 dan 1.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
 </root>

@@ -29,6 +29,7 @@ namespace Jube.Service.OpenTelemetryExclude
                 {
                     Id = exclude.Id,
                     Name = exclude.Name,
+                    Description = exclude.Description,
                     Active = exclude.Active == 1,
                     Locked = exclude.Locked == 1,
                     CreatedUser = exclude.CreatedUser,
@@ -53,6 +54,7 @@ namespace Jube.Service.OpenTelemetryExclude
                 Version = dto.Version,
                 Id = dto.Id,
                 Name = dto.Name,
+                Description = dto.Description,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0)
             };

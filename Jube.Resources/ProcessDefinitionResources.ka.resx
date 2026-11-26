@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>თქვენ არ ხართ ავთენტიფიცირებული.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>თქვენ არ გაქვთ ამის გაკეთების უფლება.</value>
+  </data>
+    <data name="KindInvalid" xml:space="preserve">
+    <value>Kind უნდა იყოს 1 BPMN პროცესისთვის ან 2 DMN გადაწყვეტილების ცხრილისთვის.</value>
+  </data>
+    <data name="DuplicateVersion" xml:space="preserve">
+    <value>ეს დოკუმენტი იდენტურია ვერსიისა {0}, რომელიც უკვე კატალოგშია და არც უარყოფილია, არც წაშლილი.</value>
+  </data>
+    <data name="RetractOwnOnly" xml:space="preserve">
+    <value>ვერსიის გამოთხოვა შეუძლია მხოლოდ იმ მომხმარებელს, რომელმაც ის წარადგინა.</value>
+  </data>
+    <data name="GuardNoLongerPasses" xml:space="preserve">
+    <value>დოკუმენტი აღარ გადის განთავსების შემოწმებას ({0}). ატვირთეთ გასწორებული ვერსია.</value>
+  </data>
+    <data name="PurposeMissing" xml:space="preserve">
+    <value>პროცესი ვერ ამოქმედდება მიზნის განცხადების გარეშე. {0} შემდეგ ატვირთეთ გასწორებული დოკუმენტი ახალ ვერსიად.</value>
+  </data>
+    <data name="InstructionMissing" xml:space="preserve">
+    <value>პროცესი ვერ ამოქმედდება, სანამ ადამიანის ეტაპი არ ამბობს, რა უნდა გაკეთდეს. დაამატეთ დოკუმენტაცია: {0} შემდეგ ატვირთეთ გასწორებული დოკუმენტი ახალ ვერსიად.</value>
+  </data>
+    <data name="HashMismatch" xml:space="preserve">
+    <value>შენახული დოკუმენტი არ ემთხვევა ატვირთვისას ჩაწერილ ჰეშს, ამიტომ მისი დამტკიცება შეუძლებელია.</value>
+  </data>
+    <data name="RejectReasonRequired" xml:space="preserve">
+    <value>უარყოფას სჭირდება მიზეზი არაუმეტეს {0} სიმბოლოსი.</value>
+  </data>
+    <data name="DecisionTableNotDeletable" xml:space="preserve">
+    <value>გადაწყვეტილების ცხრილის შეჩერება ძრავაში შეუძლებელია, ამიტომ მისი წაშლა არ შეიძლება. დაამტკიცეთ შემცვლელი ვერსია.</value>
+  </data>
+    <data name="NoApprovedVersionToDelete" xml:space="preserve">
+    <value>განმარტებას არ აქვს დამტკიცებული ვერსია წასაშლელად.</value>
+  </data>
+    <data name="RequiredPermissionsMaxCount" xml:space="preserve">
+    <value>განმარტებას შეუძლია მოითხოვოს არაუმეტეს {0} უფლება.</value>
+  </data>
+    <data name="RequiredPermissionsUnknown" xml:space="preserve">
+    <value>ეს არ არის უფლებების იდენტიფიკატორები: {0}.</value>
+  </data>
+    <data name="RunAsUserRequired" xml:space="preserve">
+    <value>პროცესმა უნდა დაასახელოს Jube-ის მომხმარებელი, რომლის სახელითაც სრულდება მისი სერვისული ამოცანები.</value>
+  </data>
+    <data name="RunAsUserInvalid" xml:space="preserve">
+    <value>შემსრულებელი მომხმარებელი უნდა იყოს აქტიური მომხმარებელი იმავე მოიჯარეში, რომელშიც განმარტებაა.</value>
+  </data>
+    <data name="RunAsUserExceedsSubmitter" xml:space="preserve">
+    <value>შემსრულებელ მომხმარებელს აქვს უფლებები, რომლებიც პროცესის წარმდგენს არ აქვს, ამიტომ პროცესი ამ მომხმარებლის სახელით ვერ შესრულდება.</value>
+  </data>
+    <data name="ReferenceNotApproved" xml:space="preserve">
+    <value>ის მიუთითებს {0} '{1}'-ზე, რომელსაც ამ მოიჯარის კატალოგში დამტკიცებული ვერსია არ აქვს. ჯერ ის დაამტკიცეთ.</value>
+  </data>
+    <data name="DecideOwnVersion" xml:space="preserve">
+    <value>ვერსიას ვერ დაამტკიცებს ან უარყოფს ის პირი, რომელმაც იგი ატვირთა ან წარადგინა.</value>
+  </data>
+    <data name="StatusNotExpected" xml:space="preserve">
+    <value>მხოლოდ {0} სტატუსის ვერსიაზე შეიძლება მოქმედება {1}; ამ ვერსიის სტატუსია {2}.</value>
+  </data>
+    <data name="DefinitionNotFound" xml:space="preserve">
+    <value>განმარტება არ არსებობს.</value>
+  </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>ვერსია არ არსებობს.</value>
+  </data>
+</root>

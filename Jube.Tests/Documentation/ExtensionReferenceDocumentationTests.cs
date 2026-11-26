@@ -22,6 +22,7 @@ using System.Text.RegularExpressions;
 using FluentAssertions;
 using Jube.Test.Infrastructure;
 using Xunit;
+using Jube.Test.Documentation.Models;
 
 namespace Jube.Test.Documentation
 {
@@ -43,10 +44,6 @@ namespace Jube.Test.Documentation
             ["DateTime"] = "DateTime",
             ["Boolean"] = "Boolean"
         };
-
-        private sealed record Row(string Name, int Count, string Description, Dictionary<string, string> Parameters);
-
-        private sealed record Step(string Section, string Stem, string Predicate, List<string> ParameterNames);
 
         private static string DocsDirectory()
         {
@@ -120,9 +117,9 @@ namespace Jube.Test.Documentation
             return [.. Methods().Where(m => !IsPipeline(m) && m.Name != "Eval")];
         }
 
-        private static List<Row> CompilationRows()
+        private static List<ExtensionReferenceDocumentationRow> CompilationRows()
         {
-            var rows = new List<Row>();
+            var rows = new List<ExtensionReferenceDocumentationRow>();
             var pipelineGroup = false;
 
             foreach (var line in File.ReadAllLines(Path.Combine(DocsDirectory(), "Configuration", "Models",
@@ -173,7 +170,7 @@ namespace Jube.Test.Documentation
 
                 var arity = Arity(match.Groups["parameters"].Value) - 1;
 
-                rows.Add(new Row(match.Groups["name"].Value, arity, Clean(cells[1]), parameters));
+                rows.Add(new ExtensionReferenceDocumentationRow(match.Groups["name"].Value, arity, Clean(cells[1]), parameters));
             }
 
             return rows;
@@ -250,10 +247,10 @@ namespace Jube.Test.Documentation
             return rows;
         }
 
-        private static List<Step> Steps()
+        private static List<ExtensionReferenceDocumentationStep> Steps()
         {
             var calculations = CalculationRows();
-            var steps = new List<Step>();
+            var steps = new List<ExtensionReferenceDocumentationStep>();
 
             foreach (var method in Methods().Where(m => IsFlow(m.GetParameters()[0].ParameterType) &&
                                                         m.Name.StartsWith(MatchPrefix, StringComparison.Ordinal) &&
@@ -281,7 +278,7 @@ namespace Jube.Test.Documentation
 
                 var predicate = description[TrueWhen.Length..^MatchSuffix.Length];
 
-                steps.Add(new Step(section, stem, predicate,
+                steps.Add(new ExtensionReferenceDocumentationStep(section, stem, predicate,
                     [.. method.GetParameters().Skip(1).Select(p => p.Name ?? string.Empty)]));
             }
 

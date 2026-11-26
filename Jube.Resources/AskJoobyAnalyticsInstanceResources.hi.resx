@@ -72,4 +72,7 @@
     <data name="InstanceIdInvalid" xml:space="preserve">
     <value>मान्य इंस्टेंस आवश्यक है।</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
+  </data>
 </root>

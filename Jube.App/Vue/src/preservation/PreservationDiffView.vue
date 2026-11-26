@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import DataGrid from '../components/DataGrid.vue'
-import {useFormat} from '../composables/useFormat'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {entryColumns, entryRows, sectionColumns} from './state'
-import type {Diff} from './types'
+import { useFormat } from '../composables/useFormat'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { entryColumns, entryRows, sectionColumns } from './state'
+import type { Diff } from './types'
 
 const props = defineProps<{ diff: Diff; caption?: string }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const format = useFormat()
 const basePagerLabels = usePagerLabels()
 
@@ -34,10 +34,10 @@ const pagerLabels = computed(() => ({
 const direction = computed(() => (locale.value === 'ar' ? 'rtl' : 'ltr'))
 
 const figures = computed(() => [
-  {key: 'added', label: t('preservation.preview.added'), value: props.diff.added},
-  {key: 'removed', label: t('preservation.preview.removed'), value: props.diff.removed},
-  {key: 'changed', label: t('preservation.preview.changed'), value: props.diff.changed},
-  {key: 'unchanged', label: t('preservation.preview.unchanged'), value: props.diff.unchanged},
+  { key: 'added', label: t('preservation.preview.added'), value: props.diff.added },
+  { key: 'removed', label: t('preservation.preview.removed'), value: props.diff.removed },
+  { key: 'changed', label: t('preservation.preview.changed'), value: props.diff.changed },
+  { key: 'unchanged', label: t('preservation.preview.unchanged'), value: props.diff.unchanged },
 ])
 
 const sectionColumnsList = computed(() =>
@@ -115,7 +115,7 @@ const rows = computed(() => entryRows(props.diff))
     </div>
 
     <p v-if="diff.referencesIgnored > 0" key="references" class="text-xs text-secondary">
-      {{ t('preservation.preview.references', {count: diff.referencesIgnored}) }}
+      {{ t('preservation.preview.references', { count: diff.referencesIgnored }) }}
     </p>
   </div>
 </template>

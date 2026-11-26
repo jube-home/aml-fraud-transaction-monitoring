@@ -19,6 +19,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Threading.Tasks;
+using Jube.Data.Repository.Models;
 using Jube.Engine.Attributes.Events;
 using Jube.Engine.Attributes.Properties;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
@@ -26,6 +27,7 @@ using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.E
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.EntityAnalysisModelInlineScript.
     EntityAnalysisModelInlineScriptPropertyAttribute;
 using Jube.Engine.EntityAnalysisModelManager.Helpers;
+using Jube.Engine.InlineScriptEvents;
 using Jube.Engine.Interfaces;
 using Jube.Engine.Models;
 using Jube.Parser.Compiler;
@@ -35,6 +37,13 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 {
     public static class InlineScriptCompilationExtensions
     {
+        private static readonly string[] xmlFrameworkFiles =
+        [
+            "System.Private.Xml.dll", "System.Xml.XmlDocument.dll", "System.Xml.ReaderWriter.dll",
+            "System.Xml.XPath.dll", "System.Xml.XPath.XmlDocument.dll", "System.Private.Xml.Linq.dll",
+            "System.Xml.Linq.dll"
+        ];
+
         public const string NoImplementation = "No public class implementing IInlineScript was found.";
 
         public static string[] BuildDependencyArray(string binaryPath, string frameworkPath, string dependencies)
@@ -46,9 +55,14 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                 .ToArray();
 
             var alwaysInclude = new[]
-            {
-                ResolveDependencyPath(binaryPath, frameworkPath, "Jube.Cryptography.dll")
-            };
+                {
+                    ResolveDependencyPath(binaryPath, frameworkPath, "Jube.Cryptography.dll")
+                }
+                .Concat(xmlFrameworkFiles
+                    .Select(file => Path.Combine(frameworkPath, file))
+                    .Where(File.Exists))
+                .Where(path => !baseArray.Contains(path, StringComparer.OrdinalIgnoreCase))
+                .ToArray();
 
             if (string.IsNullOrWhiteSpace(dependencies))
             {
@@ -119,6 +133,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
             SetupInlineScriptDelegates(inlineScript);
             SetupEvents(inlineScript);
+            SetupHooks(inlineScript);
             SetupPropertyAttributes(inlineScript);
         }
 
@@ -191,6 +206,16 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     $"Entity Start: Could not load inline script: {inlineScript.Id} as it has no public class implementing IInlineScript.");
 
                 return new InlineScriptLoadResult(true, false, NoImplementation);
+            }
+
+            if (inlineScript.HookErrors.Count > 0)
+            {
+                var hookErrors = string.Join(" ", inlineScript.HookErrors);
+
+                log.Error(
+                    $"Entity Start: Could not load inline script: {inlineScript.Id} as its event methods are not valid: {hookErrors}");
+
+                return new InlineScriptLoadResult(true, false, hookErrors);
             }
 
             if (index >= 0)
@@ -278,6 +303,21 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                         shadowEntityAnalysisModelInlineScriptEventsToBeSorted.Add(entityAnalysisModelInlineScriptEvent);
                         break;
 
+                    case ResponseEvent responseEvent:
+                        entityAnalysisModelInlineScriptEvent.EntityAnalysisModelInlineScriptEventType =
+                            EntityAnalysisModelInlineScriptEventTypeEnum.Response;
+
+                        if (responseEvent.Guid != null)
+                        {
+                            entityAnalysisModelInlineScriptEvent.Guid = Guid.Parse(responseEvent.Guid);
+                        }
+
+                        entityAnalysisModelInlineScriptEvent.Priority = responseEvent.Priority;
+                        entityAnalysisModelInlineScriptEvent.Name = responseEvent.Name;
+
+                        shadowEntityAnalysisModelInlineScriptEventsToBeSorted.Add(entityAnalysisModelInlineScriptEvent);
+                        break;
+
                     case PayloadEvent payloadEvent:
                         entityAnalysisModelInlineScriptEvent.EntityAnalysisModelInlineScriptEventType =
                             EntityAnalysisModelInlineScriptEventTypeEnum.Payload;
@@ -297,6 +337,125 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
             inlineScript.EntityAnalysisModelInlineScriptEvents =
                 [.. shadowEntityAnalysisModelInlineScriptEventsToBeSorted.OrderBy(o => o.Priority)];
+        }
+
+        private static void SetupHooks(EntityAnalysisModelInlineScript inlineScript)
+        {
+            var hooks = new List<InlineScriptHook>();
+            var errors = new List<string>();
+
+            foreach (var method in inlineScript.InlineScriptType.GetMethods(BindingFlags.Instance |
+                                                                           BindingFlags.Public))
+            {
+                foreach (var attribute in method.GetCustomAttributes<InlineScriptEventAttribute>())
+                {
+                    var hook = CreateHook(inlineScript, method, attribute, out var error);
+
+                    if (hook == null)
+                    {
+                        errors.Add(error);
+                    }
+                    else
+                    {
+                        hooks.Add(hook);
+                    }
+                }
+            }
+
+            inlineScript.Hooks = hooks;
+            inlineScript.HookErrors = errors;
+        }
+
+        private static InlineScriptHook CreateHook(EntityAnalysisModelInlineScript inlineScript, MethodInfo method,
+            InlineScriptEventAttribute attribute, out string error)
+        {
+            error = null;
+
+            var descriptor = InlineScriptEventCatalogue.Of(attribute.Kind);
+            var parameters = method.GetParameters();
+            var contextType = typeof(EntityAnalysisModelInvoke.Context.Context);
+
+            var signatureValid = method.ReturnType == typeof(Task<bool>)
+                                 && parameters.Length is 1 or 2
+                                 && parameters[0].ParameterType == contextType
+                                 && (parameters.Length == 1 ||
+                                     parameters[1].ParameterType.IsAssignableFrom(descriptor.ArgumentType));
+
+            if (!signatureValid)
+            {
+                error =
+                    $"Method {method.Name} decorated with {attribute.GetType().Name} must return Task<bool> and take a Context, optionally followed by {DescribeType(descriptor.ArgumentType)}.";
+
+                return null;
+            }
+
+            if (attribute is StageEvent { Stage: InvokeStage.Parse, Phase: EventPhase.Before })
+            {
+                error =
+                    $"Method {method.Name} decorated with StageEvent cannot run before Parse; use RequestEvent to work on the request before it is parsed.";
+
+                return null;
+            }
+
+            if (attribute is StageEvent stage && !Enum.IsDefined(stage.Stage))
+            {
+                error = $"Method {method.Name} decorated with StageEvent does not name a Stage.";
+
+                return null;
+            }
+
+            var guid = Guid.Empty;
+
+            if (attribute.Guid != null && !Guid.TryParse(attribute.Guid, out guid))
+            {
+                error = $"Method {method.Name} decorated with {attribute.GetType().Name} has a Guid that is not valid.";
+
+                return null;
+            }
+
+            return new InlineScriptHook
+            {
+                Kind = attribute.Kind,
+                Phase = InlineScriptEventCatalogue.Normalise(attribute.Kind, attribute.Phase),
+                Stage = attribute is StageEvent stageEvent ? stageEvent.Stage : null,
+                Guid = guid,
+                Name = attribute.Name,
+                Priority = attribute.Priority,
+                MethodName = method.Name,
+                ArgumentType = parameters.Length == 2 ? parameters[1].ParameterType : null,
+                Script = inlineScript,
+                ExecuteAsyncDelegate = CompileHookDelegate(inlineScript.InlineScriptType, method)
+            };
+        }
+
+        private static string DescribeType(Type type)
+        {
+            return type.IsGenericType
+                ? $"{type.Name[..type.Name.IndexOf('`')]}<{string.Join(", ", type.GetGenericArguments().Select(DescribeType))}>"
+                : type.Name;
+        }
+
+        private static Func<object, EntityAnalysisModelInvoke.Context.Context, InlineScriptEvent, Task<bool>>
+            CompileHookDelegate(Type type, MethodInfo methodInfo)
+        {
+            var instanceParam = Expression.Parameter(typeof(object), "instance");
+            var contextParam = Expression.Parameter(typeof(EntityAnalysisModelInvoke.Context.Context), "context");
+            var eventParam = Expression.Parameter(typeof(InlineScriptEvent), "inlineScriptEvent");
+            var castInstance = Expression.Convert(instanceParam, type);
+            var parameters = methodInfo.GetParameters();
+
+            var methodCall = parameters.Length == 1
+                ? Expression.Call(castInstance, methodInfo, contextParam)
+                : Expression.Call(castInstance, methodInfo, contextParam,
+                    Expression.Convert(eventParam, parameters[1].ParameterType));
+
+            return Expression
+                .Lambda<Func<object, EntityAnalysisModelInvoke.Context.Context, InlineScriptEvent, Task<bool>>>(
+                    methodCall,
+                    instanceParam,
+                    contextParam,
+                    eventParam
+                ).Compile();
         }
 
         private static Func<object> CompileActivatorDelegate(EntityAnalysisModelInlineScript inlineScript)

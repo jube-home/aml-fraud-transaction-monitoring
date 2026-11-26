@@ -141,4 +141,16 @@
     <data name="JsonInvalid" xml:space="preserve">
     <value>La définition du générateur de règles doit être un JSON valide d'au plus 1 Mo.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La description ne doit pas dépasser {0} caractères.</value>
+  </data>
+    <data name="ProcessDefinitionKeyRequired" xml:space="preserve">
+    <value>Un processus doit être choisi lorsque le démarrage d'un processus est activé.</value>
+  </data>
+    <data name="ProcessDefinitionKeyMaxLength" xml:space="preserve">
+    <value>La clé du processus ne doit pas dépasser {0} caractères.</value>
+  </data>
+    <data name="ProcessDefinitionKeyNotApproved" xml:space="preserve">
+    <value>Le processus doit être un processus BPMN dont une version est approuvée dans ce locataire.</value>
+  </data>
 </root>

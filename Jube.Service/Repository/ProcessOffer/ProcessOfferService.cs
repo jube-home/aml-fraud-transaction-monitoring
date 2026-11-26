@@ -11,23 +11,31 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Agent.Models;
+using System.ComponentModel;
+using FluentValidation.Results;
 using Jube.Data.Context;
-using Jube.Data.Query.GetProcessCaseScopeQuery;
+using Jube.Data.Query.GetApprovedBpmnProcessDefinitionNamesQuery;
+using Jube.Data.Query.GetProcessBindingEntityNameQuery;
+using Jube.Data.Query.GetProcessCaseByIdQuery;
+using Jube.Data.Query.GetProcessVisibleCaseIdsQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.ProcessOffer;
 using Jube.Process.Abstractions.Models;
+using Jube.Resources;
+using Jube.Service.Exceptions.Repository.Process;
+using Jube.Service.Observability;
 using Jube.Service.Process;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Reactivity.Interfaces;
+using Jube.Service.Repository.ProcessOffer.Models;
 using Jube.Service.Security;
 using LinqToDB;
 using LinqToDB.Async;
 using log4net;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.Service.Repository.ProcessOffer
 {
-    public sealed record CaseOfferContext(
-        int CaseId, Guid? WorkflowGuid, Guid? StatusGuid, bool Closed, bool Locked, string? LockedUser);
-
     public sealed class ProcessOfferService
     {
         public const int AdministerPermission = 85;
@@ -39,19 +47,28 @@ namespace Jube.Service.Repository.ProcessOffer
         private static readonly int[] startPermissions = [StartPermission];
 
         private readonly bool anyWhenNoneConfigured;
+        private readonly ILog auditLog;
         private readonly DbContext dbContext;
+        private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
+        private readonly IServiceChangeBus serviceChangeBus;
+        private readonly IStringLocalizer strings;
         private readonly int tenantRegistryId;
         private readonly string userName;
 
         private ProcessOfferService(DbContext dbContext, string userName, int tenantRegistryId,
-            PermissionValidation permissionValidation, bool anyWhenNoneConfigured)
+            PermissionValidation permissionValidation, bool anyWhenNoneConfigured, ILog log, ILog auditLog,
+            IServiceChangeBus serviceChangeBus, IStringLocalizer strings)
         {
             this.dbContext = dbContext;
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
             this.anyWhenNoneConfigured = anyWhenNoneConfigured;
+            this.log = log;
+            this.auditLog = auditLog;
+            this.serviceChangeBus = serviceChangeBus;
+            this.strings = strings;
         }
 
         public static IReadOnlyList<int> RequiredPermissions => administerPermissions;
@@ -62,113 +79,254 @@ namespace Jube.Service.Repository.ProcessOffer
                 StringComparison.OrdinalIgnoreCase);
         }
 
-        public static async Task<ProcessOfferService> CreateAsync(
-            DbContext dbContext, string? userName, ILog log, CancellationToken token = default,
+        public static Task<ProcessOfferService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token = default,
             DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null)
         {
+            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
+                LogManager.GetLogger("Jube.Audit"), token, dynamicEnvironment);
+        }
+
+        internal static async Task<ProcessOfferService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
+            CancellationToken token = default,
+            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null)
+        {
+            var strings = stringLocalizerFactory.Create(typeof(ProcessOfferResources));
+
             if (string.IsNullOrWhiteSpace(userName))
             {
-                throw new NotAuthenticatedException("The request is not authenticated.");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("ProcessOffer.Create: no authenticated user; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[ProcessOfferResources.NotAuthenticated]);
             }
 
-            var tenant = await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, userName, token)
-                .ConfigureAwait(false) ?? throw new NotAuthenticatedException("The request is not authenticated.");
+            var resolvedTenantRegistryId = await UserInTenantRepository
+                .GetTenantRegistryIdAsync(dbContext, userName, token).ConfigureAwait(false);
 
-            return new ProcessOfferService(dbContext, userName, tenant,
-                await PermissionValidation.CreateAsync(dbContext, userName, log, token).ConfigureAwait(false),
-                ReadAnyWhenNone(dynamicEnvironment));
+            if (resolvedTenantRegistryId is null)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"ProcessOffer.Create: user '{userName}' resolves to no tenant; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[ProcessOfferResources.NotAuthenticated]);
+            }
+
+            var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
+                .ConfigureAwait(false);
+
+            return new ProcessOfferService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
+                ReadAnyWhenNone(dynamicEnvironment), log, auditLog, serviceChangeBus, strings);
         }
 
+        [Description("Lists the processes offered to people on one case workflow entity, in the order they are " +
+                     "shown.")]
+        [ServiceOperation("ProcessOfferListByEntity", OperationKind.Read, Idempotent = true)]
         public async Task<List<ProcessOfferDto>> ListAsync(
-            int entityKind, Guid entityGuid, CancellationToken token = default)
+            [Description("Kind of entity: 1 case workflow form, 2 macro, 3 status, 4 case workflow, 5 action.")] int entityKind, [Description("Guid of the entity.")] Guid entityGuid, CancellationToken token = default)
         {
-            Require(administerPermissions, "The permission needed to see which processes are offered is not held.");
-            var kind = RequireKind(entityKind);
+            using var op = OperationScope.Start("ProcessOffer", "List", userName, tenantRegistryId, auditLog, log,
+                serviceChangeBus);
 
-            var rows = await new ProcessOfferRepository(dbContext, tenantRegistryId, userName)
-                .ListForEntityAsync(kind, entityGuid, token).ConfigureAwait(false);
+            try
+            {
+                EnsurePermitted("ProcessOffer.List", administerPermissions);
 
-            return await ToDtosAsync(rows, token).ConfigureAwait(false);
+                var kind = RequireKind(entityKind);
+
+                var rows = await new ProcessOfferRepository(dbContext, tenantRegistryId, userName)
+                    .GetByEntityKindIdEntityGuidAsync(kind, entityGuid, token).ConfigureAwait(false);
+
+                return await ToDtosAsync(rows, token).ConfigureAwait(false);
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"ProcessOffer.List: unexpected failure user={userName}", ex);
+                throw;
+            }
         }
 
+        [Description("Replaces the whole list of processes offered on one case workflow entity with the keys " +
+                     "given, in that order. Repeating the same list changes nothing more.")]
+        [ServiceOperation("ProcessOfferReplace", OperationKind.Write, Idempotent = true)]
         public async Task<List<ProcessOfferDto>> ReplaceAsync(
-            int entityKind, Guid entityGuid, IReadOnlyList<string>? definitionKeys, CancellationToken token = default)
+            [Description("Kind of entity: 1 case workflow form, 2 macro, 3 status, 4 case workflow, 5 action.")] int entityKind, [Description("Guid of the entity.")] Guid entityGuid, [Description("The process definition keys to offer, in display order. An empty list offers none.")] IReadOnlyList<string>? definitionKeys, CancellationToken token = default)
         {
-            Require(administerPermissions, "The permission needed to change which processes are offered is not held.");
-            var kind = RequireKind(entityKind);
-            var keys = (definitionKeys ?? []).Select(k => k?.Trim() ?? string.Empty).ToList();
+            using var op = OperationScope.Start("ProcessOffer", "Replace", userName, tenantRegistryId, auditLog, log,
+                serviceChangeBus);
 
-            if (keys.Count > MaximumOffers)
+            try
             {
-                throw new ValidationException($"At most {MaximumOffers} processes can be offered.");
-            }
+                EnsurePermitted("ProcessOffer.Replace", administerPermissions);
 
-            if (keys.Any(k => k.Length is 0 or > 64))
+                var kind = RequireKind(entityKind);
+                var keys = (definitionKeys ?? []).Select(k => k?.Trim() ?? string.Empty).ToList();
+
+                if (keys.Count > MaximumOffers)
+                {
+                    throw Invalid("DefinitionKeys", ProcessOfferResources.OffersMaxCount, "DefinitionKeysMaximumCount", MaximumOffers);
+                }
+
+                if (keys.Any(k => k.Length is 0 or > 64))
+                {
+                    throw Invalid("DefinitionKeys", ProcessOfferResources.DefinitionKeyLength, "DefinitionKeyLength");
+                }
+
+                if (keys.Distinct(StringComparer.Ordinal).Count() != keys.Count)
+                {
+                    throw Invalid("DefinitionKeys", ProcessOfferResources.DefinitionKeyDuplicate, "DefinitionKeyDuplicate");
+                }
+
+                if (!await EntityExistsAsync(kind, entityGuid, token).ConfigureAwait(false))
+                {
+                    throw new NotFoundException(strings[kind == ProcessOfferRepository.StatusKind
+                        ? ProcessOfferResources.CaseWorkflowStatusNotFound
+                        : ProcessOfferResources.CaseWorkflowNotFound]);
+                }
+
+                var approved = (await new GetApprovedBpmnProcessDefinitionNamesQuery(dbContext, tenantRegistryId)
+                    .ExecuteAsync(token).ConfigureAwait(false)).Select(a => a.DefinitionKey).ToHashSet();
+
+                var unknown = keys.Where(k => !approved.Contains(k)).ToList();
+
+                if (unknown.Count > 0)
+                {
+                    throw Invalid("DefinitionKeys", ProcessOfferResources.DefinitionKeysNotApproved, "DefinitionKeysNotApproved", string.Join(", ", unknown));
+                }
+
+                var rows = await new ProcessOfferRepository(dbContext, tenantRegistryId, userName)
+                    .ReplaceAsync(kind, entityGuid, keys, token).ConfigureAwait(false);
+
+                return await ToDtosAsync(rows, token).ConfigureAwait(false);
+            }
+            catch (ForbiddenException)
             {
-                throw new ValidationException("Each process key must be 1 to 64 characters.");
+                op.Outcome("forbidden");
+                throw;
             }
-
-            if (keys.Distinct(StringComparer.Ordinal).Count() != keys.Count)
+            catch (DtoValidationException)
             {
-                throw new ValidationException("A process can be offered only once.");
+                op.Outcome("invalid");
+                throw;
             }
-
-            if (!await EntityExistsAsync(kind, entityGuid, token).ConfigureAwait(false))
+            catch (NotFoundException)
             {
-                throw new NotFoundException(kind == ProcessOfferRepository.StatusKind
-                    ? "There is no such case workflow status."
-                    : "There is no such case workflow.");
+                op.Outcome("not_found");
+                throw;
             }
-
-            var approved = (await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
-                .ListApprovedBpmnAsync(token).ConfigureAwait(false)).Select(a => a.DefinitionKey).ToHashSet();
-
-            var unknown = keys.Where(k => !approved.Contains(k)).ToList();
-
-            if (unknown.Count > 0)
+            catch (ConflictException)
             {
-                throw new ValidationException(
-                    $"These are not approved BPMN processes of this tenant: {string.Join(", ", unknown)}.");
+                op.Outcome("conflict");
+                throw;
             }
-
-            var rows = await new ProcessOfferRepository(dbContext, tenantRegistryId, userName)
-                .ReplaceAsync(kind, entityGuid, keys, token).ConfigureAwait(false);
-
-            return await ToDtosAsync(rows, token).ConfigureAwait(false);
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"ProcessOffer.Replace: unexpected failure user={userName}", ex);
+                throw;
+            }
         }
 
-        public async Task<List<ProcessOfferCaseDto>> ForCaseAsync(int caseId, CancellationToken token = default)
+        [Description("Lists the processes an analyst may start on one case, with the case form each collects " +
+                     "when started, as the case page offers them.")]
+        [ServiceOperation("ProcessOfferForCase", OperationKind.Read, Idempotent = true)]
+        public async Task<List<ProcessOfferCaseDto>> ForCaseAsync(
+            [Description("Numeric identifier of the case.")]
+            int caseId,
+            CancellationToken token = default)
         {
-            Require(startPermissions, "The permission needed to see which processes can be started is not held.");
+            using var op = OperationScope.Start("ProcessOffer", "ForCase", userName, tenantRegistryId, auditLog, log,
+                serviceChangeBus);
 
-            var context = await FindCaseAsync(caseId, token).ConfigureAwait(false)
-                          ?? throw new NotFoundException("There is no such case.");
+            try
+            {
+                EnsurePermitted("ProcessOffer.ForCase", startPermissions);
 
-            return await OfferedAsync(context, token).ConfigureAwait(false);
+                var context = await FindCaseAsync(caseId, token).ConfigureAwait(false)
+                              ?? throw new NotFoundException(strings[ProcessOfferResources.CaseNotFound]);
+
+                return await OfferedAsync(context, token).ConfigureAwait(false);
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"ProcessOffer.ForCase: unexpected failure user={userName}", ex);
+                throw;
+            }
         }
 
         public async Task<CaseOfferContext?> FindCaseAsync(int caseId, CancellationToken token = default)
         {
-            var row = await (from c in dbContext.Case
-                             join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
-                             from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId)
-                                 .DefaultIfEmpty()
-                             where c.Id == caseId && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
-                                   && (w.Deleted == 0 || w.Deleted == null)
-                             select new
-                             {
-                                 c.CaseWorkflowGuid,
-                                 c.CaseWorkflowStatusGuid,
-                                 c.ClosedStatusId,
-                                 c.Locked,
-                                 c.LockedUser
-                             }).FirstOrDefaultAsync(token).ConfigureAwait(false);
+            var row = await new GetProcessCaseByIdQuery(dbContext, tenantRegistryId).ExecuteAsync(caseId, token)
+                .ConfigureAwait(false);
 
             if (row is not null
-                && !(await new GetProcessCaseScopeQuery(dbContext, tenantRegistryId, userName)
-                    .VisibleIdsAsync([caseId], token).ConfigureAwait(false)).Contains(caseId))
+                && !(await new GetProcessVisibleCaseIdsQuery(dbContext, tenantRegistryId, userName)
+                    .ExecuteAsync([caseId], token).ConfigureAwait(false)).Contains(caseId))
             {
-                throw new NotFoundException("There is no such case.");
+                throw new NotFoundException(strings[ProcessOfferResources.CaseNotFound]);
             }
 
             return row is null
@@ -181,7 +339,7 @@ namespace Jube.Service.Repository.ProcessOffer
             CancellationToken token = default)
         {
             var definitions = new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName);
-            var approved = await definitions.ListApprovedBpmnAsync(token).ConfigureAwait(false);
+            var approved = await new GetApprovedBpmnProcessDefinitionNamesQuery(dbContext, tenantRegistryId).ExecuteAsync(token).ConfigureAwait(false);
             var names = approved.ToDictionary(a => a.DefinitionKey, a => a.Name, StringComparer.Ordinal);
 
             var offers = await new ProcessOfferRepository(dbContext, tenantRegistryId, userName)
@@ -217,7 +375,7 @@ namespace Jube.Service.Repository.ProcessOffer
             var version = definition is null
                 ? null
                 : await new ProcessDefinitionVersionRepository(dbContext, userName)
-                    .GetLatestApprovedAsync(definition.Id, token).ConfigureAwait(false);
+                    .GetLastApprovedByProcessDefinitionIdAsync(definition.Id, token).ConfigureAwait(false);
 
             var declaration = version is null ? null : ProcessStartForm.Of($"version:{version.Id}", version.Content);
 
@@ -233,13 +391,9 @@ namespace Jube.Service.Repository.ProcessOffer
 
             var form = workflowGuid is null
                 ? null
-                : await (from f in dbContext.CaseWorkflowForm
-                         join w in dbContext.CaseWorkflow on f.CaseWorkflowId equals w.Id
-                         where f.Guid == declaration.FormGuid && w.Guid == workflowGuid
-                                                              && (f.Deleted == 0 || f.Deleted == null)
-                                                              && f.Active == 1
-                         orderby f.Id descending
-                         select new { f.Id, f.Name }).FirstOrDefaultAsync(token).ConfigureAwait(false);
+                : await new CaseWorkflowFormRepository(dbContext, tenantRegistryId)
+                    .GetLastByGuidCaseWorkflowGuidActiveOnlyAsync(declaration.FormGuid, workflowGuid.Value, token)
+                    .ConfigureAwait(false);
 
             if (form is null)
             {
@@ -254,7 +408,7 @@ namespace Jube.Service.Repository.ProcessOffer
             List<Data.Poco.ProcessOffer> rows, CancellationToken token)
         {
             var names = await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
-                .NamesByKeysAsync([.. rows.Select(r => r.DefinitionKey)], token).ConfigureAwait(false);
+                .GetNamesByDefinitionKeysAsync([.. rows.Select(r => r.DefinitionKey)], token).ConfigureAwait(false);
 
             return [.. rows.Select(r => new ProcessOfferDto
             {
@@ -267,41 +421,54 @@ namespace Jube.Service.Repository.ProcessOffer
 
         private async Task<bool> EntityExistsAsync(short kind, Guid entityGuid, CancellationToken token)
         {
-            if (kind == ProcessOfferRepository.StatusKind)
-            {
-                return await (from f in dbContext.CaseWorkflowStatus
-                              join w in dbContext.CaseWorkflow on f.CaseWorkflowId equals w.Id
-                              from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId)
-                                  .DefaultIfEmpty()
-                              where f.Guid == entityGuid && (f.Deleted == 0 || f.Deleted == null)
-                                    && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
-                              select f.Id).AnyAsync(token).ConfigureAwait(false);
-            }
+            var entityKind = kind == ProcessOfferRepository.StatusKind
+                ? ProcessBindingEntityKind.Status
+                : ProcessBindingEntityKind.Workflow;
 
-            return await (from w in dbContext.CaseWorkflow
-                          from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId)
-                              .DefaultIfEmpty()
-                          where w.Guid == entityGuid && (w.Deleted == 0 || w.Deleted == null)
-                                && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
-                          select w.Id).AnyAsync(token).ConfigureAwait(false);
+            return await new GetProcessBindingEntityNameQuery(dbContext, tenantRegistryId)
+                .ExecuteAsync(entityKind, entityGuid, token).ConfigureAwait(false) is not null;
         }
 
-        private static short RequireKind(int entityKind)
+        private short RequireKind(int entityKind)
         {
             if (entityKind is not ((int)ProcessBindingEntityKind.Status or (int)ProcessBindingEntityKind.Workflow))
             {
-                throw new ValidationException("EntityKind must be 3 (case workflow status) or 4 (case workflow).");
+                throw Invalid("EntityKind", ProcessOfferResources.EntityKindInvalid, "EntityKindInvalid");
             }
 
             return (short)entityKind;
         }
 
-        private void Require(int[] required, string message)
+        private void EnsurePermitted(string op, int[] required)
         {
-            if (!permissionValidation.ActiveUser || !permissionValidation.Validate(required))
+            if (permissionValidation.ActiveUser && permissionValidation.Validate(required))
             {
-                throw new ForbiddenException(message, required);
+                return;
             }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: permission denied user={userName} specs=[{string.Join(",", required)}]");
+            }
+
+            throw new ForbiddenException(strings[ProcessOfferResources.PermissionDenied], required);
+        }
+
+        private DtoValidationException Invalid(string propertyName, string resourceKey, string errorCode,
+            params object[] arguments)
+        {
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"ProcessOffer: validation failed user={userName} props=[{propertyName}] code={errorCode}");
+            }
+
+            return new DtoValidationException(new ValidationResult(
+            [
+                new ValidationFailure(propertyName, string.Format(strings[resourceKey], arguments))
+                {
+                    ErrorCode = errorCode
+                }
+            ]));
         }
     }
 }

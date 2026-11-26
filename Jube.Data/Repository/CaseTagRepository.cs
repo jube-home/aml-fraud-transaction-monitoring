@@ -77,7 +77,7 @@ namespace Jube.Data.Repository
             }
             catch
             {
-                await dbContext.RollbackTransactionAsync(token).ConfigureAwait(false);
+                await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
                 throw;
             }
 

@@ -10,14 +10,16 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {computed, ref, type Ref} from 'vue'
-import {useMutation, useQueryClient} from '@tanstack/vue-query'
-import {ApiError} from '../api/useApi'
-import {refusalReasons} from '../approval/model'
-import {formModelApi} from './api'
-import {dependentsOf} from './lookups'
-import type {ServiceChange} from '../events/appEvents'
-import type {FormModel, RecordValues} from './types'
+import { computed, ref, type Ref } from 'vue'
+import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import { dataStaleTime } from '../api/queryClient'
+import { queryKeys } from '../api/queryKeys'
+import { ApiError } from '../api/useApi'
+import { refusalReasons } from '../approval/model'
+import { formModelApi } from './api'
+import { dependentsOf } from './lookups'
+import type { ServiceChange } from '../events/appEvents'
+import type { FormModel, RecordValues } from './types'
 import {
   changedFields,
   comparable,
@@ -44,6 +46,12 @@ function camel(name: string): string {
   const last = name.split('.').pop() ?? name
 
   return `${last.charAt(0).toLowerCase()}${last.slice(1)}`
+}
+
+function found(record: RecordValues | undefined): RecordValues {
+  if (record === undefined) throw new ApiError(404, undefined)
+
+  return record
 }
 
 export interface RecordFormOptions {
@@ -90,8 +98,8 @@ export function useRecordForm(options: RecordFormOptions) {
   function load(record: RecordValues, next: FormMode): void {
     const model = options.model.value!
 
-    values.value = next === 'edit' ? withUnsetChoices(model, record) : {...record}
-    stored.value = next === 'edit' ? {...record} : undefined
+    values.value = next === 'edit' ? withUnsetChoices(model, record) : { ...record }
+    stored.value = next === 'edit' ? { ...record } : undefined
     baseline.value = comparable(model, values.value)
     reasons.value = []
     fieldErrors.value = {}
@@ -101,7 +109,26 @@ export function useRecordForm(options: RecordFormOptions) {
     mode.value = next
   }
 
+  async function read(
+    model: FormModel,
+    recordId: number,
+    staleTime: number,
+  ): Promise<RecordValues> {
+    const record = await queryClient.fetchQuery({
+      queryKey: queryKeys.formRecord(model.area, recordId),
+      queryFn: async () => found(await formModelApi.record(model, recordId)),
+      staleTime,
+      retry: false,
+    })
+
+    return structuredClone(found(record ?? undefined))
+  }
+
+  let opening = 0
+
   function startNew(): void {
+    opening++
+
     const model = options.model.value!
     const record = newRecord(model)
     const parent = model.keys.parent
@@ -112,10 +139,19 @@ export function useRecordForm(options: RecordFormOptions) {
   }
 
   async function open(recordId: number): Promise<void> {
-    load(await formModelApi.record(options.model.value!, recordId), 'edit')
+    const turn = ++opening
+
+    try {
+      const record = await read(options.model.value!, recordId, dataStaleTime)
+
+      if (turn === opening) load(record, 'edit')
+    } catch (error) {
+      if (turn === opening) options.onFailure(error)
+    }
   }
 
   function close(): void {
+    opening++
     external.value = undefined
     changed.value = []
     incomplete.value = []
@@ -133,7 +169,7 @@ export function useRecordForm(options: RecordFormOptions) {
   }
 
   function setValue(name: string, value: unknown): void {
-    const next = {...values.value, [name]: value}
+    const next = { ...values.value, [name]: value }
     const model = options.model.value
 
     if (model) for (const dependent of dependentsOf(model, name)) next[dependent] = null
@@ -145,7 +181,7 @@ export function useRecordForm(options: RecordFormOptions) {
     const model = options.model.value
     const clean = !dirty.value
 
-    values.value = {...values.value, ...Object.fromEntries(changes)}
+    values.value = { ...values.value, ...Object.fromEntries(changes) }
 
     if (model && clean) baseline.value = comparable(model, values.value)
   }
@@ -153,7 +189,7 @@ export function useRecordForm(options: RecordFormOptions) {
   async function refresh(): Promise<string[]> {
     const model = options.model.value!
     const before = stored.value ?? values.value
-    const record = await formModelApi.record(model, id.value!)
+    const record = await read(model, id.value!, 0)
     const names = changedFields(model, before, record)
 
     load(record, 'edit')
@@ -225,7 +261,7 @@ export function useRecordForm(options: RecordFormOptions) {
 
     const names = await refresh()
 
-    external.value = {...pending, kind: 'updated', pending: false, count: names.length}
+    external.value = { ...pending, kind: 'updated', pending: false, count: names.length }
   }
 
   function dismissExternal(): void {
@@ -272,7 +308,7 @@ export function useRecordForm(options: RecordFormOptions) {
     if (typeof recordId !== 'number') return written
 
     try {
-      return await formModelApi.record(model, recordId)
+      return await read(model, recordId, 0)
     } catch {
       return written
     }
@@ -282,11 +318,11 @@ export function useRecordForm(options: RecordFormOptions) {
     const model = options.model.value!
 
     await Promise.all([
-      queryClient.invalidateQueries({queryKey: ['service', model.area]}),
+      queryClient.invalidateQueries({ queryKey: queryKeys.service(model.area) }),
       ...(model.approval
         ? [
-            queryClient.invalidateQueries({queryKey: ['approval']}),
-            queryClient.invalidateQueries({queryKey: ['integrity']}),
+            queryClient.invalidateQueries({ queryKey: ['approval'] }),
+            queryClient.invalidateQueries({ queryKey: ['integrity'] }),
           ]
         : []),
     ])
@@ -312,9 +348,9 @@ export function useRecordForm(options: RecordFormOptions) {
         ? await formModelApi.create(model, body)
         : await formModelApi.update(model, body)
 
-      return {saved: await reread(model, written), created}
+      return { saved: await reread(model, found(written)), created }
     },
-    onSuccess: async ({saved, created}) => {
+    onSuccess: async ({ saved, created }) => {
       load(saved, 'edit')
       await invalidateAfterWrite()
       options.onSaved(saved, created)

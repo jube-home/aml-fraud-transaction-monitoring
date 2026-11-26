@@ -12,10 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
+import { Ellipsis } from 'lucide-vue-next'
 import { computed, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-export interface Crumb {
+interface Crumb {
   id: string | number
   label: string
   backLabel?: string
@@ -35,7 +36,9 @@ const popoverId = `trail-${uid}`
 const anchorName = `--trail-${uid}`
 
 const collapses = computed(() => props.crumbs.length > props.keepTail + 2)
-const hidden = computed(() => (collapses.value ? props.crumbs.slice(1, props.crumbs.length - props.keepTail) : []))
+const hidden = computed(() =>
+  collapses.value ? props.crumbs.slice(1, props.crumbs.length - props.keepTail) : [],
+)
 const visible = computed(() => {
   if (!collapses.value) return props.crumbs.map((crumb, index) => ({ crumb, index }))
   const tailStart = props.crumbs.length - props.keepTail
@@ -64,7 +67,7 @@ function pick(event: Event, id: string | number) {
               :style="{ anchorName }"
               data-testid="trail-more"
             >
-              …
+              <Ellipsis class="size-4" aria-hidden="true" />
             </button>
             <ul
               :id="popoverId"
@@ -73,7 +76,13 @@ function pick(event: Event, id: string | number) {
               :style="{ positionAnchor: anchorName }"
             >
               <li v-for="h in hidden" :key="h.id">
-                <button type="button" :title="h.label" :aria-label="h.backLabel" :data-testid="h.testid" @click="pick($event, h.id)">
+                <button
+                  type="button"
+                  :title="h.label"
+                  :aria-label="h.backLabel"
+                  :data-testid="h.testid"
+                  @click="pick($event, h.id)"
+                >
                   <span class="truncate">{{ h.label }}</span>
                 </button>
               </li>

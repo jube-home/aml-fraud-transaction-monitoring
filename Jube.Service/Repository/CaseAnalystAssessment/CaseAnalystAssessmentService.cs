@@ -10,6 +10,13 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+using Jube.Service.Agent.Models;
+using System.ComponentModel;
+using Jube.Validations.Repository.CaseAnalystAssessment;
+using FluentValidation.Results;
+using Jube.Resources;
+using Microsoft.Extensions.Localization;
+using Jube.Service.Exceptions.Repository.CaseAnalystAssessment;
 using System.Globalization;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -20,14 +27,13 @@ using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using log4net;
 using LinqToDB.Async;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
 
 namespace Jube.Service.Repository.CaseAnalystAssessment
 {
     public sealed class CaseAnalystAssessmentService
     {
         public const int CasePermission = 1;
-        public const int MaximumReason = 1000;
+        public const int MaximumReason = CaseAnalystAssessmentDtoValidator.MaxReasonLength;
         private const int HistoryTake = 20;
         private static readonly int[] permissions = [CasePermission];
 
@@ -38,10 +44,15 @@ namespace Jube.Service.Repository.CaseAnalystAssessment
         private readonly ILog log;
         private readonly ILog auditLog;
         private readonly IServiceChangeBus serviceChangeBus;
+        private readonly IStringLocalizer strings;
+        private readonly CaseAnalystAssessmentDtoValidator validator;
 
         private CaseAnalystAssessmentService(DbContext dbContext, string userName, int tenantRegistryId,
-            PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus)
+            PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
+            IStringLocalizer strings)
         {
+            this.strings = strings;
+            validator = new CaseAnalystAssessmentDtoValidator(strings);
             this.dbContext = dbContext;
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
@@ -51,66 +62,113 @@ namespace Jube.Service.Repository.CaseAnalystAssessment
             this.serviceChangeBus = serviceChangeBus;
         }
 
-        public static async Task<CaseAnalystAssessmentService> CreateAsync(DbContext dbContext, string? userName,
-            ILog log, IServiceChangeBus serviceChangeBus, CancellationToken token = default)
+        public static IReadOnlyList<int> RequiredPermissions => permissions;
+
+        public static Task<CaseAnalystAssessmentService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token = default)
         {
+            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
+                LogManager.GetLogger("Jube.Audit"), token);
+        }
+
+        internal static async Task<CaseAnalystAssessmentService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
+            CancellationToken token = default)
+        {
+            var strings = stringLocalizerFactory.Create(typeof(CaseAnalystAssessmentResources));
+
             if (string.IsNullOrWhiteSpace(userName))
             {
-                throw new CaseExceptions.NotAuthenticatedException("Not authenticated.");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("CaseAnalystAssessment.Create: no authenticated user; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[CaseAnalystAssessmentResources.NotAuthenticated]);
             }
 
-            var tenant = await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, userName, token)
+            var resolvedTenantRegistryId = await UserInTenantRepository
+                .GetTenantRegistryIdAsync(dbContext, userName, token).ConfigureAwait(false);
+
+            if (resolvedTenantRegistryId is null)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"CaseAnalystAssessment.Create: user '{userName}' resolves to no tenant; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[CaseAnalystAssessmentResources.NotAuthenticated]);
+            }
+
+            var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            if (tenant is null)
-            {
-                throw new CaseExceptions.NotAuthenticatedException("Not authenticated.");
-            }
-
-            var validation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
-                .ConfigureAwait(false);
-
-            return new CaseAnalystAssessmentService(dbContext, userName, tenant.Value, validation, log,
-                LogManager.GetLogger("Jube.Audit"), serviceChangeBus);
+            return new CaseAnalystAssessmentService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log,
+                auditLog, serviceChangeBus, strings);
         }
 
-        private void Ensure()
+        [Description("Shows the analyst's own view of how likely a case is to be confirmed: the view that " +
+                     "stands now and every view recorded before it, withdrawn ones included, with the computed " +
+                     "likelihood in force at the time of each. Use it before recording a new view.")]
+        [ServiceOperation("CaseAnalystAssessmentList", OperationKind.Read, Idempotent = true)]
+        public async Task<CaseAnalystAssessmentStateDto> ListAsync(
+            [Description("Numeric identifier of the case.")]
+            int caseId,
+            CancellationToken token = default)
         {
-            if (!permissionValidation.Validate(permissions))
+            using var op = OperationScope.Start("CaseAnalystAssessment", "List", userName, tenantRegistryId,
+                auditLog, log, serviceChangeBus);
+
+            try
             {
-                throw new CaseExceptions.ForbiddenException("Permission denied.", permissions);
+                EnsurePermitted("CaseAnalystAssessment.List");
+                await EnsureVisibleAsync("CaseAnalystAssessment.List", caseId, token).ConfigureAwait(false);
+
+                var rows = await new CaseAnalystAssessmentRepository(dbContext, tenantRegistryId, userName)
+                    .GetByCaseIdOrderByIdDescAsync(caseId, HistoryTake, token).ConfigureAwait(false);
+
+                var history = rows.Select(s => CaseAnalystAssessmentMapper.ToDto(s, userName)).ToList();
+                op.Entity(caseId);
+                op.Rows(history.Count);
+
+                return new CaseAnalystAssessmentStateDto
+                {
+                    Current = history.FirstOrDefault(f => f.WithdrawnDate is null),
+                    History = history
+                };
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"CaseAnalystAssessment.List: unexpected failure caseId={caseId} user={userName}", ex);
+                throw;
             }
         }
 
-        private async Task EnsureVisibleAsync(int caseId, CancellationToken token)
-        {
-            var visible = await new CaseRepository(dbContext, userName)
-                .GetVisibleIdsActiveOnlyAsync([caseId], token).ConfigureAwait(false);
-
-            if (visible.Count == 0)
-            {
-                throw new CaseExceptions.NotFoundException("The case was not found.");
-            }
-        }
-
-        public async Task<CaseAnalystAssessmentStateDto> ListAsync(int caseId, CancellationToken token = default)
-        {
-            Ensure();
-            await EnsureVisibleAsync(caseId, token).ConfigureAwait(false);
-
-            var rows = await new CaseAnalystAssessmentRepository(dbContext)
-                .ListForCaseAsync(caseId, tenantRegistryId, HistoryTake, token).ConfigureAwait(false);
-
-            var history = rows.Select(Map).ToList();
-
-            return new CaseAnalystAssessmentStateDto
-            {
-                Current = history.FirstOrDefault(h => h.WithdrawnDate is null),
-                History = history
-            };
-        }
-
-        public async Task<CaseAnalystAssessmentDto> RecordAsync(CaseAnalystAssessmentDto? model,
+        [Description("Records the caller's own view of a case's likelihood (low, medium or high) with a " +
+                     "mandatory reason, beside the computed likelihood. It never replaces the computed value " +
+                     "or changes the ranking, and a newer view supersedes an earlier one, which stays in the " +
+                     "history.")]
+        [ServiceOperation("CaseAnalystAssessmentRecord", OperationKind.Write)]
+        public async Task<CaseAnalystAssessmentDto> RecordAsync(
+            [Description("The assessment: the numeric case id, the likelihood (1 Low, 2 Medium, 3 High) and the reason, at most 1000 characters.")]
+            CaseAnalystAssessmentDto? model,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseAnalystAssessment", "Record", userName, tenantRegistryId,
@@ -119,16 +177,28 @@ namespace Jube.Service.Repository.CaseAnalystAssessment
             try
             {
                 ArgumentNullException.ThrowIfNull(model);
-                Ensure();
-                Check(model);
-                await EnsureVisibleAsync(model.CaseId, token).ConfigureAwait(false);
+                EnsurePermitted("CaseAnalystAssessment.Record");
 
-                var computed = await dbContext.Case.Where(c => c.Id == model.CaseId)
-                    .Select(c => new { c.RiskSequence, c.RiskLikelihoodProbability, c.CaseKey, c.CaseKeyValue })
-                    .FirstOrDefaultAsync(token).ConfigureAwait(false);
+                var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
-                var repository = new CaseAnalystAssessmentRepository(dbContext);
-                var standing = await repository.GetStandingLikelihoodAsync(model.CaseId, tenantRegistryId, token)
+                if (!results.IsValid)
+                {
+                    if (log.IsWarnEnabled)
+                    {
+                        log.Warn($"CaseAnalystAssessment.Record: validation failed user={userName} " +
+                                 $"props=[{string.Join(",", results.Errors.Select(e => e.PropertyName).Distinct())}]");
+                    }
+
+                    throw new DtoValidationException(results);
+                }
+
+                await EnsureVisibleAsync("CaseAnalystAssessment.Record", model.CaseId, token).ConfigureAwait(false);
+
+                var computed = await new CaseRepository(dbContext, tenantRegistryId)
+                    .GetByIdAsync(model.CaseId, token).ConfigureAwait(false);
+
+                var repository = new CaseAnalystAssessmentRepository(dbContext, tenantRegistryId, userName);
+                var standing = await repository.GetStandingLikelihoodByCaseIdAsync(model.CaseId, token)
                     .ConfigureAwait(false);
 
                 var row = new Data.Poco.CaseAnalystAssessment
@@ -159,17 +229,49 @@ namespace Jube.Service.Repository.CaseAnalystAssessment
                 op.Entity(model.CaseId);
                 op.Created();
 
-                return Map(row);
+                return CaseAnalystAssessmentMapper.ToDto(row, userName);
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
             }
             catch (Exception ex)
             {
                 op.Error(ex);
-
+                log.Error($"CaseAnalystAssessment.Record: unexpected failure user={userName}", ex);
                 throw;
             }
         }
 
-        public async Task WithdrawAsync(CaseAnalystAssessmentWithdrawDto? model, CancellationToken token = default)
+        [Description("Withdraws an assessment the caller recorded, so that it no longer stands; it stays in " +
+                     "the history marked withdrawn. Only the author may withdraw it, and a withdrawn " +
+                     "assessment cannot be withdrawn again.")]
+        [ServiceOperation("CaseAnalystAssessmentWithdraw", OperationKind.Write)]
+        public async Task WithdrawAsync(
+            [Description("The withdrawal: the guid of the assessment, from CaseAnalystAssessmentList.")]
+            CaseAnalystAssessmentWithdrawDto? model,
+            CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseAnalystAssessment", "Withdraw", userName, tenantRegistryId,
                 auditLog, log, serviceChangeBus);
@@ -177,36 +279,33 @@ namespace Jube.Service.Repository.CaseAnalystAssessment
             try
             {
                 ArgumentNullException.ThrowIfNull(model);
-                Ensure();
+                EnsurePermitted("CaseAnalystAssessment.Withdraw");
 
-                var target = await dbContext.CaseAnalystAssessment
-                    .Where(w => w.Guid == model.Guid && w.TenantRegistryId == tenantRegistryId)
-                    .Select(w => new { w.CaseId, w.CreatedUser, w.WithdrawnDate, w.LikelihoodId })
-                    .FirstOrDefaultAsync(token).ConfigureAwait(false);
+                var target = await new CaseAnalystAssessmentRepository(dbContext, tenantRegistryId, userName)
+                    .GetByGuidAsync(model.Guid, token).ConfigureAwait(false);
 
                 if (target is null)
                 {
-                    throw new CaseExceptions.NotFoundException("The assessment was not found.");
+                    throw new NotFoundException(strings[CaseAnalystAssessmentResources.AssessmentNotFound]);
                 }
 
-                await EnsureVisibleAsync(target.CaseId, token).ConfigureAwait(false);
+                await EnsureVisibleAsync("CaseAnalystAssessment.Withdraw", target.CaseId, token).ConfigureAwait(false);
 
                 if (!string.Equals(target.CreatedUser, userName, StringComparison.Ordinal))
                 {
-                    throw new CaseExceptions.ConflictException("Only the analyst who recorded an assessment can withdraw it.");
+                    throw new ConflictException(strings[CaseAnalystAssessmentResources.WithdrawByAnotherUser]);
                 }
 
                 var withdrawn = target.WithdrawnDate is null
-                    ? await new CaseAnalystAssessmentRepository(dbContext)
-                        .WithdrawAsync(model.Guid, tenantRegistryId, userName, DateTime.UtcNow, token)
+                    ? await new CaseAnalystAssessmentRepository(dbContext, tenantRegistryId, userName)
+                        .WithdrawAsync(model.Guid, DateTime.UtcNow, token)
                         .ConfigureAwait(false)
                     : 0;
 
                 if (withdrawn > 0)
                 {
-                    var key = await dbContext.Case.Where(c => c.Id == target.CaseId)
-                        .Select(c => new { c.CaseKey, c.CaseKeyValue })
-                        .FirstOrDefaultAsync(token).ConfigureAwait(false);
+                    var key = await new CaseRepository(dbContext, tenantRegistryId)
+                        .GetByIdAsync(target.CaseId, token).ConfigureAwait(false);
 
                     await new CaseEventRepository(dbContext, userName).InsertAsync(new Data.Poco.CaseEvent
                     {
@@ -221,53 +320,87 @@ namespace Jube.Service.Repository.CaseAnalystAssessment
                 op.Entity(target.CaseId);
                 op.Updated();
             }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
             catch (Exception ex)
             {
                 op.Error(ex);
-
+                log.Error($"CaseAnalystAssessment.Withdraw: unexpected failure user={userName}", ex);
                 throw;
             }
         }
 
-        private CaseAnalystAssessmentDto Map(Data.Poco.CaseAnalystAssessment row)
+        private void EnsurePermitted(string op)
         {
-            return new CaseAnalystAssessmentDto
+            if (permissionValidation.Validate(permissions))
             {
-                Guid = row.Guid,
-                CaseId = row.CaseId,
-                LikelihoodId = row.LikelihoodId,
-                Reason = row.Reason,
-                ComputedLikelihoodProbability = row.ComputedLikelihoodProbability,
-                CreatedUser = row.CreatedUser,
-                CreatedDate = new DateTimeOffset(DateTime.SpecifyKind(row.CreatedDate, DateTimeKind.Utc)),
-                WithdrawnDate = row.WithdrawnDate is { } withdrawn
-                    ? new DateTimeOffset(DateTime.SpecifyKind(withdrawn, DateTimeKind.Utc))
-                    : null,
-                Mine = string.Equals(row.CreatedUser, userName, StringComparison.Ordinal)
-            };
+                return;
+            }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: permission denied user={userName} specs=[{string.Join(",", permissions)}]");
+            }
+
+            throw new ForbiddenException(strings[CaseAnalystAssessmentResources.PermissionDenied], permissions);
         }
 
-        private static void Check(CaseAnalystAssessmentDto model)
+        private DtoValidationException Invalid(string op, string propertyName, string resourceKey, string errorCode,
+            params object[] arguments)
         {
-            if (model.CaseId <= 0)
+            if (log.IsWarnEnabled)
             {
-                throw new ArgumentException("The case is required.");
+                log.Warn($"{op}: validation failed user={userName} props=[{propertyName}] code={errorCode}");
             }
 
-            if (!Enum.IsDefined((CaseAnalystLikelihood)model.LikelihoodId))
+            return new DtoValidationException(new ValidationResult(
+            [
+                new ValidationFailure(propertyName, string.Format(strings[resourceKey], arguments))
+                {
+                    ErrorCode = errorCode
+                }
+            ]));
+        }
+
+        private async Task EnsureVisibleAsync(string op, int caseId, CancellationToken token)
+        {
+            var visible = await new CaseRepository(dbContext, userName)
+                .GetVisibleIdsActiveOnlyAsync([caseId], token).ConfigureAwait(false);
+
+            if (visible.Count != 0)
             {
-                throw new ArgumentException("The likelihood must be 1, 2 or 3.");
+                return;
             }
 
-            if (string.IsNullOrWhiteSpace(model.Reason))
+            if (log.IsWarnEnabled)
             {
-                throw new ArgumentException("A reason is required.");
+                log.Warn($"{op}: caseId={caseId} not found or not visible user={userName}");
             }
 
-            if (model.Reason.Trim().Length > MaximumReason)
-            {
-                throw new ArgumentException($"The reason must be at most {MaximumReason} characters.");
-            }
+            throw new NotFoundException(strings[CaseAnalystAssessmentResources.CaseNotFound]);
         }
     }
 }

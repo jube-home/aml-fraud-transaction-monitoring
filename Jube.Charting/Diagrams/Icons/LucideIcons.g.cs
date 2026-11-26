@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 using System.Collections.Generic;
+using Jube.Charting.Diagrams.Icons.Models;
 
 namespace Jube.Charting.Diagrams.Icons
 {

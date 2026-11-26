@@ -19,7 +19,6 @@ Navigate through the menu to Models, open the model, then the Reprocessing hub c
 * A Reprocessing Filter is not subject to approval, and the Approval section is not presented for it.
 * A change to a Reprocessing Filter supersedes it rather than updating it in place, which is to say that the changed filter is given a new identifier. Saving a change, or deleting the filter, cancels any of its reprocessing requests that have not completed, as described in [Reprocessing Instance](../ReprocessingInstances/index.html).
 
-{% comment %}TODO(verify): the Reprocessing Rule DTO carries no approval and states that an update assigns a new Id, which departs from the common manner of Child Objects (approval, and update in place with a copy in a Version table). Confirm both on a running system, including that the story remains on the superseded record's successor after Save changes.{% endcomment %}
 
 {% comment %}SHOT id=reprocessing-filters-record
      route=/models
@@ -28,6 +27,8 @@ Navigate through the menu to Models, open the model, then the Reprocessing hub c
      state=a Reprocessing Filter named All Approved opened beneath the default model, showing the Identity group, the Rule group with a single condition in the Builder, and the Reprocessing group with the sample at 100, the value at 1 and the interval at Days
      conveys=a Reprocessing Filter is a rule over the payload together with a sample and a window counted back from the newest archived record
      alt=A Reprocessing Filter record showing its name and switches, a rule built in the Builder, and beneath it a sample slider, an interval value and a choice of Minutes, Hours, Days or Months{% endcomment %}
+
+![A Reprocessing Filter record showing its name and switches, a rule built in the Builder, and beneath it a sample slider, an interval value and a choice of Minutes, Hours, Days or Months](reprocessing-filters-record.png)
 
 ## The rule
 
@@ -41,12 +42,14 @@ The rule returns True where the archived record is to be reprocessed, and only r
 
 ## Fields
 
-The form is arranged in the groups Identity, Rule and Reprocessing. The reprocessing filter is comprised of the following parameters:
+The form is arranged in the groups Identity, Rule and Reprocessing, followed by the collapsed Audit group. The reprocessing filter is comprised of the following parameters:
 
 | Value                 | Description                                                                                                                                                                                             | Example      |
 |-----------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------|
 | Name                  | The name of the Reprocessing Filter. Required, limited to 256 characters, and unique within the Model without regard to case.                                                                           | All Approved |
+| Description           | Optional free text saying what the filter is for. Limited to 500 characters.                                                                                                                             | Every approved record of the last day |
 | Active                | Whether requests made of the filter are picked up by the reprocessing task. Active is off for a new Reprocessing Filter and must be switched on, as a request of an inactive filter is never allocated. | True         |
+| Locked                | Whether the filter is protected from change. Off for a new filter.                                                                                                                                       | False        |
 | Priority              | The relative order in which waiting requests are picked up for a model, where the request of the filter with the lower value is picked up first.                                                        | 0            |
 | Rule                  | The rule, in the Builder or the Coder, as above.                                                                                                                                                        |              |
 | Reprocessing sample   | The percentage of sampling to take place in the reprocessing, from 0% (nothing) to 100% (everything). It is 100 for a new filter.                                                                       | 100          |
@@ -59,7 +62,7 @@ The interval is counted back from the newest reference date in the model's archi
 
 A Reprocessing Filter is validated in the server, and is rejected where:
 
-* The Name is empty, longer than 256 characters, or already in use within the Model.
+* The Name is empty, longer than 256 characters, or already in use within the Model, or the Description is longer than 500 characters.
 * The Priority is negative.
 * The rule of the surface selected, Builder or Coder, is empty or longer than 65,536 characters. Only the rule of the surface selected is required.
 * The Reprocessing sample is not between 0 and 100.
@@ -73,7 +76,9 @@ A filter to reprocess every record archived in the day leading up to the newest 
 | Value                 | Example                         |
 |-----------------------|---------------------------------|
 | Name                  | All Approved                    |
+| Description           | Every approved record of the last day |
 | Active                | True                            |
+| Locked                | False                           |
 | Rule                  | A condition upon the Payload matching the records of interest. |
 | Reprocessing sample   | 100                             |
 | Reprocessing value    | 1                               |

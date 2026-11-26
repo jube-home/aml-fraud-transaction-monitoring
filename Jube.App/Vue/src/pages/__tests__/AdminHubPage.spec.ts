@@ -11,9 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
 import AdminHubPage from '../AdminHubPage.vue'
 
 const me = vi.fn()
@@ -21,8 +20,8 @@ const push = vi.fn()
 let hub = 'processes'
 
 vi.mock('vue-router', () => ({
-  useRoute: () => ({meta: {hub}}),
-  useRouter: () => ({push}),
+  useRoute: () => ({ meta: { hub } }),
+  useRouter: () => ({ push }),
 }))
 
 vi.mock('../../auth/me', () => ({
@@ -48,31 +47,33 @@ const cardIds = (): string[] =>
 
 describe('AdminHubPage', () => {
   it('shows every card of the hub to a person who holds every permission', async () => {
-    me.mockResolvedValue({landlord: false, permissions: [44, 81, 82, 85, 86]})
+    me.mockResolvedValue({ landlord: false, permissions: [44, 81, 82, 85, 86] })
     harness = await mountWith(AdminHubPage, {})
 
     expect(cardIds().sort()).toEqual(
-      ['definitions', 'editor', 'hooks', 'instances', 'map', 'status'].sort(),
+      ['definitions', 'hooks', 'instances', 'map', 'status', 'workingHours'].sort(),
     )
     expect(harness.byTestId('adminHub-denied')).toBeNull()
   })
 
   it('groups the cards by what kind of page they open', async () => {
-    me.mockResolvedValue({landlord: false, permissions: [44, 81, 82, 85, 86]})
+    me.mockResolvedValue({ landlord: false, permissions: [44, 81, 82, 85, 86] })
     harness = await mountWith(AdminHubPage, {})
 
     const within = (kind: string): string[] =>
-      [...harness!.byTestId(`adminHub-group-${kind}`)!.querySelectorAll('[data-testid^="hub-open-"]')].map((button) =>
-        button.getAttribute('data-testid')!.replace('hub-open-', ''),
-      )
+      [
+        ...harness!
+          .byTestId(`adminHub-group-${kind}`)!
+          .querySelectorAll('[data-testid^="hub-open-"]'),
+      ].map((button) => button.getAttribute('data-testid')!.replace('hub-open-', ''))
 
-    expect(within('records')).toEqual(['hooks'])
+    expect(within('records')).toEqual(['definitions', 'hooks', 'workingHours'])
     expect(within('reports')).toEqual(['instances', 'status', 'map'])
-    expect(within('tools')).toEqual(['definitions', 'editor'])
+    expect(harness.byTestId('adminHub-group-tools')).toBeNull()
   })
 
   it('hides the cards a person may not open, and the group that empties', async () => {
-    me.mockResolvedValue({landlord: false, permissions: [86]})
+    me.mockResolvedValue({ landlord: false, permissions: [86] })
     harness = await mountWith(AdminHubPage, {})
 
     expect(cardIds()).toEqual(['status'])
@@ -81,7 +82,7 @@ describe('AdminHubPage', () => {
   })
 
   it('tells a person with no permitted card, and shows no cards', async () => {
-    me.mockResolvedValue({landlord: false, permissions: []})
+    me.mockResolvedValue({ landlord: false, permissions: [] })
     harness = await mountWith(AdminHubPage, {})
 
     expect(cardIds()).toEqual([])
@@ -90,29 +91,29 @@ describe('AdminHubPage', () => {
 
   it('keeps landlord-only cards from a tenant user and gives them to a landlord', async () => {
     hub = 'platform'
-    me.mockResolvedValue({landlord: false, permissions: [35]})
+    me.mockResolvedValue({ landlord: false, permissions: [35] })
     harness = await mountWith(AdminHubPage, {})
 
     expect(cardIds()).toEqual(['security'])
     harness.unmount()
 
-    me.mockResolvedValue({landlord: true, permissions: []})
+    me.mockResolvedValue({ landlord: true, permissions: [] })
     harness = await mountWith(AdminHubPage, {})
 
-    expect(cardIds().sort()).toEqual(['askJoobySettings', 'performance', 'security', 'telemetry', 'tenants'])
+    expect(cardIds().sort()).toEqual(['performance', 'security', 'telemetry', 'tenants'])
   })
 
   it('opens the page of a card by its route name', async () => {
-    me.mockResolvedValue({landlord: false, permissions: [85]})
+    me.mockResolvedValue({ landlord: false, permissions: [85] })
     harness = await mountWith(AdminHubPage, {})
 
     ;(harness.byTestId('hub-open-hooks') as HTMLButtonElement).click()
 
-    expect(push).toHaveBeenCalledWith({name: 'adminProcessHooks'})
+    expect(push).toHaveBeenCalledWith({ name: 'adminProcessHooks' })
   })
 
   it('has a heading naming the hub', async () => {
-    me.mockResolvedValue({landlord: false, permissions: [85]})
+    me.mockResolvedValue({ landlord: false, permissions: [85] })
     harness = await mountWith(AdminHubPage, {})
 
     expect(harness.root.querySelector('h1')?.textContent?.trim()).toBe('Processes')

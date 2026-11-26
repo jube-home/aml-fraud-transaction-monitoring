@@ -105,4 +105,7 @@
     <data name="MaxDwellMinutesOutOfRange" xml:space="preserve">
     <value>اسٹیٹس میں زیادہ سے زیادہ قیام 1 اور 525600 منٹ کے درمیان ہونا چاہیے، یا ہدف نہ ہونے پر خالی چھوڑ دیں۔</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
+  </data>
 </root>

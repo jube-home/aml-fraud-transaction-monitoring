@@ -12,25 +12,11 @@
  */
 
 
+using Jube.Dto.Query.CaseKeyJournal;
 using MessagePack;
 
 namespace Jube.CaseRisk.Journal
 {
-    [MessagePackObject]
-    public sealed record FieldSummary([property: Key(0)] string Field, [property: Key(1)] int Count, [property: Key(2)] double Sum, [property: Key(3)] double Mean, [property: Key(4)] double Median, [property: Key(5)] double Max,
-        [property: Key(6)] double Latest);
-
-    [MessagePackObject]
-    public sealed record JournalSummary(
-        [property: Key(0)] int Count,
-        [property: Key(1)] DateTime? First,
-        [property: Key(2)] DateTime? Last,
-        [property: Key(3)] int ActiveDays,
-        [property: Key(4)] int Activations,
-        [property: Key(5)] int ActivationRows,
-        [property: Key(6)] double MaxElevation,
-        [property: Key(7)] IReadOnlyList<FieldSummary> Fields);
-
     public static class JournalSummaryCalculator
     {
         public static JournalSummary Compute(IReadOnlyList<JournalEvent> events, IReadOnlyList<string> measures)

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {ModelGraph} from './types'
+import type { ModelGraph } from './types'
 
 export const clusterPrefix = 'Cluster:'
 

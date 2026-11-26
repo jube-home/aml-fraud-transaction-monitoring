@@ -48,17 +48,17 @@ namespace Jube.Dto.Repository.ProcessSearch
         [Key(5)]
         public string? CaseKeyValue { get; set; }
 
-        [Description("RUNNING, COMPLETED or CANCELLED. Read-only.")]
+        [Description("The state of the instance as an integer: 1 Running, 2 Completed, 3 Cancelled. Read-only.")]
         [Key(6)]
-        public string State { get; set; } = string.Empty;
+        public int StateId { get; set; }
 
         [Description("The step the instance is at, as of the last refresh. Read-only.")]
         [Key(7)]
         public string? StepName { get; set; }
 
-        [Description("What it waits for: ROLE, PERSON, TIMER, MESSAGE or NONE. Read-only.")]
+        [Description("What it waits for as an integer: 1 Role, 2 Person, 3 Timer, 4 Message, 5 Nothing. Empty when it is not waiting. Read-only.")]
         [Key(8)]
-        public string? WaitingOnKind { get; set; }
+        public int? WaitingOnKindId { get; set; }
 
         [Description("The role or person waited on. Read-only.")]
         [Key(9)]

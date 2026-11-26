@@ -20,6 +20,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.ResilientHttp;
 using Jube.ResilientHttp.Extensions;
+using Jube.ResilientHttp.Models;
 using Polly.CircuitBreaker;
 using Polly.Timeout;
 using Xunit;
@@ -29,7 +30,7 @@ namespace Jube.Test.ResilientHttp
     [Trait("Category", "Unit")]
     public sealed class ResilientHttpExecutorTests
     {
-        private static readonly HttpResilienceOptions TripsAfterTwo = new()
+        private static readonly HttpResilienceOptions tripsAfterTwo = new()
         {
             Timeout = TimeSpan.FromSeconds(5),
             FailureRatio = 0.5,
@@ -38,7 +39,7 @@ namespace Jube.Test.ResilientHttp
             BreakDuration = TimeSpan.FromMinutes(5)
         };
 
-        private static Task<int> Fail(HttpStatusCode? status)
+        private static Task<int> FailAsync(HttpStatusCode? status)
         {
             throw new HttpRequestException("failed", null, status);
         }
@@ -48,7 +49,7 @@ namespace Jube.Test.ResilientHttp
         {
             var executor = new ResilientHttpExecutor(TimeProvider.System);
 
-            var result = await executor.ExecuteAsync("a", TripsAfterTwo, _ => Task.FromResult(7));
+            var result = await executor.ExecuteAsync("a", tripsAfterTwo, _ => Task.FromResult(7));
 
             result.Should().Be(7);
         }
@@ -61,16 +62,16 @@ namespace Jube.Test.ResilientHttp
 
             for (var i = 0; i < 2; i++)
             {
-                var act = async () => await executor.ExecuteAsync("a", TripsAfterTwo, _ =>
+                var act = async () => await executor.ExecuteAsync("a", tripsAfterTwo, _ =>
                 {
                     calls++;
-                    return Fail(HttpStatusCode.ServiceUnavailable);
+                    return FailAsync(HttpStatusCode.ServiceUnavailable);
                 });
 
                 await act.Should().ThrowAsync<HttpRequestException>();
             }
 
-            var open = async () => await executor.ExecuteAsync("a", TripsAfterTwo, _ =>
+            var open = async () => await executor.ExecuteAsync("a", tripsAfterTwo, _ =>
             {
                 calls++;
                 return Task.FromResult(1);
@@ -90,16 +91,16 @@ namespace Jube.Test.ResilientHttp
             for (var i = 0; i < 2; i++)
             {
                 var act = async () =>
-                    await executor.ExecuteAsync("tenant-1|host", TripsAfterTwo, _ => Fail(HttpStatusCode.BadGateway));
+                    await executor.ExecuteAsync("tenant-1|host", tripsAfterTwo, _ => FailAsync(HttpStatusCode.BadGateway));
 
                 await act.Should().ThrowAsync<HttpRequestException>();
             }
 
             var blocked = async () =>
-                await executor.ExecuteAsync("tenant-1|host", TripsAfterTwo, _ => Task.FromResult(1));
+                await executor.ExecuteAsync("tenant-1|host", tripsAfterTwo, _ => Task.FromResult(1));
             await blocked.Should().ThrowAsync<BrokenCircuitException>();
 
-            var other = await executor.ExecuteAsync("tenant-2|host", TripsAfterTwo, _ => Task.FromResult(2));
+            var other = await executor.ExecuteAsync("tenant-2|host", tripsAfterTwo, _ => Task.FromResult(2));
 
             other.Should().Be(2);
         }
@@ -112,12 +113,12 @@ namespace Jube.Test.ResilientHttp
             for (var i = 0; i < 6; i++)
             {
                 var act = async () =>
-                    await executor.ExecuteAsync("a", TripsAfterTwo, _ => Fail(HttpStatusCode.NotFound));
+                    await executor.ExecuteAsync("a", tripsAfterTwo, _ => FailAsync(HttpStatusCode.NotFound));
 
                 await act.Should().ThrowAsync<HttpRequestException>();
             }
 
-            (await executor.ExecuteAsync("a", TripsAfterTwo, _ => Task.FromResult(3))).Should().Be(3);
+            (await executor.ExecuteAsync("a", tripsAfterTwo, _ => Task.FromResult(3))).Should().Be(3);
         }
 
         [Fact]
@@ -125,12 +126,12 @@ namespace Jube.Test.ResilientHttp
         {
             var executor = new ResilientHttpExecutor(TimeProvider.System);
             var calls = 0;
-            var options = TripsAfterTwo with { MinimumThroughput = 100 };
+            var options = tripsAfterTwo with { MinimumThroughput = 100 };
 
             var act = async () => await executor.ExecuteAsync("a", options, _ =>
             {
                 calls++;
-                return Fail(HttpStatusCode.InternalServerError);
+                return FailAsync(HttpStatusCode.InternalServerError);
             });
 
             await act.Should().ThrowAsync<HttpRequestException>();
@@ -141,7 +142,7 @@ namespace Jube.Test.ResilientHttp
         public async Task ConfiguredRetriesRetryOnlyTransientFailuresAsync()
         {
             var executor = new ResilientHttpExecutor(TimeProvider.System);
-            var options = TripsAfterTwo with
+            var options = tripsAfterTwo with
             {
                 MinimumThroughput = 100, MaxRetries = 2, RetryDelay = TimeSpan.FromMilliseconds(1)
             };
@@ -151,14 +152,14 @@ namespace Jube.Test.ResilientHttp
             var first = async () => await executor.ExecuteAsync("a", options, _ =>
             {
                 transient++;
-                return Fail(HttpStatusCode.ServiceUnavailable);
+                return FailAsync(HttpStatusCode.ServiceUnavailable);
             });
             await first.Should().ThrowAsync<HttpRequestException>();
 
             var second = async () => await executor.ExecuteAsync("b", options, _ =>
             {
                 permanent++;
-                return Fail(HttpStatusCode.BadRequest);
+                return FailAsync(HttpStatusCode.BadRequest);
             });
             await second.Should().ThrowAsync<HttpRequestException>();
 
@@ -167,10 +168,10 @@ namespace Jube.Test.ResilientHttp
         }
 
         [Fact]
-        public async Task CallExceedingTheTimeoutIsRejectedAsync()
+        public Task CallExceedingTheTimeoutIsRejectedAsync()
         {
             var executor = new ResilientHttpExecutor(TimeProvider.System);
-            var options = TripsAfterTwo with { Timeout = TimeSpan.FromMilliseconds(100), MinimumThroughput = 100 };
+            var options = tripsAfterTwo with { Timeout = TimeSpan.FromMilliseconds(100), MinimumThroughput = 100 };
 
             var act = async () => await executor.ExecuteAsync("a", options, async ct =>
             {
@@ -178,7 +179,7 @@ namespace Jube.Test.ResilientHttp
                 return 1;
             });
 
-            await act.Should().ThrowAsync<TimeoutRejectedException>();
+            return act.Should().ThrowAsync<TimeoutRejectedException>();
         }
 
         [Fact]
@@ -186,9 +187,9 @@ namespace Jube.Test.ResilientHttp
         {
             var executor = new ResilientHttpExecutor(TimeProvider.System);
 
-            await executor.ExecuteAsync("a", TripsAfterTwo, _ => Task.FromResult(1));
-            await executor.ExecuteAsync("a", TripsAfterTwo, _ => Task.FromResult(1));
-            await executor.ExecuteAsync("b", TripsAfterTwo, _ => Task.FromResult(1));
+            await executor.ExecuteAsync("a", tripsAfterTwo, _ => Task.FromResult(1));
+            await executor.ExecuteAsync("a", tripsAfterTwo, _ => Task.FromResult(1));
+            await executor.ExecuteAsync("b", tripsAfterTwo, _ => Task.FromResult(1));
 
             executor.PipelineCount.Should().Be(2);
         }

@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import type {PickedOverride} from '../overrides/selection'
-import {isolate, targetName} from './state'
-import type {CandidateKey} from './types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import type { PickedOverride } from '../overrides/selection'
+import { isolate, targetName } from './state'
+import type { CandidateKey } from './types'
 
 const props = defineProps<{
   overrideKey: string
@@ -32,7 +32,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'update:reason': [text: string]; 'update:expiry': [text: string] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const lines = computed(() =>
   props.targets.map((target) => {
@@ -53,7 +53,7 @@ const lines = computed(() =>
     <section class="flex flex-col gap-2" :aria-label="t('suppression.confirm.summary')">
       <h4 class="text-sm font-semibold">{{ t('suppression.confirm.summary') }}</h4>
       <p class="text-sm">
-        {{ t('suppression.confirm.on', {key: isolate(overrideKey)}) }}
+        {{ t('suppression.confirm.on', { key: isolate(overrideKey) }) }}
         <span class="font-mono" dir="auto">{{ overrideValue }}</span>
       </p>
       <ul class="flex flex-col gap-1 text-sm" data-testid="suppress-confirm-targets">

@@ -12,6 +12,7 @@
  */
 using System.Collections.Generic;
 using System.Linq;
+using Jube.Svirfd.Models;
 using Svirfd;
 using Svirfd.Narrative;
 

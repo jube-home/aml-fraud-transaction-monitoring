@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Graph.Motifs.Models;
+
 namespace Jube.Graph.Motifs
 {
     public static class ScatterGatherDetector

@@ -23,9 +23,9 @@ namespace Jube.Test.Process
     [Trait("Category", "Unit")]
     public sealed class ProcessLibraryStepNotesTests
     {
-        private static readonly XNamespace Bpmn = "http://www.omg.org/spec/BPMN/20100524/MODEL";
+        private static readonly XNamespace bpmn = "http://www.omg.org/spec/BPMN/20100524/MODEL";
 
-        private static readonly string[] Steps =
+        private static readonly string[] steps =
         [
             "startEvent", "endEvent", "userTask", "manualTask", "serviceTask", "sendTask", "scriptTask",
             "businessRuleTask", "callActivity", "subProcess", "intermediateCatchEvent", "intermediateThrowEvent",
@@ -41,11 +41,11 @@ namespace Jube.Test.Process
             foreach (var library in ProcessLibrary.Definitions.Where(d => d.Kind == ProcessDefinitionKind.Bpmn))
             {
                 var elements = XDocument.Parse(library.Xml).Descendants()
-                    .Where(e => e.Name.Namespace == Bpmn && Steps.Contains(e.Name.LocalName));
+                    .Where(e => e.Name.Namespace == bpmn && steps.Contains(e.Name.LocalName));
 
                 foreach (var element in elements)
                 {
-                    var note = element.Element(Bpmn + "documentation")?.Value;
+                    var note = element.Element(bpmn + "documentation")?.Value;
 
                     note.Should().NotBeNullOrWhiteSpace($"{library.Key}.{(string?)element.Attribute("id")} has no description");
                     note!.Length.Should().BeLessThanOrEqualTo(600, $"{library.Key}.{(string?)element.Attribute("id")}");
@@ -61,10 +61,10 @@ namespace Jube.Test.Process
         {
             var xml = XDocument.Parse(ProcessLibrary.Definitions.Single(d => d.Key == ProcessLibrary.DecisionReviewKey).Xml);
 
-            xml.Descendants(Bpmn + "boundaryEvent").Single(e => (string?)e.Attribute("id") == "applyFailed")
-                .Element(Bpmn + "documentation")!.Value.Should().Be(ProcessLibraryNotes.StepFailed);
+            xml.Descendants(bpmn + "boundaryEvent").Single(e => (string?)e.Attribute("id") == "applyFailed")
+                .Element(bpmn + "documentation")!.Value.Should().Be(ProcessLibraryNotes.StepFailed);
 
-            xml.Descendants(Bpmn + "startEvent").Single().Element(Bpmn + "documentation")!.Value
+            xml.Descendants(bpmn + "startEvent").Single().Element(bpmn + "documentation")!.Value
                 .Should().StartWith("A decision request is made on a case");
         }
 
@@ -73,8 +73,8 @@ namespace Jube.Test.Process
         {
             var xml = XDocument.Parse(ProcessLibrary.Definitions.Single(d => d.Key == ProcessLibrary.DecisionReviewKey).Xml);
 
-            xml.Descendants(Bpmn + "endEvent").Single(e => (string?)e.Attribute("id") == "doneExpired")
-                .Element(Bpmn + "documentation")!.Value.Should().Contain("expired");
+            xml.Descendants(bpmn + "endEvent").Single(e => (string?)e.Attribute("id") == "doneExpired")
+                .Element(bpmn + "documentation")!.Value.Should().Contain("expired");
         }
     }
 }

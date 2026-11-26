@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {readFileSync} from 'node:fs'
-import {join} from 'node:path'
-import {describe, expect, it} from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
 import en from '../../locales/en.json'
-import {supportedLocales} from '../../i18n'
+import { supportedLocales } from '../../i18n'
 
 const source = readFileSync(join(import.meta.dirname, '..', 'LocaleSwitcher.vue'), 'utf8')
 

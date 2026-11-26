@@ -59,7 +59,8 @@ namespace Jube.App.Endpoints.Query
                 .Produces((int)HttpStatusCode.InternalServerError)
                 .WithName("GraphExplodeGet");
 
-            group.MapGet("Edge/{edgeId:long}/Transactions", EdgeTransactionsAsync)
+            group.MapPost("Edge/Transactions", EdgeTransactionsAsync)
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces<GraphEdgeTransactionsDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NotFound)
@@ -159,7 +160,8 @@ namespace Jube.App.Endpoints.Query
                 .Produces((int)HttpStatusCode.InternalServerError)
                 .WithName("GraphPatternDecide");
 
-            group.MapGet("Communities", CommunitiesAsync)
+            group.MapPost("Communities/Search", CommunitiesAsync)
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<GraphCommunityDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.InternalServerError)
@@ -217,14 +219,12 @@ namespace Jube.App.Endpoints.Query
                 token);
         }
 
-        private static Task<IResult> EdgeTransactionsAsync(long edgeId, [FromQuery] DateTime? from,
-            [FromQuery] DateTime? to, [FromQuery] int? limit, HttpContext httpContext, ILog log,
+        private static Task<IResult> EdgeTransactionsAsync([FromBody] GraphEdgeTransactionsRequestDto request,
+            HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            var request = new GraphEdgeTransactionsRequestDto { EdgeId = edgeId, From = from, To = to, Limit = limit };
-
-            return ExecuteAsync("GET", $"{Base}/Edge/{edgeId}/Transactions", httpContext, log, dynamicEnvironment,
+            return ExecuteAsync("POST", $"{Base}/Edge/Transactions", httpContext, log, dynamicEnvironment,
                 stringLocalizerFactory, serviceChangeBus,
                 async service => TypedResults.Ok(await service.GetEdgeTransactionsAsync(request, token)), token);
         }
@@ -269,14 +269,14 @@ namespace Jube.App.Endpoints.Query
                 serviceChangeBus, async service => TypedResults.Ok(await service.RenderAsync(request, token)), token);
         }
 
-        private static Task<IResult> TimeStripAsync([FromBody] GraphNeighbourhoodRequestDto request,
-            [FromQuery] int? bins, [FromQuery] bool? dark, HttpContext httpContext, ILog log,
+        private static Task<IResult> TimeStripAsync([FromBody] GraphTimeStripRequestDto request,
+            HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return ExecuteAsync("POST", $"{Base}/TimeStrip/Svg", httpContext, log, dynamicEnvironment,
                 stringLocalizerFactory, serviceChangeBus,
-                async service => Results.Content(await service.GetTimeStripSvgAsync(request, bins, dark ?? false, token),
+                async service => Results.Content(await service.GetTimeStripSvgAsync(request.Query, request.Bins, request.Dark, token),
                     "image/svg+xml"), token);
         }
 
@@ -338,13 +338,14 @@ namespace Jube.App.Endpoints.Query
                 async service => TypedResults.Ok(await service.DecidePatternAsync(request, token)), token);
         }
 
-        private static Task<IResult> CommunitiesAsync([FromQuery] int? limit, HttpContext httpContext, ILog log,
+        private static Task<IResult> CommunitiesAsync([FromBody] GraphCommunityListRequestDto request,
+            HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return ExecuteAnalyticsAsync("GET", $"{Base}/Communities", httpContext, log, dynamicEnvironment,
+            return ExecuteAnalyticsAsync("POST", $"{Base}/Communities/Search", httpContext, log, dynamicEnvironment,
                 stringLocalizerFactory, serviceChangeBus,
-                async service => TypedResults.Ok(await service.GetCommunitiesAsync(limit, token)), token);
+                async service => TypedResults.Ok(await service.GetCommunitiesAsync(request.Limit, token)), token);
         }
 
         private static Task<IResult> CommunityAsync(long id, HttpContext httpContext, ILog log,
@@ -431,9 +432,13 @@ namespace Jube.App.Endpoints.Query
             {
                 return TypedResults.NotFound();
             }
-            catch (ArgumentException ex)
+            catch (DtoValidationException ex)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (ArgumentNullException)
+            {
+                return TypedResults.BadRequest();
             }
             catch (OperationCanceledException)
             {

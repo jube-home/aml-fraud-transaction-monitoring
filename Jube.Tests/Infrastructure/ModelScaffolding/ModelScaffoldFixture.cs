@@ -78,7 +78,8 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             }
         }
 
-        public async Task<ModelScaffold> CreateIsolatedAsync(ModelScaffoldOptions? options = null)
+        public async Task<ModelScaffold> CreateIsolatedAsync(ModelScaffoldOptions? options = null,
+            Func<ModelScaffold, Task>? beforeFirstSync = null)
         {
             var scaffold = await ModelScaffold.CreateAsync(options ?? ModelScaffoldOptions.Isolated)
                 .ConfigureAwait(false);
@@ -86,6 +87,11 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             lock (isolated)
             {
                 isolated.Add(scaffold);
+            }
+
+            if (beforeFirstSync != null)
+            {
+                await beforeFirstSync(scaffold).ConfigureAwait(false);
             }
 
             await ModelSync.SyncAsync(Engine, scaffold).ConfigureAwait(false);

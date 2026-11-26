@@ -23,34 +23,20 @@ namespace Jube.Data.Repository
     using LinqToDB.Async;
     using Poco;
 
-    public class GraphPatternRepository(DbContext dbContext)
+    public class GraphPatternRepository(DbContext dbContext, int tenantRegistryId)
     {
-        public Task<GraphPattern> GetByIdAsync(int tenantRegistryId, long id, CancellationToken token = default)
+        public Task<GraphPattern> GetByIdAsync(long id, CancellationToken token = default)
         {
             return dbContext.GraphPattern.FirstOrDefaultAsync(p => p.TenantRegistryId == tenantRegistryId && p.Id == id, token);
         }
 
-        public Task<List<GraphPattern>> ListAsync(int tenantRegistryId, byte? stateId, byte? kindId, int limit,
+        public Task<List<GraphPattern>> GetByStateIdKindIdOrderByLastDetectedDateDescAsync(byte? stateId, byte? kindId, int limit,
             CancellationToken token = default)
         {
             return dbContext.GraphPattern.Where(p => p.TenantRegistryId == tenantRegistryId
                                                      && (stateId == null || p.StateId == stateId)
                                                      && (kindId == null || p.KindId == kindId))
                 .OrderByDescending(p => p.LastDetectedDate).ThenByDescending(p => p.Score).Take(limit).ToListAsync(token);
-        }
-
-        public Task<List<GraphPattern>> GetByNodeAsync(int tenantRegistryId, long nodeId, CancellationToken token = default)
-        {
-            var patternIds = dbContext.GraphPatternNode.Where(m => m.GraphNodeId == nodeId).Select(m => m.GraphPatternId);
-
-            return dbContext.GraphPattern.Where(p => p.TenantRegistryId == tenantRegistryId && patternIds.Contains(p.Id)
-                                                     && p.StateId != 3)
-                .OrderByDescending(p => p.LastDetectedDate).ToListAsync(token);
-        }
-
-        public Task<List<GraphPatternNode>> GetMembersAsync(long patternId, CancellationToken token = default)
-        {
-            return dbContext.GraphPatternNode.Where(m => m.GraphPatternId == patternId).ToListAsync(token);
         }
 
         public async Task<long> UpsertAsync(GraphPattern pattern, IReadOnlyList<(long NodeId, string Role)> members,
@@ -85,7 +71,7 @@ namespace Jube.Data.Repository
             return pattern.Id;
         }
 
-        public Task<int> DecideAsync(int tenantRegistryId, long id, byte stateId, string userName, int? caseId,
+        public Task<int> DecideAsync(long id, byte stateId, string userName, int? caseId,
             CancellationToken token = default)
         {
             return dbContext.GraphPattern.Where(p => p.TenantRegistryId == tenantRegistryId && p.Id == id)

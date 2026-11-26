@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {useFormat} from '../../composables/useFormat'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { useFormat } from '../../composables/useFormat'
 import CaseSummaryBody from '../CaseSummaryBody.vue'
-import {impactKeys, likelihoodKeys, likelihoodTone} from '../labels'
-import type {CaseSummary} from '../types'
-import {analystLikelihoodKeys, assessmentApi, assessmentKey} from './assessmentApi'
-import {headlineKeys, headlineOf, similarityApi, similarityKey} from './similarityApi'
+import { impactKeys, likelihoodKeys, likelihoodTone } from '../labels'
+import type { CaseSummary } from '../types'
+import { analystLikelihoodKeys, assessmentApi, assessmentKey } from './assessmentApi'
+import { headlineKeys, headlineOf, similarityApi, similarityKey } from './similarityApi'
 
 const props = defineProps<{ caseId: number; summary: CaseSummary }>()
 
-const {t} = useI18n()
-const {number, percent} = useFormat()
+const { t } = useI18n()
+const { number, percent } = useFormat()
 
 const row = computed(() => props.summary.case)
 const risk = computed(() => row.value.risk)
@@ -78,8 +78,8 @@ const analystView = computed(() => {
 
   return current
     ? t('caseDetail.assessment.lede', {
-      view: t(analystLikelihoodKeys[current.likelihoodId] ?? 'caseDetail.assessment.medium'),
-    })
+        view: t(analystLikelihoodKeys[current.likelihoodId] ?? 'caseDetail.assessment.medium'),
+      })
     : ''
 })
 
@@ -123,7 +123,10 @@ const similarDescription = computed(() => {
       class="grid w-full min-w-0 gap-px overflow-hidden rounded-box border border-base-300 bg-base-300 sm:grid-flow-col sm:auto-cols-fr"
       data-testid="case-lede-stats"
     >
-      <div class="flex min-w-0 flex-col gap-0.5 bg-base-100 px-4 py-3" data-testid="case-lede-likelihood">
+      <div
+        class="flex min-w-0 flex-col gap-0.5 bg-base-100 px-4 py-3"
+        data-testid="case-lede-likelihood"
+      >
         <dt class="text-xs text-base-content/70">{{ t('caseDetail.lede.likelihood') }}</dt>
         <dd
           v-if="risk.assessed"
@@ -167,7 +170,10 @@ const similarDescription = computed(() => {
         <dd class="font-mono text-2xl font-semibold tabular-nums">{{ number(row.value) }}</dd>
       </div>
 
-      <div class="flex min-w-0 flex-col gap-0.5 bg-base-100 px-4 py-3" data-testid="case-lede-similar">
+      <div
+        class="flex min-w-0 flex-col gap-0.5 bg-base-100 px-4 py-3"
+        data-testid="case-lede-similar"
+      >
         <dt class="text-xs text-base-content/70">{{ t('caseDetail.lede.similar') }}</dt>
         <dd
           class="font-mono text-2xl font-semibold tabular-nums"
@@ -182,6 +188,6 @@ const similarDescription = computed(() => {
       </div>
     </dl>
 
-    <CaseSummaryBody :case-id="caseId" :data="summary" part="story"/>
+    <CaseSummaryBody :case-id="caseId" :data="summary" part="story" />
   </div>
 </template>

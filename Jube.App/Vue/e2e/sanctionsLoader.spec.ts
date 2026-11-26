@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {me} from './hierarchyStub'
-import {settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { me } from './hierarchyStub'
+import { settleAnimations } from './support'
 
 interface Seen {
   imports: { url: string; body: string; token: string | undefined }[]
@@ -24,26 +24,26 @@ async function stub(
   page: Page,
   options: { landlord?: boolean; status?: number; json?: object } = {},
 ) {
-  const seen: Seen = {imports: []}
+  const seen: Seen = { imports: [] }
 
   await page.route('**/api/Me', (route) =>
-    route.fulfill({json: {...me, landlord: options.landlord ?? true}}),
+    route.fulfill({ json: { ...me, landlord: options.landlord ?? true } }),
   )
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
   await page.route('**/api/TenantRegistry/1', (route) =>
-    route.fulfill({json: {id: 1, name: 'Tenant one'}}),
+    route.fulfill({ json: { id: 1, name: 'Tenant one' } }),
   )
   await page.route('**/api/TenantRegistry/ByFilter*', (route) =>
-    route.fulfill({json: [{id: 1, name: 'Tenant one'}]}),
+    route.fulfill({ json: [{ id: 1, name: 'Tenant one' }] }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 'tok'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 'tok' } }))
   await page.route('**/api/SanctionEntrySource', (route) =>
     route.fulfill({
       json: [
-        {id: 3, name: 'OFAC SDN'},
-        {id: 4, name: 'UK HMT'},
+        { id: 3, name: 'OFAC SDN' },
+        { id: 4, name: 'UK HMT' },
       ],
     }),
   )
@@ -55,8 +55,8 @@ async function stub(
     })
 
     return options.status && options.status !== 200
-      ? route.fulfill({status: options.status, json: options.json ?? {}})
-      : route.fulfill({status: 200, body: ''})
+      ? route.fulfill({ status: options.status, json: options.json ?? {} })
+      : route.fulfill({ status: 200, body: '' })
   })
 
   return seen
@@ -74,9 +74,9 @@ const csv = (name = 'sdn.csv', text = 'a,b\n1,2\n') => ({
 })
 
 test.describe('Sanctions loader', () => {
-  test.use({viewport: {width: 1300, height: 1000}})
+  test.use({ viewport: { width: 1300, height: 1000 } })
 
-  test('uploads the file for the chosen source with the antiforgery header', async ({page}) => {
+  test('uploads the file for the chosen source with the antiforgery header', async ({ page }) => {
     const seen = await stub(page)
     await open(page)
 
@@ -93,7 +93,7 @@ test.describe('Sanctions loader', () => {
     expect(seen.imports[0]!.body).toContain('name="files"; filename="sdn.csv"')
   })
 
-  test('refuses a missing, mistyped or empty file without calling the server', async ({page}) => {
+  test('refuses a missing, mistyped or empty file without calling the server', async ({ page }) => {
     const seen = await stub(page)
     await open(page)
 
@@ -111,10 +111,10 @@ test.describe('Sanctions loader', () => {
     expect(seen.imports).toHaveLength(0)
   })
 
-  test('shows the reasons the server refuses a file with', async ({page}) => {
+  test('shows the reasons the server refuses a file with', async ({ page }) => {
     await stub(page, {
       status: 400,
-      json: {errors: [{propertyName: 'File', errorMessage: 'The file has no header row.'}]},
+      json: { errors: [{ propertyName: 'File', errorMessage: 'The file has no header row.' }] },
     })
     await open(page)
 
@@ -127,8 +127,8 @@ test.describe('Sanctions loader', () => {
     await expect(page.getByTestId('file-upload-send')).toBeEnabled()
   })
 
-  test('says so when the server refuses the user', async ({page}) => {
-    await stub(page, {status: 403})
+  test('says so when the server refuses the user', async ({ page }) => {
+    await stub(page, { status: 403 })
     await open(page)
 
     await page.getByTestId('file-upload-input').setInputFiles(csv())
@@ -137,22 +137,22 @@ test.describe('Sanctions loader', () => {
     await expect(page.getByTestId('sanctions-problems')).toContainText('Only the landlord')
   })
 
-  test('offers no upload to anyone but the landlord', async ({page}) => {
-    await stub(page, {landlord: false})
+  test('offers no upload to anyone but the landlord', async ({ page }) => {
+    await stub(page, { landlord: false })
     await open(page)
 
     await expect(page.getByTestId('sanctions-refused')).toBeVisible()
     await expect(page.getByTestId('file-upload')).toHaveCount(0)
   })
 
-  test('has no accessibility violations', async ({page}) => {
+  test('has no accessibility violations', async ({ page }) => {
     await stub(page)
     await open(page)
     await page.getByTestId('file-upload-send').click()
     await expect(page.getByTestId('file-upload-problem')).toBeVisible()
     await settleAnimations(page)
 
-    const scan = await new AxeBuilder({page}).analyze()
+    const scan = await new AxeBuilder({ page }).analyze()
 
     expect(scan.violations).toEqual([])
   })

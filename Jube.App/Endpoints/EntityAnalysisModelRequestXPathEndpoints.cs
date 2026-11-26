@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -52,7 +52,7 @@ namespace Jube.App.Endpoints
                 .Produces<List<EntityAnalysisModelRequestXPathDto>>()
                 .WithName("EntityAnalysisModelRequestXPathGetByEntityAnalysisModelId");
 
-            group.MapGet("ByCaseWorkflowId/{casesWorkflowId:int}", GetByCasesWorkflowIdAsync)
+            group.MapGet("ByCasesWorkflowId/{casesWorkflowId:int}", GetByCasesWorkflowIdAsync)
                 .Produces<List<EntityAnalysisModelRequestXPathDto>>()
                 .WithName("EntityAnalysisModelRequestXPathGetByCasesWorkflowId");
 
@@ -229,7 +229,7 @@ namespace Jube.App.Endpoints
 
             if (log.IsDebugEnabled)
             {
-                log.Debug($"GET {Base}/ByCaseWorkflowId/{casesWorkflowId}: entry user={user}");
+                log.Debug($"GET {Base}/ByCasesWorkflowId/{casesWorkflowId}: entry user={user}");
             }
 
             await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
@@ -248,7 +248,7 @@ namespace Jube.App.Endpoints
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"GET {Base}/ByCaseWorkflowId/{casesWorkflowId}: 403 (not authenticated) user={user}");
+                    log.Warn($"GET {Base}/ByCasesWorkflowId/{casesWorkflowId}: 403 (not authenticated) user={user}");
                 }
 
                 return TypedResults.Forbid();
@@ -257,7 +257,7 @@ namespace Jube.App.Endpoints
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"GET {Base}/ByCaseWorkflowId/{casesWorkflowId}: 403 user={user}");
+                    log.Warn($"GET {Base}/ByCasesWorkflowId/{casesWorkflowId}: 403 user={user}");
                 }
 
                 return TypedResults.Forbid();
@@ -266,14 +266,14 @@ namespace Jube.App.Endpoints
             {
                 if (log.IsDebugEnabled)
                 {
-                    log.Debug($"GET {Base}/ByCaseWorkflowId/{casesWorkflowId}: client cancelled user={user}");
+                    log.Debug($"GET {Base}/ByCasesWorkflowId/{casesWorkflowId}: client cancelled user={user}");
                 }
 
                 throw;
             }
             catch (Exception e)
             {
-                log.Error($"GET {Base}/ByCaseWorkflowId/{casesWorkflowId}: 500 user={user}", e);
+                log.Error($"GET {Base}/ByCasesWorkflowId/{casesWorkflowId}: 500 user={user}", e);
 
                 return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
             }
@@ -606,7 +606,6 @@ namespace Jube.App.Endpoints
                     currentVersion = ex.CurrentVersion
                 });
             }
-
             catch (OperationCanceledException)
             {
                 if (log.IsDebugEnabled)

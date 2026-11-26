@@ -19,6 +19,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Statistics
 {
+    [Trait("Category", "Unit")]
     public class NumericsAndOptimisationCalculusAndRootFindingToolsTests
     {
         private static readonly double[] quadratic = [0.0, 0.0, 1.0];

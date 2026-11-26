@@ -19,6 +19,7 @@ namespace Jube.Data.Repository
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
+    using Helpers;
     using LinqToDB;
     using LinqToDB.Async;
     using Poco;
@@ -65,22 +66,7 @@ namespace Jube.Data.Repository
                       && (c.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId)
                       && (c.CaseWorkflow.EntityAnalysisModel.Deleted == 0 ||
                           c.CaseWorkflow.EntityAnalysisModel.Deleted == null)
-                      && (c.CaseWorkflow.Deleted == 0 || c.CaseWorkflow.Deleted == null)
-                      && (c.CaseWorkflowStatus.Deleted == 0 || c.CaseWorkflowStatus.Deleted == null)
-                      && dbContext.CaseWorkflowRole
-                          .Where(r => r.CaseWorkflowGuid == c.CaseWorkflow.Guid
-                                      && (r.Deleted == 0 || r.Deleted == null))
-                          .Any(r => dbContext.RoleRegistry
-                              .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
-                              .Any(rr => dbContext.UserRegistry
-                                  .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
-                      && dbContext.CaseWorkflowStatusRole
-                          .Where(r => r.CaseWorkflowStatusGuid == c.CaseWorkflowStatus.Guid
-                                      && (r.Deleted == 0 || r.Deleted == null))
-                          .Any(r => dbContext.RoleRegistry
-                              .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
-                              .Any(rr => dbContext.UserRegistry
-                                  .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
+                      && dbContext.Case.VisibleInLiveWorkflowTo(dbContext, userName).Any(v => v.Id == c.Id)
                 orderby d.Id descending
                 select d).Take(maximum).ToListAsync(token);
         }

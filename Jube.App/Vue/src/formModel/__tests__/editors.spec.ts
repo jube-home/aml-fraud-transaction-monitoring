@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   caseFilterChanges,
   caseFilterInitial,
@@ -29,7 +29,7 @@ import {
   datasourceChanges,
   datasourceInitial,
 } from '../editors'
-import type {FormEditor, FormModel} from '../types'
+import type { FormEditor, FormModel } from '../types'
 
 const full: FormEditor = {
   kind: 'ruleBuilder',
@@ -45,18 +45,18 @@ const full: FormEditor = {
 const coderOnly: FormEditor = {
   kind: 'ruleBuilder',
   parseType: 4,
-  roles: {coder: 'functionScript'},
+  roles: { coder: 'functionScript' },
   reads: {},
 }
 const filter: FormEditor = {
   kind: 'caseFilter',
   parseType: null,
-  roles: {select: 'selectJson', filter: 'filterJson'},
+  roles: { select: 'selectJson', filter: 'filterJson' },
   reads: {},
 }
 
 const model = (editors: FormEditor[], names: string[]): FormModel =>
-  ({editors, fields: names.map((name) => ({name}))}) as unknown as FormModel
+  ({ editors, fields: names.map((name) => ({ name })) }) as unknown as FormModel
 
 describe('editor claims', () => {
   it('names every property an editor stands in for, and finds the editor of a property', () => {
@@ -86,7 +86,7 @@ describe('rule editor values', () => {
   it('gives nothing to start from for a new record', () => {
     expect(ruleEditorInitial(full, {})).toBeUndefined()
     expect(
-      ruleEditorInitial(full, {coderRuleScript: '', builderRuleScript: '', json: ''}),
+      ruleEditorInitial(full, { coderRuleScript: '', builderRuleScript: '', json: '' }),
     ).toBeUndefined()
   })
 
@@ -108,12 +108,12 @@ describe('rule editor values', () => {
 
   it('ignores a script type that is neither builder nor coder', () => {
     expect(
-      ruleEditorInitial(full, {ruleScriptTypeId: 9, coderRuleScript: 'x'})!.ruleType,
+      ruleEditorInitial(full, { ruleScriptTypeId: 9, coderRuleScript: 'x' })!.ruleType,
     ).toBeUndefined()
   })
 
   it('reads a coder-only record from its one property', () => {
-    expect(ruleEditorInitial(coderOnly, {functionScript: 'Return 1'})).toEqual({
+    expect(ruleEditorInitial(coderOnly, { functionScript: 'Return 1' })).toEqual({
       ruleTextBuilder: '',
       ruleJsonBuilder: '',
       ruleTextCoder: 'Return 1',
@@ -126,7 +126,7 @@ describe('rule editor values', () => {
       ruleEditorChanges(full, {
         ruleType: 1,
         ruleTextBuilder: 'b',
-        ruleJsonBuilder: {condition: 'AND', rules: []},
+        ruleJsonBuilder: { condition: 'AND', rules: [] },
         ruleTextCoder: 'c',
       }),
     ).toEqual([
@@ -138,10 +138,10 @@ describe('rule editor values', () => {
   })
 
   it('writes only the coder for a coder-only editor and leaves the script type when none is reported', () => {
-    expect(ruleEditorChanges(coderOnly, {ruleTextCoder: 'x', ruleTextBuilder: 'b'})).toEqual([
+    expect(ruleEditorChanges(coderOnly, { ruleTextCoder: 'x', ruleTextBuilder: 'b' })).toEqual([
       ['functionScript', 'x'],
     ])
-    expect(ruleEditorChanges(full, {ruleTextCoder: 'x'}).map(([name]) => name)).not.toContain(
+    expect(ruleEditorChanges(full, { ruleTextCoder: 'x' }).map(([name]) => name)).not.toContain(
       'ruleScriptTypeId',
     )
   })
@@ -150,14 +150,14 @@ describe('rule editor values', () => {
 describe('case filter values', () => {
   it('starts from nothing when both are empty, else from the two stored texts', () => {
     expect(caseFilterInitial(filter, {})).toBeUndefined()
-    expect(caseFilterInitial(filter, {selectJson: 's', filterJson: 'f'})).toEqual({
+    expect(caseFilterInitial(filter, { selectJson: 's', filterJson: 'f' })).toEqual({
       selectJson: 's',
       filterJson: 'f',
     })
   })
 
   it('writes the two texts to their properties', () => {
-    expect(caseFilterChanges(filter, {selectJson: 's', filterJson: 'f'})).toEqual([
+    expect(caseFilterChanges(filter, { selectJson: 's', filterJson: 'f' })).toEqual([
       ['selectJson', 's'],
       ['filterJson', 'f'],
     ])
@@ -167,14 +167,14 @@ describe('case filter values', () => {
 const dataset: FormEditor = {
   kind: 'exhaustiveDataset',
   parseType: null,
-  roles: {csv: 'exhaustiveInstanceCsvId', json: 'exhaustiveInstanceJsonId'},
-  reads: {source: 'dataSourceId', status: 'statusId'},
+  roles: { csv: 'exhaustiveInstanceCsvId', json: 'exhaustiveInstanceJsonId' },
+  reads: { source: 'dataSourceId', status: 'statusId' },
 }
 
 const exhaustiveFilter: FormEditor = {
   kind: 'exhaustiveFilter',
   parseType: null,
-  roles: {filterJson: 'filterJson', filterSql: 'filterSql', filterTokens: 'filterTokens'},
+  roles: { filterJson: 'filterJson', filterSql: 'filterSql', filterTokens: 'filterTokens' },
   reads: {
     source: 'dataSourceId',
     csv: 'exhaustiveInstanceCsvId',
@@ -185,10 +185,10 @@ const exhaustiveFilter: FormEditor = {
 describe('exhaustive dataset editor', () => {
   it('reads the chosen dataset as a picker reference from whichever id is set', () => {
     expect(datasetReference(dataset, {})).toBe('')
-    expect(datasetReference(dataset, {exhaustiveInstanceCsvId: 12})).toBe('Csv:12')
-    expect(datasetReference(dataset, {exhaustiveInstanceJsonId: 7})).toBe('Json:7')
+    expect(datasetReference(dataset, { exhaustiveInstanceCsvId: 12 })).toBe('Csv:12')
+    expect(datasetReference(dataset, { exhaustiveInstanceJsonId: 7 })).toBe('Json:7')
     expect(
-      datasetReference(dataset, {exhaustiveInstanceCsvId: null, exhaustiveInstanceJsonId: 0}),
+      datasetReference(dataset, { exhaustiveInstanceCsvId: null, exhaustiveInstanceJsonId: 0 }),
     ).toBe('')
   })
 
@@ -205,8 +205,8 @@ describe('exhaustive dataset editor', () => {
   })
 
   it('shows only for the uploaded source', () => {
-    expect(datasetShown(dataset, {dataSourceId: 2})).toBe(true)
-    expect(datasetShown(dataset, {dataSourceId: 0})).toBe(false)
+    expect(datasetShown(dataset, { dataSourceId: 2 })).toBe(true)
+    expect(datasetShown(dataset, { dataSourceId: 0 })).toBe(false)
     expect(datasetShown(dataset, {})).toBe(false)
   })
 
@@ -218,20 +218,20 @@ describe('exhaustive dataset editor', () => {
     [16, true],
     [19, true],
   ])('is locked for status %s: %s', (status, locked) => {
-    expect(datasetLocked(dataset, {statusId: status})).toBe(locked)
+    expect(datasetLocked(dataset, { statusId: status })).toBe(locked)
   })
 })
 
 describe('exhaustive filter editor', () => {
   it('draws from the model unless an uploaded dataset is chosen', () => {
-    expect(exhaustiveSource(exhaustiveFilter, {dataSourceId: 0}, 5)).toEqual({
+    expect(exhaustiveSource(exhaustiveFilter, { dataSourceId: 0 }, 5)).toEqual({
       kind: 'model',
       modelId: 5,
     })
     expect(
-      exhaustiveSource(exhaustiveFilter, {dataSourceId: 2, exhaustiveInstanceJsonId: 7}, 5),
-    ).toEqual({kind: 'dataset', datasetKind: 'Json', id: 7})
-    expect(exhaustiveSource(exhaustiveFilter, {dataSourceId: 2}, 5)).toEqual({
+      exhaustiveSource(exhaustiveFilter, { dataSourceId: 2, exhaustiveInstanceJsonId: 7 }, 5),
+    ).toEqual({ kind: 'dataset', datasetKind: 'Json', id: 7 })
+    expect(exhaustiveSource(exhaustiveFilter, { dataSourceId: 2 }, 5)).toEqual({
       kind: 'model',
       modelId: 5,
     })
@@ -239,7 +239,7 @@ describe('exhaustive filter editor', () => {
 
   it('starts from the stored filter json, or nothing', () => {
     expect(exhaustiveFilterInitial(exhaustiveFilter, {})).toBeUndefined()
-    expect(exhaustiveFilterInitial(exhaustiveFilter, {filterJson: '{"a":1}'})).toEqual({
+    expect(exhaustiveFilterInitial(exhaustiveFilter, { filterJson: '{"a":1}' })).toEqual({
       filterJson: '{"a":1}',
     })
   })
@@ -279,7 +279,7 @@ describe('datasource editor', () => {
     displayKindId: 2,
     includeGrid: true,
     templateText: null,
-    mapping: [{roleId: 1, columns: ['a']}],
+    mapping: [{ roleId: 1, columns: ['a'] }],
   }
 
   it('reads the five properties into one value', () => {
@@ -287,14 +287,14 @@ describe('datasource editor', () => {
       command: 'select 1',
       displayKindId: 2,
       includeGrid: true,
-      mapping: [{roleId: 1, columns: ['a']}],
+      mapping: [{ roleId: 1, columns: ['a'] }],
       templateText: '',
       valid: false,
     })
   })
 
   it('treats a missing kind and mapping as none', () => {
-    const initial = datasourceInitial(datasource, {command: 'x'})
+    const initial = datasourceInitial(datasource, { command: 'x' })
 
     expect(initial.displayKindId).toBe(0)
     expect(initial.mapping).toEqual([])
@@ -302,14 +302,14 @@ describe('datasource editor', () => {
   })
 
   it('reports nothing for a value equal to the record, however it was stored', () => {
-    const value = {...datasourceInitial(datasource, values), valid: true}
+    const value = { ...datasourceInitial(datasource, values), valid: true }
 
     expect(datasourceChanges(datasource, value, values)).toEqual([])
     expect(
       datasourceChanges(
         datasource,
-        datasourceInitial(datasource, {command: '', displayKindId: null}),
-        {command: '', displayKindId: null, templateText: null},
+        datasourceInitial(datasource, { command: '', displayKindId: null }),
+        { command: '', displayKindId: null, templateText: null },
       ),
     ).toEqual([])
   })

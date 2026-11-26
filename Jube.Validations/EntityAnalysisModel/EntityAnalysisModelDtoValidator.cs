@@ -21,14 +21,44 @@ namespace Jube.Validations.EntityAnalysisModel
 {
     public sealed class EntityAnalysisModelDtoValidator : AbstractValidator<EntityAnalysisModelDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
         private const int MaxXPathLength = 1024;
         private static readonly byte[] allowedPayloadLocationTypeIds = [1, 3];
         private static readonly char[] allowedIntervals = ['s', 'n', 'h', 'd'];
 
-        public EntityAnalysisModelDtoValidator(EntityAnalysisModelRepository repository, IStringLocalizer localiser)
+        private const int MaxOffendersListed = 10;
+
+        private static bool IsValidFor(int format, string path)
+        {
+            return format == 2
+                ? !string.IsNullOrWhiteSpace(path) && IsValidXPath(path)
+                : Jube.Data.Helpers.BoundedJsonPath.IsValid(path);
+        }
+
+        private static bool IsValidXPath(string? path)
+        {
+            try
+            {
+                System.Xml.XPath.XPathExpression.Compile(path ?? string.Empty);
+                return true;
+            }
+            catch (System.Xml.XPath.XPathException)
+            {
+                return false;
+            }
+        }
+
+        public EntityAnalysisModelDtoValidator(EntityAnalysisModelRepository repository, IStringLocalizer localiser,
+            EntityAnalysisModelRequestXpathRepository? requestXPathRepository = null)
         {
             Include(new FiniteNumberValidator<EntityAnalysisModelDto>());
+
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[EntityAnalysisModelResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
 
             RuleFor(p => p.Name)
                 .NotEmpty()
@@ -75,6 +105,89 @@ namespace Jube.Validations.EntityAnalysisModel
                 .WithMessage(_ =>
                     string.Format(localiser[EntityAnalysisModelResources.ReferenceDateNameMaxLength], MaxNameLength))
                 .WithErrorCode("ReferenceDateNameMaximumLength");
+
+            RuleFor(p => p.EntryPayloadLocationTypeId)
+                .Must(m => m is 0 or 1 or 2)
+                .WithMessage(_ => localiser[EntityAnalysisModelResources.EntryPayloadLocationTypeIdInvalid])
+                .WithErrorCode("EntryPayloadLocationTypeIdInvalid");
+
+            RuleFor(p => p.EntryPayloadLocationTypeId)
+                .CustomAsync(async (format, context, cancellation) =>
+                {
+                    var dto = context.InstanceToValidate;
+
+                    if (requestXPathRepository == null)
+                    {
+                        return;
+                    }
+
+                    var current = await repository.GetByIdAsync(dto.Id, cancellation);
+
+                    if (current == null)
+                    {
+                        return;
+                    }
+
+                    var newFormat = format == 2 ? 2 : 1;
+
+                    if ((current.EntryPayloadLocationTypeId == 2 ? 2 : 1) == newFormat)
+                    {
+                        return;
+                    }
+
+                    var offenders = (await requestXPathRepository.GetByEntityAnalysisModelIdOrderByIdAsync(dto.Id,
+                            cancellation))
+                        .Where(w => w.Active == 1 && !IsValidFor(newFormat, w.XPath))
+                        .Select(w => w.Name)
+                        .ToList();
+
+                    if (offenders.Count == 0)
+                    {
+                        return;
+                    }
+
+                    var listed = string.Join(", ", offenders.Take(MaxOffendersListed));
+
+                    if (offenders.Count > MaxOffendersListed)
+                    {
+                        listed += ", ...";
+                    }
+
+                    context.AddFailure(new FluentValidation.Results.ValidationFailure(
+                        nameof(EntityAnalysisModelDto.EntryPayloadLocationTypeId),
+                        string.Format(localiser[EntityAnalysisModelResources.PayloadFormatRequestPathsInvalid],
+                            offenders.Count, listed))
+                    {
+                        ErrorCode = "PayloadFormatRequestPathsInvalid"
+                    });
+                })
+                .When(p => requestXPathRepository != null && p.Id > 0 && p.EntryPayloadLocationTypeId is 0 or 1 or 2);
+
+            RuleFor(p => p.EntryXPath)
+                .Must(x => IsValidXPath(x))
+                .WithMessage(_ => localiser[EntityAnalysisModelResources.XPathInvalid])
+                .WithErrorCode("EntryXPathInvalid")
+                .When(p => p.EntryPayloadLocationTypeId == 2 && !string.IsNullOrEmpty(p.EntryXPath));
+
+            RuleFor(p => p.ReferenceDateXPath)
+                .Must(x => IsValidXPath(x))
+                .WithMessage(_ => localiser[EntityAnalysisModelResources.XPathInvalid])
+                .WithErrorCode("ReferenceDateXPathInvalid")
+                .When(p => p.EntryPayloadLocationTypeId == 2 && p.ReferenceDatePayloadLocationTypeId != 3 &&
+                           !string.IsNullOrEmpty(p.ReferenceDateXPath));
+
+            RuleFor(p => p.EntryXPath)
+                .Must(x => Jube.Data.Helpers.BoundedJsonPath.IsValid(x))
+                .WithMessage(_ => localiser[EntityAnalysisModelResources.JsonPathInvalid])
+                .WithErrorCode("EntryJsonPathInvalid")
+                .When(p => p.EntryPayloadLocationTypeId != 2 && !string.IsNullOrEmpty(p.EntryXPath));
+
+            RuleFor(p => p.ReferenceDateXPath)
+                .Must(x => Jube.Data.Helpers.BoundedJsonPath.IsValid(x))
+                .WithMessage(_ => localiser[EntityAnalysisModelResources.JsonPathInvalid])
+                .WithErrorCode("ReferenceDateJsonPathInvalid")
+                .When(p => p.EntryPayloadLocationTypeId != 2 && p.ReferenceDatePayloadLocationTypeId != 3 &&
+                           !string.IsNullOrEmpty(p.ReferenceDateXPath));
 
             RuleFor(p => p.ReferenceDatePayloadLocationTypeId)
                 .Must(m => allowedPayloadLocationTypeIds.Contains(m))

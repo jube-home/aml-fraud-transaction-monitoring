@@ -11,10 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Agent.Models;
+using System.ComponentModel;
+using Jube.Validations.Repository.CaseAgentRun;
+using FluentValidation.Results;
+using Jube.Resources;
+using Microsoft.Extensions.Localization;
+using Jube.Service.Exceptions.Repository.CaseAgentRun;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
@@ -27,14 +33,13 @@ using Jube.Service.Security;
 using log4net;
 using LinqToDB;
 using LinqToDB.Async;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
 
 namespace Jube.Service.Repository.CaseAgentRun
 {
     public sealed class CaseAgentRunService
     {
         public const int CasePermission = 1;
-        public const int MaximumReason = 500;
+        public const int MaximumReason = CaseAgentRunDecisionDtoValidator.MaxReasonLength;
         private static readonly int[] permissions = [CasePermission];
 
         private readonly DbContext dbContext;
@@ -44,10 +49,15 @@ namespace Jube.Service.Repository.CaseAgentRun
         private readonly ILog log;
         private readonly ILog auditLog;
         private readonly IServiceChangeBus serviceChangeBus;
+        private readonly IStringLocalizer strings;
+        private readonly CaseAgentRunDecisionDtoValidator validator;
 
         private CaseAgentRunService(DbContext dbContext, string userName, int tenantRegistryId,
-            PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus)
+            PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
+            IStringLocalizer strings)
         {
+            this.strings = strings;
+            validator = new CaseAgentRunDecisionDtoValidator(strings);
             this.dbContext = dbContext;
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
@@ -57,74 +67,100 @@ namespace Jube.Service.Repository.CaseAgentRun
             this.serviceChangeBus = serviceChangeBus;
         }
 
-        public static async Task<CaseAgentRunService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IServiceChangeBus serviceChangeBus, CancellationToken token = default)
+        public static IReadOnlyList<int> RequiredPermissions => permissions;
+
+        public static Task<CaseAgentRunService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token = default)
         {
+            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
+                LogManager.GetLogger("Jube.Audit"), token);
+        }
+
+        internal static async Task<CaseAgentRunService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
+            CancellationToken token = default)
+        {
+            var strings = stringLocalizerFactory.Create(typeof(CaseAgentRunResources));
+
             if (string.IsNullOrWhiteSpace(userName))
             {
-                throw new CaseExceptions.NotAuthenticatedException("Not authenticated.");
-            }
-
-            var tenant = await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, userName, token)
-                .ConfigureAwait(false);
-
-            if (tenant is null)
-            {
-                throw new CaseExceptions.NotAuthenticatedException("Not authenticated.");
-            }
-
-            var validation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
-                .ConfigureAwait(false);
-
-            return new CaseAgentRunService(dbContext, userName, tenant.Value, validation, log,
-                LogManager.GetLogger("Jube.Audit"), serviceChangeBus);
-        }
-
-        private void Ensure()
-        {
-            if (!permissionValidation.Validate(permissions))
-            {
-                throw new CaseExceptions.ForbiddenException("Permission denied.", permissions);
-            }
-        }
-
-        private async Task EnsureVisibleAsync(int caseId, CancellationToken token)
-        {
-            var visible = await new CaseRepository(dbContext, userName)
-                .GetVisibleIdsActiveOnlyAsync([caseId], token).ConfigureAwait(false);
-
-            if (visible.Count == 0)
-            {
-                throw new CaseExceptions.NotFoundException("The case was not found.");
-            }
-        }
-
-        public async Task<List<CaseAgentRunDto>> ListAsync(int caseId, CancellationToken token = default)
-        {
-            Ensure();
-            await EnsureVisibleAsync(caseId, token).ConfigureAwait(false);
-
-            var runs = await new CaseAgentRunRepository(dbContext).ListForCaseAsync(caseId, 10, token)
-                .ConfigureAwait(false);
-
-            return
-            [
-                .. runs.Where(w => w.TenantRegistryId == tenantRegistryId).Select(r => new CaseAgentRunDto
+                if (log.IsWarnEnabled)
                 {
-                    Guid = r.Guid,
-                    RecommendedOutcomeId = r.RecommendedOutcomeId,
-                    Rationale = r.Rationale,
-                    Evidence = Evidence(r.Evidence),
-                    StateId = r.StateId,
-                    OverrideReason = r.OverrideReason,
-                    DecidedUser = r.DecidedUser,
-                    DecidedDate = r.DecidedDate is null
-                        ? null
-                        : new DateTimeOffset(DateTime.SpecifyKind(r.DecidedDate.Value, DateTimeKind.Utc)),
-                    CreatedDate = new DateTimeOffset(DateTime.SpecifyKind(r.CreatedDate, DateTimeKind.Utc)),
-                    ModelName = r.ModelName
-                })
-            ];
+                    log.Warn("CaseAgentRun.Create: no authenticated user; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[CaseAgentRunResources.NotAuthenticated]);
+            }
+
+            var resolvedTenantRegistryId = await UserInTenantRepository
+                .GetTenantRegistryIdAsync(dbContext, userName, token).ConfigureAwait(false);
+
+            if (resolvedTenantRegistryId is null)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"CaseAgentRun.Create: user '{userName}' resolves to no tenant; refusing.");
+                }
+
+                throw new NotAuthenticatedException(strings[CaseAgentRunResources.NotAuthenticated]);
+            }
+
+            var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
+                .ConfigureAwait(false);
+
+            return new CaseAgentRunService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log,
+                auditLog, serviceChangeBus, strings);
+        }
+
+        [Description("Lists the recommendations the case triage agent has made about an open case, each with " +
+                     "its recommended outcome, its rationale and evidence, and whether an analyst accepted or " +
+                     "overrode it. The agent only recommends; nothing listed here closes a case, and accepting " +
+                     "or overriding is a human decision made on the case page.")]
+        [ServiceOperation("CaseAgentRunListByCaseId", OperationKind.Read, Idempotent = true)]
+        public async Task<List<CaseAgentRunDto>> ListAsync(
+            [Description("Numeric identifier of the case.")]
+            int caseId,
+            CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("CaseAgentRun", "List", userName, tenantRegistryId, auditLog, log,
+                serviceChangeBus);
+
+            try
+            {
+                EnsurePermitted("CaseAgentRun.List");
+                await EnsureVisibleAsync("CaseAgentRun.List", caseId, token).ConfigureAwait(false);
+
+                var runs = await new CaseAgentRunRepository(dbContext).GetByCaseIdOrderByIdDescAsync(caseId, 10, token)
+                    .ConfigureAwait(false);
+
+                var dtos = CaseAgentRunMapper.ToDto(runs.Where(w => w.TenantRegistryId == tenantRegistryId));
+                op.Entity(caseId);
+                op.Rows(dtos.Count);
+
+                return dtos;
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"CaseAgentRun.List: unexpected failure caseId={caseId} user={userName}", ex);
+                throw;
+            }
         }
 
         public async Task DecideAsync(CaseAgentRunDecisionDto? model, CancellationToken token = default)
@@ -135,18 +171,21 @@ namespace Jube.Service.Repository.CaseAgentRun
             try
             {
                 ArgumentNullException.ThrowIfNull(model);
-                Ensure();
+                EnsurePermitted("CaseAgentRun.Decide");
 
                 var reason = string.IsNullOrWhiteSpace(model.Reason) ? null : model.Reason.Trim();
 
-                if (!model.Accept && reason is null)
-                {
-                    throw new ArgumentException("A reason is required to override a recommendation.");
-                }
+                var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
-                if (reason is { Length: > MaximumReason })
+                if (!results.IsValid)
                 {
-                    throw new ArgumentException($"The reason must be at most {MaximumReason} characters.");
+                    if (log.IsWarnEnabled)
+                    {
+                        log.Warn($"CaseAgentRun.Decide: validation failed user={userName} " +
+                                 $"props=[{string.Join(",", results.Errors.Select(e => e.PropertyName).Distinct())}]");
+                    }
+
+                    throw new DtoValidationException(results);
                 }
 
                 var repository = new CaseAgentRunRepository(dbContext);
@@ -154,21 +193,21 @@ namespace Jube.Service.Repository.CaseAgentRun
 
                 if (run is null || run.TenantRegistryId != tenantRegistryId)
                 {
-                    throw new CaseExceptions.NotFoundException("The recommendation was not found.");
+                    throw new NotFoundException(strings[CaseAgentRunResources.RecommendationNotFound]);
                 }
 
-                await EnsureVisibleAsync(run.CaseId, token).ConfigureAwait(false);
+                await EnsureVisibleAsync("CaseAgentRun.Decide", run.CaseId, token).ConfigureAwait(false);
 
                 var state = model.Accept ? CaseAgentRunState.Accepted : CaseAgentRunState.Overridden;
 
                 if (await repository.DecideAsync(run.Guid, (short)state, model.Accept ? null : reason, userName, token)
                         .ConfigureAwait(false) == 0)
                 {
-                    throw new CaseExceptions.ConflictException("The recommendation has already been decided or replaced.");
+                    throw new ConflictException(strings[CaseAgentRunResources.RecommendationAlreadyDecided]);
                 }
 
-                var theCase = await dbContext.Case.Where(c => c.Id == run.CaseId)
-                    .Select(c => new { c.CaseKey, c.CaseKeyValue }).FirstOrDefaultAsync(token).ConfigureAwait(false);
+                var theCase = await new CaseRepository(dbContext, tenantRegistryId)
+                    .GetByIdAsync(run.CaseId, token).ConfigureAwait(false);
 
                 await new CaseEventRepository(dbContext, userName).InsertAsync(new Data.Poco.CaseEvent
                 {
@@ -191,29 +230,87 @@ namespace Jube.Service.Repository.CaseAgentRun
                 op.Entity(run.CaseId);
                 op.Updated();
             }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
             catch (Exception ex)
             {
                 op.Error(ex);
-
+                log.Error($"CaseAgentRun.Decide: unexpected failure user={userName}", ex);
                 throw;
             }
         }
 
-        private static List<string> Evidence(string? json)
+        private void EnsurePermitted(string op)
         {
-            if (string.IsNullOrEmpty(json))
+            if (permissionValidation.Validate(permissions))
             {
-                return [];
+                return;
             }
 
-            try
+            if (log.IsWarnEnabled)
             {
-                return JsonSerializer.Deserialize<List<string>>(json) ?? [];
+                log.Warn($"{op}: permission denied user={userName} specs=[{string.Join(",", permissions)}]");
             }
-            catch (JsonException)
+
+            throw new ForbiddenException(strings[CaseAgentRunResources.PermissionDenied], permissions);
+        }
+
+        private DtoValidationException Invalid(string op, string propertyName, string resourceKey, string errorCode,
+            params object[] arguments)
+        {
+            if (log.IsWarnEnabled)
             {
-                return [];
+                log.Warn($"{op}: validation failed user={userName} props=[{propertyName}] code={errorCode}");
             }
+
+            return new DtoValidationException(new ValidationResult(
+            [
+                new ValidationFailure(propertyName, string.Format(strings[resourceKey], arguments))
+                {
+                    ErrorCode = errorCode
+                }
+            ]));
+        }
+
+        private async Task EnsureVisibleAsync(string op, int caseId, CancellationToken token)
+        {
+            var visible = await new CaseRepository(dbContext, userName)
+                .GetVisibleIdsActiveOnlyAsync([caseId], token).ConfigureAwait(false);
+
+            if (visible.Count != 0)
+            {
+                return;
+            }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: caseId={caseId} not found or not visible user={userName}");
+            }
+
+            throw new NotFoundException(strings[CaseAgentRunResources.CaseNotFound]);
         }
     }
 }

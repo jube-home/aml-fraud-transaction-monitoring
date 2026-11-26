@@ -108,6 +108,40 @@ namespace Jube.Test.Process
         }
 
         [Theory]
+        [InlineData("$<![CDATA[{execution.getProcessEngineServices()}]]>")]
+        [InlineData("<![CDATA[$]]><![CDATA[{a.b}]]>")]
+        [InlineData("$<!-- -->{a.b}")]
+        [InlineData("&#36;<![CDATA[{a.b}]]>")]
+        [InlineData("#<![CDATA[{T(x).y()}]]>")]
+        [InlineData("$<bpmn:documentation/>{a.b}")]
+        public void AnExpressionSplitAcrossCharacterDataPiecesOfOneElementIsStillSeenAndRefused(string content)
+        {
+            Codes(Condition(content, escape: false)).Should().Contain("ExpressionNotAllowed", content);
+        }
+
+        [Fact]
+        public void TheCharacterDataOfAnElementIsJudgedAsOneTextWhateverPiecesItIsWrittenIn()
+        {
+            Codes(ProcessDocuments.Process(
+                    "<bpmn:startEvent id=\"s\"><bpmn:timerEventDefinition><bpmn:timeDuration>$<![CDATA[{d}]]>"
+                    + "</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:startEvent>"))
+                .Should().Contain("ExpressionNotAllowed");
+
+            Codes(ProcessDocuments.Process(
+                    "<bpmn:startEvent id=\"s\"><bpmn:documentation>$<!---->{x}</bpmn:documentation>"
+                    + "</bpmn:startEvent>"))
+                .Should().Contain("ExpressionNotAllowed");
+
+            Codes(Condition("${amount <![CDATA[> 100}]]>", escape: false)).Should().NotContain("ExpressionNotAllowed");
+
+            Codes(Condition("$<?x?>{a}", escape: false)).Should().Contain("ProcessingInstructionNotAllowed");
+
+            var half = new string('a', 10_000);
+
+            Codes(Condition(half + "<![CDATA[" + half + "]]>", escape: false)).Should().Contain("TextTooLong");
+        }
+
+        [Theory]
         [InlineData("<bpmn:startEvent id=\"s\"><bpmn:timerEventDefinition><bpmn:timeDuration>${d}</bpmn:timeDuration>"
                     + "</bpmn:timerEventDefinition></bpmn:startEvent>")]
         [InlineData("<bpmn:startEvent id=\"s\"><bpmn:documentation>${x}</bpmn:documentation></bpmn:startEvent>")]

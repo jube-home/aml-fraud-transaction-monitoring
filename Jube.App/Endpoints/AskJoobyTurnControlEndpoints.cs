@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
 using System;
 using System.Net;
 using System.Threading;
@@ -18,9 +19,9 @@ using System.Threading.Tasks;
 using Jube.App.Code;
 using Jube.AskJooby.Control.Interfaces;
 using Jube.Data.Context;
-using Jube.Dto.AskJoobyRunMonitor;
+using Jube.Dto.Query.AskJoobyRunMonitor;
 using Jube.Service.AskJoobyTurnControl;
-using Jube.Service.Exceptions.AskJoobyRunMonitor;
+using Jube.Service.Exceptions.Query.AskJoobyRunMonitor;
 using Jube.Service.Reactivity.Interfaces;
 using log4net;
 using Microsoft.AspNetCore.Builder;
@@ -38,10 +39,7 @@ namespace Jube.App.Endpoints
 
         public static void MapAskJoobyTurnControlEndpoints(this IEndpointRouteBuilder endpoints)
         {
-            endpoints.MapPost($"{MonitorBase}/{{rootRunId:int}}/Stop", (int rootRunId, HttpContext context, ILog log,
-                        DynamicEnvironment.DynamicEnvironment environment, CancellationToken token) =>
-                        ExecuteAsync("POST", $"{MonitorBase}/{rootRunId}/Stop", context, log, environment,
-                            async service => TypedResults.Ok(await service.StopAsync(rootRunId, token)), token))
+            endpoints.MapPost($"{MonitorBase}/{{rootRunId:int}}/Stop", AskJoobyRunMonitorStopAsync)
                 .RequireAuthorization()
                 .WithTags("AskJoobyRunMonitor")
                 .ValidateAntiforgeryForCookieSessions()
@@ -50,12 +48,7 @@ namespace Jube.App.Endpoints
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("AskJoobyRunMonitorStop");
 
-            endpoints.MapPost($"{MonitorBase}/{{rootRunId:int}}/Steer", (int rootRunId,
-                        [FromBody] AskJoobyRunMonitorSteerDto request, HttpContext context, ILog log,
-                        DynamicEnvironment.DynamicEnvironment environment, CancellationToken token) =>
-                        ExecuteAsync("POST", $"{MonitorBase}/{rootRunId}/Steer", context, log, environment,
-                            async service => TypedResults.Ok(await service.SteerAsync(rootRunId, request?.Text, token)),
-                            token))
+            endpoints.MapPost($"{MonitorBase}/{{rootRunId:int}}/Steer", AskJoobyRunMonitorSteerAsync)
                 .RequireAuthorization()
                 .WithTags("AskJoobyRunMonitor")
                 .ValidateAntiforgeryForCookieSessions()
@@ -65,10 +58,7 @@ namespace Jube.App.Endpoints
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("AskJoobyRunMonitorSteer");
 
-            endpoints.MapPost($"{ConversationBase}/{{id:int}}/Stop", (int id, HttpContext context, ILog log,
-                        DynamicEnvironment.DynamicEnvironment environment, CancellationToken token) =>
-                        ExecuteAsync("POST", $"{ConversationBase}/{id}/Stop", context, log, environment,
-                            async service => TypedResults.Ok(await service.StopConversationAsync(id, token)), token))
+            endpoints.MapPost($"{ConversationBase}/{{id:int}}/Stop", AskJoobyConversationStopAsync)
                 .RequireAuthorization()
                 .WithTags("AskJoobyConversation")
                 .ValidateAntiforgeryForCookieSessions()
@@ -76,6 +66,29 @@ namespace Jube.App.Endpoints
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("AskJoobyConversationStop");
+        }
+
+        private static Task<IResult> AskJoobyRunMonitorStopAsync(int rootRunId, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, CancellationToken token)
+        {
+            return ExecuteAsync("POST", $"{MonitorBase}/{rootRunId}/Stop", context, log, environment,
+                async service => TypedResults.Ok(await service.StopAsync(rootRunId, token)), token);
+        }
+
+        private static Task<IResult> AskJoobyRunMonitorSteerAsync(int rootRunId,
+            [FromBody] AskJoobyRunMonitorSteerDto request, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, CancellationToken token)
+        {
+            return ExecuteAsync("POST", $"{MonitorBase}/{rootRunId}/Steer", context, log, environment,
+                async service => TypedResults.Ok(await service.SteerAsync(rootRunId, request?.Text, token)),
+                token);
+        }
+
+        private static Task<IResult> AskJoobyConversationStopAsync(int id, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, CancellationToken token)
+        {
+            return ExecuteAsync("POST", $"{ConversationBase}/{id}/Stop", context, log, environment,
+                async service => TypedResults.Ok(await service.StopConversationAsync(id, token)), token);
         }
 
         private static async Task<IResult> ExecuteAsync(string method, string route, HttpContext httpContext, ILog log,
@@ -90,6 +103,7 @@ namespace Jube.App.Endpoints
             try
             {
                 var service = await AskJoobyTurnControlService.CreateAsync(dbContext, user, log,
+                    httpContext.RequestServices.GetRequiredService<IStringLocalizerFactory>(),
                     httpContext.RequestServices.GetService<ILiveTurnRegistry>(),
                     httpContext.RequestServices.GetService<IServiceChangeBus>(), token: token);
 
@@ -112,9 +126,9 @@ namespace Jube.App.Endpoints
             {
                 return TypedResults.NotFound();
             }
-            catch (ValidationException ex)
+            catch (DtoValidationException ex)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest(ex.Result);
             }
             catch (OperationCanceledException)
             {

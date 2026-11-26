@@ -105,5 +105,6 @@ namespace Jube.Data.Poco
         [Association(ThisKey = "Guid", OtherKey = "CaseWorkflowGuid", CanBeNull = false)]
         [Key(28)]
         public CaseWorkflowRole CaseWorkflowRole { get; set; }
+        [Column] [Nullable] [Key(47)] public string Description { get; set; }
     }
 }

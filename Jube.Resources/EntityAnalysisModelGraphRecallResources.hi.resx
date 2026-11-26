@@ -76,4 +76,7 @@
     <data name="ReportTableAndResponsePayloadExclusive" xml:space="preserve">
     <value>आर्काइव कुंजी और प्रतिक्रिया पेलोड परस्पर अनन्य हैं: इकाई या तो संग्रहीत लेन-देन के साथ सहेजी जाती है या प्रतिक्रिया में लौटाई जाती है, दोनों नहीं।</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
+  </data>
 </root>

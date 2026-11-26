@@ -71,6 +71,17 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelActivationRuleOverrideUpdateOverrideKind", OperationKind.Write, true, false,
                     "Updates the Override Kind of an active Activation Rule Override in the caller's tenant.",
+                    EntityAnalysisModelActivationRuleOverrideService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "EntityAnalysisModelActivationRuleOverrideResubmit", OperationKind.Write, false, false,
+                    "Resubmits a rejected Force Activation Rule Override for approval again, unchanged, " +
+                    "opening a fresh approval cycle without requiring an edit.",
+                    EntityAnalysisModelActivationRuleOverrideService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "EntityAnalysisModelActivationRuleOverrideRetract", OperationKind.Write, false, false,
+                    "Retracts a rejected Force Activation Rule Override, restoring it to its last approved " +
+                    "version (including bringing it back, if the rejected change was a removal) without " +
+                    "opening a new approval cycle.",
                     EntityAnalysisModelActivationRuleOverrideService.RequiredPermissions)
             ]);
         }

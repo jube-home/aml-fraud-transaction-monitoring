@@ -306,6 +306,12 @@
     <data name="AskJoobyShowPromptCacheShare.Description" xml:space="preserve">
         <value>عند التفعيل يذكر شريط التكلفة قدر المدخلات التي خُدمت من ذاكرة الموجّه.</value>
     </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Label" xml:space="preserve">
+        <value>التجاوز المسموح به في طول السرد</value>
+    </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Description" xml:space="preserve">
+        <value>يُطلب سرد الحالة في أقل من 350 كلمة. هذه هي النسبة الزائدة عن ذلك الطول التي تبقى مقبولة، فالقيمة 0.2 تقبل حتى 420 كلمة. السرد الذي يتجاوزها يُعاد مرة واحدة مع السبب، وإن بقي طويلاً لا يُكتب. عند 0 يُطبَّق الطول المطلوب بدقة، مما يكلّف دورة نموذج ثانية عند كل تجاوز بسيط.</value>
+    </data>
     <data name="EnableAskJoobyCostBanner.Label" xml:space="preserve">
         <value>عرض شريط التكلفة تحت كل إجابة</value>
     </data>
@@ -563,6 +569,24 @@
     </data>
     <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
         <value>العنوان الأساسي لـ خدمة سجل الشركات.</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Label" xml:space="preserve">
+        <value>الاحتفاظ بسجلات التشغيل</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Description" xml:space="preserve">
+        <value>بشرط أن تكون قيمة EnableInfrastructureHealthMetricsPurge هي True، عدد الأيام التي تُحفظ فيها سجلات تشغيل Ask Jooby، مع قرارات التوجيه وحالات الرفض من الحارس، حين لا تكون المحادثة دليلاً على قضية. القيمة الافتراضية 365؛ والقيمة 0 تحتفظ بها إلى الأبد. أما تشغيلات المحادثة التي سجّلها سرد قضية أو توصية فرز فتتبع AskJoobyEvidentialRunRetentionDays.</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Label" xml:space="preserve">
+        <value>الاحتفاظ بسجلات التشغيل الثبوتية</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Description" xml:space="preserve">
+        <value>بشرط أن تكون قيمة EnableInfrastructureHealthMetricsPurge هي True، عدد الأيام التي تُحفظ فيها سجلات تشغيل Ask Jooby، مع قرارات التوجيه وحالات الرفض من الحارس، حين تكون المحادثة دليلاً على قضية لأن سرد قضية أو توصية فرز سجّلها. القيمة الافتراضية 2190، أي ست سنوات؛ والقيمة 0 تحتفظ بها إلى الأبد. لا تُحذف أبداً ما دامت القضية خاضعة للحجز القانوني. اضبطها على المدة التي يتطلبها الاختصاص القضائي.</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Label" xml:space="preserve">
+        <value>الاحتفاظ برسائل المحادثات</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Description" xml:space="preserve">
+        <value>بشرط أن تكون قيمة EnableInfrastructureHealthMetricsPurge هي True، عدد الأيام التي تُحفظ فيها رسائل محادثات Ask Jooby. القيمة الافتراضية 2190، أي ست سنوات؛ والقيمة 0 تحتفظ بها إلى الأبد. لا تُحذف أبداً رسائل المحادثة المرتبطة بقضية خاضعة للحجز القانوني. تُحذف الرسائل فقط؛ وتبقى صفوف المحادثات.</value>
     </data>
     <data name="AskJoobyPlanMode.Label" xml:space="preserve">
         <value>ما إذا كان على الدور كتابة خطة أولاً</value>

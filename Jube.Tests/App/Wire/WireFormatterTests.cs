@@ -165,7 +165,7 @@ namespace Jube.Test.App.Wire
         {
             var when = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
             var id = Guid.NewGuid();
-            var source = new List<Dictionary<string, object>>
+            var source = new List<Dictionary<string, object?>>
             {
                 new()
                 {
@@ -195,15 +195,15 @@ namespace Jube.Test.App.Wire
         [Fact]
         public void UntypedMapsComeBackAsStringKeyedDictionaries()
         {
-            var source = new Dictionary<string, object>
+            var source = new Dictionary<string, object?>
             {
-                ["inner"] = new Dictionary<string, object> { ["list"] = new List<object> { 1L, "two" } }
+                ["inner"] = new Dictionary<string, object?> { ["list"] = new List<object> { 1L, "two" } }
             };
 
             var result = RoundTrip(source);
 
-            var inner = (Dictionary<string, object>)result["inner"];
-            ((List<object>)inner["list"]).Should().Equal(1L, "two");
+            var inner = result["inner"].Should().BeOfType<Dictionary<string, object?>>().Subject;
+            inner["list"].Should().BeOfType<List<object>>().Subject.Should().Equal(1L, "two");
         }
 
         [Fact]
@@ -228,7 +228,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public void ColumnarRowsRestoreEveryRowExactlyIncludingMissingKeysAndNullRows()
         {
-            var source = new List<Dictionary<string, object>>
+            var source = new List<Dictionary<string, object?>?>
             {
                 new() { ["id"] = 1L, ["name"] = "a", ["note"] = null },
                 new() { ["id"] = 2L, ["name"] = "b" },
@@ -241,23 +241,25 @@ namespace Jube.Test.App.Wire
             result.Should().HaveCount(4);
             result[0].Should().Equal(source[0]);
             result[1].Should().Equal(source[1]);
-            result[1].ContainsKey("note").Should().BeFalse();
+            var second = result[1] ?? throw new InvalidOperationException("The second row was not restored.");
+            var fourth = result[3] ?? throw new InvalidOperationException("The fourth row was not restored.");
+            second.ContainsKey("note").Should().BeFalse();
             result[2].Should().BeNull();
-            result[3].Keys.Should().BeEquivalentTo("extra", "id");
+            fourth.Keys.Should().BeEquivalentTo("extra", "id");
         }
 
         [Fact]
         public void ColumnarRowsKeepTheRowCountOfEmptyDictionariesAndOfNoRows()
         {
-            RoundTrip(new List<Dictionary<string, object>> { new(), new(), new() }).Should().HaveCount(3);
-            RoundTrip(new List<Dictionary<string, object>>()).Should().BeEmpty();
-            RoundTrip<List<Dictionary<string, object>>>(null).Should().BeNull();
+            RoundTrip(new List<Dictionary<string, object?>> { new(), new(), new() }).Should().HaveCount(3);
+            RoundTrip(new List<Dictionary<string, object?>>()).Should().BeEmpty();
+            RoundTrip<List<Dictionary<string, object?>>?>(null).Should().BeNull();
         }
 
         [Fact]
         public void ColumnarRowsKeepColumnOrderAndTypedStringValues()
         {
-            var source = new List<Dictionary<string, string>> { new() { ["z"] = "1", ["a"] = null } };
+            var source = new List<Dictionary<string, string?>> { new() { ["z"] = "1", ["a"] = null } };
 
             RoundTrip(source)[0].Keys.Should().Equal("z", "a");
             RoundTrip(source)[0]["a"].Should().BeNull();
@@ -266,7 +268,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public void ColumnarRowsAreMuchSmallerThanTheSameRowsWrittenAsMaps()
         {
-            var rows = Enumerable.Range(0, 1000).Select(i => new Dictionary<string, object>
+            var rows = Enumerable.Range(0, 1000).Select(i => new Dictionary<string, object?>
             {
                 ["transactionIdentifier"] = (long)i,
                 ["counterpartyName"] = "ACME",
@@ -288,7 +290,7 @@ namespace Jube.Test.App.Wire
         [InlineData(new byte[] { 0x95, 0x01, 0x91, 0xa1, 0x61, 0x91, 0x91, 0x01, 0x91, 0x92, 0x05, 0x90, 0xc0 })]
         public void MalformedColumnarRowsAreRejected(byte[] bytes)
         {
-            var act = () => MessagePackSerializer.Deserialize<List<Dictionary<string, object>>>(bytes,
+            var act = () => MessagePackSerializer.Deserialize<List<Dictionary<string, object?>>>(bytes,
                 WireSerializer.Options);
 
             act.Should().Throw<MessagePackSerializationException>();
@@ -297,14 +299,14 @@ namespace Jube.Test.App.Wire
         private const string GoldenColumnarRows =
             "950493a26964a46e616d65a5657874726193940102c00494a161c0c0a17a94c0c0c0c3929201910192029200019102";
 
-        private static List<Dictionary<string, object>> GoldenRows()
+        private static List<Dictionary<string, object?>?> GoldenRows()
         {
             return
             [
-                new Dictionary<string, object> { ["id"] = 1L, ["name"] = "a" },
-                new Dictionary<string, object> { ["id"] = 2L },
+                new Dictionary<string, object?> { ["id"] = 1L, ["name"] = "a" },
+                new Dictionary<string, object?> { ["id"] = 2L },
                 null,
-                new Dictionary<string, object> { ["name"] = "z", ["id"] = 4L, ["extra"] = true }
+                new Dictionary<string, object?> { ["name"] = "z", ["id"] = 4L, ["extra"] = true }
             ];
         }
 
@@ -319,14 +321,14 @@ namespace Jube.Test.App.Wire
         [Fact]
         public void ColumnarRowsReadTheBytesTheBrowserCodecWrites()
         {
-            var rows = MessagePackSerializer.Deserialize<List<Dictionary<string, object>>>(
+            var rows = MessagePackSerializer.Deserialize<List<Dictionary<string, object?>>>(
                 Convert.FromHexString(GoldenColumnarRows), WireSerializer.Options);
 
             rows.Should().HaveCount(4);
-            rows[0].Should().Equal(new Dictionary<string, object> { ["id"] = 1L, ["name"] = "a" });
-            rows[1].Should().Equal(new Dictionary<string, object> { ["id"] = 2L });
+            rows[0].Should().Equal(new Dictionary<string, object?> { ["id"] = 1L, ["name"] = "a" });
+            rows[1].Should().Equal(new Dictionary<string, object?> { ["id"] = 2L });
             rows[2].Should().BeNull();
-            rows[3].Should().Equal(new Dictionary<string, object> { ["id"] = 4L, ["name"] = "z", ["extra"] = true });
+            rows[3].Should().Equal(new Dictionary<string, object?> { ["id"] = 4L, ["name"] = "z", ["extra"] = true });
         }
 
         [Fact]

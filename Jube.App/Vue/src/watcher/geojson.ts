@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ageOpacity} from './state'
-import type {Activation, TrailSegment} from './types'
+import { ageOpacity } from './state'
+import type { Activation, TrailSegment } from './types'
 
 export interface PointFeature {
   type: 'Feature'
@@ -61,7 +61,7 @@ export function pointsGeoJson(
     type: 'FeatureCollection',
     features: activations.map((activation) => ({
       type: 'Feature',
-      geometry: {type: 'Point', coordinates: [activation.longitude, activation.latitude]},
+      geometry: { type: 'Point', coordinates: [activation.longitude, activation.latitude] },
       properties: {
         id: activation.id,
         entity: activation.entity,
@@ -96,7 +96,7 @@ export function arcBetween(
     Math.asin(
       Math.sqrt(
         Math.sin((lat2 - lat1) / 2) ** 2 +
-        Math.cos(lat1) * Math.cos(lat2) * Math.sin((lon2 - lon1) / 2) ** 2,
+          Math.cos(lat1) * Math.cos(lat2) * Math.sin((lon2 - lon1) / 2) ** 2,
       ),
     )
 
@@ -134,7 +134,7 @@ export function trailsGeoJson(
     type: 'FeatureCollection',
     features: segments.map((segment) => ({
       type: 'Feature',
-      geometry: {type: 'LineString', coordinates: arcBetween(segment.from, segment.to)},
+      geometry: { type: 'LineString', coordinates: arcBetween(segment.from, segment.to) },
       properties: {
         entity: segment.entity,
         impossible: segment.impossible,

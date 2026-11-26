@@ -12,43 +12,71 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import type {Pair} from './tryItApi'
+import { X } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import type { Pair } from './tryItApi'
 
 const props = defineProps<{ modelValue: Pair[]; testid: string; heading: string }>()
 const emit = defineEmits<{ 'update:modelValue': [rows: Pair[]] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 function change(index: number, field: 'name' | 'value', event: Event): void {
-  const next = props.modelValue.map((row) => ({...row}))
+  const next = props.modelValue.map((row) => ({ ...row }))
 
   next[index]![field] = (event.target as HTMLInputElement).value
   emit('update:modelValue', next)
 }
 
 function add(): void {
-  emit('update:modelValue', [...props.modelValue, {name: '', value: ''}])
+  emit('update:modelValue', [...props.modelValue, { name: '', value: '' }])
 }
 
 function remove(index: number): void {
-  emit('update:modelValue', props.modelValue.filter((_, position) => position !== index))
+  emit(
+    'update:modelValue',
+    props.modelValue.filter((_, position) => position !== index),
+  )
 }
 </script>
 
 <template>
   <fieldset class="fieldset" :data-testid="testid">
     <legend class="fieldset-legend">{{ heading }}</legend>
-    <div v-for="(row, index) in modelValue" :key="index" class="flex flex-wrap items-center gap-1"
-         :data-testid="`${testid}-row-${index}`">
-      <input type="text" class="input input-sm w-40 font-mono" maxlength="64" :value="row.name"
-             :placeholder="t('editor.tryIt.variableName')" :aria-label="t('editor.tryIt.variableName')"
-             :data-testid="`${testid}-name-${index}`" @input="change(index, 'name', $event)"/>
-      <input type="text" class="input input-sm min-w-0 flex-1" maxlength="1000" :value="row.value"
-             :placeholder="t('editor.tryIt.variableValue')" :aria-label="t('editor.tryIt.variableValue')"
-             :data-testid="`${testid}-value-${index}`" @input="change(index, 'value', $event)"/>
-      <button type="button" class="btn btn-ghost btn-xs" :aria-label="t('editor.tryIt.removeVariable', {name: row.name})"
-              :data-testid="`${testid}-remove-${index}`" @click="remove(index)">&times;
+    <div
+      v-for="(row, index) in modelValue"
+      :key="index"
+      class="flex flex-wrap items-center gap-1"
+      :data-testid="`${testid}-row-${index}`"
+    >
+      <input
+        type="text"
+        class="input input-sm w-40 font-mono"
+        maxlength="64"
+        :value="row.name"
+        :placeholder="t('editor.tryIt.variableName')"
+        :aria-label="t('editor.tryIt.variableName')"
+        :data-testid="`${testid}-name-${index}`"
+        @input="change(index, 'name', $event)"
+      />
+      <input
+        type="text"
+        class="input input-sm min-w-0 flex-1"
+        maxlength="1000"
+        :value="row.value"
+        :placeholder="t('editor.tryIt.variableValue')"
+        :aria-label="t('editor.tryIt.variableValue')"
+        :data-testid="`${testid}-value-${index}`"
+        @input="change(index, 'value', $event)"
+      />
+      <button
+        type="button"
+        class="btn btn-ghost btn-xs"
+        :aria-label="t('editor.tryIt.removeVariable', { name: row.name })"
+        :data-testid="`${testid}-remove-${index}`"
+        @click="remove(index)"
+      >
+        <X class="size-4" aria-hidden="true" />
       </button>
     </div>
     <div>

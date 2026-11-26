@@ -29,6 +29,8 @@ Upon opening a Case Workflow, a hub card is presented for each type of child tha
 | Filter          | The queues through which cases are accessed in the Cases page.                                                        | [Case Workflow Filter](../CreatingCaseWorkflowFilter/index.html)           |
 | Form validators | Rules that a submission of a Form must satisfy, as described below.                                                   |                                                                            |
 | Release hooks   | The web hooks called to release or refuse a held payment.                                                             | [Case Workflow Release Hook](../CreatingCaseWorkflowReleaseHook/index.html) |
+| Process hooks | The rules that start a process, or wake a waiting one, when an event happens on a case of this Case Workflow. | [Starting a process: hooks](../../../Process/DesignersGuide/index.html#starting-a-process-hooks) |
+| Processes | The processes this Case Workflow starts, offers to analysts and uses to decide an action, gathered into one card. | [Designers Guide](../../../Process/DesignersGuide/index.html) |
 
 {% comment %}SHOT id=case-management-case-workflow-hub-cards
      route=/models
@@ -54,12 +56,11 @@ The fields are arranged in groups, all but Identity being collapsed at first. A 
 | Value  | Description                                                                                                                             | Example          |
 |--------|-----------------------------------------------------------------------------------------------------------------------------------------|------------------|
 | Name   | The name of the workflow for end user navigation. Required, limited to 256 characters, and unique within the Model without regard to case. | Fraud Prevention |
+| Description | Optional free text on what the workflow is for, limited to 500 characters. | Cases raised on card payments |
 | Active | Whether new cases can be raised against the Case Workflow.                                                                              | True             |
 | Locked | Whether the Case Workflow is protected from change.                                                                                     | False            |
 
-A locked Case Workflow cannot be changed or deleted, and there is no action in the user interface to unlock it.
-
-{% comment %}TODO(verify): Locked is one way for a Case Workflow, there being no unlock action. Owner to confirm that this is intended.{% endcomment %}
+A locked Case Workflow cannot be changed or deleted, and there is no action in the user interface to unlock it, switching Locked on being reversible only by direct action upon the database.
 
 ### Visualisation and Graph
 
@@ -136,6 +137,7 @@ The Narrative group has one switch, Enable narrative. When it is on, a backgroun
 Validation takes place in the server, and every problem is reported at once rather than one at a time. A Case Workflow is refused where:
 
 * The Name is empty, longer than 256 characters, or already in use by another Case Workflow of the same Model, without regard to case.
+* The Description is longer than 500 characters.
 * The Model does not exist.
 * Enable visualisation is on and the Visualisation registry is not chosen or does not exist, and likewise for Enable graph and the Graph registry.
 * A setting of the Ranking group is outside the range given in the table above, or Risk impact weights or Risk money bands is longer than 200 characters.
@@ -148,6 +150,7 @@ The messages returned are as follows, each against the field to which it belongs
 | Name empty                                                  | The name is required.                                                                     |
 | Name longer than 256 characters                             | The name cannot exceed 256 characters.                                                    |
 | Name already in use in the Model                            | This name already exists.                                                                 |
+| The Description is longer than 500 characters | The description cannot exceed 500 characters. |
 | Model missing                                               | The referenced model was not found in your tenant.                                        |
 | Enable visualisation on, Visualisation registry not chosen  | A visualisation is required when visualisation is enabled.                                |
 | Visualisation registry does not exist                       | The visualisation could not be found.                                                     |

@@ -55,7 +55,7 @@ public sealed class ClientAssetStoreTests : IDisposable
 
         cacheService.ResilientRespResilientRespDatabase = FakeRespDatabase.Create(shared);
 
-        return new ClientAssetStore(cacheService, new WebHost(webRoot),
+        return new ClientAssetStore(cacheService, new FakeWebHostEnvironment(webRoot),
             LogManager.GetLogger(typeof(ClientAssetStoreTests)));
     }
 
@@ -74,7 +74,7 @@ public sealed class ClientAssetStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task EveryStaticFileOfABuildIsServedFromTheStoreByThatBuildsKey()
+    public async Task EveryStaticFileOfABuildIsServedFromTheStoreByThatBuildsKeyAsync()
     {
         Release("100", "bundle-one", "image-one");
 
@@ -87,7 +87,7 @@ public sealed class ClientAssetStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task TheIndexPageTheBuildIdFileAndTheServiceWorkerAreNotPublished()
+    public async Task TheIndexPageTheBuildIdFileAndTheServiceWorkerAreNotPublishedAsync()
     {
         Release("100", "bundle-one", "image-one");
 
@@ -99,7 +99,7 @@ public sealed class ClientAssetStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task AnUnhashedFileThatChangedBetweenBuildsIsServedAsEachBuildHadIt()
+    public async Task AnUnhashedFileThatChangedBetweenBuildsIsServedAsEachBuildHadItAsync()
     {
         Release("100", "bundle-one", "image-one");
         await Replica().PublishAsync();
@@ -114,7 +114,7 @@ public sealed class ClientAssetStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task AnUnchangedFileIsStoredOnceAcrossBuilds()
+    public async Task AnUnchangedFileIsStoredOnceAcrossBuildsAsync()
     {
         Release("100", "bundle-one", "same");
         await Replica().PublishAsync();
@@ -128,7 +128,55 @@ public sealed class ClientAssetStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task TheTargetIsOnlyAdvertisedOncePublishingFinishesAndTheLastBuildToStartWins()
+    public async Task OnlyTheNewestTwoBuildsAreKeptAndTheOldestOnesFilesGoWithItAsync()
+    {
+        Release("100", "bundle-one", "shared-image");
+        await Replica().PublishAsync();
+        await Task.Delay(5);
+        Release("200", "bundle-two", "shared-image");
+        await Replica().PublishAsync();
+        await Task.Delay(5);
+        Release("300", "bundle-three", "shared-image");
+        await Replica().PublishAsync();
+
+        var other = Replica();
+
+        (await other.TryGetAsync("100", "assets/index-AAAAAAAA.js")).Should().BeNull("the oldest build is retired");
+        Text(await other.TryGetAsync("200", "assets/index-AAAAAAAA.js")).Should().Be("bundle-two");
+        Text(await other.TryGetAsync("300", "assets/index-AAAAAAAA.js")).Should().Be("bundle-three");
+        Text(await other.TryGetAsync("300", "images/jooby.png")).Should().Be("shared-image",
+            "a file the kept builds still use is not removed with the oldest build");
+        shared.Strings.Keys.Count(key => key.StartsWith("ClientBlob:")).Should().Be(3,
+            "bundle-two, bundle-three and the image they share");
+        (shared.Hashes.TryGetValue("ClientBuild:100", out var left) ? left : []).Should().BeEmpty(
+            "the retired build's listing is removed");
+        shared.Hashes["ClientBuild:Index"].Keys.Should().BeEquivalentTo("200", "300", "LegacyScan");
+    }
+
+    [Fact]
+    public async Task BuildsPublishedBeforeTheIndexExistedAreFoundAndRetiredLikeAnyOtherAsync()
+    {
+        Release("1700000000100", "bundle-one", "image-one");
+        await Replica().PublishAsync();
+        Release("1700000000200", "bundle-two", "image-two");
+        await Replica().PublishAsync();
+
+        shared.Hashes.TryRemove("ClientBuild:Index", out _);
+        Release("1700000000300", "bundle-three", "image-three");
+        await Replica().PublishAsync();
+
+        var other = Replica();
+
+        (await other.TryGetAsync("1700000000100", "assets/index-AAAAAAAA.js")).Should().BeNull(
+            "a build that predates the index is retired once two newer builds exist");
+        Text(await other.TryGetAsync("1700000000200", "assets/index-AAAAAAAA.js")).Should().Be("bundle-two");
+        Text(await other.TryGetAsync("1700000000300", "assets/index-AAAAAAAA.js")).Should().Be("bundle-three");
+        shared.Hashes["ClientBuild:Index"].Keys.Should().BeEquivalentTo(
+            "1700000000200", "1700000000300", "LegacyScan");
+    }
+
+    [Fact]
+    public async Task TheTargetIsOnlyAdvertisedOncePublishingFinishesAndTheLastBuildToStartWinsAsync()
     {
         (await Replica().GetTargetAsync("fallback")).Should().Be("fallback");
 
@@ -147,7 +195,7 @@ public sealed class ClientAssetStoreTests : IDisposable
     [InlineData("1x0", "assets/index-AAAAAAAA.js")]
     [InlineData("", "assets/index-AAAAAAAA.js")]
     [InlineData("999", "assets/index-AAAAAAAA.js")]
-    public async Task ABadOrUnknownRequestIsNeverServed(string build, string path)
+    public async Task ABadOrUnknownRequestIsNeverServedAsync(string build, string path)
     {
         Release("100", "bundle-one", "image-one");
         await Replica().PublishAsync();
@@ -156,7 +204,7 @@ public sealed class ClientAssetStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task AMissingBuildIdPublishesNothingAndDoesNotThrow()
+    public async Task AMissingBuildIdPublishesNothingAndDoesNotThrowAsync()
     {
         Write("assets/index-AAAAAAAA.js", "x");
 
@@ -173,15 +221,5 @@ public sealed class ClientAssetStoreTests : IDisposable
     public void OnlyContentHashedNamesAreTreatedAsImmutable(string path, bool hashed)
     {
         ClientAssetStore.IsHashedName(path).Should().Be(hashed);
-    }
-
-    private sealed class WebHost(string root) : IWebHostEnvironment
-    {
-        public string ApplicationName { get; set; } = "test";
-        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
-        public string ContentRootPath { get; set; } = root;
-        public string EnvironmentName { get; set; } = "Test";
-        public string WebRootPath { get; set; } = root;
-        public IFileProvider WebRootFileProvider { get; set; } = new PhysicalFileProvider(root);
     }
 }

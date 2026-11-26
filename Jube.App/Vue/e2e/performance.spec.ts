@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import {me} from './hierarchyStub'
-import {settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import { me } from './hierarchyStub'
+import { settleAnimations } from './support'
 
-const option = (key: string, value: number, label: string) => ({key, value, label})
+const option = (key: string, value: number, label: string) => ({ key, value, label })
 
 const model = {
   area: 'ArchiverStagePerformanceCounter',
@@ -149,8 +149,8 @@ const statistics = {
       median: 62500,
       standardDeviation: 57500,
       histogram: [
-        {bin: 5000, frequency: 1},
-        {bin: 120000, frequency: 1},
+        { bin: 5000, frequency: 1 },
+        { bin: 120000, frequency: 1 },
       ],
     },
   },
@@ -160,27 +160,27 @@ const rowsOf = (page: Page) =>
   page.locator('[aria-label="Archiver stage performance"] .tabulator-row')
 
 async function stub(page: Page, requests: URLSearchParams[] = [], total = rows.length) {
-  await page.route('**/api/Me', (route) => route.fulfill({json: {...me, landlord: true}}))
+  await page.route('**/api/Me', (route) => route.fulfill({ json: { ...me, landlord: true } }))
   await page.route('**/api/ServiceChange/Stream', (route) =>
-    route.fulfill({contentType: 'text/event-stream', body: ': keep-alive\n\n'}),
+    route.fulfill({ contentType: 'text/event-stream', body: ': keep-alive\n\n' }),
   )
   await page.route('**/api/TenantRegistry/1', (route) =>
-    route.fulfill({json: {id: 1, name: 'Tenant one'}}),
+    route.fulfill({ json: { id: 1, name: 'Tenant one' } }),
   )
   await page.route('**/api/TenantRegistry/ByFilter*', (route) =>
-    route.fulfill({json: [{id: 1, name: 'Tenant one'}]}),
+    route.fulfill({ json: [{ id: 1, name: 'Tenant one' }] }),
   )
-  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({json: {token: 't'}}))
+  await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/GridModel', (route) =>
-    route.fulfill({json: ['ArchiverStagePerformanceCounter']}),
+    route.fulfill({ json: ['ArchiverStagePerformanceCounter'] }),
   )
   await page.route('**/api/GridModel/ArchiverStagePerformanceCounter', (route) =>
-    route.fulfill({json: model}),
+    route.fulfill({ json: model }),
   )
   await page.route('**/api/ArchiverStagePerformanceCounter**', (route) => {
     requests.push(new URL(route.request().url()).searchParams)
 
-    return route.fulfill({json: {rows, total, statistics}})
+    return route.fulfill({ json: { rows, total, statistics } })
   })
 }
 
@@ -193,11 +193,11 @@ async function open(page: Page) {
 }
 
 test.describe('Performance grid', () => {
-  test.use({viewport: {width: 1500, height: 1100}})
+  test.use({ viewport: { width: 1500, height: 1100 } })
 
   test('draws the columns, filters and counts the DTO described, and asks for the last hour', async ({
-                                                                                                       page,
-                                                                                                     }) => {
+    page,
+  }) => {
     const requests: URLSearchParams[] = []
 
     await stub(page, requests)
@@ -205,9 +205,9 @@ test.describe('Performance grid', () => {
 
     const titles = page.locator('.tabulator-col-title')
 
-    await expect(titles.filter({hasText: 'Total (µs)'})).toHaveCount(1)
-    await expect(titles.filter({hasText: 'Average (µs)'})).toHaveCount(1)
-    await expect(titles.filter({hasText: /^Id$/})).toHaveCount(0)
+    await expect(titles.filter({ hasText: 'Total (µs)' })).toHaveCount(1)
+    await expect(titles.filter({ hasText: 'Average (µs)' })).toHaveCount(1)
+    await expect(titles.filter({ hasText: /^Id$/ })).toHaveCount(0)
     await expect(page.getByTestId('payload-count')).toContainText('2 of 2 rows')
     await expect(rowsOf(page).first()).toContainText('5,000')
     await expect(rowsOf(page).nth(1)).toContainText('120,000')
@@ -224,7 +224,7 @@ test.describe('Performance grid', () => {
     expect(first.has('stageId')).toBe(false)
   })
 
-  test('a ratio with nothing to divide by is zero, not a failure', async ({page}) => {
+  test('a ratio with nothing to divide by is zero, not a failure', async ({ page }) => {
     await stub(page)
     await open(page)
 
@@ -232,8 +232,8 @@ test.describe('Performance grid', () => {
   })
 
   test('choosing a stage and applying sends it, and clearing takes it away again', async ({
-                                                                                            page,
-                                                                                          }) => {
+    page,
+  }) => {
     const requests: URLSearchParams[] = []
 
     await stub(page, requests)
@@ -253,20 +253,20 @@ test.describe('Performance grid', () => {
     await expect.poll(() => requests.at(-1)?.has('stageId')).toBe(false)
   })
 
-  test('sorting by a heading asks the server to sort, not just the browser', async ({page}) => {
+  test('sorting by a heading asks the server to sort, not just the browser', async ({ page }) => {
     const requests: URLSearchParams[] = []
 
     await stub(page, requests)
     await open(page)
 
-    await page.locator('.tabulator-col-title', {hasText: 'Count'}).click()
+    await page.locator('.tabulator-col-title', { hasText: 'Count' }).click()
 
     await expect.poll(() => requests.at(-1)?.get('sortField')).toBe('invokeCount')
   })
 
   test('says when the rows are only the first of more, and shows the statistics on request', async ({
-                                                                                                      page,
-                                                                                                    }) => {
+    page,
+  }) => {
     await stub(page, [], 5000)
     await open(page)
 
@@ -278,8 +278,8 @@ test.describe('Performance grid', () => {
   })
 
   test('hovering a distribution explodes it into the full server-drawn chart and leaving puts it away', async ({
-                                                                                                                 page,
-                                                                                                               }) => {
+    page,
+  }) => {
     const bodies: unknown[] = []
 
     await page.route('**/api/Chart/PayloadStatistics/Histogram', (route) => {
@@ -309,8 +309,8 @@ test.describe('Performance grid', () => {
     )
     expect(bodies).toHaveLength(1)
     expect(bodies[0]).toMatchObject({
-      color: expect.stringMatching(/^#[0-9a-f]{6}$/),
-      statistics: {mean: 62500, median: 62500},
+      colour: expect.stringMatching(/^#[0-9a-f]{6}$/),
+      statistics: { mean: 62500, median: 62500 },
     })
 
     await page.mouse.move(5, 5)
@@ -318,18 +318,18 @@ test.describe('Performance grid', () => {
     await expect(popover).toBeHidden()
   })
 
-  test('a chart that fails says so and draws on retry', async ({page}) => {
+  test('a chart that fails says so and draws on retry', async ({ page }) => {
     let calls = 0
 
     await page.route('**/api/Chart/PayloadStatistics/Histogram', (route) => {
       calls += 1
 
       return calls === 1
-        ? route.fulfill({status: 500, body: ''})
+        ? route.fulfill({ status: 500, body: '' })
         : route.fulfill({
-          contentType: 'image/svg+xml',
-          body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>',
-        })
+            contentType: 'image/svg+xml',
+            body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>',
+          })
     })
     await stub(page, [], 5000)
     await open(page)
@@ -339,18 +339,18 @@ test.describe('Performance grid', () => {
     const popover = page.getByTestId('statistics-popover')
 
     await expect(popover).toContainText('could not be drawn')
-    await popover.getByRole('button', {name: 'Try again'}).click()
+    await popover.getByRole('button', { name: 'Try again' }).click()
 
     await expect(popover.getByTestId('jube-chart').locator('svg')).toHaveCount(1)
     expect(calls).toBe(2)
   })
 
-  test('has no accessibility violations', async ({page}) => {
+  test('has no accessibility violations', async ({ page }) => {
     await stub(page)
     await open(page)
     await settleAnimations(page)
 
-    const results = await new AxeBuilder({page}).analyze()
+    const results = await new AxeBuilder({ page }).analyze()
 
     expect(results.violations).toEqual([])
   })

@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {QueryClient} from '@tanstack/vue-query'
-import {ApiError} from '../../api/useApi'
-import {checklistKeys} from './api'
-import type {OpenStep} from './types'
+import type { QueryClient } from '@tanstack/vue-query'
+import { ApiError } from '../../api/useApi'
+import { checklistKeys } from './api'
+import type { OpenStep } from './types'
 
 export interface ChecklistRefusal {
   message: string
@@ -43,7 +43,11 @@ export function checklistRefusal(error: unknown): ChecklistRefusal | null {
 
   const steps = Array.isArray(body.openSteps) ? (body.openSteps as OpenStep[]) : []
 
-  return {message: typeof body.message === 'string' ? body.message : '', openItems: items, openSteps: steps}
+  return {
+    message: typeof body.message === 'string' ? body.message : '',
+    openItems: items,
+    openSteps: steps,
+  }
 }
 
 export function serverMessage(error: unknown): string | null {
@@ -66,7 +70,7 @@ export function handleChecklistRefusal(error: unknown, dependencies: RefusalDepe
   if (refusal === null) return false
 
   dependencies.error(refusal.message || dependencies.fallback)
-  void dependencies.client.invalidateQueries({queryKey: checklistKeys.all})
+  void dependencies.client.invalidateQueries({ queryKey: checklistKeys.all })
 
   return true
 }

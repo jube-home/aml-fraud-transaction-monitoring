@@ -1,0 +1,1207 @@
+{
+ "format": "jube-execution-capture-1",
+ "capturedAt": "2026-11-22T15:40:28",
+ "mode": "real use of the application on a copy of the freshly migrated demonstration database: the pages' own API calls made by the seeded users, the application's own replay job and backtest engine",
+ "model": "deepseek-v4.1-flash",
+ "build": "working tree of branch vue-vapor, Debug build of 2026-11-22 14:43",
+ "note": "Agent replay answers come from the live model named; everything else needs no model. Captured by capture_execution.py.",
+ "features": {
+  "AskJoobySettingHistory": {
+   "AskJoobySetting": [
+    {
+     "Id": 1,
+     "TenantRegistryId": 1,
+     "Key": "AskJoobyRootWallClockSeconds",
+     "Value": "300",
+     "Version": 3,
+     "CreatedDate": "2026-11-22T15:12:30.90044",
+     "CreatedUser": "Administrator",
+     "UpdatedDate": "2026-11-22T15:12:56.78022",
+     "UpdatedUser": "Administrator",
+     "Deleted": 1,
+     "DeletedDate": "2026-11-22T15:12:56.821011",
+     "DeletedUser": "Administrator"
+    },
+    {
+     "Id": 2,
+     "TenantRegistryId": 1,
+     "Key": "AskJoobyMaxSearchesPerTurn",
+     "Value": "10",
+     "Version": 1,
+     "CreatedDate": "2026-11-22T15:12:56.863854",
+     "CreatedUser": "Administrator",
+     "UpdatedDate": "2026-11-22T15:12:56.863854",
+     "UpdatedUser": "Administrator",
+     "Deleted": 1,
+     "DeletedDate": "2026-11-22T15:12:56.884932",
+     "DeletedUser": "Administrator"
+    }
+   ],
+   "AskJoobySettingVersion": [
+    {
+     "Id": 1,
+     "AskJoobySettingId": 1,
+     "TenantRegistryId": 1,
+     "Key": "AskJoobyRootWallClockSeconds",
+     "Value": "300",
+     "Version": 1,
+     "ActionId": 1,
+     "RevertedFromVersion": null,
+     "ChangeNote": "Shortened while the demonstration was tuned: a wandering turn should give up after five minutes.",
+     "CreatedDate": "2026-11-22T15:12:30.915132",
+     "CreatedUser": "Administrator",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null
+    },
+    {
+     "Id": 2,
+     "AskJoobySettingId": 1,
+     "TenantRegistryId": 1,
+     "Key": "AskJoobyRootWallClockSeconds",
+     "Value": "420",
+     "Version": 2,
+     "ActionId": 1,
+     "RevertedFromVersion": null,
+     "ChangeNote": "Five minutes cut off two analytics turns that were still gathering evidence; seven is the compromise.",
+     "CreatedDate": "2026-11-22T15:12:31.126977",
+     "CreatedUser": "Administrator",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null
+    },
+    {
+     "Id": 3,
+     "AskJoobySettingId": 1,
+     "TenantRegistryId": 1,
+     "Key": "AskJoobyRootWallClockSeconds",
+     "Value": "300",
+     "Version": 3,
+     "ActionId": 3,
+     "RevertedFromVersion": 1,
+     "ChangeNote": "Back to five minutes for the supervised pilot week.",
+     "CreatedDate": "2026-11-22T15:12:56.780793",
+     "CreatedUser": "Administrator",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null
+    },
+    {
+     "Id": 4,
+     "AskJoobySettingId": 1,
+     "TenantRegistryId": 1,
+     "Key": "AskJoobyRootWallClockSeconds",
+     "Value": null,
+     "Version": 4,
+     "ActionId": 2,
+     "RevertedFromVersion": null,
+     "ChangeNote": "Pilot finished: the platform default applies again.",
+     "CreatedDate": "2026-11-22T15:12:56.830674",
+     "CreatedUser": "Administrator",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null
+    },
+    {
+     "Id": 5,
+     "AskJoobySettingId": 2,
+     "TenantRegistryId": 1,
+     "Key": "AskJoobyMaxSearchesPerTurn",
+     "Value": "10",
+     "Version": 1,
+     "ActionId": 1,
+     "RevertedFromVersion": null,
+     "ChangeNote": "Seven documentation searches in one turn was the heaviest seen in review; ten leaves headroom.",
+     "CreatedDate": "2026-11-22T15:12:56.864684",
+     "CreatedUser": "Administrator",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null
+    },
+    {
+     "Id": 6,
+     "AskJoobySettingId": 2,
+     "TenantRegistryId": 1,
+     "Key": "AskJoobyMaxSearchesPerTurn",
+     "Value": null,
+     "Version": 2,
+     "ActionId": 2,
+     "RevertedFromVersion": null,
+     "ChangeNote": "Reviewed with the analysts: the default of sixteen stays.",
+     "CreatedDate": "2026-11-22T15:12:56.885449",
+     "CreatedUser": "Administrator",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null
+    }
+   ]
+  },
+  "AskJoobyPromptAdditions": {
+   "AskJoobyPromptAddition": [
+    {
+     "Id": 1,
+     "Guid": "9f0e7c07-8bb7-4536-8664-e94d39de5fa7",
+     "TenantRegistryId": 1,
+     "Scope": "Narrative",
+     "Body": "Write every amount with its three letter currency code after the figure, for example 630 EUR, and never a currency symbol.",
+     "Description": "Regulator feedback: currency symbols were ambiguous in exported narratives.",
+     "Active": false,
+     "Version": 4,
+     "CreatedDate": "2026-11-22T15:13:06.892759",
+     "CreatedUser": "Administrator",
+     "UpdatedDate": "2026-11-22T15:14:21.34415",
+     "UpdatedUser": "Administrator",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null
+    },
+    {
+     "Id": 2,
+     "Guid": "3762cd59-1824-4c2c-8c9d-ce27c9f638cd",
+     "TenantRegistryId": 1,
+     "Scope": "Triage",
+     "Body": "When the only evidence is a single rule match with no notes and no prior cases on the key, recommend inconclusive rather than confirmed.",
+     "Description": "Trial wording from the replay comparison: fewer over-escalations on thin evidence.",
+     "Active": false,
+     "Version": 2,
+     "CreatedDate": "2026-11-22T15:14:20.989079",
+     "CreatedUser": "Administrator",
+     "UpdatedDate": "2026-11-22T15:14:21.244686",
+     "UpdatedUser": "Administrator",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null
+    },
+    {
+     "Id": 3,
+     "Guid": "c798fb39-419c-4e2c-b637-20fb47dc25d4",
+     "TenantRegistryId": 1,
+     "Scope": "case-analyst",
+     "Body": "Name the Case Workflow status in words, never by its number.",
+     "Description": "Analysts found status numbers in answers confusing.",
+     "Active": false,
+     "Version": 2,
+     "CreatedDate": "2026-11-22T15:14:21.081975",
+     "CreatedUser": "Administrator",
+     "UpdatedDate": "2026-11-22T15:14:21.161002",
+     "UpdatedUser": "Administrator",
+     "Deleted": 1,
+     "DeletedDate": "2026-11-22T15:14:21.161002",
+     "DeletedUser": "Administrator"
+    }
+   ],
+   "AskJoobyPromptAdditionVersion": [
+    {
+     "Id": 1,
+     "AskJoobyPromptAdditionId": 1,
+     "Guid": "9f0e7c07-8bb7-4536-8664-e94d39de5fa7",
+     "TenantRegistryId": 1,
+     "Scope": "Narrative",
+     "Body": "Write every amount with its three letter currency code after the figure, for example 630 EUR, and never a currency symbol.",
+     "Description": "Regulator feedback: currency symbols were ambiguous in exported narratives.",
+     "Active": true,
+     "Version": 1,
+     "ActionId": 1,
+     "RevertedFromVersion": null,
+     "ChangeNote": "First wording agreed with compliance.",
+     "CreatedDate": "2026-11-22T15:13:06.901787",
+     "CreatedUser": "Administrator",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null
+    },
+    {
+     "Id": 2,
+     "AskJoobyPromptAdditionId": 1,
+     "Guid": "9f0e7c07-8bb7-4536-8664-e94d39de5fa7",
+     "TenantRegistryId": 1,
+     "Scope": "Narrative",
+     "Body": "Write every amount with its three letter currency code after the figure, for example 630 EUR, never a currency symbol, and round to whole units unless the cents matter to the pattern.",
+     "Description": "Regulator feedback: currency symbols were ambiguous in exported narratives.",
+     "Active": true,
+     "Version": 2,
+     "ActionId": 1,
+     "RevertedFromVersion": null,
+     "ChangeNote": "Compliance asked for rounding as well.",
+     "CreatedDate": "2026-11-22T15:14:20.711492",
+     "CreatedUser": "Administrator",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null
+    },
+    {
+     "Id": 3,
+     "AskJoobyPromptAdditionId": 1,
+     "Guid": "9f0e7c07-8bb7-4536-8664-e94d39de5fa7",
+     "TenantRegistryId": 1,
+     "Scope": "Narrative",
+     "Body": "Write every amount with its three letter currency code after the figure, for example 630 EUR, and never a currency symbol.",
+     "Description": "Regulator feedback: currency symbols were ambiguous in exported narratives.",
+     "Active": true,
+     "Version": 3,
+     "ActionId": 3,
+     "RevertedFromVersion": 1,
+     "ChangeNote": "Rounding hid a structuring pattern just under a threshold; back to the first wording.",
+     "CreatedDate": "2026-11-22T15:14:20.9009",
+     "CreatedUser": "Administrator",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null
+    },
+    {
+     "Id": 4,
+     "AskJoobyPromptAdditionId": 2,
+     "Guid": "3762cd59-1824-4c2c-8c9d-ce27c9f638cd",
+     "TenantRegistryId": 1,
+     "Scope": "Triage",
+     "Body": "When the only evidence is a single rule match with no notes and no prior cases on the key, recommend inconclusive rather than confirmed.",
+     "Description": "Trial wording from the replay comparison: fewer over-escalations on thin evidence.",
+     "Active": true,
+     "Version": 1,
+     "ActionId": 1,
+     "RevertedFromVersion": null,
+     "ChangeNote": "Trial for one replay comparison.",
+     "CreatedDate": "2026-11-22T15:14:21.016706",
+     "CreatedUser": "Administrator",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null
+    },
+    {
+     "Id": 5,
+     "AskJoobyPromptAdditionId": 3,
+     "Guid": "c798fb39-419c-4e2c-b637-20fb47dc25d4",
+     "TenantRegistryId": 1,
+     "Scope": "case-analyst",
+     "Body": "Name the Case Workflow status in words, never by its number.",
+     "Description": "Analysts found status numbers in answers confusing.",
+     "Active": true,
+     "Version": 1,
+     "ActionId": 1,
+     "RevertedFromVersion": null,
+     "ChangeNote": "Requested in the analyst review.",
+     "CreatedDate": "2026-11-22T15:14:21.083925",
+     "CreatedUser": "Administrator",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null
+    },
+    {
+     "Id": 6,
+     "AskJoobyPromptAdditionId": 3,
+     "Guid": "c798fb39-419c-4e2c-b637-20fb47dc25d4",
+     "TenantRegistryId": 1,
+     "Scope": "case-analyst",
+     "Body": "Name the Case Workflow status in words, never by its number.",
+     "Description": "Analysts found status numbers in answers confusing.",
+     "Active": false,
+     "Version": 2,
+     "ActionId": 2,
+     "RevertedFromVersion": null,
+     "ChangeNote": "The specialist prompt now does this itself.",
+     "CreatedDate": "2026-11-22T15:14:21.189972",
+     "CreatedUser": "Administrator",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null
+    },
+    {
+     "Id": 7,
+     "AskJoobyPromptAdditionId": 2,
+     "Guid": "3762cd59-1824-4c2c-8c9d-ce27c9f638cd",
+     "TenantRegistryId": 1,
+     "Scope": "Triage",
+     "Body": "When the only evidence is a single rule match with no notes and no prior cases on the key, recommend inconclusive rather than confirmed.",
+     "Description": "Trial wording from the replay comparison: fewer over-escalations on thin evidence.",
+     "Active": false,
+     "Version": 2,
+     "ActionId": 1,
+     "RevertedFromVersion": null,
+     "ChangeNote": "Trial over: switched off until the replay comparison is reviewed.",
+     "CreatedDate": "2026-11-22T15:14:21.252676",
+     "CreatedUser": "Administrator",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null
+    },
+    {
+     "Id": 8,
+     "AskJoobyPromptAdditionId": 1,
+     "Guid": "9f0e7c07-8bb7-4536-8664-e94d39de5fa7",
+     "TenantRegistryId": 1,
+     "Scope": "Narrative",
+     "Body": "Write every amount with its three letter currency code after the figure, for example 630 EUR, and never a currency symbol.",
+     "Description": "Regulator feedback: currency symbols were ambiguous in exported narratives.",
+     "Active": false,
+     "Version": 4,
+     "ActionId": 1,
+     "RevertedFromVersion": null,
+     "ChangeNote": "Switched off for the demonstration data so that seeded answers stay comparable; switch on to try it.",
+     "CreatedDate": "2026-11-22T15:14:21.359765",
+     "CreatedUser": "Administrator",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null
+    }
+   ]
+  },
+  "ModelGovernance": {
+   "ModelGovernanceRecord": [
+    {
+     "Id": 1,
+     "TenantRegistryId": 1,
+     "KindId": 1,
+     "ModelGuid": "90c425fd-101a-420b-91d1-cb7a24a969cc",
+     "Version": 1,
+     "OwnerUser": "Administrator",
+     "IntendedPurpose": "Monitors account transactions for fraud and money laundering typologies and raises cases for analyst review. It does not decline payments on its own except through the documented response elevation ranges.",
+     "RiskTierId": 3,
+     "HumanOversight": "Every case is decided by an analyst; closes are reviewed by a second person through the decision review process.",
+     "NextReviewDate": "2027-05-21T00:00:00",
+     "CreatedUser": "Administrator",
+     "CreatedDate": "2026-11-22T15:14:21.600612"
+    },
+    {
+     "Id": 2,
+     "TenantRegistryId": 1,
+     "KindId": 1,
+     "ModelGuid": "90c425fd-101a-420b-91d1-cb7a24a969cc",
+     "Version": 2,
+     "OwnerUser": "Supervisor",
+     "IntendedPurpose": "Monitors account transactions for fraud and money laundering typologies and raises cases for analyst review. It does not decline payments on its own except through the documented response elevation ranges.",
+     "RiskTierId": 3,
+     "HumanOversight": "Every case is decided by an analyst; closes are reviewed by a second person through the decision review process. Rule changes go through approval and are backtested before activation.",
+     "NextReviewDate": "2026-12-12T00:00:00",
+     "CreatedUser": "Administrator",
+     "CreatedDate": "2026-11-22T15:14:21.668809"
+    },
+    {
+     "Id": 3,
+     "TenantRegistryId": 1,
+     "KindId": 1,
+     "ModelGuid": "5a1c0b7e-2f4d-4c63-9e1a-7d3b2c4f8a91",
+     "Version": 1,
+     "OwnerUser": "Administrator",
+     "IntendedPurpose": "The XML payload twin of the demonstration model, kept to show the same monitoring over ISO 20022 style messages.",
+     "RiskTierId": 1,
+     "HumanOversight": "Demonstration only: no production traffic and no automated responses.",
+     "NextReviewDate": "2026-11-08T00:00:00",
+     "CreatedUser": "Administrator",
+     "CreatedDate": "2026-11-22T15:14:21.688353"
+    },
+    {
+     "Id": 4,
+     "TenantRegistryId": 1,
+     "KindId": 2,
+     "ModelGuid": "ac6d8875-b5fe-4e6e-8576-d4257cdc993d",
+     "Version": 1,
+     "OwnerUser": "Reviewer",
+     "IntendedPurpose": "Scores each transaction for the likelihood of fraud from the trained FraudScore adaptation; the score feeds activation rules and case priority.",
+     "RiskTierId": 2,
+     "HumanOversight": "The score never closes or confirms a case; analysts see it beside their own assessment, and drift is monitored against the training baseline.",
+     "NextReviewDate": "2027-02-20T00:00:00",
+     "CreatedUser": "Administrator",
+     "CreatedDate": "2026-11-22T15:14:21.720601"
+    }
+   ]
+  },
+  "EntityRiskRatings": {
+   "EntityRiskRating": [
+    {
+     "Id": 1,
+     "TenantRegistryId": 1,
+     "KeyName": "AccountId",
+     "KeyValue": "ACC-441",
+     "Version": 1,
+     "TierId": 3,
+     "Score": 0.92,
+     "SourceId": 2,
+     "Reason": "Three confirmed fraud cases on this account in the last quarter and structured cash deposits under the reporting threshold.",
+     "ReviewByDate": "2026-11-17T00:00:00",
+     "CreatedUser": "Administrator",
+     "CreatedDate": "2026-11-22T15:14:37.61861"
+    }
+   ],
+   "EntityRiskRatingRequest": [
+    {
+     "Id": 1,
+     "Guid": "b1764ecb-a2cf-4b43-850d-7807f238b03e",
+     "TenantRegistryId": 1,
+     "KeyName": "AccountId",
+     "KeyValue": "ACC-441",
+     "TierId": 3,
+     "Score": 0.92,
+     "ReviewByDate": "2026-11-17T00:00:00",
+     "Reason": "Three confirmed fraud cases on this account in the last quarter and structured cash deposits under the reporting threshold.",
+     "BasedOnVersion": 0,
+     "StateId": 2,
+     "ResultingVersion": 1,
+     "RequestedUser": "Administrator",
+     "RequestedDate": "2026-11-22T15:14:36.312619",
+     "DecidedUser": "Reviewer",
+     "DecidedDate": "2026-11-22T15:14:37.555424",
+     "DecisionNote": "Agreed: the case history supports High."
+    },
+    {
+     "Id": 2,
+     "Guid": "c1f3baac-f16c-4c7d-b482-5c58a5b107c8",
+     "TenantRegistryId": 1,
+     "KeyName": "AccountId",
+     "KeyValue": "ACC-778",
+     "TierId": 2,
+     "Score": 0.55,
+     "ReviewByDate": "2027-01-21T00:00:00",
+     "Reason": "Card payment billed abroad during a domestic device session; one case under supervisor review.",
+     "BasedOnVersion": 0,
+     "StateId": 3,
+     "ResultingVersion": null,
+     "RequestedUser": "Administrator",
+     "RequestedDate": "2026-11-22T15:14:37.738897",
+     "DecidedUser": "Supervisor",
+     "DecidedDate": "2026-11-22T15:14:38.896857",
+     "DecisionNote": "Wait for the supervisor review of the open case before changing the tier."
+    },
+    {
+     "Id": 3,
+     "Guid": "6dbbd3ae-1442-4cc4-b813-33bfd1f3ac3a",
+     "TenantRegistryId": 1,
+     "KeyName": "AccountId",
+     "KeyValue": "ACC-915",
+     "TierId": 3,
+     "Score": 0.8,
+     "ReviewByDate": "2027-02-20T00:00:00",
+     "Reason": "Linked to ACC-441 by shared beneficiary; proposing High pending review.",
+     "BasedOnVersion": 0,
+     "StateId": 1,
+     "ResultingVersion": null,
+     "RequestedUser": "Administrator",
+     "RequestedDate": "2026-11-22T15:14:38.952541",
+     "DecidedUser": null,
+     "DecidedDate": null,
+     "DecisionNote": null
+    },
+    {
+     "Id": 4,
+     "Guid": "bcb945fb-258d-4c8e-875a-7b39e37c75fe",
+     "TenantRegistryId": 1,
+     "KeyName": "AccountId",
+     "KeyValue": "ACC-102",
+     "TierId": 1,
+     "Score": 0.1,
+     "ReviewByDate": "2027-11-22T00:00:00",
+     "Reason": "Long-standing salary account, no cases in two years.",
+     "BasedOnVersion": 0,
+     "StateId": 4,
+     "ResultingVersion": null,
+     "RequestedUser": "Administrator",
+     "RequestedDate": "2026-11-22T15:14:38.971767",
+     "DecidedUser": "Administrator",
+     "DecidedDate": "2026-11-22T15:14:39.017061",
+     "DecisionNote": null
+    }
+   ]
+  },
+  "WorkingCalendarHolidays": {
+   "WorkingCalendarHoliday": [
+    {
+     "Id": 1,
+     "WorkingCalendarId": 1,
+     "HolidayDate": "2026-12-25",
+     "Name": "Christmas Day",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null,
+     "ImportId": null
+    },
+    {
+     "Id": 2,
+     "WorkingCalendarId": 1,
+     "HolidayDate": "2026-12-26",
+     "Name": "Boxing Day",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null,
+     "ImportId": null
+    },
+    {
+     "Id": 3,
+     "WorkingCalendarId": 1,
+     "HolidayDate": "2027-01-01",
+     "Name": "New Year's Day",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null,
+     "ImportId": null
+    },
+    {
+     "Id": 4,
+     "WorkingCalendarId": 1,
+     "HolidayDate": "2027-04-02",
+     "Name": "Good Friday",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null,
+     "ImportId": null
+    },
+    {
+     "Id": 5,
+     "WorkingCalendarId": 1,
+     "HolidayDate": "2027-04-05",
+     "Name": "Easter Monday",
+     "Deleted": 0,
+     "DeletedDate": null,
+     "DeletedUser": null,
+     "ImportId": null
+    }
+   ]
+  },
+  "SavedJournalViews": {
+   "CaseKeyJournalReplay": [
+    {
+     "Id": 1,
+     "Guid": "45ed6114-2e0b-4fd5-97f1-d062a2ce70bf",
+     "CaseId": 1931,
+     "Name": "Last 30 days: impossible journeys only",
+     "Days": 30,
+     "MergeJson": null,
+     "FilterJson": null,
+     "CreatedUser": "Administrator",
+     "CreatedDate": "2026-11-22T15:19:37.183903",
+     "Deleted": 0,
+     "DeletedUser": null,
+     "DeletedDate": null,
+     "LimitKmh": 900,
+     "MinimumKilometres": 100,
+     "ImpossibleOnly": 1,
+     "ShowAll": 0,
+     "Lens": null,
+     "_case": {
+      "workflow": "Detailed Account Financial Transactions Cases",
+      "caseKey": "AccountId",
+      "caseKeyValue": "ACC-S0020",
+      "ordinal": 35
+     }
+    },
+    {
+     "Id": 2,
+     "Guid": "8edba755-552d-4e55-bec3-74c739f13d47",
+     "CaseId": 1931,
+     "Name": "Whole quarter, every movement",
+     "Days": 90,
+     "MergeJson": null,
+     "FilterJson": null,
+     "CreatedUser": "Administrator",
+     "CreatedDate": "2026-11-22T15:19:37.274736",
+     "Deleted": 0,
+     "DeletedUser": null,
+     "DeletedDate": null,
+     "LimitKmh": 900,
+     "MinimumKilometres": 50,
+     "ImpossibleOnly": 0,
+     "ShowAll": 1,
+     "Lens": null,
+     "_case": {
+      "workflow": "Detailed Account Financial Transactions Cases",
+      "caseKey": "AccountId",
+      "caseKeyValue": "ACC-S0020",
+      "ordinal": 35
+     }
+    }
+   ]
+  },
+  "RuleBacktests": {
+   "EntityAnalysisModelBacktestInstance": [
+    {
+     "Guid": "99bc569f-22f9-44f4-8090-3adbe3f0b400",
+     "RuleName": "MuleRingFanOut",
+     "Request": {
+      "To": "2026-11-22T15:18:01.0032513Z",
+      "From": "2025-11-22T15:18:01.0032513Z",
+      "Limit": 100000,
+      "RuleText": "If (Payload.AmountEUR > 9000) Then\n    Return True\nEnd If\nReturn False",
+      "RuleType": "ActivationRule",
+      "ClassJson": "{\"condition\": \"AND\", \"rules\": [{\"id\": \"Tag.ConfirmedFraud\", \"operator\": \"equal\", \"value\": \"True\"}]}",
+      "FilterJson": null,
+      "SampleSize": 10,
+      "FilterRuleText": null,
+      "EntityAnalysisModelId": 1
+     },
+     "Scanned": 26535,
+     "Evaluated": 26535,
+     "Progress": 1,
+     "Result": {
+      "Fired": 172,
+      "Aborted": false,
+      "Scanned": 26535,
+      "NotFired": 26363,
+      "Evaluated": 26535,
+      "Positives": 332,
+      "AbortReason": null,
+      "FilteredOut": 0,
+      "ClassDefined": true,
+      "ErrorSamples": [],
+      "FilterErrors": 0,
+      "LimitReached": false,
+      "TagsInSample": {
+       "FalsePositive": 601,
+       "ConfirmedFraud": 332
+      },
+      "RuntimeErrors": 0,
+      "TrueNegatives": 26116,
+      "TruePositives": 85,
+      "FalseNegatives": 247,
+      "FalsePositives": 87,
+      "LatestReferenceDate": "2026-11-22T10:55:00",
+      "TruePositiveSamples": [
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": true,
+        "EntryKeyValue": "EXE-24562",
+        "ReferenceDate": "2026-11-12T18:53:04",
+        "EntityAnalysisModelInstanceEntryGuid": "39f67626-b586-483a-aaae-4ad6eff485c8"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": true,
+        "EntryKeyValue": "EXE-24287",
+        "ReferenceDate": "2026-11-09T04:15:03",
+        "EntityAnalysisModelInstanceEntryGuid": "f1f592a4-d5bc-48fd-8859-49f29fa14598"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": true,
+        "EntryKeyValue": "EXE-23849",
+        "ReferenceDate": "2026-11-03T06:40:20",
+        "EntityAnalysisModelInstanceEntryGuid": "6ec528ec-4dc3-4fdd-8343-3ed57e48be45"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": true,
+        "EntryKeyValue": "EXE-23396",
+        "ReferenceDate": "2026-10-26T19:33:35",
+        "EntityAnalysisModelInstanceEntryGuid": "a67b4561-66d5-4940-9ce9-ac9f10563227"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": true,
+        "EntryKeyValue": "EXE-22949",
+        "ReferenceDate": "2026-10-19T15:09:28",
+        "EntityAnalysisModelInstanceEntryGuid": "20ea8816-0d98-470e-ab97-142477d2641c"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": true,
+        "EntryKeyValue": "EXE-22386",
+        "ReferenceDate": "2026-10-11T20:40:28",
+        "EntityAnalysisModelInstanceEntryGuid": "49c5c2e9-68c2-43c5-b0d2-617b9389a4dc"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": true,
+        "EntryKeyValue": "EXE-22268",
+        "ReferenceDate": "2026-10-10T04:03:48",
+        "EntityAnalysisModelInstanceEntryGuid": "a3cd2764-d9a0-4dde-8fc8-a5b1c46fba40"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": true,
+        "EntryKeyValue": "EXE-22228",
+        "ReferenceDate": "2026-10-08T23:56:00",
+        "EntityAnalysisModelInstanceEntryGuid": "0508eeaa-4926-4582-b8f4-74414edef9d7"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": true,
+        "EntryKeyValue": "EXE-21419",
+        "ReferenceDate": "2026-09-28T07:07:07",
+        "EntityAnalysisModelInstanceEntryGuid": "88c360a4-d0b9-4064-8661-d4fd2df2908e"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": true,
+        "EntryKeyValue": "EXE-20881",
+        "ReferenceDate": "2026-09-20T04:21:44",
+        "EntityAnalysisModelInstanceEntryGuid": "3ed0f59e-ec18-418e-a182-c593120bc24d"
+       }
+      ],
+      "DurationMicroseconds": 68226,
+      "FalseNegativeSamples": [
+       {
+        "Error": null,
+        "Fired": false,
+        "Positive": true,
+        "EntryKeyValue": "EXE-25130",
+        "ReferenceDate": "2026-11-20T22:35:02",
+        "EntityAnalysisModelInstanceEntryGuid": "67cae9b3-4985-4b52-b23a-bf0291d64bd4"
+       },
+       {
+        "Error": null,
+        "Fired": false,
+        "Positive": true,
+        "EntryKeyValue": "EXE-24778",
+        "ReferenceDate": "2026-11-16T02:10:00",
+        "EntityAnalysisModelInstanceEntryGuid": "0b44ed82-0a75-4dc5-8355-eaaee3b4a820"
+       },
+       {
+        "Error": null,
+        "Fired": false,
+        "Positive": true,
+        "EntryKeyValue": "EXE-24655",
+        "ReferenceDate": "2026-11-14T14:00:14",
+        "EntityAnalysisModelInstanceEntryGuid": "9cf93029-9c0d-4c6f-a8f6-24bd5bc96531"
+       },
+       {
+        "Error": null,
+        "Fired": false,
+        "Positive": true,
+        "EntryKeyValue": "EXE-24679",
+        "ReferenceDate": "2026-11-14T13:16:55",
+        "EntityAnalysisModelInstanceEntryGuid": "c41c7bb9-ac78-428d-b693-243ac2ea92ff"
+       },
+       {
+        "Error": null,
+        "Fired": false,
+        "Positive": true,
+        "EntryKeyValue": "EXE-24445",
+        "ReferenceDate": "2026-11-10T13:17:20",
+        "EntityAnalysisModelInstanceEntryGuid": "fae5d0a5-c8ad-4133-b2e2-0e37f680d6a3"
+       },
+       {
+        "Error": null,
+        "Fired": false,
+        "Positive": true,
+        "EntryKeyValue": "EXE-24096",
+        "ReferenceDate": "2026-11-06T10:05:33",
+        "EntityAnalysisModelInstanceEntryGuid": "bef10234-84f1-447d-80aa-5da1cfeb3ef6"
+       },
+       {
+        "Error": null,
+        "Fired": false,
+        "Positive": true,
+        "EntryKeyValue": "EXE-24056",
+        "ReferenceDate": "2026-11-05T14:33:40",
+        "EntityAnalysisModelInstanceEntryGuid": "65ed79e4-2975-4281-9b90-22c0228cd757"
+       },
+       {
+        "Error": null,
+        "Fired": false,
+        "Positive": true,
+        "EntryKeyValue": "EXE-23996",
+        "ReferenceDate": "2026-11-05T05:03:14",
+        "EntityAnalysisModelInstanceEntryGuid": "7f2da8e3-695f-4d50-8c94-9500ebf8fcd6"
+       },
+       {
+        "Error": null,
+        "Fired": false,
+        "Positive": true,
+        "EntryKeyValue": "EXE-23995",
+        "ReferenceDate": "2026-11-04T22:29:18",
+        "EntityAnalysisModelInstanceEntryGuid": "21513fd7-fa11-43ab-8194-11edacf55ee9"
+       },
+       {
+        "Error": null,
+        "Fired": false,
+        "Positive": true,
+        "EntryKeyValue": "EXE-24016",
+        "ReferenceDate": "2026-11-04T16:31:10",
+        "EntityAnalysisModelInstanceEntryGuid": "97dfbdc0-c677-489a-99df-ea252fcb21de"
+       }
+      ],
+      "FalsePositiveSamples": [
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": false,
+        "EntryKeyValue": "EXE-24809",
+        "ReferenceDate": "2026-11-17T00:13:04",
+        "EntityAnalysisModelInstanceEntryGuid": "d580cdf7-0d51-4c33-bc39-5d3800d714fb"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": false,
+        "EntryKeyValue": "SMK-TXN-VOL-580",
+        "ReferenceDate": "2026-11-16T15:25:00",
+        "EntityAnalysisModelInstanceEntryGuid": "a1c88f0a-cc97-45a2-a1a6-1e953326d5a8"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": false,
+        "EntryKeyValue": "EXE-24682",
+        "ReferenceDate": "2026-11-14T11:59:53",
+        "EntityAnalysisModelInstanceEntryGuid": "7703dfad-e1d7-4f05-a978-203b05dffce1"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": false,
+        "EntryKeyValue": "DEMO-88-OUT",
+        "ReferenceDate": "2026-11-13T19:54:00",
+        "EntityAnalysisModelInstanceEntryGuid": "abaed221-1fbd-4aaa-84a7-a94307518c19"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": false,
+        "EntryKeyValue": "DEMO-77-OUT",
+        "ReferenceDate": "2026-11-12T23:59:00",
+        "EntityAnalysisModelInstanceEntryGuid": "83160aa3-7672-4946-888c-47182fc7ac9d"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": false,
+        "EntryKeyValue": "DEMO-02-OUT-2",
+        "ReferenceDate": "2026-11-12T21:56:00",
+        "EntityAnalysisModelInstanceEntryGuid": "1441bdab-623c-4eac-a306-2b3c735c2974"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": false,
+        "EntryKeyValue": "DEMO-02-OUT-1",
+        "ReferenceDate": "2026-11-12T21:43:00",
+        "EntityAnalysisModelInstanceEntryGuid": "5f0ad4c8-48ff-4a21-87e7-84368c65ac1d"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": false,
+        "EntryKeyValue": "DEMO-441-P2P",
+        "ReferenceDate": "2026-11-12T21:08:55",
+        "EntityAnalysisModelInstanceEntryGuid": "f94c162d-383b-49ce-965f-da1c76304551"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": false,
+        "EntryKeyValue": "DEMO-102-OUT",
+        "ReferenceDate": "2026-11-12T21:08:02",
+        "EntityAnalysisModelInstanceEntryGuid": "f0e7dbb9-3530-4868-91f5-d5b4e2b21f26"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": false,
+        "EntryKeyValue": "SMK-TXN-VOL-68",
+        "ReferenceDate": "2026-11-12T16:25:00",
+        "EntityAnalysisModelInstanceEntryGuid": "d08aa64d-5676-4e0f-abe9-f27a3585b182"
+       }
+      ],
+      "EarliestReferenceDate": "2025-11-22T15:21:09"
+     },
+     "CreatedUser": "Administrator",
+     "CreatedDate": "2026-11-22T15:18:01.09015",
+     "StartedDate": "2026-11-22T15:18:01.263047",
+     "CompletedDate": "2026-11-22T15:18:02.478296"
+    },
+    {
+     "Guid": "279bb9a8-0958-40ce-a1d1-a0911166c063",
+     "RuleName": "MuleRingFanOut",
+     "Request": {
+      "To": "2026-11-22T15:18:01.1744258Z",
+      "From": "2025-11-22T15:18:01.1744258Z",
+      "Limit": 100000,
+      "RuleText": "If (Payload.AmountEUR > 5000) Then\n    Return True\nEnd If\nReturn False",
+      "RuleType": "ActivationRule",
+      "ClassJson": "{\"condition\": \"AND\", \"rules\": [{\"id\": \"Tag.ConfirmedFraud\", \"operator\": \"equal\", \"value\": \"True\"}]}",
+      "FilterJson": null,
+      "SampleSize": 10,
+      "FilterRuleText": null,
+      "EntityAnalysisModelId": 1
+     },
+     "Scanned": 26535,
+     "Evaluated": 26535,
+     "Progress": 1,
+     "Result": {
+      "Fired": 652,
+      "Aborted": false,
+      "Scanned": 26535,
+      "NotFired": 25883,
+      "Evaluated": 26535,
+      "Positives": 332,
+      "AbortReason": null,
+      "FilteredOut": 0,
+      "ClassDefined": true,
+      "ErrorSamples": [],
+      "FilterErrors": 0,
+      "LimitReached": false,
+      "TagsInSample": {
+       "FalsePositive": 601,
+       "ConfirmedFraud": 332
+      },
+      "RuntimeErrors": 0,
+      "TrueNegatives": 25636,
+      "TruePositives": 85,
+      "FalseNegatives": 247,
+      "FalsePositives": 567,
+      "LatestReferenceDate": "2026-11-22T10:55:00",
+      "TruePositiveSamples": [
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": true,
+        "EntryKeyValue": "EXE-24562",
+        "ReferenceDate": "2026-11-12T18:53:04",
+        "EntityAnalysisModelInstanceEntryGuid": "39f67626-b586-483a-aaae-4ad6eff485c8"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": true,
+        "EntryKeyValue": "EXE-24287",
+        "ReferenceDate": "2026-11-09T04:15:03",
+        "EntityAnalysisModelInstanceEntryGuid": "f1f592a4-d5bc-48fd-8859-49f29fa14598"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": true,
+        "EntryKeyValue": "EXE-23849",
+        "ReferenceDate": "2026-11-03T06:40:20",
+        "EntityAnalysisModelInstanceEntryGuid": "6ec528ec-4dc3-4fdd-8343-3ed57e48be45"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": true,
+        "EntryKeyValue": "EXE-23396",
+        "ReferenceDate": "2026-10-26T19:33:35",
+        "EntityAnalysisModelInstanceEntryGuid": "a67b4561-66d5-4940-9ce9-ac9f10563227"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": true,
+        "EntryKeyValue": "EXE-22949",
+        "ReferenceDate": "2026-10-19T15:09:28",
+        "EntityAnalysisModelInstanceEntryGuid": "20ea8816-0d98-470e-ab97-142477d2641c"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": true,
+        "EntryKeyValue": "EXE-22386",
+        "ReferenceDate": "2026-10-11T20:40:28",
+        "EntityAnalysisModelInstanceEntryGuid": "49c5c2e9-68c2-43c5-b0d2-617b9389a4dc"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": true,
+        "EntryKeyValue": "EXE-22268",
+        "ReferenceDate": "2026-10-10T04:03:48",
+        "EntityAnalysisModelInstanceEntryGuid": "a3cd2764-d9a0-4dde-8fc8-a5b1c46fba40"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": true,
+        "EntryKeyValue": "EXE-22228",
+        "ReferenceDate": "2026-10-08T23:56:00",
+        "EntityAnalysisModelInstanceEntryGuid": "0508eeaa-4926-4582-b8f4-74414edef9d7"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": true,
+        "EntryKeyValue": "EXE-21419",
+        "ReferenceDate": "2026-09-28T07:07:07",
+        "EntityAnalysisModelInstanceEntryGuid": "88c360a4-d0b9-4064-8661-d4fd2df2908e"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": true,
+        "EntryKeyValue": "EXE-20881",
+        "ReferenceDate": "2026-09-20T04:21:44",
+        "EntityAnalysisModelInstanceEntryGuid": "3ed0f59e-ec18-418e-a182-c593120bc24d"
+       }
+      ],
+      "DurationMicroseconds": 53657,
+      "FalseNegativeSamples": [
+       {
+        "Error": null,
+        "Fired": false,
+        "Positive": true,
+        "EntryKeyValue": "EXE-25130",
+        "ReferenceDate": "2026-11-20T22:35:02",
+        "EntityAnalysisModelInstanceEntryGuid": "67cae9b3-4985-4b52-b23a-bf0291d64bd4"
+       },
+       {
+        "Error": null,
+        "Fired": false,
+        "Positive": true,
+        "EntryKeyValue": "EXE-24778",
+        "ReferenceDate": "2026-11-16T02:10:00",
+        "EntityAnalysisModelInstanceEntryGuid": "0b44ed82-0a75-4dc5-8355-eaaee3b4a820"
+       },
+       {
+        "Error": null,
+        "Fired": false,
+        "Positive": true,
+        "EntryKeyValue": "EXE-24655",
+        "ReferenceDate": "2026-11-14T14:00:14",
+        "EntityAnalysisModelInstanceEntryGuid": "9cf93029-9c0d-4c6f-a8f6-24bd5bc96531"
+       },
+       {
+        "Error": null,
+        "Fired": false,
+        "Positive": true,
+        "EntryKeyValue": "EXE-24679",
+        "ReferenceDate": "2026-11-14T13:16:55",
+        "EntityAnalysisModelInstanceEntryGuid": "c41c7bb9-ac78-428d-b693-243ac2ea92ff"
+       },
+       {
+        "Error": null,
+        "Fired": false,
+        "Positive": true,
+        "EntryKeyValue": "EXE-24445",
+        "ReferenceDate": "2026-11-10T13:17:20",
+        "EntityAnalysisModelInstanceEntryGuid": "fae5d0a5-c8ad-4133-b2e2-0e37f680d6a3"
+       },
+       {
+        "Error": null,
+        "Fired": false,
+        "Positive": true,
+        "EntryKeyValue": "EXE-24096",
+        "ReferenceDate": "2026-11-06T10:05:33",
+        "EntityAnalysisModelInstanceEntryGuid": "bef10234-84f1-447d-80aa-5da1cfeb3ef6"
+       },
+       {
+        "Error": null,
+        "Fired": false,
+        "Positive": true,
+        "EntryKeyValue": "EXE-24056",
+        "ReferenceDate": "2026-11-05T14:33:40",
+        "EntityAnalysisModelInstanceEntryGuid": "65ed79e4-2975-4281-9b90-22c0228cd757"
+       },
+       {
+        "Error": null,
+        "Fired": false,
+        "Positive": true,
+        "EntryKeyValue": "EXE-23996",
+        "ReferenceDate": "2026-11-05T05:03:14",
+        "EntityAnalysisModelInstanceEntryGuid": "7f2da8e3-695f-4d50-8c94-9500ebf8fcd6"
+       },
+       {
+        "Error": null,
+        "Fired": false,
+        "Positive": true,
+        "EntryKeyValue": "EXE-23995",
+        "ReferenceDate": "2026-11-04T22:29:18",
+        "EntityAnalysisModelInstanceEntryGuid": "21513fd7-fa11-43ab-8194-11edacf55ee9"
+       },
+       {
+        "Error": null,
+        "Fired": false,
+        "Positive": true,
+        "EntryKeyValue": "EXE-24016",
+        "ReferenceDate": "2026-11-04T16:31:10",
+        "EntityAnalysisModelInstanceEntryGuid": "97dfbdc0-c677-489a-99df-ea252fcb21de"
+       }
+      ],
+      "FalsePositiveSamples": [
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": false,
+        "EntryKeyValue": "SMK-TXN-ED-FUTURE-CREATED-1",
+        "ReferenceDate": "2026-11-22T10:55:00",
+        "EntityAnalysisModelInstanceEntryGuid": "bbdba2ea-2735-41ca-89cc-221110900276"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": false,
+        "EntryKeyValue": "SMK-TXN-SL-ON-TRACK-2",
+        "ReferenceDate": "2026-11-22T09:55:00",
+        "EntityAnalysisModelInstanceEntryGuid": "e7dd398f-85e1-4a4a-be79-fd24f411a862"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": false,
+        "EntryKeyValue": "SMK-TXN-SL-ON-TRACK-1",
+        "ReferenceDate": "2026-11-22T09:55:00",
+        "EntityAnalysisModelInstanceEntryGuid": "3468b0e2-cba7-4f3f-88de-c723992258cb"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": false,
+        "EntryKeyValue": "SMK-TXN-OPEN-FRESH-4",
+        "ReferenceDate": "2026-11-22T09:55:00",
+        "EntityAnalysisModelInstanceEntryGuid": "d2b13968-001c-4e41-8e1d-fb37843eecda"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": false,
+        "EntryKeyValue": "SMK-TXN-OPEN-FRESH-3",
+        "ReferenceDate": "2026-11-22T09:55:00",
+        "EntityAnalysisModelInstanceEntryGuid": "e6b357c6-645e-496e-9b0d-a242aae455a3"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": false,
+        "EntryKeyValue": "SMK-TXN-DI-T2-SOON-1",
+        "ReferenceDate": "2026-11-22T04:55:00",
+        "EntityAnalysisModelInstanceEntryGuid": "61d967ee-86b3-4cce-b455-3dd6336e707d"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": false,
+        "EntryKeyValue": "SMK-TXN-PH-REFUSED-1",
+        "ReferenceDate": "2026-11-22T04:55:00",
+        "EntityAnalysisModelInstanceEntryGuid": "37d9f9e7-5fa4-4a50-a28a-e2a9fc5f2916"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": false,
+        "EntryKeyValue": "SMK-TXN-TR-OVERRIDDEN-1",
+        "ReferenceDate": "2026-11-22T04:55:00",
+        "EntityAnalysisModelInstanceEntryGuid": "a21b93b5-e262-4332-b74c-8a35bc809203"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": false,
+        "EntryKeyValue": "SMK-TXN-TG-VOCABULARY-1",
+        "ReferenceDate": "2026-11-22T04:55:00",
+        "EntityAnalysisModelInstanceEntryGuid": "2c27ca5e-ffaf-4a7f-a3c4-a45493af18b7"
+       },
+       {
+        "Error": null,
+        "Fired": true,
+        "Positive": false,
+        "EntryKeyValue": "SMK-TXN-ED-KEY-EMOJI-1",
+        "ReferenceDate": "2026-11-22T04:55:00",
+        "EntityAnalysisModelInstanceEntryGuid": "ea741973-ec55-42e9-98b9-0e3553a7bdb5"
+       }
+      ],
+      "EarliestReferenceDate": "2025-11-22T15:21:09"
+     },
+     "CreatedUser": "Administrator",
+     "CreatedDate": "2026-11-22T15:18:01.234193",
+     "StartedDate": "2026-11-22T15:18:02.487904",
+     "CompletedDate": "2026-11-22T15:18:03.534176"
+    }
+   ]
+  }
+ }
+}

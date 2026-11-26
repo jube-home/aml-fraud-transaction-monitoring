@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {useFormat} from '../composables/useFormat'
-import {casesApi} from './api'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { useFormat } from '../composables/useFormat'
+import { casesApi } from './api'
 
 const props = defineProps<{ workflow: string; from: string }>()
 
-const {t} = useI18n()
-const {number, percent} = useFormat()
+const { t } = useI18n()
+const { number, percent } = useFormat()
 
 const report = useQuery({
   queryKey: computed(() => ['service', 'Case', 'qaSample', props.workflow, props.from] as const),
@@ -81,7 +81,7 @@ function rate(value: number | null | undefined): string {
       </dl>
 
       <p v-if="data.picked > 0" key="compare" class="text-sm">
-        {{ t('cases.qa.compare', {overall: rate(data.overallConfirmedRate)}) }}
+        {{ t('cases.qa.compare', { overall: rate(data.overallConfirmedRate) }) }}
       </p>
       <p
         v-if="data.picked > 0 && !data.enough"

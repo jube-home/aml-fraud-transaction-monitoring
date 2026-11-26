@@ -30,6 +30,12 @@ export interface ConversationSummary {
   updatedDate: string | null
 }
 
+export interface ConversationPage {
+  rows: ConversationSummary[]
+  hasMore: boolean
+  nextCursor: string | null
+}
+
 export type ActivityKind =
   | 'Step'
   | 'Thought'
@@ -62,37 +68,43 @@ export interface MessageStats {
 
 export type TranscriptEntry =
   | ({
-  kind: 'Message'
-  id: number
-  role: 'User' | 'Assistant'
-  text: string
-  createdDate: string
-  attachments: Attachment[] | null
-} & Partial<MessageStats>)
+      kind: 'Message'
+      id: number
+      role: 'User' | 'Assistant'
+      text: string
+      createdDate: string
+      attachments: Attachment[] | null
+    } & Partial<MessageStats>)
   | {
-  kind: Exclude<ActivityKind, 'Error'>
-  text: string
-  detail: string | null
-  iconId: number | null
-  createdDate: string
-}
+      kind: Exclude<ActivityKind, 'Error'>
+      text: string
+      detail: string | null
+      iconId: number | null
+      createdDate: string
+    }
 
-import type {TurnHealth} from './turnHealth'
+import type { TurnHealth } from './turnHealth'
 
 export type StreamItem =
   | { kind: 'Title' }
-  | { kind: 'Text'; text?: string; messageId?: number; attachments?: Attachment[]; replace?: boolean }
+  | {
+      kind: 'Text'
+      text?: string
+      messageId?: number
+      attachments?: Attachment[]
+      replace?: boolean
+    }
   | { kind: 'Thinking'; text?: string; agentLabel?: string }
   | { kind: 'Step'; text: string; detail?: string; iconId?: number; agentLabel?: string }
   | { kind: 'Thought'; text: string; agentLabel?: string }
   | { kind: 'Guard'; text: string; detail?: string }
   | { kind: 'Plan'; text: string; detail?: string }
   | {
-  kind: 'Delegation' | 'Handoff' | 'Validation' | 'Revision'
-  text: string
-  detail?: string
-  agentLabel?: string
-}
+      kind: 'Delegation' | 'Handoff' | 'Validation' | 'Revision'
+      text: string
+      detail?: string
+      agentLabel?: string
+    }
   | ({ kind: 'Stats' } & Partial<MessageStats>)
   | { kind: 'Suggestions'; suggestions: string[] }
   | { kind: 'Resume'; resumeFromRunId: number }
@@ -100,6 +112,13 @@ export type StreamItem =
   | { kind: 'Clarification'; options: string[]; allowFreeText: boolean }
   | { kind: 'Approval'; approvalId: string; text: string; agentLabel?: string; detail?: string }
   | { kind: 'Error'; text: string }
+
+export interface PendingApprovalEntry {
+  id: string
+  toolName: string
+  argumentsJson: string
+  summary: string
+}
 
 export interface PendingApproval {
   id: string

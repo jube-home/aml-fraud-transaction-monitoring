@@ -100,7 +100,7 @@
     <value>The credential variable is required when a credential header name is given.</value>
   </data>
     <data name="HttpEndpointCredentialInvalid" xml:space="preserve">
-    <value>The credential variable must be an environment variable name that starts with JUBE_HOOK_ followed by capital letters, digits or underscores.</value>
+    <value>The credential variable must be an environment variable name that starts with JUBE_HOOK_T, the number of the tenant and an underscore, followed by capital letters, digits or underscores.</value>
   </data>
     <data name="NotificationTypeIdInvalid" xml:space="preserve">
     <value>The notification channel must be Email or SMS.</value>
@@ -116,5 +116,8 @@
   </data>
     <data name="NotificationBodyMaxLength" xml:space="preserve">
     <value>The body must be {0} characters or fewer.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>The description must be {0} characters or fewer.</value>
   </data>
 </root>

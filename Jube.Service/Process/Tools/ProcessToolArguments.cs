@@ -14,6 +14,7 @@
 using System.Globalization;
 using System.Text.Json;
 using Jube.Process.Abstractions.Models;
+using Jube.Service.Process.Tools.Models;
 
 namespace Jube.Service.Process.Tools
 {

@@ -48,7 +48,7 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public Task<ProcessTaskClaim> GetAsync(string engineTaskId, CancellationToken token = default)
+        public Task<ProcessTaskClaim> GetByEngineTaskIdAsync(string engineTaskId, CancellationToken token = default)
         {
             return dbContext.ProcessTaskClaim
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.EngineTaskId == engineTaskId && w.Deleted == 0)

@@ -11,11 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import type {ProcessTool} from '../../toolApi'
-import {composePurpose, documentEverything, parsePurpose, stepSentence} from '../documentation'
-import {readDocumentation, readName, writeCondition, writeDocumentation, writeStep} from '../moddleAccess'
-import {load} from './support'
+import { describe, expect, it } from 'vitest'
+import type { ProcessTool } from '../../toolApi'
+import { composePurpose, documentEverything, parsePurpose, stepSentence } from '../documentation'
+import {
+  readDocumentation,
+  readName,
+  writeCondition,
+  writeDocumentation,
+  writeStep,
+} from '../moddleAccess'
+import { load } from './support'
 
 const t = (key: string, params?: Record<string, string | number>): string =>
   key + (params === undefined ? '' : JSON.stringify(params))
@@ -26,7 +32,7 @@ const tools: ProcessTool[] = [
     group: 'Notes',
     title: 'Case note insert',
     description: 'Adds a note to a case. Notes are append-only.',
-    kind: 'Write',
+    kindId: 2,
     requiredPermissions: [],
     parameters: [],
     output: '',
@@ -35,7 +41,9 @@ const tools: ProcessTool[] = [
 
 describe('documentation', () => {
   it('reads and composes the labelled lines of the purpose statement', () => {
-    const parts = parsePurpose('Purpose: Review an alert.\nStarts when: An alert is raised.\nProduces: A decision.\nOwner: Analysts')
+    const parts = parsePurpose(
+      'Purpose: Review an alert.\nStarts when: An alert is raised.\nProduces: A decision.\nOwner: Analysts',
+    )
 
     expect(parts).toEqual({
       purpose: 'Review an alert.',
@@ -46,16 +54,20 @@ describe('documentation', () => {
     expect(composePurpose(parts)).toBe(
       'Purpose: Review an alert.\nStarts when: An alert is raised.\nProduces: A decision.\nOwner: Analysts',
     )
-    expect(composePurpose({purpose: 'Only this.', startsWhen: '', produces: '', owner: ''})).toBe('Purpose: Only this.')
+    expect(composePurpose({ purpose: 'Only this.', startsWhen: '', produces: '', owner: '' })).toBe(
+      'Purpose: Only this.',
+    )
     expect(parsePurpose('Just a sentence.').purpose).toBe('Just a sentence.')
-    expect(parsePurpose('')).toEqual({purpose: '', startsWhen: '', produces: '', owner: ''})
+    expect(parsePurpose('')).toEqual({ purpose: '', startsWhen: '', produces: '', owner: '' })
   })
 
   it('generates a plain sentence for a tool step, a known topic and an agent', async () => {
     const loaded = await load()
     const close = loaded.element('close')
 
-    expect(stepSentence(close, tools, t)).toBe('processDiagram.topics.caseClose.'.replace(/^p/, 'P'))
+    expect(stepSentence(close, tools, t)).toBe(
+      'processDiagram.topics.caseClose.'.replace(/^p/, 'P'),
+    )
 
     writeStep(loaded.services, close, 'jube.tool.CaseNoteInsert')
 
@@ -68,14 +80,22 @@ describe('documentation', () => {
 
   it('fills every missing note, gateway arrow name and timer description and counts them', async () => {
     const loaded = await load()
-    const elements = ['start', 'review', 'route', 'close', 'end', 'timer'].map((id) => loaded.element(id))
+    const elements = ['start', 'review', 'route', 'close', 'end', 'timer'].map((id) =>
+      loaded.element(id),
+    )
     const [first, second] = loaded.element('route').outgoing!
 
     first!.businessObject.set!('name', undefined)
     second!.businessObject.set!('name', undefined)
     writeCondition(loaded.services, first!, "${review_outcome == 'reject'}")
 
-    const changed = documentEverything({services: loaded.services, elements, tools, locale: 'en', t})
+    const changed = documentEverything({
+      services: loaded.services,
+      elements,
+      tools,
+      locale: 'en',
+      t,
+    })
 
     expect(changed).toBe(4)
     expect(readDocumentation(loaded.element('close'))).not.toBe('')
@@ -91,8 +111,20 @@ describe('documentation', () => {
 
     writeDocumentation(loaded.services, loaded.element('close'), 'My own words.')
 
-    const first = documentEverything({services: loaded.services, elements, tools, locale: 'en', t})
-    const second = documentEverything({services: loaded.services, elements, tools, locale: 'en', t})
+    const first = documentEverything({
+      services: loaded.services,
+      elements,
+      tools,
+      locale: 'en',
+      t,
+    })
+    const second = documentEverything({
+      services: loaded.services,
+      elements,
+      tools,
+      locale: 'en',
+      t,
+    })
 
     expect(first).toBeGreaterThan(0)
     expect(second).toBe(0)

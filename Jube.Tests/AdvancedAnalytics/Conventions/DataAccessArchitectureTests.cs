@@ -26,6 +26,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Conventions
 {
+    [Trait("Category", "Unit")]
     public class DataAccessArchitectureTests
     {
         private static readonly string[] guardedNamespacePrefixes =

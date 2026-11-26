@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Charts.Datasource.Exceptions;
 using System.Globalization;
 using System.Reflection;
 using System.ComponentModel;

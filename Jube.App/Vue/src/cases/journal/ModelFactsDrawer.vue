@@ -12,18 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, onBeforeUnmount, onMounted, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {X} from 'lucide-vue-next'
-import {journalApi} from './api'
+import { computed, ref } from 'vue'
+import { useEscapeLayer } from '../../hotkeys/useHotkey'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { X } from 'lucide-vue-next'
+import { journalApi } from './api'
 import ModelFacts from './ModelFacts.vue'
 
 const props = defineProps<{ workflow: string; id: number }>()
 
 const emit = defineEmits<{ close: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const now = new Date()
 
@@ -56,15 +57,10 @@ function jump(index: number): void {
   next[index] = true
   opened.value = next
 
-  document.getElementById(`journal-facts-model-${index}`)?.scrollIntoView?.({block: 'start'})
+  document.getElementById(`journal-facts-model-${index}`)?.scrollIntoView?.({ block: 'start' })
 }
 
-function keys(event: KeyboardEvent): void {
-  if (event.key === 'Escape') emit('close')
-}
-
-onMounted(() => window.addEventListener('keydown', keys))
-onBeforeUnmount(() => window.removeEventListener('keydown', keys))
+useEscapeLayer(() => emit('close'))
 </script>
 
 <template>
@@ -75,7 +71,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
   >
     <div class="flex items-center justify-between gap-2">
       <h3 class="font-mono text-base font-semibold" data-testid="journal-facts-title">
-        {{ t('journal.facts.title', {id}) }}
+        {{ t('journal.facts.title', { id }) }}
       </h3>
       <button
         type="button"
@@ -84,7 +80,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
         data-testid="journal-facts-close"
         @click="emit('close')"
       >
-        <X class="size-4" aria-hidden="true"/>
+        <X class="size-4" aria-hidden="true" />
       </button>
     </div>
 
@@ -115,7 +111,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
       >
         <button
           v-for="(model, index) in models"
-          :key="`${model.source}-${model.name}`"
+          :key="`${model.sourceId}-${model.name}`"
           type="button"
           class="btn btn-sm btn-ghost"
           :data-testid="`journal-facts-jump-${model.name}`"
@@ -128,7 +124,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
       <details
         v-for="(model, index) in models"
         :id="`journal-facts-model-${index}`"
-        :key="`${model.source}-${model.name}`"
+        :key="`${model.sourceId}-${model.name}`"
         class="collapse collapse-arrow border border-base-300 bg-base-100"
         :open="isOpen(index)"
         :data-testid="`journal-facts-model-${model.name}`"
@@ -136,7 +132,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
       >
         <summary class="collapse-title text-sm font-semibold">{{ model.name }}</summary>
         <div class="collapse-content">
-          <ModelFacts :adaptation="model" :workflow="workflow" :id="id" :now="now"/>
+          <ModelFacts :adaptation="model" :workflow="workflow" :id="id" :now="now" />
         </div>
       </details>
     </template>

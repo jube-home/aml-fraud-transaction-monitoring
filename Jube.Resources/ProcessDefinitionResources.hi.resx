@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>आप प्रमाणित नहीं हैं।</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>आपके पास ऐसा करने की अनुमति नहीं है।</value>
+  </data>
+    <data name="KindInvalid" xml:space="preserve">
+    <value>Kind BPMN प्रक्रिया के लिए 1 या DMN निर्णय तालिका के लिए 2 होना चाहिए।</value>
+  </data>
+    <data name="DuplicateVersion" xml:space="preserve">
+    <value>यह दस्तावेज़ संस्करण {0} के समान है, जो पहले से कैटलॉग में है और न अस्वीकृत किया गया है न हटाया गया है।</value>
+  </data>
+    <data name="RetractOwnOnly" xml:space="preserve">
+    <value>केवल वही उपयोगकर्ता जिसने संस्करण सबमिट किया है, उसे वापस ले सकता है।</value>
+  </data>
+    <data name="GuardNoLongerPasses" xml:space="preserve">
+    <value>दस्तावेज़ अब परिनियोजन गार्ड ({0}) पास नहीं करता। सुधारा हुआ संस्करण अपलोड करें।</value>
+  </data>
+    <data name="PurposeMissing" xml:space="preserve">
+    <value>उद्देश्य कथन के बिना प्रक्रिया लाइव नहीं हो सकती। {0} फिर सुधारा हुआ दस्तावेज़ नए संस्करण के रूप में अपलोड करें।</value>
+  </data>
+    <data name="InstructionMissing" xml:space="preserve">
+    <value>जब तक कोई व्यक्ति चरण यह नहीं बताता कि क्या करना है, प्रक्रिया लाइव नहीं हो सकती। इसमें दस्तावेज़ीकरण जोड़ें: {0} फिर सुधारा हुआ दस्तावेज़ नए संस्करण के रूप में अपलोड करें।</value>
+  </data>
+    <data name="HashMismatch" xml:space="preserve">
+    <value>संग्रहीत दस्तावेज़ अपलोड के समय दर्ज हैश से मेल नहीं खाता, इसलिए इसे स्वीकृत नहीं किया जा सकता।</value>
+  </data>
+    <data name="RejectReasonRequired" xml:space="preserve">
+    <value>अस्वीकृति के लिए अधिकतम {0} वर्णों का कारण आवश्यक है।</value>
+  </data>
+    <data name="DecisionTableNotDeletable" xml:space="preserve">
+    <value>निर्णय तालिका को इंजन में निलंबित नहीं किया जा सकता, इसलिए इसे हटाया नहीं जा सकता। इसके बजाय प्रतिस्थापन संस्करण स्वीकृत करें।</value>
+  </data>
+    <data name="NoApprovedVersionToDelete" xml:space="preserve">
+    <value>परिभाषा का हटाने के लिए कोई स्वीकृत संस्करण नहीं है।</value>
+  </data>
+    <data name="RequiredPermissionsMaxCount" xml:space="preserve">
+    <value>एक परिभाषा अधिकतम {0} अनुमतियों की माँग कर सकती है।</value>
+  </data>
+    <data name="RequiredPermissionsUnknown" xml:space="preserve">
+    <value>ये अनुमति आईडी नहीं हैं: {0}।</value>
+  </data>
+    <data name="RunAsUserRequired" xml:space="preserve">
+    <value>प्रक्रिया को वह Jube उपयोगकर्ता बताना होगा जिसके रूप में उसके सेवा कार्य चलते हैं।</value>
+  </data>
+    <data name="RunAsUserInvalid" xml:space="preserve">
+    <value>रन-एज़ उपयोगकर्ता परिभाषा वाले टेनेंट में ही सक्रिय उपयोगकर्ता होना चाहिए।</value>
+  </data>
+    <data name="RunAsUserExceedsSubmitter" xml:space="preserve">
+    <value>रन-एज़ उपयोगकर्ता के पास ऐसी अनुमतियाँ हैं जो प्रक्रिया सबमिट करने वाले व्यक्ति के पास नहीं हैं, इसलिए यह उस उपयोगकर्ता के रूप में नहीं चल सकती।</value>
+  </data>
+    <data name="ReferenceNotApproved" xml:space="preserve">
+    <value>यह {0} '{1}' को संदर्भित करता है, जिसका इस टेनेंट के कैटलॉग में कोई स्वीकृत संस्करण नहीं है। पहले उसे स्वीकृत करें।</value>
+  </data>
+    <data name="DecideOwnVersion" xml:space="preserve">
+    <value>किसी संस्करण को वही व्यक्ति स्वीकृत या अस्वीकृत नहीं कर सकता जिसने उसे अपलोड या सबमिट किया है।</value>
+  </data>
+    <data name="StatusNotExpected" xml:space="preserve">
+    <value>केवल {0} स्थिति वाला संस्करण ही {1} किया जा सकता है; यह {2} है।</value>
+  </data>
+    <data name="DefinitionNotFound" xml:space="preserve">
+    <value>परिभाषा मौजूद नहीं है।</value>
+  </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>संस्करण मौजूद नहीं है।</value>
+  </data>
+</root>

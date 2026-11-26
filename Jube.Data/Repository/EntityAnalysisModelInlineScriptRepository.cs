@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Concurrency;
+using Jube.Data.Helpers;
 using Jube.Data.Query.GetApprovedEntityQuery;
 using Jube.Data.Repository.Models;
 using System;
@@ -19,13 +19,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Jube.Data.Context;
 using Jube.Data.Extensions;
 using Jube.Data.Poco;
 using LinqToDB;
 using LinqToDB.Async;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Jube.Data.Repository
 {
@@ -158,11 +156,7 @@ namespace Jube.Data.Repository
 
             await dbContext.UpdateAsync(model, token: token);
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<EntityAnalysisModelInlineScript, EntityAnalysisModelInlineScriptVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelInlineScriptVersion>(existing);
+            var audit = EntityAnalysisModelInlineScriptVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelInlineScriptId = existing.Id;
 
             if (existing.Deleted != 1)
@@ -205,11 +199,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var mapper = new Mapper(new MapperConfiguration(
-                cfg => { cfg.CreateMap<EntityAnalysisModelInlineScript, EntityAnalysisModelInlineScriptVersion>(); },
-                NullLoggerFactory.Instance));
-
-            var audit = mapper.Map<EntityAnalysisModelInlineScriptVersion>(existing);
+            var audit = EntityAnalysisModelInlineScriptVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelInlineScriptId = existing.Id;
 
             await dbContext.InsertAsync(audit, token: token);
@@ -231,7 +221,7 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            var deletedState = mapper.Map<EntityAnalysisModelInlineScriptVersion>(existing);
+            var deletedState = EntityAnalysisModelInlineScriptVersionMapper.ToVersion(existing);
             deletedState.EntityAnalysisModelInlineScriptId = existing.Id;
             deletedState.Deleted = Convert.ToByte(1);
             deletedState.DeletedDate = DateTime.UtcNow;
@@ -260,6 +250,17 @@ namespace Jube.Data.Repository
                         nameof(EntityAnalysisModelInlineScriptVersion.EntityAnalysisModelInlineScriptId),
                         tenantRegistryId)
                 .ExecuteAsync(current, approvalsRequired, token).ConfigureAwait(false);
+        }
+
+        public Task<List<int?>> ListEntityAnalysisModelIdOrderByIdActiveOnlyAsync(CancellationToken token = default)
+        {
+            return dbContext.EntityAnalysisModelInlineScript
+                .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
+                            && w.Active == 1
+                            && (w.Deleted == null || w.Deleted == 0)
+                            && (w.EntityAnalysisModel.Deleted == null || w.EntityAnalysisModel.Deleted == 0))
+                .OrderBy(o => o.Id).Select(s => s.EntityAnalysisModelId)
+                .ToListAsync(token);
         }
     }
 }

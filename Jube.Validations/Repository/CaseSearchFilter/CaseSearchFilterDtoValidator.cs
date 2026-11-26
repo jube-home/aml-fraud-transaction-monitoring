@@ -103,7 +103,7 @@ namespace Jube.Validations.Repository.CaseSearchFilter
 
             RuleFor(p => p.SharedRoleRegistryGuid)
                 .MustAsync(async (roleGuid, cancellation) =>
-                    await repository.RoleExistsAsync(roleGuid!.Value, cancellation))
+                    await repository.ExistsRoleRegistryAsync(roleGuid!.Value, cancellation))
                 .When(p => p.SharedRoleRegistryGuid.HasValue)
                 .WithMessage(_ => localiser[CaseSearchFilterResources.SharedRoleNotFound])
                 .WithErrorCode("SharedRoleRegistryGuidNotFound");

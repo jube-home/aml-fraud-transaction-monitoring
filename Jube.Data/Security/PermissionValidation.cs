@@ -43,10 +43,7 @@ namespace Jube.Data.Security
         public Task<PermissionValidationDto> GetPermissionsAsync(
             DbContext dbContext, string userName, ILog log)
         {
-            var connection = dbContext.Connection as DbConnection
-                             ?? throw new InvalidOperationException(
-                                 $"Expected a DbConnection but got {dbContext.Connection.GetType().Name}. " +
-                                 "Only providers based on DbConnection (Npgsql, SqlClient, etc.) are supported.");
+            var connection = dbContext.OpenDbConnection();
 
             return GetPermissionsFromDatabaseAsync(connection, userName);
         }

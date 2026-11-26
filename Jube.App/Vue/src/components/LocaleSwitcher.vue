@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Check, ChevronDown, Languages} from 'lucide-vue-next'
-import {useUiStore} from '../stores/ui'
-import {loadLocale, supportedLocales} from '../i18n'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Check, ChevronDown, Languages } from 'lucide-vue-next'
+import { useUiStore } from '../stores/ui'
+import { loadLocale, supportedLocales } from '../i18n'
 
 const composer = useI18n()
-const {t, locale} = composer
+const { t, locale } = composer
 const ui = useUiStore()
 const panel = ref<HTMLElement>()
 
@@ -51,9 +51,9 @@ async function choose(next: string): Promise<void> {
     :aria-label="`${current.short} ${t('prefs.language')}`"
     data-testid="locale-trigger"
   >
-    <Languages aria-hidden="true" class="size-4"/>
+    <Languages aria-hidden="true" class="size-4" />
     <span class="font-mono">{{ current.short }}</span>
-    <ChevronDown aria-hidden="true" class="size-3.5 opacity-70"/>
+    <ChevronDown aria-hidden="true" class="size-3.5 opacity-70" />
   </button>
   <ul
     id="locale-menu"
@@ -72,7 +72,7 @@ async function choose(next: string): Promise<void> {
         @click="choose(language.code)"
       >
         <span class="flex-1 text-start">{{ language.name }}</span>
-        <Check v-if="language.code === locale" aria-hidden="true" class="size-4"/>
+        <Check v-if="language.code === locale" aria-hidden="true" class="size-4" />
         <span class="badge badge-ghost badge-xs font-mono">{{ language.short }}</span>
       </button>
     </li>

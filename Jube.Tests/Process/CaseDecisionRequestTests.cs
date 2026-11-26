@@ -11,6 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,7 +24,7 @@ using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.CaseDecisionRequest;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.CaseDecisionRequest;
 using Jube.Service.Reactivity;
 using Jube.Service.Repository.CaseDecisionRequest;
 using Jube.Test.Infrastructure;
@@ -37,6 +40,10 @@ namespace Jube.Test.Process
     [Collection("Database")]
     public sealed class CaseDecisionRequestTests(DatabaseFixture fx) : IAsyncLifetime
     {
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
         private readonly List<int> caseIds = [];
         private readonly List<DbContext> opened = [];
         private readonly List<int> roleIds = [];
@@ -134,12 +141,12 @@ namespace Jube.Test.Process
             var service = await ServiceAsync(world.Requester);
 
             (await Record.ExceptionAsync(() => service.CreatePendingAsync(new CaseDecisionRequestCreateDto
-            { CaseId = world.CaseId, Kind = 99, PayloadJson = "{}" }))).Should().BeOfType<ValidationException>();
+            { CaseId = world.CaseId, Kind = 99, PayloadJson = "{}" }))).Should().BeOfType<DtoValidationException>();
 
             foreach (var payload in new[] { "", "not json", "[1,2]", new string('x', 70_000) })
             {
                 (await Record.ExceptionAsync(() => service.CreatePendingAsync(Create(world, CaseDecisionKind.Close, payload))))
-                    .Should().BeOfType<ValidationException>(payload.Length > 20 ? "oversize" : payload);
+                    .Should().BeOfType<DtoValidationException>(payload.Length > 20 ? "oversize" : payload);
             }
 
             (await Record.ExceptionAsync(() => service.CreatePendingAsync(new CaseDecisionRequestCreateDto
@@ -159,8 +166,8 @@ namespace Jube.Test.Process
                     .Set(s => s.Locked, (byte?)1).Set(s => s.LockedUser, world.Colleague).UpdateAsync();
             }
 
-            (await Record.ExceptionAsync(() => (ServiceAsync(world.Requester)).Result
-                    .CreatePendingAsync(Create(world, CaseDecisionKind.Close, "{}"))))
+            (await Record.ExceptionAsync(async () => await (await (ServiceAsync(world.Requester))
+).CreatePendingAsync(Create(world, CaseDecisionKind.Close, "{}"))))
                 .Should().BeOfType<ConflictException>();
         }
 
@@ -171,8 +178,8 @@ namespace Jube.Test.Process
             var requester = await ServiceAsync(world.Requester);
             var created = await requester.CreatePendingAsync(Create(world, CaseDecisionKind.StatusMove, "{\"to\":\"Review\"}"));
 
-            (await Record.ExceptionAsync(() => (ServiceAsync(world.Colleague)).Result
-                    .WithdrawAsync(new CaseDecisionRequestWithdrawDto { Id = created.Id })))
+            (await Record.ExceptionAsync(async () => await (await (ServiceAsync(world.Colleague))
+).WithdrawAsync(new CaseDecisionRequestWithdrawDto { Id = created.Id })))
                 .Should().BeOfType<ForbiddenException>();
 
             var withdrawn = await (await ServiceAsync(world.Administrator))
@@ -218,7 +225,7 @@ namespace Jube.Test.Process
                 .Which.Kind.Should().Be((int)CaseDecisionKind.Reopen);
             (await service.ListAsync(null, null, (int)CaseDecisionKind.Close)).Should().ContainSingle()
                 .Which.State.Should().Be((int)CaseDecisionState.Withdrawn);
-            (await Record.ExceptionAsync(() => service.ListAsync(null, 9, null))).Should().BeOfType<ValidationException>();
+            (await Record.ExceptionAsync(() => service.ListAsync(null, 9, null))).Should().BeOfType<DtoValidationException>();
 
             var outsider = await ServiceAsync(world.Outsider);
 
@@ -230,18 +237,19 @@ namespace Jube.Test.Process
             (await Record.ExceptionAsync(() => nobody.ListAsync(null, null, null))).Should().BeOfType<ForbiddenException>();
         }
 
-        private static CaseDecisionRequestCreateDto Create(World world, CaseDecisionKind kind, string payload)
+        private static CaseDecisionRequestCreateDto Create(CaseDecisionRequestWorld world, CaseDecisionKind kind, string payload)
         {
             return new CaseDecisionRequestCreateDto { CaseId = world.CaseId, Kind = (int)kind, PayloadJson = payload };
         }
 
-        private async Task<CaseDecisionRequestService> ServiceAsync(string user)
+        private Task<CaseDecisionRequestService> ServiceAsync(string user)
         {
             var dbContext = fx.GetDbContext();
 
             opened.Add(dbContext);
 
-            return await CaseDecisionRequestService.CreateAsync(dbContext, user, TestLog.NoOp, new NullServiceChangeBus());
+            return CaseDecisionRequestService.CreateAsync(dbContext, user, TestLog.NoOp, localizers,
+                new NullServiceChangeBus());
         }
 
         private async Task<(string User, Guid RoleGuid, int RoleId)> SeedUserAsync(
@@ -310,7 +318,7 @@ namespace Jube.Test.Process
             return (userName, guid, roleId);
         }
 
-        private async Task<World> SeedAsync()
+        private async Task<CaseDecisionRequestWorld> SeedAsync()
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -418,10 +426,7 @@ namespace Jube.Test.Process
 
             caseIds.Add(caseId);
 
-            return new World(caseId, worker.User, colleague.User, admin.User, outsider.User, none.User);
+            return new CaseDecisionRequestWorld(caseId, worker.User, colleague.User, admin.User, outsider.User, none.User);
         }
-
-        private sealed record World(
-            int CaseId, string Requester, string Colleague, string Administrator, string Outsider, string NoPermission);
     }
 }

@@ -13,6 +13,8 @@
 
 using Jube.Dto.Options;
 using Jube.Engine.CaseEscalation;
+using Jube.Engine.CaseEscalation.Interfaces;
+using Jube.Engine.CaseEscalation.Models;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.Extensions;
 using Jube.Service.CaseDispatch.Models;
 
@@ -42,20 +44,7 @@ namespace Jube.Service.CaseDispatch
                         () => CaseStatusNotifier.PreparePostBodyString(request.Case, request.Serializer, status,
                             payload)), null, token).ConfigureAwait(false);
 
-            return new Dispatch(plan);
-        }
-
-        private sealed class Dispatch(DispatchPlan plan) : ICaseStatusDispatch
-        {
-            public Task<string?> NotifyAsync(CancellationToken token = default)
-            {
-                return plan.NotifyAsync(token);
-            }
-
-            public Task<string?> CallAsync(CancellationToken token = default)
-            {
-                return plan.CallAsync(token);
-            }
+            return new ServiceCaseStatusDispatch(plan);
         }
     }
 }

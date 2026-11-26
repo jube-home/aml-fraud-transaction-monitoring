@@ -126,4 +126,7 @@
     <data name="TemplateInvalid" xml:space="preserve">
     <value>فارم ٹیمپلیٹ کمپائل نہیں ہوتا: ⁨{0}⁩</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
+  </data>
 </root>

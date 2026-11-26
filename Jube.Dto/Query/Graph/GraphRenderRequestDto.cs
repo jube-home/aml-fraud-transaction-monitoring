@@ -13,6 +13,7 @@
 
 using System.ComponentModel;
 using MessagePack;
+
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global
@@ -31,6 +32,8 @@ namespace Jube.Dto.Query.Graph
         [Key(1)]
         public GraphFlowRequestDto? Flow { get; set; }
 
+        [Description("The layout to draw with: 1 Force, 2 Radial, 3 Flow, 4 Hierarchy. When omitted, Flow for a money flow and " +
+                     "the registry's default layout otherwise.")]
         [Key(2)]
         public int? LayoutId { get; set; }
 

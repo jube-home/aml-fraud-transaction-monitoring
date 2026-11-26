@@ -12,17 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {ClipboardCheck} from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { ClipboardCheck } from 'lucide-vue-next'
 import DecideCard from './DecideCard.vue'
-import {useToasts} from '../../stores/toasts'
-import {maximumComment, qaApi, qaKey, verdictKeys} from './qaApi'
+import { useToasts } from '../../stores/toasts'
+import { maximumComment, qaApi, qaKey, verdictKeys } from './qaApi'
+import { queryKeys } from '../../api/queryKeys'
 
 const props = defineProps<{ caseId: number }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -49,7 +50,7 @@ const submit = useMutation({
     comment.value = ''
     agent.value = 0
     toasts.success(t('caseDetail.qa.recorded'))
-    void client.invalidateQueries({queryKey: ['service', 'CaseQaReview']})
+    void client.invalidateQueries({ queryKey: queryKeys.service('CaseQaReview') })
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -65,13 +66,14 @@ function verdict(id: number | null): string {
 </script>
 
 <template>
-  <DecideCard v-if="visible"
+  <DecideCard
+    v-if="visible"
     :title="t('caseDetail.qa.title')"
     :help="t('caseDetail.qa.hint')"
     testid="case-qa"
   >
     <template #icon>
-      <ClipboardCheck class="size-5"/>
+      <ClipboardCheck class="size-5" />
     </template>
 
     <ul v-if="reviews.length > 0" class="flex flex-col gap-1 text-sm">
@@ -84,7 +86,7 @@ function verdict(id: number | null): string {
         }}
         <span v-if="review.agentVerdictId !== null">
           -
-          {{ t('caseDetail.qa.agentLine', {agent: verdict(review.agentVerdictId)}) }}
+          {{ t('caseDetail.qa.agentLine', { agent: verdict(review.agentVerdictId) }) }}
         </span>
         <span v-if="review.comment" class="text-base-content/70"> - {{ review.comment }}</span>
       </li>

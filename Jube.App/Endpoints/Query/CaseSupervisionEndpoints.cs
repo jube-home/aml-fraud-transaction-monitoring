@@ -50,7 +50,8 @@ namespace Jube.App.Endpoints.Query
                 .Produces((int)HttpStatusCode.InternalServerError)
                 .WithName("CaseSupervisionWorkload");
 
-            group.MapGet("StuckLocks", StuckLocksAsync)
+            group.MapPost("StuckLocks", StuckLocksAsync)
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces<System.Collections.Generic.List<CaseStuckLockDto>>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -114,15 +115,15 @@ namespace Jube.App.Endpoints.Query
                 token);
         }
 
-        private static Task<IResult> StuckLocksAsync([FromQuery] Guid caseWorkflowGuid, [FromQuery] int? idleMinutes,
+        private static Task<IResult> StuckLocksAsync([FromBody] CaseStuckLocksRequestDto request,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/StuckLocks", httpContext, log, dynamicEnvironment,
+            return ExecuteAsync("POST", $"{Base}/StuckLocks", httpContext, log, dynamicEnvironment,
                 stringLocalizerFactory, serviceChangeBus,
-                async service => TypedResults.Ok(await service.StuckLocksAsync(caseWorkflowGuid,
-                    idleMinutes ?? CaseSupervisionService.DefaultIdleMinutes, token)), token);
+                async service => TypedResults.Ok(await service.StuckLocksAsync(request.CaseWorkflowGuid,
+                    request.IdleMinutes ?? CaseSupervisionService.DefaultIdleMinutes, token)), token);
         }
 
         private static Task<IResult> BreakLockAsync([FromBody] CaseBreakLockDto model, HttpContext httpContext,
@@ -229,9 +230,9 @@ namespace Jube.App.Endpoints.Query
             {
                 return TypedResults.Conflict(ex.Message);
             }
-            catch (ArgumentException ex)
+            catch (ArgumentNullException)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest();
             }
             catch (OperationCanceledException)
             {

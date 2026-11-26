@@ -33,7 +33,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         private const string Unconditional = "Review the triggering transactions";
 
         [Fact]
-        public async Task TheHistoryListsTheAuditNewestFirstWithItemNamesAndActors()
+        public async Task TheHistoryListsTheAuditNewestFirstWithItemNamesAndActorsAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100, Users.Holder);
@@ -60,7 +60,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task TheHistoryIncludesGateEntriesThatAreNotAboutOneItem()
+        public async Task TheHistoryIncludesGateEntriesThatAreNotAboutOneItemAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100, Users.Holder);
@@ -79,7 +79,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task TheSnapshotCarriesTheOpenOverrideUntilTheStatusChanges()
+        public async Task TheSnapshotCarriesTheOpenOverrideUntilTheStatusChangesAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100, Users.Holder);
@@ -99,7 +99,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task TheHistoryIsCappedAtTwoHundredEntries()
+        public async Task TheHistoryIsCappedAtTwoHundredEntriesAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100, Users.Holder);
@@ -122,7 +122,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         }
 
         [Fact]
-        public async Task AnotherTenantAnUnknownCaseAndAnAnonymousCallerCannotReadTheHistory()
+        public async Task AnotherTenantAnUnknownCaseAndAnAnonymousCallerCannotReadTheHistoryAsync()
         {
             await using var dbContext = Fx.GetDbContext();
             var caseId = await CreateCaseAsync(dbContext, FirstLine, UniqueKey(), 100, Users.Holder);

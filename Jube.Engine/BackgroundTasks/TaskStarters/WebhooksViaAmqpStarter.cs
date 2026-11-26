@@ -19,6 +19,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using Context;
     using EntityAnalysisModelInvoke.Models;
     using Helpers;
+    using Jube.BackgroundJobs;
+    using Jube.TaskCancellation;
     using Newtonsoft.Json;
     using RabbitMQ.Client;
     using RabbitMQ.Client.Events;
@@ -26,6 +28,10 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     public class WebhooksViaAmqpStarter(Context context)
     {
         private readonly IModel channel = context.Services.RabbitMqConnection.CreateModel();
+        private readonly AmqpConcurrencyLimiter limiter =
+            AmqpConcurrencyLimiter.FromSetting(context.Services.DynamicEnvironment.AppSettings("AmqpPrefetch"),
+                context.Services.Log);
+        private readonly BackgroundJob job = context.Services.BackgroundJobs.Register("WebhooksViaAmqpTask", oneShot: true);
         private EventingBasicConsumer consumer;
 
         public Task StartAsync()
@@ -47,25 +53,47 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                 consumer = new EventingBasicConsumer(channel);
 
-                consumer.Received += async (_, ea) =>
+                job.Started();
+
+                consumer.Shutdown += (_, e) =>
+                {
+                    if (e.Initiator == ShutdownInitiator.Application)
+                    {
+                        job.Ended(null, true);
+                    }
+                    else
+                    {
+                        job.Ended(new InvalidOperationException($"The AMQP channel shut down: {e.ReplyText}"));
+                    }
+                };
+
+                consumer.Received += (_, ea) =>
                 {
                     if (context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                     {
                         return;
                     }
 
-                    try
+                    _ = limiter.RunAsync(async () =>
                     {
-                        var bodyString = Encoding.UTF8.GetString(ea.Body.ToArray());
-                        var webhook = JsonConvert.DeserializeObject<Webhook>(bodyString);
+                        using var run = job.Start();
 
-                        await DispatchWebhookHelpers.DispatchWebhookAsync(context, webhook,
-                            context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
-                    }
-                    catch (Exception ex)
-                    {
-                        context.Services.Log.Error($"Webhook Dispatch: Exception during async processing: {ex}");
-                    }
+                        try
+                        {
+                            var bodyString = Encoding.UTF8.GetString(ea.Body.ToArray());
+                            var webhook = JsonConvert.DeserializeObject<Webhook>(bodyString);
+
+                            await DispatchWebhookHelpers.DispatchWebhookAsync(context, webhook,
+                                context.Services.TaskCoordinator.CancellationToken, run.Failed).ConfigureAwait(false);
+
+                            run.Items(1);
+                        }
+                        catch (Exception ex)
+                        {
+                            run.Failed(ex);
+                            context.Services.Log.Error($"Webhook Dispatch: Exception during async processing: {ex}");
+                        }
+                    }, context.Services.TaskCoordinator.CancellationToken);
                 };
 
                 var basicConsume = channel.BasicConsume("jubeWebhooks", true, consumer);

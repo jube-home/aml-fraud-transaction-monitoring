@@ -20,13 +20,13 @@ each agent's whole toolbox.
 
 |                                                               |      |
 |---------------------------------------------------------------|------|
-| operations                                                    | 975  |
-| read                                                          | 662  |
-| write                                                         | 248  |
-| delete                                                        | 65   |
-| landlord only                                                 | 86   |
-| owning agents                                                 | 193  |
-| read assignments including an Author's reads of its own slice | 1000 |
+| operations                                                    | 1146 |
+| read                                                          | 777  |
+| write                                                         | 301  |
+| delete                                                        | 68   |
+| landlord only                                                 | 98   |
+| owning agents                                                 | 207  |
+| read assignments including an Author's reads of its own slice | 1140 |
 
 ## Index
 
@@ -51,6 +51,7 @@ each agent's whole toolbox.
 | `AskJoobyAnalyticsInstanceList`                                                     | Read   | `advanced-analytics-instance-inspector`                       | 48                                                                                              |
 | `AskJoobyAnalyticsInstanceResubmit`                                                 | Write  | `advanced-analytics-instance-author`                          | 47                                                                                              |
 | `AskJoobyAnalyticsInstanceRetract`                                                  | Write  | `advanced-analytics-instance-author`                          | 47                                                                                              |
+| `AskJoobyAnalyticsInstanceSetActive`                                                | Write  | `advanced-analytics-instance-author`                          | 47                                                                                              |
 | `AskJoobyAnalyticsInstanceUpdate`                                                   | Write  | `advanced-analytics-instance-author`                          | 48                                                                                              |
 | `AskJoobyAnalyticsInstanceValidate`                                                 | Read   | `advanced-analytics-instance-test-bench`                      | 48                                                                                              |
 | `AskJoobyAnalyticsModelCompareVersions`                                             | Read   | `advanced-analytics-model-inspector`                          | 48                                                                                              |
@@ -66,18 +67,42 @@ each agent's whole toolbox.
 | `AskJoobyConversationList`                                                          | Read   | `ask-jooby-observability`                                     | 65                                                                                              |
 | `AskJoobyConversationSendMessage`                                                   | Write  | `ask-jooby-observability`                                     | 65                                                                                              |
 | `AskJoobyRagChunkSearch`                                                            | Read   | `ask-jooby-observability`                                     | 65                                                                                              |
+| `BackgroundJobPerformanceCounterList`                                               | Read   | `engine-queue-and-throughput-counters`                        | landlord                                                                                        |
+| `BackgroundQueuePerformanceCounterList`                                            | Read   | `engine-queue-and-throughput-counters`                       | landlord                                                                                       |
+| `CachePayloadLatestRemovalBatchList`                                               | Read   | `resp-observability`                                         | landlord                                                                                       |
+| `CachePayloadRemovalBatchList`                                                     | Read   | `resp-observability`                                         | landlord                                                                                       |
+| `CacheTtlCounterEntryRemovalBatchList`                                             | Read   | `engine-queue-and-throughput-counters`                       | landlord                                                                                       |
 | `CancelAdvancedAnalyticsTrainingRun`                                                | Write  | `advanced-analytics-training-classifier-trees`                | 66                                                                                              |
 | `CaptureQueueHealthList`                                                            | Read   | `engine-queue-and-throughput-counters`                        | landlord                                                                                        |
+| `CaseAgentReplayAddNote`                                                            | Write  | `case-agent-replay`                                           | 18                                                                                              |
+| `CaseAgentReplayCompare`                                                            | Read   | `case-agent-replay`                                           | 18                                                                                              |
+| `CaseAgentReplayGet`                                                                | Read   | `case-agent-replay`                                           | 18                                                                                              |
+| `CaseAgentReplayList`                                                               | Read   | `case-agent-replay`                                           | 18                                                                                              |
+| `CaseAgentReplayListNotes`                                                          | Read   | `case-agent-replay`                                           | 18                                                                                              |
+| `CaseAgentReplayListResults`                                                        | Read   | `case-agent-replay`                                           | 18                                                                                              |
+| `CaseAgentReplaySetDisposition`                                                     | Write  | `case-agent-replay`                                           | 18                                                                                              |
+| `CaseAgentReplayStart`                                                              | Write  | `case-agent-replay`                                           | 18                                                                                              |
+| `CaseAgentRunListByCaseId`                                                          | Read   | `case-assessments-and-links`                                  | 1                                                                                               |
+| `CaseAnalystAssessmentList`                                                         | Read   | `case-assessments-and-links`                                  | 1                                                                                               |
+| `CaseAnalystAssessmentRecord`                                                       | Write  | `case-assessments-and-links`                                  | 1                                                                                               |
+| `CaseAnalystAssessmentWithdraw`                                                     | Write  | `case-assessments-and-links`                                  | 1                                                                                               |
 | `CaseAnalyticsGet`                                                                  | Read   | `session-case-observability`                                  | 1                                                                                               |
+| `CaseBulkClose`                                                                     | Write  | `case-supervision`                                            | 1, 18                                                                                           |
+| `CaseBulkReassign`                                                                  | Write  | `case-supervision`                                            | 1, 18                                                                                           |
 | `CaseByCaseKeyValueGet`                                                             | Read   | `case-lookup-and-notes`                                       | 1                                                                                               |
 | `CaseByIdGet`                                                                       | Read   | `case-lookup-and-notes`                                       | 1                                                                                               |
 | `CaseBySessionCaseSearchCompileGet`                                                 | Write  | `case-lookup-and-notes`                                       | 1                                                                                               |
 | `CaseChecklistCheck`                                                                | Write  | `case-checklists`                                             | 1                                                                                               |
 | `CaseChecklistGet`                                                                  | Read   | `case-checklists`                                             | 1                                                                                               |
+| `CaseChecklistGetHistory`                                                           | Read   | `case-checklists`                                             | 1                                                                                               |
+| `CaseChecklistOverride`                                                             | Write  | `case-checklists`                                             | 1                                                                                               |
 | `CaseChecklistUncheck`                                                              | Write  | `case-checklists`                                             | 1                                                                                               |
 | `CaseCreateFromCaseKeyValue`                                                        | Write  | `case-record-and-files`                                       | 1                                                                                               |
-| `CaseCreationStagePerformanceCounterList`                                           | Read   | `case-lookup-and-notes`                                       | landlord                                                                                        |
+| `CaseCreationStagePerformanceCounterList`                                           | Read   | `case-record-and-files`                                       | landlord                                                                                        |
 | `CaseCreationWarningList`                                                           | Read   | `case-journal-and-events`                                     | landlord                                                                                        |
+| `CaseDecisionRequestGetDetail`                                                      | Read   | `process-operations`                                          | 1                                                                                               |
+| `CaseDecisionRequestListWaiting`                                                    | Read   | `process-operations`                                          | 1                                                                                               |
+| `CaseDecisionRequestWithdraw`                                                       | Write  | `process-operations`                                          | 1                                                                                               |
 | `CaseDiaryClear`                                                                    | Write  | `case-lookup-and-notes`                                       | 1                                                                                               |
 | `CaseDiarySet`                                                                      | Write  | `case-lookup-and-notes`                                       | 1                                                                                               |
 | `CaseEventByCaseKeyValueGet`                                                        | Read   | `case-journal-and-events`                                     | 1                                                                                               |
@@ -112,12 +137,31 @@ each agent's whole toolbox.
 | `CaseKeyJournalTransactionActivationsGet`                                           | Read   | `case-journal-replay`                                         | 1                                                                                               |
 | `CaseKeyJournalTransactionGet`                                                      | Read   | `case-journal-and-events`                                     | 1                                                                                               |
 | `CaseKeyJournalTransactionPayloadGet`                                               | Read   | `case-journal-and-events`                                     | 1                                                                                               |
+| `CaseLinkLink`                                                                      | Write  | `case-assessments-and-links`                                  | 1                                                                                               |
+| `CaseLinkListByCaseId`                                                              | Read   | `case-assessments-and-links`                                  | 1                                                                                               |
+| `CaseLinkUnlink`                                                                    | Write  | `case-assessments-and-links`                                  | 1                                                                                               |
 | `CaseList`                                                                          | Read   | `case-record-and-files`                                       | 1                                                                                               |
 | `CaseNoteByCaseKeyValueGet`                                                         | Read   | `case-journal-and-events`                                     | 1                                                                                               |
 | `CaseNoteInsert`                                                                    | Write  | `case-lookup-and-notes`                                       | 1                                                                                               |
 | `CaseNoteListByCaseKeyValue`                                                        | Read   | `case-lookup-and-notes`                                       | 1                                                                                               |
 | `CaseNoteValidate`                                                                  | Read   | `case-lookup-and-notes`                                       | 1                                                                                               |
 | `CaseNoteSetFinding`                                                                | Write  | `case-record-and-files`                                       | 1                                                                                               |
+| `CaseQaReviewList`                                                                  | Read   | `case-assessments-and-links`                                  | 1                                                                                               |
+| `CaseQaReviewSubmit`                                                                | Write  | `case-assessments-and-links`                                  | 1                                                                                               |
+| `CaseReportBuildXml`                                                                | Write  | `case-reporting`                                              | 75, 76, 77                                                                                      |
+| `CaseReportGet`                                                                     | Read   | `case-reporting`                                              | 75, 76, 77                                                                                      |
+| `CaseReportListAwaitingApproval`                                                    | Read   | `case-reporting`                                              | 75, 76, 77                                                                                      |
+| `CaseReportListByCaseId`                                                            | Read   | `case-reporting`                                              | 75, 76, 77                                                                                      |
+| `CaseReportNewVersion`                                                              | Write  | `case-reporting`                                              | 75, 76, 77                                                                                      |
+| `CaseReportProfileGet`                                                              | Read   | `case-reporting`                                              | 75, 76, 77                                                                                      |
+| `CaseReportProfileImport`                                                           | Write  | `case-reporting`                                              | 75, 76, 77                                                                                      |
+| `CaseReportProfileList`                                                             | Read   | `case-reporting`                                              | 75, 76, 77                                                                                      |
+| `CaseReportRecordFeedback`                                                          | Write  | `case-reporting`                                              | 75, 76, 77                                                                                      |
+| `CaseReportRecordSubmission`                                                        | Write  | `case-reporting`                                              | 75, 76, 77                                                                                      |
+| `CaseReportRequestApproval`                                                         | Write  | `case-reporting`                                              | 75, 76, 77                                                                                      |
+| `CaseReportSave`                                                                    | Write  | `case-reporting`                                              | 75, 76, 77                                                                                      |
+| `CaseReportStart`                                                                   | Write  | `case-reporting`                                              | 75, 76, 77                                                                                      |
+| `CaseReportWithdraw`                                                                | Write  | `case-reporting`                                              | 75, 76, 77                                                                                      |
 | `CaseResearchCreate`                                                                | Write  | `case-record-and-files`                                       | 1                                                                                               |
 | `CaseResearchListByCaseKeyValue`                                                    | Read   | `case-record-and-files`                                       | 1                                                                                               |
 | `CaseSearchCounts`                                                                  | Read   | `session-case-observability`                                  | 1                                                                                               |
@@ -130,34 +174,132 @@ each agent's whole toolbox.
 | `CaseSearchRiskMatrix`                                                              | Read   | `session-case-observability`                                  | 1                                                                                               |
 | `CaseSearchRun`                                                                     | Read   | `session-case-observability`                                  | 1                                                                                               |
 | `CaseSearchSkim`                                                                    | Write  | `session-case-observability`                                  | 1                                                                                               |
-| `CaseSimilarityGet`                                                                 | Read   | `case-lookup-and-notes`                                       | 1                                                                                               |
+| `CaseSearchWorkflows`                                                               | Read   | `case-record-and-files`                                       | 1                                                                                               |
+| `CaseSimilarityGet`                                                                 | Read   | `case-assessments-and-links`                                  | 1                                                                                               |
 | `CaseSummaryGet`                                                                    | Read   | `session-case-observability`                                  | 1                                                                                               |
 | `CaseSupervisionBreakLock`                                                          | Write  | `case-supervision`                                            | 18                                                                                              |
+| `CaseSupervisionGetLegalHold`                                                       | Read   | `case-supervision`                                            | 18                                                                                              |
 | `CaseSupervisionReassign`                                                           | Write  | `case-supervision`                                            | 18                                                                                              |
+| `CaseSupervisionSetLegalHold`                                                       | Write  | `case-supervision`                                            | 18                                                                                              |
 | `CaseSupervisionStuckLocks`                                                         | Read   | `case-supervision`                                            | 18                                                                                              |
+| `CaseSupervisionTakeOver`                                                           | Write  | `case-supervision`                                            | 18                                                                                              |
 | `CaseSupervisionWorkload`                                                           | Read   | `case-supervision`                                            | 18                                                                                              |
-| `CaseSuppressionListByCase`                                                         | Read   | `case-record-and-files`                                       | 1                                                                                               |
-| `CaseSuppressionRequest`                                                            | Write  | `case-record-and-files`                                       | 1                                                                                               |
-| `CaseSuppressionCandidateValues`                                                    | Read   | `case-record-and-files`                                       | 1                                                                                               |
-| `CaseSuppressionCandidateTransactions`                                              | Read   | `case-record-and-files`                                       | 1                                                                                               |
+| `CaseSuppressionCandidatesGetReasonDraft`                                           | Read   | `case-suppression-requests`                                   | 1                                                                                               |
+| `CaseSuppressionCandidatesListInForce`                                              | Read   | `case-suppression-requests`                                   | 1                                                                                               |
+| `CaseSuppressionCandidatesListKeys`                                                 | Read   | `case-suppression-requests`                                   | 1                                                                                               |
+| `CaseSuppressionGet`                                                                | Read   | `case-suppression-requests`                                   | 1                                                                                               |
+| `CaseSuppressionGetVersions`                                                        | Read   | `case-suppression-requests`                                   | 1                                                                                               |
+| `CaseSuppressionListAwaiting`                                                       | Read   | `case-suppression-requests`                                   | 1                                                                                               |
+| `CaseSuppressionListByCase`                                                         | Read   | `case-suppression-requests`                                                                         | 1                                                                                               |
+| `CaseSuppressionRequest`                                                            | Write  | `case-suppression-requests`                                                                         | 1                                                                                               |
+| `CaseSuppressionResubmit`                                                           | Write  | `case-suppression-requests`                                                                         | 1                                                                                               |
+| `CaseSuppressionRetract`                                                            | Write  | `case-suppression-requests`                                                                         | 1                                                                                               |
+| `CaseSuppressionCandidatesListValues`                                                    | Read   | `case-suppression-requests`                                                                         | 1                                                                                               |
+| `CaseSuppressionCandidatesListTransactions`                                              | Read   | `case-suppression-requests`                                                                         | 1                                                                                               |
 | `CaseTagMerge`                                                                      | Write  | `graph-patterns`                                              | 1                                                                                               |
 | `CaseTagListByCaseId`                                                               | Read   | `graph-patterns`                                              | 1                                                                                               |
 | `CaseTagChoices`                                                                    | Read   | `graph-patterns`                                              | 1                                                                                               |
+| `CaseWorkflowActionListVersions`                                                    | Read   | `case-workflow-action-inspector`                              | 22                                                                                              |
+| `CaseWorkflowChecklistItemListVersions`                                             | Read   | `case-workflow-checklist-item-author`                         | 19                                                                                              |
+| `CaseWorkflowChecklistListVersions`                                                 | Read   | `case-workflow-checklist-author`                              | 19                                                                                              |
+| `CaseWorkflowDisplayListVersions`                                                   | Read   | `case-workflow-display-inspector`                             | 23                                                                                              |
+| `CaseWorkflowFilterListVersions`                                                    | Read   | `case-workflow-filter-inspector-1`                            | 25                                                                                              |
+| `CaseWorkflowFormListVersions`                                                      | Read   | `case-workflow-form-inspector`                                | 21                                                                                              |
+| `CaseWorkflowListVersions`                                                          | Read   | `case-workflow-inspector`                                     | 18                                                                                              |
+| `CaseWorkflowMacroListVersions`                                                     | Read   | `case-workflow-macro-inspector`                               | 24                                                                                              |
+| `CaseWorkflowReleaseHookListVersions`                                               | Read   | `case-workflow-release-hook-author`                           | 69                                                                                              |
+| `CaseWorkflowStatusListVersions`                                                    | Read   | `case-workflow-status-inspector-1`                            | 19                                                                                              |
+| `CaseWorkflowXPathListVersions`                                                     | Read   | `case-workflow-x-path-inspector`                              | 20                                                                                              |
+| `DynamicSqlPerformanceCounterList`                                                  | Read   | `engine-queue-and-throughput-counters`                        | landlord                                                                                        |
+| `DynamicSqlQueryLogList`                                                           | Read   | `ask-jooby-observability`                                    | landlord                                                                                       |
+| `EntityAnalysisModelAbstractionCalculationListVersions`                             | Read   | `entity-analysis-model-abstraction-calculation-inspector`     | 14                                                                                              |
+| `EntityAnalysisModelAbstractionRuleListVersions`                                    | Read   | `entity-analysis-model-abstraction-rule-inspector`            | 13                                                                                              |
+| `EntityAnalysisModelActivationRuleListVersions`                                     | Read   | `entity-analysis-model-activation-rule-inspector`             | 17                                                                                              |
+| `EntityAnalysisModelActivationRuleOverrideListVersions`                             | Read   | `entity-analysis-model-activation-rule-override-inspector`    | 2                                                                                               |
+| `EntityAnalysisModelActivationRuleOverrideResubmit`                                 | Write  | `entity-analysis-model-activation-rule-override-author`       | 2                                                                                               |
+| `EntityAnalysisModelActivationRuleOverrideRetract`                                  | Write  | `entity-analysis-model-activation-rule-override-author`       | 2                                                                                               |
+| `EntityAnalysisModelActivationRuleSaveShadowVariant`                                | Write  | `entity-analysis-model-activation-rule-shadow-variant`        | 17                                                                                              |
+| `EntityAnalysisModelDictionaryKvpListVersions`                                      | Read   | `entity-analysis-model-dictionary-kvp-inspector`              | 4                                                                                               |
+| `EntityAnalysisModelDictionaryListVersions`                                         | Read   | `entity-analysis-model-dictionary-inspector`                  | 4                                                                                               |
+| `EntityAnalysisModelGatewayRuleListVersions`                                        | Read   | `entity-analysis-model-gateway-rule-inspector`                | 10                                                                                              |
+| `EntityAnalysisModelGraphRecallListVersions`                                        | Read   | `graph-recall-author`                                         | 15                                                                                              |
+| `EntityAnalysisModelHttpAdaptationListVersions`                                     | Read   | `entity-analysis-model-http-adaptation-inspector`             | 15                                                                                              |
+| `EntityAnalysisModelInlineFunctionListVersions`                                     | Read   | `entity-analysis-model-inline-function-inspector`             | 8                                                                                               |
+| `EntityAnalysisModelInlineScriptListVersions`                                       | Read   | `entity-analysis-model-inline-script-inspector`               | 9                                                                                               |
+| `EntityAnalysisModelListListVersions`                                               | Read   | `entity-analysis-model-list-inspector`                        | 3                                                                                               |
+| `EntityAnalysisModelListValueListVersions`                                          | Read   | `entity-analysis-model-list-value-inspector`                  | 3                                                                                               |
+| `EntityAnalysisModelListVersions`                                                   | Read   | `entity-analysis-model-inspector`                             | 6                                                                                               |
+| `EntityAnalysisModelOverrideListVersions`                                           | Read   | `entity-analysis-model-override-inspector`                    | 2                                                                                               |
+| `EntityAnalysisModelOverrideResubmit`                                               | Write  | `entity-analysis-model-override-author`                       | 2                                                                                               |
+| `EntityAnalysisModelOverrideRetract`                                                | Write  | `entity-analysis-model-override-author`                       | 2                                                                                               |
+| `EntityAnalysisModelRequestXPathListVersions`                                       | Read   | `entity-analysis-model-request-x-path-inspector-1`            | 7                                                                                               |
+| `EntityAnalysisModelResponseElevationRangeListVersions`                             | Read   | `entity-analysis-model-response-elevation-range-inspector`    | 17                                                                                              |
+| `EntityAnalysisModelSanctionListVersions`                                           | Read   | `entity-analysis-model-sanction-inspector`                    | 11                                                                                              |
+| `EntityAnalysisModelSvirfdListVersions`                                             | Read   | `svirfd-inspector`                                            | 15                                                                                              |
+| `EntityAnalysisModelTagListVersions`                                                | Read   | `entity-analysis-model-tag-inspector`                         | 37                                                                                              |
+| `EntityAnalysisModelTtlCounterListVersions`                                         | Read   | `entity-analysis-model-ttl-counter-inspector`                 | 12                                                                                              |
+| `EntityAnalysisModelUnlock`                                                         | Write  | `entity-analysis-model-author`                                | 6                                                                                               |
+| `EntityRiskRatingGet`                                                               | Read   | `entity-risk-and-sanction-exemptions`                         | 1, 18, 80                                                                                       |
+| `EntityRiskRatingImport`                                                            | Write  | `entity-risk-and-sanction-exemptions`                         | 1, 18, 80                                                                                       |
+| `EntityRiskRatingListDue`                                                           | Read   | `entity-risk-and-sanction-exemptions`                         | 1, 18, 80                                                                                       |
+| `EntityRiskRatingListPending`                                                       | Read   | `entity-risk-and-sanction-exemptions`                         | 1, 18, 80                                                                                       |
+| `EntityRiskRatingRetract`                                                           | Write  | `entity-risk-and-sanction-exemptions`                         | 1, 18, 80                                                                                       |
+| `EntityRiskRatingSet`                                                               | Write  | `entity-risk-and-sanction-exemptions`                         | 1, 18, 80                                                                                       |
+| `ErasureList`                                                                       | Read   | `erasure-requests`                                            | 78, 79                                                                                          |
+| `ErasurePreview`                                                                    | Read   | `erasure-requests`                                            | 78, 79                                                                                          |
+| `ErasureRequest`                                                                    | Write  | `erasure-requests`                                            | 78, 79                                                                                          |
+| `ErasureRetract`                                                                    | Write  | `erasure-requests`                                            | 78, 79                                                                                          |
+| `ExhaustiveSearchInstanceListVersions`                                              | Read   | `exhaustive-search-instance-inspector`                        | 16                                                                                              |
+| `GraphEntityMatchDecide`                                                            | Write  | `graph-patterns`                                              | 49, 1, 51                                                                                       |
+| `GraphEntityMatchList`                                                              | Read   | `graph-patterns`                                              | 49, 1, 51                                                                                       |
+| `GraphEntityMatchListByNodeId`                                                      | Read   | `graph-patterns`                                              | 49, 1, 51                                                                                       |
+| `HashCacheAssemblyInstanceJournalList`                                             | Read   | `engine-queue-and-throughput-counters`                       | landlord                                                                                       |
+| `InboundQueueAdminDelete`                                                           | Delete | `inbound-queue-admin`                                         | 6                                                                                               |
+| `InboundQueueAdminGetDepth`                                                         | Read   | `inbound-queue-admin`                                         | 6                                                                                               |
+| `InboundQueueAdminListDead`                                                         | Read   | `inbound-queue-admin`                                         | 6                                                                                               |
+| `InboundQueueAdminRequeue`                                                          | Write  | `inbound-queue-admin`                                         | 6                                                                                               |
+| `LocalCacheInstanceKeyList`                                                        | Read   | `engine-queue-and-throughput-counters`                       | landlord                                                                                       |
+| `LocalCacheInstanceLruList`                                                        | Read   | `engine-queue-and-throughput-counters`                       | landlord                                                                                       |
+| `ModelGovernanceGet`                                                                | Read   | `model-governance`                                            | 6                                                                                               |
+| `ModelGovernanceList`                                                               | Read   | `model-governance`                                            | 6                                                                                               |
+| `ModelGovernanceSet`                                                                | Write  | `model-governance`                                            | 6                                                                                               |
+| `PreservationSummary`                                                               | Read   | `preservation-summary`                                        | 38                                                                                              |
+| `ProcessBacktestListScopes`                                                         | Read   | `process-configuration`                                       | 81                                                                                              |
+| `ProcessBacktestRun`                                                                | Read   | `process-configuration`                                       | 81                                                                                              |
+| `ProcessBindingDeleteById`                                                          | Delete | `process-design`                                              | 85                                                                                              |
+| `ProcessBindingGetById`                                                             | Read   | `process-design`                                              | 85                                                                                              |
+| `ProcessBindingListByEntityGuid`                                                    | Read   | `process-design`                                              | 85                                                                                              |
+| `ProcessBindingListDecisions`                                                       | Read   | `process-design`                                              | 85                                                                                              |
+| `ProcessBindingListProcesses`                                                       | Read   | `process-design`                                              | 85                                                                                              |
+| `ProcessBindingSave`                                                                | Write  | `process-design`                                              | 85                                                                                              |
+| `ProcessDecisionLogList`                                                            | Read   | `process-observer`                                            | 1                                                                                               |
+| `ProcessDefinitionGetElementTemplates`                                              | Read   | `process-design`                                              | 81, 44                                                                                          |
+| `ProcessDefinitionGetVersion`                                                       | Read   | `process-design`                                              | 81, 44                                                                                          |
 | `ProcessDefinitionList`                                                             | Read   | `process-operations`                                          | 81, 44                                                                                          |
+| `ProcessDefinitionListCaseForms`                                                    | Read   | `process-design`                                              | 81, 44                                                                                          |
 | `ProcessDefinitionListVersions`                                                     | Read   | `process-operations`                                          | 81, 44                                                                                          |
+| `ProcessDefinitionRetire`                                                           | Write  | `process-design`                                              | 81, 44                                                                                          |
+| `ProcessDefinitionRetract`                                                          | Write  | `process-design`                                              | 81, 44                                                                                          |
+| `ProcessDefinitionSubmit`                                                           | Write  | `process-design`                                              | 81, 44                                                                                          |
+| `ProcessDryRunRun`                                                                  | Read   | `process-configuration`                                       | 81                                                                                              |
+| `ProcessHookDelete`                                                                 | Delete | `process-design`                                              | 85                                                                                              |
+| `ProcessHookGet`                                                                    | Read   | `process-design`                                              | 85                                                                                              |
 | `ProcessHookList`                                                                   | Read   | `process-operations`                                          | 85                                                                                              |
 | `ProcessHookListEvents`                                                             | Read   | `process-operations`                                          | 85                                                                                              |
 | `ProcessBindingList`                                                                | Read   | `process-operations`                                          | 85                                                                                              |
 | `ProcessBindingGet`                                                                 | Read   | `process-operations`                                          | 85                                                                                              |
+| `ProcessHookSave`                                                                   | Write  | `process-design`                                              | 85                                                                                              |
+| `ProcessInstanceCancel`                                                             | Write  | `process-recovery`                                            | 82                                                                                              |
 | `ProcessInstanceList`                                                               | Read   | `process-operations`                                          | 82                                                                                              |
+| `ProcessInstanceRetryIncident`                                                      | Write  | `process-recovery`                                            | 82                                                                                              |
 | `ProcessInstanceStart`                                                              | Write  | `process-operations`                                          | 82                                                                                              |
 | `CaseDecisionRequestList`                                                              | Read   | `process-operations`                                          | 1                                                                                               |
 | `CaseDecisionRequestGet`                                                              | Read   | `process-operations`                                          | 1                                                                                               |
-| `ProcessEngineStatusGet`                                                            | Read   | `process-observer`                                            | 86                                                                                              |
-| `ProcessBacklogGet`                                                                 | Read   | `process-observer`                                            | 86                                                                                              |
-| `ProcessOutboxList`                                                                 | Read   | `process-observer`                                            | 86                                                                                              |
-| `ProcessEmissionList`                                                               | Read   | `process-observer`                                            | 86                                                                                              |
-| `ProcessMetricsGet`                                                                 | Read   | `process-observer`                                            | 86                                                                                              |
+| `ProcessMonitoringGetEngineStatus`                                                            | Read   | `process-observer`                                            | 86                                                                                              |
+| `ProcessMonitoringGetBacklog`                                                                 | Read   | `process-observer`                                            | 86                                                                                              |
+| `ProcessMonitoringListOutbox`                                                                 | Read   | `process-observer`                                            | 86                                                                                              |
+| `ProcessMonitoringListEmission`                                                               | Read   | `process-observer`                                            | 86                                                                                              |
+| `ProcessMonitoringGetMetrics`                                                                 | Read   | `process-observer`                                            | 86                                                                                              |
 | `ProcessInstanceGet`                                                                | Read   | `process-observer`                                            | 82                                                                                              |
 | `CaseUpdate`                                                                        | Write  | `case-record-and-files`                                       | 1                                                                                               |
 | `CaseWorkflowActionCount`                                                           | Read   | `case-workflow-action-inspector`                              | 22                                                                                              |
@@ -378,6 +520,7 @@ each agent's whole toolbox.
 | `EntityAnalysisModelActivationRuleFilterFields`                                     | Read   | `entity-analysis-model-activation-rule-inspector`             | 17                                                                                              |
 | `EntityAnalysisModelActivationRuleGet`                                              | Read   | `entity-analysis-model-activation-rule-inspector`             | 17                                                                                              |
 | `EntityAnalysisModelActivationRuleGetByEntityAnalysisModelId`                       | Read   | `entity-analysis-model-activation-rule-inspector`             | 17                                                                                              |
+| `EntityAnalysisModelActivationRuleProcesses`                                        | Read   | `entity-analysis-model-activation-rule-inspector`             | 17                                                                                              |
 | `EntityAnalysisModelActivationRuleGetByGuid`                                        | Read   | `entity-analysis-model-activation-rule-inspector`             | 17                                                                                              |
 | `EntityAnalysisModelActivationRuleList`                                             | Read   | `entity-analysis-model-activation-rule-inspector`             | 17                                                                                              |
 | `EntityAnalysisModelActivationRuleOverrideCount`                                    | Read   | `entity-analysis-model-activation-rule-override-inspector`    | 2                                                                                               |
@@ -407,7 +550,7 @@ each agent's whole toolbox.
 | `EntityAnalysisModelBacktestStatus`                                                 | Read   | `entity-analysis-model-backtest-inspector`                    | 61                                                                                              |
 | `EntityAnalysisModelBacktestStop`                                                   | Write  | `entity-analysis-model-backtest-author`                       | 61                                                                                              |
 | `EntityAnalysisModelBacktestSubmit`                                                 | Write  | `entity-analysis-model-backtest-author`                       | 61                                                                                              |
-| `EntityAnalysisModelCount`                                                          | Read   | `entity-analysis-model-inspector`                             | 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40 |
+| `EntityAnalysisModelCount`                                                          | Read   | `entity-analysis-model-inspector`                             | 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40, 5, 45, 46, 47, 48, 60, 73, 74 |
 | `EntityAnalysisModelCreate`                                                         | Write  | `entity-analysis-model-author`                                | 6                                                                                               |
 | `EntityAnalysisModelDelete`                                                         | Delete | `entity-analysis-model-author`                                | 6                                                                                               |
 | `EntityAnalysisModelDependencyDependencies`                                         | Read   | `model-invocation-context-and-dependencies`                   | 8, 10, 13, 14, 16, 17, 25, 26                                                                   |
@@ -436,8 +579,8 @@ each agent's whole toolbox.
 | `EntityAnalysisModelDictionaryList`                                                 | Read   | `entity-analysis-model-dictionary-inspector`                  | 4                                                                                               |
 | `EntityAnalysisModelDictionaryUpdate`                                               | Write  | `entity-analysis-model-dictionary-author`                     | 4                                                                                               |
 | `EntityAnalysisModelDictionaryValidate`                                             | Read   | `entity-analysis-model-dictionary-test-bench`                 | 4                                                                                               |
-| `EntityAnalysisModelFilter`                                                         | Read   | `entity-analysis-model-inspector`                             | 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40 |
-| `EntityAnalysisModelFilterFields`                                                   | Read   | `entity-analysis-model-inspector`                             | 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40 |
+| `EntityAnalysisModelFilter`                                                         | Read   | `entity-analysis-model-inspector`                             | 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40, 5, 45, 46, 47, 48, 60, 73, 74 |
+| `EntityAnalysisModelFilterFields`                                                   | Read   | `entity-analysis-model-inspector`                             | 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40, 5, 45, 46, 47, 48, 60, 73, 74 |
 | `EntityAnalysisModelGatewayRuleBuildRuleFromBuilderJson`                            | Read   | `entity-analysis-model-gateway-rule-test-bench`               | 10                                                                                              |
 | `EntityAnalysisModelGatewayRuleCount`                                               | Read   | `entity-analysis-model-gateway-rule-inspector`                | 10                                                                                              |
 | `EntityAnalysisModelGatewayRuleCreate`                                              | Write  | `entity-analysis-model-gateway-rule-author`                   | 10                                                                                              |
@@ -480,6 +623,22 @@ each agent's whole toolbox.
 | `EntityAnalysisModelSvirfdDelete`                                                   | Delete | `svirfd-author`                                               | 15                                                                                              |
 | `EntityAnalysisModelSvirfdResubmit`                                                 | Write  | `svirfd-author`                                               | 15                                                                                              |
 | `EntityAnalysisModelSvirfdRetract`                                                  | Write  | `svirfd-author`                                               | 15                                                                                              |
+| `ProcessMonitoringRequeueOutbox`                                                    | Write  | `process-recovery`                                            | 86                                                                                              |
+| `ProcessOfferForCase`                                                               | Read   | `process-configuration`                                       | 85                                                                                              |
+| `ProcessOfferListByEntity`                                                          | Read   | `process-configuration`                                       | 85                                                                                              |
+| `ProcessOfferReplace`                                                               | Write  | `process-configuration`                                       | 85                                                                                              |
+| `ProcessSearchGetStatistics`                                                        | Read   | `process-observer`                                            | 82                                                                                              |
+| `ProcessSearchList`                                                                 | Read   | `process-observer`                                            | 82                                                                                              |
+| `ProcessTaskGetDiagram`                                                             | Read   | `process-observer`                                            | 83                                                                                              |
+| `ProcessTaskList`                                                                   | Read   | `process-observer`                                            | 83                                                                                              |
+| `ProcessToolList`                                                                   | Read   | `process-configuration`                                       | 81                                                                                              |
+| `ProcessTriggerAddHook`                                                             | Write  | `process-configuration`                                       | 81                                                                                              |
+| `ProcessTriggerListByDefinitionKey`                                                 | Read   | `process-configuration`                                       | 81                                                                                              |
+| `RoleRegistryListVersions`                                                          | Read   | `role-registry-inspector`                                     | 34                                                                                              |
+| `RoleRegistryPermissionListVersions`                                                | Read   | `role-registry-permission-inspector`                          | 36                                                                                              |
+| `SanctionExemptionList`                                                             | Read   | `entity-risk-and-sanction-exemptions`                         | 29, 44                                                                                          |
+| `SanctionExemptionRequest`                                                          | Write  | `entity-risk-and-sanction-exemptions`                         | 29, 44                                                                                          |
+| `SanctionExemptionRetract`                                                          | Write  | `entity-risk-and-sanction-exemptions`                         | 29, 44                                                                                          |
 | `SvirfdLookup`                                                                      | Read   | `svirfd-author`                                               | 72                                                                                              |
 | `SvirfdStatus`                                                                      | Read   | `svirfd-author`                                               | 72                                                                                              |
 | `CaseKeyJournalSvirfdGet`                                                           | Read   | `case-journal-replay`                                         | 1                                                                                               |
@@ -874,6 +1033,7 @@ each agent's whole toolbox.
 | `TenantRegistryFilterFields`                                                        | Read   | `tenant-registry-inspector`                                   | landlord                                                                                        |
 | `TenantRegistryGet`                                                                 | Read   | `tenant-registry-inspector`                                   | landlord                                                                                        |
 | `TenantRegistryList`                                                                | Read   | `tenant-registry-inspector`                                   | landlord                                                                                        |
+| `TenantRegistryListVersions`                                                        | Read   | `tenant-registry-inspector`                                   | landlord                                                                                        |
 | `TenantRegistryUpdate`                                                              | Write  | `tenant-registry-author`                                      | landlord                                                                                        |
 | `TenantRegistryValidate`                                                            | Read   | `tenant-registry-test-bench`                                  | landlord                                                                                        |
 | `TreeChildrenAbstractionCalculationGet`                                             | Read   | `tree-children-inspector-2`                                   | 14                                                                                              |
@@ -919,16 +1079,19 @@ each agent's whole toolbox.
 | `UserRegistryGetByGuid`                                                             | Read   | `user-registry-inspector`                                     | 35                                                                                              |
 | `UserRegistryList`                                                                  | Read   | `user-registry-inspector`                                     | 35                                                                                              |
 | `UserRegistryListByRoleRegistryGuid`                                                | Read   | `user-registry-inspector`                                     | 35                                                                                              |
+| `UserRegistryListVersions`                                                          | Read   | `user-registry-inspector`                                     | 35                                                                                              |
 | `UserRegistryUpdate`                                                                | Write  | `user-registry-author`                                        | 35                                                                                              |
 | `UserRegistryValidate`                                                              | Read   | `user-registry-test-bench`                                    | 35                                                                                              |
 | `VisualisationRegistryCount`                                                        | Read   | `visualisation-registry-inspector`                            | 18, 31, 32, 33                                                                                  |
 | `VisualisationRegistryCreate`                                                       | Write  | `visualisation-registry-author`                               | 31                                                                                              |
 | `VisualisationRegistryDatasourceChartKinds`                                         | Read   | `visualisation-registry-datasource-test-bench`                | 33                                                                                              |
+| `VisualisationRegistryDatasourceCheckSql`                                           | Read   | `visualisation-registry-datasource-test-bench`                | 33                                                                                              |
 | `VisualisationRegistryDatasourceCommandExecutionCard`                               | Read   | `visualisation-role-grants-and-execution`                     | 28, 1                                                                                           |
 | `VisualisationRegistryDatasourceCommandExecutionExecute`                            | Read   | `visualisation-role-grants-and-execution`                     | 28, 1                                                                                           |
 | `VisualisationRegistryDatasourceCount`                                              | Read   | `visualisation-registry-datasource-inspector`                 | 33                                                                                              |
 | `VisualisationRegistryDatasourceCreate`                                             | Write  | `visualisation-registry-datasource-author`                    | 33                                                                                              |
 | `VisualisationRegistryDatasourceDelete`                                             | Delete | `visualisation-registry-datasource-author`                    | 33                                                                                              |
+| `VisualisationRegistryDatasourceExecutionLogList`                                  | Read   | `engine-queue-and-throughput-counters`                       | landlord                                                                                       |
 | `VisualisationRegistryDatasourceFilter`                                             | Read   | `visualisation-registry-datasource-inspector`                 | 33                                                                                              |
 | `VisualisationRegistryDatasourceFilterFields`                                       | Read   | `visualisation-registry-datasource-inspector`                 | 33                                                                                              |
 | `VisualisationRegistryDatasourceGet`                                                | Read   | `visualisation-registry-datasource-inspector`                 | 33                                                                                              |
@@ -937,6 +1100,7 @@ each agent's whole toolbox.
 | `VisualisationRegistryDatasourceGetByVisualisationRegistryIdActiveOnly`             | Read   | `visualisation-registry-datasource-inspector`                 | 33, 28, 1                                                                                       |
 | `VisualisationRegistryDatasourceIntrospect`                                         | Read   | `visualisation-registry-datasource-test-bench`                | 33                                                                                              |
 | `VisualisationRegistryDatasourceList`                                               | Read   | `visualisation-registry-datasource-inspector`                 | 33                                                                                              |
+| `VisualisationRegistryDatasourceListVersions`                                       | Read   | `visualisation-registry-datasource-inspector`                 | 33                                                                                              |
 | `VisualisationRegistryDatasourcePreview`                                            | Read   | `visualisation-registry-datasource-test-bench`                | 33                                                                                              |
 | `VisualisationRegistryDatasourceRoleCreate`                                         | Write  | `datasource-and-parameter-role-grants`                        | 33                                                                                              |
 | `VisualisationRegistryDatasourceRoleDelete`                                         | Delete | `datasource-and-parameter-role-grants`                        | 33                                                                                              |
@@ -952,6 +1116,8 @@ each agent's whole toolbox.
 | `VisualisationRegistryGetByGuidActiveOnly`                                          | Read   | `visualisation-registry-inspector`                            | 31, 28, 1                                                                                       |
 | `VisualisationRegistryList`                                                         | Read   | `visualisation-registry-inspector`                            | 18, 31, 32, 33                                                                                  |
 | `VisualisationRegistryListByShowInDirectory`                                        | Read   | `visualisation-registry-inspector`                            | **none**                                                                                        |
+| `VisualisationRegistryGetDirectorySummary`                                          | Read   | `visualisation-registry-inspector`                            | 31, 28, 1                                                                                       |
+| `VisualisationRegistryListVersions`                                                 | Read   | `visualisation-registry-inspector`                            | 31, 28, 1                                                                                       |
 | `VisualisationRegistryParameterCount`                                               | Read   | `visualisation-registry-parameter-inspector`                  | 32                                                                                              |
 | `VisualisationRegistryParameterCreate`                                              | Write  | `visualisation-registry-parameter-author`                     | 32                                                                                              |
 | `VisualisationRegistryParameterDelete`                                              | Delete | `visualisation-registry-parameter-author`                     | 32                                                                                              |
@@ -962,6 +1128,7 @@ each agent's whole toolbox.
 | `VisualisationRegistryParameterGetByVisualisationRegistryId`                        | Read   | `visualisation-registry-parameter-inspector`                  | 32, 28, 1                                                                                       |
 | `VisualisationRegistryParameterGetByVisualisationRegistryIdActiveOnly`              | Read   | `visualisation-registry-parameter-inspector`                  | 32, 28, 1                                                                                       |
 | `VisualisationRegistryParameterList`                                                | Read   | `visualisation-registry-parameter-inspector`                  | 32                                                                                              |
+| `VisualisationRegistryParameterListVersions`                                        | Read   | `visualisation-registry-parameter-inspector`                  | 32                                                                                              |
 | `VisualisationRegistryParameterRoleCreate`                                          | Write  | `datasource-and-parameter-role-grants`                        | 32                                                                                              |
 | `VisualisationRegistryParameterRoleDelete`                                          | Delete | `datasource-and-parameter-role-grants`                        | 32                                                                                              |
 | `VisualisationRegistryParameterRoleListByVisualisationRegistryParameterGuid`        | Read   | `datasource-and-parameter-role-grants`                        | 32                                                                                              |
@@ -1009,6 +1176,8 @@ each agent's whole toolbox.
 | `EntityAnalysisModelTtlCounterRetract`                                              | Write  | `entity-analysis-model-ttl-counter-author`                    | 12                                                                                              |
 | `ExhaustiveSearchInstanceResubmit`                                                  | Write  | `exhaustive-search-instance-author`                           | 16                                                                                              |
 | `ExhaustiveSearchInstanceRetract`                                                   | Write  | `exhaustive-search-instance-author`                           | 16                                                                                              |
+| `WorkingCalendarGet`                                                                | Read   | `process-configuration`                                       | 85                                                                                              |
+| `WorkingCalendarReplace`                                                            | Write  | `process-configuration`                                       | 85                                                                                              |
 
 ### ActivationWatcherReplay
 
@@ -1254,6 +1423,17 @@ Retracts a rejected change to an instance, restoring its last approved state; ne
 - **Service:** `AskJoobyAnalyticsInstanceService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.AskJoobyAnalyticsInstance.cs`
 
+### AskJoobyAnalyticsInstanceSetActive
+
+`AskJoobyAnalyticsInstanceSetActive` is a **write** operation, idempotent, non-destructive.
+
+Switches an allocated AskJooby Analytics instance on or off in the live pipeline without deleting anything.
+
+- **Owning agent:** `advanced-analytics-instance-author` (Advanced Analytics Instance Author) in the Model Risk and Analytics domain
+- **Access:** permission 47
+- **Service:** `AdvancedAnalyticsPermissionSpecifications`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.AskJoobyAnalyticsInstance.cs`
+
 ### AskJoobyAnalyticsInstanceUpdate
 
 `AskJoobyAnalyticsInstanceUpdate` is a **write** operation, idempotent, non-destructive.
@@ -1444,6 +1624,99 @@ search.
 - **Service:** `AskJoobyRagChunkService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.AskJoobyRagChunk.cs`
 
+### BackgroundJobPerformanceCounterList
+
+`BackgroundJobPerformanceCounterList` is a **read** operation, idempotent, non-destructive.
+
+Lists per-minute background job performance rows -- one row per registered background job per node per minute, written
+even when the job did nothing so a dead or stuck job is visible instead of absent -- most recent first, capped at
+100000. Each row carries Alive (1 while the loop or service runs, 0 once it has ended or faulted), Workers,
+Runs/Failures/Skipped/Items and Total/MaximumMilliseconds for that minute, RunningMilliseconds (how long the cycle in
+flight had been running at sample time: the stuck detector), ConsecutiveFailures, the last started/completed/failed
+times and LastError. Supports optional date-range and search (job or instance) filters, not scoped to any tenant.
+Also accepts samplePercentage (0-100) to draw an unbiased random subset of matching rows instead of the most recent
+ones.
+
+- **Owning agent:** `engine-queue-and-throughput-counters` (Engine Queue and Throughput Counters) in the Platform
+  Reliability domain
+- **Access:** landlord only; no tenant permission grants it
+- **Permission source:** `BackgroundJobPerformanceCounterService.RequiredPermissions`
+- **Service:** `BackgroundJobPerformanceCounterService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.BackgroundJobPerformanceCounter.cs`
+
+### BackgroundQueuePerformanceCounterList
+
+`BackgroundQueuePerformanceCounterList` is a **read** operation, idempotent, non-destructive.
+
+Lists per-minute background queue rows -- one row per registered in-memory queue, buffer, backlog or gauge per node per
+minute, written even when the queue was empty so a growing or dropping queue is visible instead of absent. Each row
+carries Depth (items waiting at sample time), MaximumDepth (the highest seen in the minute where the queue tracks it),
+Enqueued, Dequeued and Dropped for the minute (zero where the queue does not count them) and OldestMilliseconds (age of
+the oldest waiting item, empty where unknown). Queues include CaseNarrativeRefreshQueue, GraphBuildQueue,
+WafAttackCapture, ApplicationLogCapture, the ProcessOutbox Pending, Processing and Dead backlogs, the AMQP queue
+backlogs and consumer counts, and the database ConnectionPool Busy, Idle and Max gauges. Supports optional date-range
+and search filters, not scoped to any tenant. Also accepts samplePercentage (0-100) to draw an unbiased random subset of
+matching rows instead of the most recent ones.
+
+  - **Owning agent:** `engine-queue-and-throughput-counters` (Engine Queue and Throughput Counters) in the Platform
+  Reliability domain
+- **Access:** landlord only; no tenant permission grants it
+- **Permission source:** `BackgroundQueuePerformanceCounterService.RequiredPermissions`
+- **Service:** `BackgroundQueuePerformanceCounterService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.BackgroundQueuePerformanceCounter.cs`
+
+### CachePayloadLatestRemovalBatchList
+
+`CachePayloadLatestRemovalBatchList` is a **read** operation, idempotent, non-destructive.
+
+Lists Redis latest-payload cache removal batches -- each row is one pruning pass that removed expired entries from a
+model's latest-count sorted set -- most recent first, with the model, the latest-count key, the reference date the pass
+used, how many entries it removed and the oldest and newest reference date among them, when it finished and how long it
+took. Child entry and response-time detail is not shown. Not scoped to any tenant. Supports optional date-range and
+search filters, not scoped to any tenant. Also accepts samplePercentage (0-100) to draw an unbiased random subset of
+matching rows instead of the most recent ones.
+
+  - **Owning agent:** `resp-observability` (Redis Observability) in the Platform Reliability domain
+- **Access:** landlord only; no tenant permission grants it
+- **Permission source:** `CachePayloadLatestRemovalBatchService.RequiredPermissions`
+- **Service:** `CachePayloadLatestRemovalBatchService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CachePayloadLatestRemovalBatch.cs`
+
+### CachePayloadRemovalBatchList
+
+`CachePayloadRemovalBatchList` is a **read** operation, idempotent, non-destructive.
+
+Lists Redis payload cache removal batches -- each row is one pruning pass that removed expired entries from a model's
+payload sorted set -- most recent first, with the model, the reference date the pass used, how many sorted-set entries
+it removed and the oldest and newest reference date among them, when it finished and how long it took. Child entry and
+response-time detail is not shown. Not scoped to any tenant. Supports optional date-range and search filters, not scoped
+to any tenant. Also accepts samplePercentage (0-100) to draw an unbiased random subset of matching rows instead of the
+most recent ones.
+
+  - **Owning agent:** `resp-observability` (Redis Observability) in the Platform Reliability domain
+- **Access:** landlord only; no tenant permission grants it
+- **Permission source:** `CachePayloadRemovalBatchService.RequiredPermissions`
+- **Service:** `CachePayloadRemovalBatchService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CachePayloadRemovalBatch.cs`
+
+### CacheTtlCounterEntryRemovalBatchList
+
+`CacheTtlCounterEntryRemovalBatchList` is a **read** operation, idempotent, non-destructive.
+
+Lists TTL counter entry removal batches -- each row is one pass of the TTL counter administration that removed expired
+hash-set entries of a TTL counter from the cache -- most recent first, with the counter, its model, the reference date
+the pass used, how many hash-set entries it removed and the oldest and newest reference date among them, when it
+finished and how long it took. Child entry and response-time detail is not shown. Not scoped to any tenant. Supports
+optional date-range and search filters, not scoped to any tenant. Also accepts samplePercentage (0-100) to draw an
+unbiased random subset of matching rows instead of the most recent ones.
+
+  - **Owning agent:** `engine-queue-and-throughput-counters` (Engine Queue and Throughput Counters) in the Platform
+  Reliability domain
+- **Access:** landlord only; no tenant permission grants it
+- **Permission source:** `CacheTtlCounterEntryRemovalBatchService.RequiredPermissions`
+- **Service:** `CacheTtlCounterEntryRemovalBatchService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CacheTtlCounterEntryRemovalBatch.cs`
+
 ### CancelAdvancedAnalyticsTrainingRun
 
 `CancelAdvancedAnalyticsTrainingRun` is a **write** operation, idempotent, non-destructive.
@@ -1475,6 +1748,147 @@ of matching rows instead of the most recent ones.
 - **Service:** `CaptureQueueHealthService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaptureQueueHealth.cs`
 
+### CaseAgentReplayAddNote
+
+`CaseAgentReplayAddNote` is a **write** operation, not idempotent, non-destructive.
+
+Adds an audit note to one result of a replay.
+
+- **Owning agent:** `case-agent-replay` (Case Agent Replay) in the Case Investigation Desk domain
+- **Access:** permission 18
+- **Service:** `CaseAgentReplayService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseAgentReplay.cs`
+
+### CaseAgentReplayCompare
+
+`CaseAgentReplayCompare` is a **read** operation, idempotent, non-destructive.
+
+Compares two replays over the cases both replayed and scored: how many each answered the same, how many each matched the
+human outcome on, and the cases they answered differently.
+
+- **Owning agent:** `case-agent-replay` (Case Agent Replay) in the Case Investigation Desk domain
+- **Access:** permission 18
+- **Service:** `CaseAgentReplayService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseAgentReplay.cs`
+
+### CaseAgentReplayGet
+
+`CaseAgentReplayGet` is a **read** operation, idempotent, non-destructive.
+
+Returns one replay: its status, the exact prompt used, the window, how many cases were selected, scored, agreed, missed
+or over-escalated, its agreement rate, and what the figures suggest should be done once it has completed.
+
+- **Owning agent:** `case-agent-replay` (Case Agent Replay) in the Case Investigation Desk domain
+- **Access:** permission 18
+- **Service:** `CaseAgentReplayService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseAgentReplay.cs`
+
+### CaseAgentReplayList
+
+`CaseAgentReplayList` is a **read** operation, idempotent, non-destructive.
+
+Lists the replays of the case triage prompt the caller can see, each with its status, the window it covered and its
+agreement figures.
+
+- **Owning agent:** `case-agent-replay` (Case Agent Replay) in the Case Investigation Desk domain
+- **Access:** permission 18
+- **Service:** `CaseAgentReplayService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseAgentReplay.cs`
+
+### CaseAgentReplayListNotes
+
+`CaseAgentReplayListNotes` is a **read** operation, idempotent, non-destructive.
+
+Lists the audit notes added to one result of a replay, with who wrote each.
+
+- **Owning agent:** `case-agent-replay` (Case Agent Replay) in the Case Investigation Desk domain
+- **Access:** permission 18
+- **Service:** `CaseAgentReplayService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseAgentReplay.cs`
+
+### CaseAgentReplayListResults
+
+`CaseAgentReplayListResults` is a **read** operation, idempotent, non-destructive.
+
+Lists the result of every case in one replay: what the model recommended against what people decided, whether the two
+agreed, and any audit disposition recorded.
+
+- **Owning agent:** `case-agent-replay` (Case Agent Replay) in the Case Investigation Desk domain
+- **Access:** permission 18
+- **Service:** `CaseAgentReplayService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseAgentReplay.cs`
+
+### CaseAgentReplaySetDisposition
+
+`CaseAgentReplaySetDisposition` is a **write** operation, idempotent, non-destructive.
+
+Records the auditor's finding on one result of a replay: that the agent was right, that the analyst was right, or that
+it is unclear.
+
+- **Owning agent:** `case-agent-replay` (Case Agent Replay) in the Case Investigation Desk domain
+- **Access:** permission 18
+- **Service:** `CaseAgentReplayService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseAgentReplay.cs`
+
+### CaseAgentReplayStart
+
+`CaseAgentReplayStart` is a **write** operation, not idempotent, non-destructive.
+
+Queues a replay of the case triage prompt over cases already closed in a date window, to compare what the model would
+have recommended with what people decided.
+
+- **Owning agent:** `case-agent-replay` (Case Agent Replay) in the Case Investigation Desk domain
+- **Access:** permission 18
+- **Service:** `CaseAgentReplayService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseAgentReplay.cs`
+
+### CaseAgentRunListByCaseId
+
+`CaseAgentRunListByCaseId` is a **read** operation, idempotent, non-destructive.
+
+Lists the recommendations the case triage agent has made about an open case, each with its recommended outcome, its
+rationale and evidence, and whether an analyst accepted or overrode it.
+
+- **Owning agent:** `case-assessments-and-links` (Case Assessments and Links) in the Case Investigation Desk domain
+- **Access:** permission 1
+- **Service:** `CaseAgentRunService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseAgentRun.cs`
+
+### CaseAnalystAssessmentList
+
+`CaseAnalystAssessmentList` is a **read** operation, idempotent, non-destructive.
+
+Shows the analyst's own view of how likely a case is to be confirmed: the view that stands now and every view recorded
+before it, withdrawn ones included, with the computed likelihood in force at the time of each.
+
+- **Owning agent:** `case-assessments-and-links` (Case Assessments and Links) in the Case Investigation Desk domain
+- **Access:** permission 1
+- **Service:** `CaseAnalystAssessmentService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseAnalystAssessment.cs`
+
+### CaseAnalystAssessmentRecord
+
+`CaseAnalystAssessmentRecord` is a **write** operation, not idempotent, non-destructive.
+
+Records the caller's own view of a case's likelihood (low, medium or high) with a mandatory reason, beside the computed
+likelihood.
+
+- **Owning agent:** `case-assessments-and-links` (Case Assessments and Links) in the Case Investigation Desk domain
+- **Access:** permission 1
+- **Service:** `CaseAnalystAssessmentService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseAnalystAssessment.cs`
+
+### CaseAnalystAssessmentWithdraw
+
+`CaseAnalystAssessmentWithdraw` is a **write** operation, not idempotent, non-destructive.
+
+Withdraws an assessment the caller recorded, so that it no longer stands; it stays in the history marked withdrawn.
+
+- **Owning agent:** `case-assessments-and-links` (Case Assessments and Links) in the Case Investigation Desk domain
+- **Access:** permission 1
+- **Service:** `CaseAnalystAssessmentService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseAnalystAssessment.cs`
+
 ### CaseAnalyticsGet
 
 `CaseAnalyticsGet` is a **read** operation, idempotent, non-destructive.
@@ -1487,6 +1901,30 @@ service level attainment, arrival rhythm, workload and handoffs.
 - **Access:** permission 1
 - **Service:** `CaseAnalyticsService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseAnalytics.cs`
+
+### CaseBulkClose
+
+`CaseBulkClose` is a **write** operation, idempotent, non-destructive.
+
+Closes up to 500 cases at once with one closing reason, and reports for each case whether it was closed or skipped (not
+found, already closed, still has open checklist items or steps, or not permitted).
+
+- **Owning agent:** `case-supervision` (Case Supervision) in the Case Investigation Desk domain
+- **Access:** permissions 1, 18
+- **Service:** `CaseBulkService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseBulk.cs`
+
+### CaseBulkReassign
+
+`CaseBulkReassign` is a **write** operation, idempotent, non-destructive.
+
+Locks up to 500 open cases to one analyst at once, and reports for each case whether it was reassigned or skipped (not
+found, conflict or invalid).
+
+- **Owning agent:** `case-supervision` (Case Supervision) in the Case Investigation Desk domain
+- **Access:** permissions 1, 18
+- **Service:** `CaseBulkService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseBulk.cs`
 
 ### CaseByCaseKeyValueGet
 
@@ -1557,6 +1995,30 @@ case timeline.
 - **Service:** `CaseChecklistService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseChecklist.cs`
 
+### CaseChecklistGetHistory
+
+`CaseChecklistGetHistory` is a **read** operation, idempotent, non-destructive.
+
+Gets the audit of the checklist of a case, newest first and at most 200 entries: items shown and hidden, ticks and
+unticks, refused ticks, and the gate blocked, overridden or bypassed, each with who did it and when.
+
+- **Owning agent:** `case-checklists` (Case Checklists) in the Case Investigation Desk domain
+- **Access:** permission 1
+- **Service:** `CaseChecklistService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseChecklist.cs`
+
+### CaseChecklistOverride
+
+`CaseChecklistOverride` is a **write** operation, not idempotent, non-destructive.
+
+Lets a supervisor release a case from its checklist gate: records that the case may leave its status, or be closed, with
+checklist items or process steps still open, and why.
+
+- **Owning agent:** `case-checklists` (Case Checklists) in the Case Investigation Desk domain
+- **Access:** permission 1
+- **Service:** `CaseChecklistService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseChecklist.cs`
+
 ### CaseChecklistUncheck
 
 `CaseChecklistUncheck` is a **write** operation, not idempotent, non-destructive.
@@ -1597,7 +2059,7 @@ e.g. 1=ExistingCasePriorityLookup) filters. Not scoped to any tenant or Model --
 shared by every model. Also accepts samplePercentage (0-100) to draw an unbiased random subset of matching rows instead
 of the most recent ones.
 
-- **Owning agent:** `case-lookup-and-notes` (Case Lookup and Notes) in the Case Investigation Desk domain
+- **Owning agent:** `case-record-and-files` (Case Record and Files) in the Case Investigation Desk domain
 - **Access:** landlord only; no tenant permission grants it
 - **Permission source:** `CaseCreationStagePerformanceCounterService.RequiredPermissions`
 - **Service:** `CaseCreationStagePerformanceCounterService`
@@ -1618,6 +2080,41 @@ rows instead of the most recent ones.
 - **Permission source:** `CaseCreationWarningService.RequiredPermissions`
 - **Service:** `CaseCreationWarningService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseCreationWarning.cs`
+
+### CaseDecisionRequestGetDetail
+
+`CaseDecisionRequestGetDetail` is a **read** operation, idempotent, non-destructive.
+
+Returns one case decision request with the process deciding it: its diagram, the steps it has been through, the people
+who completed its tasks and the step it is waiting at.
+
+- **Owning agent:** `process-operations` (Process Operations) in the Case Workflow Governance domain
+- **Access:** permission 1
+- **Service:** `CaseDecisionRequestService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseDecisionRequest.cs`
+
+### CaseDecisionRequestListWaiting
+
+`CaseDecisionRequestListWaiting` is a **read** operation, idempotent, non-destructive.
+
+Lists the decision requests still waiting for a process to decide them (a case close, a status move, a payment hold
+release and so on), with who asked and when they expire.
+
+- **Owning agent:** `process-operations` (Process Operations) in the Case Workflow Governance domain
+- **Access:** permission 1
+- **Service:** `CaseDecisionRequestService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseDecisionRequest.cs`
+
+### CaseDecisionRequestWithdraw
+
+`CaseDecisionRequestWithdraw` is a **write** operation, not idempotent, non-destructive.
+
+Withdraws a decision request the caller made while it is still waiting, with a reason, so the process stops deciding it.
+
+- **Owning agent:** `process-operations` (Process Operations) in the Case Workflow Governance domain
+- **Access:** permission 1
+- **Service:** `CaseDecisionRequestService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseDecisionRequest.cs`
 
 ### CaseDiaryClear
 
@@ -2030,6 +2527,39 @@ was read.
 - **Service:** `CaseKeyJournalService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseKeyJournal.cs`
 
+### CaseLinkLink
+
+`CaseLinkLink` is a **write** operation, not idempotent, non-destructive.
+
+Links two cases as related, with an optional reason.
+
+- **Owning agent:** `case-assessments-and-links` (Case Assessments and Links) in the Case Investigation Desk domain
+- **Access:** permission 1
+- **Service:** `CaseLinkService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseLink.cs`
+
+### CaseLinkListByCaseId
+
+`CaseLinkListByCaseId` is a **read** operation, idempotent, non-destructive.
+
+Lists the cases an analyst has linked to a case as related, with the reason given for each link.
+
+- **Owning agent:** `case-assessments-and-links` (Case Assessments and Links) in the Case Investigation Desk domain
+- **Access:** permission 1
+- **Service:** `CaseLinkService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseLink.cs`
+
+### CaseLinkUnlink
+
+`CaseLinkUnlink` is a **write** operation, not idempotent, non-destructive.
+
+Removes the link between two cases.
+
+- **Owning agent:** `case-assessments-and-links` (Case Assessments and Links) in the Case Investigation Desk domain
+- **Access:** permission 1
+- **Service:** `CaseLinkService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseLink.cs`
+
 ### CaseList
 
 `CaseList` is a **read** operation, idempotent, non-destructive.
@@ -2108,6 +2638,191 @@ changed.
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseNote.cs`
 - **Confirmation:** required before the call runs; `AgentToolDefinition.RequiresSnapshot` wraps it through
   `SnapshotOnWriteAiFunction`
+
+### CaseQaReviewList
+
+`CaseQaReviewList` is a **read** operation, idempotent, non-destructive.
+
+Says whether the caller may quality-review a closed case (it was picked for sampling, is closed, and was not closed by
+the caller) and lists the reviews already made of it.
+
+- **Owning agent:** `case-assessments-and-links` (Case Assessments and Links) in the Case Investigation Desk domain
+- **Access:** permission 1
+- **Service:** `CaseQaReviewService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseQaReview.cs`
+
+### CaseQaReviewSubmit
+
+`CaseQaReviewSubmit` is a **write** operation, not idempotent, non-destructive.
+
+Records the caller's quality review of a closed case that was picked for sampling: a pass or fail verdict on how the
+analyst handled it, a verdict on the triage agent's recommendation where there was one, and an optional comment.
+
+- **Owning agent:** `case-assessments-and-links` (Case Assessments and Links) in the Case Investigation Desk domain
+- **Access:** permission 1
+- **Service:** `CaseQaReviewService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseQaReview.cs`
+
+### CaseReportBuildXml
+
+`CaseReportBuildXml` is a **write** operation, not idempotent, non-destructive.
+
+Checks a Draft report against its profile's schemas and builds the FIU XML from the case, the narrative and the fields
+saved.
+
+- **Owning agent:** `case-reporting` (Case Reporting) in the Case Investigation Desk domain
+- **Access:** permissions 75, 76, 77
+- **Service:** `CaseReportService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseReport.cs`
+
+### CaseReportGet
+
+`CaseReportGet` is a **read** operation, idempotent, non-destructive.
+
+Returns one regulatory report with its state, the fields entered, the validation issues found and its history of
+versions, approvals and FIU feedback.
+
+- **Owning agent:** `case-reporting` (Case Reporting) in the Case Investigation Desk domain
+- **Access:** permissions 75, 76, 77
+- **Service:** `CaseReportService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseReport.cs`
+
+### CaseReportListAwaitingApproval
+
+`CaseReportListAwaitingApproval` is a **read** operation, idempotent, non-destructive.
+
+Lists the regulatory reports waiting for an approver's decision across the caller's cases.
+
+- **Owning agent:** `case-reporting` (Case Reporting) in the Case Investigation Desk domain
+- **Access:** permissions 75, 76, 77
+- **Service:** `CaseReportService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseReport.cs`
+
+### CaseReportListByCaseId
+
+`CaseReportListByCaseId` is a **read** operation, idempotent, non-destructive.
+
+Lists the regulatory reports (such as a suspicious activity report) started on a case, each with its state, profile,
+version and FIU reference once submitted.
+
+- **Owning agent:** `case-reporting` (Case Reporting) in the Case Investigation Desk domain
+- **Access:** permissions 75, 76, 77
+- **Service:** `CaseReportService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseReport.cs`
+
+### CaseReportNewVersion
+
+`CaseReportNewVersion` is a **write** operation, not idempotent, non-destructive.
+
+Starts the next version of a report the FIU rejected, copying the fields of the version rejected into a new Draft so
+they can be corrected and sent again.
+
+- **Owning agent:** `case-reporting` (Case Reporting) in the Case Investigation Desk domain
+- **Access:** permissions 75, 76, 77
+- **Service:** `CaseReportService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseReport.cs`
+
+### CaseReportProfileGet
+
+`CaseReportProfileGet` is a **read** operation, idempotent, non-destructive.
+
+Returns one report profile's template, schema documents and code lists at its current version.
+
+- **Owning agent:** `case-reporting` (Case Reporting) in the Case Investigation Desk domain
+- **Access:** permissions 75, 76, 77
+- **Service:** `CaseReportProfileService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseReportProfile.cs`
+
+### CaseReportProfileImport
+
+`CaseReportProfileImport` is a **write** operation, not idempotent, non-destructive.
+
+Imports a report profile (the FIU template, its XSD schemas and code lists) as a new version of the profile of that
+name; earlier versions stay in use by reports already started on them.
+
+- **Owning agent:** `case-reporting` (Case Reporting) in the Case Investigation Desk domain
+- **Access:** permissions 75, 76, 77
+- **Service:** `CaseReportProfileService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseReportProfile.cs`
+
+### CaseReportProfileList
+
+`CaseReportProfileList` is a **read** operation, idempotent, non-destructive.
+
+Lists the report profiles a regulatory report can be started from, each with its name, current version and description.
+
+- **Owning agent:** `case-reporting` (Case Reporting) in the Case Investigation Desk domain
+- **Access:** permissions 75, 76, 77
+- **Service:** `CaseReportProfileService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseReportProfile.cs`
+
+### CaseReportRecordFeedback
+
+`CaseReportRecordFeedback` is a **write** operation, not idempotent, non-destructive.
+
+Records what the FIU said about a submitted report: acknowledged, rejected or asking for information, with the message
+and the field it pointed at.
+
+- **Owning agent:** `case-reporting` (Case Reporting) in the Case Investigation Desk domain
+- **Access:** permissions 75, 76, 77
+- **Service:** `CaseReportService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseReport.cs`
+
+### CaseReportRecordSubmission
+
+`CaseReportRecordSubmission` is a **write** operation, not idempotent, non-destructive.
+
+Records that an approved report was filed with the FIU, with the reference the FIU gave, and places the case under legal
+hold.
+
+- **Owning agent:** `case-reporting` (Case Reporting) in the Case Investigation Desk domain
+- **Access:** permissions 75, 76, 77
+- **Service:** `CaseReportService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseReport.cs`
+
+### CaseReportRequestApproval
+
+`CaseReportRequestApproval` is a **write** operation, not idempotent, non-destructive.
+
+Sends a Validated report for approval, moving it to Pending approval.
+
+- **Owning agent:** `case-reporting` (Case Reporting) in the Case Investigation Desk domain
+- **Access:** permissions 75, 76, 77
+- **Service:** `CaseReportService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseReport.cs`
+
+### CaseReportSave
+
+`CaseReportSave` is a **write** operation, not idempotent, non-destructive.
+
+Saves the fields an analyst entered for the current version of a Draft report, replacing the fields saved before.
+
+- **Owning agent:** `case-reporting` (Case Reporting) in the Case Investigation Desk domain
+- **Access:** permissions 75, 76, 77
+- **Service:** `CaseReportService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseReport.cs`
+
+### CaseReportStart
+
+`CaseReportStart` is a **write** operation, not idempotent, non-destructive.
+
+Starts a new regulatory report on a case from an imported report profile, in the Draft state.
+
+- **Owning agent:** `case-reporting` (Case Reporting) in the Case Investigation Desk domain
+- **Access:** permissions 75, 76, 77
+- **Service:** `CaseReportService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseReport.cs`
+
+### CaseReportWithdraw
+
+`CaseReportWithdraw` is a **write** operation, not idempotent, non-destructive.
+
+Withdraws a report that has not been submitted, so that it is not filed.
+
+- **Owning agent:** `case-reporting` (Case Reporting) in the Case Investigation Desk domain
+- **Access:** permissions 75, 76, 77
+- **Service:** `CaseReportService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseReport.cs`
 
 ### CaseResearchCreate
 
@@ -2233,7 +2948,8 @@ Returns the likelihood by impact grid of the cases a search matches.
 `CaseSearchRun` is a **read** operation, idempotent, non-destructive.
 
 Lists the cases of a Case Workflow for triage, with each case's risk, why it needs the caller again and its service
-level position, in lane and Priority order with returned cases lifted.
+level position, in lane and Priority order with returned cases lifted. The columns and the sort a Case Workflow Filter
+or saved search stores are honoured: its columns come back with each case and Sort 7 applies its sort.
 
 - **Owning agent:** `session-case-observability` (Session Case Observability) in the Case Investigation Desk domain
 - **Access:** permission 1
@@ -2251,13 +2967,24 @@ Takes the next case for the caller in triage order and locks it to them, returne
 - **Service:** `CaseSearchService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseSearch.cs`
 
+### CaseSearchWorkflows
+
+`CaseSearchWorkflows` is a **read** operation, idempotent, non-destructive.
+
+Lists the Case Workflows the caller may search cases in, each with its guid and name.
+
+- **Owning agent:** `case-record-and-files` (Case Record And Files) in the Case Investigation Desk domain
+- **Access:** permission 1
+- **Service:** `CaseSearchService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseSearch.cs`
+
 ### CaseSimilarityGet
 
 `CaseSimilarityGet` is a **read** operation, idempotent, non-destructive.
 
 Finds the cases of the same workflow that resemble a case and how the closed ones were decided; informational only.
 
-- **Owning agent:** `case-lookup-and-notes` (Case Lookup and Notes) in the Case Investigation Desk domain
+- **Owning agent:** `case-assessments-and-links` (Case Assessments and Links) in the Case Investigation Desk domain
 - **Access:** permission 1
 - **Service:** `CaseSimilarityService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseSimilarity.cs`
@@ -2285,6 +3012,17 @@ Releases the lock held on an open case so that anyone may take it, recording who
 - **Service:** `CaseSupervisionService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseSupervision.cs`
 
+### CaseSupervisionGetLegalHold
+
+`CaseSupervisionGetLegalHold` is a **read** operation, idempotent, non-destructive.
+
+Says whether a case is under legal hold, since when, and for what reason.
+
+- **Owning agent:** `case-supervision` (Case Supervision) in the Case Investigation Desk domain
+- **Access:** permission 18
+- **Service:** `CaseSupervisionService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseSupervision.cs`
+
 ### CaseSupervisionReassign
 
 `CaseSupervisionReassign` is a **write** operation, idempotent, non-destructive.
@@ -2296,11 +3034,33 @@ Locks an open case to another analyst who can see it, recording the handover in 
 - **Service:** `CaseSupervisionService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseSupervision.cs`
 
+### CaseSupervisionSetLegalHold
+
+`CaseSupervisionSetLegalHold` is a **write** operation, idempotent, non-destructive.
+
+Places a case under legal hold, or lifts the hold, recording the reason in the case journal.
+
+- **Owning agent:** `case-supervision` (Case Supervision) in the Case Investigation Desk domain
+- **Access:** permission 18
+- **Service:** `CaseSupervisionService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseSupervision.cs`
+
 ### CaseSupervisionStuckLocks
 
 `CaseSupervisionStuckLocks` is a **read** operation, idempotent, non-destructive.
 
 Lists open cases that have stayed locked to someone with no activity for a given number of minutes, longest idle first.
+
+- **Owning agent:** `case-supervision` (Case Supervision) in the Case Investigation Desk domain
+- **Access:** permission 18
+- **Service:** `CaseSupervisionService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseSupervision.cs`
+
+### CaseSupervisionTakeOver
+
+`CaseSupervisionTakeOver` is a **write** operation, not idempotent, non-destructive.
+
+Takes an open case from whoever holds it and locks it to the caller, recording the reason in the case journal.
 
 - **Owning agent:** `case-supervision` (Case Supervision) in the Case Investigation Desk domain
 - **Access:** permission 18
@@ -2319,30 +3079,101 @@ open cases nobody holds.
 - **Service:** `CaseSupervisionService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseSupervision.cs`
 
-### CaseSuppressionCandidateTransactions
+### CaseSuppressionCandidatesGetReasonDraft
 
-`CaseSuppressionCandidateTransactions` is a **read** operation, idempotent, non-destructive.
+`CaseSuppressionCandidatesGetReasonDraft` is a **read** operation, idempotent, non-destructive.
+
+Builds the reason a suppression request starts with, from facts only: what is suppressed, for which key and value, how
+many transactions on this case carry it, when, how widely it is carried, and the expiry.
+
+- **Owning agent:** `case-suppression-requests` (Case Suppression Requests) in the Case Investigation Desk domain
+- **Access:** permission 1
+- **Service:** `CaseSuppressionCandidatesService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseSuppressionCandidates.cs`
+
+### CaseSuppressionCandidatesListInForce
+
+`CaseSuppressionCandidatesListInForce` is a **read** operation, idempotent, non-destructive.
+
+Lists the overrides already in force, set from any case or on the Override page, for the values that appear in the
+journal of the case key of a case, for every override key.
+
+- **Owning agent:** `case-suppression-requests` (Case Suppression Requests) in the Case Investigation Desk domain
+- **Access:** permission 1
+- **Service:** `CaseSuppressionCandidatesService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseSuppressionCandidates.cs`
+
+### CaseSuppressionCandidatesListKeys
+
+`CaseSuppressionCandidatesListKeys` is a **read** operation, idempotent, non-destructive.
+
+Lists the keys a suppression can be made on from a case: the case key of the case, with whether it is flagged Enable
+Override and so can be suppressed, then every other request XPath of the case workflow model that is.
+
+- **Owning agent:** `case-suppression-requests` (Case Suppression Requests) in the Case Investigation Desk domain
+- **Access:** permission 1
+- **Service:** `CaseSuppressionCandidatesService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseSuppressionCandidates.cs`
+
+### CaseSuppressionCandidatesListTransactions
+
+`CaseSuppressionCandidatesListTransactions` is a **read** operation, idempotent, non-destructive.
 
 Lists the transactions in the journal of a case that carry one value of an override key, with the archive ids to send
 back as evidence.
 
-- **Owning agent:** `case-record-and-files` (Case Record and Files) in the Case Investigation Desk domain
+- **Owning agent:** `case-suppression-requests` (Case Suppression Requests) in the Case Investigation Desk domain
 - **Access:** permission 1
 - **Permission source:** `CaseSuppressionCandidatesService.RequiredPermissions`
 - **Service:** `CaseSuppressionCandidatesService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseSuppression.cs`
 
-### CaseSuppressionCandidateValues
+### CaseSuppressionCandidatesListValues
 
-`CaseSuppressionCandidateValues` is a **read** operation, idempotent, non-destructive.
+`CaseSuppressionCandidatesListValues` is a **read** operation, idempotent, non-destructive.
 
 Lists the distinct values of one override key across the journal of a case, with how many transactions on the case carry
 each and, where indexed, how widely each is carried.
 
-- **Owning agent:** `case-record-and-files` (Case Record and Files) in the Case Investigation Desk domain
+- **Owning agent:** `case-suppression-requests` (Case Suppression Requests) in the Case Investigation Desk domain
 - **Access:** permission 1
 - **Permission source:** `CaseSuppressionCandidatesService.RequiredPermissions`
 - **Service:** `CaseSuppressionCandidatesService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseSuppression.cs`
+
+### CaseSuppressionGet
+
+`CaseSuppressionGet` is a **read** operation, idempotent, non-destructive.
+
+Returns one suppression request: what it asks to suppress or force, the reason, expiry, who made it, every approval
+recorded, and the case counts when it was made and now.
+
+- **Owning agent:** `case-suppression-requests` (Case Suppression Requests) in the Case Investigation Desk domain
+- **Access:** permission 1
+- **Service:** `CaseSuppressionService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseSuppression.cs`
+
+### CaseSuppressionGetVersions
+
+`CaseSuppressionGetVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists every version of one suppression request, each resubmission being a new version, with the decisions recorded on
+each.
+
+- **Owning agent:** `case-suppression-requests` (Case Suppression Requests) in the Case Investigation Desk domain
+- **Access:** permission 1
+- **Service:** `CaseSuppressionService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseSuppression.cs`
+
+### CaseSuppressionListAwaiting
+
+`CaseSuppressionListAwaiting` is a **read** operation, idempotent, non-destructive.
+
+Lists the suppression requests still waiting for approval.
+
+- **Owning agent:** `case-suppression-requests` (Case Suppression Requests) in the Case Investigation Desk domain
+- **Access:** permission 1
+- **Service:** `CaseSuppressionService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseSuppression.cs`
 
 ### CaseSuppressionListByCase
@@ -2352,7 +3183,7 @@ each and, where indexed, how widely each is carried.
 Lists the suppression requests made from one case, newest first, with their targets, evidence transactions, decisions,
 the counts when requested and what each is now: pending, approved, rejected, retracted, expired or removed.
 
-- **Owning agent:** `case-record-and-files` (Case Record and Files) in the Case Investigation Desk domain
+- **Owning agent:** `case-suppression-requests` (Case Suppression Requests) in the Case Investigation Desk domain
 - **Access:** permission 1
 - **Permission source:** `CaseSuppressionService.RequiredPermissions`
 - **Service:** `CaseSuppressionService`
@@ -2364,10 +3195,42 @@ the counts when requested and what each is now: pending, approved, rejected, ret
 
 Requests that an override key and value be suppressed or forced on models and activation rules, from a case. Nothing
 changes until different people with the approval permission approve it. The value must be one the case journal carries,
-proved by archive ids from CaseSuppressionCandidateTransactions; a reason and a future expiry are required. Flagged as
+proved by archive ids from CaseSuppressionCandidatesListTransactions; a reason and a future expiry are required. Flagged as
 written by AskJooby.
 
-- **Owning agent:** `case-record-and-files` (Case Record and Files) in the Case Investigation Desk domain
+- **Owning agent:** `case-suppression-requests` (Case Suppression Requests) in the Case Investigation Desk domain
+- **Access:** permission 1
+- **Permission source:** `CaseSuppressionService.RequiredPermissions`
+- **Service:** `CaseSuppressionService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseSuppression.cs`
+- **Confirmation:** required before the call runs; `AgentToolDefinition.RequiresSnapshot` wraps it through
+  `SnapshotOnWriteAiFunction`
+
+### CaseSuppressionResubmit
+
+`CaseSuppressionResubmit` is a **write** operation, not idempotent, non-destructive.
+
+Resubmits a suppression request that was rejected or retracted, by the person who made it, as a new version
+awaiting approval again. A new expiry in the future may be given, within the maximum, and the values forced are checked
+again.
+
+- **Owning agent:** `case-suppression-requests` (Case Suppression Requests) in the Case Investigation Desk domain
+- **Access:** permission 1
+- **Permission source:** `CaseSuppressionService.RequiredPermissions`
+- **Service:** `CaseSuppressionService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseSuppression.cs`
+- **Confirmation:** required before the call runs; `AgentToolDefinition.RequiresSnapshot` wraps it through
+  `SnapshotOnWriteAiFunction`
+
+### CaseSuppressionRetract
+
+`CaseSuppressionRetract` is a **write** operation, not idempotent, non-destructive.
+
+Withdraws a suppression request that is still pending, by the person who made it. The request moves to retracted with
+the note recorded, and it can be resubmitted after. Only the maker may do this, and never once a request has been
+decided.
+
+- **Owning agent:** `case-suppression-requests` (Case Suppression Requests) in the Case Investigation Desk domain
 - **Access:** permission 1
 - **Permission source:** `CaseSuppressionService.RequiredPermissions`
 - **Service:** `CaseSuppressionService`
@@ -2413,6 +3276,967 @@ Lists the tag names a case may carry, from its model's tag vocabulary.
 - **Service:** `CaseTagService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseTag.cs`
 
+### CaseWorkflowActionListVersions
+
+`CaseWorkflowActionListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Case Workflow Action, newest first and capped at the newest 200.
+
+- **Owning agent:** `case-workflow-action-inspector` (Case Workflow Action Inspector) in the Case Workflow Governance
+  domain
+- **Access:** permission 22
+- **Permission source:** `CaseWorkflowActionVersionHistoryService.RequiredPermissions`
+- **Service:** `CaseWorkflowActionVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseWorkflowActionVersionHistory.cs`
+
+### CaseWorkflowChecklistItemListVersions
+
+`CaseWorkflowChecklistItemListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Case Workflow Checklist Item, newest first and capped at the newest 200.
+
+- **Owning agent:** `case-workflow-checklist-item-author` (Case Workflow Checklist Item Author) in the Case Workflow
+  Governance domain
+- **Access:** permission 19
+- **Permission source:** `CaseWorkflowChecklistItemVersionHistoryService.RequiredPermissions`
+- **Service:** `CaseWorkflowChecklistItemVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseWorkflowChecklistItemVersionHistory.cs`
+
+### CaseWorkflowChecklistListVersions
+
+`CaseWorkflowChecklistListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Case Workflow Checklist, newest first and capped at the newest 200.
+
+- **Owning agent:** `case-workflow-checklist-author` (Case Workflow Checklist Author) in the Case Workflow Governance
+  domain
+- **Access:** permission 19
+- **Permission source:** `CaseWorkflowChecklistVersionHistoryService.RequiredPermissions`
+- **Service:** `CaseWorkflowChecklistVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseWorkflowChecklistVersionHistory.cs`
+
+### CaseWorkflowDisplayListVersions
+
+`CaseWorkflowDisplayListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Case Workflow Display, newest first and capped at the newest 200.
+
+- **Owning agent:** `case-workflow-display-inspector` (Case Workflow Display Inspector) in the Case Workflow Governance
+  domain
+- **Access:** permission 23
+- **Permission source:** `CaseWorkflowDisplayVersionHistoryService.RequiredPermissions`
+- **Service:** `CaseWorkflowDisplayVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseWorkflowDisplayVersionHistory.cs`
+
+### CaseWorkflowFilterListVersions
+
+`CaseWorkflowFilterListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Case Workflow Filter, newest first and capped at the newest 200.
+
+- **Owning agent:** `case-workflow-filter-inspector-1` (Case Workflow Filter Inspector 1) in the Case Workflow
+  Governance domain
+- **Access:** permission 25
+- **Permission source:** `CaseWorkflowFilterVersionHistoryService.RequiredPermissions`
+- **Service:** `CaseWorkflowFilterVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseWorkflowFilterVersionHistory.cs`
+
+### CaseWorkflowFormListVersions
+
+`CaseWorkflowFormListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Case Workflow Form, newest first and capped at the newest 200.
+
+- **Owning agent:** `case-workflow-form-inspector` (Case Workflow Form Inspector) in the Case Workflow Governance domain
+- **Access:** permission 21
+- **Permission source:** `CaseWorkflowFormVersionHistoryService.RequiredPermissions`
+- **Service:** `CaseWorkflowFormVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseWorkflowFormVersionHistory.cs`
+
+### CaseWorkflowListVersions
+
+`CaseWorkflowListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Case Workflow, newest first and capped at the newest 200. Use it for any question about
+a Case Workflow's versions, never a SQL query over the version tables.
+
+- **Owning agent:** `case-workflow-inspector` (Case Workflow Inspector) in the Case Workflow Governance domain
+- **Access:** permission 18
+- **Permission source:** `CaseWorkflowVersionHistoryService.RequiredPermissions`
+- **Service:** `CaseWorkflowVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseWorkflowVersionHistory.cs`
+
+### CaseWorkflowMacroListVersions
+
+`CaseWorkflowMacroListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Case Workflow Macro, newest first and capped at the newest 200.
+
+- **Owning agent:** `case-workflow-macro-inspector` (Case Workflow Macro Inspector) in the Case Workflow Governance
+  domain
+- **Access:** permission 24
+- **Permission source:** `CaseWorkflowMacroVersionHistoryService.RequiredPermissions`
+- **Service:** `CaseWorkflowMacroVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseWorkflowMacroVersionHistory.cs`
+
+### CaseWorkflowReleaseHookListVersions
+
+`CaseWorkflowReleaseHookListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Case Workflow Release Hook, newest first and capped at the newest 200.
+
+- **Owning agent:** `case-workflow-release-hook-author` (Case Workflow Release Hook Author) in the Case Workflow
+  Governance domain
+- **Access:** permission 69
+- **Permission source:** `CaseWorkflowReleaseHookVersionHistoryService.RequiredPermissions`
+- **Service:** `CaseWorkflowReleaseHookVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseWorkflowReleaseHookVersionHistory.cs`
+
+### CaseWorkflowStatusListVersions
+
+`CaseWorkflowStatusListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Case Workflow Status, newest first and capped at the newest 200.
+
+- **Owning agent:** `case-workflow-status-inspector-1` (Case Workflow Status Inspector 1) in the Case Workflow
+  Governance domain
+- **Access:** permission 19
+- **Permission source:** `CaseWorkflowStatusVersionHistoryService.RequiredPermissions`
+- **Service:** `CaseWorkflowStatusVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseWorkflowStatusVersionHistory.cs`
+
+### CaseWorkflowXPathListVersions
+
+`CaseWorkflowXPathListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Case Workflow XPath, newest first and capped at the newest 200.
+
+- **Owning agent:** `case-workflow-x-path-inspector` (Case Workflow X Path Inspector) in the Case Workflow Governance
+  domain
+- **Access:** permission 20
+- **Permission source:** `CaseWorkflowXPathVersionHistoryService.RequiredPermissions`
+- **Service:** `CaseWorkflowXPathVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseWorkflowXPathVersionHistory.cs`
+
+### DynamicSqlPerformanceCounterList
+
+`DynamicSqlPerformanceCounterList` is a **read** operation, idempotent, non-destructive.
+
+Lists per-minute dynamic SQL performance rows -- one row per consumer (AskJooby, DashboardCard, CaseForm, FormValidator
+and so on) per node per minute, written only when the consumer ran a statement through the guarded read only executor --
+most recent first, capped at 100000. Each row carries Executions, Failures, Timeouts, Cancellations, RowLimitHits, Rows
+and Total/MaximumMilliseconds, never SQL text or parameter values. Answers which caller is slow, failing or timing out.
+Supports optional date-range and search (consumer or instance) filters, not scoped to any tenant. Also accepts
+samplePercentage (0-100) to draw an unbiased random subset of matching rows instead of the most recent ones.
+
+- **Owning agent:** `engine-queue-and-throughput-counters` (Engine Queue and Throughput Counters) in the Platform
+  Reliability domain
+- **Access:** landlord only; no tenant permission grants it
+- **Permission source:** `DynamicSqlPerformanceCounterService.RequiredPermissions`
+- **Service:** `DynamicSqlPerformanceCounterService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.DynamicSqlPerformanceCounter.cs`
+
+### DynamicSqlQueryLogList
+
+`DynamicSqlQueryLogList` is a **read** operation, idempotent, non-destructive.
+
+Lists Ask Jooby SQL query log rows -- one row per statement Ask Jooby ran against the read-only SQL executor -- most
+recent first, with the user, the outcome (Succeeded, Failed or Timed out), the number of rows returned and how long it
+took in milliseconds. The SQL text, its parameters and the database error message are deliberately not shown: they
+belong to the user's own conversation and can contain personal data. Not scoped to any tenant. Supports optional
+date-range and search filters, not scoped to any tenant. Also accepts samplePercentage (0-100) to draw an unbiased
+random subset of matching rows instead of the most recent ones.
+
+  - **Owning agent:** `ask-jooby-observability` (Ask Jooby Observability) in the Assistant Conversation Administration
+  domain
+- **Access:** landlord only; no tenant permission grants it
+- **Permission source:** `DynamicSqlQueryLogService.RequiredPermissions`
+- **Service:** `DynamicSqlQueryLogService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.DynamicSqlQueryLog.cs`
+
+### EntityAnalysisModelAbstractionCalculationListVersions
+
+`EntityAnalysisModelAbstractionCalculationListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Abstraction Calculation, newest first and capped at the newest 200.
+
+- **Owning agent:** `entity-analysis-model-abstraction-calculation-inspector` (Entity Analysis Model Abstraction
+  Calculation Inspector) in the Detection Model Authoring domain
+- **Access:** permission 14
+- **Permission source:** `EntityAnalysisModelAbstractionCalculationVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelAbstractionCalculationVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelAbstractionCalculationVersionHistory.cs`
+
+### EntityAnalysisModelAbstractionRuleListVersions
+
+`EntityAnalysisModelAbstractionRuleListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Abstraction Rule, newest first and capped at the newest 200.
+
+- **Owning agent:** `entity-analysis-model-abstraction-rule-inspector` (Entity Analysis Model Abstraction Rule
+  Inspector) in the Detection Model Authoring domain
+- **Access:** permission 13
+- **Permission source:** `EntityAnalysisModelAbstractionRuleVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelAbstractionRuleVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelAbstractionRuleVersionHistory.cs`
+
+### EntityAnalysisModelActivationRuleListVersions
+
+`EntityAnalysisModelActivationRuleListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Activation Rule, newest first and capped at the newest 200.
+
+- **Owning agent:** `entity-analysis-model-activation-rule-inspector` (Entity Analysis Model Activation Rule Inspector)
+  in the Detection Model Authoring domain
+- **Access:** permission 17
+- **Permission source:** `EntityAnalysisModelActivationRuleVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelActivationRuleVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelActivationRuleVersionHistory.cs`
+
+### EntityAnalysisModelActivationRuleOverrideListVersions
+
+`EntityAnalysisModelActivationRuleOverrideListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Activation Rule Override, newest first and capped at the newest 200.
+
+- **Owning agent:** `entity-analysis-model-activation-rule-override-inspector` (Entity Analysis Model Activation Rule
+  Override Inspector) in the Detection Model Authoring domain
+- **Access:** permission 2
+- **Permission source:** `EntityAnalysisModelActivationRuleOverrideVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelActivationRuleOverrideVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelActivationRuleOverrideVersionHistory.cs`
+
+### EntityAnalysisModelActivationRuleOverrideResubmit
+
+`EntityAnalysisModelActivationRuleOverrideResubmit` is a **write** operation, not idempotent, non-destructive.
+
+Resubmits a rejected Force Activation Rule Override for approval again, unchanged, opening a fresh approval cycle
+without requiring an edit.
+
+- **Owning agent:** `entity-analysis-model-activation-rule-override-author` (Entity Analysis Model Activation Rule Override Author) in the Detection Model Authoring domain
+- **Access:** permission 2
+- **Service:** `EntityAnalysisModelActivationRuleOverrideService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelActivationRuleOverride.cs`
+
+### EntityAnalysisModelActivationRuleOverrideRetract
+
+`EntityAnalysisModelActivationRuleOverrideRetract` is a **write** operation, not idempotent, non-destructive.
+
+Retracts a rejected Force Activation Rule Override, restoring it to its last approved version (including bringing it
+back, if the rejected change was a removal) without opening a new approval cycle.
+
+- **Owning agent:** `entity-analysis-model-activation-rule-override-author` (Entity Analysis Model Activation Rule Override Author) in the Detection Model Authoring domain
+- **Access:** permission 2
+- **Service:** `EntityAnalysisModelActivationRuleOverrideService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelActivationRuleOverride.cs`
+
+### EntityAnalysisModelActivationRuleSaveShadowVariant
+
+`EntityAnalysisModelActivationRuleSaveShadowVariant` is a **write** operation, not idempotent, non-destructive.
+
+Saves a chosen threshold variant of an Activation Rule as a new Shadow rule that goes through approval; calling twice creates two.
+
+- **Owning agent:** `entity-analysis-model-activation-rule-shadow-variant` (Entity Analysis Model Activation Rule Shadow
+  Variant) in the Detection Model Authoring domain
+- **Access:** permission 17
+- **Permission source:** `EntityAnalysisModelActivationRuleService.WritePermissions`
+- **Service:** `EntityAnalysisModelActivationRuleService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelActivationRule.cs`
+- **Confirmation:** required before the call runs; `AgentToolDefinition.RequiresSnapshot` wraps it through
+  `SnapshotOnWriteAiFunction`
+
+### EntityAnalysisModelDictionaryKvpListVersions
+
+`EntityAnalysisModelDictionaryKvpListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Dictionary Entry, newest first and capped at the newest 200.
+
+- **Owning agent:** `entity-analysis-model-dictionary-kvp-inspector` (Entity Analysis Model Dictionary Kvp Inspector) in
+  the Model Supporting Structures domain
+- **Access:** permission 4
+- **Permission source:** `EntityAnalysisModelDictionaryKvpVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelDictionaryKvpVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelDictionaryKvpVersionHistory.cs`
+
+### EntityAnalysisModelDictionaryListVersions
+
+`EntityAnalysisModelDictionaryListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Dictionary, newest first and capped at the newest 200.
+
+- **Owning agent:** `entity-analysis-model-dictionary-inspector` (Entity Analysis Model Dictionary Inspector) in the
+  Model Supporting Structures domain
+- **Access:** permission 4
+- **Permission source:** `EntityAnalysisModelDictionaryVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelDictionaryVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelDictionaryVersionHistory.cs`
+
+### EntityAnalysisModelGatewayRuleListVersions
+
+`EntityAnalysisModelGatewayRuleListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Gateway Rule, newest first and capped at the newest 200.
+
+- **Owning agent:** `entity-analysis-model-gateway-rule-inspector` (Entity Analysis Model Gateway Rule Inspector) in the
+  Detection Model Authoring domain
+- **Access:** permission 10
+- **Permission source:** `EntityAnalysisModelGatewayRuleVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelGatewayRuleVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelGatewayRuleVersionHistory.cs`
+
+### EntityAnalysisModelGraphRecallListVersions
+
+`EntityAnalysisModelGraphRecallListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Graph Recall, newest first and capped at the newest 200.
+
+- **Owning agent:** `graph-recall-author` (Graph Recall Author) in the Model Risk and Analytics domain
+- **Access:** permission 15
+- **Permission source:** `EntityAnalysisModelGraphRecallVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelGraphRecallVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelGraphRecallVersionHistory.cs`
+
+### EntityAnalysisModelHttpAdaptationListVersions
+
+`EntityAnalysisModelHttpAdaptationListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one HTTP Adaptation, newest first and capped at the newest 200.
+
+- **Owning agent:** `entity-analysis-model-http-adaptation-inspector` (Entity Analysis Model Http Adaptation Inspector)
+  in the Model Risk and Analytics domain
+- **Access:** permission 15
+- **Permission source:** `EntityAnalysisModelHttpAdaptationVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelHttpAdaptationVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelHttpAdaptationVersionHistory.cs`
+
+### EntityAnalysisModelInlineFunctionListVersions
+
+`EntityAnalysisModelInlineFunctionListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Inline Function, newest first and capped at the newest 200.
+
+- **Owning agent:** `entity-analysis-model-inline-function-inspector` (Entity Analysis Model Inline Function Inspector)
+  in the Detection Model Authoring domain
+- **Access:** permission 8
+- **Permission source:** `EntityAnalysisModelInlineFunctionVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelInlineFunctionVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelInlineFunctionVersionHistory.cs`
+
+### EntityAnalysisModelInlineScriptListVersions
+
+`EntityAnalysisModelInlineScriptListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Inline Script, newest first and capped at the newest 200.
+
+- **Owning agent:** `entity-analysis-model-inline-script-inspector` (Entity Analysis Model Inline Script Inspector) in
+  the Detection Model Authoring domain
+- **Access:** permission 9
+- **Permission source:** `EntityAnalysisModelInlineScriptVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelInlineScriptVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelInlineScriptVersionHistory.cs`
+
+### EntityAnalysisModelListListVersions
+
+`EntityAnalysisModelListListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one List, newest first and capped at the newest 200.
+
+- **Owning agent:** `entity-analysis-model-list-inspector` (Entity Analysis Model List Inspector) in the Model
+  Supporting Structures domain
+- **Access:** permission 3
+- **Permission source:** `EntityAnalysisModelListVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelListVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelListVersionHistory.cs`
+
+### EntityAnalysisModelListValueListVersions
+
+`EntityAnalysisModelListValueListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one List Value, newest first and capped at the newest 200.
+
+- **Owning agent:** `entity-analysis-model-list-value-inspector` (Entity Analysis Model List Value Inspector) in the
+  Model Supporting Structures domain
+- **Access:** permission 3
+- **Permission source:** `EntityAnalysisModelListValueVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelListValueVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelListValueVersionHistory.cs`
+
+### EntityAnalysisModelListVersions
+
+`EntityAnalysisModelListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Model, newest first and capped at the newest 200.
+
+- **Owning agent:** `entity-analysis-model-inspector` (Entity Analysis Model Inspector) in the Detection Model Authoring
+  domain
+- **Access:** permission 6
+- **Permission source:** `EntityAnalysisModelVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelVersionHistory.cs`
+
+### EntityAnalysisModelOverrideListVersions
+
+`EntityAnalysisModelOverrideListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Override, newest first and capped at the newest 200.
+
+- **Owning agent:** `entity-analysis-model-override-inspector` (Entity Analysis Model Override Inspector) in the Model
+  Supporting Structures domain
+- **Access:** permission 2
+- **Permission source:** `EntityAnalysisModelOverrideVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelOverrideVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelOverrideVersionHistory.cs`
+
+### EntityAnalysisModelOverrideResubmit
+
+`EntityAnalysisModelOverrideResubmit` is a **write** operation, not idempotent, non-destructive.
+
+Resubmits a rejected Force Override for approval again, unchanged, opening a fresh approval cycle without requiring an
+edit.
+
+- **Owning agent:** `entity-analysis-model-override-author` (Entity Analysis Model Override Author) in the Model Supporting Structures domain
+- **Access:** permission 2
+- **Service:** `EntityAnalysisModelOverrideService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelOverride.cs`
+
+### EntityAnalysisModelOverrideRetract
+
+`EntityAnalysisModelOverrideRetract` is a **write** operation, not idempotent, non-destructive.
+
+Retracts a rejected Force Override, restoring it to its last approved version (including bringing it back, if the
+rejected change was a removal) without opening a new approval cycle.
+
+- **Owning agent:** `entity-analysis-model-override-author` (Entity Analysis Model Override Author) in the Model Supporting Structures domain
+- **Access:** permission 2
+- **Service:** `EntityAnalysisModelOverrideService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelOverride.cs`
+
+### EntityAnalysisModelRequestXPathListVersions
+
+`EntityAnalysisModelRequestXPathListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Request XPath, newest first and capped at the newest 200.
+
+- **Owning agent:** `entity-analysis-model-request-x-path-inspector-1` (Entity Analysis Model Request X Path Inspector
+  1) in the Detection Model Authoring domain
+- **Access:** permission 7
+- **Permission source:** `EntityAnalysisModelRequestXpathVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelRequestXpathVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelRequestXpathVersionHistory.cs`
+
+### EntityAnalysisModelResponseElevationRangeListVersions
+
+`EntityAnalysisModelResponseElevationRangeListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Response Elevation Range, newest first and capped at the newest 200.
+
+- **Owning agent:** `entity-analysis-model-response-elevation-range-inspector` (Entity Analysis Model Response Elevation
+  Range Inspector) in the Detection Model Authoring domain
+- **Access:** permission 17
+- **Permission source:** `EntityAnalysisModelResponseElevationRangeVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelResponseElevationRangeVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelResponseElevationRangeVersionHistory.cs`
+
+### EntityAnalysisModelSanctionListVersions
+
+`EntityAnalysisModelSanctionListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Sanction, newest first and capped at the newest 200.
+
+- **Owning agent:** `entity-analysis-model-sanction-inspector` (Entity Analysis Model Sanction Inspector) in the
+  Detection Model Authoring domain
+- **Access:** permission 11
+- **Permission source:** `EntityAnalysisModelSanctionVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelSanctionVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelSanctionVersionHistory.cs`
+
+### EntityAnalysisModelSvirfdListVersions
+
+`EntityAnalysisModelSvirfdListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Svirfd entry, newest first and capped at the newest 200.
+
+- **Owning agent:** `svirfd-inspector` (Svirfd Inspector) in the Model Risk and Analytics domain
+- **Access:** permission 15
+- **Permission source:** `EntityAnalysisModelSvirfdVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelSvirfdVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelSvirfdVersionHistory.cs`
+
+### EntityAnalysisModelTagListVersions
+
+`EntityAnalysisModelTagListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Tag, newest first and capped at the newest 200.
+
+- **Owning agent:** `entity-analysis-model-tag-inspector` (Entity Analysis Model Tag Inspector) in the Detection Model
+  Authoring domain
+- **Access:** permission 37
+- **Permission source:** `EntityAnalysisModelTagVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelTagVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelTagVersionHistory.cs`
+
+### EntityAnalysisModelTtlCounterListVersions
+
+`EntityAnalysisModelTtlCounterListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one TTL Counter, newest first and capped at the newest 200.
+
+- **Owning agent:** `entity-analysis-model-ttl-counter-inspector` (Entity Analysis Model Ttl Counter Inspector) in the
+  Detection Model Authoring domain
+- **Access:** permission 12
+- **Permission source:** `EntityAnalysisModelTtlCounterVersionHistoryService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelTtlCounterVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelTtlCounterVersionHistory.cs`
+
+### EntityAnalysisModelUnlock
+
+`EntityAnalysisModelUnlock` is a **write** operation, not idempotent, non-destructive.
+
+Unlocks a locked Model in the caller's tenant so it can be edited and deleted again; refused when it is not locked.
+
+- **Owning agent:** `entity-analysis-model-author` (Entity Analysis Model Author) in the Detection Model Authoring
+  domain
+- **Access:** permission 6
+- **Permission source:** `EntityAnalysisModelService.RequiredPermissions`
+- **Service:** `EntityAnalysisModelService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModel.cs`
+- **Confirmation:** required before the call runs; `AgentToolDefinition.RequiresSnapshot` wraps it through
+  `SnapshotOnWriteAiFunction`
+
+### EntityRiskRatingGet
+
+`EntityRiskRatingGet` is a **read** operation, idempotent, non-destructive.
+
+Returns the current risk rating of an entity key (for example an Account value) and its version history.
+
+- **Owning agent:** `entity-risk-and-sanction-exemptions` (Entity Risk and Sanction Exemptions) in the Case Investigation Desk domain
+- **Access:** permission 1, 18, 80
+- **Service:** `EntityRiskRatingService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityRiskRating.cs`
+
+### EntityRiskRatingImport
+
+`EntityRiskRatingImport` is a **write** operation, not idempotent, non-destructive.
+
+Imports up to 500 institution-supplied ratings at once, recorded as Imported and taking effect at once rather than
+waiting for approval; it needs both the write and the approval permission.
+
+- **Owning agent:** `entity-risk-and-sanction-exemptions` (Entity Risk and Sanction Exemptions) in the Case Investigation Desk domain
+- **Access:** permission 1, 18, 80
+- **Service:** `EntityRiskRatingService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityRiskRating.cs`
+
+### EntityRiskRatingListDue
+
+`EntityRiskRatingListDue` is a **read** operation, idempotent, non-destructive.
+
+Lists the current ratings whose review date has passed or is due, so that they can be reviewed.
+
+- **Owning agent:** `entity-risk-and-sanction-exemptions` (Entity Risk and Sanction Exemptions) in the Case Investigation Desk domain
+- **Access:** permission 1, 18, 80
+- **Service:** `EntityRiskRatingService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityRiskRating.cs`
+
+### EntityRiskRatingListPending
+
+`EntityRiskRatingListPending` is a **read** operation, idempotent, non-destructive.
+
+Lists the proposed ratings waiting for approval.
+
+- **Owning agent:** `entity-risk-and-sanction-exemptions` (Entity Risk and Sanction Exemptions) in the Case Investigation Desk domain
+- **Access:** permission 1, 18, 80
+- **Service:** `EntityRiskRatingService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityRiskRating.cs`
+
+### EntityRiskRatingRetract
+
+`EntityRiskRatingRetract` is a **write** operation, not idempotent, non-destructive.
+
+Withdraws the caller's own pending rating proposal before it is decided.
+
+- **Owning agent:** `entity-risk-and-sanction-exemptions` (Entity Risk and Sanction Exemptions) in the Case Investigation Desk domain
+- **Access:** permission 1, 18, 80
+- **Service:** `EntityRiskRatingService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityRiskRating.cs`
+
+### EntityRiskRatingSet
+
+`EntityRiskRatingSet` is a **write** operation, not idempotent, non-destructive.
+
+Proposes a new risk rating (low, medium or high) for an entity key, with a mandatory reason.
+
+- **Owning agent:** `entity-risk-and-sanction-exemptions` (Entity Risk and Sanction Exemptions) in the Case Investigation Desk domain
+- **Access:** permission 1, 18, 80
+- **Service:** `EntityRiskRatingService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityRiskRating.cs`
+
+### ErasureList
+
+`ErasureList` is a **read** operation, idempotent, non-destructive.
+
+Lists the erasure requests of the caller's tenant with their state, the subject and who asked.
+
+- **Owning agent:** `erasure-requests` (Erasure Requests) in the Access Control and Tenancy domain
+- **Access:** permissions 78, 79
+- **Service:** `ErasureService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.Erasure.cs`
+
+### ErasurePreview
+
+`ErasurePreview` is a **read** operation, idempotent, non-destructive.
+
+Counts what an erasure of one subject would meet, without erasing or recording anything, and says whether it would be
+refused: under legal hold, an open case, inside the retention minimum, or nothing found.
+
+- **Owning agent:** `erasure-requests` (Erasure Requests) in the Access Control and Tenancy domain
+- **Access:** permissions 78, 79
+- **Service:** `ErasureService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.Erasure.cs`
+
+### ErasureRequest
+
+`ErasureRequest` is a **write** operation, not idempotent, non-destructive.
+
+Asks for the archived data of one subject to be erased, with the reason (for example a data subject request reference).
+
+- **Owning agent:** `erasure-requests` (Erasure Requests) in the Access Control and Tenancy domain
+- **Access:** permissions 78, 79
+- **Service:** `ErasureService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.Erasure.cs`
+
+### ErasureRetract
+
+`ErasureRetract` is a **write** operation, not idempotent, non-destructive.
+
+Withdraws the caller's own pending erasure request before it is decided.
+
+- **Owning agent:** `erasure-requests` (Erasure Requests) in the Access Control and Tenancy domain
+- **Access:** permissions 78, 79
+- **Service:** `ErasureService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.Erasure.cs`
+
+### ExhaustiveSearchInstanceListVersions
+
+`ExhaustiveSearchInstanceListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Exhaustive Search Instance, newest first and capped at the newest 200.
+
+- **Owning agent:** `exhaustive-search-instance-inspector` (Exhaustive Search Instance Inspector) in the Model Risk and
+  Analytics domain
+- **Access:** permission 16
+- **Permission source:** `ExhaustiveSearchInstanceVersionHistoryService.RequiredPermissions`
+- **Service:** `ExhaustiveSearchInstanceVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ExhaustiveSearchInstanceVersionHistory.cs`
+
+### GraphEntityMatchDecide
+
+`GraphEntityMatchDecide` is a **write** operation, idempotent, non-destructive.
+
+Records the decision on a candidate entity match: confirm it as the same entity, reject it, or undo an earlier decision
+back to pending.
+
+- **Owning agent:** `graph-patterns` (Graph Patterns) in the Case Investigation Desk domain
+- **Access:** permissions 49, 1, 51
+- **Service:** `GraphEntityMatchService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.GraphEntityMatch.cs`
+
+### GraphEntityMatchList
+
+`GraphEntityMatchList` is a **read** operation, idempotent, non-destructive.
+
+Lists candidate matches between graph entities that the platform has suggested may be the same real-world entity,
+optionally filtered to one decision state and capped.
+
+- **Owning agent:** `graph-patterns` (Graph Patterns) in the Case Investigation Desk domain
+- **Access:** permissions 49, 1, 51
+- **Service:** `GraphEntityMatchService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.GraphEntityMatch.cs`
+
+### GraphEntityMatchListByNodeId
+
+`GraphEntityMatchListByNodeId` is a **read** operation, idempotent, non-destructive.
+
+Lists the candidate entity matches that involve one graph node, whatever their decision state.
+
+- **Owning agent:** `graph-patterns` (Graph Patterns) in the Case Investigation Desk domain
+- **Access:** permissions 49, 1, 51
+- **Service:** `GraphEntityMatchService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.GraphEntityMatch.cs`
+
+### HashCacheAssemblyInstanceJournalList
+
+`HashCacheAssemblyInstanceJournalList` is a **read** operation, idempotent, non-destructive.
+
+Lists hash cache assembly journal rows -- one row per node per observation of how many compiled hash-cache assemblies
+(script hashes) the node holds and how many bytes they occupy -- most recent first. A count that only ever grows points
+at assemblies that are never released. Not scoped to any tenant. Supports optional date-range and search filters, not
+scoped to any tenant. Also accepts samplePercentage (0-100) to draw an unbiased random subset of matching rows instead
+of the most recent ones.
+
+  - **Owning agent:** `engine-queue-and-throughput-counters` (Engine Queue and Throughput Counters) in the Platform
+  Reliability domain
+- **Access:** landlord only; no tenant permission grants it
+- **Permission source:** `HashCacheAssemblyInstanceJournalService.RequiredPermissions`
+- **Service:** `HashCacheAssemblyInstanceJournalService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.HashCacheAssemblyInstanceJournal.cs`
+
+### InboundQueueAdminDelete
+
+`InboundQueueAdminDelete` is a **delete** operation, not idempotent, destructive.
+
+Permanently discards one dead queued transaction, which is then never processed.
+
+- **Owning agent:** `inbound-queue-admin` (Inbound Queue Admin) in the Platform Reliability domain
+- **Access:** permission 6
+- **Service:** `InboundQueueAdminService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.InboundQueueAdmin.cs`
+
+### InboundQueueAdminGetDepth
+
+`InboundQueueAdminGetDepth` is a **read** operation, idempotent, non-destructive.
+
+Counts the transactions in the inbound queue by state: waiting (including those delayed for a retry), being processed by
+an engine node, and dead.
+
+- **Owning agent:** `inbound-queue-admin` (Inbound Queue Admin) in the Platform Reliability domain
+- **Access:** permission 6
+- **Service:** `InboundQueueAdminService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.InboundQueueAdmin.cs`
+
+### InboundQueueAdminListDead
+
+`InboundQueueAdminListDead` is a **read** operation, idempotent, non-destructive.
+
+Lists the queued transactions that gave up after the maximum attempts and wait for an operator, with the model, the
+attempts made and a short reason.
+
+- **Owning agent:** `inbound-queue-admin` (Inbound Queue Admin) in the Platform Reliability domain
+- **Access:** permission 6
+- **Service:** `InboundQueueAdminService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.InboundQueueAdmin.cs`
+
+### InboundQueueAdminRequeue
+
+`InboundQueueAdminRequeue` is a **write** operation, idempotent, non-destructive.
+
+Puts one dead queued transaction back in the queue to be tried again.
+
+- **Owning agent:** `inbound-queue-admin` (Inbound Queue Admin) in the Platform Reliability domain
+- **Access:** permission 6
+- **Service:** `InboundQueueAdminService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.InboundQueueAdmin.cs`
+
+### LocalCacheInstanceKeyList
+
+`LocalCacheInstanceKeyList` is a **read** operation, idempotent, non-destructive.
+
+Lists per-key local (in-process) cache counters -- one row per cache key per node per flush with the requests and misses
+the node's local cache saw for that key, the time spent unpacking cached values, hash-set subscription and removal
+events and dual misses (missed locally and remotely) -- most recent first. The cache key is the structural key (for
+example Payload:<model id>:<identifier>), not transaction data. Not scoped to any tenant. Supports optional date-range
+and search filters, not scoped to any tenant. Also accepts samplePercentage (0-100) to draw an unbiased random subset of
+matching rows instead of the most recent ones.
+
+  - **Owning agent:** `engine-queue-and-throughput-counters` (Engine Queue and Throughput Counters) in the Platform
+  Reliability domain
+- **Access:** landlord only; no tenant permission grants it
+- **Permission source:** `LocalCacheInstanceKeyService.RequiredPermissions`
+- **Service:** `LocalCacheInstanceKeyService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.LocalCacheInstanceKey.cs`
+
+### LocalCacheInstanceLruList
+
+`LocalCacheInstanceLruList` is a **read** operation, idempotent, non-destructive.
+
+Lists local (in-process) cache LRU counters -- one row per node per flush with the size and entry count of the node's
+local cache and the reads, adds, removals, least-recently-used evictions and updates since the previous flush, in bytes
+and in entries -- most recent first. Steady evictions mean the local cache is too small for the working set. Not scoped
+to any tenant. Supports optional date-range and search filters, not scoped to any tenant. Also accepts samplePercentage
+(0-100) to draw an unbiased random subset of matching rows instead of the most recent ones.
+
+  - **Owning agent:** `engine-queue-and-throughput-counters` (Engine Queue and Throughput Counters) in the Platform
+  Reliability domain
+- **Access:** landlord only; no tenant permission grants it
+- **Permission source:** `LocalCacheInstanceLruService.RequiredPermissions`
+- **Service:** `LocalCacheInstanceLruService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.LocalCacheInstanceLru.cs`
+
+### ModelGovernanceGet
+
+`ModelGovernanceGet` is a **read** operation, idempotent, non-destructive.
+
+Returns one model's current governance statement (owner, intended purpose, risk tier, human oversight, next review date)
+and its earlier versions, newest first.
+
+- **Owning agent:** `model-governance` (Model Governance) in the Model Risk and Analytics domain
+- **Access:** permission 6
+- **Service:** `ModelGovernanceService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ModelGovernance.cs`
+
+### ModelGovernanceList
+
+`ModelGovernanceList` is a **read** operation, idempotent, non-destructive.
+
+Lists every model of the caller's tenant (entity analysis models and Exhaustive adaptations) with where its governance
+statement stands: whether one is recorded, the accountable person, the risk tier and whether its review is current, due
+within 30 days or overdue.
+
+- **Owning agent:** `model-governance` (Model Governance) in the Model Risk and Analytics domain
+- **Access:** permission 6
+- **Service:** `ModelGovernanceService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ModelGovernance.cs`
+
+### ModelGovernanceSet
+
+`ModelGovernanceSet` is a **write** operation, not idempotent, non-destructive.
+
+Records a new version of a model's governance statement: the accountable person, what the model is for, its risk tier
+and how a person oversees it.
+
+- **Owning agent:** `model-governance` (Model Governance) in the Model Risk and Analytics domain
+- **Access:** permission 6
+- **Service:** `ModelGovernanceService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ModelGovernance.cs`
+
+### PreservationSummary
+
+`PreservationSummary` is a **read** operation, idempotent, non-destructive.
+
+Describes what an export of the caller's tenant would carry, section by section, with sizes. Nothing is exported.
+
+- **Owning agent:** `preservation-summary` (Preservation Summary) in the Access Control and Tenancy domain
+- **Access:** permission 38
+- **Permission source:** `PreservationService.RequiredPermissions`
+- **Service:** `PreservationService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.Preservation.cs`
+
+### ProcessBacktestListScopes
+
+`ProcessBacktestListScopes` is a **read** operation, idempotent, non-destructive.
+
+Lists the case workflows a process backtest may sample cases from.
+
+- **Owning agent:** `process-configuration` (Process Configuration) in the Case Workflow Governance domain
+- **Access:** permission 81
+- **Service:** `ProcessBacktestService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessBacktest.cs`
+
+### ProcessBacktestRun
+
+`ProcessBacktestRun` is a **read** operation, idempotent, non-destructive.
+
+Replays a process document over a sample of existing cases and reports the paths it would have taken and how often,
+without starting an instance or changing a case.
+
+- **Owning agent:** `process-configuration` (Process Configuration) in the Case Workflow Governance domain
+- **Access:** permission 81
+- **Service:** `ProcessBacktestService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessBacktest.cs`
+
+### ProcessBindingDeleteById
+
+`ProcessBindingDeleteById` is a **delete** operation, not idempotent, destructive.
+
+Permanently deletes one process binding, so the entity no longer starts or waits for a process.
+
+- **Owning agent:** `process-design` (Process Design) in the Case Workflow Governance domain
+- **Access:** permission 85
+- **Service:** `ProcessBindingService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessBinding.cs`
+
+### ProcessBindingGetById
+
+`ProcessBindingGetById` is a **read** operation, idempotent, non-destructive.
+
+Returns one process binding by its numeric identifier.
+
+- **Owning agent:** `process-design` (Process Design) in the Case Workflow Governance domain
+- **Access:** permission 85
+- **Service:** `ProcessBindingService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessBinding.cs`
+
+### ProcessBindingListByEntityGuid
+
+`ProcessBindingListByEntityGuid` is a **read** operation, idempotent, non-destructive.
+
+Lists the process bindings attached to one case workflow form, macro, status, action or case workflow, with their mode,
+process, variable mapping and whether each is enabled.
+
+- **Owning agent:** `process-design` (Process Design) in the Case Workflow Governance domain
+- **Access:** permission 85
+- **Service:** `ProcessBindingService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessBinding.cs`
+
+### ProcessBindingListDecisions
+
+`ProcessBindingListDecisions` is a **read** operation, idempotent, non-destructive.
+
+Lists the decisions a binding on one entity can take (for example approve or reject on a form), with the numeric id each
+is saved under.
+
+- **Owning agent:** `process-design` (Process Design) in the Case Workflow Governance domain
+- **Access:** permission 85
+- **Service:** `ProcessBindingService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessBinding.cs`
+
+### ProcessBindingListProcesses
+
+`ProcessBindingListProcesses` is a **read** operation, idempotent, non-destructive.
+
+Lists the approved processes a binding may start, by definition key and name.
+
+- **Owning agent:** `process-design` (Process Design) in the Case Workflow Governance domain
+- **Access:** permission 85
+- **Service:** `ProcessBindingService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessBinding.cs`
+
+### ProcessBindingSave
+
+`ProcessBindingSave` is a **write** operation, not idempotent, non-destructive.
+
+Creates a process binding, or updates the one whose id is given, so that using a case workflow entity (submitting a
+form, running a macro, moving into a status) starts a process or waits for its decision.
+
+- **Owning agent:** `process-design` (Process Design) in the Case Workflow Governance domain
+- **Access:** permission 85
+- **Service:** `ProcessBindingService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessBinding.cs`
+
+### ProcessDecisionLogList
+
+`ProcessDecisionLogList` is a **read** operation, idempotent, non-destructive.
+
+Lists the decision table evaluations recorded for a case: the inputs, the outputs and the rules that matched.
+
+- **Owning agent:** `process-observer` (Process Observer) in the Case Workflow Governance domain
+- **Access:** permission 1
+- **Service:** `ProcessDecisionLogService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessDecisionLog.cs`
+
+### ProcessDefinitionGetElementTemplates
+
+`ProcessDefinitionGetElementTemplates` is a **read** operation, idempotent, non-destructive.
+
+Returns the element templates (JSON) the process designer offers for service tasks and events, which say what each Jube
+step needs configured.
+
+- **Owning agent:** `process-design` (Process Design) in the Case Workflow Governance domain
+- **Access:** permissions 81, 44
+- **Service:** `ProcessDefinitionService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessDefinition.cs`
+
+### ProcessDefinitionGetVersion
+
+`ProcessDefinitionGetVersion` is a **read** operation, idempotent, non-destructive.
+
+Returns one version of a process or decision table: its kind, status (draft, pending approval, approved, rejected,
+deleted or superseded), hash and the document itself.
+
+- **Owning agent:** `process-design` (Process Design) in the Case Workflow Governance domain
+- **Access:** permissions 81, 44
+- **Service:** `ProcessDefinitionService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessDefinition.cs`
+
 ### ProcessDefinitionList
 
 `ProcessDefinitionList` is a **read** operation, idempotent, non-destructive.
@@ -2422,6 +4246,18 @@ Lists the BPMN processes and DMN decision tables in the catalogue with their new
 - **Owning agent:** `process-operations` (Process Operations) in the Case Workflow Governance domain
 - **Access:** permission 81, 44
 - **Permission source:** `ProcessDefinitionService.RequiredPermissions`
+- **Service:** `ProcessDefinitionService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessDefinition.cs`
+
+### ProcessDefinitionListCaseForms
+
+`ProcessDefinitionListCaseForms` is a **read** operation, idempotent, non-destructive.
+
+Lists the case forms a process can collect from a person, with the case workflow that owns each and the field names a
+process can map to variables.
+
+- **Owning agent:** `process-design` (Process Design) in the Case Workflow Governance domain
+- **Access:** permissions 81, 44
 - **Service:** `ProcessDefinitionService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessDefinition.cs`
 
@@ -2436,6 +4272,76 @@ Lists every version of one process or decision table with who uploaded, submitte
 - **Permission source:** `ProcessDefinitionService.RequiredPermissions`
 - **Service:** `ProcessDefinitionService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessDefinition.cs`
+
+### ProcessDefinitionRetire
+
+`ProcessDefinitionRetire` is a **write** operation, not idempotent, destructive.
+
+Retires a whole BPMN process definition: its approved versions are marked retired and the engine suspends the
+definition, so no new instance of it starts.
+
+- **Owning agent:** `process-design` (Process Design) in the Case Workflow Governance domain
+- **Access:** permissions 81, 44
+- **Service:** `ProcessDefinitionService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessDefinition.cs`
+
+### ProcessDefinitionRetract
+
+`ProcessDefinitionRetract` is a **write** operation, not idempotent, non-destructive.
+
+Withdraws a version pending approval back to draft, so it can be edited and submitted again.
+
+- **Owning agent:** `process-design` (Process Design) in the Case Workflow Governance domain
+- **Access:** permissions 81, 44
+- **Service:** `ProcessDefinitionService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessDefinition.cs`
+
+### ProcessDefinitionSubmit
+
+`ProcessDefinitionSubmit` is a **write** operation, not idempotent, non-destructive.
+
+Submits a draft version of a process or decision table for approval, naming the Jube user its service tasks will run as
+and the permissions needed to start it.
+
+- **Owning agent:** `process-design` (Process Design) in the Case Workflow Governance domain
+- **Access:** permissions 81, 44
+- **Service:** `ProcessDefinitionService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessDefinition.cs`
+
+### ProcessDryRunRun
+
+`ProcessDryRunRun` is a **read** operation, idempotent, non-destructive.
+
+Runs a process document in simulation, with the variables, choices and results given, and reports the path it takes and
+the guard findings, without starting an instance, calling a tool or changing anything.
+
+- **Owning agent:** `process-configuration` (Process Configuration) in the Case Workflow Governance domain
+- **Access:** permission 81
+- **Service:** `ProcessDryRunService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessDryRun.cs`
+
+### ProcessHookDelete
+
+`ProcessHookDelete` is a **delete** operation, not idempotent, destructive.
+
+Permanently deletes a process hook, so the event no longer starts or correlates a process.
+
+- **Owning agent:** `process-design` (Process Design) in the Case Workflow Governance domain
+- **Access:** permission 85
+- **Service:** `ProcessHookService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessHook.cs`
+
+### ProcessHookGet
+
+`ProcessHookGet` is a **read** operation, idempotent, non-destructive.
+
+Returns one process hook: the platform event it listens to, its scope, whether it starts a new instance or correlates a
+message into a waiting one, and the variable mapping.
+
+- **Owning agent:** `process-design` (Process Design) in the Case Workflow Governance domain
+- **Access:** permission 85
+- **Service:** `ProcessHookService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessHook.cs`
 
 ### ProcessHookList
 
@@ -2485,6 +4391,29 @@ Returns the process attached to one case workflow form, macro, status, workflow 
 - **Service:** `ProcessBindingService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessBinding.cs`
 
+### ProcessHookSave
+
+`ProcessHookSave` is a **write** operation, not idempotent, non-destructive.
+
+Creates a process hook, or updates the one whose id is given, so that a platform event (a case created, a status changed
+and so on) starts a process or correlates a message into one that is waiting.
+
+- **Owning agent:** `process-design` (Process Design) in the Case Workflow Governance domain
+- **Access:** permission 85
+- **Service:** `ProcessHookService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessHook.cs`
+
+### ProcessInstanceCancel
+
+`ProcessInstanceCancel` is a **write** operation, not idempotent, non-destructive.
+
+Cancels a running process instance, asking the engine to stop it and recording the reason.
+
+- **Owning agent:** `process-recovery` (Process Recovery) in the Case Workflow Governance domain
+- **Access:** permission 82
+- **Service:** `ProcessInstanceService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessInstance.cs`
+
 ### ProcessInstanceList
 
 `ProcessInstanceList` is a **read** operation, idempotent, non-destructive.
@@ -2494,6 +4423,17 @@ Lists the process instances the caller may see, newest first, optionally for one
 - **Owning agent:** `process-operations` (Process Operations) in the Case Workflow Governance domain
 - **Access:** permission 82
 - **Permission source:** `ProcessInstanceService.RequiredPermissions`
+- **Service:** `ProcessInstanceService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessInstance.cs`
+
+### ProcessInstanceRetryIncident
+
+`ProcessInstanceRetryIncident` is a **write** operation, not idempotent, non-destructive.
+
+Retries the failed step of a process instance that has an incident, so the engine tries it again.
+
+- **Owning agent:** `process-recovery` (Process Recovery) in the Case Workflow Governance domain
+- **Access:** permission 82
 - **Service:** `ProcessInstanceService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessInstance.cs`
 
@@ -2535,9 +4475,9 @@ Lists the decisions on cases that were asked for and are being driven to a final
 - **Service:** `CaseDecisionRequestService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseDecisionRequest.cs`
 
-### ProcessEngineStatusGet
+### ProcessMonitoringGetEngineStatus
 
-`ProcessEngineStatusGet` is a **read** operation, idempotent, non-destructive.
+`ProcessMonitoringGetEngineStatus` is a **read** operation, idempotent, non-destructive.
 
 Reports the process engine's health and load, the external task backlog, the event queue and dead letters, step outcomes, hooks and per-process counts in one view.
 
@@ -2547,9 +4487,9 @@ Reports the process engine's health and load, the external task backlog, the eve
 - **Service:** `ProcessMonitoringService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessMonitoring.cs`
 
-### ProcessBacklogGet
+### ProcessMonitoringGetBacklog
 
-`ProcessBacklogGet` is a **read** operation, idempotent, non-destructive.
+`ProcessMonitoringGetBacklog` is a **read** operation, idempotent, non-destructive.
 
 Lists the external task backlog per topic with tasks waiting, tasks held by a worker and the oldest wait in seconds.
 
@@ -2559,9 +4499,9 @@ Lists the external task backlog per topic with tasks waiting, tasks held by a wo
 - **Service:** `ProcessMonitoringService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessMonitoring.cs`
 
-### ProcessOutboxList
+### ProcessMonitoringListOutbox
 
-`ProcessOutboxList` is a **read** operation, idempotent, non-destructive.
+`ProcessMonitoringListOutbox` is a **read** operation, idempotent, non-destructive.
 
 Lists the events waiting to be matched to process hooks, optionally by status, with attempts, reason codes and hooks fired; dead rows need a person.
 
@@ -2571,9 +4511,9 @@ Lists the events waiting to be matched to process hooks, optionally by status, w
 - **Service:** `ProcessMonitoringService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessMonitoring.cs`
 
-### ProcessEmissionList
+### ProcessMonitoringListEmission
 
-`ProcessEmissionList` is a **read** operation, idempotent, non-destructive.
+`ProcessMonitoringListEmission` is a **read** operation, idempotent, non-destructive.
 
 Lists the attempts to hand platform events to the process machinery, optionally only failures or one business key, each with the event as it was.
 
@@ -2583,9 +4523,9 @@ Lists the attempts to hand platform events to the process machinery, optionally 
 - **Service:** `ProcessMonitoringService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessMonitoring.cs`
 
-### ProcessMetricsGet
+### ProcessMonitoringGetMetrics
 
-`ProcessMetricsGet` is a **read** operation, idempotent, non-destructive.
+`ProcessMonitoringGetMetrics` is a **read** operation, idempotent, non-destructive.
 
 Returns this node's process counters since it started: instances started, steps by outcome and events handled, held back, retried or dead.
 
@@ -5633,6 +7573,20 @@ Lists Activation Rules belonging to a given Model, scoped to the caller's tenant
 - **Service:** `EntityAnalysisModelActivationRuleService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelActivationRule.cs`
 
+### EntityAnalysisModelActivationRuleProcesses
+
+`EntityAnalysisModelActivationRuleProcesses` is a **read** operation, idempotent, non-destructive.
+
+Lists the approved BPMN process definitions of the calling user's tenant, by definition key and name, that an
+Activation Rule can start when it fires.
+
+- **Owning agent:** `entity-analysis-model-activation-rule-inspector` (Entity Analysis Model Activation Rule Inspector)
+  in the Detection Model Authoring domain
+- **Access:** permission 17
+- **Permission source:** `EntityAnalysisModelActivationRuleService.ReadPermissions`
+- **Service:** `EntityAnalysisModelActivationRuleService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelActivationRule.cs`
+
 ### EntityAnalysisModelActivationRuleGetByGuid
 
 `EntityAnalysisModelActivationRuleGetByGuid` is a **read** operation, idempotent, non-destructive.
@@ -6087,7 +8041,7 @@ Counts the Entity Analysis Models matching query builder JSON, optionally groupe
 
 - **Owning agent:** `entity-analysis-model-inspector` (Entity Analysis Model Inspector) in the Detection Model Authoring
   domain
-- **Access:** permission 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40
+- **Access:** permission 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40, 5, 45, 46, 47, 48, 60, 73, 74
 - **Permission source:** `EntityAnalysisModelService.ListPermissions`
 - **Service:** `EntityAnalysisModelService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModel.cs`
@@ -6544,7 +8498,7 @@ Returns the Entity Analysis Models matching query builder JSON, keyset-paged and
 
 - **Owning agent:** `entity-analysis-model-inspector` (Entity Analysis Model Inspector) in the Detection Model Authoring
   domain
-- **Access:** permission 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40
+- **Access:** permission 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40, 5, 45, 46, 47, 48, 60, 73, 74
 - **Permission source:** `EntityAnalysisModelService.ListPermissions`
 - **Service:** `EntityAnalysisModelService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModel.cs`
@@ -6557,7 +8511,7 @@ Lists the fields a query builder JSON filter over Entity Analysis Models may use
 
 - **Owning agent:** `entity-analysis-model-inspector` (Entity Analysis Model Inspector) in the Detection Model Authoring
   domain
-- **Access:** permission 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40
+- **Access:** permission 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 3, 4, 1, 40, 5, 45, 46, 47, 48, 60, 73, 74
 - **Permission source:** `EntityAnalysisModelService.ListPermissions`
 - **Service:** `EntityAnalysisModelService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModel.cs`
@@ -7114,6 +9068,189 @@ Retracts a rejected Svirfd entry, restoring it to its last approved version with
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.EntityAnalysisModelSvirfd.cs`
 - **Confirmation:** required before the call runs; `AgentToolDefinition.RequiresSnapshot` wraps it through
   `SnapshotOnWriteAiFunction`
+
+### ProcessMonitoringRequeueOutbox
+
+`ProcessMonitoringRequeueOutbox` is a **write** operation, idempotent, non-destructive.
+
+Puts one dead process outbox row (an event that gave up after its attempts) back to be sent again.
+
+- **Owning agent:** `process-recovery` (Process Recovery) in the Case Workflow Governance domain
+- **Access:** permission 86
+- **Service:** `ProcessMonitoringService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessMonitoring.cs`
+
+### ProcessOfferForCase
+
+`ProcessOfferForCase` is a **read** operation, idempotent, non-destructive.
+
+Lists the processes an analyst may start on one case, with the case form each collects when started, as the case page
+offers them.
+
+- **Owning agent:** `process-configuration` (Process Configuration) in the Case Workflow Governance domain
+- **Access:** permission 85
+- **Service:** `ProcessOfferService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessOffer.cs`
+
+### ProcessOfferListByEntity
+
+`ProcessOfferListByEntity` is a **read** operation, idempotent, non-destructive.
+
+Lists the processes offered to people on one case workflow entity, in the order they are shown.
+
+- **Owning agent:** `process-configuration` (Process Configuration) in the Case Workflow Governance domain
+- **Access:** permission 85
+- **Service:** `ProcessOfferService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessOffer.cs`
+
+### ProcessOfferReplace
+
+`ProcessOfferReplace` is a **write** operation, idempotent, non-destructive.
+
+Replaces the whole list of processes offered on one case workflow entity with the keys given, in that order.
+
+- **Owning agent:** `process-configuration` (Process Configuration) in the Case Workflow Governance domain
+- **Access:** permission 85
+- **Service:** `ProcessOfferService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessOffer.cs`
+
+### ProcessSearchGetStatistics
+
+`ProcessSearchGetStatistics` is a **read** operation, idempotent, non-destructive.
+
+Counts, for every process and each of its steps, the instances running, overdue and with an incident, instances finished
+in the last 24 hours and the average minutes a step takes.
+
+- **Owning agent:** `process-observer` (Process Observer) in the Case Workflow Governance domain
+- **Access:** permission 82
+- **Service:** `ProcessSearchService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessSearch.cs`
+
+### ProcessSearchList
+
+`ProcessSearchList` is a **read** operation, idempotent, non-destructive.
+
+Searches process instances by state (running, completed or all), process, business key, case, starter, who they wait on,
+step, overdue and incident, and returns the matches, capped by the optional limit.
+
+- **Owning agent:** `process-observer` (Process Observer) in the Case Workflow Governance domain
+- **Access:** permission 82
+- **Service:** `ProcessSearchService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessSearch.cs`
+
+### ProcessTaskGetDiagram
+
+`ProcessTaskGetDiagram` is a **read** operation, idempotent, non-destructive.
+
+Returns the BPMN diagram of the version of the process a task belongs to, and the activity that is waiting for it.
+
+- **Owning agent:** `process-observer` (Process Observer) in the Case Workflow Governance domain
+- **Access:** permission 83
+- **Service:** `ProcessTaskService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessTask.cs`
+
+### ProcessTaskList
+
+`ProcessTaskList` is a **read** operation, idempotent, non-destructive.
+
+Lists the process tasks open to the caller (assigned to them or to a role they hold), each with the case it is about and
+when it was created.
+
+- **Owning agent:** `process-observer` (Process Observer) in the Case Workflow Governance domain
+- **Access:** permission 83
+- **Service:** `ProcessTaskService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessTask.cs`
+
+### ProcessToolList
+
+`ProcessToolList` is a **read** operation, idempotent, non-destructive.
+
+Lists the tools a process service task may call, each classed as a read or a write, with its parameters.
+
+- **Owning agent:** `process-configuration` (Process Configuration) in the Case Workflow Governance domain
+- **Access:** permission 81
+- **Service:** `ProcessToolService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessTool.cs`
+
+### ProcessTriggerAddHook
+
+`ProcessTriggerAddHook` is a **write** operation, not idempotent, non-destructive.
+
+Adds a hook that starts a process when a platform event happens, from the process's own page.
+
+- **Owning agent:** `process-configuration` (Process Configuration) in the Case Workflow Governance domain
+- **Access:** permission 81
+- **Service:** `ProcessTriggerService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessTrigger.cs`
+
+### ProcessTriggerListByDefinitionKey
+
+`ProcessTriggerListByDefinitionKey` is a **read** operation, idempotent, non-destructive.
+
+Lists what starts a process: the hooks and the bindings that name it, with the event or entity each listens to.
+
+- **Owning agent:** `process-configuration` (Process Configuration) in the Case Workflow Governance domain
+- **Access:** permission 81
+- **Service:** `ProcessTriggerService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessTrigger.cs`
+
+### RoleRegistryListVersions
+
+`RoleRegistryListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Role, newest first and capped at the newest 200.
+
+- **Owning agent:** `role-registry-inspector` (Role Registry Inspector) in the Access Control and Tenancy domain
+- **Access:** permission 34
+- **Permission source:** `RoleRegistryVersionHistoryService.RequiredPermissions`
+- **Service:** `RoleRegistryVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.RoleRegistryVersionHistory.cs`
+
+### RoleRegistryPermissionListVersions
+
+`RoleRegistryPermissionListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Role Permission, newest first and capped at the newest 200.
+
+- **Owning agent:** `role-registry-permission-inspector` (Role Registry Permission Inspector) in the Access Control and
+  Tenancy domain
+- **Access:** permission 36
+- **Permission source:** `RoleRegistryPermissionVersionHistoryService.RequiredPermissions`
+- **Service:** `RoleRegistryPermissionVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.RoleRegistryPermissionVersionHistory.cs`
+
+### SanctionExemptionList
+
+`SanctionExemptionList` is a **read** operation, idempotent, non-destructive.
+
+Lists the sanction exemptions (a screened name judged not to match a list entry), optionally only those in one state.
+
+- **Owning agent:** `entity-risk-and-sanction-exemptions` (Entity Risk and Sanction Exemptions) in the Case Investigation Desk domain
+- **Access:** permissions 29, 44
+- **Service:** `SanctionExemptionService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.SanctionExemption.cs`
+
+### SanctionExemptionRequest
+
+`SanctionExemptionRequest` is a **write** operation, not idempotent, non-destructive.
+
+Requests that one sanction list entry be treated as not matching one screened name.
+
+- **Owning agent:** `entity-risk-and-sanction-exemptions` (Entity Risk and Sanction Exemptions) in the Case Investigation Desk domain
+- **Access:** permissions 29, 44
+- **Service:** `SanctionExemptionService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.SanctionExemption.cs`
+
+### SanctionExemptionRetract
+
+`SanctionExemptionRetract` is a **write** operation, not idempotent, non-destructive.
+
+Withdraws the caller's own pending exemption request before it is decided.
+
+- **Owning agent:** `entity-risk-and-sanction-exemptions` (Entity Risk and Sanction Exemptions) in the Case Investigation Desk domain
+- **Access:** permissions 29, 44
+- **Service:** `SanctionExemptionService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.SanctionExemption.cs`
 
 ### SvirfdLookup
 
@@ -11096,7 +13233,7 @@ Counts the Graph Registries matching query builder JSON, optionally grouped by a
 `GraphPatternList` is a **read** operation, idempotent, non-destructive.
 
 Lists detected money-flow patterns (fan-in, fan-out, cycles, pass-through, smurfing, structuring, dense blocks) with
-anchor, score, window and evidence.
+anchor, score, window, evidence and the first 25 members of each with their roles.
 
 - **Owning agent:** `graph-patterns` (Graph Patterns) in the Case Investigation Desk domain
 - **Access:** permissions 49, 1
@@ -12915,6 +15052,18 @@ Lists registered Tenants, Id-ascending, keyset-paged and capped. Landlord-only.
 - **Service:** `TenantRegistryService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.TenantRegistry.cs`
 
+### TenantRegistryListVersions
+
+`TenantRegistryListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Tenant, newest first and capped at the newest 200.
+
+- **Owning agent:** `tenant-registry-inspector` (Tenant Registry Inspector) in the Access Control and Tenancy domain
+- **Access:** landlord only; no tenant permission grants it
+- **Permission source:** `TenantRegistryVersionHistoryService.RequiredPermissions`
+- **Service:** `TenantRegistryVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.TenantRegistryVersionHistory.cs`
+
 ### TenantRegistryUpdate
 
 `TenantRegistryUpdate` is a **write** operation, idempotent, non-destructive.
@@ -13419,6 +15568,18 @@ Lists the user accounts assigned to a given Role Registry, scoped to the caller'
 - **Service:** `UserRegistryService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.UserRegistry.cs`
 
+### UserRegistryListVersions
+
+`UserRegistryListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one User, newest first and capped at the newest 200.
+
+- **Owning agent:** `user-registry-inspector` (User Registry Inspector) in the Access Control and Tenancy domain
+- **Access:** permission 35
+- **Permission source:** `UserRegistryVersionHistoryService.RequiredPermissions`
+- **Service:** `UserRegistryVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.UserRegistryVersionHistory.cs`
+
 ### UserRegistryUpdate
 
 `UserRegistryUpdate` is a **write** operation, idempotent, non-destructive.
@@ -13481,6 +15642,19 @@ Lists the chart kinds a Datasource can be drawn as and the column roles each one
 - **Owning agent:** `visualisation-registry-datasource-test-bench` (Visualisation Registry Datasource Test Bench) in
   the Analytics Reporting domain
 - **Access:** permission 33
+- **Service:** `VisualisationRegistryDatasourceService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.VisualisationRegistryDatasource.cs`
+
+### VisualisationRegistryDatasourceCheckSql
+
+`VisualisationRegistryDatasourceCheckSql` is a **read** operation, idempotent, non-destructive.
+
+Checks a Datasource's SQL Command against the permitted tables and columns without running or saving it and returns every finding.
+
+- **Owning agent:** `visualisation-registry-datasource-test-bench` (Visualisation Registry Datasource Test Bench) in the
+  Analytics Reporting domain
+- **Access:** permission 33
+- **Permission source:** `VisualisationRegistryDatasourceService.WritePermissions`
 - **Service:** `VisualisationRegistryDatasourceService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.VisualisationRegistryDatasource.cs`
 
@@ -13555,6 +15729,24 @@ Soft-deletes a Datasource in the caller's tenant by id.
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.VisualisationRegistryDatasource.cs`
 - **Confirmation:** required before the call runs; `AgentToolDefinition.RequiresSnapshot` wraps it through
   `SnapshotOnWriteAiFunction`
+
+### VisualisationRegistryDatasourceExecutionLogList
+
+`VisualisationRegistryDatasourceExecutionLogList` is a **read** operation, idempotent, non-destructive.
+
+Lists dashboard datasource executions -- one row per execution of a dashboard datasource or card query -- most recent
+first, with the datasource, the dashboard, the user, the outcome (Succeeded, Failed or Timed out), the number of records
+returned, how long it took in milliseconds and, for a failure, the error text including the statement timeout that
+stopped it. The parameter values a user supplied are never shown. Not scoped to any tenant. Supports optional date-range
+and search filters, not scoped to any tenant. Also accepts samplePercentage (0-100) to draw an unbiased random subset of
+matching rows instead of the most recent ones.
+
+  - **Owning agent:** `engine-queue-and-throughput-counters` (Engine Queue and Throughput Counters) in the Platform
+  Reliability domain
+- **Access:** landlord only; no tenant permission grants it
+- **Permission source:** `VisualisationRegistryDatasourceExecutionLogService.RequiredPermissions`
+- **Service:** `VisualisationRegistryDatasourceExecutionLogService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.VisualisationRegistryDatasourceExecutionLog.cs`
 
 ### VisualisationRegistryDatasourceFilter
 
@@ -13660,6 +15852,19 @@ Lists Datasources for the caller's tenant, keyset-paged and capped.
 - **Permission source:** `VisualisationRegistryDatasourceService.ListPermissions`
 - **Service:** `VisualisationRegistryDatasourceService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.VisualisationRegistryDatasource.cs`
+
+### VisualisationRegistryDatasourceListVersions
+
+`VisualisationRegistryDatasourceListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Visualisation Registry Datasource, newest first and capped at the newest 200.
+
+- **Owning agent:** `visualisation-registry-datasource-inspector` (Visualisation Registry Datasource Inspector) in the
+  Analytics Reporting domain
+- **Access:** permission 33
+- **Permission source:** `VisualisationRegistryDatasourceVersionHistoryService.RequiredPermissions`
+- **Service:** `VisualisationRegistryDatasourceVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.VisualisationRegistryDatasourceVersionHistory.cs`
 
 ### VisualisationRegistryDatasourcePreview
 
@@ -13869,6 +16074,34 @@ Lists active, Show In Directory Visualisation Registries that the caller holds a
 - **Service:** `VisualisationRegistryService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.VisualisationRegistry.cs`
 
+### VisualisationRegistryGetDirectorySummary
+
+`VisualisationRegistryGetDirectorySummary` is a **read** operation, idempotent, non-destructive.
+
+Summarises each active Visualisation Registry shown in the Directory that the caller holds a role grant on: how many
+datasources and parameters it has, the display kinds it uses, and how often it ran, failed and was slow in the recent
+window, with the last run and who ran it.
+
+- **Owning agent:** `visualisation-registry-inspector` (Visualisation Registry Inspector) in the Analytics Reporting
+  domain
+- **Access:** permission 31, 28, 1
+- **Permission source:** `VisualisationRegistryService.ReadPermissions`
+- **Service:** `VisualisationRegistryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.VisualisationRegistry.cs`
+
+### VisualisationRegistryListVersions
+
+`VisualisationRegistryListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Visualisation Registry, newest first and capped at the newest 200.
+
+- **Owning agent:** `visualisation-registry-inspector` (Visualisation Registry Inspector) in the Analytics Reporting
+  domain
+- **Access:** permissions 31, 28, 1
+- **Permission source:** `VisualisationRegistryVersionHistoryService.RequiredPermissions`
+- **Service:** `VisualisationRegistryVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.VisualisationRegistryVersionHistory.cs`
+
 ### VisualisationRegistryParameterCount
 
 `VisualisationRegistryParameterCount` is a **read** operation, idempotent, non-destructive.
@@ -14004,6 +16237,19 @@ Lists Visualisation Registry Parameters for the caller's tenant, keyset-paged an
 - **Permission source:** `VisualisationRegistryParameterService.RequiredPermissions`
 - **Service:** `VisualisationRegistryParameterService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.VisualisationRegistryParameter.cs`
+
+### VisualisationRegistryParameterListVersions
+
+`VisualisationRegistryParameterListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists the saved versions of one Visualisation Registry Parameter, newest first and capped at the newest 200.
+
+- **Owning agent:** `visualisation-registry-parameter-inspector` (Visualisation Registry Parameter Inspector) in the
+  Analytics Reporting domain
+- **Access:** permission 32
+- **Permission source:** `VisualisationRegistryParameterVersionHistoryService.RequiredPermissions`
+- **Service:** `VisualisationRegistryParameterVersionHistoryService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.VisualisationRegistryParameterVersionHistory.cs`
 
 ### VisualisationRegistryParameterRoleCreate
 
@@ -14163,3 +16409,26 @@ the most recent ones.
 - **Permission source:** `WafAttackService.RequiredPermissions`
 - **Service:** `WafAttackService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.WafAttack.cs`
+
+### WorkingCalendarGet
+
+`WorkingCalendarGet` is a **read** operation, idempotent, non-destructive.
+
+Returns the working calendar the tenant's process deadlines are counted in: its time zone, working periods for each
+weekday and holidays.
+
+- **Owning agent:** `process-configuration` (Process Configuration) in the Case Workflow Governance domain
+- **Access:** permission 85
+- **Service:** `WorkingCalendarService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.WorkingCalendar.cs`
+
+### WorkingCalendarReplace
+
+`WorkingCalendarReplace` is a **write** operation, idempotent, non-destructive.
+
+Replaces the tenant's working calendar with the time zone, working periods and holidays given.
+
+- **Owning agent:** `process-configuration` (Process Configuration) in the Case Workflow Governance domain
+- **Access:** permission 85
+- **Service:** `WorkingCalendarService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.WorkingCalendar.cs`

@@ -183,7 +183,7 @@ namespace Jube.AskJooby.Tools.Delegation
         {
             return snapshot.Current is { } current
                 ? $"You are on step {current.Number.ToString(CultureInfo.InvariantCulture)}: {current.Step}."
-                : "Every step is settled, so answer the caller now.";
+                : PlanText.Settled(snapshot);
         }
 
         private static string RefuseReplan(PlanApplyResult result)

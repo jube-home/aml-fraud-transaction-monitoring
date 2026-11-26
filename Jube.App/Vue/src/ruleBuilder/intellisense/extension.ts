@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type {Extension} from '@codemirror/state'
-import {StateField, type EditorState} from '@codemirror/state'
+import type { Extension } from '@codemirror/state'
+import { StateField, type EditorState } from '@codemirror/state'
 import {
   EditorView,
   hoverTooltip,
@@ -26,8 +26,8 @@ import {
   type CompletionResult,
   type CompletionSource,
 } from '@codemirror/autocomplete'
-import type {Completion} from '../types'
-import {argumentContext, cursorContext, insideLiteralOrComment, receiverBefore} from './context'
+import type { Completion } from '../types'
+import { argumentContext, cursorContext, insideLiteralOrComment, receiverBefore } from './context'
 import {
   abstractionPatterns,
   blockSnippets,
@@ -46,7 +46,7 @@ import {
   resolveType,
   type Vocabulary,
 } from './typeResolver'
-import {declaredVariables, findVariable, type RuleVariable, type VariableKind} from './variables'
+import { declaredVariables, findVariable, type RuleVariable, type VariableKind } from './variables'
 
 export interface IntellisenseLabels {
   fields: string
@@ -116,7 +116,7 @@ export function fieldSource(options: IntellisenseOptions): CompletionSource {
         detail: field.meta,
         boost: field.score,
         type: 'variable',
-        section: {name: options.labels.fields, rank: 0},
+        section: { name: options.labels.fields, rank: 0 },
       })),
     }
   }
@@ -158,8 +158,8 @@ export function memberSource(options: IntellisenseOptions): CompletionSource {
           boost: overload.receiverType === receiverType ? 10 : 0,
           apply: property ? word.name : snippet(overloadSnippet(word.name, overload)),
           section: property
-            ? {name: options.labels.members, rank: 0}
-            : {name: options.labels.methods, rank: 1},
+            ? { name: options.labels.members, rank: 0 }
+            : { name: options.labels.methods, rank: 1 },
         })
       }
     }
@@ -185,7 +185,7 @@ export function keywordSource(options: IntellisenseOptions): CompletionSource {
       label: word.name,
       type: 'keyword',
       info: word.description ?? undefined,
-      section: {name: options.labels.keywords, rank: 2},
+      section: { name: options.labels.keywords, rank: 2 },
     }))
 
     for (const variable of variablesOf(options, context.state)) {
@@ -195,7 +195,7 @@ export function keywordSource(options: IntellisenseOptions): CompletionSource {
         detail: ` As ${variable.type}`,
         info: options.labels.variable[variable.kind],
         boost: 5,
-        section: {name: options.labels.variables, rank: 1},
+        section: { name: options.labels.variables, rank: 1 },
       })
     }
 
@@ -211,7 +211,7 @@ export function keywordSource(options: IntellisenseOptions): CompletionSource {
           detail: entry.detail,
           apply: snippet(entry.template),
           boost: -1,
-          section: {name: options.labels.snippets, rank: 3},
+          section: { name: options.labels.snippets, rank: 3 },
         })
       }
 
@@ -223,7 +223,7 @@ export function keywordSource(options: IntellisenseOptions): CompletionSource {
             detail: pattern.detail,
             apply: snippet(pattern.template),
             boost: -2,
-            section: {name: options.labels.patterns, rank: 4},
+            section: { name: options.labels.patterns, rank: 4 },
           })
         }
       }
@@ -413,7 +413,7 @@ function hover(options: IntellisenseOptions): Extension {
       pos: line.from + start,
       end: line.from + end,
       above: true,
-      create: () => ({dom: hoverDom(lines)}),
+      create: () => ({ dom: hoverDom(lines) }),
     }
   })
 }
@@ -444,7 +444,7 @@ export function ruleIntellisense(options: IntellisenseOptions): Extension[] {
         backgroundColor: 'var(--color-primary)',
         color: 'var(--color-primary-content)',
       },
-      '.cm-rule-signature, .cm-rule-hover': {padding: '0.25rem 0.5rem'},
+      '.cm-rule-signature, .cm-rule-hover': { padding: '0.25rem 0.5rem' },
       '.cm-rule-signature-note': {
         color: 'var(--color-secondary)',
         fontFamily: 'var(--font-sans, sans-serif)',

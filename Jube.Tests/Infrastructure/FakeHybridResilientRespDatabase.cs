@@ -1,4 +1,4 @@
-/* Copyright (C) 2022-present Jube Holdings Limited.
+﻿/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -257,6 +257,25 @@ namespace Jube.Test.Infrastructure
             await Task.CompletedTask;
         }
 
+        public async IAsyncEnumerable<RedisKey> KeyScanAsync(RedisValue pattern, int pageSize = 250,
+            CommandFlags flags = CommandFlags.None)
+        {
+            MaybeThrow();
+
+            var regex = GlobToRegex(pattern);
+
+            foreach (var key in hashes.Where(pair => !pair.Value.IsEmpty).Select(pair => pair.Key)
+                         .Concat(strings.Keys).Distinct().ToArray())
+            {
+                if (regex == null || regex.IsMatch(key.ToString()))
+                {
+                    yield return key;
+                }
+            }
+
+            await Task.CompletedTask;
+        }
+
         public IEnumerable<HashEntry> HashScan(RedisKey key, RedisValue pattern = default, int pageSize = 250,
             long cursor = 0, int pageOffset = 0, CommandFlags flags = CommandFlags.None)
         {
@@ -479,6 +498,20 @@ namespace Jube.Test.Infrastructure
             MaybeThrow();
 
             return Task.FromResult(strings.TryGetValue(key, out var value) ? value : RedisValue.Null);
+        }
+
+        public Task<RedisValue> StringGetSetAsync(RedisKey key, RedisValue value,
+            CommandFlags flags = CommandFlags.None)
+        {
+            MaybeThrow();
+
+            lock (strings)
+            {
+                var previous = strings.TryGetValue(key, out var existing) ? existing : RedisValue.Null;
+                strings[key] = value;
+
+                return Task.FromResult(previous);
+            }
         }
 
         public Task<long> PublishAsync(RedisChannel channel, RedisValue message, CommandFlags flags = CommandFlags.None)

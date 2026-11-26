@@ -94,6 +94,9 @@
     <data name="LayoutInvalid" xml:space="preserve">
     <value>La disposition n'est pas reconnue.</value>
   </data>
+    <data name="RenderTooLarge" xml:space="preserve">
+    <value>Le réseau est trop grand pour être dessiné lisiblement ({0} pour un maximum de {1}). Réduisez la limite de rendu ou le nombre de sauts.</value>
+  </data>
     <data name="CaseNotFound" xml:space="preserve">
     <value>Le dossier n'a pas été trouvé ou ne vous est pas ouvert.</value>
   </data>
@@ -177,5 +180,17 @@
   </data>
     <data name="SentenceCommunityNoRate" xml:space="preserve">
     <value>Communauté {0} de {1} nœuds : {2} confirmés sur {3} dossiers clos.</value>
+  </data>
+    <data name="MatchDecisionInvalid" xml:space="preserve">
+    <value>La décision doit être 1, 2 ou 3.</value>
+  </data>
+    <data name="MatchNoteMaxLength" xml:space="preserve">
+    <value>La note doit comporter au maximum {0} caractères.</value>
+  </data>
+    <data name="MatchNotFound" xml:space="preserve">
+    <value>Le candidat est introuvable.</value>
+  </data>
+    <data name="MatchAlreadyDecided" xml:space="preserve">
+    <value>Le candidat a déjà cette décision.</value>
   </data>
 </root>

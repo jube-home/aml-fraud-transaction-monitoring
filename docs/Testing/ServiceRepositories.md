@@ -58,7 +58,7 @@ Database.
 
 ### CaseServiceTests
 
-`Jube.Test.Service.Repository.Case.CaseServiceTests` — 24 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Repository.Case.CaseServiceTests` — 25 tests. Category: Service. Collection: Database.
 
 | Test                                                                             | Kind | Verifies                                                                                                               |
 |----------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------------------------|
@@ -78,6 +78,7 @@ Database.
 | `CaseCreationAuditsTheStatusCallDrawnFromThePayloadAsync`                        | Fact | Case creation audits the status call drawn from the payload.                                                           |
 | `AutomaticEscalationDispatchesTheTargetStatusFromItsSqlAndAuditsItAsync`         | Fact | Automatic escalation dispatches the target status from its sql and audits it.                                          |
 | `UpdateUnlockingALockedCaseClearsLockedDateAsync`                                | Fact | Update unlocking a locked case clears locked date.                                                                     |
+| `ADecidedUpdateKeepsTheLiveLockAndRatingInsteadOfTheOnesStoredWithTheRequestAsync` | Fact | A decided update keeps the live lock and rating instead of the ones stored with the request.                           |
 | `UpdateWithUnknownWorkflowStatusThrowsInvalidCaseWorkflowStatusAsync`            | Fact | Update with unknown workflow status throws invalid case workflow status.                                               |
 | `UpdateChangingRatingWritesCaseEventAndPublishesChangeAsync`                     | Fact | Update changing rating writes case event and publishes change.                                                         |
 | `UpdateDoesNotPublishChangeOnValidationFailureAsync`                             | Fact | Update does not publish change on validation failure.                                                                  |
@@ -199,7 +200,7 @@ EvalExpressionRegistry.
 
 ### CaseNoteAgentSourceTests
 
-`Jube.Test.Service.Repository.CaseNote.CaseNoteAgentSourceTests` — 5 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Repository.CaseNote.CaseNoteAgentSourceTests` — 6 tests. Category: Service. Collection: Database.
 
 | Test                                                                  | Kind | Verifies                                                                      |
 |-----------------------------------------------------------------------|------|-------------------------------------------------------------------------------|
@@ -208,6 +209,7 @@ EvalExpressionRegistry.
 | `TheScopeNeverLeaksIntoConcurrentCallsAsync`                          | Fact | The scope never leaks into concurrent calls.                                  |
 | `TheBoundCaseNoteInsertToolWritesAnAskJoobyNoteAsync`                 | Fact | The bound case note insert tool writes an ask jooby note.                     |
 | `AnAgentWrittenNoteIsReadOnlyToItsAuthorAsync`                        | Fact | An agent written note is read only to its author.                             |
+| `FixingANarrativeAndAuthorisingItsRefreshAreRefusedToAnAgentAndAreNotToolsAsync` | Fact | Fixing a narrative and authorising its refresh are refused to an agent and are not tools. |
 
 ### CaseNoteExtensionServiceTests
 
@@ -259,9 +261,20 @@ Database.
 
 ## Case suppression
 
+### CaseResearchServiceBoundaryTests
+
+`Jube.Test.Service.Repository.CaseResearch.CaseResearchServiceBoundaryTests` — 4 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
+| `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
+| `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
+| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
+
 ### CaseSuppressionServiceTests
 
-`Jube.Test.Service.Repository.CaseSuppression.CaseSuppressionServiceTests` — 40 tests. Category: Service. Collection:
+`Jube.Test.Service.Repository.CaseSuppression.CaseSuppressionServiceTests` — 42 tests. Category: Service. Collection:
 Database.
 
 | Test                                                                             | Kind | Verifies                                                                                  |
@@ -305,7 +318,21 @@ Database.
 | `TheReasonDraftIsBuiltFromTheFactsAndNeverFromTheCallersTextAsync`               | Fact | The reason draft is built from the facts and never from the callers text.                 |
 | `ARequestOnAnotherTenantsCaseOrAMissingCaseBehavesTheSameAsync`                  | Fact | A request on another tenants case or a missing case behaves the same.                     |
 | `TheBoundAgentToolsRequestFlaggedAskJoobyAndListWhatWasRequestedAsync`           | Fact | The bound agent tools request flagged ask jooby and list what was requested.              |
+| `TheMakersOwnRetractAndResubmitAreAgentToolsAndOnlyTheMakerCanUseThemAsync`      | Fact | Retract and resubmit are agent tools that act only for the maker of the request.          |
 | `TheApprovalAndRejectionOperationsAreNotAgentToolsAsync`                         | Fact | The approval and rejection operations are not agent tools.                                |
+| `AMergeNamingAFieldThatIsNotAnArchiveKeyIsAValidationFailureNotAServerErrorAsync` | Fact | A merge naming a field that is not an archive key is a validation failure not a server error. |
+
+### CaseSuppressionServiceBoundaryTests
+
+`Jube.Test.Service.Repository.CaseSuppression.CaseSuppressionServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
+| `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
+| `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
+| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
+| `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### CaseSuppressionReasonBuilderTests
 
@@ -352,7 +379,7 @@ Database.
 
 ### CaseSearchFilterServiceTests
 
-`Jube.Test.Service.Repository.CaseSearchFilter.CaseSearchFilterServiceTests` — 21 tests.
+`Jube.Test.Service.Repository.CaseSearchFilter.CaseSearchFilterServiceTests` — 22 tests.
 Category: Service. Collection: Database.
 
 | Test                                                                               | Kind | Verifies                                                                                   |
@@ -378,12 +405,25 @@ Category: Service. Collection: Database.
 | `DeletingTheWorkflowRemovesItsSavedSearchesAsync`                                  | Fact | Deleting the workflow removes its saved searches.                                          |
 | `ASavedSearchRoundTripsThroughStorageIntoTheCompilerWithTheCallersRightsAsync`     | Fact | A saved search round trips through storage into the compiler with the callers rights.      |
 | `EveryOperationIsRegisteredAsAnAgentToolWithTheCasesPermission`                    | Fact | Every operation is registered as an agent tool with the cases permission.                  |
+| `APreCancelledTokenStopsListWithOperationCancelledAsync` | Fact | A pre cancelled token stops the List read with operation cancelled. |
 
 ## Case workflow
 
+### CaseSearchFilterServiceBoundaryTests
+
+`Jube.Test.Service.Repository.CaseSearchFilter.CaseSearchFilterServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
+| `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
+| `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
+| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
+| `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
+
 ### CaseWorkflowServiceTests
 
-`Jube.Test.Service.Repository.CaseWorkflow.CaseWorkflowServiceTests` — 61 tests. Category: Service. Collection:
+`Jube.Test.Service.Repository.CaseWorkflow.CaseWorkflowServiceTests` — 64 tests. Category: Service. Collection:
 Database.
 
 | Test                                                                         | Kind   | Verifies                                                                                             |
@@ -451,6 +491,10 @@ Database.
 | `AServiceLevelTargetOutsideOneMinuteToOneYearIsRefusedAsync`                 | Theory | A service level target outside one minute to one year is refused. |
 
 ## Case workflow action
+| `DescriptionRoundTripsThroughInsertUpdateAndTheVersionRowAsync` | Fact | Description round trips through insert update and the version row. |
+| `ADescriptionOfFiveHundredAndOneCharactersIsRefusedWithTheLocalisedErrorAsync` | Fact | A description of five hundred and one characters is refused with the localised error. |
+| `AnEmptyOrNullDescriptionIsAcceptedAsync` | Theory | An empty or null description is accepted. |
+
 
 ### CaseWorkflowActionServiceTests
 
@@ -485,7 +529,7 @@ Collection: Database.
 | `InsertWithEnableNotificationAndNoDestinationThrowsValidationFailedAsync`           | Fact   | Insert with enable notification and no destination throws validation failed.                                                                               |
 | `InsertWithEnableNotificationAndInvalidTypeThrowsValidationFailedAsync`             | Fact   | Insert with enable notification and invalid type throws validation failed.                                                                                 |
 | `InsertWithEnableNotificationAndValidDataSucceedsAsync`                             | Fact   | Insert with enable notification and valid data succeeds.                                                                                                   |
-| `InsertIgnoresDescriptionFieldAsync`                                                | Fact   | Insert ignores description field.                                                                                                                          |
+| `InsertPersistsDescriptionFieldAsync`                                                | Fact   | Insert persists description field. |
 | `ListByWorkflowIncludesInactiveRowsAsync`                                           | Fact   | List by workflow includes inactive rows.                                                                                                                   |
 | `ListByWorkflowIdActiveOnlyRequiresBothWorkflowAndActionRoleGrantsAsync`            | Fact   | List by workflow id active only requires both workflow and action role grants.                                                                             |
 | `ListByWorkflowGuidActiveOnlyReturnsRowsOnceBothRolesGrantedAsync`                  | Fact   | List by workflow guid active only returns rows once both roles granted.                                                                                    |
@@ -572,7 +616,7 @@ Collection: Database.
 | `InsertWithNonExistentCaseWorkflowIdThrowsValidationFailedAsync`              | Fact   | Insert with non existent case workflow id throws validation failed.                             |
 | `InsertWithBlankHtmlThrowsValidationFailedAsync`                              | Fact   | Insert with blank html throws validation failed.                                                |
 | `InsertWithATemplateThatDoesNotCompileIsRefusedWithTheCompilerMessageAsync` | Fact | Insert with a template that does not compile is refused with the compiler message. |
-| `InsertIgnoresDescriptionAndHttpNotificationFieldsAsync`                      | Fact   | Insert ignores description and http notification fields.                                        |
+| `InsertPersistsDescriptionAndIgnoresHttpNotificationFieldsAsync`                      | Fact   | Insert persists description and ignores http notification fields. |
 | `ListByWorkflowIncludesInactiveRowsAsync`                                     | Fact   | List by workflow includes inactive rows.                                                        |
 | `ListByWorkflowIdActiveOnlyRequiresBothWorkflowAndDisplayRoleGrantsAsync`     | Fact   | List by workflow id active only requires both workflow and display role grants.                 |
 | `ListByWorkflowGuidActiveOnlyReturnsRowsOnceBothRolesGrantedAsync`            | Fact   | List by workflow guid active only returns rows once both roles granted.                         |
@@ -645,7 +689,7 @@ Collection: Database.
 | `InsertWithUnknownCaseWorkflowIdThrowsValidationFailedAsync`             | Fact   | Insert with unknown case workflow id throws validation failed.                                 |
 | `InsertWithBlankSelectJsonThrowsValidationFailedAsync`                   | Fact   | Insert with blank select json throws validation failed.                                        |
 | `InsertWithDuplicateNameInSameWorkflowThrowsValidationFailedAsync`       | Fact   | Insert with duplicate name in same workflow throws validation failed.                          |
-| `InsertIgnoresDescriptionAndHttpNotificationFieldsAsync`                 | Fact   | Insert ignores description and http notification fields.                                       |
+| `InsertPersistsDescriptionAndIgnoresHttpNotificationFieldsAsync`                 | Fact   | Insert persists description and ignores http notification fields. |
 | `UpdatePreservesCreatedFieldsAndSetsUpdatedFieldsAsync`                  | Fact   | Update preserves created fields and sets updated fields.                                       |
 | `UpdatePreservesImportIdAsync`                                           | Fact   | Update preserves import id.                                                                    |
 | `UpdateOfUnknownIdThrowsNotFoundAsync`                                   | Fact   | Update of unknown id throws not found.                                                         |
@@ -721,7 +765,7 @@ Database.
 | `InsertWithBlankHtmlThrowsValidationFailedAsync`                                    | Fact   | Insert with blank html throws validation failed.                                                                                                           |
 | `InsertWithATemplateThatDoesNotCompileIsRefusedWithTheCompilerMessageAsync` | Fact | Insert with a template that does not compile is refused with the compiler message. |
 | `InsertWithDuplicateNameInSameWorkflowThrowsValidationFailedAsync`                  | Fact   | Insert with duplicate name in same workflow throws validation failed.                                                                                      |
-| `InsertIgnoresDescriptionFieldAsync`                                                | Fact   | Insert ignores description field.                                                                                                                          |
+| `InsertPersistsDescriptionFieldAsync`                                                | Fact   | Insert persists description field. |
 | `InsertWithEnableHttpEndpointAndNoUrlThrowsValidationFailedAsync`                   | Fact   | Insert with enable http endpoint and no url throws validation failed.                                                                                      |
 | `InsertWithEnableHttpEndpointAndInvalidTypeThrowsValidationFailedAsync`             | Fact   | Insert with enable http endpoint and invalid type throws validation failed.                                                                                |
 | `InsertWithEnableHttpEndpointAndValidDataSucceedsAsync`                             | Fact   | Insert with enable http endpoint and valid data succeeds.                                                                                                  |
@@ -866,9 +910,9 @@ Collection: Database.
 | `InsertPersistsAndReturnsVersionOneWithAuditFieldsAsync`                            | Fact   | Insert persists and returns version one with audit fields.                                                                                                 |
 | `InsertWithBlankNameThrowsValidationFailedAsync`                                    | Fact   | Insert with blank name throws validation failed.                                                                                                           |
 | `InsertWithUnknownCaseWorkflowIdThrowsValidationFailedAsync`                        | Fact   | Insert with unknown case workflow id throws validation failed.                                                                                             |
-| `InsertWithBlankJavascriptThrowsValidationFailedAsync`                              | Fact   | Insert with blank javascript throws validation failed.                                                                                                     |
+| `InsertWithBlankJavascriptIsAcceptedBecauseTheCasePageDoesNotEvaluateItAsync`       | Fact   | Insert with blank javascript is accepted because the case page does not evaluate it.                                                                       |
 | `InsertWithDuplicateNameInSameWorkflowThrowsValidationFailedAsync`                  | Fact   | Insert with duplicate name in same workflow throws validation failed.                                                                                      |
-| `InsertIgnoresDescriptionFieldAsync`                                                | Fact   | Insert ignores description field.                                                                                                                          |
+| `InsertPersistsDescriptionFieldAsync`                                                | Fact   | Insert persists description field. |
 | `InsertWithEnableHttpEndpointAndNoUrlThrowsValidationFailedAsync`                   | Fact   | Insert with enable http endpoint and no url throws validation failed.                                                                                      |
 | `InsertWithEnableHttpEndpointAndInvalidTypeThrowsValidationFailedAsync`             | Fact   | Insert with enable http endpoint and invalid type throws validation failed.                                                                                |
 | `InsertWithEnableHttpEndpointAndValidDataSucceedsAsync`                             | Fact   | Insert with enable http endpoint and valid data succeeds.                                                                                                  |
@@ -1457,7 +1501,7 @@ Database.
 | `InsertWithDuplicateNameInSameTenantThrowsValidationFailedAsync`            | Fact   | Insert with duplicate name in same tenant throws validation failed.                                |
 | `InsertWithDuplicateNameAcrossTenantsSucceedsAsync`                         | Fact   | Insert with duplicate name across tenants succeeds.                                                |
 | `InsertRoundTripsActiveAndLockedAsync`                                      | Fact   | Insert round trips active and locked.                                                              |
-| `InsertDropsUnpersistedDescriptionFieldAsync`                               | Fact   | Insert drops unpersisted description field.                                                        |
+| `InsertPersistsDescriptionFieldAsync`                               | Fact   | Insert persists description field. |
 | `ListHonoursCancellationAsync`                                              | Fact   | List honours cancellation.                                                                         |
 | `ListAsyncClampsTakeAndPaginatesAsync`                                      | Fact   | List async clamps take and paginates.                                                              |
 | `InsertPublishesCreatedChangeEventAsync`                                    | Fact   | Insert publishes created change event.                                                             |
@@ -1573,6 +1617,35 @@ Collection: Database.
 | `EachOperationLogsExactlyOneAuditRecordAsync`                 | Fact | Each operation logs exactly one audit record.                   |
 | `ToolCatalogueListsBothUniqueToolNames`                       | Fact | Tool catalogue lists both unique tool names.                    |
 
+## User preferences
+
+### UserPreferenceServiceTests
+
+`Jube.Test.Service.Repository.UserPreference.UserPreferenceServiceTests` — 19 tests. Category: Service.
+Collection: Database.
+
+| Test                                                                             | Kind  | Verifies                                                                                 |
+|----------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------|
+| `CreateServiceWithNullBlankOrUnknownUserThrowsNotAuthenticatedAsync`             | Fact  | Create service with a null, blank or unknown user name throws not authenticated.         |
+| `CreateServiceWithUserInNoTenantThrowsNotAuthenticatedAsync`                     | Fact  | Create service with user in no tenant throws not authenticated.                          |
+| `GetWhenNothingHasBeenSavedReturnsNullAsync`                                     | Fact  | Get when nothing has been saved returns null.                                            |
+| `SaveThenGetRoundTripsTheValueUnderItsKeyAsync`                                  | Fact  | Save then get round trips the value under its key.                                       |
+| `SaveStoresTheCallersTenantAndNameFromTheServerAndStampsBothDatesAsync`          | Fact  | Save stores the caller's tenant and name from the server and stamps both dates.          |
+| `SaveTwiceReplacesTheValueInTheSameRowAndKeepsTheCreatedDateAsync`               | Fact  | Save twice replaces the value in the same row and keeps the created date.                |
+| `EachKeyIsKeptSeparatelyAsync`                                                   | Fact  | Each key is kept separately.                                                             |
+| `AnotherUserInTheSameTenantNeitherSeesNorOverwritesItAsync`                      | Fact  | Another user in the same tenant neither sees nor overwrites it.                          |
+| `AnotherTenantNeitherSeesNorOverwritesItAsync`                                   | Fact  | Another tenant neither sees nor overwrites it.                                           |
+| `ARowSavedUnderAnotherTenantForTheSameNameIsNotReadAsync`                        | Fact  | A row saved under another tenant for the same name is not read.                          |
+| `AKeyOutsideTheAllowListIsRefusedOnReadAndWriteAndNothingIsWrittenAsync`         | Theory| A key outside the allow list is refused on read and write and nothing is written.        |
+| `JsonThatIsMissingOrInvalidOrCannotBeStoredIsRefusedAndNothingIsWrittenAsync`    | Theory| Json that is missing, invalid or cannot be stored is refused and nothing is written.     |
+| `JsonOfTwentyThousandCharactersIsKeptAndOneMoreIsRefusedAsync`                   | Fact  | Json of twenty thousand characters is kept and one more is refused.                      |
+| `SaveWithANullRequestThrowsArgumentNullAsync`                                    | Fact  | Save with a null request throws argument null.                                           |
+| `SeveralFirstSavesAtOnceLeaveOneRowAndNoErrorAsync`                              | Fact  | Several first saves at once leave one row and no error.                                  |
+| `OperationsHonourCancellationAsync`                                              | Fact  | Operations honour cancellation.                                                          |
+| `SaveDoesNotPublishAChangeEventAsync`                                            | Fact  | Save does not publish a change event.                                                    |
+| `EachOperationLogsExactlyOneAuditRecordAndAValidationFailureWarnsNotErrorsAsync` | Fact  | Each operation logs exactly one audit record and a validation failure warns, not errors. |
+| `NoUserPreferenceToolReachesTheAskJoobyCatalogue`                                | Fact  | No user preference tool reaches the Ask Jooby catalogue.                                 |
+
 ## Session case search compiled sql
 
 ### SessionCaseSearchCompiledSqlServiceTests
@@ -1648,7 +1721,7 @@ Database.
 | `InsertWithDuplicateNameDifferentCasingThrowsValidationFailedAsync`              | Fact   | Insert with duplicate name different casing throws validation failed.                       |
 | `UpdateWithOwnUnchangedNameDoesNotFailDuplicateCheckAsync`                       | Fact   | Update with own unchanged name does not fail duplicate check.                               |
 | `InsertRoundTripsActiveAndLockedAsync`                                           | Fact   | Insert round trips active and locked.                                                       |
-| `DescriptionIsNeverPersistedAsync`                                               | Fact   | Description is never persisted.                                                             |
+| `DescriptionIsPersistedAsync`                                               | Fact   | Description is persisted. |
 | `GetByIdForMissingIdReturnsNullAsync`                                            | Fact   | Get by id for missing id returns null.                                                      |
 | `ListHonoursCancellationAsync`                                                   | Fact   | List honours cancellation.                                                                  |
 | `InsertPublishesCreatedChangeEventAsync`                                         | Fact   | Insert publishes created change event.                                                      |
@@ -1729,13 +1802,14 @@ Database.
 
 ### UserRegistryServiceTests
 
-`Jube.Test.Service.Repository.UserRegistry.UserRegistryServiceTests` — 46 tests. Category: Service. Collection:
+`Jube.Test.Service.Repository.UserRegistry.UserRegistryServiceTests` — 47 tests. Category: Service. Collection:
 Database.
 
 | Test                                                                  | Kind   | Verifies                                                                     |
 |-----------------------------------------------------------------------|--------|------------------------------------------------------------------------------|
 | `ConcurrentCreatesOfTheSameUserNameInTwoTenantsLetExactlyOneWinAsync` | Fact   | Concurrent creates of the same user name in two tenants let exactly one win. |
 | `InsertPersistsAndReturnsVersionOneAsync`                             | Fact   | Insert persists and returns version one.                                     |
+| `ResetTotpIssuesAnEnrolmentCodeOnceAndRefusesACallerWithoutPermissionAsync` | Fact   | Reset totp issues an enrolment code once and refuses a caller without permission. |
 | `GetAllReturnsCreatedRowAndGetByIdReturnsItAsync`                     | Fact   | Get all returns created row and get by id returns it.                        |
 | `GetByRoleRegistryGuidReturnsOnlyThatRolesUsersAsync`                 | Fact   | Get by role registry guid returns only that roles users.                     |
 | `UpdateIncrementsVersionAndWritesAuditRowAsync`                       | Fact   | Update increments version and writes audit row.                              |
@@ -1934,7 +2008,7 @@ Category: Service. Collection: Database.
 | `UpdateOfNeverExistedIdThrowsNotFoundAsync`                                                  | Fact   | Update of never existed id throws not found.                                                          |
 | `DeleteOfMissingOrAlreadyDeletedRowThrowsNotFoundAsync`                                      | Fact   | Delete of missing or already deleted row throws not found.                                            |
 | `ActiveAndLockedRoundTripBoolToByteAndBackAsync`                                             | Fact   | Active and locked round trip bool to byte and back.                                                   |
-| `DescriptionAndColumnsLegacyFieldsAreNeverPersistedAsync`                                    | Fact   | Description and columns legacy fields are never persisted.                                            |
+| `ColumnsLegacyFieldIsNeverPersistedAndDescriptionIsPersistedAsync`                                    | Fact   | Columns legacy field is never persisted and description is persisted. |
 | `GetByIdForMissingIdReturnsNullNotExceptionAsync`                                            | Fact   | Get by id for missing id returns null not exception.                                                  |
 | `PreCancelledTokenOnReadThrowsOperationCanceledAsync`                                        | Fact   | Pre cancelled token on read throws operation canceled.                                                |
 | `PermissionDeniedLogsWarnNotErrorAndGatesHoldAsync`                                          | Fact   | Permission denied logs warn not error and gates hold.                                                 |
@@ -1947,6 +2021,17 @@ Category: Service. Collection: Database.
 | `InsertPublishesExactlyOneCreatedEventAsync`                                                 | Fact   | Insert publishes exactly one created event.                                                           |
 | `ReadsAndFailuresPublishNothingAsync`                                                        | Fact   | Reads and failures publish nothing.                                                                   |
 | `ListAsyncClampsTakeAndPaginatesDeterministicallyAsync`                                      | Fact   | List async clamps take and paginates deterministically.                                               |
+
+### VisualisationRegistryDatasourceCheckSqlServiceTests
+
+`Jube.Test.Service.Repository.VisualisationRegistryDatasource.VisualisationRegistryDatasourceCheckSqlServiceTests` — 4 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|---|---|---|
+| `ACleanSelectIsValidWithNoFindingsAsync` | Fact | A clean select is valid with no findings. |
+| `ATableThatIsNotPermittedIsAFindingWithACodeAndNeverDatabaseTextAsync` | Fact | A table that is not permitted is a finding with a code and never database text. |
+| `AStatementThatChangesDataIsNeverValidAsync` | Fact | A statement that changes data is never valid. |
+| `TheCheckIsAnIdempotentAgentReadTool` | Fact | The check is an idempotent agent read tool. |
 
 ### VisualisationRegistryDatasourceIntrospectionServiceTests
 
@@ -2276,32 +2361,35 @@ Service. Collection: Database.
 
 ### FormValidatorEngineTests
 
-`Jube.Test.Service.Repository.CaseWorkflowFormValidator.FormValidatorEngineTests` — 18 tests. Category: Unit.
+`Jube.Test.Service.Repository.CaseWorkflowFormValidator.FormValidatorEngineTests` — 21 tests. Category: Unit.
 
-| Test                                                    | Kind | Verifies                                                            |
-|---------------------------------------------------------|------|---------------------------------------------------------------------|
-| `RequiresAValueForARequiredRule`                        | Fact | Requires a value for a required rule                                |
-| `RequiresACheckboxToBeTickedWhenItIsRequired`           | Fact | Requires a checkbox to be ticked when it is required                |
-| `RequiresAValueOnlyWhenTheOtherFieldHasTheNamedValue`   | Fact | Requires a value only when the other field has the named value      |
-| `ChecksANumberAgainstTheRangeAndLeavesAnEmptyBoundOpen` | Fact | Checks a number against the range and leaves an empty bound open    |
-| `ChecksADateAgainstTheRange`                            | Fact | Checks a date against the range                                     |
-| `ChecksTheLengthInCharacters`                           | Fact | Checks the length in characters                                     |
-| `ChecksAPatternAndTreatsABrokenOneAsAFailure`           | Fact | Checks a pattern and treats a broken one as a failure               |
-| `CannotBeSlowedByACatastrophicPattern`                  | Fact | Cannot be slowed by a catastrophic pattern                          |
-| `ComparesTwoFieldsByTheNamedRelation`                   | Fact | Compares two fields by the named relation                           |
-| `ComparesDatesAsDatesAndNumbersAsNumbers`               | Fact | Compares dates as dates and numbers as numbers                      |
-| `ChecksMembershipOfAListAndADictionary`                 | Fact | Checks membership of a list and a dictionary                        |
-| `PassesASqlRuleOnlyWhenTheScalarIsTrue`                 | Fact | Passes a sql rule only when the scalar is true                      |
-| `FailsClosedWhenTheSqlRaisesOrTimesOut`                 | Fact | Fails closed when the sql raises or times out                       |
-| `BindsTheValueTheOtherFieldsAndTheCaseToTheSql`         | Fact | Binds the value the other fields and the case to the sql            |
-| `SkipsAFieldTheTemplateDoesNotShowOrThatIsNotInTheForm` | Fact | Skips a field the template does not show or that is not in the form |
-| `ReportsOnlyTheFirstFailureOfAField`                    | Fact | Reports only the first failure of a field                           |
-| `CarriesTheAuthoredMessage`                             | Fact | Carries the authored message                                        |
-| `TestsOneRuleAndTimesIt`                                | Fact | Tests one rule and times it                                         |
+| Test                                                                                   | Kind | Verifies                                                                                             |
+|----------------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------|
+| `RequiresAValueForARequiredRuleAsync`                                                  | Fact | Requires a value for a required rule                                                                 |
+| `RequiresACheckboxToBeTickedWhenItIsRequiredAsync`                                     | Fact | Requires a checkbox to be ticked when it is required                                                 |
+| `RequiresAValueOnlyWhenTheOtherFieldHasTheNamedValueAsync`                             | Fact | Requires a value only when the other field has the named value                                       |
+| `ChecksANumberAgainstTheRangeAndLeavesAnEmptyBoundOpenAsync`                           | Fact | Checks a number against the range and leaves an empty bound open                                     |
+| `ChecksADateAgainstTheRangeAsync`                                                      | Fact | Checks a date against the range                                                                      |
+| `ChecksTheLengthInCharactersAsync`                                                     | Fact | Checks the length in characters                                                                      |
+| `ChecksAPatternAndTreatsABrokenOneAsAFailureAsync`                                     | Fact | Checks a pattern and treats a broken one as a failure                                                |
+| `CannotBeSlowedByACatastrophicPatternAsync`                                            | Fact | Cannot be slowed by a catastrophic pattern                                                           |
+| `ComparesTwoFieldsByTheNamedRelationAsync`                                             | Fact | Compares two fields by the named relation                                                            |
+| `ComparesDatesAsDatesAndNumbersAsNumbersAsync`                                         | Fact | Compares dates as dates and numbers as numbers                                                       |
+| `ChecksMembershipOfAListAndADictionaryAsync`                                           | Fact | Checks membership of a list and a dictionary                                                         |
+| `PassesASqlRuleOnlyWhenTheScalarIsTrueAsync`                                           | Fact | Passes a sql rule only when the scalar is true                                                       |
+| `FailsClosedWhenTheSqlRaisesOrTimesOutAsync`                                           | Fact | Fails closed when the sql raises or times out                                                        |
+| `BindsTheValueTheOtherFieldsAndTheCaseToTheSqlAsync`                                   | Fact | Binds the value the other fields and the case to the sql                                             |
+| `SkipsAFieldTheTemplateDoesNotShowOrThatIsNotInTheFormAsync`                           | Fact | Skips a field the template does not show or that is not in the form                                  |
+| `ReportsOnlyTheFirstFailureOfAFieldAsync`                                              | Fact | Reports only the first failure of a field                                                            |
+| `CarriesTheAuthoredMessageAsync`                                                       | Fact | Carries the authored message                                                                         |
+| `TestsOneRuleAndTimesItAsync`                                                          | Fact | Tests one rule and times it                                                                          |
+| `AStatementTimeoutInASqlRuleLeavesAWarnWithTheRuleFieldAndDurationButNotTheValueAsync` | Fact | A statement timeout in a SQL rule leaves a warn with the rule, field and duration but not the value. |
+| `AClientSideCancellationInASqlRuleIsLoggedAsATimeoutAsync`                             | Fact | A client side cancellation in a SQL rule is logged as a timeout.                                     |
+| `AnotherSqlErrorIsLoggedAsNotATimeoutWithoutTheErrorMessageAsync`                      | Fact | Another SQL error is logged as not a timeout without the error message.                              |
 
 ### CaseWorkflowChecklistServiceTests
 
-`Jube.Test.Service.Repository.CaseWorkflowChecklist.CaseWorkflowChecklistServiceTests` — 13 tests. Category:
+`Jube.Test.Service.Repository.CaseWorkflowChecklist.CaseWorkflowChecklistServiceTests` — 14 tests. Category:
 Service. Collection: Database.
 
 | Test                                                             | Kind | Verifies                                                            |
@@ -2319,10 +2407,23 @@ Service. Collection: Database.
 | `DeleteSoftDeletesAndAnUnknownIdIsNotFoundAsync`                 | Fact | Delete soft deletes and an unknown id is not found.                 |
 | `AnotherTenantCannotSeeChangeOrDeleteAChecklistAsync`            | Fact | Another tenant cannot see change or delete a checklist.             |
 | `ActiveByStatusGuidExcludesInactiveChecklistsAndKeepsOrderAsync` | Fact | Active by status guid excludes inactive checklists and keeps order. |
+| `APreCancelledTokenStopsGetWithOperationCancelledAsync` | Fact | A pre cancelled token stops the Get read with operation cancelled. |
+
+### CaseWorkflowChecklistServiceBoundaryTests
+
+`Jube.Test.Service.Repository.CaseWorkflowChecklist.CaseWorkflowChecklistServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
+| `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
+| `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
+| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
+| `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### CaseWorkflowChecklistItemServiceTests
 
-`Jube.Test.Service.Repository.CaseWorkflowChecklistItem.CaseWorkflowChecklistItemServiceTests` — 27 tests. Category:
+`Jube.Test.Service.Repository.CaseWorkflowChecklistItem.CaseWorkflowChecklistItemServiceTests` — 28 tests. Category:
 Service. Collection: Database.
 
 | Test                                                                               | Kind | Verifies                                                                                       |
@@ -2354,23 +2455,36 @@ Service. Collection: Database.
 | `InsertWithAConditionSwitchedOnNeedsTheSqlPermissionAsync`                         | Fact | Insert with a condition switched on needs the sql permission.                                  |
 | `TheVersionRowOfAnUpdateCarriesTheSwitchesAsTheyWereAsync`                         | Fact | The version row of an update carries the switches as they were.                                |
 | `TestStillRunsTheSqlOfASwitchedOffConditionSoItCanBeTriedBeforeSwitchingItOnAsync` | Fact | Test still runs the sql of a switched off condition so it can be tried before switching it on. |
+| `APreCancelledTokenStopsGetWithOperationCancelledAsync` | Fact | A pre cancelled token stops the Get read with operation cancelled. |
+
+### CaseWorkflowChecklistItemServiceBoundaryTests
+
+`Jube.Test.Service.Repository.CaseWorkflowChecklistItem.CaseWorkflowChecklistItemServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
+| `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
+| `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
+| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
+| `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### SeededCaseChecklistTests
 
 `Jube.Test.Service.Repository.CaseWorkflowChecklistItem.SeededCaseChecklistTests` — 5 tests. Category: Service.
 Collection: Database.
 
-| Test                                                                       | Kind | Verifies                                                                             |
-|----------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------|
-| `TheDemonstrationWorkflowCarriesThreeChecklistsAndSixItemsInPriorityOrder` | Fact | The demonstration workflow carries three checklists and six items in priority order. |
-| `ShowValidationAndSlaAreEachOptionalAndStoredAsNullWhenAbsent`             | Fact | Show validation and sla are each optional and stored as null when absent.            |
-| `TheBackfillSwitchesAConditionOnExactlyWhereTheSeededItemHasItsSql`        | Fact | The backfill switches a condition on exactly where the seeded item has its sql.      |
-| `NoItemOrItsVersionRowIsLeftWithoutAnExplicitSwitchAfterTheBackfill`       | Fact | No item or its version row is left without an explicit switch after the backfill.    |
-| `EverySeededSqlRunsAsASingleBooleanAgainstARealCase`                       | Fact | Every seeded sql runs as a single boolean against a real case.                       |
+| Test                                                                            | Kind | Verifies                                                                             |
+|---------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------|
+| `TheDemonstrationWorkflowCarriesThreeChecklistsAndSixItemsInPriorityOrderAsync` | Fact | The demonstration workflow carries three checklists and six items in priority order. |
+| `ShowValidationAndSlaAreEachOptionalAndStoredAsNullWhenAbsentAsync`             | Fact | Show validation and sla are each optional and stored as null when absent.            |
+| `TheBackfillSwitchesAConditionOnExactlyWhereTheSeededItemHasItsSqlAsync`        | Fact | The backfill switches a condition on exactly where the seeded item has its sql.      |
+| `NoItemOrItsVersionRowIsLeftWithoutAnExplicitSwitchAfterTheBackfillAsync`       | Fact | No item or its version row is left without an explicit switch after the backfill.    |
+| `EverySeededSqlRunsAsASingleBooleanAgainstARealCaseAsync`                       | Fact | Every seeded sql runs as a single boolean against a real case.                       |
 
 ### CaseWorkflowFormValidatorServiceTests
 
-`Jube.Test.Service.Repository.CaseWorkflowFormValidator.CaseWorkflowFormValidatorServiceTests` — 15 tests. Category:
+`Jube.Test.Service.Repository.CaseWorkflowFormValidator.CaseWorkflowFormValidatorServiceTests` — 16 tests. Category:
 Service. Collection: Database.
 
 | Test                                                            | Kind | Verifies                                                            |
@@ -2390,10 +2504,23 @@ Service. Collection: Database.
 | `TestRunsASavedSqlRuleAgainstTheRealDatabaseAsync`              | Fact | Test runs a saved sql rule against the real database.               |
 | `TestReportsAFailureOfTheSqlItselfWithoutRaisingAsync`          | Fact | Test reports a failure of the sql itself without raising.           |
 | `ValidateReportsFailuresWithoutStoringAnythingAsync`            | Fact | Validate reports failures without storing anything.                 |
+| `APreCancelledTokenStopsGetWithOperationCancelledAsync` | Fact | A pre cancelled token stops the Get read with operation cancelled. |
+
+### CaseWorkflowFormValidatorServiceBoundaryTests
+
+`Jube.Test.Service.Repository.CaseWorkflowFormValidator.CaseWorkflowFormValidatorServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
+| `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
+| `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
+| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
+| `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### CaseWorkflowReleaseHookServiceTests
 
-`Jube.Test.Service.Repository.CaseWorkflowReleaseHook.CaseWorkflowReleaseHookServiceTests` — 19 tests. Category:
+`Jube.Test.Service.Repository.CaseWorkflowReleaseHook.CaseWorkflowReleaseHookServiceTests` — 21 tests. Category:
 Service. Collection: Database.
 
 | Test                                                                                | Kind   | Verifies                                                                                      |
@@ -2411,12 +2538,26 @@ Service. Collection: Database.
 | `AnUnknownTokenInTheRefuseUrlIsReportedAgainstTheRefuseUrlAsync` | Fact | An unknown token in the refuse url is reported against the refuse url. |
 | `TheHeaderAndTheCredentialVariableComeTogetherAndNeverNameAnyOtherVariableAsync`    | Theory | The header and the credential variable come together and never name any other variable.       |
 | `AValidHeaderAndCredentialVariableAreStoredAsNamesOnlyAsync`                        | Fact   | A valid header and credential variable are stored as names only.                              |
+| `ACredentialVariableScopedToAnotherTenantIsRefusedAsync` | Fact | A credential variable scoped to another tenant is refused. |
 | `TheSourceFieldAndValueComeTogetherAsync`                                           | Theory | The source field and value come together.                                                     |
 | `ABodyIsOnlyForPostAndTakesOnlyKnownTokensAsync`                                    | Fact   | A body is only for post and takes only known tokens.                                          |
 | `ValidateReportsTheSameFailuresWithoutSavingAnythingAsync`                          | Fact   | Validate reports the same failures without saving anything.                                   |
 | `TheCaseWorkflowMustExistAsync`                                                     | Fact   | The case workflow must exist.                                                                 |
 | `AReleaseOrRefuseUrlOnAnInternalHostIsRefusedAtSaveTimeAsync`                       | Theory | A release or refuse url on an internal host is refused at save time.                          |
 | `AnAllowListedInternalHostOrRangeIsAcceptedAtSaveTimeAndNothingElseInternalIsAsync` | Fact   | An allow listed internal host or range is accepted at save time and nothing else internal is. |
+| `APreCancelledTokenStopsGetWithOperationCancelledAsync` | Fact | A pre cancelled token stops the Get read with operation cancelled. |
+
+### CaseWorkflowReleaseHookServiceBoundaryTests
+
+`Jube.Test.Service.Repository.CaseWorkflowReleaseHook.CaseWorkflowReleaseHookServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
+| `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
+| `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
+| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
+| `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### TemplateTextTests
 
@@ -2467,7 +2608,7 @@ Service. Collection: Database.
 
 ### GraphRegistryServiceTests
 
-`Jube.Test.Service.Repository.GraphRegistry.GraphRegistryServiceTests` — 4 tests.
+`Jube.Test.Service.Repository.GraphRegistry.GraphRegistryServiceTests` — 9 tests.
 Category: Service. Collection: Database.
 
 | Test                                                                   | Kind | Verifies                                                                   |
@@ -2476,10 +2617,27 @@ Category: Service. Collection: Database.
 | `RefusesInvalidDefaultsAndDuplicateNamesAsync`                         | Fact | Refuses invalid defaults and duplicate names.                              |
 | `IsTenantScopedAndPermissionGatedAsync`                                | Fact | Is tenant scoped and permission gated.                                     |
 | `TheDirectoryListsOnlyGrantedActiveRegistriesShownInTheDirectoryAsync` | Fact | The directory lists only granted active registries shown in the directory. |
+| `DescriptionRoundTripsThroughInsertUpdateAndTheVersionRowAsync` | Fact | Description round trips through insert update and the version row. |
+| `ADescriptionOfFiveHundredAndOneCharactersIsRefusedWithTheLocalisedErrorAsync` | Fact | A description of five hundred and one characters is refused with the localised error. |
+| `AnEmptyOrNullDescriptionIsAcceptedAsync` | Theory | An empty or null description is accepted. |
+| `APreCancelledTokenStopsGetWithOperationCancelledAsync` | Fact | A pre cancelled token stops the Get read with operation cancelled. |
+| `ASignedOutOrTenantlessCallerIsNotAuthenticatedAsync` | Fact | A signed out, tenantless or unknown caller is not authenticated. |
+
+### GraphRegistryServiceBoundaryTests
+
+`Jube.Test.Service.Repository.GraphRegistry.GraphRegistryServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
+| `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
+| `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
+| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
+| `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### EntityAnalysisModelSvirfdServiceTests
 
-`Jube.Test.Service.Repository.EntityAnalysisModelSvirfd.EntityAnalysisModelSvirfdServiceTests` — 14 tests. Category:
+`Jube.Test.Service.Repository.EntityAnalysisModelSvirfd.EntityAnalysisModelSvirfdServiceTests` — 16 tests. Category:
 Service. Collection: Database.
 
 | Test                                                                                      | Kind | Verifies                                                                                          |
@@ -2498,10 +2656,24 @@ Service. Collection: Database.
 | `RetractOfRejectedEditRestoresLastApprovedContentAndStampsTheRejectionRetractedAsync`     | Fact | Retract Of Rejected Edit Restores Last Approved Content And Stamps The Rejection Retracted.       |
 | `RetractOfRejectedDeleteUndeletesAsync`                                                   | Fact | Retract Of Rejected Delete Undeletes.                                                             |
 | `ResubmitAndRetractAreForbiddenWithoutTheAuthorPermissionAsync`                           | Fact | Resubmit And Retract Are Forbidden Without The Author Permission.                                 |
+| `APreCancelledTokenStopsGetWithOperationCancelledAsync` | Fact | A pre cancelled token stops the Get read with operation cancelled. |
+| `ASignedOutOrTenantlessCallerIsNotAuthenticatedAsync` | Fact | A signed out, tenantless or unknown caller is not authenticated. |
+
+### EntityAnalysisModelSvirfdServiceBoundaryTests
+
+`Jube.Test.Service.Repository.EntityAnalysisModelSvirfd.EntityAnalysisModelSvirfdServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
+| `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
+| `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
+| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
+| `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### EntityAnalysisModelGraphRecallServiceTests
 
-`Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall.EntityAnalysisModelGraphRecallServiceTests` — 14 tests.
+`Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall.EntityAnalysisModelGraphRecallServiceTests` — 16 tests.
 Category: Service. Collection: Database.
 
 | Test                                                                                      | Kind | Verifies                                                                                          |
@@ -2520,10 +2692,24 @@ Category: Service. Collection: Database.
 | `RetractOfRejectedEditRestoresLastApprovedContentAndStampsTheRejectionRetractedAsync`     | Fact | Retract of rejected edit restores last approved content and stamps the rejection retracted.       |
 | `RetractOfRejectedDeleteUndeletesAsync`                                                   | Fact | Retract of rejected delete undeletes.                                                             |
 | `ResubmitAndRetractAreForbiddenWithoutTheAuthorPermissionAsync`                           | Fact | Resubmit and retract are forbidden without the author permission.                                 |
+| `APreCancelledTokenStopsGetWithOperationCancelledAsync` | Fact | A pre cancelled token stops the Get read with operation cancelled. |
+| `ASignedOutOrTenantlessCallerIsNotAuthenticatedAsync` | Fact | A signed out, tenantless or unknown caller is not authenticated. |
+
+### EntityAnalysisModelGraphRecallServiceBoundaryTests
+
+`Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall.EntityAnalysisModelGraphRecallServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
+| `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
+| `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
+| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
+| `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### GraphRegistryEdgeServiceTests
 
-`Jube.Test.Service.Repository.GraphRegistryEdge.GraphRegistryEdgeServiceTests` — 5 tests.
+`Jube.Test.Service.Repository.GraphRegistryEdge.GraphRegistryEdgeServiceTests` — 7 tests.
 Category: Service. Collection: Database.
 
 | Test                                                                   | Kind   | Verifies                                                                                                                                |
@@ -2533,18 +2719,88 @@ Category: Service. Collection: Database.
 | `StoresTheLinkAndNodeIconsAndKeepsThePreviousOnesInTheVersionRowAsync` | Fact   | Stores the link icon and the two node icons trimmed on insert, replaces them on update, and keeps the previous ones in the version row. |
 | `RefusesAnIconOutsideTheCuratedSetOnAnyOfTheThreeFieldsAsync`          | Theory | Refuses an unknown name, a script tag and a path traversal string as the link icon or either node icon, each with its own error code.   |
 | `ListsTheReportKeysOfTheTenantsModelsWithFlagsAsync`                   | Fact   | Lists the report keys of the tenants models with flags.                                                                                 |
+| `APreCancelledTokenStopsGetWithOperationCancelledAsync` | Fact | A pre cancelled token stops the Get read with operation cancelled. |
+| `ASignedOutOrTenantlessCallerIsNotAuthenticatedAsync` | Fact | A signed out, tenantless or unknown caller is not authenticated. |
+
+### GraphRegistryEdgeServiceBoundaryTests
+
+`Jube.Test.Service.Repository.GraphRegistryEdge.GraphRegistryEdgeServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
+| `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
+| `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
+| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
+| `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### CaseTagServiceTests
 
-`Jube.Test.Service.Repository.CaseTag.CaseTagServiceTests` — 1 test. Category: Service. Collection: Database.
+`Jube.Test.Service.Repository.CaseTag.CaseTagServiceTests` — 3 test. Category: Service. Collection: Database.
 
 | Test                                                                  | Kind | Verifies                                                                                                               |
 |-----------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------------------------|
 | `TagsCanBeMergedOnACaseLockedToAnotherUserAndTheAuthorIsRecordedAsync` | Fact | Merging tags applies and removes tags on a case another user holds, records the caller as author and leaves the holder unchanged. |
+| `APreCancelledTokenStopsGetByCaseIdWithOperationCancelledAsync` | Fact | A pre cancelled token stops the GetByCaseId read with operation cancelled. |
+| `ASignedOutOrTenantlessCallerIsNotAuthenticatedAsync` | Fact | A signed out, tenantless or unknown caller is not authenticated. |
+
+### CaseTagServiceMergeTests
+
+`Jube.Test.Service.Repository.CaseTag.CaseTagServiceMergeTests` — 8 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `MergeReplacesTheTagsOnTheCaseAppliesNewNamesAndRemovesAbsentOnesAsync` | Fact | A merge applies the names given, removes the names absent and records the caller as the author. |
+| `MergeTrimsBlankAndDuplicateNamesBeforeApplyingThemAsync` | Fact | A merge trims names, drops blank ones and collapses duplicates. |
+| `MergeRefusesANameOutsideTheVocabularyOrAnInactiveOneAndChangesNothingAsync` | Fact | A merge naming a tag outside the model vocabulary, an inactive tag, a differently cased tag, a null list or a null name is refused with the vocabulary error code and changes nothing. |
+| `MergeRefusesMoreThanTheMaximumNumberOfTagsAsync` | Fact | A merge of more than the maximum number of tags is refused with the maximum count error code. |
+| `ChoicesAreTheActiveTagsOfTheCasesModelOnlyAsync` | Fact | The choices are the active tags of the case model, in name order, and never an inactive one. |
+| `EveryOperationWithoutThePermissionIsForbiddenAndAppliesNothingAsync` | Fact | Every operation without the permission is forbidden and applies nothing. |
+| `AUserOfAnotherTenantGetsNotFoundForTheCaseOnEveryOperationAsync` | Fact | A user of another tenant, and a case that does not exist, get not found on every operation and nothing is applied. |
+| `AMergeWritesOneAuditLineAndPublishesOneUpdatedEventAndAReadPublishesNothingAsync` | Fact | A merge writes one audit line and publishes one updated event, a read publishes nothing and a refused merge publishes nothing. |
+
+### CaseTagServiceBoundaryTests
+
+`Jube.Test.Service.Repository.CaseTag.CaseTagServiceBoundaryTests` — 4 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
+| `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
+| `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
+| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
+
+### UserNotificationServiceTests
+
+`Jube.Test.Service.Repository.UserNotification.UserNotificationServiceTests` — 9 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ListReturnsTheCallersActiveRowsNewestFirstAndNothingResolvedOrDismissedAsync` | Fact | The list holds the caller's own unresolved, undismissed notifications newest first. |
+| `ListNeverShowsAnotherUsersRowsOrARowOfAnotherTenantAsync` | Fact | Another user's notification and a notification of another tenant never appear in the caller's list. |
+| `ListMapsTheRowAndReportsWhetherItWasReadAsync` | Fact | The list maps kind, priority and created date as UTC and reports Read once the row is marked read. |
+| `CaseReportNotificationsAreHiddenFromSomeoneWhoHoldsNoReportPermissionAsync` | Fact | A case report notification is hidden from someone who holds no report permission while other kinds are shown. |
+| `ListIsBoundedToFiftyRowsAsync` | Fact | The list returns at most fifty rows. |
+| `MarkReadMarksOnlyTheCallersOwnRowAndLeavesAnotherUsersRowUnreadAsync` | Fact | Marking read touches only the caller's own row; another user's row and an unknown identifier change nothing. |
+| `MarkAllReadMarksTheCallersUnreadRowsAndNobodyElsesAsync` | Fact | Marking all read marks the caller's unread rows and leaves another user's rows unread. |
+| `AUserOfAnotherTenantCannotMarkTheCallersRowReadAsync` | Fact | A user of another tenant cannot mark the caller's notification read. |
+| `APreCancelledTokenStopsEveryOperationWithOperationCancelledAsync` | Fact | A token that is already cancelled stops the list, mark read and mark all read with operation cancelled. |
+
+### UserNotificationServiceBoundaryTests
+
+`Jube.Test.Service.Repository.UserNotification.UserNotificationServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
+| `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
+| `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
+| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
+| `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### SanctionExemptionServiceTests
 
-`Jube.Test.Service.Repository.SanctionExemption.SanctionExemptionServiceTests` — 10 tests. Category: Service.
+`Jube.Test.Service.Repository.SanctionExemption.SanctionExemptionServiceTests` — 13 tests. Category: Service.
 
 | Test                                                                      | Kind | Verifies                                                                         |
 |---------------------------------------------------------------------------|------|----------------------------------------------------------------------------------|
@@ -2558,10 +2814,25 @@ Category: Service. Collection: Database.
 | `AnotherTenantCannotSeeOrDecideAnExemptionAsync`                          | Fact | Another tenant cannot see or decide an exemption.                                |
 | `TheRequesterCanRetractAndSoCanAnApproverButNotAnUninvolvedAnalystAsync`  | Fact | The requester can retract and so can an approver but not an uninvolved analyst.  |
 | `AnApprovedExemptionCanBeRetractedAndThenLeavesTheApprovedListAsync`      | Fact | An approved exemption can be retracted and then leaves the approved list.        |
+| `RetractingAnApprovedExemptionKeepsWhoApprovedItAndRecordsWhoRetractedItAsync` | Fact | Retracting an approved exemption keeps who approved it and records who retracted it. |
+| `ARequestNotifiesEveryOtherHolderOfTheApprovalPermissionOnceAndNeverTheRequesterAsync` | Fact | A request notifies every other holder of the approval permission once and never the requester. |
+| `ARequestRefusedAsADuplicateNotifiesNobodyAsync` | Fact | A request refused as a duplicate notifies nobody. |
+
+### SanctionExemptionServiceBoundaryTests
+
+`Jube.Test.Service.Repository.SanctionExemption.SanctionExemptionServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
+| `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
+| `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
+| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
+| `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### CaseLinkServiceTests
 
-`Jube.Test.Service.Repository.CaseLink.CaseLinkServiceTests` — 7 tests. Category: Service.
+`Jube.Test.Service.Repository.CaseLink.CaseLinkServiceTests` — 9 tests. Category: Service.
 
 | Test                                                                   | Kind | Verifies                                                                     |
 |------------------------------------------------------------------------|------|------------------------------------------------------------------------------|
@@ -2572,10 +2843,23 @@ Category: Service. Collection: Database.
 | `LinkingNeedsThePermissionAndBothCasesMustBeVisibleToTheCallerAsync`   | Fact | Linking needs the permission and both cases must be visible to the caller.   |
 | `ALinkedCaseTheCallerCannotSeeIsNeverRevealedAsync`                    | Fact | A linked case the caller cannot see is never revealed.                       |
 | `UnlinkingRemovesTheLinkFromBothSidesAndUnlinkingAgainIsNotFoundAsync` | Fact | Unlinking removes the link from both sides and unlinking again is not found. |
+| `APreCancelledTokenStopsListWithOperationCancelledAsync` | Fact | A pre cancelled token stops the List read with operation cancelled. |
+| `ASignedOutOrTenantlessCallerIsNotAuthenticatedAsync` | Fact | A signed out, tenantless or unknown caller is not authenticated. |
+
+### CaseLinkServiceBoundaryTests
+
+`Jube.Test.Service.Repository.CaseLink.CaseLinkServiceBoundaryTests` — 4 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
+| `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
+| `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
+| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
 
 ### CaseAgentRunServiceTests
 
-`Jube.Test.Service.Repository.CaseAgentRun.CaseAgentRunServiceTests` — 8 tests. Category: Service.
+`Jube.Test.Service.Repository.CaseAgentRun.CaseAgentRunServiceTests` — 10 tests. Category: Service.
 
 | Test                                                                 | Kind    | Verifies                                                                                                   |
 |----------------------------------------------------------------------|---------|------------------------------------------------------------------------------------------------------------|
@@ -2587,10 +2871,12 @@ Category: Service. Collection: Database.
 | `AcceptingAndOverridingEachWriteATimelineEventWithTheOutcomeAsync`   | Service | Accept writes event 30 and override event 31 carrying the recommended outcome and the reason.              |
 | `AnOverrideDrawsTheCaseAgainForQualityReviewButAnAcceptDoesNotAsync` | Service | An override re-draws the case for QA at the boosted rate and writes the sampled event; an accept does not. |
 | `AWorkflowWithQaSamplingTurnedOffIsNeverBoostedAsync`                | Service | A workflow QA rate of zero stays zero after an override.                                                   |
+| `APreCancelledTokenStopsListWithOperationCancelledAsync` | Fact | A pre cancelled token stops the List read with operation cancelled. |
+| `ASignedOutOrTenantlessCallerIsNotAuthenticatedAsync` | Fact | A signed out, tenantless or unknown caller is not authenticated. |
 
 ### CaseQaReviewServiceTests
 
-`Jube.Test.Service.Repository.CaseQaReview.CaseQaReviewServiceTests` — 5 tests. Category: Service.
+`Jube.Test.Service.Repository.CaseQaReview.CaseQaReviewServiceTests` — 6 tests. Category: Service.
 
 | Test                                                            | Kind    | Verifies                                                                                   |
 |-----------------------------------------------------------------|---------|--------------------------------------------------------------------------------------------|
@@ -2599,10 +2885,22 @@ Category: Service. Collection: Database.
 | `OnlyAPickedClosedCaseNotClosedByTheReviewerCanBeReviewedAsync` | Service | A case not picked, not closed, or closed by the reviewer is refused and nothing is stored. |
 | `BadVerdictsAndLongCommentsAreRefusedAsync`                     | Service | Verdicts outside 1 to 3, a comment over 1000 characters and a missing case are refused.    |
 | `PermissionAndTenantAreEnforcedAsync`                           | Service | No permission is forbidden; another tenant is not found.                                   |
+| `APreCancelledTokenStopsListWithOperationCancelledAsync` | Fact | A pre cancelled token stops the List read with operation cancelled. |
+
+### CaseQaReviewServiceBoundaryTests
+
+`Jube.Test.Service.Repository.CaseQaReview.CaseQaReviewServiceBoundaryTests` — 4 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
+| `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
+| `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
+| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
 
 ### CaseAnalystAssessmentServiceTests
 
-`Jube.Test.Service.Repository.CaseAnalystAssessment.CaseAnalystAssessmentServiceTests` — 8 tests. Category: Service.
+`Jube.Test.Service.Repository.CaseAnalystAssessment.CaseAnalystAssessmentServiceTests` — 10 tests. Category: Service.
 
 | Test                                                                | Kind    | Verifies                                                                                                              |
 |---------------------------------------------------------------------|---------|-----------------------------------------------------------------------------------------------------------------------|
@@ -2614,10 +2912,12 @@ Category: Service. Collection: Database.
 | `ALikelihoodOutsideOneToThreeOrAMissingReasonIsRefusedAsync`        | Theory  | A likelihood outside 1 to 3 or a blank reason is refused and nothing is stored.                                       |
 | `AReasonOverTheLimitAndAMissingCaseAreRefusedAsync`                 | Service | A reason over 1000 characters is refused; a missing case or assessment is not found.                                  |
 | `PermissionAndTenantAreEnforcedAsync`                               | Service | No permission is forbidden; another tenant is not found, for list, record and withdraw.                               |
+| `APreCancelledTokenStopsListWithOperationCancelledAsync` | Fact | A pre cancelled token stops the List read with operation cancelled. |
+| `ASignedOutOrTenantlessCallerIsNotAuthenticatedAsync` | Fact | A signed out, tenantless or unknown caller is not authenticated. |
 
 ### CaseAgentReplayServiceTests
 
-`Jube.Test.Service.Repository.CaseAgentReplay.CaseAgentReplayServiceTests` — 4 tests. Category: Service.
+`Jube.Test.Service.Repository.CaseAgentReplay.CaseAgentReplayServiceTests` — 6 tests. Category: Service.
 
 | Test                                                          | Kind    | Verifies                                                                                                                |
 |---------------------------------------------------------------|---------|-------------------------------------------------------------------------------------------------------------------------|
@@ -2625,10 +2925,28 @@ Category: Service. Collection: Database.
 | `BadWindowsCountsCutOffsPromptsAndWorkflowsAreRefusedAsync`   | Service | Bad windows, counts, cut-offs, prompts and an unknown workflow are refused.                                             |
 | `ComparingTwoReplaysCountsAgreementOverTheirCommonCasesAsync` | Service | A comparison counts common cases, same answers and each side agreement; metrics split missed risk from over-escalation. |
 | `PermissionAndTenantAreEnforcedAsync`                         | Service | No permission is forbidden; another tenant gets not found and an empty list.                                            |
+| `APreCancelledTokenStopsListWithOperationCancelledAsync` | Fact | A pre cancelled token stops the List read with operation cancelled. |
+| `ASignedOutOrTenantlessCallerIsNotAuthenticatedAsync` | Fact | A signed out, tenantless or unknown caller is not authenticated. |
+
+### CaseAgentReplayAuditTests
+
+`Jube.Test.Service.Repository.CaseAgentReplay.CaseAgentReplayAuditTests` — 9 tests. Category: Service.
+
+| Test                                                                         | Kind    | Verifies                                                                                                                                                    |
+|------------------------------------------------------------------------------|---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `TheResultsCarryTheCaseTheVerdictAndWhatTheModelWroteAsync`                  | Service | The results of a replay carry the case key, workflow, both outcomes, the verdict, the reason and the evidence, with the prompt in full on the replay.       |
+| `EvidenceThatIsNotAListIsShownAsNoneAndABuiltInPromptIsShownInFullAsync`     | Service | Stored evidence that is not a JSON list is shown as none; a replay without a prompt shows the built-in prompt; an unfinished replay has no recommendations. |
+| `ResultsOfAWorkflowTheCallerCannotAccessAreWithheldAndCannotBeAuditedAsync`  | Service | Results of a workflow the caller cannot access are left out and counted as withheld, and their notes and disposition are not found.                         |
+| `ADispositionIsRecordedWithItsAuthorCanBeChangedAndMovesTheAuditCountsAsync` | Service | A disposition is stored with its author and time, can be changed, and moves the audited and awaiting counts and the audit recommendations.                  |
+| `AResultTakesAnyNumberOfNotesInTheOrderWrittenAsync`                         | Service | A result takes several notes, trimmed, returned in the order written with their author, and counted on the result.                                          |
+| `BadDispositionsNotesAndUnknownResultsAreRefusedAsync`                       | Service | A disposition outside 1 to 3, a blank or over-long note and a missing body are refused; an unknown result or replay is not found.                           |
+| `PermissionAndTenantAreEnforcedOnResultsDispositionsAndNotesAsync`           | Service | No permission is forbidden and another tenant is not found, for results, notes, disposition and adding a note, and nothing is written.                      |
+| `TheRecommendationsFollowTheThresholdsTheServiceWasGivenAsync`               | Service | The recommendations of a completed replay follow the thresholds the service was created with.                                                               |
+| `ComparingListsTheCasesTheTwoAnsweredDifferentlyThatTheCallerCanSeeAsync`    | Service | A comparison lists the cases two replays answered differently, with both result ids, leaving out cases the caller cannot access.                            |
 
 ### EntityRiskRatingServiceTests
 
-`Jube.Test.Service.Repository.EntityRiskRating.EntityRiskRatingServiceTests` — 11 tests. Category: Service.
+`Jube.Test.Service.Repository.EntityRiskRating.EntityRiskRatingServiceTests` — 13 tests. Category: Service.
 
 | Test                                                                            | Kind    | Verifies                                                                                                              |
 |---------------------------------------------------------------------------------|---------|-----------------------------------------------------------------------------------------------------------------------|
@@ -2643,10 +2961,24 @@ Category: Service. Collection: Database.
 | `NobodyCanApproveOrRejectTheirOwnProposalAndOnlyApproversCanDecideAsync`        | Service | The proposer cannot decide their own proposal, only approvers can decide, and the proposer can retract.               |
 | `RejectingNeedsAReasonAndOnlyTheProposerCanRetractAsync`                        | Service | Rejecting needs a reason, only the proposer can retract, and a decided request cannot be decided again.               |
 | `ASecondPendingChangeForTheSameKeyAndAStaleApprovalAreRefusedAsync`             | Service | A second pending change for a key is refused and approval is refused when the rating changed since the proposal.      |
+| `APreCancelledTokenStopsListDueWithOperationCancelledAsync` | Fact | A pre cancelled token stops the ListDue read with operation cancelled. |
+| `ASignedOutOrTenantlessCallerIsNotAuthenticatedAsync` | Fact | A signed out, tenantless or unknown caller is not authenticated. |
+
+### EntityRiskRatingServiceBoundaryTests
+
+`Jube.Test.Service.Repository.EntityRiskRating.EntityRiskRatingServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
+| `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
+| `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
+| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
+| `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### CaseReportServiceTests
 
-`Jube.Test.Service.Repository.CaseReport.CaseReportServiceTests` — 16 tests. Category: Service.
+`Jube.Test.Service.Repository.CaseReport.CaseReportServiceTests` — 19 tests. Category: Service.
 
 | Test                                                                                 | Kind    | Verifies                                                                                                        |
 |--------------------------------------------------------------------------------------|---------|-----------------------------------------------------------------------------------------------------------------|
@@ -2666,6 +2998,20 @@ Category: Service. Collection: Database.
 | `AProfileIsImportedAsAnAppendOnlyVersionAndABadOneIsRefusedWithItsIssuesAsync`       | Service | A profile import appends a version; a bad template or schema is refused with its issues.                        |
 | `ProfilesAreImportedOnlyByApproversAndStayInTheirTenantAsync`                        | Service | Only approvers import or read a profile; another tenant sees none.                                              |
 | `BadStartsAndBadFieldsAreRefusedAsync`                                               | Service | Bad case, profile, report code and malformed or oversized fields are refused.                                   |
+| `AVersionIsNeverLeftBehindWhenTheReportMovedOnAndALaterSaveStillWorksAsync` | Service | A version is never left behind when the report moved on, and a later save still works. |
+| `APreCancelledTokenStopsListAwaitingApprovalWithOperationCancelledAsync` | Fact | A pre cancelled token stops the ListAwaitingApproval read with operation cancelled. |
+| `ASignedOutOrTenantlessCallerIsNotAuthenticatedAsync` | Fact | A signed out, tenantless or unknown caller is not authenticated. |
+
+### CaseReportServiceBoundaryTests
+
+`Jube.Test.Service.Repository.CaseReport.CaseReportServiceBoundaryTests` — 4 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
+| `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
+| `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
+| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
 
 ### CaseReportCloseGateTests
 
@@ -2678,7 +3024,7 @@ Category: Service. Collection: Database.
 
 ### ErasureServiceTests
 
-`Jube.Test.Service.Repository.Erasure.ErasureServiceTests` — 16 tests. Category: Service.
+`Jube.Test.Service.Repository.Erasure.ErasureServiceTests` — 19 tests. Category: Service.
 
 | Test                                                                 | Kind    | Verifies                                                                                                                                                    |
 |----------------------------------------------------------------------|---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -2690,6 +3036,7 @@ Category: Service. Collection: Database.
 | `ARequestIsRefusedInsideTheRetentionMinimumAsync`                    | Service | A request is refused inside the retention minimum and proceeds outside it.                                                                                  |
 | `ASubjectWithNothingArchivedIsRefusedAsync`                          | Service | A subject with nothing archived is refused with the nothing found reason.                                                                                   |
 | `ALegalHoldPlacedAfterApprovalStopsTheEngineAndIsRecordedAsync`      | Service | A hold placed after approval makes the engine refuse at run time, keep the data and record the reason.                                                      |
+| `ASubjectUnderLegalHoldIsRefusedWithNothingDeletedAndTheSameErasureExecutesOnceTheHoldIsReleasedAsync` | Service    | A subject with a case under legal hold is refused and nothing is erased; once the hold is released the same erasure executes.                               |
 | `TheRequesterCannotApproveOrRejectTheirOwnRequestAsync`              | Service | Four eyes: the requester can neither approve nor reject their own request.                                                                                  |
 | `OnlyAnApproverCanDecideAndRejectingNeedsAReasonAsync`               | Service | Only an approver can decide, rejecting needs a reason and a decided request cannot be decided again.                                                        |
 | `OnlyTheRequesterCanRetractAndASecondOpenRequestIsRefusedAsync`      | Service | Only the requester can retract, and a second open request for the same subject is refused.                                                                  |
@@ -2698,25 +3045,82 @@ Category: Service. Collection: Database.
 | `EveryVerbRefusesAUserWithoutThePermissionAsync`                     | Service | List, preview, export and request refuse a user without the permission.                                                                                     |
 | `AnotherTenantCannotSeePreviewOrExportTheSubjectAsync`               | Service | Another tenant sees nothing of the subject in preview or export.                                                                                            |
 | `ExportReturnsOnlyTheSubjectsArchivedTransactionsAsync`              | Service | Export returns only the subject's transactions and no case data.                                                                                            |
+| `APreCancelledTokenStopsListWithOperationCancelledAsync` | Fact | A pre cancelled token stops the List read with operation cancelled. |
+| `ASignedOutOrTenantlessCallerIsNotAuthenticatedAsync` | Fact | A signed out, tenantless or unknown caller is not authenticated. |
+
+### ErasureServiceBoundaryTests
+
+`Jube.Test.Service.Repository.Erasure.ErasureServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
+| `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
+| `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
+| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
+| `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### ErasureProcessResidueTests
 
-`Jube.Test.Service.Repository.Erasure.ErasureProcessResidueTests` — 3 tests. Category: Service.
+`Jube.Test.Service.Repository.Erasure.ErasureProcessResidueTests` — 4 tests. Category: Service.
 
 | Test | Kind | Verifies |
 |------|------|----------|
 | `ErasureLeavesNoProcessResidueForTheSubjectAndTouchesNobodyElseAsync` | Service | An erasure asks the engine to erase the subject's instances only, clears the instance note, step results, outbox variables, emission events, decision request content, deletes the decision log rows of the subject's cases, leaves the Ask Jooby conversation of the subject's processes entirely intact (retained for regulatory compliance), and leaves another subject's and another tenant's rows with the same business key untouched. |
 | `AFailureInTheProcessEngineRollsTheWholeErasureBackAsync` | Service | When the engine fails nothing is erased and the request stays Approved, and the next pass completes it. |
 | `ASubjectWithEngineInstancesIsNotErasedWhenNoEngineIsRegisteredAsync` | Service | A subject with engine instances is not erased while no engine is available. |
+| `AnErasureThatCannotBePerformedDoesNotStopTheApprovedErasuresBehindItAsync` | Fact | An erasure that cannot be performed does not stop the approved erasures behind it. |
 
 ### ErasureCoverageTests
 
-`Jube.Test.Service.Repository.Erasure.ErasureCoverageTests` — 5 tests. Category: Convention.
+`Jube.Test.Service.Repository.Erasure.ErasureCoverageTests` — 6 tests. Category: Convention.
 
 | Test | Kind | Verifies |
 |------|------|----------|
-| `EveryProcessAndCaseDecisionTableIsClassifiedAsErasedOrExcludedWithAReason` | Fact | Every process family table is classified as erased, retained or excluded with a reason, so a new table cannot be added without a decision. |
+| `EveryProcessCaseRescreenAndNotificationTableIsClassifiedAsErasedExcludedOrRetainedWithAReason` | Fact | Every table of the process, case, sanction rescreen and user notification families is classified as erased, retained or excluded with a reason, so a new table cannot be added without a decision. |
+| `TheCaseSideTablesThatHoldSubjectDataAreInTheFamilyAndEachIsClassifiedWithItsOwnReason` | Fact | The case, dispatch, report, research, suppression transaction, rescreen hit and notification tables are in the family, classified as erased or excluded, and a report is excluded as a legal obligation. |
 | `ATableIsNeverBothErasedAndExcludedAndEveryEntryCarriesAReason` | Fact | No table is in more than one of erased, retained and excluded and every entry has a real reason. |
 | `AskJoobyConversationTablesAreRetainedForRegulatoryComplianceAndNeverNamedInTheErasureSql` | Fact | The six Ask Jooby conversation tables are classified as retained with the reason "retained for regulatory compliance (owner, 2026-11-19)" and the erasure SQL never names them. |
 | `EveryErasedTableIsNamedInTheErasureSql` | Fact | Every table listed as erased is named in the erasure SQL. |
 | `EveryTableTheErasureSqlWritesToIsClassifiedAsErased` | Fact | Every table the erasure SQL changes is classified. |
+
+### EntityAnalysisModelRequestXpathRepositoryExistsTests
+
+`Jube.Test.Service.Repository.BootSeeders.EntityAnalysisModelRequestXpathRepositoryExistsTests` — 1 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ExistsByEntityAnalysisModelIdNameIncludingDeletedAsyncSeesLiveAndDeletedRowsOfThatModelOnlyAsync` | Fact | The existence check sees live and logically deleted fields of that model by name, and nothing of another model. |
+
+### ProcessHookRepositoryExistsTests
+
+`Jube.Test.Service.Repository.BootSeeders.ProcessHookRepositoryExistsTests` — 1 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ExistsByScopeIdEventKindIdModeIdDefinitionKeyAsyncMatchesOnlyTheSameTenantAndEveryPredicateAsync` | Fact | The existence check matches only the same tenant and only when every predicate holds. |
+
+### ProcessInstanceRepositoryExistsTests
+
+`Jube.Test.Service.Repository.BootSeeders.ProcessInstanceRepositoryExistsTests` — 1 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ExistsByDefinitionKeyBusinessKeyHeldByEngineAsyncCountsOnlyAnInstanceTheEngineHoldsAsync` | Fact | The existence check counts only an instance the engine holds, so an instance the engine never confirmed is retried, and is scoped to the tenant, definition and business key. |
+
+### CaseRepositoryGetByCaseWorkflowGuidCaseKeyValueTests
+
+`Jube.Test.Service.Repository.Case.CaseRepositoryGetByCaseWorkflowGuidCaseKeyValueTests` — 2 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `GetByCaseWorkflowGuidCaseKeyValueOrderByIdAsyncFindsTheFirstCaseOfThatWorkflowOnlyAsync` | Fact | The lookup finds the first case of that workflow and case key value, and never a case of another workflow. |
+| `UpdatingACaseFromTheEscalationPathLeavesItsLegalHoldAndQaSampleAloneAsync` | Fact | Updating a case from the escalation path leaves its legal hold and qa sample alone. |
+
+### SeedProvenanceRepositoryTests
+
+`Jube.Test.Service.Repository.SeedProvenance.SeedProvenanceRepositoryTests` — 1 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `GetByTargetIdOrderBySeedKeyAsyncReturnsOnlyLiveRowsOfThatTargetInSeedKeyOrderAsync` | Fact | The repository returns only live rows of the requested target, in seed key order. |

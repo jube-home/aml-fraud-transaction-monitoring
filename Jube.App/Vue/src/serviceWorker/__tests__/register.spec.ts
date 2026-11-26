@@ -11,42 +11,59 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it, vi} from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-import {registerServiceWorker} from '../register'
+import { registerServiceWorker } from '../register'
 
 function container(register = vi.fn().mockResolvedValue({})) {
-  return {register} as unknown as ServiceWorkerContainer
+  return { register } as unknown as ServiceWorkerContainer
 }
 
 describe('registerServiceWorker', () => {
   it('registers the root worker without the HTTP cache in a secure production context', async () => {
     const serviceWorker = container()
-    const result = await registerServiceWorker({production: true, secureContext: true, serviceWorker})
+    const result = await registerServiceWorker({
+      production: true,
+      secureContext: true,
+      serviceWorker,
+    })
     expect(result).toBe(true)
-    expect(serviceWorker.register).toHaveBeenCalledWith('/sw.js', {scope: '/', updateViaCache: 'none'})
+    expect(serviceWorker.register).toHaveBeenCalledWith('/sw.js', {
+      scope: '/',
+      updateViaCache: 'none',
+    })
   })
 
   it('does not register in development', async () => {
     const serviceWorker = container()
-    expect(await registerServiceWorker({production: false, secureContext: true, serviceWorker})).toBe(false)
+    expect(
+      await registerServiceWorker({ production: false, secureContext: true, serviceWorker }),
+    ).toBe(false)
     expect(serviceWorker.register).not.toHaveBeenCalled()
   })
 
   it('does not register over plain HTTP', async () => {
     const serviceWorker = container()
-    expect(await registerServiceWorker({production: true, secureContext: false, serviceWorker})).toBe(false)
+    expect(
+      await registerServiceWorker({ production: true, secureContext: false, serviceWorker }),
+    ).toBe(false)
     expect(serviceWorker.register).not.toHaveBeenCalled()
   })
 
   it('does nothing where service workers are unavailable', async () => {
     expect(
-      await registerServiceWorker({production: true, secureContext: true, serviceWorker: undefined}),
+      await registerServiceWorker({
+        production: true,
+        secureContext: true,
+        serviceWorker: undefined,
+      }),
     ).toBe(false)
   })
 
   it('swallows a rejected registration so the application still starts', async () => {
     const serviceWorker = container(vi.fn().mockRejectedValue(new Error('blocked')))
-    expect(await registerServiceWorker({production: true, secureContext: true, serviceWorker})).toBe(false)
+    expect(
+      await registerServiceWorker({ production: true, secureContext: true, serviceWorker }),
+    ).toBe(false)
   })
 })

@@ -21,6 +21,7 @@ using Xunit;
 
 namespace Jube.Test.Service.ModelScaffolding
 {
+    [Trait("Category", "Service")]
     [Collection("Database")]
     public sealed class ModelSyncTests(ModelScaffoldFixture fixture) : IClassFixture<ModelScaffoldFixture>
     {

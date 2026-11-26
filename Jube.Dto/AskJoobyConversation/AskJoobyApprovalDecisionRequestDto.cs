@@ -25,6 +25,7 @@ namespace Jube.Dto.AskJoobyConversation
     [MessagePackObject]
     public class AskJoobyApprovalDecisionRequestDto
     {
+        [Description("True to let the held-back change go ahead, false to refuse it.")]
         [Key(0)]
         public bool Approve { get; set; }
     }

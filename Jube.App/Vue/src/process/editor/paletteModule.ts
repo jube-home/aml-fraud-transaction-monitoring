@@ -11,7 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {attachBoundary, kindOf, type BoundaryKind, type ElementLike, type Services} from './moddleAccess'
+import {
+  attachBoundary,
+  kindOf,
+  type BoundaryKind,
+  type ElementLike,
+  type Services,
+} from './moddleAccess'
 
 export const allowedPaletteKeys: readonly string[] = [
   'hand-tool',
@@ -56,25 +62,117 @@ export interface Definition {
 }
 
 export const paletteAdditions: Definition[] = [
-  {key: 'create.timer-wait', group: 'event', className: 'bpmn-icon-intermediate-event-catch-timer', shape: {type: 'bpmn:IntermediateCatchEvent', eventDefinitionType: 'bpmn:TimerEventDefinition'}},
-  {key: 'create.message-wait', group: 'event', className: 'bpmn-icon-intermediate-event-catch-message', shape: {type: 'bpmn:IntermediateCatchEvent', eventDefinitionType: 'bpmn:MessageEventDefinition'}},
-  {key: 'create.parallel-gateway', group: 'gateway', className: 'bpmn-icon-gateway-parallel', shape: {type: 'bpmn:ParallelGateway'}},
-  {key: 'create.event-based-gateway', group: 'gateway', className: 'bpmn-icon-gateway-eventbased', shape: {type: 'bpmn:EventBasedGateway'}},
-  {key: 'create.user-task', group: 'activity', className: 'bpmn-icon-user-task', shape: {type: 'bpmn:UserTask'}},
-  {key: 'create.service-task', group: 'activity', className: 'bpmn-icon-service-task', shape: {type: 'bpmn:ServiceTask'}},
-  {key: 'create.business-rule-task', group: 'activity', className: 'bpmn-icon-business-rule-task', shape: {type: 'bpmn:BusinessRuleTask'}},
-  {key: 'create.call-activity', group: 'activity', className: 'bpmn-icon-call-activity', shape: {type: 'bpmn:CallActivity'}},
+  {
+    key: 'create.timer-wait',
+    group: 'event',
+    className: 'bpmn-icon-intermediate-event-catch-timer',
+    shape: {
+      type: 'bpmn:IntermediateCatchEvent',
+      eventDefinitionType: 'bpmn:TimerEventDefinition',
+    },
+  },
+  {
+    key: 'create.message-wait',
+    group: 'event',
+    className: 'bpmn-icon-intermediate-event-catch-message',
+    shape: {
+      type: 'bpmn:IntermediateCatchEvent',
+      eventDefinitionType: 'bpmn:MessageEventDefinition',
+    },
+  },
+  {
+    key: 'create.parallel-gateway',
+    group: 'gateway',
+    className: 'bpmn-icon-gateway-parallel',
+    shape: { type: 'bpmn:ParallelGateway' },
+  },
+  {
+    key: 'create.event-based-gateway',
+    group: 'gateway',
+    className: 'bpmn-icon-gateway-eventbased',
+    shape: { type: 'bpmn:EventBasedGateway' },
+  },
+  {
+    key: 'create.user-task',
+    group: 'activity',
+    className: 'bpmn-icon-user-task',
+    shape: { type: 'bpmn:UserTask' },
+  },
+  {
+    key: 'create.service-task',
+    group: 'activity',
+    className: 'bpmn-icon-service-task',
+    shape: { type: 'bpmn:ServiceTask' },
+  },
+  {
+    key: 'create.business-rule-task',
+    group: 'activity',
+    className: 'bpmn-icon-business-rule-task',
+    shape: { type: 'bpmn:BusinessRuleTask' },
+  },
+  {
+    key: 'create.call-activity',
+    group: 'activity',
+    className: 'bpmn-icon-call-activity',
+    shape: { type: 'bpmn:CallActivity' },
+  },
 ]
 
 export const appendAdditions: Definition[] = [
-  {key: 'append.user-task', group: 'model', className: 'bpmn-icon-user-task', shape: {type: 'bpmn:UserTask'}},
-  {key: 'append.service-task', group: 'model', className: 'bpmn-icon-service-task', shape: {type: 'bpmn:ServiceTask'}},
-  {key: 'append.business-rule-task', group: 'model', className: 'bpmn-icon-business-rule-task', shape: {type: 'bpmn:BusinessRuleTask'}},
-  {key: 'append.call-activity', group: 'model', className: 'bpmn-icon-call-activity', shape: {type: 'bpmn:CallActivity'}},
-  {key: 'append.exclusive-gateway', group: 'model', className: 'bpmn-icon-gateway-xor', shape: {type: 'bpmn:ExclusiveGateway'}},
-  {key: 'append.timer-wait', group: 'model', className: 'bpmn-icon-intermediate-event-catch-timer', shape: {type: 'bpmn:IntermediateCatchEvent', eventDefinitionType: 'bpmn:TimerEventDefinition'}},
-  {key: 'append.message-wait', group: 'model', className: 'bpmn-icon-intermediate-event-catch-message', shape: {type: 'bpmn:IntermediateCatchEvent', eventDefinitionType: 'bpmn:MessageEventDefinition'}},
-  {key: 'append.end-event', group: 'model', className: 'bpmn-icon-end-event-none', shape: {type: 'bpmn:EndEvent'}},
+  {
+    key: 'append.user-task',
+    group: 'model',
+    className: 'bpmn-icon-user-task',
+    shape: { type: 'bpmn:UserTask' },
+  },
+  {
+    key: 'append.service-task',
+    group: 'model',
+    className: 'bpmn-icon-service-task',
+    shape: { type: 'bpmn:ServiceTask' },
+  },
+  {
+    key: 'append.business-rule-task',
+    group: 'model',
+    className: 'bpmn-icon-business-rule-task',
+    shape: { type: 'bpmn:BusinessRuleTask' },
+  },
+  {
+    key: 'append.call-activity',
+    group: 'model',
+    className: 'bpmn-icon-call-activity',
+    shape: { type: 'bpmn:CallActivity' },
+  },
+  {
+    key: 'append.exclusive-gateway',
+    group: 'model',
+    className: 'bpmn-icon-gateway-xor',
+    shape: { type: 'bpmn:ExclusiveGateway' },
+  },
+  {
+    key: 'append.timer-wait',
+    group: 'model',
+    className: 'bpmn-icon-intermediate-event-catch-timer',
+    shape: {
+      type: 'bpmn:IntermediateCatchEvent',
+      eventDefinitionType: 'bpmn:TimerEventDefinition',
+    },
+  },
+  {
+    key: 'append.message-wait',
+    group: 'model',
+    className: 'bpmn-icon-intermediate-event-catch-message',
+    shape: {
+      type: 'bpmn:IntermediateCatchEvent',
+      eventDefinitionType: 'bpmn:MessageEventDefinition',
+    },
+  },
+  {
+    key: 'append.end-event',
+    group: 'model',
+    className: 'bpmn-icon-end-event-none',
+    shape: { type: 'bpmn:EndEvent' },
+  },
 ]
 
 export interface BoundaryDefinition {
@@ -84,9 +182,13 @@ export interface BoundaryDefinition {
 }
 
 export const boundaryAdditions: BoundaryDefinition[] = [
-  {key: 'boundary.error', kind: 'error', className: 'bpmn-icon-intermediate-event-catch-error'},
-  {key: 'boundary.timer', kind: 'timer', className: 'bpmn-icon-intermediate-event-catch-timer'},
-  {key: 'boundary.message', kind: 'message', className: 'bpmn-icon-intermediate-event-catch-message'},
+  { key: 'boundary.error', kind: 'error', className: 'bpmn-icon-intermediate-event-catch-error' },
+  { key: 'boundary.timer', kind: 'timer', className: 'bpmn-icon-intermediate-event-catch-timer' },
+  {
+    key: 'boundary.message',
+    kind: 'message',
+    className: 'bpmn-icon-intermediate-event-catch-message',
+  },
 ]
 
 const appendSources = new Set([
@@ -103,7 +205,13 @@ const appendSources = new Set([
   'EventBasedGateway',
 ])
 
-const boundaryHosts = new Set(['UserTask', 'ServiceTask', 'BusinessRuleTask', 'CallActivity', 'SubProcess'])
+const boundaryHosts = new Set([
+  'UserTask',
+  'ServiceTask',
+  'BusinessRuleTask',
+  'CallActivity',
+  'SubProcess',
+])
 
 export function mayAppendFrom(element: ElementLike): boolean {
   return appendSources.has(kindOf(element))
@@ -115,9 +223,11 @@ export function mayHaveBoundary(element: ElementLike): boolean {
 
 export type Titles = Record<string, string>
 
-export const paletteTitleKeys: string[] = [...paletteAdditions, ...appendAdditions, ...boundaryAdditions].map(
-  (definition) => definition.key,
-)
+export const paletteTitleKeys: string[] = [
+  ...paletteAdditions,
+  ...appendAdditions,
+  ...boundaryAdditions,
+].map((definition) => definition.key)
 
 interface PaletteLike {
   registerProvider: (priority: number, provider: unknown) => void
@@ -154,14 +264,14 @@ export function createJubeModule(titles: Titles): Record<string, unknown> {
 
         for (const definition of paletteAdditions) {
           const start = (event: unknown): void => {
-            this.create.start(event, this.factory.createShape({...definition.shape}))
+            this.create.start(event, this.factory.createShape({ ...definition.shape }))
           }
 
           kept[definition.key] = {
             group: definition.group,
             className: definition.className,
             title: titles[definition.key] ?? definition.key,
-            action: {dragstart: start, click: start},
+            action: { dragstart: start, click: start },
           }
         }
 
@@ -171,7 +281,14 @@ export function createJubeModule(titles: Titles): Record<string, unknown> {
   }
 
   class JubeContextPadProvider {
-    static $inject = ['contextPad', 'create', 'elementFactory', 'autoPlace', 'modeling', 'bpmnFactory']
+    static $inject = [
+      'contextPad',
+      'create',
+      'elementFactory',
+      'autoPlace',
+      'modeling',
+      'bpmnFactory',
+    ]
 
     private readonly create: CreateLike
     private readonly factory: FactoryLike
@@ -202,18 +319,20 @@ export function createJubeModule(titles: Titles): Record<string, unknown> {
         if (mayAppendFrom(element)) {
           for (const definition of appendAdditions) {
             const place = (_event: unknown, target: ElementLike): void => {
-              this.autoPlace.append(target, this.factory.createShape({...definition.shape}))
+              this.autoPlace.append(target, this.factory.createShape({ ...definition.shape }))
             }
 
             const drag = (event: unknown): void => {
-              this.create.start(event, this.factory.createShape({...definition.shape}), {source: element})
+              this.create.start(event, this.factory.createShape({ ...definition.shape }), {
+                source: element,
+              })
             }
 
             kept[definition.key] = {
               group: definition.group,
               className: definition.className,
               title: titles[definition.key] ?? definition.key,
-              action: {click: place, dragstart: drag},
+              action: { click: place, dragstart: drag },
             }
           }
         }
@@ -227,7 +346,11 @@ export function createJubeModule(titles: Titles): Record<string, unknown> {
               action: {
                 click: (_event: unknown, target: ElementLike): void => {
                   attachBoundary(
-                    {modeling: this.modeling, bpmnFactory: this.bpmnFactory, elementFactory: this.factory},
+                    {
+                      modeling: this.modeling,
+                      bpmnFactory: this.bpmnFactory,
+                      elementFactory: this.factory,
+                    },
                     target,
                     definition.kind,
                   )

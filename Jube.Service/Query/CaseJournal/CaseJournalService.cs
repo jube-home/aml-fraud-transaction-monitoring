@@ -22,6 +22,7 @@ using Jube.Service.Exceptions.Query.CaseJournal;
 using Jube.Service.Observability;
 using Jube.Service.Query.ArchiveKeyFields;
 using FluentValidation.Results;
+using Jube.Service.Query.ArchiveKeyFields.Models;
 using LinqToDB;
 using LinqToDB.Async;
 using Jube.Service.Reactivity.Interfaces;
@@ -60,7 +61,7 @@ namespace Jube.Service.Query.CaseJournal
             this.permissionValidation = permissionValidation;
 
             query = new GetCaseJournalQuery(dbContext, userName, log,
-                reportConnectionString ?? dbContext.Connection.ConnectionString);
+                reportConnectionString ?? dbContext.ConnectionString);
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
@@ -143,10 +144,8 @@ namespace Jube.Service.Query.CaseJournal
             {
                 EnsurePermitted("CaseJournal.Get");
 
-                var modelId = await dbContext.CaseWorkflow
-                    .Where(w => w.Guid == caseWorkflowGuid && (w.Deleted == null || w.Deleted == 0)
-                                && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId)
-                    .Select(w => w.EntityAnalysisModelId).FirstOrDefaultAsync(token).ConfigureAwait(false);
+                var modelId = (await new CaseWorkflowRepository(dbContext, tenantRegistryId)
+                    .GetByGuidAsync(caseWorkflowGuid, token).ConfigureAwait(false))?.EntityAnalysisModelId;
 
                 var resolution = modelId is null
                     ? await archiveKeys.ResolveAcrossTenantAsync(tenantRegistryId, drillName, drillValue, token)

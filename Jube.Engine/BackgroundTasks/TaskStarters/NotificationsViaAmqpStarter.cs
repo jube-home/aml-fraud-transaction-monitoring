@@ -19,6 +19,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using Context;
     using EntityAnalysisModelInvoke.Models;
     using Helpers;
+    using Jube.BackgroundJobs;
+    using Jube.TaskCancellation;
     using Newtonsoft.Json;
     using RabbitMQ.Client;
     using RabbitMQ.Client.Events;
@@ -26,6 +28,10 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     public class NotificationsViaAmqpStarter(Context context)
     {
         private readonly IModel channel = context.Services.RabbitMqConnection.CreateModel();
+        private readonly AmqpConcurrencyLimiter limiter =
+            AmqpConcurrencyLimiter.FromSetting(context.Services.DynamicEnvironment.AppSettings("AmqpPrefetch"),
+                context.Services.Log);
+        private readonly BackgroundJob job = context.Services.BackgroundJobs.Register("NotificationsViaAmqpTask", oneShot: true);
         private EventingBasicConsumer consumer;
 
         public Task StartAsync()
@@ -47,6 +53,20 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                 consumer = new EventingBasicConsumer(channel);
 
+                job.Started();
+
+                consumer.Shutdown += (_, e) =>
+                {
+                    if (e.Initiator == ShutdownInitiator.Application)
+                    {
+                        job.Ended(null, true);
+                    }
+                    else
+                    {
+                        job.Ended(new InvalidOperationException($"The AMQP channel shut down: {e.ReplyText}"));
+                    }
+                };
+
                 consumer.Received += (o, ea) =>
                 {
                     if (context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
@@ -54,8 +74,10 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                         return;
                     }
 
-                    _ = Task.Run(async () =>
+                    _ = Task.Run(() => limiter.RunAsync(async () =>
                     {
+                        using var run = job.Start();
+
                         try
                         {
                             var bodyString = Encoding.UTF8.GetString(ea.Body.ToArray());
@@ -64,15 +86,19 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                             await DispatchNotificationHelpers.DispatchNotificationAsync(
                                 context,
                                 notification,
-                                context.Services.TaskCoordinator.CancellationToken
+                                context.Services.TaskCoordinator.CancellationToken,
+                                run.Failed
                             ).ConfigureAwait(false);
+
+                            run.Items(1);
                         }
                         catch (Exception ex)
                         {
+                            run.Failed(ex);
                             context.Services.Log.Error(
                                 $"Notification Dispatch: Exception during async processing: {ex}");
                         }
-                    });
+                    }, context.Services.TaskCoordinator.CancellationToken));
                 };
 
                 var basicConsume = channel.BasicConsume("jubeNotifications", true, consumer);

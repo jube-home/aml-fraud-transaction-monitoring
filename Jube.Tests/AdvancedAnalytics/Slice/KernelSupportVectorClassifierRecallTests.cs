@@ -24,6 +24,7 @@ using Jube.Engine.AdvancedAnalytics.Classification.Models;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class KernelSupportVectorClassifierRecallTests
     {
         private static (double[][] Inputs, int[] Labels) XorClusters(int perCluster, int seed, double centre = 6d,

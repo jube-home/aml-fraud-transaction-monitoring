@@ -33,7 +33,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             "\"When\":\"2026-11-07T10:11:12Z\",\"Text\":\"caf\\u00e9 \\n \\\"q\\\" \\ud83d\\ude00\",\"Empty\":\"\",\"Obj\":{\"a\":{\"b\":[10,{\"c\":\"deep\"},[1,2]]}}," +
             "\"Arr\":[\"p\",\"q\",\"r\"],\"Mixed\":[1,\"x\",null,true],\"payload\":{\"Channel\":\"WEB\",\"Lat\":51.5074},\"A\":9,\"a\":8,\"_u\":1,\"n1\":2}";
 
-        private static readonly string[] Paths =
+        private static readonly string[] requestPaths =
         [
             "$.TxnId", "$.Amount", "$.Whole", "$.Exp", "$.Trail", "$.Int", "$.Neg", "$.Big", "$.NegZero", "$.NegZeroReal",
             "$.Tiny", "$.Huge", "$.Flag", "$.Off", "$.Nothing", "$.When", "$.Text", "$.Empty", "$.Obj",
@@ -43,13 +43,13 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             "$.A", "$.a", "$.txnid", "$.TXNID", "$._u", "$.n1", "$.Missing", "$.Missing.Deeper", "$.Obj.a.zz.yy"
         ];
 
-        private static readonly string[] NotSimple =
+        private static readonly string[] notSimple =
         [
             "a.b", "$", "$.", "$..Int", "$.Arr[*]", "$.Arr[-1]", "$.Arr[0:1]", "$['TxnId']", "$.Arr[?(@ == 'p')]", "$.Arr[00]",
             "$.Arr[1234567]", "$.Arr[ 1]", "$.TxnId ", " $.TxnId", "$.user-id", "$.Obj.a.b[0,1]", "$.1abc"
         ];
 
-        private static string Oracle(byte[] bytes, string path)
+        private static string? Oracle(byte[] bytes, string path)
         {
             try
             {
@@ -77,7 +77,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             }
         }
 
-        private static string Outcome(Func<string> action)
+        private static string Outcome(Func<string?> action)
         {
             try
             {
@@ -138,7 +138,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             {
                 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
 
-                AssertAgreement(Encoding.UTF8.GetBytes(Document), Paths).Should().BeGreaterThan(40);
+                AssertAgreement(Encoding.UTF8.GetBytes(Document), requestPaths).Should().BeGreaterThan(40);
             }
             finally
             {
@@ -149,7 +149,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [Fact]
         public void TheReaderAnswersEveryLeafShapeIncludingBigNumbersAndNegativeZeroBecauseItUsesNewtonsoftsOwnLexer()
         {
-            var reader = FastPathRequestReader.TryRead(Encoding.UTF8.GetBytes(Document), PlanOf(Paths));
+            var reader = FastPathRequestReader.TryRead(Encoding.UTF8.GetBytes(Document), PlanOf(requestPaths));
 
             reader.Should().NotBeNull();
 
@@ -166,7 +166,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [Fact]
         public void ContainerValuesAreDeferredToTheDomBecauseTheirTextIsFormattedJson()
         {
-            var reader = FastPathRequestReader.TryRead(Encoding.UTF8.GetBytes(Document), PlanOf(Paths));
+            var reader = FastPathRequestReader.TryRead(Encoding.UTF8.GetBytes(Document), PlanOf(requestPaths));
 
             foreach (var path in new[] { "$.Obj", "$.Obj.a", "$.Obj.a.b", "$.Obj.a.b[2]" })
             {
@@ -191,7 +191,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             FastPathPlan.TryBuild([null, ""]).Should().BeNull();
             FastPathPlan.TryBuild([]).Should().BeNull();
 
-            foreach (var path in NotSimple)
+            foreach (var path in notSimple)
             {
                 FastPathPlan.TryBuild(["$.a", path]).Should().BeNull($"'{path}'");
                 FastPathPlan.IsSimplePath(path).Should().BeFalse($"'{path}'");
@@ -446,10 +446,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         public void TheAccessorSelectsExactlyAsTheOldPathDidIncludingDefaultFallbackAndUnplannedPaths()
         {
             var bytes = Encoding.UTF8.GetBytes(Document);
-            var accessor = RequestJsonAccessor.Create(new MemoryStream(bytes), PlanOf(Paths));
+            var accessor = RequestJsonAccessor.Create(new MemoryStream(bytes), PlanOf(requestPaths));
             var json = RequestFieldExtraction.Parse(new StreamReader(new MemoryStream(bytes), Encoding.UTF8));
 
-            foreach (var path in Paths.Concat(NotSimple).Concat(["$.Arr[*]", "$..c", "$.Obj.a.b[?(@.c=='deep')].c", null, ""]))
+            foreach (var path in requestPaths.Concat(notSimple).Concat(["$.Arr[*]", "$..c", "$.Obj.a.b[?(@.c=='deep')].c", null, ""]))
             {
                 foreach (var defaultValue in new[] { null, string.Empty, "fallback", "5" })
                 {
@@ -475,11 +475,11 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         public void TheAccessorReferenceDateMatchesTheOldPathForEveryValueShape()
         {
             var bytes = Encoding.UTF8.GetBytes(Document);
-            var accessor = RequestJsonAccessor.Create(new MemoryStream(bytes), PlanOf(Paths));
+            var accessor = RequestJsonAccessor.Create(new MemoryStream(bytes), PlanOf(requestPaths));
             var json = RequestFieldExtraction.Parse(new StreamReader(new MemoryStream(bytes), Encoding.UTF8));
             var utcNow = new DateTime(2026, 11, 7, 12, 0, 0, DateTimeKind.Utc);
 
-            foreach (var path in Paths.Concat(["$.Arr[*]", "$..When"]))
+            foreach (var path in requestPaths.Concat(["$.Arr[*]", "$..When"]))
             {
                 foreach (var typeId in new[] { 1, 2, 3 })
                 {
@@ -497,10 +497,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         public void TheAccessorEntryValueMatchesTheOldPath()
         {
             var bytes = Encoding.UTF8.GetBytes(Document);
-            var accessor = RequestJsonAccessor.Create(new MemoryStream(bytes), PlanOf(Paths));
+            var accessor = RequestJsonAccessor.Create(new MemoryStream(bytes), PlanOf(requestPaths));
             var json = RequestFieldExtraction.Parse(new StreamReader(new MemoryStream(bytes), Encoding.UTF8));
 
-            foreach (var path in Paths.Concat(["$.Arr[*]", "$..When"]))
+            foreach (var path in requestPaths.Concat(["$.Arr[*]", "$..When"]))
             {
                 Outcome(() => accessor.SelectToString(path)).Should().Be(Outcome(() => json.SelectToken(path)?.ToString()), path);
             }
@@ -510,7 +510,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         public void TheLazyJObjectIsEquivalentToAnEagerParseAndIsOnlyBuiltOnDemand()
         {
             var bytes = Encoding.UTF8.GetBytes(Document);
-            var accessor = RequestJsonAccessor.Create(new MemoryStream(bytes), PlanOf(Paths));
+            var accessor = RequestJsonAccessor.Create(new MemoryStream(bytes), PlanOf(requestPaths));
 
             accessor.Select("$.TxnId", null).Value.Should().Be("T-1");
 
@@ -524,9 +524,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         {
             var bytes = Encoding.UTF8.GetBytes(Document);
             var eager = RequestJsonAccessor.Create(new MemoryStream(bytes));
-            var planned = RequestJsonAccessor.Create(new MemoryStream(bytes), PlanOf(Paths));
+            var planned = RequestJsonAccessor.Create(new MemoryStream(bytes), PlanOf(requestPaths));
 
-            foreach (var path in Paths)
+            foreach (var path in requestPaths)
             {
                 Outcome(() => eager.Select(path, null).Value).Should().Be(Outcome(() => planned.Select(path, null).Value), path);
             }

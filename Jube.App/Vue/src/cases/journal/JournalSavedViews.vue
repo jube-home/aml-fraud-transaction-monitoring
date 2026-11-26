@@ -12,30 +12,31 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, useTemplateRef} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {FolderOpen, Save, Trash2} from 'lucide-vue-next'
+import { computed, ref, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { FolderOpen, Save, Trash2 } from 'lucide-vue-next'
 import FieldHelp from '../../components/FieldHelp.vue'
-import {useFormat} from '../../composables/useFormat'
-import {useToasts} from '../../stores/toasts'
-import {journalApi} from './api'
-import {serialiseFilter} from './filter'
-import {mergeText, viewPatch} from './saved'
+import { useFormat } from '../../composables/useFormat'
+import { useToasts } from '../../stores/toasts'
+import { journalApi } from './api'
+import { serialiseFilter } from './filter'
+import { mergeText, viewPatch } from './saved'
 import {
   defaultJournalState,
   defaultLimitKmh,
   defaultMinimumKilometres,
   type JournalState,
 } from './state'
-import type {SavedView} from './types'
+import type { SavedView } from './types'
+import { queryKeys } from '../../api/queryKeys'
 
 const props = defineProps<{ caseId: number; state: JournalState }>()
 
 const emit = defineEmits<{ load: [patch: Partial<JournalState>] }>()
 
-const {t} = useI18n()
-const {number} = useFormat()
+const { t } = useI18n()
+const { number } = useFormat()
 const toasts = useToasts()
 const queryClient = useQueryClient()
 
@@ -68,7 +69,9 @@ const saving = useMutation({
     toasts.success(t('journal.views.done'))
     viewName.value = ''
     dialog.value?.close?.()
-    void queryClient.invalidateQueries({queryKey: ['service', 'Case', 'keyjournal', 'replays']})
+    void queryClient.invalidateQueries({
+      queryKey: [...queryKeys.service('Case'), 'keyjournal', 'replays'],
+    })
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -77,7 +80,9 @@ const deleting = useMutation({
   mutationFn: (guid: string) => journalApi.deleteReplay(guid),
   onSuccess: () => {
     toasts.success(t('journal.views.removed'))
-    void queryClient.invalidateQueries({queryKey: ['service', 'Case', 'keyjournal', 'replays']})
+    void queryClient.invalidateQueries({
+      queryKey: [...queryKeys.service('Case'), 'keyjournal', 'replays'],
+    })
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -106,7 +111,7 @@ function submitSave(): void {
 <template>
   <div class="flex min-w-0 flex-wrap items-center gap-1" data-testid="journal-views-bar">
     <button type="button" class="btn btn-sm" data-testid="journal-views-save" @click="openSave">
-      <Save class="size-4" aria-hidden="true"/>
+      <Save class="size-4" aria-hidden="true" />
       {{ t('journal.views.save') }}
     </button>
     <button
@@ -116,13 +121,13 @@ function submitSave(): void {
       style="anchor-name: --journal-views"
       data-testid="journal-views-open"
     >
-      <FolderOpen class="size-4" aria-hidden="true"/>
+      <FolderOpen class="size-4" aria-hidden="true" />
       {{ t('journal.views.label') }}
       <span class="badge badge-soft badge-sm font-mono tabular-nums">{{
-          number(saved.data.value?.replays.length ?? 0)
-        }}</span>
+        number(saved.data.value?.replays.length ?? 0)
+      }}</span>
     </button>
-    <FieldHelp :label="t('journal.views.label')" :text="t('journal.views.help')"/>
+    <FieldHelp :label="t('journal.views.label')" :text="t('journal.views.help')" />
     <div
       id="journal-views"
       class="dropdown dropdown-end card card-sm z-1 max-h-96 w-80 overflow-y-auto bg-base-100 shadow-md"
@@ -148,7 +153,7 @@ function submitSave(): void {
           >
             <span class="flex min-w-0 flex-col">
               <span class="truncate text-sm font-semibold">{{ view.name }}</span>
-              <span class="text-xs">{{ t('journal.window.days', {n: view.days}) }}</span>
+              <span class="text-xs">{{ t('journal.window.days', { n: view.days }) }}</span>
             </span>
             <span class="flex gap-1">
               <button
@@ -168,7 +173,7 @@ function submitSave(): void {
                 data-testid="journal-views-delete"
                 @click="deleting.mutate(view.guid)"
               >
-                <Trash2 class="size-4" aria-hidden="true"/>
+                <Trash2 class="size-4" aria-hidden="true" />
               </button>
             </span>
           </li>

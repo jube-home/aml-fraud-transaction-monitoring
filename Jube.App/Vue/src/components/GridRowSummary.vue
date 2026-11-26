@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import type {GridSummaryFact, GridSummaryStat} from './gridRowSummaryTypes'
+import { useI18n } from 'vue-i18n'
+import type { GridSummaryFact, GridSummaryStat } from './gridRowSummaryTypes'
 
 withDefaults(
   defineProps<{
@@ -23,10 +23,10 @@ withDefaults(
     failed?: boolean
     testid?: string
   }>(),
-  {stats: () => [], facts: () => [], loading: false, failed: false, testid: 'grid-summary'},
+  { stats: () => [], facts: () => [], loading: false, failed: false, testid: 'grid-summary' },
 )
 
-const {t} = useI18n()
+const { t } = useI18n()
 </script>
 
 <template>

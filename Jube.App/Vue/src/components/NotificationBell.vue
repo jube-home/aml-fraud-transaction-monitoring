@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Bell, CheckCheck} from 'lucide-vue-next'
-import {formatTimestamp} from '../askjooby/format'
-import {useRouter} from 'vue-router'
-import {notificationApi} from '../notifications/api'
-import {useNotificationStore} from '../notifications/notifications'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Bell, CheckCheck } from 'lucide-vue-next'
+import { formatTimestamp } from '../askjooby/format'
+import { useRouter } from 'vue-router'
+import { notificationApi } from '../notifications/api'
+import { useNotificationStore } from '../notifications/notifications'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const notifications = useNotificationStore()
 const router = useRouter()
 
@@ -51,7 +51,7 @@ const severityLabels = computed(() => ({
       v-if="notifications.unread > 0"
       class="indicator-item badge badge-xs badge-error"
       data-testid="unread"
-    >{{ notifications.unread }}</span
+      >{{ notifications.unread }}</span
     >
     <button
       type="button"
@@ -65,7 +65,7 @@ const severityLabels = computed(() => ({
       "
       data-testid="notifications-button"
     >
-      <Bell aria-hidden="true" class="size-5"/>
+      <Bell aria-hidden="true" class="size-5" />
     </button>
   </div>
   <div
@@ -83,7 +83,7 @@ const severityLabels = computed(() => ({
           class="btn btn-ghost btn-xs"
           @click="readAll()"
         >
-          <CheckCheck aria-hidden="true" class="size-4"/>
+          <CheckCheck aria-hidden="true" class="size-4" />
           {{ t('notifications.markAllRead') }}
         </button>
       </div>
@@ -103,8 +103,8 @@ const severityLabels = computed(() => ({
           >
             <span class="flex items-center justify-between gap-2">
               <strong :class="{ 'font-normal': notification.read }">{{
-                  notification.title
-                }}</strong>
+                notification.title
+              }}</strong>
               <span class="flex items-center gap-1">
                 <span
                   class="badge badge-xs font-mono"
@@ -113,11 +113,11 @@ const severityLabels = computed(() => ({
                     'badge-warning': notification.severity === 'warning',
                     'badge-ghost': notification.severity === 'info',
                   }"
-                >{{ severityLabels[notification.severity] }}</span
+                  >{{ severityLabels[notification.severity] }}</span
                 >
                 <time class="badge badge-ghost badge-xs font-mono">{{
-                    formatTimestamp(notification.at)
-                  }}</time>
+                  formatTimestamp(notification.at)
+                }}</time>
               </span>
             </span>
             <span v-if="notification.body" class="block">{{ notification.body }}</span>

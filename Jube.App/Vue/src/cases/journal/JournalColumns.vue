@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {Columns3} from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import { Columns3 } from 'lucide-vue-next'
 import FieldHelp from '../../components/FieldHelp.vue'
 
-export interface ColumnChoice {
+interface ColumnChoice {
   field: string
   title: string
   on: boolean
@@ -29,7 +29,7 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 </script>
 
 <template>
@@ -41,10 +41,10 @@ const {t} = useI18n()
       style="anchor-name: --journal-columns"
       data-testid="journal-columns-open"
     >
-      <Columns3 class="size-4" aria-hidden="true"/>
+      <Columns3 class="size-4" aria-hidden="true" />
       {{ t('journal.columns.label') }}
     </button>
-    <FieldHelp :label="t('journal.columns.label')" :text="t('journal.help.columns')"/>
+    <FieldHelp :label="t('journal.columns.label')" :text="t('journal.help.columns')" />
     <div
       id="journal-columns"
       class="dropdown dropdown-end card card-sm z-1 max-h-96 w-72 overflow-y-auto bg-base-100 shadow-md"

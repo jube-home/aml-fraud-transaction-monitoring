@@ -11,21 +11,24 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.ComponentModel;
+using MessagePack;
+
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
-
-using MessagePack;
 
 namespace Jube.Dto.Query.Graph
 {
     [MessagePackObject]
     public class GraphPatternMemberDto
     {
+        [Description("The member node.")]
         [Key(0)]
         public GraphNodeDto Node { get; set; } = new();
 
+        [Description("The part the node plays in the instance, as the detector recorded it.")]
         [Key(1)]
         public string? Role { get; set; }
 

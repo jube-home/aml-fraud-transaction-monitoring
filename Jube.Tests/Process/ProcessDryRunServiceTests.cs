@@ -20,15 +20,19 @@ using Jube.Data.Poco;
 using Jube.Dto.Repository.ProcessBacktest;
 using Jube.Dto.Repository.ProcessDryRun;
 using Jube.Process.Guard;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Process.Library;
 using Jube.Service.Process.Tools;
+using Jube.Service.Reactivity;
 using Jube.Service.Repository.ProcessBacktest;
 using Jube.Service.Repository.ProcessDryRun;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace Jube.Test.Process
@@ -39,7 +43,7 @@ namespace Jube.Test.Process
     {
         private static readonly ProcessDefinitionGuard guard = new(tools: ProcessToolRegistry.Default);
 
-        private static readonly string Review = ProcessDocuments.Process(
+        private static readonly string review = ProcessDocuments.Process(
             "<bpmn:startEvent id=\"s\" name=\"Start\"/>"
             + "<bpmn:userTask id=\"review\" name=\"Review\" camunda:candidateGroups=\"Reviewers\"><bpmn:documentation>Read the case.</bpmn:documentation>"
             + "<bpmn:extensionElements><camunda:properties><camunda:property name=\"jube.outcomes\" value=\"approve:Approve|reject:Reject\"/></camunda:properties></bpmn:extensionElements></bpmn:userTask>"
@@ -49,7 +53,7 @@ namespace Jube.Test.Process
             + "<bpmn:sequenceFlow id=\"toNo\" name=\"Rejected\" sourceRef=\"g\" targetRef=\"noEnd\"><bpmn:conditionExpression xsi:type=\"bpmn:tFormalExpression\">${review_outcome == 'reject'}</bpmn:conditionExpression></bpmn:sequenceFlow>"
             + "<bpmn:sequenceFlow id=\"toOk\" name=\"Approved\" sourceRef=\"g\" targetRef=\"okEnd\"/>");
 
-        private static readonly string ByPriority = ProcessDocuments.Process(
+        private static readonly string byPriority = ProcessDocuments.Process(
             "<bpmn:startEvent id=\"s\"/><bpmn:exclusiveGateway id=\"g\" name=\"Priority?\" default=\"toLow\"/>"
             + "<bpmn:endEvent id=\"high\" name=\"High\"/><bpmn:endEvent id=\"low\" name=\"Low\"/><bpmn:endEvent id=\"never\" name=\"Never\"/>"
             + "<bpmn:sequenceFlow id=\"a\" sourceRef=\"s\" targetRef=\"g\"/>"
@@ -57,14 +61,16 @@ namespace Jube.Test.Process
             + "<bpmn:sequenceFlow id=\"toLow\" name=\"Low\" sourceRef=\"g\" targetRef=\"low\"/>"
             + "<bpmn:sequenceFlow id=\"toNever\" name=\"Impossible\" sourceRef=\"g\" targetRef=\"never\"><bpmn:conditionExpression xsi:type=\"bpmn:tFormalExpression\">${priority >= 99}</bpmn:conditionExpression></bpmn:sequenceFlow>");
 
-        private async Task<ProcessDryRunService> DryRunAsync(string? user)
+        private Task<ProcessDryRunService> DryRunAsync(string? user)
         {
-            return await ProcessDryRunService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp, guard);
+            return ProcessDryRunService.CreateAsync(Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp,
+                localizers, new NullServiceChangeBus(), guard, null);
         }
 
-        private async Task<ProcessBacktestService> BacktestAsync(string? user)
+        private Task<ProcessBacktestService> BacktestAsync(string? user)
         {
-            return await ProcessBacktestService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp, guard);
+            return ProcessBacktestService.CreateAsync(Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp,
+                localizers, new NullServiceChangeBus(), guard, null);
         }
 
         private static ProcessDryRunRequestDto Request(string content, params (string Name, string Value)[] choices)
@@ -72,11 +78,11 @@ namespace Jube.Test.Process
             return new ProcessDryRunRequestDto(content, [], [.. choices.Select(c => new ProcessDryRunPairDto(c.Name, c.Value))], [], []);
         }
 
-        private async Task<string> AuthorWithCasesAsync(World world)
+        private async Task<string> AuthorWithCasesAsync(GovernedDecisionWorld world)
         {
             var (author, role) = await SeedUserAsync(world.Tenant, null, 81);
 
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             await dbContext.InsertAsync(new CaseWorkflowRole
             {
@@ -101,9 +107,9 @@ namespace Jube.Test.Process
             return author;
         }
 
-        private async Task<int> AddCaseAsync(World world, Guid statusGuid, DateTime created)
+        private async Task<int> AddCaseAsync(GovernedDecisionWorld world, Guid statusGuid, DateTime created)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var id = await dbContext.InsertWithInt32IdentityAsync(new Jube.Data.Poco.Case
             {
@@ -126,9 +132,9 @@ namespace Jube.Test.Process
             return id;
         }
 
-        private async Task<Guid> AddStatusAsync(World world, string name, byte priority, string role)
+        private async Task<Guid> AddStatusAsync(GovernedDecisionWorld world, string name, byte priority, string role)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var guid = Guid.NewGuid();
 
@@ -166,10 +172,10 @@ namespace Jube.Test.Process
             var world = await SeedAsync(false);
             var (author, _) = await SeedUserAsync(world.Tenant, null, 81);
 
-            (await (await DryRunAsync(author)).RunAsync(Request(Review))).Ran.Should().BeTrue();
+            (await (await DryRunAsync(author)).RunAsync(Request(review))).Ran.Should().BeTrue();
 
             await Assert.ThrowsAsync<ForbiddenException>(async () =>
-                await (await DryRunAsync(world.NoPermission)).RunAsync(Request(Review)));
+                await (await DryRunAsync(world.NoPermission)).RunAsync(Request(review)));
             await Assert.ThrowsAsync<NotAuthenticatedException>(async () => await DryRunAsync(null));
             await Assert.ThrowsAsync<NotAuthenticatedException>(async () => await DryRunAsync("nobody-" + Guid.NewGuid()));
         }
@@ -182,7 +188,7 @@ namespace Jube.Test.Process
 
             var service = await DryRunAsync(author);
 
-            var approved = await service.RunAsync(Request(Review));
+            var approved = await service.RunAsync(Request(review));
 
             approved.Ran.Should().BeTrue();
             approved.Completed.Should().BeTrue();
@@ -191,7 +197,7 @@ namespace Jube.Test.Process
             approved.Unreached.Select(u => u.ElementId).Should().Equal("noEnd");
             approved.Decisions.Single().Options.Select(o => o.Key).Should().Equal("approve", "reject");
 
-            var rejected = await service.RunAsync(Request(Review, ("review", "reject")));
+            var rejected = await service.RunAsync(Request(review, ("review", "reject")));
 
             rejected.Outcome.Should().Be("Rejected");
             rejected.FlowsTaken.Should().Equal("a", "b", "toNo");
@@ -223,20 +229,20 @@ namespace Jube.Test.Process
 
             var pairs = Enumerable.Range(0, 51).Select(i => new ProcessDryRunPairDto($"v{i}", "1")).ToList();
 
-            await Assert.ThrowsAsync<ValidationException>(async () =>
-                await service.RunAsync(new ProcessDryRunRequestDto(Review, pairs, [], [], [])));
-            await Assert.ThrowsAsync<ValidationException>(async () =>
-                await service.RunAsync(new ProcessDryRunRequestDto(Review, [new ProcessDryRunPairDto("bad name", "1")], [], [], [])));
-            await Assert.ThrowsAsync<ValidationException>(async () =>
-                await service.RunAsync(new ProcessDryRunRequestDto(Review, [new ProcessDryRunPairDto("a", new string('x', 1_001))], [], [], [])));
-            await Assert.ThrowsAsync<ValidationException>(async () =>
-                await service.RunAsync(new ProcessDryRunRequestDto(Review, [], [], [new ProcessDryRunPairDto("t", "{bad")], [])));
-            await Assert.ThrowsAsync<ValidationException>(async () =>
-                await service.RunAsync(new ProcessDryRunRequestDto(Review, [], [], [new ProcessDryRunPairDto("t", new string(' ', 20_001))], [])));
-            await Assert.ThrowsAsync<ValidationException>(async () =>
-                await service.RunAsync(new ProcessDryRunRequestDto(Review, [], [new ProcessDryRunPairDto("", "x")], [], [])));
-            await Assert.ThrowsAsync<ValidationException>(async () =>
-                await service.RunAsync(new ProcessDryRunRequestDto(Review, [], [], [], [new string('x', 300)])));
+            await Assert.ThrowsAsync<DtoValidationException>(async () =>
+                await service.RunAsync(new ProcessDryRunRequestDto(review, pairs, [], [], [])));
+            await Assert.ThrowsAsync<DtoValidationException>(async () =>
+                await service.RunAsync(new ProcessDryRunRequestDto(review, [new ProcessDryRunPairDto("bad name", "1")], [], [], [])));
+            await Assert.ThrowsAsync<DtoValidationException>(async () =>
+                await service.RunAsync(new ProcessDryRunRequestDto(review, [new ProcessDryRunPairDto("a", new string('x', 1_001))], [], [], [])));
+            await Assert.ThrowsAsync<DtoValidationException>(async () =>
+                await service.RunAsync(new ProcessDryRunRequestDto(review, [], [], [new ProcessDryRunPairDto("t", "{bad")], [])));
+            await Assert.ThrowsAsync<DtoValidationException>(async () =>
+                await service.RunAsync(new ProcessDryRunRequestDto(review, [], [], [new ProcessDryRunPairDto("t", new string(' ', 20_001))], [])));
+            await Assert.ThrowsAsync<DtoValidationException>(async () =>
+                await service.RunAsync(new ProcessDryRunRequestDto(review, [], [new ProcessDryRunPairDto("", "x")], [], [])));
+            await Assert.ThrowsAsync<DtoValidationException>(async () =>
+                await service.RunAsync(new ProcessDryRunRequestDto(review, [], [], [], [new string('x', 300)])));
         }
 
         [Fact]
@@ -245,7 +251,7 @@ namespace Jube.Test.Process
             var world = await SeedAsync(false);
             var (author, _) = await SeedUserAsync(world.Tenant, null, 81);
 
-            var result = await (await DryRunAsync(author)).RunAsync(new ProcessDryRunRequestDto(ByPriority,
+            var result = await (await DryRunAsync(author)).RunAsync(new ProcessDryRunRequestDto(byPriority,
                 [new ProcessDryRunPairDto("priority", "4"), new ProcessDryRunPairDto("flag", "true"),
                     new ProcessDryRunPairDto("note", "hello")], [], [], []));
 
@@ -282,7 +288,7 @@ namespace Jube.Test.Process
 
         private async Task<List<int>> CountsAsync()
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             return
             [
@@ -314,7 +320,7 @@ namespace Jube.Test.Process
                 await AddCaseAsync(world, world.StatusGuid, DateTime.UtcNow.AddMinutes(-3 - i));
             }
 
-            var result = await (await BacktestAsync(author)).RunAsync(new ProcessBacktestRequestDto(ByPriority,
+            var result = await (await BacktestAsync(author)).RunAsync(new ProcessBacktestRequestDto(byPriority,
                 world.WorkflowGuid, null, 100, null, null, [], []));
 
             result.Ran.Should().BeTrue();
@@ -342,14 +348,14 @@ namespace Jube.Test.Process
 
             var service = await BacktestAsync(author);
 
-            (await service.RunAsync(new ProcessBacktestRequestDto(ByPriority, null, low, 100, null, null, [], [])))
+            (await service.RunAsync(new ProcessBacktestRequestDto(byPriority, null, low, 100, null, null, [], [])))
                 .Sampled.Should().Be(3);
-            (await service.RunAsync(new ProcessBacktestRequestDto(ByPriority, null, low, 2, null, null, [], [])))
+            (await service.RunAsync(new ProcessBacktestRequestDto(byPriority, null, low, 2, null, null, [], [])))
                 .Sampled.Should().Be(2);
-            (await service.RunAsync(new ProcessBacktestRequestDto(ByPriority, null, low, 100,
+            (await service.RunAsync(new ProcessBacktestRequestDto(byPriority, null, low, 100,
                     DateTime.UtcNow.AddDays(-25), DateTime.UtcNow.AddDays(-15), [], [])))
                 .Sampled.Should().Be(1);
-            (await service.RunAsync(new ProcessBacktestRequestDto(ByPriority, null, Guid.NewGuid(), 100, null, null, [], [])))
+            (await service.RunAsync(new ProcessBacktestRequestDto(byPriority, null, Guid.NewGuid(), 100, null, null, [], [])))
                 .Sampled.Should().Be(0);
         }
 
@@ -364,7 +370,7 @@ namespace Jube.Test.Process
                 await AddCaseAsync(world, world.StatusGuid, DateTime.UtcNow.AddMinutes(-i));
             }
 
-            var unknown = ByPriority.Replace("${priority >= 3}", "${someVariableThatIsNeverSet == 1}");
+            var unknown = byPriority.Replace("${priority >= 3}", "${someVariableThatIsNeverSet == 1}");
 
             var result = await (await BacktestAsync(author)).RunAsync(PlainRequest(unknown, world));
 
@@ -389,7 +395,7 @@ namespace Jube.Test.Process
 
             var service = await BacktestAsync(author);
 
-            var plain = await service.RunAsync(new ProcessBacktestRequestDto(Review, world.WorkflowGuid, null, 100, null, null, [], []));
+            var plain = await service.RunAsync(new ProcessBacktestRequestDto(review, world.WorkflowGuid, null, 100, null, null, [], []));
 
             plain.Outcomes.Should().ContainSingle().Which.Name.Should().Be("Approved");
 
@@ -398,15 +404,15 @@ namespace Jube.Test.Process
                 new("review", "approve", 1), new("review", "reject", 1)
             ];
 
-            var weighted = await service.RunAsync(new ProcessBacktestRequestDto(Review, world.WorkflowGuid, null, 100, null, null, [], weights));
-            var again = await service.RunAsync(new ProcessBacktestRequestDto(Review, world.WorkflowGuid, null, 100, null, null, [], weights));
+            var weighted = await service.RunAsync(new ProcessBacktestRequestDto(review, world.WorkflowGuid, null, 100, null, null, [], weights));
+            var again = await service.RunAsync(new ProcessBacktestRequestDto(review, world.WorkflowGuid, null, 100, null, null, [], weights));
 
             weighted.Outcomes.Should().HaveCount(2);
             weighted.Outcomes.Sum(o => o.Count).Should().Be(9);
             again.Outcomes.Select(o => (o.Name, o.Count)).Should().Equal(weighted.Outcomes.Select(o => (o.Name, o.Count)));
             weighted.Branches.Single(b => b.FlowId == "toNo").Count.Should().Be(weighted.Outcomes.Single(o => o.Name == "Rejected").Count);
 
-            var offered = await service.RunAsync(new ProcessBacktestRequestDto(Review, world.WorkflowGuid, null, 100, null, null, [],
+            var offered = await service.RunAsync(new ProcessBacktestRequestDto(review, world.WorkflowGuid, null, 100, null, null, [],
                 [new ProcessBacktestWeightDto("review", "maybe", 1)]));
 
             offered.Stopped.Should().Be(9);
@@ -424,14 +430,14 @@ namespace Jube.Test.Process
             await AddCaseAsync(world, world.StatusGuid, DateTime.UtcNow);
             await AddCaseAsync(other, other.StatusGuid, DateTime.UtcNow);
 
-            var mine = await (await BacktestAsync(author)).RunAsync(new ProcessBacktestRequestDto(ByPriority, null, null, 500, null, null, [], []));
+            var mine = await (await BacktestAsync(author)).RunAsync(new ProcessBacktestRequestDto(byPriority, null, null, 500, null, null, [], []));
 
             mine.Sampled.Should().Be(2);
 
-            (await (await BacktestAsync(author)).RunAsync(new ProcessBacktestRequestDto(ByPriority, other.WorkflowGuid, null, 500, null, null, [], [])))
+            (await (await BacktestAsync(author)).RunAsync(new ProcessBacktestRequestDto(byPriority, other.WorkflowGuid, null, 500, null, null, [], [])))
                 .Sampled.Should().Be(0);
 
-            (await (await BacktestAsync(outsider)).RunAsync(new ProcessBacktestRequestDto(ByPriority, world.WorkflowGuid, null, 500, null, null, [], [])))
+            (await (await BacktestAsync(outsider)).RunAsync(new ProcessBacktestRequestDto(byPriority, world.WorkflowGuid, null, 500, null, null, [], [])))
                 .Sampled.Should().Be(0);
         }
 
@@ -443,20 +449,20 @@ namespace Jube.Test.Process
             var service = await BacktestAsync(author);
 
             await Assert.ThrowsAsync<ForbiddenException>(async () =>
-                await (await BacktestAsync(world.NoPermission)).RunAsync(new ProcessBacktestRequestDto(ByPriority, null, null, 10, null, null, [], [])));
+                await (await BacktestAsync(world.NoPermission)).RunAsync(new ProcessBacktestRequestDto(byPriority, null, null, 10, null, null, [], [])));
             await Assert.ThrowsAsync<ForbiddenException>(async () => await (await BacktestAsync(world.NoPermission)).ScopesAsync());
             await Assert.ThrowsAsync<NotAuthenticatedException>(async () => await BacktestAsync(null));
 
             foreach (var size in new[] { 0, -1, 501 })
             {
-                await Assert.ThrowsAsync<ValidationException>(async () =>
-                    await service.RunAsync(new ProcessBacktestRequestDto(ByPriority, null, null, size, null, null, [], [])));
+                await Assert.ThrowsAsync<DtoValidationException>(async () =>
+                    await service.RunAsync(new ProcessBacktestRequestDto(byPriority, null, null, size, null, null, [], [])));
             }
 
-            await Assert.ThrowsAsync<ValidationException>(async () =>
-                await service.RunAsync(new ProcessBacktestRequestDto(ByPriority, null, null, 10, DateTime.UtcNow, DateTime.UtcNow.AddDays(-1), [], [])));
-            await Assert.ThrowsAsync<ValidationException>(async () =>
-                await service.RunAsync(new ProcessBacktestRequestDto(ByPriority, null, null, 10, null, null, [], [new ProcessBacktestWeightDto("review", "approve", -1)])));
+            await Assert.ThrowsAsync<DtoValidationException>(async () =>
+                await service.RunAsync(new ProcessBacktestRequestDto(byPriority, null, null, 10, DateTime.UtcNow, DateTime.UtcNow.AddDays(-1), [], [])));
+            await Assert.ThrowsAsync<DtoValidationException>(async () =>
+                await service.RunAsync(new ProcessBacktestRequestDto(byPriority, null, null, 10, null, null, [], [new ProcessBacktestWeightDto("review", "approve", -1)])));
 
             var refused = await service.RunAsync(new ProcessBacktestRequestDto("not xml", null, null, 10, null, null, [], []));
 
@@ -479,7 +485,7 @@ namespace Jube.Test.Process
             (await (await BacktestAsync(outsider)).ScopesAsync()).Should().NotContain(w => w.Guid == world.WorkflowGuid);
         }
 
-        private static ProcessBacktestRequestDto PlainRequest(string content, World world)
+        private static ProcessBacktestRequestDto PlainRequest(string content, GovernedDecisionWorld world)
         {
             return new ProcessBacktestRequestDto(content, world.WorkflowGuid, null, 100, null, null, [], []);
         }

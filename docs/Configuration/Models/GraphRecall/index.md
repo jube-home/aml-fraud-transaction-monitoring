@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Graph Recall
-nav_order: 31
+nav_order: 9.5
 parent: Models
 grand_parent: Configuration
 ---
@@ -48,7 +48,7 @@ Graph Recall is switched off for the installation by default, by the EnableGraph
 
 ## Where it lives
 
-Navigate through the menu to Models, open the model, then the Graph Recall hub card, which sits in the Network group of cards beside [Svirfd](../Svirfd/index.html). Creating, changing, approving and deleting an entity follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html).
+Navigate through the menu to Models, open the model, then the Graph Recall hub card, which is drawn after the Svirfd card ([Svirfd](../Svirfd/index.html)) and the TTL Counters card, in the order in which the engine runs them. Creating, changing, approving and deleting an entity follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html).
 
 {% comment %}SHOT id=models-graph-recall-list
      route=/models
@@ -75,6 +75,7 @@ Navigate through the menu to Models, open the model, then the Graph Recall hub c
 | Value               | Description                                                                                                                                                                                                                                     | Example     |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------|
 | Name                | The name rules read the entity by. Letters and digits only, starting with a letter, at most 64 characters, and unique within the model.                                                                                                         | Payer       |
+| Description         | An optional free text description of what the Graph Recall is for, of up to 500 characters, shown to investigators and read by Ask Jooby.                                                                                                       | What the network knows of the payer |
 | Active              | Whether the entity is recalled from the graph on every invocation of the model. On by default.                                                                                                                                                  | True        |
 | Locked              | Whether the entity is protected from change.                                                                                                                                                                                                    | False       |
 | Request x path name | The request field of the model that carries the value identifying the entity in the graph, selected from the fields of the model flagged Archive Key. Required, at most 128 characters.                                                         | AccountId   |
@@ -84,7 +85,7 @@ Navigate through the menu to Models, open the model, then the Graph Recall hub c
 | Response payload    | Whether the entity is returned in the response JSON under `Graph`. Off by default.                                                                                                                                                              | False       |
 | Archive Key         | Whether the entity is written into the archive JSON for reporting and training. On by default. It is exclusive with Response payload, in that an entity is returned or stored, not both.                                                        | True        |
 
-{% comment %}TODO(verify): the labels Request x path name, Node key, Counterpart name and Graph registry are derived from the property names in the server; confirm them against the form on a running system, and whether Request x path name is the label intended for the field.{% endcomment %}
+The server makes these labels from the names of the properties of the entity, which is why the form reads Request x path name, Node key, Counterpart name and Graph registry.
 
 The form is arranged in the groups Identity, Entity, Output and Audit (collapsed), and the list of entities shows, beside the Name, whether each is Active, its Field and its Counterpart. A new entity is presented with Active on, Archive Key on and Response payload off, and it is to be noted that Active being on for a new record is the reverse of most child objects. Since Archive Key and Response payload are exclusive, Archive Key must be switched off before Response payload is switched on, which is what is wanted when a new entity is to be inspected in the response while it is being tested.
 
@@ -104,6 +105,7 @@ Each failure is written beneath the field it relates to and counted in the summa
 | Field               | Message                                                                                                                                       |
 |---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
 | Name                | A name is required. The name may be at most 64 characters. The name must start with a letter and contain only letters and digits, because rules read it as Graph.{Name}. An entity with this name already exists on the model. |
+| Description         | The description must be 500 characters or fewer.                                                                                                                                                                               |
 | Request x path name | The request field whose value identifies the entity is required. A key may be at most 128 characters.                                         |
 | Counterpart name    | An entity cannot be its own counterpart. The counterpart must name another entity of this model.                                              |
 | Archive Key         | Archive Key and Response Payload are exclusive: an entity is either stored with the archived transaction or returned in the response, not both. |
@@ -119,21 +121,19 @@ The members of an entity, read in a rule as `Graph.{Name}.{Member}`, are as foll
 | `Degree`, `DegreeMoney`, `DegreeIdentity`                 | Integer | The number of connections of the node, in total and by kind of connection.                           |
 | `HubNeighbourCount`                                       | Integer | The number of neighbours that are hubs.                                                              |
 | `DistanceToConfirmed`                                     | Integer | The distance, in hops, to confirmed fraud.                                                           |
-| `RelaxedDistanceToConfirmed`                              | Integer | The distance counting a non-hub counterpart one hop closer.                                          |
-| `DistanceToNotConfirmed`                                  | Integer |                                                                                                      |
+| `RelaxedDistanceToConfirmed`                              | Integer | The lesser of the distance of the entity and one more than that of its counterpart, where the two are connected and neither is a hub, and otherwise the same as DistanceToConfirmed.                                          |
+| `DistanceToNotConfirmed`                                  | Integer | The distance, in hops, to the nearest case key whose case was closed as Not confirmed, and one beyond the distance cap where there is none. |
 | `ConfirmedWithin1`, `ConfirmedWithin2`, `ConfirmedWithin3` | Integer | The count of confirmed nodes within one, two and three hops.                                         |
 | `CommunityId`, `CommunitySize`                            | Integer | The community the node sits in, and its size.                                                        |
-| `CommunityConfirmedRate`, `CommunityRateRatio`            | Double  |                                                                                                      |
+| `CommunityConfirmedRate`, `CommunityRateRatio`            | Double  | The share of the closed cases of the community that were closed as Confirmed, from 0 to 1, and the same share divided by that of the tenant as a whole, above 1 meaning riskier than typical. Each is 0 where it is not known. |
 | `BridgesCommunities`                                      | Boolean | The entity and its counterpart are connected and sit in different communities.                       |
 | `BridgesToTagged`                                         | Boolean | Another entity of the transaction has a tag within two hops.                                         |
 | `PageRank`, `HubScore`, `AuthorityScore`, `ClusteringCoefficient`, `PropagationScore` | Double  | The scores of the node.                                                  |
-| `CoreNumber`                                              | Integer |                                                                                                      |
+| `CoreNumber`                                              | Integer | The k-core number of the node, the largest k for which the node stays in a part of the graph in which every node has at least k connections. |
 | `NearestTag`, `NearestTagDistance`                        | String, Integer | The nearest tag and the distance to it.                                                      |
 | `Edge.Exists`, `Edge.Count`, `Edge.AmountSum`, `Edge.FirstSeenDays`, `Edge.LastSeenDays`, `Edge.Kind` | Boolean, Integer, Double, Double, Double, String | The facts of the edge to the counterpart. |
 | `Tag(name).Known`, `Tag(name).Distance`, `Tag(name).Within1`, `Tag(name).Within2`, `Tag(name).Within3` | Boolean, Integer | The proximity of the node to a named tag.                              |
 | `Pattern(kind)`                                           | Boolean | Whether the node belongs to a pattern of the kind named.                                             |
-
-{% comment %}TODO(verify): owner to supply the meaning of DistanceToNotConfirmed, CommunityConfirmedRate, CommunityRateRatio and CoreNumber, and to confirm the meanings given for the remaining members, which were taken from the member names in Jube.GraphRecallProtocol/GraphEntity.cs rather than from a specification.{% endcomment %}
 
 ## Isolation and defaults
 
@@ -146,7 +146,7 @@ The manner in which the graph is held by the engine is as follows:
 * `GraphRecallHashKeys` (False by default) keeps a 64-bit hash of each value instead of the value, which saves memory at the price of a very small collision probability.
 * If the loader cannot load any tenant it retries after at most 30 seconds, otherwise it waits `GraphRecallLoaderWait` (default 15 minutes).
 
-{% comment %}TODO(verify): state the collision probability of GraphRecallHashKeys at 2000000 nodes once the owner confirms the hash{% endcomment %}
+The hash is a 64-bit hash of the value, and where two values give the same hash the later of the two replaces the earlier in the snapshot. For 2,000,000 nodes the probability of any such collision is about 1 in 9 million.
 
 The settings are described in [Environment Variables](../../../Concepts/EnvironmentVariables/index.html).
 
@@ -164,4 +164,4 @@ End If
 
 Reading and writing Graph Recall entities requires permission 15, Read Write HTTP Adaptation, there being no permission particular to Graph Recall. A user without it receives 403, and an unauthenticated request receives 401. Every mutation also needs the antiforgery token for cookie sessions.
 
-{% comment %}TODO(verify): the page formerly named the permission as Edit Models (15). Permission 15 is Read Write HTTP Adaptation in the permission names, and it is what the Graph Recall service requires; owner to confirm that sharing the HTTP Adaptation permission is intended.{% endcomment %}
+Permission 15 is named Read Write HTTP Adaptation in the permission names, and it is the permission the Graph Recall service requires.

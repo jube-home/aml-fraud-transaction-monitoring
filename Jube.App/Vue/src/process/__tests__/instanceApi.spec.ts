@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {formatWhen, historyMarkers, stateClass, type ProcessInstanceDetail} from '../instanceApi'
+import { describe, expect, it } from 'vitest'
+import { formatWhen, historyMarkers, stateClass, type ProcessInstanceDetail } from '../instanceApi'
 
 function detail(patch: Partial<ProcessInstanceDetail> = {}): ProcessInstanceDetail {
   return {
@@ -37,11 +37,11 @@ function detail(patch: Partial<ProcessInstanceDetail> = {}): ProcessInstanceDeta
   }
 }
 
-const activity = (activityId: string, endTime: string | null, canceled = false) => ({
+const activity = (activityId: string, endTime: string | null, cancelled = false) => ({
   activityId,
   name: null,
   type: 'serviceTask',
-  canceled,
+  cancelled,
   startTime: '2026-11-17T09:00:00Z',
   endTime,
 })
@@ -56,7 +56,15 @@ describe('history markers', () => {
           activity('Wait', null),
         ],
         incidents: [
-          {id: 'i', type: 'failedExternalTask', message: null, activityId: 'Score', timestamp: null, open: true, canRetry: false},
+          {
+            id: 'i',
+            type: 'failedExternalTask',
+            message: null,
+            activityId: 'Score',
+            timestamp: null,
+            open: true,
+            canRetry: false,
+          },
         ],
       }),
     )
@@ -69,19 +77,30 @@ describe('history markers', () => {
   it('ignores cancelled activities and resolved incidents', () => {
     const markers = historyMarkers(
       detail({
-        activities: [activity('A', '2026-11-17T09:00:02Z', true), activity('B', '2026-11-17T09:00:02Z')],
+        activities: [
+          activity('A', '2026-11-17T09:00:02Z', true),
+          activity('B', '2026-11-17T09:00:02Z'),
+        ],
         incidents: [
-          {id: 'i', type: 'x', message: null, activityId: 'B', timestamp: null, open: false, canRetry: false},
+          {
+            id: 'i',
+            type: 'x',
+            message: null,
+            activityId: 'B',
+            timestamp: null,
+            open: false,
+            canRetry: false,
+          },
         ],
       }),
     )
 
-    expect(markers).toEqual({completed: ['B'], active: [], incident: []})
+    expect(markers).toEqual({ completed: ['B'], active: [], incident: [] })
   })
 
   it('shows an activity that ran again and is now active as active only', () => {
     const markers = historyMarkers(
-      detail({activities: [activity('Loop', '2026-11-17T09:00:02Z'), activity('Loop', null)]}),
+      detail({ activities: [activity('Loop', '2026-11-17T09:00:02Z'), activity('Loop', null)] }),
     )
 
     expect(markers.active).toEqual(['Loop'])

@@ -352,7 +352,12 @@ namespace Jube.Service.Query.VisualisationRegistryDatasourceCommandExecution
                     card = DatasourceCardAssembler.Build(identity, null, 0, described, kind, overrides,
                         includeGrid, request, chartText, datasource.TemplateText);
 
-                    await StoreAuditAsync(id, 0, described, 0,
+                    var failedAfter = ex.Data[CardQuery.ElapsedMillisecondsDataKey] is int elapsed ? elapsed : 0;
+                    var auditError = ex.Data[CardQuery.StatementTimeoutSecondsDataKey] is int timeoutSeconds
+                        ? $"{described} (statement timeout after {timeoutSeconds} s)"
+                        : described;
+
+                    await StoreAuditAsync(id, 0, auditError, failedAfter,
                         supplied.Select(p => new KeyValuePair<int, string?>(p.Key, p.Value)), token)
                         .ConfigureAwait(false);
                 }

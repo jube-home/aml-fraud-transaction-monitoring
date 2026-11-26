@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ApiError} from '../api/useApi'
-import {bodyReasons, validationReasons} from '../api/problems'
-import {intlTag} from '../composables/useFormat'
-import type {CandidateValue, SuppressionCounts} from './types'
+import { ApiError } from '../api/useApi'
+import { bodyReasons, validationReasons } from '../api/problems'
+import { intlTag } from '../composables/useFormat'
+import type { CandidateValue, SuppressionCounts } from './types'
 
-export const state = {pending: 1, approved: 2, rejected: 3, retracted: 4} as const
+export const state = { pending: 1, approved: 2, rejected: 3, retracted: 4 } as const
 
 export const standing = {
   pending: 1,
@@ -27,11 +27,11 @@ export const standing = {
   removed: 6,
 } as const
 
-export const decision = {approved: 1, rejected: 2, retracted: 3, resubmitted: 4} as const
+export const decision = { approved: 1, rejected: 2, retracted: 3, resubmitted: 4 } as const
 
-export const path = {caseKey: 1, transaction: 2} as const
+export const path = { caseKey: 1, transaction: 2 } as const
 
-export const widerState = {counted: 1, notIndexed: 2} as const
+export const widerState = { counted: 1, notIndexed: 2 } as const
 
 export const reachWarningKeys = 10
 
@@ -112,7 +112,7 @@ export function laneNames(value: CandidateValue): string {
 export function mergeParameter(lanes: { key: string; value: string }[]): string | null {
   return lanes.length === 0
     ? null
-    : JSON.stringify(lanes.map((lane) => ({key: lane.key, value: lane.value})))
+    : JSON.stringify(lanes.map((lane) => ({ key: lane.key, value: lane.value })))
 }
 
 export function refusalText(error: unknown, fallback: string): string {

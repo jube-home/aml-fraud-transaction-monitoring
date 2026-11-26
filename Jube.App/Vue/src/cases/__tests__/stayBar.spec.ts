@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   defaultMinPercent,
   layoutStays,
@@ -57,7 +57,7 @@ describe('sharePercents', () => {
 
   it('splits evenly with no time or too many stays', () => {
     expect(sharePercents([0, 0])).toEqual([50, 50])
-    expect(sharePercents(Array.from({length: 30}, () => 5)).every((p) => p === 100 / 30)).toBe(
+    expect(sharePercents(Array.from({ length: 30 }, () => 5)).every((p) => p === 100 / 30)).toBe(
       true,
     )
   })
@@ -70,36 +70,36 @@ describe('sharePercents', () => {
 
 describe('layoutStays', () => {
   it('flags a breach with the minutes over and caps used at the limit', () => {
-    const [ok, over] = layoutStays([stay(30, {maxMinutes: 60}), stay(90, {maxMinutes: 60})])
+    const [ok, over] = layoutStays([stay(30, { maxMinutes: 60 }), stay(90, { maxMinutes: 60 })])
 
-    expect(ok).toMatchObject({breach: false, overMinutes: 0, used: 30})
-    expect(over).toMatchObject({breach: true, overMinutes: 30, used: 60})
+    expect(ok).toMatchObject({ breach: false, overMinutes: 0, used: 30 })
+    expect(over).toMatchObject({ breach: true, overMinutes: 30, used: 60 })
   })
 
   it('has no used figure without a limit', () => {
-    expect(layoutStays([stay(30)])[0]).toMatchObject({used: null, breach: false})
+    expect(layoutStays([stay(30)])[0]).toMatchObject({ used: null, breach: false })
   })
 
   it('marks only the last open stay as current', () => {
-    const result = layoutStays([stay(5), stay(5, {exitedDate: null})])
+    const result = layoutStays([stay(5), stay(5, { exitedDate: null })])
 
     expect(result.map((s) => s.current)).toEqual([false, true])
   })
 
   it('totals repeated visits to one status', () => {
-    const result = layoutStays([stay(10), stay(20, {caseWorkflowStatusGuid: 'b'}), stay(30)])
+    const result = layoutStays([stay(10), stay(20, { caseWorkflowStatusGuid: 'b' }), stay(30)])
 
-    expect(result[0]).toMatchObject({visits: 2, totalMinutes: 40})
-    expect(result[1]).toMatchObject({visits: 1, totalMinutes: 20})
+    expect(result[0]).toMatchObject({ visits: 2, totalMinutes: 40 })
+    expect(result[1]).toMatchObject({ visits: 1, totalMinutes: 20 })
   })
 })
 
 describe('orderStays', () => {
   it('sorts by entry time and keeps ties stable', () => {
     const ordered = orderStays([
-      {enteredDate: '2026-10-03T00:00:00Z', id: 1},
-      {enteredDate: '2026-10-01T00:00:00Z', id: 2},
-      {enteredDate: '2026-10-01T00:00:00Z', id: 3},
+      { enteredDate: '2026-10-03T00:00:00Z', id: 1 },
+      { enteredDate: '2026-10-01T00:00:00Z', id: 2 },
+      { enteredDate: '2026-10-01T00:00:00Z', id: 3 },
     ])
 
     expect(ordered.map((s) => s.id)).toEqual([2, 3, 1])

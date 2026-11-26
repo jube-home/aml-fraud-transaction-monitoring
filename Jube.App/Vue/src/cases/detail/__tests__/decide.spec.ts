@@ -10,15 +10,15 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {escalationTarget} from '../decide'
-import type {CaseStatusChoice} from '../types'
+import { describe, expect, it } from 'vitest'
+import { escalationTarget } from '../decide'
+import type { CaseStatusChoice } from '../types'
 
 const statuses: CaseStatusChoice[] = [
-  {guid: 'a', name: 'Review', priority: 3, escalationTargetCaseWorkflowStatusGuid: 'c'},
-  {guid: 'b', name: 'Queue', priority: 4},
-  {guid: 'c', name: 'Urgent', priority: 1},
-  {guid: 'd', name: 'High', priority: 2},
+  { guid: 'a', name: 'Review', priority: 3, escalationTargetCaseWorkflowStatusGuid: 'c' },
+  { guid: 'b', name: 'Queue', priority: 4 },
+  { guid: 'c', name: 'Urgent', priority: 1 },
+  { guid: 'd', name: 'High', priority: 2 },
 ]
 
 describe('escalationTarget', () => {
@@ -36,7 +36,7 @@ describe('escalationTarget', () => {
 
   it('ignores a target that is not in the workflow', () => {
     const lone = [
-      {guid: 'x', name: 'X', priority: 2, escalationTargetCaseWorkflowStatusGuid: 'gone'},
+      { guid: 'x', name: 'X', priority: 2, escalationTargetCaseWorkflowStatusGuid: 'gone' },
     ]
 
     expect(escalationTarget(lone, 'x')).toBeNull()

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>आप प्रमाणित नहीं हैं।</value>
+  </data>
+    <data name="CaseNotFound" xml:space="preserve">
+    <value>केस नहीं मिला।</value>
+  </data>
+    <data name="CaseIdRequired" xml:space="preserve">
+    <value>केस आवश्यक है।</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>आपके पास नियामक रिपोर्टों पर काम करने की अनुमति नहीं है।</value>
+  </data>
+    <data name="ReportNotFound" xml:space="preserve">
+    <value>रिपोर्ट नहीं मिली।</value>
+  </data>
+    <data name="ProfileNotFound" xml:space="preserve">
+    <value>प्रोफ़ाइल नहीं मिली।</value>
+  </data>
+    <data name="ProfileNameRequired" xml:space="preserve">
+    <value>प्रोफ़ाइल आवश्यक है।</value>
+  </data>
+    <data name="ReportCodeRequired" xml:space="preserve">
+    <value>रिपोर्ट कोड आवश्यक है।</value>
+  </data>
+    <data name="ReportCodeMaxLength" xml:space="preserve">
+    <value>रिपोर्ट कोड {0} वर्णों या उससे कम का होना चाहिए।</value>
+  </data>
+    <data name="ReportChangedByAnotherUser" xml:space="preserve">
+    <value>रिपोर्ट किसी और ने बदल दी थी।</value>
+  </data>
+    <data name="ReportNotEditable" xml:space="preserve">
+    <value>रिपोर्ट को केवल ड्राफ़्ट या मान्य संस्करण के रूप में संपादित किया जा सकता है; पहले इसे वापस लें या सुधारें।</value>
+  </data>
+    <data name="ReportNotDraft" xml:space="preserve">
+    <value>केवल ड्राफ़्ट रिपोर्ट को ही मान्य किया जा सकता है।</value>
+  </data>
+    <data name="VersionAlreadyValidated" xml:space="preserve">
+    <value>यह संस्करण पहले से मान्य है; नया संस्करण बनाने के लिए इसे संपादित करें।</value>
+  </data>
+    <data name="ValidateByAnotherUser" xml:space="preserve">
+    <value>केवल वही व्यक्ति इस संस्करण को मान्य कर सकता है जिसने इसे अंतिम बार संपादित किया था; इसे अपने हाथ में लेने के लिए स्वयं सहेजें।</value>
+  </data>
+    <data name="RequestApprovalByAnotherUser" xml:space="preserve">
+    <value>केवल वही व्यक्ति इस संस्करण के अनुमोदन का अनुरोध कर सकता है जिसने इसे अंतिम बार संपादित किया था; इसे अपने हाथ में लेने के लिए स्वयं सहेजें।</value>
+  </data>
+    <data name="NoteRequired" xml:space="preserve">
+    <value>रिपोर्ट को अस्वीकार करने के लिए कारण आवश्यक है।</value>
+  </data>
+    <data name="NoteMaxLength" xml:space="preserve">
+    <value>टिप्पणी {0} वर्णों या उससे कम की होनी चाहिए।</value>
+  </data>
+    <data name="ReportNotWithdrawable" xml:space="preserve">
+    <value>यह रिपोर्ट वापस नहीं ली जा सकती।</value>
+  </data>
+    <data name="ReportNotRejectedByFiu" xml:space="preserve">
+    <value>केवल वही रिपोर्ट नए संस्करण के रूप में सुधारी जा सकती है जिसे FIU ने अस्वीकार किया हो।</value>
+  </data>
+    <data name="FiuReferenceRequired" xml:space="preserve">
+    <value>FIU संदर्भ आवश्यक है।</value>
+  </data>
+    <data name="FiuReferenceMaxLength" xml:space="preserve">
+    <value>FIU संदर्भ {0} वर्णों या उससे कम का होना चाहिए।</value>
+  </data>
+    <data name="ReportNotApproved" xml:space="preserve">
+    <value>केवल स्वीकृत रिपोर्ट को ही प्रस्तुत के रूप में दर्ज किया जा सकता है।</value>
+  </data>
+    <data name="KindIdInvalid" xml:space="preserve">
+    <value>प्रकार 1, 2 या 3 होना चाहिए।</value>
+  </data>
+    <data name="MessageMaxLength" xml:space="preserve">
+    <value>संदेश {0} वर्णों या उससे कम का होना चाहिए।</value>
+  </data>
+    <data name="FieldPathMaxLength" xml:space="preserve">
+    <value>फ़ील्ड पथ {0} वर्णों या उससे कम का होना चाहिए।</value>
+  </data>
+    <data name="ReportNotSubmitted" xml:space="preserve">
+    <value>केवल प्रस्तुत रिपोर्ट पर ही FIU प्रतिक्रिया दर्ज की जा सकती है।</value>
+  </data>
+    <data name="ReceivedDateOutOfRange" xml:space="preserve">
+    <value>प्राप्ति तिथि पिछले दस वर्षों के भीतर होनी चाहिए और भविष्य में नहीं।</value>
+  </data>
+    <data name="ReportNotDownloadable" xml:space="preserve">
+    <value>केवल स्वीकृत या दाखिल रिपोर्ट ही डाउनलोड की जा सकती है।</value>
+  </data>
+    <data name="ReportFileNotFound" xml:space="preserve">
+    <value>रिपोर्ट फ़ाइल नहीं मिली।</value>
+  </data>
+    <data name="ReportIntegrityCheckFailed" xml:space="preserve">
+    <value>संग्रहीत रिपोर्ट अपनी अखंडता जांच में विफल रही।</value>
+  </data>
+    <data name="ReportStateInvalid" xml:space="preserve">
+    <value>रिपोर्ट इसके लिए सही स्थिति में नहीं है।</value>
+  </data>
+    <data name="DecideOwnReport" xml:space="preserve">
+    <value>आप अपनी तैयार की हुई रिपोर्ट पर निर्णय नहीं ले सकते।</value>
+  </data>
+    <data name="FieldsJsonInvalid" xml:space="preserve">
+    <value>फ़ील्ड अधिकतम {0} वर्णों का JSON ऑब्जेक्ट होना चाहिए।</value>
+  </data>
+</root>

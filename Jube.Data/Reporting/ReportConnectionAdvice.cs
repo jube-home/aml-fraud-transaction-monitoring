@@ -14,6 +14,7 @@
 
 using System;
 using Npgsql;
+using Jube.Data.Reporting.Models;
 
 namespace Jube.Data.Reporting
 {

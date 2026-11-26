@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import GridExportButtons from '../../components/GridExportButtons.vue'
 import FieldHelp from '../../components/FieldHelp.vue'
-import {useFormat} from '../../composables/useFormat'
-import type {JournalState} from './state'
-import {journalLenses, type JournalLens, type JournalLensCount} from './types'
+import { useFormat } from '../../composables/useFormat'
+import type { JournalState } from './state'
+import { journalLenses, type JournalLens, type JournalLensCount } from './types'
 
 const props = defineProps<{
   state: JournalState
@@ -34,8 +34,8 @@ const emit = defineEmits<{
   excel: []
 }>()
 
-const {t} = useI18n()
-const {number} = useFormat()
+const { t } = useI18n()
+const { number } = useFormat()
 
 const counts = computed(() => new Map(props.lenses.map((item) => [item.lens, item.rows])))
 
@@ -49,11 +49,11 @@ function lensName(lens: JournalLens): string {
 }
 
 function update(patch: Partial<JournalState>): void {
-  emit('change', {...props.state, ...patch})
+  emit('change', { ...props.state, ...patch })
 }
 
 function pickPinned(event: Event): void {
-  update({pinnedOnly: (event.target as HTMLInputElement).checked})
+  update({ pinnedOnly: (event.target as HTMLInputElement).checked })
 }
 </script>
 
@@ -78,7 +78,7 @@ function pickPinned(event: Event): void {
           </span>
         </button>
       </div>
-      <FieldHelp :label="t('journal.lens.label')" :text="t('journal.help.lens')"/>
+      <FieldHelp :label="t('journal.lens.label')" :text="t('journal.help.lens')" />
 
       <div class="flex items-center gap-1">
         <label class="flex items-center gap-2">
@@ -89,7 +89,7 @@ function pickPinned(event: Event): void {
             data-testid="journal-pinned-only"
             @change="pickPinned"
           />
-          <span class="text-sm">{{ t('journal.pin.only', {n: number(pinCount)}) }}</span>
+          <span class="text-sm">{{ t('journal.pin.only', { n: number(pinCount) }) }}</span>
         </label>
         <FieldHelp
           :label="t('journal.pin.only', { n: number(pinCount) })"
@@ -104,11 +104,11 @@ function pickPinned(event: Event): void {
         :text="t('journal.help.format')"
       />
 
-      <slot/>
+      <slot />
 
-      <slot name="tags"/>
+      <slot name="tags" />
 
-      <GridExportButtons v-if="!empty" key="export" @csv="emit('csv')" @excel="emit('excel')"/>
+      <GridExportButtons v-if="!empty" key="export" @csv="emit('csv')" @excel="emit('excel')" />
     </div>
   </div>
 </template>

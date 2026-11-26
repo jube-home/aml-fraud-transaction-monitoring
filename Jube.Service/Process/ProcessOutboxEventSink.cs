@@ -12,7 +12,7 @@
  */
 
 using Jube.Data.Context;
-using Jube.Data.Process;
+using Jube.Data.Helpers;
 using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
@@ -21,7 +21,7 @@ namespace Jube.Service.Process
 {
     public sealed class ProcessOutboxEventSink(DbContext dbContext) : IProcessEventSink
     {
-        public async Task EmitAsync(ProcessEvent processEvent, CancellationToken token = default)
+        public Task EmitAsync(ProcessEvent processEvent, CancellationToken token = default)
         {
             if (!ProcessEventCatalogue.IsDeclared(processEvent.Kind))
             {
@@ -44,8 +44,7 @@ namespace Jube.Service.Process
                 .Take(ProcessEventCatalogue.MaximumVariables)
                 .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
 
-            await ProcessEventEmitter.WriteAsync(dbContext, processEvent with { Variables = exposed }, token)
-                .ConfigureAwait(false);
+            return ProcessEventEmitter.WriteAsync(dbContext, processEvent with { Variables = exposed }, token);
         }
     }
 }

@@ -65,7 +65,8 @@ namespace Jube.Service.Repository.SessionCaseSearchCompiledSql
             validator = new SessionCaseSearchCompiledSqlDtoValidator(strings);
 
             reportConnectionString = dynamicEnvironment.AppSettings("ReportConnectionString")
-                                     ?? dbContext.Connection.ConnectionString;
+                                     ?? dbContext.ConnectionString
+                                     ?? throw new InvalidOperationException("No report or primary connection string is available.");
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
@@ -148,7 +149,7 @@ namespace Jube.Service.Repository.SessionCaseSearchCompiledSql
 
                 model = await CheckRebuildAsync(model, token).ConfigureAwait(false);
 
-                using var postgres = new Postgres(reportConnectionString, log);
+                using var postgres = new Postgres(reportConnectionString, log, consumer: "SessionCaseSearch");
 
                 var tokens = JsonConvert.DeserializeObject<List<object>>(model.FilterTokens ?? "[]");
 

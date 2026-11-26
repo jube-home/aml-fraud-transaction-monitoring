@@ -15,7 +15,10 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using Jube.Case.Outbound.Exceptions;
+using Jube.Case.Outbound.Interfaces;
 using Jube.ResilientHttp;
+using Jube.ResilientHttp.Models;
 using log4net;
 
 namespace Jube.Case.Outbound

@@ -15,6 +15,7 @@ using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Guard;
 using Jube.Service.Process.DryRun.Models;
+using Jube.Service.Process.Models;
 using Jube.Service.Process.Tools;
 using Newtonsoft.Json;
 
@@ -33,7 +34,7 @@ namespace Jube.Service.Process.DryRun
         private readonly ProcessDiagramModel model;
         private readonly Dictionary<string, ProcessDiagramNode> nodes;
         private readonly Dictionary<string, List<ProcessDiagramFlow>> outgoing = new(StringComparer.Ordinal);
-        private readonly IReadOnlyDictionary<string, ProcessTaskPolicies.TaskPolicy> policies;
+        private readonly IReadOnlyDictionary<string, TaskPolicy> policies;
         private readonly Queue<string> queue = new();
         private readonly HashSet<string> seenStates = new(StringComparer.Ordinal);
         private readonly List<ProcessDryRunSimulated> simulated = [];

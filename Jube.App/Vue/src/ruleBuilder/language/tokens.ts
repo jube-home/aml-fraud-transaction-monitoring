@@ -195,7 +195,7 @@ export function nextToken(text: string, pos: number, state: RuleLexState): RuleT
   return token(pos + 1, null)
 }
 
-export function tokenise(line: string, state: RuleLexState = {afterDot: false}): RuleToken[] {
+export function tokenise(line: string, state: RuleLexState = { afterDot: false }): RuleToken[] {
   const tokens: RuleToken[] = []
   let pos = 0
 

@@ -18,7 +18,9 @@ using System.Threading.Tasks;
 using Jube.Cache;
 using Jube.Cache.Resp;
 using Jube.Data.Poco;
+using Jube.Engine.InlineScriptEvents;
 using Newtonsoft.Json;
+using Jube.Cache.Resp.Models;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRules
 {
@@ -62,6 +64,19 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                     activationWatcher.PreviousLongitude = previous.Longitude;
                     activationWatcher.PreviousCreatedDate = previous.SeenAt;
                 }
+
+                var watcherEvent = await context.RaiseBeforeAsync(InlineScriptEventKind.ActivationWatcher,
+                    evaluateActivationRule.Id, evaluateActivationRule.Guid, evaluateActivationRule.Name,
+                    activationWatcher).ConfigureAwait(false);
+
+                if (watcherEvent.Cancel || watcherEvent.Value == null)
+                {
+                    context.TraceLog($"an Inline Script has vetoed the Activation Watcher dispatch.");
+
+                    return;
+                }
+
+                activationWatcher = watcherEvent.Value;
 
                 var jsonString = JsonConvert.SerializeObject(activationWatcher,
                     context.EntityAnalysisModel.JsonSerializationHelper.DefaultJsonSerializerSettingsSettings);
@@ -118,11 +133,25 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 return null;
             }
 
+            var entity = (activationWatcher.Key, activationWatcher.KeyValue);
+
+            context.ActivationWatcherPreviousLocations ??= [];
+
+            if (context.ActivationWatcherPreviousLocations.TryGetValue(entity, out var known))
+            {
+                context.TraceLog(
+                    $"has already exchanged the location of {activationWatcher.Key}:{activationWatcher.KeyValue} for this transaction, so the same previous location is used.");
+
+                return known;
+            }
+
             var previous = await cacheService.CacheActivationWatcherLastLocationRepository.ExchangeAsync(
                 activationWatcher.TenantRegistryId.GetValueOrDefault(), activationWatcher.Key,
                 activationWatcher.KeyValue, activationWatcher.Latitude.GetValueOrDefault(),
                 activationWatcher.Longitude.GetValueOrDefault(),
                 activationWatcher.CreatedDate.GetValueOrDefault(DateTime.UtcNow)).ConfigureAwait(false);
+
+            context.ActivationWatcherPreviousLocations[entity] = previous;
 
             if (previous == null)
             {

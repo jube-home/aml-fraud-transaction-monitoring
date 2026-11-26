@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {onUnmounted, ref, shallowRef, type Ref} from 'vue'
-import {createJubeModule, type Titles} from './paletteModule'
-import type {ElementLike, Services} from './moddleAccess'
-import {fitWithMargins, isStillFitted, type FitCanvas, type FitResult} from './fitView'
+import { onUnmounted, ref, shallowRef, type Ref } from 'vue'
+import { createJubeModule, type Titles } from './paletteModule'
+import type { ElementLike, Services } from './moddleAccess'
+import { fitWithMargins, isStillFitted, type FitCanvas, type FitResult } from './fitView'
 
 interface BusLike {
   on: (event: string, callback: (event: { newSelection?: ElementLike[] }) => void) => void
@@ -68,7 +68,10 @@ export interface ModelerHandle {
   exists: (id: string) => boolean
 }
 
-export function useBpmnModeler(container: Ref<HTMLElement | null>, titles: () => Titles): ModelerHandle {
+export function useBpmnModeler(
+  container: Ref<HTMLElement | null>,
+  titles: () => Titles,
+): ModelerHandle {
   const modeler = shallowRef<ModelerLike | null>(null)
   const selected = shallowRef<ElementLike | null>(null)
   const root = shallowRef<ElementLike | null>(null)
@@ -108,12 +111,15 @@ export function useBpmnModeler(container: Ref<HTMLElement | null>, titles: () =>
     canUndo.value = stack.canUndo()
     canRedo.value = stack.canRedo()
     root.value = current.get<CanvasLike>('canvas').getRootElement()
-    elements.value = current.get<RegistryLike>('elementRegistry').getAll().filter((element) => element.labelTarget === undefined)
+    elements.value = current
+      .get<RegistryLike>('elementRegistry')
+      .getAll()
+      .filter((element) => element.labelTarget === undefined)
     revision.value++
   }
 
   async function create(): Promise<ModelerLike | null> {
-    const [{default: Modeler}, {default: camunda}] = await Promise.all([
+    const [{ default: Modeler }, { default: camunda }] = await Promise.all([
       import('bpmn-js/lib/Modeler'),
       import('camunda-bpmn-moddle/resources/camunda.json'),
       import('bpmn-js/dist/assets/diagram-js.css'),
@@ -125,9 +131,9 @@ export function useBpmnModeler(container: Ref<HTMLElement | null>, titles: () =>
 
     const created = new Modeler({
       container: container.value,
-      keyboard: {bindTo: container.value},
+      keyboard: { bindTo: container.value },
       additionalModules: [createJubeModule(titles())],
-      moddleExtensions: {camunda},
+      moddleExtensions: { camunda },
     }) as unknown as ModelerLike
 
     const bus = created.get<BusLike>('eventBus')
@@ -183,7 +189,7 @@ export function useBpmnModeler(container: Ref<HTMLElement | null>, titles: () =>
     if (modeler.value === null) return null
 
     try {
-      const {xml} = await modeler.value.saveXML({format: true})
+      const { xml } = await modeler.value.saveXML({ format: true })
 
       return xml ?? null
     } catch {

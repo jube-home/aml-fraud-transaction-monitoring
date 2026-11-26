@@ -67,6 +67,27 @@ const templateAttributes = new Set([
   'dir',
 ])
 
+const escapingClass =
+  /^(?:[a-z0-9-]+:)*!?-?(?:fixed|absolute|sticky|inset(?:-[xy])?(?:-.*)?|(?:top|right|bottom|left|start|end|z)-.+)$/
+
+export function ordinaryClasses(value: string): string {
+  return value
+    .split(/\s+/)
+    .filter((token) => token !== '' && !token.includes('[') && !escapingClass.test(token))
+    .join(' ')
+}
+
+export function restrictClass(element: Element): void {
+  const value = element.getAttribute('class')
+
+  if (value === null) return
+
+  const kept = ordinaryClasses(value)
+
+  if (kept === '') element.removeAttribute('class')
+  else element.setAttribute('class', kept)
+}
+
 export function attributeAllowed(name: string): boolean {
   return templateAttributes.has(name) || /^(aria|data)-[a-z0-9-]+$/.test(name)
 }

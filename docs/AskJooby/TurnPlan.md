@@ -39,9 +39,9 @@ The plan appears in the chat as one card between the question and the answer. It
 
 | Value | Mode | What happens |
 |---|---|---|
-| 0 | Off | Jooby is not asked to plan, is not reminded of its plan, and no unplanned handover is counted. A hand over to several stables at once still needs a plan, because that gate protects the specialists. |
+| 0 | Off | Jooby is not asked to plan, is not reminded of its plan, and no unplanned handover is counted. A hand over to several stables at once still needs a plan, because that gate protects the specialists, so `WritePlan` stays available to Jooby even though nothing asks for it. |
 | 1 | Advisory (the default) | Jooby is asked to plan. A turn that hands work over without a plan is allowed, and is counted. |
-| 2 | Required | The first handover to a specialist, or the third tool call, is refused until a plan exists. The refusal is made once in a turn, with one message saying how to plan, and is never repeated: a model that carries on regardless is not stopped a second time. |
+| 2 | Required | The first handover to a specialist, or the third tool call, is refused until a plan exists. The third tool call is counted as it is asked for, so three calls asked for together are treated the same as three asked for one after another, and a search that was refused runs normally when it is asked for again after the plan is written. The refusal is made once in a turn, with one message saying how to plan, and is never repeated: a model that carries on regardless is not stopped a second time. |
 
 Advisory is the default so that the effect can be measured before anything is refused.
 

@@ -76,4 +76,7 @@
     <data name="ReportTableAndResponsePayloadExclusive" xml:space="preserve">
     <value>Kunci Arsip dan Muatan Respons saling eksklusif: entitas disimpan bersama transaksi yang diarsipkan atau dikembalikan dalam respons, tidak keduanya.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
 </root>

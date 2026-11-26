@@ -25,12 +25,12 @@ namespace Jube.Test.Service.Concurrency
     [Trait("Category", "Unit")]
     public sealed class FormAreaVersionTests
     {
-        private static readonly Assembly Dtos = typeof(FormEndpointAttribute).Assembly;
-        private static readonly Assembly Services = typeof(FormModelRegistry).Assembly;
+        private static readonly Assembly dtos = typeof(FormEndpointAttribute).Assembly;
+        private static readonly Assembly services = typeof(FormModelRegistry).Assembly;
 
         public static IEnumerable<object[]> VersionedAreas()
         {
-            return Dtos.GetTypes()
+            return dtos.GetTypes()
                 .Where(type => type.GetCustomAttribute<FormEndpointAttribute>() != null &&
                                type.GetProperty("Version") != null)
                 .Select(type => type.GetCustomAttribute<FormEndpointAttribute>()!.Area)
@@ -40,7 +40,7 @@ namespace Jube.Test.Service.Concurrency
 
         private static MethodInfo? ToPocoOf(Type dto)
         {
-            return Services.GetTypes()
+            return services.GetTypes()
                 .Where(type => type.Name.EndsWith("Mapper", StringComparison.Ordinal) && type.IsAbstract && type.IsSealed)
                 .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static))
                 .FirstOrDefault(method => method.Name == "ToPoco" && method.GetParameters().Length == 1 &&
@@ -51,7 +51,7 @@ namespace Jube.Test.Service.Concurrency
         [MemberData(nameof(VersionedAreas))]
         public void TheMapperFromTheFormDtoCarriesTheVersionTheClientSawToThePoco(string area)
         {
-            var dto = Dtos.GetTypes().Single(type => type.GetCustomAttribute<FormEndpointAttribute>()?.Area == area);
+            var dto = dtos.GetTypes().Single(type => type.GetCustomAttribute<FormEndpointAttribute>()?.Area == area);
             var toPoco = ToPocoOf(dto);
 
             if (toPoco == null)
@@ -75,7 +75,7 @@ namespace Jube.Test.Service.Concurrency
         public void MostFormAreasHaveAMapperThatTheGuardActuallyReaches()
         {
             var reached = VersionedAreas().Select(row => (string)row[0])
-                .Count(area => ToPocoOf(Dtos.GetTypes().Single(type =>
+                .Count(area => ToPocoOf(dtos.GetTypes().Single(type =>
                     type.GetCustomAttribute<FormEndpointAttribute>()?.Area == area)) != null);
 
             reached.Should().BeGreaterThan(25);

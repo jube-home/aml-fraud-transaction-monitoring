@@ -814,4 +814,615 @@
     <data name="option.ProcessHookCompletionPolicy.NoClose" xml:space="preserve">
         <value>केस बंद नहीं किया जा सकता</value>
     </data>
+    <data name="EntityAnalysisModelActivationRule.enableProcess.description" xml:space="preserve">
+        <value>सत्य होने पर इस सक्रियण नियम के मेल खाने के परिणामस्वरूप एक BPMN प्रक्रिया शुरू की जाती है। प्रक्रिया बिना केस के चलती है और मेल के Entity Analysis Model Instance Entry Guid से पहचानी जाती है। शैडो मोड में कोई नियम कभी प्रक्रिया शुरू नहीं करता।</value>
+        <comment>dbe34b64</comment>
+    </data>
+    <data name="EntityAnalysisModelActivationRule.processDefinitionKey.description" xml:space="preserve">
+        <value>शुरू की जाने वाली BPMN प्रक्रिया की परिभाषा कुंजी। EnableProcess के सत्य होने पर आवश्यक, अधिकतम 64 वर्ण, और प्रक्रिया का एक स्वीकृत संस्करण होना चाहिए।</value>
+        <comment>59294d28</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>इस पंक्ति का एक-मिनट का नमूना लिखे जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.job.description" xml:space="preserve">
+        <value>बैकग्राउंड जॉब का स्थायी नाम, उदा. CachePruneTask, GraphJobs:Build या Purge:OpenTelemetryMetric। जॉब ने कुछ न किया हो तब भी हर मिनट एक पंक्ति लिखी जाती है।</value>
+        <comment>14c6b9fa</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.instance.description" xml:space="preserve">
+        <value>उस नोड का होस्टनेम जिसने यह पंक्ति लिखी।</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.alive.description" xml:space="preserve">
+        <value>जब तक जॉब का लूप या सेवा चल रही है तब तक 1, समाप्त होने या विफल होने पर 0। जो जॉब हमेशा चलनी चाहिए उस पर 0 का अर्थ है कि जॉब मृत है: कारण के लिए LastError और LastFailedDate देखें।</value>
+        <comment>253b5f46</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.workers.description" xml:space="preserve">
+        <value>नमूना लेते समय इस जॉब नाम वाले कितने लूप या टास्क अभी चल रहे हैं।</value>
+        <comment>ecc67976</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runs.description" xml:space="preserve">
+        <value>इस मिनट में पूरे हुए चक्र या आइटम, सफल हों या नहीं।</value>
+        <comment>232a566e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.failures.description" xml:space="preserve">
+        <value>इस मिनट के वे रन जो विफल हुए।</value>
+        <comment>74182185</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.skipped.description" xml:space="preserve">
+        <value>इस मिनट के वे रन जिनके पास करने को कुछ नहीं था या जिन्होंने अपना काम टाल दिया।</value>
+        <comment>a2345640</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.items.description" xml:space="preserve">
+        <value>इस मिनट में प्रोसेस की गई चीज़ें, उदा. हटाई गई पंक्तियाँ, खाली किए गए इवेंट या आगे भेजे गए संदेश।</value>
+        <comment>fd4cbecb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>इस मिनट में पूरे हुए रन में लगे कुल मिलीसेकंड; औसत के लिए Runs से भाग दें।</value>
+        <comment>50579029</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>इस मिनट में पूरा हुआ सबसे धीमा एकल रन, मिलीसेकंड में।</value>
+        <comment>f19e1a91</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.runningMilliseconds.description" xml:space="preserve">
+        <value>नमूना लेते समय सबसे पुराना जारी रन कितनी देर से चल रहा था, मिलीसेकंड में; कोई जारी न हो तो 0। जॉब के सामान्य अधिकतम से बहुत अधिक मान का अर्थ है कि जॉब अटकी हुई है।</value>
+        <comment>0039e5d8</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.consecutiveFailures.description" xml:space="preserve">
+        <value>नमूना लेने तक लगातार कितने रन विफल हुए थे; अगली सफलता पर शून्य हो जाता है। 3 या अधिक वाली जॉब के बारे में लॉग में चेतावनी दी जाती है।</value>
+        <comment>b38b236a</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastStartedDate.description" xml:space="preserve">
+        <value>सबसे हालिया रन शुरू होने का UTC समय, यदि नोड शुरू होने के बाद कोई हुआ हो।</value>
+        <comment>e06a696e</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastCompletedDate.description" xml:space="preserve">
+        <value>सबसे हालिया रन पूरा होने का UTC समय, यदि नोड शुरू होने के बाद कोई हुआ हो।</value>
+        <comment>42577da3</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastFailedDate.description" xml:space="preserve">
+        <value>सबसे हालिया विफलता या अप्रत्याशित समाप्ति का UTC समय, यदि नोड शुरू होने के बाद कोई हुई हो।</value>
+        <comment>2fa9fcbb</comment>
+    </data>
+    <data name="BackgroundJobPerformanceCounter.lastError.description" xml:space="preserve">
+        <value>सबसे हाल की विफलता की श्रेणी और उसके बाद एक संदर्भ, उदाहरण के लिए DatabaseTimeout (ref 1a2b3c4d); अपवाद का पाठ कभी नहीं। पूरी त्रुटि खोजने के लिए एप्लिकेशन लॉग में संदर्भ खोजें।</value>
+        <comment>7d90a0d0</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>इस पंक्ति का एक-मिनट का अंतराल लिखे जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>7e891410</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.consumer.description" xml:space="preserve">
+        <value>स्टेटमेंट चलाने वाले कॉलर का स्थायी नाम, उदा. AskJooby, DashboardCard, CaseForm या Other। पंक्तियाँ केवल उन अंतरालों के लिए होती हैं जिनमें कंज़्यूमर ने कुछ चलाया।</value>
+        <comment>e8d17a0d</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.instance.description" xml:space="preserve">
+        <value>उस नोड का होस्टनेम जिसने यह पंक्ति लिखी।</value>
+        <comment>9970b9c6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.executions.description" xml:space="preserve">
+        <value>इस अंतराल में चलाए गए स्टेटमेंट, परिणाम चाहे जो हो।</value>
+        <comment>d037f693</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.failures.description" xml:space="preserve">
+        <value>वे स्टेटमेंट जो टाइमआउट या रद्दीकरण के अलावा किसी भी कारण से विफल हुए।</value>
+        <comment>bfac4b67</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.timeouts.description" xml:space="preserve">
+        <value>वे स्टेटमेंट जिन्हें स्टेटमेंट टाइमआउट (SQLSTATE 57014) या क्लाइंट कमांड टाइमआउट ने रोका।</value>
+        <comment>2a27a7bd</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.cancellations.description" xml:space="preserve">
+        <value>वे स्टेटमेंट जिन्हें कॉलर ने रद्द किया, उदा. बंद किया गया ब्राउज़र टैब या शटडाउन।</value>
+        <comment>d6848c30</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rowLimitHits.description" xml:space="preserve">
+        <value>वे स्टेटमेंट जिनका परिणाम पंक्ति सीमा के कारण छोटा कर दिया गया या अस्वीकार कर दिया गया।</value>
+        <comment>4e6f990f</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.rows.description" xml:space="preserve">
+        <value>इस अंतराल में स्टेटमेंट द्वारा लौटाई गई पंक्तियाँ।</value>
+        <comment>05327ec6</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.totalMilliseconds.description" xml:space="preserve">
+        <value>स्टेटमेंट चलाने में लगे कुल मिलीसेकंड; औसत के लिए Executions से भाग दें।</value>
+        <comment>f2118a86</comment>
+    </data>
+    <data name="DynamicSqlPerformanceCounter.maximumMilliseconds.description" xml:space="preserve">
+        <value>इस अंतराल का सबसे धीमा एकल स्टेटमेंट, मिलीसेकंड में।</value>
+        <comment>4aea7cb3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.createdDate.description" xml:space="preserve">
+        <value>इस पंक्ति का एक-मिनट का नमूना लिखे जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>2b5f270e</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.queue.description" xml:space="preserve">
+        <value>क्यू, बफ़र, बैकलॉग या गेज का स्थायी नाम, उदा. CaseNarrativeRefreshQueue, GraphBuildQueue, WafAttackCapture, ApplicationLogCapture, ProcessOutbox:Dead, AMQP:jubeProcesses या ConnectionPool:Busy। क्यू खाली होने पर भी हर मिनट एक पंक्ति लिखी जाती है।</value>
+        <comment>472c40ca</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.instance.description" xml:space="preserve">
+        <value>उस नोड का होस्टनेम जिसने यह पंक्ति लिखी।</value>
+        <comment>2dcd087d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.depth.description" xml:space="preserve">
+        <value>नमूना लेते समय प्रतीक्षारत आइटम: ProcessOutbox क्यू के लिए पंक्तियाँ, AMQP क्यू के लिए संदेश। AMQP :Consumers और ConnectionPool गेज के लिए यह स्वयं गेज का मान है।</value>
+        <comment>dcbcd17d</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.maximumDepth.description" xml:space="preserve">
+        <value>इस मिनट में देखी गई सबसे अधिक डेप्थ, जहाँ क्यू इसे कम लागत में ट्रैक करती है; अन्यथा Depth के बराबर।</value>
+        <comment>94eb75da</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.enqueued.description" xml:space="preserve">
+        <value>इस मिनट में जोड़े गए आइटम, जहाँ क्यू पहले से उन्हें गिनती है; अन्यथा 0।</value>
+        <comment>0769651c</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dequeued.description" xml:space="preserve">
+        <value>इस मिनट में निकाले गए आइटम, जहाँ क्यू पहले से उन्हें गिनती है; अन्यथा 0।</value>
+        <comment>9e1740b3</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.dropped.description" xml:space="preserve">
+        <value>इस मिनट में क्यू भरी होने के कारण अस्वीकार या त्यागे गए आइटम, जहाँ क्यू पहले से उन्हें गिनती है; अन्यथा 0। 0 से अधिक किसी भी मान का अर्थ है कि काम खो गया।</value>
+        <comment>9b899dc9</comment>
+    </data>
+    <data name="BackgroundQueuePerformanceCounter.oldestMilliseconds.description" xml:space="preserve">
+        <value>नमूना लेते समय सबसे पुराने प्रतीक्षारत आइटम की आयु मिलीसेकंड में, जहाँ ज्ञात हो; जहाँ क्यू यह नहीं बता सकती वहाँ खाली।</value>
+        <comment>9396f15a</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>प्रूनिंग पास शुरू होने और उसकी पंक्ति लिखे जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.modelName.description" xml:space="preserve">
+        <value>उस Entity Analysis Model का नाम जिसका पेलोड कैश प्रून किया गया; मॉडल अब मौजूद न हो तो खाली।</value>
+        <comment>658f16ac</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>वह संदर्भ तिथि जिसे प्रूनिंग पास ने यह तय करते समय अपना 'अभी' माना कि कौन सी प्रविष्टियाँ समाप्त हो चुकी हैं।</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>इस पास ने पेलोड कैश से कितनी समाप्त सॉर्टेड-सेट प्रविष्टियाँ हटाईं।</value>
+        <comment>8b5e56c0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>पास द्वारा हटाई गई सबसे पुरानी प्रविष्टि की संदर्भ तिथि।</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>पास द्वारा हटाई गई सबसे नई प्रविष्टि की संदर्भ तिथि।</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>पास पूरा होने का UTC समय; चलते समय या बिना पूरा हुए समाप्त होने पर खाली।</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>पंक्ति बनने से बैच पूरा होने तक बैच में कितना समय लगा, मिलीसेकंड में; बैच अधूरा हो या कभी पूरा न हुआ हो तो खाली।</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>उस Entity Analysis Model का पहचानकर्ता जिसका पेलोड कैश प्रून किया गया।</value>
+        <comment>ba8ff3b7</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>प्रूनिंग पास शुरू होने और उसकी पंक्ति लिखे जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>92938775</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.modelName.description" xml:space="preserve">
+        <value>उस Entity Analysis Model का नाम जिसका नवीनतम-पेलोड कैश प्रून किया गया; मॉडल अब मौजूद न हो तो खाली।</value>
+        <comment>7a5b97ee</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.key.description" xml:space="preserve">
+        <value>उस नवीनतम काउंट का नाम जिसे पास ने प्रून किया। यह कॉन्फ़िगर किया हुआ काउंटर नाम है, ट्रांज़ैक्शन से लिया गया कोई मान कभी नहीं।</value>
+        <comment>0c64175f</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>वह संदर्भ तिथि जिसे प्रूनिंग पास ने यह तय करते समय अपना 'अभी' माना कि कौन सी प्रविष्टियाँ समाप्त हो चुकी हैं।</value>
+        <comment>ac289c29</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.expiredSortedSetCount.description" xml:space="preserve">
+        <value>इस पास ने नवीनतम-पेलोड कैश से कितनी समाप्त सॉर्टेड-सेट प्रविष्टियाँ हटाईं।</value>
+        <comment>50937478</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.firstExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>पास द्वारा हटाई गई सबसे पुरानी प्रविष्टि की संदर्भ तिथि।</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.lastExpiredSortedSetReferenceDate.description" xml:space="preserve">
+        <value>पास द्वारा हटाई गई सबसे नई प्रविष्टि की संदर्भ तिथि।</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>पास पूरा होने का UTC समय; चलते समय या बिना पूरा हुए समाप्त होने पर खाली।</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>पंक्ति बनने से बैच पूरा होने तक बैच में कितना समय लगा, मिलीसेकंड में; बैच अधूरा हो या कभी पूरा न हुआ हो तो खाली।</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CachePayloadLatestRemovalBatch.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>उस Entity Analysis Model का पहचानकर्ता जिसका नवीनतम-पेलोड कैश प्रून किया गया।</value>
+        <comment>6070271f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.createdDate.description" xml:space="preserve">
+        <value>हटाने का पास शुरू होने और उसकी पंक्ति लिखे जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>5d08a28d</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.counterName.description" xml:space="preserve">
+        <value>उस TTL काउंटर का नाम जिसकी समाप्त प्रविष्टियाँ हटाई गईं; काउंटर अब मौजूद न हो तो खाली।</value>
+        <comment>94cf0b2a</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.modelName.description" xml:space="preserve">
+        <value>उस Entity Analysis Model का नाम जिससे TTL काउंटर संबंधित है; मौजूद न हो तो खाली।</value>
+        <comment>03908da1</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.referenceDate.description" xml:space="preserve">
+        <value>वह संदर्भ तिथि जिसे हटाने के पास ने यह तय करते समय अपना 'अभी' माना कि कौन सी प्रविष्टियाँ समाप्त हो चुकी हैं।</value>
+        <comment>19949268</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.expiredHashSetCount.description" xml:space="preserve">
+        <value>इस पास ने कैश से कितनी समाप्त हैश-सेट प्रविष्टियाँ हटाईं।</value>
+        <comment>cef8990f</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.firstExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>पास द्वारा हटाई गई सबसे पुरानी प्रविष्टि की संदर्भ तिथि।</value>
+        <comment>fbe8f6ad</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.lastExpiredHashSetReferenceDate.description" xml:space="preserve">
+        <value>पास द्वारा हटाई गई सबसे नई प्रविष्टि की संदर्भ तिथि।</value>
+        <comment>41269b3c</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.finishedDate.description" xml:space="preserve">
+        <value>पास पूरा होने का UTC समय; चलते समय या बिना पूरा हुए समाप्त होने पर खाली।</value>
+        <comment>337e4d8e</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.durationMilliseconds.description" xml:space="preserve">
+        <value>पंक्ति बनने से बैच पूरा होने तक बैच में कितना समय लगा, मिलीसेकंड में; बैच अधूरा हो या कभी पूरा न हुआ हो तो खाली।</value>
+        <comment>6825f6e0</comment>
+    </data>
+    <data name="CacheTtlCounterEntryRemovalBatch.entityAnalysisModelTtlCounterGuid.description" xml:space="preserve">
+        <value>उस TTL काउंटर का पहचानकर्ता जिसकी समाप्त प्रविष्टियाँ हटाई गईं।</value>
+        <comment>031d7efb</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.createdDate.description" xml:space="preserve">
+        <value>इस कुंजी के काउंटर फ़्लश किए जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>1f0dd8c3</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.instance.description" xml:space="preserve">
+        <value>उस नोड का होस्टनेम जिसके लोकल कैश से ये काउंटर संबंधित हैं; कैश इंस्टेंस पंक्ति न रही हो तो खाली।</value>
+        <comment>ed65e0ed</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.key.description" xml:space="preserve">
+        <value>वह संरचनात्मक कैश कुंजी जिससे काउंटर संबंधित हैं, उदा. Payload:&lt;model id&gt;:&lt;identifier&gt;। ट्रांज़ैक्शन का मान कभी नहीं।</value>
+        <comment>55e06f51</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.requests.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से इस कुंजी के अनुरोध।</value>
+        <comment>7211ca6c</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.misses.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से इस कुंजी के वे अनुरोध जो लोकल कैश में नहीं मिले और रिमोट कैश तक गए।</value>
+        <comment>25154f8e</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.unpackResponseTime.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से इस कुंजी के कैश किए गए मानों को अनपैक करने में लगा कुल समय, माइक्रोसेकंड में।</value>
+        <comment>3e6db1b0</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashSetSubscriptions.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से इस कुंजी के लोकल कैश पर लागू किए गए हैश-सेट सब्सक्रिप्शन इवेंट।</value>
+        <comment>f0fd5f57</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemove.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से इस कुंजी पर लागू की गई हैश रिमूवल।</value>
+        <comment>c8165cc4</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveMiss.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से वे हैश रिमूवल जिन्हें लोकल कैश में कुछ नहीं मिला।</value>
+        <comment>e43b552d</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscription.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से सब्सक्रिप्शन के माध्यम से प्राप्त हैश रिमूवल।</value>
+        <comment>6408bfd5</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.hashRemoveSubscriptionMiss.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से वे सब्सक्रिप्शन हैश रिमूवल जिन्हें लोकल कैश में कुछ नहीं मिला।</value>
+        <comment>f01348f7</comment>
+    </data>
+    <data name="LocalCacheInstanceKey.dualMiss.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से वे अनुरोध जो लोकल और रिमोट दोनों कैश में नहीं मिले।</value>
+        <comment>6b887a71</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.createdDate.description" xml:space="preserve">
+        <value>इन लोकल कैश आँकड़ों के फ़्लश किए जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>8b8052cf</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.instance.description" xml:space="preserve">
+        <value>उस नोड का होस्टनेम जिसके लोकल कैश से ये आँकड़े संबंधित हैं; कैश इंस्टेंस पंक्ति न रही हो तो खाली।</value>
+        <comment>72a31444</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.bytes.description" xml:space="preserve">
+        <value>फ़्लश के समय लोकल कैश का आकार, बाइट में।</value>
+        <comment>ebd5b97b</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.count.description" xml:space="preserve">
+        <value>फ़्लश के समय लोकल कैश में प्रविष्टियों की संख्या।</value>
+        <comment>d11ebb07</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestBytes.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से लोकल कैश से पढ़े गए बाइट।</value>
+        <comment>950a44ed</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.requestCount.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से लोकल कैश से की गई रीड।</value>
+        <comment>c5a39c84</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addBytes.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से लोकल कैश में जोड़े गए बाइट।</value>
+        <comment>c0638ff6</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.addCount.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से लोकल कैश में जोड़ी गई प्रविष्टियाँ।</value>
+        <comment>9f21e293</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeBytes.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से लोकल कैश से हटाए गए बाइट।</value>
+        <comment>9f7c4277</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.removeCount.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से लोकल कैश से हटाई गई प्रविष्टियाँ।</value>
+        <comment>590aa3b3</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionBytes.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से कैश भरा होने के कारण least-recently-used नीति द्वारा निकाले गए बाइट।</value>
+        <comment>85aca5d4</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.evictionCount.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से कैश भरा होने के कारण least-recently-used नीति द्वारा निकाली गई प्रविष्टियाँ।</value>
+        <comment>2632cade</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateBytes.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से अपडेट द्वारा बदले गए बाइट।</value>
+        <comment>70d75f02</comment>
+    </data>
+    <data name="LocalCacheInstanceLru.updateCount.description" xml:space="preserve">
+        <value>पिछले फ़्लश के बाद से अपडेट द्वारा बदली गई प्रविष्टियाँ।</value>
+        <comment>fd509844</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.createdDate.description" xml:space="preserve">
+        <value>इस अवलोकन के लिखे जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>13832abb</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.instance.description" xml:space="preserve">
+        <value>उस नोड का होस्टनेम जिसके हैश कैश असेंबली का वर्णन ये आँकड़े करते हैं; इंस्टेंस पंक्ति न रही हो तो खाली।</value>
+        <comment>ebe61850</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.count.description" xml:space="preserve">
+        <value>इस अवलोकन के समय नोड के पास कितनी कंपाइल की हुई हैश-कैश असेंबली थीं।</value>
+        <comment>d75eadaf</comment>
+    </data>
+    <data name="HashCacheAssemblyInstanceJournal.bytes.description" xml:space="preserve">
+        <value>उन असेंबली का कुल आकार, बाइट में।</value>
+        <comment>f4c13288</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdDate.description" xml:space="preserve">
+        <value>निष्पादन दर्ज किए जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>42eb8241</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.datasourceName.description" xml:space="preserve">
+        <value>जिस डैशबोर्ड डेटासोर्स को चलाया गया उसका नाम; डेटासोर्स अब मौजूद न हो तो खाली।</value>
+        <comment>db02e847</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.dashboardName.description" xml:space="preserve">
+        <value>उस डैशबोर्ड का नाम जिससे डेटासोर्स संबंधित है; मौजूद न हो तो खाली।</value>
+        <comment>8faccbff</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.createdUser.description" xml:space="preserve">
+        <value>वह उपयोगकर्ता जिसकी ओर से डेटासोर्स चलाया गया।</value>
+        <comment>a6c4d88f</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.outcome.description" xml:space="preserve">
+        <value>कोई त्रुटि दर्ज न होने पर Succeeded, त्रुटि स्टेटमेंट या कमांड टाइमआउट होने पर Timed out, अन्यथा Failed।</value>
+        <comment>4bd8fc59</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.records.description" xml:space="preserve">
+        <value>निष्पादन द्वारा लौटाए गए रिकॉर्ड की संख्या, विफलता के लिए 0।</value>
+        <comment>a6a3972a</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.responseTime.description" xml:space="preserve">
+        <value>निष्पादन में कितना समय लगा, मिलीसेकंड में, विफल या टाइमआउट हुए निष्पादन सहित।</value>
+        <comment>b06b02ac</comment>
+    </data>
+    <data name="VisualisationRegistryDatasourceExecutionLog.error.description" xml:space="preserve">
+        <value>विफल निष्पादन की श्रेणी: Timeout जब कथन की समय-सीमा ने उसे रोका, RowLimit जब परिणाम या कोई मान आकार सीमा से अधिक था, अन्यथा Failed; सफलता पर खाली। त्रुटि का पाठ यहाँ कभी नहीं लौटाया जाता और पैरामीटर मान कभी दर्ज नहीं किए जाते।</value>
+        <comment>c12cbd2c</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.id.description" xml:space="preserve">
+        <value>सर्वर द्वारा निर्धारित पंक्ति का पहचानकर्ता; सूची में सबसे नई पहले।</value>
+        <comment>74aad8ab</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdDate.description" xml:space="preserve">
+        <value>स्टेटमेंट पूरा होने और उसकी पंक्ति लिखे जाने का टाइमस्टैम्प (UTC)।</value>
+        <comment>217b40eb</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.createdUser.description" xml:space="preserve">
+        <value>वह उपयोगकर्ता जिसकी Ask Jooby बातचीत ने स्टेटमेंट चलाया।</value>
+        <comment>68ee7b5b</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.outcome.description" xml:space="preserve">
+        <value>स्टेटमेंट चलने पर Succeeded, डेटाबेस या क्लाइंट के प्रतीक्षा छोड़ देने पर Timed out, अन्यथा Failed। त्रुटि पाठ स्वयं नहीं दिखाया जाता।</value>
+        <comment>5a764a25</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.rowCount.description" xml:space="preserve">
+        <value>स्टेटमेंट द्वारा लौटाई गई पंक्तियों की संख्या, विफलता के लिए 0।</value>
+        <comment>8c9c0aaa</comment>
+    </data>
+    <data name="DynamicSqlQueryLog.durationMs.description" xml:space="preserve">
+        <value>स्टेटमेंट में कितना समय लगा, मिलीसेकंड में, विफल या टाइमआउट हुए स्टेटमेंट सहित।</value>
+        <comment>3853ff20</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.asynchronousInvoke.description" xml:space="preserve">
+        <value>इस पंक्ति का नमूना लेते समय इन-मेमोरी इनवोक कतार में प्रतीक्षा कर रहे असिंक्रोनस मॉडल इनवोकेशन की संख्या।</value>
+        <comment>73d75497</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.callback.description" xml:space="preserve">
+        <value>इस पंक्ति का नमूना लेते समय अपने उत्तर की प्रतीक्षा कर रहे असिंक्रोनस कॉलबैक की संख्या।</value>
+        <comment>5d23e80d</comment>
+    </data>
+    <data name="EntityAnalysisAsynchronousQueueBalance.implicitAsyncOverdue.description" xml:space="preserve">
+        <value>इस पंक्ति का नमूना लेते समय उन इम्प्लिसिट असिंक्रोनस इनवोकेशन की संख्या जिनकी रीकॉल में देरी हो चुकी थी।</value>
+        <comment>f383732e</comment>
+    </data>
+    <data name="UserLogin.title" xml:space="preserve">
+        <value>उपयोगकर्ता लॉगिन</value>
+    </data>
+    <data name="UserLogin.column.id" xml:space="preserve">
+        <value>आईडी</value>
+    </data>
+    <data name="UserLogin.column.createdDate" xml:space="preserve">
+        <value>बनाने की तिथि</value>
+    </data>
+    <data name="UserLogin.column.createdUser" xml:space="preserve">
+        <value>उपयोगकर्ता</value>
+    </data>
+    <data name="UserLogin.column.failed" xml:space="preserve">
+        <value>विफल</value>
+    </data>
+    <data name="UserLogin.column.authenticationTypeId" xml:space="preserve">
+        <value>प्रमाणीकरण प्रकार</value>
+    </data>
+    <data name="UserLogin.column.authenticationScheme" xml:space="preserve">
+        <value>योजना</value>
+    </data>
+    <data name="UserLogin.column.failureTypeId" xml:space="preserve">
+        <value>विफलता प्रकार</value>
+    </data>
+    <data name="UserLogin.column.failureReason" xml:space="preserve">
+        <value>विफलता का कारण</value>
+    </data>
+    <data name="UserLogin.column.failureMessage" xml:space="preserve">
+        <value>विफलता संदेश</value>
+    </data>
+    <data name="UserLogin.column.remoteIp" xml:space="preserve">
+        <value>दूरस्थ आईपी</value>
+    </data>
+    <data name="UserLogin.column.localIp" xml:space="preserve">
+        <value>स्थानीय आईपी</value>
+    </data>
+    <data name="UserLogin.column.userAgent" xml:space="preserve">
+        <value>उपयोगकर्ता एजेंट</value>
+    </data>
+    <data name="UserLogin.filter.search" xml:space="preserve">
+        <value>उपयोगकर्ता, आईपी, उपयोगकर्ता एजेंट, विफलता संदेश में शामिल</value>
+    </data>
+    <data name="UserLogout.title" xml:space="preserve">
+        <value>उपयोगकर्ता लॉगआउट</value>
+    </data>
+    <data name="UserLogout.column.id" xml:space="preserve">
+        <value>आईडी</value>
+    </data>
+    <data name="UserLogout.column.createdDate" xml:space="preserve">
+        <value>लॉगआउट समय</value>
+    </data>
+    <data name="UserLogout.column.createdUser" xml:space="preserve">
+        <value>उपयोगकर्ता</value>
+    </data>
+    <data name="UserLogout.column.tenantRegistryId" xml:space="preserve">
+        <value>किरायेदार</value>
+    </data>
+    <data name="UserLogout.column.reasonId" xml:space="preserve">
+        <value>कारण</value>
+    </data>
+    <data name="UserLogout.column.reason" xml:space="preserve">
+        <value>कारण</value>
+    </data>
+    <data name="UserLogout.column.outcomeId" xml:space="preserve">
+        <value>परिणाम</value>
+    </data>
+    <data name="UserLogout.column.outcome" xml:space="preserve">
+        <value>परिणाम</value>
+    </data>
+    <data name="UserLogout.column.remoteIp" xml:space="preserve">
+        <value>दूरस्थ आईपी</value>
+    </data>
+    <data name="UserLogout.column.localIp" xml:space="preserve">
+        <value>स्थानीय आईपी</value>
+    </data>
+    <data name="UserLogout.column.userAgent" xml:space="preserve">
+        <value>उपयोगकर्ता एजेंट</value>
+    </data>
+    <data name="UserLogout.column.sessionStartDate" xml:space="preserve">
+        <value>सत्र शुरू</value>
+    </data>
+    <data name="UserLogout.column.sessionSeconds" xml:space="preserve">
+        <value>सत्र</value>
+    </data>
+    <data name="UserLogout.column.cutByUser" xml:space="preserve">
+        <value>द्वारा समाप्त</value>
+    </data>
+    <data name="UserLogout.column.message" xml:space="preserve">
+        <value>संदेश</value>
+    </data>
+    <data name="UserLogout.filter.search" xml:space="preserve">
+        <value>उपयोगकर्ता, द्वारा समाप्त, आईपी, उपयोगकर्ता एजेंट, संदेश में शामिल</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.NotAllocated" xml:space="preserve">
+        <value>आवंटित नहीं</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Allocated" xml:space="preserve">
+        <value>आवंटित</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.InitialCount" xml:space="preserve">
+        <value>प्रारंभिक गणना</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Processing" xml:space="preserve">
+        <value>प्रसंस्करण जारी</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Completed" xml:space="preserve">
+        <value>पूर्ण</value>
+    </data>
+    <data name="option.ReprocessingInstanceStatus.Failed" xml:space="preserve">
+        <value>विफल</value>
+    </data>
 </root>

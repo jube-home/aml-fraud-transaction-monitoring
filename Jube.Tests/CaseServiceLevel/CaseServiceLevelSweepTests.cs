@@ -25,6 +25,7 @@ using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
+using Jube.Test.CaseRisk.Models;
 
 namespace Jube.Test.CaseServiceLevel
 {
@@ -46,17 +47,17 @@ namespace Jube.Test.CaseServiceLevel
             await seeder.CleanAsync(dbContext);
         }
 
-        private static async Task TargetsAsync(DbContext dbContext, Guid workflow, int? firstView = null,
+        private static Task TargetsAsync(DbContext dbContext, Guid workflow, int? firstView = null,
             int? ownership = null, int? resolution = null)
         {
-            await dbContext.CaseWorkflow.Where(w => w.Guid == workflow)
+            return dbContext.CaseWorkflow.Where(w => w.Guid == workflow)
                 .Set(s => s.FirstViewTargetMinutes, firstView)
                 .Set(s => s.OwnershipTargetMinutes, ownership)
                 .Set(s => s.ResolutionTargetMinutes, resolution)
                 .UpdateAsync();
         }
 
-        private async Task<int> AgedCaseAsync(DbContext dbContext, CaseRiskSeeder.Seeded workflow, int ageMinutes,
+        private async Task<int> AgedCaseAsync(DbContext dbContext, CaseRiskSeeded workflow, int ageMinutes,
             byte closedStatusId = 0, string? lockedUser = null)
         {
             var caseId = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, closedStatusId);

@@ -75,7 +75,44 @@ namespace Jube.AskJooby.Agents
                 ["Capture"] = ("Capturing", "Captured", true),
                 ["Exclude"] = ("Excluding", "Excluded", true),
                 ["Show"] = ("Showing", "Showed", true),
-                ["Set"] = ("Setting", "Set", true)
+                ["Set"] = ("Setting", "Set", true),
+                ["Resubmit"] = ("Resubmitting", "Resubmitted", true),
+                ["Retract"] = ("Retracting", "Retracted", true),
+                ["Withdraw"] = ("Withdrawing", "Withdrew", true),
+                ["Generate"] = ("Generating", "Generated", true),
+                ["Start"] = ("Starting", "Started", true),
+                ["Download"] = ("Downloading", "Downloaded", true),
+                ["Cancel"] = ("Cancelling", "Cancelled", true),
+                ["Undo"] = ("Undoing", "Undid", true),
+                ["Restore"] = ("Restoring", "Restored", true),
+                ["Unlink"] = ("Unlinking", "Unlinked", true),
+                ["Link"] = ("Linking", "Linked", true),
+                ["Import"] = ("Importing", "Imported", true),
+                ["Merge"] = ("Merging", "Merged", true),
+                ["Save"] = ("Saving", "Saved", true),
+                ["Retire"] = ("Retiring", "Retired", true),
+                ["Replace"] = ("Replacing", "Replaced", true),
+                ["Requeue"] = ("Requeuing", "Requeued", true),
+                ["Recover"] = ("Recovering", "Recovered", true),
+                ["Unlock"] = ("Unlocking", "Unlocked", true),
+                ["Release"] = ("Releasing", "Released", true),
+                ["Refuse"] = ("Refusing", "Refused", true),
+                ["Reassign"] = ("Reassigning", "Reassigned", true),
+                ["Override"] = ("Overriding", "Overrode", true),
+                ["Clear"] = ("Clearing", "Cleared", true),
+                ["Uncheck"] = ("Unchecking", "Unchecked", true),
+                ["Preview"] = ("Previewing", "Previewed", true),
+                ["Close"] = ("Closing", "Closed", true),
+                ["Decide"] = ("Deciding", "Decided", true),
+                ["Recall"] = ("Recalling", "Recalled", true),
+                ["Remember"] = ("Remembering", "Remembered", true),
+                ["Failover"] = ("Failing over", "Failed over", true),
+                ["Defragment"] = ("Defragmenting", "Defragmented", true),
+                ["Introspect"] = ("Introspecting", "Introspected", true),
+                ["Lookup"] = ("Looking up", "Looked up", true),
+                ["Retry"] = ("Retrying", "Retried", true),
+                ["Test"] = ("Testing", "Tested", true),
+                ["Record"] = ("Recording", "Recorded", true)
             };
 
         private static readonly Dictionary<string, string> acronyms = new(StringComparer.Ordinal)
@@ -127,6 +164,11 @@ namespace Jube.AskJooby.Agents
             if (string.IsNullOrWhiteSpace(toolName))
             {
                 return null;
+            }
+
+            if (AgentToolSentences.ByName.TryGetValue(toolName, out var sentence))
+            {
+                return finished ? sentence.Finished : sentence.Starting;
             }
 
             var tokens = Tokenise(toolName);

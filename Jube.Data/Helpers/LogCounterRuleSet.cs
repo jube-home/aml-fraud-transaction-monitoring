@@ -18,8 +18,9 @@ using Jube.Data.Helpers.Models;
 
 namespace Jube.Data.Helpers
 {
-    public sealed class LogCounterRuleSet
+    public sealed class LogCounterRuleSet(TimeSpan? matchTimeout = null)
     {
+        private readonly TimeSpan timeout = matchTimeout ?? LogCounterRegex.MatchTimeout;
         private volatile LogCounterRule[] rules = [];
 
         public int Count => rules.Length;
@@ -52,7 +53,7 @@ namespace Jube.Data.Helpers
 
                 try
                 {
-                    refreshed.Add(new LogCounterRule(name, pattern, LogCounterRegex.Create(pattern)));
+                    refreshed.Add(new LogCounterRule(name, pattern, LogCounterRegex.Create(pattern, timeout)));
                 }
                 catch (ArgumentException ex)
                 {

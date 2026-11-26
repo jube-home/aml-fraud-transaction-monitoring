@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useRoute} from 'vue-router'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import VisualisationStory from '../dashboard/VisualisationStory.vue'
-import {useJoobyPageContext} from '../composables/useJoobyPageContext'
+import { useJoobyPageContext } from '../composables/useJoobyPageContext'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 
 const guid = computed(() => String(route.params.guid ?? ''))
@@ -26,13 +26,13 @@ const guid = computed(() => String(route.params.guid ?? ''))
 useJoobyPageContext(() => ({
   pageName: 'Visualisation',
   state: 'readonly',
-  record: {guid: guid.value},
+  record: { guid: guid.value },
 }))
 </script>
 
 <template>
-  <section class="flex flex-col gap-4" data-testid="visualisation-page">
+  <section class="flex min-w-0 flex-col gap-4" data-testid="visualisation-page">
     <h1 class="sr-only">{{ t('nav.visualisation') }}</h1>
-    <VisualisationStory :key="guid" :guid="guid"/>
+    <VisualisationStory :key="guid" :guid="guid" />
   </section>
 </template>

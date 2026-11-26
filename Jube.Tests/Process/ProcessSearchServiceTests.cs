@@ -16,14 +16,19 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Dto.Options;
 using Jube.Data.Poco;
 using Jube.Dto.Repository.ProcessSearch;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
+using Jube.Service.Reactivity;
 using Jube.Service.Repository.ProcessSearch;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace Jube.Test.Process
@@ -32,14 +37,15 @@ namespace Jube.Test.Process
     [Collection("Database")]
     public sealed class ProcessSearchServiceTests(DatabaseFixture fx) : GovernedDecisionTestBase(fx)
     {
-        private async Task<ProcessSearchService> ServiceAsync(string user)
+        private Task<ProcessSearchService> ServiceAsync(string user)
         {
-            return await ProcessSearchService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp);
+            return ProcessSearchService.CreateAsync(Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp,
+                localizers, new NullServiceChangeBus());
         }
 
-        private async Task<int> VersionOfAsync(World world, string key)
+        private async Task<int> VersionOfAsync(GovernedDecisionWorld world, string key)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             return await (from v in dbContext.ProcessDefinitionVersion
                           join d in dbContext.ProcessDefinition on v.ProcessDefinitionId equals d.Id
@@ -48,9 +54,9 @@ namespace Jube.Test.Process
         }
 
         private async Task<long> InsertAsync(
-            World world, string businessKey, Action<ProcessInstance>? change = null, string key = ProcessKey)
+            GovernedDecisionWorld world, string businessKey, Action<ProcessInstance>? change = null, string key = ProcessKey)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             var row = new ProcessInstance
             {
@@ -75,7 +81,7 @@ namespace Jube.Test.Process
 
         private async Task<string> RoleOfAsync(string user)
         {
-            await using var dbContext = fx.GetDbContext();
+            await using var dbContext = Fixture.GetDbContext();
 
             return await (from u in dbContext.UserRegistry
                           join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
@@ -83,7 +89,7 @@ namespace Jube.Test.Process
                           select r.Name).FirstAsync();
         }
 
-        private async Task<List<long>> PagesAsync(ProcessSearchService service, ProcessSearchQuery query, int pageSize)
+        private async Task<List<long>> PagesAsync(ProcessSearchService service, ProcessSearchRequestDto query, int pageSize)
         {
             var seen = new List<long>();
 
@@ -129,29 +135,29 @@ namespace Jube.Test.Process
             var other = await InsertAsync(world, "1004", r => r.StartedUser = "someone-else", "second-process");
             var service = await ServiceAsync(world.Administrator);
 
-            (await service.SearchAsync(new ProcessSearchQuery())).Total.Should().Be(4);
+            (await service.SearchAsync(new ProcessSearchRequestDto())).Total.Should().Be(4);
 
-            var runningOnly = await service.SearchAsync(new ProcessSearchQuery { State = "running" });
+            var runningOnly = await service.SearchAsync(new ProcessSearchRequestDto { State = "running" });
 
             runningOnly.Rows.Select(r => r.InstanceId).Should().BeEquivalentTo([running, other]);
             runningOnly.ByState.Should().Contain(f => f.Name == "COMPLETED" && f.Count == 1)
                 .And.Contain(f => f.Name == "CANCELLED" && f.Count == 1)
                 .And.Contain(f => f.Name == "RUNNING" && f.Count == 2, "state facets ignore the state filter");
 
-            var ended = await service.SearchAsync(new ProcessSearchQuery { State = "completed" });
+            var ended = await service.SearchAsync(new ProcessSearchRequestDto { State = "completed" });
 
             ended.Rows.Select(r => r.InstanceId).Should().BeEquivalentTo([done, cancelled]);
             ended.Rows.Single(r => r.InstanceId == done).Should().Match<ProcessSearchRowDto>(
-                r => r.State == "COMPLETED" && r.Outcome == "approved" && r.EndedDate != null);
-            ended.Rows.Single(r => r.InstanceId == cancelled).State.Should().Be("CANCELLED");
+                r => r.StateId == (int)ProcessSearchRowState.Completed && r.Outcome == "approved" && r.EndedDate != null);
+            ended.Rows.Single(r => r.InstanceId == cancelled).StateId.Should().Be((int)ProcessSearchRowState.Cancelled);
 
-            (await service.SearchAsync(new ProcessSearchQuery { DefinitionKey = "second-process" })).Rows
+            (await service.SearchAsync(new ProcessSearchRequestDto { DefinitionKey = "second-process" })).Rows
                 .Select(r => r.InstanceId).Should().Equal(other);
-            (await service.SearchAsync(new ProcessSearchQuery { BusinessKey = "1003" })).Rows
+            (await service.SearchAsync(new ProcessSearchRequestDto { BusinessKey = "1003" })).Rows
                 .Select(r => r.InstanceId).Should().Equal(cancelled);
-            (await service.SearchAsync(new ProcessSearchQuery { StartedUser = "someone-else" })).Total.Should().Be(1);
+            (await service.SearchAsync(new ProcessSearchRequestDto { StartedUser = "someone-else" })).Total.Should().Be(1);
 
-            var all = await service.SearchAsync(new ProcessSearchQuery());
+            var all = await service.SearchAsync(new ProcessSearchRequestDto());
 
             all.ByDefinition.Should().Contain(f => f.Name == ProcessKey && f.Count == 3)
                 .And.Contain(f => f.Name == "second-process" && f.Count == 1);
@@ -191,21 +197,21 @@ namespace Jube.Test.Process
             var timer = await InsertAsync(world, "2004");
             var service = await ServiceAsync(world.Administrator);
 
-            async Task<List<long>> Ids(ProcessSearchQuery query) =>
+            async Task<List<long>> IdsAsync(ProcessSearchRequestDto query) =>
                 [.. (await service.SearchAsync(query)).Rows.Select(r => r.InstanceId)];
 
-            (await Ids(new ProcessSearchQuery { WaitingOn = "me" })).Should().BeEquivalentTo([mineByRole, mineByPerson]);
-            (await Ids(new ProcessSearchQuery { WaitingOn = "any" })).Should()
+            (await IdsAsync(new ProcessSearchRequestDto { WaitingOn = "me" })).Should().BeEquivalentTo([mineByRole, mineByPerson]);
+            (await IdsAsync(new ProcessSearchRequestDto { WaitingOn = "any" })).Should()
                 .BeEquivalentTo([mineByRole, mineByPerson, theirs]);
-            (await Ids(new ProcessSearchQuery { WaitingOn = "none" })).Should().Equal(timer);
-            (await Ids(new ProcessSearchQuery { StepKey = "approve" })).Should().Equal(mineByPerson);
-            (await Ids(new ProcessSearchQuery { Overdue = true })).Should().Equal(mineByPerson);
-            (await Ids(new ProcessSearchQuery { HasIncident = true })).Should().Equal(theirs);
-            (await Ids(new ProcessSearchQuery { StartedFrom = now.AddDays(-2) })).Should().NotContain(theirs);
-            (await Ids(new ProcessSearchQuery { StartedTo = now.AddDays(-2) })).Should().Equal(theirs);
+            (await IdsAsync(new ProcessSearchRequestDto { WaitingOn = "none" })).Should().Equal(timer);
+            (await IdsAsync(new ProcessSearchRequestDto { StepKey = "approve" })).Should().Equal(mineByPerson);
+            (await IdsAsync(new ProcessSearchRequestDto { Overdue = true })).Should().Equal(mineByPerson);
+            (await IdsAsync(new ProcessSearchRequestDto { HasIncident = true })).Should().Equal(theirs);
+            (await IdsAsync(new ProcessSearchRequestDto { StartedFrom = now.AddDays(-2) })).Should().NotContain(theirs);
+            (await IdsAsync(new ProcessSearchRequestDto { StartedTo = now.AddDays(-2) })).Should().Equal(theirs);
 
-            (await Record.ExceptionAsync(async () => await service.SearchAsync(new ProcessSearchQuery { WaitingOn = "nobody" })))
-                .Should().BeOfType<ValidationException>();
+            (await Record.ExceptionAsync(async () => await service.SearchAsync(new ProcessSearchRequestDto { WaitingOn = "nobody" })))
+                .Should().BeOfType<DtoValidationException>();
         }
 
         [Fact]
@@ -218,11 +224,11 @@ namespace Jube.Test.Process
             await InsertAsync(world, (world.CaseId + 7).ToString());
 
             var service = await ServiceAsync(world.Administrator);
-            var found = await service.SearchAsync(new ProcessSearchQuery { CaseKeyValue = caseRow.CaseKeyValue });
+            var found = await service.SearchAsync(new ProcessSearchRequestDto { CaseKeyValue = caseRow.CaseKeyValue });
 
             found.Rows.Should().ContainSingle().Which.Should().Match<ProcessSearchRowDto>(
                 r => r.InstanceId == onCase && r.CaseId == world.CaseId && r.CaseKeyValue == caseRow.CaseKeyValue);
-            (await service.SearchAsync(new ProcessSearchQuery { CaseKeyValue = "no-such-case" })).Total.Should().Be(0);
+            (await service.SearchAsync(new ProcessSearchRequestDto { CaseKeyValue = "no-such-case" })).Total.Should().Be(0);
         }
 
         [Fact]
@@ -251,9 +257,9 @@ namespace Jube.Test.Process
                 foreach (var descending in new[] { true, false })
                 {
                     var whole = await PagesAsync(service,
-                        new ProcessSearchQuery { Sort = sort, Descending = descending }, 200);
+                        new ProcessSearchRequestDto { Sort = sort, Descending = descending }, 200);
                     var paged = await PagesAsync(service,
-                        new ProcessSearchQuery { Sort = sort, Descending = descending }, 2);
+                        new ProcessSearchRequestDto { Sort = sort, Descending = descending }, 2);
 
                     whole.Should().BeEquivalentTo(ids);
                     paged.Should().Equal(whole, $"paging by {sort} descending={descending} must match one big page");
@@ -261,16 +267,16 @@ namespace Jube.Test.Process
                 }
             }
 
-            var first = await service.SearchAsync(new ProcessSearchQuery { Limit = 3 });
+            var first = await service.SearchAsync(new ProcessSearchRequestDto { Limit = 3 });
 
             first.Total.Should().Be(7);
             first.Rows.Should().HaveCount(3);
             first.NextCursor.Should().NotBeNull();
 
-            (await Record.ExceptionAsync(async () => await service.SearchAsync(new ProcessSearchQuery
-            { Sort = "due", Cursor = first.NextCursor }))).Should().BeOfType<ValidationException>();
-            (await Record.ExceptionAsync(async () => await service.SearchAsync(new ProcessSearchQuery
-            { Cursor = "not-a-cursor" }))).Should().BeOfType<ValidationException>();
+            (await Record.ExceptionAsync(async () => await service.SearchAsync(new ProcessSearchRequestDto
+            { Sort = "due", Cursor = first.NextCursor }))).Should().BeOfType<DtoValidationException>();
+            (await Record.ExceptionAsync(async () => await service.SearchAsync(new ProcessSearchRequestDto
+            { Cursor = "not-a-cursor" }))).Should().BeOfType<DtoValidationException>();
         }
 
         [Fact]
@@ -283,14 +289,14 @@ namespace Jube.Test.Process
             await InsertAsync(strangers, "4002");
 
             (await Record.ExceptionAsync(async () =>
-                    await (await ServiceAsync(world.Requester)).SearchAsync(new ProcessSearchQuery())))
+                    await (await ServiceAsync(world.Requester)).SearchAsync(new ProcessSearchRequestDto())))
                 .Should().BeOfType<ForbiddenException>();
             (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Requester)).StatisticsAsync()))
                 .Should().BeOfType<ForbiddenException>();
-            (await Record.ExceptionAsync(async () => await ProcessSearchService.CreateAsync(Track(fx.GetApplicationDbContext()),
-                null, TestLog.NoOp))).Should().BeOfType<NotAuthenticatedException>();
+            (await Record.ExceptionAsync(async () => await ProcessSearchService.CreateAsync(Track(Fixture.GetApplicationDbContext()),
+                null, TestLog.NoOp, localizers, new NullServiceChangeBus()))).Should().BeOfType<NotAuthenticatedException>();
 
-            var mine = await (await ServiceAsync(world.Administrator)).SearchAsync(new ProcessSearchQuery());
+            var mine = await (await ServiceAsync(world.Administrator)).SearchAsync(new ProcessSearchRequestDto());
 
             mine.Rows.Select(r => r.BusinessKey).Should().Equal("4001");
         }
@@ -302,7 +308,7 @@ namespace Jube.Test.Process
 
             await SeedProcessAsync(world.Tenant, "restricted", []);
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.ProcessDefinitionVersion
                     .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
@@ -316,7 +322,7 @@ namespace Jube.Test.Process
 
             var service = await ServiceAsync(world.Administrator);
 
-            (await service.SearchAsync(new ProcessSearchQuery())).Rows.Select(r => r.BusinessKey).Should().Equal("5001");
+            (await service.SearchAsync(new ProcessSearchRequestDto())).Rows.Select(r => r.BusinessKey).Should().Equal("5001");
             (await service.StatisticsAsync()).Should().NotContain(r => r.DefinitionKey == "restricted");
         }
 
@@ -353,7 +359,7 @@ namespace Jube.Test.Process
                 r.EndedDate = DateTime.UtcNow.AddDays(-3);
             });
 
-            await using (var dbContext = fx.GetDbContext())
+            await using (var dbContext = Fixture.GetDbContext())
             {
                 var started = DateTime.UtcNow.AddMinutes(-30);
 

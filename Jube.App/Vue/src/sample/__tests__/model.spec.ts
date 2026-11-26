@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {defaultDraft, percent, sampleBody, sampleProblems, type SampleDraft} from '../model'
+import { describe, expect, it } from 'vitest'
+import { defaultDraft, percent, sampleBody, sampleProblems, type SampleDraft } from '../model'
 
 const draft = (overrides: Partial<SampleDraft> = {}): SampleDraft => ({
   modelGuid: 'g',
@@ -40,21 +40,21 @@ describe('sampleProblems', () => {
   })
 
   it.each([
-    [{modelGuid: ''}, ['model']],
-    [{from: ''}, ['from']],
-    [{to: ''}, ['to']],
-    [{to: '2026-10-20T09:00'}, ['order']],
-    [{to: '2026-10-19T09:00'}, ['order']],
-    [{sample: 1.5}, ['sample']],
-    [{sample: -0.1}, ['sample']],
-    [{sample: Number.NaN}, ['sample']],
+    [{ modelGuid: '' }, ['model']],
+    [{ from: '' }, ['from']],
+    [{ to: '' }, ['to']],
+    [{ to: '2026-10-20T09:00' }, ['order']],
+    [{ to: '2026-10-19T09:00' }, ['order']],
+    [{ sample: 1.5 }, ['sample']],
+    [{ sample: -0.1 }, ['sample']],
+    [{ sample: Number.NaN }, ['sample']],
   ] as const)('%j reports %j', (overrides, expected) => {
     expect(sampleProblems(draft(overrides))).toEqual(expected)
   })
 
   it('allows the extremes of the rate', () => {
-    expect(sampleProblems(draft({sample: 0}))).toEqual([])
-    expect(sampleProblems(draft({sample: 1}))).toEqual([])
+    expect(sampleProblems(draft({ sample: 0 }))).toEqual([])
+    expect(sampleProblems(draft({ sample: 1 }))).toEqual([])
   })
 })
 

@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Check, Clock, Hourglass, Undo2, X, Trash2} from 'lucide-vue-next'
-import {standingKey, standingTone} from './state'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Check, Clock, Hourglass, Undo2, X, Trash2 } from 'lucide-vue-next'
+import { standingKey, standingTone } from './state'
 
 const props = defineProps<{ standing: number }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const key = computed(() => standingKey(props.standing))
 const tone = computed(() => standingTone(props.standing))
@@ -53,12 +53,12 @@ const label = computed(() => {
     ]"
     :data-testid="`suppression-standing-${key}`"
   >
-    <Check v-if="key === 'approved'" key="approved" class="size-3" aria-hidden="true"/>
-    <Clock v-else-if="key === 'pending'" key="pending" class="size-3" aria-hidden="true"/>
-    <X v-else-if="key === 'rejected'" key="rejected" class="size-3" aria-hidden="true"/>
-    <Undo2 v-else-if="key === 'retracted'" key="retracted" class="size-3" aria-hidden="true"/>
-    <Hourglass v-else-if="key === 'expired'" key="expired" class="size-3" aria-hidden="true"/>
-    <Trash2 v-else key="removed" class="size-3" aria-hidden="true"/>
+    <Check v-if="key === 'approved'" key="approved" class="size-3" aria-hidden="true" />
+    <Clock v-else-if="key === 'pending'" key="pending" class="size-3" aria-hidden="true" />
+    <X v-else-if="key === 'rejected'" key="rejected" class="size-3" aria-hidden="true" />
+    <Undo2 v-else-if="key === 'retracted'" key="retracted" class="size-3" aria-hidden="true" />
+    <Hourglass v-else-if="key === 'expired'" key="expired" class="size-3" aria-hidden="true" />
+    <Trash2 v-else key="removed" class="size-3" aria-hidden="true" />
     {{ label }}
   </span>
 </template>

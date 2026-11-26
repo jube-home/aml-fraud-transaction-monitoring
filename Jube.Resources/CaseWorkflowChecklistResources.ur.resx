@@ -60,4 +60,7 @@
     <data name="PriorityNegative" xml:space="preserve">
     <value>ترجیح صفر یا اس سے زیادہ ہونی چاہیے۔</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
+  </data>
 </root>

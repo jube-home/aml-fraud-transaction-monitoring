@@ -54,4 +54,7 @@
     <data name="NameAlreadyExists" xml:space="preserve">
     <value>Det här namnet finns redan.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Beskrivningen får vara högst {0} tecken.</value>
+  </data>
 </root>

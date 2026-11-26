@@ -13,6 +13,7 @@
 
 using Jube.Data.Query.GetCaseTriagePageQuery;
 using Jube.Dto.Options;
+using Jube.Data.Helpers;
 
 namespace Jube.Service.Query.CaseSearch
 {

@@ -1,14 +1,14 @@
 ---
 layout: default
 title: Decisions
-nav_order: 4
+nav_order: 7
 parent: Processes
 ---
 
 # Decisions
 
 Each entry gives the decision, the reason and the alternative that was rejected, so a later reader can tell a deliberate
-choice from an accident. Entries marked **planned** are agreed but not built.
+choice from an accident.
 
 ## Built
 
@@ -39,14 +39,14 @@ with retries and dead letters. *Reason:* a case change must never wait for, or f
 **Every emission is recorded, as searchable JSON.** *Reason:* the emitter must not break a case operation, which means
 it must swallow its own failures; recording them (with a code, never error text) means nothing is lost without a trace.
 *Rejected:* a retry queue for failed emissions, for now: the record holds enough to replay by hand, and deep retry
-was deliberately left out. There is no purge yet.
+was deliberately left out. The retention job later added the purge, after `ProcessRecordRetentionDays`.
 
 **Steps act as the definition's run-as account, with that account's permissions.** *Reason:* a process must not be a
 way to do more than a person could. *Rejected:* acting as the system, with its own wider rights.
 
 **The run-as user may hold nothing the submitter does not (decided 2026-11-19).** *Reason:* the maker-checker rule alone let a person with the authoring permission name an administrator as the run-as user, and the approver was not asked to compare permissions. Submission and approval now both require the submitter to hold every permission of the run-as user, and the approver must still be a different person. Library processes installed by the system are exempt. *Rejected:* flagging service accounts, which Jube has no concept of.
 
-**Processes on a case follow the case's role scoping (decided 2026-11-19).** *Reason:* a holder of permission 82 could start, search or see offers for a case their workflow and status roles hide on the Cases page. Starting, searching, offers and case states now apply the same workflow and status roles; a case the roles cannot see is reported as not found. A business key that is not a case behaves as before.
+**Processes on a case follow the case's role scoping (decided 2026-11-19).** *Reason:* a holder of permission 82 could start, search or see offers for a case their workflow and status roles hide on the Cases page. Starting, searching, offers and case states now apply the same workflow and status roles; a case the roles cannot see is reported as not found. A business key that is not a case behaves as before, except that a start by hand with such a key may not supply a variable named `caseId`, so the case checks cannot be avoided by naming a case in a variable.
 
 **Manual and tool starts are capped like hooks (decided 2026-11-19).** *Reason:* an approved process that starts itself could fork without limit. Each process has a per-minute and a running-instance ceiling for a tenant (`ProcessManualMaxStartsPerMinute`, 60, and `ProcessManualMaxConcurrentInstances`, 200); a start over either is refused with a generic message, and repeating a request that already started something is never refused.
 
@@ -116,7 +116,7 @@ case; too few approvers raises a modelled error so the diagram can send it back.
 **The requester keeps the case lock while a request is pending, and claiming a review task does not move it.** The
 owner's rule that claiming a task claims the case is kept for every other case; for a case with a pending decision the
 lock stays with the requester, who would otherwise be locked out of their own request. Only a request of the same kind
-blocks another; a second close while one is pending reports the first.
+blocks another; a second close while one is pending reports the first. When an approved request is applied it changes the status, the close reason and note and the payload that were asked for, and nothing else: the lock, the diary and the rating the case holds at that moment are kept, and are not put back to what they were when the request was made. The request is claimed before it is applied, so a withdrawal or an expiry that arrives during the apply waits and is refused, and the case is never closed after a withdrawal.
 
 **The request and its picture are shown to anyone who can see the case.** The case page lists every decision request
 with who asked, who reviewed, the reason and, on demand, the process diagram with progress. It is gated by case
@@ -150,13 +150,11 @@ task also serves routes a designer invents), and reading the decision from a for
 every workflow).
 
 **Jube ships a library of ready-made processes, installed by the reconciler, approved as `Administrator`, with every
-binding off.** Today it holds `decision-review`, which serves all eight kinds of decision. The installer, not a migration,
+binding off.** It began with `decision-review`, which serves all eight kinds of decision. The installer, not a migration,
 does the work, because the guard has to inspect each definition and a migration cannot call it, and because new tenants
 created after a migration would otherwise be missed. It never overwrites a key a tenant already has, so cloning and editing
 is safe. The close binding it creates in the demonstration workflow is installed switched on, so the feature can be
-seen working without any switch being thrown. *Not done:* the other library processes sketched in the plan (escalate on breach, request
-information, four eyes with two named reviewers). They need routing the library cannot yet express without a tenant's role
-names, and the two-reviewer form needs the number of approvers set per binding.
+seen working without any switch being thrown. The other library processes sketched in the plan followed, as the next entry says.
 
 **A Case Workflow Action is a binding kind, and adding a note under it can be started from or decided.** An action is the
 category a note is filed under, so it is bound by the action's stable guid like the other entities: decision 0 starts a
@@ -167,9 +165,9 @@ so attachments cannot be added to it; the note dialog tells the person their att
 once the note exists. *Rejected:* binding on the note priority (it is not a category of work), and passing the note text as a
 variable (it would copy case content into the engine).
 
-**The library is seven processes, installed approved, with only the demonstration close and model approval bindings switched on.** `decision-review`, `decision-two-reviews`,
+**The library grew to seven processes, installed approved, with only the demonstration close and model approval bindings switched on.** The Platform health review and the sixteen processes of the seeded [Scenarios](../Scenarios/index.md) have since been added, twenty four in all. `decision-review`, `decision-two-reviews`,
 `approval-review`, `escalate-on-breach`, `request-information`, `triage-new-case` and the `review_routing` decision table
-are installed approved into every tenant. The two-reviewer process relies on the binding's *Reviewers needed* (1 to 10),
+are installed approved into every tenant. The two-reviewer process relies on the binding's *People who must complete a task* (1 to 10),
 which the step enforces whatever the diagram says. The demonstration workflow gets a close binding that is switched on and disabled reopen, hold release
 and hold refusal bindings and two disabled hooks and one enabled message hook (*Information received*, a note added to a case wakes a waiting *Request information* process), and the demonstration model an approval binding that is switched on (decided 2026-11-18, because the owner could not otherwise exercise a four-eyes review on the demonstration data, which also seeds a second user, Reviewer, and prepared cases keyed PRC-). *Reason:* the
 product feels process-rich in the designer and the demonstration, and a first start shows a review working, while every other binding and hook changes no behaviour until something
@@ -197,8 +195,7 @@ installed, with only the demonstration close and model approval bindings switche
 that ship are none, informational and blocks closing; the per-entity process setting is the primary entry and the
 tenant-level event hook stays beside it; and a role is told about a task once, then only the person who claims it.
 
-## Agreed, planned, not built
-
+## Naming
 
 **Nomenclature: *process* for everything new, *workflow* stays the Case Workflow.** Code, tables, screens and
 documentation for this feature say *process* (with *Bpmn* or *Dmn* only where the notation itself matters), and
@@ -208,21 +205,6 @@ tables, the API routes and about 190 tool names would have bought nothing a user
 Workflow (a very wide change for no visible gain, with tenant SQL to keep working), "Case Entity" (*entity* already
 means the entity analysis model, entity risk and entity resolution), and "BPMN" as the general term (it is only the
 notation; decision tables, hooks, tasks and emissions are not BPMN, and the engine itself says *process*).
-
-**A form is the single way into a process.** Macros, actions and status changes reach a process by opening or
-submitting a form. With the engine off, or no process chosen, the form is exactly
-today's form. *Reason:* one concept for analysts and designers, and a clean fallback. *Rejected:* a separate process
-picker on every host.
-
-**A process is attached to an action on the entity itself, and is elective.** Like a web hook, the setting lives on the
-status, form, macro or action it concerns, beside its notification and web hook fields, and does nothing until filled in.
-
-**Approval can optionally be driven by a process, per model.** The existing Approve and Reject buttons stay and keep
-working; choosing an approval process is purely additive, and a second setting, *Allow approval outside the process*
-(on by default), keeps the buttons usable. The final step still verifies that enough different approvers, none of them
-the submitter, each holding the permission, approved the exact version, so a diagram can add rigour and can never
-lower the minimum. Definitions themselves are always approved by a person.
-*Rejected:* per entity kind (too broad), and a process whose own approval is by process (circular).
 
 ## Known gaps
 

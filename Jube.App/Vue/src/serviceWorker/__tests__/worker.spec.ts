@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it, vi} from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-import {installWorker, type FetchWorkerEvent, type WorkerEvent, type WorkerScope} from '../worker'
+import { installWorker, type FetchWorkerEvent, type WorkerEvent, type WorkerScope } from '../worker'
 
 const origin = 'https://jube.test'
 const shellHtml = '<head><meta name="jube-build-id" content="2"/></head>'
@@ -70,33 +70,33 @@ function harness(served: Record<string, string>, buildIdOnServer = '2') {
     network.push(path)
     if (path === '/build-id.txt') return new Response(buildIdOnServer)
     const body = served[path]
-    return body === undefined ? new Response('missing', {status: 404}) : new Response(body)
+    return body === undefined ? new Response('missing', { status: 404 }) : new Response(body)
   })
 
   const scope = {
-    location: {origin},
+    location: { origin },
     caches: storage,
     fetch: fetcher,
     skipWaiting: vi.fn().mockResolvedValue(undefined),
-    clients: {claim: vi.fn().mockResolvedValue(undefined)},
-    registration: {update: vi.fn().mockResolvedValue(undefined)},
+    clients: { claim: vi.fn().mockResolvedValue(undefined) },
+    registration: { update: vi.fn().mockResolvedValue(undefined) },
     addEventListener: (type: string, listener: (event: never) => void) => {
       listeners[type] = listener
     },
   } as unknown as WorkerScope
 
-  installWorker(scope, {buildId: '2', precache: ['/assets/index-a.js', '/vendor/v.js']})
+  installWorker(scope, { buildId: '2', precache: ['/assets/index-a.js', '/vendor/v.js'] })
 
   async function lifecycle(type: 'install' | 'activate'): Promise<void> {
     const pending: Promise<unknown>[] = []
-    const event: WorkerEvent = {waitUntil: (promise) => void pending.push(promise)}
+    const event: WorkerEvent = { waitUntil: (promise) => void pending.push(promise) }
     listeners[type]?.(event as never)
     await Promise.all(pending)
   }
 
   async function request(path: string, init?: RequestInit, mode = 'no-cors') {
     const req = new Request(origin + path, init)
-    Object.defineProperty(req, 'mode', {value: mode})
+    Object.defineProperty(req, 'mode', { value: mode })
     let response: Promise<Response> | undefined
     const pending: Promise<unknown>[] = []
     const event: FetchWorkerEvent = {
@@ -106,13 +106,18 @@ function harness(served: Record<string, string>, buildIdOnServer = '2') {
     }
     listeners['fetch']?.(event as never)
     await Promise.all(pending)
-    return {handled: response !== undefined, response: response ? await response : undefined}
+    return { handled: response !== undefined, response: response ? await response : undefined }
   }
 
-  return {storage, network, scope, fetcher, lifecycle, request}
+  return { storage, network, scope, fetcher, lifecycle, request }
 }
 
-const files = {'/': shellHtml, '/assets/index-a.js': 'bundle', '/vendor/v.js': 'vendor', '/assets/lazy-b.js': 'lazy'}
+const files = {
+  '/': shellHtml,
+  '/assets/index-a.js': 'bundle',
+  '/vendor/v.js': 'vendor',
+  '/assets/lazy-b.js': 'lazy',
+}
 
 describe('installWorker', () => {
   it('precaches the shell and every manifest file into the cache of its build and takes over at once', async () => {
@@ -124,12 +129,12 @@ describe('installWorker', () => {
   })
 
   it('refuses to install when the server shell belongs to another build', async () => {
-    const h = harness({...files, '/': '<head><meta name="jube-build-id" content="3"/></head>'})
+    const h = harness({ ...files, '/': '<head><meta name="jube-build-id" content="3"/></head>' })
     await expect(h.lifecycle('install')).rejects.toThrow('not build 2')
   })
 
   it('refuses to install when a manifest file cannot be fetched', async () => {
-    const h = harness({'/': shellHtml, '/assets/index-a.js': 'bundle'})
+    const h = harness({ '/': shellHtml, '/assets/index-a.js': 'bundle' })
     await expect(h.lifecycle('install')).rejects.toThrow('/vendor/v.js')
   })
 
@@ -149,7 +154,7 @@ describe('fetch handling', () => {
     const h = harness(files)
     await h.lifecycle('install')
     h.network.length = 0
-    const {response} = await h.request('/cases/7', undefined, 'navigate')
+    const { response } = await h.request('/cases/7', undefined, 'navigate')
     expect(await response!.text()).toBe(shellHtml)
     expect(h.network.filter((path) => path !== '/build-id.txt')).toEqual([])
   })
@@ -172,7 +177,7 @@ describe('fetch handling', () => {
     const h = harness(files)
     await h.lifecycle('install')
     h.fetcher.mockRejectedValueOnce(new Error('offline'))
-    const {response} = await h.request('/', undefined, 'navigate')
+    const { response } = await h.request('/', undefined, 'navigate')
     expect(await response!.text()).toBe(shellHtml)
   })
 
@@ -180,7 +185,7 @@ describe('fetch handling', () => {
     const h = harness(files)
     await h.lifecycle('install')
     h.network.length = 0
-    const {response} = await h.request('/assets/index-a.js')
+    const { response } = await h.request('/assets/index-a.js')
     expect(await response!.text()).toBe('bundle')
     expect(h.network).toEqual([])
   })
@@ -208,12 +213,14 @@ describe('fetch handling', () => {
     const h = harness(files)
     await h.lifecycle('install')
     expect((await h.request('/api/v1/cases')).handled).toBe(false)
-    expect((await h.request('/assets/index-a.js', {method: 'POST', body: 'x'})).handled).toBe(false)
+    expect((await h.request('/assets/index-a.js', { method: 'POST', body: 'x' })).handled).toBe(
+      false,
+    )
     expect((await h.request('/sw.js')).handled).toBe(false)
   })
 
   it('never stores anything under the api path', async () => {
-    const h = harness({...files, '/api/v1/cases': 'secret'})
+    const h = harness({ ...files, '/api/v1/cases': 'secret' })
     await h.lifecycle('install')
     await h.request('/api/v1/cases')
     const cache = h.storage.stores.get('jube-build-2')!

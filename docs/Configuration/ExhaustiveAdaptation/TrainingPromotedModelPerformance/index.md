@@ -78,6 +78,8 @@ The threshold in use for the figures At threshold, the Confusion matrix and the 
      conveys=the performance of the live model is summarised first as figures, split between those independent of a threshold and those at the threshold
      alt=A panel of performance figures including AUC, Gini, KS, precision, recall and F1 grouped by whether they depend upon a threshold, beside a confusion matrix of predicted against actual classification{% endcomment %}
 
+![A panel of performance figures including AUC, Gini, KS, precision, recall and F1 grouped by whether they depend upon a threshold, beside a confusion matrix of predicted against actual classification](exhaustive-performance-measures.png)
+
 {% comment %}SHOT id=exhaustive-performance-roc-and-distribution
      route=/models
      steps=open-default-model, open-hub:Exhaustive Adaptation, open-first-row, open-section:How well it detects, scroll-to:Score distribution
@@ -85,6 +87,8 @@ The threshold in use for the figures At threshold, the Confusion matrix and the 
      state=the Score distribution and ROC charts side by side, each with its narrative above, for a model with good yet imperfect separation
      conveys=the separation of the classes by score and the ROC curve are two views of the same strength of the model
      alt=A chart of the distribution of scores for the positive and negative class with a modest overlap, beside a ROC curve bowing towards the top left above the diagonal of chance{% endcomment %}
+
+![A chart of the distribution of scores for the positive and negative class with a modest overlap, beside a ROC curve bowing towards the top left above the diagonal of chance](exhaustive-performance-roc-and-distribution.png)
 
 {% comment %}SHOT id=exhaustive-performance-gains-lift-sweep
      route=/models
@@ -94,7 +98,9 @@ The threshold in use for the figures At threshold, the Confusion matrix and the 
      conveys=the later charts answer operational questions: how much is found for a given workload, and where the threshold should sit
      alt=Four charts: cumulative gains rising above the diagonal, lift by decile falling from left to right, the cumulative share of each class by score, and precision, recall, F1 and MCC plotted across decision thresholds{% endcomment %}
 
-{% comment %}TODO(verify): the Errors Histogram (the errors between predicted and actual value as a histogram) and the plot of predicted against actual value, which this page formerly listed, are still served by /api/Chart/Exhaustive yet are not among the charts drawn in the Vue section How well it detects. Owner to decide whether they are to be restored to the user interface.{% endcomment %}
+![Four charts: cumulative gains rising above the diagonal, lift by decile falling from left to right, the cumulative share of each class by score, and precision, recall, F1 and MCC plotted across decision thresholds](exhaustive-performance-gains-lift-sweep.png)
+
+The server also serves a histogram of the errors between the predicted and the actual value (`GET /api/Chart/Exhaustive/ErrorHistogram/{id}`) and a plot of predicted against actual value (`GET /api/Chart/Exhaustive/PredictedActual/{id}`), yet neither is drawn in How well it detects.
 
 ## Which model is live
 
@@ -148,16 +154,15 @@ A variable can in turn be expanded for two charts: the Prescription histogram, b
      conveys=every promoted model is kept, one is live, and each explains itself by contrasting the sample with what the model classifies as positive
      alt=A grid of promoted models with an Active switch, model type, date, score, topology complexity and calibration, the first expanded to list its variables with the mean in the sample beside the mean where the model classifies positive{% endcomment %}
 
+![A grid of promoted models with an Active switch, model type, date, score, topology complexity and calibration, the first expanded to list its variables with the mean in the sample beside the mean where the model classifies positive](exhaustive-promoted-models-prescription.png)
+
 ## Promotion rules
 
 It is possible to reject or deactivate a model via the Active switch in each row of the grid. Only one promoted model of an Exhaustive Adaptation is active at a time. Activating one deactivates the rest, and deactivating the active one activates the promoted model with the next best score, such that the model so deactivated is no longer considered as promoted. Upon deactivation the performance of that model is no longer presented in How well it detects, nor is it the model tested in What if…, and instead the next highest performing model is presented. A promoted model that has been deleted, or whose Exhaustive Adaptation has been deleted, cannot be activated: the request is answered as not found.
 
 The active promoted model decides what an Exhaustive Adaptation scores, so it can only be changed while the Exhaustive Adaptation is switched off. While it is live (active, or approved as active) a change is refused with a conflict and nothing is changed, the reason being given above the grid as: This Exhaustive adaptation is live. Switch it off, change the promoted model and switch it on again through approval. It follows that the Exhaustive Adaptation is switched off, the promoted model changed, and the Exhaustive Adaptation switched on again, each step going through approval. Asking for the state a promoted model already has is accepted and does nothing. A training run started from an approved Exhaustive Adaptation still promotes its own best model when it finishes.
 
-{% comment %}TODO(verify): owner to confirm that there is to be no emergency rollback of a live Exhaustive Adaptation without a checker (the same trade-off as Advanced Analytics promotion).{% endcomment %}
-
 ## Permissions and security
 
-Reading the performance charts and the Promoted models requires permission 16, Read Write Exhaustive. Changing the active promoted model requires permission 14. The Active switch is presented to every user who can read the grid, yet it is disabled for a user without permission 14, and the server refuses such a user with You do not have permission to change promoted models. Any other failure is given as The promoted model could not be updated.
+Reading the performance charts and the Promoted models requires permission 16, Read Write Exhaustive. Changing the active promoted model requires permission 14, which the permission catalogue names Read Write Abstraction Calculation. The Active switch is presented to every user who can read the grid, yet it is disabled for a user without permission 14, and the server refuses such a user with You do not have permission to change promoted models. Any other failure is given as The promoted model could not be updated.
 
-{% comment %}TODO(verify): permission 14 is named Read Write Abstraction Calculation in the permission catalogue, so changing the active promoted model is at present governed by the Abstraction Calculation permission (ExhaustiveSearchInstancePromotedTrialInstanceService.writePermissions). Owner to decide whether 14 is intended.{% endcomment %}

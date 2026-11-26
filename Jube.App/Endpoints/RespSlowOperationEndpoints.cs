@@ -42,6 +42,14 @@ namespace Jube.App.Endpoints
             group.MapGet("", GetAsync)
                 .Produces<PayloadResult<RespSlowOperationDto>>()
                 .WithName("RespSlowOperationGetAll");
+
+            endpoints.MapGroup("/api/RedisSlowOperation")
+                .RequireAuthorization()
+                .WithTags("RespSlowOperation")
+                .MapGet("", GetAsync)
+                .Produces<PayloadResult<RespSlowOperationDto>>()
+                .ExcludeFromDescription()
+                .WithName("RedisSlowOperationGetAll");
         }
 
         private static async Task<IResult> GetAsync(

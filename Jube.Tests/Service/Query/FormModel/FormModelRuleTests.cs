@@ -19,53 +19,33 @@ using FluentAssertions;
 using FluentValidation;
 using Jube.Dto.Forms;
 using Jube.Service.Query.FormModel;
+using Jube.Service.Query.FormModel.Models;
 using Jube.Validations.EntityAnalysisModelTag;
 using Xunit;
+using Jube.Test.Service.Query.FormModel.Models;
 
 namespace Jube.Test.Service.Query.FormModel
 {
     [Trait("Category", "Unit")]
     public sealed class FormModelRuleTests
     {
-        private static readonly FormModelRegistry Registry =
+        private static readonly FormModelRegistry registry =
             FormModelRegistry.Build(typeof(FormEndpointAttribute).Assembly,
                 typeof(EntityAnalysisModelTagDtoValidator).Assembly);
 
         public static IEnumerable<object[]> Areas()
         {
-            return Registry.Areas.Order().Select(area => new object[] { area });
+            return registry.Areas.Order().Select(area => new object[] { area });
         }
 
-        public sealed class Sample
-        {
-            public string? Value { get; set; }
-            public int Count { get; set; }
-            public bool Switch { get; set; }
-        }
-
-        public sealed class RuleBuilderHolder(AbstractValidator<Sample> validator)
-        {
-            public IRuleBuilderInitial<Sample, string?> Text => validator.RuleFor(p => p.Value);
-
-            public IRuleBuilderInitial<Sample, int> Number => validator.RuleFor(p => p.Count);
-        }
-
-        private sealed class SampleValidator : AbstractValidator<Sample>
-        {
-            public SampleValidator(Action<RuleBuilderHolder> define)
-            {
-                define(new RuleBuilderHolder(this));
-            }
-        }
-
-        private static MemberRules RulesOfNumber(Action<IRuleBuilderInitial<Sample, int>> define)
+        private static MemberRules RulesOfNumber(Action<IRuleBuilderInitial<FormModelRuleSample, int>> define)
         {
             var validator = new SampleValidator(holder => define(holder.Number));
 
             return ValidatorRules.Analyse(validator)["Count"];
         }
 
-        private static MemberRules RulesOfText(Action<IRuleBuilderInitial<Sample, string?>> define)
+        private static MemberRules RulesOfText(Action<IRuleBuilderInitial<FormModelRuleSample, string?>> define)
         {
             var validator = new SampleValidator(holder => define(holder.Text));
 
@@ -184,7 +164,7 @@ namespace Jube.Test.Service.Query.FormModel
             rules.Patterns.Should().Equal("^#[0-9A-Fa-f]{6}$");
             RulesOfText(rule => rule.Matches("[A-Z]+")).Patterns.Should().BeEmpty();
 
-            Registry.TryGet("CaseWorkflowStatus", out var model).Should().BeTrue();
+            registry.TryGet("CaseWorkflowStatus", out var model).Should().BeTrue();
 
             model!.Fields.Single(field => field.Name == "foreColor").Patterns.Should().Equal("^#[0-9A-Fa-f]{6}$");
         }
@@ -192,7 +172,7 @@ namespace Jube.Test.Service.Query.FormModel
         [Fact]
         public void AnIntegerFieldGetsItsExclusiveMinimumAdjustedToTheFirstAllowedValue()
         {
-            Registry.TryGet("EntityAnalysisModel", out var model).Should().BeTrue();
+            registry.TryGet("EntityAnalysisModel", out var model).Should().BeTrue();
 
             var threshold = model!.Fields.Single(field => field.Name == "logsWarnThresholdMilliseconds");
 
@@ -205,14 +185,14 @@ namespace Jube.Test.Service.Query.FormModel
         [Fact]
         public void ARangeFromTheValidatorsReachesTheSliderAndAnUnboundedFieldIsNotOne()
         {
-            Registry.TryGet("EntityAnalysisModelActivationRule", out var model).Should().BeTrue();
+            registry.TryGet("EntityAnalysisModelActivationRule", out var model).Should().BeTrue();
 
             var sample = model!.Fields.Single(field => field.Name == "activationSample");
 
             (sample.Min, sample.Max).Should().Be((0d, 1d));
             sample.Widget.Should().Be("slider");
 
-            Registry.TryGet("ExhaustiveSearchInstance", out var exhaustive).Should().BeTrue();
+            registry.TryGet("ExhaustiveSearchInstance", out var exhaustive).Should().BeTrue();
 
             var factor = exhaustive!.Fields.Single(field => field.Name == "bootstrapWeightFactor");
 
@@ -222,7 +202,7 @@ namespace Jube.Test.Service.Query.FormModel
         [Fact]
         public void TheTagNameIsRequiredAndLimitedToTheValidatorsLength()
         {
-            Registry.TryGet("EntityAnalysisModelTag", out var model).Should().BeTrue();
+            registry.TryGet("EntityAnalysisModelTag", out var model).Should().BeTrue();
 
             var name = model!.Fields.Single(field => field.Name == "name");
 
@@ -233,14 +213,14 @@ namespace Jube.Test.Service.Query.FormModel
         [Fact]
         public void EveryValidatorOfAFormDtoBuildsWithoutItsServices()
         {
-            Registry.Failures.Should().BeEmpty();
+            registry.Failures.Should().BeEmpty();
         }
 
         [Theory]
         [MemberData(nameof(Areas))]
         public void EverySliderAndPercentFieldHasARangeFromAValidator(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             model!.Fields.Where(field => field.Widget is "slider" or "percent")
                 .Where(field => field.Min == null || field.Max == null)
@@ -252,7 +232,7 @@ namespace Jube.Test.Service.Query.FormModel
         [MemberData(nameof(Areas))]
         public void EveryRegularExpressionRuleOnAFormFieldIsCarriedToTheModel(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             var dto = typeof(FormEndpointAttribute).Assembly.GetTypes()
                 .Single(type => type.GetCustomAttribute<FormEndpointAttribute>()?.Area == area);
@@ -302,7 +282,7 @@ namespace Jube.Test.Service.Query.FormModel
         [MemberData(nameof(Areas))]
         public void EveryConditionalRequiredRuleIsDeclaredAsARequiredWhenOnTheDto(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             var dto = typeof(FormEndpointAttribute).Assembly.GetTypes()
                 .Single(type => type.GetCustomAttribute<FormEndpointAttribute>()?.Area == area);
@@ -341,7 +321,7 @@ namespace Jube.Test.Service.Query.FormModel
         [MemberData(nameof(Areas))]
         public void NoConditionCarriesAnOperatorAmongItsValues(string area)
         {
-            Registry.TryGet(area, out var model).Should().BeTrue();
+            registry.TryGet(area, out var model).Should().BeTrue();
 
             var misplaced = model!.Fields
                 .SelectMany(field => field.VisibleWhen.Concat(field.RequiredWhen).Concat(field.EnabledWhen)

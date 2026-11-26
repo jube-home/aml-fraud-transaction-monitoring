@@ -14,5 +14,5 @@
 namespace Jube.Service.Query.Graph.Jobs.Models
 {
     public sealed record GraphBuildResult(int Tenants, int Definitions, int Batches, long Events, int Retracted,
-        string? Skipped);
+        string? Skipped, Exception? Failure = null, bool Complete = false);
 }

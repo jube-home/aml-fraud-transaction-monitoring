@@ -15,8 +15,10 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
+using System.Threading.Tasks;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
+using Jube.Engine.InlineScriptEvents;
 using Jube.TaskCancellation.TaskHelper;
 using Jube.TaskCancellation.TaskHelper.Models;
 
@@ -24,14 +26,14 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 {
     public static class GatewayRulesExtensions
     {
-        public static Context ExecuteGatewayRules(this Context context)
+        public static async ValueTask<Context> ExecuteGatewayRulesAsync(this Context context)
         {
             context.TraceLog($"is going to invoke Gateway Rules.");
 
             var stopwatch = Stopwatch.StartNew();
             var items = new Dictionary<string, TaskPerformance>();
 
-            IterateAndProcess(context, items);
+            await IterateAndProcessAsync(context, items).ConfigureAwait(false);
 
             stopwatch.Stop();
 
@@ -52,7 +54,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             return context;
         }
 
-        private static void IterateAndProcess(Context context, Dictionary<string, TaskPerformance> items)
+        private static async ValueTask IterateAndProcessAsync(Context context,
+            Dictionary<string, TaskPerformance> items)
         {
             var gatewaySample = context.Random.NextDouble();
 
@@ -74,21 +77,31 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                         continue;
                     }
 
-                    IncrementEvaluationCounter(gatewayRule);
+                    var before = await context.RaiseBeforeAsync<bool>(InlineScriptEventKind.GatewayRule,
+                        gatewayRule.EntityAnalysisModelGatewayRuleId, null, gatewayRule.Name).ConfigureAwait(false);
 
-                    var matched = false;
+                    var matched = before.Value;
 
-                    var timed = TaskHelper.MeasureTimeAndMemoryAllocated(TaskType.Gateway, () =>
+                    if (!before.Cancel)
                     {
-                        matched = gatewayRule.GatewayRuleCompileDelegate(
-                            context.EntityAnalysisModelInstanceEntryPayload.Payload,
-                            context.Snapshot.EntityAnalysisModelLists,
-                            context.EntityAnalysisModelInstanceEntryPayload.Dictionary,
-                            context.EntityAnalysisModelInstanceEntryPayload.Svirfd,
-                            context.Log);
-                    });
+                        IncrementEvaluationCounter(gatewayRule);
 
-                    items[gatewayRule.Name] = new TaskPerformance(timed.ComputeTime, timed.ThreadMemory);
+                        var timed = TaskHelper.MeasureTimeAndMemoryAllocated(TaskType.Gateway, () =>
+                        {
+                            matched = gatewayRule.GatewayRuleCompileDelegate(
+                                context.EntityAnalysisModelInstanceEntryPayload.Payload,
+                                context.Snapshot.EntityAnalysisModelLists,
+                                context.EntityAnalysisModelInstanceEntryPayload.Dictionary,
+                                context.EntityAnalysisModelInstanceEntryPayload.Svirfd,
+                                context.Log);
+                        });
+
+                        items[gatewayRule.Name] = new TaskPerformance(timed.ComputeTime, timed.ThreadMemory);
+                    }
+
+                    matched = (await context.RaiseAfterAsync(InlineScriptEventKind.GatewayRule,
+                            gatewayRule.EntityAnalysisModelGatewayRuleId, null, gatewayRule.Name, matched)
+                        .ConfigureAwait(false)).Value;
 
                     if (!matched)
                     {

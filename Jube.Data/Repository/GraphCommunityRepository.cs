@@ -23,21 +23,21 @@ namespace Jube.Data.Repository
     using LinqToDB.Data;
     using Poco;
 
-    public class GraphCommunityRepository(DbContext dbContext)
+    public class GraphCommunityRepository(DbContext dbContext, int tenantRegistryId)
     {
-        public Task<GraphCommunity> GetByIdAsync(int tenantRegistryId, long id, CancellationToken token = default)
+        public Task<GraphCommunity> GetByIdAsync(long id, CancellationToken token = default)
         {
             return dbContext.GraphCommunity.FirstOrDefaultAsync(c => c.TenantRegistryId == tenantRegistryId && c.Id == id
                                                                      && c.Deleted == 0, token);
         }
 
-        public Task<List<GraphCommunity>> GetTopAsync(int tenantRegistryId, int limit, CancellationToken token = default)
+        public Task<List<GraphCommunity>> GetOrderByConfirmedCountDescAsync(int limit, CancellationToken token = default)
         {
             return dbContext.GraphCommunity.Where(c => c.TenantRegistryId == tenantRegistryId && c.Deleted == 0)
                 .OrderByDescending(c => c.ConfirmedCount).ThenByDescending(c => c.Size).Take(limit).ToListAsync(token);
         }
 
-        public Task<int> MarkAllDeletedAsync(int tenantRegistryId, CancellationToken token = default)
+        public Task<int> MarkAllDeletedAsync(CancellationToken token = default)
         {
             return dbContext.GraphCommunity.Where(c => c.TenantRegistryId == tenantRegistryId && c.Deleted == 0)
                 .Set(c => c.Deleted, (byte)1).UpdateAsync(token);
@@ -48,12 +48,6 @@ namespace Jube.Data.Repository
             community.Id = await dbContext.InsertWithInt64IdentityAsync(community, token: token);
 
             return community.Id;
-        }
-
-        public Task AssignNodesAsync(IReadOnlyList<long> nodeIds, long communityId, CancellationToken token = default)
-        {
-            return dbContext.ExecuteAsync("""UPDATE "GraphNode" SET "CommunityId" = @community WHERE "Id" = ANY(@nodes::bigint[])""",
-                token, new DataParameter("community", communityId, DataType.Int64), new DataParameter("nodes", nodeIds.ToArray()));
         }
     }
 }

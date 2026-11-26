@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type {FormValues} from '../formModel/types'
-import {fromLocalInput, toLocalInput} from '../composables/localDateTime'
+import type { FormValues } from '../formModel/types'
+import { fromLocalInput, toLocalInput } from '../composables/localDateTime'
 
 export interface ValueField {
   field: string
@@ -19,7 +19,13 @@ export interface ValueField {
   type: 'string' | 'number'
 }
 
+export interface ValueCsv {
+  endpoint: string
+  template: string
+}
+
 export interface ValueConfig {
+  csv?: ValueCsv
   endpoint: string
   readParameter: string
   parentField: string
@@ -187,7 +193,7 @@ export function draftProblems(draft: Draft, fields: ValueField[]): DraftProblem[
         draft[field.field]!.trim() !== '' &&
         !Number.isFinite(Number(draft[field.field])),
     )
-    .map((field) => ({field: field.field, code: 'number' as const}))
+    .map((field) => ({ field: field.field, code: 'number' as const }))
 }
 
 export function payloadOf(
@@ -231,8 +237,20 @@ export function readPath(config: ValueConfig): string {
   return `${config.endpoint}/By${config.readParameter.charAt(0).toUpperCase()}${config.readParameter.slice(1)}`
 }
 
+const csvByArea: Record<string, ValueCsv> = {
+  EntityAnalysisModelListValue: {
+    endpoint: '/api/EntityAnalysisModelListCsvFileUpload',
+    template: '/templates/EntityAnalysisModelListValueTemplate.csv',
+  },
+  EntityAnalysisModelDictionaryKvp: {
+    endpoint: '/api/EntityAnalysisModelDictionaryCsvFileUpload',
+    template: '/templates/EntityAnalysisModelDictionaryKvpTemplate.csv',
+  },
+}
+
 export function valueConfigOf(values: FormValues): ValueConfig {
   return {
+    csv: csvByArea[values.area],
     endpoint: values.endpoint,
     readParameter: values.parentField,
     parentField: values.parentField,

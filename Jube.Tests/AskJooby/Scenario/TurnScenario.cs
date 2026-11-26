@@ -25,7 +25,7 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Dto.AskJoobyConversation;
 using Jube.Service.AskJoobyConversation;
-using Jube.Service.AskJoobySetting;
+using Jube.Service.Repository.AskJoobySetting;
 using Jube.Service.Reactivity;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;

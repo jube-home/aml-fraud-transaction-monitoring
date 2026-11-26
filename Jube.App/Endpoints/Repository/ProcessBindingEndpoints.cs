@@ -19,8 +19,9 @@ using System.Threading.Tasks;
 using Jube.App.Code;
 using Jube.Data.Context;
 using Jube.Dto.Repository.ProcessBinding;
+using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Interfaces;
-using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessBinding;
 using log4net;
@@ -29,6 +30,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Endpoints.Repository
 {
@@ -42,37 +44,37 @@ namespace Jube.App.Endpoints.Repository
                 .RequireAuthorization()
                 .WithTags("ProcessBinding");
 
-            group.MapGet("", (HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment,
-                    IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("GET", Base, context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.ListAsync(token)), token))
+            group.MapGet("", ListAsync)
                 .Produces<List<ProcessBindingDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessBindingList");
 
-            group.MapGet("{entityKind:int}/{entityGuid:guid}", (int entityKind, Guid entityGuid,
-                    [FromQuery] int? decision, HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
-                    CancellationToken token) =>
-                    ExecuteAsync("GET", $"{Base}/{entityKind}/{entityGuid}", context, log, environment, bus,
-                        async service =>
-                        {
-                            var found = await service.GetAsync(entityKind, entityGuid, decision ?? 0, token);
+            group.MapGet("ByEntityGuid/{entityGuid:guid}", ListByEntityGuidAsync)
+                .Produces<List<ProcessBindingDto>>()
+                .Produces((int)HttpStatusCode.Forbidden)
+                .Produces((int)HttpStatusCode.NotFound)
+                .WithName("ProcessBindingListByEntityGuid");
 
-                            return found is null ? TypedResults.NoContent() : (IResult)TypedResults.Ok(found);
-                        }, token))
+            group.MapGet("DecisionsByEntityGuid/{entityGuid:guid}", DecisionsByEntityGuidAsync)
+                .Produces<List<ProcessBindingChoiceDto>>()
+                .Produces((int)HttpStatusCode.Forbidden)
+                .Produces((int)HttpStatusCode.NotFound)
+                .WithName("ProcessBindingDecisionsByEntityGuid");
+
+            group.MapGet("Processes", ProcessesAsync)
+                .Produces<List<ProcessBindingProcessDto>>()
+                .Produces((int)HttpStatusCode.Forbidden)
+                .Produces((int)HttpStatusCode.NotFound)
+                .WithName("ProcessBindingProcesses");
+
+            group.MapGet("{id:int}", GetAsync)
                 .Produces<ProcessBindingDto>()
-                .Produces((int)HttpStatusCode.NoContent)
-                .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessBindingGet");
 
-            group.MapPost("", ([FromBody] ProcessBindingDto request, HttpContext context, ILog log,
-                    DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
-                    CancellationToken token) =>
-                    ExecuteAsync("POST", Base, context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.SaveAsync(request, token)), token))
+            group.MapPost("", SaveAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessBindingDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -81,26 +83,105 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessBindingSave");
 
-            group.MapDelete("{entityKind:int}/{entityGuid:guid}", (int entityKind, Guid entityGuid,
-                    [FromQuery] int? decision, HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment,
-                    IServiceChangeBus bus, CancellationToken token) =>
-                    ExecuteAsync("DELETE", $"{Base}/{entityKind}/{entityGuid}", context, log, environment, bus,
-                        async service =>
-                        {
-                            await service.DeleteAsync(entityKind, entityGuid, decision ?? 0, token);
+            group.MapPut("", UpdateAsync)
+                .ValidateAntiforgeryForCookieSessions()
+                .Produces<ProcessBindingDto>()
+                .Produces((int)HttpStatusCode.Conflict)
+                .Produces((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.Forbidden)
+                .Produces((int)HttpStatusCode.NotFound)
+                .WithName("ProcessBindingUpdate");
 
-                            return TypedResults.NoContent();
-                        }, token))
+            group.MapDelete("{id:int}", DeleteAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
-                .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessBindingDelete");
         }
 
+        private static Task<IResult> ListAsync(HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("GET", Base, context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.ListAsync(token)), token);
+        }
+
+        private static Task<IResult> ListByEntityGuidAsync(Guid entityGuid, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/ByEntityGuid/{entityGuid}", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.ListByEntityGuidAsync(entityGuid, token)), token);
+        }
+
+        private static Task<IResult> DecisionsByEntityGuidAsync(Guid entityGuid, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/DecisionsByEntityGuid/{entityGuid}", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.DecisionsForAsync(entityGuid, token)), token);
+        }
+
+        private static Task<IResult> ProcessesAsync(HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/Processes", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.ProcessesAsync(token)), token);
+        }
+
+        private static Task<IResult> GetAsync(int id, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/{id}", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.GetByIdAsync(id, token)), token);
+        }
+
+        private static Task<IResult> SaveAsync([FromBody] ProcessBindingDto request, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("POST", Base, context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.SaveAsync(request, token, createOnly: true)), token);
+        }
+
+        private static Task<IResult> UpdateAsync([FromBody] ProcessBindingDto request, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("PUT", Base, context, log, environment, stringLocalizerFactory, bus,
+                async service =>
+                {
+                    if (request.Id == 0)
+                    {
+                        return TypedResults.BadRequest();
+                    }
+
+                    request.Mode = ProcessBindingCatalogue.Mode(request.DecisionKindId);
+
+                    return TypedResults.Ok(await service.SaveAsync(request, token));
+                }, token);
+        }
+
+        private static Task<IResult> DeleteAsync(int id, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("DELETE", $"{Base}/{id}", context, log, environment, stringLocalizerFactory, bus,
+                async service =>
+                {
+                    await service.DeleteByIdAsync(id, token);
+
+                    return TypedResults.NoContent();
+                }, token);
+        }
+
         private static async Task<IResult> ExecuteAsync(string method, string route, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus serviceChangeBus,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             Func<ProcessBindingService, Task<IResult>> action, CancellationToken token)
         {
             if (httpContext.RequestServices.GetService<IProcessEngine>() is null)
@@ -115,7 +196,8 @@ namespace Jube.App.Endpoints.Repository
 
             try
             {
-                var service = await ProcessBindingService.CreateAsync(dbContext, user, log, serviceChangeBus, token);
+                var service = await ProcessBindingService.CreateAsync(dbContext, user, log,
+                    stringLocalizerFactory, serviceChangeBus, token);
 
                 return await action(service);
             }
@@ -140,9 +222,9 @@ namespace Jube.App.Endpoints.Repository
             {
                 return TypedResults.Conflict(ex.Message);
             }
-            catch (ValidationException ex)
+            catch (DtoValidationException ex)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest(ex.Result);
             }
             catch (OperationCanceledException)
             {

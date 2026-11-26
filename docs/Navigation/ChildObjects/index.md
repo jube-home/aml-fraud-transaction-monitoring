@@ -61,7 +61,7 @@ The state of individual records is not shown row by row. Instead the heading of 
 
 Click New in the list, or the + button on the hub card. The list step is replaced by a step named New, with a form headed New followed by the type of child object and carrying a New badge, above which sits the back arrow, titled for the list it returns to, and the reminder Fill in the fields below, then save to create it.
 
-{% comment %}TODO(verify): the English labels of forms are at present derived from the names of the properties, such that the heading reads New Entity Analysis Model Request X Path and the XPath field reads X path. Owner to decide whether proper English labels are to be supplied, after which the labels quoted throughout the documentation are to be checked against the user interface.{% endcomment %}
+The heading names the child object by splitting the name of its area into words, such that it reads New Entity Analysis Model Request X Path for a Request XPath, and the label of a field is derived from the name of its property, such that the XPath field reads X path, unless the definition of the field in the server gives a label of its own. The labels quoted in this documentation are those that the form shows.
 
 The form is generated from the definition of the child object in the server, and it follows that all forms behave alike:
 
@@ -123,7 +123,7 @@ The entities of a model use each other: a rule names fields, TTL counters, abstr
 
 The refusal is returned by the server as a failure of validation (400) and is presented in the summary of problems to fix at the head of the form, with one line for each entity that uses the record, in the form This cannot be deleted because ActivationRule 'High value from denied IP' depends on it (List.IPDenyList). The record remains open and unchanged.
 
-This applies to Request XPath, Inline Functions, Inline Scripts (through their properties), Abstraction Rules, Abstraction Calculations, Activation Rules, TTL Counters, Sanctions, Lists, Dictionaries, HTTP Adaptations, Exhaustive adaptations and Case Workflows. Entities that have been deleted no longer count as using anything, and an entity that refers to itself does not block its own delete.
+This applies to Request XPath, Inline Functions, Inline Scripts (through their properties), Lists, Dictionaries, Sanctions, TTL Counters, Abstraction Rules, Abstraction Calculations, Exhaustive adaptations, HTTP Adaptations, Activation Rules and Case Workflows. Entities that have been deleted no longer count as using anything, and an entity that refers to itself does not block its own delete.
 
 Renaming or deactivating an entity is not checked in this way. A rule that names a renamed entity no longer compiles, and an active entity that uses an inactive one may not work as intended. To see what uses an entity before changing it, use the **Dependencies** tab of [Model Integrity](../../Configuration/Models/ModelIntegrity/index.html), which also lists names that no longer resolve and active entities that use inactive ones.
 
@@ -131,7 +131,7 @@ Renaming or deactivating an entity is not checked in this way. A rule that names
 
 A new child object, a change to one and the deletion of one are each subject to approval by a second user before they take effect in the engine, as described in [Maker Checker](../../Concepts/MakerChecker/index.html). The number of approvals needed is set by the ApprovalsRequired Environment Variable, which is 1 by default.
 
-Approval applies to the Model and to the child objects that bear upon the engine, which is to say Request XPath, Inline Functions, Inline Scripts, Gateway Rules, Abstraction Rules, Abstraction Calculations, TTL Counters, Activation Rules, Overrides, Lists, Dictionaries, Tags, Sanctions, HTTP Adaptations, Graph Recall, Svirfd, Response Elevation Ranges and Exhaustive adaptations. A Case Workflow and its own children are not subject to approval, and a change to them takes effect upon being saved.
+Approval applies to the Model and to the child objects that bear upon the engine, which is to say Request XPath, Svirfd, Inline Functions, Inline Scripts, Lists, Dictionaries, Gateway Rules, Sanctions, TTL Counters, Graph Recall, Abstraction Rules, Abstraction Calculations, Exhaustive adaptations, HTTP Adaptations, Activation Rules, Overrides, Response Elevation Ranges and Tags. A Case Workflow and its own children are not subject to approval, and a change to them takes effect upon being saved.
 
 A record is in one of the following states, shown on the record step and in the Approval section:
 
@@ -200,7 +200,11 @@ Each child object has the following fields, in addition to those particular to i
 | Active | Whether the child object is taken up by the engine. An inactive child object is kept, yet plays no part in processing. For several child objects, Lists and Inline Scripts among them, Active is off for a new record and must be switched on. | True    |
 | Locked | Whether the child object is protected from change. It is shown for information and cannot be set from the form of a child object.                 | False   |
 
-A description field appears on a more irregular basis and is a character string also. Locked and Active are described further in [Locked and Active](../LockedAndActive/index.html).
+Locked and Active are described further in [Locked and Active](../LockedAndActive/index.html).
+
+### Description
+
+Each child object that is configured by hand also carries an optional Description, a multi line text box in the Identity group beneath the Name. It is there so that whoever comes to the child object later, an investigator reading a case or a colleague reviewing a rule, can see what it is for without reading its script. The Description is optional, may be left empty and may be up to 500 characters; a longer text is refused with a message beside the field and nothing is saved. It is saved with the record, kept with every earlier version of the record in the version history and carried through approval with the rest of the record, so the text that was approved is the text that is shown. Ask Jooby reads the Description along with the Name when it lists or opens a child object, and uses it to choose the right one, so a sentence on what the child object is for and when it applies is the most useful thing to write. The Description is not shown as a column in the list and cannot be searched or filtered on. Records that hold data rather than configuration, such as the values of a List, the pairs of a Dictionary and an override, do not carry one.
 
 ## Languages
 

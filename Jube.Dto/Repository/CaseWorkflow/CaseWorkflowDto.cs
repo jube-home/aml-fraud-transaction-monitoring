@@ -18,6 +18,8 @@ using Jube.Dto.Repository.CaseWorkflowFormValidator;
 using Jube.Dto.Repository.CaseWorkflowForm;
 using Jube.Dto.Repository.CaseWorkflowMacro;
 using Jube.Dto.Repository.CaseWorkflowReleaseHook;
+using Jube.Dto.Repository.ProcessHook;
+using Jube.Dto.Repository.ProcessBinding;
 using Jube.Dto.Repository.CaseWorkflowStatus;
 using Jube.Dto.Repository.CaseWorkflowXPath;
 using System.ComponentModel;
@@ -34,14 +36,16 @@ using MessagePack;
 namespace Jube.Dto.Repository.CaseWorkflow
 {
     [FormChild(typeof(CaseWorkflowStatusDto), Label = "Status", Hub = "", Order = 10)]
-    [FormChild(typeof(CaseWorkflowXPathDto), Label = "XPath", Hub = "", Order = 20)]
-    [FormChild(typeof(CaseWorkflowFormDto), Label = "Form", Hub = "", Order = 30)]
-    [FormChild(typeof(CaseWorkflowActionDto), Label = "Action", Hub = "", Order = 40)]
-    [FormChild(typeof(CaseWorkflowDisplayDto), Label = "Display", Hub = "", Order = 50)]
-    [FormChild(typeof(CaseWorkflowMacroDto), Label = "Macro", Hub = "", Order = 60)]
-    [FormChild(typeof(CaseWorkflowFilterDto), Label = "Filter", Hub = "", Order = 70)]
+    [FormChild(typeof(CaseWorkflowXPathDto), Label = "XPath", Hub = "", Order = 20, ListKey = "CasesWorkflowId")]
+    [FormChild(typeof(CaseWorkflowFormDto), Label = "Form", Hub = "", Order = 30, ListKey = "CasesWorkflowId")]
+    [FormChild(typeof(CaseWorkflowActionDto), Label = "Action", Hub = "", Order = 40, ListKey = "CasesWorkflowId")]
+    [FormChild(typeof(CaseWorkflowDisplayDto), Label = "Display", Hub = "", Order = 50, ListKey = "CasesWorkflowId")]
+    [FormChild(typeof(CaseWorkflowMacroDto), Label = "Macro", Hub = "", Order = 60, ListKey = "CasesWorkflowId")]
+    [FormChild(typeof(CaseWorkflowFilterDto), Label = "Filter", Hub = "", Order = 70, ListKey = "CasesWorkflowId")]
     [FormChild(typeof(CaseWorkflowFormValidatorDto), Label = "Form validators", Hub = "", Order = 80)]
     [FormChild(typeof(CaseWorkflowReleaseHookDto), Label = "Release hooks", Hub = "", Order = 90)]
+    [FormChild(typeof(ProcessHookDto), Label = "Process hooks", Hub = "", Order = 100)]
+    [FormChild(typeof(ProcessBindingDto), Label = "Processes", Hub = "", Order = 900)]
     [FormEndpoint("CaseWorkflow")]
     [FormRoles]
     [FormKeys(Id = nameof(Id), Parent = nameof(EntityAnalysisModelId), NaturalKey = nameof(Name))]
@@ -69,9 +73,8 @@ namespace Jube.Dto.Repository.CaseWorkflow
         [Key(1)]
         public string? Name { get; set; }
 
-        [Description("Present on the API contract for backward compatibility, but not backed by any column -- " +
-                     "the server never persists a submitted value and always returns null. The legacy edit form " +
-                     "never exposed an input for it either.")]
+        [Description("Optional free-text description of what this Case Workflow is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(2)]
         public string? Description { get; set; }
 

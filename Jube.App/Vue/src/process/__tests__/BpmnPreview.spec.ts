@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
 import BpmnPreview from '../BpmnPreview.vue'
 
 type Handler = (event: unknown) => void
@@ -24,13 +24,13 @@ const user = {
   businessObject: {
     $type: 'bpmn:UserTask',
     name: 'Review',
-    documentation: [{text: 'Check the evidence.'}],
-    $attrs: {'camunda:candidateGroups': 'Reviewer'},
+    documentation: [{ text: 'Check the evidence.' }],
+    $attrs: { 'camunda:candidateGroups': 'Reviewer' },
   },
   outgoing: [],
 }
 
-const flow = {id: 'Flow_1', businessObject: {$type: 'bpmn:SequenceFlow'}}
+const flow = { id: 'Flow_1', businessObject: { $type: 'bpmn:SequenceFlow' } }
 
 vi.mock('bpmn-js/dist/assets/diagram-js.css', () => ({}))
 vi.mock('bpmn-js/dist/assets/bpmn-js.css', () => ({}))
@@ -39,15 +39,17 @@ vi.mock('bpmn-js/lib/NavigatedViewer', () => ({
     importXML = async () => undefined
     destroy = () => undefined
     get = (name: string) => {
-      if (name === 'eventBus') return {on: (event: string, callback: Handler) => handlers.set(event, callback)}
+      if (name === 'eventBus')
+        return { on: (event: string, callback: Handler) => handlers.set(event, callback) }
 
       if (name === 'elementRegistry') {
         return {
-          filter: (test: (element: typeof user) => boolean) => [user, flow].filter((element) => test(element as typeof user)),
+          filter: (test: (element: typeof user) => boolean) =>
+            [user, flow].filter((element) => test(element as typeof user)),
         }
       }
 
-      return {zoom: () => undefined, addMarker: () => undefined, removeMarker: () => undefined}
+      return { zoom: () => undefined, addMarker: () => undefined, removeMarker: () => undefined }
     }
   },
 }))
@@ -60,13 +62,13 @@ afterEach(() => {
   handlers.clear()
 })
 
-const gfx = {getBoundingClientRect: () => new DOMRect(10, 10, 20, 20)}
+const gfx = { getBoundingClientRect: () => new DOMRect(10, 10, 20, 20) }
 
 describe('BpmnPreview', () => {
   it('explains a step on hover using only the diagram, and hides the tooltip on leaving', async () => {
-    harness = await mountWith(BpmnPreview, {xml: '<x/>'})
+    harness = await mountWith(BpmnPreview, { xml: '<x/>' })
 
-    handlers.get('element.hover')!({element: user, gfx})
+    handlers.get('element.hover')!({ element: user, gfx })
     await harness.settle()
 
     const tooltip = harness.byTestId('process-preview-tooltip')!
@@ -76,7 +78,7 @@ describe('BpmnPreview', () => {
     expect(tooltip.textContent).toContain('A person does this step.')
     expect(tooltip.textContent).not.toContain('Not reached yet')
 
-    handlers.get('element.out')!({element: user})
+    handlers.get('element.out')!({ element: user })
     await harness.settle()
 
     expect(harness.byTestId('process-preview-tooltip')).toBeNull()
@@ -85,28 +87,34 @@ describe('BpmnPreview', () => {
   it('ignores flows and shows state in the tooltip and a pinned panel when details are supplied', async () => {
     harness = await mountWith(BpmnPreview, {
       xml: '<x/>',
-      details: {Review: {state: 'waiting', waitingKind: 'role', waitingName: 'Reviewer', overdue: true}},
+      details: {
+        Review: { state: 'waiting', waitingKind: 'role', waitingName: 'Reviewer', overdue: true },
+      },
     })
 
-    handlers.get('element.hover')!({element: flow, gfx})
+    handlers.get('element.hover')!({ element: flow, gfx })
     await harness.settle()
     expect(harness.byTestId('process-preview-tooltip')).toBeNull()
 
-    handlers.get('element.hover')!({element: user, gfx})
+    handlers.get('element.hover')!({ element: user, gfx })
     await harness.settle()
-    expect(harness.byTestId('process-preview-tooltip')?.textContent).toContain('Waiting for the Reviewer role')
+    expect(harness.byTestId('process-preview-tooltip')?.textContent).toContain(
+      'Waiting for the Reviewer role',
+    )
     expect(harness.byTestId('process-preview-tooltip')?.textContent).toContain('Overdue')
 
-    handlers.get('element.click')!({element: user})
+    handlers.get('element.click')!({ element: user })
     await harness.settle()
 
     expect(harness.byTestId('element-details')).not.toBeNull()
-    expect(harness.byTestId('element-details-instruction')?.textContent).toContain('Check the evidence.')
+    expect(harness.byTestId('element-details-instruction')?.textContent).toContain(
+      'Check the evidence.',
+    )
     expect(harness.byTestId('element-details-overdue')).not.toBeNull()
   })
 
   it('pins from the keyboard list and unpins with Escape', async () => {
-    harness = await mountWith(BpmnPreview, {xml: '<x/>'})
+    harness = await mountWith(BpmnPreview, { xml: '<x/>' })
 
     const select = harness.byTestId('process-preview-choose') as HTMLSelectElement
 
@@ -114,28 +122,39 @@ describe('BpmnPreview', () => {
     expect(select.options).toHaveLength(2)
 
     select.value = 'Review'
-    select.dispatchEvent(new Event('change', {bubbles: true}))
+    select.dispatchEvent(new Event('change', { bubbles: true }))
     await harness.settle()
 
     expect(harness.byTestId('element-details-title')?.textContent).toBe('Review')
 
-    harness.byTestId('process-preview')!.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}))
+    harness
+      .byTestId('process-preview')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     await harness.settle()
 
     expect(harness.byTestId('element-details')).toBeNull()
   })
 
   it('treats elements missing from partial details as having no state', async () => {
-    harness = await mountWith(BpmnPreview, {xml: '<x/>', details: {Other: {state: 'waiting'}}, partial: true})
+    harness = await mountWith(BpmnPreview, {
+      xml: '<x/>',
+      details: { Other: { state: 'waiting' } },
+      partial: true,
+    })
 
-    handlers.get('element.hover')!({element: user, gfx})
+    handlers.get('element.hover')!({ element: user, gfx })
     await harness.settle()
 
-    expect(harness.byTestId('process-preview-tooltip')?.textContent).not.toContain('Not reached yet')
+    expect(harness.byTestId('process-preview-tooltip')?.textContent).not.toContain(
+      'Not reached yet',
+    )
 
     harness.unmount()
-    harness = await mountWith(BpmnPreview, {xml: '<x/>', details: {Other: {state: 'waiting'}}})
-    handlers.get('element.hover')!({element: user, gfx})
+    harness = await mountWith(BpmnPreview, {
+      xml: '<x/>',
+      details: { Other: { state: 'waiting' } },
+    })
+    handlers.get('element.hover')!({ element: user, gfx })
     await harness.settle()
 
     expect(harness.byTestId('process-preview-tooltip')?.textContent).toContain('Not reached yet')

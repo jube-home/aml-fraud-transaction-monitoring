@@ -127,4 +127,19 @@
     <data name="XPathRegexNotPermitted" xml:space="preserve">
     <value>XPath tidak boleh menggunakan operator ekspresi reguler (=~).</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
+  </data>
+  <data name="EntryPayloadLocationTypeIdInvalid" xml:space="preserve">
+    <value>Format payload harus JSON atau XML.</value>
+  </data>
+  <data name="XPathInvalid" xml:space="preserve">
+    <value>Jalur bukan ekspresi XPath yang valid.</value>
+  </data>
+  <data name="JsonPathInvalid" xml:space="preserve">
+    <value>Jalur bukan ekspresi JSONPath yang valid.</value>
+  </data>
+  <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
+    <value>Format payload tidak dapat diubah selama {0} jalur permintaan aktif tidak valid untuk format baru: {1}. Nonaktifkan atau tulis ulang terlebih dahulu.</value>
+  </data>
 </root>

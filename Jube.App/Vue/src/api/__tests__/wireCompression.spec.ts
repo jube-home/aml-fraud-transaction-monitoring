@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {resetAntiforgeryToken, setApiHandlers, useApi} from '../useApi'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { resetAntiforgeryToken, setApiHandlers, useApi } from '../useApi'
 import {
   decodeWire,
   resetWire,
@@ -21,7 +21,7 @@ import {
   wireShapeHeader,
   messagePackType,
 } from '../wire'
-import {inflateLz4, wireCompressionHeader} from '../wireCompression'
+import { inflateLz4, wireCompressionHeader } from '../wireCompression'
 
 const serverCompressed =
   'C8012363D20000053FF91ADC002893A3474554AC6170692F456E746974792F30AE4A7562652E44746F2E5468696E6793A4504F5322001C3122000C43001C3221000D43001C3322000C43001C3421000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D430007A800505468696E67'
@@ -35,9 +35,9 @@ const schema = {
   types: {
     'Jube.Dto.Query.WireSchema.WireRouteDto': {
       fields: [
-        {index: 0, name: 'method', type: 'string'},
-        {index: 1, name: 'template', type: 'string'},
-        {index: 2, name: 'shape', type: 'string'},
+        { index: 0, name: 'method', type: 'string' },
+        { index: 1, name: 'template', type: 'string' },
+        { index: 2, name: 'shape', type: 'string' },
       ],
     },
   },
@@ -62,8 +62,8 @@ describe('wire LZ4 compression', () => {
     const rows = decodeWire(bytesOf(serverCompressed), shape, 'lz4') as Record<string, string>[]
 
     expect(rows).toHaveLength(40)
-    expect(rows[0]).toEqual({method: 'GET', template: 'api/Entity/0', shape: 'Jube.Dto.Thing'})
-    expect(rows[39]).toEqual({method: 'POST', template: 'api/Entity/4', shape: 'Jube.Dto.Thing'})
+    expect(rows[0]).toEqual({ method: 'GET', template: 'api/Entity/0', shape: 'Jube.Dto.Thing' })
+    expect(rows[39]).toEqual({ method: 'POST', template: 'api/Entity/4', shape: 'Jube.Dto.Thing' })
   })
 
   it('refuses a compression name it does not know', () => {
@@ -107,7 +107,7 @@ describe('useApi with LZ4 compressed responses', () => {
 
   it('decodes a response that names its compression in the header', async () => {
     fetchMock
-      .mockResolvedValueOnce(new Response(JSON.stringify(schema), {status: 200}))
+      .mockResolvedValueOnce(new Response(JSON.stringify(schema), { status: 200 }))
       .mockResolvedValueOnce(
         new Response(bytesOf(serverCompressed), {
           status: 200,

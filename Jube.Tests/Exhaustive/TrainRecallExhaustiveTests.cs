@@ -29,6 +29,7 @@ namespace Jube.Test.Exhaustive
 {
     using EntityAnalysisModel = EntityAnalysisModel;
 
+    [Trait("Category", "Unit")]
     public class TrainRecallExhaustiveTests
     {
         private static ActivationNetwork SigmoidOfSum(int inputs)

@@ -1,4 +1,4 @@
-﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -33,6 +33,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
+using Jube.Test.CaseRisk.Models;
 
 namespace Jube.Test.CaseDiary
 {
@@ -60,7 +61,7 @@ namespace Jube.Test.CaseDiary
         private static Task<CaseDiaryService> BuildAsync(DbContext dbContext, string? user) =>
             CaseDiaryService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus());
 
-        private async Task<(CaseRiskSeeder.Seeded Workflow, int CaseId)> OpenCaseAsync(DbContext dbContext)
+        private async Task<(CaseRiskSeeded Workflow, int CaseId)> OpenCaseAsync(DbContext dbContext)
         {
             var workflow = await seeder.SeedWorkflowAsync(dbContext);
             await seeder.GrantAsync(dbContext, workflow, Me);
@@ -237,19 +238,19 @@ namespace Jube.Test.CaseDiary
         {
             await using var dbContext = fx.GetDbContext();
             var (workflow, caseId) = await OpenCaseAsync(dbContext);
-            var settings = new Jube.CaseRisk.CaseRiskSettings();
+            var settings = new Jube.CaseRisk.Models.CaseRiskSettings();
             var assessments = new CaseRiskAssessmentRepository(dbContext);
 
             await CaseRiskSweep.RunAsync(dbContext, settings, TimeSpan.FromMinutes(15), 1000, DateTime.UtcNow,
                 TestLog.NoOp);
-            (await assessments.GetLatestAsync(caseId)).LaneId.Should().Be((byte)CaseRiskLane.Standard);
+            (await assessments.GetLastByCaseIdAsync(caseId)).LaneId.Should().Be((byte)CaseRiskLane.Standard);
 
             var service = await BuildAsync(dbContext, Me);
             await service.SetAsync(Set(caseId, CaseDiaryType.RegulatoryDeadline, DateTimeOffset.UtcNow.AddDays(20)));
             await CaseRiskSweep.RunAsync(dbContext, settings, TimeSpan.FromMinutes(15), 1000, DateTime.UtcNow,
                 TestLog.NoOp);
 
-            var regulatory = await assessments.GetLatestAsync(caseId);
+            var regulatory = await assessments.GetLastByCaseIdAsync(caseId);
             regulatory.LaneId.Should().Be((byte)CaseRiskLane.Mandatory);
             regulatory.TriggerId.Should().Be((byte)CaseRiskTrigger.DiaryLaneThreshold);
             regulatory.LaneReason.Should().Contain("regulatory");
@@ -258,12 +259,12 @@ namespace Jube.Test.CaseDiary
             await service.SetAsync(Set(caseId, CaseDiaryType.PaymentHold, DateTimeOffset.UtcNow.AddHours(4)));
             await CaseRiskSweep.RunAsync(dbContext, settings, TimeSpan.FromMinutes(15), 1000, DateTime.UtcNow,
                 TestLog.NoOp);
-            (await assessments.GetLatestAsync(caseId)).LaneId.Should().Be((byte)CaseRiskLane.LiveMoney);
+            (await assessments.GetLastByCaseIdAsync(caseId)).LaneId.Should().Be((byte)CaseRiskLane.LiveMoney);
 
             await service.ClearAsync(new CaseDiaryClearDto { CaseId = caseId });
             await CaseRiskSweep.RunAsync(dbContext, settings, TimeSpan.FromMinutes(15), 1000, DateTime.UtcNow,
                 TestLog.NoOp);
-            var cleared = await assessments.GetLatestAsync(caseId);
+            var cleared = await assessments.GetLastByCaseIdAsync(caseId);
             cleared.LaneId.Should().Be((byte)CaseRiskLane.Standard);
             cleared.TriggerId.Should().Be((byte)CaseRiskTrigger.DiaryLaneThreshold);
             workflow.WorkflowGuid.Should().NotBeEmpty();

@@ -12,30 +12,22 @@
  */
 
 using System.Text.Json;
+using Jube.Data.Query.InsertGraphEntityMatchHardIdentifierQuery;
+using Jube.Data.Query.UpdateGraphEntityMatchAutoConfirmedQuery;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dictionary.Fuzzy;
 using Jube.Dto.Options;
 using Jube.Engine.Sanctions;
+using Jube.Service.Query.Graph.Resolution.Models;
 using LinqToDB.Async;
 using LinqToDB.Data;
 using log4net;
+using Jube.Data.Query.RecomputeGraphEntityResolutionQuery;
 
 namespace Jube.Service.Query.Graph.Resolution
 {
-    public sealed record GraphEntityResolutionOptions(
-        int MaximumCluster = 10,
-        bool AutoConfirmHard = false,
-        IReadOnlyList<string>? FuzzyKeys = null,
-        double MinimumPosterior = 0.2,
-        double ClosenessThreshold = 0.92,
-        int MaximumTokenFrequency = 50,
-        int MaximumNodesPerKey = 20000);
-
-    public sealed record GraphEntityResolutionResult(int Tenants, int HardCandidates, int FuzzyCandidates,
-        int AutoConfirmed, int ResolvedNodes);
-
     public sealed class GraphEntityResolutionJob(string connectionString, ILog log,
         GraphEntityResolutionOptions options)
     {
@@ -44,44 +36,13 @@ namespace Jube.Service.Query.Graph.Resolution
         public const double CloseAgreementM = 0.6;
         public const double CloseAgreementU = 0.001;
 
-        private const string HardSql = """
-            INSERT INTO "GraphEntityMatch" ("TenantRegistryId","NodeIdA","NodeIdB","SourceId","Posterior","Evidence",
-                "DecisionId","CreatedDate")
-            SELECT @tenant, LEAST(a."FromNodeId", b."FromNodeId"), GREATEST(a."FromNodeId", b."FromNodeId"), 1, @posterior,
-                jsonb_build_object('identifierKey', n."Key", 'identifierValue', n."Value", 'edge', d."Name",
-                    'records', k."K"),
-                1, (now() at time zone 'utc')
-            FROM "GraphEdge" a
-            JOIN "GraphEdge" b ON b."TenantRegistryId" = a."TenantRegistryId"
-                AND b."GraphRegistryEdgeGuid" = a."GraphRegistryEdgeGuid" AND b."ToNodeId" = a."ToNodeId"
-                AND b."FromNodeId" > a."FromNodeId"
-            JOIN "GraphRegistryEdge" d ON d."Guid" = a."GraphRegistryEdgeGuid" AND COALESCE(d."Deleted", 0) = 0
-                AND d."Hard" = 1
-            JOIN "GraphNode" n ON n."Id" = a."ToNodeId" AND n."Hub" = 0
-            JOIN "GraphNode" fa ON fa."Id" = a."FromNodeId"
-            JOIN "GraphNode" fb ON fb."Id" = b."FromNodeId" AND fb."Key" = fa."Key"
-            JOIN (SELECT "GraphRegistryEdgeGuid" AS "Def", "ToNodeId" AS "To", COUNT(DISTINCT "FromNodeId") AS "K"
-                  FROM "GraphEdge" WHERE "TenantRegistryId" = @tenant AND "Restricted" = 0
-                  GROUP BY "GraphRegistryEdgeGuid", "ToNodeId" HAVING COUNT(DISTINCT "FromNodeId") <= @maximum) k
-                ON k."Def" = a."GraphRegistryEdgeGuid" AND k."To" = a."ToNodeId"
-            WHERE a."TenantRegistryId" = @tenant AND a."Restricted" = 0 AND b."Restricted" = 0
-            ON CONFLICT ("TenantRegistryId","NodeIdA","NodeIdB") DO NOTHING
-            """;
-
-        private const string AutoConfirmSql = """
-            UPDATE "GraphEntityMatch" SET "DecisionId" = 2, "DecidedUser" = 'System',
-                "DecidedDate" = (now() at time zone 'utc'), "DecisionNote" = 'Shared hard identifier (automatic).'
-            WHERE "TenantRegistryId" = @tenant AND "SourceId" = 1 AND "DecisionId" = 1
-            """;
-
         public async Task<GraphEntityResolutionResult> RunOnceAsync(CancellationToken token = default)
         {
             await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString,
                 log);
 
-            var tenants = await dbContext.GraphRegistry
-                .Where(r => r.Active == 1 && (r.Deleted == null || r.Deleted == 0) && r.TenantRegistryId != null)
-                .Select(r => r.TenantRegistryId!.Value).Distinct().ToListAsync(token).ConfigureAwait(false);
+            var tenants = await new GraphRegistryRepository(dbContext, 0)
+                .ListTenantRegistryIdAllTenantsActiveOnlyAsync(token).ConfigureAwait(false);
 
             int hard = 0, fuzzy = 0, auto = 0, resolved = 0;
 
@@ -89,23 +50,30 @@ namespace Jube.Service.Query.Graph.Resolution
             {
                 token.ThrowIfCancellationRequested();
 
-                hard += await dbContext.ExecuteAsync(HardSql, token, new DataParameter("tenant", tenant),
-                    new DataParameter("posterior", HardPosterior),
-                    new DataParameter("maximum", options.MaximumCluster)).ConfigureAwait(false);
+                hard += await new InsertGraphEntityMatchHardIdentifierQuery(dbContext)
+                    .ExecuteAsync(tenant, HardPosterior, options.MaximumCluster, token).ConfigureAwait(false);
 
                 fuzzy += await FuzzyAsync(dbContext, tenant, token).ConfigureAwait(false);
 
                 if (options.AutoConfirmHard)
                 {
-                    auto += await dbContext.ExecuteAsync(AutoConfirmSql, token, new DataParameter("tenant", tenant))
+                    auto += await new UpdateGraphEntityMatchAutoConfirmedQuery(dbContext).ExecuteAsync(tenant, token)
                         .ConfigureAwait(false);
                 }
 
-                resolved += await new GraphEntityMatchRepository(dbContext)
-                    .RecomputeResolutionAsync(tenant, token).ConfigureAwait(false);
+                resolved += await new RecomputeGraphEntityResolutionQuery(dbContext, tenant)
+                    .ExecuteAsync(token).ConfigureAwait(false);
             }
 
             return new GraphEntityResolutionResult(tenants.Count, hard, fuzzy, auto, resolved);
+        }
+
+        public static double ExactValueFrequency(int nodesWithValue, int nodes)
+        {
+            var others = Math.Max(1, nodes - 2);
+            var sharing = Math.Max(0, nodesWithValue - 2);
+
+            return Math.Max(CloseAgreementU, (double)sharing / others);
         }
 
         public static string Fold(string value)
@@ -141,10 +109,8 @@ namespace Jube.Service.Query.Graph.Resolution
 
             foreach (var key in options.FuzzyKeys ?? [])
             {
-                var nodes = await dbContext.GraphNode
-                    .Where(n => n.TenantRegistryId == tenant && n.Key == key)
-                    .OrderBy(n => n.Id).Take(options.MaximumNodesPerKey)
-                    .Select(n => new { n.Id, n.Value }).ToListAsync(token).ConfigureAwait(false);
+                var nodes = await new GraphNodeRepository(dbContext, tenant)
+                    .GetValueByKeyOrderByIdAsync(key, options.MaximumNodesPerKey, token).ConfigureAwait(false);
 
                 var folded = nodes.ToDictionary(n => n.Id, n => Fold(n.Value));
                 var byValue = folded.Values.GroupBy(v => v).ToDictionary(g => g.Key, g => g.Count());
@@ -164,7 +130,7 @@ namespace Jube.Service.Query.Graph.Resolution
                 }
 
                 var seen = new HashSet<(long, long)>();
-                var repository = new GraphEntityMatchRepository(dbContext);
+                var repository = new GraphEntityMatchRepository(dbContext, tenant);
 
                 foreach (var list in postings.Values.Where(l => l.Count >= 2 && l.Count <= options.MaximumTokenFrequency))
                 {
@@ -182,8 +148,7 @@ namespace Jube.Service.Query.Graph.Resolution
 
                             var a = folded[low];
                             var b = folded[high];
-                            var others = Math.Max(1, folded.Count - 1);
-                            var frequency = (double)Math.Max(0, byValue[a] - 1) / others;
+                            var frequency = ExactValueFrequency(byValue[a], folded.Count);
                             var comparison = Compare(a, b, frequency, options.ClosenessThreshold);
 
                             if (comparison is null)

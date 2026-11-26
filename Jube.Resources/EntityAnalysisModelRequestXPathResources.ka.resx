@@ -102,4 +102,13 @@
     <data name="SearchKeyCacheTtlValueRange" xml:space="preserve">
     <value>ძიების გასაღების ქეშის TTL ინტერვალის მნიშვნელობა უნდა იყოს ნული ან მეტი და არჩეული ინტერვალის ლიმიტის ფარგლებში.</value>
   </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
+  <data name="XPathInvalid" xml:space="preserve">
+    <value>გზა არ არის სწორი XPath გამოსახულება.</value>
+  </data>
+  <data name="JsonPathInvalid" xml:space="preserve">
+    <value>გზა არ არის სწორი JSONPath გამოსახულება.</value>
+  </data>
 </root>

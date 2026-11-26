@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.ResilientHttp.Models;
+
 namespace Jube.ResilientHttp
 {
     public static class HttpResilienceDefaults

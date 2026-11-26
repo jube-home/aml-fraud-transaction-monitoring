@@ -34,9 +34,7 @@ Nothing is captured while the WAF is disabled (`WafEnabled=False`; it is True by
 
 ## How it is written
 
-Matches are held in a bounded in-memory queue and flushed to the database as a single bulk insert on the interval given by `WafFlushInterval` and `WafFlushIntervalValue` (10 seconds by default), in the same pattern as the capture queue of Application Log Entry. The queue is capped at 20,000 pending entries, such that a burst of matches during an attack, or a flush cycle temporarily unable to reach the database, causes the overflow to be dropped rather than growing memory without bound or slowing down the request that triggered the capture. It is the newest match, arriving upon a full queue, that is dropped.
-
-It is the newest matches that are dropped: once 20,000 entries are pending, a further match is not queued, and those already held are kept until they are flushed.
+Matches are held in a bounded in-memory queue and flushed to the database as a single bulk insert on the interval given by `WafFlushInterval` and `WafFlushIntervalValue` (10 seconds by default), in the same pattern as the capture queue of Application Log Entry. The queue is capped at 20,000 pending entries, such that a burst of matches during an attack, or a flush cycle temporarily unable to reach the database, causes the overflow to be dropped rather than growing memory without bound or slowing down the request that triggered the capture. It is the newest match, arriving upon a full queue, that is dropped: once 20,000 entries are pending, a further match is not queued, and those already held are kept until they are flushed.
 
 ## Browsing it
 
@@ -54,4 +52,4 @@ The endpoint accepts the same parameters as that of Application Log Entry, worki
 
 The response statistics are always empty, as every column is a string, a timestamp or an identifier, and there are henceforth no continuous measured columns to summarise.
 
-{% comment %}TODO(verify): confirm on a running system the filters and the export offered by the WAF attack log page in the user interface; this page formerly stated a toolbar above the grid exposing the from, to and search filters, plus CSV export, with samplePercentage not exposed{% endcomment %}
+In the user interface the card WAF attack log opens a grid headed Waf attack, with From and To (date and time boxes, opened on the last hour), a search box labelled Value, route, signature, category contains, then Apply, Clear, Refresh and the CSV and Excel exports. The rows are sorted on the server by clicking the header of a column, and `samplePercentage` is not offered.

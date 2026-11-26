@@ -155,10 +155,12 @@ namespace Jube.Test.Service.Agent
             try
             {
                 PageAgentToolBinder.Bind(context, AgentDefinitions.HierarchyToolNames["process-observer"], TestLog.NoOp)
-                    .Should().BeEmpty("every observer tool reads the engine or needs it to be built");
+                    .Select(t => t.Function.Name).Should().BeEquivalentTo(
+                        new[] { "ProcessSearchList", "ProcessSearchGetStatistics", "ProcessDecisionLogList" },
+                        "every other observer tool reads the engine or needs it to be built");
 
                 PageAgentToolBinder.Bind(context, names, TestLog.NoOp).Select(t => t.Function.Name)
-                    .Should().BeEquivalentTo(new[] { "ProcessHookList", "ProcessHookListEvents", "ProcessBindingList", "ProcessBindingGet", "CaseDecisionRequestList", "CaseDecisionRequestGet" },
+                    .Should().BeEquivalentTo(new[] { "ProcessHookList", "ProcessHookListEvents", "ProcessBindingList", "ProcessBindingGet", "CaseDecisionRequestList", "CaseDecisionRequestListWaiting", "CaseDecisionRequestGet", "CaseDecisionRequestGetDetail", "CaseDecisionRequestWithdraw" },
                         "only the tools that need the engine disappear when the feature is off");
             }
             finally
@@ -178,7 +180,7 @@ namespace Jube.Test.Service.Agent
             skipped.Should().BeEquivalentTo(notBindableYet,
                 "narrowing this set is progress and widening it is a regression, so it is asserted exactly");
 
-            boundNames.Count.Should().Be(935);
+            boundNames.Count.Should().Be(1104);
         }
 
         private static ServiceAgentBindingContext ContextWith(DatabaseFixture fx,

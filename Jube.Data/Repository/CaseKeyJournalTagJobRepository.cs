@@ -68,12 +68,12 @@ namespace Jube.Data.Repository
             return id;
         }
 
-        public Task<CaseKeyJournalTagJob> GetAsync(Guid guid, CancellationToken token = default)
+        public Task<CaseKeyJournalTagJob> GetByGuidAsync(Guid guid, CancellationToken token = default)
         {
             return dbContext.CaseKeyJournalTagJob.FirstOrDefaultAsync(w => w.Guid == guid, token);
         }
 
-        public Task<List<CaseKeyJournalTagJob>> ListAsync(string user, Guid caseWorkflowGuid, int take,
+        public Task<List<CaseKeyJournalTagJob>> GetByRequestedUserCaseWorkflowGuidOrderByIdDescAsync(string user, Guid caseWorkflowGuid, int take,
             CancellationToken token = default)
         {
             return dbContext.CaseKeyJournalTagJob
@@ -81,7 +81,7 @@ namespace Jube.Data.Repository
                 .OrderByDescending(w => w.Id).Take(take).ToListAsync(token);
         }
 
-        public Task<bool> HasLiveUndoAsync(Guid undoOf, CancellationToken token = default)
+        public Task<bool> ExistsLiveByUndoOfGuidAsync(Guid undoOf, CancellationToken token = default)
         {
             var failed = (byte)CaseKeyJournalTagJobState.Failed;
             var cancelled = (byte)CaseKeyJournalTagJobState.Cancelled;
@@ -107,7 +107,7 @@ namespace Jube.Data.Repository
             return found.FirstOrDefault();
         }
 
-        public Task<bool> CancelRequestedAsync(long id, CancellationToken token = default)
+        public Task<bool> IsCancelRequestedAsync(long id, CancellationToken token = default)
         {
             return dbContext.CaseKeyJournalTagJob.Where(w => w.Id == id).Select(w => w.CancelRequested == 1)
                 .FirstOrDefaultAsync(token);
@@ -154,29 +154,6 @@ namespace Jube.Data.Repository
         {
             return dbContext.CaseKeyJournalTagJob.Where(w => w.Id == id).Set(s => s.StateId, (byte)state)
                 .Set(s => s.Error, error).Set(s => s.FinishedDate, DateTime.UtcNow).UpdateAsync(token);
-        }
-
-        public async Task AddRowsAsync(long jobId, IReadOnlyCollection<(Guid Transaction, string Previous)> rows,
-            CancellationToken token = default)
-        {
-            if (rows.Count == 0)
-            {
-                return;
-            }
-
-            await dbContext.BulkCopyAsync(rows.Select(row => new CaseKeyJournalTagJobRow
-            {
-                CaseKeyJournalTagJobId = jobId,
-                EntityAnalysisModelInstanceEntryGuid = row.Transaction,
-                PreviousTagJson = row.Previous
-            }), token).ConfigureAwait(false);
-        }
-
-        public Task<List<CaseKeyJournalTagJobRow>> RowsAsync(long jobId, long afterId, int take,
-            CancellationToken token = default)
-        {
-            return dbContext.CaseKeyJournalTagJobRow.Where(w => w.CaseKeyJournalTagJobId == jobId && w.Id > afterId)
-                .OrderBy(w => w.Id).Take(take).ToListAsync(token);
         }
     }
 }

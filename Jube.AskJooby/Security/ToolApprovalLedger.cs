@@ -50,6 +50,52 @@ namespace Jube.AskJooby.Security
             return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{toolName}\n{argumentsJson}")));
         }
 
+        public static string IdFor(string conversationKey, string userName, int tenantRegistryId, string argumentsHash)
+        {
+            var identity = $"{conversationKey}\n{userName.ToLowerInvariant()}\n{tenantRegistryId}\n{argumentsHash}";
+
+            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity)))[..32].ToLowerInvariant();
+        }
+
+        public TimeSpan Lifetime => lifetime;
+
+        public bool Restore(string conversationKey, string userName, int tenantRegistryId, string toolName,
+            string argumentsJson, DateTime createdUtc)
+        {
+            var hash = Hash(toolName, argumentsJson);
+
+            lock (gate)
+            {
+                Purge();
+
+                if (createdUtc < DateTime.UtcNow - lifetime
+                    || requests.Any(r => Matches(r, conversationKey, userName, tenantRegistryId)
+                                         && r.ArgumentsHash == hash))
+                {
+                    return false;
+                }
+
+                requests.Add(new ToolApprovalRequest
+                {
+                    Id = IdFor(conversationKey, userName, tenantRegistryId, hash),
+                    ConversationKey = conversationKey,
+                    UserName = userName,
+                    TenantRegistryId = tenantRegistryId,
+                    ToolName = toolName,
+                    ArgumentsHash = hash,
+                    ArgumentsJson = argumentsJson,
+                    CreatedUtc = createdUtc
+                });
+
+                while (requests.Count > capacity)
+                {
+                    requests.RemoveAt(0);
+                }
+
+                return true;
+            }
+        }
+
         public ToolApprovalRequest Request(string conversationKey, string userName, int tenantRegistryId,
             string toolName, string argumentsJson)
         {
@@ -78,7 +124,7 @@ namespace Jube.AskJooby.Security
 
                 var created = new ToolApprovalRequest
                 {
-                    Id = Guid.NewGuid().ToString("N"),
+                    Id = IdFor(conversationKey, userName, tenantRegistryId, hash),
                     ConversationKey = conversationKey,
                     UserName = userName,
                     TenantRegistryId = tenantRegistryId,

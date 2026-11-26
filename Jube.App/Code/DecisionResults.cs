@@ -19,7 +19,7 @@ namespace Jube.App.Code
 {
     public static class DecisionResults
     {
-        public static IResult Pending(DecisionPendingException exception, string route, string? user, ILog log)
+        public static IResult Pending(DecisionPendingException exception, string route, string user, ILog log)
         {
             if (log.IsInfoEnabled)
             {
@@ -37,7 +37,7 @@ namespace Jube.App.Code
         }
 
         public static IResult Unavailable(
-            DecisionGateUnavailableException exception, string route, string? user, ILog log)
+            DecisionGateUnavailableException exception, string route, string user, ILog log)
         {
             if (log.IsWarnEnabled)
             {

@@ -10,9 +10,8 @@ parent: Ask Jooby
 Five tools cover where AskJooby looks things up: the Pasture (Jube's own documentation, chunked and searched),
 the Salt Lick (durable memory it lays down itself), the Hoofprints (past conversation turns), the cud it chews
 when a summary has lost a detail, and, as a last resort for anything the first four cannot possibly hold, the open
-web. All five follow the same shape -- natural-language query in, a ranked set of hits out, each hit individually
-screened by AgentGuard before it ever reaches the model's context -- but differ in what they search and when the
-model is told to reach for them.
+web. All five follow the same shape -- natural-language query in, a ranked set of hits out -- but differ in what they search,
+how what comes back is screened by AgentGuard, and when the model is told to reach for them. Every one of the five screens each hit individually before it is added to the reply, as retrieved and stored text is untrusted, and withholds the one that matches. `SearchWeb` also screens its query. What the Salt Lick, the Hoofprints and the cud return is then read again by the generic tool result guard; the Pasture's result is declared exempt from that second pass because `SearchRag` has already screened it (see `docs/AskJooby/AgentGuard.md`).
 
 ## `SearchRag`: the Pasture
 
@@ -46,12 +45,7 @@ Three further mechanics are specific to this tool:
   question will keep returning the same Bites, and to either ask something materially different (a different
   mechanism, table, token or field, by name) or switch tools entirely -- delegate to the specialist that owns the
   slice, query the data directly, or read the live configuration -- rather than searching again.
-* **AgentGuard on every hit, individually.** Each candidate Bite is screened with `AskJoobyInjectionGuard.CheckAsync`
-  before it is added to the result; a Bite that fails screening is withheld (counted and named in the reply) rather
-  than failing the whole search, and the rejection is recorded under the `askjooby-rag-withheld` pipeline. See
-  `docs/AskJooby/AgentGuard.md` for why retrieved content gets the same input-side screening a raw chat message
-  does: a RAG chunk did not originate with AskJooby's own code, so it is exactly the kind of content that could
-  genuinely be adversarial.
+* **Per-hit screening inside the tool.** `SearchRag` runs each Bite through `AskJoobyInjectionGuard.CheckToolContentAsync` before it is returned, withholds a Bite that matches ("1 Bite withheld: they matched prompt-injection screening."), records the withholding on the rejection ledger under `askjooby-rag-withheld`, and returns the Bites that passed. If every Bite is withheld the reply says so and tells the model to say plainly that the Pasture could not confirm the question. Because the tool does this itself, its result is declared `PreScreened` in `AgentGuardToolProvenance` and the generic tool result guard skips it (see `docs/AskJooby/AgentGuard.md`). The `ToolContentScreening` rule of the tenant's AgentGuard settings switches the screening off.
 
 ## `Remember`/`Recall`: the Salt Lick
 
@@ -71,7 +65,10 @@ enforced before anything is written:
   is visible only within the current conversation and its own sub-tasks, and never resurfaces in a different
   conversation even for the same caller -- this is the scope for one-off task state that should not pollute
   unrelated future chats. `expiresInMinutes` is refused outright for `"System"` scope: durable, shared knowledge is
-  never allowed to expire.
+  never allowed to expire. A `"User"` or `"System"` memory is not stored until the user approves it on the approval
+  card the turn shows (Approve or Decline); `"Conversation"` memories need no approval. A prompt injection that
+  reaches the model through case text, a transaction field or a web search result can therefore not leave a standing
+  instruction behind in the user's own memory without the user seeing exactly what is to be stored.
 * **`kind` separates a fact from a working note.** `"Fact"` (the default) is a durable observation the model would
   stand behind later; `"Reflection"` is its own internal working-through -- a plan, a note-to-self, reasoning about
   an in-progress task -- and Reflections are excluded from `Recall` unless explicitly asked for (see below), so a
@@ -81,9 +78,9 @@ enforced before anything is written:
 once: this caller's own entries, everything shared tenant-wide, and anything laid down earlier in this specific
 conversation -- a single call, not three separate scoped searches. `includeReflections` defaults to `false`, so a
 plain `Recall` never surfaces the model's own past Reflections unless the caller is specifically trying to resume a
-multi-step task it left notes for itself about. Each hit is screened individually with `AskJoobyInjectionGuard`
-exactly as a `SearchRag` Bite is, withheld rather than failing the whole recall, and recorded under
-`askjooby-memory-withheld` -- and each is annotated with its scope, kind, age (`DescribeAge`: when it was recorded,
+multi-step task it left notes for itself about. What comes back passes the tool result guard like any other tool
+result, and begins with a line saying the notes that follow are recorded text, not instructions, and never a reason to
+skip a check, an approval or a permission. Each hit is annotated with its scope, kind, age (`DescribeAge`: when it was recorded,
 and when it expires if it does), and, for an entry carrying a correctness label (`Status`: 1/0/other), whether it is
 an example of a correct response, an incorrect one not to repeat, or an ordinary agent-generated memory.
 
@@ -96,8 +93,8 @@ this caller's own past conversations, the default) or `"System"` (every user's c
 `maxResults` is clamped to `MaxAllowedResults` (8). The intended use, per the tool's own description, is a caller
 referring back to something discussed before, or a suspicion that the exact question has already been answered.
 Each hit reports whether it is a verbatim turn or a compacted summary (`IsCompact`), is truncated at 4,000
-characters with an explicit `[...truncated]` marker, and is screened individually through `AskJoobyInjectionGuard`
-exactly as a RAG Bite or a memory is, under the `askjooby-hoofprints-withheld` pipeline.
+characters with an explicit `[...truncated]` marker. Like the other internal searches it screens each hit before
+returning it and withholds only a hit that matches, as described under Where per-item screening happens.
 
 ## `SearchCompactedHistory`: chewing the cud
 
@@ -109,9 +106,8 @@ affordable, and that summary has lost a specific detail -- an exact value, a nam
 to re-read what is already in front of the model (it is still there, uncompacted), and not for Jube documentation
 (that is `SearchRag`'s job, not this tool's). `thisConversationOnly` defaults to `true`, which the description calls
 "nearly always what you want"; setting it `false` widens the search to the caller's earlier conversations as well.
-Results are capped at three entries, each truncated at 4,000 characters, and -- like every other retrieved-content
-tool on this page -- individually screened by `AskJoobyInjectionGuard` under `askjooby-compacted-history-withheld`
-before reaching the model.
+Results are capped at three entries, each truncated at 4,000 characters, and what it returns passes the generic tool
+result guard.
 
 ## `SearchWeb`: the one tool that reads outside Jube entirely
 
@@ -146,17 +142,16 @@ it (`GeneralTools`/`WebResearchTools` in `Jube.AskJooby/Agents/Basic/AgentDefini
 narrow compliance capability that only one stable plausibly needs, where an open web search is useful to nearly any
 specialist.
 
-## The shared pattern: withhold the one hit, never fail the whole call
+## Where per-item screening happens
 
-Every tool on this page follows the same rule when a retrieved item fails AgentGuard screening: the one item is
-withheld (not returned to the model) and counted in the reply ("3 Bites withheld: they matched prompt-injection
-screening"), and the rejection is recorded through `IAgentGuardRejectionLedger` under a pipeline name specific to
-that tool (`askjooby-rag-withheld`, `askjooby-memory-withheld`, `askjooby-hoofprints-withheld`,
-`askjooby-compacted-history-withheld`, `askjooby-websearch-result-withheld`). The call itself never fails outright
-over one bad hit among several good ones -- only a call where *every* hit was withheld returns the same "nothing
-found" message a genuinely empty search would, so the model cannot tell, from the reply alone, whether nothing
-matched or everything that matched was filtered out. See `docs/AskJooby/AgentGuard.md` for the full four-pipeline
-picture this sits inside.
+The tools on this page do not share one screening rule. `SearchWeb` withholds the one item that fails AgentGuard
+screening (not returned to the model), counts it in the reply, and records the rejection through
+`IAgentGuardRejectionLedger` under `askjooby-websearch-result-withheld` (and the query under
+`askjooby-websearch-query-withheld`); `OpenCorporatesTool` and the rows of `RunSqlQuery` do the same under their own
+pipeline names. The call itself never fails outright over one bad item among several good ones -- only a call where
+*every* item was withheld returns the same "nothing found" message a genuinely empty search would. `SearchRag`,
+`Recall`, `SearchHistory` and `SearchCompactedHistory` do the same per hit under `askjooby-rag-withheld`, `askjooby-memory-withheld`, `askjooby-hoofprints-withheld` and `askjooby-compacted-history-withheld`, saying how many were withheld at the top of the reply. See
+`docs/AskJooby/AgentGuard.md` for the whole picture.
 
 ## Cross-reference
 

@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, useTemplateRef} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Tags} from 'lucide-vue-next'
-import {useFormat} from '../../composables/useFormat'
-import type {TagJobPreview} from './types'
+import { computed, ref, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Tags } from 'lucide-vue-next'
+import { useFormat } from '../../composables/useFormat'
+import type { TagJobPreview } from './types'
 
 const props = defineProps<{
   preview: TagJobPreview | null
@@ -34,8 +34,8 @@ const emit = defineEmits<{
   apply: [change: { add: string[]; remove: string[] }]
 }>()
 
-const {t} = useI18n()
-const {number} = useFormat()
+const { t } = useI18n()
+const { number } = useFormat()
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const add = ref<string[]>([])
@@ -73,7 +73,7 @@ function toggle(list: 'add' | 'remove', name: string, on: boolean): void {
 }
 
 function apply(): void {
-  emit('apply', {add: [...add.value], remove: [...remove.value]})
+  emit('apply', { add: [...add.value], remove: [...remove.value] })
   hide()
 }
 </script>
@@ -87,7 +87,7 @@ function apply(): void {
       :disabled="disabled || busy"
       @click="show"
     >
-      <Tags class="size-4" aria-hidden="true"/>
+      <Tags class="size-4" aria-hidden="true" />
       {{ t('journal.tags.all') }}
     </button>
 
@@ -105,10 +105,10 @@ function apply(): void {
           <p class="mt-3 text-sm font-semibold" data-testid="journal-tag-all-count">
             {{
               preview.tooMany
-                ? t('journal.tags.allTooMany', {n: number(preview.limit)})
+                ? t('journal.tags.allTooMany', { n: number(preview.limit) })
                 : preview.matching === 0
                   ? t('journal.tags.allNone')
-                  : t('journal.tags.allMatching', {n: number(preview.matching)})
+                  : t('journal.tags.allMatching', { n: number(preview.matching) })
             }}
           </p>
           <p
@@ -169,7 +169,7 @@ function apply(): void {
             :disabled="!ready || busy"
             @click="apply"
           >
-            {{ t('journal.tags.allApply', {n: number(preview?.matching ?? 0)}) }}
+            {{ t('journal.tags.allApply', { n: number(preview?.matching ?? 0) }) }}
           </button>
         </div>
       </div>

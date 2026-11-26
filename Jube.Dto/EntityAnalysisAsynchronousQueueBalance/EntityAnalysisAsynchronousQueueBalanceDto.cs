@@ -54,5 +54,17 @@ namespace Jube.Dto.EntityAnalysisAsynchronousQueueBalance
         int Notification,
         [property: Key(7)] [property: Description("Count of items queued for asynchronous Web hook dispatch in this interval.")]
         [property: ListColumn(Order = 55, Format = GridFormat.Integer)]
-        int Webhook);
+        int Webhook,
+        [property: Key(8)] [property: Description("Count of items queued for asynchronous Process start in this interval.")]
+        [property: ListColumn(Order = 57, Format = GridFormat.Integer)]
+        int Process,
+        [property: Key(9)] [property: Description("Count of asynchronous model invocations waiting in the in-memory invoke queue when this row was sampled.")]
+        [property: ListColumn(Order = 65, Title = "Asynchronous Invoke", Format = GridFormat.Integer)]
+        int AsynchronousInvoke,
+        [property: Key(10)] [property: Description("Count of asynchronous callbacks still waiting for their response when this row was sampled.")]
+        [property: ListColumn(Order = 70, Title = "Callback", Format = GridFormat.Integer)]
+        int Callback,
+        [property: Key(11)] [property: Description("Count of implicit asynchronous invocations that were overdue for their recall when this row was sampled.")]
+        [property: ListColumn(Order = 75, Title = "Implicit Async Overdue", Format = GridFormat.Integer)]
+        int ImplicitAsyncOverdue);
 }

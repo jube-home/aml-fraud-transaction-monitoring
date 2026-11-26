@@ -46,8 +46,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelAsynchronousQueueBalanceListQuer
 
             var statisticsRows = await BuildFilteredQuery(includeAllTenants, from, to, search, samplePercentage)
                 .OrderByDescending(o => o.Id)
-                .Take(statisticsCap)
-                .ToListAsync(token).ConfigureAwait(false);
+                .Take(SummaryStatistics.Cap(statisticsCap))
+                .ToBoundedListAsync(dbContext, token).ConfigureAwait(false);
 
             var archive = statisticsRows.Select(s => (double)s.Archive.GetValueOrDefault())
                 .ToArray();

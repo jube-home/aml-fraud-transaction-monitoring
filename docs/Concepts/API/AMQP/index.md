@@ -63,5 +63,3 @@ Queuing the message will make it available asynchronously to an instance of Jube
   "Payload": { }
 }
 ```
-
-{% comment %}TODO(verify): replace the abbreviated response above with a message captured from a queue bound to the jubeOutbound exchange on a running system with AMQP enabled{% endcomment %}

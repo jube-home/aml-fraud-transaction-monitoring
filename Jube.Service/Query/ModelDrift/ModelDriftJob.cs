@@ -15,14 +15,14 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
+using Jube.Service.Query.ModelDrift.Models;
+using Jube.Data.Query.GetUserNamesByTenantRegistryIdAndPermissionSpecificationIdQuery;
+using Jube.Data.Query.GetEntityAnalysisModelsWithRecentArchiveQuery;
+using Jube.Data.Query.GetModelDriftScoreNamesQuery;
+using Jube.Data.Query.GetModelDriftScoresQuery;
 
 namespace Jube.Service.Query.ModelDrift
 {
-    public sealed record ModelDriftOptions(int RecentDays = 7, int BaselineDays = 28, int MinimumSamples = 200,
-        int MaximumSamples = 50000, int Bins = 10);
-
-    public sealed record ModelDriftResult(int Checked, int Significant, int Notified);
-
     public static class ModelDriftJob
     {
         public const int ModelPermission = 6;
@@ -30,8 +30,11 @@ namespace Jube.Service.Query.ModelDrift
         public static async Task<ModelDriftResult> RunOnceAsync(DbContext dbContext, DateTime now,
             ModelDriftOptions options, CancellationToken token = default)
         {
-            var repository = new ModelDriftRepository(dbContext);
-            var rescreen = new SanctionRescreenRepository(dbContext);
+            var observationRepository = new ModelDriftObservationRepository(dbContext);
+            var modelsQuery = new GetEntityAnalysisModelsWithRecentArchiveQuery(dbContext);
+            var scoreNamesQuery = new GetModelDriftScoreNamesQuery(dbContext);
+            var scoresQuery = new GetModelDriftScoresQuery(dbContext);
+            var permissionHolders = new GetUserNamesByTenantRegistryIdAndPermissionSpecificationIdQuery(dbContext);
             var notifications = new UserNotificationRepository(dbContext);
             var recentFrom = now.AddDays(-options.RecentDays);
             var baselineFrom = recentFrom.AddDays(-options.BaselineDays);
@@ -39,20 +42,20 @@ namespace Jube.Service.Query.ModelDrift
             var significant = 0;
             var notified = 0;
 
-            foreach (var model in await repository.ListModelsWithRecentArchiveAsync(recentFrom, token)
+            foreach (var model in await modelsQuery.ExecuteAsync(recentFrom, token)
                          .ConfigureAwait(false))
             {
                 foreach (var source in new[] { (short)ModelDriftSource.Exhaustive,
                              (short)ModelDriftSource.AdvancedAnalytics })
                 {
-                    foreach (var name in await repository.ListScoreNamesAsync(model.ModelId, source, recentFrom, token)
+                    foreach (var name in await scoreNamesQuery.ExecuteAsync(model.ModelId, source, recentFrom, token)
                                  .ConfigureAwait(false))
                     {
                         token.ThrowIfCancellationRequested();
 
-                        var current = await repository.ListScoresAsync(model.ModelId, source, name, recentFrom,
+                        var current = await scoresQuery.ExecuteAsync(model.ModelId, source, name, recentFrom,
                             now.AddMinutes(1), options.MaximumSamples, token).ConfigureAwait(false);
-                        var baseline = await repository.ListScoresAsync(model.ModelId, source, name, baselineFrom,
+                        var baseline = await scoresQuery.ExecuteAsync(model.ModelId, source, name, baselineFrom,
                             recentFrom, options.MaximumSamples, token).ConfigureAwait(false);
 
                         if (current.Count < options.MinimumSamples || baseline.Count < options.MinimumSamples)
@@ -62,10 +65,11 @@ namespace Jube.Service.Query.ModelDrift
 
                         var psi = PopulationStability.Compute(baseline, current, options.Bins);
                         var status = PopulationStability.Status(psi);
-                        var previous = await repository.LatestStatusAsync(model.ModelId, source, name, token)
-                            .ConfigureAwait(false);
+                        var previous = (await observationRepository
+                            .GetLastByEntityAnalysisModelIdSourceIdScoreNameAsync(model.ModelId, source, name, token)
+                            .ConfigureAwait(false))?.StatusId;
 
-                        await repository.InsertObservationAsync(new ModelDriftObservation
+                        await observationRepository.InsertAsync(new ModelDriftObservation
                         {
                             TenantRegistryId = model.TenantRegistryId,
                             EntityAnalysisModelId = model.ModelId,
@@ -97,7 +101,7 @@ namespace Jube.Service.Query.ModelDrift
                             model = model.Name, source, score = name, psi = Math.Round(psi, 3)
                         });
 
-                        foreach (var user in await rescreen.ListPermissionHoldersAsync(model.TenantRegistryId,
+                        foreach (var user in await permissionHolders.ExecuteAsync(model.TenantRegistryId,
                                      ModelPermission, token).ConfigureAwait(false))
                         {
                             if (await notifications.InsertIfNewAsync(new UserNotification

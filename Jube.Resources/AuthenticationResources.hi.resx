@@ -63,7 +63,7 @@
     <data name="MissingNewPassword" xml:space="preserve">
     <value>नया पासवर्ड नहीं दिया गया।</value>
   </data>
-    <data name="AuthorizedUserNameNull" xml:space="preserve">
+    <data name="AuthorisedUserNameNull" xml:space="preserve">
     <value>अधिकृत, लेकिन उपयोगकर्ता नाम रिक्त है।</value>
   </data>
     <data name="UserNameRequired" xml:space="preserve">
@@ -77,5 +77,11 @@
   </data>
     <data name="NewPasswordRequired" xml:space="preserve">
     <value>'नया पासवर्ड' रिक्त नहीं होना चाहिए।</value>
+  </data>
+    <data name="TotpCodeFormat" xml:space="preserve">
+    <value>कोड छह अंकों का होना चाहिए।</value>
+  </data>
+    <data name="TotpAlreadySetUp" xml:space="preserve">
+    <value>प्रमाणक पहले ही सेट अप किया जा चुका है।</value>
   </data>
 </root>

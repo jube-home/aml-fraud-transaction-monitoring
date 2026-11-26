@@ -22,6 +22,7 @@ namespace Jube.Validations.Repository.CaseWorkflowXPath
 {
     public sealed class CaseWorkflowXPathDtoValidator : AbstractValidator<CaseWorkflowXPathDto>
     {
+        private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
         private const int MaxRoleId = 6;
         private const int MaxRegularExpressionLength = 1024;
@@ -30,6 +31,12 @@ namespace Jube.Validations.Repository.CaseWorkflowXPath
 
         public CaseWorkflowXPathDtoValidator(CaseWorkflowXPathRepository repository, IStringLocalizer localiser)
         {
+            RuleFor(p => p.Description)
+                .MaximumLength(MaxDescriptionLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[CaseWorkflowXPathResources.DescriptionMaxLength], MaxDescriptionLength))
+                .WithErrorCode("DescriptionMaximumLength");
+
             RuleFor(p => p.RoleId)
                 .InclusiveBetween(0, MaxRoleId)
                 .WithMessage(_ => localiser[CaseWorkflowXPathResources.RoleIdInvalid])
@@ -69,7 +76,7 @@ namespace Jube.Validations.Repository.CaseWorkflowXPath
                 .WithMessage(_ => localiser[CaseWorkflowXPathResources.SourceRequired])
                 .WithErrorCode("SourceNotEmpty")
                 .MustAsync(async (dto, sourceGuid, cancellation) =>
-                    await repository.FindSourceAsync(dto.CaseWorkflowId, sourceGuid, cancellation) is not null)
+                    await repository.GetSourceByCaseWorkflowIdSourceGuidAsync(dto.CaseWorkflowId, sourceGuid, cancellation) is not null)
                 .WithMessage(_ => localiser[CaseWorkflowXPathResources.SourceNotFound])
                 .WithErrorCode("SourceNotFound");
 

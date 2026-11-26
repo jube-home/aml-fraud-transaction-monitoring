@@ -56,5 +56,9 @@ namespace Jube.Resources
         public const string ActivationSampleRange = nameof(ActivationSampleRange);
         public const string PriorityRange = nameof(PriorityRange);
         public const string JsonInvalid = nameof(JsonInvalid);
+        public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
+        public const string ProcessDefinitionKeyRequired = nameof(ProcessDefinitionKeyRequired);
+        public const string ProcessDefinitionKeyMaxLength = nameof(ProcessDefinitionKeyMaxLength);
+        public const string ProcessDefinitionKeyNotApproved = nameof(ProcessDefinitionKeyNotApproved);
     }
 }

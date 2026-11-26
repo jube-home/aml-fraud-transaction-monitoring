@@ -111,4 +111,16 @@
     <data name="ProcessStepsUnavailable" xml:space="preserve">
     <value>تعذّر على Jube الوصول إلى محرك العمليات، لذلك لا يمكنه معرفة ما إذا كانت لهذه القضية خطوات تالية ما زالت مفتوحة. حاول مرة أخرى بعد قليل.</value>
   </data>
+    <data name="ClosedStatusIdMinimum" xml:space="preserve">
+    <value>يجب أن تكون حالة الإغلاق رقمًا صحيحًا غير سالب.</value>
+  </data>
+    <data name="ClosedStatusIdRange" xml:space="preserve">
+    <value>يجب أن تكون حالة الإغلاق رقمًا صحيحًا من 0 إلى 4.</value>
+  </data>
+    <data name="ClosedReasonIdRange" xml:space="preserve">
+    <value>يجب أن يكون سبب الإغلاق رقمًا صحيحًا من 0 إلى 8.</value>
+  </data>
+    <data name="ClosedReasonNoteLength" xml:space="preserve">
+    <value>يجب ألا تتجاوز ملاحظة سبب الإغلاق 1000 حرف.</value>
+  </data>
 </root>

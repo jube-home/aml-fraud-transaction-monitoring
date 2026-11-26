@@ -180,11 +180,11 @@ namespace Jube.Data.Query.GetEntityAnalysisModelOverrideQuery
             ];
         }
 
-        public async Task<IEnumerable<EntityAnalysisModelOverrideQueryRow>> ExecuteAsync(string overrideKey,
+        public Task<IEnumerable<EntityAnalysisModelOverrideQueryRow>> ExecuteAsync(string overrideKey,
             string overrideKeyValue,
             CancellationToken token = default)
         {
-            return await ExecuteAsync(overrideKey, overrideKeyValue, 1, token).ConfigureAwait(false);
+            return ExecuteAsync(overrideKey, overrideKeyValue, 1, token);
         }
 
         public async Task<IEnumerable<EntityAnalysisModelOverrideQueryRow>> ExecuteAsync(string overrideKey,

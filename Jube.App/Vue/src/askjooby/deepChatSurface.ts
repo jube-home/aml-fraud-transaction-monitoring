@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {DeepChat} from 'deep-chat'
-import type {ChatSurface} from './controller'
+import type { DeepChat } from 'deep-chat'
+import type { ChatSurface } from './controller'
 
 export function createDeepChatSurface(element: DeepChat): ChatSurface {
   return {
     add(message) {
-      element.addMessage({role: message.role, text: message.text, html: message.html})
+      element.addMessage({ role: message.role, text: message.text, html: message.html })
 
       return element.getMessages().length - 1
     },

@@ -49,5 +49,6 @@ namespace Jube.Data.Poco
         [Association(ThisKey = "EntityAnalysisModelId", OtherKey = "Id", CanBeNull = true)]
         [IgnoreMember]
         public EntityAnalysisModel EntityAnalysisModel { get; set; }
+        [Column] [Nullable] [Key(19)] public string Description { get; set; }
     }
 }

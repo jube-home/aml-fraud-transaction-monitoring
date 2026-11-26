@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {GridColumn} from '../../components/dataGridTypes'
-import {stateClass, stateText} from '../detail/holdText'
-import {laneClass, lettersOf} from './lanes'
-import {paintFor, type RowPaint} from './paint'
-import {guidOf} from './tags'
-import type {NotableRow, JournalColumn, JournalRow, NoveltyField} from './types'
+import type { GridColumn } from '../../components/dataGridTypes'
+import { stateClass, stateText } from '../detail/holdText'
+import { laneClass, lettersOf } from './lanes'
+import { paintFor, type RowPaint } from './paint'
+import { guidOf } from './tags'
+import type { NotableRow, JournalColumn, JournalRow, NoveltyField } from './types'
 
 export type Translate = (key: string, values?: Record<string, unknown>) => string
 
@@ -167,7 +167,7 @@ function unusualCell(raw: unknown, t: Translate): HTMLElement {
 }
 
 function leadColumn(column: JournalColumn, context: JournalContext): GridColumn {
-  const {t, dateTime, number} = context
+  const { t, dateTime, number } = context
 
   if (column.name === 'ReferenceDate') {
     return {
@@ -213,20 +213,20 @@ function leadColumn(column: JournalColumn, context: JournalContext): GridColumn 
 
         return typeof value === 'number'
           ? element(
-            'span',
-            `badge badge-sm whitespace-nowrap ${stateClass(value)}`,
-            stateText(t, value),
-          )
+              'span',
+              `badge badge-sm whitespace-nowrap ${stateClass(value)}`,
+              stateText(t, value),
+            )
           : element('span', '', '')
       },
     }
   }
 
-  return {field: column.name, title: t('journal.column.activations'), minWidth: 160}
+  return { field: column.name, title: t('journal.column.activations'), minWidth: 160 }
 }
 
 function lensColumn(column: JournalColumn, context: JournalContext): GridColumn {
-  const {t, dateTime, fixed} = context
+  const { t, dateTime, fixed } = context
   const prefix = groupLabel(column.group, t)
   const title = prefix === '' ? column.title : `${prefix}: ${column.title}`
 
@@ -240,14 +240,14 @@ function lensColumn(column: JournalColumn, context: JournalContext): GridColumn 
 
         return value
           ? element(
-            'span',
-            `badge badge-sm whitespace-nowrap ${value === 'forced' ? 'badge-warning' : value === 'shadow' ? 'badge-ghost' : 'badge-soft'}`,
-            value === 'forced'
-              ? t('journal.rule.forced')
-              : value === 'shadow'
-                ? t('journal.rule.shadow')
-                : t('journal.rule.fired'),
-          )
+              'span',
+              `badge badge-sm whitespace-nowrap ${value === 'forced' ? 'badge-warning' : value === 'shadow' ? 'badge-ghost' : 'badge-soft'}`,
+              value === 'forced'
+                ? t('journal.rule.forced')
+                : value === 'shadow'
+                  ? t('journal.rule.shadow')
+                  : t('journal.rule.fired'),
+            )
           : element('span', '', '')
       },
     }
@@ -306,12 +306,12 @@ export function buildColumns(
   context: JournalContext,
   novelty: readonly NoveltyField[] | null,
 ): GridColumn[] {
-  const {t} = context
+  const { t } = context
   const byName = new Map(columns.map((column) => [column.name, column]))
 
   const result: GridColumn[] = []
 
-  const {selection} = context
+  const { selection } = context
 
   if (selection) {
     result.push({
@@ -332,12 +332,12 @@ export function buildColumns(
     pinned: true,
     width: context.mappable ? 190 : 110,
     actions: () => [
-      {id: 'open', label: t('journal.action.open')},
-      ...(context.mappable ? [{id: 'map', label: t('journal.action.map')}] : []),
+      { id: 'open', label: t('journal.action.open') },
+      ...(context.mappable ? [{ id: 'map', label: t('journal.action.map') }] : []),
     ],
   })
 
-  const {pin} = context
+  const { pin } = context
 
   if (pin) {
     result.push({
@@ -417,8 +417,8 @@ export function buildColumns(
     column.pinned || column.field.startsWith('__')
       ? column
       : {
-        ...column,
-        paint: (row: object) => (row as GridRow).__paint?.cells[column.field] ?? null,
-      },
+          ...column,
+          paint: (row: object) => (row as GridRow).__paint?.cells[column.field] ?? null,
+        },
   )
 }

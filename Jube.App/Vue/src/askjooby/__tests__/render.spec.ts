@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   activityHtml,
   attachmentsHtml,
@@ -76,7 +76,7 @@ describe('metaHtml pills', () => {
   it('puts the time and each statistic in its own pill', () => {
     const html = metaHtml({
       timestamp: '2026-10-20T10:00:00Z',
-      stats: {inputTokens: 5, outputTokens: 7, durationMs: 1500},
+      stats: { inputTokens: 5, outputTokens: 7, durationMs: 1500 },
     })
 
     expect(html.match(/class="jooby-pill"/g)).toHaveLength(4)
@@ -87,22 +87,26 @@ describe('metaHtml pills', () => {
 
 describe('metaHtml', () => {
   it('offers feedback only for a message that can have it', () => {
-    expect(metaHtml({messageId: 7})).toContain('data-message-id="7"')
-    expect(metaHtml({messageId: null})).not.toContain('jooby-feedback')
+    expect(metaHtml({ messageId: 7 })).toContain('data-message-id="7"')
+    expect(metaHtml({ messageId: null })).not.toContain('jooby-feedback')
   })
 
   it('offers the not what I asked flag only for a message that can be flagged and escapes its label', () => {
-    expect(metaHtml({messageId: 7})).toContain('class="jooby-flag" data-message-id="7"')
-    expect(metaHtml({messageId: null})).not.toContain('jooby-flag')
-    expect(metaHtml({messageId: 7, labels: {good: 'g', bad: 'b', flag: '<b>x</b>'}})).toContain('&lt;b&gt;x&lt;/b&gt;')
+    expect(metaHtml({ messageId: 7 })).toContain('class="jooby-flag" data-message-id="7"')
+    expect(metaHtml({ messageId: null })).not.toContain('jooby-flag')
+    expect(metaHtml({ messageId: 7, labels: { good: 'g', bad: 'b', flag: '<b>x</b>' } })).toContain(
+      '&lt;b&gt;x&lt;/b&gt;',
+    )
   })
 
   it('does not disable the flag when the thumbs are chosen', () => {
-    expect(metaHtml({messageId: 7, chosen: true})).toMatch(/class="jooby-flag" data-message-id="7">/)
+    expect(metaHtml({ messageId: 7, chosen: true })).toMatch(
+      /class="jooby-flag" data-message-id="7">/,
+    )
   })
 
   it('locks both buttons once an answer is chosen', () => {
-    const html = metaHtml({messageId: 7, chosen: true})
+    const html = metaHtml({ messageId: 7, chosen: true })
 
     expect(html.match(/ disabled/g)).toHaveLength(2)
     expect(html).toContain('jooby-feedback-chosen')
@@ -111,7 +115,7 @@ describe('metaHtml', () => {
 
 describe('attachmentsHtml', () => {
   it('escapes names and links to the file endpoint', () => {
-    const html = attachmentsHtml([{id: 4, name: '"><x>.csv'}], (id) => `/files/${id}`)
+    const html = attachmentsHtml([{ id: 4, name: '"><x>.csv' }], (id) => `/files/${id}`)
 
     expect(html).toContain('href="/files/4"')
     expect(html).not.toContain('"><x>')
@@ -222,17 +226,22 @@ const planDetail = JSON.stringify({
   revision: 3,
   reason: 'The first source had <nothing>',
   steps: [
-    {number: 1, step: 'Find the counter', status: 'done', specialist: null},
-    {number: 2, step: 'Read <b>its</b> settings', status: 'in_progress', specialist: 'model-risk'},
-    {number: 3, step: 'Explain it', status: 'pending', specialist: null},
-    {number: 4, step: 'Skip me', status: 'skipped', specialist: null},
-    {number: 5, step: 'Stuck', status: 'blocked', specialist: null},
+    { number: 1, step: 'Find the counter', status: 'done', specialist: null },
+    {
+      number: 2,
+      step: 'Read <b>its</b> settings',
+      status: 'in_progress',
+      specialist: 'model-risk',
+    },
+    { number: 3, step: 'Explain it', status: 'pending', specialist: null },
+    { number: 4, step: 'Skip me', status: 'skipped', specialist: null },
+    { number: 5, step: 'Stuck', status: 'blocked', specialist: null },
   ],
 })
 
 const returnedDetail = JSON.stringify({
   revision: 2,
-  steps: [{number: 1, step: 'Look it up', status: 'returned', specialist: 'model-risk'}],
+  steps: [{ number: 1, step: 'Look it up', status: 'returned', specialist: 'model-risk' }],
 })
 
 describe('planHtml', () => {
@@ -287,15 +296,19 @@ describe('planHtml', () => {
   })
 
   it('shows no reason line when none was given', () => {
-    const html = planHtml(JSON.stringify({revision: 1, steps: [{step: 'Only', status: 'pending'}]}))!
+    const html = planHtml(
+      JSON.stringify({ revision: 1, steps: [{ step: 'Only', status: 'pending' }] }),
+    )!
 
     expect(html).not.toContain('jooby-plan-reason')
   })
 
   it('treats an unknown status as pending and refuses a detail that is not a plan', () => {
-    expect(parsePlan(JSON.stringify({steps: [{step: 'A', status: 'halfway'}]}))!.steps[0]!.status).toBe('pending')
+    expect(
+      parsePlan(JSON.stringify({ steps: [{ step: 'A', status: 'halfway' }] }))!.steps[0]!.status,
+    ).toBe('pending')
     expect(planHtml('not json')).toBeUndefined()
-    expect(planHtml(JSON.stringify({steps: []}))).toBeUndefined()
+    expect(planHtml(JSON.stringify({ steps: [] }))).toBeUndefined()
     expect(planHtml(null)).toBeUndefined()
   })
 })

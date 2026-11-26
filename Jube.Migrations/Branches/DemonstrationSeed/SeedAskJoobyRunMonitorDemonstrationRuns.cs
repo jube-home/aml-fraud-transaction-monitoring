@@ -14,22 +14,25 @@
 namespace Jube.Migrations.Branches.DemonstrationSeed
 {
     using FluentMigrator;
+    using Jube.Data.Seeding;
 
     [Migration(2026111910000000)]
     public class SeedAskJoobyRunMonitorDemonstrationRuns : Migration
     {
         public override void Up()
         {
+            Execute.Sql(SeedAnchors.Sql);
+
             Execute.Sql("""
                         DO $seed$
                         DECLARE
                             v_now timestamp := date_trunc('second', now() at time zone 'utc');
-                            v_tenant integer := 1;
+                            v_tenant integer := pg_temp.seed_tenant();
                             v_routing integer;
                             v_new integer;
                             v_ids integer[] := ARRAY[]::integer[];
                         BEGIN
-                            IF NOT EXISTS (SELECT 1 FROM "TenantRegistry" WHERE "Id" = v_tenant) THEN
+                            IF pg_temp.seed_skip('jube-seed:Seed:SeedAskJoobyRunMonitorDemonstrationRuns') THEN
                                 RETURN;
                             END IF;
 
@@ -147,6 +150,8 @@ namespace Jube.Migrations.Branches.DemonstrationSeed
                         END
                         $seed$
                         """);
+
+            Execute.Sql(SeedAnchors.Done(nameof(SeedAskJoobyRunMonitorDemonstrationRuns)));
         }
 
         public override void Down()

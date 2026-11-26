@@ -12,8 +12,8 @@ what happens when the engine goes away.
 
 ## What runs where
 
-Jube does not contain a process engine. It talks over HTTP to **Fluxnova**, a stock engine in its own container with its
-own Postgres database, and performs the work the engine hands out. The recipe is `docker-compose.process.yml`:
+Jube does not contain a process engine. It talks over HTTP to **Fluxnova**, a stock engine in its own container, and
+performs the work the engine hands out. The standalone recipe is `docker-compose.process.yml`, which gives the engine a Postgres database of its own (`fluxnova-db`); the quickstart `docker-compose.yml` starts the same engine as the `fluxnova` container against the Jube database instead, as the second point below says:
 
 - The engine is bound to `127.0.0.1` on `PROCESS_ENGINE_PORT` (default 8090). Do not publish it beyond the host: Jube
   is its only intended client, and the guard is not a substitute for network isolation.
@@ -39,6 +39,8 @@ Nothing in this recipe is needed unless processes are enabled.
 | ProcessWorkerMaxConcurrencyPerTenant | 4                                  | The share of those one tenant may use, so one tenant cannot starve the rest                 |
 | ProcessManualMaxStartsPerMinute      | 60                                 | The most instances of one process that people or tool steps may start in a minute for a tenant; more are refused until the minute passes |
 | ProcessManualMaxConcurrentInstances  | 200                                | The most running instances of one process a tenant may have before a manual or tool start is refused. Hooks keep their own limits |
+| ProcessActivationRuleMaxStartsPerMinute| 600                                | The most instances of one process that Activation Rules may start in a minute for a tenant; more are deferred until the minute passes|
+| ProcessActivationRuleMaxConcurrentInstances| 1000                               | The most running instances of one process a tenant may have before an Activation Rule start is deferred                           |
 | ProcessTaskEmail                     | False                              | Email people when a task is created for them and when it becomes overdue; the default for tenants that do not choose (see *Emailing people about their tasks*) |
 | ProcessTaskEmailBaseUrl              | null                               | The address people use to reach Jube, so the email can link to the case                     |
 | ProcessTaskEmailLanguage             | en                                 | The language of the task emails for a tenant that has not chosen one: en, pl, ar, ka, id, sv, ur, hi or fr |
@@ -59,7 +61,7 @@ checks the engine's credentials and version and logs what it finds.
 
 ## The status page
 
-The pages of this guide are cards of one hub. Choose Administration, then Processes to open it: Process hooks, Process instances, Process status, Process map, Process definitions and New process, each shown only where you hold the permission that opens it. The address of each page is unchanged.
+The pages of this guide are cards of one hub. Choose Administration, then Processes to open it: Process definitions, Process hooks, Working hours, Process instances, Process status and Process map, each shown only where you hold the permission that opens it. The address of each page is unchanged.
 
 {% comment %}SHOT id=process-status-page
      route=/administration/processes/status
@@ -122,6 +124,8 @@ Administration, then Processes, then Process instances is the search page (permi
 - **What happened to the finished ones?** Choose the **Completed** chip, set **Ended from** and **Ended to**, and read the **Outcome** column.
 - **Which one is it?** Type the business key (the case id for a process on a case), or the case key such as the account.
 
+**Started from**, **Started to**, **Ended from** and **Ended to** are days in UTC, not in the time zone of the browser: a chosen day runs from 00:00 UTC to the following 00:00 UTC, so away from UTC the edges of the day sit at the offset (08:00 to 08:00 in Singapore, 19:00 to 19:00 the day before in New York). Because the filters are in the address, the same link selects the same processes for everyone.
+
 The state chips carry counts, **Load more** follows the results page by page, and **CSV** or **Excel** exports what is loaded. The filters are in the address, so a search can be bookmarked or sent to someone.
 
 The search reads a copy of the process state that the task sweep refreshes about every 30 seconds, so the page can trail the engine by up to about 30 seconds and shows **As of** with the time. A process started before this page was introduced shows no step until the next sweep has filled it in. Retrying, cancelling and completing always ask the engine, never the copy.
@@ -139,9 +143,25 @@ JSON. There are three outcomes:
 
 The emitter never makes the case operation fail, because a case change must not be lost to a process problem, but it
 can no longer lose an event without a trace. To find one: filter the status page's list, call
-`GET /api/ProcessMonitoring/Emissions` (with `problems=true`, `status=` or `businessKey=`), ask the Process Observer
+`POST /api/ProcessMonitoring/Emissions/Search` (with `problems`, `statusId` or `businessKey` in the body), ask the Process Observer
 agent, or search the JSON directly, for example `"EventJson" @> '{"kind":"CaseClosed"}'`. If the database itself is
-unavailable the case change fails with it and only a log line remains. There is no purge yet.
+unavailable the case change fails with it and only a log line remains. Emissions are purged by the retention job once older than `ProcessRecordRetentionDays` (2190, six years), as described in [Data Retention and Legal Hold](../../Concepts/Retention/index.md).
+
+## Processes started by Activation Rules
+
+An Activation Rule can start a process when it matches (see [Basic Activation Rules](../../Configuration/Models/BasicActivationRules/index.md) and the [Designer's Guide](../DesignersGuide/index.md#starting-a-process-from-an-activation-rule)). It runs with `EnableProcess` True and never delays the transaction: the engine queues a message, a dispatcher writes the process event *Activation rule matched* (event kind 17) to the outbox, and the outbox drainer starts the process.
+
+* **The queue.** Where AMQP is on, the message travels on the `jubeProcesses` queue, as notifications and web hooks travel on theirs. Where it is off, an in-memory queue is used. With `EnableProcess` not True, nothing is queued and no process is started for a match.
+* **Not started.** Shadow rules, suppressed activations and reprocessing never start a process. `ActivationRuleIdempotency` is honoured.
+* **Business key.** The Entity Analysis Model Instance Entry Guid of the transaction, with no case attached. An instance shows *Started via* activation rule.
+* **Capacity.** Rule starts are capped for each process of a tenant by `ProcessActivationRuleMaxStartsPerMinute` (default 600, counting instances started by Activation Rules in the last minute) and `ProcessActivationRuleMaxConcurrentInstances` (default 1000, counting running instances of the process). A value that is not a positive whole number uses the default. An event over a cap is not lost and starts nothing: it is deferred with the reason `CapacityLimit` and retried after about 30 seconds, until capacity frees. A redelivered event never starts a second instance.
+
+Where to look when a match did not start a process:
+
+* **Asynchronous queue balance.** Administration, then Platform, then Performance, Engine, Model asynchronous queue balances has a **Process** column, the number of process launches pending in the in-memory queue for each instance. A figure that keeps climbing means the dispatcher is not keeping up.
+* **Emissions and the outbox.** The event is recorded like any other, so the status page and `POST /api/ProcessMonitoring/Emissions/Search` show it, filtered by the business key. A launch that fails keeps a reason code: `DefinitionMissing` (the process is not in the engine), `NotApproved` (it has no approved version), `NotPermitted`, `EngineRefused` or `Unexpected`. Failures are retried with back off and then become dead letters.
+* **Process instances.** Search the business key, the Guid of the transaction.
+* **A start the engine did not answer.** A start that times out, or finds the engine unreachable, may nevertheless have reached the engine, so its record is kept without an engine instance and the retry adopts the instance that carries its identity, or starts one if there is none. A record that nothing retried within ten minutes is settled by the notification sweep, which asks the engine for the instance that carries the record's identity (one query filtered by the identity variable, so there is no cap on how many instances of the same process and business key the engine holds), adopts it when there is one and otherwise ends the record as cancelled with the note that the engine never confirmed the start. The sweep reads the records in pages of 100, in order of their number, and settles up to 1,000 in each 30 second cycle; a record it could not settle because the engine could not be asked is left alone, and the next cycle carries on after the last record examined, so a run of unsettled records never holds up the ones behind them, and when the end is reached the sweep begins again from the first. A node that restarts begins again from the first record, which costs nothing because settling a record twice does nothing. A start the engine refuses outright is ended as cancelled at once.
 
 ## Dead letters and incidents
 
@@ -155,7 +175,7 @@ be retried there.
 Where a decision on a case is being driven to a final state by a process, it is held in `CaseDecisionRequest` (search it
 by any field of its payload with `"PayloadJson" @> '{...}'`). A request is **pending** until it is applied, rejected,
 expired, failed or withdrawn, and then it never changes again. A request left pending because its process is stuck is
-found by listing pending requests (API `GET /api/CaseDecisionRequest?state=1`, or the Process Operations agent). Its
+found by listing pending requests (API `POST /api/CaseDecisionRequest/Search` with `{"stateId": 1}`, or the Process Operations agent). Its
 requester, or an administrator of process incidents, can withdraw it. Reading requires permission 1 and visibility of the
 case, as for the case itself.
 
@@ -178,7 +198,7 @@ The detail view also says where the request is waiting and who can approve it: t
 
 The Process status page lists every pending request across cases in a grid, for people who can read cases: the case key (a link), what was asked, the process, the step and who it waits for, who asked, how long it has waited, when it expires, and flags. The flags are *Only the requester could approve* and *Nobody can approve* (both mean the request is stuck), *Process stuck* (the instance has an incident) and *Expires soon* (within 24 hours). Rows with a flag come first, then the oldest. **Open the case** goes to the case; **Withdraw** is offered to the requester and to an administrator of process incidents, as it is on the case. The list is `GET /api/CaseDecisionRequest/Waiting`, up to 200 pending requests the caller can see, with the same permission and visibility as the other reads; a settled request is never in it. It is not an Ask Jooby tool.
 
-To see what is waiting: `GET /api/CaseDecisionRequest?state=1`, optionally with `caseId` or `kind`. The bindings are
+To see what is waiting: `POST /api/CaseDecisionRequest/Search` with `{"stateId": 1}`, optionally with `caseId` or `kindId`. The bindings are
 listed by `GET /api/ProcessBinding` (each row shows its `decision`).
 
 While a request is pending, claiming a task of the process does not move the case lock: the requester keeps it. A request
@@ -189,7 +209,7 @@ the action when it was applied.
 ### Expiry and notices
 
 Every 60 seconds, on every node, a sweeper expires pending requests whose `ExpiresDate` has passed (the date is set from
-the binding's *Expire a request after (hours)* when the request is made). Each expiry is a single transition, so two nodes
+the binding's *Expire a waiting request after (hours, empty never)* when the request is made). Each expiry is a single transition, so two nodes
 cannot both do it; the engine instance is cancelled, a warning is logged if it cannot be, and the requester gets a notice.
 Requests with no expiry are never touched. The same notice (kind 10, *a decision on a case was settled without being
 applied*) is written when a request is rejected, expired or failed, or withdrawn by someone else; the dedupe key is
@@ -215,8 +235,8 @@ Separately from completion policies, and with no setting to switch it on, a case
 ## The ready-made processes
 
 With `EnableProcess` and `ProcessLibraryInstall` on, the catalogue reconciler installs the library (`decision-review`,
-`decision-two-reviews`, `approval-review`, `escalate-on-breach`, `request-information`, `triage-new-case` and the
-`review_routing` decision table) into every tenant, the default Administrator tenant included, before each pass, as an approved version 1 with the approver recorded as
+`decision-two-reviews`, `approval-review`, `escalate-on-breach`, `request-information`, `triage-new-case`, `platform-health-review`, the
+`review_routing` decision table and the sixteen processes of the [Scenarios](../Scenarios/index.md)) into every tenant, the default Administrator tenant included, before each pass, as an approved version 1 with the approver recorded as
 `Administrator`. It is idempotent: an existing key is skipped, so it never overwrites a tenant's edited or replaced process.
 A library process that the current guard refuses is logged at error level and skipped. In the demonstration workflow a
 set of bindings (close, reopen, hold release and hold refusal to `decision-review`) and two **disabled** hooks
@@ -226,16 +246,9 @@ role clone the process and change the candidate group.
 
 ### Database changes that arrive with this feature
 
-Migration `2026111795000000` adds the working calendar (`WorkingCalendar`, `WorkingCalendarDay` and `WorkingCalendarHoliday`)
-and gives every existing tenant the default Monday to Friday 09:00 to 17:00 UTC calendar; `2026111795000001` adds
-`ProcessTaskEmail`, the record of the task emails already sent. Both are new tables only.
+The migration that adds the working calendar creates `WorkingCalendar`, `WorkingCalendarDay` and `WorkingCalendarHoliday` and gives every existing tenant the default Monday to Friday 09:00 to 17:00 UTC calendar, and the migration that follows it adds `ProcessTaskEmail`, the record of the task emails already sent. Both are new tables only.
 
-Migrations `2026111717` to `2026111728` (process tables, emission tracking, bindings, decision requests, decision kinds,
-completion policy and expiry, required approvers, the outside-approval overlay and task claims) are additive: new tables, and new columns with defaults on `ProcessHook`, `ProcessBinding`,
-`ProcessInstance` and `CaseDecisionRequest`. They were checked against the other seeding migrations on two scratch
-databases: a fresh database takes every migration in one run, and a database that had already run the seeding migrations
-(version numbers `2026111790` to `2026111794`) takes these afterwards without complaint, although these have the lower
-version numbers.
+The migrations of the process tables, emission tracking, bindings, decision requests, decision kinds, completion policy and expiry, required approvers, the outside-approval overlay and task claims are additive: new tables, and new columns with defaults on `ProcessHook`, `ProcessBinding`, `ProcessInstance` and `CaseDecisionRequest`. They were checked against the seeding migrations on two scratch databases: a fresh database takes every migration in one run, and a database that had already run the seeding migrations takes these afterwards without complaint, although they sort before the seeding migrations.
 
 ## The task notifier
 
@@ -250,13 +263,13 @@ again. There is nothing to configure; it runs whenever `EnableProcess` is on.
 
 The case page, the Cases and Models waiting panels and the Process pages do not poll every few seconds. They listen to the change stream that every page already holds open (`/api/ServiceChange/Stream`), and the engine side announces to it whenever process state moves without a person doing it. The announcements are made, for the organisation concerned only, by the step worker after each step it finishes, when a process is started (by a person, a hook, a decision request or a demonstration), when a hook delivers a message to a waiting process, by the task sweep when a task appears or is resolved and when an instance moves, ends or becomes overdue (which covers timers), when a held claim is released for being idle, and when a decision request is expired by the sweeper or sent for review. They name the areas `ProcessTask`, `ProcessInstance`, `ProcessSearch` and `CaseDecisionRequest`, with the case as the entity where one is known, and carry no data: an open page that has the area on screen fetches it again under its own permissions. Claiming, releasing, reassigning and completing a task by a person announce the same way.
 
-A burst is coalesced for each organisation and area: the first announcement in a one second window goes out at once and everything else in the window is sent as a single one when it closes, naming no case when it covers several. Pages also fetch again when the stream reconnects and when the window regains focus, and keep a once-a-minute check as a safety net, so a lost announcement is never worse than a minute behind. On a single node the announcements stay in the process; with Garnet or Resp they reach every node.
+A burst is coalesced for each organisation and area: the first announcement in a one second window goes out at once and everything else in the window is sent as a single one when it closes, naming no case when it covers several. Pages also fetch again when the stream reconnects and when the window regains focus, and a stream that the server or a proxy ended with an error, such as a 502 or 503 while the server restarts, is opened again by the page after a pause and not left closed until the page is reloaded, and keep a once-a-minute check as a safety net, so a lost announcement is never worse than a minute behind. On a single node the announcements stay in the process; with Garnet or Resp they reach every node.
 
 ### Overdue tasks, idle claims and approvals
 
 The same sweeper notices tasks past their due time (`jube.due`, or `jube.dueBusiness` when the step counts working hours) once each (bell notice kind 11, event 16) and resolves the notice
 when the task is done. `ProcessTaskIdleReleaseMinutes` (default 0, off) releases a claim idle for that many minutes and gives
-the case lock back. Reassigning a task needs permission 84. The approval of a model's changes by a process uses permission 44
+the case lock back. Reassigning a task needs permission 84, and handing the case lock to the new person, as the supervisor's Reassign does, needs permission 18 as well; without it the task is reassigned and the case lock stays as it was. The approval of a model's changes by a process uses permission 44
 for each reviewer and 85 to attach the binding; a change is sent to its process with `POST /api/EntityApprovalProcess/Start`,
 which answers 409 when no approval process is switched on or the version is no longer current.
 
@@ -264,8 +277,18 @@ which answers 409 when no approval process is switched on or the version is no l
 
 Teams usually measure turnaround in working hours, so a step can be due after working time instead of wall clock time (the
 Designer's guide shows how: the **Count working hours only** switch beside **Due after**, or the `jube.dueBusiness`
-property). Each tenant has one working calendar, edited under **Administration**, **Platform**, **Working hours**, which
+property). Each tenant has one working calendar, edited under **Administration**, **Processes**, **Working hours**, which
 needs permission 85, *Administer Process Hooks*, the permission that already governs the rest of the process settings.
+
+{% comment %}SHOT id=administration-working-hours
+     route=/administration/working-hours
+     steps=none
+     frame=page
+     state=the Working hours page of Administration, Processes, with the time zone of the tenant calendar and, for each weekday, its working periods, with Add a period and Remove, and Saturday and Sunday as not working days
+     conveys=a tenant has one working calendar of a time zone, working periods for each weekday and holidays, and the page says when it is still the default
+     alt=The Working hours page with the time zone UTC and a row for each weekday with its start and end times, Monday to Friday 09:00 to 17:00, and Saturday and Sunday as not working days{% endcomment %}
+
+![The Working hours page with the time zone UTC and a row for each weekday with its start and end times, Monday to Friday 09:00 to 17:00, and Saturday and Sunday as not working days](administration-working-hours.png)
 
 The calendar holds:
 
@@ -287,6 +310,8 @@ catalogue reconciler like any other, so existing tenants receive the new version
 A timer in a process (a wait step or a timer boundary) always counts wall clock time. Only user task due times count
 working hours.
 
+The demonstration tenant's calendar carries five holidays, added through the Working hours page's own API and captured (see [Demonstration Data Captured from Real Use](../../Testing/ExecutedSeedData.html)): Christmas Day and Boxing Day 2026, New Year's Day 2027, and Good Friday and Easter Monday 2027. They are real dates and are not moved with the day of installation, so a working hours due time that spans one of them is later by that day, which is the behaviour to look for.
+
 ### Emailing people about their tasks
 
 By default people learn about a task only from the bell and the *Needs your action* panel. With `ProcessTaskEmail` set to
@@ -302,8 +327,7 @@ By default people learn about a task only from the bell and the *Needs your acti
 People with no email address are skipped. Each email is recorded in the `ProcessTaskEmail` table before it is sent, once for
 each task, person and reason, so a restart or several nodes sweeping together never send the same email twice. If the mail
 server refuses an email, it is recorded as failed and is not retried. The email carries the case number only, never case
-values. Set `ProcessTaskEmailBaseUrl` (for example `https://jube.example.com`) so the email links to the case or to *My
-tasks*; without it the email asks the person to sign in. `ProcessTaskEmail` is the installation setting, and
+values. Set `ProcessTaskEmailBaseUrl` (for example `https://jube.example.com`) so the email links to the case or to *Tasks without a case*; without it the email asks the person to sign in. `ProcessTaskEmail` is the installation setting, and
 it is the default for every tenant. A landlord can override it for one tenant on the Tenants page, in the Notifications
 group: *Use the installation setting*, *Email people about their tasks* or *Never email about tasks*.
 
@@ -353,7 +377,7 @@ and every two minutes afterwards, on every node, a reconciler walks every approv
 1. It runs the **guard again** over the stored document. If the document no longer passes (the guard has been made
    stricter, or the stored text no longer matches its recorded hash), the version becomes **Suspended**, the reason is
    written on the version, the engine's copy is suspended, and Jube refuses to start it from then on. The log names the
-   definition and the reason. A suspended version needs a corrected upload and a fresh approval by a second person.
+   definition and the reason. A suspended version needs a corrected upload and a fresh approval by a second person. The exception is a process Jube itself installed: when the version Jube installed is the one the catalogue suspended for these reasons, the next start of Jube installs the library's current document as a new approved version, and the suspended one stays as history. A version a person suspended, or one a person submitted, is never replaced.
 2. If the engine does not hold the approved version (a wiped or rebuilt engine database), it is **redeployed** from the
    stored document and the new deployment is recorded on the version.
 3. If the engine cannot be reached, nothing changes and the pass is repeated later.

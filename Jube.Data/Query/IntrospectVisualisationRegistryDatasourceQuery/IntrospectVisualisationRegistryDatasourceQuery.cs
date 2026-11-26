@@ -64,7 +64,8 @@ namespace Jube.Data.Query.IntrospectVisualisationRegistryDatasourceQuery
                 await SqlPreflight.AssertAsync(sql, interpolationConnectionString, allowedTables, parameters, token)
                     .ConfigureAwait(false);
 
-                using var postgres = new Postgres(interpolationConnectionString, log, allowedTables == null, limits: limits);
+                using var postgres = new Postgres(interpolationConnectionString, log, allowedTables == null, limits: limits,
+                    consumer: "DatasourceAuthoring");
 
                 columns = allowedTables == null
                     ? await postgres.IntrospectAsync(sql, parameters, token).ConfigureAwait(false)

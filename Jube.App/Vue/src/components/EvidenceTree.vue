@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, useTemplateRef} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {ChevronsDownUp, ChevronsUpDown} from 'lucide-vue-next'
-import {directionFor} from '../i18n'
-import {useFormat} from '../composables/useFormat'
-import {countLeaves, evidenceRows, type LeafText} from '../evidence/model'
+import { computed, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ChevronsDownUp, ChevronsUpDown } from 'lucide-vue-next'
+import { directionFor } from '../i18n'
+import { useFormat } from '../composables/useFormat'
+import { countLeaves, evidenceRows, type LeafText } from '../evidence/model'
 import DataGrid from './DataGrid.vue'
-import type {GridColumn} from './dataGridTypes'
+import type { GridColumn } from './dataGridTypes'
 
 const props = defineProps<{ evidence: unknown; label?: string }>()
 
-const {t, locale} = useI18n()
-const {evidenceNumber} = useFormat()
+const { t, locale } = useI18n()
+const { evidenceNumber } = useFormat()
 
 const grid = useTemplateRef<{ expandAll: () => void; collapseAll: () => void }>('grid')
 
@@ -42,8 +42,8 @@ const rows = computed(() => evidenceRows(props.evidence, text.value))
 const leaves = computed(() => countLeaves(rows.value))
 
 const columns = computed<GridColumn[]>(() => [
-  {field: 'key', title: t('evidence.col.key'), minWidth: 260},
-  {field: 'value', title: t('evidence.col.value'), mono: true, minWidth: 260},
+  { field: 'key', title: t('evidence.col.key'), minWidth: 260 },
+  { field: 'value', title: t('evidence.col.value'), mono: true, minWidth: 260 },
 ])
 </script>
 
@@ -61,7 +61,7 @@ const columns = computed<GridColumn[]>(() => [
           data-testid="evidence-expand"
           @click="grid?.expandAll()"
         >
-          <ChevronsUpDown aria-hidden="true" class="size-4"/>
+          <ChevronsUpDown aria-hidden="true" class="size-4" />
           {{ t('evidence.expandAll') }}
         </button>
         <button
@@ -70,7 +70,7 @@ const columns = computed<GridColumn[]>(() => [
           data-testid="evidence-collapse"
           @click="grid?.collapseAll()"
         >
-          <ChevronsDownUp aria-hidden="true" class="size-4"/>
+          <ChevronsDownUp aria-hidden="true" class="size-4" />
           {{ t('evidence.collapseAll') }}
         </button>
       </div>

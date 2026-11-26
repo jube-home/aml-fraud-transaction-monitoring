@@ -40,5 +40,6 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(11)] public int? Version { get; set; }
         [Column] [Nullable] [Key(12)] public string TurnClaimToken { get; set; }
         [Column] [Nullable] [Key(13)] public DateTime? TurnClaimDate { get; set; }
+        [Column] [Nullable] [Key(14)] public byte? OriginId { get; set; }
     }
 }

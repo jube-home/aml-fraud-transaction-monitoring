@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Jube.Test.Exhaustive
 {
+    [Trait("Category", "Unit")]
     public class MockVariableListTests
     {
         [Fact]

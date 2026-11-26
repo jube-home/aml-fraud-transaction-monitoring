@@ -63,9 +63,6 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>La description ne peut pas dépasser {0} caractères.</value>
   </data>
-    <data name="JavascriptRequired" xml:space="preserve">
-    <value>Le JavaScript est requis.</value>
-  </data>
     <data name="HttpEndpointRequired" xml:space="preserve">
     <value>Une URL de webhook est requise lorsque le point de terminaison HTTP est activé.</value>
   </data>

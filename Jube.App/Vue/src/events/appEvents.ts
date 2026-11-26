@@ -11,10 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ref} from 'vue'
-import type {QueryClient} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {applyTarget} from './clientVersion'
+import { ref } from 'vue'
+import type { QueryClient } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { applyTarget } from './clientVersion'
+import { firstRetryMilliseconds, maximumRetryMilliseconds } from '../watcher/stream'
 
 export const eventStreamPath = '/api/ServiceChange/Stream'
 
@@ -101,22 +102,39 @@ function parse(data: string): unknown {
 }
 
 let source: EventSource | undefined
+let retryTimer: ReturnType<typeof setTimeout> | undefined
+let retry = firstRetryMilliseconds
 
 export function startAppEvents(handlers: AppEventHandlers): void {
   if (source || typeof EventSource === 'undefined') return
 
   eventStreamStatus.value = 'connecting'
 
-  const stream = new EventSource(eventStreamPath, {withCredentials: true})
+  const stream = new EventSource(eventStreamPath, { withCredentials: true })
 
   source = stream
 
   stream.onopen = () => {
+    retry = firstRetryMilliseconds
     eventStreamStatus.value = 'open'
   }
 
   stream.onerror = () => {
-    eventStreamStatus.value = stream.readyState === EventSource.CLOSED ? 'closed' : 'connecting'
+    if (source !== stream) return
+
+    if (stream.readyState !== EventSource.CLOSED) {
+      eventStreamStatus.value = 'connecting'
+
+      return
+    }
+
+    eventStreamStatus.value = 'closed'
+    clearTimeout(retryTimer)
+    retryTimer = setTimeout(() => {
+      source = undefined
+      startAppEvents(handlers)
+    }, retry)
+    retry = Math.min(retry * 2, maximumRetryMilliseconds)
   }
 
   stream.addEventListener('serviceChange', (event) => {
@@ -124,13 +142,16 @@ export function startAppEvents(handlers: AppEventHandlers): void {
 
     if (!change) return
 
-    void handlers.client.invalidateQueries({queryKey: queryKeys.service(change.area)})
+    void handlers.client.invalidateQueries({ queryKey: queryKeys.service(change.area) })
 
     for (const listener of listeners) listener(change)
   })
 
   stream.addEventListener('build', (event) => {
-    applyTarget((event as MessageEvent<string>).data.trim(), handlers.reload ?? (() => location.reload()))
+    applyTarget(
+      (event as MessageEvent<string>).data.trim(),
+      handlers.reload ?? (() => location.reload()),
+    )
   })
 
   stream.addEventListener('notification', (event) => {
@@ -148,6 +169,8 @@ export function startAppEvents(handlers: AppEventHandlers): void {
 }
 
 export function stopAppEvents(): void {
+  clearTimeout(retryTimer)
+  retry = firstRetryMilliseconds
   source?.close()
   source = undefined
   eventStreamStatus.value = 'idle'

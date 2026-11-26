@@ -12,15 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {
-  conditionFor,
-  decodeChoice,
-  encodeChoice,
-  standardOutcomes,
-  verdicts,
-} from './conditions'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { conditionFor, decodeChoice, encodeChoice, standardOutcomes, verdicts } from './conditions'
 import {
   kindOf,
   outgoingFlows,
@@ -34,11 +28,16 @@ import {
   type ElementLike,
   type Services,
 } from './moddleAccess'
-import {parseOutcomes} from './outcomes'
+import { parseOutcomes } from './outcomes'
 
-const props = defineProps<{ services: Services; element: ElementLike; revision: number; elements: ElementLike[] }>()
+const props = defineProps<{
+  services: Services
+  element: ElementLike
+  revision: number
+  elements: ElementLike[]
+}>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 interface FlowRow {
   flow: ElementLike
@@ -55,7 +54,8 @@ const rows = computed<FlowRow[]>(() => {
   const fallback = readDefaultFlowId(props.element)
 
   return outgoingFlows(props.element).map((flow) => {
-    const target = (flow.businessObject.targetRef as { name?: string; id?: string } | undefined) ?? {}
+    const target =
+      (flow.businessObject.targetRef as { name?: string; id?: string } | undefined) ?? {}
 
     return {
       flow,
@@ -79,9 +79,10 @@ const tasks = computed<TaskChoices[]>(() => {
     .filter((element) => kindOf(element) === 'UserTask')
     .map((element) => {
       const properties = readProperties(element)
-      const declared = parseOutcomes(properties['jube.outcomes'], properties['jube.outcomeNeedsReason']).map(
-        (outcome) => outcome.key,
-      )
+      const declared = parseOutcomes(
+        properties['jube.outcomes'],
+        properties['jube.outcomeNeedsReason'],
+      ).map((outcome) => outcome.key)
 
       return {
         id: element.id,
@@ -100,8 +101,10 @@ const agentSteps = computed<AgentStepChoices[]>(() => {
   void props.revision
 
   return props.elements
-    .filter((element) => kindOf(element) === 'ServiceTask' && readStep(element).startsWith('jube.agent.'))
-    .map((element) => ({id: element.id, name: readName(element) || element.id}))
+    .filter(
+      (element) => kindOf(element) === 'ServiceTask' && readStep(element).startsWith('jube.agent.'),
+    )
+    .map((element) => ({ id: element.id, name: readName(element) || element.id }))
 })
 
 function commitCondition(row: FlowRow, event: Event): void {
@@ -126,46 +129,94 @@ const noDefault = computed(() => rows.value.every((row) => !row.isDefault))
 
 <template>
   <div class="flex flex-col gap-3" data-testid="editor-gateway">
-    <p v-if="kindOf(element) === 'ParallelGateway'" class="text-base-content/70 text-xs">{{ t('editor.parallelHint') }}</p>
+    <p v-if="kindOf(element) === 'ParallelGateway'" class="text-base-content/70 text-xs">
+      {{ t('editor.parallelHint') }}
+    </p>
     <p v-else-if="kindOf(element) === 'EventBasedGateway'" class="text-base-content/70 text-xs">
-      {{ t('editor.eventBasedHint') }}</p>
+      {{ t('editor.eventBasedHint') }}
+    </p>
 
     <template v-if="exclusive">
       <p class="text-base-content/70 text-xs">{{ t('editor.gatewayHint') }}</p>
-      <p v-if="rows.length === 0" class="text-base-content/70 text-sm">{{ t('editor.gatewayNoFlows') }}</p>
+      <p v-if="rows.length === 0" class="text-base-content/70 text-sm">
+        {{ t('editor.gatewayNoFlows') }}
+      </p>
 
       <fieldset v-if="rows.length > 0" class="fieldset" data-testid="editor-flows">
         <legend class="fieldset-legend">{{ t('editor.flows') }}</legend>
         <label class="flex items-center gap-2 text-sm">
-          <input type="radio" class="radio radio-xs" name="editor-default-flow" :checked="noDefault"
-                 data-testid="editor-default-none" @change="chooseDefault(null)"/>
+          <input
+            type="radio"
+            class="radio radio-xs"
+            name="editor-default-flow"
+            :checked="noDefault"
+            data-testid="editor-default-none"
+            @change="chooseDefault(null)"
+          />
           {{ t('editor.noDefault') }}
         </label>
-        <div v-for="(row, index) in rows" :key="row.flow.id" class="flex flex-col gap-1 rounded border p-2">
-          <span class="text-sm font-semibold">{{ t('editor.flowTo', {name: row.label}) }}</span>
+        <div
+          v-for="(row, index) in rows"
+          :key="row.flow.id"
+          class="flex flex-col gap-1 rounded border p-2"
+        >
+          <span class="text-sm font-semibold">{{ t('editor.flowTo', { name: row.label }) }}</span>
           <label class="flex items-center gap-2 text-sm">
-            <input type="radio" class="radio radio-xs" name="editor-default-flow" :checked="row.isDefault"
-                   :data-testid="`editor-default-${index}`" @change="chooseDefault(row)"/>
+            <input
+              type="radio"
+              class="radio radio-xs"
+              name="editor-default-flow"
+              :checked="row.isDefault"
+              :data-testid="`editor-default-${index}`"
+              @change="chooseDefault(row)"
+            />
             {{ t('editor.defaultFlow') }}
           </label>
           <label v-if="!row.isDefault" class="flex flex-col gap-1 text-sm">
             <span>{{ t('editor.condition') }}</span>
-            <input :value="row.condition" type="text" class="input input-xs w-full font-mono"
-                   :data-testid="`editor-condition-${index}`" @change="commitCondition(row, $event)"/>
+            <input
+              :value="row.condition"
+              type="text"
+              class="input input-xs w-full font-mono"
+              :data-testid="`editor-condition-${index}`"
+              @change="commitCondition(row, $event)"
+            />
           </label>
           <label v-if="!row.isDefault" class="flex flex-col gap-1 text-xs">
             <span>{{ t('editor.insertCondition') }}</span>
-            <select class="select select-xs w-full" :data-testid="`editor-insert-${index}`" @change="insert(row, $event)">
+            <select
+              class="select select-xs w-full"
+              :data-testid="`editor-insert-${index}`"
+              @change="insert(row, $event)"
+            >
               <option value="">{{ t('editor.insertNone') }}</option>
-              <optgroup v-for="task in tasks" :key="task.id" :label="t('editor.outcomeOf', {name: task.name})">
-                <option v-for="key in task.keys" :key="key"
-                        :value="encodeChoice({kind: 'outcome', taskId: task.id, key})">{{ key }}
+              <optgroup
+                v-for="task in tasks"
+                :key="task.id"
+                :label="t('editor.outcomeOf', { name: task.name })"
+              >
+                <option
+                  v-for="key in task.keys"
+                  :key="key"
+                  :value="encodeChoice({ kind: 'outcome', taskId: task.id, key })"
+                >
+                  {{ key }}
                 </option>
               </optgroup>
-              <optgroup v-for="step in agentSteps" :key="step.id"
-                        :label="agentSteps.length > 1 ? `${t('editor.agentVerdict')}: ${step.name}` : t('editor.agentVerdict')">
-                <option v-for="verdict in verdicts" :key="verdict"
-                        :value="encodeChoice({kind: 'verdict', stepId: step.id, verdict})">
+              <optgroup
+                v-for="step in agentSteps"
+                :key="step.id"
+                :label="
+                  agentSteps.length > 1
+                    ? `${t('editor.agentVerdict')}: ${step.name}`
+                    : t('editor.agentVerdict')
+                "
+              >
+                <option
+                  v-for="verdict in verdicts"
+                  :key="verdict"
+                  :value="encodeChoice({ kind: 'verdict', stepId: step.id, verdict })"
+                >
                   {{ verdict }}
                 </option>
               </optgroup>

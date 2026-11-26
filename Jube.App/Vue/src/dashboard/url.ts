@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {DirectoryEntry, ParameterDefinition, ParameterValues} from './types'
+import type { DirectoryEntry, ParameterDefinition, ParameterValues } from './types'
 
 export function parametersFromQuery(query: Record<string, unknown>): Record<string, string> {
   const found: Record<string, string> = {}

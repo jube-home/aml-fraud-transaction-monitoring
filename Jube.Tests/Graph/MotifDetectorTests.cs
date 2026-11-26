@@ -15,6 +15,7 @@ using System;
 using System.Linq;
 using FluentAssertions;
 using Jube.Graph.Motifs;
+using Jube.Graph.Motifs.Models;
 using Xunit;
 
 namespace Jube.Test.Graph

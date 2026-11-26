@@ -14,14 +14,15 @@
 using System.Text;
 using Jube.Data.Context;
 using Jube.Data.Poco;
+using Jube.Data.Query.GetSeedAnchorsQuery;
+using Jube.Data.Query.Models;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Dto.Options;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
+using Jube.Service.Process.Library.Models;
 using Jube.Service.Repository.ProcessDefinition;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 
 namespace Jube.Service.Process.Library
@@ -30,7 +31,6 @@ namespace Jube.Service.Process.Library
     {
         public const string Installer = "Administrator";
         public const string InstalledReasonPrefix = "Installed by Jube.";
-        public const string DemonstrationWorkflow = "Detailed Account Financial Transactions Cases";
 
         private static readonly (CaseDecisionKind Kind, string Process)[] demonstrationBindings =
         [
@@ -39,8 +39,6 @@ namespace Jube.Service.Process.Library
             (CaseDecisionKind.HoldRelease, ProcessLibrary.DecisionReviewKey),
             (CaseDecisionKind.HoldRefuse, ProcessLibrary.DecisionReviewKey)
         ];
-
-        public const string DemonstrationModel = "90c425fd-101a-420b-91d1-cb7a24a969cc";
 
         public const string InformationReceivedMessage = "information-received";
 
@@ -57,9 +55,8 @@ namespace Jube.Service.Process.Library
 
         public async Task<int> InstallAsync(CancellationToken token = default)
         {
-            var tenants = await dbContext.TenantRegistry
-                .Where(w => w.Deleted == 0 || w.Deleted == null)
-                .Select(s => s.Id).ToListAsync(token).ConfigureAwait(false);
+            var tenants = (await new TenantRegistryRepository(dbContext, Installer).GetAsync(token)
+                .ConfigureAwait(false)).Select(s => s.Id).ToList();
 
             var installed = 0;
 
@@ -74,6 +71,14 @@ namespace Jube.Service.Process.Library
         }
 
         public async Task<int> InstallTenantAsync(int tenant, CancellationToken token = default)
+        {
+            var anchors = await new GetSeedAnchorsQuery(dbContext).ExecuteAsync(token).ConfigureAwait(false);
+
+            return await InstallTenantAsync(tenant, anchors, token).ConfigureAwait(false);
+        }
+
+        public async Task<int> InstallTenantAsync(int tenant, SeedAnchorsRow anchors,
+            CancellationToken token = default)
         {
             var definitions = new ProcessDefinitionRepository(dbContext, tenant, Installer);
             var versions = new ProcessDefinitionVersionRepository(dbContext, Installer);
@@ -117,7 +122,12 @@ namespace Jube.Service.Process.Library
                 installed++;
             }
 
-            await BindDemonstrationAsync(tenant, token).ConfigureAwait(false);
+            if (anchors.TenantRegistryId == tenant && anchors.CaseWorkflowId is not null
+                                                   && anchors.CaseWorkflowGuid is not null)
+            {
+                await BindDemonstrationAsync(tenant, anchors.EntityAnalysisModelGuid, anchors.CaseWorkflowId.Value,
+                    anchors.CaseWorkflowGuid.Value, token).ConfigureAwait(false);
+            }
 
             return installed;
         }
@@ -129,9 +139,21 @@ namespace Jube.Service.Process.Library
             var latest = (await versions.ListByDefinitionIdsAsync([existing.Id], token).ConfigureAwait(false))
                 .OrderByDescending(o => o.VersionNumber).FirstOrDefault();
 
-            if (latest is null || latest.SubmittedUser != Installer
-                               || latest.DecisionReason is null
-                               || !latest.DecisionReason.StartsWith(InstalledReasonPrefix, StringComparison.Ordinal))
+            if (latest is null || latest.SubmittedUser != Installer || latest.DecisionReason is null)
+            {
+                return 0;
+            }
+
+            var suspendedByTheCatalogue = latest.StatusId == (byte)ProcessDefinitionVersionStatus.Suspended
+                                          && (latest.DecisionReason.StartsWith(
+                                                  ProcessCatalogueReconciler.GuardRefusalReasonPrefix,
+                                                  StringComparison.Ordinal)
+                                              || string.Equals(latest.DecisionReason,
+                                                  ProcessCatalogueReconciler.HashMismatchReason,
+                                                  StringComparison.Ordinal));
+
+            if (!suspendedByTheCatalogue
+                && !latest.DecisionReason.StartsWith(InstalledReasonPrefix, StringComparison.Ordinal))
             {
                 return 0;
             }
@@ -148,7 +170,8 @@ namespace Jube.Service.Process.Library
                 return 0;
             }
 
-            if (string.Equals(latest.ContentHash, inspected.Definition.ContentHash, StringComparison.Ordinal))
+            if (!suspendedByTheCatalogue
+                && string.Equals(latest.ContentHash, inspected.Definition.ContentHash, StringComparison.Ordinal))
             {
                 return 0;
             }
@@ -193,18 +216,14 @@ namespace Jube.Service.Process.Library
             }, token);
         }
 
-        private async Task BindDemonstrationModelAsync(
-            int tenant, ProcessDefinitionRepository definitions, ProcessBindingRepository bindings,
+        private static async Task BindDemonstrationModelAsync(
+            Guid? modelGuid, ProcessDefinitionRepository definitions, ProcessBindingRepository bindings,
             CancellationToken token)
         {
-            var modelGuid = Guid.Parse(DemonstrationModel);
-
-            if (!await dbContext.EntityAnalysisModel.AnyAsync(w => w.Guid == modelGuid && w.TenantRegistryId == tenant
-                                                                   && (w.Deleted == 0 || w.Deleted == null), token)
-                    .ConfigureAwait(false)
+            if (modelGuid is null
                 || await definitions.GetByKeyAsync((byte)ProcessDefinitionKind.Bpmn, ProcessLibrary.ApprovalReviewKey,
                     token).ConfigureAwait(false) is null
-                || await bindings.GetByEntityAsync((short)ProcessBindingEntityKind.Model, modelGuid, 9, token)
+                || await bindings.GetByEntityAsync((short)ProcessBindingEntityKind.Model, modelGuid.Value, 9, token)
                     .ConfigureAwait(false) is not null)
             {
                 return;
@@ -213,7 +232,7 @@ namespace Jube.Service.Process.Library
             await bindings.InsertAsync(new Data.Poco.ProcessBinding
             {
                 EntityKindId = (short)ProcessBindingEntityKind.Model,
-                EntityGuid = modelGuid,
+                EntityGuid = modelGuid.Value,
                 DecisionKindId = 9,
                 DefinitionKey = ProcessLibrary.ApprovalReviewKey,
                 ModeId = 2,
@@ -225,20 +244,9 @@ namespace Jube.Service.Process.Library
             }, token).ConfigureAwait(false);
         }
 
-        private async Task BindDemonstrationAsync(int tenant, CancellationToken token)
+        private async Task BindDemonstrationAsync(int tenant, Guid? modelGuid, int workflowId, Guid workflowGuid,
+            CancellationToken token)
         {
-            var workflow = await (from w in dbContext.CaseWorkflow
-                                  from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId).DefaultIfEmpty()
-                                  where w.Name == DemonstrationWorkflow && (w.Deleted == 0 || w.Deleted == null)
-                                        && (w.TenantRegistryId ?? m.TenantRegistryId) == tenant
-                                  orderby w.Id
-                                  select new { w.Id, w.Guid }).FirstOrDefaultAsync(token).ConfigureAwait(false);
-
-            if (workflow is null)
-            {
-                return;
-            }
-
             var definitions = new ProcessDefinitionRepository(dbContext, tenant, Installer);
             var bindings = new ProcessBindingRepository(dbContext, tenant, Installer);
 
@@ -246,7 +254,7 @@ namespace Jube.Service.Process.Library
             {
                 if (await definitions.GetByKeyAsync((byte)ProcessDefinitionKind.Bpmn, process, token)
                         .ConfigureAwait(false) is null
-                    || await bindings.GetByEntityAsync((short)ProcessBindingEntityKind.Workflow, workflow.Guid,
+                    || await bindings.GetByEntityAsync((short)ProcessBindingEntityKind.Workflow, workflowGuid,
                         (short)kind, token).ConfigureAwait(false) is not null)
                 {
                     continue;
@@ -255,7 +263,7 @@ namespace Jube.Service.Process.Library
                 await bindings.InsertAsync(new Data.Poco.ProcessBinding
                 {
                     EntityKindId = (short)ProcessBindingEntityKind.Workflow,
-                    EntityGuid = workflow.Guid,
+                    EntityGuid = workflowGuid,
                     DecisionKindId = (short)kind,
                     DefinitionKey = process,
                     ModeId = 2,
@@ -267,7 +275,7 @@ namespace Jube.Service.Process.Library
                 }, token).ConfigureAwait(false);
             }
 
-            await BindDemonstrationModelAsync(tenant, definitions, bindings, token).ConfigureAwait(false);
+            await BindDemonstrationModelAsync(modelGuid, definitions, bindings, token).ConfigureAwait(false);
 
             var hooks = new ProcessHookRepository(dbContext, tenant, Installer);
 
@@ -275,13 +283,8 @@ namespace Jube.Service.Process.Library
             {
                 if (await definitions.GetByKeyAsync((byte)ProcessDefinitionKind.Bpmn, process, token)
                         .ConfigureAwait(false) is null
-                    || await dbContext.ProcessHook.AnyAsync(w => w.TenantRegistryId == tenant
-                                                                 && w.Deleted == 0
-                                                                 && w.ScopeId == workflow.Id
-                                                                 && w.EventKindId == (short)eventKind
-                                                                 && w.ModeId == (short)mode
-                                                                 && w.DefinitionKey == process,
-                        token).ConfigureAwait(false))
+                    || await hooks.ExistsByScopeIdEventKindIdModeIdDefinitionKeyAsync(workflowId, (short)eventKind,
+                        (short)mode, process, token).ConfigureAwait(false))
                 {
                     continue;
                 }
@@ -290,7 +293,7 @@ namespace Jube.Service.Process.Library
                 {
                     Name = name,
                     EventKindId = (short)eventKind,
-                    ScopeId = workflow.Id,
+                    ScopeId = workflowId,
                     ModeId = (short)mode,
                     MessageName = message,
                     DefinitionKey = process,

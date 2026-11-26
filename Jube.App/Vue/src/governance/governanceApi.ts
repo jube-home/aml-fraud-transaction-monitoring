@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export interface InventoryRow {
   kindId: number
@@ -51,11 +51,13 @@ const base = '/api/ModelGovernance'
 export const governanceApi = {
   inventory: () => useApi<InventoryRow[]>(base),
   get: (kindId: number, modelGuid: string) =>
-    useApi<GovernanceHistory>(`${base}/ByModel`, {query: {kindId, modelGuid}}),
+    useApi<GovernanceHistory>(
+      `${base}/ByKindIdModelGuid/${kindId}/${encodeURIComponent(modelGuid)}`,
+    ),
   set: (record: Omit<GovernanceRecord, 'version' | 'createdUser' | 'createdDate'>) =>
-    useApi<GovernanceRecord>(`${base}/Set`, {method: 'POST', body: record}),
+    useApi<GovernanceRecord>(`${base}/Set`, { method: 'POST', body: record }),
   cardUrl: (kindId: number, modelGuid: string) =>
-    `${base}/Card?kindId=${kindId}&modelGuid=${encodeURIComponent(modelGuid)}`,
+    `${base}/Card/ByKindIdModelGuid/${kindId}/${encodeURIComponent(modelGuid)}`,
 }
 
 export function statementReady(

@@ -17,6 +17,7 @@ using Jube.Dto.Options;
 using Jube.Dto.Interfaces;
 using Jube.Dto.Repository.CaseWorkflowChecklist;
 using MessagePack;
+using Jube.Dto.Repository.ProcessBinding;
 
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
@@ -26,6 +27,7 @@ using MessagePack;
 namespace Jube.Dto.Repository.CaseWorkflowStatus
 {
     [FormChild(typeof(CaseWorkflowChecklistDto), Label = "Checklists", Hub = "", Order = 10)]
+    [FormChild(typeof(ProcessBindingDto), Label = "Processes", Hub = "", Order = 900)]
     [FormEndpoint("CaseWorkflowStatus")]
     [CaseSqlEditor(Sql = nameof(Sql))]
     [FormRoles]
@@ -54,6 +56,11 @@ namespace Jube.Dto.Repository.CaseWorkflowStatus
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
+
+        [Description("Optional free-text description of what this Case Workflow Status is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
+        [Key(31)]
+        public string? Description { get; set; }
 
         [Description("When true, the Status is available for allocation to a Case.")]
         [FormField(Group = "Identity", Order = 20, Widget = "switch")]

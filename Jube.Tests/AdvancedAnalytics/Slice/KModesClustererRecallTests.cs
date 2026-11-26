@@ -23,6 +23,7 @@ using Xunit;
 
 namespace Jube.Test.AdvancedAnalytics.Slice
 {
+    [Trait("Category", "Unit")]
     public class KModesClustererRecallTests
     {
         private static double[][] ThreeCategoricalGroups(int perGroup, int seed)
